@@ -901,6 +901,59 @@ let private aimAtYielded engine (world: World) (input: string) (action: PlannedA
                 @ markers "yieldedstruck" (if isAtThem then 1 else 0)
     }
 
+/// The answers with the foes left alive whom the player wants spared, of those that a hero's melee blow killed in this round's
+/// play (#546), and the calls. `earlier`: what the player wrote on this fight's pages before, oldest first. With nobody
+/// killed so there is no call; one whom several heroes strike down together is asked about once.
+let askSpared
+    (engine: Engine)
+    (world: World)
+    (earlier: string list)
+    (input: string)
+    (answers: RulingAnswers)
+    felled
+    ct
+    =
+    task {
+        let! asked =
+            felled
+            |> List.distinctBy snd
+            |> inOrder (fun (order: PlannedAction, foe) ->
+                task {
+                    let! odds =
+                        askClosed
+                            engine
+                            "sparecheck"
+                            QuestionPrompts.spareRule
+                            Spare.words
+                            Spare.isSure
+                            (QuestionPrompts.spareQuestion earlier input (World.characterName world foe))
+                            QuestionPrompts.spareOrders
+                            ct
+
+                    let isSpared = Spare.isSure (odds |> List.map fst)
+
+                    return
+                        (if isSpared then Some(order, foe) else None),
+                        (odds |> List.map snd) @ [ marker "spareasked" ] @ markers "spared" (if isSpared then 1 else 0)
+                })
+
+        let spared =
+            asked
+            |> List.choose fst
+            |> List.groupBy (fun (order, _) -> order.Actor, order.Intent)
+            |> List.map (fun (key, foes) -> key, List.map snd foes)
+
+        return
+            spared
+            |> List.fold
+                (fun (answers: RulingAnswers) (key, foes) ->
+                    match answers.TryFind key with
+                    | Some(SpareAnswer others) -> answers.Add(key, SpareAnswer(others @ foes))
+                    | _ -> answers.Add(key, SpareAnswer foes))
+                answers,
+            asked |> List.collect snd
+    }
+
 /// The attack question's call: whom the blow is aimed at and what it is made with, by the player's words and the action's.
 let private askAttacker (engine: Engine) (world: World) (input: string) (action: PlannedAction) ct =
     let actor = world.Characters[action.Actor]

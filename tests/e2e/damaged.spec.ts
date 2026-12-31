@@ -30,6 +30,13 @@ test("a page damaged in the middle is shown as lost, and the story goes on", asy
   await page.reload();
   await expect(page.locator("#status")).toContainText("Your words are kept");
   await expect(page.locator("#status")).toContainText("Page 2 was damaged");
+  // So are a button's words, when the quill has others of the reader's own.
+  await page.locator("#input").fill("a long plan, half written");
+  await page.evaluate((other) => sessionStorage.setItem("rpggen.sent", JSON.stringify({ storyId: other, number: 4, typed: "/recruit Old Tam" })), id);
+  await page.reload();
+  await expect(page.locator("#status")).toContainText("/recruit Old Tam");
+  await expect(page.locator("#status")).toContainText("Page 2 was damaged");
+  await expect(page.locator("#input")).toHaveValue("a long plan, half written");
   await page.locator("#input").fill("");
   await page.locator("#previous").click();
   await expect(page.locator(right)).toHaveText("This page was damaged on the disk, and its words are lost.");

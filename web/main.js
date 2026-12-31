@@ -163,9 +163,12 @@ function updateControls() {
     taleEnd.hidden = !ended;
     const mayFollow = state.view?.Header.MayFollow === true;
     endNext.hidden = !mayFollow;
+    // What a dead hero holds goes into the grave with them (docs/design/growth-read.md).
+    const buried = (state.view?.Party ?? []).filter((member) => member.Life === "dead" && (member.Purse > 0 || member.Items.length > 0)).map((member) => member.Name);
     endNote.textContent = mayFollow
-        ? "The book has come to its end. Begin the next one with the same party, or go back to tell this one another way."
-        : "Every one of the party is dead, and the tale is closed. Go back to tell it another way.";
+        ? "The book has come to its end. Begin the next one with the same party, or go back to tell this one another way." +
+            (buried.length ? ` What ${buried.join(" and ")} still held is buried with them, and the next book begins without it.` : "")
+        : "Every one of the party is dead, and the story ends here. Tear out the last page to play it again, or tell it another way from the page before.";
     quillRow.hidden = ended;
     endUndo.hidden = tearOutButton.hidden;
     byId("book").dataset.page = String(state.index);
@@ -219,6 +222,7 @@ voice.onWanted = async (storyId, number) => {
 };
 voice.mayAsk = () => !state.writing && !pagesInHand && !state.engraving;
 voice.onSilent = (number) => goesWithout(noReading(number));
+voice.onBack = (storyId, number) => void learnPage(storyId, number);
 voice.onSaved = (storyId, number, audio) => void pageGets(storyId, number, { Audio: audio });
 function writeHash() {
     const id = state.view?.Header.Id;
@@ -391,24 +395,28 @@ async function openStory(id, page, recap = false) {
         say(missing);
     if (othersForm)
         focusQuill(); // the button that opened the form went with the other story
-    void awaitPlate(id);
+    if (view.Unfinished)
+        void awaitLastSteps(id);
     return true;
 }
-/** The latest page of a story just opened may have its plate being drawn still, for a turn this tab no longer hears (it
- *  was reloaded, #341, or its connection dropped, #361): look again for a minute, and show the plate once it is there. */
-async function awaitPlate(id) {
+/** The latest page of a story just opened may still be drawn, read and noted, for a turn this tab no longer hears (it was
+ *  reloaded, #341, or its connection dropped, #361): look again for some minutes, show the plate once it is there, and
+ *  what the steps after it found once they are over. */
+async function awaitLastSteps(id) {
     if (state.view?.Header.Id !== id)
         return;
     const number = latest();
-    for (let look = 0; look < 20; look++) {
-        if (state.pages[number]?.Image)
-            return;
+    for (let look = 0; look < 100; look++) {
         await pause(3000);
         const view = await api.getStory(id).catch(() => undefined);
-        if (state.view?.Header.Id !== id || state.writing || state.engraving || latest() !== number)
+        if (state.view?.Header.Id !== id || state.writing || latest() !== number)
             return;
-        if (view?.Pages[number]?.Image)
-            return void (await refresh(id).catch(() => undefined));
+        if (!view || state.engraving)
+            continue; // an earlier page's picture, which the reader asked for
+        if (view.Pages[number]?.Image && !state.pages[number]?.Image)
+            await refresh(id).catch(() => undefined);
+        if (!view.Unfinished)
+            return refreshAfter(id);
     }
 }
 /** A fork is on its way: a second click makes no second telling (#361). */
@@ -427,7 +435,9 @@ async function forkHere(page) {
         const fork = await api.forkStory(id, page);
         await loadLibrary();
         say("");
-        await openStory(fork.Id, page);
+        // A turn was begun meanwhile, or another story opened.
+        if (!(await openStory(fork.Id, page)))
+            return say("The other telling is in the library.");
         writeHash();
         leavePanel();
         focusQuill();
@@ -638,11 +648,12 @@ async function refreshAfter(storyId) {
         return;
     if (view.Ended && !state.view.Ended)
         return void (await refresh(storyId).then(focusQuill, sayError)); // the quill has gone
-    const { Party, People, Quests, Map } = view;
-    state.view = { ...state.view, Party, People, Quests, Map };
+    const { Party, People, Quests, Map, Journal, PlateToCome } = view;
+    state.view = { ...state.view, Party, People, Quests, Map, Journal, PlateToCome };
     const page = state.pages[latest()];
     if (page)
         redrawTraders(byId("book"), page, context(page));
+    showPlateOnView(); // no picture came: it can be asked for now
     renderPanel();
 }
 /** The engraver is done with page `number` (its picture arrived, or the stream ended without one). */
@@ -659,14 +670,18 @@ function pictureDone(storyId, number) {
         showPlateOnView(); // its own missed picture can be asked for now
     updateControls();
 }
-/** A turn's page is stored: the quill is free at once, and the page is shown as stored (its plate still to come).
- *  False if it could not be read. */
-async function turnShown(storyId, typed) {
+/** The page for these words is stored: they are not sent again. */
+function wordsWritten(typed) {
     if (input.value.trim() === typed)
         input.value = ""; // words written while the DM asked (#224) are kept
     sessionStorage.removeItem(sentKey);
     givenBack = undefined;
     say(pageWritten); // said once, by the one status region (the engraver's stage may follow it)
+}
+/** A turn's page is stored: the quill is free at once, and the page is shown as stored (its plate still to come).
+ *  False if it could not be read. */
+async function turnShown(storyId, typed) {
+    wordsWritten(typed);
     state.writing = false;
     const read = await refresh(storyId).then(() => true, (error) => {
         say(error.message, true);
@@ -745,24 +760,53 @@ let questioned;
 // A page left while it is written (a reload, a phone that slept) is not written: its words wait here for the reader.
 const sentKey = "rpggen.sent";
 const keepSent = (sent) => sessionStorage.setItem(sentKey, JSON.stringify(sent));
+const sentWords = () => JSON.parse(sessionStorage.getItem(sentKey) ?? "null");
 /** The kept words, once they are back in the quill: sent as they are, they still set out for their place (#348). */
 let givenBack;
 input.addEventListener("input", () => sessionStorage.removeItem(sentKey)); // changed since: the old words are not wanted
 /** Put the words of a page that was never written back in the quill. They stay kept until they are changed or their page is written: the reader may reload again (#479). */
 function giveBackSent() {
-    const sent = JSON.parse(sessionStorage.getItem(sentKey) ?? "null");
-    if (!sent || sent.storyId !== state.view?.Header.Id || sent.number !== state.pages.length || input.value)
+    const sent = sentWords();
+    if (!sent || sent.storyId !== state.view?.Header.Id || sent.number !== state.pages.length)
         return sessionStorage.removeItem(sentKey);
+    if (input.value) {
+        sessionStorage.removeItem(sentKey);
+        say(`That page was not written: ${sent.typed} ${missing}`.trim()); // a button's words: the quill has others of the reader's own
+        return showQuill();
+    }
     input.value = sent.typed;
     givenBack = sent;
     say(`That page was not written. Your words are kept: send them again. ${missing}`.trim());
     showQuill();
+}
+// Words in the quill that were not sent yet, kept over a reload.
+const unsentKey = "rpggen.unsent";
+function keepUnsent() {
+    const storyId = state.view?.Header.Id;
+    if (!storyId)
+        return; // left before the story was open: what was kept before stays kept
+    const words = input.value;
+    // The words sent for the next page are kept as such: once it is written nobody wants them back.
+    const sent = sentWords();
+    const next = state.pages.length - (state.writing ? 1 : 0);
+    const kept = sent?.storyId === storyId && sent.number === next && sent.typed === words.trim();
+    if (words.trim() && !kept)
+        sessionStorage.setItem(unsentKey, JSON.stringify({ storyId, words }));
+    else
+        sessionStorage.removeItem(unsentKey);
+}
+function giveBackUnsent() {
+    const unsent = kept(unsentKey);
+    if (unsent && unsent.storyId === state.view?.Header.Id && !input.value)
+        input.value = unsent.words;
 }
 /** Send words for a page past the quill, which may hold words not sent yet (#341). `toward`: the place they set out for. */
 function send(typed, toward) {
     if (state.writing)
         return say(wait, true);
     leavePanel();
+    if (state.tearing)
+        return say(tearing, true);
     // The panel may have been opened from an earlier page: the turn is taken on the latest.
     void goToNamed(latest()).then(() => {
         focusQuill(); // if nothing is written after all, the reader is there
@@ -793,7 +837,7 @@ async function pageDone(storyId, number, dropped, unread = false) {
     if (unread && !state.writing && state.view?.Header.Id === storyId && state.view.Pages.length <= number)
         await refresh(storyId).then((read) => read && say(""), sayError);
     if (dropped)
-        void awaitPlate(storyId);
+        void awaitLastSteps(storyId);
     await refreshAfter(storyId);
 }
 /** A turn that left no page: `failed`, or the DM asked first (`question`). The book goes back to its last page, and the
@@ -804,6 +848,18 @@ async function takeBack(before, number, typed, failed, question) {
         if (failed)
             await pause(2500); // let the error be read
         await refresh(storyId, true).then(() => {
+            // Stored after all, as the connection went or after it: sent again, the page would be written twice.
+            if (failed && state.view?.Header.Id === storyId && state.pages[number]?.Input === typed) {
+                questioned = undefined;
+                wordsWritten(typed);
+                void awaitLastSteps(storyId);
+                return;
+            }
+            const sent = sentWords();
+            if (failed && !input.value && sent?.storyId === state.view?.Header.Id) {
+                input.value = typed; // a button's words, which were never in the quill
+                givenBack = sent ?? undefined;
+            }
             if (!question)
                 return;
             const { invites } = question;
@@ -963,10 +1019,10 @@ const showBegun = (id) => {
     if (state.begunHeroes)
         keepOne(heroesKey, state.begunHeroes.id, undefined);
     state.begun = state.begunHeroes = undefined;
-    sessionStorage.removeItem(beginningKey);
     return loadLibrary()
         .then(() => openStory(id, 0))
         .then(() => {
+        sessionStorage.removeItem(beginningKey); // not before: a reload meanwhile opens it
         say("");
         focusQuill();
     })
@@ -985,6 +1041,7 @@ own = false) {
     leavePanel();
     keepBeginning({ own });
     const previousId = state.view?.Header.Id;
+    keepUnsent(); // for that story: this one has none until it has begun
     const page = draft(0, "");
     state.view = undefined;
     voice.show(undefined, 0, undefined);
@@ -1083,6 +1140,8 @@ input.addEventListener("keydown", (event) => {
         form.requestSubmit();
     }
 });
+/** Said while the quill rests for it: the page may still be read aloud and noted, which can take a while. */
+const tearing = "The page will be torn out as soon as the storyteller is done with it…";
 tearOutButton.addEventListener("click", async () => {
     const view = state.view;
     if (!view || !confirm("Tear out the last page? It cannot be put back."))
@@ -1091,6 +1150,7 @@ tearOutButton.addEventListener("click", async () => {
     // Nothing else may touch the last page until the answer: the server may wait for its picture first.
     state.tearing = true;
     updateControls();
+    const slow = window.setTimeout(() => say(tearing), 400);
     let refusal;
     try {
         await api.tearOut(id, view.Pages.at(-1));
@@ -1099,6 +1159,9 @@ tearOutButton.addEventListener("click", async () => {
         refusal = error.message;
     }
     state.tearing = false;
+    window.clearTimeout(slow);
+    if (statusLine.textContent === tearing)
+        say("");
     if (refusal !== undefined)
         say(refusal, true);
     // After a refusal too: another tab may have moved the story on (#324).
@@ -1237,6 +1300,7 @@ window.addEventListener("pagehide", () => {
     keepForm(characterKey, state.characters);
     keepHeroes();
     keepNextBook();
+    keepUnsent();
 });
 const keepBeginning = (beginning) => sessionStorage.setItem(beginningKey, JSON.stringify(beginning));
 /** Its opening is stored, or is a moment later: the server may have been at its last line as the page was left. */
@@ -1248,11 +1312,11 @@ async function begunAnyway(id) {
     return stored();
 }
 /** Tell of a tale whose opening was left while it was written, with its world back in the form if it was the reader's
- *  own. One that was stored after all is opened instead. */
+ *  own. One that was stored after all is opened instead: true then. */
 async function tellLeftOpening() {
     const beginning = kept(beginningKey);
     if (!beginning)
-        return;
+        return false;
     const { id, own } = beginning;
     if (id && (await begunAnyway(id))) {
         if (own)
@@ -1260,13 +1324,14 @@ async function tellLeftOpening() {
         await loadLibrary();
         if (await openStory(id, 0))
             closePanel();
-        return;
+        return true;
     }
     if (own)
         await writeOwn();
     const again = own ? "Your world is kept: begin it again." : "Begin it again from the library.";
     say(`That tale's opening was not written. ${again} ${missing}`.trim());
     showQuill();
+    return false;
 }
 /** Open the character library (#330). */
 async function openCharacters() {
@@ -1454,8 +1519,10 @@ async function start() {
         if (chosen) {
             try {
                 asNamed = (await openStory(chosen.Id, chosen.Id === id ? page : undefined, true)) && chosen.Id === id;
+                giveBackUnsent();
                 giveBackSent();
-                await tellLeftOpening();
+                if (await tellLeftOpening())
+                    asNamed = false; // words typed meanwhile were for the story named
                 return;
             }
             catch (error) {

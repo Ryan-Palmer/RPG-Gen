@@ -5,6 +5,8 @@ open RPGGen.Engine
 
 [<EntryPoint>]
 let main argv =
+    RPGGen.Core.Cues.keepPatterns ()
+
     match Cli.plan (List.ofArray argv) with
     | Error failure ->
         eprintfn "ERROR: %s" failure.Problem

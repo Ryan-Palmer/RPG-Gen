@@ -127,40 +127,33 @@ let private played seed narration = playedOn (pagesWith [ road 8 ]) seed narrati
 
 /// The button for the cave above the beach (#435), with these answers of the Resolver: the page, where they are after it,
 /// and what the Resolver and the side questions were asked.
-let private pressedAfter (isArcs: bool) (events: Event list) toward (answers: Op list list) =
+let private cave = LocationId "ledge-cave"
+
+let private caveBeside (place: LocationId) (location: Location) =
+    [ LocationCreated
+          { location with
+              Id = cave
+              Name = "Ledge Cave"
+              Exits = [] }
+      ExitAdded(
+          place,
+          { To = cave
+            Label = "up the rock"
+            Tags = Set.empty }
+      )
+      ExitAdded(
+          cave,
+          { To = place
+            Label = "down the rock"
+            Tags = Set.empty }
+      ) ]
+
+let private playedFrom (pages: Page list) (act: ActionKind) (words: string) toward (answers: Op list list) =
     task {
-        let cave = LocationId "ledge-cave"
-
-        let made =
-            [ LocationCreated
-                  { world.Locations[here] with
-                      Id = cave
-                      Name = "Ledge Cave"
-                      Exits = [] }
-              ExitAdded(
-                  here,
-                  { To = cave
-                    Label = "up the rock"
-                    Tags = Set.empty }
-              )
-              ExitAdded(
-                  cave,
-                  { To = here
-                    Label = "down the rock"
-                    Tags = Set.empty }
-              ) ]
-
-        let pages =
-            if isArcs then
-                pagesWith events
-                |> List.map (fun page -> if page.Number = 0 then { page with Arced = Some made } else page)
-            else
-                pagesWith (made @ events)
-
         let climb: PlannedAction =
-            { Actor = world.Party.Head
+            { Actor = (Evolve.ofPages pages).Party.Head
               Intent = "climbs the rock"
-              Kind = Check("slick rock", SkillCheck Athletics, Hard, Normal, None) }
+              Kind = act }
 
         let answer ops () =
             Json.serialize
@@ -190,7 +183,7 @@ let private pressedAfter (isArcs: bool) (events: Event list) toward (answers: Op
                 engine
                 header
                 pages
-                { Shared.PlayerTurn.first "We go to Ledge Cave." with
+                { Shared.PlayerTurn.first words with
                     Toward = if toward then Some cave else None }
                 ignore
                 CancellationToken.None
@@ -201,7 +194,53 @@ let private pressedAfter (isArcs: bool) (events: Event list) toward (answers: Op
         | other -> return failtest $"no page: {other}"
     }
 
+let private playedWith (words: string) (isArcs: bool) (events: Event list) toward (answers: Op list list) =
+    let made = caveBeside here world.Locations[here]
+
+    let pages =
+        if isArcs then
+            pagesWith events
+            |> List.map (fun page -> if page.Number = 0 then { page with Arced = Some made } else page)
+        else
+            pagesWith (made @ events)
+
+    playedFrom pages (Check("slick rock", SkillCheck Athletics, Hard, Normal, None)) words toward answers
+
+/// With words that name no place, unless the button is pressed.
+let private pressedAfter isArcs events toward answers =
+    playedWith (if toward then "We go to Ledge Cave." else "We look for a way on.") isArcs events toward answers
+
 let private pressed = pressedAfter false []
+
+/// The way up to the cave is shut.
+let private caveShut =
+    WayShut
+        { One = here
+          Other = LocationId "ledge-cave"
+          Seen = "A rockfall fills the way."
+          Open = "The way is clear."
+          Until = Opener.Happened(BeatKey "b1") }
+
+let private wolfHere =
+    Decide.applyOps
+        { Rng = Rng.fixedRolls [ 4 ]
+          AttackedThisPage = Set.empty
+          Denials = None
+          MayStopFighting = Set.empty
+          RoundPage = false
+          Budget = Decide.Budget.Unchecked }
+        world
+        [ CreateCharacter
+              { Name = "Wolf"
+                Pronouns = None
+                Concept = "a wolf"
+                Visual = "a grey wolf"
+                Description = "It waits."
+                StatBlock = Some "wolf"
+                Attitude = Hostile
+                Place = Place "here"
+                Carrying = [] } ]
+    |> fun (_, events, _) -> events
 
 [<Tests>]
 let tests =
@@ -842,7 +881,7 @@ let tests =
               Expect.isFalse isThere "typed words are played as before"
           }
 
-          testTask "the button's move holds when the answer is repaired; the same words typed send nobody (#435)" {
+          testTask "the button's move holds when the answer is repaired; other words send nobody (#435)" {
               let bad = SetAttitude(CharacterId "nobody", Friendly)
               let! (page: Page), isThere, (requests: string list), _ = pressed true [ [ bad ]; [] ]
               Expect.isTrue (isThere && page.Repaired) "there, by the repair's answer too"
@@ -858,31 +897,90 @@ let tests =
               let! (page: Page), isThere, _, _ = pressed true [ [] ]
               Expect.isTrue (isThere && not (isRolled page)) "they walk there"
               let! (page: Page), _, _, _ = pressed false [ [] ]
-              Expect.isTrue (isRolled page) "the same words typed are rolled for"
+              Expect.isTrue (isRolled page) "typed words are rolled for"
 
-              let _, foe =
-                  Decide.applyOps
-                      { Rng = Rng.fixedRolls [ 4 ]
-                        AttackedThisPage = Set.empty
-                        Denials = None
-                        MayStopFighting = Set.empty
-                        RoundPage = false
-                        Budget = Decide.Budget.Unchecked }
-                      world
-                      [ CreateCharacter
-                            { Name = "Wolf"
-                              Pronouns = None
-                              Concept = "a wolf"
-                              Visual = "a grey wolf"
-                              Description = "It waits."
-                              StatBlock = Some "wolf"
-                              Attitude = Hostile
-                              Place = Place "here"
-                              Carrying = [] } ]
-                  |> fun (_, events, rejected) -> rejected, events
-
-              let! (page: Page), _, _, _ = pressedAfter false foe true [ [] ]
+              let! (page: Page), _, _, _ = pressedAfter false wolfHere true [ [] ]
               Expect.isTrue (isRolled page) "a foe stands against it"
+          }
+
+          testTask
+              "typed words that go to a place near by begin the page there, and what else they do keeps its roll (#574)" {
+              for ops in [ []; [ MoveParty(LocationId "ledge-cave") ]; [ MoveParty here ] ] do
+                  let! (page: Page), isThere, (requests: string list), (asked: string list) =
+                      playedWith "We go to Ledge Cave and look around." false [] false [ ops ]
+
+                  Expect.isTrue page.Events.Head.IsPartyMoved "the walk is the page's first event"
+                  Expect.equal isThere (ops <> [ MoveParty here ]) "there, unless the answer brings them back"
+                  Expect.isTrue (page.Rolls |> List.exists _.IsChecked) "rolled for"
+                  Expect.equal requests.Length 1 "no repair for a move that is made"
+                  Expect.stringContains requests.Head "they are at Ledge Cave now" "the Resolver was told"
+                  Expect.isFalse (asked |> List.exists _.Contains("any member of the party still at")) "nothing to ask"
+                  Expect.equal page.Timings["walkedfirst"] 1.0 "counted"
+          }
+
+          testTask "an event that waits where the words walk to is held on the page that rests there (#574)" {
+              let opening, beat, _ = ArcStepTests.placedPages ()
+              let before = Evolve.ofPages [ opening ]
+              let place = before.PartyLocation
+
+              let left =
+                  { blank 1 with
+                      Events = caveBeside place before.Locations[place] @ [ PartyMoved(cave, before.Party) ] }
+
+              let name = World.placeName before place
+
+              for act, words, isTold in
+                  [ NoRoll "a look", $"We go back to {name} and look around.", true
+                    TakeRest LongRest, $"We go back to {name} and sleep.", false ] do
+                  let! (page: Page), _, (requests: string list), _ =
+                      playedFrom [ opening; left ] act words false [ []; [] ]
+
+                  Expect.equal page.Timings["walkedfirst"] 1.0 "they walked"
+                  Expect.equal (requests.Head.Contains beat.What) isTold words
+          }
+
+          testTask "whom the party escorts walks with it, unless the line before told them to wait (#574, #604)" {
+              let job =
+                  QuestStarted
+                      { Id = QuestId "job"
+                        Title = "A Slow Walk"
+                        Goal = "Escort Old Tam to Kiln."
+                        Notes = []
+                        Status = Active }
+
+              let opening = pagesWith (caveBeside here world.Locations[here] @ [ job ])
+
+              let told =
+                  { blank 1 with
+                      Input = "Old Tam, wait here."
+                      Events = [ WaitSet(tam, Some here) ] }
+
+              for pages, stands, why in
+                  [ opening, cave, "nobody told him to wait"
+                    opening @ [ told ], here, "told on the line before"
+                    opening @ [ told; blank 2 ], cave, "the party stayed beside him: the wait is over" ] do
+                  let! (page: Page), isThere, _, _ =
+                      playedFrom pages (NoRoll "a look") "We go to Ledge Cave and look around." false [ [] ]
+
+                  Expect.isTrue isThere "the party walks"
+                  Expect.equal (Evolve.ofPages (pages @ [ page ])).Characters[tam].Location stands why
+          }
+
+          testTask "typed words walk nobody past what stops them (#574)" {
+              let words = "We go to Ledge Cave and look around."
+
+              for events, why in
+                  [ [ caveShut ], "the way is shut"
+                    wolfHere, "a foe is here"
+                    [ LifeChanged(List.last world.Party, Down) ], "a hero is down"
+                    [ DcSet
+                          { Against = Obstacles.way here cave
+                            Check = SkillCheck Athletics
+                            Difficulty = Hard } ],
+                    "the way has asked for a roll" ] do
+                  let! (page: Page), isThere, (requests: string list), _ = playedWith words false events false [ [] ]
+                  Expect.isFalse (isThere || page.Events |> List.exists _.IsPartyMoved) why
+                  Expect.isFalse (requests.Head.Contains "WHERE THEY ARE") "and nobody is told that they went"
           }
 
           testTask "a hero who is down keeps them, and the Resolver is told why (#435)" {

@@ -181,7 +181,7 @@ let dropMade (world: World) (ops: Op list) : Op list * Op list =
             | Some { FightsWith = Some(OwnThing.Thing id) } ->
                 world.Items.TryFind id
                 |> Option.forall (fun own ->
-                    own.Holder <> HeldBy(CharacterId target) || Slug.ofName own.Name <> Slug.ofName name)
+                    own.Holder <> HeldBy(CharacterId target) || not (Names.isSameThing own.Name name))
             | _ -> true
         | _ -> true)
 

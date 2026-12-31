@@ -56,7 +56,7 @@ The model gives no amount and no heal-or-harm flag:
 
 - Lay on Hands heals what the target is missing, as far as the pool goes. It ends Poisoned (5 from the pool)
   when the words say "poison" and the target is Poisoned.
-- Divine Spark harms a Hostile creature and heals anyone else.
+- Divine Spark harms a Hostile creature, or one whom the words say that the hero burns, and heals anyone else.
 
 ### When a feature is offered
 

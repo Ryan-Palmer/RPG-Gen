@@ -1056,7 +1056,8 @@ let turnTests =
                     Added = []
                     Turns = [ wolfId, skipped; bramId, [ Skipped(bramId, "stunned") ] ]
                     Taken = Map.empty
-                    Demanded = [] }
+                    Demanded = []
+                    Felled = [] }
 
               let slain = Evolve.fold arena [ LifeChanged(wolfId, Dead) ]
 

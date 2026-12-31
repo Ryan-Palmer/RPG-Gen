@@ -99,11 +99,17 @@ let internal context pages said : Decide.Context =
       RoundPage = false
       Budget = Decide.Budget.Unchecked }
 
+/// The rules know what code paid, as in play.
+let internal paidContext (settled: JobPaid.Settled) (context: Decide.Context) : Decide.Context =
+    { context with
+        Denials = context.Denials |> Option.map (fun denials -> { denials with CodePaid = settled.Paid }) }
+
 /// The answer as play takes it: code pays the jobs it ends, then the rules judge it. The next page, and what they refused.
-let internal play pages said ops =
+let internal playTold told pages said ops =
     let world = Evolve.ofPages pages
-    let settled = JobPaid.settle world (JobPayment.terms pages) Set.empty said false ops
-    let _, events, rejected = Decide.applyOps (context pages said) world settled.Ops
+    let settled = JobPaid.settle world (JobPayment.terms pages) Set.empty said told false ops
+    let context = paidContext settled (context pages said)
+    let _, events, rejected = Decide.applyOps context world settled.Ops
 
     { ArcTests.blank with
         Number = pages.Length + 1
@@ -111,6 +117,8 @@ let internal play pages said ops =
         Beat = $"{said} Wend and Orla look on."
         Events = events },
     rejected
+
+let internal play pages said ops = playTold "" pages said ops
 
 let internal coin (page: Page) =
     Evolve.pageEvents page
@@ -138,6 +146,133 @@ let tests =
                       Expect.isEmpty rejected $"%A{written}"
                       Expect.equal (coin paid) (one + two) $"{pay}, %A{written}"
                       Expect.equal (owed [ start; paid ]) 0 "and nothing is owed"
+          }
+
+          test "coin that the party finds on the page that ends the job is theirs beside the pay (#612)" {
+              let start = town [ jobOf "h1" wend Fair first ]
+              let sum = sumOf Fair
+              let body = "I search the dead man's pockets, then tell Wend that it is done."
+
+              let ring =
+                  CreateItem
+                      { Name = "Silver Ring"
+                        Description = "Thin and worn."
+                        Category = ItemCategory.Treasure
+                        SrdKey = None
+                        Worth = Some 5
+                        Destination = Destination "mira"
+                        Quantity = 1 }
+
+              let total said told written =
+                  let paid, _ = playTold told [ start ] said (ending first :: written)
+                  Expect.equal (owed [ start; paid ]) 0 "nothing is owed"
+                  coin paid
+
+              for said in
+                  [ body
+                    "I looted the bandit and went back to Wend."
+                    "I check his pockets and tell Wend it is done."
+                    "I unlock the chest and tell Wend it is done."
+                    "We take the gold from the chest and tell Wend it is done."
+                    "Mira opens the chest. Then: \"It is done, Wend.\""
+                    "We take the coins from the bodies and tell Wend that it is done." ] do
+                  Expect.equal (total said "" [ gold 40 ]) (sum + 40) $"found, no pay written: {said}"
+                  Expect.equal (total said "" (gold 40 :: shares sum)) (sum + 40) $"both written: {said}"
+                  Expect.equal (total said "" [ gold sum ]) sum $"only the pay: {said}"
+                  Expect.equal (total said "" [ gold 40; ring ]) (sum + 40) $"a ring as well: {said}"
+
+                  Expect.equal
+                      (total said "There are 40 gold coins, and Wend pays them." [ gold (sum + 40) ])
+                      (sum + 40)
+                      $"in one sum: {said}"
+
+              Expect.equal
+                  (total body $"There are {2 * sum} gold in the purse. Wend pays the {sum} gold." [ gold (2 * sum) ])
+                  (3 * sum)
+                  "twice the pay is found, and the pay is told beside it"
+
+              // Another job of the same pay takes nothing from it.
+              for start, quest in
+                  [ [ town [ jobOf "h1" wend Fair first; jobOf "h2" wend Fair second ] ], first
+                    [ town [ jobOf "h1" wend Fair first; jobOf "h2" orla Fair second ] ], first
+                    (let start = town [ jobOf "h1" wend Fair first; jobOf "h2" orla Fair second ]
+                     [ start; fst (play [ start ] "We did the first." [ ending first ]) ]),
+                    second ] do
+                  for loot in [ 5; 40 ] do
+                      let paid, _ = play start body [ ending quest; gold loot ]
+                      Expect.equal (coin paid) (sum + loot) $"beside another job: {loot}"
+
+              // Nor does a job that is over, with its asker standing by.
+              let over = [ start; fst (play [ start ] "It is done." [ ending first ]) ]
+              Expect.equal (coin (fst (play over "I search the chest." [ gold 40 ]))) 40 "after the job"
+              Expect.equal (coin (fst (play over "I search the chest." [ gold sum ]))) 0 "but the pay is not paid again"
+
+              // Nobody looked for coin: another sum is the answer's idea of the pay.
+              for said in
+                  [ "It is done, Wend."
+                    "I put the coin chest down in front of Wend. \"It is done.\""
+                    "We tell Wend it is done and collect our gold."
+                    "We hand it over and take the gold."
+                    "We search for Wend and tell her that it is done."
+                    "\"The search is over, Wend.\""
+                    "I open the purse Wend gives me and count it."
+                    "I hand Wend the loot."
+                    "I take our gold from the chest Wend holds out."
+                    "I tell Wend that I had to break the lock of the chest." ] do
+                  Expect.equal (total said "" [ gold 40 ]) sum $"no more than the pay: {said}"
+          }
+
+          test "the pay in rounded shares is not kept beside code's when the words look for coin (#612)" {
+              let start = town [ jobOf "h1" wend Fair first ]
+              let sum = sumOf Fair
+              let said = "I search the body, then tell Wend that it is done."
+              // One less than the sum, in two like shares.
+              let near = [ gold ((sum - 1) / 2); ChangeGold(bramId, (sum - 1) / 2) ]
+              let paid, _ = play [ start ] said (ending first :: near)
+              Expect.equal (sum % 2) 1 "the sum is odd"
+              Expect.equal (coin paid) sum "the pay once"
+
+              let both, _ = play [ start ] said (ending first :: gold 40 :: near)
+              Expect.equal (coin both) (sum + 40) "and what they found"
+          }
+
+          test "a find of twice the pay, with only the pay told, leaves the pay owed (#612)" {
+              let start = town [ jobOf "h1" wend Fair first ]
+              let sum = sumOf Fair
+
+              let paid, _ =
+                  playTold
+                      $"Wend pays the {sum} gold."
+                      [ start ]
+                      "I search the body, then tell Wend that it is done."
+                      [ ending first; gold (2 * sum) ]
+
+              Expect.equal (coin paid + owed [ start; paid ]) (3 * sum) "the find and the pay"
+          }
+
+          test "words that look for coin, and words that do not (#612)" {
+              for said in
+                  [ "I check the bodies for coin."
+                    "Mira looks over the corpses for valuables."
+                    "I open the old iron-bound chest."
+                    "I open the dead man's chest."
+                    "We open the sarcophagus."
+                    "Bram forces open the heavy stone coffin."
+                    "I unlock the chest." ] do
+                  Expect.isTrue (JobCoin.isSearching said) said
+
+              for said in
+                  [ "I check the bodies for signs of life."
+                    "I check on Wend."
+                    "I open the door of the crypt."
+                    "We open the tomb gate and call for Wend."
+                    "I look at the sarcophagus."
+                    "I break the arrow in Bram's chest."
+                    "I force the splinter out of his chest."
+                    "I open the letter on the chest."
+                    "I put the iron-bound chest down in front of Wend."
+                    "I check the door for traps." ] do
+                  Expect.isFalse (JobCoin.isSearching said) said
           }
 
           test "the pay that the answer writes is never beside code's, whatever else is on the page that ends the job" {
@@ -284,6 +419,30 @@ let tests =
 
               let given, _ = play [ offered ] "Mira sings for the whole room." (shares sum)
               Expect.equal (coin given) sum "a job that nobody has told of holds nothing back"
+          }
+
+          test "coin out of a shop's till near an open job is the shopkeeper's to give" {
+              let start = town [ hook "a" wend Fair (Some first) ]
+
+              let shop: Shop =
+                  { Stock = Map.empty
+                    Goods = []
+                    Till = 80
+                    Mood = Plain
+                    Haggled = None }
+
+              let keeps =
+                  { start with
+                      Events = start.Events @ [ ShopSet(pell, shop) ] }
+
+              let given =
+                  { ArcTests.blank with
+                      Number = 2
+                      Input = "Mira talks with them."
+                      Beat = "Wend looks on while the innkeeper gives Mira two gold."
+                      Events = [ ShopSet(pell, { shop with Till = 78 }); GoldChanged(miraId, 2) ] }
+
+              Expect.equal (JobPayment.terms [ keeps; given ]).Head.Given 0 "not Wend's"
           }
 
           test "after a paid job, somebody named by their trade may give something" {

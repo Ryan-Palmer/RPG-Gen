@@ -81,6 +81,9 @@ let harmDropped, xpDropped, proneDropped = "harmdropped", "xpdropped", "pronedro
 /// Its orders for the gold that robbers ask for (#531). Only pages with such a demand carry the key.
 let ransomDropped = "ransomdropped"
 
+/// A deal in the answer to words that only ask about a price (#490).
+let askingDropped = "askingdropped"
+
 /// What takes a party on that has just got away from a fight (#585, `PartyMove.afterFlight`).
 let onwardDropped = "onwarddropped"
 
@@ -93,6 +96,8 @@ let all: Net list =
       acts "strike" (count "strikeasked") (seconds "strikecheck") (count "strikenone")
       // A blow at a foe that a page made next door, which comes in (#541, `Combat.drawnIn`).
       acts "nextDoor" None None (count "nextdoor")
+      // The walk that the player's words begin with, made as the page begins (#574, `PartyMove.walkFor`).
+      acts "walkFirst" None None (count "walkedfirst")
       // A blow at a creature that only the encounter budget made Indifferent, which lands (#529, `Combat.atCalmed`).
       acts "calmed" None None (count "calmedstruck")
       // A held weapon that the attack question took with no word of a hand or foot (#543).
@@ -101,6 +106,8 @@ let all: Net list =
       acts "body" (count "bodyasked") None (count "bodymade")
       // A blow at a foe who gave up (#588).
       acts "yielded" (count "yieldedasked") (seconds "yieldedcheck") (count "yieldedstruck")
+      // A melee blow that would kill, by one who wants the foe alive (#546).
+      acts "spare" (count "spareasked") (seconds "sparecheck") (count "spared")
       // A blow at a thing (#314).
       acts "blow" (count "blowasked") (seconds "blowcheck") (count "blowplayed")
       net "target" (countOf "targetasked" "targets") (seconds "targets") None None
@@ -117,6 +124,9 @@ let all: Net list =
       net "person" (count "personasked") (seconds "personcheck") (count "personno") None
       // A gift the player's words told (#261): did the last page offer it? It fires when it did not (`Denials.Told`).
       net "offer" (count "giftasked") (seconds "offercheck") (count "gifttold") None
+      // Do the words only ask about a price (#490)? With the deal that the answer then still made.
+      acts "price" (count "priceasked") (seconds "pricecheck") (count "priceonly")
+      acts "undealt" None None (drops askingDropped)
       // Someone asked to join the party (#224): it fires when they come.
       net "join" (count "joinasked") (seconds "joincheck") (count "joinyes") None
       acts "roll" (count "rollasked") (seconds "rollcheck") (count "rollsettled")
@@ -193,9 +203,14 @@ let all: Net list =
       // A finished deal charged again (#328).
       acts "dealTalk" (count "dealasked") (seconds "dealcheck") (kept "dealdropped")
       acts "payerGear" (count "gearasked") (seconds "gearcheck") (kept "geardropped")
+      // A thing of a hero's that the words of a sale do not mean (#601).
+      acts "soldGear" (count "soldasked") (seconds "soldcheck") (kept "solddropped")
       // Coin that a hero only counted out and kept, and a thing sold for nothing (#586).
       acts "coinKept" (count "coinasked") (seconds "coincheck") (kept "coinkept")
       acts "unpaidSale" (count "unpaidasked") None (kept "unpaidpaid")
+      acts "coinTaken" (count "cointakenasked") None (kept "cointaken")
+      acts "shopOwed" (count "shopowedasked") (seconds "owedcheck") (kept "shopowed")
+      acts "shopUnsold" None None (kept "shopunsold")
       acts "tradeIn" (count "tradeasked") None (kept "tradecounted")
       // Who has a new thing the answer left on the ground (#449); "handedback": the rules refused it to the member.
       acts "handed" (count "handedasked") (seconds "handedcheck") (kept "handedset")
@@ -229,6 +244,8 @@ let all: Net list =
           (seconds "companioncheck")
           (drops "companionheld")
           (count "companionstayed")
+      // The player's words send a companion away (#604).
+      acts "sent" (count "sendasked") (seconds "sendcheck") (count "sentaway")
       // The cast step's seconds are above 0 with nobody to ask, so they count no asked pages.
       net "cast" (elsewhere "castasked") None None None
       net "tiebreak" (elsewhere "tiebreakasked") None None (elsewhere "tiebreakoverturned")

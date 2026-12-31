@@ -432,6 +432,34 @@ let tests =
                             Expect.equal whole[id] spot $"{id} after {count} pages"
                 }
 
+                test "a story read once for all its pages is read as those pages alone would be" {
+                    // The arc makes a place on page 2, and page 5 is the first to name it.
+                    let story =
+                        old
+                        |> List.map (fun held ->
+                            match held.Number with
+                            | 2 ->
+                                { held with
+                                    Arced = Some [ location "vault" "Silent Vault" [] ] }
+                            | 5 ->
+                                { held with
+                                    Narration = "They hear of the Silent Vault." }
+                            | _ -> held)
+
+                    let along = PlayersView.seenOnMapAlong story
+
+                    let unknownAt =
+                        [ for count in 1 .. story.Length do
+                              let before = List.truncate count story
+                              let world = Evolve.ofPages before
+                              let once, alone = along count world, PlayersView.seenOnMap before world
+                              Expect.equal once alone $"after {count} pages"
+                              once.Unknown.Contains(LocationId "vault") ]
+
+                    Expect.contains unknownAt true "nobody knows of the vault before it is named"
+                    Expect.isFalse (List.last unknownAt) "and everybody after"
+                }
+
                 test "a stop on the road is no place of the map, though the party stands there (#348)" {
                     let spot = LocationId "spot"
 

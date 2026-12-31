@@ -673,10 +673,10 @@ module StoryArc =
         | CastThing, Item _ -> true
         | _ -> false
 
-    /// Is this one person or creature by name? "The", "a" and "an" do not count (#537): a page made the plan's "The Iron
-    /// Sentry" as "Iron Sentry", so the plan called for it again after its death. Numbers and the words' order count.
-    let private sameBeing (first: string) (second: string) =
-        let words name = nameWords name |> List.filter (fun word -> not (List.contains word [ "the"; "a"; "an" ]))
+    /// Is this one person, creature or thing by name? "The", "a" and "an" do not count (#537, #510): a page made the plan's "The Iron
+    /// Sentry" as "Iron Sentry", so the plan called for it again after its death, and "The Salt Cask" was made beside the Salt Cask. Numbers and the words' order count.
+    let private isSameEntity (first: string) (second: string) =
+        let words name = nameWords name |> Names.withoutArticles |> Seq.toList
 
         not (words first).IsEmpty && words first = words second
 
@@ -686,7 +686,7 @@ module StoryArc =
         | CastPerson
         | CastCreature ->
             world.Characters.Values
-            |> Seq.tryFind (fun character -> character.Kind = NonPlayer && sameBeing character.Name name)
+            |> Seq.tryFind (fun character -> character.Kind = NonPlayer && isSameEntity character.Name name)
             |> Option.map (fun character -> Character character.Id)
         | CastPlace ->
             world.Locations.Values
@@ -694,7 +694,7 @@ module StoryArc =
             |> Option.map (fun location -> Location location.Id)
         | CastThing ->
             world.Items.Values
-            |> Seq.tryFind (fun item -> sameName item.Name name)
+            |> Seq.tryFind (fun item -> isSameEntity item.Name name)
             |> Option.map (fun item -> Item item.Id)
 
     let private partyMember (world: World) (name: string) =
@@ -1199,10 +1199,24 @@ module StoryArc =
     /// The cast entries the aim's clue routes are at that are not in the world yet (Ryan, 17 Dec: "Site clues at
     /// once"): code makes or picks them now, so the clues can be found as soon as the party looks. Only before the
     /// aim is opened (its routes lead to it); the cast it needs is offered by the note (`due`).
+    /// None while the act is in another land (#365): whoever knows of it is made there, once the party is. An event opened on
+    /// the way there has had nobody made for it, so then its own are among them too.
     let unsited (world: World) : CastEntry list =
+        let openedAway =
+            match world.Arc |> Option.map (fun arc -> arc, current arc) with
+            | Some(arc, Some act) when act.Number > 1 && act.Land.IsSome && world.Serving.IsNone ->
+                beatsOf act.Number arc
+                |> List.filter (fun beat -> waiting beat && beat.Opened.IsSome)
+                |> List.collect _.Routes
+                |> List.choose _.Via
+                |> entriesOf arc.Cast
+                |> List.filter _.Bound.IsNone
+            | _ -> []
+
         match aim world with
-        | Some beat when beat.Opened.IsNone -> due world
-        | _ -> []
+        | _ when World.isAbroad world && world.Serving.IsNone -> []
+        | Some beat when beat.Opened.IsNone -> due world @ openedAway |> List.distinctBy _.Key
+        | _ -> openedAway
 
     /// An entry's namesake already in the world, of its kind (picked, not made).
     let namesake (world: World) (entry: CastEntry) = inWorld world entry.Kind entry.Name
@@ -1242,7 +1256,7 @@ module StoryArc =
         |> List.map HubJudged
 
     /// The entries of `cast` that `events` bring in (§6): an unbound entry whose name has the same words as something
-    /// they created, of its kind (a being's or a place's but for "the"). A place of the writer's own carries its `choices`.
+    /// they created, of its kind (but for "the"). A place of the writer's own carries its `choices`.
     let private bindIn (page: int) (world: World) (events: Event list) (cast: CastEntry list) : Event list =
         created events
         |> List.fold
@@ -1253,10 +1267,10 @@ module StoryArc =
                         entry.Bound.IsNone
                         && kindMatches entry.Kind entity
                         && (match entry.Kind with
-                            | CastPerson
-                            | CastCreature -> sameBeing entry.Name name
                             | CastPlace -> Slug.samePlace entry.Name name
-                            | CastThing -> sameName entry.Name name)
+                            | CastPerson
+                            | CastCreature
+                            | CastThing -> isSameEntity entry.Name name)
                         && not (matched |> List.exists (fun (held, _) -> held.Key = entry.Key)))
                 with
                 | Some entry -> matched @ [ entry, entity ]
@@ -1589,7 +1603,7 @@ module StoryArc =
                         character.Life <> Dead
                         && character.Location <> world.PartyLocation
                         // On another map (#365) they would be a march of days away.
-                        && World.regionOf character.Location world = World.regionOf world.PartyLocation world
+                        && World.isSameLand world character.Location world.PartyLocation
                         && pages
                            |> List.exists (fun page ->
                                page.Narration.Contains(character.Name, StringComparison.OrdinalIgnoreCase)))
@@ -1852,7 +1866,7 @@ module StoryArc =
 
     /// The person or place to bring back (§7), on every `callbackEvery`th turn page: a bound cast entry, or someone or
     /// somewhere the party met at least `callbackMet` pages ago, alive, and not with the party in the last
-    /// `callbackUnseen` pages. The first by when they were met. None on other pages.
+    /// `callbackUnseen` pages, in the land where the party is (#365). The first by when they were met. None on other pages.
     let callback (pages: Page list) : (string * string) option =
         let turnPages = pages |> List.filter (fun page -> page.Number > 0 && page.Round.IsNone)
 
@@ -1894,6 +1908,7 @@ module StoryArc =
             |> List.filter (fun (entity, first) ->
                 number - first >= callbackMet
                 && alive entity
+                && World.whereIs now entity |> Option.exists (World.isSameLand now now.PartyLocation)
                 && not (recent |> List.exists (fun (_, world) -> seen world entity)))
             |> List.sortBy (fun (entity, first) -> (if castFirst.Contains entity then 0 else 1), first)
             |> List.tryPick (fst >> describe)

@@ -158,6 +158,13 @@ let tests =
 
               Expect.contains (SideQuests.take made 1 hook) (ItemTransferred(item, HeldBy hero)) "handed over"
 
+              let bereaved = Evolve.fold made [ LifeChanged(hero, Dead) ]
+
+              Expect.contains
+                  (SideQuests.take bereaved 1 hook)
+                  (ItemTransferred(item, HeldBy world.Party[1]))
+                  "never to the dead"
+
               let given = Evolve.fold made [ ItemTransferred(item, HeldBy hero) ]
               Expect.isFalse (SideQuests.take given 1 hook |> List.exists _.IsItemTransferred) "the page did it"
           } ]

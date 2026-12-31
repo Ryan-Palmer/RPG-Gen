@@ -335,10 +335,11 @@ let private landscape (way: Way) =
     | Terrain.Rough -> "a narrow road through rough country"
 
 /// Whoever the party met at a roadside goes on along the road when it is `patience` since the party was stopped there: not foes, not the
-/// story's own people, nor anyone who still owes them something. What lies there stays. The place looks as it did before.
+/// story's own people, nor anyone who still owes them something or was told to wait (#604). What lies there stays. The place looks as it did before.
 let private movedOn (world: World) : Event list =
     let waits (character: Character) =
         character.Attitude = Hostile
+        || Escorted.isWaiting world character
         || not (Sheet.canAct character)
         || Dangers.isCast world character.Id
         || Promises.opened world |> List.exists (fun promise -> promise.From = character.Id)
@@ -475,7 +476,10 @@ let private pass (rng: Rng) (world: World) (through: LocationId list) (marching:
         // Not `Night.rest`: a night on the road is quiet, and an event of the night (#338) waits for a rest that the player
         // takes, which has a page of its own.
         match Rest.restRefusal world LongRest with
-        | None -> before @ Rest.restFor (ends - lyingDown) rng world LongRest
+        | None ->
+            before
+            @ Rest.restFor (ends - lyingDown) rng world LongRest
+            @ Rest.sleepBeside (Escorted.along world)
         | Some _ -> before @ advanceTime world (ends - lyingDown)
 
     [ for index in 1..count do
@@ -487,75 +491,46 @@ let private pass (rng: Rng) (world: World) (through: LocationId list) (marching:
     |> List.fold add (world, [])
     |> snd
 
-// ---------- Who goes with them ----------
+// ---------- Who sleeps with them ----------
 
-/// Does a quest give the party the job of bringing this person somewhere: "Escort the weaver", "Bring Old Tam home"? Not
-/// "Bring Tam the letter", "Help Old Tam to move the crate", nor "Bring Vane to justice".
-let private isToBring (person: Character) (others: Character list) (quest: Quest) =
-    // "the weaver" is the Cheerful Weaver, unless another weaver is here.
-    let short (one: Character) = one.Name.Split ' ' |> Array.last
-    let full = Regex.Replace(person.Name, "^The ", "")
+/// Whoever is with the party and sleeps through its long rest heals too: somebody it escorts (waiting there too), a friend, a prisoner. Not a
+/// bystander, nor a foe who gave way or holds the party. Where the page ends, for "we go back to the inn and sleep" is
+/// rolled where they stood. Nobody who came in the night, and nobody hurt since waking. A page that sleeps and then walks on reads the same: there it
+/// heals a friend at the place they come to, and not one left at the camp. `before`: the world before the
+/// page; `rest`: the events of the dice; `answer`: those of the answer; `after`: the world after them.
+let sleepBeside (before: World) (rest: Event list) (answer: Event list) (after: World) : Event list =
+    if not (rest |> List.exists _.IsLongRestEnded) then
+        []
+    else
+        let along = Escorted.along after |> List.map _.Id
 
-    let names =
-        if
-            others
-            |> List.exists (fun other -> String.Equals(short other, short person, StringComparison.OrdinalIgnoreCase))
-        then
-            [ full ]
-        else
-            [ full; short person ]
+        let wasThere (person: Character) =
+            before.Characters.TryFind person.Id
+            |> Option.exists (fun was -> was.Location = person.Location || was.Location = before.PartyLocation)
 
-    let name = names |> List.map Regex.Escape |> String.concat "|" |> sprintf "(?:%s)"
+        let sinceWaking = (rest |> List.skipWhile (_.IsLongRestEnded >> not)) @ answer
 
-    Regex.IsMatch(
-        $"{quest.Title}. {quest.Goal}",
-        @"\b(?:(?:escort|accompany)\s+(?:the\s+)?"
-        + name
-        + @"\b(?!['’]s)|(?:bring|take|walk|guide|lead)\s+(?:the\s+)?"
-        + name
-        + @"\s+(?:(?:back|home|safely|safe|across|through)\b|to\b(?!\s+(?:justice|task|heel)\b)))",
-        RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
-    )
+        let isHurt (person: Character) =
+            sinceWaking
+            |> List.exists (function
+                | Damaged(who, _, _, _, _) -> who = person.Id
+                | _ -> false)
 
-/// Is the party at the place that a quest leads to?
-let private isAtItsEnd (world: World) (quest: Quest) =
-    let place = Regex.Escape(Regex.Replace(world.Locations[world.PartyLocation].Name, "^The ", ""))
-
-    Regex.IsMatch(
-        $"{quest.Title}. {quest.Goal}",
-        @"\b(?:to|into|reach|reaches)\s+(?:the\s+)?" + place + @"\b",
-        RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
-    )
-
-/// Those outside the party who travel with it (#483): somebody here whom an open quest gives it to bring, by name, until it
-/// is at the place that the quest leads to. A companion is of the party and moves as a member. Anybody else stays: words
-/// alone ("we will walk you to the ford") are no mark that code can trust, and a wrong one drags a stranger along.
-let takenAlong (world: World) : Character list =
-    let jobs =
-        world.Quests.Values
-        |> Seq.filter (fun quest -> quest.Status = Active && not (isAtItsEnd world quest))
+        after.Characters.Values
+        |> Seq.filter (fun person ->
+            person.Location = after.PartyLocation
+            // The dice healed these; whoever joins on this page they did not.
+            && not (List.contains person.Id before.Party)
+            && not (person.Tags.Contains "hidden")
+            && (List.contains person.Id after.Party
+                || person.Attitude = Friendly
+                || Dangers.isHeld person
+                || Escorted.isWaiting after person
+                || List.contains person.Id along)
+            && wasThere person
+            && not (isHurt person))
         |> Seq.toList
-
-    let here =
-        [ for person in world.Characters.Values do
-              if
-                  person.Location = world.PartyLocation
-                  && person.Kind = NonPlayer
-                  && person.Life = Alive
-                  && person.Attitude <> Hostile
-                  && not (List.contains person.Id world.Party)
-              then
-                  person ]
-
-    here
-    |> List.filter (fun person ->
-        let others = here |> List.filter (fun other -> other.Id <> person.Id)
-        jobs |> List.exists (isToBring person others))
-
-/// The party's move, with those who travel with it.
-let private moves (world: World) (place: LocationId) : Event list =
-    PartyMoved(place, world.Party)
-    :: [ for person in takenAlong world -> CharacterMoved(person.Id, place) ]
+        |> Rest.sleepBeside
 
 // ---------- What stops them ----------
 
@@ -680,7 +655,7 @@ let gotAway (world: World) (toward: LocationId) : Event list =
         |> Option.map (fun stop -> RoadStopped { stop with Goal = toward })
         |> Option.toList
     else
-        [ PartyMoved(toward, world.Party) ]
+        Escorted.moves [] world toward
 
 /// The foe who holds the party at a stop by the road, unless they have just got away from a fight there (`gotAway`).
 let holdsAtStop (pages: Page list) (world: World) : Character option =
@@ -715,6 +690,14 @@ let alone (pages: Page list) (world: World) (goal: LocationId) : Journey option 
 let isNear (pages: Page list) (world: World) (goal: LocationId) =
     journey (knownTo goal pages world) world goal
     |> Option.exists (fun found -> List.tryLast found.Path = Some goal && not (isJourney world found.Path))
+
+/// Has a way on the path there a difficulty of its own, as the stuck door that a try failed at has (#135)?
+let asksForRoll (pages: Page list) (world: World) (goal: LocationId) =
+    journey (knownTo goal pages world) world goal
+    |> Option.exists (fun found ->
+        steps world.PartyLocation found.Path
+        |> List.exists (fun (from, next) ->
+            world.Dcs |> List.exists (fun held -> held.Against = Obstacles.way from next)))
 
 let private enemyAtAnEnd (world: World) (from: LocationId, next: LocationId) =
     not (enemiesAt world from @ enemiesAt world next).IsEmpty
@@ -978,20 +961,6 @@ let private spot (known: Known) (world: World) (hit: Hit) : LocationId * Event l
           PlaceJudged(place, false)
           HubJudged(place, false) ]
 
-/// Where a thing of the story is now, in whatever hands or box.
-[<TailCall>]
-let rec private whereIs (world: World) (entity: EntityRef) =
-    match entity with
-    | Location place -> Some place
-    | Character who -> world.Characters.TryFind who |> Option.map _.Location
-    | Item id ->
-        match world.Items.TryFind id |> Option.map _.Holder with
-        | Some(InLocation place) -> Some place
-        | Some(HeldBy who) -> whereIs world (Character who)
-        | Some(InContainer container) -> whereIs world (Item container)
-        | None -> None
-    | Quest _ -> None
-
 /// Places that somebody on the road may speak of or drive to, each with the way there: not visited, at the end of a road
 /// (one with miles: not a room or a yard), over places the players know of. Not where the act's turning point happens:
 /// the party finds that by itself.
@@ -1004,7 +973,7 @@ let private unseen (known: Known) (world: World) =
             |> Option.map (fun beat ->
                 beat.Needs @ (beat.Routes |> List.choose _.Via) |> List.choose (fun key -> StoryArc.tryCast key arc)))
         |> Option.defaultValue []
-        |> List.choose (StoryArc.entityOf >> Option.bind (whereIs world))
+        |> List.choose (StoryArc.entityOf >> Option.bind (World.whereIs world))
 
     world.Locations.Keys
     |> Seq.filter (fun place ->
@@ -1017,7 +986,8 @@ let private unseen (known: Known) (world: World) =
 
 /// The whole path, with nothing on the way.
 let private arrive (rng: Rng) (world: World) (path: LocationId list) =
-    pass rng world (List.take (path.Length - 1) path) (march world path) @ moves world (List.last path)
+    pass rng world (List.take (path.Length - 1) path) (march world path)
+    @ Escorted.moves [] world (List.last path)
 
 /// A page's journey: its time, and the party where it ends, or stopped on the way at a roadside with what stopped them.
 let travel
@@ -1033,7 +1003,7 @@ let travel
         let from, next = hit.Road
         let place, made = spot known world hit
         let marched = pass rng world (journey.Path |> List.takeWhile ((<>) next)) hit.Marched
-        let there = Evolve.fold world (marched @ made @ moves world place)
+        let there = Evolve.fold world (marched @ made @ Escorted.moves [] world place)
         let waiting = Encounter.foesAt there place
         let enemies = enemiesAt there place
         let brought = if waiting.IsEmpty then threat rng difficulty there else []
@@ -1074,7 +1044,7 @@ let travel
             Some(
                 marched
                 @ made
-                @ moves world place
+                @ Escorted.moves [] world place
                 @ [ RoadStopped
                         { Place = place
                           From = from

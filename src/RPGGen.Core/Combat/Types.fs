@@ -35,6 +35,8 @@ type RoundOutcome =
         Taken: Map<CharacterId, TurnTaken>
         /// The foes a hero's won act told to give up (#398): they may make a morale save at the round's end.
         Demanded: CharacterId list
+        /// The foes that a hero killed with a melee blow, or with an act that code gave the hero, and the order that did it (#546).
+        Felled: (PlannedAction * CharacterId) list
     }
 
 /// One round page as played by code (#99): the fight started first on round 1, the defaults filled in, every turn

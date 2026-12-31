@@ -117,8 +117,17 @@ let private storyView (services: Services) (id: string) (story: Store.Story, mis
 
 let getStory (services: Services) (id: string) : HttpHandler =
     fun next ctx ->
+        // Asked before the story is read and after: a step may end, or a page be stored, between the two.
+        let isUnfinished () = Pictures.isUnfinished services.Pictures id
+        let before = isUnfinished ()
+
         match openedTold services.Stories id with
-        | Ok opened -> json (storyView services id opened) next ctx
+        | Ok opened ->
+            json
+                { storyView services id opened with
+                    Unfinished = before || isUnfinished () }
+                next
+                ctx
         | Error error -> problem 404 error next ctx
 
 /// "Bind this book" (Bound.fs): the whole story as one printable page, its pictures from /story-files.
@@ -964,6 +973,8 @@ let settings (args: string array) (configuration: IConfiguration) =
 
 [<EntryPoint>]
 let main args =
+    RPGGen.Core.Cues.keepPatterns ()
+
     // Traces, model-call metrics and logs to the Aspire Dashboard (scripts/dev.ps1; OTLP on 127.0.0.1:4317 unless
     // OTEL_EXPORTER_OTLP_ENDPOINT says otherwise). With no dashboard running they are dropped.
     let viewer = Telemetry.endpointFromEnvironment () |> Option.defaultValue (Uri "http://127.0.0.1:4317")
