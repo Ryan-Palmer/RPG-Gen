@@ -126,7 +126,7 @@ let takesOrSways (check: CheckKind) =
     | _ -> false
 
 /// A check that changes somebody's mind.
-let private sways (check: CheckKind) =
+let sways (check: CheckKind) =
     match check with
     | SkillCheck(Persuasion | Deception | Intimidation | Performance)
     | AbilityCheck Charisma -> true

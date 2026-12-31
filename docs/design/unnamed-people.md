@@ -26,14 +26,15 @@ Checked by `StrangersTests` (five of the first seven fail with the rule off) and
 - Typed prose, and a suggested move, may say "ask the second hooded man". The Interpreter reads the looks, but not that order, and must guess. Not measured.
 - "Tom Butcher" is shown by name: the last word is a trade.
 - Somebody of whom only the player's own brief told, and whom the first page did not name, is a stranger until a page names them.
+- The state sometimes makes a second Oryn at another place while the first is known. The second is shown by his look until a page names him there.
 - With three alike, "the second" becomes "the first" when the first one is named.
 - Somebody whom the plot made and no page has named is not on the people's page at all, as before.
 - The DM screen shows the true names. It is the DM's.
 
 ## 4. The other open points
 
-- **A plain no** to a deed or a reward gives way only when that person was talked round on the page (Persuasion, Deception, Intimidation, Performance or Charisma), or somebody whom the roll does not name. A won look does not, nor a merchant charmed beside the guard. No to a thing still gives way to any won roll, since a thing can be found or taken.
-- **Experience for a foe that calms down:** where a try to take or sway was lost, a won look on the same page earns nothing.
+- **A plain no** to a deed or a reward gives way only when that person was talked round on the page (Persuasion, Deception, Intimidation, Performance or Charisma), or somebody whom the roll does not name. A won look does not, nor a merchant charmed beside the guard. Nobody is asked at whom a roll is aimed, so on the page of the no it now nearly always stands. No to a thing still gives way to any won roll, since a thing can be found or taken.
+- **Experience for a foe that calms down:** where a roll to talk somebody round was lost, a won look on the same page earns nothing. The foes of a danger that code sends off are paid for as before.
 - **Somebody asleep:** nothing built. Whoever the state has as Unconscious already answers nobody, trades nothing and joins nobody. In the saved runs since 15 December nobody was tagged "asleep". Of the four tagged "unconscious", one was dead, two were able to act by the state, and one had the condition, woke from it and kept the tag. A rule on tags would have silenced that person for good.
 
 ## 5. A false name found out (design only)

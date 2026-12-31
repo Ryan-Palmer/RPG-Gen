@@ -532,25 +532,27 @@ let fixPrices
 
 // ---------- foes overcome without a fight ----------
 
-/// Did a member of the party win a roll: a check, a contest or a hit? Where a try to take or sway was lost, a won look is
-/// not what overcame a foe (#582): Bram's plea failed, and Mira saw something in the bushes.
+/// Did a member of the party win a roll: a check, a contest or a hit?
 let private succeeded (party: CharacterId list) (rolls: RollResult list) =
-    let lostTry =
-        rolls
-        |> List.exists (function
-            | Checked(actor, check, _, _, false) -> List.contains actor party && Denials.takesOrSways check
-            | Contested(actor, _, _, _, false) -> List.contains actor party
-            | _ -> false)
-
     rolls
-    |> List.filter (function
-        | Checked(_, (SkillCheck Perception | SkillCheck Investigation), _, _, _) -> not lostTry
-        | _ -> true)
     |> List.exists (function
         | Checked(actor, _, _, _, true)
         | Contested(actor, _, _, _, true)
         | Attacked(actor, _, _, _, _, true, _, _) -> List.contains actor party
         | _ -> false)
+
+/// The rolls that may have calmed a foe (#582): where a roll to talk them round was lost, a won look did not.
+let private mayCalm (party: CharacterId list) (rolls: RollResult list) =
+    let lostPlea =
+        rolls
+        |> List.exists (function
+            | Checked(actor, check, _, _, false) -> List.contains actor party && Denials.sways check
+            | _ -> false)
+
+    rolls
+    |> List.filter (function
+        | Checked(_, (SkillCheck Perception | SkillCheck Investigation), _, _, _) -> not lostPlea
+        | _ -> true)
 
 /// Foes overcome without a fight between `before` and `after` (#133): NPCs who were Hostile, up and with the party
 /// before, and after are Down or Dead, or no longer Hostile after a party member's success on the page (a check or
@@ -561,7 +563,7 @@ let overcome (before: World) (after: World) (rolls: RollResult list) =
     if before.Combat.IsSome || after.Combat.IsSome then
         []
     else
-        let succeeded = succeeded before.Party rolls
+        let succeeded = mayCalm before.Party rolls |> succeeded before.Party
 
         before.Characters.Values
         |> Seq.filter (fun foe ->
