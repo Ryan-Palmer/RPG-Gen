@@ -103,6 +103,23 @@ for name, last, pages in opened do
                     let faults = Invariants.check Evolve.empty sequel.World
                     say last $"next book after a {label} end" $"{carried}, faults {faults.Length}"
                 | Error _ -> say last $"next book after a {label} end" "REFUSED"
+        // The page that ended the act is torn out.
+        case "deed won, page torn out" (pages |> page None [ deed true ] [] |> fun after -> List.truncate (after.Length - 1) after)
+        // What the last page's writer is told, by what ended the act.
+        if last then
+            let told label (pages: Page list) =
+                let note = ArcPrompts.lastPageNote (Evolve.ofPages pages) pages
+                let has (words: string) = if note.Contains words then "yes" else "no"
+                say last $"last page after: {label}" ("came off " + has "It came off." + ", failed " + has "It failed" + ", never learned " + has "never learned")
+            told "deed won" (pages |> page None [ deed true ] [])
+            told "price" (pages |> page None [ deed false ] [] |> page None [ deed false ] [] |> page None [ deed false ] [])
+            match foe with
+            | Some foe ->
+                let fight how = pages |> page (Some 1) [] [ CharacterMoved(foe.Id, world.PartyLocation); FightBegan { Round = 1; Order = [ { Id = foe.Id; Side = FoeSide; Initiative = 12; Zone = None } ]; Timers = []; StartedOnPage = number; Fled = None; Edges = None }; FightEnded how; if how.IsSurrendered then CharacterMoved(foe.Id, away.Value) ] |> page None [] []
+                told "fight won" (fight FightEnd.Won)
+                told "fight lost, foe gone" (fight FightEnd.Surrendered)
+            | None -> ()
+            told "nothing left" (pages |> next None [ MomentFaced(act, number, Faced.NothingLeft); ActEnded(act, number) ])
         // As the log keeps it.
         let events = [ MomentFaced(act, 3, deed true); MomentFaced(act, 3, Faced.Fought(false, [ hero ])); MomentFaced(act, 3, Faced.Left); MomentFaced(act, 3, Faced.NothingLeft); MomentWeighed(moment.Beat, Some "x", 3) ]
         if Json.deserialize<Event list> (Json.serialize events) <> Ok events then say last "log" "NOT KEPT"
