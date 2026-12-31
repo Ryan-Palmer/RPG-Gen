@@ -172,6 +172,17 @@ let tests =
               Expect.isNone (asked [ CharacterMoved(CharacterId "bess", cliffFoot) ]) "gone"
           }
 
+          test "who waits for the party is said to wait (#582)" {
+              let bess = CharacterId "bess"
+
+              let story =
+                  withPages
+                      [ [ CharacterCreated(stranger "bess" "Bess" landing []) ]
+                        [ WaitSet(bess, Some landing); PartyMoved(cliffFoot, fixture.World.Party) ] ]
+
+              Expect.equal (people story |> named "Bess").Fate "waiting" "not parted"
+          }
+
           test "what happens after the party leaves someone stays unknown" {
               let bess = CharacterId "bess"
 

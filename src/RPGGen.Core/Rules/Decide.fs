@@ -410,6 +410,7 @@ let private comesInstead
                 [ not (
                       otherPerson
                       || heldFast
+                      || World.isAway world person
                       || not (reachable world person.Location toward)
                       || deniedHere (MoveCharacter(person.Id, spec.Place))
                   ),
@@ -752,6 +753,8 @@ let private decideMoveCharacter (ctx: Context) (world: World) (who, toward) : Ch
             require
                 [ character.Kind = NonPlayer, $"{character.Name} is in the party; the party moves together (MoveParty)"
                   alive character
+                  not (World.isAway world character),
+                  $"{character.Name} waits where the party told them to; leave them there"
                   not (inFight world character.Id), $"{character.Name} is in the fight; code moves combatants (#99)"
                   (shutOff world character.Location destination).IsNone,
                   shutOff world character.Location destination |> Option.defaultValue "" ]
@@ -797,7 +800,14 @@ let private wasWithinReach (start: World) (world: World) (item: Item) (Destinati
         let! taker = Denials.holderOf world Set.empty target
         let! stood = start.Characters.TryFind taker |> Option.map _.Location
         let! lay = start.Items.TryFind item.Id |> Option.bind (placeIn start)
-        return List.contains taker world.Party && lay = stood && placeIn world item = Some lay
+
+        // Between two of the party as the page began, though one of them stays behind (#582).
+        let isWithinParty =
+            List.contains taker start.Party
+            && World.keeperOf start start.Items[item.Id]
+               |> Option.exists (fun keeper -> List.contains keeper start.Party)
+
+        return lay = stood && (isWithinParty || List.contains taker world.Party && placeIn world item = Some lay)
     }
     |> Option.defaultValue false
 

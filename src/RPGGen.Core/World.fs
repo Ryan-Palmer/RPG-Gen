@@ -1346,6 +1346,9 @@ module World =
     /// The party without its animals: they earn no experience and have no say in what the party does.
     let heroes (world: World) = world.Party |> List.choose world.Characters.TryFind |> List.filter (isAnimal >> not)
 
+    /// A companion told to wait, whom the party has gone away from (#582): of the party still, but not with it.
+    let isAway (world: World) (person: Character) = person.Joined.IsSome && not (List.contains person.Id world.Party)
+
     /// Whether every hero is dead: the story is over (#126). Down is not dead (a stable one wakes, and
     /// healing reaches the dying). A world with no party is not over.
     let partyDead (world: World) = not world.Party.IsEmpty && heroes world |> List.forall (fun hero -> hero.Life = Dead)

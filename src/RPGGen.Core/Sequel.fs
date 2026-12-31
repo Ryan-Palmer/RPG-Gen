@@ -26,6 +26,7 @@ let private making (secrets: Set<EntityRef>) (world: World) : Event list =
           |> List.sortBy (fun character -> world.Party |> List.findIndex ((=) character.Id))
           |> List.map CharacterCreated
       yield! others |> List.map CharacterCreated
+      yield! world.Waiting |> Map.toList |> List.map (fun (who, place) -> WaitSet(who, Some place))
       yield! world.Items.Values |> Seq.map ItemCreated
       yield! world.Quests.Values |> Seq.map QuestStarted
       yield! world.Facts |> Map.toList |> List.map FactSet
@@ -306,6 +307,13 @@ let private carried (title: string) (pages: Page list) : World * Set<EntityRef> 
                 world.Party
                 |> List.filter (fun id -> World.tryCharacter id world |> Option.exists (fun who -> who.Life <> Dead))
             PartyLocation = world.PartyLocation
+            // A companion told to wait waits on (#582).
+            Waiting =
+                world.Waiting
+                |> Map.filter (fun id place ->
+                    kept.Contains(Character id)
+                    && kept.Contains(Location place)
+                    && World.tryCharacter id world |> Option.exists (World.isAway world))
             Facts =
                 world.Facts
                 |> Map.filter (fun key value -> written.Facts.TryFind key = Some value && tells $"{key} {value}")

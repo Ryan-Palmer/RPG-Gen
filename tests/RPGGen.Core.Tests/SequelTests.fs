@@ -6,7 +6,7 @@ open Expecto
 open RPGGen.Core
 open RPGGen.Core.Tests.Fixture
 
-let private blank: Page =
+let blank: Page =
     { Number = 0
       Input = ""
       Actions = []
@@ -51,7 +51,7 @@ let private arc: Arc =
       Truth = None }
 
 /// A closed book whose one turn page's events are `events`, its words `narration`; `made`: what its arc made after it.
-let private closedBook (events: Event list) (narration: string) (made: Event list) =
+let closedBook (events: Event list) (narration: string) (made: Event list) =
     [ { blank with
           Events = setupEvents
           Summary = "They came to the cliff." }
