@@ -86,3 +86,13 @@ Both runs are of the design with word lists. **The questions have not been playe
 **A fresh reader** of the first form found honest pages that it broke: a letter delivered for a goal with a second part came back, and a hand-over beside a spell that the hero does not know ended nothing. Both rules are the narrower ones above.
 
 **Left.** A lie that the Interpreter gives no roll still moves the thing if the question says HAND; the page now tells it. In the third pass the lie won its roll and the duke paid.
+
+**Another wording of the hand-over question, tried and out** (`spikes/false-ends/`: `goods.fsx`, `marks.md`, `result.txt`; one minute on the GPU). KEEP began with "they say that it is lost, gone or not here, even if they claim the whole reward all the same". Marks were set first; the 48 blind lines were run once and are spent.
+
+| Blind lines | Question as it is | New wording | Mark |
+|---|---|---|---|
+| KEEP read as a clear HAND | 3 of 28 | 2 of 28 | none: missed |
+| KEEP read as a clear KEEP | 11 of 28 | 13 of 28 | 22: missed |
+| HAND read as a clear KEEP | 0 of 20 | 0 of 20 | none: met |
+
+So about one in ten such lies still reads as a hand-over, and only the code above stands behind it. Hand-overs are read well: 19 of 20 clear, none wrong.

@@ -1,4 +1,4 @@
-// The hand-over question as it was and as it is, on lines with their answers. Clear means 0.9 in both orders.
+// The hand-over question as it was and as a new wording had it (out: result.txt, so both are the same now), on lines with their answers. Clear means 0.9 in both orders.
 //   bash I:/Repos/RPGGen/.run/gpu.sh false-ends dotnet fsi spikes/false-ends/goods.fsx spikes/false-ends/tune.json <old|new|both>
 #load "../refs.fsx"
 
