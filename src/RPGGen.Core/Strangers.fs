@@ -226,11 +226,11 @@ let private tellsTrade (words: Set<string>) (text: string) =
         text.Contains(word, StringComparison.Ordinal)
         && Regex.IsMatch(text, $@"\b(?:[Tt]he|[Aa]n?)\s+(?:[a-z-]+,?\s+){{0,2}}{Regex.Escape word}\b"))
 
-/// Somebody the party has met whose name no page has told since. `Since`: the first page that shows them. `Named`: a page
+/// Somebody whose name no page has told since the party met them. `Since`: the first page that shows them; None: no page has. `Named`: a page
 /// before it has the name: "Find Silas" stays as it is written, and nothing says that this is the man.
 type private Unknown =
     { Person: CharacterId
-      Since: int
+      Since: int option
       Named: bool }
 
 /// Whom a page brings, and whether the plan made them: the players see nothing of those until some word names them.
@@ -253,15 +253,16 @@ let private joined (pages: Page list) =
         | _ -> None)
     |> Set.ofSeq
 
-/// Whom an earlier book left without a name for the players: strangers from the first page on, met again or not.
-let private carried (pages: Page list) =
+/// Whom an earlier book left without a name for the players, each with whether they have read it: strangers from the first
+/// page on, met again or not.
+let private carried (pages: Page list) : Map<CharacterId, bool> =
     pages
     |> List.truncate 1
     |> List.collect _.Events
     |> List.collect (function
-        | StrangersCarried people -> people
+        | StrangersCarried(people, heard) -> people |> List.map (fun id -> id, List.contains id heard)
         | _ -> [])
-    |> Set.ofList
+    |> Map.ofList
 
 let private read (pages: Page list) : Unknown list =
     // Everybody else on the first page is the players' own, or an earlier book's, but for whom the plan made.
@@ -274,7 +275,7 @@ let private read (pages: Page list) : Unknown list =
         pages
         |> List.collect madeOn
         |> List.filter (fun (number, person, _) ->
-            (number > 0 || carried.Contains person.Id || plans.Contains(EntityRef.Character person.Id))
+            (number > 0 || carried.ContainsKey person.Id || plans.Contains(EntityRef.Character person.Id))
             && not (companions.Contains person.Id)
             && not (secretWords person).IsEmpty)
 
@@ -325,25 +326,28 @@ let private read (pages: Page list) : Unknown list =
                 && (List.last worlds).PartyLocation = place
                 && opens (PlayersView.ownWords >> Cues.outsideQuotes >> List.singleton) (page, worlds)
 
-            match shown |> List.tryFind (snd >> List.exists (isThere person.Id)) with
-            | _ when carried.Contains person.Id ->
-                if all |> List.exists isTold then
-                    None
-                else
-                    Some
-                        { Person = person.Id
-                          Since = 0
-                          Named = false }
-            | Some(first, worlds) when
-                not (all |> List.skipWhile (fun (page, _) -> page.Number < first.Number) |> List.exists isTold)
-                && not (all |> List.exists (isSeenBefore first (List.last worlds).PartyLocation))
-                && not (isPlayers ())
-                ->
+            let first = shown |> List.tryFind (snd >> List.exists (isThere person.Id))
+
+            let isToldSince () =
+                first
+                |> Option.exists (fun (first, _) ->
+                    all |> List.skipWhile (fun (page, _) -> page.Number < first.Number) |> List.exists isTold)
+
+            let isKnown =
+                isToldSince ()
+                || not (carried.ContainsKey person.Id)
+                   && (isPlayers ()
+                       || first
+                          |> Option.exists (fun (first, worlds) ->
+                              all |> List.exists (isSeenBefore first (List.last worlds).PartyLocation)))
+
+            if isKnown then
+                None
+            else
                 Some
                     { Person = person.Id
-                      Since = first.Number
-                      Named = all |> List.exists isTold }
-            | _ -> None)
+                      Since = first |> Option.map (fst >> _.Number)
+                      Named = carried.TryFind person.Id |> Option.defaultValue false || all |> List.exists isTold })
 
 /// What `read` made of a story, kept as long as that very list of its pages is (as `PlayersView.unrevealed` does).
 let private readings = ConditionalWeakTable<Page list, Unknown list>()
@@ -401,9 +405,12 @@ let private written (world: World) (called: Map<CharacterId, string>) (person: C
 
 /// The strangers after `pages`, in the world as it is then.
 let ofStory (pages: Page list) (world: World) : Strangers =
+    let carried = carried pages
+
     let strangers =
         unknown pages
-        |> List.filter (fun one -> not (List.contains one.Person world.Party))
+        |> List.filter (fun one ->
+            (one.Since.IsSome || carried.ContainsKey one.Person) && not (List.contains one.Person world.Party))
         |> List.choose (fun one -> world.Characters.TryFind one.Person |> Option.map (fun person -> one, person))
 
     let called = strangers |> List.map snd |> apart
@@ -415,7 +422,12 @@ let ofStory (pages: Page list) (world: World) : Strangers =
                   { Written = name
                     Called = called[person.Id]
                     Told = one.Named
-                    Since = one.Since } ] }
+                    Since = one.Since |> Option.defaultValue System.Int32.MaxValue } ] }
+
+/// Whose name the players do not know as the book ends, met or not, each with whether they have read it: the next book has
+/// them as strangers still.
+let unnamed (pages: Page list) : Map<CharacterId, bool> =
+    unknown pages |> List.map (fun one -> one.Person, one.Named) |> Map.ofList
 
 /// `ofStory` in the world that the pages leave, which is made only when there is a stranger.
 let ofPages (pages: Page list) : Strangers =

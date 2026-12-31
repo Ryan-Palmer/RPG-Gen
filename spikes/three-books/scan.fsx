@@ -79,7 +79,29 @@ let look (id: string) (pages: Page list) =
           for KeyValue(id, who) in first.Characters do
               if who.Kind = NonPlayer && second.Characters.ContainsKey id then
                   if second.Characters[id].Attitude <> who.Attitude then "book 2: a feeling"
+          let strangers = (Strangers.ofPages pages).Called
+          for KeyValue(id, _) in strangers do
+              if second.Characters.ContainsKey id && not (two.Secrets.Contains(Character id)) then
+                  if (Strangers.ofPages book).Called.ContainsKey id then "a stranger goes on as one" else "book 2: a stranger's name is told"
+          // The portraits and voices that book 2 has a copy of, and what book 3 has of those though book 2 drew none.
+          let portraits (pages: Page list) (setup: Event list) =
+              let looks = Portraits.looksOf pages
+              setup |> List.choose (function
+                  | CharacterCreated who -> Portraits.pathOf who.Id (looks.TryFind who.Id |> Option.defaultValue []) (Portraits.looks who) |> Option.map (fun path -> who.Id, path)
+                  | _ -> None) |> Map.ofList
+          let drawn = portraits pages two.Setup
+          for who in heroes second do if not (drawn.ContainsKey who.Id) then "book 2: a hero has no portrait to copy"
           let three = Sequel.ofBook "Book Two" (closed book)
+          match three with
+          | Ok three ->
+              let again = portraits book three.Setup
+              for KeyValue(id, _) in drawn do
+                  if three.World.Characters.ContainsKey id && again.TryFind id <> Some(Portraits.original id) then "book 3: a portrait is lost"
+              if not (Set.isSubset (Clips.carried pages two.Setup) (Clips.carried book three.Setup)) then "book 3: a voice is lost"
+              for KeyValue(id, _) in strangers do
+                  if three.World.Characters.ContainsKey id && not (three.Secrets.Contains(Character id)) && not (three.Unnamed.ContainsKey id) then "book 3: a stranger's name is told"
+              if List.length (List.distinct three.Tale) < List.length three.Tale then "3: a line of the tale twice"
+          | Error _ -> ()
           match three with
           | Error why -> $"no third book: {why}"
           | Ok three ->
