@@ -148,11 +148,12 @@ let private answerSteps (world: World) (view: View) (input: string) : Check list
       "falseRefusal", BonusActs.mendRefusal view.Seen.World input
       "lostTying", Prisoners.withLostTying view.Seen.World input ]
 
-/// The same checks on the orders call's actions (`Orders.toActions`), with `dropForTheFallen` (#116) after
-/// `dropUnasked`, the weapon check (#518) and the smites (#405) after the named-target check, and `settleTrivial` last.
+/// The same checks on the orders call's actions (`Orders.toActions`), with `dropForTheFallen` (#116) and the
+/// right target after `dropUnasked`, the weapon check (#518) and the smites (#405) after the named-target check, and `settleTrivial` last.
 let private orderSteps (world: World) (view: View) (input: string) : Check list =
     [ "dropUnasked", Mechanics.dropUnasked world input
       "dropForTheFallen", Mechanics.dropForTheFallen world input
+      "rightTarget", RightTarget.settle view.Seen.World [] input
       "refuseUnknown", Spellcasting.refuseUnknown world input
       "refuseBeyond", Jumps.refuseBeyond world input
       absentGuard, refuseAbsent view input
@@ -218,6 +219,8 @@ let interpret (engine: Engine) (world: World) (view: View) (input: string) ct =
             // Then the spells and features told by their look (#588): after it, so that no spell is made of getting ready.
             let! interpreted, powerCalls = askPowers engine view.Seen.World view.Slice input answer interpreted ct
             let castCalls = castCalls @ powerCalls
+            // A cast that these questions made may have picked the prisoner of two bandits.
+            let interpreted = RightTarget.settle view.Seen.World view.NextDoor input interpreted
             // The attack question (#180): whom and what with, from enums. The attack and target questions offer only
             // what the players can see (#247: the view's world, where what the arc made and no page named is tagged hidden,
             // as these questions skip).
@@ -396,6 +399,14 @@ let interpretOrders (engine: Engine) (world: World) (fight: Combat) (view: View)
                 // Then the spells and features told by their look (#588).
                 let! actions, powerCalls = askPowers engine view.Seen.World view.Slice input raw actions ct
                 let castCalls = castCalls @ powerCalls
+
+                // A cast that these questions made may have picked the prisoner, or one who gave up.
+                let! spared =
+                    RightTarget.settle view.Seen.World [] input actions
+                    |> inOrder (fun action -> askAtSpent engine view.Seen.World input action ct)
+
+                let actions = List.map fst spared
+                let castCalls = castCalls @ List.collect snd spared
 
                 // A contest that the words make a plain blow (#613), and a blow that they make with the body (#558).
                 let! actions, kickCalls = askKicks engine view.Seen.World input actions ct

@@ -540,10 +540,8 @@ let private rollerOf =
 
 /// Whose turn each roll belongs to: the roller's, except a saving throw, which is no turn of the saver's (Core's
 /// `checkPage`) but part of the turn it was forced in; None for initiative, which comes before the turns. A save against the ward
-/// of Sanctuary is the saver's own turn: their attack, or its loss, comes next.
-let private turnsOf (world: World) (rolls: RollResult list) =
-    let isWarding = world.Characters.Values |> Seq.exists (Active.isUnder "sanctuary")
-
+/// of Sanctuary is the saver's own turn: their attack, or its loss, comes next. `isWarding`: the spell was at work on this page.
+let private turnsOf (isWarding: bool) (rolls: RollResult list) =
     let isOwn index who =
         match rolls |> List.tryItem (index + 1) with
         | Some(Attacked(next, _, _, _, _, _, _, _) | Skipped(next, _)) -> isWarding && next = who
@@ -567,8 +565,9 @@ let private sideWord =
     | FoeSide -> "foe"
 
 /// A round page's rolls (`round` Some) carry the roller's side, whose turn it is and the round; `sideOf` says which
-/// side someone fights on. Elsewhere those stay None. `sure`: what somebody's spell struck with no roll (`sureHits`).
+/// side someone fights on. Elsewhere those stay None. `isWarding`: as in `turnsOf`. `sure`: what somebody's spell struck with no roll (`sureHits`).
 let private rollViewsIn
+    isWarding
     (world: World)
     (round: int option)
     (sideOf: CharacterId -> Side option)
@@ -616,7 +615,7 @@ let private rollViewsIn
                 Turn = turn |> Option.map Id.character
                 Round = round }
 
-    List.zip rolls (turnsOf world rolls)
+    List.zip rolls (turnsOf isWarding rolls)
     |> List.collect (fun (result, turn) ->
         match result with
         | Checked(who, check, dc, roll, success) ->
@@ -666,7 +665,7 @@ let private rollViewsIn
 
 /// One page's rolls for the dice badge, off a round page; actions that needed no roll are left out.
 let rollViews (world: World) (rolls: RollResult list) : RollView list =
-    rollViewsIn world None (fun _ -> None) (fun _ -> []) rolls
+    rollViewsIn false world None (fun _ -> None) (fun _ -> []) rolls
 
 /// Whom the caster's spells that never miss struck on this page, and for how much: such a spell has neither an attack nor a saving
 /// throw, so its damage stood nowhere in the dice (Magic Missile).
@@ -799,7 +798,7 @@ let pageDice (world: World) (before: World) (page: Page) : PageDice =
     match page.Round with
     | None ->
         { Number = page.Number
-          Rolls = rollViewsIn world None (fun _ -> None) (sureHits before page) (toldRolls before page)
+          Rolls = rollViewsIn false world None (fun _ -> None) (sureHits before page) (toldRolls before page)
           Round = None
           Order = None }
     | Some _ ->
@@ -826,8 +825,10 @@ let pageDice (world: World) (before: World) (page: Page) : PageDice =
                   Zone = combatant.Zone |> Option.filter (fun _ -> character.Life <> Dead) |> Option.map Zone.words
                   Defaulted = if List.contains combatant.Id defaulted then byCode page combatant.Id else None })
 
+        let isWarding = worlds |> List.exists (_.Characters.Values >> Seq.exists (Active.isUnder "sanctuary"))
+
         { Number = page.Number
-          Rolls = rollViewsIn world page.Round sideOf (sureHits before page) (toldRolls before page)
+          Rolls = rollViewsIn isWarding world page.Round sideOf (sureHits before page) (toldRolls before page)
           Round = page.Round
           Order = combat |> Option.map (fun combat -> combat.Order |> List.choose view) }
 

@@ -116,6 +116,11 @@ let private tied =
 let private noTying =
     Cues.wholeWords [ "wounds?|cuts?|bandag\\w*|boots?|horses?|pony|if|unless|not|never|before|until|pretends?" ]
 
+/// The tying is only spoken of: "threatens to tie him up", "asks Old Tam to tie him up".
+let private isOnlySaid =
+    Cues.wholeWords
+        [ @"(?:threat\w*|offers?|offering|asks?|asking|tells?|telling|orders?|begs?|wants?|refuses?|swears?|promises?|says?)\b.*\bto$" ]
+
 /// The tying that the plan lost (docs/design/right-target.md): the line has one hero tie up the only helpless person here, and
 /// no act does. The page would tell nothing of it, and the person would stay free.
 let withLostTying (world: World) (input: string) (actions: PlannedAction list) : PlannedAction list =
@@ -151,7 +156,14 @@ let withLostTying (world: World) (input: string) (actions: PlannedAction list) :
                 |> List.sortByDescending fst
                 |> List.tryHead
 
-            if found.Success && isThem && not (noTying.IsMatch sentence) then hero |> Option.map snd else None)
+            if
+                found.Success
+                && isThem
+                && not (noTying.IsMatch sentence || isOnlySaid.IsMatch(sentence[.. found.Index - 1].TrimEnd()))
+            then
+                hero |> Option.map snd
+            else
+                None)
 
     match world.Combat, helpless with
     | None, [ person ] when not isDone ->
