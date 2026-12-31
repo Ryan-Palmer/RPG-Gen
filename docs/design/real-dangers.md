@@ -201,3 +201,17 @@ The eight long stories: `event-469-bell` and `-compass` seeds 11 to 13, `event-4
 ## 12. The strength, measured
 
 `spikes/dangers-real/strength.fsx`, 60 fights a cell, no model. **The first mark was missed.** With the block that code picked, pairs of fighters lost more than half to a giant spider (55 to 86%), a giant octopus (31 to 71%), a dryad (33 to 81%) and, at level 1, a venomous snake (26 to 60%); four heroes of level 1 lost 41, 43 and 35% to the first three. Their XP hides that a held, charmed or poisoned hero does not strike back. They now weigh two and three times their XP, as the specter does.
+
+## 13. The questions, measured
+
+On the set of 120, one pass each. Runs `20261231-112920-menaces-1` and `20261231-113224-menaces-2` (a new wording of one answer of the second question: guards and those who silence witnesses had not been taken for attackers).
+
+| | Mark | First | Second |
+|---|---|---|---|
+| At a desk, with a block | 0 of 24 | 0 | 0 |
+| Creatures with a creature's block | 8 in 10 | 37 of 37 | 37 of 37 |
+| Fighters and magic, with a person's block | 8 in 10 | **12 of 19** | **12 of 19** |
+| Said to attack, of those who do | 8 in 10 | **15 of 20** | 20 of 20 |
+| Said to attack, of those who do not | 2 in 10 | 0 of 16 | 0 of 16 |
+
+The mark on fighters is missed and stays missed. The seven are a gondolier with a taste for relics, a scholar with a stolen spell, a thief, a scavenger: between a schemer and a fighter, and the two orders of the question do not agree. They stay commoners, as today. The wording is frozen here.

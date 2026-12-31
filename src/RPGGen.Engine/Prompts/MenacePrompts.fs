@@ -43,7 +43,8 @@ let private kindText (kind: Kind) =
 
 let private aimText (aim: Aim) =
     match aim with
-    | Aim.Attacks -> "attack them: it hunts, kills, or lets nobody past"
+    | Aim.Attacks ->
+        "attack them: it hunts or kills, keeps everybody out of a place by force, or silences whoever has seen too much"
     | Aim.IfCrossed -> "fight only if the heroes strike first, corner them, or take what is theirs"
     | Aim.Never -> "not fight at all"
 

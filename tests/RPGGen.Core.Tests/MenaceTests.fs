@@ -97,7 +97,11 @@ let tests =
                   (Some "ghoul")
                   "a specter of 200 weighs 400"
 
-              Expect.equal (first [ "giant-spider"; "wolf" ] (atLevel 2 planned)) (Some "wolf") "a spider holds them in its web"
+              Expect.equal
+                  (first [ "giant-spider"; "wolf" ] (atLevel 2 planned))
+                  (Some "wolf")
+                  "a spider holds them in its web"
+
               Expect.isNone (first [ "ogre" ] planned) "none is light enough"
           }
 
