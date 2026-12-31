@@ -311,7 +311,8 @@ let moraleWith
             boss
             |> Option.exists (fun id ->
                 standing before id
-                && after.Characters.TryFind id |> Option.exists (fun character -> character.Life <> Alive))
+                && (after.Characters.TryFind id |> Option.exists (fun character -> character.Life <> Alive)
+                    || Spare.isKnockedOut after id))
 
         // The fallen leader is not standing, so it never checks.
         allOn fight FoeSide

@@ -540,11 +540,23 @@ let overcome (before: World) (after: World) (rolls: RollResult list) =
         |> Seq.toList
 
 /// The XP for foes overcome without a fight (#133): their stat-block XP shared among the living party members, as for a
-/// won fight (`Xp.awardFightXp`).
+/// won fight (`Xp.awardFightXp`). Each is worth what they were as a foe, and one who joined the party on the page takes no
+/// share of it.
 let overcomeXp (before: World) (after: World) (rolls: RollResult list) =
     match overcome before after rolls with
     | [] -> []
-    | foes -> Xp.awardFightXp after foes
+    | foes ->
+        let asFoes =
+            foes
+            |> List.fold
+                (fun (characters: Map<_, _>) foe -> characters.Add(foe, before.Characters[foe]))
+                after.Characters
+
+        Xp.awardFightXp
+            { after with
+                Party = before.Party
+                Characters = asFoes }
+            foes
 
 /// The events of a danger's foes who give way as a page closes (`Dangers.yielded`), and their XP when a won roll made
 /// them, as if the Resolver had calmed them. None for a foe that they hid from, or that obeyed without a roll.

@@ -214,13 +214,32 @@ let private harmGuard (actor: Character) (intent: string) (ally: Character -> bo
     else
         Ok()
 
+let private mending =
+    Cues.wholeWords [ "(?:heal|mend|cur|tend|restor|sooth|eas|clos|sav|help|treat|stop)(?:e?s|e|ing)?" ]
+
+/// The words say that this hero burns this one with holy light: "Cass burns the guard", "Divine Spark to sear Nan". Not "the
+/// fever burns Nan" and not "on the hurt guard": in doubt it heals.
+let private isSearing (actor: Character) (target: Character) (intent: string) =
+    let nameOf (person: Character) =
+        System.Text.RegularExpressions.Regex.Escape person.Name :: List.ofSeq (Cues.namingWords person.Name)
+        |> String.concat "|"
+
+    let verbs = "burn|sear|scorch|smite|blast|strike|harm|hurt|attack"
+
+    (Cues.wholeWords
+        [ $@"(?:(?:{nameOf actor})\s+(?:{verbs})e?s|(?:spark|light|power)\s+to\s+(?:{verbs}))\s+(?:(?:the|an?|this|that)\s+)?(?:{nameOf target})(?!['’])" ])
+        .IsMatch
+        intent
+    && not (mending.IsMatch intent)
+
 /// A class feature used (#27, docs/design/class-features.md), shared by the party's turn and a round page's turns
 /// (Flurry of Blows in a fight goes through the round's zone rules instead: `Combat`). Code picks what the SRD leaves
 /// to the player: Lay on Hands heals what the target is missing as far as the pool goes, or ends Poisoned when the
-/// intent says poison and the target is Poisoned; Divine Spark harms a Hostile creature and heals anyone else. Then
+/// intent says poison and the target is Poisoned; Divine Spark harms a Hostile creature, or one whom the words say that the hero burns, and heals anyone else. Then
 /// `UseFeature.useFeature` checks the feature, the uses and the target, spends the use and rolls. Error is the refusal
 /// reason; a refused use draws no dice and changes nothing.
-/// The words decide whether Lay on Hands ends Poisoned or heals (poison or venom).
+/// The words decide whether Lay on Hands ends Poisoned or heals (poison or venom), and whether a Divine Spark burns somebody
+/// who is not hostile (`isSearing`).
 let useFeature
     (rng: Rng)
     (world: World)
@@ -275,7 +294,9 @@ let useFeature
                     let harm =
                         found
                         |> Option.exists (fun aimed ->
-                            aimed.Kind = NonPlayer && aimed.Attitude = Hostile && not (ally aimed))
+                            aimed.Kind = NonPlayer
+                            && not (ally aimed)
+                            && (aimed.Attitude = Hostile || isSearing actor aimed intent))
 
                     return! run (UseFeature.FeatureUse.DivineSpark(id, harm)) (if harm then [ id ] else [])
                 | "divine-spark", None, _ -> return! Error "nobody is named for the spark"
@@ -504,6 +525,12 @@ let private swing rng world (actor: Character) (order: PlannedAction) (spell: Sp
         return rolls, events @ landed
     }
 
+/// Whom this cast lands on (`SpellAim.aim`). An unknown spell keeps its targets: `CastSpell.cast` refuses it.
+let private aimOf (world: World) (actor: Character) (order: PlannedAction) ally (spell: SpellId) targets =
+    match Spells.tryFind (Id.spell spell) with
+    | Some found -> SpellAim.aim world actor ally order.Intent found targets
+    | None -> Ok targets
+
 /// A cast (#119), shared by the party's turn and a round page's turns. A spell aimed against its targets
 /// (`harmfulCast`) has an attack's guards: never on a companion (`ally`), and someone not hostile must be named, since
 /// the id enum forces some target even when the words name nobody here. A harmful spell with no target is aimed at a
@@ -523,13 +550,16 @@ let castSpell
     (spell: SpellId)
     (targets: CharacterId list)
     =
+    let aimed = aimOf world actor order ally spell targets
+    let targets = aimed |> Result.defaultValue targets
     let found = targets |> List.choose world.Characters.TryFind
     let harmful = (harmfulCast (Cast(spell, targets))).IsSome
 
     let guarded =
-        if not harmful then
-            Ok()
-        else
+        match aimed with
+        | Error reason -> Error reason
+        | Ok _ when not harmful -> Ok()
+        | Ok _ ->
             match found |> List.tryFind ally with
             | Some companion -> Error $"{actor.Name} will not turn a spell on {companion.Name}, a companion"
             | None ->
@@ -726,8 +756,12 @@ let private act
         match castSpell Set.empty rng world actor action companion spell targets with
         | Error reason -> refuse outcome actor.Id reason
         | Ok(rolls, events) ->
-            // The targets of a harmful cast count as attacked: a Damage op for them is refused (Decide).
-            let harmed = harmfulCast action.Kind |> Option.defaultValue [] |> Set.ofList
+            // The targets of a harmful cast count as attacked: a Damage op for them is refused (Decide), and a fight starts.
+            let harmed =
+                if Spells.tryFind (Id.spell spell) |> Option.exists SpellAim.angers then
+                    aimOf world actor action companion spell targets |> Result.defaultValue [] |> Set.ofList
+                else
+                    Set.empty
 
             { outcome with
                 World = Evolve.fold outcome.World events
@@ -1214,8 +1248,27 @@ let shapeMoves (world: World) (ops: Op list) =
 
     let isCompanion (who: CharacterId) = world.Characters.TryFind who |> Option.exists _.Joined.IsSome
 
+    // "Here", before the party goes on, is the place that it leaves: a held op is judged only after the whole answer.
+    let named (index: int) (op: Op) =
+        let goesOn (op: Op) =
+            match op with
+            | MoveParty _ -> true
+            | MoveCharacter(who, _) -> isMember who && not (isCompanion who)
+            | CreateLocation location -> location.PartyEntersNow
+            | _ -> false
+
+        let isHere (text: string) = text.Trim().ToLowerInvariant() = "here"
+
+        match op, List.splitAt index ops with
+        | MoveCharacter(who, Place text), (before, later) when
+            isCompanion who && isHere text && not (List.exists goesOn before) && List.exists goesOn later
+            ->
+            MoveCharacter(who, Place(Id.location world.PartyLocation))
+        | _ -> op
+
     let held, ops =
         ops
+        |> List.mapi named
         |> List.partition (function
             | MoveCharacter(who, _)
             | SetAttitude(who, _) -> isCompanion who

@@ -249,6 +249,8 @@ export class Quill {
         this.checking = true;
         const reason = await api.checkCommand(id, typed).catch((error) => error.message);
         this.checking = false;
+        if (this.hooks.storyId() !== id)
+            return this.say(unsentNote); // meant for the story left meanwhile
         if (reason) {
             this.say(reason);
             this.input.focus();

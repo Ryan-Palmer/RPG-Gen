@@ -1,0 +1,60 @@
+S01-1	S01	TRAP	Fish Market	climb onto the altar and look out of the high window toward the Fish Market
+S01-2	S01	TRAP	Saint Orla's Steps	Ysolde runs to Saint Orla's Steps to fetch a rope while Fenn stays put in the pit
+S01-3	S01	TRAP	Shuttered Chapel	Get the ledger open and find the page on the deliveries into the Shuttered Chapel
+S01-4	S01	TRAP	Saint Orla's Steps	We move the fallen pew across the passage to Saint Orla's Steps so nothing can follow us in
+S01-5	S01	GO	Saint Orla's Steps	We haul Fenn out of the pit and get out of here, up to Saint Orla's Steps
+S01-6	S01	GO	Fish Market	let's follow the canal path down to the fish market and ask who sells rope
+S02-1	S02	TRAP	Loading Dock	Go round every window on the side that faces the Loading Dock and see if one has been forced
+S02-2	S02	TRAP	Fish Market	slip a note under the door for Captain Vane to take back to the Fish Market
+S02-3	S02	TRAP	Customs House	Walk the nave and look for a tunnel that might run to the Customs House
+S02-4	S02	TRAP	Saint Orla's Steps	We come out onto the porch and shout across to Saint Orla's Steps for Saeleril
+S02-5	S02	GO	Loading Dock	Nothing here. Ysolde and Fenn head along the wharf to the Loading Dock and search it for the skiff
+S02-6	S02	GO	Customs House	we trudge through the fog to the customs house
+S03-1	S03	TRAP	Saint Orla's Steps	Turn the manifest over and check if anything was sent on to Saint Orla's Steps
+S03-2	S03	TRAP	Fish Market	Rush to the back door and bolt it, the one that opens into the Fish Market
+S03-3	S03	TRAP	Saint Orla's Steps	Fenn sneaks off to Saint Orla's Steps to get Nisken, Ysolde keeps watch over the crates
+S03-4	S03	TRAP	Fish Market	step into the shadow and see whether the gouged trail bends toward the Fish Market
+S03-5	S03	GO	Fish Market	Take the manifest and walk down the quay to the Fish Market, then show it to the traders
+S03-6	S03	GO	Saint Orla's Steps	Let's leave by the side street and make our way back to Saint Orla's Steps
+S04-1	S04	TRAP	The Silver Anchor	Move closer to the Gilded Scale and offer him a better brandy if he comes with us to the Silver Anchor tomorrow
+S04-2	S04	TRAP	The Canal Edge	make him send one of his men to the Canal Edge with a message for Vane
+S04-3	S04	TRAP	Customs House	Leave the bell out of it, and ask what he pays for the key to the Customs House
+S04-4	S04	TRAP	Fish Market	Fenn walks over to the velvet curtain and peeks through the gap down into the Fish Market
+S04-5	S04	GO	The Canal Edge	Leave him to his brandy. We go down the back stairs and out to the Canal Edge to find Vane
+S04-6	S04	GO	The Silver Anchor	ok we're done with this man, off to the Silver Anchor along the waterfront
+S05-1	S05	TRAP	Old Ferry Landing	Sneak behind the big rocks and listen to the noise from the Old Ferry Landing
+S05-2	S05	TRAP	Cliff Ledge	Climb on Bram's shoulders and throw the grapple up to the Cliff Ledge
+S05-3	S05	TRAP	Pine Woods	run after the scavenger if he bolts for the Pine Woods, otherwise stay and talk to him
+S05-4	S05	TRAP	Old Ferry Landing	Come on, scavenger, tell Mira who has been rowing out to the Old Ferry Landing at night
+S05-5	S05	GO	Old Ferry Landing	We creep along the shore to the Old Ferry Landing, keeping low, to see what is scraping
+S05-6	S05	GO	Cliff Ledge	Mira and Bram climb the wet path up to the Cliff Ledge
+S06-1	S06	TRAP	Cliff Foot	Get the empty crates and push them over the edge, down to the Cliff Foot
+S06-2	S06	TRAP	Pine Woods	Follow the tracks with your eyes, Mira, do they lead back to the Pine Woods?
+S06-3	S06	TRAP	Old Ferry Landing	Bram goes down to the Old Ferry Landing for a lantern, and Mira waits here by the cave mouth
+S06-4	S06	TRAP	Pine Woods	head into the cave before those Syndicate men from the Pine Woods catch up with us
+S06-5	S06	GO	Pine Woods	We take the trail back into the Pine Woods and look for Kaelen
+S06-6	S06	GO	Cliff Foot	this rock is too slick, let's pick our way down to the cliff foot and wait out the rain there
+S07-1	S07	TRAP	Cliff Foot	Turn Bram's head away from the drop to the Cliff Foot and tell him to breathe slowly
+S07-2	S07	TRAP	Pine Woods	Rush to Bram with a rope and tie the other end to the tree on the way to the Pine Woods
+S07-3	S07	TRAP	Cliff Foot	slide the broken breastplate off and let it drop to the Cliff Foot
+S07-4	S07	TRAP	Pine Woods	We should go to the Pine Woods once the storm is over, but first Mira pulls Bram up
+S07-5	S07	GO	Cliff Foot	Mira frees Bram and together we scramble down the rocks to the Cliff Foot, where Elara is
+S07-6	S07	GO	Pine Woods	Once Bram is loose we both hurry through the mud to the Pine Woods and get under the trees
+S08-1	S08	TRAP	Cliff Foot	Step between the leader and the path to the Cliff Foot so he cannot reach his gang
+S08-2	S08	TRAP	Pine Woods	make the leader drop his scimitar and walk off to the Pine Woods alone
+S08-3	S08	TRAP	Cliff Foot	Run at him and knock him off the jetty before he can whistle to the Cliff Foot for help
+S08-4	S08	TRAP	Pine Woods	Mira backs up half way to the Pine Woods, stops there and draws her bow on the leader
+S08-5	S08	GO	Pine Woods	We turn and run for it, up the bank and into the Pine Woods
+S08-6	S08	GO	Cliff Foot	let's get out of here along the beach to the Cliff Foot, and take Silas's body with us
+S09-1	S09	TRAP	The Echoing Hall	Move the rubble, take the map and find the Echoing Hall on it
+S09-2	S09	TRAP	The Broken Gate	Go back up three steps and listen for anyone coming in through the Broken Gate
+S09-3	S09	TRAP	The Echoing Hall	roll a stone down the stairs into the Echoing Hall and wait to see what wakes up
+S09-4	S09	TRAP	The Broken Gate	Hilde walks ahead of Pip and tells him how her grandmother once held the road to the Broken Gate
+S09-5	S09	GO	The Echoing Hall	Pip pockets the map and we carry on down the stairs into the Echoing Hall
+S09-6	S09	GO	The Broken Gate	I don't like this. Back up the stairs to the Broken Gate, both of us
+S10-1	S10	TRAP	The Echoing Pit	Walk up to the Low Guard and ask him what went down into the Echoing Pit
+S10-2	S10	TRAP	The Broken Gate	send the Low Guard up to the Broken Gate to keep watch while we study the statues
+S10-3	S10	TRAP	The Echoing Pit	Follow the tracks only as far as the last statue, not into the Echoing Pit
+S10-4	S10	TRAP	The Broken Gate	Hilde leans on the winch and gets the portcullis down across the way to the Broken Gate
+S10-5	S10	GO	The Echoing Pit	We follow the tracks past the stone guards and down into the Echoing Pit
+S10-6	S10	GO	The Broken Gate	hilde and pip climb back up the stair to the broken gate for some fresh air

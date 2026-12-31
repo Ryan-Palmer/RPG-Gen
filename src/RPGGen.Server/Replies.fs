@@ -38,14 +38,23 @@ let textOf (ctx: HttpContext) =
     }
 
 /// The story `id` with its opening page written. One without (its opening failed) cannot be shown or played.
-let opened (stories: Store.StoriesRoot) (id: string) =
-    Store.load stories id
+let openedTold (stories: Store.StoriesRoot) (id: string) =
+    Store.loadTold (Log.write "Store") stories id
     |> Result.mapError (Failures.ofError "a story was not opened")
-    |> Result.bind (fun story ->
+    |> Result.bind (fun (story, missing) ->
         if story.Pages.IsEmpty then
             Error $"story '{id}' has no opening page (its opening failed)"
         else
-            Ok story)
+            Ok(story, missing))
+
+let opened (stories: Store.StoriesRoot) (id: string) = openedTold stories id |> Result.map fst
+
+/// The opening page is lost (#599), and with it the heroes and their world.
+let tellNoOpening =
+    "the opening page of this story was damaged, and the heroes and their world went with it: it can be read, but not played on."
+
+/// Whether the story lost its opening page.
+let lostOpening (story: Store.Story) = story.Pages |> List.tryHead |> Option.exists Store.isLost
 
 /// Run `handler` only for an id with the shape Store gives (Store.isStoryId). Anything else is a 404 before a
 /// scribe is started or a path is built from it.

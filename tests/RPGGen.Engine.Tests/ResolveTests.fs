@@ -237,6 +237,17 @@ let tests =
               Expect.equal (timings None).["resampled"] 2.0 "a salvaged call was resampled too"
           }
 
+          test "a hurt friend sleeps through the party's long rest and wakes healed" {
+              let tam = CharacterId "old-tam"
+              let whole = (withTam false).Characters[tam]
+              let hurt = { whole.Hp with Current = 1 }
+              let before = Evolve.fold (withTam false) [ Damaged(tam, 1, Cold, "the sea", hurt) ]
+              let slept = attemptWith [ LongRestEnded before.Clock ] [] (context ()) before true (answer [])
+              Expect.equal slept.World.Characters[tam].Hp.Current whole.Hp.Max "healed"
+              Expect.exists slept.Events _.IsHealed "and in the page's events"
+              Expect.equal (attempt (context ()) before false (answer [])).World.Characters[tam].Hp hurt "no night"
+          }
+
           test
               "a Damage op beside the same character's Fall is dropped: neither requested nor rejected, counted as falldropped" {
               let mira = CharacterId "mira"

@@ -2,6 +2,8 @@
 /// that is paid whole. Every other end is the quest question's.
 module RPGGen.Core.QuestPaid
 
+open System.Text.RegularExpressions
+
 let private inParty (world: World) who = List.contains who world.Party
 
 let names (quest: Quest) (person: Character) = Cues.namesSomeone person.Name (Id.character person.Id) quest.Goal
@@ -10,14 +12,14 @@ let names (quest: Quest) (person: Character) = Cues.namesSomeone person.Name (Id
 let private things (world: World) = world.Items.Values |> Seq.filter (fun item -> not (item.Tags.Contains "destroyed"))
 
 /// The things that the goal means: every word of the thing's name stands in it (a wolf's pelt is not "the wolf"), but for the "s" of whose
-/// it is: "Bring Marta the silver locket" means Marta's Silver Locket, and "the lantern" is not Bram's Lantern. The goal names no other
+/// it is and the article: "Bring Marta the silver locket" means Marta's Silver Locket, and "the lantern" is not Bram's Lantern. The goal names no other
 /// thing more fully (the stolen Brass Lantern, not Bram's own Lantern).
 let named (world: World) (quest: Quest) : Item list =
     let goal = Cues.words quest.Goal
 
     let named =
         things world
-        |> Seq.map (fun item -> item, Cues.words item.Name |> Set.remove "s")
+        |> Seq.map (fun item -> item, Cues.words item.Name |> Names.withoutArticles |> Set.ofSeq |> Set.remove "s")
         |> Seq.filter (fun (_, own) -> not own.IsEmpty && Set.isSubset own goal)
         |> Seq.toList
 
@@ -59,3 +61,51 @@ let private isPaid (world: World) (quest: Quest) (ops: Op list) =
 /// pay: then the quest question is asked.
 let isDone (world: World) (ops: Op list) (quest: Quest) =
     not (World.isJob world quest.Id) && isPaid world quest ops && (named world quest).IsEmpty
+
+/// The goal asks for this thing: it means it, or names it in words that mean no other thing (a silver locket is no silver candlestick).
+let private wants (world: World) (item: Item) (quest: Quest) =
+    let meant = named world quest
+
+    let rest =
+        meant
+        |> Seq.collect (fun other -> Cues.words other.Name)
+        |> Seq.fold
+            (fun (goal: string) word -> Regex.Replace(goal, $@"\b{word}\b", " ", RegexOptions.IgnoreCase))
+            quest.Goal
+
+    meant |> List.exists (fun other -> other.Id = item.Id) || Cues.namesThing rest item
+
+/// The goal has something brought to them: "Bring Marta the locket", "Find the locket for Marta". Not "the locket that Rook stole", nor
+/// "Marta's sister".
+let private isBroughtTo (person: Character) (quest: Quest) =
+    let names = Cues.namingWords person.Name |> List.map Regex.Escape |> String.concat "|"
+
+    let who = $@"(?:\w+\s+)?(?:{names})\b(?!['’]s)"
+    let gives = "bring|give|return|take|deliver|carry|hand|send"
+
+    names <> ""
+    && Regex.IsMatch(
+        quest.Goal,
+        $@"\b(?:{gives})\s+(?:back\s+)?{who}|\b(?:{gives}|find|recover|fetch|get|win|steal)\b[^.;!?]*?\b(?:to|for)\s+{who}",
+        RegexOptions.IgnoreCase
+    )
+
+let private wanting (world: World) (item: Item) =
+    world.Quests.Values |> Seq.filter (fun quest -> quest.Status = Active && wants world item quest)
+
+/// An open quest has this very person get the thing.
+let isFor (world: World) (taker: CharacterId) (item: Item) =
+    wanting world item |> Seq.exists (isBroughtTo world.Characters[taker])
+
+/// Handing this thing to them is a delivery that an open quest asks for, not a sale. A shopkeeper buys it only when the goal has it
+/// brought to somebody else and does not name them: they may be the one who asked.
+let isAwaited (world: World) (taker: CharacterId) (item: Item) =
+    wanting world item
+    |> Seq.exists (fun quest ->
+        let isForOther =
+            not (names quest world.Characters[taker])
+            && world.Characters.Values
+               |> Seq.exists (fun person ->
+                   person.Id <> taker && not (inParty world person.Id) && isBroughtTo person quest)
+
+        not (world.Shops.ContainsKey taker && isForOther))

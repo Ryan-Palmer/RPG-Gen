@@ -24,8 +24,7 @@ let private giver (start: World) (world: World) (suspects: CharacterId list) (op
     | CreateItem spec when toParty world spec.Destination ->
         suspects
         |> List.tryFind (fun who ->
-            World.itemsHeldBy who start
-            |> List.exists (fun item -> Slug.ofName item.Name = Slug.ofName spec.Name))
+            World.itemsHeldBy who start |> List.exists (fun item -> Names.isSameThing item.Name spec.Name))
     | _ -> None
 
 /// The op hands over what `who` owes the party: the thing promised, or treasure worth no more than the coin promised.

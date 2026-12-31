@@ -119,8 +119,6 @@ let private changes
 /// something in it). `start`: the world before the ops; `beat`: the answer's own words; `refused`: the ops of it that
 /// the rules did not take.
 let settle (start: World) (beat: string) (ops: Op list) (refused: Op list) (events: Event list) : Event list =
-    let slug = Slug.ofName
-
     // One for one: of a person written twice, one stood.
     let ops =
         (ops, refused)
@@ -138,7 +136,7 @@ let settle (start: World) (beat: string) (ops: Op list) (refused: Op list) (even
     let carried =
         ops
         |> List.collect (function
-            | CreateCharacter spec -> spec.Carrying |> List.map slug
+            | CreateCharacter spec -> spec.Carrying |> List.map Names.thingKey
             | _ -> [])
         |> Set.ofList
 
@@ -146,7 +144,7 @@ let settle (start: World) (beat: string) (ops: Op list) (refused: Op list) (even
         events
         |> List.indexed
         |> List.choose (function
-            | index, ItemCreated item when carried.Contains(slug item.Name) -> Some(index, item)
+            | index, ItemCreated item when carried.Contains(Names.thingKey item.Name) -> Some(index, item)
             | _ -> None)
 
     let specOf (item: Item) =
@@ -165,7 +163,7 @@ let settle (start: World) (beat: string) (ops: Op list) (refused: Op list) (even
 
     let changed =
         items
-        |> List.groupBy (snd >> _.Name >> slug)
+        |> List.groupBy (snd >> _.Name >> Names.thingKey)
         |> List.collect (fun (_, group) ->
             let made =
                 group

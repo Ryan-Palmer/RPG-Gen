@@ -11,16 +11,23 @@ open RPGGen.Core
 open RPGGen.Engine
 open RPGGen.Eval
 
-/// A model whose first word is always `word`.
-type internal Says(word: string) =
+/// A model whose first word is each of `words` in turn, the last one from then on.
+type internal SaysInTurn(words: string list) =
     inherit HttpMessageHandler()
+    let turn = ref 0
 
     override _.SendAsync(_, _) =
+        let word = words[min (words.Length - 1) (Threading.Interlocked.Increment turn - 1)]
+
         let body =
             """{"choices":[{"logprobs":{"content":[{"token":"WORD","top_logprobs":[{"token":"WORD","logprob":-0.01}]}]}}]}"""
                 .Replace("WORD", word)
 
         Threading.Tasks.Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK, Content = new StringContent(body)))
+
+/// A model whose first word is always `word`.
+type internal Says(word: string) =
+    inherit SaysInTurn([ word ])
 
 let private fenn = CharacterId "fenn"
 let private ilse = CharacterId "chandler-ilse"

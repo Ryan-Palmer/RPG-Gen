@@ -95,6 +95,8 @@ let tests =
           test "a new thing of its name made in its place is refused; anything else made is not" {
               let copy = gear "Lamp" "mira"
               Expect.equal (refused told [ copy ]) [ copy ] "a second lamp"
+              let withThe = gear "The Lamp" "mira"
+              Expect.equal (refused told [ withThe ]) [ withThe ] "with an article"
               Expect.isEmpty (refused told [ gear "Shell" "mira"; ChangeGold(mira, 1) ]) "other finds"
           }
 
