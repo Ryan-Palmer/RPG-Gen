@@ -181,6 +181,13 @@ let check (before: World) (world: World) : string list =
       for character in world.Characters.Values do
           if (character.Kind = PlayerCharacter) <> List.contains character.Id world.Party then
               $"{character.Name} is a {character.Kind}, but the party says otherwise"
+          // Without the party they wait for it, or nobody would ever find them again (#582).
+          if
+              character.Life <> Dead
+              && World.isAway world character
+              && not (world.Waiting.ContainsKey character.Id)
+          then
+              $"{character.Name} is a companion, and neither with the party nor waiting for it"
           // A member of the party has a class, or is an animal with its stat block (#319).
           if character.Kind = PlayerCharacter && character.Class.IsSome = World.isAnimal character then
               $"{character.Name} is in the party as neither a hero nor an animal"

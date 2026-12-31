@@ -377,7 +377,9 @@ module StoryArc =
         | _ -> []
 
     /// A foe does not walk in on the party: what such a one may do is the encounter budget's and the dangers' to say.
-    let private mayComeIn (person: Character) = World.canWalk person && person.Attitude <> Hostile
+    /// Nor does a companion who was told to wait there (#582).
+    let private mayComeIn (person: Character) =
+        World.canWalk person && person.Attitude <> Hostile && person.Joined.IsNone
 
     /// Those of them who come in to the party with the event (#560).
     let comesIn (world: World) (arc: Arc) (beat: Beat) : Character list =
@@ -686,7 +688,8 @@ module StoryArc =
         | CastPerson
         | CastCreature ->
             world.Characters.Values
-            |> Seq.tryFind (fun character -> character.Kind = NonPlayer && isSameEntity character.Name name)
+            |> Seq.tryFind (fun character ->
+                character.Kind = NonPlayer && not (World.isAway world character) && isSameEntity character.Name name)
             |> Option.map (fun character -> Character character.Id)
         | CastPlace ->
             world.Locations.Values
@@ -698,8 +701,10 @@ module StoryArc =
             |> Option.map (fun item -> Item item.Id)
 
     let private partyMember (world: World) (name: string) =
-        world.Party
-        |> List.exists (fun id -> World.tryCharacter id world |> Option.exists (fun pc -> sameName pc.Name name))
+        // A companion who waits somewhere is of the party still (#582).
+        world.Characters.Values
+        |> Seq.exists (fun person ->
+            (List.contains person.Id world.Party || World.isAway world person) && sameName person.Name name)
 
     /// The highest number among `keys` that are `prefix` and a number ("k3", "a2"); 0 when none is.
     let private highest (prefix: string) (keys: string list) =
@@ -2287,7 +2292,7 @@ module StoryArc =
         | None ->
             let entity =
                 match World.tryCharacter (CharacterId reference) world with
-                | Some character when character.Kind = NonPlayer ->
+                | Some character when character.Kind = NonPlayer && not (World.isAway world character) ->
                     Some(Character character.Id, character.Name, character.Concept, CastPerson)
                 | _ ->
                     match World.tryLocation (LocationId reference) world with

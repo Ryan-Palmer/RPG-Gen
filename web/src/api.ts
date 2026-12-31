@@ -328,7 +328,7 @@ export interface PersonView {
   Attitude: "hostile" | "indifferent" | "friendly";
   Befriended: boolean;
   Life: "alive" | "down" | "dead";
-  Fate: "slain" | "dead" | "fallen" | "fled" | "here" | "parted";
+  Fate: "slain" | "dead" | "fallen" | "fled" | "here" | "waiting" | "parted";
   FatePage?: number;
   Met: number;
   MetAt: string;

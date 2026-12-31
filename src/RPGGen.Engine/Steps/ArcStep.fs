@@ -1004,7 +1004,7 @@ let private openingArrivals (world: World) (arc: Arc) : Event list =
         match entity with
         | Character id ->
             [ match World.tryCharacter id world with
-              | Some who when who.Life = Alive ->
+              | Some who when who.Life = Alive && not (World.isAway world who) ->
                   if who.Location <> world.PartyLocation then
                       CharacterMoved(id, world.PartyLocation)
 
@@ -1518,6 +1518,7 @@ let reviseIds (world: World) (cause: Revision) : Schema.ReviseIds option =
                   |> Seq.filter (fun character ->
                       character.Kind = NonPlayer
                       && character.Life <> Dead
+                      && not (World.isAway world character)
                       && not (castEntities.Contains(Character character.Id)))
                   |> Seq.map (fun character -> Id.character character.Id)
               yield!

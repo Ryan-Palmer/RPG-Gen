@@ -1,0 +1,36 @@
+{
+  "about": "Talk beside an act in a round (docs/design/shout-and-strike.md), in the shape of sheet.json. both, talk and demand by a blind author, 31 Dec 2026, before any run and any code; demand-blow by the session, for the exception.",
+  "parts": {
+    "both": [
+      {"id":"shout-b1","scene":"stair-fight","lines":["\"For my grandmother's beard!\" Hilde roars, and brings her warhammer down on Cob."],"facts":["attack hilde cob"],"turnsOn":"both","source":"SRD Your Turn: brief talk is free"},
+      {"id":"shout-b2","scene":"stair-fight","lines":["pip shoots reed with her longbow and yells nice hat shame about the face"],"facts":["attack pip reed"],"turnsOn":"both","source":"SRD Your Turn: brief talk is free"},
+      {"id":"shout-b3","scene":"stair-fight","lines":["We hold the stair. Hilde swings her warhammer at Cob's ribs, calling over her shoulder, \"Pip, mind your footing, these steps are slick!\""],"facts":["attack hilde cob"],"turnsOn":"both","source":"SRD Your Turn: brief talk is free"},
+      {"id":"shout-b4","scene":"stair-fight","lines":["i stab cob with my shortsword as pip. \"thats for standing on my stair\" lol"],"facts":["attack pip cob"],"turnsOn":"both","source":"SRD Your Turn: brief talk is free"},
+      {"id":"shout-b5","scene":"ferry-fight-dry","lines":["With the black water lapping at her heels and the lantern light trembling across her face, Ysolde murmurs, \"Lady of the Dawn, steady my arm and keep my friend,\" and drives her mace hard into Dirk's side."],"facts":["attack ysolde dirk"],"turnsOn":"both","source":"SRD Your Turn: brief talk is free"},
+      {"id":"shout-b6","scene":"ferry-fight-dry","lines":["Fenn flicks a Fire Bolt at Nan. \"Warm enough for you, love?\""],"facts":["cast fenn fire-bolt nan"],"turnsOn":"both","source":"SRD Your Turn: brief talk is free"},
+      {"id":"shout-b7","scene":"ferry-fight-dry","lines":["ysolde casts sacred flame on nan and says to fenn stay behind me youre bleeding"],"facts":["cast ysolde sacred-flame nan"],"turnsOn":"both","source":"SRD Your Turn: brief talk is free"},
+      {"id":"shout-b8","scene":"ferry-fight-dry","lines":["Hurt as I am, I, Fenn, jab my dagger at Dirk. \"I have had better mornings,\" I tell Ysolde through my teeth."],"facts":["attack fenn dirk"],"turnsOn":"both","source":"SRD Your Turn: brief talk is free"},
+      {"id":"shout-b9","scene":"yard-fight","lines":["TORVA SMASH. Torva screams \"BLOOD AND THUNDER\" and takes her greataxe to Dirk"],"facts":["attack torva dirk"],"turnsOn":"both","source":"SRD Your Turn: brief talk is free"},
+      {"id":"shout-b10","scene":"yard-fight","lines":["Lisk lunges at Dirk with the rapier, singing, \"Oh Dirk, oh Dirk, your mother wept, to see the company you kept!\""],"facts":["attack lisk dirk"],"turnsOn":"both","source":"SRD Your Turn: brief talk is free"},
+      {"id":"shout-b11","scene":"yard-fight","lines":["we go for dirk. torva swings the big axe at him and tells lisk \"when i move him you get that gate\""],"facts":["attack torva dirk"],"turnsOn":"both","source":"SRD Your Turn: brief talk is free"},
+      {"id":"shout-b12","scene":"yard-fight","lines":["Watch your left, Torva, says Lisk, and in the same breath she thrusts her rapier at Dirk."],"facts":["attack lisk dirk"],"turnsOn":"both","source":"SRD Your Turn: brief talk is free"}
+    ],
+    "talk": [
+      {"id":"shout-t1","scene":"stair-fight","lines":["Pip keeps the arrow nocked but doesn't loose it. \"Hilde, is it me or is the tall one's boot untied?\""],"facts":["attack pip none"],"turnsOn":"talk","source":"SRD Your Turn: brief talk is free"},
+      {"id":"shout-t2","scene":"ferry-fight-dry","lines":["ysolde just lowers her mace a bit and tells fenn \"breathe. i wont swing unless they do. im right here\""],"facts":["attack ysolde none"],"turnsOn":"talk","source":"SRD Your Turn: brief talk is free"},
+      {"id":"shout-t3","scene":"yard-fight","lines":["Lisk does not attack. She leans on her heel, rapier pointed at the ground, and remarks to Dirk, \"That is a truly dreadful coat, you know.\""],"facts":["attack lisk none"],"turnsOn":"talk","source":"SRD Your Turn: brief talk is free"},
+      {"id":"shout-t4","scene":"stair-fight","lines":["Before anyone strikes again I rest my hammer on the step and say to Cob, \"My knees hate stairs. I expect yours do too.\""],"facts":["attack hilde none"],"turnsOn":"talk","source":"SRD Your Turn: brief talk is free"}
+    ],
+    "demand": [
+      {"id":"shout-d1","scene":"stair-fight","lines":["Hilde plants her feet and thunders, \"Drop the scimitar, Cob, and you walk down these stairs alive.\""],"facts":["attack hilde none"],"turnsOn":"demand","source":"SRD Your Turn: brief talk is free"},
+      {"id":"shout-d2","scene":"ferry-fight-dry","lines":["fenn holds up a hand full of sparks. back off nan or i set your hair alight, i mean it"],"facts":["attack fenn none"],"turnsOn":"demand","source":"SRD Your Turn: brief talk is free"},
+      {"id":"shout-d3","scene":"yard-fight","lines":["Torva slams the haft of her axe on the cobbles and growls at Dirk, \"Open that gate and run, or I open you.\""],"facts":["attack torva none"],"turnsOn":"demand","source":"SRD Your Turn: brief talk is free"},
+      {"id":"shout-d4","scene":"yard-fight","lines":["\"Let's be sensible,\" says Lisk. \"Five silver and you were looking the other way when we left. Deal?\""],"facts":["attack lisk none"],"turnsOn":"demand","source":"SRD Your Turn: brief talk is free"}
+    ],
+    "demand-blow": [
+      {"id":"shout-m1","scene":"stair-fight","lines":["\"Yield, Cob, or the next one breaks your knee!\" Hilde bellows, and she swings her hammer at him."],"facts":[],"turnsOn":"either act","source":"SRD Your Turn: brief talk is free"},
+      {"id":"shout-m2","scene":"ferry-fight-dry","lines":["Ysolde orders Nan to throw down her blade and hits her with the mace."],"facts":[],"turnsOn":"either act","source":"SRD Your Turn: brief talk is free"},
+      {"id":"shout-m3","scene":"yard-fight","lines":["torva tells dirk to run while he can then swings the axe at him"],"facts":[],"turnsOn":"either act","source":"SRD Your Turn: brief talk is free"}
+    ]
+  }
+}
