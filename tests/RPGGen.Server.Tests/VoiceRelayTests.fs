@@ -66,6 +66,17 @@ let private receiveText (socket: WebSocket) =
         return received.MessageType, Encoding.UTF8.GetString(buffer, 0, received.Count)
     }
 
+let rec private becomes (voice: Voice.Voice) (wanted: bool) (tries: int) =
+    task {
+        if Voice.isWanted voice = wanted then
+            return true
+        elif tries = 0 then
+            return false
+        else
+            do! Task.Delay 20
+            return! becomes voice wanted (tries - 1)
+    }
+
 [<Tests>]
 let tests =
     testList
@@ -136,4 +147,37 @@ let tests =
               do! client.CloseOutputAsync(WebSocketCloseStatus.NormalClosure, "bye", CancellationToken.None)
               let! ended = Task.WhenAny(serving, Task.Delay(TimeSpan.FromSeconds 10.0))
               Expect.isTrue (obj.ReferenceEquals(ended, serving)) "the handler ended"
+          }
+
+          testTask "a page tells over the socket that it is muted, and that it is not; other words change nothing" {
+              let server, client = joined ()
+              let context = DefaultHttpContext()
+              context.Features.Set<IHttpWebSocketFeature>(Upgrade server)
+              let finish: Giraffe.Core.HttpFunc = fun ctx -> Task.FromResult(Some ctx)
+              let nobody: Voice.Who = fun _ _ -> Task.FromResult []
+              use folder = new Fixture.Stories()
+              let voice = Voice.start (Voice.fake 0.0) nobody folder.Root ignore
+              let serving = Voice.socket voice finish context
+              let! _ = receiveText client
+
+              let send (words: string) =
+                  client.SendAsync(
+                      ArraySegment(Encoding.UTF8.GetBytes words),
+                      WebSocketMessageType.Text,
+                      true,
+                      CancellationToken.None
+                  )
+
+              for words, wanted in
+                  [ """{"Muted":true}""", false
+                    "not json", false
+                    """{"Muted":false}""", true
+                    """{"Muted":true}""", false ] do
+                  do! send words
+                  let! became = becomes voice wanted 250
+                  Expect.isTrue became words
+
+              do! client.CloseOutputAsync(WebSocketCloseStatus.NormalClosure, "bye", CancellationToken.None)
+              do! (serving :> Task).WaitAsync(TimeSpan.FromSeconds 10.0)
+              Expect.isTrue (Voice.isWanted voice) "one who has left counts no longer"
           } ]
