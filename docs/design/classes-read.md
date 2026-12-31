@@ -15,7 +15,7 @@ Not played here, because other tests do: spells (`what-spells-do.md`), Turn Unde
 
 ## Mended
 
-**`/ask` did not know the hero's powers.** "What does Rage do?" was answered with the uses that are left. "What does Extra Attack do?", "what powers do I have?" and "do I have a Fighting Style?" went to the DM, who is sent the class and the level and no feature, and could only guess from the D&D it knows, with powers that this game has not. Now code answers all three in the words of the Party page (`Ask.powersOf`, `powerAsked`), says at which level a feature comes, and says of those below that the game has no rules for them. The whole question must be of the power, so "what put the king in such a rage?" is still the DM's.
+**`/ask` did not know the hero's powers.** "What does Rage do?" was answered with the uses that are left. "What does Extra Attack do?", "what powers do I have?" and "do I have a Fighting Style?" went to the DM, who is sent the class and the level and no feature, and could only guess from the D&D it knows, with powers that this game has not. Now code answers all three in the words of the Party page (`Ask.powersOf`, `powerAsked`), says at which level a feature comes, and says of those below that the game has no rules for them. The whole question must be of the power, so "what put the king in such a rage?" is still the DM's. A hero who is named, or who asks, is answered for first ("Wren does not have Extra Attack. Bram has ..."). Left: a hero who is called Rage.
 
 ## Not in the game
 
@@ -37,6 +37,6 @@ In `rules-cuts.md`, but the player is told of none before they ask (Wild Shape a
 | Warlock | Eldritch Invocations (1) |
 | Wizard | the spellbook, Ritual Adept (1), Scholar (2), Memorize Spell (5) |
 
-`/ask` now says so of most of them by name (`Features.notInGame`). It does not for Expertise, Scholar, Druidic and Thieves' Cant (words of the story too), nor for the species.
+`/ask` now says so of most of them by name (`Features.notInGame`). It does not for those whose words are the story's too (Expertise, Scholar, Druidic, Thieves' Cant, Faithful Steed, Wild Companion, Divine Order, Primal Order), for Ritual Adept (ritual spells are cast without a slot outside a fight), nor for the species: these questions go to the DM.
 
 **What a player notices:** level 3 brings a fighter, a barbarian, a monk or a rogue no choice, and a fighter only hit points; a warlock has no invocations; a druid cannot take a beast's shape, though the storyteller is told "Druid 5" and may write as if they can. Whether the Party page should say this before anybody asks is a question of taste.

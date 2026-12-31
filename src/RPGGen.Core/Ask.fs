@@ -20,8 +20,8 @@ type Topic =
     | SpellRules of string
     /// A pool on a party member's sheet that is not slots or hit dice, by its Resources name ("second-wind").
     | Uses of string
-    /// What a class feature does, and who has it.
-    | Power of Features.Feature
+    /// What a class feature does, and who has it, by the name that was asked. `classes`: those that have this option of it; empty: all.
+    | Power of name: string * feature: Features.Feature * classes: string list
     /// A feature of the SRD that nobody has here, by its name.
     | NoSuchPower of string
     /// Every class feature that a hero has.
@@ -288,9 +288,17 @@ let private isOfLasting (party: Character list) (text: string) =
 
 /// Each class feature by the names a player may give it: its own, and those of its options (Divine Spark, Flurry of Blows).
 let private powerNames =
-    [ for classKey, level, feature in Features.gained -> fst (Features.told classKey level feature), Power feature
-      for entry in Features.usable -> entry.Name, Power entry.Feature
-      for name in Features.notInGame -> name, NoSuchPower name ]
+    let own =
+        Features.gained
+        |> List.map (fun (classKey, level, feature) ->
+            let name = fst (Features.told classKey level feature)
+            name, (if Features.unplayed feature then NoSuchPower name else Power(name, feature, [])))
+
+    let options =
+        Features.usable
+        |> List.map (fun entry -> entry.Name, Power(entry.Name, entry.Feature, entry.Classes))
+
+    own @ options @ (Features.notInGame |> List.map (fun name -> name, NoSuchPower name))
     |> List.map (fun (name, topic) -> lower name, topic)
     |> List.distinct
 
@@ -321,10 +329,14 @@ let private powerAsked (isOwned: bool) (party: Character list) (text: string) =
     |> List.tryFind (fun (name, _) -> Regex.IsMatch(text, $@"^{before}(?:(?:{whose}) )?{Regex.Escape name}{after}\W*$"))
     |> Option.map snd
 
-/// "What powers do I have?", "list Bram's class features": every other word is one that code knows.
+/// "What powers do I have?", "list Bram's class features": every other word is one that code knows. How to use them, what heals
+/// and what was done are other questions.
 let private asksForPowers (party: Character list) (text: string) =
     let names = @"\b(?:(?:class|special) )?(?:powers|features|abilities)\b"
-    Regex.IsMatch(text, names) && isOnlySheets party (Regex.Replace(text, names, "spells"))
+
+    Regex.IsMatch(text, names)
+    && not (Regex.IsMatch(text, @"\b(?:how|healing|did)\b"))
+    && isOnlySheets party (Regex.Replace(text, names, "spells"))
 
 /// The topic of a question, from its words; None when it is not a rules question code answers. `aboutParty`: the
 /// question names a party member or speaks of "I" or "we". A topic word alone ("poisoned", "slot", "spells") is a
@@ -729,31 +741,45 @@ let private powersText (character: Character) =
           $"{character.Name} has no class features." ]
     |> String.concat " "
 
-/// What a feature does for those who have it; else for those who will, and from which level.
-let private powerText (party: Character list) (feature: Features.Feature) =
-    let own =
-        party
-        |> List.collect (fun character ->
-            powersOf character
-            |> List.filter (fun (other, _, _) -> other = feature)
-            |> List.map (fun (_, name, told) -> $"{character.Name} has {name}{leftOf character feature}. {told}"))
-
-    let later () =
-        [ for character in party do
-              for classKey, level, other in Features.gained do
-                  if other = feature && character.Class = Some classKey then
-                      let name, told = Features.told classKey level feature
-                      $"{character.Name} gets {name} at level {level}. {told}" ]
-
-    let nobody () =
+/// What a feature does for the heroes asked about: who has it, who gets it later and who never does. When none of them has it,
+/// those of the party who do are told too. `asked` is the whole party when the question names nobody.
+let private powerText (party: Character list) (asked: Character list) name feature (classes: string list) =
+    let gainedAt (character: Character) =
         Features.gained
-        |> List.pick (fun (classKey, level, other) ->
-            if other = feature then Some(fst (Features.told classKey level feature)) else None)
-        |> fun name -> [ $"Nobody in the party has {name}." ]
+        |> List.tryPick (fun (owner, level, other) ->
+            if other = feature && character.Class = Some owner && (classes.IsEmpty || List.contains owner classes) then
+                Some(owner, level)
+            else
+                None)
 
-    [ (fun () -> own); later; nobody ]
-    |> List.pick (fun lines -> Some(lines ()) |> Option.filter (List.isEmpty >> not))
-    |> String.concat " "
+    let line (character: Character) =
+        match gainedAt character with
+        | Some(_, level) when level <= character.Level ->
+            powersOf character
+            |> List.pick (fun (other, own, told) ->
+                if other = feature then
+                    Some $"{character.Name} has {own}{leftOf character feature}. {told}"
+                else
+                    None)
+        | Some(owner, level) ->
+            $"{character.Name} gets {name} at level {level}. {snd (Features.told owner level feature)}"
+        | None -> $"{character.Name} does not have {name}."
+
+    let hasIt character = gainedAt character |> Option.exists (fun (_, level) -> level <= character.Level)
+    let owners = party |> List.filter hasIt
+
+    let meant =
+        if asked.Length < party.Length then
+            if List.exists hasIt asked then asked else asked @ owners
+        elif owners.IsEmpty then
+            party |> List.filter (gainedAt >> Option.isSome)
+        else
+            owners
+
+    if meant.IsEmpty then
+        $"Nobody in the party has {name}."
+    else
+        meant |> List.map line |> String.concat " "
 
 let private hitDiceText (character: Character) =
     $"{character.Name} has {character.HitDice.Current} of {character.HitDice.Max} hit dice (d{character.HitDie}) left."
@@ -808,9 +834,10 @@ let answer (world: World) (speaker: CharacterId option) (question: string) : str
         | Some HitDice -> each hitDiceText
         | Some Slots -> slotsText |> eachCaster (_.Resources >> Map.exists (fun name _ -> Spellcasting.isSlotPool name))
         | Some Lasting -> Some(lastingText world namedMembers text)
-        | Some(Power feature) -> Some(powerText party feature)
+        | Some(Power(name, feature, classes)) -> Some(powerText party speakers name feature classes)
         | Some(NoSuchPower name) -> Some $"This game has no rules for {name}, so no hero has it."
-        | Some Powers -> each powersText
+        // A wolf in the party has none of a class, and what it can do is the DM's to say.
+        | Some Powers -> speakers |> List.filter (fun hero -> hero.Class.IsSome) |> List.map powersText |> say
         | Some KnownSpells -> spellsText |> eachCaster _.Spells.IsSome
         | Some(Uses name) -> having _.Resources.ContainsKey(name) |> List.choose (poolText name) |> say
 

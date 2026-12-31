@@ -302,20 +302,16 @@ let told (classKey: string) (level: int) (feature: Feature) : string * string =
     | ArcaneRecovery -> "Arcane Recovery", "The first short rest after a slot is spent brings some slots back."
 
 /// Features of the SRD's levels 1 to 5 that nobody has here (docs/rules-cuts.md), by the names a player may ask about.
-/// Not Scholar, Druidic or Thieves' Cant: those words are the story's too.
+/// Not those whose words are the story's too (Scholar, Druidic, Thieves' Cant, Faithful Steed, Wild Companion, the two Orders).
 let notInGame =
     [ "Fighting Style"
       "Weapon Mastery"
       "Primal Knowledge"
       "Fast Movement"
-      "Divine Order"
-      "Primal Order"
-      "Wild Companion"
       "Wild Resurgence"
       "Tactical Shift"
       "Unarmored Movement"
       "Slow Fall"
-      "Faithful Steed"
       "Deft Explorer"
       "Cunning Strike"
       "Font of Magic"
@@ -324,7 +320,6 @@ let notInGame =
       "Sorcerous Restoration"
       "Eldritch Invocations"
       "Memorize Spell"
-      "Ritual Adept"
       "Subclass"
       "Feats" ]
 
