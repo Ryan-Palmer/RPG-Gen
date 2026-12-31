@@ -137,6 +137,7 @@ sold Fenn's own dagger at 0.75, and the log shows that the party never got the r
 | Things in a sale, 10 lines written after the rule | 27 of 29 |
 | The mule's load in 3 new wordings, sold | 6 of 7: "the beast and all that she bears" takes the rope |
 | Six more lines, written after the bar of 0.8 | 10 of 10 |
+| Things not in use that go together with no pay written, 10 lines twice | gifts 9 of 10 go; 7 of 8 others stay |
 | A thing in use and no pay, 13 lines ("Bram lends Mira his blade", "Bram loads the cask on the mule") | 14 and 15 of 16, in two runs |
 | Things in a sale, every saved page that the rule asks about (8 pages, no sheet line) | 14 of 14: 13 stay, a gift goes |
 | A hero's thing in place of the shop's, 6 lines written after the rule | 6 of 6 |
@@ -159,6 +160,9 @@ of 48. trade-05, gold-07 and gold-16 3 of 3; trade-14 2 of 3 (the third is a wro
 - "Strips off his plate and sells it" is on the edge of the bar: 0.78 to 0.87 in five runs. A lower bar would sell a breastplate with "all our weapons" (0.66 to 0.73).
 - A delivery that a hero had from the start and that neither the quest nor the words name ("hands it to the abbot") may stay behind. To let such
   a thing go on the page that ends a quest cost Bram his lantern in the mule story (KEEP 0.76 and 0.92).
+- The answer may write no pay for a sale: the lantern went in two of four mule stories. So a thing not in use is also asked about when another of the
+  heroes' things goes, unnamed, to the same person (two saved pages, those two). One gift is held back by it: "We empty our packs on the reeve's
+  table" keeps the lantern (0.71 and 0.75). The rope still goes with "the mule and her load" (0.81).
 - A friend who pays for a thing that a clear KEEP holds back has paid for nothing.
 - "Her old handaxe and three gold for a new one", when the answer leaves the new one out: nothing comes, and nothing is asked.
 - A thing bought "for Bram" may end with the one who pays. "That red bottle" is the next job.
