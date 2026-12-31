@@ -637,6 +637,88 @@ let tests =
               Expect.equal held.Beats.Head.Needs [ "Gondolier Rocco" ] "and needs"
           }
 
+          test
+              "whoever's danger the heroes ended stays in the tale of that book; one they hold comes along (docs/design/deed-turns.md)" {
+              let front: Front =
+                  { Name = "The Pale Mist"
+                    Owner = Some(CastKey "k2")
+                    Wants = "silence"
+                    Steps = [] }
+
+              let owned =
+                  { arc with
+                      Acts =
+                          [ { Number = 1
+                              Question = "who?"
+                              Front = front
+                              Began = Some 0
+                              Ended = Some 1
+                              Detailed = true
+                              Before = None
+                              Land = None } ]
+                      Cast =
+                          [ { Key = CastKey "k2"
+                              Kind = CastPerson
+                              Name = "Old Tam"
+                              Role = "the ferryman"
+                              Wants = None
+                              Bound = Some(Character tam, 0)
+                              Safe = false
+                              Hub = None
+                              Pronouns = None } ] }
+
+              let book (how: Faced) events =
+                  [ { blank with Events = setupEvents }
+                    { blank with
+                        Number = 1
+                        Events = events
+                        Narration = "Old Tam gave way."
+                        Summary = "Old Tam gave way."
+                        Arced = Some [ ArcDrafted owned; MomentFaced(1, 1, how); BookClosed 1 ] } ]
+
+              let deed cameOff = Faced.Deed(CharacterId "mira", "Mira stops him", None, cameOff)
+              let isThere pages = (sequelOf pages).World.Characters.ContainsKey tam
+              let beaten = sequelOf (book (deed true) [])
+              Expect.isFalse (beaten.World.Characters.ContainsKey tam) "beaten: not in the next book"
+              Expect.isTrue (beaten.Tale |> List.exists _.Contains("Old Tam")) "but in the tale"
+
+              Expect.isFalse
+                  (beaten.World.Items.Values |> Seq.exists (fun item -> item.Holder = HeldBy tam))
+                  "nor what he had on him"
+
+              Expect.isTrue (isThere (book (deed false) [])) "he won"
+              Expect.isTrue (isThere (book Faced.NothingLeft [])) "nobody did anything"
+              Expect.isTrue (isThere (book (deed true) [ BoundSet(tam, true) ])) "a prisoner"
+
+              // The names of the new plan's dangers.
+              let picks = Sequel.pick 1UL [] beaten
+
+              let act name owner : ArcDraft.Act =
+                  { Question = "?"
+                    Front =
+                      { Name = name
+                        Owner = owner
+                        Wants = ""
+                        Steps = []
+                        Pace = ClockPace.Steady }
+                    TurningPoint = { What = ""; Lead = ""; Needs = [] } }
+
+              let spine acts : ArcDraft.Spine =
+                  { Throughline = ""
+                    Ending = ""
+                    Cast = []
+                    Opening = { Situation = ""; Present = [] }
+                    Acts = acts }
+
+              Expect.equal
+                  (Sequel.echoes
+                      picks
+                      beaten
+                      (spine [ act "The Iron Mist" StoryArc.nobody; act "The Toll" "Captain Reed" ]))
+                  [ "The Iron Mist", "The Pale Mist" ]
+                  "it sounds like the old one"
+          }
+
           test "a dead member stays behind as a body, and a finished quest is not taken on again" {
               let events =
                   played [ StartQuest("The Compass", "find it"); StartQuest("The Ferry", "raise it") ]

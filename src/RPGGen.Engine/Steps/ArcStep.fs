@@ -995,7 +995,27 @@ let holding (picks: Sequel.Picks) (sequel: Sequel.Sequel) (calls: ArcWriter) : A
         }
 
     { calls with
-        Spine = fun prompt ct -> calls.Spine prompt ct |> held (Sequel.heldSpine picks sequel)
+        Spine =
+            fun prompt ct ->
+                let write prompt = calls.Spine prompt ct |> held (Sequel.heldSpine picks sequel)
+
+                task {
+                    let! first = write prompt
+
+                    match first |> Result.map (Sequel.echoes picks sequel) with
+                    | Error _
+                    | Ok [] -> return first
+                    | Ok echoes ->
+                        let! second = write (prompt + ArcPrompts.echoNote echoes)
+
+                        let isBetter =
+                            match second with
+                            | Ok spine -> (Sequel.echoes picks sequel spine).Length < echoes.Length
+                            | Error _ -> false
+
+                        calls.Noted(if isBetter then "echo fixed" else "echo kept")
+                        return if isBetter then second else first
+                }
         Detail = fun nodes prompt ct -> calls.Detail nodes prompt ct |> held (Sequel.heldDetail picks sequel) }
 
 /// The people of the arc's opening who are in the world already but somewhere else (a sequel's, #223), brought to where
