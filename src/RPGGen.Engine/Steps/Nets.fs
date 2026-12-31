@@ -96,6 +96,9 @@ let all: Net list =
       acts "strike" (count "strikeasked") (seconds "strikecheck") (count "strikenone")
       // A blow at a foe that a page made next door, which comes in (#541, `Combat.drawnIn`).
       acts "nextDoor" None None (count "nextdoor")
+      // A blow that found nobody (docs/design/real-monsters.md, section 6): the foe whom the page shows comes in, or is made.
+      acts "whomKnown" (count "whomasked") (seconds "whomcheck") (count "whomknown")
+      acts "whomNew" None (seconds "whomnamer") (count "whomnew")
       // The walk that the player's words begin with, made as the page begins (#574, `PartyMove.walkFor`).
       acts "walkFirst" None None (count "walkedfirst")
       // A place that the words name and nobody has told of (#502): it is made, or it cannot be here.

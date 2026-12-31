@@ -1,0 +1,243 @@
+/// Whom a blow is at when the log finds nobody (docs/design/real-monsters.md, section 6).
+module RPGGen.Core.Tests.WhomBlowTests
+
+open Expecto
+open RPGGen.Core
+open RPGGen.Core.WhomBlow
+open RPGGen.Core.Tests.Fixture
+
+let private bram = CharacterId "bram"
+let private mira = CharacterId "mira"
+let private tam = CharacterId "old-tam"
+let private hunter = CharacterId "marsh-hunter"
+let private cave = LocationId "ledge-cave"
+
+let private update id change (current: World) =
+    { current with
+        Characters = current.Characters.Change(id, Option.map change) }
+
+/// The fixture without its wolf, and with a foe in the cave.
+let private scene =
+    let made, _ = apply world [ npc "Marsh Hunter" (Some "bandit") ]
+
+    { made with
+        Characters = made.Characters.Remove(CharacterId "wolf") }
+    |> update hunter (fun one ->
+        { one with
+            Attitude = Hostile
+            Location = cave })
+
+let private blow actor target intent : PlannedAction =
+    { Actor = actor
+      Intent = intent
+      Kind = Attack(target, Some(ItemId "bram-longsword")) }
+
+let private refused (action: PlannedAction) =
+    { action with
+        Kind = Impossible(AttackChoice.nobodyReason action.Intent) }
+
+let private at = blow bram tam "Bram hacks at the thing in the reeds"
+
+let private page narration : Page =
+    { NotebookTests.blank with
+        Narration = narration }
+
+let private told =
+    "The reeds parted. A bloated thing with a lamp for an eye stood up out of the water. The bloated thing came at them, and the boat went over."
+
+let private pages =
+    [ { page told with
+          Number = 0
+          Events = setupEvents } ]
+
+let private odds (share: (Whom * float) list) (listed: Whom list) =
+    let letters = Creatures.letters listed.Length
+
+    listed,
+    Some(
+        List.zip letters listed
+        |> List.map (fun (letter, whom) ->
+            letter, share |> List.tryFind (fst >> (=) whom) |> Option.map snd |> Option.defaultValue 0.0)
+        |> Map.ofList
+    )
+
+let private all = options [ scene.Characters[hunter] ]
+
+[<Tests>]
+let tests =
+    testList
+        "whom a blow is at when the log finds nobody"
+        [ test "a blow counts as missed when the log has nobody there for it, and keeps its weapon" {
+              let missed current answer actions = missed current answer actions |> List.map snd
+              Expect.equal (missed scene [ at ] [ at ]) [ at ] "at somebody here who is no enemy and is not named"
+
+              Expect.equal
+                  (missed scene [ at ] [ refused at ])
+                  [ at ]
+                  "refused, and the Interpreter's own act has the weapon"
+
+              let named = blow bram tam "Bram punches Old Tam"
+              Expect.isEmpty (missed scene [ named ] [ named ]) "Tam is struck"
+
+              let away = scene |> update tam (fun one -> { one with Location = cave })
+              Expect.isEmpty (missed away [ named ] [ named ]) "named and no enemy: it was at him"
+              Expect.equal (missed away [ at ] [ at ]) [ at ] "a man far away was only picked"
+
+              let foe = blow bram hunter "Bram strikes the hunter"
+              Expect.equal (missed scene [ foe ] [ foe ]) [ foe ] "an enemy who is somewhere else"
+
+              let near =
+                  scene
+                  |> update hunter (fun one ->
+                      { one with
+                          Location = world.PartyLocation })
+
+              Expect.isEmpty (missed near [ foe ] [ foe ]) "an enemy who is here"
+              Expect.isEmpty (missed near [ at ] [ refused at ]) "the page may show the enemy who is here"
+
+              let body = near |> update hunter (fun one -> { one with Life = Dead })
+
+              Expect.isEmpty (missed body [ foe ] [ foe ]) "his body lies here, and the words name it"
+
+              let shove =
+                  refused
+                      { at with
+                          Intent = "Bram shoves it into the water" }
+
+              Expect.equal
+                  (missed scene [ at ] [ refused at; shove ])
+                  [ at ]
+                  "another act of his that was refused is no blow"
+
+              let other =
+                  { at with
+                      Kind = Impossible "Bram has no wings" }
+
+              Expect.isEmpty (missed scene [ at ] [ other ]) "refused for another reason"
+          }
+
+          test "a harmful spell counts, one for a friend or for a place does not" {
+              let cast spell targets =
+                  { at with
+                      Kind = Cast(SpellId spell, targets) }
+
+              let isMissed action = not (missed scene [ action ] [ action ]).IsEmpty
+              Expect.isTrue (isMissed (cast "fire-bolt" [ tam ])) "Fire Bolt"
+              Expect.isFalse (isMissed (cast "cure-wounds" [ tam ])) "Cure Wounds"
+              Expect.isFalse (isMissed (cast "burning-hands" [])) "at a place"
+          }
+
+          test "the foes offered stand in the next place or are named by the page, and none is dead or hidden" {
+              let names current = known pages current |> List.map _.Name
+              Expect.equal (names scene) [ "Marsh Hunter" ] "in the cave"
+              Expect.isEmpty (names (scene |> update hunter (fun one -> { one with Life = Dead }))) "dead"
+
+              Expect.isEmpty
+                  (names (
+                      scene
+                      |> update hunter (fun one ->
+                          { one with
+                              Tags = Set.singleton "hidden" })
+                  ))
+                  "hidden"
+
+              Expect.isEmpty (names (scene |> update hunter (fun one -> { one with Attitude = Friendly }))) "a friend"
+
+              let far =
+                  scene
+                  |> update hunter (fun one ->
+                      { one with
+                          Location = LocationId "far-shed" })
+
+              Expect.isEmpty (names far) "far off"
+
+              Expect.equal
+                  (known [ page "The Hunter came up the path." ] far |> List.map _.Name)
+                  [ "Marsh Hunter" ]
+                  "but told of"
+          }
+
+          test "an answer counts at 0.8 in every order; a person and a creature count together" {
+              let both share = verdict [ odds share all; odds share (List.rev all) ]
+              Expect.equal (both [ Known hunter, 0.9; NewCreature, 0.1 ]) (Some(Known hunter)) "known"
+              Expect.equal (both [ NewCreature, 0.6; NewPerson, 0.3; NoEnemyHere, 0.1 ]) (Some NewCreature) "new"
+              Expect.equal (both [ NewCreature, 0.2; NewPerson, 0.7; NoEnemyHere, 0.1 ]) (Some NewPerson) "a person"
+              Expect.isNone (both [ Known hunter, 0.5; NewCreature, 0.5 ]) "which of them is in doubt"
+              Expect.isNone (both [ SomebodyHere, 1.0 ]) "somebody here"
+              Expect.isNone (both [ NoEnemyHere, 1.0 ]) "nobody"
+
+              Expect.isNone
+                  (verdict [ odds [ NewCreature, 1.0 ] all; odds [ NewCreature, 0.7; NoEnemyHere, 0.3 ] (List.rev all) ])
+                  "the second order doubts"
+
+              Expect.isNone (verdict [ all, None ]) "no odds"
+              Expect.isNone (verdict []) "not asked"
+          }
+
+          test "a name is copied from the page, and is nobody else's" {
+              let named = nameFrom scene told "I hit it"
+              Expect.equal (named "the bloated thing") (Some "Bloated Thing") "without its article"
+              Expect.equal (named "thing with a lamp") (Some "Thing with A Lamp") "small words"
+              Expect.isNone (named "Drowned King") "not on the page"
+              Expect.isNone (named "") "nothing"
+
+              Expect.isNone
+                  (nameFrom scene (told + " The old hunter.") "" "old hunter")
+                  "it could mean the Marsh Hunter"
+
+              Expect.equal
+                  (lookFrom told "Bloated Thing")
+                  "A bloated thing with a lamp for an eye stood up out of the water. The bloated thing came at them, and the boat went over."
+                  "the page's own sentences"
+          }
+
+          test "a foe near by comes in and is struck; nobody comes for a blow that is still refused" {
+              let missedBlows = missed scene [ at ] [ at ]
+
+              match bringIn 7UL 1 scene missedBlows [ at ] hunter with
+              | Some([ CharacterMoved(who, toward) ], [ struck ]) ->
+                  Expect.equal (who, toward) (hunter, scene.PartyLocation) "he comes in"
+                  Expect.equal struck.Kind (Attack(hunter, Some(ItemId "bram-longsword"))) "with the same weapon"
+              | other -> failtestf "%A" other
+
+              let asleep = scene |> update bram (fun one -> { one with Life = Down })
+              Expect.isNone (bringIn 7UL 1 asleep missedBlows [ at ] hunter) "Bram is down"
+          }
+
+          test "a new one is made by the rules and is struck; the budget holds" {
+              let missedBlows = missed scene [ at ] [ at ]
+
+              let op block =
+                  CreateCharacter
+                      { made NewCreature "Bloated Thing" "A bloated thing." Pronouns.It with
+                          StatBlock = Some block }
+
+              let bring current block = bringNew 7UL 1 Moderate pages current missedBlows [ at ] (op block)
+
+              let foeOf events =
+                  events
+                  |> List.tryPick (function
+                      | CharacterCreated foe -> Some foe
+                      | _ -> None)
+                  |> Option.get
+
+              match bring scene "wolf" with
+              | Some(events, [ struck ]) ->
+                  let foe = foeOf events
+
+                  Expect.equal
+                      (foe.Name, foe.Attitude, foe.Location)
+                      ("Bloated Thing", Hostile, scene.PartyLocation)
+                      "here, an enemy"
+
+                  Expect.equal struck.Kind (Attack(foe.Id, Some(ItemId "bram-longsword"))) "and struck"
+              | other -> failtestf "%A" other
+
+              match bring scene "ogre" with
+              | Some(events, _) -> Expect.equal (foeOf events).StatBlock (Some "brown-bear") "too strong: a weaker one"
+              | None -> failtest "nobody came"
+
+              let bear, _ = apply scene [ npc "Brown Bear" (Some "brown-bear") ]
+              let crowded = bear |> update (CharacterId "brown-bear") (fun one -> { one with Attitude = Hostile })
+              Expect.isNone (bring crowded "wolf") "no room beside a bear"
+          } ]
