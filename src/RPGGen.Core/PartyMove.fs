@@ -538,14 +538,12 @@ let private withoutRemark (world: World) (input: string) =
     else
         input
 
-/// Do the player's words say plainly that the party stays where it is: "We stay here at the Sluice."? Then no answer moves them.
-/// Not when the words go on after it, or put it off: "We wait here until dawn, then go to the mill."
+/// Do the player's words say plainly that the party stays where it is: "We stay here at the Sluice."? Then no answer moves them,
+/// unless the words themselves go on from here: "We wait here until dawn, then go to the mill."
 let staysHere (world: World) (input: string) : bool =
-    let names =
-        (World.placeName world world.PartyLocation |> StoryArc.bareName).Split ' '
-        |> fun words -> [ String.concat " " words; Array.last words ]
-        |> List.map Regex.Escape
-        |> String.concat "|"
+    let name = World.placeName world world.PartyLocation |> StoryArc.bareName
+
+    let names = [ name; Array.last (name.Split ' ') ] |> List.map Regex.Escape |> String.concat "|"
 
     let party =
         if (Harm.livingHeroes world).Length = 1 then
@@ -553,14 +551,13 @@ let staysHere (world: World) (input: string) : bool =
         else
             "we|the party|(?:both|all|the two) of us"
 
-    input.Split([| '.'; '!'; ';' |], StringSplitOptions.RemoveEmptyEntries)
-    |> Array.exists (fun sentence ->
-        not (sentence.Contains '"')
-        && has
-            $@"^\W*(?:{party}|let us|let's)(?: both| all)?(?: will|'ll|’ll)? (?:stay|remain|wait)s?(?: right| put| on)? (?:here|where we are|(?:at|in|by) (?:the )?(?:{names}))\b"
-            sentence)
-    && not (input.Contains '?')
-    && not (has @"\b(until|till|then|before|after\w*|later|next|first|but|unless|if|while)\b" input)
+    let stays =
+        $@"(?:^|[.!?;])\s*(?:{party}|let us|let's)(?: both| all)?(?: will|'ll|’ll)? (?:stay|remain|wait)s?(?: right| put| on)? (?:here|where we are|(?:at|in|by) (?:the )?(?:{names}))\b[^.!?;]*(?![^.!?;]*\?)"
+
+    let goesOn =
+        @"\b(?:we|us|party|then|and|let's)(?: \w+ly| both| all| will)? (?:go|head|walk|return|follow|travel|set out|set off|run|leave|move|march|climb|cross|enter|ride|sail|flee|hurry|continue|press on|make for)(?:s|es)?\b"
+
+    has stays input && not (has goesOn input)
 
 /// The known place that the party has been to and that the player's words go back to: over a road that takes hours the page begins
 /// there too, with the march counted, as for a place near by. Not over a road of days, whose journey has a page of its own.

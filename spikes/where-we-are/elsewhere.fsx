@@ -31,7 +31,7 @@ let rows =
                         | _ -> ()
                     for rejected in turn.Page.Rejected do
                         match rejected.Op with
-                        | TransferItem(_, toward) when world.Locations.ContainsKey(LocationId toward) -> "thing refused", LocationId toward
+                        | TransferItem(_, Destination toward) when world.Locations.ContainsKey(LocationId toward) -> "thing refused", LocationId toward
                         | _ -> () ]
                   |> List.filter (fun (_, place) -> place <> here && world.Locations.ContainsKey place)
               for (why, place) in at |> List.distinctBy snd do
@@ -48,3 +48,19 @@ File.WriteAllLines(
 printfn $"{turns.Length} pages"
 for key, group in rows |> List.groupBy (fun (key, _, _) -> key) do
     printfn $"{key}: {group.Length} pages, {group |> List.distinctBy (fun (_, turn, _) -> turn.Page.Input, turn.Before.PartyLocation) |> List.length} different"
+
+// What the new reading of a going back and of a remark before it (31 December) walks that was not walked before.
+for turn in turns |> List.distinctBy (fun turn -> turn.Page.Input, turn.Before.PartyLocation) do
+    match PartyMove.walkFor turn.Earlier turn.Before turn.Page.Input with
+    | Some place when
+        not (Road.isNear turn.Earlier turn.Before place)
+        || System.Text.RegularExpressions.Regex.IsMatch(turn.Page.Input, @"^[^.!?]{1,40}[.!]+\s+\S")
+        ->
+        let went = if turn.After.PartyLocation = place then "there" else World.placeName turn.After turn.After.PartyLocation
+        printfn $"WALKS {World.placeName turn.Before turn.Before.PartyLocation} => {World.placeName turn.Before place} (log: {went}) | {turn.Page.Input}"
+    | _ -> ()
+
+for turn in turns do
+    if PartyMove.staysHere turn.Before turn.Page.Input then printfn $"STAYS | {turn.Page.Input}"
+
+printfn "event given here and the party moved: %d" (turns |> List.filter (fun turn -> turn.Page.Events |> List.exists _.IsPartyMoved && turn.Page.Timings |> Map.tryFind "eventdue" |> Option.exists (fun count -> count > 0.0)) |> List.length)
