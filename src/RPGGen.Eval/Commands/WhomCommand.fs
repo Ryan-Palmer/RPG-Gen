@@ -103,9 +103,11 @@ let turns (label: string) =
     }
 
 /// Whole turns whose foe only the page's own answer can make (section 7), for a reader: `late.md` in the run's folder.
-let late (isCheck: bool) (label: string) =
+let late (isSecond: bool) (isCheck: bool) (label: string) =
+    let file = if isSecond then "late-2.json" else "late.json"
+
     task {
-        let items = WhomSet.lateTurns (Path.Combine(Context.repoRoot, "evals", "whom", "late.json"))
+        let items = WhomSet.lateTurns (Path.Combine(Context.repoRoot, "evals", "whom", file))
 
         if isCheck then
             for item in items do
@@ -117,7 +119,14 @@ let late (isCheck: bool) (label: string) =
 
             return 0
         else
-            let! run = SetRun.start "whom" "late" $"{items.Length} whole turns" 1 label
+            let! run =
+                SetRun.start
+                    "whom"
+                    (Path.GetFileNameWithoutExtension file |> string)
+                    $"{items.Length} whole turns"
+                    1
+                    label
+
             let report = Path.Combine(run.Folder, "late.md")
 
             let! outcomes =

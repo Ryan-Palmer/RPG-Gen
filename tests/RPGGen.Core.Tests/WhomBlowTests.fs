@@ -311,6 +311,31 @@ let tests =
                   Expect.equal (found.Struck |> List.map _.Kind) [ Cast(SpellId fire.Key, [ bandit ]) ] "cast at them"
               | None -> failtest "the spell waits still"
 
+              // The model picked a thing that is not the hero's: it takes no blow from them.
+              let borrowed =
+                  { named with
+                      Kind = Attack(tam, Some(ItemId "nobody-s-axe")) }
+
+              match late 7UL 1 scene hostile events [ borrowed ] [ refused borrowed ] with
+              | Some found ->
+                  Expect.equal (found.Struck |> List.map _.Kind) [ Attack(bandit, None) ] "the weapon is asked about"
+              | None -> failtest "refused for the axe"
+
+              // With no enemy to pick, the model puts the spell on the caster or on a companion.
+              let castOn targets intent =
+                  { waits with
+                      Intent = intent
+                      Kind = Cast(SpellId fire.Key, targets) }
+
+              let isAimed (act: PlannedAction) =
+                  late 7UL 1 caster hostile events [ act ] [ act ]
+                  |> Option.exists (fun found -> found.Struck.Head.Kind = Cast(SpellId fire.Key, [ bandit ]))
+
+              Expect.isTrue (isAimed (castOn [ bram ] "Bram burns the bandit")) "on himself"
+              Expect.isTrue (isAimed (castOn [ bram; mira ] "Bram burns the bandit")) "and on a companion"
+              Expect.isFalse (isAimed (castOn [ mira ] "Bram burns Mira and the bandit")) "a companion who is named"
+              Expect.isFalse (isAimed (castOn [ bram ] "Bram burns the barrel")) "the words name no newcomer"
+
               let isLeft (why: string) after = Expect.isNone (find after events) why
               isLeft "no enemy in the end" after
               isLeft "dead in the end" (hostile |> update bandit (fun one -> { one with Life = Dead }))

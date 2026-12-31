@@ -239,9 +239,12 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
         |> Result.map (fun set ->
             let label = text "--label" |> Option.defaultValue "whom"
 
-            if has "--turns" then fun () -> Context.wait (WhomCommand.turns label)
-            elif has "--late" then fun () -> Context.wait (WhomCommand.late (has "--check") label)
-            else fun () -> Context.wait (WhomCommand.run set (has "--check") (count "--repeats" 3) label))
+            if has "--turns" then
+                fun () -> Context.wait (WhomCommand.turns label)
+            elif has "--late" then
+                fun () -> Context.wait (WhomCommand.late (set = "blind-2") (has "--check") label)
+            else
+                fun () -> Context.wait (WhomCommand.run set (has "--check") (count "--repeats" 3) label))
     | [ "dodges" ], [] ->
         // Whether a won act gets its hero out of the way (#547): `--check` the set's own checks (no model).
         DodgeSet.setName (text "--set")

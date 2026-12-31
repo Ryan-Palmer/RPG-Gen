@@ -157,7 +157,7 @@ Seen beside it, and not this question's work:
 
 **The rule** (`WhomBlow.late`, `Pipeline.playTurn`). The page is played again from its dice, once, when all of this is so:
 - it is no round of a fight, no enemy was here, and the model read the words (no typed command, no button);
-- a hero's blow or harmful spell found nobody;
+- a hero's blow or harmful spell found nobody. A spell that the model put on its own caster, or on a companion whom the act does not name, found nobody too;
 - the answer makes just one enemy where the heroes are, who is alive and in sight at its end, and the party goes nowhere;
 - the act's own words name that enemy, by code;
 - with the enemy there, the acts begin a fight.
@@ -174,3 +174,19 @@ The enemy is the one that the answer made, with its stat block and its things, a
 1. On every page that is played again: the act is rolled at the newcomer, no "nobody is here" stays, the newcomer is made once, a slot is spent once, and the page tells what the dice gave. One page that fails any of these fails the mark.
 2. l09 and l10 are not played again.
 3. At least 4 of the 8 are played again. The others are told by why not.
+
+**First run** (`20261231-111613-late-foe`, the build before the last clause of that second point): **mark 3 failed: 0 of 8 were played again.** Mark 2 held, and mark 1 had no page to be read on.
+- On five (l03 to l06, l08) the question of section 6 had made the foe already: it reads the player's words beside the page, so a foe whom only the words bring is often made there.
+- l01: with no enemy to pick, the model put Burning Hands on its own caster. It counted as cast: a slot was spent, nobody was hurt, and the page told of a hit. This is the very fault of this section, and the rule did not see it.
+- l02: Fireball was put on both heroes and refused, and the answer made four enemies. Four stay out of the rule.
+- l07: a check and a refused blow, and the answer made nobody.
+
+**After it** a spell on the caster or on an unnamed companion counts as one that found nobody. That was chosen after reading the run, so eight fresh turns wait for it (`evals/whom/late-2.json`, `whom --late --set blind-2`; seven bring one foe, m08 none), with the same marks but for the third: **at least 3 of the 7 are played again**, for section 6 will take some.
+
+**Seen beside it, and open:** on a page where section 6 makes the foe for one hero's blow, another hero's spell that the model put on its caster stays refused (l04, l08). "Fire Bolt" that was read as a blow became a fist (l06); `claude/foes-read` mends that.
+
+**On saved pages, by the rule itself and no model** (`late.fsx`, 9,764 pages since 27 December): 17 refuse a hero's act for want of a target and make one enemy on the same page. The rule plays **7 of the 17** again; on the others the act was no blow, or its words do not name the enemy. **3 of the 7 lose another making of the first answer** (4 of the 17: four things and one place in all), and the party goes elsewhere on none. In the evening of magic it plays B4, B29 and C5 again, B4 with both heroes' acts. A blow whose weapon the hero does not hold (C5) keeps no weapon, and is asked about again.
+
+**Time.** Not measured yet, as no page of the run was played again. The estimate in the first costing, about 4 seconds, is too low for play by hand: on those three evening pages the answer alone took 5 to 10 seconds, and it is asked for twice.
+
+**When this meets `claude/foes-read`:** the cast question is in `rearmed` there, so it comes out of `strikeLate`; and `Combat.gathering` must run after `withComer` in both places, or a band stays one on the page that is played again.

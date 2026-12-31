@@ -1,0 +1,13 @@
+{
+  "about": "Eight whole turns for section 7 of docs/design/real-monsters.md, written after the ten of late.json were read and before any run of these. In that run a spell with nobody to be cast on was put on the caster or a companion; so most of these are spells. Seven bring one foe, and m08 brings none. Berit is a fighter and Anselm a wizard, both of level 5.",
+  "items": [
+    { "id": "m01", "page": "The mill stood still. Flour lay on every beam, and the only marks in it were their own. Berit leaned on the hopper and yawned.", "input": "A giant spider lets itself down from the beams. Anselm casts Burning Hands at the spider!" },
+    { "id": "m02", "page": "Beyond the gate the lane ran straight between two walls. It was early, and the frost had not gone from the grass.", "input": "a bear comes round the corner of the wall and anselm throws a fireball at the bear" },
+    { "id": "m03", "page": "The old bath-house was dry. Blue tiles had fallen from the walls and lay about in heaps. A lizard ran over them and was gone.", "input": "A minotaur steps out of the steam room. Anselm sends three Magic Missiles into the minotaur while Berit looks for another door." },
+    { "id": "m04", "page": "They ate their bread on the church steps. The market was over and the square was empty but for some straw.", "input": "Suddenly a cultist runs at us from the church door with a knife. Anselm: Fire Bolt on the cultist" },
+    { "id": "m05", "page": "The salt cave was cold and very quiet. Their light went a little way over the white floor and stopped.", "input": "An ogre comes out of the dark. Anselm burns the ogre with Burning Hands, Berit guards him" },
+    { "id": "m06", "page": "Nobody was at the toll house. The bar was up, and the box for the coins had been broken open long ago.", "input": "a harpy drops out of the sky, anselm casts magic missile at the harpy" },
+    { "id": "m07", "page": "Behind the inn was a yard with a well and a cart with three wheels. Washing hung there, and it was still wet.", "input": "One of the sheets is a ghost! Anselm casts Fireball on the ghost before it can touch them" },
+    { "id": "m08", "page": "The library had been cleared. Pale squares on the walls showed where the shelves had stood, and one book lay open on the floor.", "input": "Anselm casts Burning Hands at the book on the floor" }
+  ]
+}

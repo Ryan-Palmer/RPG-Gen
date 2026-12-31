@@ -317,21 +317,43 @@ let private making (foe: CharacterId) (events: Event list) =
         | ArmorClassSet(who, _) -> who = foe
         | _ -> false)
 
-/// The heroes' harmful spells that code refused because nobody was here yet, each as the cast that it was.
-let private awaited (world: World) (actions: PlannedAction list) =
+/// The heroes' harmful spells that found nobody in another way than `missed` knows, each as a cast: code refused it because
+/// nobody was here yet; or the model, with no enemy to pick, put it on the caster, or on a companion whom the act does not name.
+let private astray (world: World) (actions: PlannedAction list) =
+    let isNoTarget (action: PlannedAction) id =
+        id = action.Actor
+        || isParty world id
+           && not (Cues.namesSomeone world.Characters[id].Name (Id.character id) action.Intent)
+
     if world.Combat.IsSome || hasEnemyHere world then
         []
     else
         [ for index, action in List.indexed actions do
-              match action.Kind with
-              | Impossible reason when isParty world action.Actor ->
-                  match CastChoice.awaiting reason with
-                  | Some spell when Spells.harms spell ->
-                      index,
-                      { action with
-                          Kind = Cast(SpellId spell.Key, []) }
-                  | _ -> ()
-              | _ -> () ]
+              if isParty world action.Actor then
+                  match action.Kind with
+                  | Impossible reason ->
+                      match CastChoice.awaiting reason with
+                      | Some spell when Spells.harms spell ->
+                          index,
+                          { action with
+                              Kind = Cast(SpellId spell.Key, []) }
+                      | _ -> ()
+                  | Cast(spell, targets) when
+                      not targets.IsEmpty && RightTarget.harms spell && targets |> List.forall (isNoTarget action)
+                      ->
+                      index, action
+                  | _ -> () ]
+
+/// A blow with a thing that the hero does not hold is one with nothing named: the rules would refuse it, and the weapon is asked
+/// about afterwards.
+let private withOwnWeapon (world: World) (action: PlannedAction) =
+    match action.Kind with
+    | Attack(target, Some weapon) when
+        world.Items.TryFind weapon |> Option.forall (fun item -> item.Holder <> HeldBy action.Actor)
+        ->
+        { action with
+            Kind = Attack(target, None) }
+    | _ -> action
 
 /// The acts are judged before the answer is written, so a first blow at somebody whom the answer brings finds nobody. Some only
 /// when the answer makes one enemy where the heroes are, the party stays there, and a refused act's own words name that enemy.
@@ -351,8 +373,9 @@ let late storySeed page (world: World) (after: World) (events: Event list) answe
     match foes with
     | [ foe ] when after.PartyLocation = world.PartyLocation ->
         let meant =
-            missed world answer actions @ awaited world actions
+            missed world answer actions @ astray world actions
             |> List.filter (fun (_, act) -> Cues.namesSomeone foe.Name (Id.character foe.Id) act.Intent)
+            |> List.map (fun (index, act) -> index, withOwnWeapon world act)
 
         if meant.IsEmpty then
             None
