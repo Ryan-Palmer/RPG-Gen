@@ -136,6 +136,7 @@
     <Compile Include="GrowthTests.fs" />
     <Compile Include="ManyFightsTests.fs" />
     <Compile Include="BoundTests.fs" />
+    <Compile Include="FightReadTests.fs" />
     <Compile Include="Main.fs" />
   </ItemGroup>
 

@@ -271,7 +271,15 @@ let tests =
 
                                   { page with
                                       Rolls = List.insertAt greyBite save page.Rolls
-                                      Events = page.Events @ [ ward ] }
+                                      // Gone when the page ends: the badges of old pages stay where they were.
+                                      Events =
+                                          page.Events
+                                          @ [ ward
+                                              FeatureEnded(
+                                                  bram,
+                                                  Spelled("sanctuary", CharacterId "mira"),
+                                                  "it is over"
+                                              ) ] }
                               else
                                   page) }
 

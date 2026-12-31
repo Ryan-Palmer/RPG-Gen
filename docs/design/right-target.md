@@ -42,3 +42,28 @@ The saved stories hold few prisoners, so these numbers say that the rules do lit
 - Whether the question answers well on these lines, and whether the Resolver heeds the new note: both need the model.
 - An "if" in the player's line is not read.
 - Features at a beaten person (Flurry of Blows, Divine Spark), and orders inside a fight.
+
+## Read again with the three mends beside it (31 December)
+
+Right targets, spells by name, spells that keep their promises and real monsters, read together by somebody who wrote none of them. Each fault below fails in a test without its mend (`FightReadTests`, `BlowTests`, `CastQuestionTests`, `FakeFightTests`). No model was run.
+
+| Fault | Now |
+|---|---|
+| Haste, Sanctuary, Magic Weapon or Invisibility on a friend, when the answer names the caster or nobody, went to the caster | to the friend it is cast on, as Shield of Faith did; Heroism too |
+| A ward "on herself as the wolf closes in", with the wolf in the answer: refused, or laid on the wolf | on herself |
+| In a fight, a spell at one who gave up, with a foe of the same name there, burned the one who gave up | the foe takes it; with no such foe the question of rule 2 is asked, in a fight too |
+| A spell that the cast question made could pick the prisoner after rule 1 had run | rule 1 runs after that question as well |
+| Of two with one name, a friend and a foe, the blow could fall on the friend | on the foe |
+| "Shoots the captain on the far bank while Mira holds the bandit off": the blow fell on Mira's bandit | it stays at the captain, and is refused |
+| "Cuts off the dead bandit's head" struck a living bandit of the same name | it stays at the dead one |
+| A blow moved to another kept the prisoner's name in its words, from which the page is told | the words name whom it goes to |
+| A burst "at them" was refused when the answer listed one who is dead or away too | those here are struck. Only for a spell with an area: Hold Person on somebody away is still refused |
+| "Threatens to tie him up", "asks Old Tam to tie him up" tied him | it does not |
+| A Sleep that was not cast took away another hero's knock-out of the same man | it does not |
+| When a ward was over, the foe's save on old pages moved to another turn's badges | it stays |
+
+Over 54,585 saved turns (3,283 in a fight; 3,134 with a blow or a cast) no blow of the Interpreter's saved answers moves (`spikes/fight-read/count.fsx`). They hold few prisoners and hardly any of these four spells, so that shows no harm, and no more.
+
+**New in a fight:** the question of rule 2, for a harmful spell alone. A NO costs the hero the turn, and no model has answered it there yet.
+
+**Left:** in a fight "cuts the prisoner's throat" or "strikes the man he tied up" can only become a blow at a foe who fights, for the orders offer nobody else. With the prisoner's name in the line it is refused.
