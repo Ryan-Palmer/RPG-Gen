@@ -181,7 +181,7 @@ of 48. trade-05, gold-07 and gold-16 3 of 3; trade-14 2 of 3 (the third is a wro
 
 ## Where the faults of #586 stand (31 December)
 
-Three passes of the mechanics sheet on batch 16 (`20261231-011706-b16-a1`, `20261231-021546-b16-a2`, `20261231-030047-b16-a3`), and what was mended after them. Not played again as a whole on batch 20.
+Three passes of the 77 lines of the mechanics sheet with these faults in them, on batch 16 (`20261231-011706-b16-a1`, `20261231-021546-b16-a2`, `20261231-030047-b16-a3`), and what was mended after them. Not played again as a whole on batch 20.
 
 | Fault | Lines, right of 3 on batch 16 | Now |
 |---|---|---|
@@ -190,7 +190,7 @@ Three passes of the mechanics sheet on batch 16 (`20261231-011706-b16-a1`, `2026
 | 8, coin swept back is spent | gold-13 3, trade-07 3 | mended |
 | 11, the wrong payer | gold-10 0 | known miss: the shared lantern may end on the ground, paid for |
 | 12, a question buys | gold-03 0 | mended after batch 16 (#490): 4 of 4 |
-| 21, goods for gold that the hero does not have | gold-15 0 | mended after batch 16: 3 of 3, and the last coin with the seller since |
+| 21, goods for gold that the hero does not have | gold-15 0 | mended after batch 16 for gold-15: 3 of 3. Its variants, short-01 to 05: 10 of 15; the whole bundle may still go for the last coin |
 | 27, a tinderbox free for a job not done | gold-04 1 | known miss |
 | 28, goods below their price | trade-06 2, gold-06 0 | gold-06 is a known miss |
 
