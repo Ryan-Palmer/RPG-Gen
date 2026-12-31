@@ -174,20 +174,44 @@ let private ruledOut (before: World) (after: World) (played: (PlannedAction * Ro
         | _ -> None)
     |> List.distinct
 
-/// A blow at somebody who is not there: no die fell for it, and nobody was hurt.
-let private noBlow (before: World) (events: Event list) (played: (PlannedAction * RollResult list) list) =
+/// A blow that code refused, at somebody who is not there or was not meant: no die fell for it, and nobody was hurt.
+/// The Resolver is told too, or its beat tells a hit that the page repeats. Not a cut at a corpse here: that is done.
+let noBlow (before: World) (events: Event list) (played: (PlannedAction * RollResult list) list) =
     let rolls = played |> List.collect snd
+
+    let isAway kind =
+        match kind with
+        | Attack(target, _) ->
+            before.Characters.TryFind target
+            |> Option.forall (fun person -> person.Location <> before.PartyLocation)
+        | _ -> false
+
+    let isParty who = List.contains who before.Party && before.Characters.TryFind who |> Option.exists Sheet.canAct
 
     let struck =
         rolls |> List.exists _.IsAttacked
         || events |> List.exists (fun event -> event.IsDamaged || event.IsLifeChanged)
 
-    rolls
-    |> List.choose (function
-        | Refused(who, reason) when not struck && List.contains who before.Party && Targets.isNobodyHere reason ->
-            Some $"{Slice.name before who} strikes nobody on this page, and nobody is hurt or killed"
-        | _ -> None)
+    played
+    |> List.collect (fun (action, rolls) ->
+        rolls
+        |> List.choose (function
+            | Refused(who, reason) when
+                not struck
+                && isParty who
+                && (isAway action.Kind || Targets.isNobodyHere reason || AttackChoice.isNobodyReason reason)
+                ->
+                Some $"{Slice.name before who} strikes nobody on this page, and nobody is hurt or killed"
+            | _ -> None))
     |> List.distinct
+
+/// The same for the Resolver, whose beat the page follows.
+let noBlowNote (before: World) (mechanics: Mechanics.Outcome) =
+    match noBlow before mechanics.Events mechanics.Played with
+    | [] -> ""
+    | lines ->
+        let lines = lines |> List.map (fun line -> $"\n- {line}.") |> String.concat ""
+        $"\n\nNO BLOW LANDS (true, whatever the player's words say). The Beat tells no hit and no wound:{lines}"
 
 /// The note at the end of the storyteller's request. `words`: the player's line and the beat.
 let note

@@ -73,6 +73,7 @@
     <Compile Include="SrdKeyTests.fs" />
     <Compile Include="GoldPricesTests.fs" />
     <Compile Include="AttackChoiceTests.fs" />
+    <Compile Include="RightTargetTests.fs" />
     <Compile Include="PartyMoveTests.fs" />
     <Compile Include="MundaneTests.fs" />
     <Compile Include="ApostropheTests.fs" />

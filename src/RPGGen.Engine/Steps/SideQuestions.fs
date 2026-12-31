@@ -915,6 +915,57 @@ let private aimAtYielded engine (world: World) (input: string) (action: PlannedA
                 @ markers "yieldedstruck" (if isAtThem then 1 else 0)
     }
 
+/// A harmful spell without the beaten or tied up people whom the player's words do not name, each kept only when the yielded
+/// question says that it is at them. With nobody left it is not cast.
+let askAtSpent (engine: Engine) (world: World) (input: string) (action: PlannedAction) (ct: CancellationToken) =
+    task {
+        match action.Kind, world.Characters.TryFind action.Actor with
+        | Cast(spell, targets), Some actor when List.contains actor.Id world.Party && RightTarget.harms spell ->
+            let unsaid =
+                targets
+                |> List.choose world.Characters.TryFind
+                |> List.filter (fun person ->
+                    person.Location = actor.Location && RightTarget.isUnsaid world input action.Intent person)
+
+            let! asked =
+                unsaid
+                |> inOrder (fun person ->
+                    task {
+                        let others =
+                            AttackChoice.offeredTargets world actor
+                            |> List.filter (fun other -> other.Id <> person.Id)
+                            |> List.map _.Name
+
+                        let! answers =
+                            askClosed
+                                engine
+                                "yieldedcheck"
+                                QuestionPrompts.yieldedRule
+                                AttackChoice.yieldedWords
+                                AttackChoice.isAtYielded
+                                (QuestionPrompts.yieldedQuestion input actor.Name person.Name others)
+                                QuestionPrompts.yieldedOrders
+                                ct
+
+                        return
+                            (person, AttackChoice.isAtYielded (List.map fst answers)),
+                            List.map snd answers @ [ marker "yieldedasked" ]
+                    })
+
+            let calls = List.collect snd asked
+            let meant, spared = asked |> List.map fst |> List.partition snd
+            let named = (action, meant) ||> List.fold (fun act (person, _) -> AttackChoice.atYielded act person)
+            let left = targets |> List.filter (fun id -> spared |> List.forall (fun (person, _) -> person.Id <> id))
+
+            let kind =
+                if spared.IsEmpty then action.Kind
+                elif left.IsEmpty then Impossible(AttackChoice.nobodyReason action.Intent)
+                else Cast(spell, left)
+
+            return { named with Kind = kind }, calls
+        | _ -> return action, []
+    }
+
 /// The answers with the foes left alive whom the player wants spared, of those that a hero's melee blow killed in this round's
 /// play (#546), and the calls. `earlier`: what the player wrote on this fight's pages before, oldest first. With nobody
 /// killed so there is no call; one whom several heroes strike down together is asked about once.

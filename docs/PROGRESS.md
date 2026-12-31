@@ -21,6 +21,7 @@ The storybook can be played in full: pictures, voices, music, fights, spells, tr
 - **#365** a land for each act, with the journey between them: live (`map-acts-build.md`). The end of act 1 now mostly says why to go on (7 of 9 plans, two of them weakly). **Left:** Ryan judges it in play.
 - **#328** trade: live. **Next:** Ryan tries the screen. **Left:** the deal's line could say who paid (#471, parked).
 - **#582** ready for the full play test: 108 of 165 lines of the mechanics sheet right, played once; 32 faults, worst first, in `mechanics-sheet.md` section 5. **Next:** mend them by cause, several sessions at once, after 12:00 UTC on 30 December; then the sheet three times, then a bug hunt.
+- **#582** a blow at the right person, the lost tying, the stamp that killed: `claude/right-target`, by code. **Left:** try it with the model; a walk and a blow in one line still goes nowhere (`right-target.md`).
 - **#516** a new story in a known land, by name or by "Surprise me": live, eleven lands; acts 2 and 3 go to other known lands of the same world (`known-lands.md` section 11). **Left:** no whole story has been played in one.
 - **#362** smaller Core and Engine: groups 1 to 5 are live (5: `Resolve.fs`). **Left:** `Pipeline.fs` (`writeTurn`, about 700 lines), after #365.
 - **Told monsters** (`real-monsters.md`, branch `claude/real-monsters`): a foe too strong comes weaker, and a refusal tells what was aimed at. **Left:** a creature that nobody asked for (needs a question, waits for a yes); re-record `skirmish` (GPU).
