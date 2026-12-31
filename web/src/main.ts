@@ -70,8 +70,8 @@ const rest = (resting: boolean) => document.querySelectorAll<HTMLElement>("body 
 async function openTrade(trader: string): Promise<void> {
   if (state.writing) return say(wait, true);
   const id = state.view?.Header.Id;
-  // Not over a page asked for or torn out meanwhile, a panel or another story.
-  const wanted = () => !state.writing && !state.tearing && !state.panel && state.view?.Header.Id === id;
+  // Not over a page asked for or torn out meanwhile, an earlier page, a panel or another story.
+  const wanted = () => !state.writing && !state.tearing && !state.panel && state.index === latest() && state.view?.Header.Id === id;
   try {
     await trade.open(trader, wanted);
     rest(trade.visible);

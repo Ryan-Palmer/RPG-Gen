@@ -298,12 +298,16 @@ test("the DM screen does not go on writing a page that failed", async ({ page, r
   await expect(page.locator(".screen-live")).toHaveCount(0);
 });
 
-test("a counter that comes late does not open over a panel or another story", async ({ page, request }) => {
+test("a counter that comes late does not open over an earlier page, a panel or another story", async ({ page, request }) => {
   const [id, other] = [await fork(request, 1), await fork(request, 1)];
   await open(page, `/#/${id}`);
   await write(page, "we look for Osric");
   await expect(page.locator(".trader-here")).toContainText("Osric");
   for (const leave of [
+    async () => {
+      await page.locator("#previous").click();
+      await still(page, 1);
+    },
     () => page.locator('[data-panel="party"]').click(),
     () => page.evaluate((story) => void (location.hash = `#/${story}/1`), other),
   ]) {
@@ -318,6 +322,8 @@ test("a counter that comes late does not open over a panel or another story", as
     await page.waitForTimeout(300);
     await expect(page.locator("#trade")).toBeHidden();
     await page.keyboard.press("Escape");
+    if (await page.locator("#next").isEnabled()) await page.locator("#next").click();
+    await still(page);
     await page.unroute("**/counter");
   }
 });
@@ -354,6 +360,20 @@ test("a button's words held while the DM answers are told of when they cannot be
   await still(page, 1);
   asks.release();
   await expect(page.locator("#quill-note")).toContainText("/recruit");
+});
+
+test("a question sent twice is answered, and nothing is said to be unsent", async ({ page, request }) => {
+  await open(page, `/#/${await fork(request, 2)}`);
+  const asks = await hold(page, "**/ask");
+  await quill(page).fill("/ask What is the weather?");
+  await quill(page).press("Enter");
+  await expect.poll(() => asks.asked).toBe(1);
+  await quill(page).press("Enter");
+  await expect(page.locator("#quill-note")).toContainText("sent after");
+  asks.release();
+  await expect(quill(page)).toHaveValue("");
+  await expect(page.locator("#table-talk .pending")).toHaveCount(0);
+  await expect(page.locator("#quill-note")).toBeHidden();
 });
 
 test("a button's words are told of when a page of other words begins while they are checked", async ({ page, request }) => {

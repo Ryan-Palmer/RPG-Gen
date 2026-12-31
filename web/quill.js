@@ -310,8 +310,13 @@ export class Quill {
                     void this.submit(held.typed, held.play);
                 }
                 else {
-                    if (held)
-                        this.say(held.quill === undefined ? unsentButton(held.typed) : unsentNote); // the quill rests now
+                    // The quill rests now; or the words held were this question, sent twice, and it is answered.
+                    if (held && held.quill === undefined)
+                        this.say(unsentButton(held.typed));
+                    else if (held && this.input.value === held.quill)
+                        this.say(unsentNote);
+                    else if (this.note.textContent === heldNote)
+                        this.say("");
                     focusUnlessMoved(this.input); // not from a panel the reader opened meanwhile (#153)
                 }
             }
