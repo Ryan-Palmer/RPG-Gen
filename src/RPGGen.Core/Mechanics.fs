@@ -928,6 +928,10 @@ let isDisarmed (world: World) (actions: PlannedAction list) (person: CharacterId
            && takes.IsMatch action.Intent
            && Asked.holdings world person |> List.exists (namesHeld action))
 
+/// Whoever is beaten, or tied up, does not fight what the act does to them.
+let private isUnopposed (world: World) (action: PlannedAction) =
+    isDisarming world action || Prisoners.isTying world action
+
 /// A very easy task (DC 5) succeeds without a roll (docs/rules-cuts.md, 8 Dec). The Interpreter chooses VeryEasy
 /// only for acts that need no roll: in six main-set runs, the confirmation runs and five story runs every one was
 /// lighting a torch or lantern, the straps of one's own armour, and the like. Saving throws keep their roll: a save
@@ -937,7 +941,7 @@ let isDisarmed (world: World) (actions: PlannedAction list) (person: CharacterId
 /// DC 10 (Easy) whatever the model chose, and keeps the roll (`Harm.stabiliseWith` needs a rolled success).
 let settleTrivial (world: World) (action: PlannedAction) =
     match action.Kind with
-    | _ when isDisarming world action -> { action with Kind = NoRoll unopposed }
+    | _ when isUnopposed world action -> { action with Kind = NoRoll unopposed }
     | Check(reason, SkillCheck Medicine, _, advantage, _) when stabilising world action ->
         { action with
             Kind = Check(reason, SkillCheck Medicine, Easy, advantage, None) }
@@ -1398,7 +1402,7 @@ let run (rng: Rng) (world: World) (actions: PlannedAction list) = runWith None r
 /// (#135) for the bare ability keeps the check as it is; one that stands for the skill is not lost to a "very easy".
 let mayLoseSkill (world: World) (action: PlannedAction) : Skill option =
     match action.Kind, world.Characters.TryFind action.Actor with
-    | _ when isDisarming world action -> None
+    | _ when isUnopposed world action -> None
     | Check(reason, (AbilityCheck(Strength | Dexterity as ability) as plain), difficulty, advantage, against), Some hero when
         List.contains action.Actor world.Party && not (Obstacles.holdsDc world action)
         ->

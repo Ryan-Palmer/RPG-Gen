@@ -1343,7 +1343,7 @@ let private answerStage (turn: Turn) (talked: Talked) (diced: Diced) ct =
                     resolverStep.Resolution.Ops
             with
             | Some(PartyMove.SetsOut journey) when isOrdinary turn diced.Play ->
-                Error(SetsOut(journey, Prisoners.beforeRoad resolverStep.Events))
+                Error(SetsOut(journey, Prisoners.beforeRoad resolverStep.World resolverStep.Events))
             | _ -> Ok()
 
         // Never during a fight.

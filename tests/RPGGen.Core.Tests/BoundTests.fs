@@ -12,9 +12,8 @@ let private cave = LocationId "ledge-cave"
 let private heroes = [ CharacterId "mira"; CharacterId "bram" ]
 
 /// A bandit whom the party has beaten, and who has yielded.
-let private beaten =
-    let made, _ = apply world [ npcAs (Some Pronouns.He) "Rook" (Some "bandit") ]
-    Evolve.fold made [ FoesPaid [ rook ] ]
+let private made', _ = apply world [ npcAs (Some Pronouns.He) "Rook" (Some "bandit") ]
+let private beaten = Evolve.fold made' [ FoesPaid [ rook ] ]
 
 let private bound = Evolve.fold beaten [ BoundSet(rook, true) ]
 let private person (world: World) = world.Characters[rook]
@@ -113,6 +112,57 @@ let tests =
           }
 
           testList
+              "to tie somebody at the party's mercy needs no roll"
+              [ let act intent kind =
+                    { Actor = heroes.Head
+                      Intent = intent
+                      Kind = kind }
+
+                let hands against = Contest(SkillCheck SleightOfHand, against, SkillCheck Athletics)
+                let settled world act = (Mechanics.settleTrivial world act).Kind.IsNoRoll
+
+                /// Beaten and hurt, and he has yielded.
+                let yielded =
+                    Evolve.fold beaten [ Damaged(rook, 5, Slashing, "a blow", { (person beaten).Hp with Current = 4 }) ]
+
+                test "beaten and yielded, whatever body's roll was asked for" {
+                    let check = Check("a knot", SkillCheck SleightOfHand, Medium, Normal, None)
+
+                    for kind in [ hands rook; Contest(SkillCheck Athletics, rook, SkillCheck Athletics); check ] do
+                        Expect.isTrue (settled yielded (act "ties Rook's hands behind his back" kind)) $"{kind}"
+
+                    Expect.isTrue (settled yielded (act "bind him hand and foot" (hands rook))) "bound"
+                }
+
+                test "one who lies unconscious, enemy or not" {
+                    let out = Evolve.fold made' [ ConditionAdded(rook, Unconscious, None) ]
+                    Expect.isTrue (settled out (act "ties up Rook" (hands rook))) "no roll"
+                }
+
+                test "whoever still fights, runs or never fought rolls as before" {
+                    let hostile = Evolve.fold yielded [ AttitudeChanged(rook, Hostile) ]
+                    Expect.isFalse (settled hostile (act "ties Rook's hands" (hands rook))) "an enemy"
+                    Expect.isFalse (settled made' (act "ties Rook's hands" (hands rook))) "nobody has beaten him"
+                    let gone = Evolve.fold yielded [ CharacterMoved(rook, cave) ]
+                    Expect.isFalse (settled gone (act "ties Rook's hands" (hands rook))) "he is elsewhere"
+                }
+
+                test "another act rolls as before" {
+                    let threat = Contest(SkillCheck Intimidation, rook, SkillCheck Insight)
+                    Expect.isFalse (settled yielded (act "threatens to tie Rook up" threat)) "a threat"
+                    Expect.isFalse (settled yielded (act "shoves Rook off the ledge" (hands rook))) "a shove"
+                    Expect.isFalse (settled yielded (act "unties Rook's boots with one hand" (hands rook))) "an untying"
+                    let climb = Check("a climb", SkillCheck Athletics, Medium, Normal, None)
+
+                    Expect.isFalse
+                        (settled yielded (act "ties a rope to the rock and climbs" climb))
+                        "a rope for a climb"
+
+                    Expect.isFalse (settled yielded (act "ties a rope and climbs down past Rook" climb)) "past him"
+                    Expect.isFalse (settled yielded (act "shoves Rook, tied as he is" (hands rook))) "a shove still"
+                } ]
+
+          testList
               "left alone"
               [ let left = Evolve.fold bound [ WaitSet(rook, Some foot); PartyMoved(cave, heroes) ]
 
@@ -206,7 +256,7 @@ let tests =
           testList
               "what an answer makes"
               [ let made before after state =
-                    let events = Prisoners.events before after "We give him to Old Tam." rook state
+                    let events = Prisoners.events before after "We give him to Old Tam." false rook state
                     Evolve.fold after events
 
                 let gone, _ = apply bound [ MoveParty cave ]
@@ -214,8 +264,8 @@ let tests =
                 test "tied up, or not sure" {
                     let after = made beaten beaten (Some Prisoners.State.With)
                     Expect.isTrue (World.isBound after (person after)) "bound"
-                    Expect.isEmpty (Prisoners.events beaten beaten "" rook None) "not sure: nothing"
-                    Expect.isEmpty (Prisoners.events bound bound "" rook None) "not sure of a prisoner: one still"
+                    Expect.isEmpty (Prisoners.events beaten beaten "" false rook None) "not sure: nothing"
+                    Expect.isEmpty (Prisoners.events bound bound "" false rook None) "not sure of a prisoner: one still"
                 }
 
                 test "one tied up on a page that then leaves comes along" {
@@ -267,7 +317,10 @@ let tests =
 
                 test "freed by the answer's own op already" {
                     let freed, _ = apply bound [ RemoveCondition(rook, Restrained) ]
-                    Expect.isEmpty (Prisoners.events bound freed "" rook (Some Prisoners.State.Free)) "nothing more"
+
+                    Expect.isEmpty
+                        (Prisoners.events bound freed "" false rook (Some Prisoners.State.Free))
+                        "nothing more"
                 }
 
                 test "handed over where the party has come to, if somebody is there" {
@@ -278,6 +331,61 @@ let tests =
                     Expect.equal (person after).Location cave "there"
                     Expect.isFalse (World.isBound after (person after)) "not the party's prisoner"
                     Expect.isTrue ((person after).Tags.Contains "prisoner") "somebody's still"
+                } ]
+
+          testList
+              "where the words left them, on a page that also travels"
+              [ let left, _ = apply bound [ MoveParty cave ]
+                let isThere ops input beat = Escorted.leftThere bound left ops input beat rook
+
+                test "there" {
+                    for input in
+                        [ "We take Rook to the Ledge Cave and let him go."
+                          "We take Rook up to the Ledge Cave. Bram cuts the ropes."
+                          "We climb to the Ledge Cave and cut Rook loose."
+                          "At the Ledge Cave we let Rook go."
+                          "We let Rook go at the Ledge Cave."
+                          "We walk to the Ledge Cave with Rook and set him free there." ] do
+                        Expect.isTrue (isThere [] input "") input
+                }
+
+                test "here" {
+                    for input in
+                        [ "We cut Rook loose and climb to the Ledge Cave."
+                          "We let Rook go and sleep in the Ledge Cave."
+                          "We cut Rook loose and climb to the Ledge Cave, and Rook runs off."
+                          "We hand Rook over, walk to the Ledge Cave and speak of Rook no more."
+                          "We let Rook go. Then we walk to the Ledge Cave."
+                          "We climb to the Ledge Cave and leave Rook behind."
+                          "We go up to the Ledge Cave, and leave Rook free at Cliff Foot." ] do
+                        Expect.isFalse (isThere [] input "") input
+                }
+
+                test "the line does not say, and the beat does" {
+                    let input = "We free him and go up."
+                    Expect.isTrue (isThere [] input "In the Ledge Cave they cut Rook loose.") "there"
+                    Expect.isFalse (isThere [] input "They cut Rook loose and climb to the Ledge Cave.") "here"
+                }
+
+                test "neither says: the order of the answer's own ops, or else where the page began" {
+                    let frees, goes = RemoveCondition(rook, Restrained), MoveParty cave
+                    Expect.isTrue (isThere [ goes; frees ] "We free him." "He is free.") "there"
+                    Expect.isFalse (isThere [ frees; goes ] "We free him." "He is free.") "here"
+                    Expect.isFalse (isThere [ goes ] "We free him." "He is free.") "not known"
+                }
+
+                test "freed, handed over or left there, they stay there" {
+                    let ending state =
+                        let events = Prisoners.events bound left "" true rook (Some state)
+                        Evolve.fold left events, events
+
+                    for state in [ Prisoners.State.Free; Prisoners.State.Handed; Prisoners.State.Left ] do
+                        let after, _ = ending state
+                        Expect.equal (person after).Location cave $"{state}"
+
+                    // A journey's page may end before it is there: he is theirs till then.
+                    for state in [ Prisoners.State.Free; Prisoners.State.Handed; Prisoners.State.Left ] do
+                        Expect.isEmpty (Prisoners.beforeRoad left (snd (ending state))) $"{state}: not on the road"
                 } ]
 
           test "both orders must agree and be sure" {

@@ -68,7 +68,8 @@ let settle
                             (Replies.heard world resolution)
                             ct
 
-                    let events = Prisoners.events world after said person.Id state
+                    let isThere = Escorted.leftThere world after resolution.Ops input resolution.Beat person.Id
+                    let events = Prisoners.events world after said isThere person.Id state
 
                     // Tied up, the answer's own move of theirs was refused: free, they go.
                     let gone =

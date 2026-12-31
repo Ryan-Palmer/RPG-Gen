@@ -29,14 +29,51 @@ let letters (count: int) = [ "A"; "B"; "C"; "D" ] |> List.truncate count
 /// The most people asked about after one answer.
 let private mostAsked = 4
 
-/// A hero's act of the body against them came off on this page: a hold, a trip, a snatch.
-let private isMastered (world: World) (played: (PlannedAction * RollResult list) list) (person: Character) =
-    let isBodily =
-        function
-        | SkillCheck(Athletics | Acrobatics | SleightOfHand)
-        | AbilityCheck(Strength | Dexterity) -> true
+/// A roll of the body: a hold, a trip, a snatch, a knot.
+let private isBodily =
+    function
+    | SkillCheck(Athletics | Acrobatics | SleightOfHand)
+    | AbilityCheck(Strength | Dexterity) -> true
+    | _ -> false
+
+/// Do the words name them? `isAlone`: a "him" can be nobody else.
+let private isMeant (isAlone: bool) (words: string) (person: Character) =
+    Cues.namesSomeone person.Name (Id.character person.Id) words
+    || (isAlone
+        && person.Pronouns
+           |> Option.exists (fun pronouns ->
+               (Pronouns.written pronouns).Split '/' |> List.ofArray |> Cues.wholeWords |> _.IsMatch(words)))
+
+/// Words of a tying. A guard only: without one the act rolls as it always did.
+let private ties =
+    System.Text.RegularExpressions.Regex(
+        @"\b(tie|ties|tying|bind|binds|binding|truss|trusses|shackles?|manacles?|handcuffs?|hogties?)\b",
+        System.Text.RegularExpressions.RegexOptions.IgnoreCase
+    )
+
+/// A member ties up somebody here who is beaten and has yielded, or lies unconscious: there is nothing left to decide.
+let isTying (world: World) (action: PlannedAction) =
+    let isHelpless (person: Character) =
+        person.Life <> Dead
+        && person.Location = world.PartyLocation
+        && not (List.contains person.Id world.Party)
+        && (Asked.isBeaten world person.Id || person.Conditions.ContainsKey Unconscious)
+
+    let isAimed =
+        match action.Kind with
+        | Contest(kind, opponent, _) when isBodily kind -> world.Characters.TryFind opponent |> Option.exists isHelpless
+        | Check(_, kind, _, _, Some against) when isBodily kind ->
+            world.Characters.TryFind(CharacterId(Id.obstacle against)) |> Option.exists isHelpless
+        // A knot; Athletics with nobody against it may be a climb on a rope.
+        | Check(_, (SkillCheck SleightOfHand | AbilityCheck Dexterity), _, _, None) ->
+            let helpless = world.Characters.Values |> Seq.filter isHelpless |> List.ofSeq
+            helpless |> List.exists (isMeant (helpless.Length = 1) action.Intent)
         | _ -> false
 
+    isAimed && List.contains action.Actor world.Party && ties.IsMatch action.Intent
+
+/// A hero's act of the body against them came off on this page.
+let private isMastered (world: World) (played: (PlannedAction * RollResult list) list) (person: Character) =
     played
     |> List.exists (fun (action, rolls) ->
         let isAimed =
@@ -82,8 +119,6 @@ let asked
                 && person.Location = world.PartyLocation
                 && not (World.isAnimal person))
 
-        let isNamed (person: Character) = Cues.namesSomeone person.Name (Id.character person.Id) told
-
         let bound, others = here |> List.partition (World.isBound world)
         let atMercy = others |> List.filter (isAtMercy world played)
 
@@ -98,16 +133,10 @@ let asked
                 | CreateLocation place -> place.PartyEntersNow
                 | _ -> false)
 
-        // "We cut him loose": he can only be the one of them.
-        let isMeant (person: Character) =
-            isNamed person
-            || ((bound @ atMercy).Length = 1
-                && person.Pronouns
-                   |> Option.exists (fun pronouns ->
-                       (Pronouns.written pronouns).Split '/' |> List.ofArray |> Cues.wholeWords |> _.IsMatch(input)))
+        let isSpokenOf person = isMeant false told person || isMeant ((bound @ atMercy).Length = 1) input person
 
-        (bound |> List.filter (fun person -> isMeant person || isTouched person))
-        @ (atMercy |> List.filter isMeant)
+        (bound |> List.filter (fun person -> isSpokenOf person || isTouched person))
+        @ (atMercy |> List.filter isSpokenOf)
         |> List.truncate mostAsked
 
 /// How sure each order must be. A person whom nobody tied up must not be taken for a prisoner, nor a prisoner be let go.
@@ -127,8 +156,16 @@ let verdict (orders: (State list * Map<string, float> option) list) : State opti
         | _ -> None)
 
 /// What a sure answer makes of one person; not sure, the Resolver's answer stands. `before`: the world as the Resolver's answer
-/// found it; `after`: as it leaves it. `told`: the line, the acts and the beat, which may name who takes them over.
-let events (before: World) (after: World) (told: string) (who: CharacterId) (state: State option) : Event list =
+/// found it; `after`: as it leaves it. `told`: the line, the acts and the beat, which may name who takes them over. `isThere`: on a
+/// page that travels, it happened where the party has come to (`Escorted.leftThere`).
+let events
+    (before: World)
+    (after: World)
+    (told: string)
+    (isThere: bool)
+    (who: CharacterId)
+    (state: State option)
+    : Event list =
     match before.Characters.TryFind who, after.Characters.TryFind who, state with
     | Some was, Some person, Some state when
         person.Life = Alive && (World.isBound before was || state = State.With || state = State.Left)
@@ -147,13 +184,18 @@ let events (before: World) (after: World) (told: string) (who: CharacterId) (sta
         // The party's move led them along. Where the answer has moved them itself, they are.
         let isLed = person.Location = there
 
+        let left = if isThere then there else here
+
         let isBound, place =
             match state with
             | State.With -> true, there
-            | State.Left -> true, here
-            | State.Handed when isLed && isKeeperAt there && not (isKeeperAt here) -> false, there
+            | State.Left -> true, left
             | State.Free
-            | State.Handed -> false, (if isLed then here else person.Location)
+            | State.Handed when not isLed -> false, person.Location
+            // Whoever takes them over is where it happens.
+            | State.Handed when isKeeperAt there <> isKeeperAt here -> false, (if isKeeperAt there then there else here)
+            | State.Free
+            | State.Handed -> false, left
 
         [ if isBound && person.Attitude = Hostile then
               AttitudeChanged(who, Indifferent)
@@ -173,13 +215,17 @@ let events (before: World) (after: World) (told: string) (who: CharacterId) (sta
           | _, Some _ -> WaitSet(who, None) ]
     | _ -> []
 
-/// What a journey over a road, whose page takes the place of this one, keeps of the prisoners. `events`: the answer's.
-let beforeRoad (events: Event list) : Event list =
+/// What a journey over a road, whose page takes the place of this one, keeps of the prisoners. What was to happen where it
+/// ends does not: the road may stop them first. `after`: the world as the answer leaves it; `events`: the answer's.
+let beforeRoad (after: World) (events: Event list) : Event list =
+    let isThere who = after.Characters[who].Location = after.PartyLocation
+
     events
     |> List.filter (function
-        | BoundSet _
-        | WaitSet _
-        | TagSet(_, "prisoner") -> true
+        | BoundSet(who, isBound) -> isBound || not (isThere who)
+        | WaitSet(who, Some _)
+        | TagSet(EntityRef.Character who, "prisoner") -> not (isThere who)
+        | WaitSet(_, None) -> true
         | _ -> false)
 
 // ---------- Left alone ----------

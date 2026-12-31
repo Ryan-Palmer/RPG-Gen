@@ -219,6 +219,14 @@ let tests =
 
               Expect.equal (standing both) (toll, true) "tied up and taken"
 
+              for chosen in [ "loose"; "handed over" ] do
+                  let playing input = turn tied chosen input "They go, and Rook is theirs no more." [ MoveParty toll ]
+
+                  let! (there: Page list), _ = playing "We take Rook to the Toll House and let him go there."
+                  Expect.equal (standing there) (toll, false) $"{chosen}, there"
+                  let! (behind: Page list), _ = playing "We let Rook go and walk to the Toll House."
+                  Expect.equal (standing behind) (here, false) $"{chosen}, here"
+
               let! (walked: Page list), _ =
                   turn
                       tied
@@ -262,6 +270,19 @@ let tests =
               Expect.isTrue ((List.last along).Events |> List.exists _.IsRoadTaken) "a journey"
               Expect.isTrue (isBound along) "tied up"
               Expect.equal after.Characters[rook].Location after.PartyLocation "led along"
+
+              let! (freed: Page list), _ = turn along "loose" "We cut Rook loose." "They cut Rook loose." []
+
+              Expect.isFalse (isBound freed) "let go on the way"
+
+              // The road may stop them first, so nothing of where it ends is settled yet.
+              let! (tied: Page list), _ = turn [ far ] "tied up:" "We tie Rook up." "They tie Rook up." []
+
+              let! (going: Page list), _ =
+                  turn tied "loose" "We take Rook to the Toll House and let Rook go." "They set out." [ MoveParty toll ]
+
+              Expect.isTrue ((List.last going).Events |> List.exists _.IsRoadTaken) "a journey"
+              Expect.isTrue (isBound going) "theirs until they are there"
 
               let! (left: Page list), _ = playing "tied up and left:"
               Expect.isTrue (isBound left) "tied up"

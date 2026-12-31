@@ -17,7 +17,13 @@
 
 **Changed after a fresh reader, before any run** (31 December): "left" is an answer for somebody tied up on the same page too ("we tie him to the post and walk on"), and counts as bound in B1 and B2; the map's button is no exception, since typed walks look the same to the code; what a page made of a prisoner is kept when a journey's page takes its place.
 
-**Known limits.** Somebody let go, or handed to a person whom the words do not name, on a page that also travels stays where the page began, unless the answer moves them itself. A journey's page does not tell the tying. A "he" in the player's line that means a hero still has the one man here asked about; the question then answers it. "Bound" on the page of people is as the party last saw them.
+**Added on 31 December, after the marks were met** (no model; tests seen to fail first):
+
+- **No roll to tie** somebody who is beaten and has yielded, or who lies unconscious (the coordinator's decision). One who only feigns it is for the plan or the page, not for the rope. Whoever still fights or runs rolls as before. A tying in words that code does not know rolls too.
+- **Where somebody is let go, handed over or left** on a page that also travels: where the player's line has it ("we take Rook to the mill and let him go" is the mill, "we cut Rook loose and walk to the mill" is not), else where the beat has it, else by the order of the answer's own orders, else where the page began. A person whom the words name as the one who takes them over decides it for a hand-over.
+- **On a long road** nothing of what was to happen at its end is settled before it: the road may stop them first. They stay the party's prisoner and are led along.
+
+**Known limits.** The words place it only when they name the place the party has come to. After a long road the players must say again that they let somebody go. A journey's page does not tell the tying. A "he" in the player's line that means a hero still has the one man here asked about; the question then answers it. "Bound" on the page of people is as the party last saw them.
 
 ## Marks, frozen before any run
 
