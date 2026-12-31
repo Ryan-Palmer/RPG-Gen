@@ -191,7 +191,22 @@ let onAway (world: World) (input: string) (spell: Spells.SpellData) (action: Pla
         && not action.Kind.IsAttack
         && PlayersView.named person.Name action.Intent
         ->
-        Some(castOn world spell [ person ] action)
+        let cast = castOn world spell [ person ] action
+
+        Some
+            { cast with
+                Intent = $"{cast.Intent.TrimEnd('.')}, but {person.Name} is not here" }
+    | _ -> None
+
+/// The refusal of an act that only magic could do, by a hero whose words name a spell that they know: that they have none would be false.
+/// None unless the one person whom the words name is at another place, which is the reason then.
+let whyNoMagic (world: World) (input: string) (action: PlannedAction) =
+    let known =
+        world.Characters.TryFind action.Actor |> Option.bind _.Spells |> Option.defaultValue Set.empty
+
+    match NotHere.named world input with
+    | [ person ] when not (Set.intersect known (Spellcasting.namedSpells (Cues.outsideQuotes input))).IsEmpty ->
+        Some(NotHere.reason person)
     | _ -> None
 
 /// A healer's check on somebody whom their own cast has just been refused for (`onAway`) goes with it: won, it is told as the healing. Not a
@@ -219,7 +234,7 @@ let withAway (world: World) (actions: PlannedAction list) =
         match action.Kind, away.TryFind action.Actor with
         | Check(_, SkillCheck Medicine, _, _, _), Some person when not (isForSomebodyHere action) ->
             { action with
-                Kind = Impossible $"{person.Name} is not here" }
+                Kind = Impossible(NotHere.reason person) }
         | _ -> action)
 
 /// "smite" as an act, and the words that leave it undone: "without smiting", "I don't want to smite", "save my smite",

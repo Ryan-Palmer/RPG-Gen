@@ -40,7 +40,14 @@ let noMagicCheck
                     |> Option.map _.Name
                     |> Option.defaultValue (Id.character action.Actor)
 
-                return Mundane.settle name action (List.map fst answers), answers
+                let settled = Mundane.settle name action (List.map fst answers)
+
+                let settled =
+                    match (if settled = action then None else CastChoice.whyNoMagic world input action) with
+                    | Some why -> { settled with Kind = Impossible why }
+                    | None -> settled
+
+                return settled, answers
             else
                 return action, []
         })

@@ -1644,7 +1644,7 @@ let private tellStage (turn: Turn) (diced: Diced) (resolverStep: Resolved) (ende
         let outcomeNote =
             if isOrdinary then
                 OutcomePrompts.note before after mechanics pages diced.Said
-                + OutcomePrompts.gone false after pages diced.Said
+                + OutcomePrompts.notHere false after mechanics pages diced.Said
                 + ArrivalPrompts.landTold before ended.Answered.Beat resolverStep.Events
             else
                 ""

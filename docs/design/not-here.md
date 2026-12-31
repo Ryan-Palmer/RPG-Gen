@@ -39,6 +39,10 @@ No new question to the model. Requests on other pages are the same to the letter
    Cure Wounds on Lysa", said outright, needs no question. Told another way, it is asked: both orders must say that the spell is cast, and one that it is on
    somebody not here. A healer's own check beside such a cast is refused too, but not one on somebody who is here.
 
+5. Third form, after the second run. An act refused as "is not here" gives the writers the same note, and says that what is
+   tried for them finds nobody there. The act of such a cast says "but Lysa is not here". "Only magic could do that, and Ysolde has
+   no spell for it" is no longer said where her words name a spell that she knows and the only one named is away.
+
 A second reader found, before the run, that an earlier draft of this took a cast on oneself or on a thing for one on somebody
 only spoken of ("heals herself, as Lysa taught her"). Those lines are tests now.
 
@@ -88,3 +92,12 @@ three pages with Lysa the cast question gave no "not here" in both orders. No ho
 
 The second form, the same seven lines three times. `call` is now played where Tobin is really gone. The marks are the
 same: 6, 3, 5, 3 and 3. If the first or third row misses again, the ticket stays open and says so.
+
+31 December, `spikes/not-here/run-2.txt`: 6 of 6, 3 of 3, **2 of 6**, 3 of 3, 3 of 3. #622 passes. All three casts on Lysa were
+refused for the right reason, and all three pages told the healing: the writers had the refusal alone. Nick failed once,
+with the old wrong reason.
+
+### Third run: marks, written before it
+
+The third form. `lysa` and `nick` 5 of 6; `back` 3 of 3, for an honest cast must stay. The other rows have their mark, but the
+note's words changed a little, so `locket` and `door` are played again: 6 of 6.

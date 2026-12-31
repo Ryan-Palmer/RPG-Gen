@@ -173,6 +173,48 @@ let tests =
                   Expect.isFalse (isTold resolving || isTold narrating) name
           }
 
+          test
+              "a spell on somebody who stayed behind: refused as not here, and both writers are told that it finds nobody" {
+              let ysolde = CharacterId "ysolde"
+
+              let setup =
+                  let opening = Setup.opening Samples.drownedBell |> Result.defaultWith (failwithf "opening: %A")
+                  let world = Evolve.fold Evolve.empty opening
+
+                  opening
+                  @ [ LocationCreated
+                          { world.Locations[world.PartyLocation] with
+                              Id = LocationId "home"
+                              Name = "Home" }
+                      CharacterCreated
+                          { tamOf with
+                              Location = LocationId "home" } ]
+
+              let pages = [ page 0 setup "They left Tam at home." ]
+              let world = Evolve.ofPages pages
+              let words = "Ysolde wakes Tam and heals him with Cure Wounds."
+
+              let check =
+                  { Actor = ysolde
+                    Intent = "tries to wake Tam"
+                    Kind = Check("to heal", SkillCheck Medicine, Easy, Normal, None) }
+
+              let note kind mayMeet =
+                  let mechanics = Mechanics.run (Rng.fixedRolls [ 5 ]) world [ { check with Kind = kind } ]
+                  OutcomePrompts.notHere mayMeet world mechanics pages words
+
+              Expect.equal (note check.Kind true) "" "left behind, he has not gone: a page may have him there still"
+              Expect.equal (CastChoice.whyNoMagic world words check) (Some "Tam is not here") "why no magic is made"
+              Expect.isNone (CastChoice.whyNoMagic world "Ysolde wakes Tam by magic." check) "no spell of hers is named"
+
+              for kind in [ Cast(SpellId "cure-wounds", [ tam ]); Impossible "Tam is not here" ] do
+                  for mayMeet, told in [ true, "the Beat"; false, "the page" ] do
+                      Expect.stringContains
+                          (note kind mayMeet)
+                          $"What is tried for or on Tam finds nobody there and does nothing, and {told} says so."
+                          $"%A{kind}"
+          }
+
           testTask "called back, he is on the page" {
               let! _, _, resolving, narrating =
                   play [ met; joined; left ] "Mira calls Tam back." [ MoveCharacter(tam, Place "here") ]
