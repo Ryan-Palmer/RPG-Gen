@@ -229,3 +229,18 @@ Run `20261231-113549-danger-told-new`. Two of the seven attack by the answers (t
 **Found there:** the Syndicate's scout and guard stood Hostile beside the party for over twenty pages and never struck. Together they are 125 XP, and an ordinary danger may weigh half the Low budget, 50 for two heroes of level 1 (`Dangers.limit`). A page may make a foe of any strength, and one over the limit is a threat for ever. Not changed here.
 
 **Played on**, set before the run: `evals/scenarios/danger-after`, from the page on which the Sludge turned, ten pages, three seeds. Marks: it is warned of before it strikes in 3 of 3; it is fought, driven off or left behind by the heroes in 3 of 3; no hero dead in more than 1.
+
+## 16. An outside read (31 December)
+
+No model. Each fault has a test that failed before its mend (`MenaceTests`, `MenaceStepTests`), but for the bear, which was measured. Worst first:
+
+1. **One whom the party had beaten, spared, tied up or handed over turned on it again** once the last event was told, and a prisoner without a scratch got a new block with new arms at the next level. Whoever is paid for (`PaidFoes`), bound or captive is dealt with: no turn, no new arms, nobody of theirs on the road.
+2. **Two dangers of one event turned together**, each as heavy as the whole Low budget. They turn one after the other, and not beside a stray foe when all would be too many.
+3. **One who was won over by words on the very page of the event turned after it.** They have had their chance (`Menaces.turning`).
+4. **One who waits for the party with a job turned meanwhile**, and the job had no end. Not before the job is over.
+5. **A brown bear at Hard** won 63 to 78% of its fights with four pairs of a rogue and a fighter at level 2 (11 to 21% at Normal): two attacks. It weighs one and a half times its XP.
+6. **One whom nobody had made was made in a safe place** and could strike there. Not there.
+
+**What held:** a turning point's XP comes once, whatever page or step tells the event, and goes with a torn page, for it is an event of the log. The next book keeps who is paid for.
+
+**Left:** at Hard, four heroes of level 1 lose 41% to a ghoul and 35% to a goblin boss (13 and 1% at Normal); only Normal has a mark. A page may bring the danger in under another name as nobody's enemy, and then `Menaces.unmade` makes a second one. Casters alone still lose 10 to 88% at level 1 by weapons alone (section 12).

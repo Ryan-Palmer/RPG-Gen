@@ -128,6 +128,6 @@ let step (ask: Ask) (pages: Page list) : Task<Event list> =
         let fitted =
             Menaces.unfitted world |> List.collect (fun (person, key) -> CastMade.fitted world person key)
 
-        let risen = Menaces.rising (Evolve.fold world fitted) page
+        let risen = Menaces.turning (Evolve.fold world fitted) (List.last pages)
         return judged @ made @ fitted @ risen
     }

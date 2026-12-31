@@ -30,6 +30,8 @@ let weight (statBlock: string option) =
     | "giant-octopus"
     | "dryad" -> 2 * block.Xp
     | "giant-venomous-snake" -> 3 * block.Xp
+    // A bear has two attacks at Hard (#154), and won 63 to 78% of its fights with a rogue and a fighter of level 2 there.
+    | "brown-bear"
     | "shadow" -> 3 * block.Xp / 2
     | _ -> block.Xp
 
@@ -84,15 +86,22 @@ let private bound (world: World) (entry: CastEntry) : Character option =
         |> Option.filter (fun person -> person.Kind = NonPlayer && person.Life = Alive && person.Joined.IsNone)
     | _ -> None
 
+/// Beaten, driven off, won over or tied up by the party, whatever the plan still says of them: they are no danger again by code.
+let private isDealtWith (world: World) (person: Character) =
+    person.Attitude <> Hostile
+    && (world.PaidFoes.Contains person.Id || World.isBound world person || World.isCaptive person)
+
 /// Those whose block is not the one that this party should meet, and the right one: made before anybody asked what they are, or
-/// before the party gained a level. Nobody who is hurt: they have been fought.
+/// before the party gained a level. Nobody who is hurt or dealt with: they have been fought, and a prisoner would be armed anew.
 let unfitted (world: World) : (Character * string) list =
     if world.Combat.IsSome then
         []
     else
         [ for entry, menace in entries world do
               match bound world entry, blockFor world menace with
-              | Some person, Some key when person.StatBlock <> Some key && person.Hp.Current = person.Hp.Max ->
+              | Some person, Some key when
+                  person.StatBlock <> Some key && person.Hp.Current = person.Hp.Max && not (isDealtWith world person)
+                  ->
                   person, key
               | _ -> () ]
 
@@ -105,10 +114,14 @@ let private isOver (arc: Arc) (entry: CastEntry) =
 
 /// Those who would attack and were part of the event that `page` told, their last, but whom nobody has made: the page brought
 /// them in by its words alone, or by others of theirs. They are made where the party is. Not where a foe stands already:
-/// that one is the danger.
+/// that one is the danger; nor in a safe place, where nobody comes to attack (#575).
 let unmade (world: World) (page: int) : CastEntry list =
     match world.Arc with
-    | Some arc when world.Combat.IsNone && (Encounter.foesAt world world.PartyLocation).IsEmpty ->
+    | Some arc when
+        world.Combat.IsNone
+        && not (StoryArc.isSafe world)
+        && (Encounter.foesAt world world.PartyLocation).IsEmpty
+        ->
         entries world
         |> List.filter (fun (entry, menace) ->
             menace.Attacks
@@ -120,26 +133,79 @@ let unmade (world: World) (page: int) : CastEntry list =
         |> List.map fst
     | _ -> []
 
+/// The party has a job from them, or brings one back to them: turned, they would take its end from it.
+let private isAwaited (world: World) (person: Character) =
+    let theirs = ContactPerson person.Id
+
+    let isOpen quest = world.Quests.TryFind quest |> Option.exists _.Status.IsActive
+
+    world.Hooks
+    |> List.exists (fun hook -> hook.Holder = theirs && hook.Taken |> Option.exists (fst >> isOpen))
+    || world.Sides |> List.exists (fun side -> side.HandIn = Some theirs && not side.Stage.IsSideEnded)
+
+/// Whether they and the foes who stand with them are a fair fight, or they stand alone: two dangers of one event are not.
+let private hasRoom (world: World) (person: Character) =
+    match Encounter.foesAt world person.Location with
+    | [] -> true
+    | foes -> person :: foes |> List.sumBy (_.StatBlock >> weight) <= limit world
+
 /// Those who turn on the heroes after `page`: they would attack, they have a block to fight with, and every event that needs
 /// them is over, one of them told. Before that they would keep the event from being told: nobody Hostile comes in with one,
-/// and none is told on top of a danger. Once each: one who gave way does not turn again.
+/// and none is told on top of a danger. Once each: one who gave way does not turn again. Not while the party works for them, nor beside
+/// other foes when all of them would be too many: one after the other.
 let rising (world: World) (page: int) : Event list =
     match world.Arc with
     | Some arc when world.Combat.IsNone ->
-        [ for entry, menace in entries world do
-              match bound world entry with
-              | Some person when
-                  menace.Attacks
-                  && menace.Risen.IsNone
-                  && person.Attitude = Indifferent
-                  && person.StatBlock <> Some Srd.commoner.Key
-                  && not (World.isBound world person)
-                  && isOver arc entry
-                  ->
-                  MenaceRisen(entry.Key, page)
-                  AttitudeChanged(person.Id, Hostile)
-              | _ -> () ]
+        entries world
+        |> List.mapFold
+            (fun (now: World) (entry, menace) ->
+                match bound now entry with
+                | Some person when
+                    menace.Attacks
+                    && menace.Risen.IsNone
+                    && person.Attitude = Indifferent
+                    && person.StatBlock <> Some Srd.commoner.Key
+                    && not (isDealtWith now person || isAwaited now person)
+                    && isOver arc entry
+                    && hasRoom now person
+                    ->
+                    let turned = [ MenaceRisen(entry.Key, page); AttitudeChanged(person.Id, Hostile) ]
+                    turned, Evolve.fold now turned
+                | _ -> [], now)
+            world
+        |> fst
+        |> List.concat
     | _ -> []
+
+/// `rising` after this page, but those whom the party won over by words on it stay as they are: they have had their chance.
+let turning (world: World) (page: Page) : Event list =
+    let isTalk check =
+        match check with
+        | SkillCheck(Persuasion | Deception | Intimidation | Performance)
+        | AbilityCheck Charisma -> true
+        | _ -> false
+
+    let isWonOver (person: CharacterId) =
+        page.Actions
+        |> List.exists (fun action ->
+            List.contains action.Actor world.Party
+            && (match action.Kind with
+                | Contest(mine, opponent, _) when opponent = person && isTalk mine ->
+                    page.Rolls
+                    |> List.exists (function
+                        | Contested(actor, _, other, _, true) -> actor = action.Actor && other = person
+                        | _ -> false)
+                | Check(_, check, _, _, Some against) when against = ObstacleId(Id.character person) && isTalk check ->
+                    page.Rolls
+                    |> List.exists (function
+                        | Checked(actor, rolled, _, _, true) -> actor = action.Actor && rolled = check
+                        | _ -> false)
+                | _ -> false))
+
+    rising world page.Number
+    |> List.filter (function
+        | AttitudeChanged(person, Hostile) -> not (isWonOver person)
+        | _ -> true)
 
 /// The danger of the act in play that attacks, for its own people or beasts on a road (`Road`): the plan's words for it and what
 /// it is in a fight. None when it is gone, or has made its peace with the heroes.
@@ -150,7 +216,9 @@ let abroad (world: World) : (CastEntry * Menace) option =
     |> Option.bind (fun owner -> entries world |> List.tryFind (fun (entry, _) -> entry.Key = owner))
     |> Option.filter (fun (entry, menace) ->
         let atPeace (person: Character) =
-            person.Attitude = Friendly || (person.Attitude = Indifferent && menace.Risen.IsSome)
+            person.Attitude = Friendly
+            || (person.Attitude = Indifferent && menace.Risen.IsSome)
+            || isDealtWith world person
 
         menace.Attacks
         && not (StoryArc.gone world entry)

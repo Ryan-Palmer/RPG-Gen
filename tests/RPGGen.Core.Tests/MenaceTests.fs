@@ -186,6 +186,10 @@ let tests =
                   (names 4 (Evolve.fold without [ AttitudeChanged(CharacterId "wolf", Hostile) ]))
                   "a wolf is the danger"
 
+              Expect.isEmpty
+                  (names 4 (Evolve.fold without [ PlaceJudged(world.PartyLocation, true) ]))
+                  "not in a safe place"
+
               let ready = madeIn without
               Expect.equal (Menaces.rising ready 4).Length 2 "then she turns"
           }
@@ -231,6 +235,99 @@ let tests =
 
               let calmed = Evolve.fold risen [ AttitudeChanged((orielIn risen).Id, Indifferent) ]
               Expect.isNone (Menaces.abroad calmed) "it gave way"
+          }
+
+          test
+              "one whom the party has beaten, spared or bound is dealt with: it does not turn, is not armed anew, and has nobody on the road" {
+              let ready = madeIn (Evolve.fold planned [ judged ])
+              let id = (orielIn ready).Id
+
+              for name, dealt in
+                  [ "spared and paid for", [ FoesPaid [ id ] ]
+                    "a prisoner", [ TagSet(Character id, "captured") ]
+                    "in ropes", [ ConditionAdded(id, Restrained, None); BoundSet(id, true) ]
+                    "handed over", [ FoesPaid [ id ]; CharacterMoved(id, LocationId "ledge-cave") ] ] do
+                  let after = Evolve.fold ready (dealt @ [ told ])
+                  Expect.isEmpty (Menaces.rising after 4) $"{name}: it does not turn"
+                  Expect.isEmpty (Menaces.unfitted (atLevel 4 after)) $"{name}: no new arms"
+                  Expect.isNone (Menaces.abroad after) $"{name}: nobody on the road"
+          }
+
+          test "two dangers of one event turn one after the other: together they are no fair fight" {
+              let beast =
+                  { oriel with
+                      Key = CastKey "k90"
+                      Kind = CastCreature
+                      Name = "Bell Hound"
+                      Role = "a hound that guards the bell" }
+
+              let both =
+                  Evolve.fold
+                      { planned with
+                          Arc =
+                              Some
+                                  { arc with
+                                      Cast = arc.Cast @ [ beast ]
+                                      Beats =
+                                          arc.Beats
+                                          |> List.map (fun beat ->
+                                              if beat.Key = needed.Key then
+                                                  { beat with
+                                                      Needs = beat.Needs @ [ beast.Key ] }
+                                              else
+                                                  beat) } }
+                      [ judged; MenaceJudged(beast.Key, [ "wolf" ], true) ]
+
+              let events = CastMade.made 3UL both [ oriel; beast ]
+              let made = Evolve.fold both events
+              let ready = Evolve.fold made (StoryArc.bind made 1 events @ [ told ])
+
+              let turned (events: Event list) =
+                  events
+                  |> List.choose (function
+                      | MenaceRisen(who, _) -> Some who
+                      | _ -> None)
+
+              let first = Menaces.rising ready 4
+              Expect.equal (turned first) [ oriel.Key ] "one"
+              let after = Evolve.fold ready first
+              Expect.isEmpty (Menaces.rising after 5) "while she stands there"
+
+              let beaten =
+                  Evolve.fold
+                      after
+                      [ AttitudeChanged((orielIn after).Id, Indifferent); FoesPaid [ (orielIn after).Id ] ]
+
+              Expect.equal (turned (Menaces.rising beaten 9)) [ beast.Key ] "then the other"
+          }
+
+          test "whoever waits for the party to come back with a job done does not turn on it meanwhile" {
+              let ready = Evolve.fold (madeIn (Evolve.fold planned [ judged ])) [ told ]
+              let id = (orielIn ready).Id
+              let quest = QuestId "bring-the-ledger"
+
+              let job status =
+                  { ready with
+                      Quests =
+                          ready.Quests.Add(
+                              quest,
+                              { Id = quest
+                                Title = "Bring the ledger"
+                                Goal = "bring it to Oriel"
+                                Notes = []
+                                Status = status }
+                          )
+                      Hooks =
+                          [ { Key = HookKey "h1"
+                              Title = "Bring the ledger"
+                              Goal = "bring it to Oriel"
+                              Holder = ContactPerson id
+                              Pay = Unpaid
+                              Taken = Some(quest, 2)
+                              Place = None } ] }
+
+              Expect.isEmpty (Menaces.rising (job Active) 4) "the job is open"
+              Expect.isNonEmpty (Menaces.rising (job (Completed "paid")) 4) "it is paid"
           }
 
           test "then the rule of every foe is about it" {

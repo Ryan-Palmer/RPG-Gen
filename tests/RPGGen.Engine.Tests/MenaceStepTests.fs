@@ -73,6 +73,99 @@ let tests =
               Expect.isNone noAim "nor half of one"
           }
 
+          testTask
+              "after the page that tells its last event: made if nobody made it, fitted, and turned, but not one just won over" {
+              let start = NotebookPromptTests.world
+
+              let arc =
+                  StoryArc.ofSpine start start.PartyLocation 0 ArcStepTests.spine
+                  |> Result.defaultWith (failwithf "%A")
+
+              let owner = arc.Cast |> List.find (fun entry -> entry.Name = "Oriel Vane")
+              let hero = start.Party.Head
+
+              let opening made =
+                  let drafted =
+                      [ ArcDrafted
+                            { arc with
+                                Beats =
+                                    arc.Beats
+                                    |> List.map (fun beat ->
+                                        if beat.Act = 1 then
+                                            { beat with Needs = [ owner.Key ] }
+                                        else
+                                            { beat with
+                                                Needs = beat.Needs |> List.except [ owner.Key ] }) }
+                        ActDetailed(1, [], []) ]
+
+                  let world = Evolve.fold start drafted
+                  let people = if made then CastMade.made 3UL world [ owner ] else []
+                  let bound = StoryArc.bind (Evolve.fold world people) 0 people
+
+                  { NotebookPromptTests.blank 0 with
+                      Events = NotebookPromptTests.setupEvents @ drafted @ people @ bound }
+
+              let turn = (StoryArc.turnOf 1 arc).Value
+
+              let told rolls actions =
+                  { NotebookPromptTests.blank 1 with
+                      Actions = actions
+                      Rolls = rolls
+                      Events = [ BeatReached(turn.Key, 1) ] }
+
+              let answers = [ "menacekind", "uses weapons"; "menaceaim", "attack them" ]
+
+              let play pages =
+                  task {
+                      let! events = MenaceStep.step (answering answers) pages
+                      return events, Evolve.fold (Evolve.ofPages pages) events
+                  }
+
+              let who (world: World) =
+                  world.Characters.Values |> Seq.filter (fun one -> one.Name = "Oriel Vane") |> List.ofSeq
+
+              for made in [ true; false ] do
+                  let pages = [ opening made; told [] [] ]
+                  let! (events: Event list), (after: World) = play pages
+                  let one = Expect.wantSome (List.tryExactlyOne (who after)) $"made before: {made}: one of them"
+                  Expect.equal (one.Attitude, one.StatBlock) (Hostile, Some "tough") "a foe the party can bear"
+                  Expect.isTrue (events |> List.exists _.IsMenaceRisen) "turned"
+
+                  let stored = [ pages[0]; { pages[1] with Arced = Some events } ]
+
+                  let! (again: Event list), _ = play (stored @ [ NotebookPromptTests.blank 2 ])
+
+                  Expect.isFalse
+                      (again |> List.exists (fun event -> event.IsMenaceRisen || event.IsCharacterCreated))
+                      "once"
+
+              let id = (who (Evolve.ofPages [ opening true ])).Head.Id
+
+              let roll total =
+                  { Faces = [ total ]
+                    Kept = total
+                    Modifier = 0
+                    Total = total
+                    Advantage = Normal }
+
+              let words =
+                  { Actor = hero
+                    Intent = "talks them down"
+                    Kind = Contest(SkillCheck Persuasion, id, SkillCheck Insight) }
+
+              for won, attitude in [ true, Indifferent; false, Hostile ] do
+                  let pages = [ opening true; told [ Contested(hero, roll 15, id, roll 9, won) ] [ words ] ]
+                  let! (_: Event list), (after: World) = play pages
+                  Expect.equal (who after).Head.Attitude attitude $"won: {won}"
+
+                  let! (events: Event list), _ = play pages
+
+                  let! (later: Event list), _ =
+                      play [ pages[0]; { pages[1] with Arced = Some events }; NotebookPromptTests.blank 2 ]
+
+                  Expect.isFalse (later |> List.exists _.IsAttitudeChanged) "nor on the next page"
+          }
+
           testTask "a band keeps the block of its words" {
               let! band = judged [ "menaceaim", "attack them" ] (entry "The Toll-Takers" "a gang of robbers")
               Expect.equal band (Some(None, true)) "only its aim is asked"
