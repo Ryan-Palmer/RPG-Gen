@@ -118,6 +118,7 @@
     <Compile Include="TablesTests.fs" />
     <Compile Include="MercyTests.fs" />
     <Compile Include="ArmsTests.fs" />
+    <Compile Include="AfterFightTests.fs" />
     <Compile Include="AftermathTests.fs" />
     <Compile Include="ImprovementTests.fs" />
     <Compile Include="PowersTests.fs" />

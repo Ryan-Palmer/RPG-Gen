@@ -118,6 +118,7 @@
     <Compile Include="Rules/CastSpell.fs" />
     <Compile Include="Rules/UseFeature.fs" />
     <Compile Include="ShutWays.fs" />
+    <Compile Include="Fallen.fs" />
     <Compile Include="CastMade.fs" />
     <Compile Include="WayClue.fs" />
     <Compile Include="Night.fs" />

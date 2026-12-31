@@ -233,7 +233,8 @@ let private wantsCopy (said: string) (name: string) =
 
 /// The accepted ops that only make a thing that is there to be taken (#424), each with the handing over that takes its
 /// place: the answer gives a member a new one, and the first stays with the dead or on the ground. One live thing of just that name is in
-/// reach, on somebody dead or down outside the party or lying there, and the answer leaves it alone. None when two could be meant: another
+/// reach, on somebody dead or down outside the party or lying there, and the answer leaves it alone. Of arms alike on the dead or lying there (two
+/// bandits, a crossbow each), each made one is another of theirs. None when two could be meant: another
 /// thing in reach has that name or a longer one (a member's own too), the answer makes two, the pieces differ or `said`, the player's words,
 /// asks for more. None when a member pays coin: a thing bought is the seller's. A living person who is up never loses anything by this,
 /// but for a thing of the story's plan or of a job (`World.plannedThings`, docs/design/story-read.md): there is one of it, given or bought of its
@@ -289,8 +290,28 @@ let instead (said: string) (failedAgainst: Set<CharacterId>) (accepted: (int * O
                 | _ -> false)
             |> List.length
 
-        /// The thing itself, when only it can be meant.
-        let itself (world: World) (spec: NewItem) =
+        /// The made things of this name that go to a member, by position: which of several alike each stands for.
+        let copies (name: string) =
+            accepted
+            |> List.choose (fun (index, op, world) ->
+                match op with
+                | CreateItem { Name = made
+                               Destination = Destination target } when
+                    Names.isSameThing made name && Denials.holderOf world Set.empty target |> Option.exists party
+                    ->
+                    Some index
+                | _ -> None)
+
+        /// Arms that no living person would miss: on the dead, or lying there.
+        let isNobodys (item: Item) =
+            (item.Kind.IsWeapon || item.Kind.IsArmor)
+            && (match item.Holder with
+                | HeldBy who -> not (party who) && start.Characters.TryFind who |> Option.exists _.Life.IsDead
+                | InLocation _ -> true
+                | InContainer _ -> false)
+
+        /// The thing itself, when only it can be meant, or when it is the same whichever is.
+        let itself (world: World) (index: int) (spec: NewItem) =
             let wanted = words spec.Name
 
             let planned =
@@ -301,7 +322,7 @@ let instead (said: string) (failedAgainst: Set<CharacterId>) (accepted: (int * O
                     && Names.isSameThing item.Name spec.Name
                     && inReach world item)
 
-            let couldBe =
+            let couldBeIn (world: World) =
                 world.Items.Values
                 |> Seq.filter (fun item ->
                     let has = words item.Name
@@ -313,6 +334,10 @@ let instead (said: string) (failedAgainst: Set<CharacterId>) (accepted: (int * O
                     && List.forall (fun word -> List.contains word has) wanted
                     && inReach world item)
                 |> Seq.toList
+
+            let couldBe = couldBeIn world
+            // Not those that the answer has just made.
+            let alike = couldBeIn start
 
             let isFree (item: Item) =
                 // Told as a copy, unless the thing itself is one ("the counterfeit seal").
@@ -330,7 +355,18 @@ let instead (said: string) (failedAgainst: Set<CharacterId>) (accepted: (int * O
                     && isMeant person.Id
                 | None -> false
 
+            let isAlike (item: Item) =
+                isNobodys item
+                && Names.isSameThing item.Name spec.Name
+                && isFree item
+                && (item.Kind, item.Tags) = (alike.Head.Kind, alike.Head.Tags)
+
             match planned, couldBe with
+            | [], _ when alike.Length > 1 && not pays && List.forall isAlike alike ->
+                copies spec.Name
+                |> List.tryFindIndex ((=) index)
+                |> Option.bind (fun which -> List.tryItem which alike)
+            | _ when made spec.Name > 1 || wantsMore said spec.Name -> None
             | [ item ], [ _ ] when isFree item && isGiven item -> Some item
             | _, [ item ] when not pays && Names.isSameThing item.Name spec.Name && isFree item ->
                 match Denials.holderOf world Set.empty (Id.item item.Id) |> Option.bind world.Characters.TryFind with
@@ -341,12 +377,12 @@ let instead (said: string) (failedAgainst: Set<CharacterId>) (accepted: (int * O
         accepted
         |> List.choose (fun (index, op, world) ->
             match op with
-            | CreateItem spec when made spec.Name = 1 && not (wantsMore said spec.Name || wantsCopy said spec.Name) ->
+            | CreateItem spec when not (wantsCopy said spec.Name) ->
                 let (Destination target) = spec.Destination
 
                 match Denials.holderOf world Set.empty target with
                 | Some who when party who ->
-                    itself world spec |> Option.map (fun item -> index, TransferItem(item.Id, spec.Destination))
+                    itself world index spec |> Option.map (fun item -> index, TransferItem(item.Id, spec.Destination))
                 | _ -> None
             | _ -> None)
 

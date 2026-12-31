@@ -886,7 +886,10 @@ let isDisarming (world: World) (action: PlannedAction) =
     && takes.IsMatch action.Intent
     && foe
        |> Option.exists (fun foe ->
-           Asked.isBeaten world foe && Asked.holdings world foe |> List.exists (namesHeld action))
+           Asked.isBeaten world foe
+           // One who lies knocked out keeps nothing, whatever the words call it: "his blade and his purse".
+           && (world.Characters[foe].Conditions.ContainsKey Unconscious
+               || Asked.holdings world foe |> List.exists (namesHeld action)))
 
 /// A member takes something off this beaten foe with no roll, whichever step took the roll away (`settleTrivial`, `settleByOdds`, the Interpreter).
 /// Then nobody asks them for it, as nobody asks one whom a roll is against (`Asked.offered`). "Cob hands Pip his scimitar" is no taking.
