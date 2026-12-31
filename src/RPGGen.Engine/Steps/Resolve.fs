@@ -116,6 +116,10 @@ let private attemptWith
     =
     let world, rested = mechanics.World, mechanics.Rested
 
+    let raw =
+        { raw with
+            Ops = AnswerSlips.mend world raw.Ops }
+
     // First aid gives no hit points (#582), and the page says so: the answer may have them wake.
     let cared, careless, patients =
         Rulings.dropStable world mechanics.Events mechanics.Played mechanics.Rolls input raw.Ops
@@ -145,7 +149,8 @@ let private attemptWith
         else
             told, [], []
 
-    let untold = taken @ handedOver @ held
+    let told, spellLooks = AnswerSlips.dropSpellLooks world mechanics.Events told
+    let untold = taken @ handedOver @ held @ spellLooks
     let unstarted, startsDropped = SideQuests.dropStarts world told
     let afterFall, fallDropped = Mechanics.fallDamage unstarted
     let shaped, shapeDropped, companionHeld = Mechanics.shapeMoves world afterFall

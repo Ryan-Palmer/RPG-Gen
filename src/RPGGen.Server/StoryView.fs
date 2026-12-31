@@ -532,10 +532,10 @@ let private rollerOf =
     | Refused(who, _)
     | DeathSave(who, _, _)
     | Skipped(who, _)
+    | Unrolled who
     | Closed(who, _, _) -> Some who
     | Initiative(who, _, _) -> List.tryHead who
-    | Helped _
-    | Unrolled _ -> None
+    | Helped _ -> None
 
 /// Whose turn each roll belongs to: the roller's, except a saving throw, which is no turn of the saver's (Core's
 /// `checkPage`) but part of the turn it was forced in; None for initiative, which comes before the turns.
@@ -556,11 +556,12 @@ let private sideWord =
     | FoeSide -> "foe"
 
 /// A round page's rolls (`round` Some) carry the roller's side, whose turn it is and the round; `sideOf` says which
-/// side someone fights on. Elsewhere those stay None.
+/// side someone fights on. Elsewhere those stay None. `sure`: what somebody's spell struck with no roll (`sureHits`).
 let private rollViewsIn
     (world: World)
     (round: int option)
     (sideOf: CharacterId -> Side option)
+    (sure: CharacterId -> (string * CharacterId * int) list)
     (rolls: RollResult list)
     : RollView list =
     let name id = world.Characters.TryFind id |> Option.map _.Name |> Option.defaultValue (Id.character id)
@@ -631,8 +632,12 @@ let private rollViewsIn
                   outcome
                   (if hit then Some damage else None) ]
         | Refused(who, reason) -> [ unrolled (name who) "cannot" "refused" reason ]
-        | Helped _
-        | Unrolled _ -> []
+        | Unrolled who ->
+            sure who
+            |> List.map (fun (spell, target, amount) ->
+                { unrolled (name who) $"strikes {name target} with {spell}" "hit" "no roll needed" with
+                    Damage = Some amount })
+        | Helped _ -> []
         | Initiative(who, roll, _) ->
             [ rolled (String.Join(", ", who |> List.map name)) "initiative" roll "" "initiative" None ]
         | DeathSave(who, roll, _) ->
@@ -649,7 +654,66 @@ let private rollViewsIn
         |> List.map (onRound result turn))
 
 /// One page's rolls for the dice badge, off a round page; actions that needed no roll are left out.
-let rollViews (world: World) (rolls: RollResult list) : RollView list = rollViewsIn world None (fun _ -> None) rolls
+let rollViews (world: World) (rolls: RollResult list) : RollView list =
+    rollViewsIn world None (fun _ -> None) (fun _ -> []) rolls
+
+/// What the caster's spells on this page did to somebody with neither an attack nor a saving throw: Magic Missile never
+/// misses, and its damage stood nowhere in the dice.
+let private sureHits (before: World) (page: Page) (caster: CharacterId) : (string * CharacterId * int) list =
+    let spells =
+        page.Actions
+        |> List.choose (fun action ->
+            match action.Kind with
+            | Cast(spell, _) when action.Actor = caster -> Spells.tryFind (Id.spell spell) |> Option.map _.Name
+            | _ -> None)
+        |> List.distinct
+
+    let isRolled target =
+        page.Rolls
+        |> List.exists (function
+            | Attacked(attacker, struck, _, _, _, _, _, _) -> attacker = caster && struck = target
+            | Checked(who, SavingThrow _, _, _, _) -> who = target
+            | _ -> false)
+
+    match before.Characters.TryFind caster with
+    | None -> []
+    | Some character ->
+        page.Events
+        |> List.choose (function
+            | Damaged(target, amount, _, reason, _) when amount > 0 && not (isRolled target) ->
+                spells
+                |> List.tryFind (fun spell -> reason = $"{character.Name}'s {spell}")
+                |> Option.map (fun spell -> (spell, target), amount)
+            | _ -> None)
+        |> List.groupBy fst
+        |> List.map (fun ((spell, target), hits) -> spell, target, hits |> List.sumBy snd)
+
+/// The page's rolls as the players see them. Somebody outside the party who "cannot act on the player's word" is told of only when
+/// the words name them: the Interpreter had them act by itself, and nobody asked it to. A place's name is not theirs ("up to
+/// the Sluice" does not name the Sluice-Master). The DM screen lists every refusal.
+let private toldRolls (before: World) (page: Page) =
+    let words (text: string) =
+        Text.RegularExpressions.Regex.Matches(text.ToLowerInvariant(), @"\p{L}{3,}")
+        |> Seq.map (fun found -> found.Value.TrimEnd 's')
+        |> Set.ofSeq
+
+    let typed = lazy (words page.Input)
+
+    let isAsked who =
+        match before.Characters.TryFind who with
+        | None -> true
+        | Some person ->
+            let all = Set.remove "the" (words person.Name)
+
+            let own =
+                before.Locations.Values |> Seq.fold (fun left place -> Set.difference left (words place.Name)) all
+
+            Set.intersect (if own.IsEmpty then all else own) typed.Value |> Set.isEmpty |> not
+
+    page.Rolls
+    |> List.filter (function
+        | Refused(who, _) -> List.contains who before.Party || isAsked who
+        | _ -> true)
 
 /// unhurt | hurt | bloodied | down | dead: how someone looks, never their numbers.
 let healthWord (character: Character) =
@@ -701,7 +765,7 @@ let pageDice (world: World) (before: World) (page: Page) : PageDice =
     match page.Round with
     | None ->
         { Number = page.Number
-          Rolls = rollViews world page.Rolls
+          Rolls = rollViewsIn world None (fun _ -> None) (sureHits before page) (toldRolls before page)
           Round = None
           Order = None }
     | Some _ ->
@@ -729,7 +793,7 @@ let pageDice (world: World) (before: World) (page: Page) : PageDice =
                   Defaulted = if List.contains combatant.Id defaulted then byCode page combatant.Id else None })
 
         { Number = page.Number
-          Rolls = rollViewsIn world page.Round sideOf page.Rolls
+          Rolls = rollViewsIn world page.Round sideOf (sureHits before page) (toldRolls before page)
           Round = page.Round
           Order = combat |> Option.map (fun combat -> combat.Order |> List.choose view) }
 

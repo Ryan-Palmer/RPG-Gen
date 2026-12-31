@@ -1,0 +1,27 @@
+# The smaller finds of the dress rehearsal (31 December)
+
+One book of 31 pages and its second telling ("T", 45 pages) were played by hand. Each find below has its cause, how often it stands on saved pages, and what became of it. Counted on 50,765 saved pages of 481 test runs since 22 December, with many replays of one page among them; "different" counts each text once. Every counter that a mend rests on was first seen to find the rehearsal's own page. 5,182 pages in older or other branches' formats were not read.
+
+## Mended
+
+Code only, after the answer comes: no prompt, schema or request changes. `AnswerSlips` mends the Resolver's answer before the rules judge it; the badges are the view's.
+
+| Find | Cause | Saved pages | Now |
+|---|---|---|---|
+| 25: the seller was not in the market | The party goes into a place that this same answer makes. It has no id yet, so the answer puts the people and things it finds there in the place they come from | 67 people (28 different), 140 things | They are made where the party goes in |
+| "rising-tide-surge" as a cause; "barnaby-healer-kit" as a thing | The answer writes an id where a name belongs | 1 cause (only here), 760 things, 70 places | "rising tide surge". The id stays the same. Words with capitals or spaces are left |
+| 7 to 21: the look tells of Mage Armor | The Resolver wrote the spell into the hero's look, and nothing takes it out when the spell ends | No saved page has a lasting spell on a hero, so there is nothing to count | A look of a hero on whom a spell begins on that page is left out; the DM screen says so |
+| T42: the darts' 10 damage | A spell without an attack or a saving throw had no line in the dice at all | 16 hurts with no roll by a hero, Magic Missile among them | "strikes X with Magic Missile. Hit, 10 damage" |
+| 25, T34: "only the party acts on the player's word" | The Interpreter gave the party's walk, or a question to somebody, to that person as an act of theirs | 54 of 480 such badges | Shown only when the typed words name them. A word of a place's name is not theirs. The DM screen lists all. The storyteller and #244's denials read the same as before |
+
+## Left
+
+- **One seller became two (26), and the Sluice-Master who says "call me Bram" (2).** One cause: nobody can be given a name once they are made. There is no such event or op, and `claude/unnamed-people` only shows people by their look. On saved pages nobody says their own name in their reply and keeps another; two people were asked and named in the page's words alone. It needs an op, so a new schema and a recording. With the seller now standing in the market, the next answer can see them, which it could not on page 26.
+- **The kit was not on his shelves.** By design (`trade-1b.md`): code cannot tell which of a trader's own things are private.
+- **Eight javelins after a throw.** By design (#535): one of a stack is not moved, and what is thrown is in hand again.
+- **A look for the walls written onto somebody unmet (16, 17).** 88 looks were given to people the players had not met (32 different). I read them: 3 are about something else; the others bring that person onto the page. A rule would lose nine or ten good looks for each bad one.
+- **The flail in the opening.** 68 of 2,270 openings name a spare weapon, nearly all "the dagger at her belt". A few put it in the hand. It is the storyteller's request that would have to change.
+
+## Not tested with the model
+
+Nothing here was played. What to look at: a foe found in a new place now stands with the party, so it counts for that page's budget and may begin a fight, where before it was left behind.

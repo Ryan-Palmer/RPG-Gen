@@ -90,10 +90,11 @@ const outcomeWords: Record<string, string> = {
 /** The mark in the seal of a turn with no die: never a number, so never a "0". */
 const noDieMarks: Record<string, string> = { refused: "✕", skipped: "–", closed: "→" };
 
-/** A badge with no die: a refused action, or a round's lost (skipped) or spent (closed) turn. */
+/** A badge with no die: a refused action, a spell that never misses, or a round's lost (skipped) or spent (closed) turn. */
 function markBadge(roll: RollView, side: string): HTMLElement {
   const refused = roll.Outcome === "refused";
-  const verdict = outcomeWords[roll.Outcome] ?? roll.Outcome;
+  const damage = roll.Damage !== undefined ? `, ${roll.Damage} damage` : "";
+  const verdict = (outcomeWords[roll.Outcome] ?? roll.Outcome) + damage;
   const title = refused
     ? `${roll.Who} cannot: ${roll.Reason ?? ""}`
     : `${roll.Who} ${roll.What}${roll.Reason ? ` (${roll.Reason})` : ""}. ${verdict}.`;

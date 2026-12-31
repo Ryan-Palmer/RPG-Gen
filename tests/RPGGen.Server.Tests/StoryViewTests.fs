@@ -165,6 +165,71 @@ let tests =
               Expect.stringContains lines "- Bram: loses the turn (down)" "a skipped turn"
           }
 
+          test "a spell that never misses stands in the dice with its damage" {
+              let world = Evolve.ofPages Fixture.story.Pages
+              let mira, bram = CharacterId "mira", CharacterId "bram"
+              let target = world.Characters[bram]
+
+              let page =
+                  { List.last Fixture.story.Pages with
+                      Round = None
+                      Actions =
+                          [ { Actor = mira
+                              Intent = "Mira casts Magic Missile"
+                              Kind = Cast(SpellId "magic-missile", [ bram ]) } ]
+                      Rolls = [ Unrolled mira ]
+                      Events = [ Damaged(bram, 10, Force, "Mira's Magic Missile", target.Hp) ] }
+
+              let rolls = (StoryView.pageDice world world page).Rolls
+
+              Expect.equal
+                  (rolls |> List.map (fun roll -> roll.Who, roll.What, roll.Outcome, roll.Damage))
+                  [ "Mira", "strikes Bram with Magic Missile", "hit", Some 10 ]
+                  "who, whom, what and how much"
+
+              let fire =
+                  { page with
+                      Events = [ Damaged(bram, 3, Fire, "a fallen lantern", target.Hp) ] }
+
+              Expect.isEmpty (StoryView.pageDice world world fire).Rolls "only what the spell did"
+          }
+
+          test "a refusal of somebody the player did not name is no news to them" {
+              let world = Evolve.ofPages Fixture.story.Pages
+              let mira = CharacterId "mira"
+
+              let other =
+                  { world.Characters[mira] with
+                      Id = CharacterId "sluice-master"
+                      Name = "The Sluice-Master" }
+
+              let place =
+                  { world.Locations[world.PartyLocation] with
+                      Id = LocationId "sluice"
+                      Name = "Oakhaven Sluice" }
+
+              let world =
+                  { world with
+                      Characters = world.Characters.Add(other.Id, other)
+                      Locations = world.Locations.Add(place.Id, place) }
+
+              let told input who =
+                  let page =
+                      { List.last Fixture.story.Pages with
+                          Round = None
+                          Input = input
+                          Actions = []
+                          Events = []
+                          Rolls = [ Refused(who, "only the party acts on the player's word") ] }
+
+                  (StoryView.pageDice world world page).Rolls.Length
+
+              Expect.equal (told "We go through the archway into the market." other.Id) 0 "nobody spoke of them"
+              Expect.equal (told "We haul the chest up to the Sluice." other.Id) 0 "a place's name is not theirs"
+              Expect.equal (told "The master hands us his purse." other.Id) 1 "what the player had them do"
+              Expect.equal (told "We fly." mira) 1 "a hero's own refusal"
+          }
+
           test "the party in sheet order, with class, level, HP, AC and coin" {
               Expect.equal (view.Party |> List.map _.Name) [ "Mira"; "Bram" ] "party members in sheet order"
               let mira = memberNamed "Mira" view
