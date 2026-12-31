@@ -72,9 +72,37 @@ let private passing =
 
 let private aimedWords (words: string) = Regex($@"{passing}\b(?:{words})\b", RegexOptions.IgnoreCase)
 
-/// Words that mean a prisoner, not a free foe.
-let private ofPrisoners =
-    aimedWords "prisoners?|captives?|tied|bound|roped|surrendered|yielded|gave up|given up"
+let private prisonerWords = "prisoners?|captives?|tied|bound|roped|surrendered|yielded|gave up|given up"
+
+let private ofPrisoners = aimedWords prisonerWords
+
+/// "Past the prisoner", and not "over" or "beside" him, where a hero stands to strike him too.
+let private leftAlone =
+    Cues.wholeWords
+        [ $@"(?:past|around|(?:leav|ignor|guard|watch)(?:e|es|s|ing)?)\s+(?:(?:the|his|her|their|that|a|our|my)\s+)?(?:\w+\s+)?(?:{prisonerWords})" ]
+
+/// "The nearest raider", "the other one": somebody apart from the prisoner.
+let private another =
+    Cues.wholeWords [ $@"(?:nearest|closest|next|others?|another|rest|remaining)(?!\s+(?:\w+\s+)?(?:{prisonerWords}))" ]
+
+/// After the prisoner: "and stabs the raider", not "and strikes with the pommel".
+let private aThird =
+    Regex(
+        $@"\b(?:{prisonerWords})\b.*?(?<!\b(?:with|by|in|into|from|to|on|of|at)\s+)\b(?:the|an?|one of)\s+\w",
+        RegexOptions.IgnoreCase
+    )
+
+/// The words mean a prisoner. One whom the hero only passes, or stands over, is meant too when they strike at nobody else.
+let private meansPrisoner (words: string) =
+    let speaksOf (pronouns: string) = Regex.IsMatch(words, $@"\b(?:{pronouns})\b", RegexOptions.IgnoreCase)
+
+    let isAtAnother =
+        another.IsMatch words
+        || aThird.IsMatch words && not (speaksOf "him|her|them")
+        || leftAlone.IsMatch words && not (speaksOf "him|her|them|his|their")
+
+    ofPrisoners.IsMatch words
+    || Regex.IsMatch(words, $@"\b(?:{prisonerWords})\b", RegexOptions.IgnoreCase) && not isAtAnother
 
 /// The beaten and bound who are here and whom the player's words mean, by name or as a prisoner. A fight's orders offer them
 /// beside the foes who fight.
@@ -86,7 +114,7 @@ let spentMeant (world: World) (input: string) =
         isSpent world person
         && person.Life = Alive
         && person.Location = world.PartyLocation
-        && (givesName voice person || ofPrisoners.IsMatch voice))
+        && (givesName voice person || meansPrisoner voice))
     |> Seq.map _.Id
     |> List.ofSeq
 
@@ -138,11 +166,11 @@ let private instead (world: World) (input: string) (actor: Character) (target: C
     let isOut =
         target.Location <> actor.Location
         || (target.Life = Dead && not (ofTheDead.IsMatch own))
-        || (isSpent world target && not (ofPrisoners.IsMatch own))
+        || (isSpent world target && not (meansPrisoner own))
 
     let isNoFoe =
         target.Attitude <> Hostile
-        && not (ofPrisoners.IsMatch own || ofFriends.IsMatch own)
+        && not (meansPrisoner own || ofFriends.IsMatch own)
         && target.Life <> Dead
 
     let isFighting id = world.Combat |> Option.forall (_.Order >> List.exists (fun one -> one.Id = id))

@@ -34,10 +34,11 @@ Each failed in a test first, but for the two marked *.
 | Fault | Now |
 |---|---|
 | **A prisoner once struck in his bonds was an ordinary enemy** (Hostile). Any blow of a later page could fall on him, he came into the next fight's order as a foe, "the next foe" could be he, and the fight went on when he alone was left | He is a prisoner for as long as he is tied: struck only when the words mean him, in no order that he was not in, and no foe left to fight |
-| "I step past the prisoner and hit the nearest raider", aimed at the prisoner by the reading: refused in a later round, or he was struck | To a raider. "The prisoner", "the body" count only when the hero does not merely pass, leave, ignore, guard or watch them |
+| "I step past the prisoner and hit the nearest raider", aimed at the prisoner by the reading: refused in a later round, or he was struck | To a raider. "The body" does not count when the hero only passes it; "the prisoner" not when the hero passes, leaves, guards or stands over him **and** strikes at somebody else. "I stand over the prisoner and cut his throat" is at him |
 | "Fenn guards the prisoner while Mira stabs the nearest raider": Fenn's prisoner kept Mira's blow on him | Each hero's own part of the line counts, unless it is short or says "him" |
 | **A monster beside a struck prisoner was never made** *: he counted as the enemy who is here | It is made, and he is not in the fight |
 | A blow moved from the dead leader of a band kept his name in its words, from which the page is told | The words name the one it goes to |
+| A fight that ended with a foe tied up in it and struck again paid nothing for him | It pays, once |
 | A spell at a creature that the budget had made Indifferent was refused, and step 9 could then make the same creature a second time * | It lands, as a blow does |
 | A name that code or a question adds to the words, "(at Old Tam)", was not read by the spell rule: a spell told by looks ("at the grey shape") was refused after a yes | It is read |
 | A fire bolt whose answer held the foe and a companion was refused | The companion, at whom it is not cast, is left out |
@@ -55,9 +56,15 @@ Each failed in a test first, but for the two marked *.
 ## 4. Left as it is
 
 - **Two of one name, one here and one made next door.** The blow brings in the one next door, and both fight. The page most often shows the one it made last, so neither choice is sure.
-- **"Cuts the prisoner's throat"** still asks "is it at him?", and with no answer nobody is struck. That now holds for the second cut too.
+- **"Cuts the prisoner's throat"** still asks "is it at him?", and with no answer nobody is struck. That now holds for the second cut too. After a yes he is struck, in a fight's order or not, and a blow at him alone starts no fight that goes on.
 - A line that says "him" of another hero's prisoner keeps to the prisoner.
+
+- **"I ignore the prisoner and strike", with nobody else named,** goes to a free foe; "I step over the prisoner and strike" asks about the prisoner.
+- "The fight is over" with a struck prisoner left is tested on the order, not by playing the last blow.
 
 ## 5. On the saved turns
 
-@COUNT@
+`spikes/targets-together/count.fsx`, no model. Of 55,084 saved turns (3,299 in a fight) no blow or spell of the saved answers moves, though 121 blows were at somebody dead and 245 at somebody away. None of these turns has a tied prisoner here and only 24 have a band, so
+they show no harm to an honest blow, and nothing of prisoners. Five
+evening stories (270 turns, 55 with somebody tied) have one move, and it is right: from a dead raider to the living one of the same name. The first mend here was too wide: "I stand over the prisoner and cut his throat" struck a raider who stood by. A test with
+a canned yes found it, and no saved turn would have.

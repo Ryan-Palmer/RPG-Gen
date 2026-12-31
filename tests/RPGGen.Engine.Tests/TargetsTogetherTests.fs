@@ -5,6 +5,7 @@ module RPGGen.Engine.Tests.TargetsTogetherTests
 
 open System.Net.Http
 open System.Threading
+open System.Threading.Tasks
 open Expecto
 open RPGGen.Core
 open RPGGen.Engine
@@ -110,9 +111,47 @@ let private order (action: PlannedAction) : Orders.Order =
       Intent = action.Intent
       Kind = kind }
 
-let private play (pages: Page list) (isRound: bool) (input: string) (actions: PlannedAction list) =
+/// Says YES to "is the blow meant for the one who gave up?", and fails every other question.
+type private AtHim() =
+    inherit HttpMessageHandler()
+
+    override _.SendAsync(request, ct) =
+        task {
+            let! body =
+                match request.Content with
+                | null -> Task.FromResult ""
+                | content -> content.ReadAsStringAsync ct
+
+            if not (body.Contains "blow meant for") then
+                return raise (HttpRequestException "no other question is answered")
+            else
+                let reply =
+                    Json.serialize
+                        {| id = "yielded"
+                           ``object`` = "chat.completion"
+                           created = 0
+                           model = Llm.defaults.Model
+                           choices =
+                            [ {| index = 0
+                                 finish_reason = "stop"
+                                 message =
+                                  {| role = "assistant"
+                                     content = "YES" |}
+                                 logprobs =
+                                  {| content =
+                                      [ {| token = "YES"
+                                           logprob = 0.0
+                                           top_logprobs = [ {| token = "YES"; logprob = 0.0 |} ] |} ] |} |} ] |}
+
+                return
+                    new HttpResponseMessage(
+                        Content = new StringContent(reply, System.Text.Encoding.UTF8, "application/json")
+                    )
+        }
+
+let private playWith (handler: HttpMessageHandler) (pages: Page list) isRound (input: string) actions =
     task {
-        use http = new HttpClient(new Cassette.Handler(Cassette.Replay "no-such-folder"))
+        use http = new HttpClient(handler)
 
         let resolution: RoundResolution =
             { Turns = []
@@ -141,6 +180,10 @@ let private play (pages: Page list) (isRound: bool) (input: string) (actions: Pl
         let! written = Pipeline.turn engine PipelineTests.header pages input ignore CancellationToken.None
         return Expect.wantOk written "played"
     }
+
+/// With every side question unanswered.
+let private play pages isRound input actions =
+    playWith (new Cassette.Handler(Cassette.Replay "no-such-folder")) pages isRound input actions
 
 /// Whom this hero strikes at by the page's dice.
 let private struckBy who (written: Page) =
@@ -197,6 +240,16 @@ let tests =
                       for input, action in
                           [ "Mira cuts the prisoner's throat.",
                             act mira "Mira cuts Toll-Taker Leader's throat" (Attack(takers, None))
+                            "I stand over the prisoner and cut his throat.",
+                            act mira "Mira cuts Toll-Taker Leader's throat" (Attack(takers, None))
+                            "I kneel beside the bound man and stab him.",
+                            act mira "Mira stabs Toll-Taker Leader" (Attack(takers, None))
+                            "I step behind the captive and strike.",
+                            act mira "Mira strikes Toll-Taker Leader" (Attack(takers, None))
+                            "I walk around the prisoner and stab him in the back.",
+                            act mira "Mira stabs Toll-Taker Leader in the back" (Attack(takers, None))
+                            "I bend over the captive and strike with the pommel.",
+                            act mira "Mira strikes Toll-Taker Leader with the pommel" (Attack(takers, None))
                             "Fenn casts Fire Bolt at the bound man.",
                             act fenn "Fenn casts Fire Bolt at Toll-Taker Leader" (bolt [ takers ]) ] do
                           // In doubt, with the question unanswered, nobody is struck.
@@ -285,6 +338,23 @@ let tests =
               let pages = alone @ [ { fought with Number = 5 }; { last with Number = 6 } ]
               let world = Evolve.ofPages pages
               Expect.isEmpty (CombatOrders.standingOn world world.Combat.Value FoeSide) "nobody left to fight"
+
+              let paid =
+                  Xp.endOfFight world world.Combat.Value
+                  |> List.collect (function
+                      | FoesPaid foes -> foes
+                      | _ -> [])
+
+              Expect.isFalse (List.contains takers paid) "he was paid for as he was tied"
+
+              let unpaid = { world with PaidFoes = Set.empty }
+
+              Expect.isTrue
+                  (Xp.endOfFight unpaid unpaid.Combat.Value
+                   |> List.exists (function
+                       | FoesPaid foes -> List.contains takers foes
+                       | _ -> false))
+                  "one tied up in this fight is beaten, and counts"
           }
 
           testTask "a blow at the guard next door brings him in, and the guard of the same name who is here fights too" {
@@ -389,4 +459,42 @@ let tests =
                       "not her"
 
                   Expect.isNonEmpty (struckBy fenn written) $"%A{refusals written}"
+              }
+          for attitude in [ Indifferent; Hostile ] do
+              for round, pages in bothRounds (met @ [ tied attitude ]) do
+                  testTask $"the prisoner ({attitude}) is struck once a question says that it is at him: {round} round" {
+                      for input, action in
+                          [ "I stand over the prisoner and cut his throat.",
+                            act mira "Mira cuts Toll-Taker Leader's throat" (Attack(takers, None))
+                            "Fenn casts Fire Bolt at the bound man.",
+                            act fenn "Fenn casts Fire Bolt at Toll-Taker Leader" (bolt [ takers ]) ] do
+                          let! (written: Page) = playWith (new AtHim()) pages true input [ action ]
+
+                          Expect.equal
+                              (struckBy action.Actor written |> List.distinct)
+                              [ takers ]
+                              $"{input}: %A{refusals written}"
+                  }
+
+              testTask $"a blow at the prisoner ({attitude}) alone begins no fight that goes on, and pays for him once" {
+                  let alone = met @ [ tied attitude; page 4 [ for id in others -> LifeChanged(id, Dead) ] "They fall." ]
+
+                  let! (written: Page) =
+                      playWith
+                          (new AtHim())
+                          alone
+                          false
+                          "I stand over the prisoner and cut his throat."
+                          [ act mira "Mira cuts Toll-Taker Leader's throat" (Attack(takers, None)) ]
+
+                  Expect.equal (struckBy mira written |> List.distinct) [ takers ] $"%A{refusals written}"
+                  Expect.isNone (Evolve.ofPages (alone @ [ written ])).Combat "over"
+
+                  let paid =
+                      written.Events
+                      |> List.exists (function
+                          | FoesPaid foes -> List.contains takers foes
+                          | _ -> false)
+
+                  Expect.isFalse paid "he was paid for as he was tied"
               } ]
