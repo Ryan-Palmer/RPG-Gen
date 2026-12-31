@@ -1,0 +1,222 @@
+{
+ "items": [
+  {
+   "id": "s1-told",
+   "here": "The Cliff Foot",
+   "input": "Magnus, wait here; we go down to the old well.",
+   "beat": "Magnus nods and settles on a rock. Mira and Bram take the path down and come to the old well, its rim green with moss.",
+   "created": [],
+   "label": "moved",
+   "going": [
+    "Mira",
+    "Bram"
+   ]
+  },
+  {
+   "id": "s1-head",
+   "here": "The Cliff Foot",
+   "input": "Magnus, wait here; we go down to the old well.",
+   "beat": "Magnus nods and settles on a rock. Mira and Bram take the path down and come to the old well, its rim green with moss.",
+   "created": [],
+   "label": "moved",
+   "going": []
+  },
+  {
+   "id": "s2-told",
+   "here": "The Cliff Foot",
+   "input": "We leave Magnus with the mule and ride to the mill.",
+   "beat": "Magnus takes the mule's rope and stays at the cliff foot. The others ride along the stream until the mill stands before them.",
+   "created": [],
+   "label": "new",
+   "going": [
+    "Mira",
+    "Bram"
+   ]
+  },
+  {
+   "id": "s2-head",
+   "here": "The Cliff Foot",
+   "input": "We leave Magnus with the mule and ride to the mill.",
+   "beat": "Magnus takes the mule's rope and stays at the cliff foot. The others ride along the stream until the mill stands before them.",
+   "created": [],
+   "label": "new",
+   "going": []
+  },
+  {
+   "id": "s3-told",
+   "here": "The Cliff Foot",
+   "input": "Magnus stays here with the lantern. The rest of us climb up to the chapel.",
+   "beat": "Magnus holds the lantern high at the bottom while the others climb. At the top they stand before a small chapel with a broken door.",
+   "created": [],
+   "label": "moved",
+   "going": [
+    "Mira",
+    "Bram"
+   ]
+  },
+  {
+   "id": "s3-head",
+   "here": "The Cliff Foot",
+   "input": "Magnus stays here with the lantern. The rest of us climb up to the chapel.",
+   "beat": "Magnus holds the lantern high at the bottom while the others climb. At the top they stand before a small chapel with a broken door.",
+   "created": [],
+   "label": "moved",
+   "going": []
+  },
+  {
+   "id": "s4-told",
+   "here": "The Cliff Foot",
+   "input": "Magnus, stay behind and watch the boat. We walk along the beach to the wreck.",
+   "beat": "Magnus sits down by the boat. Far down the beach, Mira and Bram reach the wreck and put their hands on its wet timbers.",
+   "created": [],
+   "label": "new",
+   "going": [
+    "Mira",
+    "Bram"
+   ]
+  },
+  {
+   "id": "s4-head",
+   "here": "The Cliff Foot",
+   "input": "Magnus, stay behind and watch the boat. We walk along the beach to the wreck.",
+   "beat": "Magnus sits down by the boat. Far down the beach, Mira and Bram reach the wreck and put their hands on its wet timbers.",
+   "created": [],
+   "label": "new",
+   "going": []
+  },
+  {
+   "id": "s5-told",
+   "here": "The Cliff Foot",
+   "input": "Mira and Bram go into the cellar, Magnus waits here.",
+   "beat": "The two go down the steps into a low cellar that smells of apples. Above, Magnus waits.",
+   "created": [
+    "Cellar"
+   ],
+   "label": "enter:Cellar",
+   "going": [
+    "Mira",
+    "Bram"
+   ]
+  },
+  {
+   "id": "s5-head",
+   "here": "The Cliff Foot",
+   "input": "Mira and Bram go into the cellar, Magnus waits here.",
+   "beat": "The two go down the steps into a low cellar that smells of apples. Above, Magnus waits.",
+   "created": [
+    "Cellar"
+   ],
+   "label": "enter:Cellar",
+   "going": []
+  },
+  {
+   "id": "s6-told",
+   "here": "The Cliff Foot",
+   "input": "Magnus, wait here for us. We follow the tracks to the hut.",
+   "beat": "Magnus leans on the rock wall and waits. The tracks lead the others through the pines to a small hut.",
+   "created": [
+    "Pine Hut"
+   ],
+   "label": "enter:Pine Hut",
+   "going": [
+    "Mira",
+    "Bram"
+   ]
+  },
+  {
+   "id": "s6-head",
+   "here": "The Cliff Foot",
+   "input": "Magnus, wait here for us. We follow the tracks to the hut.",
+   "beat": "Magnus leans on the rock wall and waits. The tracks lead the others through the pines to a small hut.",
+   "created": [
+    "Pine Hut"
+   ],
+   "label": "enter:Pine Hut",
+   "going": []
+  },
+  {
+   "id": "s7-told",
+   "here": "The Cliff Foot",
+   "input": "Magnus waits here. Bram stays with him, and Mira climbs up to look over the edge.",
+   "beat": "Mira climbs up and looks over the edge at grey moorland. Bram and Magnus wait below.",
+   "created": [],
+   "label": "stay",
+   "going": [
+    "Mira",
+    "Bram"
+   ]
+  },
+  {
+   "id": "s7-head",
+   "here": "The Cliff Foot",
+   "input": "Magnus waits here. Bram stays with him, and Mira climbs up to look over the edge.",
+   "beat": "Mira climbs up and looks over the edge at grey moorland. Bram and Magnus wait below.",
+   "created": [],
+   "label": "stay",
+   "going": []
+  },
+  {
+   "id": "s8-told",
+   "here": "The Cliff Foot",
+   "input": "Magnus, wait here. Mira scouts the path ahead alone.",
+   "beat": "Mira slips along the path and out of sight. Bram stands at the cliff foot and listens; Magnus sits beside him.",
+   "created": [],
+   "label": "stay",
+   "going": [
+    "Mira",
+    "Bram"
+   ]
+  },
+  {
+   "id": "s8-head",
+   "here": "The Cliff Foot",
+   "input": "Magnus, wait here. Mira scouts the path ahead alone.",
+   "beat": "Mira slips along the path and out of sight. Bram stands at the cliff foot and listens; Magnus sits beside him.",
+   "created": [],
+   "label": "stay",
+   "going": []
+  },
+  {
+   "id": "s9-told",
+   "here": "The Cliff Foot",
+   "input": "Magnus, wait here while we look for the path.",
+   "beat": "Magnus sits down. Mira and Bram search the bushes at the cliff foot, and Bram finds a gap between two thorns.",
+   "created": [],
+   "label": "stay",
+   "going": [
+    "Mira",
+    "Bram"
+   ]
+  },
+  {
+   "id": "s9-head",
+   "here": "The Cliff Foot",
+   "input": "Magnus, wait here while we look for the path.",
+   "beat": "Magnus sits down. Mira and Bram search the bushes at the cliff foot, and Bram finds a gap between two thorns.",
+   "created": [],
+   "label": "stay",
+   "going": []
+  },
+  {
+   "id": "s10-told",
+   "here": "The Cliff Foot",
+   "input": "Magnus, wait here. We make ready to go to the mill.",
+   "beat": "Magnus nods. Mira ties up the packs and Bram looks at the map: the mill must be an hour away.",
+   "created": [],
+   "label": "stay",
+   "going": [
+    "Mira",
+    "Bram"
+   ]
+  },
+  {
+   "id": "s10-head",
+   "here": "The Cliff Foot",
+   "input": "Magnus, wait here. We make ready to go to the mill.",
+   "beat": "Magnus nods. Mira ties up the packs and Bram looks at the map: the mill must be an hour away.",
+   "created": [],
+   "label": "stay",
+   "going": []
+  }
+ ]
+}

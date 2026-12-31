@@ -301,6 +301,73 @@ let private hookTests =
               Expect.isTrue (SideQuests.toSeed (Evolve.fold away [ HubJudged(cave, true) ]) 5) "none in the next"
           }
 
+          test "a job told by somebody left behind may still be agreed to, by its words" {
+              let place =
+                  { At = cave
+                    Why = "It leaks."
+                    Done = "the roof is whole"
+                    Wants = []
+                    Really = "It never leaked."
+                    Against = tam
+                    Stood = false
+                    Doubted = false
+                    Told = true
+                    Thing = None
+                    Carried = None
+                    Fetch = None
+                    Shown = "A dry floor."
+                    InView = false }
+
+              let told = { hook with Place = Some place }
+              let seeded hook = Evolve.fold opened [ HooksSeeded(here, 1, [ hook ]) ]
+
+              let left hook =
+                  { seeded hook with
+                      PartyLocation = cave }
+
+              let answered world input = JobOffer.answeredAway world 5 input |> List.map _.Key
+              let name = opened.Characters[tam].Name
+
+              Expect.isEmpty (SideQuests.known (left told) 5) "its asker is not here"
+              Expect.equal (answered (left told) $"Agreed, {name}, we will do it.") [ hook.Key ] "said to them by name"
+              Expect.equal (answered (left told) hook.Goal) [ hook.Key ] "or done without a word"
+              Expect.isEmpty (answered (left told) "We look round the cave.") "other words are not asked about"
+              Expect.isEmpty (answered (seeded told) $"Agreed, {name}.") "here, it is among the known"
+
+              let untold =
+                  { told with
+                      Place = Some { place with Told = false } }
+
+              Expect.isEmpty (answered (left untold) hook.Goal) "nobody has told it"
+
+              let carried =
+                  { told with
+                      Place =
+                          Some
+                              { place with
+                                  Carried = Some(ItemId "crate") } }
+
+              Expect.isEmpty (answered (left carried) hook.Goal) "nor is a thing handed over from afar"
+              let dead = Evolve.fold (left told) [ LifeChanged(tam, Dead) ]
+              Expect.isEmpty (answered dead hook.Goal) "nor from the dead"
+
+              // What the players know of it: from the page that told it, with its pay, until they take it.
+              let before =
+                  [ page 0 (setupEvents @ [ ArcDrafted arc; HooksSeeded(here, 1, [ { untold with Pay = Small } ]) ]) ]
+
+              let after = before @ [ page 1 [ JobTold hook.Key ]; page 2 [ PartyMoved(cave, world.Party) ] ]
+              Expect.isEmpty (JobOffer.heard before) "nobody has told it: a secret"
+
+              Expect.equal
+                  (JobOffer.heard after)
+                  [ { Asker = name
+                      Goal = hook.Goal
+                      Pay = SideQuests.payWords (worldOf after) Small } ]
+                  "heard, wherever they go"
+
+              Expect.isEmpty (JobOffer.heard (after @ [ page 3 taking ])) "taken: it is a quest now"
+          }
+
           test "seeded in a hub with nothing on offer, once an act" {
               Expect.isTrue (SideQuests.toSeed opened 1) "an empty hub"
               Expect.isFalse (SideQuests.toSeed world 1) "no arc"

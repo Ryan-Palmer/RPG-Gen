@@ -571,8 +571,8 @@ let overcome (before: World) (after: World) (rolls: RollResult list) =
 /// The XP for foes overcome without a fight (#133): their stat-block XP shared among the living party members, as for a
 /// won fight (`Xp.awardFightXp`). Each is worth what they were as a foe, and one who joined the party on the page takes no
 /// share of it.
-let overcomeXp (before: World) (after: World) (rolls: RollResult list) =
-    match overcome before after rolls with
+let private xpAsFoes (before: World) (after: World) (foes: CharacterId list) =
+    match foes with
     | [] -> []
     | foes ->
         let asFoes =
@@ -586,6 +586,22 @@ let overcomeXp (before: World) (after: World) (rolls: RollResult list) =
                 Party = before.Party
                 Characters = asFoes }
             foes
+
+/// `overcome`, paid.
+let overcomeXp (before: World) (after: World) (rolls: RollResult list) =
+    overcome before after rolls |> xpAsFoes before after
+
+/// The XP for enemies whom a won roll mastered and who yielded only as they were tied up (docs/design/bound.md), after the
+/// answer's own events: `after` is the world with the ropes on. Not for one tied in his sleep, nor beside XP that the answer gave itself.
+let tiedXp (before: World) (after: World) (rolls: RollResult list) (events: Event list) =
+    let isGiven = events |> List.exists _.IsXpGained && not (events |> List.exists _.IsFoesPaid)
+
+    overcome before after rolls
+    |> List.filter (fun foe ->
+        not isGiven
+        && World.isBound after after.Characters[foe]
+        && not (before.Characters[foe].Conditions.ContainsKey Unconscious))
+    |> xpAsFoes before after
 
 /// The events of a danger's foes who give way as a page closes (`Dangers.yielded`), and their XP when a won roll made
 /// them, as if the Resolver had calmed them. None for a foe that they hid from, or that obeyed without a roll.

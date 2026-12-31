@@ -149,6 +149,7 @@ let commands =
           []
           [ set; "--check", Switch; repeats; label ]
           "[--set blind] [--check] [--repeats N] [--label L]"
+      spec [ "stays" ] [] [ set; "--check", Switch; repeats; label ] "[--set blind] [--check] [--repeats N] [--label L]"
       spec
           [ "ransom" ]
           []
@@ -176,7 +177,11 @@ let commands =
           []
           [ set; "--check", Switch; repeats; label ]
           "[--set tune|blind] [--check | [--repeats N] [--label L]]"
-      spec [ "jobs"; "work" ] [] [ "--check", Switch; repeats; label ] "[--check | [--repeats N] [--label L]]"
+      spec
+          [ "jobs"; "work" ]
+          []
+          [ set; "--check", Switch; repeats; label ]
+          "[--set work|places] [--check | [--repeats N] [--label L]]"
       spec [ "jobs"; "claims" ] [] [ "--check", Switch; repeats; label ] "[--check | [--repeats N] [--label L]]"
       spec
           [ "jobs"; "reports" ]
@@ -227,6 +232,16 @@ let commands =
           "[--sheet 1|2|powers|beaten|needless|cheats] [--set <part or line id>,...] [--check | [--repeats N] [--first N] [--label L]]   (--sheet 2: blind, played once; --first: the first repeat's number, its dice)"
       spec [ "mechanics"; "rejudge" ] [ "<run>" ] [] "   (a saved mechanics run judged by this build, no model)"
       spec
+          [ "mechanics"; "answers" ]
+          [ "<run>" ]
+          [ set ]
+          "[--set <part or line id>,...]   (the answers behind a run that kept no calls, found by the build that played it, no model)"
+      spec
+          [ "mechanics"; "replay" ]
+          [ "<run>" ]
+          [ "--sheet", Text; set ]
+          "[--sheet <name or file>] [--set <part or line id>,...]   (a saved run's answers through this build's rules, no model)"
+      spec
           [ "seams" ]
           []
           [ "--check", Switch; set; repeats; "--first", Count; label ]
@@ -257,6 +272,12 @@ let commands =
             "--turns", Count
             "--from-seed", Count ]
           "[--seeds N] [--label L] [--no-notebook] [--difficulty gentle|normal|hard] [--turns N] [--from-seed N]"
+      spec [ "endurance"; "check" ] [ "<run or stories folder>" ] [] ""
+      spec
+          [ "endurance"; "play" ]
+          [ "<run folder>" ]
+          [ "--story", Text; "--minutes", Count; "--pages", Count; "--server", Text; "--model", Address ]
+          "--story <name> --server <RPGGen.Server.exe> [--minutes 8] [--pages 60] [--model <url>]   (docs/design/endurance.md)"
       spec [ "rescore" ] [ "<run>" ] [ out ] "[--out <file>]"
       spec [ "fight-orders-rescore" ] [ "<run>" ] [ out ] "[--out <file>]"
       spec [ "labelled-rescore" ] [ "<run>" ] [] ""
