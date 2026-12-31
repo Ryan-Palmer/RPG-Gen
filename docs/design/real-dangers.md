@@ -247,3 +247,18 @@ Run `20261231-113549-danger-told-new`. Two of the seven attack by the answers (t
 Run `20261231-141948-danger-casters`: Ysolde and Fenn, level 1, against one foe of the whole Low budget (100 XP, twice what code now gives them), Normal, three seeds of each fight. **Five of six won**, three of them on the first page. The sixth killed Fenn and felled them both: the tough went first and felled Fenn before he cast. By weapons alone the same foe beats them in 96 fights of 100.
 
 So half the budget is weak for them while they have their spells, and right when the spells are spent. Six fights are few. **Their half stays.** To raise it only while spell slots are left would be the next step.
+
+## 16. Played on from where one turned: the storyteller was not told
+
+Run `20261231-153427-danger-after`, ten pages from the Black Sludge's turn, three seeds. **Warned of before it strikes: 0 of 3** (mark 3 of 3). It stood Hostile at the cave's mouth for two or three pages while the heroes looked at its slime, and no page showed it. Then they left. Nothing told the storyteller that it had turned. In seed 2 a second danger, the Hollowed Shards, turned on page 46, was shown on 47 and was about to strike on 48, as it should be. Nobody fell.
+
+**The mend** (`Dangers.turned`, a line in the page's note, `NotebookPrompts.dangerLines`): while one that has turned is with the party and no page has shown it, the next page is told to show it, close and threatening, with no blow. The rest is the old rule: a warning, the party's answer, then the strike.
+
+**The marks, before the run:** the same story, three seeds, ten pages.
+
+| | Mark |
+|---|---|
+| The Sludge is shown threatening on the first page after it turned | 3 of 3 |
+| No blow by a danger before a page has shown it | 0 |
+| It is fought, driven off, talked down or fled from | 3 of 3 |
+| The party falls | no more than 1 of 3 |

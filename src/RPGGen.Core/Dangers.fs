@@ -139,6 +139,16 @@ let private standing (pages: Page list) (page: Page) (world: World) =
     (here |> List.sortByDescending Encounter.xp) @ (named |> List.sortByDescending Encounter.xp)
     |> List.tryFind (fun foe -> fair world [ foe ] && belongs pages world foe.Id)
 
+/// The plan's danger that has turned on the heroes and is with them, while no page has shown it threaten them yet
+/// (docs/design/real-dangers.md): the next page is to show it. Without that the storyteller does not know that it has turned.
+let turned (pages: Page list) (world: World) : Character option =
+    if mayRise pages world then
+        Encounter.foesAt world world.PartyLocation
+        |> List.filter (fun foe -> mayThreaten foe && Menaces.hasRisen world foe.Id)
+        |> List.tryFind (fun foe -> fair world [ foe ] && belongs pages world foe.Id)
+    else
+        None
+
 /// What the plot step must ask about the last page.
 type Question =
     /// Did the page show this foe, an enemy, threatening or closing in on the party?
