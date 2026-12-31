@@ -186,16 +186,13 @@ let helplessTests =
                         "mail", "She takes off her armour and buckles it onto him."
                         "mail", "I put my armour on him."
                         "sword", "We leave him our weapons."
+                        "bow", "We hand the bandits their weapons."
+                        "mail", "We bury him with his weapons and armour."
+                        "hammer", "He can buy his gear back."
                         "book", "I give him everything I have."
                         "ledger", "I give him all my belongings." ] do
                       Expect.isTrue (stands current id words "They go on.") words
               }
-
-          test "pay in the same answer changes nothing: coin found on him is no price" {
-              let found = [ take "hammer"; ChangeGold(owner, 300) ]
-
-              Expect.equal (LetGo.dropUntold bound (fst search) [ snd search ] found |> fst) found.Tail "she keeps it"
-          }
 
           test "a sale to him, or one that somebody else pays for, stands" {
               let sold = [ take "hammer"; ChangeGold(owner, 300) ]

@@ -1082,7 +1082,9 @@ let dropSpokenTo (engine: Engine) (world: World) (input: string) (orders: Planne
                 })
 
         let only = judged |> List.choose fst
-        return orders |> List.filter (fun order -> not (List.contains order.Actor only)), judged |> List.collect snd
+        let left = orders |> List.filter (fun order -> not (List.contains order.Actor only))
+        // Two who only talk to each other: the words are the round.
+        return (if left.IsEmpty then orders else left), judged |> List.collect snd
     }
 
 /// Contests that the player's words make a plain blow with the body, made so (#613, docs/design/fight-lines.md): one question

@@ -63,3 +63,5 @@ Not played as whole pages: the orders and the question only. 501 seconds of the 
 A hero who only talks in a round has words as their own order, so they are asked about too ("Lisk calls to Torva to watch her left" is Lisk's act). Mark, before the run: of 12 seen lines whose hero is the speaker (`evals/mechanics/spoken-speakers.jsonl`), none reads as only spoken to. Two wordings are asked: the app's, and one in which ACT says "does or says something". If only the second passes, it goes in, and must not lose what it gained on the seen lines.
 
 The question comes after those that make a cast, a feature or a blow of a plain order, so none of these is asked about.
+
+**A second fresh reader (code only):** a hero who talks a foe round (Persuasion, Deception, Intimidation, Performance) is never asked about; and when two heroes only talk to each other, their words stay the round and nobody strikes by default.

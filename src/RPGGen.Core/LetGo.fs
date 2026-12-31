@@ -109,11 +109,6 @@ let private isMeant (texts: string list) (item: Item) =
     texts |> List.exists (fun text -> byName item text || (item.Kind.IsWeapon && blade.IsMatch text))
     || sentences texts |> List.exists (byOther item)
 
-/// The player has a hero give something, sell it or put it on somebody. Not a plain "hands": "ties his hands".
-let private givesAway =
-    wordOf
-        @"giv\w*|gave|return\w*|restor\w*|sell\w*|sold|trad\w*|swap\w*|offer\w*|lend\w*|lent|buckl\w*|strap\w*|dress\w*|lay(?:s|ing)?|laid|put(?:s|ting)?|leav\w*|left|pass(?:es|ed|ing)?|throw\w*|threw|toss\w*|press\w*|hand(?:s|ed|ing)? (?:over|back|him|her|them|it|all|every\w*)"
-
 /// The thing of a member's that this op takes out of the party's hands.
 let private taken (world: World) (op: Op) =
     let ofMember id =
@@ -152,12 +147,9 @@ let dropUntold (world: World) (input: string) (texts: string list) (ops: Op list
             | ChangeGold(who, gold) -> gold > 0 && List.contains who world.Party
             | _ -> false)
 
+    // For somebody helpless the page's loose words tell of a search as well as of a gift; the player's own are taken at their word.
     let isTold op item =
-        if isToHelpless world op then
-            // Loose words and coin tell of a search as well as of a gift or a sale.
-            isMeant texts item || (givesAway.IsMatch input && (paid || tells [ input ] item))
-        else
-            paid || tells texts item
+        paid || if isToHelpless world op then isMeant texts item || named item input else tells texts item
 
     let untold op =
         match taken world op with

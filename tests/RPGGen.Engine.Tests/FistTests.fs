@@ -254,6 +254,27 @@ let tests =
                       $"{replies}: counted"
           }
 
+          testTask "two who only talk to each other keep their words" {
+              let engine = Shared.create (new HttpClient(new Server(List.replicate 4 "NONE"))) Llm.defaults
+
+              let talk who : PlannedAction =
+                  { Actor = CharacterId who
+                    Intent = "talks"
+                    Kind = NoRoll "thanks" }
+
+              let orders = [ talk "bram"; talk "mira" ]
+
+              let! (left: PlannedAction list), _ =
+                  SideQuestions.dropSpokenTo
+                      engine
+                      world
+                      "Mira tells Bram she trusts him. Bram thanks her."
+                      orders
+                      CancellationToken.None
+
+              Expect.equal left orders "as written"
+          }
+
           testTask "in any doubt a later round's order stands (#558)" {
               for replies in
                   [ [ "OPEN" ]
