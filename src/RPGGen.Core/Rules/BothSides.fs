@@ -1,6 +1,6 @@
 /// A payment between two people is one thing (docs/design/both-sides.md): when the rules refuse one side of it, the other side is
 /// refused too, and so is the thing that was sold for it. The repair is then asked for both or neither. Only where the answer wrote
-/// both sides, and the log knows both people: a side that was never written is nobody's fault here (one-sided-gold.md).
+/// both sides, and the log knows both people: a side that was never written is nobody's fault here (one-sided-gold.md), but for a trader's coin that nobody gets.
 module RPGGen.Core.BothSides
 
 let private coinReason =

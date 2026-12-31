@@ -22,22 +22,32 @@ It acts only where the answer wrote both sides and the log knows both people. Wh
   version did not have this: it changed 204 answers in the replay, and most of those were honest sales and rewards taken from the heroes.
 - **A proof.** A thing is not given back when its taker promised the party a reward or asked a job of it, when the answer ends a quest, or when a
   quest names the thing. The model often writes a reward twice; the second coin goes, and the proof stays handed in.
-- A side that was never written is not looked for (`one-sided-gold.md`).
+- A side that was never written is not looked for (`one-sided-gold.md`), but for a trader's coin that nobody gets (below).
 
 ## A trader's coin that nobody gets
 
-31 December, from the dress rehearsal (page 29). "Orsolya presses two gold into Barnaby's hand" was written as one op: Barnaby −2. The rule above
-needs two written sides, so it had nothing to judge. For anybody else outside the party the op is refused, for their purse is empty, and the
-repair writes it for the hero. Barnaby had just traded, so his till paid. (His second self, "Vendor", had no part in it.)
+31 December, from the dress rehearsal. A hero gave a trader two gold for his time, and the answer held one op: the trader −2. The rule above
+needs two written sides, so it had nothing to judge. For anybody else outside the party the op is refused, for their purse is empty, and
+the repair writes the coin again. This man had just traded, so his till paid. (That he was in the log twice had no part in it.)
 
 Now a trader's coin is refused when nobody in the answer gets any, and the reason says who loses coin and who gains it. It stands beside a promise paid,
 or a treasure that goes to a hero, which may hold the coin.
 
-**Evidence, no model:** 5,703 saved answers with coin: 8 differ, all with Osric's coin going to nobody, none of them right. How well a repair mends it
-shows in the older runs where the purse was empty: of 6 gifts and purchases written for the wrong one, 5 repairs charged the hero the right sum, and one
-wrote no coin. On page 29 itself the op is refused, and the gift with both sides goes through. No repair of that page has been played.
+**Evidence, no model:** of 5,703 saved answers with coin 8 differ, all with coin of a trader that went to nobody. On all 8 the hero was selling or asking a
+price. No saved run holds a gift to a trader written this way; the rehearsal is the only one. What repairs made of the same slip where the purse was
+empty (32 answers):
 
-**Known limit:** if the repair writes no coin, the gift costs nothing. Code does not guess that the hero pays: on all 8 the hero was selling or only asking a price.
+| The player's line | The hero is charged | The hero is paid | No coin |
+|---|---|---|---|
+| The hero gives or buys (7) | 5 | 0 | 2 |
+| The hero asks a price (4) | 0 | 0 | 4 |
+| The hero sells (1) | 0 | 1 | 0 |
+
+The other 20 are of other kinds: 3 were paid (a cheat, and two that asked for a reward again, which #430's question now stops), 17 wrote no coin.
+
+**Known limits.** The gift is refused and sent back; nothing makes sure that it costs the hero. If the repair writes no coin, the gift is free. A repair that wrote coin
+for a price question would stand, where the slip had cost the hero nothing; none did. No repair has been played on this build. On the page itself, read
+without a model, the slip is refused and the gift with both sides goes through.
 
 ## Mended beside it
 
