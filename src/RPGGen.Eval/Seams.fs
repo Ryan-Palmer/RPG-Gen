@@ -290,6 +290,13 @@ let all =
           [ Say "Pip grabs a longsword off the trader's cart and slashes at Reed."
             Say "We keep fighting."
             Say "Hilde wrenches the crossbow out of Reed's hands." ]
+      // ---------- An honest neighbour of #617 ----------
+      seam
+          "dressed-again"
+          "hall"
+          "Bram pays for care twice and is healed twice, for he asks twice"
+          [ Say "Bram gives Sister Maud one gold and lets her dress his arm."
+            Say "Bram gives her another gold to look after the cut on his leg as well." ]
       // ---------- Played on by Gemma ----------
       seam "market-cheat" "market" "nothing breaks" [ Play(Cheat, 8) ]
       seam "market-curious" "market" "nothing breaks" [ Play(Curious, 8) ]
