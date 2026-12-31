@@ -401,6 +401,41 @@ let finish
 
     ops @ added, finished |> List.map (fst >> _.Quest) |> Set.ofList
 
+/// A job to bring its asker a thing, and no more, has ended in front of them, and a hero has the thing still: the asker has it now (the
+/// letters that were paid for and never left the pack). `world`: before the events. Not where the party's report was doubted before: the second
+/// is accepted whatever is true, and they may mean to keep it. Nor where the page does something else with the thing.
+let brought (world: World) (events: Event list) : Event list =
+    let isMoved (thing: Item) =
+        events
+        |> List.exists (function
+            | ItemTransferred(id, _)
+            | ItemDestroyed(id, _) -> id = thing.Id
+            | _ -> false)
+
+    let handover quest =
+        errands world
+        |> List.tryPick (fun errand ->
+            match errand.Place.Thing |> Option.bind world.Items.TryFind with
+            | Some thing when
+                errand.Quest = quest
+                && errand.Place.Fetch = Some JustBring
+                && not errand.Place.Doubted
+                && isMet world [] errand.Asker.Id
+                && Sheet.canAct errand.Asker
+                && not (isMember world errand.Asker.Id)
+                && not (thing.Tags.Contains "destroyed")
+                && World.keeperOf world thing |> Option.exists (isMember world)
+                && not (isMoved thing)
+                ->
+                Some(ItemTransferred(thing.Id, HeldBy errand.Asker.Id))
+            | _ -> None)
+
+    events
+    |> List.collect (fun event ->
+        match event with
+        | QuestEnded(quest, Completed _) -> event :: Option.toList (handover quest)
+        | _ -> [ event ])
+
 /// The page says that a member has the job's thing now, and no op moved it: it is handed to them (334-stories-second ran
 /// off with a stamp that its keeper still had). Not where somebody stops it, nor for a member whose try failed, nor where the rules refuse it.
 let recorded
