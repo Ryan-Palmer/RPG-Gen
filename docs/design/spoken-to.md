@@ -14,12 +14,14 @@ Code finds a hero who is named, whose own orders are all a check, words or a dod
 
 Code cannot say more: "Hilde, duck!" and "Pip, mind your footing!" look the same in the orders. So one closed question, ACT or NONE, in two orders. Only NONE of 0.9 in both drops the order. Code's default then plays the hero's turn, as for a hero whom nobody names: usually the last blow again.
 
+A fresh reader (code only) saw that the first wording would drop the order of a hero who is told *not* to act ("Pip, leave him!", "Pip does nothing"), and the default is a blow. So ACT now takes in an order to wait or to leave somebody alone, a short call ("the lever!"), and words that say the hero stands back.
+
 ## Marks (31 December, before any run)
 
-48 new lines by a blind author (`evals/mechanics/spoken.jsonl`), 24 `words` and 24 `act`, two plays of each; the four seen lines three times. Orders only.
+48 new lines by a blind author (`evals/mechanics/spoken.jsonl`), 24 `words` and 24 `act`, and 6 `hold` lines after a fresh reader of the code (a hero told to wait, a clipped call), two plays of each; the four seen lines three times. Orders only.
 
 | Mark | Passes when |
 |---|---|
-| A. `act`: the friend is told to do something, or does it | no play loses the friend's order to the question |
+| A. `act` and `hold`: the friend is told to do something or to leave it, or does it | no play loses the friend's order to the question |
 | B. `words`: the friend is only spoken to | of the plays where the orders call gave the friend a check, words or a dodge, at least 3 in 4 lose it |
 | C. The four seen lines | at least 9 of 12 plays leave the friend no check, words or dodge |

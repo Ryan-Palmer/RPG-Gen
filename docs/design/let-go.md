@@ -180,8 +180,10 @@ The other words (pendant, tome, lamp, coil) are for the gear of the heroes in th
 
 #601's question does not cover this. It is asked only when somebody pays or several things go, and never when a hostile person gets the thing (Cob dead is still hostile).
 
-**The rule now.** Somebody dead, helpless, or beaten and yielded can take nothing. A hero's thing goes to them only when the words give that thing: its name, an everyday word for it ("bow", "blade", "pendant"), or "my" or "our" gear or weapons. Loose words and coin do not count. A thing that was that person's before goes back by any words, as today. Everybody else is judged as before.
+**The rule now.** Somebody dead, helpless, or beaten and yielded can take nothing. A hero's thing goes to them when the words give that thing: its name, or an everyday word for it ("bow", "blade", "pendant"). Loose words and coin count only when the player's own words give, sell, lend, return, lay down or put on something ("gives them their weapons back"). Everybody else is judged as before.
+
+**A fresh reader (code only)** found that the first form refused honest play: weapons given back to a beaten bandit, armour buckled onto an unconscious guard, a sale of "the lot" to a beaten captain, a cure that somebody else pays for. That form read "my" and "our" gear only, and looked in the log for things that had been the other person's. The player's giving words replace both.
 
 **Replay, no model** (`spikes/search-gives-620/replay.fsx`): 55,412 different saved pages since 1 December, 944 of them from sheet runs. The rule leaves out four more things than before, and all four are faults: the hammer, a leather armour, a torch, and a map case given on "Cob gratefully gives us the two hundred gold". In the bots' stories the rule changes nothing: what it leaves out there, the rule before it leaves out too.
 
-It misses a thing that the page names for another reason ("Hilde holds her torch over him").
+It misses a thing that the page names for another reason ("Hilde holds her torch over him"), and a search in the same words as a gift ("searches his belongings and gives Pip the coin").

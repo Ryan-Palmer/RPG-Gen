@@ -128,7 +128,7 @@ let private attemptWith
 
     let intents = mechanics.Played |> List.map (fst >> _.Intent)
     let plan = raw.Beat :: Replies.named world raw @ intents
-    let told, taken = LetGo.dropUntold world pages input plan raw.Ops
+    let told, taken = LetGo.dropUntold world input plan raw.Ops
     let told, handedOver = BetweenHeroes.dropUntold world input plan told
 
     let told, doneAlready, held =

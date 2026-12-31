@@ -102,18 +102,17 @@ let tells (texts: string list) (item: Item) =
 
     texts |> List.exists (named item) || sentences texts |> List.exists hinted
 
-/// The heroes' own things, all together or by a loose word.
-let private ours =
-    wordOf @"(?:my|our) (?:own )?(?:gear|belongings|possessions|equipment|kit|weapons?|arms|steel|armou?r|mail)"
-
 let private blade = wordOf "blades?|swords?"
 
-/// Do these words give the thing itself away (#620)? Words that may as well mean what the other person has ("the bandit's belongings", "his
-/// pack") do not count.
-let private gives (texts: string list) (item: Item) =
-    texts
-    |> List.exists (fun text -> byName item text || ours.IsMatch text || (item.Kind.IsWeapon && blade.IsMatch text))
+/// Do these words name the thing given (#620)? "The bandit's belongings" and "his pack" are as well what the other person has.
+let private isMeant (texts: string list) (item: Item) =
+    texts |> List.exists (fun text -> byName item text || (item.Kind.IsWeapon && blade.IsMatch text))
     || sentences texts |> List.exists (byOther item)
+
+/// The player has a hero give something, sell it or put it on somebody. Not a plain "hands": "ties his hands".
+let private givesAway =
+    wordOf
+        @"giv\w*|gave|return\w*|restor\w*|sell\w*|sold|trad\w*|swap\w*|offer\w*|lend\w*|lent|buckl\w*|strap\w*|dress\w*|lay(?:s|ing)?|laid|hand(?:s|ed|ing)? (?:over|back|him|her|them|it|all|every\w*)"
 
 /// The thing of a member's that this op takes out of the party's hands.
 let private taken (world: World) (op: Op) =
@@ -132,35 +131,19 @@ let private taken (world: World) (op: Op) =
     | _ -> None
 
 /// Whether this op hands a thing to somebody who can take nothing: dead, helpless, or beaten and yielded (#620). Only a hero can
-/// put it in their hands, and "the bandit's belongings" are not the hero's. Not a thing that was theirs before: "gives him
-/// everything back".
-let private isToHelpless (world: World) (pages: Page list) (op: Op) =
+/// put it in their hands.
+let private isToHelpless (world: World) (op: Op) =
     match op with
-    | TransferItem(id, Destination target) ->
-        let wasOf who =
-            pages
-            |> List.collect Evolve.pageEvents
-            |> List.exists (function
-                | ItemCreated item -> item.Id = id && item.Holder = HeldBy who
-                | ItemTransferred(moved, holder) -> moved = id && holder = HeldBy who
-                | _ -> false)
-
+    | TransferItem(_, Destination target) ->
         Denials.holderOf world Set.empty target
         |> Option.bind world.Characters.TryFind
-        |> Option.exists (fun taker ->
-            (not (Sheet.canAct taker) || Asked.isBeaten world taker.Id) && not (wasOf taker.Id))
+        |> Option.exists (fun taker -> not (Sheet.canAct taker) || Asked.isBeaten world taker.Id)
     | _ -> false
 
 /// The ops that take a hero's thing nobody spoke of, each with its reason, and the others. `texts`: the player's words, the acts
 /// and the plan of the page, never its prose; `input`: the player's words alone. An answer that pays a member coin keeps its ops: the thing
 /// may be what was sold. So does a handover beside a payment: the payer's gear question has judged it by now (`PayerGear`, #280; `Settle` runs first).
-let dropUntold
-    (world: World)
-    (pages: Page list)
-    (input: string)
-    (texts: string list)
-    (ops: Op list)
-    : Op list * Rejection list =
+let dropUntold (world: World) (input: string) (texts: string list) (ops: Op list) : Op list * Rejection list =
     let texts = input :: texts
 
     let paid =
@@ -169,7 +152,12 @@ let dropUntold
             | ChangeGold(who, gold) -> gold > 0 && List.contains who world.Party
             | _ -> false)
 
-    let isTold op item = if isToHelpless world pages op then gives texts item else paid || tells texts item
+    let isTold op item =
+        if isToHelpless world op then
+            // Loose words and coin tell of a search as well as of a gift or a sale.
+            isMeant texts item || (givesAway.IsMatch input && (paid || tells [ input ] item))
+        else
+            paid || tells texts item
 
     let untold op =
         match taken world op with

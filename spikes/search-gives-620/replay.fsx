@@ -44,7 +44,7 @@ let lines =
           // The rules see the world after the page's own blows: a foe that fell on this page counts as fallen.
           let world = { turn.Before with Characters = turn.Before.Characters |> Map.map (fun id person -> { person with Life = turn.After.Characters[id].Life }) }
           let plan = page.Beat :: (page.Actions |> List.map _.Intent)
-          let _, dropped = LetGo.dropUntold world turn.Earlier page.Input plan accepted
+          let _, dropped = LetGo.dropUntold world page.Input plan accepted
 
           for no in dropped do
               match no.Op with

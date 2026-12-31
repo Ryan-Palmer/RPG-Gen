@@ -736,9 +736,9 @@ let spokenQuestion (hero: string) (input: string) (order: string list) =
     let options =
         Map
             [ "ACT",
-              $"{hero} does or says something in these words, or is told to do a certain thing now: to duck, hide, run, guard, help, look for something, take hold of something, strike"
+              $"{hero} does or says something in these words, or is told what to do or not to do now, in a short call too: to duck, hide, run, guard, help, look for something, take hold of something, strike, wait, stay, stop, leave somebody alone. Or the words say that {hero} does nothing or stands back"
               "NONE",
-              $"{hero} does nothing in these words and is told nothing to do now: somebody only speaks to {hero} or of {hero}, with a warning to take care, a comfort, praise, a joke, thanks, a complaint, a fact, or a plan for later" ]
+              $"the words do not say what {hero} does, and give {hero} no order: somebody only speaks to {hero} or of {hero}, with a warning to take care, a comfort, praise, a joke, thanks, a complaint, a fact, or a plan for later" ]
 
     String.Join(
         "\n",

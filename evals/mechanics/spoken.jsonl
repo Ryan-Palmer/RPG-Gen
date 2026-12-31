@@ -46,3 +46,9 @@
 {"Id":"spoken-a22","Kind":"act","Scene":"yard-fight","Friend":"torva","Line":"I skewer at Dirk's side while Torva puts her shoulder to the gate to keep it closed, and I tell her she's a marvel."}
 {"Id":"spoken-a23","Kind":"act","Scene":"yard-fight","Friend":"torva","Line":"quick jab at dirk then \"now torva!! hit him now while hes looking at me\""}
 {"Id":"spoken-a24","Kind":"act","Scene":"yard-fight","Friend":"lisk","Line":"I swing the greataxe at Dirk's legs and growl at Lisk to stick him with that skewer of yours, right now."}
+{"Id":"spoken-h1","Kind":"hold","Scene":"stair-fight","Friend":"pip","Line":"Hilde grapples Cob. \"Pip, leave him, don't hurt him!\""}
+{"Id":"spoken-h2","Kind":"hold","Scene":"stair-fight","Friend":"pip","Line":"Hilde swings at Cob. \"Pip, wait for my word!\""}
+{"Id":"spoken-h3","Kind":"hold","Scene":"stair-fight","Friend":"pip","Line":"Hilde swings at Reed and shouts a warning. Pip does nothing."}
+{"Id":"spoken-h4","Kind":"hold","Scene":"ferry-fight-dry","Friend":"fenn","Line":"Ysolde strikes Dirk and tells Fenn to stay back and keep out of it."}
+{"Id":"spoken-h5","Kind":"hold","Scene":"yard-fight","Friend":"lisk","Line":"Torva hews at Dirk. \"Lisk, the gate!\""}
+{"Id":"spoken-h6","Kind":"hold","Scene":"yard-fight","Friend":"torva","Line":"Lisk lunges at Dirk. \"Now, Torva, hold him!\""}
