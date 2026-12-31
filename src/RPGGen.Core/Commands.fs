@@ -513,15 +513,23 @@ let private rest (world: World) (argument: string) =
             | None -> Ok rest
         | _ -> Error "nobody in the party can rest")
 
-/// The exit a phrase names, and the name of the place it leads to.
+/// The name of the place that an exit leads to.
+let private placeOf (world: World) (exit: Exit) =
+    world.Locations.TryFind exit.To |> Option.map _.Name |> Option.defaultValue (Id.location exit.To)
+
+/// The places that these ways lead to, for a refusal: a way's own words name no place, and the reader's map does.
+let private placesOf (world: World) (ways: Exit list) = ways |> List.map (placeOf world) |> few "or"
+
+/// The exit a phrase names, and the name of the place it leads to. `world`: as the players know it, so a refusal names no
+/// place that they have not heard of.
 let private wayOut (world: World) (phrase: string) =
     // Nobody flees by a shut way; in peace the party may still try it.
     let ways =
         match world.Combat, openWays world, exits world with
         | Some _, [], _ -> "no open way out of here is known: fight on, or /yield"
-        | Some _, ways, _ -> $"""you can flee {ways |> List.map _.Label |> few "or"}"""
+        | Some _, ways, _ -> $"you can flee to {placesOf world ways}"
         | None, _, [] -> $"no way out of here is known, so {ownWords}"
-        | None, _, ways -> $"""you can go {ways |> List.map _.Label |> few "or"}"""
+        | None, _, ways -> $"you can go to {placesOf world ways}"
 
     let find said = find said (exits world |> List.map (exitCandidate world))
 
@@ -529,9 +537,8 @@ let private wayOut (world: World) (phrase: string) =
     match find phrase with
     | NotFound when (normal phrase).StartsWith "to " -> find ((normal phrase).Substring 3)
     | found -> found
-    |> required $"there is no way {phrase.Trim()} from here; {ways}" phrase
-    |> Result.map (fun exit ->
-        exit, world.Locations.TryFind exit.To |> Option.map _.Name |> Option.defaultValue (Id.location exit.To))
+    |> required $"no way from here is called \"{phrase.Trim()}\"; {ways}" phrase
+    |> Result.map (fun exit -> exit, placeOf world exit)
 
 let private go (world: World) (actor: Character) (phrase: string) =
     wayOut world phrase
@@ -755,7 +762,7 @@ let private flee (world: World) (actor: Character) (phrase: string) =
         if isShut exit then
             match openWays world with
             | [] -> Error "that way is shut, and no other is known; fight on, or /yield"
-            | ways -> Error $"""that way is shut; you can flee {ways |> List.map _.Label |> few "or"}"""
+            | ways -> Error $"that way is shut; you can flee to {placesOf world ways}"
         else
             Ok(exit, destination))
     |> Result.map (fun (exit, destination) ->

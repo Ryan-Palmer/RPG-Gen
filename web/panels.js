@@ -69,7 +69,7 @@ function powers({ Name, Powers: { Spells, Features } }) {
 const portrait = (character, storyId) => cameo(character, character.Portrait && storyFile(storyId, character.Portrait, `${character.Name}: ${character.Visual}`));
 export function cameo(character, url) {
     if (!url)
-        return el("div", { class: "portrait", title: character.Visual }, svg(bust), el("span", { class: "portrait-initial", text: character.Name.slice(0, 1) }));
+        return el("div", { class: "portrait", title: character.Visual }, svg(bust), el("span", { class: "portrait-initial", text: bare(character.Name).slice(0, 1).toUpperCase() }));
     return el("a", { class: "portrait drawn", href: url, target: "_blank", rel: "noopener", title: `${character.Name}: ${character.Visual}` }, el("img", { class: "portrait-image", src: url, alt: `Portrait of ${character.Name}` }));
 }
 /** How the character looked before (#44): their earlier portraits, oldest first, as small cameos. */
@@ -79,10 +79,13 @@ function likenesses(character, storyId) {
         return null;
     return el("div", { class: "likenesses" }, el("span", { class: "likenesses-label", text: earlier.length === 1 ? "Earlier likeness" : "Earlier likenesses" }), el("ul", { class: "likenesses-list" }, ...earlier.map((path) => el("li", { class: "likeness" }, portrait({ Name: character.Name, Visual: character.Visual, Portrait: path }, storyId)))));
 }
+/** The heroes kept from this page, as they were: the card is drawn anew when a picture or a note comes, and says so still. */
+const keptHeroes = new Set();
 /** Keep this hero for other stories (#330). */
-function keepButton(character, actions) {
+function keepButton(character, storyId, actions) {
     if (!character.ClassName)
         return null;
+    const hero = JSON.stringify([storyId, { ...character, Portrait: undefined, EarlierPortraits: undefined }]); // a new portrait does not undo it
     const words = "Keep in the character library";
     // Not `disabled`, which would drop the keyboard's place (#480).
     const rest = (resting) => keep.setAttribute("aria-disabled", String(resting));
@@ -91,12 +94,22 @@ function keepButton(character, actions) {
             return;
         rest(true);
         void actions.keep(character.Id).then(() => {
-            keep.textContent = "Kept in the character library";
-            keep.removeAttribute("aria-label");
+            keptHeroes.add(hero);
+            isKept();
         }, () => rest(false));
     });
+    const isKept = () => {
+        keep.textContent = "Kept in the character library";
+        keep.removeAttribute("aria-label");
+    };
+    if (keptHeroes.has(hero)) {
+        rest(true);
+        isKept();
+    }
     return keep;
 }
+/** A name or a look without its article: "the gaunt man", "a gaunt man". */
+const bare = (words) => words.replace(/^(an?|the) /i, "");
 function memberCard(character, storyId, actions) {
     const animal = character.Animal;
     const classLine = animal
@@ -107,7 +120,7 @@ function memberCard(character, storyId, actions) {
             index > 0 ? ", " : "",
             el("span", { class: skill.Expertise ? "skill expertise" : "skill", text: `${skill.Name} ${signed(skill.Bonus)}` }),
         ]))
-        : null, ...powers(character), inventory(character), keepButton(character, actions));
+        : null, ...powers(character), inventory(character), keepButton(character, storyId, actions));
 }
 function party(view, actions) {
     return [
@@ -226,7 +239,9 @@ function personCard(person, view, actions) {
     const mood = person.Befriended ? "Befriended" : person.Attitude.charAt(0).toUpperCase() + person.Attitude.slice(1);
     const fate = fates[person.Fate] ?? person.Fate;
     const fatePage = person.FatePage;
-    return el("article", { class: `person fate-${person.Fate} attitude-${person.Attitude}${person.Befriended ? " befriended" : ""}`, "data-id": person.Id }, el("div", { class: "person-head" }, portrait(person, storyId), el("div", { class: "person-names" }, el("h3", { class: "person-name", text: person.Name }), person.Pronouns ? el("p", { class: "member-class", text: person.Pronouns }) : null, el("ul", { class: "tags", "aria-label": "Attitude and fate" }, el("li", { class: "tag attitude", text: mood }), el("li", { class: "tag fate", title: fatePage !== undefined ? `On page ${fatePage}` : "" }, fate, fatePage !== undefined ? ` · p. ${fatePage}` : "")), el("p", { class: "person-description", text: person.Description }))), el("p", { class: "person-met" }, "Met ", pageLink(person.Met, actions, person.Met === 0 ? "at the opening" : `on page ${person.Met}`), person.MetAt ? ` at ${person.MetAt}` : "", person.LastSeen !== person.Met
+    return el("article", { class: `person fate-${person.Fate} attitude-${person.Attitude}${person.Befriended ? " befriended" : ""}`, "data-id": person.Id }, el("div", { class: "person-head" }, portrait(person, storyId), el("div", { class: "person-names" }, el("h3", { class: "person-name", text: person.Name }), person.Pronouns ? el("p", { class: "member-class", text: person.Pronouns }) : null, el("ul", { class: "tags", "aria-label": "Attitude and fate" }, el("li", { class: "tag attitude", text: mood }), el("li", { class: "tag fate", title: fatePage !== undefined ? `On page ${fatePage}` : "" }, fate, fatePage !== undefined ? ` · p. ${fatePage}` : "")), 
+    // Somebody without a name is called by their look: said once.
+    bare(person.Name) === bare(person.Description) ? null : el("p", { class: "person-description", text: person.Description }))), el("p", { class: "person-met" }, "Met ", pageLink(person.Met, actions, person.Met === 0 ? "at the opening" : `on page ${person.Met}`), person.MetAt ? ` at ${person.MetAt}` : "", person.LastSeen !== person.Met
         ? el("span", {}, "; last seen ", pageLink(person.LastSeen, actions, `on page ${person.LastSeen}`), person.LastSeenAt && person.LastSeenAt !== person.MetAt ? ` at ${person.LastSeenAt}` : "")
         : null, "."), person.Notes.length > 1
         ? el("ol", { class: "person-notes", "aria-label": "What the party saw" }, ...person.Notes.slice(1).map((note) => el("li", {}, pageLink(note.Page, actions), el("span", { class: "person-note", text: note.Text }))))
