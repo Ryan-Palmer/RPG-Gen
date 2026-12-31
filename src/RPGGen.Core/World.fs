@@ -510,6 +510,29 @@ type Act =
         Land: string option
     }
 
+/// What the heroes did at an act's great moment (docs/design/deed-turns.md).
+[<RequireQualifiedAccess>]
+type Faced =
+    /// One hero's own act, by its own roll. `owner`: whom it was done to, when they own one of the story's dangers.
+    | Deed of who: CharacterId * what: string * owner: CharacterId option * cameOff: bool
+    /// A fight there has ended.
+    | Fought of won: bool * foes: CharacterId list
+    /// They went away: what stood there still stands.
+    | Left
+    /// Whoever and whatever it needed is dead or destroyed.
+    | NothingLeft
+
+/// The great moment that has been told while its act goes on: it waits for what the heroes do.
+type OpenMoment =
+    {
+        Act: int
+        Beat: BeatKey
+        /// The page that told it.
+        Page: int
+        /// Where the party stood then: some events have no place of their own.
+        Place: LocationId
+    }
+
 type Arc =
     {
         Throughline: string
@@ -1173,6 +1196,10 @@ type World =
         Due: (BeatKey * int) option
         /// Each time a beat was given to a page's writer to tell (#469), the newest first.
         Tellings: (BeatKey * int) list
+        /// The act's great moment that waits for a deed (docs/design/deed-turns.md).
+        Moment: OpenMoment option
+        /// What the heroes did at each act's great moment, and on which page, the oldest first.
+        Faced: (int * int * Faced) list
         /// Factions by id (#226).
         Factions: Map<FactionId, Faction>
         /// The web of links (#226), oldest first, one record for each link ever made or told of.
@@ -1514,13 +1541,20 @@ module World =
         |> Option.bind (fun land -> world.Regions |> List.tryFind (fun region -> region.Name = land))
         |> Option.exists (fun region -> not (region.Places.Contains world.PartyLocation))
 
+    /// The last act's great moment, told and still waiting for a deed (docs/design/deed-turns.md): the story goes on leading to it.
+    let isLastMoment (world: World) (beat: Beat) =
+        match world.Arc, world.Moment with
+        | Some arc, Some moment ->
+            moment.Beat = beat.Key && arc.Acts |> List.forall (fun act -> act.Number <= moment.Act)
+        | _ -> false
+
     /// The leads that point nowhere any more: their beat was reached or lost, or their book is closed.
     let spentLeads (world: World) =
         let isClosed = world.Arc |> Option.exists _.Closed.IsSome
         let ofArc = world.Arc |> Option.map _.Beats |> Option.defaultValue []
 
         [ for beat in ofArc do
-              if isClosed || beat.Reached.IsSome || beat.Lost.IsSome then
+              if isClosed || (beat.Reached.IsSome && not (isLastMoment world beat)) || beat.Lost.IsSome then
                   beat.Lead
           for beat in world.Sides |> List.collect _.Beats do
               if beat.Reached.IsSome || beat.Lost.IsSome then

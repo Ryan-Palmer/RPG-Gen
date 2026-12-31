@@ -44,3 +44,52 @@ let question (moment: Moment) (input: string) (actor: string) (intent: string) (
     @ asked :: QuestionPrompts.optionLines (Map [ "YES", yes; "NO", no ]) order
     @ [ QuestionPrompts.oneWord order ]
     |> String.concat "\n"
+
+/// What stands before the heroes, as the question reads it. `who`: the owner of a danger, when no told moment is here.
+let momentOf (world: World) (facing: Deeds.Facing) : Moment =
+    let arc = world.Arc |> Option.get
+
+    let owner =
+        facing.Act.Front.Owner |> Option.bind (fun key -> StoryArc.tryCast key arc) |> Option.map _.Name
+
+    let danger =
+        $"{owner |> Option.defaultValue facing.Act.Front.Name}, who wants: {facing.Act.Front.Wants}"
+
+    let what =
+        match facing.Told with
+        | Some beat -> beat.What
+        | None ->
+            facing.Owners
+            |> List.map (fun person -> $"{person.Name} is here: {person.Description}")
+            |> String.concat " "
+
+    { What = what
+      Danger = danger
+      Settles = if facing.IsLast then Some arc.Ending else None }
+
+let private isLost (how: Faced) =
+    match how with
+    | Faced.Deed(_, _, _, false)
+    | Faced.Fought(false, _) -> true
+    | _ -> false
+
+/// The Resolver's note on the page that ends an act's great moment: the heroes' own deed is the cause of what comes of it.
+let endingNote (world: World) (verdict: Deeds.Verdict) : string =
+    let name (id: CharacterId) = World.tryCharacter id world |> Option.map _.Name |> Option.defaultValue "somebody"
+
+    let line how =
+        match how with
+        | Faced.Deed(who, what, _, _) -> $"- {name who}: {what}"
+        | Faced.Fought(true, _) -> "- They have won the fight."
+        | Faced.Fought(false, _) -> "- They have lost the fight."
+        | Faced.Left
+        | Faced.NothingLeft -> ""
+
+    let of' chosen = verdict.Met |> List.filter chosen |> List.map line |> List.distinct |> String.concat "\n"
+
+    match verdict.End with
+    | None -> ""
+    | Some Deeds.CameOff ->
+        $"\n\nTHIS SETTLES WHAT STANDS BEFORE THE PARTY, and it came off:\n{of' (isLost >> not)}\nThe Beat says plainly what this has changed, for good. What comes of it comes from this act and from nothing else: no other person, power or chance does it for them."
+    | Some Deeds.AtAPrice ->
+        $"\n\nTHIS WAS THE PARTY'S LAST TRY AT WHAT STANDS BEFORE THEM, and it failed:\n{of' isLost}\nThe Beat says plainly what is lost by it, for good, and that it is over. It comes from this act and from nothing else."

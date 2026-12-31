@@ -805,7 +805,7 @@ let private playTests =
               let actOver =
                   story false mid
                   @ [ { page 3 [ BeatOpened((obstacle mid).Key, 3) ] with
-                          Arced = Some(StoryArc.reached arc 3 arc.Beats.Head) } ]
+                          Arced = Some(StoryArc.reached arc 3 arc.Beats.Head @ StoryArc.ended arc 3 1) } ]
 
               let world = worldOf actOver
               Expect.equal (StoryArc.current world.Arc.Value |> Option.map _.Number) (Some 2) "act 2"

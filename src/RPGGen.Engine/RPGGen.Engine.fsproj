@@ -56,6 +56,7 @@
     <Compile Include="Illustrate.fs" />
     <Compile Include="Steps\Shared.fs" />
     <Compile Include="Steps\SideQuestions.fs" />
+    <Compile Include="Steps\DeedStep.fs" />
     <Compile Include="Steps\RoadStep.fs" />
     <Compile Include="Steps\JourneyStep.fs" />
     <Compile Include="Steps\Interpret.fs" />

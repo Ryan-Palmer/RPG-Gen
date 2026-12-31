@@ -236,6 +236,8 @@ type Event =
     | WayFound of beat: BeatKey * clue: string * page: int
     /// This page's writer was given the beat to tell.
     | BeatGiven of beat: BeatKey * page: int
+    /// What the heroes did on this page at the act's great moment (docs/design/deed-turns.md). An `ActEnded` beside it: that ended it.
+    | MomentFaced of act: int * page: int * how: Faced
     /// Told on this page, by the long rest that ends (or would) at `morning`.
     | NightTold of night: NightKey * morning: GameTime
     // The web of links (#226, docs/design/story-arc.md section 14). Made by Links.change.

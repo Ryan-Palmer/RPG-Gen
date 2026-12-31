@@ -152,8 +152,13 @@ let newLandNote (before: World) (pages: Page list) =
             |> Option.filter (System.String.IsNullOrWhiteSpace >> not)
             |> Option.defaultValue turn.What
 
+        let done' =
+            Deeds.told before (act.Number - 1)
+            |> Option.map (fun line -> $" What the party did about it: {line}")
+            |> Option.defaultValue ""
+
         return
-            $"\n\nTHE PARTY'S FIRST PAGE IN {land}. This is what brought them here, and it is behind them: {happened}\nBeside what the party does, one sentence of the Beat has it come back: somebody here has heard of it, or something here puts one of them in mind of it. One sentence, and no summary of what went before."
+            $"\n\nTHE PARTY'S FIRST PAGE IN {land}. This is what brought them here, and it is behind them: {happened}{done'}\nBeside what the party does, one sentence of the Beat has it come back: somebody here has heard of it, or something here puts one of them in mind of it. One sentence, and no summary of what went before."
     }
     |> Option.defaultValue ""
 

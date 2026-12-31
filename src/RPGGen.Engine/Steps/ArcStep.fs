@@ -1318,6 +1318,10 @@ let before (calls: Calls) (pages: Page list) (ct: CancellationToken) : Task<Even
 
             let world = Evolve.fold world arrived
 
+            // An earlier act's great moment that the heroes have left, or one with nothing left to act on (docs/design/deed-turns.md).
+            let without = if turnPage then Deeds.without world last.Number else []
+            let world = Evolve.fold world without
+
             // Never on a page that could not end the story (#569): a journey by itself, or one that leaves a fight on.
             let closed =
                 if turnPage && StoryArc.mayClose shown world && not (last.Events |> List.exists _.IsRoadTaken) then
@@ -1397,6 +1401,7 @@ let before (calls: Calls) (pages: Page list) (ct: CancellationToken) : Task<Even
                 @ reached
                 @ parts
                 @ arrived
+                @ without
                 @ closed
                 @ lost
                 @ ended
@@ -1462,7 +1467,9 @@ let after (pages: Page list) (notebook: DmNotebook) : Event list * DmNotebook =
             // The push brings the aim to the party (§7), opened before or now: its line no longer waits for its cast. Also
             // an opened beat that has waited `openWait` pages for its cast (StoryArc.comesHome).
             // An event that waits at a place is never pushed at the party (#469).
-            let pushable (beat: Beat) = beat.Pushed.IsNone && not (StoryArc.waitsAtPlace world beat)
+            // Nor is one that has been told and waits for a deed.
+            let pushable (beat: Beat) =
+                StoryArc.waiting beat && beat.Pushed.IsNone && not (StoryArc.waitsAtPlace world beat)
 
             let pushedHome =
                 match home, StoryArc.aim world with
@@ -1489,13 +1496,15 @@ let after (pages: Page list) (notebook: DmNotebook) : Event list * DmNotebook =
                 | _ -> fed
 
             // An event at its place that has happened on this page (#469): the party has the way to the next one, whether or
-            // not the page showed it.
+            // not the page showed it. An act's great moment gives it as the act ends: it leads into the next one.
             let led =
                 Evolve.pageEvents last
                 |> List.tryPick (fun event ->
                     match world.Arc, event with
-                    | Some arc, BeatReached(key, _) ->
+                    | Some arc, BeatReached(key, _) when world.Moment.IsNone ->
                         StoryArc.tryBeat key arc |> Option.filter (StoryArc.placeOf arc >> Option.isSome)
+                    | Some arc, ActEnded(number, _) ->
+                        StoryArc.turnOf number arc |> Option.filter (StoryArc.placeOf arc >> Option.isSome)
                     | _ -> None)
                 |> Option.bind (StoryArc.nextFrom world)
                 |> Option.map (fun next -> Notebook.earn last.Number next.Lead pushed)

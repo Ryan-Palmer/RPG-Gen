@@ -49,7 +49,6 @@
     <Compile Include="Notebook.fs" />
     <Compile Include="Arc.fs" />
     <Compile Include="NewTurn.fs" />
-    <Compile Include="Deeds.fs" />
     <Compile Include="PersonLook.fs" />
     <Compile Include="SetPieces.fs" />
     <Compile Include="SideQuests.fs" />
@@ -120,6 +119,7 @@
     <Compile Include="Rules/Trade.fs" />
     <Compile Include="Rules/Beside.fs" />
     <Compile Include="Aftermath.fs" />
+    <Compile Include="Deeds.fs" />
     <Compile Include="Road.fs" />
     <Compile Include="Chart.fs" />
     <Compile Include="Rules/CastSpell.fs" />

@@ -1671,7 +1671,7 @@ let tests =
               Expect.stringContains (Expect.wantSome problem "a problem line") "transport: gone" "why"
           }
 
-          test "the turning point ends the act; the next act is detailed in the same step" {
+          test "a deed at the turning point ends the act; the next act is detailed in the same step" {
               let fake = fakeWriter [ spine ]
               let calls = plotter (fun agent -> agent = "beatcheck") fake
               let opening = recorded (step calls [ openingPage () ]) [ openingPage () ]
@@ -1699,8 +1699,17 @@ let tests =
 
               let page = { blank 2 with Narration = "two" }
               let result = step calls (opening @ [ ready; page ])
-              Expect.contains result.Arc (ActEnded(1, 2)) "act 1 ends"
-              Expect.contains result.Arc (ActBegan(2, 2)) "act 2 begins"
+              Expect.contains result.Arc (BeatReached(BeatKey "a1", 2)) "told"
+              Expect.isFalse (result.Arc |> List.exists _.IsActEnded) "it waits for a deed"
+              let told = opening @ [ ready; { page with Arced = Some result.Arc } ]
+              let ended = StoryArc.ended (Evolve.ofPages told).Arc.Value 3 1
+
+              let done' =
+                  { blank 3 with
+                      Narration = "three"
+                      Events = MomentFaced(1, 3, Faced.Deed(person.Id, "the deed", None, true)) :: ended }
+
+              let result = step calls (told @ [ done' ])
               Expect.isTrue (result.Arc |> List.exists (fun event -> event.IsActDetailed)) "act 2 detailed"
               Expect.contains (agents fake) "revise" "the act break revision is asked"
               Expect.isFalse (result.Arc |> List.exists _.IsArcEdited) "with its own turning point"
@@ -1710,7 +1719,14 @@ let tests =
                   { ready with
                       Arced = ready.Arced |> Option.map (fun events -> events @ [ BeatGone(BeatKey "b1", 1) ]) }
 
-              let result = step calls (opening @ [ lost; page ])
+              let result =
+                  step
+                      calls
+                      (opening
+                       @ [ lost
+                           { page with
+                               Arced = Some [ BeatReached(BeatKey "a1", 2) ] }
+                           done' ])
 
               let steps =
                   result.Arc

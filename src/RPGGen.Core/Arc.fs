@@ -200,7 +200,7 @@ module StoryArc =
 
     /// Node beats reached before an act's turning point is in reach: all but one, so any one may be missed, or as many as a
     /// campaign file's act says (`beforeTurn`).
-    let private nodesForTurn (world: World) (act: Act) = act.Before |> Option.defaultValue (nodesOf world - 1)
+    let nodesForTurn (world: World) (act: Act) = act.Before |> Option.defaultValue (nodesOf world - 1)
 
     /// Of a campaign file's act with this many smaller events, those before its turning point: half, rounded up, so that a
     /// slow explorer of a long act comes to it (#515).
@@ -416,7 +416,9 @@ module StoryArc =
             current arc
             |> Option.bind (fun act ->
                 let smaller = beatsOf act.Number arc |> List.filter (fun beat -> not beat.Turn && waiting beat)
-                let turn = turnOf act.Number arc |> Option.filter waiting
+
+                let turn =
+                    turnOf act.Number arc |> Option.filter (fun beat -> waiting beat || World.isLastMoment world beat)
 
                 // Not toward what lies behind a shut way (#567), while something waits on this side of it.
                 let isTurn =
@@ -562,7 +564,7 @@ module StoryArc =
     /// the party. The only line that makes a beat happen.
     let nextTurn (world: World) =
         match world.Arc, serving world with
-        | Some arc, Some({ Aim = Some beat } as thread) when beat.Opened.IsSome && arc.Closed.IsNone ->
+        | Some arc, Some({ Aim = Some beat } as thread) when beat.Opened.IsSome && waiting beat && arc.Closed.IsNone ->
             // Every bound need is with the party; an unbound one is offered on the same page (it is due), since some
             // can never be bound by name (a guild, a crowd: smoke run, 17 Dec).
             let ready =
@@ -1322,9 +1324,11 @@ module StoryArc =
         ActEnded(act, page)
         :: (tryAct (act + 1) arc |> Option.map (fun next -> ActBegan(next.Number, page)) |> Option.toList)
 
-    /// The arc events of a reached beat on page `page` (§7): `BeatReached`, and the act's end when it is the turning point.
+    /// The arc events of a reached beat on page `page` (§7). A turning point only begins the act's great moment: what the heroes
+    /// do about it ends the act (`Deeds`, docs/design/deed-turns.md). A campaign file's ends it here: that one has waited
+    /// already for what the file asks of the heroes.
     let reached (arc: Arc) (page: int) (beat: Beat) : Event list =
-        BeatReached(beat.Key, page) :: (if beat.Turn then ended arc page beat.Act else [])
+        BeatReached(beat.Key, page) :: (if beat.Turn && fromFile arc then ended arc page beat.Act else [])
 
     // ---------- The way to an event (#469, docs/design/way-to-event.md) ----------
 
@@ -1443,6 +1447,8 @@ module StoryArc =
     let private comingBeats (world: World) (arc: Arc) : Beat list =
         match current arc with
         | None -> []
+        // The act's great moment waits for a deed: nothing smaller comes beside it.
+        | Some act when world.Moment |> Option.exists (fun moment -> moment.Act = act.Number) -> []
         | Some act ->
             let beats = beatsOf act.Number arc
             let smaller = beats |> List.filter (fun beat -> not beat.Turn)
@@ -1531,7 +1537,8 @@ module StoryArc =
                 |> List.choose (placeNeed arc.Cast >> Option.map _.Key)
 
             (smaller |> List.filter _.Opened.IsSome)
-            @ Option.toList (mainAim world)
+            // They have stood where the last moment waits, so they know the way.
+            @ Option.toList (mainAim world |> Option.filter waiting)
             @ (if smaller.IsEmpty then waits else smaller)
             |> List.tryPick (fun beat ->
                 match placeNeed arc.Cast beat with
@@ -1717,6 +1724,7 @@ module StoryArc =
             | BeatReached _
             | BeatGone _
             | CastBound _
+            | MomentFaced _
             | ArcEdited _
             | ArcRevised _ -> true
             | _ -> false)
@@ -1733,7 +1741,8 @@ module StoryArc =
             Evolve.pageEvents page
             |> List.exists (fun event ->
                 match event with
-                | ActBegan _ -> story.IsNone
+                | ActBegan _
+                | MomentFaced _ -> story.IsNone
                 | SideQuestDrafted side -> story = Some side.Key
                 | BeatOpened(key, _)
                 | BeatPushed(key, _)
@@ -2495,6 +2504,8 @@ module StoryArc =
         match world.Arc, List.tryLast pages with
         | None, _ -> None
         | Some arc, _ when arc.Closed.IsSome -> None
+        // The act's great moment waits for a deed: nothing is planned anew under the heroes' hands.
+        | _ when world.Moment.IsSome -> None
         // Only after a turn page: never after the opening or a fight round.
         | _, Some last when last.Number = 0 || last.Round.IsSome -> None
         | _, None -> None
