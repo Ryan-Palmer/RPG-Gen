@@ -16,10 +16,14 @@ type Held =
 /// An open job with a place, its quest, and each page since it was taken: whether the party was at the job when the page
 /// began, and when it ended.
 type private Visit =
-    { Hook: Hook
-      Place: JobPlace
-      Quest: QuestId
-      Pages: (Page * bool * bool) list }
+    {
+        Hook: Hook
+        Place: JobPlace
+        Quest: QuestId
+        Pages: (Page * bool * bool) list
+        /// A page before they took it began there: whoever is against the goal could have spoken then.
+        IsKnownBefore: bool
+    }
 
 let private visits (world: World) (pages: Page list) : Visit list =
     let jobs =
@@ -45,7 +49,11 @@ let private visits (world: World) (pages: Page list) : Visit list =
               Pages =
                 spans
                 |> List.filter (fun (page, _) -> page.Number > taken)
-                |> List.map (fun (page, (before, after)) -> page, World.isAtJob before hook, World.isAtJob after hook) })
+                |> List.map (fun (page, (before, after)) -> page, World.isAtJob before hook, World.isAtJob after hook)
+              IsKnownBefore =
+                spans
+                |> List.exists (fun (page, (before, _)) ->
+                    page.Number > 0 && page.Number <= taken && World.isAtJob before hook) })
 
 /// The party has walked in on a page after they took the job, so what is in view there has been told.
 let private walkedIn (visit: Visit) = visit.Pages |> List.exists (fun (_, _, ended) -> ended)
@@ -76,13 +84,13 @@ let private isFetched (world: World) (visit: Visit) =
        |> Option.exists (fun keeper -> List.contains keeper world.Party || visit.Hook.Holder = ContactPerson keeper)
 
 /// The open jobs whose goal the next page cannot meet: they have not stopped the party yet, and it is either in front of
-/// them, or has never been there and has not got the thing. Once it has been there and left, the goal can be met without
-/// them. `world`: after the last of `pages`.
+/// them, or has never been there and has not got the thing. Once it has been there and left, before it took the job or since, the goal
+/// can be met without them. `world`: after the last of `pages`.
 let held (world: World) (pages: Page list) : Held list =
     visits world pages
     |> List.filter (fun visit ->
         canStand world visit
-        && (World.isAtJob world visit.Hook || not (spoke visit || isFetched world visit)))
+        && (World.isAtJob world visit.Hook || not (spoke visit || visit.IsKnownBefore || isFetched world visit)))
     |> List.map (fun visit ->
         { Job = visit.Hook.Key
           Quest = visit.Quest
@@ -166,7 +174,11 @@ let refused (takerOf: string -> CharacterId option) (world: World) (held: Held l
         let name =
             World.tryCharacter held.By world |> Option.map _.Name |> Option.defaultValue (Id.character held.By)
 
-        $"{name} stands in the way: the goal is not met on this page, and nobody hands over or finds what it is about; leave this out, and write the Beat, the Reply and the Summary anew, so that {name} stops them before it is done")
+        // The players may not know of them yet, and nobody steps in from afar.
+        if (inFront world [ held ]).IsEmpty then
+            "the party has not been where this job is, so it is not done, and what it is about is not here: leave this and its pay out, and write the Beat, the Reply and the Summary anew, so that nobody takes the job for done or hands over what it is about"
+        else
+            $"{name} stands in the way: the goal is not met on this page, and nobody hands over or finds what it is about; leave this out, and write the Beat, the Reply and the Summary anew, so that {name} stops them before it is done")
 
 /// The ops without the party's pay: nobody pays for a goal that somebody stopped.
 let withoutPay (world: World) (ops: Op list) =
