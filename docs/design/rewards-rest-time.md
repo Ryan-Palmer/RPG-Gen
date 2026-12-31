@@ -20,6 +20,8 @@
 | 24: first aid, a breath or the will heals | A hero's `Heal` with no part in it for somebody outside the party, outside a fight: what heals them? A clear NONE drops it | `FirstAid`, **new** `healcheck` |
 | 30: a walk of six miles in a quarter of an hour | A walk over a measured way takes at least its march, unless something may carry them | `TimeTold` |
 | 42: XP for a job taken | No `AwardXp` on a page that starts a quest | `Rulings.dropXp` |
+| quest-06: the ring moved, untold, on a lie | Where only code moved the thing (a clear HAND) and then the quest stays open and its giver gives no coin, thing or promise: after a lost Deception roll the holder still has it, and the page says so. Without such a roll it goes, and the page tells that it goes | `QuestTerms.isForNothing`, `isCaughtLying`, `TermsStep.untaken` |
+| level-02: "She must be level two by now!" ended the quest | A line of nothing but a hero's acts that cannot be done ends no quest, with no question, where no coin or thing changes hands or is promised. A job has its own check | `Completion.withoutDeed` |
 
 ## What stays red
 
@@ -71,3 +73,16 @@ All are mended, most with a test.
 | `20261230-101324-587-own-b` | with word lists for 37 to 42 | 98 of 120; of seven lines written after the rules, 8 of 21 |
 
 Both runs are of the design with word lists. **The questions have not been played yet**: that needs the GPU.
+
+## A ring handed over untold, and a boast that ended a quest (31 December, #582)
+
+**Why.** *quest-06:* in both passes with a lost roll the hand-over question said a clear HAND to "Mira tells the duke his ring went into the sea, and holds out her hand for the reward", so code moved the ring. Its line for the page was left out because the beat names the ring, and the quest question then kept the quest open. *level-02:* the camp of that scene really is cleared, so the quest question's YES is honest. The Interpreter had refused the line, and nothing read that. The question of #525 never saw it: its word check knows "level up", not "level two". It gets no more words: it stops a line with no page at all, and this one is a remark.
+
+**On saved pages** (`spikes/false-ends/count.fsx`, 77,524 turns since 17 December, no model):
+
+- Code moved a thing on 14 pages. Three of them left the quest open with nothing paid: quest-06 twice, and "The lantern is yours once the gold is on the table, Joss", who has no copper. The first two now go back; the third is now told.
+- A quest ended on 3 of about 8,500 pages on which every act was refused: this line, and two where coin was paid, which the rule leaves alone.
+
+**A fresh reader** of the first form found honest pages that it broke: a letter delivered for a goal with a second part came back, and a hand-over beside a spell that the hero does not know ended nothing. Both rules are the narrower ones above.
+
+**Left.** A lie that the Interpreter gives no roll still moves the thing if the question says HAND; the page now tells it. In the third pass the lie won its roll and the duke paid.
