@@ -124,6 +124,14 @@ let found =
                       | None -> ()
               | _ -> ()
 
+          // What the rule itself refuses, now that it reads the page and the words.
+          let denials =
+              { Denials.ofPage before (played page) with
+                  Said = page.Input
+                  Page = $"{page.Beat} {page.Narration} {page.Summary}" }
+          for index, _ in NothingThere.refused denials (ops |> List.mapi (fun index op -> index, op, before)) after do
+              (match ops[index] with Heal _ -> "RULE, potion" | _ -> "RULE, lock"), name, page, $"{ops[index]}"
+
           // A potion drunk by somebody unhurt: the Heal is refused, and the potion stays whole.
           let unhurt = (page.Rejected @ (page.FirstRejected |> Option.defaultValue [])) |> List.filter (fun refused -> match refused.Op with Heal(_, reason, _) -> isPotion.IsMatch reason && refused.Errors |> List.exists _.EndsWith("is not hurt") | _ -> false)
           let isUsed = page.Events |> List.exists (function ItemDestroyed(id, _) -> after.Items.TryFind id |> Option.exists (fun item -> isPotion.IsMatch item.Name) | QuantitySet _ -> true | _ -> false)

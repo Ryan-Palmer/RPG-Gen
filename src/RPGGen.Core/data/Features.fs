@@ -369,7 +369,7 @@ let usable: Usable list =
           BonusAction
           Foe
           @"steady\s+aim|(?:tak(?:e|es|ing)|stead(?:y|ies|ying))\s+(?:\w+\s+){0,2}aim"
-      entry "stunning-strike" "Stunning Strike" StunningStrike [] NoAction Foe @"stun(?:s|ned|ning)?"
+      entry "stunning-strike" "Stunning Strike" StunningStrike [] NoAction Foe @"stun(?:s|ning)?"
       entry "innate-sorcery" "Innate Sorcery" InnateSorcery [] BonusAction Self @"innate\s+sorcery"
       entry "magical-cunning" "Magical Cunning" MagicalCunning [] FullAction Self @"magical\s+cunning"
       entry

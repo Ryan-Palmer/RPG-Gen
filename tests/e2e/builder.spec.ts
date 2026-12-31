@@ -78,7 +78,10 @@ test.describe("the quest builder", () => {
     await expect(page.locator("form.wizard [name=title]")).toHaveValue("");
     const rolled = page.waitForRequest((request) => new URL(request.url()).pathname === "/api/creation/roll");
     await press(page, "Roll a world from this");
-    expect((await rolled).postDataJSON()).toEqual({ Line: "A city of canals whose bells have all fallen silent." });
+    expect((await rolled).postDataJSON()).toEqual({
+      Line: "A city of canals whose bells have all fallen silent.",
+      Taken: ["Oriel Vane", "Mother Sabine", "The Split Oar", "Tallow Quay"],
+    });
     await expect(page.locator("form.wizard [name=title]")).toHaveValue("The Canal Job");
     await expect(page.locator(".surprise-status")).toContainText("Change anything");
     await expect(page.locator(".wizard-errors")).toBeHidden();
@@ -87,6 +90,7 @@ test.describe("the quest builder", () => {
 
     const body = await begin(page);
     expect(body.Brief).toMatchObject({ MainQuest: "Find who is stealing the city's bells.", Scale: "Short" });
+    expect(body.Said).toContain("Somebody steals the city's bells"); // what was typed, so that a name in it is the reader's (#582)
     await expect(page.locator("#story-title")).toHaveText("The Canal Job");
   });
 

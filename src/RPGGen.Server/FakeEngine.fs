@@ -356,12 +356,18 @@ let rolledWorld: Creation.WorldChoice =
             Skills = [ Athletics; Acrobatics ]
             Expertise = [] } ] }
 
-/// The rolled world for a line: a line that mentions twins gets two characters of the same name, so the wizard's
-/// display of Core's reasons can be tested.
+/// The rolled world for a line: a line that mentions twins gets two characters of the same name, who are given two (#582), and the
+/// first has no looks, so the wizard's display of Core's reasons can be tested.
 let rollWorld (line: string) : Creation.WorldChoice =
     if line.Contains("twins", StringComparison.OrdinalIgnoreCase) then
         { rolledWorld with
-            Party = rolledWorld.Party |> List.map (fun pc -> { pc with Name = "Lio" }) |> List.take 2 }
+            Party =
+                rolledWorld.Party
+                |> List.mapi (fun index pc ->
+                    { pc with
+                        Name = "Lio"
+                        Looks = if index = 0 then "" else pc.Looks })
+                |> List.take 2 }
     else
         rolledWorld
 

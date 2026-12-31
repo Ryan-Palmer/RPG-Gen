@@ -362,7 +362,8 @@ let tests =
                     Interpret.absentGuard, 1
                     "againstSelf", 0
                     "partyOnly", 1
-                    "withBlow", 0 ]
+                    "withBlow", 0
+                    "falseRefusal", 0 ]
                   "the hidden lurker is absent; Old Tam is not the party's to move"
 
               Expect.isTrue (guards |> List.forall (fun verdict -> verdict.Asked = 2)) "each saw both actions"
