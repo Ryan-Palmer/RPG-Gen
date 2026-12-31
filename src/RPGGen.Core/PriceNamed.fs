@@ -82,7 +82,8 @@ let dealer (world: World) (pages: Page list) (offer: Offer) (input: string) : Ch
     |> Option.orElse (able |> List.tryHead |> Option.map _.Id)
 
 /// The act that the yes is. The Resolver reads the page before, which says what the price is for.
-let act (offer: Offer) (dealer: CharacterId) : PlannedAction =
+let act (world: World) (offer: Offer) (dealer: CharacterId) : PlannedAction =
     { Actor = dealer
-      Intent = $"says yes to {offer.By.Name}'s price, and the deal is done now, at that price: “{offer.Says}”"
+      Intent =
+        $"{World.characterName world dealer} says yes to {offer.By.Name}'s price, and the deal is done now, at that price: “{offer.Says}”"
       Kind = NoRoll "a price that was named is agreed to" }

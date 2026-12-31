@@ -66,6 +66,6 @@ The lines do not wait for the story: in `spared-then-joins` Nick fled, and the l
 
 ## Played again with the mends (31 December, one play each, 290 seconds with the plot steps)
 
-- **The walk** (`wolf-spared-at-night`): holds. "Bess waits here. We go into the Hall Yard and…": the party is in the yard, Bess stays in the hall, the wolf is knocked out and lives, and the night in the loft heals Bram.
+- **The walk** (`wolf-spared-at-night`): holds. "Bess waits here. We go into the Hall Yard and…": the party is in the yard, Bess stays in the hall, the wolf is knocked out and lives, and the night in the loft heals Bram.  The run printed one failed mark, "Salt Cask is now with Bess, and nothing came for it": a false alarm. Bess has had the cask on her back from the opening on every page; while she waits she is not of the party, and the check takes that for a loss.
 - **The locket that Tobin took home** (`companion-dismissed`): the quest stays open and gives no XP, but Marta's 40 gold still came, beside code's own line that she pays nothing. The goal names no sum there: it stands in her promise, which the rule did not read. Mended now, with a test seen to fail; that last mend is not played. The words of the page still tell of the locket in her hand and of the purse.
 - **Not reached:** `rest-in-hand-over` (page 1 only) for the reeve's purse, and no page had a new foe beside a sleeping party.

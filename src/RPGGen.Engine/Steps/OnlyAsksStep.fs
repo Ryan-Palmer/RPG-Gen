@@ -30,7 +30,7 @@ let agreed (engine: Engine) (players: World) (pages: Page list) (input: string) 
             let isYes = answers |> List.map fst |> PriceNamed.isYes
 
             return
-                (if isYes then Some(PriceNamed.act offer dealer) else None),
+                (if isYes then Some(PriceNamed.act players offer dealer) else None),
                 [ yield! answers |> List.map snd
                   yield marker "yesasked"
                   if isYes then

@@ -8,6 +8,7 @@ open System.Net.Http
 open System.Threading
 open System.Threading.Tasks
 open Expecto
+open Microsoft.Extensions.AI
 open RPGGen.Core
 open RPGGen.Engine
 
@@ -86,8 +87,26 @@ let private unpacks: PlannedAction =
       Intent = "Mira unpacks her gear"
       Kind = NoRoll "easy" }
 
-let private turn pages input words =
+/// A model with this one answer, which keeps what it was sent.
+let private keeping (sent: ConcurrentQueue<string>) name (reply: string) =
+    let client =
+        { new IChatClient with
+            member _.GetResponseAsync(messages, _, _) =
+                sent.Enqueue(messages |> Seq.map _.Text |> String.concat "\n")
+                Task.FromResult(ChatResponse(ChatMessage(ChatRole.Assistant, reply)))
+
+            member _.GetStreamingResponseAsync(messages, _, _) =
+                (new NarrationTests.StubChat([ reply ]) :> IChatClient).GetStreamingResponseAsync(messages)
+
+            member _.GetService(_, _) = null
+            member _.Dispose() = () }
+
+    Llm.agent client name "" 0.0f
+
+/// The page, the questions about the yes, and what the Resolver was sent.
+let private turnWith pages input words =
     task {
+        let sent = ConcurrentQueue<string>()
         let server = new Server(words)
         use http = new HttpClient(server)
 
@@ -95,12 +114,18 @@ let private turn pages input words =
             { Shared.create http Llm.defaults with
                 Notebook = false
                 Interpreter = DrawnInTests.agent "interpreter" (Json.serialize { Actions = [ unpacks ] })
-                Resolver = DrawnInTests.agent "resolver" (Json.serialize ResolveTests.resolution)
+                Resolver = keeping sent "resolver" (Json.serialize ResolveTests.resolution)
                 Narrator = DrawnInTests.agent "narrator" "The rain falls on." }
 
         let! page = Pipeline.turn engine PipelineTests.header pages input ignore CancellationToken.None
 
-        return Expect.wantOk page "played", server.Asked
+        return Expect.wantOk page "played", server.Asked, List.ofSeq sent
+    }
+
+let private turn pages input words =
+    task {
+        let! page, asked, _ = turnWith pages input words
+        return page, asked
     }
 
 let private yes = "Yes, do that, please."
@@ -160,6 +185,13 @@ let tests =
               | acts -> failtestf "one act, not %A" acts
 
               Expect.equal page.Timings["yestold"] 1.0 "counted"
+          }
+
+          testTask "the Resolver is told who says yes, to whom and to what" {
+              let! _, _, (sent: string list) = turnWith [ opening; saying price ] yes [ "YES"; "YES" ]
+              let acts = sent.Head.Substring(sent.Head.IndexOf "ACTIONS:")
+              Expect.stringContains acts "- Bram says yes to Sister Maud's price" "who, and to whom"
+              Expect.stringContains acts price "and the price"
           }
 
           testTask "the hero whom the words name makes the deal" {

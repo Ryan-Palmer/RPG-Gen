@@ -4,7 +4,7 @@
 
 ## 1. What went wrong
 
-"One gold will do it." The player: "Yes, do that, please." The page told of Mira's gear and the mule. Nobody was tended and nothing was paid. #490 saw the same: "Go on, then." and "Fair enough, do it." did nothing 6 of 6 times ([ask-first.md](ask-first.md) section 5).
+"One gold will do it." The player: "Yes, do that, please." The page told of Mira's gear and the mule. Nobody was tended and nothing was paid. #490 saw the same after a jug of cider: "Go on, then." did nothing 3 of 3 times ([ask-first.md](ask-first.md) section 5). Its "Fair enough, do it." is another fault: the healer had named no price on any of the three pages.
 
 **The cause:** whoever reads the player's words (the Interpreter) is sent the state and the new words, and of the page before only its summary: "Bram inquires about the cost of medical care." The price and the person's words are not in it. A yes with no verb and no name can then be anything, so the acts are made up. The later steps do see the page, but they work on those acts. The base of 31 December sends the same request, so the fault is still there.
 
@@ -19,7 +19,7 @@
 
 Code: `Core/PriceNamed.fs`, `OnlyAsksStep.agreed`, the words in `AskedPrompts.fs`. Counts on the page: `yesasked`, `yestold`.
 
-**Not covered:** a yes with more in it ("Yes please, and then we go to bed") is read as before. A price that the storyteller tells without the person's words. A sum that the Resolver gets wrong after a yes that was understood (`deal-05`, `deal-16`: the trade code's work).
+**Not covered:** a yes with more in it ("Yes please, and then we go to bed") is read as before. A price that the storyteller tells without the person's words. A sum written as "a gold for the jug" (1 of the 3 cider pages): `Text.sums` reads "a gold piece" and "one gold", but not that. A sum that the Resolver gets wrong after a yes that was understood (`deal-05`, `deal-16`: the trade code's work).
 
 ## 3. Marks, written before any run
 
@@ -36,6 +36,6 @@ Code: `Core/PriceNamed.fs`, `OnlyAsksStep.agreed`, the words in `AskedPrompts.fs
 
 ## 4. What a fresh reader found (code only, before any run)
 
-Mended, each with a test seen to fail: the first hero who acted was taken for the payer, though another had asked; "do it for Bram" made Bram pay; a bed for the night lost its rest; a threatening foe's demand, a reward and a deal already paid counted as prices. The question no longer says "pay for work", which is what a healer asks.
+Mended, each with a test seen to fail (and, found after it: the act told the Resolver "says yes" without the hero's name): the first hero who acted was taken for the payer, though another had asked; "do it for Bram" made Bram pay; a bed for the night lost its rest; a threatening foe's demand, a reward and a deal already paid counted as prices. The question no longer says "pay for work", which is what a healer asks.
 
 Left, and known: a price for joining the party or for what somebody knows is kept out by the question alone; the care question (`CareStep`) is still asked after a sure yes; "Bram's arm first" still makes Bram the payer.
