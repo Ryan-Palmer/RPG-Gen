@@ -272,7 +272,8 @@ let private updateCast key update (arc: Arc) =
 /// The arc after an edit, copied in. Arc.fs decides whether the edit is allowed before any event carries it.
 let applyEdit (edit: ArcEdit) (arc: Arc) : Arc =
     match edit with
-    | RecastBeat(key, from, toward) ->
+    | RecastBeat(key, from, toward)
+    | HandBeat(key, from, toward) ->
         arc
         |> updateBeat key (fun beat ->
             { beat with

@@ -547,6 +547,8 @@ type ArcEdit =
     /// A cast entry added with an edit that needs it (an AddRoute or RecastBeat toward someone new). Not in the
     /// design's sketch.
     | AddCast of CastEntry
+    /// `RecastBeat` as code does it (`NewTurn.takenOver`): the reviser was asked nothing, so it holds back no revision.
+    | HandBeat of beat: BeatKey * from: CastKey * toward: CastKey
 
 /// Why the arc was revised; code decides when (§8), never the model.
 type Revision =
