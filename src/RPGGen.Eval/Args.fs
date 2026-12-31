@@ -109,6 +109,11 @@ let commands =
           [ set; "--check", Switch; repeats; label ]
           "[--set blind] [--check] [--repeats N] [--label L]"
       spec
+          [ "bound" ]
+          []
+          [ set; "--scenes", Switch; "--check", Switch; repeats; label ]
+          "[--set blind | --scenes] [--check] [--repeats N] [--label L]"
+      spec
           [ "unclear" ]
           []
           [ set; "--check", Switch; repeats; label ]

@@ -786,6 +786,17 @@ let tests =
                   "and it leans on nobody who is gone"
 
               Expect.equal now.What turn.What "in its own words"
+
+              let page =
+                  { opening with
+                      Number = 6
+                      Input = "We wait."
+                      Events = []
+                      Arced = Some(NewTurn.takenOver lost [ 1 .. 3 + NewTurn.patience ]) }
+
+              Expect.isNonEmpty page.Arced.Value "something was given on"
+              Expect.isFalse (StoryArc.revisedLately [ page ]) "code's own hand-over holds back no revision"
+              Expect.isFalse (StoryArc.answered [ page ] (BeatLost turn.Key)) "and answers none"
           }
 
           test "an act whose smaller events are lost goes on to its big one" {

@@ -129,6 +129,8 @@ let all: Net list =
       net "offer" (count "giftasked") (seconds "offercheck") (count "gifttold") None
       // Do the words only ask about a price (#490)? With the deal that the answer then still made.
       acts "price" (count "priceasked") (seconds "pricecheck") (count "priceonly")
+      // A yes to the price that the page before named (#621).
+      acts "priceYes" (count "yesasked") (seconds "yescheck") (count "yestold")
       acts "undealt" None None (drops askingDropped)
       // Someone asked to join the party (#224): it fires when they come.
       net "join" (count "joinasked") (seconds "joincheck") (count "joinyes") None
@@ -217,6 +219,8 @@ let all: Net list =
       acts "tradeIn" (count "tradeasked") None (kept "tradecounted")
       // Who has a new thing the answer left on the ground (#449); "handedback": the rules refused it to the member.
       acts "handed" (count "handedasked") (seconds "handedcheck") (kept "handedset")
+      // Who is tied up as the page ends (docs/design/bound.md).
+      acts "bound" (count "boundasked") (seconds "boundcheck") (count "boundset")
       acts "handedBack" None None (drops "handedback")
       // How many of a hero's pile go (#582).
       acts "many" (count "manyasked") (seconds "manycheck") (kept "manyset")

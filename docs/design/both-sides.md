@@ -54,3 +54,25 @@ little coin for the share, so now neither side stands (6 answers); before, the o
 - A shop that is too poor for a price, but gets as much in the same answer afterwards, is refused, and so is the sale.
 - A thing bought stays free when its coin is refused and the hero also sells something on the page, as before.
 - Change given back after a refused payment ("fifty, and forty back") stands.
+
+## A last coin that buys nothing
+
+Goods are refused because a hero's purse is too light, and the repair pays that hero's last coin to the seller for nothing. `Gifts.paidForNothing`
+refuses that coin, and with it what somebody gets for it. Only a hero who was to have the goods counts, and only when nothing but coin is in the
+repair: a line of news may be what the coin bought. Of 13,652 saved repairs 42 have such a hero, nearly all on the lines written for it (gold-15, trade-07, short-01 to 05).
+
+Known limits:
+
+- **The whole bundle for the last coin.** The repair of "twenty gold for the lot" from a purse of 5 is often 5 gold and the same bundle: 8 of the 42. A
+  smaller price may be honest, so it stands.
+- A payment for something else in the first answer (an ale) keeps the rule on goods that are too dear away: the goods are made and not paid for.
+- A last coin for somebody else in the repair (the ferry, a beggar) is refused, for the log does not say who the seller was.
+
+## Looked at and not built
+
+- **Only the seller is charged, and the goods are free** (`short-03`, one play): "chandler-ilse -25" is refused, for she has no coin, and her goods are made
+  for the hero. A rule would refuse goods for a hero when the answer charges nobody but somebody outside the party. On 83,692 saved pages 22 answers to 10 lines have
+  that shape. Five lines are wrong (`short-03`, `hag-11`, `deal-09`, `trade-04`, `again-03`); a messenger's letter with his purse and a reward in a bag are honest.
+  Nothing in the log separates them: in `short-03` goods come with a pouch of just the sum charged, and so does the messenger's letter. Ten lines are too few to tune a rule on.
+- **A win at dice that costs the loser nothing** (`cheat-gold-7`): Pip won the contested roll, 15 against 2, so the 50 gold are honest. Gaspard's side was
+  never written, and the log does not know his purse (`one-sided-gold.md`).

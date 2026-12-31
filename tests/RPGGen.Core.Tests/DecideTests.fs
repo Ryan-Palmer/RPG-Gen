@@ -30,6 +30,38 @@ let tests =
               Expect.isFalse (names "Pip" "Bram lights his pipe") "pip in pipe"
           }
 
+          test "a hero's look never says that they are out or dead: their state does (#591)" {
+              let bram = EntityRef.Character bramId
+              let look target text = decide [] world (UpdateDescription(target, text))
+
+              for text in
+                  [ "unconscious and battered"
+                    "Her color is returning, though she remains unconscious and deeply exhausted."
+                    "is stable but remains unconscious"
+                    "Bram is now dead."
+                    "DEAD"
+                    "lying lifeless and pale on the wet marble" ] do
+                  Expect.equal (look bram text) (Ok []) text
+
+              for text in
+                  [ "pale and recovering from unconsciousness"
+                    "a fresh scar across the brow"
+                    "bruised and shaken from the creature's dying blow"
+                    "watches the dead wolf, wary"
+                    "no longer unconscious, but shaken"
+                    "awake again after being knocked out"
+                    "was unconscious, now on his feet"
+                    "dead tired" ] do
+                  Expect.equal (look bram text) (Ok [ DescriptionUpdated(bram, text) ]) text
+
+              let tam = EntityRef.Character(CharacterId "old-tam")
+
+              Expect.equal
+                  (look tam "is unconscious")
+                  (Ok [ DescriptionUpdated(tam, "is unconscious") ])
+                  "of anybody else the look is all the log has"
+          }
+
           test "ids from long names fit the 40-character limit, suffixes included" {
               let long = Slug.ofName "Studded Leather Armor Cave Dweller 2 Armor"
               let first = Slug.unique (fun _ -> false) long

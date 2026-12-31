@@ -200,6 +200,8 @@ let words (world: World) (event: Event) : string =
     | BroughtToo(who, thing) -> $"{item thing} is {character who}'s own"
     | WaitSet(who, Some at) -> $"{character who} waits at {place at}"
     | WaitSet(who, None) -> $"{character who} waits no longer"
+    | BoundSet(who, true) -> $"{character who} is tied up, the party's prisoner"
+    | BoundSet(who, false) -> $"{character who} is the party's prisoner no more"
     | JoinRefused(who, _) -> $"{character who} will not join the party"
     | ItemTransferred(thing, toward) -> $"{item thing} goes {holder toward}"
     | ItemDestroyed(thing, reason) -> $"{item thing} is destroyed ({reason})"

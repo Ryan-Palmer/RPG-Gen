@@ -10,7 +10,8 @@ open RPGGen.Server.Replies // after Giraffe: its json is ours
 /// The people with the party now, as the party saw them (the Bestiary's view: no concept, stats or hit points).
 let present (view: StoryView.StoryView) =
     view.People
-    |> List.filter (fun person -> person.Fate = "here")
+    // A prisoner who was left behind may be asked nothing.
+    |> List.filter (fun person -> person.Fate = "here" || (person.Fate = "bound" && person.Ask.IsSome))
     |> List.map (fun person ->
         $"- {person.Name}{StoryView.bracket person.Pronouns} ({person.Attitude}): {person.Description}")
 
