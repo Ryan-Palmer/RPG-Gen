@@ -223,6 +223,8 @@ export interface JournalEntry {
   Deals: DealView[];
   /** A line for each hero who gained a level on it (#595). */
   Gained: string[];
+  /** A line for each spell cast on it that lasts only a minute. */
+  Lasts: string[];
   /** The chronicle entry written after this page (#29), if one was. */
   Chronicle?: ChronicleView;
 }
@@ -293,6 +295,8 @@ export interface StoryView {
   Recap?: Recap;
   /** Every player character is dead (#126), or the book has closed (#211): the server refuses new turns. */
   Ended: boolean;
+  /** A fight goes on. */
+  Fighting: boolean;
   /** The last page's picture has still to be drawn (#363); any other plate without one stays without, unless it is asked for. */
   PlateToCome: boolean;
   /** The last page's own steps still go on (its picture, its reading, its notes): what they find is not all told here yet. */
@@ -326,7 +330,7 @@ export interface PersonView {
   Attitude: "hostile" | "indifferent" | "friendly";
   Befriended: boolean;
   Life: "alive" | "down" | "dead";
-  Fate: "slain" | "dead" | "fallen" | "fled" | "here" | "parted";
+  Fate: "slain" | "dead" | "fallen" | "fled" | "went" | "here" | "waiting" | "parted";
   FatePage?: number;
   Met: number;
   MetAt: string;
@@ -766,9 +770,9 @@ export interface WorldChoice {
 
 /**
  * A world written in the wizard, with its art style preset (#10; a `StyleView` key, whose prompt replaces ArtStyle) and
- * the quest builder's brief, if there was a talk (#222). People: the library ids of those who may turn up (#331).
+ * the quest builder's brief, if there was a talk (#222), with what the reader typed in it (Said, #582). People: the library ids of those who may turn up (#331).
  */
-export type Written = { World: WorldChoice; Style: string; Difficulty: Difficulty; Brief?: QuestBrief; People?: string[] };
+export type Written = { World: WorldChoice; Style: string; Difficulty: Difficulty; Brief?: QuestBrief; Said?: string[]; People?: string[] };
 
 /** What a new story begins from: one of the tales or a land that the server draws, with the player's own `Party` or the heroes
  *  who come with it (#577); or a world written in the wizard. */
@@ -822,7 +826,8 @@ export interface RolledWorld {
 }
 
 /** Ask the world roller for a whole world and party from one line ("Surprise me"). `signal` aborts it. */
-export const rollWorld = (line: string, signal?: AbortSignal) => getJson<RolledWorld>("/api/creation/roll", posted({ Line: line }, signal));
+export const rollWorld = (line: string, taken: string[], signal?: AbortSignal) =>
+  getJson<RolledWorld>("/api/creation/roll", posted({ Line: line, Taken: taken.length ? taken : undefined }, signal));
 
 /** One answer of the quest builder's talk, read by the storyteller. `signal` aborts the request (and the model call). */
 export const answerTopic = (topic: string, words: string, signal: AbortSignal) =>
@@ -940,7 +945,7 @@ export interface Terms {
   Till: number;
   Purse: number;
   Firm?: string;
-  Offers: { From: number; Offer: string; Roll?: number }[];
+  Offers: { From: number; Offer: string; Roll?: number; Dice?: string }[]; // Dice: how it is rolled, when not one plain die
 }
 
 export interface CounterReply {

@@ -135,6 +135,15 @@ let tests =
               Expect.isEmpty applied.Idle "nothing is dropped"
           }
 
+          test "a thing they had already is not what it buys" {
+              let own = world.Items.Values |> Seq.find (fun item -> item.Holder = HeldBy miraId)
+
+              isDropped
+                  (given 25 25 0)
+                  "That was Bram's fifty. Mira killed the wolf too, so she'll have hers now."
+                  (minus 25 25 @ [ TransferItem(own.Id, Destination "mira") ])
+          }
+
           test "a thing that comes to them may be what it buys, whatever the words" {
               isPaid (given 10 10 0) "We take the cart." (thing "Handcart" ItemCategory.Gear None :: minus 10 10) 20
           }

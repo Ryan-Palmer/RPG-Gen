@@ -72,6 +72,8 @@ type OfferView =
         Offer: string
         /// What the die must show, or more.
         Roll: int option
+        /// How the talker rolls it, when not one plain die: "with the lower of two dice".
+        Dice: string option
     }
 
 /// What the trader makes of the goods on the counter (Trade.Terms). Below the first of `Offers` is an insult, or, when
@@ -171,10 +173,15 @@ let private view (story: Store.Story) (trader: CharacterId) =
     }
 
 let private termsView (world: World) (terms: Trade.Terms) =
+    let persuasion = SkillCheck Persuasion
+    let talker = Trade.talker world
+
     let bonus =
-        Trade.talker world
-        |> Option.map (fun member' -> Sheet.skillBonus member' Persuasion + Checks.exhaustionPenalty member')
+        talker
+        |> Option.map (fun member' -> snd (Checks.rolledWith world member' persuasion Normal))
         |> Option.defaultValue 0
+
+    let dice = talker |> Option.bind (fun member' -> Checks.diceWords world member' persuasion)
 
     let offer (from, offer) =
         let name, roll =
@@ -187,7 +194,8 @@ let private termsView (world: World) (terms: Trade.Terms) =
 
         { From = from
           Offer = name
-          Roll = roll }
+          Roll = roll
+          Dice = roll |> Option.bind (fun _ -> dice) }
 
     { Gets = terms.Gets
       Gives = terms.Gives

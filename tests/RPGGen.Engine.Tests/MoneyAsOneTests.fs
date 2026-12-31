@@ -478,6 +478,71 @@ let private scenes =
         Gold = [ bram, -1; marta, 1 ]
         Till = 0
         Things = [] }
+      { Name = "11c care, and a torch at the same price"
+        Words = "Bram pays Marta a gold to bind his wound and buys a torch from Hesper."
+        Beat = "Marta binds Bram's wound. Hesper sells him a torch."
+        Ops =
+          [ TendWound(HealerId "marta", bram, bram, 1)
+            made "Torch" ItemCategory.Gear (Some "torch") bram
+            ChangeGold(bram, -1)
+            ChangeGold(hesper, 1) ]
+        Says = [ isCareWanted ]
+        Gold = [ bram, -2; marta, 1 ]
+        Till = 1
+        Things = [ "Torch", bram ] }
+      { Name = "11d care, and a gold given to somebody else"
+        Words = "Bram pays Marta a gold to bind his wound and gives Jorn a gold."
+        Beat = "Marta binds Bram's wound. Jorn thanks him for the gold."
+        Ops = [ TendWound(HealerId "marta", bram, bram, 1); ChangeGold(bram, -1); ChangeGold(jorn, 1) ]
+        Says = [ isCareWanted ]
+        Gold = [ bram, -2; marta, 1; jorn, 1 ]
+        Till = 0
+        Things = [] }
+      { Name = "11e care with its price twice, and a gold given to somebody else"
+        Words = "Bram pays Marta a gold to bind his wound and gives Jorn a gold."
+        Beat = "Marta binds Bram's wound. Jorn thanks him for the gold."
+        Ops =
+          [ TendWound(HealerId "marta", bram, bram, 1)
+            ChangeGold(bram, -1)
+            ChangeGold(marta, 1)
+            ChangeGold(bram, -1)
+            ChangeGold(jorn, 1) ]
+        Says = [ isCareWanted ]
+        Gold = [ bram, -2; marta, 1; jorn, 1 ]
+        Till = 0
+        Things = [] }
+      { Name = "11f care with its price twice, and another hero gives a gold"
+        Words = "Bram pays Marta a gold to bind his wound, and Mira gives Jorn a gold."
+        Beat = "Marta binds Bram's wound. Jorn thanks Mira for the gold."
+        Ops =
+          [ TendWound(HealerId "marta", bram, bram, 1)
+            ChangeGold(bram, -1)
+            ChangeGold(mira, -1)
+            ChangeGold(jorn, 1) ]
+        Says = [ isCareWanted ]
+        Gold = [ bram, -1; marta, 1; mira, -1; jorn, 1 ]
+        Till = 0
+        Things = [] }
+      { Name = "25b a purchase and a toll as one charge"
+        Words = "Bram buys a mace from Hesper and pays Rook the toll."
+        Beat = "Hesper sells Bram a mace. Rook takes the toll and steps aside."
+        Ops =
+          [ made "Mace" ItemCategory.Weapon (Some "mace") bram
+            ChangeGold(bram, -15)
+            ChangeGold(hesper, 5)
+            ChangeGold(rook, 10) ]
+        Says = []
+        Gold = [ bram, -15; rook, 10 ]
+        Till = 5
+        Things = [ "Mace", bram ] }
+      { Name = "25c the same, and the shop's part not written"
+        Words = "Bram buys a mace from Hesper and pays Rook the toll."
+        Beat = "Hesper sells Bram a mace. Rook takes the toll and steps aside."
+        Ops = [ made "Mace" ItemCategory.Weapon (Some "mace") bram; ChangeGold(bram, -15); ChangeGold(rook, 10) ]
+        Says = []
+        Gold = [ bram, -15; rook, 10 ]
+        Till = 0
+        Things = [ "Mace", bram ] }
       { Name = "15 reward, then a purchase out of it"
         Words = "Mira hands Marta the silver locket, takes the twenty gold and buys a mace from Hesper."
         Beat = "Marta pays the twenty gold for the silver locket. Hesper sells Mira a mace."
@@ -822,6 +887,67 @@ let tests =
                       (scene.Gold, scene.Till, [ "Silver Locket x1: hesper-pell" ])
                       "delivered and paid"
               }
+
+          for goal, isBought in
+              [ "Sell the silver locket and bring Marta the money.", true
+                "Take the silver locket to the trader and bring Marta her payment.", true
+                "Take the silver locket to the trader and bring the money to Marta.", true
+                "Take the silver locket to the trader and get a fair price for Marta.", true
+                "Bring Marta the money for the silver locket.", true
+                "Bring Marta what the silver locket fetches.", true
+                "Bring Marta the price of the silver locket.", true
+                "Find the silver locket and bring it to Marta.", false
+                "Bring the silver locket back to Marta.", false
+                "Bring Marta her ring and the silver locket.", false
+                "Recover the silver locket for Marta.", false ] do
+              testTask $"the shop buys what a quest has sold, not what it has brought to somebody: {goal}" {
+                  let sale =
+                      { (scenes |> List.find _.Name.StartsWith("9 ")) with
+                          Gold = (if isBought then [ mira, 12 ] else [])
+                          Till = (if isBought then -12 else 0) }
+
+                  let pages = asking goal
+                  let! (written: Resolve.Resolved), (_: Says list) = playedAfter pages sale.Says sale
+                  let gold, till, moved = booksFrom (Evolve.ofPages pages) written
+                  let things = if isBought then [ "Silver Locket x1: hesper-pell" ] else []
+                  Expect.equal (gold, till, moved) (sale.Gold, sale.Till, things) "the books"
+              }
+
+          testTask "a shopkeeper pays more than the till holds out of their own purse too" {
+              let pages =
+                  story
+                  @ [ { NotebookPromptTests.blank 2 with
+                          Events = [ GoldChanged(hesper, 55); ShopSet(hesper, { world.Shops[hesper] with Till = 4 }) ] } ]
+
+              let before = Evolve.ofPages pages
+
+              let scene =
+                  { Name = ""
+                    Words = "Mira asks Hesper for the reward."
+                    Beat = "Hesper pays Mira thirty gold."
+                    Ops = [ ChangeGold(hesper, -30); ChangeGold(mira, 30) ]
+                    Says = []
+                    Gold = []
+                    Till = 0
+                    Things = [] }
+
+              let! (written: Resolve.Resolved), (_: Says list) = playedAfter pages [] scene
+              let gold, till, _ = booksFrom before written
+              Expect.equal (List.sort gold, till) (List.sort [ hesper, -26; mira, 30 ], -4) "the till first"
+              Expect.isEmpty written.Rejected "nothing refused"
+
+              let! (over: Resolve.Resolved), (_: Says list) =
+                  playedAfter
+                      pages
+                      []
+                      { scene with
+                          Ops = [ ChangeGold(hesper, -65); ChangeGold(mira, 65) ] }
+
+              Expect.exists
+                  over.Rejected
+                  (fun refusal -> refusal.Errors |> List.exists _.Contains("has only 64 gold"))
+                  "both together"
+          }
 
           testTask "with no clear answer to any question no gold comes from nowhere" {
               for scene in scenes do

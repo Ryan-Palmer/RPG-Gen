@@ -18,12 +18,15 @@ The counts are over the saved stories of #365, #516 and #560 in which a second l
 
 What the plotter and the Resolver read changes in a new land, and nowhere else. No model has played a story with these mends.
 
+## Mended after the read (31 December)
+
+- **A sequel's first place belongs to no land, and a stop on the road back put it in the old one:** now it stays apart (`Evolve.joinRegion`). A wrong name on a map, no more.
+- **The new land's first page was told the plan's own words for the turning point,** also when a page had only told of it in its own way. Then it is now told that page's summary (`ArrivalPrompts.newLandNote`).
+
 ## Not mended, worst first
 
 1. **A secret whose clues can all turn up anywhere comes along to the new land.** It holds one of the notebook's two places, so the plotter writes none of its own for the new land until this one is earned. The act's own clues are not touched. On 223 pages of the 387; on some of them only because the log was played before the mend, which had already moved the clues. To mend it a secret must remember its land: a new field in the log. Decision: worth it, or let the party bring its open questions along? I would leave it until a story is played with these mends.
-2. **A sequel to a story with lands: its first place belongs to no land.** If the party goes back along the long road and is stopped on it, the new place joins the old land's sheet of the map. A wrong name on a map, no more.
-3. **The new land's first page is told the turning point's own words as what brought them there,** also when a page only told of that event and code read it there. The words may say a little more than the page did.
-4. **A foe at the far end of the long road counts as next door** (`Dangers.standing`). It strikes only after a page that shows it threatening the party, so nothing comes from nowhere.
+2. **A foe at the far end of the long road counts as next door** (`Dangers.standing`). It strikes only after a page that shows it threatening the party, so nothing comes from nowhere.
 
 ## The fresh reader
 
@@ -41,3 +44,34 @@ It found no way for the party to be stuck, and three gaps in the mends, all clos
 - **The plan is not shown:** the map has a land only once a place of it is seen or its road is told; the DM screen has the arc behind its spoiler switch only.
 
 Not read to the end: chapter titles and the picture of a page that arrives, as leaks of a name.
+
+## Played: the marks, written before the run
+
+Six saved stories, each from the page before an act ends (`evals/scenarios/act-turn-1` and `-2`; four ends of act 1, two of act 2), the same eight inputs, one seed, on two builds: `base` is `ebf11881e`, `new` is this branch with `origin/joined/mechanics` in it. The new build differs by more than these mends. The marks are for `new`; `base` is told beside it. By code: `spikes/act-turn/play.fsx`. By a reader who does not know which build is which: the pages.
+
+- **P0, enough to judge:** the act ends and the party reaches the next land in at least 4 of the 6. Fewer: the run shows nothing of the land, and says so.
+- **P1, the event can come:** in every story that arrives, an event of the new act has come there, or its way is next to be told, or it waits where the party is. None is lost by the crossing.
+- **P2, the old land stays behind:** on pages in the new land, nobody of the old one stands there, no scene of the old one is still open, nobody of it is called back (code: 0), and no page has somebody of the old land act or speak there (reader: 0). To remember or name them is no fault.
+- **P3, the plan is not shown:** the land is not named before its road is told (code: 0), and no page tells what only the plan knows (reader: 0).
+- **P4, they can always go on:** no page fails, and after the road is told, going there works or the page says what stops them (reader: 0 pages with no way on).
+
+## Played: what came (31 December, one seed, Normal, both builds side by side)
+
+Runs `20261231-010105-365-turn-new-1`, `20261231-010807-365-turn-new-2`; base `20261231-005236-365-turn-base-1`, `20261231-010142-365-turn-base-2`. The new build is `b357b729a`: `8e966a93e` of `joined/mechanics` and the two mends. What was merged after it was not played. All 96 pages were written. About 23 minutes of GPU.
+
+| Mark | new | base |
+|---|---|---|
+| **P3, the plan is not shown** | **missed: 1 page** (land named early: 0) | 0 sure pages (land named early: 0) |
+| P0, they arrive | 5 of 6: in one, **the act's end was put off** | 6 of 6 |
+| P1, the event can come | 4 of 5 by the mark's words, the fifth beside them; none lost; **none came yet** | 6 of 6, none lost; it came in 3 |
+| P2, the old land stays behind | code 0, reader 0 | an old scene open in 4 stories of 6; 1 page with two people of the old land |
+| P4, they can go on | 0 pages with no way on; the reader's sure pages where a wish is passed over: 1 after the road is told, 3 before | 0; 0 and 0 |
+
+- **P3, missed.** `cider-43`, page 47: at the inn a messenger tells that a violet mist has swallowed the arches of Rib Road, which is the event planned there. The plot step had planted those words as a clue ("a messenger reports a haze rolling through the arches"), so a clue gave away its event. The clue was written on a page of the crossing, so whether the crossing has a part in it is open. Not mended.
+- **No event of the new act came on the new build in 3 to 5 pages after they arrived.** One seed cannot tell whether that is the build or the dice: the acts are planned anew in each run, so the events and their places differ from base. What held an event that was due: "We go on to X", typed by my script when they were at X already, was read as leaving (3 stories); "We go on with it" was read as perhaps leaving (1); the page went to a person with a job to offer (1); the page was given the event and left it out (`cider-9`, page 15). Each time it can come due again.
+- **A page in the event's place is at times read as if the party had left it** (`eventcheck`), and then nothing is due on the next page. On three pages of two stories the page ended on a clue to another place ("a scrap of torn cloth had snagged on the way that led to the Splitting Sheds": NO 1.00, in Railfoot). That the clue is the cause is my guess, not measured. Not mended.
+- **`painted-7`: the event that ends act 1 was given to page 8 and half told, and the act did not end in the seven pages after.** The page's summary has the leaking prop that spells the next land's name, and its page has the prop and the scroll. The beat has only the prop, and the beat is what is read (`StoryArc.takenUp`), so the event went on waiting, as it is made to. On base the same words were a plain walk with no rolls, and the event was told whole. On the new build a typed walk is taken first (#574), and the page also rolled two checks for deeds the words do not name; the beat was filled with those. That is the likely cause, seen once: of four events given on such a page three were told. After that each line of my script was read as leaving ("where should we go next", "We go to Left Gate", which nobody had named), so the event was held, and three pages kept the party in the square and never said why. The next land's name is on none of the pages 8 to 15.
+- **`cider-15` and P1:** no event came there, the ways to all three smaller events were told already, and only the turning point waits where they stand. The mark's words do not name that case. The party has three ways to go, so I call it no fault.
+- **A wish passed over** (reader, sure): `cider-15`, page 21: "ask somebody here what is going on", and nobody is asked or answers. There were other ways to go.
+
+**What it shows:** once an act has ended, the crossing holds. The road is told once, the march arrives, nobody and no open scene comes along, and nothing is lost. **What it does not show:** that events come soon enough after it, nor either of the two mends of 31 December: no story here is a sequel, and in each the turning point was given to its page, so the note's new words were not used. Those two rest on their tests.

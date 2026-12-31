@@ -450,7 +450,8 @@ let lastTold (pages: Page list) =
 /// SRD gear costs its SRD price (#133): when the Resolver charges a party member (one `ChangeGold` with a negative
 /// amount, and no other gold change for them) for things the same ops hand to that member, every one of them has an SRD price, and the player's words
 /// name no sum, the charge becomes the SRD total. The member must afford it; otherwise, or when anything is unpriced,
-/// the charge is left as the Resolver wrote it (a bargain, a gift, a thing the tables do not list). So is an agreed price
+/// the charge is left as the Resolver wrote it (a bargain, a gift, a thing the tables do not list). So is one that also pays somebody
+/// else (a toll beside the goods), and an agreed price
 /// (#324): what `told` (`lastTold`) or the player's words name (`agreed`), or any charge on a page where the
 /// party won a social roll (`played`). Code never adds a charge. Returns the ops and the charges it changed (as the
 /// Resolver wrote them).
@@ -492,12 +493,36 @@ let fixPrices
             else
                 theirs |> List.traverseOptionM (fun (_, _, price) -> price) |> Option.map List.sum
 
+        /// The charge is for more than the goods: people outside the party gain it in parts, or gain what is left of it beside the
+        /// goods' price. What another member's charge pays is no part of it.
+        let paysOthers (who: CharacterId) (asked: int) (total: int) =
+            let gains =
+                changes
+                |> List.filter (fun (one, gold) -> gold > 0 && not (List.contains one world.Party))
+                |> List.map snd
+
+            let others =
+                changes |> List.filter (fun (one, gold) -> gold < 0 && one <> who) |> List.map (snd >> (~-))
+
+            let left =
+                (gains, others)
+                ||> List.fold (fun left paid ->
+                    match left |> List.tryFindIndex ((=) paid) with
+                    | Some index -> List.removeAt index left
+                    | None -> left)
+
+            not left.IsEmpty
+            && not (List.contains asked left)
+            && (List.sum left = asked || List.sum left + total = asked)
+
         let charges =
             changes
             |> List.choose (fun (who, gold) ->
                 if gold < 0 && charged who then
                     match srdTotal who -gold, world.Characters.TryFind who with
-                    | Some total, Some buyer when total > 0 && total <= buyer.Purse && -gold <> total ->
+                    | Some total, Some buyer when
+                        total > 0 && total <= buyer.Purse && -gold <> total && not (paysOthers who -gold total)
+                        ->
                         Some(who, -gold, total)
                     | _ -> None
                 else
@@ -668,6 +693,62 @@ let dropTended (refused: Set<CharacterId>) (ops: Op list) =
             | _ -> false)
 
     keep, drop |> List.map (dropped "their wound is tended already")
+
+/// The ops without a Heal for the dying whom a won Medicine check of this page made stable (#582, docs/design/heal-and-goods-source.md):
+/// by the rules that gives no hit points. Those left out, and whom they were for. Where something else may heal them the Heal stays: an act
+/// of another kind on the page, a healer in the words, or a spell or a thing in the Heal's reason.
+let dropStable
+    (world: World)
+    (mechanics: Event list)
+    (played: (PlannedAction * RollResult list) list)
+    (rolls: RollResult list)
+    (input: string)
+    (ops: Op list)
+    =
+    let tenders =
+        rolls
+        |> List.choose (function
+            | Checked(actor, SkillCheck Medicine, _, _, true) -> Some actor
+            | _ -> None)
+
+    let isOnlyCare who =
+        played
+        |> List.forall (fun (action, _) -> action.Actor = who || action.Kind.IsCheck || action.Kind.IsAttack)
+
+    let isAnothers who (why: string) =
+        world.Characters.Values
+        |> Seq.exists (fun other ->
+            other.Id <> who
+            && not (List.contains other.Id tenders)
+            && Cues.namesSomeone other.Name (Id.character other.Id) why)
+
+    let isThings (why: string) =
+        world.Items.Values |> Seq.exists (Cues.namesThing why)
+        || ops
+           |> List.exists (function
+               | CreateItem spec -> Cues.namesSomeone spec.Name (Slug.ofName spec.Name) why
+               | _ -> false)
+
+    let isStable op =
+        match op with
+        | Heal(who, why, _) ->
+            not tenders.IsEmpty
+            && mechanics |> List.contains (DeathSaveRolled(who, DeathSaves.stable))
+            && isOnlyCare who
+            && not (FirstAid.byHealer world [ input; why ] ops who)
+            && not (isAnothers who why || Spellcasting.namesHealing why || isThings why)
+        | _ -> false
+
+    let drop, keep = ops |> List.partition isStable
+
+    let patients =
+        drop
+        |> List.choose (function
+            | Heal(who, _, _) -> Some who
+            | _ -> None)
+        |> List.distinct
+
+    keep, drop |> List.map (dropped "first aid makes them stable and gives no hit points"), patients
 
 /// The Resolver's conditions on heroes (#281, #293, docs/design/condition-sources.md): a hero's condition comes only from
 /// what code plays (a fall that hurts, 0 hp, a spell, a won shove or grapple). Asked for the state a failure leaves, the

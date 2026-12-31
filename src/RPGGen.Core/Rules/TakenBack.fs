@@ -21,9 +21,14 @@ let recent (pages: Page list) : Map<CharacterId, int64> list =
         |> List.map (fun (who, moves) -> who, moves |> List.sumBy snd)
         |> Map.ofList)
 
+/// A hero had the thing before the answer: that it is handed to one of them, or once more to the same one, is nothing that coin bought.
+let private isOwn (start: World) (item: ItemId) =
+    Denials.holderOf start Set.empty (Id.item item)
+    |> Option.exists (fun who -> List.contains who start.Party)
+
 /// The op gives a member something other than treasure, so the coin that goes may be its price. Paid care is none: it holds
 /// its own price (`Care.once`).
-let private isBought (world: World) (op: Op) =
+let private isBought (start: World) (world: World) (op: Op) =
     let toMember target =
         Denials.holderOf world Set.empty target |> Option.exists (fun who -> List.contains who world.Party)
 
@@ -31,7 +36,9 @@ let private isBought (world: World) (op: Op) =
     | CreateItem { Destination = Destination target
                    Category = category } -> category <> ItemCategory.Treasure && toMember target
     | TransferItem(item, Destination target) ->
-        toMember target && world.Items.TryFind item |> Option.forall (fun item -> not item.Kind.IsTreasure)
+        toMember target
+        && not (isOwn start item)
+        && world.Items.TryFind item |> Option.forall (fun item -> not item.Kind.IsTreasure)
     | _ -> false
 
 let reason = "the heroes were given this just now, and nobody takes it back"
@@ -87,7 +94,7 @@ let private ofEarlier (denials: Denials.Denials) (accepted: (int * Op * World) l
 
         if
             coin |> List.forall (fun (_, who, gold) -> gold < 0L && isHero who)
-            && not (accepted |> List.exists (fun (_, op, world) -> op.IsPayPromise || isBought world op))
+            && not (accepted |> List.exists (fun (_, op, world) -> op.IsPayPromise || isBought start world op))
         then
             denials.Recent
             |> List.tryPick takes
@@ -107,6 +114,7 @@ let private ofThisPage (denials: Denials.Denials) (accepted: (int * Op * World) 
         /// Anything at all that comes to them may be what they have for the coin, a treasure too.
         let comes (world: World) op =
             match op with
+            | TransferItem(item, _) when isOwn start item -> false
             | CreateItem { Destination = Destination target }
             | TransferItem(_, Destination target) -> Denials.holderOf world Set.empty target |> Option.exists isHero
             | _ -> false
