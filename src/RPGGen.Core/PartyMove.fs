@@ -330,7 +330,7 @@ let setOutFor (world: World) (input: string) : LocationId option =
 /// Words that ask for a roll on the way, so that the turn stays a normal one and the roll is made.
 let private manner =
     Regex(
-        @"\b(creep\w*|sneak\w*|steal(s|ing)?|stealth\w*|unseen|unnoticed|hid(e|es|den|ing)|quiet(ly)?|silent(ly)?|careful(ly)?|cautious(ly)?|low|avoid\w*|climb\w*|swim\w*|wad(e|es|ing)|crawl\w*|scrambl\w*|jump\w*|leap\w*|descend\w*)\b",
+        @"\b(creep\w*|sneak\w*|steal(s|ing)?|stealth\w*|unseen|unnoticed|hid(e|es|den|ing)|quiet(ly)?|silent(ly)?|soft(ly)?|noiseless(ly)?|soundless(ly)?|secretly|furtive(ly)?|covertly|tip-?toe\w*|without (?:making )?(?:a|any|the least) (?:sound|noise)|careful(ly)?|cautious(ly)?|low|avoid\w*|climb\w*|swim\w*|wad(e|es|ing)|crawl\w*|scrambl\w*|jump\w*|leap\w*|descend\w*)\b",
         RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
     )
 
