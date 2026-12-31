@@ -1,0 +1,142 @@
+# Fewer rules: what can go between the typed line and the stored page
+
+31 Dec 2026. No model and no GPU. One thing is built: the drafted side quest is gone (section 1). The rest is a list for
+a decision.
+
+## In short
+
+1. **Built: 2,000 lines fewer** (660 in `src`, the rest tests). The drafted side quest could not happen any more.
+2. **Best next step: do not ask again how a place looks.** Half of the most asked question is about the place's look, which
+   stays the same while the party stays. Three of four such calls repeat one already answered in the same story. This saves
+   about 0.13 s a page in play and risks almost nothing.
+3. **Seven small rules keep one sum of coin from moving twice.** They could be one rule. Together the seven
+   acted three times on 24,226 pages. All are for real faults that readers found, so they need a joint design, not a cut.
+4. No rule between the line and the page is proved useless by the counts. Many never acted, but most of those are one to
+   three days old, and the saved stories have few scenes of their kind.
+
+## How it was counted
+
+| What | Pages | What it can say |
+|---|---|---|
+| Saved counters (`Timings`, `Guards`) since 24 Dec | 22,054 story turns, 7,946 planted scenes | how often a question was asked or a rule acted **at the time**, with the rules of that day |
+| Replay of whole stories with today's rules | 23,296 pages (2,761 of a fight) | how often a rule changes something **today** |
+| Replay of planted scenes with the raw answers of the model | 930 pages (182 of a fight), 12 runs | the same, also for the rules that read the Resolver's own answer |
+
+The replay ran each page once with every rule. Then, for each rule that had acted, it ran the page once more without that
+one. So a rule that acts and changes nothing in the log, the words or the calls is a rule that another one covers. The
+instrument was a throwaway copy with 126 probes, and is not in the repo.
+
+**Limits.**
+
+- A saved story holds the model's answer **after** the rules of its day. A rule that cleans that answer finds it clean. For
+  those rules only the 930 scenes count. They are marked "scenes only" below.
+- The replay gives the saved log back exactly on 831 of 930 scenes, and on 11,000 of 23,296 story pages. The others were
+  played by older rules, or a closed question had no saved answer and counted as unsure.
+- 139 saved pages in 14 runs hold events that only an unmerged branch knows. Their stories are left out.
+- Many runs were made to show one fault. They make their own rule look busy.
+- The seconds are from play mode (96 pages of 31 Dec, and `speed-pass.md`). Eval mode is slower.
+
+## 1. Never acted, and cannot: gone
+
+**The drafted side quest** (#227, #272). A side quest once had its own cast and beats, and each page served either it or
+the main story. On 23 Dec Ryan chose jobs that code rolls, and the five-part draft stopped (`DECISIONS.md`). The rules
+stayed.
+
+- **Proof:** only `SideQuests.drafted` made the event `SideQuestDrafted`, and only tests called it. So `World.Sides` was
+  always empty and `World.Serving` always None. No file under `evals/runs/` or `stories/` holds any of the four events.
+- **What went:** the four events, `Sides`, `Serving`, `SideDraft`, `ofQuest`, `after`, `serves`, and the branch for a side
+  quest in the story arc, the notebook, nights, the picture's names and ten other places. Also the pause of three pages
+  after a job without a place: code gives every job a place.
+- **What it protected from:** two stories pushing on one page. Jobs in play have their own rules for that (`JobVisit`,
+  `JobOffer`), and those stay.
+- **Two functions with no caller** went too: `QuestTerms.isCaughtLying` and `Objects.gearThrown`.
+
+**Checked against the build before it.** The report of `mechanics replay` on the frozen sheet (169 turns) is the same to the
+byte. So are the drift, the aim, the cast that is due, the parked secrets, the notebook and all note lines on 12,248 saved
+story pages. The four test projects pass.
+
+**Also out of reach of play, not removed.** These need a yes, because an eval or a plan uses them.
+
+| What | Lines | Why it is still there |
+|---|---|---|
+| Set pieces (#254): `SetPieces.fs`, its prompts, its eval and tests | 865 | Left out of stories on 24 Dec, and ended on paper on 28 Dec (#459). Only the eval `setpieces` uses them |
+| `Graph.believedBy`, `Graph.supposedOf`, `CastMade.isLaid`, `Schema.casesWithIds`, `Scribe.isStarted` | about 25 | Only tests call them |
+
+## 2. A question whose answer is nearly always the same
+
+Counts are single calls (each option order is one). "Changed" is pages or acts where the answer did something.
+
+| Question | Calls | Answer | Changed | If it went |
+|---|---|---|---|---|
+| **Look of the place** (half of `settingcheck`) | 28,774 | the same as before at that place in all but 42 of 21,514 repeats | - | **Keep, but ask once for each place and look.** Saves three of four calls. No loss |
+| Magic (`magiccheck`) | 18,885 | YES 98% | 161 of 21,187 acts refused | Keep. It stops acts that the world does not allow. Asking only when the words are not a plain act would save most of the .09 s a page, but that needs a word list, which we do not want |
+| Things used (`objects`) | 8,733 pages | refused 157 | 1.8% of the pages asked | Keep. It stops things that nobody has |
+| Said aloud (`spokencheck`) | 8,161 | NO 84% | - | Keep |
+| New companion (`joincheck`) | 1,876 | NO 96% | rare, large | Keep. A wrong companion stays all story long |
+| A foe near (`enemycheck`) | 1,160 | YES 95% | - | Look again when it has more pages |
+| `questcheck`, `offercheck`, `fistcheck`, `gearcheck`, `sparecheck`, `refusalcheck`, `jobcheck`, `soldcheck` | 2 to 49 each | 96 to 100% one way | few | Too few to judge. They cost nothing worth saving: each is asked on less than 1 page in 400 |
+
+The setting question costs 0.35 s on a page in play mode, more than any other small question. It is asked after the page's
+words, so it holds back the stored page and the picture, never the first words.
+
+**How to ask the look once.** The page already keeps the answer: `Setting` has `UnderSky` and `LookFits`, and from the two
+follows what the look shows. If the last page with a `Setting` was at this place and the look has not changed, code can
+read it there. That is about ten lines and no new state. Mark: the same `Setting` on a replay, but for the 42 in 21,514
+where the model itself changed its mind.
+
+## 3. Acted, and another rule does the same
+
+"Alone" is how often the result differs without the rule. The first column counts story pages and scenes.
+
+| Rule | Acted | Alone | Who covers it | Verdict |
+|---|---|---|---|---|
+| A move that Core refuses takes no march (`Resolve.attemptWith`, 8 lines) | 26 | 1 | The time told is mostly the same without the move | Keep. The one page is the fault it was made for (#587): hours pass for a road not taken |
+| The second going of a walk (`settleMove`, 6 lines) | 40 | 0 in the log | Core refuses it as "already there" | Keep. Without it each such page pays a repair call (1.6 s) |
+| A move to where the party is (`shapeMoves`, its first half) | 8 | 0 | Core does nothing for it either | **Could go**, about 10 lines. The second half, for companions and one member who walks, must stay |
+| Prone in a round (`dropResolverProne`) | 41 | 22 | For a hero: `dropHeroConditions`, on the same page | See section 4 |
+| Names in an answer (`AnswerSlips.named`) | 610 | 81 | Core reads most of these names itself | Keep. Of 155 looked at again, 25 differ in the log and 24 in the calls, mostly a repair |
+| A deal by the typed words (`TypedDeal.settle`, 594 lines) | 44, scenes only | 26 | On 18 the model had written the same deal | Keep. The model is right in four of ten, not in all |
+
+## 4. Two rules that could be one
+
+Ranked by what goes. None is built: each changes a result somewhere, so each needs marks first.
+
+| Rules | What they share | Lines | Risk |
+|---|---|---|---|
+| `CoinOnce.repeated`, `.payCharged`, `.strayReward`, `.toNobody`; `Pay.once`; `Care.once`; `HandIn.oneSum` | One sum is written twice, or on the wrong side. Each finds its own shape of it, at four different steps | about 330 | Middle. One ledger for each page (who pays, who gets, for what) could say it once. A wrong one eats a real payment, the worse fault. First gather the scenes that each was made from |
+| `dropHeroConditions` and `dropResolverProne` | The storyteller may not give a condition that code plays | about 35 | Low. One rule "who may get a condition from the answer", with the round as a case |
+| `withBlow`, `againstSelf`, `partyOnly`, `refuseUnknown`, `refuseAbsent`, `rightTarget` in two lists | The chain for a fight and the one for any other page name the same guards, in two orders | about 15 | Low, but the order can matter. Small gain |
+| `Bands.told` before the page and after it | The same words, asked twice, the second only when the first has none | about 5 | Low. Small gain |
+
+## 5. Never acted in the replay
+
+48 of the 126 probes never fired, and five guards that the counters watch. This proves nothing by itself: the last column
+says when it would matter. "Scenes" means that the rule reads the raw answer, so only 930 pages could show it.
+
+| Rule | Seen by | What it protects from |
+|---|---|---|
+| `RightTarget` (216 lines, 31 Dec) | stories | a blow or spell at another than the one the player named |
+| `Bands.standIn` | stories | a blow at a member of a band who has fallen already |
+| `NotHere.unheard` | stories | a roll won over somebody who has left |
+| `withBlow`, `falseRefusal`, `lostTying` | stories | a feature used with no blow; "you cannot" for a spell that the rules allow; a rope that the plan forgot |
+| `Jumps.refuseBeyond` (0 of 19,381 story turns, 2 scenes) | stories | a leap that nobody can make. Old and rare. It is the first to look at if a guard must go |
+| `Escorted.waiting`, `.calledToFight`; `Road.calledBack`, `.measured`, `.sleepBeside`; `PartyMove.withoutWalksRolls`, the stay on a road | stories | companions who wait or do not come, untold; a road with no length; a roll for a plain walk |
+| `Combat.atCalmed`, `.atGathered`; `Spare.withTyped`; `Arms.keepFoes` | stories; the last scenes | a blow refused at a creature that code itself calmed; a spell that misses those who have just come; a foe killed whom the player spared; a foe disarmed by words |
+| `CoinOnce.repeated`, `.payCharged`, `.strayReward`, `.toCompanion`; `Pay.once`; `Care.once`; `CountAsGold`; `Sales.toHeroes` | scenes | coin that moves twice, goes to nobody or is only a count of things |
+| `QuestTerms.paidOnce`, `.unended`; `JobEnd`, `JobWords.ended`, `JobClosed`, `JobVisit.stay` | scenes, and few of them have a job | a reward paid twice; a job closed by a repair or a word, or left open when it is done |
+| `dropUncast`, `fallDamage`, `tiedXp`, `Xp.overdue`, `Night.follow`, `OneOfMany` | scenes | a spell's effect without its slot; a fall that hurts twice; lost XP; somebody of the night left behind; a pile that moves whole |
+| `ShutWays.opened`, `.leftOut`; `Sought.leftOut`; `JobVisit.unmet`, `.leftOut`; `Prisoners.goneTold`; `Rest.sitsUp`; a ransom taken back | stories | a way that stays shut for ever; a page that keeps from the player what code did |
+
+**What to do with them.** Nothing now. The counters stay in each page's `Timings`. After Ryan has played for some weeks,
+run the same count on those stories: a rule older than a month with no act, whose fault is a small one, can go.
+
+## 6. The order I would take
+
+| Step | What goes | Risk |
+|---|---|---|
+| 1. Ask the look once for each place | about 0.13 s a page, 1.2 calls a page | none seen |
+| 2. Set pieces out | 865 lines and one eval command | none for play; its frozen sets stay in git's history |
+| 3. The first half of `shapeMoves`; one rule for conditions | about 30 lines | low, a replay shows it |
+| 4. One ledger for coin | about 200 of 330 lines | middle: a design with marks, and a run on the GPU |
+
+Not looked at: the questions of the plot step, which run behind the page.
