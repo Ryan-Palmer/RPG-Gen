@@ -106,7 +106,7 @@ let tests =
               let rest = ChangeGold(mira, -purse)
               Expect.equal (refused repaired [ rest ]) [ rest ] "her last coin buys nothing"
               let note = AddLore "Tam sells kits."
-              Expect.equal (refused repaired [ rest; note ]) [ rest ] "beside a line that only tells"
+              Expect.isEmpty (refused repaired [ rest; note ]) "the news may be what she bought"
               Expect.isEmpty (refused repaired [ ChangeGold(mira, -1) ]) "an ale that she can pay"
               Expect.isEmpty (refused id [ rest ]) "a payment where no goods were refused"
 
@@ -124,7 +124,10 @@ let tests =
 
               Expect.isEmpty (refused repaired [ ChangeGold(CharacterId "bram", -1) ]) "another hero's coin"
 
-              for ops in [ [ rest; ChangeGold(tam, purse) ]; [ ChangeGold(tam, purse); rest; note ] ] do
+              for ops in
+                  [ [ rest; ChangeGold(tam, purse) ]
+                    [ ChangeGold(tam, purse); rest ]
+                    [ rest; ChangeGold(tam, purse + 1) ] ] do
                   Expect.isTrue
                       (refused repaired ops |> List.filter _.IsChangeGold |> List.length = 2)
                       "nor when the seller is written with it (gold-15): both sides go"
