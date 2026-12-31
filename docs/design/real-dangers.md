@@ -291,3 +291,9 @@ Two parties fell in the Bell stories and one in the Compass ones, none to a dang
 - **Foes a page makes over the limit stand and never strike.** A page may make two hostile people of 125 XP together where `Dangers.limit` lets 50 threaten two heroes. They stay hostile for 20 pages and more, and nothing comes of it.
 - **A cleric is told that she does not have a spell she has.** "Ysolde casts a spell to defend the path" was read as sacred flame, which is on her sheet. On page 37 it became an attack with her bare hands. On page 38 the Interpreter called it impossible: "Ysolde does not know the spell sacred-flame". A guard of 25 XP then killed her (`bell-40`, seed 13; this build, not tried on a later one).
 - **"Attacks of itself" near the line.** The same danger was judged both ways in two runs (the Syndicate, section 17). A no is the safe side: it then waits for the players.
+
+## 20. The reader
+
+One fresh reader, five stories played on from the turn of two dangers (the sludge three times, the hound twice). **Shown before it first struck: 5 of 5.** Fair: yes 3, partly 2 (Mira lay unconscious, so nobody could run). Sense in the story, 1 to 5: 4, 4, 4, 3, 3. Killed 4, gone off 1; none stood there with nothing coming of it.
+
+In short: seen in time and grown from clues already told, a welcome push. But thin as enemies: they want nothing but to eat, the rounds repeat (surge, lash, miss), and a fight teaches the heroes nothing. Better if each explained something, or left a choice other than to hit it.
