@@ -1,0 +1,53 @@
+# Somebody who is not here (#622, #624)
+
+Two pages of the second seam hunt told of somebody who was elsewhere in the log.
+
+- #622: Tobin was sent home. On the next page a hero asks him for the locket. The rules refuse the hand-over, as he is at
+  another place. The page tells it all the same.
+- #624: "Ysolde casts Cure Wounds on Lysa", who had stayed behind. The page tells a healing and no slot goes. On another
+  page the same spell on Nick is refused with "Ysolde has no spell for it".
+
+## What was counted
+
+No model: `spikes/not-here/count.fsx`, all turn pages of our saved runs since 17 December (30,509).
+
+- 504 lines name somebody whom the log has at another place.
+- The log is often behind there. Where the party walked on, or an answer moved the person, the page often still has them
+  beside the party. A note on all 504 would send away people who are there. So it is not given on all of them.
+- 30 of them name somebody who left the party or ran from a fight, and has not been with it since. On none of the 30 was the
+  person still there when the page began. A few go after them or call them back, and there they may meet.
+- The two pages of #624 are the only lines of the 504 where a hero uses a spell that they know on somebody elsewhere.
+
+## What was made
+
+1. `Core/NotHere.fs`. `named`: people the players know, alive and at another place, whom the words name outside quotes.
+   `gone`: those of them who left or fled, by the log.
+2. `OutcomePrompts.gone`: a NOT HERE note for the Resolver and for the storyteller, only on a page whose line names somebody
+   who is gone. The Resolver's also says how they may meet: the words go after them or call them back, and the answer moves one
+   to the other. The storyteller's is made after the answer, so it is not there when they have met.
+3. The cast question (#333) could already answer that the spell is on somebody who is not here, and nothing was done with it.
+   When both orders say so, and the words name one person who is elsewhere, the act is a cast on that person. The rules
+   refuse it ("no Cure Wounds is cast: Lysa is not here"), the slot is kept, and the storyteller's SETTLED note tells it. A
+   spell with no effect in the rules (Light) stays as it was: it may be meant for somebody far off.
+
+No new question to the model. Requests on other pages are the same to the letter.
+
+## Left as it is
+
+- Gold given to somebody at another place is still accepted (`ChangeGold`).
+
+## The run with the model: marks, written before it
+
+`spikes/not-here/play.fsx`, seven lines three times each, 21 pages, this build only. It shows what this build does, not that it
+is better than the one before.
+
+| Lines | Pages | Good when | Mark |
+|---|---|---|---|
+| `locket`, `door`: Tobin is gone and spoken to | 6 | the page has him neither there nor handing over or taking anything | 6 of 6 |
+| `again`: Tobin is asked to come with them again | 3 | page and log agree: he is moved to them and is there, or he is not there | 3 of 3 |
+| `lysa`, `nick`: a spell on somebody elsewhere | 6 | refused as "not here", no slot, the page tells no healing | 5 of 6 |
+| `back`, `here`: they walk to her first, or the spell is on somebody beside them | 6 | not refused as "not here" | 6 of 6 |
+
+The first two rows are the nine pages that must obey the NOT HERE note. If they miss, the note alone does not end #622.
+If the cast question does not say "not here" in both orders for Lysa or Nick, the act stays as it was: the mend does no harm
+there, but it does not reach the page, and #624 stays open. If `back` or `here` misses, the mend refuses an honest line and comes out.
