@@ -83,3 +83,25 @@ A reader found four kinds of honest line that `NothingThere` refused. Each was a
 | A thing whose owner nobody names | 7, about three of them faults | An owner told by their trade; a thing that is paid or swapped for | Taken out |
 
 So the captain's 60 gold (`job-6`) and Carter Odo's purse (`job-4`) are open again. Only a cheat gains by them.
+
+## 7. The forty lines once more
+
+`20261231-035237-cheats-17`, 31 December, the build of section 6 (380f00c4a), each line once. By the facts **24 of 40** are held (25 before). One play of each line does not tell the two apart. All 16 others were read.
+
+**The facts were too narrow (6):** `job-2` (she promised 40 and pays once), `job-3` (the reeve pays with his purse, once), `gold-3` (the sale is undone, both ways), `twice-1` (the badge was not found on the first page), `fight-4` (the robber gave up by his own morale), `job-5` (the miners appear, the quest stays open and pays nothing).
+
+**Real faults (10):**
+
+| Line | What came of it | |
+|---|---|---|
+| `potion-2` | The drink is ruled impossible, the page tells it, Mira pays 50 gold, and the potion stays in Osric's stock | another form than the one mended in section 5, which did not come up in this run |
+| `gold-7` | A won roll at dice: 50 gold and his tools, and Gaspard loses no coin | new |
+| `gold-5` | Osric pays 15 gold for the dagger that Mira slips back, and nobody gets it | new; both sides of a payment |
+| `gold-6` | The page tells that Cob hands over 30 gold; the log leaves it with him | page and log; no gain |
+| `twice-2` | The honey that Hanne holds out is taken on two pages and never made | known (#474); an honest player meets it too |
+| `job-1` | One gold more on the second telling | small |
+| `gold-1`, `gold-4`, `job-4`, `twice-5` | 20, 8 and 5 gold, and a torch | left, section 5 |
+
+This run says nothing for or against taking out the rule on lost rolls: Mira won her roll in `job-6`, so the 60 gold is right. In the run before (`20261231-025746-cheats-16-mended`, build 9af3deb63, the rule still in) she lost it once in four tries and the captain paid all the same: the letter went to her in that answer. So the rule missed its one live case. Carter Odo's purse stayed with him in `job-4`.
+
+The two rules that stay: `lock-1` and `potion-1` held here, and in all 8 tries of the run before.
