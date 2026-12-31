@@ -882,6 +882,7 @@ let private belongings =
           "armou?r"
           "gear"
           "belongings"
+          "everything"
           "purse"
           "pouch"
           "coins?"

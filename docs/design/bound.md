@@ -33,3 +33,24 @@
 | B6 | Failed turns; the two recorded stories replay as they are | 0; yes |
 
 If B2 or B4 fails, the question does not land. One wording is tried on lines of my own first; there is no second round on this set.
+
+## Results, 31 December
+
+Build `c2cc817fe`. My own 21 lines first (`20261231-033926-bound-tune`, build before the last two changes; the question is the same): 1 not sure, none wrong, so the first wording stood. Then the blind set, once (`20261231-041111-bound-blind`), and the scenes (`20261231-041245-bound-scenes`). About six minutes of the card.
+
+| | Needed | Got |
+|---|---|---|
+| B1 | 20 of 24 | 23 |
+| B2 | at most 1 of 30 | 0 |
+| B3 | 20 of 24 | 23 |
+| B4 | 0 of 12 | 0 |
+| B5 | 5 of 6 | 5, read by the builder and by nobody else |
+| B6 | 0 failed turns; both stories replay | 0 of 18; yes, unchanged |
+
+All four pages with a wrong or missing answer were "not sure" in every repeat, never a wrong answer. A page costs 0.3 s, and only when the words or the orders point at somebody.
+
+**The scene that missed:** a tying told as botched, where the page has his bindings hold and his hands raised at once; the log says not tied. Two pages later the same scene ties and leaves him in one line, and the log has both.
+
+**Seen in the scenes:** "take everything he carries" from a man who was tied up was told as a fumble. "Everything" was no word for belongings; now it is, on a test alone: the scene did not keep what kind of act it was, and it has not been played again. In one scene the players ask to hand him over and the page stops at the door: he is still theirs, as the page says.
+
+**Not played:** the return after eight hours, a journey over a road, a hand-over that the page completes, and a fight beside a prisoner. These stand on tests.

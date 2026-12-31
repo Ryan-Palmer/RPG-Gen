@@ -103,6 +103,13 @@ let tests =
                     Kind = Contest(SkillCheck SleightOfHand, rook, SkillCheck Perception) }
 
               Expect.isTrue (Mechanics.isDisarming bound snatch) "no roll"
+
+              Expect.isTrue
+                  (Mechanics.isDisarming
+                      bound
+                      { snatch with
+                          Intent = "take everything he carries" })
+                  "nor for all of it"
           }
 
           testList
