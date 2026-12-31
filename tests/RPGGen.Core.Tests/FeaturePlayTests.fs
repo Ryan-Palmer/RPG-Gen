@@ -72,6 +72,7 @@ let private atLevel level (current: World) =
                  @ Spellcasting.levelUp character level))
         current
 
+let private grownTo = atLevel
 let private level2 = atLevel 2 party
 let private level3 = atLevel 3 party
 let private level5 = atLevel 5 party
@@ -537,6 +538,114 @@ let named =
               Expect.stringContains (told kai) "In a fight, type /stun." "Stunning Strike"
               Expect.stringContains (told una) "In a fight, type /reckless." "Reckless Attack"
               Expect.stringContains (told una) "Type /power rage." "Rage"
+          }
+
+          // Bram is first, so an order that names nobody is his; Uma is a second barbarian.
+          let uma = id "uma"
+
+          let brams =
+              let second =
+                  { who una party with
+                      Id = uma
+                      Name = "Uma" }
+
+              { party with
+                  Party = bramId :: uma :: (party.Party |> List.filter ((<>) bramId))
+                  Characters = party.Characters.Add(uma, second) }
+
+          let without gone (current: World) =
+              { current with
+                  Party = current.Party |> List.filter ((<>) gone) }
+
+          let atWar (current: World) =
+              fighting
+                  [ for one in current.Party do
+                        yield member' one 12
+                    yield foe wolfId 10 Close ]
+                  current
+
+          let spend pool who' (current: World) = Evolve.fold current [ ResourceSet(who', pool, 0) ]
+
+          let one = brams |> without uma
+          let why current line = Expect.wantError (Commands.ofInput current line |> Option.get) line
+          let orders current line = Expect.wantOk (Commands.ofInput current line |> Option.get) line
+          let who' current line = orders current line |> List.map _.Actor
+
+          test "a power beside the action is no order: its hero is asked for, and the next order is theirs" {
+              let current = grownTo 2 one |> atWar
+
+              let left line = CombatOrders.leftOutByCommand current current.Combat.Value (orders current line)
+
+              Expect.contains (left "/power rage") una "Una has an action left"
+              Expect.contains (left "/attack wolf; una: /power rage") una "Bram's blow is Bram's"
+
+              for line in
+                  [ "una: /power rage; /attack wolf"
+                    "/power rage; /attack wolf"
+                    "una: /power rage; /reckless wolf" ] do
+                  Expect.all (who' current line) ((=) una) line
+                  let left = left line
+                  Expect.isFalse (List.contains una left) line
+                  Expect.contains left bramId line
+
+              Expect.equal (who' current "una: /attack wolf; /attack wolf") [ una; bramId ] "a blow ends her turn"
+          }
+
+          test "an offer meant for one hero names them" {
+              let spent = grownTo 5 one |> atWar |> spend Features.Pools.focusPoints kai
+              let reason = why spent "/stun wolf"
+              Expect.stringContains reason "none left" "spent"
+              Expect.stringContains reason "kai: /attack wolf" "not Bram's blow"
+              Expect.stringContains (why spent "bram: /stun wolf") "bram: /attack wolf" "Kai has none for it either"
+              Expect.stringContains (why (grownTo 5 one |> atWar) "bram: /stun wolf") "kai: /stun wolf" "the monk"
+          }
+
+          test "a power is found by loose words, and whoever has it is named" {
+              for line, hero in
+                  [ "/power Rage!", una
+                    "/power patient defence", kai
+                    "/power Patient Defense.", kai
+                    "/power second", bramId ] do
+                  Expect.equal (who' (grownTo 2 one |> atWar) line) [ hero ] line
+
+              let two = why (atWar brams) "/power rage"
+              Expect.stringStarts two "Bram has no Rage; Uma and Una" "both"
+              Expect.stringContains two "uma: /power rage" "how"
+              Expect.stringContains (why brams "/power rage") "Uma and Una" "in peace too"
+
+              Expect.stringContains
+                  (why brams "/power rage")
+                  "in your own words"
+                  "where no name stands before a command"
+
+              Expect.equal (who' (atWar brams) "una: /power rage") [ una ] "named"
+              let spent = atWar brams |> spend Features.Pools.rage uma
+              Expect.stringContains (why spent "/power rage") "una: /power rage" "Uma has none left"
+              Expect.stringContains (why (atWar one) "/power flight") "no power called flight" "nobody's"
+
+              Expect.stringContains
+                  (why (grownTo 2 one |> atWar) "/power divine spark")
+                  "in your own words"
+                  "it needs a target"
+          }
+
+          test "a spent power is said to be spent, and none is offered that does nothing here" {
+              let current = grownTo 2 one |> spend Features.Pools.rage una
+
+              for line in [ "/power rage" ] do
+                  for current in [ current; atWar current ] do
+                      let reason = why current line
+                      Expect.stringContains reason "Una has none left" line
+                      Expect.isFalse (reason.Contains "no power called") line
+
+              // Nobody has another to use: the command is still known.
+              let alone = { current with Party = [ una ] }
+
+              Expect.stringContains (why alone "/power rage") "Una has none left" "the only one"
+
+              let cleric = { grownTo 2 one with Party = [ cora ] }
+              Expect.isFalse ((why cleric "/power flight").Contains "Turn Undead") "a wolf is no undead"
+              Expect.isOk (Commands.parse cleric cora "/power turn undead") "typed, the story tells it"
           } ]
 
 [<Tests>]

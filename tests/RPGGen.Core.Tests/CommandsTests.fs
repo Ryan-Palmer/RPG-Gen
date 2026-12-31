@@ -282,6 +282,13 @@ let fightTests =
               Expect.isEmpty (leftOut $"/flee {(Commands.exits fight).Head.Label}") "everyone flees"
           }
 
+          test "/dodge says so when more is asked of it" {
+              for words in [ "the wolf and attack it"; "then attack"; "behind the cart, then attack the wolf" ] do
+                  line $"/dodge {words}" |> isRefusedFor "/dodge is all that Mira does" words
+
+              Expect.isOk (line "/dodge the wolf") "whom she dodges"
+          }
+
           test "fight commands are refused outside a fight" {
               for verb in [ "/dodge"; "/flee up"; "/yield" ] do
                   match Commands.ofInput world verb with

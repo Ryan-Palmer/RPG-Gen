@@ -887,6 +887,15 @@ let private besideTests =
                   [ Cast(SpellId "hex", [ id "wolf" ]) ]
                   "he has it"
 
+              Expect.equal
+                  (mend "lyra" count "Lyra casts healing word on herself")
+                  [ Cast(SpellId "healing-word", [ id "lyra" ]) ]
+                  "herself"
+
+              for words in
+                  [ "Lyra casts healing word on me"; "Healing word on me"; "Lyra casts healing word on myself" ] do
+                  Expect.isTrue (mend "lyra" count words).Head.IsImpossible $"whose \"me\": {words}"
+
               let two = [ refused "wren" count; refused "wren" "Wren has already used his action" ]
               Expect.hasLength (BonusActs.mendRefusal armed "Wren hexes the wolf" two) 1 "two refusals make one cast"
           }
