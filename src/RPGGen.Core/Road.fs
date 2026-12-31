@@ -604,7 +604,6 @@ let private outriders (world: World) =
                 | None -> List.truncate 2 names
 
             kind, pronouns, look, names))
-    |> Option.filter (fun (kind, _, _, _) -> Menaces.suits world (Some kind))
 
 /// How many foes stand at a roadside at most, and how often one is a threat, by the story's difficulty.
 let private threats (difficulty: StoryDifficulty option) =

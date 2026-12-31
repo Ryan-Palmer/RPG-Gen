@@ -216,6 +216,8 @@ sticks; none of the old acts that were over opens again, `sweep.fsx`):
 - Whom a deed settled strikes nobody, on that page or later, and does not turn later (`StoryArc.dealtWith`, which `Menaces` reads too). They stay
   Hostile: code does not know what became of them. No other foe at their side strikes either, and they join a fight that the heroes begin there.
 - Whoever turned and was beaten after their act was over counts as beaten, for the last act and for the next book.
+- While the party is badly hurt the danger only waits (`Dangers.isWorn`). A deed can be done meanwhile and ends the act. An event not told yet waits too, and is
+  told once nobody threatens them.
 - The last moment told on the open road goes with the party. A fight elsewhere ends it only when it is with those whom it is about.
 
 **A third outside reader, of the joined tree** (31 December; whole turns in `OddWaysTests`, worst first):

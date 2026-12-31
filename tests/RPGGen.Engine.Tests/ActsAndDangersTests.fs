@@ -180,7 +180,7 @@ let toldAs (yes: string list) isLast : System.Threading.Tasks.Task<Page list> =
 let told isLast = toldAs shown isLast
 
 /// The danger warned of and not answered: the next page is the one on which it strikes.
-let private striking isLast : System.Threading.Tasks.Task<Page list> =
+let striking isLast : System.Threading.Tasks.Task<Page list> =
     task {
         let! pages = told isLast
         let! pages = turn false "looks about" [] pages

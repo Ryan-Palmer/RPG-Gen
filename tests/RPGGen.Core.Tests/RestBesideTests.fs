@@ -55,6 +55,21 @@ let tests =
               Expect.isTrue (stands unnamed withWolf) "no danger: the page alone tells"
               Expect.isFalse (stands unnamed threatened) "a danger"
 
+              // Badly hurt, they may rest: it waits for them (real-dangers.md section 18).
+              let worn =
+                  { threatened with
+                      Characters =
+                          threatened.Characters
+                          |> Map.map (fun _ one ->
+                              if one.Kind = PlayerCharacter then
+                                  { one with
+                                      Hp = { one.Hp with Current = 1 } }
+                              else
+                                  one) }
+
+              Expect.isTrue (stands unnamed worn) "it waits"
+              Expect.isTrue (stands near worn) "also where the page names it"
+
               // One whom the page names is asked about first.
               let another = CharacterId "a-rat"
 

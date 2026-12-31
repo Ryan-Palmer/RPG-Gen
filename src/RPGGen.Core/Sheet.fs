@@ -56,6 +56,12 @@ let checkBonus (character: Character) =
         modifier character ability
         + (if character.SaveProficiencies.Contains ability then proficiency character else 0)
 
+/// The Resource holding a Warlock's Pact Magic slots.
+let pactPool = "pact-slots"
+
+/// Whether a Resource holds spell slots.
+let isSlotPool (name: string) = name = pactPool || name.StartsWith "spell-slots-"
+
 /// The class's spellcasting (ability, slot table), if the character's class casts spells (SRD class tables).
 let casting (character: Character) = character.Class |> Option.bind Spells.tryCasting
 

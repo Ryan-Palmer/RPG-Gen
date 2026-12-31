@@ -49,6 +49,19 @@ let private counted (pages: Page list) =
     let events = pages |> List.collect eventsOf
     events |> List.filter _.IsActEnded |> List.length, events |> List.filter _.IsBookClosed |> List.length
 
+/// Every hero is left with one hit point after the last page.
+let private badlyHurt (pages: Page list) =
+    let world = Evolve.ofPages pages
+    let last = List.last pages
+
+    let hurt =
+        [ for hero in World.heroes world ->
+              Damaged(hero.Id, hero.Hp.Current - 1, Slashing, "an old wound", { hero.Hp with Current = 1 }) ]
+
+    List.truncate (pages.Length - 1) pages
+    @ [ { last with
+            Events = last.Events @ hurt } ]
+
 /// The only act, one of its smaller events told, and all that is left of it needs the danger.
 let private allHers () =
     let first = openingWith true true
@@ -282,4 +295,95 @@ let tests =
                   Expect.equal (faced pages).Length 1 "counted once, over the page of the fall"
                   Expect.equal (counted pages) (0, 0) "not over"
                   Expect.isEmpty (pages |> List.collect awards) "nothing paid"
+          }
+
+          testTask "badly hurt, with the danger before them: it does not strike, and their deed ends the act and pays" {
+              for isLast in [ false; true ] do
+                  let! (pages: Page list) = striking isLast
+                  let hurt = badlyHurt pages
+                  let! (waiting: Page list) = look hurt
+                  let! (waiting: Page list) = look waiting
+                  Expect.isFalse (waiting |> List.collect eventsOf |> List.exists _.IsFightBegan) "no fight"
+                  Expect.isSome (Dangers.live waiting (Evolve.ofPages waiting)) "she is still before them"
+                  let! (healthy: Page list) = look pages
+
+                  Expect.isTrue
+                      (healthy |> List.collect eventsOf |> List.exists _.IsFightBegan)
+                      "she would strike the fit"
+
+                  let! (pages: Page list) = turn true "hands Oriel Vane over to the reeve" [] waiting
+                  Expect.isFalse ((List.last pages).Events |> List.exists _.IsFightBegan) "nor on the deed's page"
+                  Expect.equal (ends pages) 1 "the act is over"
+                  Expect.equal (awards (List.last pages)) (heroes pages) "paid once each"
+          }
+
+          testTask "an event not told yet waits while a danger stands before a badly hurt party, and is told after it" {
+              let first = openingWith true false
+              let world = Evolve.ofPages [ first ]
+              // One smaller event is at the place where they stand.
+              let place = world.Arc.Value.Cast |> List.find _.Kind.IsCastPlace
+              let smaller = StoryArc.beatsOf 1 world.Arc.Value |> List.find (fun beat -> not beat.Turn)
+
+              let here (beat: Beat) = if beat.Key = smaller.Key then { beat with Needs = [ place.Key ] } else beat
+
+              let first =
+                  { first with
+                      Events =
+                          (first.Events
+                           |> List.map (function
+                               | ArcDrafted arc ->
+                                   ArcDrafted
+                                       { arc with
+                                           Beats = arc.Beats |> List.map here }
+                               | ActDetailed(act, beats, cast) -> ActDetailed(act, List.map here beats, cast)
+                               | event -> event))
+                          @ [ CastBound(place.Key, EntityRef.Location world.PartyLocation, 0) ] }
+
+              let stranger =
+                  { orielIn world with
+                      Id = CharacterId "stranger"
+                      Name = "Black Tam"
+                      StatBlock = Some "bandit"
+                      Attitude = Hostile }
+
+              let telling = "eventcheck" :: shown
+
+              let isTold (pages: Page list) =
+                  pages |> List.collect eventsOf |> List.exists (fun event -> event.IsBeatDue || event.IsBeatReached)
+
+              let! (pages: Page list) =
+                  plotted
+                      shown
+                      [ first
+                        { blank 1 with
+                            Narration = "Black Tam bars the way."
+                            Events = [ CharacterCreated stranger ] } ]
+
+              Expect.isSome (Dangers.live pages (Evolve.ofPages pages)) "a danger"
+              let count = StoryArc.atParty (Evolve.ofPages pages) |> List.length
+              Expect.isGreaterThan count 0 "an event waits here"
+
+              let rec wait left (pages: Page list) : System.Threading.Tasks.Task<Page list> =
+                  task {
+                      if left = 0 then
+                          return pages
+                      else
+                          let! pages = turn false "looks about" [] pages
+                          let! pages = plotted telling pages
+                          return! wait (left - 1) pages
+                  }
+
+              let! (pages: Page list) = wait 5 (badlyHurt pages)
+              Expect.isFalse (isTold pages) "held back"
+              Expect.isFalse (pages |> List.collect eventsOf |> List.exists _.IsFightBegan) "and no fight"
+              Expect.equal (StoryArc.atParty (Evolve.ofPages pages) |> List.length) count "it waits, it is not lost"
+
+              let gone =
+                  pages
+                  @ [ { blank pages.Length with
+                          Events = [ CharacterMoved(stranger.Id, away) ] } ]
+
+              let! (pages: Page list) = plotted telling gone
+              let! (pages: Page list) = wait 1 pages
+              Expect.isTrue (isTold pages) "told once nobody threatens them"
           } ]
