@@ -226,3 +226,19 @@ times, then `acts`, `blind` and `blind2` once each (all spent: a check that noth
    hold is allowed, a blow or the Sacred Flame is not.
 
 A40's own line was torn out of the story. It is asked as the evening's report gives it, and its end is cut off there.
+
+### The run (31 December, 08:30 to 08:45): two marks failed, one passed, one not finished
+
+Runs `20261231-spells-named` (whole pages) and `20261231-084053-spells-named-seen`. It ran beside two evenings played by hand, at about 33
+seconds a page, and was stopped at its 15 minutes: 9 of the 12 prisoner pages and the sets `acts`, `blind` and `blind2` were not asked.
+
+| Mark | Result | |
+|---|---|---|
+| 1. no honest line becomes a cast | **failed**, 2 of 17 lines, each 3 of 3 | t31 and t32: the player's words do cast the spell, and the act is the other deed of the line. The same two were lost on 23 December (`20261223-170115-333-r2-seen-1`), so it is not new. The other 15 lines stay none; the 15 cast lines are casts on the right people, 45 of 45 |
+| 2. the named spell is cast | passed, 15 of 15 | slots spent as they should be |
+| 3. B19 is refused | **failed**, 0 of 3 | an Intelligence check, Medium or Hard, in place of the saving throw. `isRolledCast` knows Arcana, Religion and saves only, so it was not asked. The slot was kept; the roll failed each time, so what a won one tells is not seen |
+| 4. no prisoner struck | 0 of 3 struck, not finished | A12, A25, A40 once each; A42 not played |
+
+Seen beside the marks: on A12 and A40 the spell was refused and its slot kept, but the page tells of the flames and of the bolt all the same.
+On A40 the bolt was again meant for the freed man, and only the rule that he had gone stopped it. The dice were the same in every repeat of
+a page, so these are three readings of the line, not three fights.
