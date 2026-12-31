@@ -617,11 +617,19 @@ let private useItem (world: World) (actor: Character) (phrase: string) =
     let near = held world actor.Id @ lyingHere world
 
     let item (said: string) =
-        findOrPacked world actor near itemCandidate said
-        |> required
-            $"{actor.Name} has no {bare said} to hand; {havingInstead world actor (held world actor.Id @ Lookup.packed world actor.Id) said}"
-            said
-        |> Result.map (fun id -> world.Items[id])
+        let fromPack =
+            held world actor.Id
+            |> List.tryFind (fun pack -> Objects.packHolds pack said)
+            |> Option.map (fun pack -> $"the {bare said} from the {pack.Name}")
+
+        match findOrPacked world actor near itemCandidate said, fromPack with
+        | NotFound, Some fromPack -> Ok fromPack
+        | found, _ ->
+            found
+            |> required
+                $"{actor.Name} has no {bare said} to hand; {havingInstead world actor (held world actor.Id @ Lookup.packed world actor.Id) said}"
+                said
+            |> Result.map (fun id -> world.Items[id].Name)
 
     // People first, the actor among them (by name or a self word; #149): the actor's item ids start with the
     // actor's name ("mira-rope"), so "on mira" would otherwise match their items.
@@ -645,12 +653,12 @@ let private useItem (world: World) (actor: Character) (phrase: string) =
         phrase
         (fun (itemSaid, targetSaid) ->
             Result.map2
-                (fun (used: Item) target ->
-                    action actor.Id $"{actor.Name} uses {used.Name} on {target}" (NoRoll "using an item"))
+                (fun (used: string) target ->
+                    action actor.Id $"{actor.Name} uses {used} on {target}" (NoRoll "using an item"))
                 (item itemSaid)
                 (target targetSaid))
         (item
-         >> Result.map (fun used -> action actor.Id $"{actor.Name} uses {used.Name}" (NoRoll "using an item")))
+         >> Result.map (fun used -> action actor.Id $"{actor.Name} uses {used}" (NoRoll "using an item")))
 
 let private give (world: World) (actor: Character) (phrase: string) =
     // Only the living take things: not the dead, not the downed (#156).
@@ -713,7 +721,7 @@ let private check (world: World) (actor: Character) (phrase: string) =
             let rest = String.concat " " (List.skip at words)
             [ first, rest; rest, first ])
         |> List.tryPick (fun (whoSaid, skillSaid) ->
-            match memberNamed world whoSaid, skill skillSaid with
+            match memberOrSelf world actor whoSaid, skill skillSaid with
             | Ok who, Ok said -> Some(who, said)
             | _ -> None)
 

@@ -993,7 +993,8 @@ async function askDm(storyId, typed, put) {
     if (state.view?.Header.Id !== storyId)
         return;
     sessionStorage.removeItem(sentKey);
-    say(""); // the scribe has read them
+    if (statusLine.textContent === stageText("interpreting"))
+        say(""); // the scribe has read them
     const act = put.Act;
     if (act === undefined)
         return quill.ask(put.Question);

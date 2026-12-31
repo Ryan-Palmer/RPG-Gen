@@ -36,7 +36,7 @@ export class TableTalk {
     show(answer) {
         this.list.querySelector(".pending")?.remove();
         const check = answer.Check;
-        this.add(el("li", { class: "table-talk-item", "data-source": answer.Source }, el("p", { class: "table-talk-question", text: answer.Question }), el("p", { class: "table-talk-answer", text: answer.Answer }), check && button({ class: "table-talk-check plain-button", "data-check": check, text: `Make ${skillPhrase(answer.Skill)} check` }, () => this.send(check))));
+        this.add(el("li", { class: "table-talk-item", "data-source": answer.Source }, el("p", { class: "table-talk-question", text: answer.Question }), el("p", { class: "table-talk-answer", text: answer.Answer }), check && button({ class: "table-talk-check plain-button", "data-check": check, text: `Make ${skillPhrase(answer.Skill)} check${/ for .+$/.exec(check)?.[0] ?? ""}` }, () => this.send(check))));
     }
     /** The DM asks about the words just sent, with a button for each answer (#224), or none: the answer is written in the
      *  quill (#297). The newest question takes the last
@@ -59,6 +59,7 @@ export class TableTalk {
         for (const offer of this.list.querySelectorAll("[data-check]"))
             offer.remove();
         this.answered();
+        this.fold.open = false;
         this.earlier.prepend(...this.list.querySelectorAll(".table-talk-item:not(.pending)"));
         while (this.earlier.children.length > kept)
             this.earlier.lastElementChild?.remove();

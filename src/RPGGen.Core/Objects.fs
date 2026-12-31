@@ -221,7 +221,6 @@ let known (world: World) =
         |> withContents
 
     [ yield! items |> List.map _.Name
-      yield! items |> List.collect (_.Name >> Srd.packContents)
       yield! people |> List.map _.Name
       here.Name
       here.Description
@@ -386,6 +385,24 @@ let private shooting =
 /// A thing whose name says that it gives light.
 let private lightWords = Regex(@"\b(torch(es)?|lanterns?|lamps?|candles?)\b", RegexOptions.IgnoreCase)
 
+/// Does this thing, a pack from a class's kit, hold what these words name (docs/design/evening6-small.md)? By the last word and
+/// whole: "ball bearings" is no ring, and holy water no holy sword. Nothing in a pack is more than ordinary.
+let packHolds (pack: Item) (objectWords: string) =
+    let head = headWords (bare objectWords)
+
+    let names (thing: string) =
+        // "A torch" is of the "torches".
+        headWords thing
+        |> Set.exists (fun word -> head.Contains word || (word.EndsWith "es" && head.Contains word[.. word.Length - 3]))
+
+    not (special.IsMatch objectWords) && Srd.packContents pack.Name |> List.exists names
+
+/// The same of the packs of all who are here, as with other things.
+let private inSomePack (world: World) (objectWords: string) =
+    World.present world
+    |> List.collect (fun person -> World.itemsHeldBy person.Id world)
+    |> List.exists (fun item -> live item && packHolds item objectWords)
+
 /// A general word for what the actor holds, alone, is met by the thing and not by its name (#278): "Bram reaches for his
 /// weapon" with a Longsword at his side. So is an everyday name for a weapon the SRD calls something else (#416): a dagger
 /// is a knife, and a rapier or a scimitar is a sword. With an adjective ("her enchanted blade") it claims more, and is
@@ -475,7 +492,12 @@ let private checkCued
         // Whether the text marks the thing as the actor's (`isCued`) is asked last: it builds patterns for each phrase,
         // and `mayRefuse` tries many.
         let lacked () =
-            if wordsGiven |> Set.exists matches || heldAs world actor given || partyLight world actor given then
+            if
+                wordsGiven |> Set.exists matches
+                || heldAs world actor given
+                || partyLight world actor given
+                || inSomePack world given
+            then
                 None
             else
                 match head with

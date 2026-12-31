@@ -55,7 +55,7 @@ export class TableTalk {
         { class: "table-talk-item", "data-source": answer.Source },
         el("p", { class: "table-talk-question", text: answer.Question }),
         el("p", { class: "table-talk-answer", text: answer.Answer }),
-        check && button({ class: "table-talk-check plain-button", "data-check": check, text: `Make ${skillPhrase(answer.Skill)} check` }, () => this.send(check)),
+        check && button({ class: "table-talk-check plain-button", "data-check": check, text: `Make ${skillPhrase(answer.Skill)} check${/ for .+$/.exec(check)?.[0] ?? ""}` }, () => this.send(check)),
       ),
     );
   }
@@ -91,6 +91,7 @@ export class TableTalk {
   turned(): void {
     for (const offer of this.list.querySelectorAll("[data-check]")) offer.remove();
     this.answered();
+    this.fold.open = false;
     this.earlier.prepend(...this.list.querySelectorAll(".table-talk-item:not(.pending)"));
     while (this.earlier.children.length > kept) this.earlier.lastElementChild?.remove();
     this.showCard();

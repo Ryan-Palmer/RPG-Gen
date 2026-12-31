@@ -1013,7 +1013,7 @@ async function takeBack(before: StoryView, number: number, typed: string, failed
 async function askDm(storyId: string, typed: string, put: api.PutToDm): Promise<void> {
   if (state.view?.Header.Id !== storyId) return;
   sessionStorage.removeItem(sentKey);
-  say(""); // the scribe has read them
+  if (statusLine.textContent === stageText("interpreting")) say(""); // the scribe has read them
   const act = put.Act;
   if (act === undefined) return quill.ask(put.Question);
   if (input.value.trim() === typed) input.value = act;

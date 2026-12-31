@@ -957,6 +957,62 @@ let goingFor (pages: Page list) (world: World) (input: string) : LocationId opti
             && mayPress world input place
             && leadsToSomebody pages world input true place))
 
+/// Something is taken, and what: "takes one pair of the slippers", "picks up the lantern". A thing with "her" or "our" before it is
+/// theirs already.
+let private taking =
+    Regex(
+        @"(?<!\b(?:not|never|to|can|could|will|would) )\b(?:takes?|picks? up|grabs?|collects?|gathers?|pockets?|buys?) (?<thing>(?:up )?(?:the|an?|one|two|three|some|that|this|these|those|all|\w+['’]s) (?:(?!and\b|then\b)[\w'’-]+ ?)+)",
+        RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
+    )
+
+/// What is taken and is no thing to have: a way, what they travel with, a look or a breath, or their company.
+let private noThing =
+    has
+        @"\b(?:road|path|way|track|trail|streets?|lane|bridge|stairs?|steps?|ferry|boat|leave|river|coast|route|cart|wagon|train|horses?|mules?|pony|ponies|donkeys?|packs?|bags?|gear|things|belongings|supplies|look|glance|breath|breather|moment|minute|while|rest|break|nap|seat|bow|lead|point|pace|scent|hand|arm|drink|sip|swig|bite|others|party|group|companions?|friends?|turn|chance|risk|time|air|to)\b"
+
+/// Someone is asked for something, and the answer is worth waiting for: not "asks the others to hurry".
+let private asking =
+    has @"(?<!\b(?:not|never|to|can|could|will|would) )\basks? (?![\w' ]+? to (?:go|come|follow|hurry|keep|get|move)\b)"
+
+/// Do the words have somebody take a thing that is not the party's yet, or ask something, before the going: "Pell takes the slippers
+/// along. Then we go on to the mill"? Nothing else holds the party back: an act that is missed is cheaper than a party that does not
+/// set out ("Pell takes her staff", "Mira says goodbye", "Hobb gives a nod").
+let private doesMoreFirst (world: World) (input: string) : bool =
+    let words = Escorted.afterOrders world input
+
+    let going =
+        Regex(
+            @"\b(?:go|goes|walk|walks|head|heads|travel|travels|return|returns|journey|journeys|ride|rides|march|marches|press on|presses on|set out|sets out|set off|sets off|leave for|leaves for|start for|make for|follow|follows|hike|hikes|move on|moves on)\b",
+            RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
+        )
+
+    // Of the same length, so that a place in the one is that place in the other.
+    let unspoken =
+        Regex.Replace(words, "\"[^\"]*\"|“[^”]*”", fun (quote: Match) -> String('_', quote.Length))
+
+    match going.Matches unspoken |> Seq.tryLast with
+    | None -> false
+    | Some last ->
+        let before = unspoken[.. last.Index - 1]
+
+        let isCallToGo =
+            has @"\b(?:go|going|come on|come along|let['’]?s|off|move|onward|onwards|on our way|the road|ready|time)\b"
+
+        let held =
+            world.Party
+            |> List.collect (fun member' -> World.itemsHeldBy member' world)
+            |> List.map (_.Name >> Objects.words)
+            |> Set.unionMany
+
+        let takesNew =
+            taking.Matches before
+            |> Seq.map _.Groups["thing"].Value
+            |> Seq.exists (fun thing -> not (noThing thing) && (Set.intersect held (Objects.headWords thing)).IsEmpty)
+
+        let asked = words[.. last.Index - 1]
+
+        takesNew || asking before || (asked.Contains '?' && not (isCallToGo asked))
+
 /// An answer that takes the party over a road of days (#365).
 type Far =
     /// A journey's own page tells it, in place of this one.
@@ -967,10 +1023,12 @@ type Far =
 /// Whether the answer takes the party more than a day's march, whatever brings it about: the player's words, somebody who
 /// leads them, or a new place made at the other end. They set out when nothing bars it and the page holds nothing else that the
 /// journey's page would lose. `events`: the page's dice.
-/// A foe that this page's acts answered lets them go, but not on this page: the journey's would lose the answer (#492).
+/// A foe that this page's acts answered lets them go, but not on this page: the journey's would lose the answer (#492). Nor when the
+/// player's words do something before the going.
 let overRoad
     (pages: Page list)
     (world: World)
+    (input: string)
     (actions: PlannedAction list)
     (rolls: RollResult list)
     (events: Event list)
@@ -1047,7 +1105,7 @@ let overRoad
         | Some why, _ -> Some(Stays $"They do not get to {name}: {why}.")
         | None, _ when inTheWay.IsSome -> Some(Stays $"They do not get to {name}: {inTheWay.Value.Name} is in the way.")
         // They set out for the place where this march ends: the map can take them on to that one after a stop.
-        | None, Some journey when isQuiet && not isAnswered ->
+        | None, Some journey when isQuiet && not isAnswered && not (doesMoreFirst world input) ->
             Some(
                 SetsOut
                     { journey with

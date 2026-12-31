@@ -1848,8 +1848,8 @@ let blockProficiency (block: StatBlock) = if block.Xp < 1800 then 2 else 3
 /// The SRD's fixed-value average: dice average rounded down, plus the bonus (2d8+2 -> 11).
 let average (dice: Dice) = dice.Count * (dice.Sides + 1) / 2 + dice.Bonus
 
-/// What the kits' packs hold (SRD 5.2.1), without the backpack itself. How many of each is left out: nothing in the game counts what
-/// a journey uses up, neither arrows nor rations, so a pack that is held has all of it (docs/design/evening6-small.md).
+/// What the kits' packs hold (SRD 5.2.1), without the backpack itself. How many of each is left out: what is
+/// inside a pack is not counted, so a pack that is held has all of it (docs/design/evening6-small.md).
 let private packs =
     [ "burglar's pack",
       [ "ball bearings"

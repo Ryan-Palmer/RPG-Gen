@@ -156,7 +156,7 @@ let private onTheMap (pages: Page list) (aside: Aside) =
         Events = aside.Events @ (Chart.drawn told |> Option.toList) }
 
 /// The reply for a stored aside: a check becomes the `/check` command code writes (Ask.checkOffer).
-let ofAside (page: int) (answer: Schema.TableAnswer) (aside: Aside) =
+let ofAside (world: World) (page: int) (answer: Schema.TableAnswer) (aside: Aside) =
     let check =
         match answer with
         | Schema.NeedsCheck needed -> Some needed.Skill
@@ -166,7 +166,7 @@ let ofAside (page: int) (answer: Schema.TableAnswer) (aside: Aside) =
       Question = aside.Question
       Answer = aside.Answer
       Source = "dm"
-      Check = check |> Option.map Ask.checkOffer
+      Check = check |> Option.map (Ask.checkOffer world aside.Question)
       Skill = check |> Option.map Commands.skillName }
 
 /// The model's answer, made under the story's pen: from before the story is read until the aside is stored. Of a question
@@ -204,7 +204,7 @@ let private fromTheDm
 
                             match Store.appendAside stories id page aside with
                             | Ok() ->
-                                let reply = ofAside page answer aside
+                                let reply = ofAside latest.World page answer aside
 
                                 return!
                                     json

@@ -8,6 +8,11 @@ open RPGGen.Core.Tests.Fixture
 let private mira = world.Characters[CharacterId "mira"]
 let private bram = world.Characters[CharacterId "bram"]
 
+/// Nobody is here but the party.
+let private alone =
+    { world with
+        Characters = world.Characters |> Map.filter (fun id _ -> List.contains id world.Party) }
+
 /// The world with one more thing in Bram's hands.
 let private with' name =
     let pack =
@@ -32,7 +37,7 @@ let private refusals input acts =
 
     actions
     |> List.map (fun action -> Refused(action.Actor, AttackChoice.nobodyReason action.Intent))
-    |> Refusals.told world input actions
+    |> Refusals.told alone input actions
     |> List.map (function
         | Refused(who, _) -> who
         | roll -> failtestf "not a refusal: %A" roll)
@@ -51,6 +56,14 @@ let tests =
               Expect.isNone (lacks (with' "Burglar's Pack") "light") "a lantern is a light"
               Expect.isSome (lacks (with' "Priest's Pack") "crowbar") "none in a Priest's Pack"
               Expect.isSome (lacks (with' "Fur Pack") "crowbar") "an ordinary pack is as it was"
+              Expect.isNone (lacks (with' "Explorer's Pack") "torch") "one of the torches"
+              Expect.isSome (lacks (with' "Burglar's Pack") "silver ring") "a bearing is no ring"
+              Expect.isSome (lacks (with' "Priest's Pack") "holy avenger") "nor holy water a sword"
+              Expect.isSome (lacks (with' "Burglar's Pack") "enchanted crowbar") "nor anything more than ordinary"
+
+              match Commands.parse (with' "Burglar's Pack") bram "/use crowbar" with
+              | Ok [ used ] -> Expect.equal used.Intent "Bram uses the crowbar from the Burglar's Pack" "a command"
+              | other -> failtestf "%A" other
           }
 
           test "every pack that a class begins with has contents" {
@@ -76,12 +89,6 @@ let tests =
                       [ bram.Id, "Bram swings his longsword to strike the creature" ])
                   "he"
 
-              Expect.isEmpty
-                  (refusals
-                      "Bram strikes with his longsword if anybody comes"
-                      [ bram.Id, "Bram strikes with his longsword" ]
-                   |> List.except [ bram.Id ])
-                  "nothing else"
           }
 
           test "an act outside the if keeps its reason" {
@@ -96,6 +103,21 @@ let tests =
                   (refusals "Bram strikes the guard as if he had never slept." [ bram.Id, "Bram strikes the guard" ])
                   [ bram.Id ]
                   "as if"
+
+              for line in
+                  [ "Bram strikes with his longsword, if anybody comes."
+                    "Bram strikes the ogre with his longsword, and if it falls Mira throws her dagger"
+                    "If he will not talk, Bram strikes him with his longsword." ] do
+                  Expect.equal (refusals line [ bram.Id, "Bram strikes with his longsword" ]) [ bram.Id ] line
+          }
+
+          test "with somebody there the reason stays: the if may have come true" {
+              let act = "Bram strikes the guard with his longsword"
+              let reason = AttackChoice.nobodyReason act
+              let line = "If there are guards, Bram strikes one with his longsword."
+              let told world = Refusals.told world line [] [ Refused(bram.Id, reason) ]
+              Expect.isEmpty (told alone) "nobody"
+              Expect.isNonEmpty (told world) "somebody"
           }
 
           test "the same of one who is named and not here" {
@@ -105,7 +127,7 @@ let tests =
                     Kind = NoRoll "" }
 
               let told input actions =
-                  Refusals.told world input actions [ Refused(bram.Id, "the opponent is not here") ]
+                  Refusals.told alone input actions [ Refused(bram.Id, "the opponent is not here") ]
 
               let trips = act "Bram trips the nearest robber"
               Expect.isEmpty (told "Bram waits. If they run, Bram trips the nearest one." [ trips ]) "hangs"

@@ -44,22 +44,31 @@ let forPlayers (names: string list) (reason: string) =
 
     if (ours names).IsMatch bare || Leaving.tellsWhoStayed bare then bare else unclear
 
-/// A sentence with a condition of the player's own: "If there are guards, ...", "Nim shoots, if anybody comes". Not "as if" nor
-/// "sees if".
+/// A condition of the player's own about whom they may meet, and all that follows it in its sentence: "If there are guards, ...",
+/// "if they run, ...". Not "if he won't talk", said of somebody who is here, nor "as if".
 let private condition =
-    Regex(@"(?:^|[,;:]\s*|\b(?:and|but|then|only|even)\s+)if\b", RegexOptions.IgnoreCase)
+    Regex(
+        @"(?:^|[,;:]\s*|\b(?:and|but|then|only|even)\s+)if (?:there(?: is| are|['’]s)|any\w*|some(?:one|body)|they|it|we (?:see|meet|find|spot))\b.*$",
+        RegexOptions.IgnoreCase
+    )
 
-/// Does this act hang on an "if" of the player's? Then the sentence with the "if" has more of the act's words than any other. The
-/// names of people are in every sentence, and tell nothing.
+/// Does this act hang on an "if" of the player's? Then what follows the "if" has more of the act's words than the rest. The
+/// names of people are everywhere, and tell nothing.
 let private hangsOnIf (names: string list) (input: string) (act: string) =
     let nameWords = names |> List.map Objects.words |> Set.unionMany
-    let shared (sentence: string) = Set.intersect (Objects.words sentence) (Objects.words act - nameWords) |> Set.count
+    let shared (part: string) = Set.intersect (Objects.words part) (Objects.words act - nameWords) |> Set.count
 
-    let onIf, others =
-        Regex.Split(input.Trim(), @"(?<=[.!?;])\s+") |> List.ofArray |> List.partition condition.IsMatch
+    let sentences = Regex.Split(input.Trim(), @"(?<=[.!?;])\s+|\n+") |> List.ofArray
+    let onIf = sentences |> List.map (fun sentence -> condition.Match(sentence).Value)
+    let others = sentences |> List.map (fun sentence -> condition.Replace(sentence, ""))
 
-    let most sentences = sentences |> List.map shared |> List.fold max 0
+    let most parts = parts |> List.map shared |> List.fold max 0
     most onIf > most others
+
+/// Only the party is here, so an "if" about somebody has not come true.
+let private isAlone (world: World) =
+    World.present world
+    |> List.forall (fun person -> person.Life = Dead || List.contains person.Id world.Party)
 
 /// The act that a refusal is about, when it was refused because the one it is aimed at is not here: in the reason's brackets, else
 /// the only act of theirs.
@@ -83,7 +92,9 @@ let told (world: World) (input: string) (actions: PlannedAction list) (rolls: Ro
 
     rolls
     |> List.filter (function
-        | Refused(who, reason) -> aimedAtNobody actions who reason |> Option.forall (hangsOnIf names input >> not)
+        | Refused(who, reason) ->
+            not (isAlone world)
+            || aimedAtNobody actions who reason |> Option.forall (hangsOnIf names input >> not)
         | _ -> true)
     |> List.map (function
         | Refused(who, reason) when
