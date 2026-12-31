@@ -133,6 +133,8 @@ let private rulesTests =
               Expect.isTrue (helping (says "Mira helps Bram to cut the belt")) "named after the word"
               Expect.isFalse (helping (says "Mira helps the ferryman up while Bram looks on")) "somebody else is helped"
               Expect.isFalse (helping (says "Mira cuts the belt")) "her own"
+              Expect.isFalse (helping (says "Mira cuts the belt with the help of Bram")) "Bram helps her"
+              Expect.isFalse (helping (says "Mira cuts the belt with help from Bram")) "and so here"
 
               Expect.isFalse
                   (Deeds.isHelping world [ mira ] (says "help Bram ring the bell"))
@@ -391,6 +393,36 @@ let private fightTests =
 
               Expect.isNone (verdict (paid other)) "somebody else"
               Expect.isSome (verdict (paid fight)) "Oriel"
+          }
+
+          test "begun and won on one page, it counts like any other" {
+              let pages =
+                  List.truncate 2 (start ())
+                  @ [ { page 6 [ FightBegan fight; FightEnded FightEnd.Won ] with
+                          Round = Some 1 } ]
+
+              Expect.equal (Expect.wantSome (verdict pages) "read").End (Some Deeds.CameOff) "over"
+          }
+
+          test "two fights before any ordinary page: each is read, at the place where it began" {
+              let other =
+                  { fight with
+                      Order = [ { fight.Order.Head with Id = tam } ] }
+
+              let another events =
+                  { page 8 (events @ [ FightBegan other; FightEnded FightEnd.Won ]) with
+                      Round = Some 1 }
+
+              Expect.equal
+                  (Expect.wantSome (verdict (ending FightEnd.Won @ [ another [] ])) "read").Met
+                  [ Faced.Fought(true, [ oriel ]); Faced.Fought(true, [ tam ]) ]
+                  "both"
+
+              // They fled, and won against somebody else somewhere else.
+              let fled = ending FightEnd.Fled @ [ another [ PartyMoved(away, [ mira; bram ]) ] ]
+              let read = Expect.wantSome (verdict fled) "read"
+              Expect.equal read.Met [ Faced.Fought(false, [ oriel ]) ] "only the one at the moment"
+              Expect.isNone read.End "a try"
           }
 
           test "read once: the page after an ordinary page says nothing of it" {

@@ -173,7 +173,7 @@ let cameOff (action: PlannedAction) (rolls: RollResult list) : bool option =
 
 let private helpWords =
     System.Text.RegularExpressions.Regex(
-        @"\b(?:help|assist|aid|support)(?:s|ing|ed)?\s+((?:\S+\s*){1,2})",
+        @"\b(?:help|assist|aid|support)(?:s|ing|ed)?\s+(?!(?:of|from|by)\b)((?:\S+\s*){1,2})",
         System.Text.RegularExpressions.RegexOptions.IgnoreCase
     )
 
@@ -241,7 +241,74 @@ let events (arc: Arc) (page: int) (verdict: Verdict) : Event list =
       if verdict.End.IsSome then
           yield! StoryArc.ended arc page verdict.Act ]
 
-/// The fight at the moment that has ended since the last ordinary page, read on the next one, as an act never ends on a round.
+type private Ended =
+    {
+        /// The world as the fight began.
+        Start: World
+        /// Everybody who was in it against the party, whoever fell or fled on the way too.
+        Foes: Set<CharacterId>
+        How: FightEnd
+    }
+
+let private foesOf (world: World) : Set<CharacterId> =
+    match world.Combat with
+    | None -> Set.empty
+    | Some fight ->
+        Set.ofList
+            [ for combatant in fight.Order do
+                  if combatant.Side = FoeSide then
+                      combatant.Id
+              yield! fight.Fled |> Option.defaultValue [] ]
+
+/// The fights that end on these round pages. One page may begin a fight and end it, and another may follow at once.
+/// `start`: the world before them, where a fight may be on already.
+let private fightsEnded (start: World) (rounds: Page list) : Ended list =
+    let step (world: World, (began: World, foes: Set<CharacterId>), ended: Ended list) (event: Event) =
+        let next = Evolve.evolve world event
+
+        match event with
+        | FightBegan _ -> next, (world, foesOf next), ended
+        | FightEnded how ->
+            next,
+            (began, foes),
+            { Start = began
+              Foes = foes
+              How = how }
+            :: ended
+        | _ -> next, (began, Set.union foes (foesOf next)), ended
+
+    let _, _, ended =
+        rounds |> List.collect Evolve.pageEvents |> List.fold step (start, (start, foesOf start), [])
+
+    List.rev ended
+
+/// One ended fight as a try at the open moment, and whether it left nobody to try again on. None: it was not there, or had
+/// nothing to do with it.
+let private asTry (world: World) (fight: Ended) : (int * bool * Faced) option =
+    facing fight.Start
+    |> Option.bind (fun facing ->
+        let isAgainstOwner = facing.Owners |> List.exists (fun owner -> fight.Foes.Contains owner.Id)
+
+        // Robbers paid off have nothing to do with the story, unless they are the ones it is about.
+        let isAboutIt =
+            isAgainstOwner
+            || Option.map2 (neededPeople fight.Start) fight.Start.Arc fight.Start.Moment
+               |> Option.exists (List.exists fight.Foes.Contains)
+
+        let isHere (foe: CharacterId) =
+            World.tryCharacter foe world
+            |> Option.exists (fun foe -> foe.Life <> Dead && foe.Location = fight.Start.PartyLocation)
+
+        if (facing.Told.IsNone && not isAgainstOwner) || (fight.How.IsBoughtOff && not isAboutIt) then
+            None
+        else
+            Some(
+                facing.Act.Number,
+                fight.How.IsBoughtOff || not (fight.Foes |> Set.exists isHere),
+                Faced.Fought(fight.How.IsWon || fight.How.IsRouted, Set.toList fight.Foes)
+            ))
+
+/// The fights at the moment that have ended since the last ordinary page, read on the next one, as an act never ends on a round.
 /// `pages`: before this one.
 let afterFight (world: World) (pages: Page list) : Verdict option =
     // The page of a fall is no ordinary page either.
@@ -250,74 +317,23 @@ let afterFight (world: World) (pages: Page list) : Verdict option =
         && Aftermath.outsidePlot pages
 
     let played = if isFall then List.truncate (pages.Length - 1) pages else pages
+    let rounds = played |> List.rev |> List.takeWhile _.Round.IsSome |> List.rev
 
-    let ending =
-        played
-        |> List.tryLast
-        |> Option.filter _.Round.IsSome
-        |> Option.bind (
-            _.Events
-            >> List.tryPick (function
-                | FightEnded ending -> Some ending
-                | _ -> None)
-        )
+    match world.Arc |> Option.bind StoryArc.current with
+    | Some act when not rounds.IsEmpty ->
+        let start = Evolve.ofPages (List.truncate (played.Length - rounds.Length) played)
 
-    // After each page of the fight, from the one that began it: who fell or fled on the way was in it too.
-    let fightOf (played: Page list) =
-        let started =
-            Evolve.ofPages (List.truncate (played.Length - 1) played) |> _.Combat |> Option.map _.StartedOnPage
+        let tries =
+            fightsEnded start rounds
+            |> List.choose (asTry world)
+            |> List.filter (fun (number, _, _) -> number = act.Number)
 
-        match started with
-        | None -> []
-        | Some started ->
-            let before, during =
-                List.truncate (played.Length - 1) played |> List.partition (fun page -> page.Number <= started)
-
-            during
-            |> List.scan (fun world page -> Evolve.fold world (Evolve.pageEvents page)) (Evolve.ofPages before)
-
-    match world.Arc, ending with
-    | Some _, Some ending ->
-        let fight = fightOf played
-
-        match
-            fight
-            |> List.tryHead
-            |> Option.bind (fun start -> facing start |> Option.map (fun facing -> start, facing))
-        with
-        | Some(during, facing) when
-            StoryArc.current world.Arc.Value |> Option.exists (fun act -> act.Number = facing.Act.Number)
-            ->
-            let foes =
-                [ for fight in fight |> List.choose _.Combat do
-                      for combatant in fight.Order do
-                          if combatant.Side = FoeSide then
-                              combatant.Id
-
-                      yield! fight.Fled |> Option.defaultValue [] ]
-                |> List.distinct
-
-            let isAgainstOwner = facing.Owners |> List.exists (fun owner -> List.contains owner.Id foes)
-
-            // Robbers paid off have nothing to do with the story, unless they are the ones it is about.
-            let isAboutIt =
-                isAgainstOwner
-                || during.Moment
-                   |> Option.exists (fun moment ->
-                       neededPeople during during.Arc.Value moment |> List.exists (fun id -> List.contains id foes))
-
-            if (facing.Told.IsNone && not isAgainstOwner) || (ending.IsBoughtOff && not isAboutIt) then
-                None
-            else
-                let won = ending.IsWon || ending.IsRouted
-
-                let isHere (foe: CharacterId) =
-                    World.tryCharacter foe world
-                    |> Option.exists (fun foe -> foe.Life <> Dead && foe.Location = during.PartyLocation)
-
-                let gone = ending.IsBoughtOff || not (foes |> List.exists isHere)
-                verdict world pages.Length facing.Act.Number gone [ Faced.Fought(won, foes) ]
-        | _ -> None
+        verdict
+            world
+            pages.Length
+            act.Number
+            (tries |> List.exists (fun (_, gone, _) -> gone))
+            (tries |> List.map (fun (_, _, how) -> how))
     | _ -> None
 
 /// The fight at the moment that no page has read (`pages`: up to the last): a journey asks nothing about deeds.
