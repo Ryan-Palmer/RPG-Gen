@@ -15,6 +15,7 @@ The storybook can be played in full: pictures, voices, music, fights, spells, tr
 
 ## Open now
 
+- **The endurance run**: four stories of 60 pages, killed seven times in the middle of a turn: nothing lost, no exception, no slower with length (`endurance.md`). **Left:** people whom the words take along stay behind in the world; a hero told as senseless with nothing on the sheet; a refused long rest told as a rest.
 - **#288** stories that get stuck: events are told on arrival, and typed words that set out for a told place are the map's button (`typed-go.md`; missed its mark, 9 of 22 unseen wordings, and none moved wrongly). **Left:** the place is reached and nothing comes (`event-due.md`: that design was too weak), one hero goes and the other stays (#574).
 - **#560** a place made inside a place: live for places not entered at once. **Left:** copies that the party enters on the page that makes them (`place-in-place.md`).
 - **#486** another event becomes the turning point when its person dies: live. The dead one's part given to somebody else failed both wordings and is parked (`lost-part.md`).

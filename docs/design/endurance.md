@@ -38,7 +38,7 @@ Core broken. The server was killed seven times in the middle of a turn, and each
 
 - **Time does not grow with length.** Middle page time in pages 1 to 15 and 46 to 60: tale 11.3 and 11.3 s, land 12.7 and 7.3, campaign 14.0
   and 14.8, words 16.2 and 16.2 (two users on the card). The longest turn was 62 s: the page came in the usual time, and the plan of a new act behind it.
-- **Requests grow slowly.** The largest was 5,899 tokens of 12,288 (land, about page 50); the Resolver sends about 1,600 more at page 60 than at 15.
+- **Requests grow slowly.** The largest was 5,899 tokens of 12,288 (land, page 51); the Resolver's largest grew by 1,300 to 2,000 from the first 15 pages to the last.
 - **The chronicle** was written by code in 14 of 28 entries, most of them after page 30: the chronicler no longer keeps to its 200 words. Nothing is lost, for
   code keeps the whole account, but each such entry adds about 1,000 letters to the requests. #608 tried a shorter account and did not keep it.
 
