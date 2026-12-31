@@ -199,6 +199,50 @@ let tests =
                   "charges of its own"
           }
 
+          test
+              "honest pay stands though the quest's thing is kept: a part ahead, another job's, and for a thing that is gone" {
+              let owed = Promises.opened landing |> List.exactlyOne
+              let pay (debt: Promise) gold = [ PayPromise(debt.Id, mira, gold, []) ]
+
+              let after world isSure ops =
+                  let held =
+                      { (QuestTerms.unmoved landing (pay owed 25) |> Option.get) with
+                          Promise = Promises.opened world |> List.tryHead
+                          Quest = questOf world }
+
+                  QuestTerms.unpaid world "" false { Held = held; IsSure = isSure } ops ops |> fst
+
+              // "Thirty gold for each of you", and half of the sixty now.
+              let each =
+                  { landing with
+                      Promises = [ { owed with Amount = 60 } ]
+                      Quests =
+                          landing.Quests
+                          |> Map.map (fun _ quest ->
+                              { quest with
+                                  Goal = quest.Goal + ". He pays each of you 30 gold" }) }
+
+              for isSure in [ true; false ] do
+                  Expect.equal (after each isSure (pay owed 30)) (pay owed 30) "half of it ahead"
+                  Expect.isEmpty (after each isSure (pay owed 60)) "not all of it"
+
+              let rats =
+                  { owed with
+                      Id = PromiseId "joss-rats"
+                      For = "clearing the rats out of his shed" }
+
+              for promises in [ [ rats ]; [ rats; owed ] ] do
+                  let world = { landing with Promises = promises }
+
+                  Expect.equal
+                      (after world true (pay rats 25))
+                      (pay rats 25)
+                      "the rats are paid, whatever they do with the lantern"
+
+              let broken = DestroyItem(ItemId "brass-lantern", "smashed") :: pay owed 25
+              Expect.isNone (QuestTerms.unmoved landing broken) "nobody is asked to hand over what is broken"
+          }
+
           test "only a talk or a theft wins the pay from its giver" {
               let owed = Promises.opened landing |> List.exactlyOne
 

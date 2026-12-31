@@ -696,7 +696,7 @@ let private withoutBeginning (world: World) (input: string) =
     let later = "tomorrow|tonight|next|dawn|dusk|noon|midnight|morning|evening|daybreak"
     let rest = $@"(?:(?!\b(?:and|then|so|for the|{later})\b)[^.!?;:,""“”])+"
 
-    let wish = $@"(?:(?!\b(?:and|then|so|here|this|stay|wait|rest|{later})\b)[^.!?;:,""“”])"
+    let wish = $@"(?:(?!\b(?:and|then|so|here|this|stay|wait|rest|sleep|{later})\b)[^.!?;:,""“”])"
 
     // Of the heroes only what cannot be an act here or a wish to stay: "wants to rest here", "is still picking the lock" and "is too tired to
     // come" are left to the page.
@@ -709,13 +709,24 @@ let private withoutBeginning (world: World) (input: string) =
     let found =
         Regex.Match(
             input,
-            $@"^\s*(?:{meal},? |{state},? so )(?=(?:{who}|let us|let's|both of us|all of us)\b)",
+            $@"^\s*(?:(?<meal>{meal}),? |{state},? so )(?=(?:{who}|let us|let's|both of us|all of us)\b)",
             RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
         )
 
     let isHeld = holding.IsMatch(Regex.Replace(found.Value, @"^\W*after\b", "", RegexOptions.IgnoreCase))
 
-    if found.Success && not isHeld then input.Substring found.Length else input
+    // "After breakfast" said late in the evening has the night before it, and "after supper" said in the morning has the day.
+    let isToCome =
+        let hour = World.minutes world.Clock / 60 % 24
+
+        let hours = [ "breakfast", (4, 12); "lunch", (11, 17); "dinner", (11, 24); "supper", (16, 24) ]
+
+        hours
+        |> List.exists (fun (meal, (first, last)) ->
+            found.Groups["meal"].Value.Contains(meal, StringComparison.OrdinalIgnoreCase)
+            && (hour < first || hour >= last))
+
+    if found.Success && not isHeld && not isToCome then input.Substring found.Length else input
 
 /// The words without what they only report of somebody: "ask for our pay: Veshey has signed." takes nobody along. Nothing
 /// is left out of words that also speak of going together.
