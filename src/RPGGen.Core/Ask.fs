@@ -596,9 +596,54 @@ let private nameOnly (world: World) (fact: TableFact) =
     | Describe(Item id, text) -> world.Items.TryFind id |> Option.exists (fun item -> bare item.Name = bare text)
     | _ -> false
 
+/// Words of what somebody pays the party.
+let private payWords =
+    Regex(
+        @"\b(?:rewards?|bount(?:y|ies)|wages?|fees?|pay|pays|paying|paid|payment|promised?s?|owes?|offer(?:s|ed|ing)?)\b",
+        RegexOptions.IgnoreCase
+    )
+
+/// A question about what somebody pays the party: "What does it pay?", and not "What do we pay?".
+let private asksPay =
+    Regex(
+        @"\b(?:our\s+(?:pay|fee|share|reward|wages?)|the\s+(?:pay|reward|bounty|wages?)|(?:does|do|will|would|did|is|are)\s+(?!(?:we|i|one)\b)(?:[\w'’]+\s+){1,4}(?:pay|paying|offer|offering)|(?:we|us)\s+(?:be|get|been)\s+paid)\b",
+        RegexOptions.IgnoreCase
+    )
+
+/// Words of a price, which the party pays: "charges 5 gold", "a bed costs 2 gold".
+let private priceWords =
+    Regex(
+        @"\b(?:costs?|charges?|prices?|worth|value|sells?|buys?|each|apiece|per\s+\w+|for\s+(?:a|one)\s+(?:night|bed|room|meal))\b",
+        RegexOptions.IgnoreCase
+    )
+
+let private coin =
+    Regex(@"\b(?:coins?|(?:gold|silver|copper|platinum)\s+pieces?)\b", RegexOptions.IgnoreCase)
+
+/// A sum that somebody pays the party. The DM may guess it wrong ("50 gold" for a job of 5), and a stored fact is read by later pages as true.
+let private isPayToParty (world: World) (question: string) (fact: TableFact) =
+    let text =
+        match fact with
+        | Fact(key, value) -> Regex.Replace(key, "[-_]", " ") + ": " + value
+        | Lore text
+        | Describe(_, text) -> text
+
+    let isAskers =
+        world.Hooks
+        |> List.exists (fun hook ->
+            match hook.Holder with
+            | ContactPerson who when hook.Place |> Option.exists _.Told ->
+                World.tryCharacter who world
+                |> Option.exists (fun asker -> Cues.namesSomeone asker.Name (Id.character who) text)
+            | _ -> false)
+
+    (coin.IsMatch text || not (Text.sums text).IsEmpty)
+    && not (priceWords.IsMatch text)
+    && (payWords.IsMatch text || isAskers || asksPay.IsMatch question)
+
 /// The aside for a DM's answer and the facts it tells: each op is checked against what is known (`told`), then
 /// decided against the world like any other op. A detail for a quest is dropped first, and the answer kept: its description is its
-/// goal, which the story sets. Of the rest all or nothing: if any is refused, the answer becomes `cannotTell`
+/// goal, which the story sets; so is a sum that somebody pays the party (`isPayToParty`). Of the rest all or nothing: if any is refused, the answer becomes `cannotTell`
 /// and no fact is set, so the DM never invents what the world contradicts. No dice are drawn and no time passes.
 let settle (world: World) (question: string) (answer: string) (facts: TableFact list) : Aside =
     // What only restates the world, or only names who or what it describes, is dropped, not refused: it adds nothing.
@@ -606,7 +651,7 @@ let settle (world: World) (question: string) (answer: string) (facts: TableFact 
         facts
         |> List.filter (function
             | Describe(Quest _, _) -> false
-            | fact -> not (nameOnly world fact))
+            | fact -> not (nameOnly world fact || isPayToParty world question fact))
         |> List.map (opOf world)
         |> List.filter (restates world >> not)
         |> List.distinct
