@@ -19,24 +19,39 @@
 | A look won, with such a thing there | 168; the whole name is on the page on 36 |
 | Of these a search by hand (Investigation) won | 53; named on 6 |
 | A look lost, none won, with such a thing there | 98 |
-| The words search the place or dig there, and it is won | 7; named on none |
 | A page that denies what lies there | 13 passages match in a page's text, 3 in a beat, 3 in a summary, 0 in a fact. Read: plain denials on pages 79 and 80 only |
 
 **So not every won look may find it.** Most of the 168 follow a trail, watch a guard or ask somebody.
 
 ## The rule (`Core/ThereToFind.fs`)
 
-1. **Found:** the player's words search the place for whatever is there, or dig; such a roll is won; and exactly one unseen thing of the plan lies there. Strength (a lever) counts only where they dig. A look round that is won beside a lost search does not count.
-2. **Then code says it:** "The party finds what lies there: the Resonance Stone." It is in the note to both writers, and in the beat and the summary if the answer leaves it out. So the recap has it too. Nothing moves: taking it is the player's next act.
-3. **Lost, and such a thing is there:** both writers are told to say only that they found nothing, never that there is nothing to find. They are still told to give no hint (Ryan's rule), and the storyteller does not hear of the thing.
+1. **The log says when to ask.** Exactly one unseen thing of the plan lies where the party stands, it is no job's thing, there is no fight, and an act of the party is won: a look (Perception, Investigation, Survival) or a feat of strength (Athletics, Strength).
+2. **One closed question for each such act:** does this act come upon it? YES or NO, two orders, 0.9 in both. Not sure: as before. It sees the act that was won, so nobody finds a thing by another hero's lost search.
+3. **On a clear YES code says it:** "The party finds what lies there: the Resonance Stone." It is in the note to both writers. It is in the beat, the summary and the page where they do not tell it themselves. So the recap has it too. A sentence that denies the thing does not count as telling it.
+4. **Nothing moves:** taking it is the player's next act. If the answer moves the thing or the party, code adds nothing.
 
-The words are read only to keep the find away: somebody's body, pockets or boat, "not", a search for something else, and a line that goes elsewhere find nothing. A name that gives away a person not yet met is not told.
+A lost look gives no clue, as before (Ryan's rule). The looks that were lost beside a find keep their note. A name that gives away a person not yet met is not told.
 
 **No request changes on any other page.** Both cassettes replay.
 
+**Counted:** the question would be asked of 228 acts on 204 of 20,693 pages, about one page in a hundred.
+
+**Not narrowed further by the log.** The other things are crates, boats and a net, each needed by an event of the act. The stone's own event was already marked as reached, on page 54: "only what an open event needs" would keep the crates and lose the stone.
+
+## Tried and out: the player's words
+
+The first rule read the words (dig, search, rummage). It mended page 80, and a fresh reader broke it: "searches the fallen collector" and "searches the treeline" passed for a search of the place; a trench dug in a fight counted; a guild, a law and a smell were "found"; a hero's won look beside another's lost search found it; and every lost look on such a page lost its note.
+
+## Measured
+
+Marks: `spikes/there-to-find/marks.md`. Not run yet.
+
+## A lost search may not deny it
+
+The line for it is "Say only that they found nothing, never that there is nothing to find". It must stand on **every** lost look. On some pages only it would be a sign that something is there. That changes a request on the compass cassette, so it is a branch of its own.
+
 ## Left
 
-- **Not run with the model.** What the writers make of the two new lines is not measured.
 - No code checks a page for a denial after it is written.
 - A search that needs no roll finds nothing by this rule. Nor does one with two such things there.
 - Page 76: the lost place, and a dig refused as magic.

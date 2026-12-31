@@ -973,7 +973,15 @@ Runs `20261231-065710-work-head-places`, `065729-work-head-work`, `065759-work-n
 
 Only a clear HAND moves the thing, and the page is told. Any other answer changes nothing. Not in a fight.
 
-**Not measured on these pages.** The wording was measured on open quests (#602); no model has run on this new use.
+**Measured on the three pages** (31 December, play's own question, both orders, three times; `spikes/letters-leave/ask.fsx`; HAND is clear at 0.9 in both orders):
+
+| Page | The words | HAND, lowest order | |
+|---|---|---|---|
+| The locket | the hero puts it in the giver's hand | 0.86 to 0.89 | **unsure three times: missed.** It stays with the hero, as before |
+| 40, the job ends | they claim their pay for the letters | 0.93 to 0.94 | moved, three times |
+| 54, the quest is over | they give the letters | 0.997 to 0.999 | moved, three times |
+
+The bar stays at 0.9: three pages are no ground to lower it.
 
 **Tried and out.** A fresh reader broke two rules without a question. (1) The asker has the thing whenever such a job ends: it takes the boots from a hero who says "let me take them back to his grave". (2) Reading past a "but" about something else: "Wend grabs the letters, but Mira does not let go" gave them away.
 
