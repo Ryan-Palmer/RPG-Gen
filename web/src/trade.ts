@@ -327,9 +327,10 @@ export class TradeScreen {
   // ---------- Drawing ----------
 
   /** Put somebody's newest portrait in their frame, as the Party and People pages show it. Until it is here, or when they
-   *  have none, their drawing; an earlier portrait stays until the newer one is here. */
+   *  have none, their drawing. */
   private sit(frame: HTMLElement, sitter: Sitter | undefined, drawing: () => SVGSVGElement): void {
     const url = sitter?.Portrait && api.storyFile(this.id, sitter.Portrait, `${sitter.Name}: ${sitter.Visual}`);
+    frame.dataset.portrait = url ?? "";
     if (!url) return void frame.replaceChildren(drawing());
     const image = this.portraits.get(url) ?? el("img", { class: "portrait-image", src: url, alt: "" });
     this.portraits.set(url, image);
@@ -338,7 +339,7 @@ export class TradeScreen {
       return;
     }
     if (!(frame.firstChild instanceof HTMLImageElement)) frame.replaceChildren(drawing());
-    image.onload = () => frame.replaceChildren(image);
+    image.onload = () => frame.dataset.portrait === url && frame.replaceChildren(image); // not once a newer one is wanted
     image.onerror = () => this.portraits.delete(url); // the drawing stays, and it is asked for again
   }
 
