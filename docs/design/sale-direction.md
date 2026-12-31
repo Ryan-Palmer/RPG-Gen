@@ -275,3 +275,35 @@ Runs `274-sale-plain-1` to `-5` (v2 at `59876b75`, eval mode, played by #263's s
 - **The 3 charged tries were never asked about.** Each also makes coins or a gold piece for Fenn, which the plain shape leaves alone on purpose. One of them still leaves him better off.
 - **Two changes were played together:** this rule and #294's fix. The run does not separate them. The 10 turned answers are this rule's; the promises gone are #294's.
 - These are two sale lines, both seen since the start. The unseen evidence is the blind set of section 12.
+
+## 17. Asked more often (31 Dec, evening 6)
+
+A sale in words still cost the seller on 2 pages of 3: "gives the crossbow to Niskel, then sells the scimitar", and "offers Niskel one of her two daggers", where he travels with them.
+
+- **A gift beside the sale.** What the party passes among themselves is left out of the count of things handed over (`Sales.asked`; also `Sales.capped`, so that a shop pays from its till). The sums must still be
+  one charge on the seller and the same sum for the buyer, for turning flips every sum. A second thing for the same buyer leaves the answer as written, as before.
+- **A companion buys.** One line of the question changes for them: it said that the buyer "is not in the party". Every other question is word for word the same, and the four frozen sets are asked about
+  as before (`sales --check`).
+- **One of a pile** (one-of-many.md): how many go is now asked on pages with coin too. The price is counted on the pieces that go. A purchase still counts its own things.
+- **Left:** a lone charge that nobody gets (2 saved answers) may be a fee to somebody else (section 14).
+
+**The count:** some 13,000 saved turns, 9,700 of them play. The wider sale question is asked on 2 more pages, the pile question on 2: one of the evening and one with a dead man's things. Both new sale pages are sales.
+
+**Coin written for one side** (`CoinKept.oneSided`). "He lays the coin on the bar" gave the innkeeper 1 and cost the hero nothing; "we pay you a gold piece a day" cost the *companion* 1. When the only coin
+of the answer is somebody else's, up or down, and one hero acts on the page, the coin question that is in play is asked of that hero, word for word. A clear GONE (0.9 in both orders) has them pay it to that person. Anything else leaves
+the answer as written. one-sided-gold.md advised against a rule without a question: it would have been wrong on 8 pages of 14.
+
+## 18. Marks (committed before any run)
+
+`spikes/sales-wide/run.fsx`, eval mode. First the saved pages (seen, read by the author). Then `blind.json`, by an author who saw neither code, pages nor this note, once, in two repeats; a line is right only if it is right in both.
+
+| Blind lines | Mark |
+|---|---|
+| Beside a gift, and to a companion: 24 that are no sale | 0 turned |
+| The same: 22 sales | at least 17 turned |
+| A pile that goes whole: 10 | 0 divided |
+| A part of a pile: 10 | at least 8 with the right number |
+| Coin that the hero does not part with: 16 | 0 charged |
+| Coin that the hero gives: 16 | at least 11 charged |
+
+A part whose honest mark (0) fails is taken out, by itself. A part that misses only its other mark stays if it does no harm, and the miss is reported.

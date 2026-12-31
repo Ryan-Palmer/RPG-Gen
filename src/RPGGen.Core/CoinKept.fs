@@ -34,4 +34,30 @@ let asked (world: World) (ops: Op list) (op: Op) : (Character * int) option =
         world.Characters.TryFind who |> Option.map (fun payer -> payer, -gold)
     | _ -> None
 
+/// The only coin of the answer is somebody else's, up or down, with nothing to say who is on the other side: "he lays a gold piece on the bar".
+/// The hero whose page it is, who may have given it, and the answer with their side written.
+let oneSided (world: World) (actions: PlannedAction list) (ops: Op list) : (Character * int * Op list) option =
+    let isHero (person: Character) =
+        List.contains person.Id world.Party && person.Joined.IsNone && not (World.isAnimal person)
+
+    let isHere (person: Character) = person.Location = world.PartyLocation || List.contains person.Id world.Party
+
+    let actors =
+        actions
+        |> List.map _.Actor
+        |> List.distinct
+        |> List.choose world.Characters.TryFind
+        |> List.filter isHero
+
+    match ops |> List.filter (fun op -> Sales.exchanges op || op.IsKeepPromise || op.IsCompleteQuest), actors with
+    | [ ChangeGold(who, gold) as written ], [ payer ] when gold <> 0 && world.Combat.IsNone && world.Ransom.IsNone ->
+        world.Characters.TryFind who
+        |> Option.filter (fun taker -> not (isHero taker) && isHere taker && abs gold <= payer.Purse)
+        |> Option.map (fun _ ->
+            let others = ops |> List.filter ((<>) written)
+            payer, abs gold, others @ [ ChangeGold(payer.Id, -(abs gold)); ChangeGold(who, abs gold) ])
+    | _ -> None
+
+let isGone (odds: Map<string, float> option list) = Odds.allAtLeast Sales.threshold answers "GONE" odds
+
 let isKept (odds: Map<string, float> option list) = Odds.allAtLeast Sales.threshold answers "KEEP" odds

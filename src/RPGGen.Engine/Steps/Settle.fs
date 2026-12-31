@@ -290,6 +290,30 @@ let private judgeCoinTaken (engine: Engine) (world: World) (input: string) (told
         | _ -> return ops, []
     }
 
+/// Coin written for one side only (Core/CoinKept.fs `oneSided`): the coin question, asked of the hero whose page it is. A clear GONE has them
+/// pay it. Public for the set (spikes/sales-wide), so it measures this code.
+let judgeOneSided (engine: Engine) (world: World) (actions: PlannedAction list) (input: string) (ops: Op list) ct =
+    task {
+        match CoinKept.oneSided world actions ops with
+        | None -> return ops, None, []
+        | Some(payer, gold, paid) ->
+            let! odds, isGone, calls =
+                put
+                    engine
+                    "coincheck"
+                    QuestionPrompts.coinRule
+                    CoinKept.answers
+                    CoinKept.isGone
+                    (QuestionPrompts.coinQuestion payer gold input)
+                    CoinKept.orders
+                    "onesideasked"
+                    "onesidepaid"
+                    1
+                    ct
+
+            return (if isGone then paid else ops), Some odds, calls
+    }
+
 /// The sale check (Core/Sales.fs, #274): when the answer is a plain exchange that charges a member for their own named
 /// thing, ask from the player's words whether they are selling or paying; a clear SELL turns the coin round. The same
 /// question settles pay made as an item (Core/Pay.fs, #282), once coins that repeat the seller's gain are dropped. Anything
@@ -698,6 +722,7 @@ let settle
         let! afterCoin, takenCalls = judgeCoinTaken engine world input beat afterCoin ct
         // After the coin question: what a hero keeps goes to nobody.
         let afterCoin = CoinOnce.toCompanion world actions afterCoin
+        let! afterCoin, _, sideCalls = judgeOneSided engine world actions input afterCoin ct
         let! afterSales, _, saleCalls = judgeSale engine world input afterCoin ct
 
         let unpaid = { resolution with Ops = afterSales }
@@ -740,6 +765,7 @@ let settle
             @ coinCalls
             @ owedCalls
             @ takenCalls
+            @ sideCalls
             @ saleCalls
             @ payCalls
             @ moveCalls

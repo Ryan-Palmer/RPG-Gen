@@ -295,7 +295,7 @@ let tests =
                               Intent = "speak with Jorn"
                               Kind = NoRoll "ordinary" } ]
 
-                      let! _, (page: Page), _ = playingOn told acts "They speak of the price." "GONE" ops
+                      let! _, (page: Page), _ = playingOn told acts "They speak of the price." "KEEP" ops
                       return coinOf page, page.Summary
                   }
 
@@ -400,6 +400,48 @@ let tests =
               let! gained, left, after = played keeps mine.Id 1
               Expect.equal (gained, left) (1, 3) "one of four at a shop"
               Expect.equal after.Shops[CharacterId "jorn"].Till 29 "for one"
+          }
+
+          testTask "coin written for the taker alone is the hero's who gives it, when the words say that it goes" {
+              let jorn =
+                  { start.Characters[giver] with
+                      Id = CharacterId "jorn"
+                      Name = "Jorn"
+                      Kind = NonPlayer
+                      Attitude = Friendly
+                      Purse = 5 }
+
+              let told =
+                  { opening with
+                      Events = opening.Events @ [ CharacterCreated jorn ] }
+
+              let act who =
+                  { Actor = who
+                    Intent = "speak with Jorn"
+                    Kind = NoRoll "ordinary" }
+
+              let played acts answer ops =
+                  task {
+                      let! _, (page: Page), _ = playingOn told acts "She lays a coin before Jorn." answer ops
+                      return coinOf page
+                  }
+
+              let given = [ giver, -2; jorn.Id, 2 ]
+
+              for gold in [ 2; -2 ] do
+                  let ops = [ ChangeGold(jorn.Id, gold) ]
+                  let! moved = played [ act giver ] "GONE" ops
+                  Expect.equal moved given $"{gold}: she gives it"
+                  let! moved = played [ act giver ] "KEEP" ops
+                  let! byTwo = played [ act giver; act taker ] "GONE" ops
+                  Expect.equal byTwo moved $"{gold}: whose it is is not known"
+                  Expect.isFalse (moved |> List.exists (fun (who, _) -> who = giver)) $"{gold}: she keeps it"
+
+              let! more = played [ act giver ] "GONE" [ ChangeGold(jorn.Id, 5000) ]
+              Expect.equal more [ jorn.Id, 5000 ] "more than she has"
+              let owed = PromiseReward(jorn.Id, 3, None, "the boat")
+              let! promised = played [ act giver ] "GONE" [ ChangeGold(jorn.Id, 2); owed ]
+              Expect.equal promised [ jorn.Id, 2 ] "beside a promise"
           }
 
           testTask "the number written as gold too is no payment, and the pile is asked about (#611)" {
