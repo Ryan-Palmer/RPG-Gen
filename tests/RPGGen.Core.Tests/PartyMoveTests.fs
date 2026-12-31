@@ -124,10 +124,7 @@ let tests =
 
               Expect.equal
                   (asked [ MoveParty beach ])
-                  (Some
-                      { Here = beach
-                        Created = []
-                        Known = None })
+                  (Some { Here = beach; Created = [] })
                   "a MoveParty to where the party stands"
 
               Expect.equal
@@ -176,10 +173,7 @@ let tests =
 
               Expect.equal
                   (PartyMove.question world [ joined (Some(Place "ledge-cave")); MoveParty beach ])
-                  (Some
-                      { Here = beach
-                        Created = []
-                        Known = None })
+                  (Some { Here = beach; Created = [] })
                   "with a dropped move to here: STAY or NEW"
           }
 
@@ -254,40 +248,6 @@ let tests =
                   "missing where odds"
 
               Expect.equal (PartyMove.choose made true []) PartyMove.Stay "where not answered"
-          }
-
-          test
-              "an answer that works at a known place near by which the words name is asked about, and sure answers move them" {
-              let tag = SetTag(Location cave, "barred")
-              let known = SetFact("tide", "rising")
-              let asked words ops = PartyMove.atKnown [] world words ops
-              let words = "We carry Tam to the cave and sleep there."
-              let question = Expect.wantSome (asked words [ known; tag ]) "asked"
-              Expect.equal question.WhereWords [ "ONE"; "NEW" ] "that place, or somewhere else"
-
-              for words, ops in
-                  [ "We carry Tam away and sleep.", [ tag ]
-                    words, [ known ]
-                    words, [ SetTag(Location beach, "wet") ]
-                    words, [ tag; MoveParty cave ]
-                    words, [ tag; seen "Old Ferry" false ] ] do
-                  Expect.isNone (asked words ops) $"{words} {ops}"
-
-              let where one = [ odds [ "ONE", one; "NEW", 1.0 - one ]; odds [ "ONE", one; "NEW", 1.0 - one ] ]
-              Expect.equal (PartyMove.choose question true (where 0.9)) (PartyMove.GoKnown cave) "sure"
-              Expect.equal (PartyMove.choose question true (where 0.6)) PartyMove.Stay "a doubt"
-
-              Expect.equal
-                  (PartyMove.choose question true (where 0.1))
-                  PartyMove.Stay
-                  "on the way: no new place is made"
-
-              Expect.equal (PartyMove.choose question false (where 0.9)) PartyMove.Stay "somebody is still here"
-
-              Expect.equal
-                  (PartyMove.rewrite world [ known; tag ] (PartyMove.GoKnown cave) None)
-                  (Some [ known; MoveParty cave; tag ])
-                  "what came before happens here"
           }
 
           test "NEW: the new place goes where the move to here stood; the moves go" {

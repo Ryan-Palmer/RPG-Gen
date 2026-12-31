@@ -51,8 +51,7 @@ let setName =
 /// The question as the app would ask it for this item (the place id is not used by the questions).
 let question (item: Item) : PartyMove.Question =
     { Here = LocationId item.Here
-      Created = List.zip (List.truncate item.Created.Length PartyMove.placeWords) (List.truncate 3 item.Created)
-      Known = None }
+      Created = List.zip (List.truncate item.Created.Length PartyMove.placeWords) (List.truncate 3 item.Created) }
 
 /// What is wrong with an item, offline: a label that does not parse or names no created place.
 let problems (item: Item) =

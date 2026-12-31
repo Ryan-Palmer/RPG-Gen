@@ -148,7 +148,7 @@ let private caveBeside (place: LocationId) (location: Location) =
             Tags = Set.empty }
       ) ]
 
-let private playedAsked said (pages: Page list) (act: ActionKind) (words: string) toward (answers: Op list list) =
+let private playedFrom (pages: Page list) (act: ActionKind) (words: string) toward (answers: Op list list) =
     task {
         let climb: PlannedAction =
             { Actor = (Evolve.ofPages pages).Party.Head
@@ -165,7 +165,7 @@ let private playedAsked said (pages: Page list) (act: ActionKind) (words: string
                   Summary = "They climbed." }
 
         let resolver = new AskPersonTests.Scripted(answers |> List.map answer)
-        let side = new JoinStepTests.Answers(said)
+        let side = new JoinStepTests.Answers([])
         let agent name client = Llm.agent client name "" 0.0f
 
         let engine =
@@ -193,8 +193,6 @@ let private playedAsked said (pages: Page list) (act: ActionKind) (words: string
             return page, (Evolve.ofPages (pages @ [ page ])).PartyLocation = cave, resolver.Requests, side.Asked
         | other -> return failtest $"no page: {other}"
     }
-
-let private playedFrom pages = playedAsked [] pages
 
 let private playedWith (words: string) (isArcs: bool) (events: Event list) toward (answers: Op list list) =
     let made = caveBeside here world.Locations[here]
@@ -1034,21 +1032,6 @@ let tests =
                            late - early)
                           60
                           "no march"
-          }
-
-          testTask "a page told at a known place that the words name moves the party there, when the answers are sure" {
-              let pages = pagesWith (caveBeside here world.Locations[here])
-              let words = "We carry the sack to the cave and bar the way in."
-              let sure = [ "have set off or got there", "GONE"; "Choose a place only if", "ONE" ]
-
-              for said, goes in
-                  [ sure, true; List.take 1 sure, false; [], false; ("party still at", "YES") :: sure, false ] do
-                  let! (page: Page), isThere, (requests: string list), _ =
-                      playedAsked said pages (NoRoll "a walk") words false [ [ SetTag(Location cave, "barred") ] ]
-
-                  Expect.equal isThere goes $"{said}"
-                  Expect.equal requests.Length 1 "no repair"
-                  Expect.isEmpty page.Rejected "nothing refused"
           }
 
           testTask "a page that tells the event waiting here ends here, whatever the answer has" {

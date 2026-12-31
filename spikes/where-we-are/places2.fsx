@@ -1,3 +1,4 @@
+/// Runs on the commit named in the result (the move question is out since).
 /// Places-2 (docs/design/where-pages-part.md): the move question where an answer has no move, and a going in a later sentence.
 ///   dotnet fsi spikes/where-we-are/places2.fsx count <runs> <first stamp> <out.tsv>   no model: the saved pages newly asked about
 ///   dotnet fsi spikes/where-we-are/places2.fsx ask <runs> <first stamp> <out.tsv>     NEEDS THE GPU: the questions on them

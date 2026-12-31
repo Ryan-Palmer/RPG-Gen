@@ -28,13 +28,9 @@ Counted as "stayedhere". Tests in `JourneyStepTests` were seen to fail on the bu
 - Carrying somebody or something to a place, or a going in a later sentence, among the pages below: none. The four that still happen come from hand play, not from bots.
 - **The larger fault behind the last four:** 105 different pages where the answer works at another known place that the words name, and nobody moves the party. Many are right (one hero looks that way, or goes alone). On about 20 by one quick reading the whole party goes there on the page ("We follow the name we learned to the fish market").
 
-## Next, not built
-
-`PartyMove.question` asks nothing when the answer has no move at all. It could ask its two measured questions there too, when the answer works at one other known place near by that the words name, and offer that place. That covers these pages with no new verb or name in code. It needs a run with the model and marks written first.
-
 Spikes: `spikes/where-we-are/back.fsx`, `elsewhere.fsx`.
 
-## Places-2: the next step, built (31 December)
+## Places-2: two next steps, one in and one out (31 December)
 
 1. **The move question where an answer has no move** (`PartyMove.atKnown`). When the answer works at exactly one other known place near by (marks it, or brings somebody or something there) and the player's words name that place, the measured questions are asked: is any member still here, and have they gone. Then the third, with that one place or NEW. Code moves the party only when all three are sure (0.7). NEW or a doubt is the page of today. Not in a fight, for captors, for a hero who cannot walk, or after the map's button or a walk that began the page.
 2. **A going in a later sentence** (`PartyMove.unknownNamed`). The check of new places (#502) reads later sentences too, without quoted speech, when the party is named as the one that goes. One question: which known place it may be (#589) is not asked there.
@@ -56,3 +52,21 @@ Lines by a new author who saw only nine starts. Labels of the 78 saved pages by 
 | X7 | Failed turns | 0 |
 
 If X1, X2 or X7 fails, the part that did it does not come in.
+
+### Result (07:00 to 07:12, 45 fresh lines and 8 rehearsal plays; 78 saved pages asked)
+
+| # | Result |
+|---|---|
+| X1 | **0 of 27**, met |
+| X2 | **0 of 37**, met (and 0 of the 14 that the reader called unclear) |
+| X3 | **6 of 27, failed** (needed 14) |
+| X4 | **about 5 of 9, failed** (needed 7). Read by the author of the code, not by a fresh reader. Two have the party still on the way, one is at the place with the log behind, one is unclear |
+| X5 | 1 of 9, met: a line that the check did not speak on |
+| X6 | "To the pay office": 1 of 2, by the Resolver's own move. "Up to the Sluice": 2 of 2 (in one of them a lost roll kept them). "The market": one play went to the pier-house again, the other had not gone yet. "The lower docks": the same wrong place in 1 of 2 |
+| X7 | 0, met |
+
+**1 is out.** It harms nobody, but it mends 6 pages of 17,283. On 13 of the 27 the model is sure (0.88 and more) that somebody is still here, on pages where the reader has them at the other place, mostly its door, wall or edge. A lower threshold cannot mend that. What was run is in `3e52c6ce2`.
+
+**2 is in.** On fresh lines it spoke 4 times. Three made the place and went there; on the fourth a guard stopped them, and the place was made for later. It spoke on two saved lines ("the sound of the dragging object", "the center of the space"), and both were answered SAME: the page of today.
+
+**Still not read, and left:** "take him to", "so we go to" inside a sentence, "Mira joins him and we head for". The rehearsal's two lines are not mended: "the boardwalk" is no way that the reader of goings knows, and "the lower docks" had been told of on an earlier page, so #502 takes them for known though the map has no such place. That last one is a fault of its own: a place told of and on no map is asked about by nobody.
