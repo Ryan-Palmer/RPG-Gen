@@ -207,6 +207,26 @@ let tests =
               | other -> failtestf "one aside expected: %A" other
           }
 
+          test "a long question is cut when it is repeated to the DM, a short one never" {
+              let page = List.last Fixture.story.Pages
+
+              let toldOf question =
+                  let aside: Aside =
+                      { Question = question
+                        Answer = "Half a day."
+                        Events = []
+                        Requested = []
+                        Rejected = [] }
+
+                  Questions.told [ { page with Asides = Some [ aside ] } ] |> String.concat "\n"
+
+              let short = String.replicate 60 "far? "
+              Expect.stringContains (toldOf short) $"Asked: {short.Trim()} Answered" "whole, to the letter"
+              let long = toldOf (String.replicate 400 "far? ")
+              Expect.isLessThan long.Length 360 "300 characters of it"
+              Expect.stringContains long "Answered: Half a day." "and the answer"
+          }
+
           test "what an answer described comes back to the DM as it was said, not as the whole description" {
               let page = List.last Fixture.story.Pages
               let someone = Fixture.story.World.Characters.Keys |> Seq.head
