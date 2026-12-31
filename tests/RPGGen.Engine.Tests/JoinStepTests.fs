@@ -566,6 +566,43 @@ let tests =
               Expect.equal (count "placeasked" plain) 0.0 "nothing asked"
           }
 
+          testTask "a known place in other words is walked to, unless nobody can say which it is (#589)" {
+              let line = "Mira and Bram walk to the shack with the oars and shout for the owner."
+              let here = (Evolve.ofPages pages).PartyLocation
+
+              let hut =
+                  { (Evolve.ofPages pages).Locations[here] with
+                      Id = LocationId "ferry-hut"
+                      Name = "Ferry Hut"
+                      Description = "A low hut on the shingle."
+                      Exits = [] }
+
+              let way toward : Exit =
+                  { To = toward
+                    Label = "over the shingle"
+                    Tags = Set.empty }
+
+              let story = pagesWith [ LocationCreated hut; ExitAdded(here, way hut.Id); ExitAdded(hut.Id, way here) ]
+
+              let start = Evolve.ofPages story
+              let letter, place = (Sought.places start).Head
+
+              let ask word = playAfter story line talk Asked.Want.Nothing [ "Which place is", word; "SAME", "SAME" ] []
+
+              let! (known: Played) = ask letter
+              Expect.equal (count "placeknown" known) 1.0 "it is that one"
+
+              let goes = PartyMove.walkFor story start $"Mira and Bram walk to {place.Name} and shout for the owner."
+
+              Expect.equal goes (Some place.Id) "the test's place is near"
+              Expect.equal (count "walkedfirst" known, known.After.PartyLocation) (1.0, place.Id) "and they are there"
+
+              let! (unsure: Played) = ask Sought.none
+              Expect.equal (count "placeknown" unsure, count "walkedfirst" unsure) (0.0, 0.0) "nobody can say"
+              Expect.equal unsure.After.PartyLocation start.PartyLocation "the page as before"
+          }
+
+
           testTask "words that ask for something else play as before: he is asked for the deed" {
               let! (played: Played) = play "Tam, hold the lamp." talk Asked.Want.Deed [ invited, "NO" ] []
               Expect.equal (count "personasked" played) 1.0 "the deed"

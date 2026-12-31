@@ -10,6 +10,8 @@ type Sought =
     | MayBeNear of name: string
     /// Such a place cannot be here: the party stays, and the page says so.
     | NotHere of name: string
+    /// It is this place of the story, in other words: they go there as if they had said its name (#589).
+    | KnownAs of name: string * place: LocationId
 
 /// SAME: known already, by another name, or in view where they stand. NEW: it may well be near. NO: it cannot be here.
 let words = [ "SAME"; "NEW"; "NO" ]
@@ -87,6 +89,36 @@ let read (name: string) (odds: Map<string, float> option list) : Sought option =
     |> Option.filter (List.forall (fun order -> order "SAME" < 0.5))
     |> Option.map (fun orders ->
         if orders |> List.forall (fun order -> order "NO" >= 0.5) then NotHere name else MayBeNear name)
+
+/// None of the known places, or nobody can tell.
+let none = "NONE"
+
+/// The known places that the name may mean, each with a letter to answer with. None where they stand, and none at all when
+/// there are more than the letters.
+let places (world: World) : (string * Location) list =
+    let others =
+        world.Locations.Values |> Seq.filter (fun place -> place.Id <> world.PartyLocation) |> List.ofSeq
+
+    if others.Length > 20 then
+        []
+    else
+        others |> List.mapi (fun index place -> string (char (int 'A' + index)), place)
+
+/// The place that every order is sure of. A walk to the wrong place is worse than none: any doubt is None, and the page is
+/// played as it was.
+let which (name: string) (places: (string * Location) list) (odds: Map<string, float> option list) : Sought option =
+    Odds.verdict 0.8 ((places |> List.map fst) @ [ none ]) odds
+    |> Option.bind (fun word -> places |> List.tryFind (fst >> (=) word))
+    |> Option.map (fun (_, place) -> KnownAs(name, place.Id))
+
+/// The player's words with the place's own name in the stead of theirs, so that the rules for a named going read them (`PartyMove.walkFor`).
+let inItsName (world: World) (input: string) (name: string) (place: LocationId) =
+    let start = input.IndexOf(name, System.StringComparison.OrdinalIgnoreCase)
+
+    if start < 0 then
+        input
+    else
+        input.Remove(start, name.Length).Insert(start, StoryArc.bareName (World.placeName world place))
 
 /// The player is told in plain words that the place is not there, when the page's text does not name it.
 let leftOut (text: string) (sought: Sought option) : string list =
