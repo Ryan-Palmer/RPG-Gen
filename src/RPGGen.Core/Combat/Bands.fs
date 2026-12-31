@@ -227,14 +227,15 @@ let gather
     let gathered (world: World) (foe: Character) =
         let telling = toldAt pages beat foe.Id
 
-        // A monster that only the page had (`WhomBlow.lookFrom`) has the page's sentences for a look: "People run as the lizard
-        // drops from the roof" tells of one lizard.
-        let isOfPage (look: string) = look <> "" && telling.Contains((Regex.Split(look.Trim(), @"(?<=[.!?])\s+")[0]))
+        // A monster that only the page had (`WhomBlow.made`) has its name for a concept and the page's sentences for a look:
+        // "People run as the lizard drops from the roof" tells of one lizard. Its name says what it is, and is nobody's own; its
+        // stat block is a guess. The storyteller's own words for a look count, though the page has them too.
+        let isNewHere =
+            foe.Visual <> ""
+            && foe.Concept = foe.Name.ToLowerInvariant()
+            && telling.Contains((Regex.Split(foe.Visual.Trim(), @"(?<=[.!?])\s+")[0]))
 
-        let looks = [ foe.Visual; foe.Description; foe.Concept ] |> List.filter (isOfPage >> not)
-
-        // Its name says what it is, and nobody's own; its stat block is a guess.
-        let isNewHere = isOfPage foe.Visual
+        let looks = if isNewHere then [ foe.Concept ] else [ foe.Visual; foe.Description; foe.Concept ]
 
         let isSomebody = not isNewHere && Names.isNamedPerson foe.Name && not (BandWords.isName foe.Name)
 

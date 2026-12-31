@@ -42,7 +42,7 @@ for run, set in [ "20261231-091519-whom-blind", "blind"; "20261231-101615-whom-b
                     .GetResult()
 
             let now = Evolve.fold world said.Events
-            let gathered = Combat.gathering (Some StoryDifficulty.Hard) 7UL 1 pages now said.Actions
+            let gathered = Combat.gathering (Some StoryDifficulty.Hard) 7UL 1 pages true now said.Actions
             let after = Evolve.fold now gathered
 
             for event in said.Events do

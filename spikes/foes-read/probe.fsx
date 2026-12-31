@@ -30,7 +30,7 @@ let show title whom name block text =
     | None -> printfn $"{title}: NOT MADE"
     | Some(events, acts) ->
         let now = Evolve.fold start events
-        let gathered = Combat.gathering (Some StoryDifficulty.Normal) 7UL 1 pages now acts
+        let gathered = Combat.gathering (Some StoryDifficulty.Normal) 7UL 1 pages true now acts
         let after = Evolve.fold now gathered
         let told = match after.Bands with [ b ] -> World.bandMembers b |> List.map (World.characterName after) |> String.concat ", " | _ -> "-"
         printfn $"{title}\n   look: {spec.Visual}\n   band: {told}\n   {Bands.told after gathered}"

@@ -29,7 +29,7 @@ type private Whom(chosen: string) =
                 | content -> content.ReadAsStringAsync ct
 
             // The cast question, once it can offer the new creature.
-            if body.Contains "OnPeople" && body.Contains "heap-of-bones" then
+            if body.Contains "OnPeople" && body.Contains "rusty-heap-of-bones" then
                 let reply =
                     Json.serialize
                         {| id = "caster"
@@ -41,7 +41,7 @@ type private Whom(chosen: string) =
                                  finish_reason = "stop"
                                  message =
                                   {| role = "assistant"
-                                     content = """{"Answer":"OnPeople","People":["heap-of-bones"]}""" |} |} ] |}
+                                     content = """{"Answer":"OnPeople","People":["rusty-heap-of-bones"]}""" |} |} ] |}
 
                 return
                     new HttpResponseMessage(
@@ -237,7 +237,7 @@ let tests =
               Expect.equal asked 0 "not asked"
           }
 
-          testTask "a spell that was read as a blow is cast at the one who is made" {
+          testTask "a spell that was read as a blow is cast at the one who is made, whatever the words call them" {
               let spec =
                   { Samples.compass with
                       Party = [ Samples.drownedBell.Party[1]; Samples.compass.Party[1] ] }
@@ -257,14 +257,15 @@ let tests =
 
               let burn: PlannedAction =
                   { Actor = fenn
-                    Intent = "Fenn casts Burning Hands at the heap of bones"
+                    Intent = "Fenn casts Burning Hands at the skeleton"
                     Kind = Attack(CharacterId "old-tam", None) }
 
               let engine =
                   { Shared.create http Llm.defaults with
                       Notebook = false
                       Interpreter = DrawnInTests.agent "interpreter" (Json.serialize { Actions = [ burn ] })
-                      WhomNamer = DrawnInTests.agent "whomnamer" """{"Name":"the heap of bones","Pronouns":"It"}"""
+                      WhomNamer =
+                          DrawnInTests.agent "whomnamer" """{"Name":"the rusty heap of bones","Pronouns":"It"}"""
                       Resolver = DrawnInTests.agent "resolver" (Json.serialize resolution)
                       Narrator = DrawnInTests.agent "narrator" "Fire runs over the bones." }
 
@@ -279,7 +280,7 @@ let tests =
                       engine
                       PipelineTests.header
                       [ before ]
-                      "Fenn casts Burning Hands at the heap of bones."
+                      "Fenn casts Burning Hands at the skeleton."
                       ignore
                       CancellationToken.None
 
@@ -288,7 +289,7 @@ let tests =
               Expect.isTrue
                   (written.Events
                    |> List.exists (function
-                       | Damaged(who, _, Fire, _, _) -> who = CharacterId "heap-of-bones"
+                       | Damaged(who, _, Fire, _, _) -> who = CharacterId "rusty-heap-of-bones"
                        | _ -> false))
                   "it burns"
 

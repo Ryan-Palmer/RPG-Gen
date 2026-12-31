@@ -120,7 +120,8 @@ let private newOnes (change: World -> World) name block text =
 
     let made = Evolve.fold before events
 
-    let after = Evolve.fold made (Combat.gathering (Some StoryDifficulty.Normal) 7UL 1 [ page ] made acts)
+    let after =
+        Evolve.fold made (Combat.gathering (Some StoryDifficulty.Normal) 7UL 1 [ page ] true made acts)
 
     Encounter.foesAt after after.PartyLocation |> List.map _.Name
 

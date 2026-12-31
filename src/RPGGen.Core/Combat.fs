@@ -169,20 +169,20 @@ module Combat =
             attacked @ others |> List.truncate (room world)
 
     /// A band that the party's blow brings into a fight is several from now on (`Bands.gather`).
-    let gathering difficulty (storySeed: uint64) (page: int) (pages: Page list) (world: World) actions =
+    /// `isMadeNow`: this page's blow has made a monster, which the page before told of (`WhomBlow.bringNew`).
+    let gathering difficulty (storySeed: uint64) (page: int) (pages: Page list) isMadeNow (world: World) actions =
         if world.Combat.IsSome then
             []
         else
             partyAttacks storySeed page world actions
             |> startingFoes world
             |> List.map fst
-            // A monster that this page's blow has made was told of on the page before.
             |> Bands.gather
                 difficulty
                 storySeed
                 page
                 pages
-                (pages |> List.tryLast |> Option.map _.Narration |> Option.defaultValue "")
+                (if isMadeNow then pages |> List.tryLast |> Option.map _.Narration |> Option.defaultValue "" else "")
                 world
 
     /// An area spell at a band's leader reaches those who have only now come to stand there.

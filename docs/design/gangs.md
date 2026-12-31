@@ -202,6 +202,8 @@ With `real-monsters.md` section 6 merged, a blow can make a monster that only th
 
 The saved answers of the two blind runs, played through both rules (`spikes/foes-read/bands.fsx`): of 29 new monsters only the "Two Robbers" become several, and no single one does. Six more were told as several and stay one ("the four men in sacking masks", "Three came in front and one behind").
 
+On the storyteller's own foes the band rule does as before: 337 enemies of 227 saved runs, met by four heroes at Hard, give the same 37 bands with and without the mends (`spikes/foes-read/single.fsx`).
+
 **Six whole fights** (`20261231-104118-bands-read`, `spikes/foes-read/fights.fsx`; played before the last two mends, which no run with the model has seen):
 
 | Mark | Found |
@@ -217,4 +219,7 @@ The saved answers of the two blind runs, played through both rules (`spikes/foes
 - A harmful spell that the Interpreter gives with nobody as its target is not asked about: it goes off at nothing and the slot is spent. Read in the code, not seen in a run.
 - A hero who strikes one of a band that has yielded fights that one alone; the others look on (`spikes/foes-read/yielded.fsx`).
 - A page that tells of dead bandits and one living bandit gives the living one company.
+- Two wolves at Hard put three of four heroes of level 1 on the ground before they died. Bulls still bite and "hunt for food": their stat block is a wolf's.
+- Two heroes who strike at two different new monsters both strike the first; of one band, both strike the leader. By the code, and as both notes say.
+- Not tested: a robber who is met beside a band.
 - Fights already going in old saves are left alone by both rules, by the code.

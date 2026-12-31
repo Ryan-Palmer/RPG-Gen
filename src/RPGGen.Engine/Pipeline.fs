@@ -1034,7 +1034,7 @@ let private beginStage
             if fallen.IsSome then
                 []
             else
-                Combat.gathering header.Difficulty header.Seed number pages here whom.Actions
+                Combat.gathering header.Difficulty header.Seed number pages (not whom.Events.IsEmpty) here whom.Actions
 
         let comers = whom.Events @ gathered
 
