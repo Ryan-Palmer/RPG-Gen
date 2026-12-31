@@ -71,7 +71,15 @@ On the shelf nothing of the world was lost: only the record of orders and asked-
 - The first page of the next book named a prisoner whom no page had named. It calls them by their look now (`Strangers`).
 - A band was several in the next book's world, but its first page did not write so, and it was forgotten from then on. Not of this work, but the same kind of fault.
 
-**The other way round: does batch 20 open a story of this build?** Batch 20 has the old rule, so one event that it does not know closes the story. It lacks four events and an edit of the plan: `BoundSet` (batch 21), `BandGathered` (26), `TwoDice` and `ConcentrationTried` (after 26), and `HandBeat`. A story without them opens and takes a page: 132 of the 136 saved that day, and the 35 of the shelf after a turn of this build. One with them does not open: the 4 others, with somebody tied, and all 8 stories with a band. Nothing is deleted, and this build opens it again. Going back to this build, or to any later one, closes no story.
+**Why more pages than in the morning (279, not 254; 111 stories, not 97):** two trial runs of that day wrote `MenaceJudged` and `MenaceRisen` (24 pages and 1), which `v2` does not have. No event was taken out since.
+
+**The other way round: does batch 20 open a story of this build?** Mostly not, once there was a fight. Batch 20 has the old rule: a page with one event that it does not know closes the story. It lacks `BoundSet` (batch 21), `BandGathered` (26), and `TwoDice` and `ConcentrationTried` (after 26). `TwoDice` comes with every attack of two dice, so few stories with a fight will be without it. Tried:
+
+- All 8 saved stories with a band and all 4 with somebody tied stay closed.
+- The 35 of the shelf, after one quiet turn of this build, open and take a page. So do 132 others saved that day, but builds older than the newest spells wrote those.
+- An edit of the plan that it lacks (`HandBeat`, in the notebook) lets the story open and be read, but no new page is written.
+
+Nothing is deleted, and this build opens all of them again. Going back to this build, or to any later one, closes no story.
 
 ## To decide, worst for a player first
 
