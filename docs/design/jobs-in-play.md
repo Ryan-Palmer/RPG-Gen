@@ -975,7 +975,8 @@ Runs `20261231-065710-work-head-places`, `065729-work-head-work`, `065759-work-n
 |---|---|
 | A job to bring something ended | 2: once the thing stayed with a hero (mended), once it lay elsewhere (the crutch, below) |
 | A plain gift, named, told as taken, and left out by the answer | 0. All 68 pages where a thing stays beside a word for giving were read: blows, refusals, "once he has the gold", or a quest's thing |
-| A quest's or a job's thing handed over while the quest is open | 7; `TermsStep` asks about each since #602 |
+| A quest's thing handed over while the quest is open | 6; `TermsStep` asks about each since #602 |
+| The same, to a giver who has joined the party | 1; not asked, not mended |
 | The same once the quest is over | 4: two follow from the fault above, one is older than #602, and one quest had been ended a page too early |
 
 So there is no rule for gifts in general: it would mend nothing on these pages, and it would have to tell a gift from "one hand on his greatsword".
