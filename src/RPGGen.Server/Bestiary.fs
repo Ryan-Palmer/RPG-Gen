@@ -30,7 +30,7 @@ type PersonView =
         Befriended: bool
         /// alive | down | dead, as last seen
         Life: string
-        /// slain | dead | fallen | fled | here | parted
+        /// slain | dead | fallen | fled | here | waiting | parted
         Fate: string
         /// The page that sealed the fate (slain, dead, fallen, fled).
         FatePage: int option
@@ -226,6 +226,7 @@ let private personView
             (if slain then "slain" else "dead"), death |> Option.map pageOf
         | Down -> "fallen", seen |> List.tryFindBack (fell id) |> Option.map pageOf
         | Alive when withParty now id -> "here", None
+        | Alive when now.Waiting.ContainsKey id -> "waiting", None
         | Alive when wentOff id last -> "fled", Some(pageOf last)
         | Alive -> "parted", None
 
@@ -262,11 +263,25 @@ let people (portraitOf: CharacterId -> string option) (pages: Page list) : Perso
     let steps = steps pages
     let now = steps |> List.tryLast |> Option.map _.After |> Option.defaultValue Evolve.empty
 
+    let planned = (PlayersView.seen pages "" now).ArcMade
+
+    /// The pages since they are somebody to the players: for whom the plan made, from the first that names them. When none
+    /// does, all of them: a page may show somebody without the name, and `StoryView` hides whom the players do not know.
+    let known (character: Character) =
+        if planned.Contains(EntityRef.Character character.Id) then
+            steps
+            |> List.skipWhile (fun step ->
+                World.tryCharacter character.Id step.After
+                |> Option.forall (fun person -> not (PlayersView.opensPerson step.After person step.Page.Narration)))
+            |> fun named -> if named.IsEmpty then steps else named
+        else
+            steps
+
     now.Characters.Values
     |> Seq.filter (fun character -> character.Kind = NonPlayer)
     |> Seq.toList
     |> List.choose (fun character ->
-        let seen = steps |> List.filter (seenOn character.Id)
+        let seen = known character |> List.filter (seenOn character.Id)
 
         match seen with
         | [] -> None

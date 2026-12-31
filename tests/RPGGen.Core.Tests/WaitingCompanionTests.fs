@@ -1,0 +1,287 @@
+/// A companion told to wait really waits (#582, docs/design/companions-wait.md): they are not of the party while it is away.
+module RPGGen.Core.Tests.WaitingCompanionTests
+
+open Expecto
+open RPGGen.Core
+open RPGGen.Core.Tests.Fixture
+
+let private world = PropertyTests.world
+let private tam = CharacterId "old-tam"
+let private tamIn (current: World) = current.Characters[tam]
+let private joinTam classKey (current: World) = apply current [ JoinParty(tam, classKey) ]
+
+let private refusal (current: World) (op: Op) =
+    match Decide.applyOps (ctx [ 4 ]) current [ op ] with
+    | _, [], [ rejection ] -> String.concat "; " rejection.Errors
+    | _, events, rejected -> failtestf "not refused: %A %A" events rejected
+
+let private change who (update: Character -> Character) (current: World) =
+    { current with
+        Characters = current.Characters.Add(who, update current.Characters[who]) }
+
+let private foot = world.PartyLocation
+let private cave = LocationId "ledge-cave"
+let private mira = CharacterId "mira"
+let private bram = CharacterId "bram"
+
+
+/// Tam in the party, at the first level, with a cave next door.
+let private start = joinTam "fighter" world |> fst
+
+let private blank = { SequelTests.blank with Number = 1 }
+
+/// The page's beginning by its words, on the page after `pages`.
+let private said pages input (current: World) = Evolve.fold current (Escorted.waiting pages current input)
+
+let private goes place current = apply current [ MoveParty place ] |> fst
+
+let private isWith (current: World) =
+    let tam' = tamIn current
+    Expect.equal (Invariants.check current current) [] "invariants"
+    List.contains tam current.Party && tam'.Kind = PlayerCharacter
+
+[<Tests>]
+let tests =
+    testList
+        "a companion told to wait (#582)"
+        [ test "he stays when the party goes, out of the party, and is of it again when it is back" {
+              let told = said [] "Tam, wait here with the horses." start
+              Expect.isTrue (isWith told) "until they go he is with them"
+              let away = goes cave told
+              Expect.isFalse (isWith away) "he stayed"
+              Expect.equal (tamIn away).Location foot "where he was told to"
+              Expect.equal away.Party [ mira; bram ] "the others went"
+              Expect.equal (Invariants.check told away) [] "invariants"
+              let back = goes foot away
+              Expect.isTrue (isWith back) "with them again"
+              Expect.equal (tamIn back) (tamIn start) "as he was"
+              Expect.isTrue (goes cave back |> isWith) "the wait is over with that"
+          }
+
+          test "however long: a line or five later, he still stays" {
+              let told = Escorted.waiting [] start "Tam, wait here."
+
+              let page =
+                  { blank with
+                      Input = "Tam, wait here."
+                      Events = told }
+
+              let world = Evolve.fold start told
+              let later = [ page; { blank with Number = 2 }; { blank with Number = 3 } ]
+              Expect.isFalse (said later "We go up." world |> goes cave |> isWith) "he waits"
+              Expect.isTrue (said later "Tam, come along!" world |> goes cave |> isWith) "until a word fetches him"
+
+              let brief = "Tam waits here while Mira looks into the barn."
+              let told = Escorted.waiting [] start brief
+
+              let page =
+                  { blank with
+                      Input = brief
+                      Events = told }
+
+              Expect.isTrue
+                  (Evolve.fold start told |> said [ page ] "We go up." |> goes cave |> isWith)
+                  "she has looked"
+          }
+
+          test "nobody stays who cannot, or who would be all that is left, or with foes" {
+              let told = said [] "Tam, wait here." start
+
+              let asleep id =
+                  change id (fun hero ->
+                      { hero with
+                          Conditions = hero.Conditions.Add(Unconscious, None) })
+
+              Expect.isTrue (told |> asleep mira |> asleep bram |> goes cave |> isWith) "nobody else could go on"
+              Expect.isFalse (told |> asleep mira |> goes cave |> isWith) "Bram can"
+
+              let down =
+                  told
+                  |> change tam (fun tam' ->
+                      { tam' with
+                          Life = Down
+                          Hp = { tam'.Hp with Current = 0 } })
+
+              Expect.isTrue (List.contains tam (goes cave down).Party) "they carry him"
+
+              let wolf =
+                  { (tamIn world) with
+                      Id = CharacterId "wolf"
+                      Name = "Wolf"
+                      Attitude = Hostile }
+
+              let foe =
+                  { told with
+                      Characters = told.Characters.Add(wolf.Id, wolf) }
+
+              Expect.isTrue (goes cave foe |> isWith) "not alone with a foe"
+          }
+
+          test "nothing takes him from where he waits, and his place in the party is kept" {
+              let away = said [] "Tam, wait here." start |> goes cave
+
+              match Decide.applyOps (ctx [ 4 ]) away [ MoveCharacter(tam, Place "here") ] with
+              | after, [], [ _ ] -> Expect.equal after away "refused"
+              | _, events, _ -> failtestf "moved: %A" events
+
+              Expect.stringContains (refusal away (LeaveParty(tam, Friendly))) "is not with the party" "nor sent off"
+
+              let _, _, held = Mechanics.shapeMoves away [ MoveCharacter(tam, Place "here") ]
+              Expect.hasLength held 1 "the answer's move is held back"
+
+              let more =
+                  [ for number in 1..3 ->
+                        { (tamIn world) with
+                            Id = CharacterId $"guest-{number}"
+                            Name = $"Guest {number}"
+                            Location = cave } ]
+
+              let full =
+                  more
+                  |> List.fold
+                      (fun (current: World) one ->
+                          { current with
+                              Characters = current.Characters.Add(one.Id, one) })
+                      away
+
+              let joins current id = Decide.applyOps (ctx [ 4 ]) current [ JoinParty(id, "fighter") ]
+              let two, _, _ = joins full more[0].Id
+              let two, _, _ = joins two more[1].Id
+              Expect.hasLength two.Party 4 "two find room"
+              let _, events, _ = joins two more[2].Id
+              Expect.isEmpty events "the fifth place is his"
+              Expect.hasLength (goes foot two).Party 5 "and he has it back"
+          }
+
+          test "a wait is no parting, and is not asked about as one" {
+              let told = said [] "Tam, wait here." start
+              Expect.isEmpty (CompanionCheck.asked told [] [] "Old Tam stays behind.") "not asked"
+              Expect.hasLength (CompanionCheck.asked start [] [] "Old Tam stays behind.") 1 "else he is"
+          }
+
+          test "a night apart rests him, and he has the party's level when they are together again" {
+              let hurt =
+                  start
+                  |> change tam (fun tam' ->
+                      { tam' with
+                          Hp = { tam'.Hp with Current = 2 }
+                          Resources = tam'.Resources |> Map.map (fun _ pool -> { pool with Current = 0 }) })
+
+              let away = said [] "Tam, wait here." hurt |> goes cave
+              Expect.equal (tamIn (goes foot away)).Hp.Current 2 "an hour heals nothing"
+
+              let later =
+                  Evolve.fold
+                      away
+                      (TimeAdvanced(20 * 60) :: Xp.gained away (mira' away) 2700 @ Xp.gained away (bram' away) 2700)
+
+              let back = goes foot later
+              let tam' = tamIn back
+              Expect.isTrue (isWith back) "with them"
+              Expect.equal tam'.Level back.Characters[mira].Level "their level"
+              Expect.equal tam'.Hp.Current tam'.Hp.Max "whole"
+              Expect.isTrue (tam'.Resources.Values |> Seq.forall (fun pool -> pool.Current = pool.Max)) "and fresh"
+          }
+
+          test "what tells him to wait, and what only tells of him" {
+              let stays words = said [] words start |> goes cave |> isWith |> not
+
+              for words in
+                  [ "Tam, stay behind."
+                    "Tam stays behind and watches the horses while we go down."
+                    "Tam, wait here until we are back."
+                    "Tam and Bram, wait here."
+                    "Tam and the others wait here for us." ] do
+                  Expect.isTrue (stays words) words
+
+              for words in
+                  [ "Tam stays behind Mira as we creep down to the cellar."
+                    "Tam waits until the guard has passed, then we slip into the cellar."
+                    "Bram nods to Tam and waits here a moment." ] do
+                  Expect.isFalse (stays words) words
+
+              let told = said [] "Tam, wait here." start
+
+              for words in
+                  [ "Tam goes down to the cellar with us."
+                    "Mira and Tam go down to the cellar."
+                    "Everyone, let's go."
+                    "All of us head down."
+                    "Tam joins us and we go on." ] do
+                  Expect.isTrue (said [] words told |> goes cave |> isWith) words
+
+              for words in
+                  [ "We nod to Tam and go down."; "Tam stays and we all go down."; "We leave Tam and go down." ] do
+                  Expect.isFalse (said [] words told |> goes cave |> isWith) words
+          }
+
+          test "a word fetches him from next door, and only a call" {
+              let away = said [] "Tam, wait here." start |> goes cave
+              let isCalled words = Escorted.called away words |> List.isEmpty |> not
+
+              for words in [ "Tam, come up to us!"; "Come here, Tam."; "We call down to Tam to come." ] do
+                  Expect.isTrue (isCalled words) words
+
+              for words in
+                  [ "We wait for Tam to come."
+                    "Tam does not come."
+                    "Will Tam come?"
+                    "Mira thinks of Tam."
+                    "Come on, Tam needs us!"
+                    "Come on, Tam is waiting."
+                    "Come, Tam needs us!"
+                    "Follow the path to Tam."
+                    "We go back to Tam." ] do
+                  Expect.isFalse (isCalled words) words
+
+              let back = Evolve.fold away (Road.calledBack [] away "Tam, come up to us!")
+              Expect.isTrue (isWith back) "with them"
+              Expect.equal (tamIn back).Location cave "where they are"
+          }
+
+          test "what is handed to or from him as they part is, and his armour is counted when he is back" {
+              let shield = start.Items.Values |> Seq.find (fun item -> item.Name = "Shield")
+              let told = said [] "Tam, wait here." start
+
+              let after, _ = apply told [ MoveParty cave; TransferItem(shield.Id, Destination "old-tam") ]
+
+              Expect.equal after.Items[shield.Id].Holder (HeldBy tam) "handed over before they went"
+
+              let armoured =
+                  told
+                  |> change tam (fun tam' ->
+                      { tam' with
+                          ArmorClass = tam'.ArmorClass + 2 })
+                  |> goes cave
+                  |> goes foot
+
+              Expect.equal (Invariants.check armoured armoured) [] "his armour is what he wears"
+          }
+
+          test "an animal waits as well" {
+              let mule =
+                  { (tamIn world) with
+                      StatBlock = Some "mule"
+                      Class = None }
+
+              let world =
+                  { world with
+                      Characters = world.Characters.Add(tam, mule) }
+
+              let start = joinTam "" world |> fst
+              let away = said [] "Tam waits here." start |> goes cave
+              Expect.isFalse (isWith away) "it stays"
+              Expect.isTrue (goes foot away |> isWith) "and comes along again"
+          }
+
+          test "the next book finds him where he waits" {
+              let _, joining = joinTam "fighter" world
+              let joined = Evolve.fold world joining
+              let waits = WaitSet(tam, Some foot)
+              let _, moved = apply (Evolve.fold joined [ waits ]) [ MoveParty cave ]
+              let pages = SequelTests.closedBook (joining @ waits :: moved) "" []
+              let sequel = (Expect.wantOk (Sequel.ofBook "Mill Ford" pages) "a sequel").World
+              Expect.equal (sequel.Waiting.TryFind tam) (Some foot) "he waits on"
+              Expect.isFalse (isWith sequel) "and is not with them"
+              Expect.isTrue (goes foot sequel |> isWith) "until they are back"
+          } ]
