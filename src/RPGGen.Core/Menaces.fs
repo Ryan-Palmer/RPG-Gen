@@ -15,7 +15,7 @@ let onlyCasters (world: World) =
 
 /// What a foe weighs against a party: its XP, and more for the few that beat pairs of heroes oftener than foes of their XP do.
 /// A party should lose at most one fight in five at Normal, one in ten on Gentle and one in three at Hard (coordinator, 31 Dec;
-/// measured with weapons and spells: docs/design/real-dangers.md section 17).
+/// measured with weapons and spells: docs/design/real-dangers.md section 18).
 let weight (statBlock: string option) =
     let block = statBlock |> Option.bind Srd.tryStatBlock |> Option.defaultValue Srd.commoner
 

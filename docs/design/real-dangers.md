@@ -83,7 +83,7 @@ Points 1 to 3 are one fault. **A better block alone would bring no more fights**
 
 ## 5. How strong may a danger be
 
-**The shares of this section are wrong (31 December): the heroes struck with bare fists. Section 17 has the right ones.**
+**The shares of this section are wrong (31 December): the heroes struck with bare fists. Section 18 has the right ones.**
 
 60 fights for each cell at Normal, by the rules alone: weapons only, no spells, healing or flight, so too dark, most of all for the cleric and the wizard. Share lost against **one** foe:
 
@@ -155,7 +155,7 @@ The coordinator said yes to slice 1 as written, to slice 3 without a weight that
 | Who is asked about | the owner of the front of the act in play, and the plan's creatures; at most three after a page (`Menaces.unjudged`) |
 | The questions | what is it (creature, fighter, magic, one who does not fight, nothing with a body); does it attack of itself. Letters, both orders. A creature then gets #406's two questions. From 0.2 of the odds for "does not fight" on, no block (`MenaceStep`) |
 | No answer from the model | nothing is written down, and the next page asks again |
-| The strength | the first block of its list that weighs no more than the Low budget; half of it for a hero alone (`Menaces.limit`, section 17) |
+| The strength | the first block of its list that weighs no more than the Low budget; half of it for a hero alone (`Menaces.limit`, section 18) |
 | Where it gets it | whoever makes them: the plan, or a page (`Decide.newNpc`). One made before, or before a new level, is fitted if unhurt (`CastMade.fitted`) |
 
 **One change to the plan: when it turns.** Section 6 said: when the event that needs it opens. Then nobody Hostile may come in with an event, and no event is told on top of a danger, so the turning point itself would not be told. Now it turns once *every* event that needs it is over, one of them told (`Menaces.rising`). So it is always on a page first. In 532 saved stories 178 of the 366 owners of a first act are needed by that act alone; 80 are needed later too and wait; 108 are needed by no event and never turn by code.
@@ -202,7 +202,7 @@ The eight long stories: `evals/scenarios/danger-long` (Bell and Compass, 40 page
 
 ## 12. The strength, measured
 
-**These shares are wrong too: `strength.fsx` ordered `Attack(foe, None)`, a bare fist. The script is gone; section 17 has the right ones.**
+**These shares are wrong too: `strength.fsx` ordered `Attack(foe, None)`, a bare fist. The script is gone; section 18 has the right ones.**
 
 `spikes/dangers-real/strength.fsx`, 60 fights a cell, no model. **The first mark was missed.** With the block that code picked, pairs of fighters lost more than half to a giant spider (55 to 86%), a giant octopus (31 to 71%), a dryad (33 to 81%) and, at level 1, a venomous snake (26 to 60%); four heroes of level 1 lost 41, 43 and 35% to the first three. Their XP hides that a held, charmed or poisoned hero does not strike back. They now weigh two and three times their XP, as the specter does.
 
@@ -246,7 +246,30 @@ Run `20261231-113549-danger-told-new`. Two of the seven attack by the answers (t
 
 **Played on**, set before the run: `evals/scenarios/danger-after`, from the page on which the Sludge turned, ten pages, three seeds. Marks: it is warned of before it strikes in 3 of 3; it is fought, driven off or left behind by the heroes in 3 of 3; no hero dead in more than 1.
 
-## 16. An outside read (31 December)
+## 15. A cleric and a wizard with their spells
+
+Run `20261231-141948-danger-casters`: Ysolde and Fenn, level 1, against one foe of the whole Low budget (100 XP, twice what code now gives them), Normal, three seeds of each fight. **Five of six won**, three of them on the first page. The sixth killed Fenn and felled them both: the tough went first and felled Fenn before he cast. By weapons alone the same foe beats them in 96 fights of 100.
+
+So half the budget is weak for them while they have their spells, and right when the spells are spent. Six fights are few. Their half was taken away after this (section 18).
+
+## 16. Played on from where one turned: the storyteller was not told
+
+Run `20261231-153427-danger-after`, ten pages from the Black Sludge's turn, three seeds. **Warned of before it strikes: 0 of 3** (mark 3 of 3). It stood Hostile at the cave's mouth for two or three pages while the heroes looked at its slime, and no page showed it. Then they left. Nothing told the storyteller that it had turned. In seed 2 a second danger, the Hollowed Shards, turned on page 46, was shown on 47 and was about to strike on 48, as it should be. Nobody fell.
+
+**The mend** (`Dangers.turned`, a line in the page's note, `NotebookPrompts.dangerLines`): while one that has turned is with the party and no page has shown it, the next page is told to show it, close and threatening, with no blow. The rest is the old rule: a warning, the party's answer, then the strike.
+
+**The marks, before the run:** the same story, three seeds, ten pages.
+
+| | Mark |
+|---|---|
+| The Sludge is shown threatening on the first page after it turned | 3 of 3 |
+| No blow by a danger before a page has shown it | 0 |
+| It is fought, driven off, talked down or fled from | 3 of 3 |
+| The party falls | no more than 1 of 3 |
+
+**All four hold** (run `20261231-155300-danger-after-2`): shown on the first page after it turned in 3 of 3, about to strike on the next, then fought and beaten in 3 of 3. One hero went down in one fight, nobody died.
+
+## 17. An outside read (31 December)
 
 No model. Each fault has a test that failed before its mend (`MenaceTests`, `MenaceStepTests`), but for the weights, which were measured. Worst first:
 
@@ -256,14 +279,14 @@ No model. Each fault has a test that failed before its mend (`MenaceTests`, `Men
 4. **Two dangers of one event turned together**, each as heavy as the whole Low budget. They turn one after the other, and not beside a stray foe when all would be too many.
 5. **One who was won over by words on the very page of the event turned after it** (`Menaces.turning`).
 6. **One who waits for the party with a job turned meanwhile**, and the job had no end. Not before the job is over.
-7. (A weight for three foes, set from the wrong numbers of section 12; taken back in section 17.)
+7. (A weight for three foes, set from the wrong numbers of section 12; taken back in section 18.)
 8. **One whom nobody had made was made in a safe place**; and **a companion who is the plan's danger still had people on the road**. Neither now.
 
 **What held.** Whole turns (`MenaceStepTests`): told, turned, warned, the player's page, and only then the fight; no fight when no page warned, when it was answered, or when the party walked away. Old stories: the step was put after the middle and the last page of saved stories with canned answers (every danger a fighter who attacks): 45 turned in 659 states, 13 of them beside the party, 7 of those in a safe place, where only one who was there before can strike. A turning point's XP is in the log, so by reading it goes with a torn page and is paid once; a test has the page and the step after it, none has the tear.
 
 **Left.** The night attack (slice 4) is not in this branch and was not read. A page may bring the danger in under another name as nobody's enemy, and then a second one is made. Won words on the page of the event count whatever they were about.
 
-## 17. The chance to win (31 December)
+## 18. The chance to win (31 December)
 
 **The rule** (coordinator): at full hit points a party loses at most 1 fight in 5 at Normal, 1 in 10 on Gentle and 1 in 3 at Hard. The Low budget is only the upper bound.
 

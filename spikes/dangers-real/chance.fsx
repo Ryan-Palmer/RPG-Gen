@@ -1,5 +1,5 @@
 // Offline, no model: how often a party loses to one foe, by the rules alone, with the sheets that `Creation` makes and the weapons,
-// cantrips, spells and healing that those sheets have (docs/design/real-dangers.md section 17). No class feature that must be
+// cantrips, spells and healing that those sheets have (docs/design/real-dangers.md section 18). No class feature that must be
 // asked for (Rage, Second Wind, Channel Divinity), no flight and no second plan, so a player does better.
 // `strength.fsx` gave its heroes `Attack(foe, None)`, which is a bare fist: its numbers are not to be used.
 // Usage: dotnet fsi spikes/dangers-real/chance.fsx <seeds> <out.tsv> <levels> <blocks> <parties: classes by +, or solos, pairs or fours>

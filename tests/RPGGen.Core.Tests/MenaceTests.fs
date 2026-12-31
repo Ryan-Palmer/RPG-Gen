@@ -367,22 +367,34 @@ let tests =
               let ready = Evolve.fold planned [ judged ]
               let made = CastMade.made 3UL ready [ oriel ]
 
-              let question later =
-                  Dangers.question
-                      [ { NotebookTests.blank with
-                            Events = setupEvents }
-                        { page with
-                            Events =
-                                [ ArcDrafted arc; ActDetailed(1, [], []); judged ]
-                                @ made
-                                @ StoryArc.bind (Evolve.fold ready made) 1 made
-                                @ later } ]
+              let pagesWith later =
+                  [ { NotebookTests.blank with
+                        Events = setupEvents }
+                    { page with
+                        Events =
+                            [ ArcDrafted arc; ActDetailed(1, [], []); judged ]
+                            @ made
+                            @ StoryArc.bind (Evolve.fold ready made) 1 made
+                            @ later } ]
+
+              let question = pagesWith >> Dangers.question
 
               let id = (orielIn risen).Id
 
               match question [ told; MenaceRisen(oriel.Key, 4); AttitudeChanged(id, Hostile) ] with
               | Some(Dangers.Threatens foe) -> Expect.equal foe.Id id "Oriel"
               | other -> failtest $"{other}"
+
+              let turned later =
+                  let pages = pagesWith later
+                  Dangers.turned pages (Evolve.ofPages pages) |> Option.map _.Id
+
+              Expect.equal
+                  (turned [ told; MenaceRisen(oriel.Key, 4); AttitudeChanged(id, Hostile) ])
+                  (Some id)
+                  "the next page is to show it"
+
+              Expect.isNone (turned [ told; AttitudeChanged(id, Hostile) ]) "not one who only bears them ill will"
 
               // One of the story's own people whom a page made an enemy before their part was told is still no danger.
               Expect.isNone (question [ AttitudeChanged(id, Hostile) ]) "their part is written"
