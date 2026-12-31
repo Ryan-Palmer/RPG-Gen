@@ -122,7 +122,7 @@ let casesOf (run: string) (story: string) (pages: Page list) =
 /// A run that plays a saved story on copies its first pages: those were written by an older build and are left out. Read as text,
 /// so that runs this build cannot read count too.
 let older =
-    Directory.GetDirectories runs
+    (Directory.GetDirectories runs |> Array.filter (fun run -> not (run.Contains "sheet-2-")))
     |> Array.filter (fun folder -> string (Path.GetFileName folder) < since)
     |> Array.collect (fun folder -> Directory.GetFiles(folder, "*.jsonl"))
     |> Array.Parallel.collect (fun file ->
@@ -134,7 +134,7 @@ let older =
 let isFresh (told: string) = not (older.Contains told)
 
 let stories =
-    Directory.GetDirectories runs
+    (Directory.GetDirectories runs |> Array.filter (fun run -> not (run.Contains "sheet-2-")))
     |> Array.map (fun folder -> string (Path.GetFileName folder), Path.Combine(folder, "pages.jsonl"))
     |> Array.filter (fun (run, file) -> run >= since && File.Exists file)
     |> Array.Parallel.collect (fun (run, file) ->
