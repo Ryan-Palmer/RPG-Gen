@@ -192,6 +192,7 @@ let substantive (event: Event) =
     | NightsWritten _
     | NightReady _
     | NightTold _
+    | CampRaided _
     | BeatDue _
     | WayFound _
     | BeatGiven _

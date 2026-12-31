@@ -383,3 +383,15 @@ Of a pile without a price only the number and the price for it are asked here; t
 - **What it does not show.** The author of the code wrote the lines, one to three for each shape, and they were played once with the wrong answer supplied. Many are easy. A true rate of 10% wrong turns would still give none in 12 more than one time in
   four. One side of the coin was tried with the seller charged only. The other hero as a buyer from a charged hero with both sides (f-06) is one line. How often the Resolver writes these shapes is section 20's count, not this one.
 - A fresh reader read the 24 lines after the run: no label is wrong, and the count stands. h-11 and h-12 are true sales of a whole pile, so for them "none turned" means "not split".
+
+## 22. A present beside a sale, from another hero (31 December, evening 7)
+
+A hero sold a companion a dagger for 2 gold, and in the same line another hero gave that companion two javelins. The seller paid the 2 gold, and nobody was asked. Two causes:
+
+- `askedWider` knew goods from one member only. What another member hands over is now left out of the count, as section 17 left out what the party passes among themselves.
+- **A starting kit names its pile in the plural.** The last of "Daggers" is "the dagger" in the player's words, and that did not name it, so no such sale was ever asked about, at a shop neither. A sale now reads the name in the singular too.
+
+The saved page is asked about today, and a yes gives the seller 2 gold and costs the buyer 2. Over 13,875 saved turns (159 of them played by hand), it is the only one where a sale question or a sale's price by code differs from before (`asked`, `askedWider`, `unpaid`, `Pay`, `capped`, `TypedDeal`). No model run: Gemma's answer to this very line is not known.
+
+**Why it is asked and not settled by code.** A thing and coin that go the same way are a sale written backwards, or a present with coin: "Mira hands Bram the handaxe and 2 gold". Both give the very same ops, and only the words tell them apart.
+**Left:** the same line with only one side of the coin written stands as it is, for code cannot tell whose thing the coin is for.

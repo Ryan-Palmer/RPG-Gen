@@ -289,7 +289,10 @@ let private fromTheDm
                         match! backend.Ask schema (prompt latest question) ctx.RequestAborted with
                         | Error error -> return! problem 502 (Failures.ofError "no answer" error) next ctx
                         | Ok answer ->
-                            let aside = settle latest.World question answer |> onTheMap latest.Pages
+                            let aside =
+                                settle latest.World question answer
+                                |> AlreadyThere.corrected latest.Pages latest.World
+                                |> onTheMap latest.Pages
 
                             match Store.appendAside stories id page aside with
                             | Ok() ->

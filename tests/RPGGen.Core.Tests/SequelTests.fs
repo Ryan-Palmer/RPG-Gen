@@ -1823,7 +1823,7 @@ let tests =
               let carried = sequel.World.Characters[netta.Id]
               Expect.contains sequel.World.Party netta.Id "in the party"
               Expect.equal (carried.Joined, carried.Brought) (joined.Joined, joined.Brought) "as a companion"
-              Expect.equal carried.Concept PlayersView.joined "no page told what they are (no-thoughts.md)"
+              Expect.equal carried.Concept "a ranger" "their plain work, which no page needs to tell (#582)"
               Expect.isEmpty (Companions.leaveProblems sequel.World carried) "free to leave"
               Expect.equal (Evolve.fold Evolve.empty sequel.Setup) sequel.World "fold is state"
               Expect.isEmpty (Invariants.check Evolve.empty sequel.World) "invariants"

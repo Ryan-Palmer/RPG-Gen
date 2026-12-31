@@ -245,3 +245,77 @@ let looseTalk =
 
         Expect.equal (holder "I will keep that dagger until noon." "old-tam") (HeldBy(CharacterId "old-tam")) "named"
     }
+
+[<Tests>]
+let longerName =
+    test "a ware by a longer name at too dear a sum is the shop's own, once the price is put right" {
+        let mira, tam = CharacterId "mira", CharacterId "old-tam"
+
+        let world =
+            Evolve.fold
+                world
+                [ GoldChanged(mira, 60)
+                  ShopSet(
+                      tam,
+                      { Stock = Map [ "dagger", 6; "torch", 1 ]
+                        Goods = []
+                        Till = 100
+                        Mood = Plain
+                        Haggled = None }
+                  ) ]
+
+        let mechanics: Mechanics.Outcome =
+            { World = world
+              Rolls = []
+              Events = []
+              Attacked = Set.empty
+              Rested = false
+              Played = [] }
+
+        let bought (narration: string) name sum =
+            let answer =
+                { ResolveTests.resolution with
+                    Ops =
+                        [ ChangeGold(mira, -sum)
+                          CreateItem
+                              { Name = name
+                                Description = "A well-balanced blade."
+                                Category = ItemCategory.Weapon
+                                SrdKey = Some "dagger"
+                                Worth = Some sum
+                                Destination = Destination "mira"
+                                Quantity = 1 } ] }
+
+            let page = { blank 1 with Narration = narration }
+
+            let attempt =
+                Resolve.attempt
+                    (ResolveTests.context ())
+                    world
+                    mechanics
+                    [ page ]
+                    []
+                    "Mira buys one of the daggers."
+                    answer
+
+            let shop = attempt.World.Shops[tam]
+
+            let names =
+                attempt.World.Items.Values
+                |> Seq.filter (fun item -> item.Holder = HeldBy mira && not (world.Items.ContainsKey item.Id))
+                |> Seq.map _.Name
+                |> List.ofSeq
+
+            shop.Stock.TryFind "dagger",
+            shop.Till,
+            names,
+            attempt.World.Characters[mira].Purse - world.Characters[mira].Purse
+
+        for name, sum in [ "Dagger", 2; "Steel Dagger", 2; "Steel Dagger", 5 ] do
+            Expect.equal (bought "" name sum) (Some 5, 102, [ "Dagger" ], -2) $"{name} for {sum}"
+
+        Expect.equal
+            (bought "\"Forty gold for the ornate one,\" says the smith." "Ornate Dagger" 40)
+            (Some 6, 100, [ "Ornate Dagger" ], -40)
+            "one that he offered at its own price is another thing"
+    }

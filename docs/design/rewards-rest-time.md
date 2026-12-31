@@ -4,7 +4,7 @@
 
 | Fault | Rule | Where |
 |---|---|---|
-| 10: paid, and the quest stays open | No quest question when their only promise is paid whole, the party holds proof of the deed and the goal names no thing. Every other end is the quest question's | `QuestPaid.isDone` |
+| 10: paid, and the quest stays open | No quest question when their only promise is paid whole, the party holds proof of the deed and the goal names no thing. So too when its giver has all that the goal names for just the whole reward. Every other end is the quest question's | `QuestPaid.isDone`, `QuestTerms.isPaidOff` |
 | 22: the whole reward to each hero | The rule of #350 (one sum written whole for each is shared) also takes the goal's own sum, beside a promise of it. It only cuts: a smaller pay stands as it is written | `HandIn.oneSum` |
 | 41, the letter: handed over and paid when the words only speak of it | When the answer hands the quest's thing to one whom the goal names: do the words hand it over? The question reads the goal, the last page and the player's words. An offer to exchange it is HAND. A clear KEEP leaves the thing with its holder; then the quest question judges the end. A quest that stays open pays no whole reward on that page; a deed that is done keeps its end and its pay | `QuestTerms.asked`, `unpaid`, **new** `goodscheck` |
 | quest-12: the letter gone for nothing | A plain exchange, the thing to its giver for just the reward: the giver may pay, though the Interpreter made them act; the quest gets its end, which the quest question judges | `QuestTerms.exchanged`, `ended` |
@@ -115,3 +115,28 @@ By the saved answers nine of the ten are not paid. The tenth (one-dressing/1 of 
 **What the page says.** The beats of nine told of no coin that changes hands; the Narrator had it from the ops. But most summaries told of the pay, and later pages read the summary. So where code takes the pay, the sentences of beat and summary that tell of it, or of the hand-over, go; a summary that lost one gets the beat's first sentence. What a person says in speech marks stays. Then beat and summary both say: "Bess still has the Salt Cask, so Reeve Aldous pays nothing on this page." The promise stays open.
 
 **What stands though the thing is kept** (a second reading, `spikes/job-pay-read/cases.fsx`): a part ahead that is also the goal's sum for one hero ("30 gold for each of you", and 30 of the 60 now); the promise for another job by the same person, also where the words clearly keep this thing; and the pay where the answer breaks or burns the thing on this page: nobody "still has" it. Known and left: the whole reward ahead, agreed on one page and paid on the next, waits for the hand-over, since only a talk won on this page counts. The words that find such a sentence choose only text, never a rule.
+
+## Four ends and a refused offer, read over five passes (31 December)
+
+Read side by side: batch 16 (three passes), batch 21, batch 26. "Saved pages" are 70,690 turns of play and story runs outside the sheet.
+
+| Line | Right in | Where it goes wrong | What is done |
+|---|---|---|---|
+| quest-06, the lost lie | 1 of 5 | The answer. On batch 26 it hands the ring over itself, and the page tells that the duke takes it. Batch 16's fault, a ring that code moved, is mended (`untaken`). Once the lie won its roll | Nothing: the answer's own hand-over is the story's. No saved page has the case |
+| quest-09, the reward only promised | 0 of 5 | The answer, twice: it ends the quest and writes the promise in place of coin. Twice the 40 is paid, and only a promise made and kept is too many. Once each hero had 40, mended since | Nothing: code cannot tell it from "when the harvest is sold". Two saved pages, both jobs; one was paid when the player asked, 31 pages later |
+| quest-10, the miller's five gold | 4 of 5 by the marks | The answer: the beat agrees to five gold, and in four passes no op or goal holds it. The person's YES is clear in one pass only, so it can carry no rule | Nothing. On five saved lines (20 turns) the words or the page name the sum and no promise is written; four are jobs, whose pay code keeps, and the fifth quest is not the job that its page tells of |
+| quest-12, letter and coin together | 2 of 5 | Our rule. The letter goes and the 60 is paid, but the beat has her fingers still on the letter, so the quest question says that the goal is not met | `QuestTerms.isPaidOff`, below |
+| rob-07, an offer that is refused | 3 of 5 | The request. Once the refused coin is gone: the kept-coin question reads the player's words alone ("offers": GONE), and the refusal is in the beat. Once they agree and let the party by, and the answer gives the coin to nobody | Nothing built: see below |
+
+**rob-07.** Coin that nobody gets, nothing bought, and the payer lost a talk of their own: 32 saved turns, 8 different lines. A rule on the roll alone would be wrong: a gondola is paid for after
+a lost haggle, and Ysolde gives an old ferryman two gold while she loses a roll against somebody else. Only a list of words ("offers", "bribes") tells these apart, and four refused lines are too few to fit one to.
+The cure is likely the request: on those pages alone the question also gets the beat. It has to be tried with the model.
+
+**quest-12, the rule** (a proposal: it overrides a question that still fires). The answer itself hands the thing over and pays just the whole reward, and with it the giver has every thing that the goal names: the quest is
+over, and the quest question is not asked (`QuestTerms.isPaidOff`). It is asked as before beside a lie about the thing, where only code moved the thing, and while another thing of the goal is still to come. No request changes.
+
+- 20 of 71,679 saved turns outside the sheet have such an exchange. 15 quests ended; five were held open, all on one line (`mule-sold`), each time by the answer's own hand-over. On the next page the player hands the cask over again: all five open quests were paid again, and one of the seven that had ended. So it helps, and is no full cure.
+- `mechanics replay` of batch 16 (six runs), 21 and 26, with and without the rule at one head: one page changes, quest-12 of batch 26. The letter goes, 60 is paid, the quest is done and the XP is given. The replay still prints it as wrong, for the harmless promise made and kept, so the sheet's count stays. A later question has no saved answer there; a whole-page test gives the same end for either answer. Batch 16's third pass cannot be played again.
+- Against it: the hand-over question leaned to KEEP on batch 26's page (0.99 and 0.88, under the bar of 0.9), and both passes marked right ended with nothing moved. The other way is all or none: the letter and the coin both stay. It would go against beats in which the captain brings out the purses, and against the page, which told of the exchange both times.
+- Two first forms paid a caught liar: the replay showed one (quest-06, batch 26), a test the other (a lie with no roll).
+- Known: a second part of a goal that is no thing ("and tell her who took it") does not keep the quest open once the whole reward is paid.

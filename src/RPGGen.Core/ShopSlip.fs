@@ -135,6 +135,24 @@ let dropShown (world: World) (input: string) (ops: Op list) =
             || shelf |> List.forall (fun (_, good, _) -> Names.nameKey good.Item.Name <> Names.nameKey spec.Name)
         | _ -> true)
 
+/// The one thing held that a made thing is under a hero's name for it: "Fenn's Lantern" is the hooded lantern on the stall.
+let private renamed (world: World) (spec: NewItem) (held: Item list) =
+    let name = TypedDeal.words world spec.Name
+
+    let isOwned =
+        world.Party
+        |> List.exists (fun who ->
+            (Text.straighten spec.Name)
+                .StartsWith(
+                    $"{(world.Characters[who].Name.Split ' ')[0]}'s ",
+                    System.StringComparison.OrdinalIgnoreCase
+                ))
+
+    match held |> List.filter (fun item -> Set.isSubset name (TypedDeal.words world item.Name)) with
+    | [ item ] when isOwned && not name.IsEmpty && (Srd.listed spec.Name).IsNone && item.Quantity = max 1 spec.Quantity ->
+        Some item
+    | _ -> None
+
 /// A thing that the answer makes for a hero who pays, and that the one person whom the telling names holds: it is theirs that goes over,
 /// once. Not when the answer moves a thing of that name already, a shop here has it in stock, or somebody else gets the coin.
 let theirOwn (world: World) (told: string) (ops: Op list) =
@@ -181,6 +199,7 @@ let theirOwn (world: World) (told: string) (ops: Op list) =
                         held
                         |> List.tryFind (fun item ->
                             Names.nameKey item.Name = Names.nameKey spec.Name && item.Quantity = max 1 spec.Quantity)
+                        |> Option.orElseWith (fun () -> renamed world spec held)
                     with
                     | Some item ->
                         TransferItem(item.Id, spec.Destination), held |> List.filter (fun one -> one.Id <> item.Id)

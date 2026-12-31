@@ -35,7 +35,11 @@ let tests =
 
           test "who joined is still who they were, with a class for the rules (#494)" {
               let untold = (viewOf joined).Party |> List.last
-              Expect.equal untold.Concept "" "not their class, nor what no page has told"
+
+              Expect.equal
+                  untold.Concept
+                  "a ferrywoman"
+                  "her plain work (#582): not her class, nor what no page has told"
 
               let told =
                   joined

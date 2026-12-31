@@ -17,7 +17,7 @@ let private far =
                 Terrain = Terrain.Open } ] }
 
 let private walk current input rested ops time =
-    TimeTold.pageTime current input rested ops time
+    TimeTold.pageTime current input rested (if rested then Some ShortRest else None) ops time
     |> List.sumBy (function
         | TimeAdvanced count -> count
         | _ -> 0)
@@ -156,4 +156,103 @@ let tests =
                   (walk far "We go there and rest" true go (Minutes 15))
                   (walk far "" true [] (Minutes 15))
                   "a rest"
+          } ]
+
+let private at hour minute =
+    { world with
+        Clock = GameTime(1440 + hour * 60 + minute) }
+
+let private minutesOf events =
+    events
+    |> List.sumBy (function
+        | TimeAdvanced count -> count
+        | _ -> 0)
+
+[<Tests>]
+let saidTests =
+    testList
+        "an act lasts until the hour that the words say (docs/design/said-hours.md)"
+        [ test "the hour of the day" {
+              for now, input, expected in
+                  [ at 6 15, "We wait until dark and keep watch on the chapel.", 13 * 60 + 45
+                    at 22 0, "Bram sits up by the fire till dawn", 8 * 60
+                    at 21 0, "we talk all night", 9 * 60
+                    at 13 30, "We wait for the evening.", 3 * 60 + 30
+                    at 19 0, "We hide in the loft until the sun is up.", 11 * 60
+                    at 23 0, "We watch the door until midnight, then go in.", 60 ] do
+                  Expect.equal (walk now input false [] (Hours 1)) expected input
+          }
+
+          test "a longer answer stands" {
+              Expect.equal (walk (at 18 0) "We wait until dark, then dig." false [] (Hours 5)) (5 * 60) "five hours"
+          }
+
+          test "words that are no long act by the answer change nothing" {
+              for input in
+                  [ "We ask him to wait until dark."
+                    "If he is not back we wait until dawn"
+                    "The guard stands there all night." ] do
+                  Expect.equal (walk (at 18 0) input false [] (Minutes 5)) 5 input
+          }
+
+          test "nor do words of another day, another thing, or somebody's speech, or an hour that it is already" {
+              for now, input in
+                  [ at 9 0, "We wait until tomorrow evening"
+                    at 9 0, "We look around until the night watchman comes"
+                    at 9 0, "\"We wait until dark,\" says Bram, and we dig."
+                    at 22 0, "We wait until dark"
+                    at 9 0, "We search until the morning is over"
+                    at 9 0, "We talk all night" ] do
+                  Expect.equal (walk now input false [] (Hours 1)) 60 input
+          }
+
+          test "a rest is as long as the words say" {
+              let rest now input kind = TimeTold.pageTime now input true (Some kind) [] (Minutes 5) |> minutesOf
+
+              // The first hour has passed already.
+              Expect.equal (rest (at 9 0) "We sleep for four hours and walk on in the dark." ShortRest) 180 "four hours"
+
+              Expect.equal
+                  (rest (at 15 0) "We camp and sleep until morning" ShortRest)
+                  0
+                  "no night passes for an hour's healing"
+
+              Expect.equal (rest (at 9 0) "We rest. The ferry leaves in four hours." ShortRest) 0 "not the rest"
+              Expect.equal (rest (at 9 0) "We rest for an hour" ShortRest) 0 "an hour is what it has"
+              Expect.equal (rest (at 3 0) "We sleep until morning" LongRest) 0 "a night has its own time"
+          }
+
+          test "a journey is long by itself, so the words are not believed" {
+              let input = "We go to the cave. Bram means to dig until dark."
+
+              Expect.equal
+                  (walk
+                      { far with
+                          Clock = GameTime(1440 + 9 * 60) }
+                      input
+                      false
+                      [ MoveParty cave ]
+                      (Hours 2))
+                  120
+                  "a walk"
+
+              Expect.equal (walk (at 9 0) input false [] (Travel(6, Pace.Normal, Terrain.Open))) 120 "a journey"
+          }
+
+          test "a night that was refused keeps its time" {
+              Expect.equal
+                  (TimeTold.pageTime (at 14 0) "We sleep until morning" false (Some LongRest) [] (Hours 8) |> minutesOf)
+                  480
+                  "refused"
+          }
+
+          test "what ends in that time is over" {
+              let hour = GameTime(1440 + 10 * 60)
+
+              let charmed = Evolve.fold (at 9 0) [ ConditionAdded(world.Party.Head, Charmed, Some hour) ]
+
+              let after =
+                  TimeTold.pageTime charmed "We wait until dark" false None [] (Hours 1) |> Evolve.fold charmed
+
+              Expect.isFalse (after.Characters[world.Party.Head].Conditions.ContainsKey Charmed) "over"
           } ]

@@ -183,6 +183,14 @@ let private stretches =
 
 let stretchWords = List.map fst stretches
 
+/// Do a job's words say that its place is far: "two days' ride from here", "ten miles off"? Not "a mile longer".
+let tellsFar (words: string) =
+    System.Text.RegularExpressions.Regex.IsMatch(
+        words,
+        @"\b(?:miles|leagues|hours|days|day|hour|mile|league|week)(?:['’]s?)? (?:of )?(?:away|off|on foot|walk|march|ride|journey|from|out|down|up)\b",
+        System.Text.RegularExpressions.RegexOptions.IgnoreCase
+    )
+
 /// The answer with the most odds over all the orders; a few steps if there are none.
 let stretch (odds: Map<string, float> option list) =
     match Odds.sharesInEveryOrder stretchWords odds with

@@ -12,7 +12,8 @@ open RPGGen.Core
 open RPGGen.Engine.Shared
 
 /// The no-magic question (#129, docs/design/no-magic-question.md): each action Mundane.asked about, in both orders,
-/// with the player's words for a single action and otherwise the action's intent (as the roll check), and the world's
+/// with the player's words for a single action and otherwise the action's intent (as the roll check; a no is then asked
+/// again of the player's words, docs/design/only-magic.md), and the world's
 /// Magic line. `put` asks one question (noMagicOdds, or a fake in tests). Each action after its verdict
 /// (Mundane.settle; `players`, the world as the players know it, for its reason), with the odds and call of each order asked; none for an action not asked.
 let noMagicCheck
@@ -42,6 +43,18 @@ let noMagicCheck
                     |> Option.defaultValue (Id.character action.Actor)
 
                 let settled = Mundane.settle name action (List.map fst answers)
+
+                // With several acts the question read the Interpreter's wording, which may have added the magic. The no
+                // stands only if the player's own words say so too (docs/design/only-magic.md).
+                let! settled, answers =
+                    task {
+                        if actions.Length = 1 || settled = action then
+                            return settled, answers
+                        else
+                            let! own = put rule (QuestionPrompts.ownWordsMagicQuestion input name) ct
+                            let stands = Mundane.needsMagic (List.map fst own)
+                            return (if stands then settled else action), answers @ own
+                    }
 
                 let settled =
                     match (if settled = action then None else CastChoice.whyNoMagic players input action) with

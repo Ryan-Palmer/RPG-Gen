@@ -2116,6 +2116,33 @@ let tests =
               Expect.stringContains named "Netta Crane" "named by the page's words"
               Expect.stringContains named "Salt Ledger" "the ledger too"
               Expect.isFalse (named.Contains "role-of") "still no role"
+
+              // She joins, and the log keeps who she is (#582): so does the DM's side, and nobody else reads it.
+              let netta = after.Characters.Values |> Seq.find (fun who -> who.Name = "Netta Crane")
+
+              let beside =
+                  { after with
+                      Party = after.Party @ [ netta.Id ]
+                      Characters =
+                          after.Characters.Add(
+                              netta.Id,
+                              { netta with
+                                  Kind = PlayerCharacter
+                                  Concept = "role-of-netta"
+                                  Location = after.PartyLocation
+                                  Joined = Some after.Clock }
+                          ) }
+
+              Expect.stringContains
+                  (Slice.stateSlice beside pages)
+                  "Netta Crane [netta-crane]: role-of-netta"
+                  "the Resolver's"
+
+              let seen = PlayersView.seen pages "Netta Crane waits." beside
+
+              for slice in [ Slice.playersSlice seen pages; Slice.playersState seen pages ] do
+                  Expect.stringContains slice "someone who joined the party" "a companion"
+                  Expect.isFalse (slice.Contains "role-of") "and no role"
           }
 
           test "a page that brings one of the cast in with their role: the Narrator sees them, never the role (#489)" {

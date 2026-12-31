@@ -217,23 +217,24 @@ let private canCome (world: World) (arc: Arc) (act: Act) (night: NightEvent) =
             | Some _ -> false
             | None -> true
 
+/// Something else has the party's attention, so nothing comes in the night.
+let private isBusy (world: World) =
+    world.Combat.IsSome
+    || World.isAbroad world
+    || (World.servedSide world).IsSome
+    || world.Party
+       |> List.exists (fun id -> world.Characters.TryFind id |> Option.exists (fun hero -> hero.Life = Down))
+    || world.Notebook.Danger |> Option.exists (_.Stage.IsOver >> not)
+    || world.Notebook.Pending |> List.exists _.IsComplication
+    || StoryArc.nextTurn world |> Option.exists _.Turn
+    || world.Moment |> Option.exists (StoryArc.isAtMoment world)
+
 /// The event a long rest that starts now tells, and the minutes until it when it comes in the night. None on most
 /// nights: none is ready, the last rest told one, or something else has the party's attention (a fight, a danger on its
 /// way, somebody dying, a job, an event about to be told or being told here), or the act is in another land than the party (#365).
 let due (world: World) : (NightEvent * int option) option =
-    let busy =
-        world.Combat.IsSome
-        || World.isAbroad world
-        || (World.servedSide world).IsSome
-        || world.Party
-           |> List.exists (fun id -> world.Characters.TryFind id |> Option.exists (fun hero -> hero.Life = Down))
-        || world.Notebook.Danger |> Option.exists (_.Stage.IsOver >> not)
-        || world.Notebook.Pending |> List.exists _.IsComplication
-        || StoryArc.nextTurn world |> Option.exists _.Turn
-        || world.Moment |> Option.exists (StoryArc.isAtMoment world)
-
     match inPlay world with
-    | Some(arc, act, nights) when not busy && World.nightLeft world = 0 ->
+    | Some(arc, act, nights) when not (isBusy world) && World.nightLeft world = 0 ->
         // Of any act: the last night's may have been the act before's.
         if
             world.Nights.Values
@@ -271,14 +272,25 @@ let private arrival (world: World) (night: NightEvent) : Event list =
 
 /// A rest, with the event it tells if one is due. The recovery is whole and comes first (`Rest.restFor`). Whoever the event
 /// makes comes right after `NightTold` in the log: that marks them as the arc's (`PlayersView`).
-let rest (rng: Rng) (world: World) (kind: RestKind) : Event list =
+let restRaided (raiders: Raid.Raiders) (rng: Rng) (world: World) (kind: RestKind) : Event list =
     match kind, due world with
     | LongRest, Some(night, slept) ->
         let sleep = slept |> Option.defaultValue (Rest.sleepOf world)
         let events = Rest.restFor sleep rng world LongRest
 
         events @ NightTold(night.Key, Rest.restedAt world) :: arrival (Evolve.fold world events) night
+    | LongRest, None when not (isBusy world) && World.nightLeft world = 0 ->
+        // Only a sleep in the dark is broken so, and never as they lie down.
+        match untilDark world with
+        | None -> Rest.rest rng world kind
+        | Some slept ->
+            match raiders rng world with
+            | [] -> Rest.rest rng world kind
+            | foes -> Raid.broken rng world slept foes
     | _ -> Rest.rest rng world kind
+
+/// `restRaided` on a night when nobody comes upon the camp.
+let rest (rng: Rng) (world: World) (kind: RestKind) = restRaided Raid.nobody rng world kind
 
 /// The event told among these events, a page's own.
 let told (world: World) (events: Event list) : NightEvent option =

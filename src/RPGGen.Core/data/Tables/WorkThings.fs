@@ -261,3 +261,148 @@ let strikers = edged @ blunt
 
 /// Too common in a look to say that a weapon is there ("eyes that dart", an arm in a sling, a fishing net), or a name.
 let notInLooks = set [ "Dart"; "Sling"; "Net"; "Pike"; "Lance"; "Whip" ]
+
+/// The words for a kind of work, as above, and the skill that it teaches.
+type WorkSkill = { Work: string list; Skill: string }
+
+/// What somebody of this work is good at when they join the party (#582). The players read it on their sheet, so no work that somebody hides
+/// (a spy, a smuggler, a forger) is here.
+let workSkills: WorkSkill list =
+    [ { Work =
+          [ "reader"
+            "inspector"
+            "investigator"
+            "surveyor"
+            "appraiser"
+            "bailiff"
+            "engineer"
+            "mechanic"
+            "tinker" ]
+        Skill = "Investigation" }
+      { Work =
+          [ "scholar"
+            "scribe"
+            "clerk"
+            "librarian"
+            "archivist"
+            "historian"
+            "teacher"
+            "tutor"
+            "chronicler"
+            "map ?maker" ]
+        Skill = "History" }
+      { Work = [ "priest"; "priestess"; "monk"; "nun"; "acolyte"; "abbot"; "abbess"; "sexton"; "friar" ]
+        Skill = "Religion" }
+      { Work = [ "wizard"; "mage"; "alchemist"; "astrologer"; "enchanter" ]
+        Skill = "Arcana" }
+      { Work =
+          [ "herbalist"
+            "apothecar(?:y|ie)"
+            "midwi(?:fe|ve)"
+            "nurse"
+            "healer"
+            "physician"
+            "surgeon"
+            "doctor" ]
+        Skill = "Medicine" }
+      { Work = [ "hunter"; "trapper"; "tracker"; "scout"; "guide"; "ranger"; "forester"; "beachcomber"; "forager" ]
+        Skill = "Survival" }
+      { Work = [ "farmer"; "gardener"; "beekeeper"; "miller"; "peat[- ]cutter" ]
+        Skill = "Nature" }
+      { Work =
+          [ "shepherd"
+            "shepherdess"
+            "goatherd"
+            "cowherd"
+            "swineherd"
+            "drover"
+            "herder"
+            "groom"
+            "stable ?(?:hand|boy|girl)"
+            "carter"
+            "coachm[ae]n"
+            "wagoner"
+            "teamster" ]
+        Skill = "AnimalHandling" }
+      { Work =
+          [ "singer"
+            "minstrel"
+            "musician"
+            "actor"
+            "actress"
+            "dancer"
+            "fiddler"
+            "piper"
+            "storyteller"
+            "juggler" ]
+        Skill = "Performance" }
+      { Work =
+          [ "merchant"
+            "trader"
+            "pedlar"
+            "peddler"
+            "shop ?keeper"
+            "inn ?keeper"
+            "tavern ?keeper"
+            "envoy"
+            "messenger"
+            "auctioneer" ]
+        Skill = "Persuasion" }
+      { Work = [ "locksmith"; "clock ?maker"; "watch ?maker"; "jeweller"; "tailor"; "seamstress"; "weaver" ]
+        Skill = "SleightOfHand" }
+      { Work = [ "watchm[ae]n"; "lookout"; "lamplighter"; "lighthouse keeper"; "sentry"; "sentinel"; "guard" ]
+        Skill = "Perception" }
+      { Work = [ "acrobat"; "tumbler"; "chimney[- ]?sweep"; "roofer"; "thatcher"; "steeplejack" ]
+        Skill = "Acrobatics" }
+      { Work =
+          [ "sailor"
+            "seam[ae]n"
+            "deckhand"
+            "bosun"
+            "boatm[ae]n"
+            "ferrym[ae]n"
+            "ferrywom[ae]n"
+            "fisherm[ae]n"
+            "fisherwom[ae]n"
+            "fisher"
+            "rower"
+            "docker"
+            "porter"
+            "labourer"
+            "laborer"
+            "miner"
+            "mason"
+            "carpenter"
+            "ship ?wright"
+            "black ?smith"
+            "smith"
+            "wood ?cutter"
+            "lumberjack"
+            "soldier" ]
+        Skill = "Athletics" } ]
+
+/// Work that is done armed: the armour and weapons of a class suit these people (#582).
+let armedWork =
+    [ "guard"
+      "soldier"
+      "knight"
+      "squire"
+      "warrior"
+      "fighter"
+      "mercenar(?:y|ie)"
+      "sell ?sword"
+      "swords(?:m[ae]n|wom[ae]n)"
+      "veteran"
+      "sergeant"
+      "paladin"
+      "ranger"
+      "hunter"
+      "archer"
+      "gladiator"
+      "bandit"
+      "constable"
+      "sentry"
+      "sentinel"
+      "pirate"
+      "bodyguard"
+      "watchm[ae]n" ]

@@ -404,40 +404,63 @@ let instead (said: string) (failedAgainst: Set<CharacterId>) (accepted: (int * O
                 | _ -> None
             | _ -> None)
 
+/// How a hero parts with a thing: somebody has it, it lies there, or the words leave it there in the end.
+type private Parting =
+    | HandedOver
+    | PutDown
+    | LeftThere
+
 /// Do the words have this hero let go of their own thing, in the plainest way? "Bram gives his torch to Mira", "I leave my torch here". Only these few verbs, with the hero
 /// or the player's "I" just before, and the thing's name just after "his" or "my": "the torch" and "the bandit's torch" may be another. A longer list broke as many lines
 /// as it mended, and a question to the model found too few (docs/design/whose-is-it.md). What it misses is made beside the hero's, as the answer wrote it.
-/// `isHandedOver`: somebody has the made one.
-let private letsGo (said: string) (keeper: Character) (item: Item) isHandedOver =
+let private letsGo (said: string) (keeper: Character) (item: Item) (way: Parting) =
     let names = words keeper.Name |> List.filter (fun word -> word.Length > 2)
 
-    match words (Cues.ownName item) |> List.tryLast with
-    | Some thing when not names.IsEmpty ->
+    match words (Cues.ownName item) |> List.rev with
+    | last :: before when not names.IsEmpty ->
         let name = names |> List.map Regex.Escape |> String.concat "|"
-        let thing = Regex.Escape(Regex.Replace(thing, "s$", "")) + "s?"
 
-        let deed, toWhom =
-            if isHandedOver then
-                // "I give Mira my torch"; not "Bram gives Mira his torch", for that may be hers or a guard's.
-                "gives?|hands?|lends?|pass(es)?", @"([\w'’-]+\s+){0,3}?"
-            else
-                @"leaves?|drops?|throws?|puts?\s+down|sets?\s+down|lays?\s+down", ""
+        // "His map case", or "his case".
+        let thing =
+            (before |> List.rev |> List.map (fun word -> $@"({Regex.Escape word}\s+)?") |> String.concat "")
+            + Regex.Escape(Regex.Replace(last, "s$", ""))
+            + "s?"
 
-        let isSaid who receiver own =
+        let isSaid deed who receiver own after =
             Regex.IsMatch(
                 said,
-                $@"\b({who})\s+(\w+ly\s+)?({deed})\s+{receiver}(\w+\s+of\s+)?({own})\s+{thing}\b",
+                $@"\b({who})\s+(\w+ly\s+)?({deed})\s+{receiver}((?!half|part|piece|length|end)\w+\s+of\s+)?({own})\s+{thing}\b{after}",
                 RegexOptions.IgnoreCase
             )
 
-        isSaid "I|we" toWhom "my|our" || isSaid name "" "his|her|their"
+        let isDone deed toWhom after =
+            isSaid deed "I|we" toWhom "my|our" after || isSaid deed name "" "his|her|their" after
+
+        let isTakenUp =
+            Regex.IsMatch(said, @"\b(picks?|takes?)\s+((it|them)\s+(back\s+)?)?up\b", RegexOptions.IgnoreCase)
+
+        match way with
+        | PutDown
+        | LeftThere when isTakenUp -> false
+        // "I give Mira my torch"; not "Bram gives Mira his torch", for that may be hers or a guard's.
+        | HandedOver -> isDone "gives?|hands?|lends?|pass(es)?" @"([\w'’-]+\s+){0,3}?" ""
+        | PutDown ->
+            isDone @"leaves?|drops?|throws?|puts?\s+down|sets?\s+down|lays?\s+down" "" ""
+            || isDone "puts?|sets?|lays?" "" @"\s+down\b"
+        // "Mira ties her rope to a post and leaves it hanging there"; not "compares her key with the iron key and leaves it there".
+        | LeftThere ->
+            isDone
+                "ties?|fastens?|hangs?|props?|leans?|wedges?|sticks?|puts?|sets?|lays?"
+                ""
+                @"[^.,;:!?""“”]{0,60}\s+and\s+leaves?\s+(it|them)\s+(\w+\s+)?(there|here|behind)\b"
     | _ -> false
 
 /// Things that the answer makes and that may be a hero's own, put down or handed over (#582): "Bram leaves his javelins by the door" had five in his
 /// hands and five at the door. Each with the position of the `CreateItem`, the thing, and the op that takes its place: None when the answer moves the
 /// thing there too. The names are the same but for the owner's; one hero alone has such a thing and none lies here; the answer makes one. None when
 /// the party moves or pays, or when an op needs the made one. `start`: before the ops.
-let ownAnew (start: World) (ops: Op list) : (int * Item * Op option) list =
+/// `isSame`: is what the hero has, by the words of its name without the owner's, the made one?
+let private ownAnewBy isSame (start: World) (ops: Op list) : (int * Item * Op option) list =
     let party who = List.contains who start.Party
 
     let otherwise =
@@ -474,7 +497,7 @@ let ownAnew (start: World) (ops: Op list) : (int * Item * Op option) list =
 
         let own name = words name |> List.except owners
         let name = own item.Name
-        not name.IsEmpty && name = own spec.Name
+        not name.IsEmpty && isSame name (own spec.Name)
 
     let makes item =
         ops
@@ -517,6 +540,16 @@ let ownAnew (start: World) (ops: Op list) : (int * Item * Op option) list =
             | CreateItem spec -> judge spec |> Option.map (fun (item, take) -> index, item, take)
             | _ -> None)
 
+/// `ownAnewBy` by just the same name.
+let ownAnew (start: World) (ops: Op list) = ownAnewBy (=) start ops
+
+/// The name says that it is this one's: "Hilde's Torch".
+let private isNamedAfter (keeper: Character) (name: string) =
+    let name = words name
+
+    List.contains "s" name
+    && words keeper.Name |> List.exists (fun word -> word.Length > 2 && List.contains word name)
+
 /// The accepted ops that make a hero's own thing for that same hero, by position: "Hilde's Torch" for Hilde, who has her torch
 /// (docs/design/cheats-16.md). The name must say whose it is, and be the thing's own but for that. None when the heroes pay, when the words ask for
 /// more or make a copy, when there are more pieces than they have, or when an op speaks of the made one. `accepted`: as `again` takes them.
@@ -543,8 +576,7 @@ let ownAgain (said: string) (accepted: (int * Op * World) list) : int list =
             let own name = words name |> List.except owner
             let name = own spec.Name
 
-            List.contains "s" (words spec.Name)
-            && words spec.Name |> List.exists (fun word -> word <> "s" && List.contains word owner)
+            isNamedAfter keeper spec.Name
             && not name.IsEmpty
             && start.Items.Values
                |> Seq.exists (fun item ->
@@ -571,20 +603,46 @@ let ownAgain (said: string) (accepted: (int * Op * World) list) : int list =
                     |> Option.map (fun _ -> index)
                 | _ -> None)
 
-/// `ownAnew` where the player's words let go of the thing. `accepted`: as `again` takes them.
+/// `ownAnew` where the player's words let go of the thing, or where the one made on the ground has the hero's name (docs/design/same-thing.md): "Fenn's Dagger"
+/// lies there, for it slipped from his hand. Where the words leave it there, by a longer name too: "Hanging Rope" for the rope. `accepted`: as `again` takes them.
 let letGo (said: string) (accepted: (int * Op * World) list) : (int * Op option) list =
     match accepted with
     | [] -> []
     | (_, _, start) :: _ ->
-        ownAnew start (accepted |> List.map (fun (_, op, _) -> op))
-        |> List.choose (fun (at, item, take) ->
-            let index, op, _ = accepted[at]
+        let ops = accepted |> List.map (fun (_, op, _) -> op)
 
-            match op, World.keeperOf start item |> Option.bind start.Characters.TryFind with
-            | CreateItem spec, Some keeper ->
-                let (Destination target) = spec.Destination
-                let isHandedOver = (Denials.holderOf start Set.empty target).IsSome
-                // "Two of his torches" are of a pile.
-                let isMore = item.Quantity = 1 && wantsMore said spec.Name
-                if not isMore && letsGo said keeper item isHandedOver then Some(index, take) else None
-            | _ -> None)
+        let found isSame isLetGo =
+            ownAnewBy isSame start ops
+            |> List.choose (fun (at, item, take) ->
+                let index, op, _ = accepted[at]
+
+                match op, World.keeperOf start item |> Option.bind start.Characters.TryFind with
+                | CreateItem spec, Some keeper ->
+                    let (Destination target) = spec.Destination
+                    let isHandedOver = (Denials.holderOf start Set.empty target).IsSome
+                    // "Two of his torches" are of a pile.
+                    let isMore = item.Quantity = 1 && wantsMore said spec.Name
+                    if not isMore && isLetGo keeper item spec isHandedOver then Some(index, take) else None
+                | _ -> None)
+
+        let isPlain (keeper: Character) (item: Item) (spec: NewItem) isHandedOver =
+            letsGo said keeper item (if isHandedOver then HandedOver else PutDown)
+            // Where the words name such a thing, it may be a new one: a letter written, a dagger forged, one that a spell shows.
+            || (not isHandedOver
+                && isNamedAfter keeper spec.Name
+                && not (Cues.namesThing said item || isLikeness.IsMatch spec.Description))
+
+        /// Before they leave it, the words name nothing that the made one's name adds: "the iron key".
+        let isLeft (keeper: Character) (item: Item) (spec: NewItem) isHandedOver =
+            let added = words spec.Name |> List.except ("s" :: words keeper.Name @ words item.Name)
+            let before = Regex.Split(said, @"\s+and\s+leaves?\s+", RegexOptions.IgnoreCase) |> Array.head
+
+            not isHandedOver
+            && letsGo said keeper item LeftThere
+            && not (words before |> List.exists (fun word -> List.contains word added))
+
+        /// The made one's name says more of the same thing.
+        let isLonger own made =
+            List.tryLast own = List.tryLast made && own |> List.forall (fun word -> List.contains word made)
+
+        found (=) isPlain @ found isLonger isLeft |> List.distinctBy fst

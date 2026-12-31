@@ -175,6 +175,31 @@ let private settled (world: World) (pages: Page list) : string list =
               $"- With {from}: {told}" ]
 
 /// The slice over `world`, everything in it (`seen` None) or only what the players may see (`seen`, #239).
+/// The world with each companion of the arc's own as the players know them: the log keeps the arc's word for them (#582), and a line about a
+/// member of the party reads as something that everybody knows.
+let private asPartyKnows (world: World) (pages: Page list) : World =
+    let asKnown = PlayersView.asKnown world pages
+
+    let arcMade =
+        lazy
+            (world.Arc
+             |> Option.map (_.Cast >> List.choose StoryArc.entityOf >> Set.ofList)
+             |> Option.defaultValue Set.empty)
+
+    { world with
+        Characters =
+            world.Characters
+            |> Map.map (fun id character ->
+                if
+                    List.contains id world.Party
+                    && character.Joined.IsSome
+                    && (arcMade.Value.Contains(EntityRef.Character id) || Companions.inCast world character)
+                then
+                    { character with
+                        Concept = (asKnown character).Concept }
+                else
+                    character) }
+
 let private slice (seen: PlayersView.Seen option) (world: World) (pages: Page list) =
     let showsCharacter id = seen |> Option.forall (fun seen -> PlayersView.showsCharacter seen id)
 
@@ -638,10 +663,11 @@ let planState (world: World) (pages: Page list) (asked: string) =
 /// The Narrator's slice (#239): the state slice as the players may see it (`PlayersView.seen`, over the world the page is
 /// told in): no one and nothing hidden, no way that is hidden, no place they do not know (nor who is there), and no
 /// arc-made person's Concept, which is the arc's secret role (but for those given to the arc, #331).
-let playersSlice (seen: PlayersView.Seen) (pages: Page list) = slice (Some seen) seen.World pages
+let playersSlice (seen: PlayersView.Seen) (pages: Page list) = slice (Some seen) (asPartyKnows seen.World pages) pages
 
 /// The players' slice as a request sends it, cut to `longestState` (#594).
-let playersState (seen: PlayersView.Seen) (pages: Page list) = within longestState (slice (Some seen)) seen.World pages
+let playersState (seen: PlayersView.Seen) (pages: Page list) =
+    within longestState (slice (Some seen)) (asPartyKnows seen.World pages) pages
 
 /// After the slice of the steps that write prose (#311): whom to call he, she or they, the party first, then who is here and
 /// `shown`. No brackets: told that pronouns come "in brackets after a name", the Narrator wrote the ids that stand there
@@ -924,6 +950,7 @@ let private factsWith (own: Event -> string list option) (before: World) (after:
               match Night.told after [ change ] |> Option.map _.Moment with
               | Some InTheNight -> "the party's sleep is broken in the dark, and it is still night"
               | _ -> "the party has slept, and wakes"
+          | CampRaided _ -> "the party's sleep is broken in the dark, and it is still night"
           | WeatherSet weather -> $"the weather turns: {weather}"
           | LevelGained(who, level, _) when levels[who] <> level -> ()
           | LevelGained(who, level, _) ->

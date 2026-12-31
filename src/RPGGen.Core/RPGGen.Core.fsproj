@@ -133,9 +133,11 @@
     <Compile Include="Fallen.fs" />
     <Compile Include="CastMade.fs" />
     <Compile Include="WayClue.fs" />
+    <Compile Include="Raid.fs" />
     <Compile Include="Night.fs" />
     <Compile Include="Rules/TimeTold.fs" />
     <Compile Include="Rules/RestBeside.fs" />
+    <Compile Include="Rules/CampByDay.fs" />
     <Compile Include="Rulings.fs" />
     <Compile Include="CastChoice.fs" />
     <Compile Include="SpellAim.fs" />

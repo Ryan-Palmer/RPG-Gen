@@ -71,7 +71,7 @@ let leavable (world: World) =
     |> List.filter (leaveProblems world >> List.isEmpty)
 
 /// Whether the arc or a side quest has this person in its cast: bound to them, or of their name (not bound, or a copy).
-let private inCast (world: World) (person: Character) =
+let inCast (world: World) (person: Character) =
     Dangers.isCast world person.Id || (StoryArc.castNamed world person.Name).IsSome
 
 /// The class that somebody joins with and nobody has to pick: their own, or that of their library file (#582).
@@ -96,6 +96,34 @@ let private besideOwn (world: World) (person: Character) (kit: Setup.GearSpec li
 
     List.map fst missing, theirs |> List.filter (fun (gear, _) -> gear.Equip) |> List.choose snd
 
+/// The kit that suits who they were (#582): all of it for somebody who went armed, by their stat block, their work or what they hold, and for
+/// somebody from the library. Anybody else, a baker or a reader of hulls, comes in their own clothes with their own things, and has a
+/// simple weapon if they hold none.
+let private suiting (world: World) (person: Character) (abilities: AbilityScores) (kit: Setup.GearSpec list) =
+    let own = World.itemsHeldBy person.Id world |> List.filter _.Tags.IsEmpty
+
+    let isArmed =
+        person.StatBlock |> Option.exists ((<>) Srd.commoner.Key)
+        || Arms.isArmedWork person
+        || (StoryArc.given world person.Name |> Option.bind _.Sheet).IsSome
+        || own |> List.exists _.Kind.IsArmor
+
+    if isArmed then
+        besideOwn world person kit
+    else
+        match own |> List.tryFind _.Kind.IsWeapon with
+        | Some weapon -> [], [ weapon ]
+        | None when abilities.Dex > abilities.Str -> [ Creation.weapon "Dagger" "dagger" true ], []
+        | None -> [ Creation.weapon "Quarterstaff" "quarterstaff" true ], []
+
+/// The skill of their work in the place of the class's last one, so that they have as many as the class gives.
+let private withWork (person: Character) (skills: Skill list) (sheet: Character) =
+    match Arms.skillOf person with
+    | Some skill when not (List.contains skill skills) ->
+        { sheet with
+            SkillProficiencies = Set.ofList (skill :: List.truncate (skills.Length - 1) skills) }
+    | _ -> sheet
+
 /// A level-1 sheet of the class and its starting kit, with the class's suggested scores and first skills, or those of
 /// their file for somebody from the library (#582). `pcAs` in a world where this id is a player character: the events are
 /// the sheet, then the kit made and equipped.
@@ -108,27 +136,30 @@ let private classSheet (world: World) (classData: Srd.ClassData) (person: Charac
         let! kit = Creation.kit classData.Key |> Result.requireSome [ $"no starting kit for a {classData.Name}" ]
         let skills = classData.SkillChoices |> List.truncate classData.SkillCount
 
-        let sheet: GivenSheet =
+        let given =
             StoryArc.given world person.Name
             |> Option.bind _.Sheet
             |> Option.filter (fun sheet -> sheet.Class = classData.Key)
+
+        let sheet: GivenSheet =
+            given
             |> Option.defaultValue
                 { Class = classData.Key
                   Abilities = suggested
                   Skills = skills
                   Expertise = skills |> List.truncate (Creation.expertiseCount classData.Key) }
 
-        let gear, ready = besideOwn world person kit.Gear
+        let gear, ready = suiting world person sheet.Abilities kit.Gear
 
         let spec: Setup.PcSpec =
             { Name = person.Name
               Pronouns = person.Pronouns
-              // Who they are, never their class (#494): that is only for the rules. A member's Concept is shown to the
-              // players, so it is never the arc's words for its own people (#238).
+              // Who they are, never their class (#494): that is only for the rules. For the arc's own people it is the arc's secret word
+              // (#238), as it was before they joined: the players see what a page has told of it (`PlayersView.asKnown`).
               Concept =
                 match StoryArc.given world person.Name with
                 | Some given -> given.Role
-                | None when inCast world person || person.Concept = "" -> PlayersView.joined
+                | None when person.Concept.Trim() = "" -> PlayersView.joined
                 | None -> person.Concept
               Visual = person.Visual
               Description = person.Description
@@ -140,6 +171,13 @@ let private classSheet (world: World) (classData: Srd.ClassData) (person: Charac
               GoldGp = 0 }
 
         let! made = Setup.pcAs person.Id world spec person.Location
+
+        let made =
+            made
+            |> List.map (function
+                | CharacterCreated created when given.IsNone -> CharacterCreated(withWork person sheet.Skills created)
+                | event -> event)
+
         return made @ [ for item in ready -> Equipped(person.Id, item.Id) ]
     }
 

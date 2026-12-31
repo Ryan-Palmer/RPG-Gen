@@ -151,20 +151,43 @@ Seen beside it, and not this question's work:
 - n04: "shoot the bee" is rolled as an unarmed strike.
 - n01: a bull has a wolf's stat block, and bites.
 
-## 7. A foe whom the page's own answer makes (31 December; the cost, nothing is built)
+## 7. A foe whom the player's own words bring: the page played twice, tried and out (31 December)
 
-**The fault.** The acts are judged first, and the storyteller's answer may then make the foe. A first blow or spell at such a newcomer is refused for want of a target, and the page may tell that it worked.
+**The fault.** "A bear comes round the corner and Anselm throws a Fireball at it." The acts are judged before the storyteller's answer makes the bear, so the spell was refused for want of a target.
 
-**How often.** Saved runs since 27 December (`spikes/whom-blow/late.fsx`): 9,764 different pages, 154 with a hero's act refused because nobody is there. On 17 of them the same answer makes a hostile there, always just one. 12 of the 17 are a blow, 8 of those name the newcomer, and none is a spell: the player-bot hardly casts. In the evening of magic, played by hand, 3 of 66 pages: B4, B29 and C5.
-**It would mend two of the four pages that the evening names:** B29 and C5, and B4 besides. On B3 the answer makes nobody. On C10 no act was refused: the spell had already become "no roll", so there is nothing to judge again.
-**Section 6 is for the other half:** a monster that the page before told of. On about seven pages of that evening a blow or a spell went at one of those.
+**What was tried** (last on `9fe3e8b16`). When the answer made one enemy whom a refused act named, the page was played again from its dice, once, with that enemy there from the start.
 
-**What it would do.** When a hero's blow or harmful spell was refused for want of a target, and the answer makes just one hostile where the party is, and the act's own words name it (by code), then that foe is made first, the act is aimed at it, and the page is played again from the dice on. The slot is spent once: the first try is thrown away whole. That page is then the first round of a fight, and the foe acts too.
+**Three runs of whole turns with the model**, read by hand (`whom --late`; `evals/whom/late.json`, and `late-2.json` with `--set blind-2`):
 
-**What it costs.**
-- Time: the questions, the dice and the storyteller's answer once more, about 4 seconds on a page of 11 (the answer's median is 4.4 s on those pages); nothing on any other page, and no new question for the model. In play that is about 1 page in 1,000, and perhaps 1 in 20 of an evening of spells.
-- What is lost: the first answer's other orders and its beat. The second answer may leave out a place or a thing that the first one made.
-- Dice: another hero's check on the page can fall otherwise, for a round is rolled in another order. The reader may see the first dice lines for some seconds before the page's own replace them.
-- Building: about 60 to 100 lines in `Pipeline.fs`, between the answer and the end of the page, with tests of whole turns. The recordings do not change if no such page is on them. Two to eight whole turns with the model to see it.
+| Run | Build | Mark | Found |
+|---|---|---|---|
+| `20261231-111613-late-foe`, eight lines that bring a foe | the first | at least 4 played again | **failed: 0 of 8** |
+| `20261231-121327-late-foe-2`, seven fresh ones | a spell on its own caster counts as refused | at least 3 played again | **failed: 1 of 7** |
+| `20261231-141630-late-foe-3`, the same lines, now seen | the cast question is asked again in section 6 | on at least 6 of 8 the typed spell is played, at the right target, with one slot, and told so | held: 7 of 8 |
 
-**Without the second answer it does not work.** The beat is written before the roll is known, so a page would tell a hit that the dice then miss.
+On most lines the question of section 6 had made the foe before the page was written: it reads the player's words beside the page.
+In the third run m03 failed ("sends three Magic Missiles into the minotaur" became an unarmed blow). m02 and m04 were right only because they were played again: their first tries refused the spell. **Without the rule that run is 5 of 8.**
+
+**Why it is out all the same.**
+- m04 was lost because the model had put Fire Bolt on its own caster, and the question was not asked for that. Now it is (below).
+- m02 was asked about, and the question was in doubt. It needs a second playing still. (l01, l02 and l07 of the first run were not played again on a later build.)
+- On 10,440 saved pages the rule fires on 7, and on all 7 the question of section 6 now reaches the refused act first. It was not there when they were played. What it would answer on them is not known.
+- A second playing throws away the first answer and all else that it made (3 of the 7 lost something), takes 6 to 9 seconds more, and a break in it loses a good page.
+
+**What stays of it: a harmful spell that the model put on its own caster, or on a companion whom the act does not name, found nobody.** `WhomBlow.missed` counts it, so the question of section 6 is asked for it, alone or beside another hero's blow. Not when the words cast it on the hero or on a friend.
+A spell whose words send it at a thing brings nobody. Beside a blow, the spell goes to the new foe only when its words name that foe or say "the creature", "the monster" and the like, and do not aim at a thing: the question was about the blow too.
+**Little measured:** the question's own marks (section 6) were made on blows. Its wording and its 0.8 are the same.
+
+**Fourth run, its mark set before it** (`late-foe-4`, the same eight seen lines, on the build without a second playing), read by hand as the third: right on **at least 6 of the 8**, and nobody is made on m08. m04 is told apart: is its foe made before the page and the spell cast at it? With 5 or fewer this way has failed too, and the rule on `9fe3e8b16` is the better one for these lines.
+
+**Found** (`20261231-173838-late-foe-4`): **the mark failed, 5 of 8.** The second playing stays out all the same (the coordinator, 31 December).
+- Right: m01, m05, m06, m07 and m08. On m08 the question was asked for the spell on its own caster, said "no enemy" in 0.13 seconds, and nobody was made.
+- m02: the question was asked and in doubt, as before. The spell was refused, the slot kept, and the bear came unhurt.
+- m03: three Magic Missiles became an unarmed blow, as before.
+- m04: the cultist was made before the page and Fire Bolt was aimed at them, with no refusal. Berit killed them first, so the spell was never rolled. By the words of the mark that is a miss.
+- So m08 is the one page that shows the new clause at work, and there it had to do nothing. A spell on its own caster that then hits a new foe is shown by tests alone.
+
+**Seen beside it: a known creature comes as a wolf (not mended).** In the runs of this section a ghoul, a river troll and a wet sheet that was a ghost got a wolf's stat block, though all three have blocks of their own. They are the only ones whose look was a sentence about the scenery: "Ghoul Under Altar" was given "Ivy had the altar now." (`WhomBlow.lookFrom` takes a page's sentence that shares any telling word with the name.) Those whose look was their bare name got their own block when there is one. A player meets this when their own words bring the monster and its name takes a word from the scenery.
+A minotaur is another matter: no block of ours is one, so it falls to the wolf that stands for all unknown creatures.
+
+**On saved pages, no model** (`spikes/whom-blow/late.fsx`, 10,440 pages since 27 December): the question would be asked on 102, and on none of them only for a spell on the hero's own side. So it costs next to nothing there, and the saved pages say nothing of how often it helps: a spell on its own caster was seen in the runs above (l01, m04).

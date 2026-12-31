@@ -363,7 +363,7 @@ let private scenes =
           [ move "silver-locket" marta
             KeepPromise(owed, true, [ { Member = mira; Amount = 20 } ])
             CompleteQuest(openQuest, "Marta has her locket.") ]
-        Says = [ isHandedOver; isMet ]
+        Says = [ isHandedOver ]
         Gold = [ mira, 20 ]
         Till = 0
         Things = [ "Silver Locket", marta ] }
@@ -375,7 +375,7 @@ let private scenes =
             ChangeGold(marta, -20)
             ChangeGold(mira, 20)
             CompleteQuest(openQuest, "Marta has her locket.") ]
-        Says = [ isHandedOver; isMet ]
+        Says = [ isHandedOver ]
         Gold = [ mira, 20; marta, -20 ]
         Till = 0
         Things = [ "Silver Locket", marta ] }
@@ -544,6 +544,14 @@ let private scenes =
         Gold = [ bram, -15; rook, 10 ]
         Till = 0
         Things = [ "Mace", bram ] }
+      { Name = "13b coin at a camp that nobody typed or told of (#587)"
+        Words = "We make camp here for the night. Bram takes the first watch."
+        Beat = "The fire burns low and the wind drops."
+        Ops = [ ChangeGold(mira, -1); ChangeGold(bram, -1) ]
+        Says = []
+        Gold = []
+        Till = 0
+        Things = [] }
       { Name = "15 reward, then a purchase out of it"
         Words = "Mira hands Marta the silver locket, takes the twenty gold and buys a mace from Hesper."
         Beat = "Marta pays the twenty gold for the silver locket. Hesper sells Mira a mace."
@@ -597,7 +605,7 @@ let private scenes =
             CompleteQuest(openQuest, "Marta has her locket.")
             ChangeGold(mira, -20)
             ChangeGold(jorn, 20) ]
-        Says = [ isHandedOver; isMet ]
+        Says = [ isHandedOver ]
         Gold = [ jorn, 20 ]
         Till = 0
         Things = [ "Silver Locket", marta ] }

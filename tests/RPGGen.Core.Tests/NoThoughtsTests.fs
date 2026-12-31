@@ -44,6 +44,44 @@ let tests =
               Expect.equal (PlayersView.asKnown world told rower) rower "all of it, once it is told"
           }
 
+          test "a companion's plain work is known, and not what became of them or what they hide (#582)" {
+              let beside concept =
+                  { rower with
+                      Kind = PlayerCharacter
+                      Joined = Some(GameTime 60)
+                      Concept = concept }
+
+              let shown person = (PlayersView.asKnown world pages person).Concept
+              let reader = beside "A hull reader who has gone deaf to all sounds except the screaming"
+              Expect.equal (shown reader) "A hull reader" "his work"
+              Expect.equal (shown (beside "a baker, and the last heir of the house")) "a baker" "and not the heir"
+
+              Expect.equal
+                  (shown (beside "a tired old ferryman, who saw the murder"))
+                  "a tired old ferryman"
+                  "and no more"
+
+              Expect.equal (shown (beside "a ferrywoman who lost her boat")) "a ferrywoman" "the boat is lost, not she"
+
+              for secret in
+                  [ "an alchemist disguised as a beggar"
+                    "a priest who secretly serves the drowned god"
+                    "the missing surveyor"
+                    "a spy of the Reed Hand"
+                    "a smuggler with a kind face"
+                    "the smuggler's eyes" ] do
+                  Expect.equal (shown (beside secret)) PlayersView.joined secret
+                  Expect.isNone (Arms.skillOf (beside secret)) $"{secret}: nor a skill that tells it"
+
+              Expect.equal
+                  (shown
+                      { reader with
+                          Joined = None
+                          Kind = NonPlayer })
+                  PlayersView.joined
+                  "of others only what a page tells"
+          }
+
           test "what everybody can see stays" {
               let tired =
                   { rower with

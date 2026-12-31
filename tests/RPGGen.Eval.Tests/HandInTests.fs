@@ -375,6 +375,7 @@ let tests =
                               []
                               None
                               false
+                              None
                               []
                               "Here is your bell."
                               resolution

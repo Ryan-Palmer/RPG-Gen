@@ -36,6 +36,7 @@ let empty: World =
       Dcs = []
       Arc = None
       Menaces = Map.empty
+      Raided = Set.empty
       Judged = Map.empty
       Hubs = Map.empty
       Kinds = Map.empty
@@ -1122,6 +1123,9 @@ let evolve (world: World) (event: Event) : World =
     | WayMeasured way ->
         { world with
             Ways = world.Ways @ [ way ] }
+    | CampRaided act ->
+        { world with
+            Raided = world.Raided.Add act }
     | WayShut way ->
         { world with
             Shut = world.Shut @ [ way ] }

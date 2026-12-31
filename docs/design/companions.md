@@ -29,10 +29,12 @@ The arc's people are made as commoners (10 in every ability, 4 HP). That is no u
 joining writes a class sheet, by code:
 
 - **Class:** the only choice. It is a model's choice from the 12 SRD keys (§6). Someone who joins again keeps theirs.
-- **Scores:** the class's Standard Array (`Creation.suggested`). Skills: the first of the class's list. Somebody from the character library has their file's class, scores and skills (#582).
+- **Scores:** the class's Standard Array (`Creation.suggested`). Skills: the first of the class's list. Whose name or concept says their work has its skill in the place of the last one (`Arms.skillOf`, table `workSkills`: a ferryman Athletics, a reader Investigation; never a work that somebody hides). Somebody from the character library has their file's class, scores and skills (#582).
 - **Level:** the party's level (`Harm.partyLevel`) with that level's lowest XP, reached by the same level-up code as
   everyone's (`Xp.gain`). Someone who joins again is raised to it if they fell behind, never lowered.
-- **Gear:** the class's starting kit, worn, on the first joining only, and no coin. Their own things stay with them,
+- **Gear:** on the first joining only, and no coin. The class's starting kit, worn, for somebody who went armed: by their stat block, their work
+  (`Arms.isArmedWork`: a guard, a hunter), armour of their own, or a library file. Anybody else comes in their own clothes with their own things, and
+  gets a quarterstaff or a dagger if they hold no weapon (evening 7: a hull reader got mail, shield and mace). Their own things stay with them,
   carried; one that the kit has too takes its place, worn or in hand (#582).
 - **Their stat block goes**, for good.
 - **Wounds and conditions** are kept: joining heals nobody. Who left and comes back after a night (eight hours, with a
@@ -85,9 +87,12 @@ The story is over when every member is dead, companions included (`World.partyDe
 ## 5. Secrets and guards
 
 - **Concept is the arc's secret role** for arc-made people (#238). A member's Concept is shown on the Party tab, in the
-  bound book and in every prompt. So joining replaces it with "someone who joined the party"; anybody else
-  keeps their own Concept, and nobody becomes their class (#494). The role stays in
-  the arc's cast entry, which only the DM's prompts read. This also holds after they leave.
+  bound book and in every prompt. The log keeps it when they join (#582, evening 7: a hull reader had become "someone who
+  joined the party" and nothing else), and only the Resolver and the arc's steps read it there. Everybody else (`PlayersView.asKnown`: the
+  Party tab, the next book, the library; `Slice.asPartyKnows`: the storyteller, the Interpreter and `/ask`) has it once a page has told it
+  in whole, else their plain work alone (`Arms.plainWork`: "A hull reader", of one "who has gone deaf"), since whoever goes about with them knows it,
+  else "someone who joined the party". A line that hides something (disguised, posing, secretly, missing) gives neither work nor skill. Nobody
+  becomes their class (#494). This also holds after they leave.
 - **Agenda:** kept in the notebook, not told to the Resolver while they are in the party (`agendasHere` reads
   non-players), and told again if they leave.
 - **Trust.** The legality question, the denials and the promise rules treat a member as trusted: things move freely

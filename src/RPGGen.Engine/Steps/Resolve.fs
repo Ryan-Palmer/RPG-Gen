@@ -69,6 +69,8 @@ type Attempt =
         Rejected: Rejection list // by the rules (Decide)
         /// One of them is a blow outside a fight (`Decide.isBlowOutsideFight`, #578), a reward paid again (#430) or a potion nobody asked for (#585).
         MustGo: bool
+        /// The purse is too short for what the answer buys, so no deal is made (`TypedDeal.settle`).
+        IsTooDear: bool
         /// Ops code dropped or changed itself, each under its counter's name (`Nets`): "falldropped", "shapedropped",
         /// "companionheld" (for the companion question, #224), "ruledropped", "pricefixed" and
         /// "idledropped" and "moneydropped" (refused, and the answer is right without them: `Decide.Applied.Idle`, #325;
@@ -153,7 +155,8 @@ let private attemptWith
     let shaped, shapeDropped, companionHeld = Mechanics.shapeMoves world afterFall
     let won = Rulings.haggled world mechanics.Played
     // A purchase, with what is traded in, is settled whole (#586); else a sale is brought down to its price.
-    let deal = TypedDeal.settle world (Rulings.lastTold pages) won traded input shaped
+    let settled ops = TypedDeal.settle world (Rulings.lastTold pages) won traded input ops
+    let deal = settled shaped
 
     // What is no such deal still has its prices put right, but not when a hero's thing may be part of the price.
     let priced, priceFixed =
@@ -161,6 +164,12 @@ let private attemptWith
             shaped, []
         else
             Rulings.fixPrices world (Rulings.lastTold pages) mechanics.Played input shaped
+
+    // A "Steel Dagger" is the shop's dagger only at the dagger's price (docs/design/same-thing.md): read again once the price is right.
+    let deal =
+        deal
+        |> Option.orElseWith (fun () -> if priceFixed.IsEmpty then None else settled priced)
+        |> Option.filter (fun found -> deal.IsSome || world.Shops.ContainsKey found.Seller)
 
     let sale = if deal.IsSome then None else Sales.capped (OneOfMany.pricedIn parts world) won input priced
 
@@ -183,7 +192,17 @@ let private attemptWith
 
     // Not the walk that the page began with, which the Resolver leaves out itself: `before` is after it.
     let passed = World.minutes world.Clock - World.minutes before.Clock
-    let timeFor ops = TimeTold.pageTime world input rested ops (Clock.beside passed raw.Time)
+
+    let rest =
+        actions
+        |> List.choose (fun action ->
+            match action.Kind with
+            | TakeRest kind -> Some kind
+            | _ -> None)
+        |> List.sortBy _.IsShortRest
+        |> List.tryHead
+
+    let timeFor ops = TimeTold.pageTime world input rested rest ops (Clock.beside passed raw.Time)
 
     let judgedWith ops time =
         let timed = Evolve.fold world time
@@ -386,6 +405,7 @@ let private attemptWith
                    [ world; paid.World ]
                    |> List.exists (fun world -> Decide.isBlowOutsideFight context world who reason)
                | _ -> false)
+      IsTooDear = deal |> Option.exists _.IsRefused
       Dropped =
         under "falldropped" (fallDropped |> List.map _.Op)
         @ under "shapedropped" (signs @ (shapeDropped |> List.map _.Op))
@@ -416,15 +436,20 @@ let attempt context before mechanics pages actions input raw =
 /// Keep the repair if the rules accepted at least as many of its ops (an empty repair must not replace a mostly
 /// valid answer); on a tie in accepted ops, fewer rejections wins. A repair that no longer has a refused blow, a reward paid again (#430) or a potion nobody asked for (#585) is
 /// kept whatever its length: it is asked to drop the ops that tell of the wound too, and the first answer's beat tells it (#578).
+/// A deal that the purse cannot pay is not made, whichever of the two answers says so: the other one has the coin go for nothing,
+/// or the goods for less.
 let better (first: Attempt) (repair: Attempt) =
     // A look that code left out (`Looks`) is no fault of the answer, so it weighs as if it stood.
     let accepted (attempt: Attempt) =
         let looks = attempt.Untold |> List.filter _.Op.IsUpdateDescription
         attempt.Resolution.Ops.Length + looks.Length - attempt.Rejected.Length
 
-    if
-        (first.MustGo && not repair.MustGo)
-        || accepted repair > accepted first
+    if first.MustGo && not repair.MustGo then
+        repair
+    elif first.IsTooDear <> repair.IsTooDear then
+        if repair.IsTooDear then repair else first
+    elif
+        accepted repair > accepted first
         || (accepted repair = accepted first && repair.Rejected.Length <= first.Rejected.Length)
     then
         repair
@@ -850,7 +875,7 @@ let private settleAll (turn: Turn) (press: PartyMove.Press option) known (raw: R
         let isAway = turn.Fight.IsSome && PartyMove.isAway turn.Before turn.Mechanics.Events
 
         let! settled, slipDropped, moveCheck, calls =
-            settle engine world turn.Pages press isAway turn.Actions input owed ct
+            settle engine world turn.Pages press isAway moved turn.Actions input owed ct
 
         // What was paid for a quest's thing that no words hand over, now that the quest question is answered (#587).
         let settled =
@@ -1764,6 +1789,7 @@ let aftermath
                   Events = []
                   Rejected = []
                   MustGo = false
+                  IsTooDear = false
                   Dropped = under "ruledropped" raw.Ops
                   SumChanged = false
                   Untold = [] }
