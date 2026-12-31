@@ -1756,6 +1756,7 @@ let tests =
               let result = step calls (opening @ [ ready; page ])
               Expect.contains result.Arc (BeatReached(BeatKey "a1", 2)) "told"
               Expect.isFalse (result.Arc |> List.exists _.IsActEnded) "it waits for a deed"
+              Expect.isFalse (result.Arc |> List.exists _.IsXpGained) "and nobody is paid for coming there"
               let told = opening @ [ ready; { page with Arced = Some result.Arc } ]
               let ended = StoryArc.ended (Evolve.ofPages told).Arc.Value 3 1
 

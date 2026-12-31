@@ -1174,6 +1174,47 @@ let private editTests =
               Expect.isTrue (StoryArc.closing (Evolve.fold last (NewTurn.ended last 8))) "the book can close"
           }
 
+          test "an act's turning point pays every hero once, as much as a job" {
+              let world = arcWorld ()
+              let turn = beat "a1" world
+              let hero = world.Party.Head
+              let faced how = [ MomentFaced(1, 9, how); ActEnded(1, 9) ]
+              let paid = Xp.turningPointXp world (faced (Faced.Deed(hero, "x", None, true)))
+              Expect.isTrue turn.Turn "act 1's own"
+              Expect.isNonEmpty paid "paid"
+              Expect.equal paid (Xp.questXp world) "as a job"
+
+              Expect.equal
+                  (paid
+                   |> List.choose (function
+                       | XpGained(who, _) -> Some who
+                       | _ -> None))
+                  (World.heroes world |> List.map _.Id)
+                  "each hero"
+
+              Expect.equal (Xp.turningPointXp world (faced (Faced.Fought(true, [])))) paid "a fight won there"
+              // It is told as they come there: nobody has done anything yet (docs/design/deed-turns.md).
+              Expect.isEmpty (Xp.turningPointXp world (StoryArc.reached (arcOf world) 9 turn)) "not for coming there"
+              Expect.isEmpty (Xp.turningPointXp world (faced (Faced.Deed(hero, "x", None, false)))) "nor at a price"
+              Expect.isEmpty (Xp.turningPointXp world (faced Faced.Left)) "nor for leaving it"
+
+              let arc = arcOf world
+
+              let file =
+                  { world with
+                      Arc =
+                          Some
+                              { arc with
+                                  Acts = arc.Acts |> List.map (fun act -> { act with Before = Some 1 }) } }
+
+              let happened = StoryArc.reached (arcOf file) 9 turn
+              Expect.contains happened (ActEnded(1, 9)) "a campaign file's act ends with its event"
+              Expect.equal (Xp.turningPointXp file happened) paid "so that pays"
+              Expect.isEmpty (Xp.turningPointXp (Evolve.fold file happened) happened) "once"
+              Expect.isEmpty (Xp.turningPointXp world [ BeatReached(BeatKey "a2", 9) ]) "not a smaller event"
+              Expect.isEmpty (Xp.turningPointXp world [ ActEnded(1, 9) ]) "nor an act that ends without it"
+          }
+
           test "the reviser is asked once about a turning point that code replaced (#486)" {
               let arc, detailed = drafted ()
               let lost = BeatGone(BeatKey "a1", 2)

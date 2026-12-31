@@ -393,6 +393,40 @@ let tests =
               Expect.stringContains page.Narration "Lights have been moving" "their words are kept"
           }
 
+          testTask "the page that is given the turning point pays nobody, nor the plot step after it: the deed pays" {
+              let opening, beat, _ = ArcStepTests.placedPages ()
+
+              let due =
+                  { opening with
+                      Arced =
+                          Some
+                              [ for other in (Evolve.ofPages [ opening ]).Arc.Value.Beats do
+                                    if other.Act = beat.Act && other.Key <> beat.Key && not other.Turn then
+                                        // The turning point comes once the others have happened.
+                                        BeatReached(other.Key, 0)
+                                ArcEdited(MakeTurn beat.Key, BeatLost beat.Key)
+                                BeatDue(beat.Key, 0) ] }
+
+              let wait =
+                  { look with
+                      Kind = NoRoll "nothing to roll" }
+
+              let! page, _ = turnWith saysNo { plain with Beat = beat.What } [ wait ] due 1UL
+
+              Expect.isTrue (page.Events |> List.exists _.IsBeatReached) "told"
+
+              Expect.isFalse (page.Events |> List.exists _.IsActEnded) "the act waits for a deed"
+              Expect.isFalse (page.Events |> List.exists _.IsXpGained) "nobody has done anything yet"
+
+              let! step =
+                  PlotStep.stepAlone
+                      (ArcStepTests.plotter (fun _ -> false) (ArcStepTests.fakeWriter []))
+                      [ due; page ]
+                      CancellationToken.None
+
+              Expect.isFalse ((step: PlotStep.PlotStep).Arc |> List.exists _.IsXpGained) "the plot step adds nothing"
+          }
+
           testTask "an event whose page leaves it out records nothing and still waits" {
               let opening, beat, _ = ArcStepTests.placedPages ()
 
@@ -407,7 +441,9 @@ let tests =
               let given (beatText: string) =
                   task {
                       let! page, _ = turnWith saysNo { plain with Beat = beatText } [ wait ] due 1UL
-                      return page.Events |> List.exists _.IsBeatGiven
+                      let isGiven = page.Events |> List.exists _.IsBeatGiven
+
+                      return isGiven
                   }
 
               let! taken = given beat.What

@@ -133,4 +133,23 @@ let endOfFight (world: World) (fight: Combat) =
 /// per Character"), as the design's move 6 says.
 let questXp (world: World) = awardXp world High
 
+/// The XP for an act's turning point, as much as a job's and once (docs/design/real-dangers.md): when these events have what the
+/// heroes did about it come off (docs/design/deed-turns.md). An act that ends without it, by leaving or at a price, pays nothing, nor
+/// does a smaller event. A campaign file's pays as it happens, as that ends its act. `world`: before the events.
+let turningPointXp (world: World) (events: Event list) =
+    let isFilesTurn key =
+        world.Arc
+        |> Option.filter StoryArc.fromFile
+        |> Option.bind (StoryArc.tryBeat key)
+        |> Option.exists (fun beat -> beat.Turn && beat.Reached.IsNone)
+
+    let isTurned (event: Event) =
+        match event with
+        | BeatReached(key, _) -> isFilesTurn key
+        | MomentFaced(_, _, Faced.Deed(_, _, _, cameOff)) -> cameOff
+        | MomentFaced(_, _, Faced.Fought(won, _)) -> won
+        | _ -> false
+
+    if events |> List.exists isTurned then awardXp world High else []
+
 /// Spend Hit Dice one at a time (rolled, plus Con) while at least half a die's worth of HP is missing.
