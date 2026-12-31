@@ -74,16 +74,51 @@ let leavable (world: World) =
 let private inCast (world: World) (person: Character) =
     Dangers.isCast world person.Id || (StoryArc.castNamed world person.Name).IsSome
 
-/// A level-1 sheet of the class and its starting kit, with the class's suggested scores and first skills. `pcAs` in a
-/// world where this id is a player character: the events are the sheet, then the kit made and equipped.
+/// The class that somebody joins with and nobody has to pick: their own, or that of their library file (#582).
+let classOf (world: World) (person: Character) =
+    person.Class
+    |> Option.orElseWith (fun () -> StoryArc.given world person.Name |> Option.bind _.Sheet |> Option.map _.Class)
+
+/// The kit without what the person has already (#582), and their own things to wear or wield in its place. A thing with a
+/// tag (broken, hidden) takes no place.
+let private besideOwn (world: World) (person: Character) (kit: Setup.GearSpec list) =
+    let own = World.itemsHeldBy person.Id world |> List.filter _.Tags.IsEmpty
+
+    let same (gear: Setup.GearSpec) (item: Item) =
+        item.Quantity >= gear.Count
+        && item.Kind = gear.Kind
+        && (gear.Kind <> Gear || Slug.ofName item.Name = Slug.ofName gear.Name)
+
+    let theirs, missing =
+        kit
+        |> List.map (fun gear -> gear, List.tryFind (same gear) own)
+        |> List.partition (snd >> Option.isSome)
+
+    List.map fst missing, theirs |> List.filter (fun (gear, _) -> gear.Equip) |> List.choose snd
+
+/// A level-1 sheet of the class and its starting kit, with the class's suggested scores and first skills, or those of
+/// their file for somebody from the library (#582). `pcAs` in a world where this id is a player character: the events are
+/// the sheet, then the kit made and equipped.
 let private classSheet (world: World) (classData: Srd.ClassData) (person: Character) =
     result {
-        let! abilities =
+        let! suggested =
             Creation.suggested classData.Key
             |> Result.requireSome [ $"no suggested scores for a {classData.Name}" ]
 
         let! kit = Creation.kit classData.Key |> Result.requireSome [ $"no starting kit for a {classData.Name}" ]
         let skills = classData.SkillChoices |> List.truncate classData.SkillCount
+
+        let sheet: GivenSheet =
+            StoryArc.given world person.Name
+            |> Option.bind _.Sheet
+            |> Option.filter (fun sheet -> sheet.Class = classData.Key)
+            |> Option.defaultValue
+                { Class = classData.Key
+                  Abilities = suggested
+                  Skills = skills
+                  Expertise = skills |> List.truncate (Creation.expertiseCount classData.Key) }
+
+        let gear, ready = besideOwn world person kit.Gear
 
         let spec: Setup.PcSpec =
             { Name = person.Name
@@ -98,13 +133,14 @@ let private classSheet (world: World) (classData: Srd.ClassData) (person: Charac
               Visual = person.Visual
               Description = person.Description
               Class = classData.Key
-              Abilities = abilities
-              Skills = skills
-              Expertise = skills |> List.truncate (Creation.expertiseCount classData.Key)
-              Gear = kit.Gear
+              Abilities = sheet.Abilities
+              Skills = sheet.Skills
+              Expertise = sheet.Expertise
+              Gear = gear
               GoldGp = 0 }
 
-        return! Setup.pcAs person.Id world spec person.Location
+        let! made = Setup.pcAs person.Id world spec person.Location
+        return made @ [ for item in ready -> Equipped(person.Id, item.Id) ]
     }
 
 /// The sheet raised to `level` if it is below it, by everyone's own level-up (Xp.gain).
@@ -164,7 +200,8 @@ let rec private putInside (brought: Set<ItemId>) (world: World) (bag: ItemId) : 
 
 /// Whether a companion who left has slept since (#582): eight hours and more ago, with a morning (06:00) in between.
 let private hasSlept (world: World) (who: CharacterId) =
-    let day clock = (World.minutes clock - 6 * 60) / 1440
+    // A whole day more, so that the first night's small hours are no negative number, which divides towards zero.
+    let day clock = (World.minutes clock + 1440 - 6 * 60) / 1440
 
     world.Parted.TryFind who
     |> Option.exists (fun left ->

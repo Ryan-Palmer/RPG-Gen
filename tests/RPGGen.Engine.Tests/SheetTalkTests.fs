@@ -76,6 +76,25 @@ let tests =
               Expect.hasLength odds.Asked 1 "one question, and nothing else is asked"
           }
 
+          testTask "where the player says that they are is the DM's, with nothing asked of the model (#589)" {
+              let odds = new Answers([])
+              let engine = Shared.create (new HttpClient(odds)) Llm.defaults
+              let here = (Evolve.ofPages pages) |> fun world -> World.placeName world world.PartyLocation
+              let said = $"GM, we are already at {here}."
+
+              let! turned =
+                  Pipeline.turnOrAsk
+                      engine
+                      PipelineTests.header
+                      pages
+                      (Shared.PlayerTurn.first said)
+                      ignore
+                      CancellationToken.None
+
+              Expect.equal turned (Ok(Shared.AsksDm(SheetTalk.whole said))) "for the DM"
+              Expect.isEmpty odds.Asked "no question"
+          }
+
           testTask "ask the DM and act: the act is played alone" {
               let act = "\"Twelve gold?\" Bram kicks the blade out of his hand."
               let! put, _ = putBy [ question ] (question + act)

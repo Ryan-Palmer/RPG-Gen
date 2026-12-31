@@ -10,7 +10,7 @@ From the sixth evening played by hand. By code and tests; nothing was played wit
 - **The storyteller:** the pack's line says "contains rope, crowbar, ...", for the reading of the words and for the page. It is longer by about 10 words for each hero with a pack. Neither recording has a pack in it.
 - **The player and the DM:** the note on the pack on the Party page, and what `/ask` reads.
 
-**What is used up is not counted.** Code never counts what is inside a pack, so whoever holds the pack has all of it, and no number is told that would never go down. (Of a stack that a hero holds outside a pack, "Torches x6", some go only when an answer says so, as before.) The rope is in the pack: it can be used, but it is no thing of its own that can be sold or handed over. If an answer makes a rope so that it can be given away, there are two.
+**What is used up was not counted here** (it is since `pack-counts.md`, the same day). Code never counted what is inside a pack, so whoever holds the pack has all of it, and no number is told that would never go down. (Of a stack that a hero holds outside a pack, "Torches x6", some go only when an answer says so, as before.) The rope is in the pack: it can be used, but it is no thing of its own that can be sold or handed over. If an answer makes a rope so that it can be given away, there are two.
 
 ## The DM's answers
 

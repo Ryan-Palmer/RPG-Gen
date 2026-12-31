@@ -131,13 +131,17 @@ export const writeBrief = (talk, signal) => getJson("/api/creation/brief", poste
 export const getCommands = (id) => getJson(`${storyAddress(id)}/commands`);
 /** Ask for suggested moves; 409 while a turn is being written. `signal` aborts the request (and the model call). */
 export const getSuggestions = (id, signal) => getJson(`${storyAddress(id)}/suggestions`, { signal });
-/** Ask the DM; 409 while a turn is being written (for a question the model answers). */
-export const ask = (id, question) => getJson(`${storyAddress(id)}/ask`, posted({ Question: question }));
+/** Ask the DM; 409 while a turn is being written (for a question the model answers). `at`: the place where the reader says that
+ *  the party is already (#589): code answers, and sets it. */
+export const ask = (id, question, at) => getJson(`${storyAddress(id)}/ask`, posted({ Question: question, At: at }));
 const counterPost = (id, path, body, signal) => getJson(`${storyAddress(id)}/counter${path}`, posted(body, signal));
 const seen = ({ Trader, Page, Seen }) => ({ Trader, Page, Seen });
 /** Both sides of a trader's counter; refused (409) when the party cannot trade with them now. */
 export const counterLook = (id, trader) => counterPost(id, "", { Trader: trader });
 export const counterTerms = (id, counter, deal) => counterPost(id, "/terms", { ...seen(counter), Deal: deal });
+/** Have the trader painted, who has no portrait. Answered once that is over, with whether one is there now; `signal` calls it off
+ *  if it has not begun. */
+export const counterPortrait = (id, trader, signal) => counterPost(id, "/portrait", { Trader: trader }, signal);
 /** Refused (409) when the counter is not as `counter` shows it. Answered once the page's last steps are done, which can
  *  take a while: `signal` takes the offer back until then. */
 export const counterOffer = (id, counter, deal, signal) => counterPost(id, "/offer", { ...seen(counter), Deal: deal }, signal);

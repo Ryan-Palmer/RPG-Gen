@@ -385,9 +385,9 @@ let private shooting =
 /// A thing whose name says that it gives light.
 let private lightWords = Regex(@"\b(torch(es)?|lanterns?|lamps?|candles?)\b", RegexOptions.IgnoreCase)
 
-/// Does this thing, a pack from a class's kit, hold what these words name (docs/design/evening6-small.md)? By the last word and
+/// Is one of these, what a pack from a class's kit holds, what these words name (docs/design/evening6-small.md)? By the last word and
 /// whole: "ball bearings" is no ring, and holy water no holy sword. Nothing in a pack is more than ordinary.
-let packHolds (pack: Item) (objectWords: string) =
+let packHolds (holds: string list) (objectWords: string) =
     let head = headWords (bare objectWords)
 
     let names (thing: string) =
@@ -395,13 +395,14 @@ let packHolds (pack: Item) (objectWords: string) =
         headWords thing
         |> Set.exists (fun word -> head.Contains word || (word.EndsWith "es" && head.Contains word[.. word.Length - 3]))
 
-    not (special.IsMatch objectWords) && Srd.packContents pack.Name |> List.exists names
+    not (special.IsMatch objectWords) && holds |> List.exists names
 
-/// The same of the packs of all who are here, as with other things.
+/// The same of the packs of all who are here, as with other things. What has gone from a pack counts too, for it may lie here or be spoken
+/// of ("the goblin caught in the caltrops"): only `Packs.refusal` stops the using of it.
 let private inSomePack (world: World) (objectWords: string) =
     World.present world
     |> List.collect (fun person -> World.itemsHeldBy person.Id world)
-    |> List.exists (fun item -> live item && packHolds item objectWords)
+    |> List.exists (fun item -> live item && packHolds (Srd.packContents item.Name |> List.map fst) objectWords)
 
 /// A general word for what the actor holds, alone, is met by the thing and not by its name (#278): "Bram reaches for his
 /// weapon" with a Longsword at his side. So is an everyday name for a weapon the SRD calls something else (#416): a dagger
@@ -441,7 +442,7 @@ let private partyLight (world: World) (actor: Character) (objectWords: string) =
         |> List.filter (fun hero -> hero.Location = actor.Location)
         |> List.collect (fun hero -> World.itemsHeldBy hero.Id world)
         |> List.filter live
-        |> List.collect (fun item -> item.Name :: Srd.packContents item.Name)
+        |> List.collect (fun item -> item.Name :: (Srd.packContents item.Name |> List.map fst))
         |> List.exists lightWords.IsMatch
     | _ -> false
 
@@ -625,8 +626,11 @@ let checkAction
             actor.Spells |> Option.exists (Set.contains key) && Spells.tryFind key |> Option.exists Spells.harms
         | _ -> false
 
+    let spent = lazy (Packs.refusal world actor input action)
+
     match objectWords, action.Kind, gearNamed input, thrownIn input with
     | _, _, _, _ when needsNothing -> None
+    | _, _, _, _ when spent.Value.IsSome -> spent.Value
     | (None | Some ""), Attack _, Some gear, _ -> mustHold gear
     | (None | Some ""), Attack _, None, _ ->
         weaponMatch world actor input
