@@ -48,7 +48,27 @@ let private secret =
 let tests =
     testList
         "narrator's view (#239)"
-        [ test "a hero who is they is (they/them) on every slice, and a world before #311 says nothing (#311)" {
+        [ test "both storytellers read what a pack from a kit holds" {
+              let pack =
+                  { Id = ItemId "scholars-pack"
+                    Name = "Scholar's Pack"
+                    Kind = Gear
+                    Description = ""
+                    Holder = HeldBy world.Party.Head
+                    Quantity = 1
+                    Tags = Set.empty }
+
+              let after = Evolve.fold world [ ItemCreated pack ]
+
+              let line =
+                  "Scholar's Pack [scholars-pack]; contains book, ink, ink pen, lamp, oil, parchment, tinderbox"
+
+              Expect.stringContains (Slice.stateSlice after []) line "the outcome's request"
+              let seen = PlayersView.seen [] "" after
+              Expect.stringContains (Slice.playersSlice seen []) line "the page's request"
+          }
+
+          test "a hero who is they is (they/them) on every slice, and a world before #311 says nothing (#311)" {
               let miraAs pronouns (world: World) =
                   { world with
                       Characters =

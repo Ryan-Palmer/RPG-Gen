@@ -3,6 +3,8 @@
 29 December. A count, no model asked, nothing built. **Advice: close it, together with #527 (`gone-people.md`).** It is rare, the later pages mostly keep the person dead without
 help, and a mend that writes the death down would itself have done harm in 2 or 3 of the 18 cases.
 
+31 December: two signs by code counted and turned down, and bodies made as persons mended: `nobody-here.md` section 5.
+
 ## 1. The count
 
 Off fights, somebody who is not a hero dies in the log only through harm that code works out (a fall, a hazard). The Resolver has no order that says "this person dies", so a death that

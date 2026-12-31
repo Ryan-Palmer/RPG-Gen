@@ -533,6 +533,11 @@ let tests =
               Expect.equal forBram.Actor bram "for Bram"
               Expect.equal forBram.Intent "Bram makes a Sleight of Hand check" "intent"
               Expect.equal (only "/check SleightOfHand").Actor mira "the skill's id"
+
+              // The hero with no "for", before or after (docs/design/evening6-small.md).
+              Expect.equal (only "/check bram sleight of hand") forBram "Bram first"
+              Expect.equal (only "/check sleight of hand bram") forBram "Bram last"
+              refused "/check tam perception" "there is no skill called tam perception"
           }
 
           test "/check refuses unknown skills, ambiguous prefixes and people outside the party" {

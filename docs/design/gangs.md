@@ -217,9 +217,22 @@ On the storyteller's own foes the band rule does as before: 337 enemies of 227 s
 **Open:**
 - "One more stands with X: Y" is read as somebody who only now arrives. On 2 of the 4 pages with a band the page adds one too many: "a fourth beast" of three wolves, "a third assailant" of two robbers. The words should say how many they are in all. That is a change to what the Narrator reads, so it needs a run.
 - A harmful spell that the Interpreter gives with nobody as its target is not asked about: it goes off at nothing and the slot is spent. Read in the code, not seen in a run.
-- A hero who strikes one of a band that has yielded fights that one alone; the others look on (`spikes/foes-read/yielded.fsx`).
+- A hero who strikes one of a band that has yielded fights that one alone; the others look on (`spikes/foes-read/yielded.fsx`). Changed in section 10.
 - A page that tells of dead bandits and one living bandit gives the living one company.
 - Two wolves at Hard put three of four heroes of level 1 on the ground before they died. Bulls still bite and "hunt for food": their stat block is a wolf's.
-- Two heroes who strike at two different new monsters both strike the first; of one band, both strike the leader. By the code, and as both notes say.
+- Two heroes who strike at two different new monsters both strike the first; of one band, both strike the leader. The band is mended in section 10. By the code, and as both notes say.
 - Not tested: a robber who is met beside a band.
 - Fights already going in old saves are left alone by both rules, by the code.
+
+## 10. Two rules after the outside read (31 December)
+
+**Each blow at a foe of its own** (`Bands.spread`). On the page where a band gathers, the line was read while the band was still one, so every blow is at its leader. Where the player's words set the foes apart, the second hero's blow goes to the next of the band. The words do that in three ways:
+- "the other one", "another", "the second", "the next".
+- One noun told of in two ways: "the nearest raider" and "the raider beside him". Only words that the player wrote count, and nothing after the weapon or the part of the body.
+- One blow is at the leader by that word, and another at somebody else.
+
+A blow is left at the leader when nobody is set apart ("we attack the raiders") or when nobody of the band is left for it. A harmful spell at one target goes the same way. "We each strike at a different one of them" is not read: the acts themselves say nothing of it.
+
+The first form of the rule took any difference between the two objects. On 279 saved pairs of blows at one foe it split some 62, nearly all of them one creature under two names ("the zombie", "the creature's head"). The form above splits 3: two bells, two sounds, and two blows at the log's "dockworkers", of whom the words may mean one man. Of the eight fights of section 8 it changes the two that it is for (`spikes/foes-read/apart.fsx`).
+
+**A band that has given up takes up the fight again** (`Bands.roused`). When a hero strikes one of them, the others who stand there turn hostile as the round ends, and act from the next round on. Those who are bound, a captive, unable to act, dead or gone do not. They keep their wounds and pay no second XP. Whoever is not in the fight rolls for a place in it; at most eight fight. The page is told: "A, B and C had given up, and now take up the fight again." Code does not end a won fight on that page. No saved run has such a blow, so only tests have seen this rule. A blow at one who is bound rouses nobody.
