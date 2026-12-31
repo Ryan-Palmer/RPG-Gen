@@ -214,7 +214,7 @@ let standing (said: string) (dropped: Op list) (accepted: (int * Op * World) lis
 /// The player makes a likeness of a thing, or asks for one: it is not the thing.
 let private copies =
     Regex(
-        @"\b(?:cop(?:y|ies|ied|ying)|replicas?|decoys?|fakes?|forger(?:y|ies)|forg(?:e|es|ing)\s+an?|counterfeits?|imitations?|duplicates?|likeness|sketch(?:es|ed|ing)?|draw(?:s|ing)?\s+an?\s+(?:picture|sketch|map|portrait)|carv(?:e|es|ing)|whittl\w+|rubbing|(?:model|cast|mould|mold)\s+of)\b",
+        @"\b(?:cop(?:y|ies|ied|ying)|replicas?|decoys?|fakes?|forger(?:y|ies)|forg(?:e|es|ing)\s+an?|counterfeits?|imitations?|duplicates?|likeness|(?<!\b(?:any|the|these|those|some)\s+)sketch(?:es|ed|ing)?|draw(?:s|ing)?\s+an?\s+(?:picture|sketch|map|portrait)|carv(?:e|es|ing)|whittl\w+|rubbing|(?:model|cast|mould|mold)\s+of)\b",
         RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
     )
 

@@ -770,4 +770,20 @@ let tests =
               Expect.contains events (ResourceSet(cass, Spellcasting.slotPool 1, slotsLeft world - 1)) "a slot"
               Expect.isFalse (events |> List.exists _.IsTimeAdvanced) "and no minutes"
               Expect.isError (CastSpell.cast (Rng.fixedRolls [ 4 ]) (fighting without) request) "no slot, no spell"
+          }
+
+          test "a spell thrown at the foes leaves a captive alone, unless it is cast at them" {
+              let world, _ = apply (worldOf "wizard" 1) [ npc "Marlow" (Some "bandit") ]
+              let marlow = CharacterId "marlow"
+              let world = Evolve.fold world [ AttitudeChanged(marlow, Hostile); TagSet(Character marlow, "tied-up") ]
+
+              let struck intent =
+                  (play [ 3 ] world (cast intent "burning-hands" [ "cass" ])).Events
+                  |> List.choose (function
+                      | Damaged(who, _, _, _, _) -> Some who
+                      | _ -> None)
+                  |> List.distinct
+
+              Expect.equal (struck "Cass casts Burning Hands") [ CharacterId "wolf" ] "the wolf alone"
+              Expect.equal (struck "Cass casts Burning Hands at Marlow") [ marlow ] "as the words say"
           } ]

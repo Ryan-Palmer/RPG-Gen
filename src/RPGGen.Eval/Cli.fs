@@ -449,6 +449,13 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
             Ok(fun () ->
                 Context.wait (MechanicsCommand.run sheet parts (count "--first" 1) (count "--repeats" 1) label))
     | [ "mechanics"; "rejudge" ], [ run ] -> Ok(fun () -> MechanicsCommand.rejudge run)
+    | [ "mechanics"; "answers" ], [ run ] ->
+        let parts = text "--set" |> Option.map (fun parts -> parts.Split ',' |> List.ofArray)
+        Ok(fun () -> Context.wait (MechanicsCommand.answers run parts))
+    | [ "mechanics"; "replay" ], [ run ] ->
+        let parts = text "--set" |> Option.map (fun parts -> parts.Split ',' |> List.ofArray)
+        let sheet = text "--sheet" |> Option.defaultValue "1"
+        Ok(fun () -> Context.wait (MechanicsCommand.replay sheet run parts))
     | [ "seams" ], [] ->
         // The bug hunt where mechanics meet (#593).
         let names = text "--set" |> Option.map (fun names -> names.Split ',' |> List.ofArray)
@@ -528,6 +535,23 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
             let seeds = count "--seeds" 3
             let label = text "--label" |> Option.defaultValue set
             fun () -> Context.wait (Runner.run Context.repoRoot set seeds label arm))
+    | [ "endurance"; "check" ], [ run ] -> Ok(fun () -> EnduranceCommand.check (RunsRoot.resolve Context.repoRoot run))
+    | [ "endurance"; "play" ], [ run ] ->
+        match text "--story", text "--server" with
+        | Some story, Some server ->
+            let model = Args.address "--model" parsed |> Option.defaultValue (Uri "http://127.0.0.1:1234/v1")
+
+            Ok(fun () ->
+                Context.wait (
+                    EnduranceCommand.play
+                        { Run = RunsRoot.resolve Context.repoRoot run
+                          Story = story
+                          Minutes = count "--minutes" 8
+                          Pages = count "--pages" 60
+                          Server = server
+                          Model = model }
+                ))
+        | _ -> Error "endurance play needs --story and --server"
     | [ "rescore" ], [ run ] ->
         // Story metrics recomputed from a saved run's pages (no model calls); a folder name or a path.
         let folder = RunsRoot.resolve Context.repoRoot run

@@ -147,7 +147,8 @@ let private attemptWith
 
     let untold = taken @ handedOver @ held
     let unstarted, startsDropped = SideQuests.dropStarts world told
-    let afterFall, fallDropped = Mechanics.fallDamage unstarted
+    let signs, unsigned = unstarted |> List.partition (WayClue.isSignMade mechanics.Events)
+    let afterFall, fallDropped = Mechanics.fallDamage unsigned
     let shaped, shapeDropped, companionHeld = Mechanics.shapeMoves world afterFall
     let won = Rulings.haggled world mechanics.Played
     // A purchase, with what is traded in, is settled whole (#586); else a sale is brought down to its price.
@@ -280,24 +281,6 @@ let private attemptWith
         | None, Some sale -> Sales.shopAfter won paid.World paid.Events sale
         | None, None -> []
 
-    // What the asker promised for a quest that ends here and that the page does not pay, code pays (#334 does so for jobs).
-    let owedEvents, owedTold =
-        match QuestTerms.due input mechanics.Played pages before paid.Events paid.World with
-        | Some(giver, ops) ->
-            let _, events, _ = Decide.applyOps { context with Denials = None } (Evolve.fold paid.World shop) ops
-
-            let gold =
-                events
-                |> List.sumBy (function
-                    | GoldChanged(_, gold) -> max 0 gold
-                    | _ -> 0)
-
-            events, (if gold > 0 then $"{giver.Name} pays the {gold} gold promised." else "")
-        | None -> [], ""
-
-    let beat, summary =
-        if owedTold = "" then beat, summary else $"{beat} {owedTold}".Trim(), $"{summary} {owedTold}".Trim()
-
     // A hero's potion that a `Heal` was poured from is used up (#530); the answer seldom says so itself.
     let poured =
         // One for one: of a Heal written twice, one stood.
@@ -380,8 +363,8 @@ let private attemptWith
                 resolution
         else
             resolution
-      World = Evolve.fold paid.World (poured @ shop @ unlocked @ followed @ healed @ owedEvents)
-      Events = time @ paid.Events @ poured @ paid.OvercomeXp @ shop @ unlocked @ followed @ healed @ owedEvents
+      World = Evolve.fold paid.World (poured @ shop @ unlocked @ followed @ healed)
+      Events = time @ paid.Events @ poured @ paid.OvercomeXp @ shop @ unlocked @ followed @ healed
       Rejected = paid.Rejected
       MustGo =
         isPaidAgain
@@ -395,7 +378,7 @@ let private attemptWith
                | _ -> false)
       Dropped =
         under "falldropped" (fallDropped |> List.map _.Op)
-        @ under "shapedropped" (shapeDropped |> List.map _.Op)
+        @ under "shapedropped" (signs @ (shapeDropped |> List.map _.Op))
         @ under "companionheld" companionHeld
         @ under
             "ruledropped"
@@ -1604,6 +1587,9 @@ let resolveWith
 
                 let! events, calls =
                     BoundStep.settle engine turn.Context players pages mechanics written.World said answer ct
+
+                let tied = Evolve.fold written.World events
+                let events = events @ Rulings.tiedXp before tied mechanics.Rolls written.Events
 
                 return
                     { written with
