@@ -377,6 +377,7 @@ let tests =
                               false
                               None
                               []
+                              []
                               "Here is your bell."
                               resolution
                               CancellationToken.None

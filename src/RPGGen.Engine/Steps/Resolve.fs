@@ -875,7 +875,7 @@ let private settleAll (turn: Turn) (press: PartyMove.Press option) known (raw: R
         let isAway = turn.Fight.IsSome && PartyMove.isAway turn.Before turn.Mechanics.Events
 
         let! settled, slipDropped, moveCheck, calls =
-            settle engine world turn.Pages press isAway moved turn.Actions input owed ct
+            settle engine world turn.Pages press isAway moved turn.Actions turn.Mechanics.Rolls input owed ct
 
         // What was paid for a quest's thing that no words hand over, now that the quest question is answered (#587).
         let settled =

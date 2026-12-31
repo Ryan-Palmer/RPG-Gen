@@ -190,7 +190,7 @@ let private isAct (check: CheckKind) =
     | _ -> true
 
 /// Words, which a mindless foe does not heed.
-let private isTalk (check: CheckKind) =
+let isTalk (check: CheckKind) =
     match check with
     | SkillCheck(Persuasion | Deception | Intimidation | Performance)
     | AbilityCheck Charisma -> true
