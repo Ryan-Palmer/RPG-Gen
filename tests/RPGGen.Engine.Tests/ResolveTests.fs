@@ -943,6 +943,15 @@ let tests =
               Expect.isTrue (obj.ReferenceEquals(Resolve.better badFact obeyed, badFact)) "a bad fact key"
           }
 
+          test "a hero's new look is left out with its reason, and asks for no repair" {
+              let look = UpdateDescription(EntityRef.Character(CharacterId "mira"), "awake again, and pale")
+              let fact = SetFact("fog", "unnatural")
+              let made = attempt (context ()) (withTam false) false (answer [ look; fact ])
+              Expect.equal (made.Untold |> List.map _.Op) [ look ] "for the DM screen"
+              Expect.isEmpty made.Rejected "no repair"
+              Expect.equal made.Resolution.Ops [ fact ] "the rest stands"
+          }
+
           test
               "a hurt that is applied already is real, so a short repair does not replace the page that tells it (#578)" {
               let mira = CharacterId "mira"
