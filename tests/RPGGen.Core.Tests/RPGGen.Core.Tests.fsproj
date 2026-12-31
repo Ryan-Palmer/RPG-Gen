@@ -89,6 +89,7 @@
     <Compile Include="OneOfManyTests.fs" />
     <Compile Include="CountAsGoldTests.fs" />
     <Compile Include="FoundCoinTests.fs" />
+    <Compile Include="CoinOnceTests.fs" />
     <Compile Include="AnimalTests.fs" />
     <Compile Include="CompanionCheckTests.fs" />
     <Compile Include="RecruitTests.fs" />
