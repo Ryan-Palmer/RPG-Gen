@@ -300,6 +300,23 @@ let toldToWait (world: World) (input: string) : Event list =
                   elif isWaiting world person && told |> List.exists (fetches isThem) then
                       WaitSet(person.Id, None) ]
 
+let private firstSentence = Regex @"^[^.!;?]*[.!;]\s*"
+
+/// The player's words after the sentences they begin with that only tell somebody here to wait: "Weaver, wait here. We go into the
+/// barn" goes into the barn. "While we search" tells of an act too, so it stays.
+let rec afterOrders (world: World) (input: string) : string =
+    let first = firstSentence.Match input
+
+    let isOrder (words: string list) =
+        not (List.contains "while" words)
+        && besideParty world
+           |> List.exists (fun person ->
+               (person.Kind = NonPlayer || person.Joined.IsSome) && bids (isWordFor world person) words)
+
+    match sentences first.Value |> List.filter (List.isEmpty >> not) with
+    | [ words ] when first.Success && isOrder words -> afterOrders world (input.Substring first.Length)
+    | _ -> input
+
 /// Whose waiting is over because the party never left them (#604). It holds for the line after the one that told them, for
 /// that line may be the walk itself: "Weaver, wait here", then "we go into the barn". What lasts only "while Mira looks
 /// into the barn" is over with its page. Who waits elsewhere waits until the party is back (`Evolve`).

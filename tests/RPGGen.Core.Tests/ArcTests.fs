@@ -2240,6 +2240,16 @@ let typedGoingTests =
                   (PartyMove.walkFor [] withCompanion $"{names.Head} runs to the Old Mill to fetch help.")
                   "the hero alone"
 
+              // Somebody told to wait here first, and then the walk (the second seam hunt). Any other act first keeps them here.
+              for words, isSeen in
+                  [ "Corin waits here. We go to the Old Mill and knock.", true
+                    "Corin, wait here for us. We walk to the Old Mill and knock.", true
+                    "Corin waits here. We search the stall. We go to the Old Mill.", false
+                    "Corin waits here while we search the stall. We go to the Old Mill.", false
+                    "Corin waits here. We walk with Corin to the Old Mill and knock.", false
+                    "We search the stall. We go to the Old Mill.", false ] do
+                  Expect.equal (PartyMove.walkFor [] withCorin words).IsSome isSeen words
+
               for words in [ "I go"; $"{names.Head} and Corin go"; "We go" ] do
                   Expect.isSome (PartyMove.walkFor [] withCompanion $"{words} to the Old Mill to fetch help.") words
           } ]
