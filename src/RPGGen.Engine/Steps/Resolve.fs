@@ -176,6 +176,7 @@ let private attemptWith
         deal |> Option.map _.Told |> Option.orElse (sale |> Option.map _.Told) |> Option.defaultValue ""
 
     let sourced, conditionsDropped = Rulings.dropHeroConditions world sold
+    let sourced, uncastDropped = Rulings.dropUncast mechanics.Events actions sourced
     let unapplied, appliedDropped = Rulings.dropApplied world mechanics.Events mechanics.Played sourced
     let earned, xpDropped = Rulings.dropXp before world mechanics.Rolls unapplied
 
@@ -384,7 +385,8 @@ let private attemptWith
             "ruledropped"
             (startsDropped
              @ doneAlready
-             @ (careless @ conditionsDropped @ appliedDropped @ careDropped @ xpDropped |> List.map _.Op))
+             @ (careless @ conditionsDropped @ uncastDropped @ appliedDropped @ careDropped @ xpDropped
+                |> List.map _.Op))
         @ under "pricefixed" (priceFixed @ resold)
         @ under "idledropped" idle
         @ under "moneydropped" twice

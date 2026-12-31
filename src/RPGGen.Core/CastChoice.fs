@@ -68,12 +68,25 @@ let saysCast (world: World) (input: string) (spell: Spells.SpellData) (actor: Ch
 /// spell the hero knows (`missedCasts`), so such a reason is false or for Core to judge.
 let private isDenied (spell: Spells.SpellData) (reason: string) = (Spellcasting.namedSpells reason).Contains spell.Key
 
+/// The act is a roll whose own words are the cast ("casting sleep"): Arcana, Religion or a saving throw of the hero's own for any spell,
+/// Medicine for one that heals, and any check for one that harms, when the player's words say outright that they cast it.
+let isRolledCast (world: World) (input: string) (spell: Spells.SpellData) (action: PlannedAction) =
+    match action.Kind with
+    | Check(reason, check, _, _, _) when (Spellcasting.namedSpells $"{action.Intent}. {reason}").Contains spell.Key ->
+        match check with
+        | SkillCheck(Arcana | Religion)
+        | SavingThrow _ -> true
+        | SkillCheck Medicine when spell.Effect.IsHealing -> true
+        | _ -> Spells.harms spell && saysCast world input spell action.Actor
+    | _ -> false
+
 /// The acts a missed cast is written as, and nothing else, since the cast takes the act's place and its roll goes:
 /// - an act with no roll, unless code would read it as drinking a potion;
 /// - an easy Religion or Arcana check, or Medicine or Wisdom when the spell heals (never a check to stabilise otherwise);
 /// - a Nature or Animal Handling check, up to Medium, for a spell whose name alone offers no cast (`Spellcasting.everydayNames`,
 ///   #404: "uses Entangle"): this question is its one way to a cast;
 /// - any other easy check of a skill or an ability, when the player's words say outright that the member casts it (#441);
+/// - a check of any difficulty whose own words are the cast (`isRolledCast`): no spell is cast by a roll of the caster's;
 /// - an attack, when the spell harms ("casts hunter's mark and shoots" stays the shot);
 /// - when the words say outright that the member casts it, a refusal (Core then judges whether they can, and says why not)
 ///   and, in a fight, standing on guard;
@@ -85,6 +98,7 @@ let canBeCast (world: World) (input: string) (spell: Spells.SpellData) (action: 
     (world.Combat.IsNone || isSaid.Value)
     && match action.Kind with
        | NoRoll _ -> spell.Effect.IsHealing || (Rulings.drinkAsked world action).IsNone
+       | Check _ when isRolledCast world input spell action -> true
        | Check(_, SkillCheck(Religion | Arcana), (VeryEasy | Easy), _, _) -> true
        | Check(_, SkillCheck Medicine, (VeryEasy | Easy), _, _) -> spell.Effect.IsHealing
        | Check(_, AbilityCheck Wisdom, (VeryEasy | Easy), _, _) when spell.Effect.IsHealing -> true
@@ -135,7 +149,19 @@ let private castOn (world: World) (spell: Spells.SpellData) (people: Character l
         Intent = $"{caster} casts {spell.Name}{aimed}: {action.Intent}"
         Kind = Cast(SpellId spell.Key, people |> List.map _.Id) }
 
-/// The act as a `Cast` of the spell on these people. It stays as it was for:
+/// A spell that only gives a condition: Sleep.
+let private givesOnlyCondition (spell: Spells.SpellData) =
+    match spell.Effect with
+    | Spells.ForcedSave { Damage = None } -> true
+    | _ -> false
+
+/// The act refused, with the slot kept: the spell is for people, and none of those it is meant for is here.
+let onNobody (spell: Spells.SpellData) (action: PlannedAction) =
+    { action with
+        Kind = Impossible $"there is nobody here yet to cast {spell.Name} on" }
+
+/// The act as a `Cast` of the spell on these people. Of several in an area, a spell that harms is on those it can be meant for: the others are
+/// somebody the model counted in. A spell that only gives a condition, on nobody, is refused (`onNobody`). The act stays as it was for:
 /// - healing aimed at nobody here, which the rules would refuse;
 /// - harm to someone not hostile whom neither the player's words nor the act name, or to anyone the named-target check
 ///   refuses ("fire bolt at the wolf", with no wolf here; `story` is the slice that check reads);
@@ -160,26 +186,29 @@ let settle
     let isFriend (person: Character) =
         person.Kind = PlayerCharacter || List.contains person.Id world.Party || person.Attitude = Friendly
 
-    let givesOnlyCondition =
-        match spell.Effect with
-        | Spells.ForcedSave { Damage = None } -> true
-        | _ -> false
-
     let losesAttack =
         match action.Kind with
         | Attack(target, _) ->
             world.Characters.TryFind target |> Option.exists isFoe && not (people |> List.exists isFoe)
         | _ -> false
 
-    let isDoubtful =
-        (spell.Effect.IsHealing && people.IsEmpty)
-        || losesAttack
-        || (givesOnlyCondition && people |> List.exists isFriend)
-        || (Spells.harms spell
-            && people
-               |> List.exists (fun person -> isUnnamed person || (Targets.refusal world story input person.Id).IsSome))
+    let isDoubted (person: Character) =
+        (givesOnlyCondition spell && isFriend person)
+        || (Spells.harms spell && (isUnnamed person || (Targets.refusal world story input person.Id).IsSome))
 
-    if isDoubtful then action else castOn world spell people action
+    // The foes among them, when there are any: a companion counted in would have the whole cast refused.
+    let people =
+        match people |> List.filter (fun person -> isFoe person && not (isDoubted person)) with
+        | foes when Spells.harms spell && spell.Targets = Spells.Area && not foes.IsEmpty ->
+            people |> List.filter (fun person -> not (isDoubted person || List.contains person.Id world.Party))
+        | _ -> people
+
+    let isDoubtful =
+        (spell.Effect.IsHealing && people.IsEmpty) || losesAttack || people |> List.exists isDoubted
+
+    if isDoubtful then action
+    elif givesOnlyCondition spell && people.IsEmpty then onNobody spell action
+    else castOn world spell people action
 
 /// The act as a `Cast` on somebody at another place, which the rules refuse for that reason, with the slot kept (#624). None unless one
 /// such person is named by both the player's words and the act; for an attack, which stays a blow at whoever is here; and for a spell

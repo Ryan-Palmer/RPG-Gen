@@ -174,3 +174,27 @@ model's judgement.
 
 With point 5 the second blind set would give 27 of 30 (c28 is left alone by rule), still C1's mark; worked out, not run again.
 How often play would ask is now 247 of 20,243 saved exploration pages with a caster in the party (1.2%): 237 "guidance", 10 "light".
+
+## 9. A spell asked for by name and never cast (31 December)
+
+The second evening played by hand lost a wizard's spell on nine pages. Each was read from its saved acts (`spikes/spells-by-name/`):
+
+| Page | What came back | Why it went past | Now |
+|---|---|---|---|
+| A32, B20 Sleep | an Arcana check, Medium | only Easy checks were asked about | asked, then cast; the foe saves, the slot goes |
+| B19 Sleep, "when the goblins break in" | the caster's own save | a save was never asked about | refused, slot kept: "there is nobody here yet to cast Sleep on" |
+| A20 Burning Hands, "at the brigands" | an attack with the spellbook | asked; the two orders did not agree, or a stranger was counted in (the answers were not saved) | those both orders name; the stranger is let be |
+| A13 Burning Hands | an attack, then "has no crossbow" | the foe was made next door (#541), so he was not among those offered; then the object check read "the bandit with the crossbow" | he is offered and comes in; a spell on the sheet needs no thing in hand |
+| A5 Sleep | a cast, but the caster fell first | the Resolver put the foe to sleep all the same | its condition is dropped (`Rulings.dropUncast`) |
+| A12 Burning Hands | a cast, slot kept | the blow before it had killed the only target: whom a blow falls on is another fault | unchanged |
+| A10 Burning Hands "ready for whoever comes" | a refusal, slot kept | a plan, not a cast | unchanged |
+
+The rules, all in code: `CastChoice.isRolledCast` (the act's own words are the cast, so its roll is no act of its own), `settle` for an
+area, `onNobody`, `Combat.struckAt`, `Objects.checkAction`, `Rulings.dropUncast`. The question and its wording are the same. No word list.
+
+**Counted.** 67,398 saved pages since 17 December and 38,405 pages of stories played or walked in the worktrees (some are copies of each
+other). Outside this evening no page has a named spell lost as a check of Medium or harder or as a save by the act's own words; the
+test players do not write such lines. So the first rule asks nothing new on them.
+
+**Replayed** (`replay.fsx`): the acts of the pages through this build, with the answers that a reader would give. It shows what code
+makes of each answer. What Gemma answers on these lines is not measured: it needs the GPU.
