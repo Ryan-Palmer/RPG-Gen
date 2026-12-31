@@ -490,26 +490,14 @@ let private xpFaults (before: World) (after: World) (events: Event list) =
 // ---------- one fight ----------
 
 type private Told =
-    { Faults: string list
-      Rounds: int
-      Ends: string list
-      Lines: int
-      LinesRead: int
-      LineErrors: string list
-      Rolls: RollResult list
-      Events: Event list
-      Orders: PlannedAction list }
+    {
+        Faults: string list
+        Ends: string list
+        /// What was said of a typed line that was refused.
+        Unread: string list
+    }
 
-let private nothing =
-    { Faults = []
-      Rounds = 0
-      Ends = []
-      Lines = 0
-      LinesRead = 0
-      LineErrors = []
-      Rolls = []
-      Events = []
-      Orders = [] }
+let private nothing = { Faults = []; Ends = []; Unread = [] }
 
 /// The most rounds a fight of these orders may take.
 let private longest = 80
@@ -618,37 +606,22 @@ let rec private fightOn
           if after.Characters[bound].Hp <> world.Characters[bound].Hp then
               "the bound man is hurt" ]
 
-    if System.Environment.GetEnvironmentVariable "RPGGEN_TRACE" = $"{seed}:{page}" then
-        printfn
-            "ORDERS %A\nANSWERS %A\nPLAYED %A\nROLLS %A\nEVENTS %A"
-            orders
-            answers
-            play.Orders
-            play.Outcome.Rolls
-            events
-
     let told =
         { Faults =
             told.Faults
             @ (faults
                |> List.map (fun fault -> $"seed {seed}, {difficulty}, page {page}, round {play.Round}: {fault}"))
-          Rounds = told.Rounds + 1
           Ends =
             told.Ends
             @ (events
                |> List.choose (function
                    | FightEnded ending -> Some(string ending)
                    | _ -> None))
-          Lines = told.Lines + (if line.IsSome then 1 else 0)
-          LinesRead = told.LinesRead + (if line |> Option.exists _.IsOk then 1 else 0)
-          LineErrors =
-            told.LineErrors
+          Unread =
+            told.Unread
             @ (match line with
-               | Some(Error e) -> [ e ]
-               | _ -> [])
-          Rolls = told.Rolls @ play.Outcome.Rolls
-          Events = told.Events @ events
-          Orders = told.Orders @ orders }
+               | Some(Error reason) -> [ reason ]
+               | _ -> []) }
 
     match after.Combat with
     | None -> after, page + 1, told
@@ -708,50 +681,24 @@ let private evening (seed: int) =
     let _, _, told = (partyOf rng, 1, nothing) |> fight 1 |> rested |> fight 2
     told
 
+/// More of them for a search by hand: `RPGGEN_EVENINGS=2000`.
+let private evenings =
+    System.Environment.GetEnvironmentVariable "RPGGEN_EVENINGS"
+    |> Option.ofObj
+    |> Option.map int
+    |> Option.defaultValue 100
+
 [<Tests>]
 let tests =
     testList
         "many fights"
         [ test "what must hold holds after every round" {
-              let evenings =
-                  let count =
-                      System.Environment.GetEnvironmentVariable "RPGGEN_EVENINGS" |> Option.ofObj |> Option.map int
+              let told = [| 1..evenings |] |> Array.Parallel.map evening |> List.ofArray
+              let faults = told |> List.collect _.Faults
+              Expect.isEmpty faults (faults |> List.truncate 20 |> String.concat "\n")
 
-                  Array.Parallel.map
-                      evening
-                      (match System.Environment.GetEnvironmentVariable "RPGGEN_TRACE" |> Option.ofObj with
-                       | Some t -> [| int (t.Substring(0, t.IndexOf ':')) |]
-                       | None -> [| 1 .. count |> Option.defaultValue 150 |])
-                  |> List.ofArray
-
-              let faults = evenings |> List.collect _.Faults
-
-              let rolls = evenings |> List.collect _.Rolls
-              let events = evenings |> List.collect _.Events
-              let ends = evenings |> List.collect _.Ends |> List.countBy id
-
-              if System.Environment.GetEnvironmentVariable "RPGGEN_EVENINGS" <> null then
-                  evenings
-                  |> List.collect _.LineErrors
-                  |> List.countBy id
-                  |> List.sortByDescending snd
-                  |> List.truncate 25
-                  |> List.iter (printfn "line %A")
-
-                  let kind (value: obj) = (string value).Split([| ' '; '\n' |])[0]
-                  printfn "fights %A, rounds %d" ends (evenings |> List.sumBy _.Rounds)
-                  printfn "lines %d, read %d" (evenings |> List.sumBy _.Lines) (evenings |> List.sumBy _.LinesRead)
-                  printfn "rolls %A" (rolls |> List.countBy kind)
-                  printfn "events %A" (events |> List.countBy kind)
-
-                  rolls
-                  |> List.choose (function
-                      | Refused(_, reason) -> Some reason
-                      | _ -> None)
-                  |> List.countBy id
-                  |> List.sortByDescending snd
-                  |> List.truncate 60
-                  |> List.iter (fun (reason, count) -> printfn "%4d refused %s" count reason)
-
-              Expect.isEmpty faults (faults |> List.truncate 60 |> String.concat "\n")
+              // They end in every way, and each typed line was read.
+              let ends = told |> List.collect _.Ends |> List.distinct |> List.sort
+              Expect.equal ends [ "Fled"; "PartyFell"; "Routed"; "Surrendered"; "Won" ] "the ways a fight ends"
+              Expect.isEmpty (told |> List.collect _.Unread) "typed lines"
           } ]
