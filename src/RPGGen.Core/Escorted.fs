@@ -111,14 +111,14 @@ let reunited (world: World) (events: Event list) : Event list =
        |> List.filter (fun id -> not (List.contains id world.Party))
        |> List.collect (Companions.caughtUp after))
 
-/// The shortest walk to `place` from where the party is, over ways that are not shut, with its start and its end; nothing but
-/// the start when no way leads there.
-let private walkTo (world: World) (place: LocationId) : LocationId list =
+/// The shortest walk to `place` from where the party is, over ways that are not shut and places that `isOpen` allows, with its
+/// start and its end; nothing but the start when no way leads there.
+let private walkOver (world: World) (isOpen: Exit -> bool) (place: LocationId) : LocationId list =
     let next (path: LocationId list) =
         world.Locations.TryFind path.Head
         |> Option.map _.Exits
         |> Option.defaultValue []
-        |> List.filter (fun way -> not (way.Tags.Contains "locked"))
+        |> List.filter (fun way -> not (way.Tags.Contains "locked") && isOpen way)
         |> List.map (fun way -> way.To :: path)
 
     let rec search (seen: Set<LocationId>) (paths: LocationId list list) =
@@ -135,6 +135,24 @@ let private walkTo (world: World) (place: LocationId) : LocationId list =
             | further -> search (Set.union seen (further |> List.map List.head |> Set.ofList)) further
 
     search (Set.singleton world.PartyLocation) [ [ world.PartyLocation ] ]
+
+/// The walk that code knows they took: the shortest one, by a hidden way only when no other leads there, without the places that
+/// another walk of the same length goes round.
+let private walkTo (world: World) (place: LocationId) : LocationId list =
+    let isFound (path: LocationId list) = List.last path = place
+    let isShown (way: Exit) = not (way.Tags.Contains "hidden")
+
+    let isOpen = if isFound (walkOver world isShown place) then isShown else (fun _ -> true)
+
+    let path = walkOver world isOpen place
+
+    let isSure passed =
+        passed = world.PartyLocation
+        || passed = place
+        || (let other = walkOver world (fun way -> isOpen way && way.To <> passed) place
+            not (isFound other) || other.Length > path.Length)
+
+    path |> List.filter isSure
 
 /// The companions who wait on this walk, at a place on it or at a stop beside one of its roads.
 let private passedOn (world: World) (path: LocationId list) : Character list =
@@ -419,6 +437,26 @@ let toldToWait (world: World) (input: string) : Event list =
                   elif isWaiting world person && told |> List.exists (fetches isThem) then
                       WaitSet(person.Id, None) ]
 
+let private firstSentence = Regex @"^[^.!;?]*[.!;]\s*"
+
+/// The player's words after the sentences they begin with that only tell somebody here to wait: "Weaver, wait here. We go into the
+/// barn" goes into the barn. "While we search" tells of an act too, so it stays.
+[<TailCall>]
+let rec afterOrders (world: World) (input: string) : string =
+    let first = firstSentence.Match input
+    let here = besideParty world |> List.map namesOf |> Set.unionMany
+
+    let isOrder (words: string list) =
+        not (List.contains "while" words)
+        && besideParty world
+           |> List.exists (fun person ->
+               (person.Kind = NonPlayer || person.Joined.IsSome)
+               && bids (isWordFor world person) here.Contains words)
+
+    match sentences first.Value |> List.filter (List.isEmpty >> not) with
+    | [ words ] when first.Success && isOrder words -> afterOrders world (input.Substring first.Length)
+    | _ -> input
+
 /// Do the words call them over: "Magnus, come up to us!", "come here, Magnus", "we call to Magnus to come"? Not "come on, Magnus
 /// needs us", where the party goes to him.
 let private callsOver (isThem: string -> bool) (words: string list) =
@@ -488,11 +526,12 @@ let unsure (world: World) (input: string) : Character list =
                 | _ -> false)
 
         let isAll = [ "all"; "everyone"; "everybody" ] |> List.exists words.Contains
-        let travels = along world |> List.map _.Id
+        // Somebody whom a quest has the party bring, though told to wait.
+        let travels = along { world with Waiting = Map.empty } |> List.map _.Id
 
         besideParty world
         |> List.filter (fun person ->
-            (person.Joined.IsSome || List.contains person.Id travels || isWaiting world person)
+            (person.Joined.IsSome || List.contains person.Id travels)
             && not (isSure person.Id)
             && (not (Set.intersect words (namesOf person)).IsEmpty || (isAll && isWaiting world person)))
 

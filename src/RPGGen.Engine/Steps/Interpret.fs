@@ -483,8 +483,11 @@ let paysRansom (engine: Engine) (world: World) (ransom: RansomDemand) (input: st
 /// Who stays here and who comes along by the player's words, where code cannot tell (`Escorted.unsure`, #582): one question for each. Only an
 /// answer with nearly all the odds in both orders changes anything: somebody left behind by mistake costs more than a wait not
 /// heard. With each order's odds and call.
-let staysHere (engine: Engine) (world: World) (input: string) ct =
+let staysHere (engine: Engine) (pages: Page list) (world: World) (input: string) ct =
     task {
+        // A wait that is over with the page before is no wait.
+        let world = Evolve.fold world (Escorted.waitsOver pages world)
+
         let ask (person: Character) =
             task {
                 let isWaiting = Escorted.isWaiting world person

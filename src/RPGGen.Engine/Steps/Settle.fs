@@ -631,8 +631,10 @@ let settle
         let repeated = markers "caredropped" (written.Length - once.Length)
         let! afterHostile, _, hostileCalls = settleOps engine (hostileCheck actions beat) once ct
 
-        let! afterQuests, _, questCalls =
-            settleOps engine (questCheck world input beat afterHostile) afterHostile ct
+        let deeds = Completion.withoutDeed world actions afterHostile
+        let undone = markers "questidle" (afterHostile.Length - deeds.Length)
+
+        let! afterQuests, _, questCalls = settleOps engine (questCheck world input beat deeds) deeds ct
 
         // One reward written whole for every member (#350): shared by code.
         let oneSum = HandIn.oneSum world input beat afterQuests
@@ -648,7 +650,9 @@ let settle
         let kept, isUnsold = ShopSlip.without world input strays afterSlips
         let idle = ShopSlip.idle world input kept
         let kept = kept |> List.filter (fun op -> not (List.contains op idle))
-        let afterGear = ShopSlip.dropShown world input kept |> ShopSlip.theirOwn world beat
+
+        let afterGear =
+            ShopSlip.dropShown world input kept |> ShopSlip.takenUp world input |> ShopSlip.theirOwn world beat
 
         // The beat may have them taken or sold.
         let resolution = if strays.IsEmpty then resolution else telling (PayerGear.told world strays) resolution
@@ -697,6 +701,7 @@ let settle
             @ parts
             @ repeated
             @ hostileCalls
+            @ undone
             @ questCalls
             @ markers "rewardshared" (if oneSum.IsSome then 1 else 0)
             @ slipCalls

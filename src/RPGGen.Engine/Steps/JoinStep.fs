@@ -318,8 +318,17 @@ let settle (engine: Engine) (rng: Rng) (pages: Page list) (asking: Asking) (mech
                 if joined.Rejected.IsEmpty then
                     let lent = CompanionCheck.partysOwn pages joined.World person.Id
 
+                    // A wait told on this very page holds: whoever joins has no older one (#582).
+                    let told =
+                        mechanics.Events
+                        |> List.filter (function
+                            | WaitSet(who, Some _) -> who = person.Id
+                            | _ -> false)
+
                     return
-                        withEvents (joined.Events @ lent), answer person.Id Recruit.Joins, calls @ [ marker "joinyes" ]
+                        withEvents (joined.Events @ lent @ told),
+                        answer person.Id Recruit.Joins,
+                        calls @ [ marker "joinyes" ]
                 else
                     return mechanics, answer person.Id Recruit.NotAsked, calls
             | Recruit.NotAsked

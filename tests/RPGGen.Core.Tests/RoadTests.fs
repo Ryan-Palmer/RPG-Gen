@@ -854,6 +854,11 @@ let tests =
                     Expect.equal (PartyMove.goingFor pages world "We go back to Tam.") (Some spot) "to him"
                     Expect.equal (PartyMove.goingFor pages world "We go back to Old Tam.") (Some spot) "his name"
                     Expect.isNone (PartyMove.goingFor pages world "We ask about Old Tam.") "only spoken of"
+
+                    Expect.isNone
+                        (PartyMove.goingFor pages world "We go back to Cliff Foot and give the compass to Tam.")
+                        "a second act"
+
                     let visited = pages |> Seq.collect _.Events |> Evolve.visited
                     let seen = PlayersView.seenOnMap pages world
                     Expect.isOk (Travel.maySetOut seen visited spot) "the button's rules let them"

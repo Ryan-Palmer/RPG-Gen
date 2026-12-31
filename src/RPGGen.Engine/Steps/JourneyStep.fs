@@ -438,6 +438,8 @@ let draftWith
             person.Life <> Dead
             && World.isAway after person
             && World.isAway before person
+            // On the way back to them, nobody goes on without them.
+            && person.Location <> journey.Goal
             && lastSet
                |> Option.forall (fun then' ->
                    then'.Characters.TryFind person.Id |> Option.forall (World.isAway then' >> not)))

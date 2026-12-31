@@ -703,7 +703,7 @@ let private decideCreateLocation (ctx: Context) (world: World) (spec: NewLocatio
                         Tags = Set.empty }
                   ) ]
 
-        return
+        let made =
             [ if known.IsNone then
                   LocationCreated
                       { Id = id
@@ -716,9 +716,9 @@ let private decideCreateLocation (ctx: Context) (world: World) (spec: NewLocatio
               | Some from when from <> id ->
                   yield! way from id spec.WayThere
                   yield! way id from spec.WayBack
-              | _ -> ()
-              if enters then
-                  yield! Escorted.moves (answersOps ctx) world id ]
+              | _ -> () ]
+
+        return made @ (if enters then Escorted.moves (answersOps ctx) (Evolve.fold world made) id else [])
     }
 
 let private decideAddExit (world: World) (from, toward, label) : Checked<Event list> =

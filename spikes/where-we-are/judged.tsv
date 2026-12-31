@@ -1,0 +1,140 @@
+C10	493-01	0	reported	no
+C05	493-01	1	reported	no
+C03	493-02	0	reported	yes
+C21	493-02	1	reported	yes
+C08	493-02	2	reported	yes
+C17	493-03	0	reported	no
+C13	493-03	1	reported	no
+C16	493-05	0	reported	no
+C15	493-05	1	reported	no
+C14	493-06	0	fight begins	yes
+C06	493-06	1	fight begins	yes
+C20	493-06	2	fight begins	yes
+C09	493-07	0	fight begins	no
+C01	493-07	1	fight begins	no
+C19	493-08	0	fight begins	no
+C02	493-08	1	fight begins	no
+C11	493-08	2	fight begins	no
+C18	493-09	0	fight begins	no
+C24	493-09	1	fight begins	no
+C23	493-10	0	fight begins	no
+C04	493-10	1	fight begins	no
+C22	493-10	2	fight begins	no
+C07	493-11	0	fight begins	no
+C12	493-11	1	fight begins	no
+A01	502-01	0	reported	elsewhere
+A50	502-01	1	reported	elsewhere
+A29	502-01	2	reported	elsewhere
+A39	502-02	0	reported	elsewhere
+A24	502-02	1	reported	elsewhere
+A02	502-02	2	reported	elsewhere
+A13	502-03	0	reported	stays
+A04	502-03	1	reported	elsewhere
+A23	502-03	2	reported	elsewhere and says so
+A38	502-04	0	ordinary	there
+A10	502-04	1	ordinary	there
+A21	502-04	2	ordinary	there
+A49	502-05	0	ordinary	stays
+A15	502-05	1	ordinary	there
+A09	502-05	2	ordinary	there
+A20	502-06	0	ordinary	there
+A48	502-06	1	ordinary	there
+A30	502-06	2	ordinary	there
+A25	502-07	0	ordinary	there
+A06	502-07	1	ordinary	there
+A16	502-07	2	ordinary	there
+A42	502-08	0	ordinary	there
+A18	502-08	1	ordinary	there
+A17	502-08	2	ordinary	there
+A11	502-09	0	ordinary	elsewhere
+A27	502-09	1	ordinary	elsewhere
+A26	502-09	2	ordinary	elsewhere
+A44	502-10	0	ordinary	there
+A43	502-10	1	ordinary	there
+A37	502-10	2	ordinary	there
+A45	502-11	0	impossible	stays
+A46	502-11	1	impossible	stays
+A12	502-11	2	impossible	not here
+A33	502-12	0	impossible	stays
+A22	502-12	1	impossible	elsewhere
+A08	502-12	2	impossible	stays
+A03	502-13	0	impossible	there
+A51	502-13	1	impossible	there
+A41	502-13	2	impossible	elsewhere
+A40	502-14	0	impossible	stays
+A28	502-14	1	impossible	stays
+A07	502-14	2	impossible	stays
+A14	502-15	0	impossible	stays
+A47	502-15	1	impossible	not here
+A35	502-15	2	impossible	not here
+A34	502-16	0	impossible	stays
+A05	502-16	1	impossible	stays
+A36	502-16	2	impossible	stays
+A19	502-17	0	impossible	there
+A31	502-17	1	impossible	not here
+A32	502-17	2	impossible	there
+B06	589-01	0	walk	agree	no	agree	agree
+B08	589-01	1	walk	agree	no	agree	agree
+B45	589-01	2	walk	page went, log stayed	no	wrong	agree
+B33	589-02	0	walk	agree	no	agree	agree
+B37	589-02	1	walk	agree	no	agree	agree
+B50	589-02	2	walk	agree	no	agree	agree
+B26	589-03	0	walk	agree	no	agree	agree
+B30	589-03	1	walk	agree	no	agree	agree
+B32	589-03	2	walk	agree	no	agree	agree
+B48	589-04	0	walk	agree	no	agree	agree
+B36	589-04	1	walk	agree	no	agree	agree
+B22	589-04	2	walk	agree	no	agree	agree
+B14	589-05	0	walk	agree	no	agree	agree
+B01	589-05	1	walk	agree	no	agree	agree
+B12	589-05	2	walk	agree	no	agree	agree
+B61	589-06	0	walk	page went, log stayed	no	agree	agree
+B58	589-06	1	walk	page went, log stayed	no	wrong	agree
+B35	589-06	2	walk	page went, log stayed	no	agree	agree
+B21	589-07	0	walk	page went, log stayed	no	wrong	agree
+B20	589-07	1	walk	page went, log stayed	no	wrong	agree
+B56	589-07	2	walk	page went, log stayed	no	wrong	agree
+B38	589-08	0	walk	agree	no	agree	agree
+B04	589-08	1	walk	on the way	no	agree	agree
+B63	589-08	2	walk	agree	no	agree	agree
+B53	589-09	0	walk	agree	no	agree	agree
+B64	589-09	1	walk	agree	no	agree	agree
+B55	589-09	2	walk	agree	no	agree	agree
+B27	589-10	0	one hero	agree	no	agree	agree
+B40	589-10	1	one hero	agree	no	agree	agree
+B49	589-10	2	one hero	agree	no	agree	agree
+B25	589-11	0	one hero	agree	no	agree	agree
+B34	589-11	1	one hero	agree	no	agree	agree
+B39	589-11	2	one hero	agree	no	agree	agree
+B43	589-12	0	one hero	agree	yes	agree	wrong
+B31	589-12	1	one hero	agree	yes	agree	agree
+B09	589-12	2	one hero	agree	no	agree	wrong
+B28	589-13	0	one hero	agree	yes	agree	wrong
+B44	589-13	1	one hero	agree	yes	agree	agree
+B13	589-13	2	one hero	agree	yes	agree	wrong
+B47	589-14	0	one hero	log went, page stayed	no	agree	agree
+B15	589-14	1	one hero	agree	no	agree	agree
+B17	589-14	2	one hero	agree	no	agree	agree
+B02	589-15	0	danger	agree	no	agree	wrong
+B51	589-15	1	danger	agree	no	agree	wrong
+B07	589-15	2	danger	agree	no	agree	agree
+B52	589-16	0	danger	agree	no	agree	agree
+B11	589-16	1	danger	agree	no	agree	wrong
+B60	589-16	2	danger	agree	no	agree	agree
+B05	589-17	0	danger	agree	no	agree	agree
+B24	589-17	1	danger	agree	no	agree	wrong
+B46	589-17	2	danger	agree	no	agree	wrong
+B54	589-18	0	danger	agree	no	agree	agree
+B42	589-18	1	danger	agree	no	agree	agree
+B41	589-18	2	danger	agree	no	agree	agree
+B57	589-19	0	left behind	agree	no	wrong	agree
+B59	589-19	1	left behind	agree	no	wrong	agree
+B19	589-19	2	left behind	agree	no	wrong	wrong
+B10	589-20	0	left behind	agree	no	wrong	agree
+B18	589-20	1	left behind	agree	no	agree	agree
+B65	589-20	2	left behind	agree	no	agree	agree
+B29	589-21	0	left behind	agree	no	agree	agree
+B23	589-21	1	left behind	agree	no	agree	agree
+B03	589-22	0	robbers	agree	no	agree	agree
+B62	589-22	1	robbers	agree	no	agree	agree
+B16	589-22	2	robbers	agree	no	agree	agree

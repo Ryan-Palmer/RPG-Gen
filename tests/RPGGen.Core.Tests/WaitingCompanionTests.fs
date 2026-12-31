@@ -376,4 +376,72 @@ let tests =
               Expect.isEmpty (Escorted.answered start (tamIn start) false) "he goes as it is"
               Expect.equal (Escorted.answered start (tamIn start) true) [ WaitSet(tam, Some foot) ] "he stays"
               Expect.equal (Escorted.answered told (tamIn told) false) [ WaitSet(tam, None) ] "he comes"
+          }
+          test "gone back to by his name next door, and what is no walk to him" {
+              let away = said [] "Tam, wait here." start |> goes cave
+              let walks words = PartyMove.walkFor [] away words
+
+              for words in [ "We go back to Tam."; "We walk back to Old Tam and Mira waves." ] do
+                  Expect.equal (walks words) (Some foot) words
+
+              for words in
+                  [ "To Tam!"
+                    "Back to Tam, wherever he is!"
+                    "We take to Tam."
+                    "We go to the tam."
+                    "We go to Tam's hut."
+                    "We ask about Tam." ] do
+                  Expect.isNone (walks words) words
+
+              Expect.isNone (PartyMove.goingFor [] away "We go back to Tam.") "near by, so no button"
+          }
+
+          test "whoever waits on the way to a new place comes along, and nobody whom a way as short goes round" {
+              let away = said [] "Tam, wait here." start |> goes cave
+
+              let boathouse =
+                  CreateLocation
+                      { Name = "Boat House"
+                        Description = "A shed"
+                        Visual = "A shed"
+                        ConnectTo = Some(Place "cliff-foot")
+                        WayThere = "along the shore"
+                        WayBack = "back"
+                        PartyEntersNow = true }
+
+              Expect.isTrue (apply away [ boathouse ] |> fst |> isWith) "one op"
+
+              let place id =
+                  LocationCreated
+                      { start.Locations[cave] with
+                          Id = id
+                          Name = Id.location id
+                          Exits = [] }
+
+              let ways tag one other =
+                  [ for from, toward in [ one, other; other, one ] ->
+                        ExitAdded(
+                            from,
+                            { To = toward
+                              Label = "on"
+                              Tags = tag }
+                        ) ]
+
+              let orchard, crypt = LocationId "orchard", LocationId "crypt"
+
+              let map tag =
+                  Evolve.fold
+                      away
+                      ([ place orchard; place crypt ]
+                       @ ways Set.empty foot crypt
+                       @ ways tag cave orchard
+                       @ ways tag orchard crypt)
+
+              Expect.isFalse (map Set.empty |> goes crypt |> isWith) "by either way"
+              Expect.isTrue (map (Set.singleton "hidden") |> goes crypt |> isWith) "the other way is hidden"
+          }
+
+          test "a stranger who waits is not asked about, unless the party is to bring them" {
+              let told = Evolve.fold world [ WaitSet(tam, Some foot) ]
+              Expect.isEmpty (Escorted.unsure told "We all go to the mill.") "a stranger"
           } ]

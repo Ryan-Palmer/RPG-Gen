@@ -249,10 +249,19 @@ let astray (world: World) (ops: Op list) : Astray option =
             | _ -> false
 
         let isBrought op = isBrought op || (moves astray.Item op && toHero world op)
-        ops |> List.exists (forQuest world astray ops) && not (ops |> List.exists isBrought))
+        // From another place it does not come, unless the answer brings its holder here or the party there: that op is refused.
+        let mayCome =
+            astray.Holder.Location = world.PartyLocation
+            || ops
+               |> List.exists (function
+                   | MoveParty _ -> true
+                   | MoveCharacter(who, _) -> who = astray.Holder.Id
+                   | _ -> false)
 
-/// The log shows that the heroes did not deliver it: none of them ever had it, or they gained coin on the page where it went to the
-/// one who has it. A thing that they gave for nothing may have gone to a servant for the giver, so nothing is said of that.
+        ops |> List.exists (forQuest world astray ops) && not (mayCome && ops |> List.exists isBrought))
+
+/// The log shows that the heroes did not deliver it: none of them ever had it, they gained coin on the page where it went to the
+/// one who has it, or a companion kept it when they parted, and the words of that page do not name the giver. A thing that they gave for nothing may have gone to a servant for the giver, so nothing is said of that.
 let isUndelivered (pages: Page list) (astray: Astray) =
     let events = pages |> List.map Evolve.pageEvents
     let party = (Evolve.ofPages pages).Party
@@ -283,7 +292,21 @@ let isUndelivered (pages: Page list) (astray: Astray) =
                 | _ -> false)
         )
 
-    not wasTheirs || isSale
+    let wentHome =
+        pages
+        |> List.tryFindBack (fun page ->
+            Evolve.pageEvents page
+            |> List.exists (function
+                | CompanionLeft(who, _, _) -> who = astray.Holder.Id
+                | _ -> false))
+        |> Option.exists (fun parting ->
+            let atParting = pages |> List.filter (fun page -> page.Number <= parting.Number) |> Evolve.ofPages
+
+            not (isHero astray.Holder.Id)
+            && Denials.holderOf atParting Set.empty (Id.item astray.Item.Id) = Some astray.Holder.Id
+            && not (Cues.namesSomeone astray.Giver.Name (Id.character astray.Giver.Id) parting.Input))
+
+    not wasTheirs || isSale || wentHome
 
 /// YES in both orders: the goal is that the giver gets the thing.
 let isWanted (odds: Map<string, float> option list) = Odds.allAtLeast 0.9 [ "YES"; "NO" ] "YES" odds
@@ -404,6 +427,27 @@ let isHanded (odds: Map<string, float> option list) = Odds.allAtLeast 0.9 answer
 /// that was done with the thing still ends it.
 let kept (held: Held) (ops: Op list) : Op list * string =
     ops |> List.filter (hands held >> not), $"{held.Holder.Name} keeps {the held.Item}."
+
+/// The answer leaves the quest open, and its giver gives nothing for it: no coin, no thing and no promise.
+let isForNothing (world: World) (held: Held) (ops: Op list) =
+    ops
+    |> List.exists (fun op -> ends held op || pays world held op || op.IsCreateItem || op.IsPromiseReward)
+    |> not
+
+/// A hero lied on this page and the roll was lost: nobody believes them.
+let isCaughtLying (world: World) (played: (PlannedAction * RollResult list) list) =
+    played
+    |> List.exists (fun (action, rolls) ->
+        List.contains action.Actor world.Party
+        && match action.Kind with
+           | Check(_, SkillCheck Deception, _, _, _)
+           | Contest(SkillCheck Deception, _, _) ->
+               rolls
+               |> List.exists (function
+                   | Checked(_, _, _, _, isWon)
+                   | Contested(_, _, _, _, isWon) -> not isWon
+                   | _ -> false)
+           | _ -> false)
 
 /// Once the quest question is answered: where the quest stays open, the whole reward was paid for the thing, and goes with the note that
 /// the quest is done. Not where a won roll talked it out of the giver, or where the answer holds other business that the coin

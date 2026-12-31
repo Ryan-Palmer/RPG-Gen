@@ -339,6 +339,39 @@ let tests =
                   Expect.isMatch page.Narration "Far Ford(, at \\w+)?\\.( |$)" "nothing to show"
           }
 
+          test "on the way back to a companion who waits, nobody goes on without them (#582)" {
+              let tam = CharacterId "old-tam"
+
+              let companion =
+                  { world.Characters[tam] with
+                      Kind = PlayerCharacter
+                      Class = Some "fighter"
+                      Joined = Some world.Clock }
+
+              let heroes = world.Party
+
+              let left place =
+                  pagesWith [ road 8; CompanionJoined companion; CharacterMoved(tam, place); PartyMoved(here, heroes) ]
+
+              let isTold pages =
+                  [ 1UL .. 60UL ]
+                  |> List.exists (fun seed ->
+                      let page, _ = draftWith seed pages
+                      let text = page.Narration + page.Summary
+
+                      Journeys.stayed
+                      |> List.exists (fun way ->
+                          text.Contains(
+                              way
+                                  .Replace("{Stayed}", "Old Tam")
+                                  .Replace("{stayed}", "Old Tam")
+                                  .Replace("{Party} ", "")
+                          )))
+
+              Expect.isFalse (isTold (left ford)) "he is where they go"
+              Expect.isTrue (isTold (left (LocationId "ledge-cave"))) "he is somewhere else"
+          }
+
           test "every way to tell a journey has its slots, and one hero or six fit it" {
               let ways =
                   let lit =
@@ -916,6 +949,22 @@ let tests =
                   Expect.stringContains requests.Head "they are at Ledge Cave now" "the Resolver was told"
                   Expect.isFalse (asked |> List.exists _.Contains("any member of the party still at")) "nothing to ask"
                   Expect.equal page.Timings["walkedfirst"] 1.0 "counted"
+          }
+
+          testTask
+              "typed words that are only the walk roll nothing, whatever was planned: they press the map's button (#365)" {
+              let isRolled (page: Page) = page.Rolls |> List.exists _.IsChecked
+
+              for ops in [ []; [ MoveParty(LocationId "ledge-cave") ] ] do
+                  let! (page: Page), isThere, (requests: string list), _ =
+                      playedWith "We go to Ledge Cave." false [] false [ ops ]
+
+                  Expect.isTrue isThere "they are there"
+                  Expect.isFalse (isRolled page) "nobody rolls"
+                  Expect.stringContains requests.Head "the whole party goes to Ledge Cave" "as the button says it"
+
+              let! (page: Page), isThere, _, _ = playedWith "We creep to Ledge Cave." false [] false [ [] ]
+              Expect.isTrue (isThere && isRolled page) "how they go is rolled for"
           }
 
           testTask "an event that waits where the words walk to is held on the page that rests there (#574)" {

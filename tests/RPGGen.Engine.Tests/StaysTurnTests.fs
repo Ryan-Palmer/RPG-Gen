@@ -155,6 +155,20 @@ let tests =
               Expect.isEmpty asked "not asked"
           }
 
+          testTask "told to stay on the page after a wait that is over, he stays" {
+              let input = "Magnus waits here while Mira looks into the barn."
+
+              let waited =
+                  pages [ WaitSet(magnus, Some start.PartyLocation) ]
+                  |> List.map (fun page -> if page.Number = 1 then { page with Input = input } else page)
+
+              let! (_: Page), (world: World), (asked: string list) =
+                  turn "STAY" waited "We go to the mill and Magnus guards the door."
+
+              Expect.stringContains (List.head asked) "and Magnus is one of them" "he waits no longer"
+              Expect.isTrue (World.isAway world world.Characters[magnus]) "but he stays"
+          }
+
           testTask "called into a fight, he stays where he is and the page says so" {
               let foe =
                   { companion with

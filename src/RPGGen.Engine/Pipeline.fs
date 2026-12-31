@@ -859,6 +859,8 @@ type private Turn =
         Opened: Event list
         /// Where the party walked from and to as the page began, by the player's words (`PartyMove.walkFor`).
         Walked: PartyMove.Press option
+        /// The place that the words name and nobody has told of (#502).
+        Sought: Sought.Sought option
         /// The whole party has fallen (#389): code says what became of them, and nobody can act on the words.
         Fallen: Aftermath.Aftermath option
         /// The player's words as read, their acts put right by code.
@@ -923,6 +925,16 @@ let private beginStage
         let fallen =
             Aftermath.after (PlayersView.showsExit view.Seen before.PartyLocation) header.Seed number before
 
+        let! sought, placeCalls =
+            if walked.IsSome || sent.Toward.IsSome || fallen.IsSome then
+                Threading.Tasks.Task.FromResult(None, [])
+            else
+                SoughtStep.judge engine pages players sent.Input ct
+
+        let view =
+            { view with
+                Slice = view.Slice + SoughtPrompts.planNote sought }
+
         let! heard =
             match fallen with
             | Some _ ->
@@ -963,12 +975,14 @@ let private beginStage
               Players = players
               Opened = returning @ walk @ drawnIn
               Walked = walked
+              Sought = sought
               Fallen = fallen
               Heard =
                 { heard with
                     Actions = struck
                     Extra =
-                        heard.Extra
+                        placeCalls
+                        @ heard.Extra
                         @ markers "calmedstruck" calmed.Length
                         @ markers "nextdoor" drawnIn.Length
                         @ markers "walkedfirst" (if walked.IsSome then 1 else 0) } }
@@ -1064,7 +1078,7 @@ let private talkStage (turn: Turn) (play: RoundPlay option) ct =
     taskResult {
         let engine, pages, before = turn.Engine, turn.Pages, turn.Before
         let input, said, emit = turn.Input, turn.Heard.Said, turn.Emit
-        let isCommand = Commands.isCommand input
+        let isCommand = Commands.isOrder turn.Players input
         let isOrdinary = isOrdinary turn play
 
         // Nobody answers those who cannot act (#385).
@@ -1197,7 +1211,7 @@ let private wayTold (turn: Turn) (talked: Talked) (play: RoundPlay option) (mech
         || talked.Truth.IsSome
         // Whom the dice won over tells what they hide (#444), and that goes first.
         || not (Truths.wonOver before pages company talked.Actions mechanics.Rolls).IsEmpty
-        || Commands.isCommand turn.Input
+        || Commands.isOrder turn.Players turn.Input
         || not (JobVisit.told before pages mechanics.World mechanics.Rolls).IsEmpty
     then
         None
@@ -1235,7 +1249,7 @@ let private diceStage (turn: Turn) (ruled: Ruled) (talked: Talked) ct =
 
         // Whom the player's words send away (#604): the Resolver is told, and they go when its answer has been applied.
         let! leaving, sentCalls =
-            if isOrdinary turn play && not (Commands.isCommand turn.Input) then
+            if isOrdinary turn play && not (Commands.isOrder turn.Players turn.Input) then
                 CompanionStep.sentAway engine before turn.Input ct
             else
                 Threading.Tasks.Task.FromResult([], [])
@@ -1310,6 +1324,7 @@ let private answerStage (turn: Turn) (talked: Talked) (diced: Diced) ct =
                     asked.Price
                     talked.Telling.Offer
                     press
+                    (if diced.Play.IsSome then None else turn.Sought)
                     turn.Header.Difficulty
                     engine
                     before
@@ -1862,7 +1877,7 @@ let private journeyPage
     (pages: Page list)
     (input: string)
     (journey: Road.Journey)
-    (stays: Event list)
+    (stays: Event list * Llm.CallRecord list)
     (emit: TurnEvent -> unit)
     (ct: CancellationToken)
     =
@@ -1873,7 +1888,7 @@ let private journeyPage
         span.Tag("rpggen.page", pages.Length)
         span.Tag("rpggen.input", input)
         emit (Stage "rolling")
-        let page, note = JourneyStep.draftWith stays header pages input journey
+        let page, note = JourneyStep.draftWith (fst stays) header pages input journey
         let before = Evolve.ofPages pages
         let arrived = Evolve.fold before page.Events
         // A shut way where the journey ends (#567): what is seen there closes the page.
@@ -1961,6 +1976,7 @@ let private journeyPage
                         [ "narrate", call |> Option.map _.Seconds |> Option.defaultValue 0.0
                           "narrate_first", call |> Option.bind _.FirstTokenSeconds |> Option.defaultValue 0.0
                           "setting", seconds settingClock
+                          "stayscheck", snd stays |> List.sumBy _.Seconds
                           "total", seconds total ] }
 
         emit (PageReady page)
@@ -2008,16 +2024,17 @@ let turnOrAsk
 
         let isTyped = sent.Toward.IsNone && named.IsNone
 
-        // A typed going to a known place near by, which nothing stands against: the page begins there (#574).
-        let walkingTo =
-            if isTyped then PartyMove.walkFor pages world sent.Input |> Option.filter mayGo else None
+        // A typed going to a known place near by, which nothing stands against: the page begins there (#574), when the words have
+        // more to do there. Words that are only the going are the button too, and so is a going to a place that a way was told to
+        // (#288), where the button would take them.
+        let walkingTo, going =
+            let near = if isTyped then PartyMove.walkFor pages world sent.Input |> Option.filter mayGo else None
 
-        // Any other to a place a way was told to is the button too, where the button would take them (#288).
-        let going =
-            if isTyped && walkingTo.IsNone then
-                PartyMove.goingFor pages world sent.Input |> Option.filter mayGo
-            else
-                None
+            match near with
+            | Some toward when PartyMove.isOnlyGoing world sent.Input toward -> None, near
+            | Some _ -> near, None
+            | None when isTyped -> None, PartyMove.goingFor pages world sent.Input |> Option.filter mayGo
+            | None -> None, None
 
         let sent =
             { sent with
@@ -2031,21 +2048,25 @@ let turnOrAsk
 
         let! stays, staysCalls =
             if Result.isOk journey then
-                staysHere engine world sent.Input ct
+                staysHere engine pages world sent.Input ct
             else
                 Threading.Tasks.Task.FromResult([], [])
 
         match journey with
         | Error reason -> return Error reason
         | Ok(Some journey) ->
-            return! journeyPage engine header pages sent.Input journey stays emit ct |> TaskResult.map Written
+            return!
+                journeyPage engine header pages sent.Input journey (stays, staysCalls |> List.map snd) emit ct
+                |> TaskResult.map Written
         | Ok None ->
             match! writeTurn engine header pages sent walkingTo (stays, staysCalls |> List.map snd) emit ct with
             | Ok page -> return Ok(Written page)
             | Error(Asks(question, invites)) -> return Ok(DmAsks(question, invites))
             | Error(Broke error) -> return Error error
             | Error(SetsOut journey) ->
-                return! journeyPage engine header pages sent.Input journey stays emit ct |> TaskResult.map Written
+                return!
+                    journeyPage engine header pages sent.Input journey (stays, staysCalls |> List.map snd) emit ct
+                    |> TaskResult.map Written
     }
 
 /// A turn by a player who means what they type (the evals and tests): always a page, or an error.

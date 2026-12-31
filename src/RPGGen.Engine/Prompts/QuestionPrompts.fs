@@ -452,9 +452,9 @@ let staysQuestion (name: string) (here: string) (isWaiting: bool) (input: string
         Map
             [ "GO",
               $"{name} goes with the party, comes along again, or does something at the place where the party goes"
-              "STAY", $"{name} is to stay at {here}, now or while the party goes away from it"
+              "STAY", $"{name} is to stay behind at {here} when the party goes away, now or later"
               "OTHER",
-              $"the words do not say either: nobody goes away from {here}, or {name} is only spoken of, spoken to or asked about" ]
+              $"the words do not say either: {name} does a task at {here} while the party is there too, or is only spoken of, spoken to or asked about" ]
 
     let now =
         if isWaiting then

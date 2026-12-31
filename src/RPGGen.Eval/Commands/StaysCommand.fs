@@ -129,6 +129,7 @@ let run (set: string) (check: bool) (repeats: int) (label: string) =
                                 let! events, answers =
                                     Interpret.staysHere
                                         run.Engine
+                                        []
                                         (scene item.Waiting)
                                         item.Input
                                         CancellationToken.None
