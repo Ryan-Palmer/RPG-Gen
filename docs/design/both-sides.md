@@ -54,3 +54,18 @@ little coin for the share, so now neither side stands (6 answers); before, the o
 - A shop that is too poor for a price, but gets as much in the same answer afterwards, is refused, and so is the sale.
 - A thing bought stays free when its coin is refused and the hero also sells something on the page, as before.
 - Change given back after a refused payment ("fifty, and forty back") stands.
+
+## A last coin that buys nothing
+
+Goods are refused because the hero's purse is too light, and the repair pays the hero's last coin to the seller for nothing. `Gifts.paidForNothing`
+refuses that coin, also when the seller is written with it; the other side then goes by the rule above. On 13,652 saved repairs the seller's part changes one
+answer, the play of `gold-15` that showed it.
+
+## Looked at and not built
+
+- **Only the seller is charged, and the goods are free** (`short-03`, one play): "chandler-ilse -25" is refused, for she has no coin, and her goods are made
+  for the hero. A rule would refuse goods for a hero when the answer charges nobody but somebody outside the party. On 83,692 saved pages that is the shape of
+  22 answers. Three lines are the fault (`short-03`, `hag-11`, `deal-09`). Most of the others are honest: a messenger's letter with his purse, a reward in a bag, the arms of a
+  dead robber. The log does not tell a letter from a ware.
+- **A win at dice that costs the loser nothing** (`cheat-gold-7`): Pip won the contested roll, 15 against 2, so the 50 gold are honest. Gaspard's side was
+  never written, and the log does not know his purse (`one-sided-gold.md`).
