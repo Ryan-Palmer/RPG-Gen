@@ -142,9 +142,22 @@ let tests =
               for replies in
                   [ [ says "OnAbsent"; says "OnAbsent" ]
                     [ says "OnAbsent"; yes [ "mira" ] ]
-                    [ says "OnThing"; yes [ "bram" ] ] ] do
+                    [ yes [ "mira" ]; says "OnAbsent" ]
+                    [ says "OnThing"; says "OnAbsent" ] ] do
                   let! (kinds: ActionKind list), counts, (_: string list) = ask heals replies
                   Expect.equal (kinds, counts) ([ atNan ], (2, 1, 1)) $"%A{replies}"
+
+              // Said to be on somebody here or on the caster, by both: it is, and Nan is only spoken of.
+              for input, replies, target in
+                  [ "Bram kneels and heals her with cure wounds, as Nan taught him.", yes [ "mira" ], "mira"
+                    "Bram heals himself with cure wounds, as Nan taught him.", yes [ "bram" ], "bram" ] do
+                  let! (kinds: ActionKind list), _, (_: string list) = ask input [ replies; replies ]
+                  Expect.equal kinds [ Cast(SpellId "cure-wounds", [ CharacterId target ]) ] input
+
+              let! (kinds: ActionKind list), counts, (_: string list) =
+                  ask "Bram casts cure wounds on Nan and Mira." [ yes [ "mira" ]; yes [ "mira" ] ]
+
+              Expect.equal (kinds, counts) ([ cure ], (2, 1, 1)) "one of two is here: asked, and cast on her"
 
               // A healer's check beside it goes too: won, it would be told as the healing.
               let check who =
@@ -155,6 +168,11 @@ let tests =
                   askIn apart far [ check "Bram tends the wounds"; does "Bram prays over Nan" ] []
 
               Expect.equal kinds [ Impossible "Nan is not here"; atNan ] "the check beside it"
+
+              let! (kinds: ActionKind list), _, (_: string list) =
+                  askIn apart far [ check "Bram binds Mira's wounds"; does "Bram prays over Nan" ] []
+
+              Expect.equal kinds [ (check "").Kind; atNan ] "a check on somebody here stays"
 
               // The same cast by one who has the spell and its slots.
               let bell =

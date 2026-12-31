@@ -1170,7 +1170,7 @@ type private CastAim =
 
 /// The cast question (#333, docs/design/plain-casts.md) for one spell: whether the act is the member casting it now, and
 /// on whom, asked again in the other order when the first says it is. `OnThese` when both say so and name the same ones
-/// (none for a thing or a place), `OnAway` when both say that it is on somebody who is not here; None otherwise.
+/// (none for a thing or a place), `OnAway` when both say that it is cast and one that it is on somebody who is not here; None otherwise.
 let private askCast (engine: Engine) (world: World) (input: string) (action: PlannedAction) spell ct =
     task {
         use span = Telemetry.span "caster"
@@ -1180,13 +1180,6 @@ let private askCast (engine: Engine) (world: World) (input: string) (action: Pla
             Schema.forType<CastReply>
                 { Schema.Ids.Empty with
                     AttackTargets = actor :: AttackChoice.offeredTargets world actor |> List.map (_.Id >> Id.character) }
-
-        let away = CastChoice.onAway world input spell action |> Option.map OnAway
-
-        let isNamed (AttackTargetId id) =
-            id <> Id.character actor.Id
-            && world.Characters.TryFind(CharacterId id)
-               |> Option.exists (fun person -> Cues.namesSomeone person.Name id input)
 
         let ask flipped =
             task {
@@ -1200,11 +1193,8 @@ let private askCast (engine: Engine) (world: World) (input: string) (action: Pla
                 let targets =
                     match reply with
                     | Ok { Answer = OnThing | OnPeople | OnAbsent } when isOnSelf -> Some(OnThese [])
-                    // Cast, and the one person whom the words and the act name is away: whoever or whatever is picked here is not it.
-                    | Ok { Answer = OnAbsent | OnThing } when away.IsSome -> away
-                    | Ok { Answer = OnPeople; People = ids } when away.IsSome && not (ids |> List.exists isNamed) ->
-                        away
                     | Ok { Answer = OnThing } -> Some(OnThese [])
+                    | Ok { Answer = OnAbsent } -> CastChoice.onAway world input spell action |> Option.map OnAway
                     | Ok { Answer = OnPeople; People = ids } ->
                         ids
                         |> List.map (fun (AttackTargetId id) -> id)
@@ -1224,6 +1214,9 @@ let private askCast (engine: Engine) (world: World) (input: string) (action: Pla
         let targets =
             match answers |> List.map fst with
             | [ Some first; Some second ] when first = second -> Some first
+            // Cast, by both, and one says that it is on nobody here: the other picked from a list that has not got them.
+            | [ Some(OnAway _ as away); Some _ ]
+            | [ Some _; Some(OnAway _ as away) ] -> Some away
             | _ -> None
 
         span.Tag("rpggen.cast", $"{Id.character action.Actor} {spell.Key} %A{targets}")
@@ -1356,6 +1349,7 @@ let askCasts
                             CastChoice.saysCast world input spell actor
                             && NotHere.named world input
                                |> List.exists (SpellAim.isOn world.Characters[actor] spell input)
+                            && not (SpellAim.namesAfter world input spell actor)
 
                         match (if isSaid then CastChoice.onAway world input spell action else None) with
                         // "Casts Cure Wounds on Lysa", who is away: nothing to ask.

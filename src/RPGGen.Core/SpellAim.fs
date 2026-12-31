@@ -78,6 +78,16 @@ let isOn (actor: Character) (spell: Spells.SpellData) (intent: string) (person: 
 
     isStraightAt spell $"(?:{name}){ending}" intent
 
+/// Is somebody who is here named after the spell: "Cure Wounds on Lysa and then on Bram"?
+let namesAfter (world: World) (text: string) (spell: Spells.SpellData) (actor: CharacterId) =
+    let after =
+        Regex.Match(text, castAt spell + "(?<rest>.*)$", RegexOptions.IgnoreCase ||| RegexOptions.Singleline)
+
+    World.present world
+    |> List.exists (fun person ->
+        person.Id <> actor
+        && Cues.namesSomeone person.Name (Id.character person.Id) after.Groups["rest"].Value)
+
 /// What the act says the spell is cast at, up to the next clause or place, each thing or person of a list on its own: "at the
 /// guard and Nan while the wolf sleeps" gives "the guard" and "Nan". Each as its words, whose it is left out.
 let private aimedAt (spell: Spells.SpellData) (intent: string) : string list list =

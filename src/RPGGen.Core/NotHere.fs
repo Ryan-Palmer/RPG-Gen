@@ -69,7 +69,8 @@ let unheard (players: World) (gone: Character list) (input: string) (actions: Pl
              match Addressed.answerers players company input with
              | Addressed.Only [] ->
                  named players input
-                 |> List.filter (fun person -> gone |> List.exists (fun other -> other.Id = person.Id))
+                 |> List.filter (fun person ->
+                     gone |> List.exists (fun other -> other.Id = person.Id) && Addressed.isPutTo person input)
              | _ -> [])
 
     let isTalk (kind: ActionKind) =

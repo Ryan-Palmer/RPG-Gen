@@ -36,8 +36,11 @@ No new question to the model. Requests on other pages are the same to the letter
 4. Second form, after the first run below. What is asked of somebody who has gone, and of nobody else (`Addressed.answerers`
    reads whom the words are put to), gets no roll, and the act says "but Tobin is not here to answer" (`NotHere.unheard`).
    Nothing is refused, as the words may call him back: a flat refusal stopped "asks Tobin to come with them again". "Casts
-   Cure Wounds on Lysa", said outright, needs no question. Told another way, any answer that the spell is cast counts when the
-   only one named is away. A healer's own check beside such a cast is refused too.
+   Cure Wounds on Lysa", said outright, needs no question. Told another way, it is asked: both orders must say that the spell is cast, and one that it is on
+   somebody not here. A healer's own check beside such a cast is refused too, but not one on somebody who is here.
+
+A second reader found, before the run, that an earlier draft of this took a cast on oneself or on a thing for one on somebody
+only spoken of ("heals herself, as Lysa taught her"). Those lines are tests now.
 
 Whom it touches, no model: `spikes/not-here/refused.fsx`. Of 26,850 different saved pages since 17 December, 32 name somebody who
 has gone, and six of those acts lose their roll: all are words put to Tobin after he left. As it was stay: calling or running

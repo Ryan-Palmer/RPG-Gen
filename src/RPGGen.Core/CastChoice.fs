@@ -194,7 +194,8 @@ let onAway (world: World) (input: string) (spell: Spells.SpellData) (action: Pla
         Some(castOn world spell [ person ] action)
     | _ -> None
 
-/// A healer's check on somebody whom their own cast has just been refused for (`onAway`) goes with it: won, it is told as the healing.
+/// A healer's check on somebody whom their own cast has just been refused for (`onAway`) goes with it: won, it is told as the healing. Not a
+/// check on somebody who is here, or that may be for one who is dying here.
 let withAway (world: World) (actions: PlannedAction list) =
     let away =
         actions
@@ -207,10 +208,16 @@ let withAway (world: World) (actions: PlannedAction list) =
             | _ -> None)
         |> Map.ofList
 
+    let isForSomebodyHere (action: PlannedAction) =
+        World.present world
+        |> List.exists (fun person ->
+            person.Id <> action.Actor
+            && (person.Life = Down || Cues.namesSomeone person.Name (Id.character person.Id) action.Intent))
+
     actions
     |> List.map (fun action ->
         match action.Kind, away.TryFind action.Actor with
-        | Check(_, SkillCheck Medicine, _, _, _), Some person ->
+        | Check(_, SkillCheck Medicine, _, _, _), Some person when not (isForSomebodyHere action) ->
             { action with
                 Kind = Impossible $"{person.Name} is not here" }
         | _ -> action)
