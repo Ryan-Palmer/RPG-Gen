@@ -53,37 +53,6 @@ let private outcomes (world: World) (person: Character) (actions: PlannedAction 
                 Some actorWins
             | _ -> None))
 
-/// Did the party try to get an answer out of this person on this page and win no such roll? Not Insight, which reads
-/// them: what they say is still theirs.
-let heldOut (world: World) (actions: PlannedAction list) (rolls: RollResult list) (person: Character) =
-    let isInsight (action: PlannedAction) =
-        match action.Kind with
-        | Check(_, SkillCheck Insight, _, _, _)
-        | Contest(SkillCheck Insight, _, _) -> true
-        | _ -> false
-
-    let results = outcomes world person (actions |> List.filter (isInsight >> not)) rolls
-    not results.IsEmpty && not (List.contains true results)
-
-/// What the party failed to notice, find, recall or read in somebody on this page: the acts whose roll was lost.
-let ownLosses (world: World) (actions: PlannedAction list) (rolls: RollResult list) =
-    let isOwn =
-        function
-        | SkillCheck(Insight | Perception | Investigation | History | Arcana | Religion | Nature | Medicine | Survival) ->
-            true
-        | _ -> false
-
-    actions
-    |> List.filter (fun action ->
-        List.contains action.Actor world.Party
-        && match action.Kind with
-           | Check(_, check, _, _, _) when isOwn check ->
-               rolls
-               |> List.exists (function
-                   | Checked(actor, rolled, _, _, false) -> actor = action.Actor && rolled = check
-                   | _ -> false)
-           | _ -> false)
-
 /// Were this person's own rolls won: at least one, and every one of them.
 let wonFrom (world: World) (actions: PlannedAction list) (rolls: RollResult list) (person: Character) =
     match outcomes world person actions rolls with

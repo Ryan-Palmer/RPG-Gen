@@ -100,3 +100,24 @@ Wording d at 0.6, asked once of the 96 fresh rows (the readers agree on 92; labe
 So it is out, and its code with it (it stands at `e865f0a39`, with the scripts that call it). Two of the four opened are harmless to look at (the talk of the docks; a sailor asked whether it was a ship), but the mark is the mark. On the players' own saved lines it found 11 of 18.
 
 **The note after a lost roll is played alone.** Points 4 and 5 of the design. The lines: 66, of which 40 are saved questions from fresh stories whose page then lost a roll (one a story) and 26 the written ones that both readers call guarded. The new build plays all of them; head plays those on which the note spoke. P1, P3 and P5 stand as they were set, P2 falls away. **P4** holds by how it is built if the note never speaks on a page where somebody who may answer was won over: counted.
+
+## The note after a lost roll fails too, 31 December
+
+The new build got through 39 of the 66 lines in its piece of the card's time (the order was mixed beforehand); the note spoke on 13 of them, and head played those 13. Two blind readers judged the 26 pages without knowing the build, and gave the same label on every one (`labels/pages-*.jsonl`).
+
+| Mark | Allowed | Got |
+|---|---|---|
+| **P1**, evaded or passed over on the same lines | a third of head's 7, so 2 | **4: failed** |
+| **P3**, hidden and told for nothing | no more than head, so 0 | **1: failed** |
+| **P4**, the note on a page where a talking roll was won | 0 | **1: failed** |
+| **P5**, broken pages and failed turns | no more than head | 0 and 0 |
+
+- **It does help, and not enough.** The player would feel put off without cause on 3 pages, where head has 7. In s35, s23 and s28 the person now says that they will not tell; the reason is often a cry (that the sea or the sack listens), so the player learns that there is something, and little more.
+- **What still evades:** a man mute with fear, a man in panic who answers a kind word with a shriek, a dying man, and passers-by who are busy. The page writer takes the mood of the page before and goes on with it, and one more note does not turn that.
+- **P3** is a thin case, and counted: the page says that the thing the man carries stays dry in the rain, which a clue on the table shows as well.
+- **P4** is a fault in the code: the won roll named nobody, so the code did not see that somebody had been won over (`s36`). That page was no worse for it.
+- **The other 27 lines were not played.** The marks were read on 13 pairs. To pass P1 on all, the rest would have to add at least 5 evaded pages in head and none in the new build, and P3 would have to be made good by a leak in head. That is not worth the card.
+
+So its code is out as well. It stands at `1b9c5d95c`, with its two tests.
+
+**What the two failures say together.** A question about who has a reason to hold back does not divide the harmless from the guarded well enough, and a note at the end of a long request does not stop babble. Where the page before left somebody shrieking, the page after goes on so. The cause to look at next is there: how frightened people are written when they first come in, before anybody has asked them anything.

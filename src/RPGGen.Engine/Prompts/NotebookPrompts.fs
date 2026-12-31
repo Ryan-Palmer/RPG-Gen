@@ -288,34 +288,6 @@ let closedNote (person: Character option) =
     | Some person ->
         $"\n\nASKED AGAIN TODAY: {person.Name} [{Id.character person.Id}]. The party pressed them for this earlier today and did not get it, and their mind is made up for today, whoever asks. They do not tell it, not a part and not a hint. Says makes plain, in their own words, that they will not speak of it any more today, so that the player sees that asking on is no use now and that another day may be different. The Beat tells the same. No word of rules, dice, rolls or tries."
 
-/// The end of the Resolver's request when the party asked somebody and lost the roll (docs/design/people-tell.md): the
-/// player hears where that person stands, never nothing. `heldOut`: whom the party did not win over.
-let heldOutNote (heldOut: Character list) =
-    if heldOut.IsEmpty then
-        ""
-    else
-        let people =
-            heldOut
-            |> List.map (fun person -> $"{person.Name} [{Id.character person.Id}]")
-            |> String.concat ", "
-
-        $"\n\nASKED, AND THE ROLL IS LOST: {people}. If the player's words ask them for something, they do not give it on this page, and they still answer: they understand the words and say aloud that they will not, with the reason they give for it, which need not be the true one. So the player learns where they stand in this. Says holds that answer, and the Beat tells the same."
-
-/// The same when the lost roll was the heroes' own: what they looked for, tried to recall, or made of somebody. It decides
-/// nothing about what a person who is asked says.
-let ownLossNote (lost: PlannedAction list) (asked: Character list) =
-    if lost.IsEmpty || asked.IsEmpty then
-        ""
-    else
-        let acts = lost |> List.map (fun action -> $"- {action.Intent}") |> String.concat "\n"
-
-        let people =
-            asked
-            |> List.map (fun person -> $"{person.Name} [{Id.character person.Id}]")
-            |> String.concat " or "
-
-        $"\n\nTHE LOST ROLL IS THE HEROES' OWN, about what they themselves find, know or make of somebody:\n{acts}\nIt does not decide what others say. If the player's words ask {people} something, they answer it aloud: what they would know of it, or plainly that they do not know, or that they will not say. Says holds that answer, and the Beat tells the same. What they hide they still keep to themselves."
-
 /// Did the page tell a truth that waited (#507)? Asked behind the page.
 let toldRule =
     "You help run a D&D 5e storybook game. The player knows only what the pages say. A page tells a hidden truth when a reader who did not know it now does: somebody says it, or the telling states it, in any words. A hint, a sign or a part of it does not tell it."
