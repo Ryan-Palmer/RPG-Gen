@@ -12,10 +12,12 @@ Everything runs on one PC, with no online service. For a longer look, see the [i
 
 - **Play in plain English.** "Bram holds the door while Mira searches the desk." The game works out who does what, and what needs a roll.
 - **Play by real rules.** There are twelve classes, about 180 spells, conditions, death saves, gold and experience, all from the D&D System Reference Document.
+- **Meet people.** Talk, trade at a shop's counter, or ask somebody to join the party.
 - **Fight.** Each page is one round, in initiative order, and the story follows the dice.
+- **Ask the DM.** Begin with /ask to put a question about the story or the rules. No time passes. A slash alone lists the other commands.
 - **Change your mind.** Turn back through the pages, tear out the last one, or branch the story from any page and tell it another way.
-- **Start your own tale.** Pick one of three ready-made stories, or make your own world, art style and party of one to four heroes.
-- **Keep the book.** Bind a finished tale to print it or save it as a PDF.
+- **Start your own tale.** Pick a ready-made story, let the book surprise you with a new land, or make your own world, art style and party of one to four heroes. Or go on to the next book with the heroes who lived.
+- **Keep the book.** Bind the tale at any point, to print it or save it as a PDF.
 
 | A round of a fight | The party |
 |---|---|

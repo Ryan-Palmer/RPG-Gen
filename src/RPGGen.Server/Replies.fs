@@ -69,11 +69,12 @@ let refused (refusal: Scribe.Refusal) : HttpHandler =
     | Scribe.Failed message -> problem 400 message
 
 /// Why a turn (or a suggestion) on a story whose whole party is dead is refused (#126).
-let tellEnded = "the tale has ended: the whole party is dead. Tear out a page or fork to go back."
+let tellEnded =
+    "the tale has ended: the whole party is dead. Tear out the last page, or tell it another way from an earlier one."
 
 /// The book closed after the story's ending (#211).
 let tellClosed =
-    "the book is closed: the story has reached its end. Begin the next book, or tear out a page or fork to go back."
+    "the book is closed: the story has reached its end. Begin the next book, tear out the last page, or tell it another way from an earlier one."
 
 /// Why a turn or a tear-out from a tab that is behind the story is refused (#324).
 let tellMovedOn =

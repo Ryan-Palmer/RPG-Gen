@@ -145,6 +145,17 @@ let tests =
                   "the Resolver, with no 'does not attack' after it"
           }
 
+          test "a foe's save on its own turn is told as the ward of Sanctuary" {
+              let told held =
+                  Prompts.roundDice
+                      fightWorld
+                      (roundOf [ turn wolfId [ Checked(wolfId, SavingThrow Wisdom, 13, d20 9, held) ] ])
+                  |> List.head
+
+              Expect.equal (told false) "Wolf is turned aside by the ward of Sanctuary" "turned"
+              Expect.equal (told true) "Wolf strikes through the ward of Sanctuary" "through"
+          }
+
           test "model-hidden cases never reach a model schema, in a fight or out of one" {
               for ids in [ Schema.Ids.ofWorld fightWorld; Schema.Ids.forFight PartySide fightWorld (combat fightWorld) ] do
                   let schema = Schema.forType<Interpretation> ids

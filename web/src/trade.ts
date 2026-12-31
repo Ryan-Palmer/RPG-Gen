@@ -22,17 +22,18 @@ const gold = (sum: number) => (sum ? `${Math.abs(sum)} gold` : "nothing");
 
 /** Hand-written lines, fit for any trader: for the mood they are in, the offer on the counter, and their answer. */
 const says: Record<string, string> = {
-  warm: "You again! Good. I hoped you would come by.",
+  warm: "Ah, good. I hoped you would come by.",
   plain: "Everything on the shelf is for sale. Everything on the counter is mine until you pay.",
   cool: "Prices are as marked today. All of them.",
   fair: "That is the price. Shake on it, or shift the coins and see.",
+  firm: "That is the price. Shake on it, or leave it.",
   poor: "I have not that much gold in the house. Take the rest in goods?",
   hopeful: "Hm. You are not far off. Give me a reason.",
   cheeky: "You have a nerve. Go on, then. Make me laugh.",
   insult: "Say that number again. Slowly.",
-  generous: "More than I asked? I will not stop you.",
+  generous: "Kinder than I asked? I will not stop you.",
   agreed: "Done, and done fairly. Mind the step.",
-  delighted: "That is more than I asked. You will not find me forgetting it.",
+  delighted: "That is kinder than I asked. You will not find me forgetting it.",
   gaveway: "Oh, very well. But you never had that price from me.",
   unmoved: "Prettily said. The price is the price.",
   soured: "Enough. Pay what it says, or leave it where it lies.",
@@ -270,7 +271,7 @@ export class TradeScreen {
     this.typed = typed;
     const { Offer } = this.band(this.terms);
     this.look = looks[Offer] ?? looks[this.counter.Mood] ?? "plain";
-    this.speech = says[Offer] ?? says.fair;
+    this.speech = (this.terms.Firm && Offer === "fair" ? says.firm : says[Offer]) ?? says.fair;
     this.paint(typed);
   }
 
@@ -382,18 +383,20 @@ export class TradeScreen {
 
   private verdict(terms: Terms, offer: string): string {
     const short = terms.Fair - this.coin;
+    // The gold comes to the party: over and under are the other way about.
+    const [under, over, friend] = terms.Fair < 0 ? ["more than the trader offers", "less than the trader offers", "more"] : ["under the price", "over the price", "off"];
     if (short > 0 && this.coin === terms.Purse) return `You have only ${terms.Purse} gold, and the price is ${gold(terms.Fair)}`;
-    if (short > 0) return `${gold(short)} under the price: ${{ hopeful: "hopeful", cheeky: "cheeky", firm: terms.Firm }[offer] ?? "an insult"}`;
-    if (short < 0) return `${gold(short)} over the price${offer === "generous" ? ": generous" : ""}`;
+    if (short > 0) return `${gold(short)} ${under}: ${{ hopeful: "hopeful", cheeky: "cheeky", firm: terms.Firm }[offer] ?? "an insult"}`;
+    if (short < 0) return `${gold(short)} ${over}${offer === "generous" ? ": generous" : ""}`;
     if (terms.Fair !== terms.Price) return `The till holds only ${terms.Till} gold. Fair is ${gold(terms.Price)}`;
-    if (terms.Kindness) return `Fair, with ${gold(terms.Kindness)} off for a friend`;
+    if (terms.Kindness) return `Fair, with ${gold(terms.Kindness)} ${friend} for a friend`;
     return this.coin ? "A fair price" : "Fair as it is: no gold needed";
   }
 
   private offerWords(terms: Terms, band: { Offer: string; Roll?: number; Dice?: string }): string {
     if (band.Roll !== undefined) return `Ask: roll ${band.Roll} or more${band.Dice ? ` ${band.Dice}` : ""}`;
     if (band.Offer === "insult") return "Say it anyway";
-    if (band.Offer === "firm") return this.coin === terms.Purse ? "Not enough gold" : "Not enough";
+    if (band.Offer === "firm") return this.coin === terms.Purse ? "Not enough gold" : terms.Fair < 0 ? "Too much" : "Not enough";
     return this.coin === terms.Fair && terms.Fair !== terms.Price ? (terms.Fair ? `Take ${gold(terms.Fair)}` : "Take no gold") : "Shake on it";
   }
 
@@ -525,7 +528,7 @@ export class TradeScreen {
         ...counter.Goods.map((good) => this.card("Goods", good)),
         ...counter.Stock.map((good) => this.card("Stock", good)),
       ),
-      el("p", { class: "about", text: this.about || "The things in a double frame are the only ones of their kind." }),
+      el("p", { class: "about", text: this.about || "Lay a thing in a double frame on the counter to read about it." }),
     );
   }
 
@@ -556,7 +559,7 @@ export class TradeScreen {
       ),
       el("p", { class: "shelf-name", text: `In ${shown.Name}'s pack` }),
       el("ul", { class: "goods" }, ...shown.Goods.map((good) => this.card("Sold", good))),
-      el("p", { class: "about", text: "Gear sells for half its price, treasure for all of its worth." }),
+      el("p", { class: "about", text: "Gear sells for half its price, but never under 1 gold; treasure for all of its worth." }),
     );
   }
 
@@ -661,6 +664,6 @@ export const traderHere = (person: PersonView, open: () => void): HTMLElement =>
   el(
     "div",
     { class: "trader-here", "data-trader": person.Id },
-    el("p", {}, el("b", { text: person.Name }), " keeps a shop here."),
+    el("p", {}, el("b", { text: person.Name }), " keeps a shop."),
     button({ class: "seal-button" }, open, "Trade"),
   );

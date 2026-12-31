@@ -116,7 +116,7 @@ let private offers =
               let talker = Expect.wantSome (Trade.talker packed) "a hero talks"
               Expect.isFalse (World.isAnimal talker) "not the wolf"
 
-              let _, _, after =
+              let _, entry, after =
                   taken
                       []
                       packed
@@ -128,6 +128,11 @@ let private offers =
 
               Expect.equal after.Characters[wolf].Purse 0 "no purse"
               Expect.equal (gold after talker.Id) (gold packed talker.Id + 10) "the talker's"
+
+              Expect.stringEnds
+                  (entry.Line |> Option.defaultValue "")
+                  $"and {talker.Name} came away with 10 gold."
+                  "and the ledger says so"
           }
 
           test "a new ranger's arrows are sold as their lot of 20; a few arrows are not" {
@@ -169,7 +174,7 @@ let private offers =
               // A few left of them, and the single "Arrows" of a story from before #419.
               for left in [ 5; 1 ] do
                   let few = arrows (Evolve.fold armed [ QuantitySet(quiver.Item.Id, left) ])
-                  Expect.equal (few.Lots, few.Barred) (0, Some "sells by 20") $"{left} left"
+                  Expect.equal (few.Lots, few.Barred) (0, Some "sold only 20 at a time") $"{left} left"
           }
 
           test "a stack is sold in part, joins the shelf, and can be bought back" {
@@ -390,7 +395,7 @@ let private barred =
               Expect.equal (why "Harbour Letter") (Some "a quest needs it") "a quest's thing"
               Expect.equal (why "Old Hesper's Harbour Letter") (Some "a quest needs it") "whose it is may be left out"
               Expect.equal (why "Osric's Dagger") None "a plain thing is nobody's quest, whoever had it"
-              Expect.equal (why "Torches") (Some "sells by 10") "less than a lot"
+              Expect.equal (why "Torches") (Some "sold only 10 at a time") "less than a lot"
               Expect.equal (why "Chest") (Some "empty it first") "a full chest"
               Expect.equal (why "Coin Mould") None "and what is in it"
               Expect.equal (why "Ring") None "a word inside another is no quest's thing"
@@ -402,7 +407,7 @@ let private barred =
                         ShopSet(hesper, { shop with Goods = [ ItemId "chest" ] }) ]
 
               let onShelf = Trade.shelf chest hesper chest.Shops[hesper] |> List.head
-              Expect.equal onShelf.Barred (Some "empty it first") "nor does hers go with what is in it"
+              Expect.equal onShelf.Barred (Some "not empty, so not for sale") "nor does hers go with what is in it"
 
               Expect.isError
                   (offerWith

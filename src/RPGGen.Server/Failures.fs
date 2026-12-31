@@ -67,4 +67,4 @@ let ofException (what: string) (error: exn) =
     // Nobody reads this of a page that its reader left; the rest are calls that ran out of time.
     | errors when errors |> List.exists (fun inner -> inner :? OperationCanceledException) ->
         $"the storyteller's model took too long to answer: {seeModel}"
-    | _ -> "the server hit an unexpected error (the details are in its log)"
+    | _ -> "something went wrong in the storybook (its log has the details)"
