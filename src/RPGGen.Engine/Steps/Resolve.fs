@@ -1581,7 +1581,8 @@ let resolveWith
                     { written.Resolution with
                         Ops = written.Resolution.Ops @ refused }
 
-                let! events, calls = BoundStep.settle engine turn.Context players mechanics written.World said answer ct
+                let! events, calls =
+                    BoundStep.settle engine turn.Context players pages mechanics written.World said answer ct
 
                 return
                     { written with

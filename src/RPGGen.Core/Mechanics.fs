@@ -37,11 +37,7 @@ let private sneakMark = ", a Sneak Attack"
 let private land rng (world: World) (actor: Character) (target: Character) (line: AttackProfile) sources extraOn =
     let roll, damageType = Checks.attackWithLine rng world actor target line sources
 
-    let angered =
-        if target.Kind = NonPlayer && target.Attitude <> Hostile then
-            [ AttitudeChanged(target.Id, Hostile) ]
-        else
-            []
+    let angered = CastSpell.provoked world target
 
     match roll with
     | Attacked(attacker, struck, name, d20, armorClass, true, critical, amount) ->

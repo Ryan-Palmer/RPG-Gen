@@ -26,9 +26,6 @@ let states (isBound: bool) =
 /// The answers' letters, as each order lists them.
 let letters (count: int) = [ "A"; "B"; "C"; "D" ] |> List.truncate count
 
-/// The most people asked about after one answer.
-let private mostAsked = 4
-
 /// A roll of the body: a hold, a trip, a snatch, a knot.
 let private isBodily =
     function
@@ -44,11 +41,21 @@ let private isMeant (isAlone: bool) (words: string) (person: Character) =
            |> Option.exists (fun pronouns ->
                (Pronouns.written pronouns).Split '/' |> List.ofArray |> Cues.wholeWords |> _.IsMatch(words)))
 
+let private tyingWords =
+    "tie|ties|tying|bind|binds|binding|truss|trusses|shackles?|manacles?|handcuffs?|hogties?"
+
+let private anyOf words =
+    System.Text.RegularExpressions.Regex($@"\b(?:{words})\b", System.Text.RegularExpressions.RegexOptions.IgnoreCase)
+
 /// Words of a tying. A guard only: without one the act rolls as it always did.
-let private ties =
-    System.Text.RegularExpressions.Regex(
-        @"\b(tie|ties|tying|bind|binds|binding|truss|trusses|shackles?|manacles?|handcuffs?|hogties?)\b",
-        System.Text.RegularExpressions.RegexOptions.IgnoreCase
+let private ties = anyOf tyingWords
+
+/// Words that tie somebody, free them or hand them over. A guard only: the question decides, and without one it is not asked
+/// about people whom nobody names.
+let private ropes =
+    anyOf (
+        tyingWords
+        + @"|unties?|untying|ropes?|loose|free|frees|releases?|prisoners?|captives?|hands? (?:them|both)|let (?!us\b)(?:\w+ ){1,3}go"
     )
 
 /// A member ties up somebody here who is beaten and has yielded, or lies unconscious: there is nothing left to decide.
@@ -135,11 +142,16 @@ let asked
                 | CreateLocation place -> place.PartyEntersNow
                 | _ -> false)
 
-        let isSpokenOf person = isMeant false told person || isMeant ((bound @ atMercy).Length = 1) input person
+        let words = String.concat "\n" (input :: (played |> List.map (fst >> _.Intent)))
+
+        // "We tie them both up", "we untie the bandit": anybody held or beaten here may be meant.
+        let isAnybody = ropes.IsMatch words && not (here |> List.exists (isMeant false words))
+
+        let isSpokenOf person =
+            isAnybody || isMeant false told person || isMeant ((bound @ atMercy).Length = 1) input person
 
         (bound |> List.filter (fun person -> isSpokenOf person || isTouched person))
         @ (atMercy |> List.filter isSpokenOf)
-        |> List.truncate mostAsked
 
 /// How sure each order must be. A person whom nobody tied up must not be taken for a prisoner, nor a prisoner be let go.
 let least = 0.9
@@ -157,8 +169,8 @@ let verdict (orders: (State list * Map<string, float> option) list) : State opti
         | [ state ] -> Some state
         | _ -> None)
 
-/// What a sure answer makes of one person; not sure, the Resolver's answer stands. `before`: the world as the Resolver's answer
-/// found it; `after`: as it leaves it. `told`: the line, the acts and the beat, which may name who takes them over. `isThere`: on a
+/// What a sure answer makes of one person; not sure, the Resolver's answer stands. `before`: the world as the page
+/// began; `after`: as it leaves it. `told`: the line, the acts and the beat, which may name who takes them over. `isThere`: on a
 /// page that travels, it happened where the party has come to (`Escorted.leftThere`).
 let events
     (before: World)
@@ -218,7 +230,7 @@ let events
     | _ -> []
 
 /// What a journey over a road, whose page takes the place of this one, keeps of the prisoners. What was to happen where it
-/// ends does not: the road may stop them first. `after`: the world as the answer leaves it; `events`: the answer's.
+/// ends does not: the road may stop them first. An enemy tied up in his sleep is none on his feet. `after`: the world as the answer leaves it; `events`: the answer's.
 let beforeRoad (after: World) (events: Event list) : Event list =
     let isThere who = after.Characters[who].Location = after.PartyLocation
 
@@ -228,6 +240,7 @@ let beforeRoad (after: World) (events: Event list) : Event list =
         | WaitSet(who, Some _)
         | TagSet(EntityRef.Character who, "prisoner") -> not (isThere who)
         | WaitSet(_, None) -> true
+        | AttitudeChanged(who, Indifferent) -> World.isBound after after.Characters[who]
         | _ -> false)
 
 // ---------- Left alone ----------
@@ -247,8 +260,17 @@ let private isNeeded (world: World) (person: Character) =
            quest.Status = Active
            && Cues.namesSomeone person.Name (Id.character person.Id) $"{quest.Title} {quest.Goal}")
 
+/// Does a companion or a friend of the party keep watch at this place?
+let private isWatched (world: World) (place: LocationId) =
+    world.Characters.Values
+    |> Seq.exists (fun other ->
+        other.Location = place
+        && (other.Joined.IsSome || other.Attitude = Friendly)
+        && Sheet.canAct other
+        && not (Sheet.held other))
+
 /// The prisoners who were left at `place` and are gone when the party, on its way from where it is, comes there: too long
-/// alone, not needed, and with another way to go.
+/// alone, not needed, not watched, and with another way to go.
 let gone (world: World) (place: LocationId) : Event list =
     let way =
         world.Locations.TryFind place
@@ -268,7 +290,7 @@ let gone (world: World) (place: LocationId) : Event list =
               && person.Location = place
               && place <> world.PartyLocation
               && World.minutes world.Clock - World.minutes since >= patience
-              && not (isNeeded world person)
+              && not (isNeeded world person || isWatched world place)
               ->
               BoundSet(who, false)
               CharacterMoved(who, way.To)

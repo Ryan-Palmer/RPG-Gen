@@ -400,8 +400,14 @@ let private partings =
 /// Where the words let somebody go, hand them over or leave them, on a page that goes from `here` to `there`: true for there, None
 /// when they do not say. "We take Rook to the mill and cut him loose" is there, "we cut Rook loose and walk to the mill" here.
 let private saysThere (world: World) (person: Character) (here: string) (there: string) (text: string) : bool option =
-    let isThem = isWordFor world person
     let told = sentences text
+
+    // "Leave him behind": whom else would they leave, tie up or hand over? "He" may be a hero.
+    let isThem word =
+        isWordFor world person word
+        || person.Pronouns
+           |> Option.exists (fun pronouns -> (Pronouns.written pronouns).Split '/' |> Array.last = word)
+
     let words = List.concat told
 
     /// Where in the words each naming of the place begins.
@@ -449,8 +455,17 @@ let private saysThere (world: World) (person: Character) (here: string) (there: 
     | _ -> None
 
 /// Whether somebody whom a travelling page frees, hands over or leaves was left where the party has come to: as the player's
-/// line has it, else the beat, else the order of the answer's own ops. Else it was where the page began.
-let leftThere (before: World) (after: World) (ops: Op list) (input: string) (beat: string) (who: CharacterId) : bool =
+/// line has it, else the beat, else the order of the answer's own ops. Else it was where the page began, or where the words had
+/// already walked to (`walked`) when the rest of them was done. `before`: as the page began.
+let leftThere
+    (before: World)
+    (after: World)
+    (walked: bool)
+    (ops: Op list)
+    (input: string)
+    (beat: string)
+    (who: CharacterId)
+    : bool =
     let here = World.placeName before before.PartyLocation
     let there = World.placeName after after.PartyLocation
 
@@ -464,7 +479,7 @@ let leftThere (before: World) (after: World) (ops: Op list) (input: string) (bea
                 | CreateLocation place -> place.PartyEntersNow
                 | _ -> false)
 
-        Option.map2 (<) gone freed |> Option.defaultValue false
+        Option.map2 (<) gone freed |> Option.defaultValue walked
 
     before.PartyLocation <> after.PartyLocation
     && (before.Characters.TryFind who

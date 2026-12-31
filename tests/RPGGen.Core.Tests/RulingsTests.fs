@@ -476,6 +476,11 @@ let tests =
               Expect.equal (xpOf (Rulings.overcomeXp hostile calmed success)) [ miraId, 25; bramId, 25 ] "50 XP / 2"
               Expect.isEmpty (Rulings.overcome hostile calmed failure) "no success, no XP"
               Expect.isEmpty (Rulings.overcome world calmed success) "never hostile, no XP"
+              // Knocked out by a won roll, and an enemy still (#582).
+              let out = Evolve.fold hostile [ ConditionAdded(wolfId, Unconscious, None) ]
+              Expect.equal (Rulings.overcome hostile out success) [ wolfId ] "out cold"
+              Expect.isEmpty (Rulings.overcome hostile out failure) "by no doing of theirs"
+              Expect.isEmpty (Rulings.overcome out out success) "asleep when they came"
           }
 
           test "a hostile foe killed with no fight on pays; in a fight, the fight pays" {

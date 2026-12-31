@@ -135,9 +135,14 @@ let private impose (world: World) (spell: Spells.SpellData) (bearer: Character) 
     List.concat events, List.concat holds
 
 /// An NPC hit by a harmful spell turns Hostile, as one attacked does (Mechanics.strike); a dead one does not. Pass the
-/// target as the hit left it.
-let provoked (target: Character) =
-    [ if target.Kind = NonPlayer && target.Life <> Dead && target.Attitude <> Hostile then
+/// target as the hit left it. The party's prisoner turns on nobody (docs/design/bound.md).
+let provoked (world: World) (target: Character) =
+    [ if
+          target.Kind = NonPlayer
+          && target.Life <> Dead
+          && target.Attitude <> Hostile
+          && not (World.isBound world target)
+      then
           AttitudeChanged(target.Id, Hostile) ]
 
 /// The rolls, events and held conditions of a cast so far, and the world they leave.
@@ -248,8 +253,8 @@ let private resolveSpellAttack (cast: Casting) (attack: Spells.AttackSpell) (sta
                     let told = Attacked(attacker, struck, name, d20, armorClass, true, critical, dealt)
                     let drained = if attack.Drain then heal afterHit.Characters[cast.Caster.Id] (dealt / 2) else []
 
-                    push state [ told ] (damaged @ conditions @ drained @ provoked bearer) holds |> unedged
-                | _ -> push state [ roll ] (provoked target) [] |> unedged)
+                    push state [ told ] (damaged @ conditions @ drained @ provoked state.World bearer) holds |> unedged
+                | _ -> push state [ roll ] (provoked state.World target) [] |> unedged)
         start
 
 /// A saving throw for each target, against one shared damage roll.
@@ -292,7 +297,8 @@ let private resolveForcedSave (cast: Casting) (save: Spells.SaveSpell) (start: R
                     if saved || bearer.Life = Dead then [], [] else impose afterDamage cast.Spell bearer save.OnFail
 
                 // Charm alone does not anger (Charm Person); harm does.
-                let angered = if save.Damage.IsSome || save.OnFail <> [ Charmed ] then provoked bearer else []
+                let angered =
+                    if save.Damage.IsSome || save.OnFail <> [ Charmed ] then provoked state.World bearer else []
 
                 push state [ roll ] (damaged @ conditions @ angered) holds)
         start
@@ -312,7 +318,7 @@ let private resolveAutoHit (cast: Casting) (damage: Spells.SpellDamage) (start: 
             let target = current state targetId
             let damaged = damageTarget cast state target amount damage.Type
             let bearer = (Evolve.fold state.World damaged).Characters[targetId]
-            push state [] (damaged @ provoked bearer) [])
+            push state [] (damaged @ provoked state.World bearer) [])
         start
 
 /// A spell that lands with a weapon's hit (#405): its dice, doubled on a Critical Hit, then the save of one it would

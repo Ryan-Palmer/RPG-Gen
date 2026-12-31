@@ -23,7 +23,17 @@
 - **Where somebody is let go, handed over or left** on a page that also travels: where the player's line has it ("we take Rook to the mill and let him go" is the mill, "we cut Rook loose and walk to the mill" is not), else where the beat has it, else by the order of the answer's own orders, else where the page began. A person whom the words name as the one who takes them over decides it for a hand-over.
 - **On a long road** nothing of what was to happen at its end is settled before it: the road may stop them first. They stay the party's prisoner and are led along.
 
-**Known limits.** An act that ties a rope and shoves a beaten man in one sentence takes no roll either. The place rule stands on lines of the builder's own and has not been played. The words place it only when they name the place the party has come to. After a long road the players must say again that they let somebody go. A journey's page does not tell the tying. A "he" in the player's line that means a hero still has the one man here asked about; the question then answers it. "Bound" on the page of people is as the party last saw them.
+**After an outside reader's 100 scripted turns** (31 December, no model; each find tried again first, tests seen to fail):
+
+- **A blow at a prisoner starts no fight** and does not make him an enemy, by weapon, spell or feature. The dice are rolled on an ordinary page. With an enemy standing by, the blow starts the fight with that enemy.
+- **Who is meant:** when the player's words or the acts tie, free or hand over, and name nobody who is here, everybody held or beaten here is asked about ("we tie them both up", "we untie the bandit"). No limit on how many. On 49,928 saved turns outside a fight, 9 ask about somebody whom the page does not name (`spikes/bound-582/wider.fsx`).
+- **On watch:** with a companion or a friend at the place who can act, a prisoner is still there after any time.
+- **Words that walk first** ("Hob, stay here and watch Rook. We walk to the Toll House"): code had walked the party on before the place was read, so he was left at the far end. Now it counts from where the page began.
+- **An enemy tied in his sleep** is led over a long road too.
+- **One let go may turn on the party** on the same page, in whichever order the answer says it.
+- **XP:** tying a sleeping enemy pays nothing. A won roll that knocks an enemy out off a fight paid nothing either; now it pays as for one who was beaten, once (2 saved turns).
+
+**Known limits.** Somebody who agrees to be tied and was never beaten is not asked about: the log does not know who is willing, and to ask would let words alone tie anybody. The question about people whom nobody names has not been measured with the model. An act that ties a rope and shoves a beaten man in one sentence takes no roll either. The place rule stands on lines of the builder's own and has not been played. The words place it only when they name the place the party has come to. After a long road the players must say again that they let somebody go. A journey's page does not tell the tying. A "he" in the player's line that means a hero still has the one man here asked about; the question then answers it. "Bound" on the page of people is as the party last saw them.
 
 ## Marks, frozen before any run
 

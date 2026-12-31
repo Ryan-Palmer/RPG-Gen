@@ -111,6 +111,25 @@ let tests =
                   "nor for all of it"
           }
 
+          test "a blow at them starts no fight, unless an enemy stands by" {
+              let blow =
+                  { Actor = heroes[1]
+                    Intent = "strike Rook"
+                    Kind = Attack(rook, None) }
+
+              let foes world = Combat.partyAttacks 1UL 1 world [ blow ] |> Combat.startingFoes world |> List.map fst
+              Expect.isEmpty (foes bound) "he can only take it"
+              Expect.equal (foes beaten) [ rook ] "free, he fights"
+              let after = (Mechanics.run (Rng.fixedRolls [ 20; 4 ]) bound [ blow ]).World
+              Expect.equal (person after).Attitude Indifferent "nor does he turn on them"
+              Expect.isLessThan (person after).Hp.Current (person bound).Hp.Current "the blow lands"
+              Expect.isEmpty (CastSpell.provoked bound (person bound)) "nor by a spell"
+
+              let other, _ = apply bound [ npcAs (Some Pronouns.He) "Gorm" (Some "bandit") ]
+              let watched = Evolve.fold other [ AttitudeChanged(CharacterId "gorm", Hostile) ]
+              Expect.contains (foes watched) (CharacterId "gorm") "his friend does fight"
+          }
+
           testList
               "to tie somebody at the party's mercy needs no roll"
               [ let act intent kind =
@@ -212,6 +231,19 @@ let tests =
                         "told"
                 }
 
+                test "with somebody of ours on watch they are still there" {
+                    let watch attitude (world: World) =
+                        Evolve.fold world [ CharacterMoved(tam, foot); AttitudeChanged(tam, attitude) ]
+
+                    let _, _, after = back 9 (watch Friendly (withWay left))
+                    Expect.isTrue (World.isBound after (person after)) "a friend"
+                    let _, _, after = back 9 (watch Indifferent (withWay left))
+                    Expect.isFalse (World.isBound after (person after)) "a man who does not care"
+                    let asleep = Evolve.fold (watch Friendly (withWay left)) [ ConditionAdded(tam, Unconscious, None) ]
+                    let _, _, after = back 9 asleep
+                    Expect.isFalse (World.isBound after (person after)) "a friend who cannot act"
+                }
+
                 test "with no other way to go they are still there" {
                     let before, events, after = back 48 left
                     Expect.isTrue (World.isBound after (person after)) "tied up"
@@ -231,6 +263,38 @@ let tests =
               [ test "one who is beaten, named or the only one meant" {
                     Expect.equal (asked beaten [] "We tie Rook up." []) [ rook ] "named"
                     Expect.equal (asked beaten [] "We tie him up." []) [ rook ] "nobody else can be meant"
+                }
+
+                test "words that tie or free somebody, and name nobody, mean everybody held or beaten here" {
+                    let gorm = CharacterId "gorm"
+                    let made, _ = apply beaten [ npcAs (Some Pronouns.He) "Gorm" (Some "bandit") ]
+                    let two = Evolve.fold made [ FoesPaid [ gorm ] ]
+                    let held = Evolve.fold two [ BoundSet(rook, true); BoundSet(gorm, true) ]
+
+                    let isBoth world line =
+                        Expect.equal (asked world [] line [] |> Set.ofList) (set [ gorm; rook ]) line
+
+                    for line in [ "We tie them both up."; "We bind the bandits' hands." ] do
+                        isBoth two line
+
+                    for line in
+                        [ "We untie them."; "We let the prisoners go."; "We cut their ropes."; "We untie the bandit." ] do
+                        isBoth held line
+
+                    Expect.equal (asked held [] "We untie Rook." []) [ rook ] "named: he alone"
+                    Expect.isEmpty (asked held [] "We talk to them about the weather." []) "no tying, no freeing"
+                    let withTam = Evolve.fold two [ CharacterMoved(tam, foot) ]
+                    Expect.isEmpty (asked withTam [] "We tie Tam up." []) "it is somebody else whom they tie"
+                }
+
+                test "each of five is asked about" {
+                    let names = [ "Gorm"; "Hask"; "Wat"; "Zeb" ]
+
+                    let made, _ =
+                        apply beaten (names |> List.map (fun name -> npcAs (Some Pronouns.He) name (Some "bandit")))
+
+                    let ids = names |> List.map (_.ToLowerInvariant() >> CharacterId)
+                    Expect.hasLength (asked (Evolve.fold made [ FoesPaid ids ]) [] "We tie them all up." []) 5 "all"
                 }
 
                 test "nobody on a page that does not speak of them" {
@@ -341,7 +405,7 @@ let tests =
           testList
               "where the words left them, on a page that also travels"
               [ let left, _ = apply bound [ MoveParty cave ]
-                let isThere ops input beat = Escorted.leftThere bound left ops input beat rook
+                let isThere ops input beat = Escorted.leftThere bound left false ops input beat rook
 
                 test "there" {
                     for input in

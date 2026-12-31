@@ -90,8 +90,8 @@ let private opening =
         Narration = "Rook the bandit sits in the mud, beaten."
         Events = events @ made @ [ FoesPaid [ rook ] ] }
 
-/// One page more: `beat` is the Resolver's, `chosen` how the option that the model picks begins.
-let private turn (pages: Page list) (chosen: string) (input: string) (beat: string) ops =
+/// One page more: `kind` is the first hero's act, `beat` the Resolver's, `chosen` how the option that the model picks begins.
+let private turnOf kind (pages: Page list) (chosen: string) (input: string) (beat: string) ops =
     task {
         let reader = new Reader(chosen)
 
@@ -99,7 +99,7 @@ let private turn (pages: Page list) (chosen: string) (input: string) (beat: stri
             { Actions =
                 [ { Actor = (Evolve.ofPages pages).Party.Head
                     Intent = input
-                    Kind = NoRoll "rope" } ] }
+                    Kind = kind } ] }
 
         let resolution =
             { ResolveTests.resolution with
@@ -119,6 +119,8 @@ let private turn (pages: Page list) (chosen: string) (input: string) (beat: stri
         let page: Page = Expect.wantOk outcome "played"
         return pages @ [ page ], reader.Asked
     }
+
+let private turn = turnOf (NoRoll "rope")
 
 let private isBound (pages: Page list) =
     let world = Evolve.ofPages pages
@@ -287,6 +289,101 @@ let tests =
               let! (left: Page list), _ = playing "tied up and left:"
               Expect.isTrue (isBound left) "tied up"
               Expect.equal (Evolve.ofPages left).Characters[rook].Location here "left behind"
+          }
+
+          testTask "a blow at a prisoner is no fight, and talk goes on" {
+              let! (tied: Page list), _ = turn [ opening ] "tied up:" "We tie Rook up." "They tie Rook up." []
+              let! (struck: Page list), _ = turnOf (Attack(rook, None)) tied "tied up:" "Strike Rook." "He is hit." []
+              Expect.isNone (Evolve.ofPages struck).Combat "no fight"
+              Expect.isNone (List.last struck).Round "no round"
+              Expect.isNonEmpty (List.last struck).Rolls "the dice are rolled"
+              Expect.isTrue (isBound struck) "tied up"
+          }
+
+          testTask "an enemy tied in his sleep is led over a long road" {
+              let toll = LocationId "toll-house"
+              let here = (Evolve.ofPages [ opening ]).PartyLocation
+
+              let asleep =
+                  { opening with
+                      Events =
+                          opening.Events
+                          @ [ WayMeasured
+                                  { One = here
+                                    Other = toll
+                                    Miles = 40
+                                    Terrain = Terrain.Open }
+                              AttitudeChanged(rook, Hostile)
+                              ConditionAdded(rook, Unconscious, None) ] }
+
+              let! (gone: Page list), _ =
+                  turn
+                      [ asleep ]
+                      "tied up:"
+                      "We tie Rook up and take him along."
+                      "They drag Rook off."
+                      [ MoveParty toll ]
+
+              let after = Evolve.ofPages gone
+              Expect.isTrue ((List.last gone).Events |> List.exists _.IsRoadTaken) "a journey"
+              Expect.equal after.Characters[rook].Location after.PartyLocation "with the party"
+              Expect.equal after.Characters[rook].Attitude Indifferent "no enemy on his feet"
+          }
+
+          testTask "one let go may turn on them, in whichever order the answer says it" {
+              let! (tied: Page list), _ = turn [ opening ] "tied up:" "We tie Rook up." "They tie Rook up." []
+              let turns, frees = SetAttitude(rook, Hostile), RemoveCondition(rook, Restrained)
+
+              for ops in [ [ turns ]; [ frees; turns ]; [ turns; frees ] ] do
+                  let! (freed: Page list), _ =
+                      turn tied "loose" "We cut Rook loose." "They cut Rook loose; he goes for them." ops
+
+                  Expect.isFalse (isBound freed) $"free {ops}"
+                  Expect.equal (Evolve.ofPages freed).Characters[rook].Attitude Hostile $"hostile {ops}"
+
+                  Expect.hasLength ((List.last freed).Events |> List.filter _.IsAttitudeChanged) 1 $"once {ops}"
+
+              let! (still: Page list), _ = turn tied "tied up:" "We jeer at Rook." "Rook spits." [ turns ]
+              Expect.equal (Evolve.ofPages still).Characters[rook].Attitude Indifferent "tied up, he cannot"
+          }
+
+          testTask "words that walk by themselves leave him where they left him" {
+              let toll = LocationId "toll-house"
+              let here = (Evolve.ofPages [ opening ]).PartyLocation
+
+              let guarded =
+                  let world = Evolve.ofPages [ opening ]
+
+                  let _, made, _ =
+                      Decide.applyOps
+                          (Decide.unchecked (Rng.seeded 1UL))
+                          world
+                          [ CreateCharacter
+                                { Name = "Hob"
+                                  Pronouns = Some Pronouns.They
+                                  Concept = "a guard"
+                                  Visual = "a guard in grey"
+                                  Description = "Bored."
+                                  StatBlock = Some "guard"
+                                  Attitude = Friendly
+                                  Place = Place "here"
+                                  Carrying = [] } ]
+
+                  { opening with
+                      Events = opening.Events @ made }
+
+              let! (tied: Page list), _ = turn [ guarded ] "tied up:" "We tie Rook up." "They tie Rook up." []
+              let standing (pages: Page list) = (Evolve.ofPages pages).Characters[rook].Location
+              let line = "Hob, stay here and watch Rook. We walk to the Toll House."
+              let! (left: Page list), _ = turn tied "tied up and left:" line "Hob stays with Rook." []
+              Expect.equal (Evolve.ofPages left).PartyLocation toll "they walk"
+              Expect.equal (standing left) here "he does not"
+
+              for chosen, line in
+                  [ "tied up and left:", "We walk to the Toll House and tie him to the gate there."
+                    "handed over", "We take Rook to the Toll House and hand him to the guards." ] do
+                  let! (there: Page list), _ = turn tied chosen line "It is done." [ MoveParty toll ]
+                  Expect.equal (standing there) toll line
           }
 
           testTask "said and not done, and not sure: nothing changes" {
