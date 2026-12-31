@@ -15,7 +15,7 @@ The storybook can be played in full: pictures, voices, music, fights, spells, tr
 
 ## Open now
 
-- **A great moment waits for a deed** (evening 5): a design with counts, nothing built (`deed-turns.md`). 58 of 67 turning points came with no act of the heroes. **Next:** two decisions in its section 7.
+- **A great moment waits for a deed** (evening 5): built, gated on `claude/deed-turns`, measured in `deed-turns.md` section 5. The act ends by what the heroes do, and the last page answers from the log. **Left:** six last acts beside head for a blind reader (marks 4 to 6); how a last act ends in Ryan's play; joined with experience on `claude/acts-and-dangers`.
 - **#288** stories that get stuck: events are told on arrival, and typed words that set out for a told place are the map's button (`typed-go.md`; missed its mark, 9 of 22 unseen wordings, and none moved wrongly). **Left:** the place is reached and nothing comes (`event-due.md`: that design was too weak), one hero goes and the other stays (#574).
 - **#560** a place made inside a place: live for places not entered at once. **Left:** copies that the party enters on the page that makes them (`place-in-place.md`).
 - **#486** another event becomes the turning point when its person dies: live. The dead one's part given to somebody else failed both wordings and is parked (`lost-part.md`).
