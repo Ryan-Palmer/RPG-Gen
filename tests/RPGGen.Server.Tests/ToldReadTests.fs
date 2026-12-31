@@ -150,4 +150,16 @@ let tests =
               Expect.isFalse
                   ((Json.serialize (StoryView.ofStory drawn)).Contains "Silt Lantern")
                   "not in what the browser is sent"
+          }
+          test "a spell with nobody to cast it on is refused in code's own words" {
+              let act: PlannedAction =
+                  { Actor = met.Id
+                    Intent = "casts Sleep"
+                    Kind = NoRoll "casts Sleep" }
+
+              let sleep = Spells.spells |> List.find (fun spell -> spell.Name = "Sleep")
+
+              match (CastChoice.onNobody sleep act).Kind with
+              | Impossible reason -> Expect.equal (Refusals.forPlayers [ met.Name ] reason) reason "the reason"
+              | other -> failtest $"{other}"
           } ]
