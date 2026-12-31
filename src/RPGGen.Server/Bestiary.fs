@@ -162,7 +162,7 @@ let private goesOff (id: CharacterId) (moment: Moment) =
     | _ -> false
 
 /// What the party saw happen to them on one page.
-let private notesOn (knows: Character -> string -> bool) (id: CharacterId) (step: Step) : string list =
+let private notesOn (known: Character -> string -> string) (id: CharacterId) (step: Step) : string list =
     seenEvents id step
     |> List.choose (fun moment ->
         match moment.Event with
@@ -170,8 +170,8 @@ let private notesOn (knows: Character -> string -> bool) (id: CharacterId) (step
         | DescriptionUpdated(Character who, text) when who = id ->
             // Not what the storyteller alone knows of them.
             World.tryCharacter id moment.After
-            |> Option.filter (fun person -> knows person text)
-            |> Option.map (fun _ -> text)
+            |> Option.map (fun person -> known person text)
+            |> Option.filter ((<>) "")
         // An immunity, or a wound halved to nothing (#360).
         | Damaged(who, 0, _, reason, _) when who = id -> Some $"Not hurt by {reason}"
         | Damaged(who, amount, _, reason, _) when who = id -> Some $"Took {amount} damage ({reason})"
@@ -214,7 +214,7 @@ let private turnedFriendly id step =
 
 /// One person, from the pages the party saw them on (oldest first; at least one).
 let private personView
-    (knows: Character -> string -> bool)
+    (known: Character -> string -> string)
     (portraitOf: CharacterId -> string option)
     (now: World)
     (id: CharacterId)
@@ -255,7 +255,7 @@ let private personView
           Text = $"Met at {together List.tryFind id first}" }
         :: (seen
             |> List.collect (fun step ->
-                notesOn knows id step |> List.map (fun text -> { Page = pageOf step; Text = text })))
+                notesOn known id step |> List.map (fun text -> { Page = pageOf step; Text = text })))
       Portrait = portraitOf id
       Ask =
         now.Characters.TryFind id
@@ -270,7 +270,7 @@ let people (portraitOf: CharacterId -> string option) (pages: Page list) : Perso
     let steps = steps pages
     let now = steps |> List.tryLast |> Option.map _.After |> Option.defaultValue Evolve.empty
 
-    let knows = PlayersView.knowsOf pages
+    let knownPart = PlayersView.knownPart pages
     let asKnown = PlayersView.asKnown now pages
 
     let planned = (PlayersView.seen pages "" now).ArcMade
@@ -299,5 +299,5 @@ let people (portraitOf: CharacterId -> string option) (pages: Page list) : Perso
             let last = List.last seen
 
             World.tryCharacter character.Id (scene character.Id last)
-            |> Option.map (asKnown >> personView knows portraitOf now character.Id (first, last, seen)))
+            |> Option.map (asKnown >> personView knownPart portraitOf now character.Id (first, last, seen)))
     |> List.sortBy (fun person -> person.Met, person.Name)

@@ -93,26 +93,27 @@ let tests =
               Expect.equal (PlayersView.asKnown world pages mule).Concept mule.Concept "and code's words for an animal"
           }
 
-          test "what the table was told is known" {
+          test "what the table was told is known, and not the secret that it was added to" {
+              let told = $"{rower.Description} Wears a silver ring."
+
               let aside: Aside =
                   { Question = "What does he wear?"
                     Answer = "A silver ring."
                     Requested = []
                     Rejected = []
-                    Events = [ DescriptionUpdated(EntityRef.Character rower.Id, "wears a silver ring of the guild") ] }
-
-              let ringed =
-                  { rower with
-                      Description = "wears a silver ring of the guild" }
+                    Events = [ DescriptionUpdated(EntityRef.Character rower.Id, told) ] }
 
               let asked =
                   { ArcTests.blank with
+                      Number = 3
                       Asides = Some [ aside ] }
 
+              let ringed = { rower with Description = told }
+
               Expect.equal
-                  (PlayersView.asKnown world [ asked ] ringed).Description
-                  ringed.Description
-                  "told at the table"
+                  (PlayersView.asKnown world (pages @ [ asked ]) ringed).Description
+                  "Wears a silver ring."
+                  "the answer's words alone"
           }
 
           test "the reasons that code writes are read as they stand" {

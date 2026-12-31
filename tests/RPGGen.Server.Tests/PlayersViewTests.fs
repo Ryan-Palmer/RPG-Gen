@@ -258,6 +258,32 @@ let tests =
               Expect.equal (last.Rolls |> List.map _.Reason) [ Some Refusals.unclear ] "code's sentence"
           }
 
+          test "what a picture was drawn from is told by a version, not by its words (no-thoughts.md)" {
+              let picture: Store.Picture =
+                  { Number = 1
+                    Image = "pages/1.png"
+                    ImagePrompt = "A quay. Now: a paid informer."
+                    Timings = Map [ "portrait-hidden-one", 1.0 ] }
+
+              let page = Store.withPicture picture (List.last story.Pages)
+              let ready = StoryView.eventForPlayers (Shared.PictureReady picture)
+
+              for sent in
+                  [ Json.serialize ready
+                    Json.serialize (StoryView.eventForPlayers (Shared.PageReady page))
+                    Json.serialize (
+                        StoryView.ofStory
+                            { story with
+                                Pages = story.Pages @ [ page ] }
+                    ) ] do
+                  Expect.isFalse (sent.Contains "informer" || sent.Contains "hidden-one") "no words of it"
+
+              match ready with
+              | Shared.PictureReady sent ->
+                  Expect.equal (Some sent.ImagePrompt) (StoryView.forPlayers page).ImagePrompt "one version for both"
+              | other -> failtestf "%A" other
+          }
+
           test "the story view's JSON holds nothing hidden and no seed" {
               let view = StoryView.ofStory story
               Expect.equal (leaks (RPGGen.Engine.Json.serialize view)) [] "nothing hidden in the JSON"

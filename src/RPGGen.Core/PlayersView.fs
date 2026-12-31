@@ -150,6 +150,7 @@ let private littleWords =
     set (
         ("the and with his her their its for from that this into onto over under who whom which was were are has have had "
          + "but not now out off one two very still just while when then than them they him she you your been being like "
+         + "wear wears wearing carries carrying "
          + "looks look looking seems appears stands standing")
             .Split
             ' '
@@ -163,41 +164,43 @@ let private meaning (text: string) =
     |> Seq.map (fun word -> word.Substring(0, min 5 word.Length))
     |> Set.ofSeq
 
-/// Whether the players know what `text` says of a person. The storyteller writes down who somebody is as it pleases, also what the
-/// party has yet to find out ("a member of the gang, acting under duress"). So a text is known only when each of its words
-/// stands on one page (what the players read, or were told at the table) or in the person's name and look. Not in what they typed: a guess
-/// that is right would tell them so. Not on several pages
-/// together: a long story has used every word somewhere.
-let knowsOf (pages: Page list) : Character -> string -> bool =
+/// The sentences of a description: a new one may be added to what it was (`Ask.opOf`).
+let private sentences (text: string) =
+    Regex.Split(text.Trim(), @"(?<=[.!?])\s+") |> List.ofArray |> List.filter ((<>) "")
+
+/// What of `text` the players know of a person: its sentences that they do. The storyteller writes down who somebody is as it pleases,
+/// also what the party has yet to find out ("a member of the gang, acting under duress"). So a sentence is known only when each of its
+/// words stands on one page (what the players read, or were answered at the table) or in the person's name and look. Not in what they typed:
+/// a guess that is right would tell them so. Nor in what an answer wrote down, which holds the old description too. Not on several
+/// pages together: a long story has used every word somewhere.
+let knownPart (pages: Page list) : Character -> string -> string =
     let read =
         lazy
             (pages
              |> List.map (fun page ->
-                 ownWords page
-                 :: (page.Asides
-                     |> Option.defaultValue []
-                     |> List.collect (fun aside ->
-                         aside.Answer
-                         :: (aside.Events
-                             |> List.choose (function
-                                 | DescriptionUpdated(_, text) -> Some text
-                                 | _ -> None))))
+                 ownWords page :: (page.Asides |> Option.defaultValue [] |> List.map _.Answer)
                  |> String.concat "\n"
                  |> meaning))
 
     fun person text ->
         let seen = meaning $"{person.Name} {person.Visual}"
-        let rest = meaning text - seen
-        rest.IsEmpty || read.Value |> List.exists (Set.isSubset rest)
+
+        let isKnown sentence =
+            let rest = meaning sentence - seen
+            rest.IsEmpty || read.Value |> List.exists (Set.isSubset rest)
+
+        match sentences text with
+        | all when List.forall isKnown all -> text
+        | all -> all |> List.filter isKnown |> String.concat " "
 
 /// What a companion is, while no page has told more.
 let joined = "someone who joined the party"
 
-/// A person as the players know them: for every view that shows one. A description that they do not know (`knowsOf`) gives way to the
+/// A person as the players know them: for every view that shows one. A description that they do not know (`knownPart`) gives way to the
 /// person's look, a hero's to the one they were made with, and what a companion is to plain words. Never for a prompt that writes a page: the
 /// storyteller must have a new description to tell of it.
 let asKnown (world: World) (pages: Page list) : Character -> Character =
-    let knows = knowsOf pages
+    let known = knownPart pages
 
     let made =
         lazy
@@ -229,11 +232,17 @@ let asKnown (world: World) (pages: Page list) : Character -> Character =
 
         { person with
             Description =
-                if own = Some person.Description || knows person person.Description then
+                if own = Some person.Description then
                     person.Description
                 else
-                    own |> Option.defaultValue person.Visual
-            Concept = if isHero || isPlayers person || knows person person.Concept then person.Concept else joined }
+                    match known person person.Description with
+                    | "" when person.Description <> "" -> own |> Option.defaultValue person.Visual
+                    | told -> told
+            Concept =
+                if isHero || isPlayers person || known person person.Concept = person.Concept then
+                    person.Concept
+                else
+                    joined }
 
 /// Is the item in a party member's hands, or in something that is (a pack, a chest they carry)?
 [<TailCall>]

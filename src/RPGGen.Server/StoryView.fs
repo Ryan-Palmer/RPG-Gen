@@ -5,6 +5,8 @@
 module RPGGen.Server.StoryView
 
 open System
+open System.Security.Cryptography
+open System.Text
 open System.Text.Json.Serialization
 open RPGGen.Core
 open RPGGen.Engine
@@ -848,6 +850,11 @@ let headerDrawn (onDisk: string -> bool) (header: StoryHeader) : HeaderView =
     { headerView header with
         Cover = Some Illustrate.coverPath |> Option.filter onDisk }
 
+/// What a picture was drawn from tells the browser one drawing from another; its words hold what the storyteller alone knows of the
+/// people in it.
+let private versionOf (prompt: string) =
+    SHA256.HashData(Encoding.UTF8.GetBytes prompt) |> Convert.ToHexStringLower |> _.Substring(0, 12)
+
 /// A page as the players may see it: without its committed events, which carry the DM's notebook and hidden
 /// exits (everything the page needs from them is in the view's other fields), and without the Resolver's raw
 /// answer (its ops, the rules' rejections, the first attempt's, and the beat, which plans what the players have not
@@ -860,6 +867,7 @@ let forPlayers (page: Page) : Page =
         // The Interpreter's reading and its reasons (`Refusals`): the page draws its dice from the view's own.
         Actions = []
         Rolls = []
+        ImagePrompt = page.ImagePrompt |> Option.map versionOf
         Events = []
         Requested = []
         Rejected = []
@@ -889,6 +897,11 @@ let forPlayers (page: Page) : Page =
 let eventForPlayers (event: Shared.TurnEvent) : Shared.TurnEvent =
     match event with
     | Shared.PageReady page -> Shared.PageReady(forPlayers page)
+    | Shared.PictureReady picture ->
+        Shared.PictureReady
+            { picture with
+                ImagePrompt = versionOf picture.ImagePrompt
+                Timings = Map.empty }
     | Shared.Interpreted _ -> Shared.Interpreted []
     | Shared.Resolved(_, summary, _, shot) -> Shared.Resolved("", summary, 0, shot)
     | other -> other
