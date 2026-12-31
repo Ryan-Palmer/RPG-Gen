@@ -102,6 +102,15 @@ let tests =
               Expect.isEmpty (refused repaired [ kit; ChangeGold(CharacterId "bram", -1) ]) "another hero pays"
               Expect.isEmpty (refused repaired [ gear "Shell" "bram" ]) "what another hero gets"
 
+              // The goods are left out, and what she has goes all the same (#586).
+              let rest = ChangeGold(mira, -purse)
+              Expect.equal (refused repaired [ rest ]) [ rest ] "her last coin buys nothing"
+              Expect.isEmpty (refused id [ rest ]) "a payment where no goods were refused"
+              Expect.isEmpty (refused repaired [ ChangeGold(CharacterId "bram", -1) ]) "another hero's coin"
+              Expect.isEmpty (refused repaired [ rest; ChangeGold(tam, purse) ]) "somebody has it"
+              Expect.isEmpty (refused repaired [ rest; gear "Shell" "mira" ]) "a smaller thing for a smaller price"
+              Expect.isEmpty (refused repaired [ rest; promise ]) "a promise may be what it buys"
+
               Expect.equal
                   (refused id [ dear; kit; ChangeGold(mira, 20); ChangeGold(tam, -20) ] |> List.filter _.IsCreateItem)
                   []
