@@ -488,7 +488,7 @@ let tests =
               let ropes = Prisoners.events beaten beaten line false rook (Some Prisoners.State.Left)
               let pages = [ page 1 line ropes; page 2 "We look round." []; page 3 "We rest a little." [] ]
               let tied = Evolve.fold beaten ropes
-              let waits input = Evolve.fold tied (Escorted.waiting pages tied input)
+              let waits input = Evolve.fold tied (Escorted.waiting pages tied input [])
               let left, _ = apply (waits "We go up to the Ledge Cave.") [ MoveParty cave ]
               Expect.equal (person left).Location foot "left"
               let taken, _ = apply (waits "We take Rook with us to the Ledge Cave.") [ MoveParty cave ]
