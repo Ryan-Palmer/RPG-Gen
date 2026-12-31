@@ -181,7 +181,7 @@ let tests =
                   Expect.equal (after page) (0, true, false) "a quest that is met keeps the move"
 
                   let! (page: Page), _, _, _ = playing "NO" (ending :: pay 30)
-                  Expect.equal (after page) (60, true, true) "and so does one that is paid"
+                  Expect.equal (after page) (60, true, false) "one that is paid whole is over (quest-12)"
 
                   // An honest hand-over of a goal that asks for more: it goes, and the page is told once.
                   let! (page: Page), _, _, _ =
@@ -198,6 +198,25 @@ let tests =
                   // The answer's own hand-over is the story's.
                   let! (page: Page), _, _, _ = playing "NO" [ hand; ending ]
                   Expect.equal (after page) (0, true, true) "the answer's own"
+          }
+
+          testTask "the thing for its whole reward ends the quest, though the beat tells of no hand-over (quest-12)" {
+              let words = "Mira shows Tam the letter but keeps hold of it until she sees the money."
+              let beat = "Mira's fingers stay on the letter. Tam brings out two purses."
+
+              let playing goods ops = playWith (new Answering(goods, "NO")) (NoRoll "talking") beat words ops
+
+              let ending = CompleteQuest(quest, "success")
+
+              for ops in [ [ ending; hand ] @ pay 30; [ UpdateQuest(quest, "paid"); hand ] @ pay 30 ] do
+                  let! (page: Page), _, _, _ = playing "HAND" ops
+                  Expect.equal (after page) (60, true, false) $"%A{ops}"
+
+              let! (page: Page), _, _, _ = playing "KEEP" ([ ending; hand ] @ pay 30)
+              Expect.equal (after page) (0, false, true) "a clear KEEP leaves both"
+
+              let! (page: Page), _, _, _ = playing "HAND" [ ending; hand ]
+              Expect.equal (after page) (0, true, true) "no pay: the quest question's to say"
           }
 
           testTask "a wish about the sheet ends no quest (level-02)" {

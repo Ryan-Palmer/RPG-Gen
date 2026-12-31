@@ -108,7 +108,16 @@ let exchanged (world: World) (ops: Op list) : Held option =
     else
         held world |> List.tryFind (fun held -> ops |> List.exists (hands held) && isFor held)
 
-/// An exchange in an answer that ends no quest gets the end of its own. The quest question then judges it: a goal may ask for more.
+/// The answer has the giver take every thing of the heroes' that the goal names, for just the whole reward: they hold the quest done, however
+/// the beat tells it (quest-12). Left open, it would be paid a second time.
+let isPaidOff (world: World) (ops: Op list) (quest: Quest) =
+    match exchanged world ops with
+    | Some held when held.Quest.Id = quest.Id ->
+        QuestPaid.goods world quest
+        |> List.forall (fun item -> ops |> List.exists (hands { held with Item = item }))
+    | _ -> false
+
+/// An exchange in an answer that ends no quest gets the end of its own. The quest question judges it where the goal names another thing too.
 let ended (world: World) (ops: Op list) : Op list =
     match exchanged world ops with
     | Some held when not (ops |> List.exists (fun op -> op.IsCompleteQuest || op.IsFailQuest)) ->

@@ -103,12 +103,12 @@ let private hostileCheck (actions: PlannedAction list) (beat: string) (op: Op) =
 
 /// The quest check (Core/Completion.fs): before each CompleteQuest, ask whether the goal is met from the goal, the
 /// player's words and the beat; a confident NO keeps the quest open (the outcome becomes a progress note). A quest the
-/// world does not hold is not asked about (Decide judges it), nor one that code knows is done (`QuestPaid`, #587), nor is a job with a place of its own (`JobDone`).
+/// world does not hold is not asked about (Decide judges it), nor one that code knows is done (`QuestPaid`, #587, `QuestTerms.isPaidOff`), nor is a job with a place of its own (`JobDone`).
 let private questCheck (world: World) (input: string) (beat: string) (ops: Op list) (op: Op) =
     Completion.completes op
     |> Option.filter (fun (quest, _) -> not (World.isJob world quest))
     |> Option.bind (fun (quest, _) -> World.tryQuest quest world)
-    |> Option.filter (fun quest -> not (QuestPaid.isDone world ops quest))
+    |> Option.filter (fun quest -> not (QuestPaid.isDone world ops quest || QuestTerms.isPaidOff world ops quest))
     |> Option.map (fun quest ->
         { Name = "quest"
           Changed = "questheld"
