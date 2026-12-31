@@ -203,6 +203,70 @@ let tests =
                   Expect.isSome (asked question) question
           }
 
+          test "a power's plural finds its uses" {
+              let raging =
+                  { world with
+                      Characters =
+                          world.Characters
+                          |> Map.change
+                              (CharacterId "bram")
+                              (Option.map (fun bram ->
+                                  { bram with
+                                      Resources =
+                                          bram.Resources.Add(
+                                              "rage",
+                                              { Current = 1
+                                                Max = 2
+                                                Recharge = OnLongRest }
+                                          ) })) }
+
+              for question in [ "How many rages has Bram left?"; "How many rages are left?"; "Can Bram rage?" ] do
+                  Expect.stringContains
+                      (Expect.wantSome (Ask.answer raging (Some mira) question) question)
+                      "Bram has 1 of 2 uses of rage left"
+                      question
+
+              for question in [ "How many second winds has Bram left?"; "Has Bram any second winds?" ] do
+                  Expect.isSome (Ask.answer world (Some mira) question) question
+
+              Expect.isNone (Ask.answer raging (Some mira) "Why is it that the storm rages so?") "a storm's"
+          }
+
+          test "\"I\" is whoever has it, when the first hero who can act has none" {
+              let bram = Some(CharacterId "bram")
+
+              for question in [ "How many spell slots do I have left?"; "How many slots do I have?" ] do
+                  Expect.equal
+                      (Ask.answer casters bram question)
+                      (Some "Wren has 2 of 2 1st-level slots left.")
+                      question
+
+              Expect.stringStarts
+                  (Expect.wantSome (Ask.answer casters bram "What spells do I have?") "answered")
+                  "Wren has cantrips:"
+                  "spells too"
+
+              Expect.stringStarts
+                  (Expect.wantSome (Ask.answer world (Some mira) "Do I have second wind left?") "answered")
+                  "Bram has"
+                  "and the uses of a power"
+
+              Expect.equal
+                  (Ask.answer casters bram "How many slots does Bram have?")
+                  (Some "Bram casts no spells.")
+                  "a hero who is named answers for themself"
+
+              Expect.equal
+                  (Ask.answer world (Some mira) "How many spell slots do I have left?")
+                  (Some "Mira casts no spells.")
+                  "nobody has any"
+
+              Expect.equal
+                  (Ask.answer casters bram "How many hit points do I have?" |> Option.map _.StartsWith("Bram has"))
+                  (Some true)
+                  "what everybody has is still the speaker's"
+          }
+
           test "a name with an apostrophe, a dead hero and an exhausted one" {
               let change update =
                   { world with

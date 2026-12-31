@@ -186,7 +186,7 @@ let private attemptWith
 
     // One act of care heals once (#606), but a TendWound that Core refuses heals nobody: then the Heal beside it stays.
     let ops, careDropped =
-        match Rulings.dropTended Set.empty earned with
+        match Rulings.dropTended world Set.empty earned with
         | _, [] -> earned, []
         | once, _ ->
             let _, _, judged = judgedWith once (timeFor once)
@@ -199,7 +199,7 @@ let private attemptWith
                     | _ -> None)
                 |> Set.ofList
 
-            Rulings.dropTended refused earned
+            Rulings.dropTended world refused earned
 
     let judgedAt = judgedWith ops
 
@@ -207,8 +207,10 @@ let private attemptWith
     let time, timed, judged =
         let time, timed, judged = judgedAt (timeFor ops)
 
-        if judged.Rejected |> List.exists _.Op.IsMoveParty then
-            judgedAt (ops |> List.filter (_.IsMoveParty >> not) |> timeFor)
+        let goes op = (Decide.goesTo world op).IsSome
+
+        if judged.Rejected |> List.exists (_.Op >> goes) then
+            judgedAt (ops |> List.filter (goes >> not) |> timeFor)
         else
             time, timed, judged
 
@@ -783,7 +785,7 @@ let private settleAll (turn: Turn) (press: PartyMove.Press option) known (raw: R
             |> List.fold (fun answer care -> CareStep.tellUntended world turn.Pages care answer) raw
 
         // A quest's own thing that the words may keep, and a hero healed by nothing (#587).
-        let! raw, kept, termCalls =
+        let! raw, kept, moved, termCalls =
             TermsStep.settle engine turn.Pages world turn.Fight.IsNone turn.Mechanics.Events input raw ct
 
         let undropped, ownDropped = dropOwn turn.Fight turn.Before turn.Actions turn.Mechanics raw
@@ -824,7 +826,8 @@ let private settleAll (turn: Turn) (press: PartyMove.Press option) known (raw: R
         // What was paid for a quest's thing that the words keep, now that the quest question is answered (#587).
         let settled =
             let won = (Denials.ofPage turn.Before turn.Mechanics.Played).Won
-            TermsStep.unpaid world won kept owed.Ops settled
+            let settled, stays = TermsStep.untaken world turn.Mechanics.Played moved settled
+            TermsStep.unpaid world won (Option.orElse stays kept) owed.Ops settled
 
         // After the move question, which would ask about a place the party is kept out of (#334).
         let ops, stayed = JobVisit.stay world turn.Pages input settled.Ops

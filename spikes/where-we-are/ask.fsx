@@ -16,7 +16,7 @@ let engine = Shared.create (new HttpClient(Timeout = TimeSpan.FromMinutes 5.0)) 
 let cases =
     [ for turn in Saved.stories runs |> Seq.collect Saved.turns do
           if turn.Before.Combat.IsNone then
-              let players = PlayersView.world turn.Earlier turn.Before
+              let players = Sought.known turn.Earlier turn.Before
               match Sought.find turn.Earlier players turn.Page.Input with
               | Some name -> turn, players, name
               | None -> () ]
@@ -33,15 +33,24 @@ let scenes =
             |> Result.defaultWith failwith
             |> List.collect (fun story -> Saved.turns (cells[3], story))
             |> List.find (fun turn -> turn.Story = cells[4] && turn.Page.Number = int cells[5])
-        let players = PlayersView.world turn.Earlier turn.Before
+        let players = Sought.known turn.Earlier turn.Before
         Sought.find turn.Earlier players cells[6] |> Option.map (fun name -> cells[0], cells[6], turn, players, name))
 
 if fsi.CommandLineArgs.Length > 4 then
     printfn $"{cases.Length} saved, {scenes.Length} scenes: no question asked"
     exit 0
 
+// Does the question name a place that the players do not know?
+for id, line, turn, players, name in scenes do
+    let hidden = (PlayersView.seenOnMap turn.Earlier turn.Before).Unknown
+    let page = turn.Earlier |> List.last |> _.Narration
+    let words = SoughtPrompts.question players page (Sought.toldBefore turn.Earlier name) line name Sought.words
+    for place in hidden |> Seq.choose turn.Before.Locations.TryFind do
+        if not (Sought.isUndiscovered turn.Earlier turn.Before name) && (words.Contains place.Name || words.Contains place.Description) then
+            printfn $"GIVEN AWAY {id}: {place.Name}"
+
 for id, line, turn, players, name in [ for turn, players, name in cases -> "saved", turn.Page.Input, turn, players, name ] @ scenes do
-    let sought, _ = (SoughtStep.judge engine turn.Earlier players line CancellationToken.None).Result
+    let sought, _ = (SoughtStep.judge engine turn.Earlier turn.Before line CancellationToken.None).Result
     let said =
         match sought with
         | None -> "SAME\t-\t-"

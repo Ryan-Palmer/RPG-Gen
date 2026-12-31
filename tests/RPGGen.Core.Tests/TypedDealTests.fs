@@ -457,6 +457,40 @@ let private honest =
                 [ created "Silvered Mace" ItemCategory.Weapon (Some "mace") mira 1; ChangeGold(mira, -40) ] ] do
               test $"in doubt, so as written: {input}" { Expect.isNone (settle [] false input ops) "code keeps out" }
 
+          test "a longer name that only the answer gives is the one ware of its kind (#582)" {
+              let fine = created "Fine Steel Mace" ItemCategory.Weapon (Some "mace") mira 1
+              let deal, after = played "Mira buys one of the maces." [ fine; ChangeGold(mira, -5) ]
+              Expect.equal (after.Shops[hesper].Till, after.Shops[hesper].Stock["mace"]) (45, 1) "paid, and one less"
+              Expect.equal deal.Coin 5 "the list price"
+
+              // A better one, at its own price: not the plain mace.
+              for sum in [ 40; 4 ] do
+                  let ops = [ created "Ornate Mace" ItemCategory.Weapon (Some "mace") mira 1; ChangeGold(mira, -sum) ]
+
+                  Expect.isNone
+                      (settle [ "Hesper asks 40 gold for an ornate mace." ] false "I'll take it." ops)
+                      $"at {sum}"
+
+              let potion = [ gear "Stronger Potion of Healing" mira; ChangeGold(mira, -55) ]
+              Expect.isNone (settle [] false "I'll take it." potion) "a stronger potion"
+
+              for input, name in [ "Mira buys the fine mace.", "Fine Mace"; "Mira buys three maces.", "Three Maces" ] do
+                  let ops = [ created name ItemCategory.Weapon (Some "mace") mira 1; ChangeGold(mira, -5) ]
+                  Expect.isNone (settle [] false input ops) $"{name}: another thing, or more than one"
+
+              let silver = Evolve.fold market [ make hesper "Silver Mace" (Weapon "mace") 1 ]
+
+              let two =
+                  { silver with
+                      Shops =
+                          silver.Shops
+                          |> Map.map (fun _ shop ->
+                              { shop with
+                                  Goods = ItemId "silver-mace" :: shop.Goods }) }
+
+              Expect.isNone (settleIn two [] false "Mira buys a mace." [ fine; ChangeGold(mira, -5) ]) "two of the kind"
+          }
+
           for input, coin in
               [ "Mira buys the battleaxe and tips Hesper five gold.", 15
                 "I pay the 20 gold I owe her and take the battleaxe.", 30 ] do
@@ -711,6 +745,36 @@ let private unpaid =
                 "for a promise", [ move "handaxe" hesper; PromiseReward(hesper, 5, None, "the axe") ]
                 "between heroes", [ move "handaxe" bram ] ] do
               test $"no question when it is {name}" { Expect.isNone (sale "Mira hands over the handaxe." ops) "" }
+
+          test "a promise for the thing, of no more than the price, is the price" {
+              let answer promise = [ move "handaxe" hesper; promise; ChangeGold(mira, -2); ChangeGold(hesper, 2) ]
+              let paid = [ move "handaxe" hesper; ChangeGold(mira, 2); ChangeGold(hesper, -2) ]
+
+              for promise in
+                  [ PromiseReward(hesper, 1, None, "for the handaxe")
+                    PromiseReward(hesper, 2, None, "Mira's handaxe")
+                    PromiseReward(hesper, 0, Some(ItemId "handaxe"), "she buys it") ] do
+                  let _, _, ops = Expect.wantSome (sale "Mira sells the handaxe." (answer promise)) "asked"
+                  Expect.equal ops paid "paid now, and nothing is owed"
+
+              for name, promise in
+                  [ "more than the price", PromiseReward(hesper, 5, None, "the handaxe")
+                    "another thing", PromiseReward(hesper, 0, Some(ItemId "battleaxe"), "the axe")
+                    "an errand taken on in the same line", PromiseReward(hesper, 2, None, "a sack brought to the mill")
+                    "nobody can tell what for", PromiseReward(hesper, 1, None, "a hot meal")
+                    "a favour", PromiseReward(hesper, 0, None, "a passage on her boat")
+                    "somebody else's", PromiseReward(jorn, 1, None, "news") ] do
+                  Expect.isNone (sale "Mira sells the handaxe." (answer promise)) name
+
+              let twice =
+                  [ PromiseReward(hesper, 1, None, "the handaxe"); PromiseReward(hesper, 2, None, "the handaxe") ]
+
+              Expect.isNone (sale "Mira sells the handaxe." (move "handaxe" hesper :: twice)) "more in all"
+
+              let job = StartQuest("The Cellar", "Clear the cellar.")
+              let reward = PromiseReward(hesper, 1, None, "the cellar cleared, and the handaxe")
+              Expect.isNone (sale "Mira sells the handaxe." [ move "handaxe" hesper; job; reward ]) "a job's pay"
+          }
 
           test "coin that came to the party on the last two pages may be the price" {
               let page events =

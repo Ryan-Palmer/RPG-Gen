@@ -3,6 +3,8 @@
 /// dies or the promised item leaves them.
 module RPGGen.Core.Promises
 
+open System.Text.RegularExpressions
+
 /// The item is in `who`'s hands or in a container they hold, and not destroyed.
 let holds (world: World) (who: CharacterId) (item: ItemId) =
     world.Items.TryFind item
@@ -63,8 +65,8 @@ let sells (world: World) (promisers: CharacterId list) (op: Op) =
 /// The ops of an answer that pay a promise again (#251, docs/design/exploit-hunter.md section 30), by position, each
 /// with its reason. `accepted`: the ops the rules accepted, each with its position in the answer and the world it was
 /// decided against. Beside an accepted `PayPromise`, a gain to a party member needs a payer in the answer, or it is a
-/// duplicate: coin up is paid for while the members' payouts in the answer (`ChangeGold` below 0) still cover it, the
-/// ups taken in answer order, or by a sale (`sells`); an item a paying
+/// duplicate: coin up is paid for while the payouts of the members and of others than the promiser (`ChangeGold` below 0, less what those others get) still cover it, the
+/// ups taken in answer order, or by a sale (`sells`); a treasure a paying
 /// promiser holds handed to a member is paid for when a member pays coin that has not already covered a coin up (a
 /// purchase; #264: a payout spent on another member's share does not also buy the purse); treasure made in a member's
 /// hands or pack has no payer, unless it is worth nothing: a letter or keepsake is not the reward again (#257, section
@@ -92,10 +94,15 @@ let duplicates (accepted: (int * Op * World) list) =
 
     let payouts =
         accepted
-        |> List.sumBy (fun (_, op, world) ->
+        |> List.choose (fun (_, op, world) ->
             match op with
-            | ChangeGold(who, gold) when gold < 0 && party world who -> -gold
-            | _ -> 0)
+            // A member's, or a debt that somebody else pays: only the promiser's own coin is the reward again.
+            | ChangeGold(who, gold) when party world who -> Some(who, min gold 0)
+            | ChangeGold(who, gold) when not (List.contains who promisers) -> Some(who, gold)
+            | _ -> None)
+        |> List.groupBy fst
+        // Somebody outside the party who gets as much as they pay has paid nothing.
+        |> List.sumBy (fun (_, theirs) -> max 0 -(List.sumBy snd theirs))
 
     let sale = accepted |> List.exists (fun (_, op, world) -> sells world promisers op)
 
@@ -122,6 +129,8 @@ let duplicates (accepted: (int * Op * World) list) =
         | ChangeGold _ -> List.contains index uncovered
         | TransferItem(item, destination) ->
             toMember world destination
+            // His thanks held twice is a treasure; a mended halberd is not.
+            && world.Items.TryFind item |> Option.exists _.Kind.IsTreasure
             && promisers
                |> List.exists (fun promiser -> Denials.holderOf world Set.empty (Id.item item) = Some promiser)
             && unspent = 0
@@ -144,19 +153,27 @@ let worth = Worth.treasure
 /// Why a purse is gone when its coin has paid a promise (`paidFrom`). Nobody is told of it: the page tells of the coin.
 let paidOut = "its coin paid the promise"
 
+/// What a promise calls its own pay ("The bounty for the wolf's death"): that names no thing the promise was made for.
+let private payWords =
+    Regex(
+        @"\b(?:rewards?|bount(?:y|ies)|purses?|pay|payments?|fees?|gold|silver|copper|coins?)\b",
+        RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
+    )
+
 /// The purse `gold` paid on a promise of coin came out of (#354, docs/design/paid-purse.md): a treasure the promiser holds
-/// that is worth exactly this coin, or, when the coin settles the promise, all that was promised. The same reward held twice, so
-/// it goes with the payment and cannot be given again. None when the promiser is in the party: they pay from their own coin.
+/// that is worth all that was promised, when this coin settles the promise. Not what the promise was made for: a salt cask worth one
+/// hero's share was used up (#619). The same reward held twice, so it goes with the payment and cannot be given again. None when the promiser is in the party: they pay from their own coin.
 let paidFrom (world: World) (promise: Promise) (gold: int) =
     let all = promise.Amount + (world.PaidHere.TryFind promise.Id |> Option.defaultValue 0)
 
-    if gold <= 0 || List.contains promise.From world.Party then
+    if gold <= 0 || gold < promise.Amount || List.contains promise.From world.Party then
         None
     else
         world.Items.Values
         |> Seq.tryFind (fun item ->
             holds world promise.From item.Id
-            && (worth item = gold || gold >= promise.Amount && worth item = all))
+            && worth item = all
+            && not (Cues.namesThing (payWords.Replace(promise.For, " ")) item))
 
 /// What a thing costs to buy, all its pieces together; None for anything the table does not list.
 let price = Worth.toBuy

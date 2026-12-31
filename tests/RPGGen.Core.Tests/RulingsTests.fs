@@ -75,13 +75,36 @@ let tests =
 
               let tend = TendWound(HealerId "old-tam", miraId, bramId, 1)
 
-              let once refused = Rulings.dropTended refused [ tend; heal "Old Tam's care" ] |> fst
+              let once refused = Rulings.dropTended world refused [ tend; heal "Old Tam's care" ] |> fst
               Expect.equal (once Set.empty) [ tend ] "the healer's care once"
 
               Expect.equal
                   (once (Set.singleton miraId))
                   [ tend; heal "Old Tam's care" ]
                   "a refused care leaves the Heal"
+          }
+
+          test "a potion that is drunk beside a healer's care heals too" {
+              let potion =
+                  CreateItem
+                      { Name = "Potion of Healing"
+                        Description = "red"
+                        Category = ItemCategory.Gear
+                        SrdKey = None
+                        Worth = None
+                        Destination = Destination "bram"
+                        Quantity = 1 }
+
+              let world = fst (apply world [ potion ])
+              let tend = TendWound(HealerId "old-tam", bramId, bramId, 1)
+              let drunk = DestroyItem(ItemId "potion-of-healing", "drunk")
+              let heal why = Heal(bramId, why, Light)
+              let left ops = Rulings.dropTended world Set.empty ops |> fst
+              let both = [ tend; heal "his healing potion"; drunk ]
+              Expect.equal (left both) both "the potion is gone, so it heals"
+              Expect.equal (left [ tend; heal "Tam's care"; drunk ]) [ tend; drunk ] "the care is one care"
+              Expect.equal (left [ tend; heal "Tam's healing salve"; drunk ]) [ tend; drunk ] "the salve is no potion"
+              Expect.equal (left [ tend; heal "his healing potion" ]) [ tend ] "the potion is still whole"
           }
 
           test "first aid that makes the dying stable gives no hit points (#582)" {
@@ -120,6 +143,13 @@ let tests =
                   Expect.isTrue
                       (isKept world stable [] false "I stop the blood" [] why)
                       "something else made her stable"
+
+              let watched attitude =
+                  let near = Evolve.fold world [ AttitudeChanged(CharacterId "old-tam", attitude) ]
+                  isKept near stable [] true "I stop the blood while Old Tam watches" [] "careful tending"
+
+              Expect.isFalse (watched Hostile) "a foe in the words is no healer"
+              Expect.isTrue (watched Indifferent) "somebody else may be"
 
               let isLeft others input more why = isKept world stable others true input more why
               Expect.isTrue (isLeft [] "" [] "Old Tam's balm") "somebody else's care"

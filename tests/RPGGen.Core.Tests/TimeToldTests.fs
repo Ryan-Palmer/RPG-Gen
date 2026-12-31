@@ -68,6 +68,32 @@ let tests =
               Expect.equal (walk beyond "We walk to the village" false [ MoveParty village ] (Hours 5)) 300 "longer"
               Expect.equal (walk beyond "We go back" false [ MoveParty village ] (Minutes 15)) 240 "back"
 
+              // Written as a new place, but it is the one there is (#626).
+              let again name enters =
+                  CreateLocation
+                      { Name = name
+                        Description = "Told again."
+                        Visual = "v"
+                        ConnectTo = Some(Place "here")
+                        WayThere = "on"
+                        WayBack = "back"
+                        PartyEntersNow = enters }
+
+              Expect.equal
+                  (walk beyond "We walk to the village" false [ again "The Village" true ] (Minutes 15))
+                  240
+                  "known"
+
+              Expect.equal
+                  (walk beyond "We walk to the village" false [ again "The Village" false ] (Minutes 15))
+                  15
+                  "named"
+
+              Expect.equal
+                  (walk beyond "We walk to the hut" false [ again "The Hut" true ] (Minutes 15))
+                  15
+                  "really new"
+
               for input in
                   [ "We walk back"
                     "Let's head straight back"

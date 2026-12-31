@@ -1,0 +1,40 @@
+S01	other	The pay office	we go to the paymaster's window
+S01	new	cooper's yard	Ysolde and Fenn walk to the cooper's yard.
+S01	never	football stadium	We head for the football stadium
+S01	act	Mordor | Ysolde picks up the ledger and dries its pages	We set off for Mordor. Ysolde picks up the ledger and dries its pages on her cloak.
+S02	other	The healing shrine	Fenn and Ysolde hurry to the infirmary
+S02	new	bathhouse	we stroll to the bathhouse
+S02	never	New York	Ysolde and Fenn travel to New York.
+S02	act	internet cafe | Fenn lights a lantern	we walk to the internet cafe and Fenn lights a lantern
+S03	other	Fish Market	We walk toward the seafood stalls.
+S03	new	candlemaker's shop	Fenn and Ysolde head for the Candlemaker's shop
+S03	never	Mars	we journey to mars
+S03	act	Antarctica | Fenn reads the manifest aloud	Ysolde and Fenn set out for Antarctica. Fenn reads the shipping manifest aloud.
+S04	other	The Silver Anchor	we slip away to that shady pub by the harbour
+S04	new	pawnshop	We go to the pawnshop.
+S04	never	cinema	Ysolde and Fenn go into the cinema
+S04	act	Sydney Opera House | Ysolde counts the coins in her purse	Fenn and Ysolde leave for the Sydney Opera House, and Ysolde counts the coins in her purse.
+S05	other	Old Ferry Landing	Mira and Bram creep toward the decrepit pier.
+S05	new	boatyard	we tramp to the boatyard
+S05	never	nuclear power plant	We march to the nuclear power plant.
+S05	act	Paris | Bram wraps the ledger in a dry cloth	we head to paris. Bram wraps the ledger in a dry cloth
+S06	other	Pine Woods	We climb down and make for the evergreen forest
+S06	new	sheepfold	Bram and Mira go to the sheepfold
+S06	never	Narnia	Mira and Bram walk into Narnia.
+S06	act	skate park | Mira ties a rope round Bram's waist	we run to the skate park and Mira ties a rope round Bram's waist
+S07	other	Ferryman's Hut	we return to the boatman's cabin
+S07	new	graveyard	Mira and Bram trudge to the graveyard.
+S07	never	Great Wall of China	We hike to the Great Wall of China
+S07	act	Jupiter | Mira wraps the trembling man in a blanket	Bram and Mira fly to Jupiter. Mira wraps the trembling man in a blanket.
+S08	other	Cliff Ledge	Bram and Mira retreat to the high perch outside the cavern
+S08	new	stables	We run for the stables!
+S08	never	supermarket	we pop into the supermarket
+S08	act	Las Vegas | Bram drags Silas out of the water	Mira and Bram ride to Las Vegas, and Bram drags Silas out of the water.
+S09	other	The Broken Gate	We go back up to the smashed front entrance.
+S09	new	armoury	Hilde and Pip press on to the armoury
+S09	never	Disneyland	Pip and Hilde skip off to Disneyland
+S09	act	Grand Canyon | Pip picks up the map and unrolls it	we trek to the Grand Canyon. Pip picks up the map and unrolls it
+S10	other	The Echoing Pit	Pip and Hilde step into the cavern with the granite soldiers
+S10	new	cistern	we sneak to the cistern
+S10	never	subway station	We hurry to the subway station.
+S10	act	bowling alley | Hilde lights a torch	Hilde and Pip stride into the bowling alley and Hilde lights a torch.

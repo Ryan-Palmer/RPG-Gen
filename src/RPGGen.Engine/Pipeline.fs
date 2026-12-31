@@ -1070,7 +1070,7 @@ let private talkStage (turn: Turn) (play: RoundPlay option) ct =
     taskResult {
         let engine, pages, before = turn.Engine, turn.Pages, turn.Before
         let input, said, emit = turn.Input, turn.Heard.Said, turn.Emit
-        let isCommand = Commands.isCommand input
+        let isCommand = Commands.isOrder turn.Players input
         let isOrdinary = isOrdinary turn play
 
         // Nobody answers those who cannot act (#385).
@@ -1203,7 +1203,7 @@ let private wayTold (turn: Turn) (talked: Talked) (play: RoundPlay option) (mech
         || talked.Truth.IsSome
         // Whom the dice won over tells what they hide (#444), and that goes first.
         || not (Truths.wonOver before pages company talked.Actions mechanics.Rolls).IsEmpty
-        || Commands.isCommand turn.Input
+        || Commands.isOrder turn.Players turn.Input
         || not (JobVisit.told before pages mechanics.World mechanics.Rolls).IsEmpty
     then
         None
@@ -1241,7 +1241,7 @@ let private diceStage (turn: Turn) (ruled: Ruled) (talked: Talked) ct =
 
         // Whom the player's words send away (#604): the Resolver is told, and they go when its answer has been applied.
         let! leaving, sentCalls =
-            if isOrdinary turn play && not (Commands.isCommand turn.Input) then
+            if isOrdinary turn play && not (Commands.isOrder turn.Players turn.Input) then
                 CompanionStep.sentAway engine before turn.Input ct
             else
                 Threading.Tasks.Task.FromResult([], [])
@@ -1694,7 +1694,9 @@ let private tellStage (turn: Turn) (diced: Diced) (resolverStep: Resolved) (ende
         // What gives a job's trouble away (#334): later pages take it as told.
         // What a job still wants is there word for word: a page that repeats the party's claim has most of its words.
         let withJob =
-            met turn diced ended withReply
+            // They set out for a place that is not there (#502): the page may tell only what else they did.
+            Sought.leftOut withReply turn.Sought
+            @ met turn diced ended withReply
             @ JobVisit.leftOut withReply words.Sights
             @ ShutWays.leftOut withReply words.ShutWays
             @ (words.Undone |> List.filter (withReply.Contains >> not))
@@ -2027,7 +2029,7 @@ let turnOrAsk
         // A place in words that nobody has used for it is asked about (#502); a known one is walked to like a named one (#589).
         let! asked =
             if isTyped && byName = (None, None) then
-                SoughtStep.judge engine pages (PlayersView.world pages world) sent.Input ct
+                SoughtStep.judge engine pages world sent.Input ct
             else
                 Threading.Tasks.Task.FromResult(None, [])
 

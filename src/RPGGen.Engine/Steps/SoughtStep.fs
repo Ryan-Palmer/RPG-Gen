@@ -26,11 +26,15 @@ let private which engine page (players: World) input name ct =
             return answers |> List.map fst |> Sought.which name places, answers |> List.map snd
     }
 
-/// `players`: the world as the players know it.
-let judge (engine: Engine) (pages: Page list) (players: World) (input: string) ct =
+/// `world`: as it is; the questions hold only what the players know of it.
+let judge (engine: Engine) (pages: Page list) (world: World) (input: string) ct =
     task {
+        let players = Sought.known pages world
+
         match Sought.find pages players input with
         | None -> return None, []
+        | Some name when Sought.isUndiscovered pages world name ->
+            return Some(Sought.NotHere name), [ marker "placenowhere" ]
         | Some name ->
             let page = pages |> List.tryLast |> Option.map _.Narration |> Option.defaultValue ""
 
@@ -41,7 +45,7 @@ let judge (engine: Engine) (pages: Page list) (players: World) (input: string) c
                     SoughtPrompts.rule
                     Sought.words
                     (Sought.read name >> Option.isSome)
-                    (SoughtPrompts.question players page input name)
+                    (SoughtPrompts.question players page (Sought.toldBefore pages name) input name)
                     SoughtPrompts.orders
                     ct
 

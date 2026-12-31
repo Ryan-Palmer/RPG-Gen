@@ -43,7 +43,41 @@ let private told (pages: Page list) (world: World) =
     |> List.map stems
     |> Set.unionMany
 
-/// The place that the words set out for, when one of its words stands nowhere in the story so far.
+/// The world with the places that the players know, and no other: those that a page has told of, and those that the map draws, as
+/// their names can be read there. What the story holds beyond them is no known place in a question.
+let known (pages: Page list) (world: World) : World =
+    let seen = PlayersView.seenOnMap pages world
+
+    let players = PlayersView.world pages world
+
+    { players with
+        Locations = players.Locations |> Map.filter (fun place _ -> not (seen.Unknown.Contains place)) }
+
+/// Is the name that of a place which the story holds and the players do not know? Then it is not made a second time, nor given
+/// away: it is not here, as they have not heard of it.
+let isUndiscovered (pages: Page list) (world: World) (name: string) : bool =
+    let asked = stems name
+
+    (PlayersView.seenOnMap pages world).Unknown
+    |> Seq.choose world.Locations.TryFind
+    |> Seq.map (_.Name >> stems)
+    |> Seq.exists (fun own -> not own.IsEmpty && Set.isSubset own asked)
+
+/// What a name says that the place is: "tower", of "the ruined tower".
+let private kind (name: string) = Regex.Match(name.ToLowerInvariant(), @"[a-z'’]+\W*$").Value |> stems
+
+/// The last thing that the pages before the last one told of such a place: "a broken tower", for "the ruined tower".
+let toldBefore (pages: Page list) (name: string) : string option =
+    let last = kind name
+
+    let sentences (page: Page) = Regex.Split(page.Narration, @"(?<=[.!?])\s+") |> List.ofArray
+
+    match List.rev pages with
+    | _ :: earlier when not last.IsEmpty ->
+        earlier |> List.tryPick (sentences >> List.tryFindBack (stems >> Set.isSubset last))
+    | _ -> None
+
+/// `world`: with the places that the players know (`known`). The place that the words set out for, when one of its words stands nowhere in the story so far.
 let find (pages: Page list) (world: World) (input: string) : string option =
     PartyMove.unknownNamed world input
     |> Option.filter (fun name -> not (Set.isSubset (stems name) (told pages world)))
@@ -85,3 +119,10 @@ let inItsName (world: World) (input: string) (name: string) (place: LocationId) 
         input
     else
         input.Remove(start, name.Length).Insert(start, StoryArc.bareName (World.placeName world place))
+
+/// The player is told in plain words that the place is not there, when the page's text does not name it.
+let leftOut (text: string) (sought: Sought option) : string list =
+    match sought with
+    | Some(NotHere name) when kind name |> Set.isEmpty || not (Set.isSubset (kind name) (stems text)) ->
+        [ $"There is no such place as {name} here, and nobody here knows of one." ]
+    | _ -> []

@@ -17,7 +17,7 @@ let starts =
 
 for row in cells (if fsi.CommandLineArgs.Length > 2 then fsi.CommandLineArgs[2] else "spikes/where-we-are/lines.tsv") |> Array.sortBy (fun row -> row[1]) do
     let turn = starts[row[0]]
-    let players = PlayersView.world turn.Earlier turn.Before
+    let players = Sought.known turn.Earlier turn.Before
     let show = Option.defaultValue "-"
     // Would they walk to the place that was meant, by the rules for its name (#589)?
     let walks =
