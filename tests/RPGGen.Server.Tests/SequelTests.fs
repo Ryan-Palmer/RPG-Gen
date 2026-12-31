@@ -204,7 +204,14 @@ let tests =
 
                       Expect.isOk (Store.append stories id last) "the last page"
                       let pages = (Expect.wantOk (Store.load stories id) "loads").Pages
-                      do! FakeEngine.closing stories (fun () -> Task.CompletedTask) (fun _ _ -> Task.FromResult()) story.Header pages
+
+                      do!
+                          FakeEngine.closing
+                              stories
+                              (fun () -> Task.CompletedTask)
+                              (fun _ _ -> Task.FromResult())
+                              story.Header
+                              pages
                   }
 
               let follow (id: string) =
