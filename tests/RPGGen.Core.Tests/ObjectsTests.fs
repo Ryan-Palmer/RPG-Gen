@@ -712,7 +712,7 @@ let wholeWordTests =
 let placeholderTests =
     testList
         "a thing that is no thing"
-        [ for words in [ "his things"; "his belongings"; "his stuff" ] do
+        [ for words in [ "his things"; "his belongings"; "his stuff"; "all his things"; "his own things" ] do
               test words { Expect.isNone (check "bram" $"Bram takes {words} from the saddlebags." (Some words)) words }
           test "stuff of a kind is still a thing" {
               refused "bram" "Bram picks the lock with his lockpicking things." "his lockpicking things"

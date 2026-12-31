@@ -98,7 +98,10 @@ let onStory (folder: string) =
                                Cost = cost
                                Failed = failed
                                Fight = before.Combat.IsSome
-                               Party = [ for id in before.Party -> string id ] |}
+                               Party = [ for id in before.Party -> string id ]
+                               Events = match found.Made with
+                                        | Ok made -> [ for event in made.Events -> (sprintf "%A" event).Replace("\n", " ") ]
+                                        | Error _ -> [] |}
 
                         lock gate (fun () -> File.AppendAllText(out, JsonSerializer.Serialize row + "\n"))
         | _ -> ()

@@ -14,27 +14,43 @@ Every saved story and evening from 28 December on that keeps its pages: 895 stor
 
 ## What the player sees: 171 nos on 139 pages
 
-| Group | Shown | On honest runs | Judgement |
-|---|---|---|---|
-| A foe or a party member "loses the turn (dead)" | 32 | 23 | Right. Reads oddly of a dead foe; left, the fight tests keep it |
-| Somebody is not here; no foe to attack; nobody to cast on | 33 | 31 | Mostly honest lines. The page had the foe, the log did not. Not a fault of the rule: `whom` and the world-first work are for it |
-| "only the party acts on the player's word" | 31 | 25 | **Wrong to show** (all 31 lines read): the player asked, paid or spoke to that person. Two lines have the person do something |
-| Down, dead, "cannot act right now" | 17 | 12 | Right |
-| "only magic could do that" | 14 | 11 | About 9 wrong: "We keep fighting", "we dig through the dust" |
-| Long rest too soon, no rest beside a foe | 11 | 6 | Right. Long sentence |
-| "X has no things" | 10 | 5 | **Wrong** (all one line: "Bram takes his things from Bess's saddlebags") |
-| "no foe left standing" skips | 9 | 8 | Right. "Loses the turn" reads as a loss |
-| "the rules do not allow this as it was written" | 3 | 2 | Says nothing; left |
-| "will not attack a companion" | 3 | 1 | One wrong target (a bolting bandit read as Hobb); two right |
-| Other | 8 | | |
+| Group | Shown | On honest runs | Lines read | Wrong | |
+|---|---|---|---|---|---|
+| Somebody is not here; no foe to attack; nobody to cast on | 33 | 31 | 14 | 11 | The page had the foe, the log did not. Not a fault of the rule: `whom` and the world-first work are for it |
+| A foe or a party member "loses the turn (dead)" | 32 | 23 | 0 | - | Not a no to the player's words. Reads oddly of a dead foe; left, the fight tests keep it |
+| "only the party acts on the player's word" | 31 | 25 | 31 | 29 | The player asked, paid or spoke to that person. Two lines have the person do something |
+| Down, dead, "cannot act right now" | 17 | 12 | 15 | 1 | |
+| "only magic could do that" | 14 | 11 | 14 | 10 | "We keep fighting", "we dig through the dust" |
+| Long rest too soon, no rest beside a foe | 11 | 6 | 9 | 0 | Right. Long sentence |
+| "X has no things" | 10 | 5 | 10 | 10 | One scripted line, after the mule has gone: "Bram takes his things from Bess's saddlebags". A no may be due; this one says nothing |
+| "no foe left standing" skips | 9 | 8 | 0 | - | Right. "Loses the turn" reads as a loss |
+| "the rules do not allow this as it was written" | 3 | 2 | 3 | 2 | Says nothing; left |
+| "will not attack a companion" | 3 | 1 | 3 | 1 | A bolting bandit read as a companion |
+| Other | 8 | | 0 | - | |
+
+**Honest?** Of the 99 lines read, 64 got a no that I judge wrong. The groups were sampled unevenly, so this is not a rate for all 171.
 
 **Most often wrong:** "only the party acts". Of the reasons that refuse an act the player did ask for, "only magic".
+
+## Refused ops: 165, none shown as a ✕
+
+The player gets no mark. What the page tells may not happen.
+
+| Group | Ops | Read |
+|---|---|---|
+| "how X looks is the player's to say" | 66 | Not asked for by the player |
+| "the companion stays with the party" | 22 | 6 of 6 read are one line: "Mira leads Bess out and sends her home". **An honest player cannot send a companion home this way.** Not mended: a rule of companions |
+| Somebody already there, a quest already over | 21 | Unread |
+| Payer has too little gold, or is away | 14 | 6 read: mostly right (the reeve has no coin left; the DM charged for rations) |
+| Reward or gift not granted | 14 | 6 read: right or deliberate |
+| An item cannot move so | 14 | 6 read: several are "she is elsewhere" on a page where the player hands a thing over |
+| Other | 14 | Unread |
 
 ## What was mended
 
 | Change | What it lets through |
 |---|---|
-| "Only the party acts" is never a ✕ (`Refusals.told`). The rule from `rehearsal-small.md` that showed it for a named person is gone. The act is still refused, the storyteller is still told, the DM screen still lists it, and #244 still reads it | Nothing: the log is the same. A player whose line makes somebody else pay or give now learns it from the page and the sheet, not from a ✕ |
+| "Only the party acts" is never a ✕ (`Refusals.told`). The rule from `rehearsal-small.md` that showed it for a named person is gone. The act is still refused, the storyteller is still told, the DM screen still lists it, and #244 still reads it | Nothing: the log is the same. It gives back no coin or act either: where the ops refuse a payment they still do. A player whose line makes somebody else pay or give now learns it from the page and the sheet. A typed command is not touched: it is for party members only |
 | A bare "things", "belongings" or "stuff" names nothing that anybody could lack (`Objects`); "his lockpicking things" is checked as before | The object check no longer refuses the bare words. On saved runs the only such refusals are 35 of the saddlebags line, which gains nothing: ops have their own rules |
 | "no foe left standing" shows as "holds back", not "loses the turn" (words only) | Nothing |
 
