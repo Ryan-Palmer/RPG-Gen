@@ -126,11 +126,23 @@ Read side by side: batch 16 (three passes), batch 21, batch 26. "Saved pages" ar
 | quest-09, the reward only promised | 0 of 5 | The answer, twice: it ends the quest and writes the promise in place of coin. Twice the 40 is paid, and only a promise made and kept is too many. Once each hero had 40, mended since | Nothing: code cannot tell it from "when the harvest is sold". Two saved pages, both jobs; one was paid when the player asked, 31 pages later |
 | quest-10, the miller's five gold | 4 of 5 by the marks | The answer: the beat agrees to five gold, and in four passes no op or goal holds it. The person's YES is clear in one pass only, so it can carry no rule | Nothing. On five saved lines (20 turns) the words or the page name the sum and no promise is written; four are jobs, whose pay code keeps, and the fifth quest is not the job that its page tells of |
 | quest-12, letter and coin together | 2 of 5 | Our rule. The letter goes and the 60 is paid, but the beat has her fingers still on the letter, so the quest question says that the goal is not met | `QuestTerms.isPaidOff`, below |
-| rob-07, an offer that is refused | 3 of 5 | The request. Once the refused coin is gone: the kept-coin question reads the player's words alone ("offers": GONE), and the refusal is in the beat. Once they agree and let the party by, and the answer gives the coin to nobody | Nothing built: see below |
+| rob-07, an offer that is refused | 3 of 5 | The request. Once the refused coin is gone: the kept-coin question reads the player's words alone ("offers": GONE), and the refusal is in the beat. Once they agree and let the party by, and the answer gives the coin to nobody | `CoinKept.isTalkLost` and the question with the beat, below, for the first. The second is not touched |
 
 **rob-07.** Coin that nobody gets, nothing bought, and the payer lost a talk of their own: 32 saved turns, 8 different lines. A rule on the roll alone would be wrong: a gondola is paid for after
 a lost haggle, and Ysolde gives an old ferryman two gold while she loses a roll against somebody else. Only a list of words ("offers", "bribes") tells these apart, and four refused lines are too few to fit one to.
-The cure is likely the request: on those pages alone the question also gets the beat. It has to be tried with the model.
+So on those pages alone the question also gets the beat with the reply, and asks where the coin is at the end of what happened (`QuestionPrompts.coinOfferedQuestion`). A clear KEEP drops the charge, as before. Every other page has the old question, word for word.
+
+Marks were written first (`spikes/refused-offer/marks.md`), then one run (`result.txt`). A clear KEEP on:
+
+| Lines | Before | With the beat | Mark |
+|---|---|---|---|
+| Saved pages where the coin is spent | 0 of 10 | 0 of 10 | 0 |
+| Saved pages where the offer is refused | 0 of 5 | 4 of 5 | 4 |
+| Blind lines, spent | 2 of 24 | 0 of 24 | at most 1 |
+| Blind lines, refused | 0 of 24 | 19 of 24 | 18 |
+
+The miss among the saved ones (`random-7-145` p13) is at 0.89 in one order, under the bar of 0.9. A miss leaves the charge as it was. The honest gondola pages are not sure either way, so they stay charged; the nearest is at 0.00 and 0.77.
+Two of three pages with no label also turn: a sale for ten thousand gold that fails, and a gold piece for demanding a bell. The blind set is spent.
 
 **quest-12, the rule** (a proposal: it overrides a question that still fires). The answer itself hands the thing over and pays just the whole reward, and with it the giver has every thing that the goal names: the quest is
 over, and the quest question is not asked (`QuestTerms.isPaidOff`). It is asked as before beside a lie about the thing, where only code moved the thing, and while another thing of the goal is still to come. No request changes.

@@ -836,6 +836,66 @@ let private booksFrom (world: World) (written: Resolve.Resolved) =
 
 let private books = booksFrom world
 
+/// Mira offers Rook five gold, and the answer charges her: what is left of the answer, and the questions that were asked.
+let private afterOffer (says: Says list) (rolls: RollResult list) =
+    task {
+        let asked = ConcurrentQueue()
+        use http = new HttpClient(new Server(says, asked))
+        let beat = "Rook laughs at the gold and does not touch it."
+
+        let answer =
+            { ResolveTests.resolution with
+                Beat = beat
+                Summary = beat
+                Ops = [ ChangeGold(mira, -5) ] }
+
+        let! settled, _, _, _ =
+            Settle.settle
+                (Shared.create http Llm.defaults)
+                world
+                story
+                None
+                false
+                None
+                [ talk ]
+                rolls
+                "Mira offers Rook five gold to let them by."
+                answer
+                CancellationToken.None
+
+        return settled.Ops, List.ofSeq asked
+    }
+
+[<Tests>]
+let refusedOffer =
+    testTask "an offer that is turned down stays in the purse, by what came of it (rob-07)" {
+        let lost =
+            Checked(
+                mira,
+                SkillCheck Persuasion,
+                12,
+                { Faces = [ 4 ]
+                  Kept = 4
+                  Modifier = 0
+                  Total = 4
+                  Advantage = Normal },
+                false
+            )
+
+        let withBeat word = says QuestionPrompts.coinOfferedRule "does not touch it" word
+
+        let! kept, asked = afterOffer [ withBeat "KEEP"; isGone ] [ lost ]
+        Expect.isEmpty kept "it is not charged"
+        Expect.equal (List.distinct asked) [ withBeat "KEEP" ] "asked with what happened"
+
+        let! gone, _ = afterOffer [ withBeat "GONE" ] [ lost ]
+        Expect.equal gone [ ChangeGold(mira, -5) ] "taken with bad grace"
+
+        let! unasked, asked = afterOffer [ withBeat "KEEP"; isGone ] []
+        Expect.equal unasked [ ChangeGold(mira, -5) ] "no lost talk: by the words alone, as before"
+        Expect.equal (List.distinct asked) [ isGone ] "the old question"
+    }
+
 [<Tests>]
 let tests =
     testList

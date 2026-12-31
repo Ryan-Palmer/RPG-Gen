@@ -28,7 +28,7 @@ written in the scene. Add a scene there for a new rule.
 | 12 | `judgeUnnamed` (#280, #586, #601) | Asks of each hero's thing that leaves and is not named. One in use stays on a doubt. Before the sale checks: a stray hides their shape |
 | 13 | `ShopSlip.without`, `idle`, `dropShown`, `theirOwn` (#586, #601) | What a stray leaves behind: its coin, and things only laid on the counter |
 | 13b | `CoinKept.withoutUntold` (#587) | Drops coin that heroes lose to nobody and for nothing, where neither the player's words nor the page speak of coin at all. No question. Coin that the words do speak of ("offers him two gold", rob-07) is row 14's and row 16's. A bed at an inn is not dropped, nor coin in front of an enemy, who may be bought off by it |
-| 14 | Coin check (`CoinKept`, #586) | Asks if a lone charge is kept after all. Before row 15: coin that is kept buys nothing |
+| 14 | Coin check (`CoinKept`, #586) | Asks if a lone charge is kept after all, by the player's words; where the payer lost a talk of their own, by what came of it too, for an offer may be turned down (rob-07). Before row 15: coin that is kept buys nothing |
 | 15 | `judgeOwed` (#586) | Asks if the words buy what is paid for and not received: they get it |
 | 16 | `judgeCoinTaken` (#586) | Asks who has coin that nobody got |
 | 17 | `judgeSale`, `judgeUnpaid` (#274, #282, #586) | Asks if it is a sale: the coin is turned round, or the counter's price is paid |
