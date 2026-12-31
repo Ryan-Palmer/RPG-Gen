@@ -703,12 +703,29 @@ let private check (world: World) (actor: Character) (phrase: string) =
             $"{who.Name} makes a {skillName skill} check"
             (Check($"the player asked for a {skillName skill} check", SkillCheck skill, Medium, Normal, None))
 
+    // "/check bram perception", "/check perception bram": the hero with no "for".
+    let namedBeside (phrase: string) =
+        let words = phrase.Split(' ', StringSplitOptions.RemoveEmptyEntries) |> Array.toList
+
+        [ 1 .. words.Length - 1 ]
+        |> List.collect (fun at ->
+            let first = String.concat " " (List.take at words)
+            let rest = String.concat " " (List.skip at words)
+            [ first, rest; rest, first ])
+        |> List.tryPick (fun (whoSaid, skillSaid) ->
+            match memberNamed world whoSaid, skill skillSaid with
+            | Ok who, Ok said -> Some(who, said)
+            | _ -> None)
+
     splitOr
         "for"
         phrase
         (fun (skillSaid, whoSaid) ->
             Result.map2 checkFor (skill skillSaid) (memberOrSelf world actor whoSaid |> Result.bind (able world)))
-        (fun phrase -> Result.map2 (fun who skill -> checkFor skill who) (able world actor) (skill phrase))
+        (fun phrase ->
+            match skill phrase, namedBeside phrase with
+            | Error _, Some(who, said) -> able world who |> Result.map (checkFor said)
+            | said, _ -> Result.map2 (fun who skill -> checkFor skill who) (able world actor) said)
 
 let private dodge (world: World) (actor: Character) (argument: string) =
     // Not a dodge by whoever acts when the words name another hero.

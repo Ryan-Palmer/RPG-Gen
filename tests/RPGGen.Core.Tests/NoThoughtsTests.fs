@@ -153,7 +153,7 @@ let tests =
 
           test "an act that the rules refuse is told without the Interpreter's words for it, whoever refuses" {
               let reason = Cues.nobodyMeant "Mira (who may be a spy) strikes"
-              let told = Refusals.told world [] [ Refused(mira.Id, reason) ]
+              let told = Refusals.told world "" [] [ Refused(mira.Id, reason) ]
               Expect.equal told [ Refused(mira.Id, "nobody here is its target") ] "no words in brackets"
 
               let cast =

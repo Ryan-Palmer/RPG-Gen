@@ -221,6 +221,7 @@ let known (world: World) =
         |> withContents
 
     [ yield! items |> List.map _.Name
+      yield! items |> List.collect (_.Name >> Srd.packContents)
       yield! people |> List.map _.Name
       here.Name
       here.Description
@@ -422,7 +423,9 @@ let private partyLight (world: World) (actor: Character) (objectWords: string) =
         |> List.choose world.Characters.TryFind
         |> List.filter (fun hero -> hero.Location = actor.Location)
         |> List.collect (fun hero -> World.itemsHeldBy hero.Id world)
-        |> List.exists (fun item -> live item && lightWords.IsMatch item.Name)
+        |> List.filter live
+        |> List.collect (fun item -> item.Name :: Srd.packContents item.Name)
+        |> List.exists lightWords.IsMatch
     | _ -> false
 
 /// Some reason when the action should be refused because the actor lacks the object the player gave them. `cued`

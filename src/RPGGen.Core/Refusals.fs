@@ -44,12 +44,47 @@ let forPlayers (names: string list) (reason: string) =
 
     if (ours names).IsMatch bare || Leaving.tellsWhoStayed bare then bare else unclear
 
+/// A sentence with a condition of the player's own: "If there are guards, ...", "Nim shoots, if anybody comes". Not "as if" nor
+/// "sees if".
+let private condition =
+    Regex(@"(?:^|[,;:]\s*|\b(?:and|but|then|only|even)\s+)if\b", RegexOptions.IgnoreCase)
+
+/// Does this act hang on an "if" of the player's? Then the sentence with the "if" has more of the act's words than any other. The
+/// names of people are in every sentence, and tell nothing.
+let private hangsOnIf (names: string list) (input: string) (act: string) =
+    let nameWords = names |> List.map Objects.words |> Set.unionMany
+    let shared (sentence: string) = Set.intersect (Objects.words sentence) (Objects.words act - nameWords) |> Set.count
+
+    let onIf, others =
+        Regex.Split(input.Trim(), @"(?<=[.!?;])\s+") |> List.ofArray |> List.partition condition.IsMatch
+
+    let most sentences = sentences |> List.map shared |> List.fold max 0
+    most onIf > most others
+
+/// The act that a refusal is about, when it was refused because the one it is aimed at is not here: in the reason's brackets, else
+/// the only act of theirs.
+let private aimedAtNobody (actions: PlannedAction list) (who: CharacterId) (reason: string) =
+    let inBrackets = Regex.Match(reason, @"nobody here is its target \((.*)\)", RegexOptions.Singleline)
+
+    if inBrackets.Success then
+        Some inBrackets.Groups[1].Value
+    elif reason.EndsWith " is not here" then
+        match actions |> List.filter (fun action -> action.Actor = who) with
+        | [ only ] -> Some only.Intent
+        | _ -> None
+    else
+        None
+
 /// The rolls as the players read them, live and on the page: a refusal that is an act's own reason in the words that are for them.
+/// An act that hangs on an "if" of theirs, with nobody there to do it to, is no act, and has no ✕ (docs/design/evening6-small.md).
 /// The page keeps what was written, for the DM screen and the storyteller.
-let told (world: World) (actions: PlannedAction list) (rolls: RollResult list) =
+let told (world: World) (input: string) (actions: PlannedAction list) (rolls: RollResult list) =
     let names = world.Characters |> Map.toList |> List.map (fun (_, person) -> person.Name)
 
     rolls
+    |> List.filter (function
+        | Refused(who, reason) -> aimedAtNobody actions who reason |> Option.forall (hangsOnIf names input >> not)
+        | _ -> true)
     |> List.map (function
         | Refused(who, reason) when
             actions |> List.exists (fun action -> action.Actor = who && action.Kind = Impossible reason)
