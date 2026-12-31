@@ -297,7 +297,7 @@ let sequelWith
         let following =
             { Picks = picks
               Recall = recall
-              Told = SequelBegan(picks.Threat, picks.Earlier, recall) :: List.map LoreAdded sequel.Tale }
+              Told = Sequel.began picks recall sequel }
 
         let held = ArcStep.holding picks sequel writer
         return! openingFrom (Some held) engine sequel.Setup (Some following) emit ct
@@ -1819,6 +1819,7 @@ let private tellStage (turn: Turn) (diced: Diced) (resolverStep: Resolved) (ende
                 + ArrivalPrompts.landTold before ended.Answered.Beat resolverStep.Events
             else
                 ""
+            + OutcomePrompts.noneLeft before diced.Played diced.Said
 
         // Code's own words on what the player wrote (#389), above the storyteller's.
         let above =

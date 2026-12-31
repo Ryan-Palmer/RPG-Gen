@@ -258,9 +258,7 @@ let sequelOpening (canned: Page list) (sequel: Sequel.Sequel) : Page =
     let recall = Sequel.recall sequel
 
     { canned.Head with
-        Events =
-            sequel.Setup
-            @ SequelBegan(picks.Threat, picks.Earlier, recall) :: (sequel.Tale |> List.map LoreAdded)
+        Events = sequel.Setup @ Sequel.began picks recall sequel
         Summary = $"The new book began at {place} with {party}."
         Narration = $"{recall}\n\n{party} came rested to {place}, and a new story was about to find them." }
 
