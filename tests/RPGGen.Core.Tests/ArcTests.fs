@@ -340,6 +340,33 @@ let private spineTests =
               Expect.isFalse (isMade []) "with no such place in the plan it is the cave"
           }
 
+          test "a page that makes the planned gang itself gives it the same block, unless it chose a fighter's" {
+              let gang: CastEntry =
+                  { Key = CastKey "k1"
+                    Kind = CastPerson
+                    Name = "The Toll-Takers"
+                    Role = "A gang of robbers"
+                    Wants = None
+                    Bound = None
+                    Safe = false
+                    Hub = None
+                    Pronouns = None }
+
+              let start = arcWorld ()
+
+              let planned =
+                  { start with
+                      Arc = Some { arcOf start with Cast = [ gang ] } }
+
+              let made key =
+                  let after, _ = apply planned [ npc "The Toll-Takers" key ]
+                  after.Characters[CharacterId "the-toll-takers"].StatBlock
+
+              Expect.equal (made None) (Some "bandit") "none asked for"
+              Expect.equal (made (Some "commoner")) (Some "bandit") "a commoner asked for"
+              Expect.equal (made (Some "guard")) (Some "guard") "the page's own choice"
+          }
+
           test "an act that names a companion again keeps the entry they have (#224)" {
               let arc = Expect.wantOk (StoryArc.ofSpine world here 0 spine) "passes"
 

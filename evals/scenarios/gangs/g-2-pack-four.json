@@ -1,0 +1,62 @@
+{
+  "opening": "compass",
+  "setup": [
+    {
+      "CreateCharacter": {
+        "Name": "Tove",
+        "Pronouns": "She",
+        "Concept": "a blunt fishing-village cleric who patches up sailors",
+        "Visual": "sturdy woman with a grey-blonde plait, oilskin cloak over a mail shirt, wooden wave pendant",
+        "Description": "",
+        "Attitude": "Friendly",
+        "Place": "here",
+        "Carrying": []
+      }
+    },
+    {
+      "CreateCharacter": {
+        "Name": "Kester",
+        "Pronouns": "He",
+        "Concept": "a quiet ranger who guides travellers along the coast",
+        "Visual": "lanky man with a dark beard, brown weatherproof cloak, longbow, muddy boots",
+        "Description": "",
+        "Attitude": "Friendly",
+        "Place": "here",
+        "Carrying": []
+      }
+    },
+    {
+      "JoinParty": {
+        "who": "tove",
+        "classKey": "cleric"
+      }
+    },
+    {
+      "JoinParty": {
+        "who": "kester",
+        "classKey": "ranger"
+      }
+    },
+    {
+      "CreateCharacter": {
+        "Name": "Pack of Wolves",
+        "Concept": "lean grey wolves with their ribs showing",
+        "Visual": "lean grey wolves with their ribs showing",
+        "Description": "",
+        "StatBlock": "wolf",
+        "Attitude": "Hostile",
+        "Place": "here",
+        "Carrying": []
+      }
+    }
+  ],
+  "untilFightEnds": true,
+  "script": [
+    "Bram steps in front of the others and strikes at the biggest wolf.",
+    "Mira and Kester go for the wolf nearest to them. Tove hits another with her mace.",
+    "We attack the wolves that are left.",
+    "We each strike at the nearest foe.",
+    "Whoever of us can still stand strikes at whoever of them still stands.",
+    "We each strike at the nearest foe."
+  ]
+}

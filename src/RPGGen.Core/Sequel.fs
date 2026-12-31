@@ -370,6 +370,12 @@ let private carried (title: string) (pages: Page list) : World * Set<EntityRef> 
                     { shop with
                         Till = max shop.Till (fst (Trade.tills world))
                         Goods = shop.Goods |> List.filter (fun id -> kept.Contains(Item id)) })
+            Bands =
+                world.Bands
+                |> List.filter (fun band -> kept.Contains(Character band.Leader))
+                |> List.map (fun band ->
+                    { band with
+                        Others = band.Others |> List.filter (Character >> kept.Contains) })
             // Each foe pays XP once (#360), in the next book too.
             PaidFoes = world.PaidFoes |> Set.filter (fun id -> kept.Contains(Character id))
             KeptPeople =

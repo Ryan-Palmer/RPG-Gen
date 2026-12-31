@@ -32,6 +32,13 @@ let isSameThing (first: string) (second: string) = thingKey first <> "" && thing
 /// A name's words ignoring case, numbers, "the"/"a"/"an" and order: "The Chapel Keeper 2" -> "chapel keeper".
 let nameKey (name: string) = Text.words name |> withoutArticles |> Seq.sort |> String.concat " "
 
+/// Is this person's name the same as `name`, or the one their band had together ("The Toll-Takers" is its leader now,
+/// docs/design/gangs.md)?
+let answersTo (world: World) (person: Character) (name: string) =
+    nameKey person.Name = nameKey name
+    || world.Bands
+       |> List.exists (fun band -> band.Leader = person.Id && nameKey band.Called = nameKey name)
+
 let private deathWords =
     set [ "dead"; "slain"; "fallen"; "lifeless"; "body"; "corpse"; "carcass"; "remains"; "of" ]
 

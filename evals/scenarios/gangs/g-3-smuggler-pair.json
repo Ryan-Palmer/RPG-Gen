@@ -1,0 +1,26 @@
+{
+  "opening": "compass",
+  "setup": [
+    {
+      "CreateCharacter": {
+        "Name": "Hooded Smuggler",
+        "Concept": "two hooded figures with a hand cart",
+        "Visual": "two hooded figures with a hand cart",
+        "Description": "",
+        "StatBlock": "bandit",
+        "Attitude": "Hostile",
+        "Place": "here",
+        "Carrying": []
+      }
+    }
+  ],
+  "untilFightEnds": true,
+  "script": [
+    "Mira slips up behind the nearest smuggler and stabs him.",
+    "Bram attacks the other one.",
+    "Mira throws her dagger at the one who is still on his feet.",
+    "We each strike at the nearest foe.",
+    "Whoever of us can still stand strikes at whoever of them still stands.",
+    "We each strike at the nearest foe."
+  ]
+}
