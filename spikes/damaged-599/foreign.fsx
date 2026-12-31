@@ -51,7 +51,9 @@ for what, change in changes do
               | Ok _ -> ()
               | Error why ->
                   let clock = Diagnostics.Stopwatch.StartNew()
-                  let mended = TurnedBit.mend reads why (List.removeAt at lines) line
+
+                  let mended =
+                      TurnedBit.mend (OtherBuilds.names<Page>()).Contains reads why (List.removeAt at lines) line
 
                   yield
                       (match mended with

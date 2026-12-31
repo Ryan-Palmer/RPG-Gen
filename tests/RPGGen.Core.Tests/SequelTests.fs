@@ -805,6 +805,7 @@ let tests =
                     ItemCreated club
                     CharacterCreated(person "Oriel Vane" here)
                     ItemCreated(thing "Salt Ledger" (HeldBy(CharacterId "oriel-vane")))
+                    BoundSet(CharacterId "oriel-vane", true)
                     FactSet("vane", "Oriel Vane did it") ]
 
               let sequel = sequelOf (closedBook [] "Netta Crane speaks of the Salt Ledger." made)
@@ -816,6 +817,7 @@ let tests =
               let shows pages id = PlayersView.showsCharacter (PlayersView.seen pages "" next) id
               Expect.isTrue (PlayersView.showsItem (PlayersView.seen [ opening ] "" next) club.Id) "seen on her"
               Expect.isFalse (shows [ opening ] oriel) "still a secret"
+              Expect.isEmpty sequel.Freed "nor named among those who were tied up"
 
               let named =
                   { blank with
@@ -980,6 +982,77 @@ let tests =
               let shown = Sequel.scene (Sequel.pick 1UL [] sequel) begun
               Expect.equal (shown.Characters.Keys |> Set.ofSeq) (Set.ofList begun.Party) "only the party is there"
               Expect.equal (shown.Locations.Keys |> Seq.toList) [ begun.PartyLocation ] "and the new place"
+          }
+
+          test "whoever was left tied up is free in the next book, and the first page says so" {
+              let tied = [ BoundSet(tam, true) ]
+              let sequel = sequelOf (closedBook tied "" [])
+              Expect.isFalse (World.isBound sequel.World sequel.World.Characters[tam]) "free"
+
+              Expect.equal
+                  (Sequel.recall sequel)
+                  "A week had gone by since the events of \"Mill Ford\". The ropes on Old Tam had not held for so long."
+                  "code tells of it"
+
+              let freed = sequelOf (closedBook (tied @ [ BoundSet(tam, false) ]) "" [])
+              Expect.isFalse ((Sequel.recall freed).Contains "ropes") "nothing of somebody set free before"
+          }
+
+          test "a prisoner whose name no page has told is called by their look at the top of the next book" {
+              let prisoner =
+                  { person "Oriel Vane" world.PartyLocation with
+                      Kind = NonPlayer
+                      Visual = "a tall woman with a grey braid" }
+
+              let events = [ CharacterCreated prisoner; BoundSet(prisoner.Id, true) ]
+              let pages = closedBook events "She sits against the wall, her hands tied." []
+              let called = (Strangers.ofPages pages).Called[prisoner.Id]
+              Expect.isFalse (called.Contains "Oriel") "a stranger to the players"
+              let told = Sequel.recall (sequelOf pages)
+              Expect.stringContains told $"The ropes on {called} had not held" "by their look"
+              Expect.isFalse (told.Contains "Oriel" || told.Contains "Vane") "and not by the name"
+          }
+
+          test "a band stays a band in the next book, once its first page is written" {
+              let one name =
+                  { person name world.PartyLocation with
+                      Kind = NonPlayer
+                      Attitude = Hostile }
+
+              let first, second = one "Marsh Reavers", one "Second Reaver"
+
+              let band =
+                  { Called = first.Name
+                    Leader = first.Id
+                    LeaderCalled = "Reaver Captain"
+                    Others = [ second.Id ]
+                    HungBack = false }
+
+              let events = [ CharacterCreated first; CharacterCreated second; BandGathered band ]
+              let words = "The Reaver Captain and the Second Reaver of the Marsh Reavers ran."
+              let sequel = sequelOf (closedBook events words [])
+              Expect.equal sequel.World.Bands [ band ] "carried"
+              Expect.equal (Evolve.fold Evolve.empty sequel.Setup) sequel.World "and page 0's events make it"
+          }
+
+          test
+              "a promise half paid keeps the part paid, so the rest takes the purse of the whole sum in the next book too (#354)" {
+              let promise =
+                  { Id = Promises.nextId world tam
+                    From = tam
+                    Amount = 20
+                    Item = None
+                    For = "for the wolf's death"
+                    Made = world.Clock
+                    Open = true }
+
+              let sequel = sequelOf (closedBook [ PromiseMade promise; PromisePaid(promise.Id, 8) ] "" [])
+              let owed = sequel.World.Promises |> List.exactlyOne
+              Expect.equal owed.Amount 12 "the rest is owed"
+              Expect.equal (sequel.World.PaidHere.TryFind promise.Id) (Some 8) "and the part paid is known"
+              Expect.equal (Evolve.fold Evolve.empty sequel.Setup) sequel.World "fold is state"
+              let settled = Evolve.fold sequel.World [ PromiseKept owed.Id ]
+              Expect.equal (settled.PaidHere.TryFind promise.Id) (Some 20) "the whole sum, as the purse holds"
           }
 
           test "a stop on the road back does not put the new book's first place in the old land (#365)" {
