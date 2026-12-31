@@ -152,6 +152,9 @@ let substantive (event: Event) =
     | ActDetailed _
     | ActBegan _
     | ActEnded _
+    | MenaceJudged _
+    | MenaceFitted _
+    | MenaceRisen _
     | PlaceJudged _
     | HubJudged _
     | KindJudged _

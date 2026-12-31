@@ -50,7 +50,7 @@ let size
     let most =
         [ Option.defaultValue maxCombatants told
           mostAt difficulty
-          (if heroes.Length <= 2 && Dangers.onlyCasters world then 1 else heroes.Length)
+          (if heroes.Length <= 2 && Menaces.onlyCasters world then 1 else heroes.Length)
           fitting
           room ]
         |> List.min

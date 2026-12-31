@@ -271,11 +271,11 @@ let tests =
                           |> Map.map (fun _ one ->
                               if one.Kind = PlayerCharacter then { one with Class = Some "wizard" } else one) }
 
-              Expect.isFalse (Dangers.suits casters (Some "skeleton")) "no skeleton against casters alone"
+              Expect.isFalse (Menaces.suits casters (Some "skeleton")) "no skeleton against casters alone"
               let withDog = fst (apply casters [ JoinParty(CharacterId "old-tam", "mastiff") ])
-              Expect.isFalse (Dangers.suits withDog (Some "skeleton")) "their dog is no fighter (#319)"
-              Expect.isTrue (Dangers.suits casters (Some "wolf")) "a wolf is fair"
-              Expect.isTrue (Dangers.suits world (Some "skeleton")) "with a fighter there it is fair too"
+              Expect.isFalse (Menaces.suits withDog (Some "skeleton")) "their dog is no fighter (#319)"
+              Expect.isTrue (Menaces.suits casters (Some "wolf")) "a wolf is fair"
+              Expect.isTrue (Menaces.suits world (Some "skeleton")) "with a fighter there it is fair too"
           }
 
           test "doing what the foe asked ends the danger with no roll, on the answer page and on the strike page (#492)" {

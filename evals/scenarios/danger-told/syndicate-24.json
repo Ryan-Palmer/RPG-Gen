@@ -1,0 +1,11 @@
+{
+  "from": {
+    "Run": "20261229-112732-play-29-unseen-compass-5",
+    "Scenario": "compass-36",
+    "Seed": 5,
+    "Page": 24
+  },
+  "opening": "compass",
+  "persona": "follower",
+  "turns": 14
+}

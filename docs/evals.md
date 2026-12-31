@@ -2274,6 +2274,8 @@ people of each kind (no model). It prints ids only, so a blind set stays unread.
 
 ## Creature questions (#406)
 
+`RPGGen.Eval menaces [--set <name>] --repeats 1 --label <name>` asks what the danger of an act is in a fight, and whether it attacks of itself (`docs/design/real-dangers.md` sections 10 to 13).
+
 `RPGGen.Eval creatures [--set tune|blind] --repeats 3 --label <name>` asks the two creature questions of `docs/design/more-creatures.md` section 7 (what kind of thing is this
 new creature, and which of that kind) through the code play uses, on looks from saved stories that two blind readers labelled. It prints the marks C1 to C3, C6 and C7, each miss, and the middle time (C5).
 `--check` counts the items (no model). `tune` is for the wording; `blind` has been run once and is spent.

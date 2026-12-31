@@ -437,6 +437,19 @@ type CastEntry =
         Pronouns: Pronouns option
     }
 
+/// What somebody of the plan is when it comes to blows (docs/design/real-dangers.md): the owner of an act's front, or a
+/// creature.
+type Menace =
+    {
+        /// Their stat blocks, the right one first, then weaker ones for a party that could not bear it. Empty: they keep what
+        /// they are made with.
+        Blocks: string list
+        /// They would attack the heroes of themselves.
+        Attacks: bool
+        /// The page after which they turned on the heroes.
+        Risen: int option
+    }
+
 /// A way into a beat: what the party could see, hear or be told that points them there.
 type Route =
     {
@@ -1155,6 +1168,8 @@ type World =
         Dcs: SetDc list
         /// The story arc (#211). None: no arc yet, and every log written before it.
         Arc: Arc option
+        /// What the plan's dangers and creatures are in a fight. Empty in every older log.
+        Menaces: Map<CastKey, Menace>
         /// Places judged safe (true) or not (#211 §7, `PlaceJudged`), with or without an arc. A place not here is
         /// not safe.
         Judged: Map<LocationId, bool>

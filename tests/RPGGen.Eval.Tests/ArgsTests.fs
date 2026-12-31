@@ -102,6 +102,7 @@ let documented =
       "deals --set talk --repeats 2 --label 328-talk"
       "roads --set blind --repeats 3 --label 348-blind"
       "roads --check"
+      "menaces --set tune --repeats 1 --label menaces"
       "creatures --set blind --repeats 3 --label 406-blind"
       "creatures --set tune --check"
       "jobs check"

@@ -1,6 +1,6 @@
 # The plan's dangers can be fought (#582)
 
-31 December. **Counts and a plan; nothing is built.** Scripts: `spikes/foes-582/count.fsx` (no model), `spikes/gangs-582/fights.fsx`.
+31 December. **Counts, a plan, and what is built** (sections 9 and on). Scripts: `spikes/foes-582/count.fsx` (no model), `spikes/gangs-582/fights.fsx`.
 
 **In short.** Whoever a story's plan means as its danger is made as a commoner with 4 hit points who bears nobody ill will. So the rule that lets a foe attack never sees them. Roads rarely bring a foe, and nights never do. The end of an act pays no experience.
 
@@ -139,3 +139,112 @@ The 41 of 120 who are no fighters stay commoners, and that is right: a clerk is 
 - I did not read the pages of the 245 dangers that the party met and never fought, so I cannot say how often the page told of a blow that the log did not have.
 - Why 31 of the 39 jobs never closed.
 - No model was used, and neither question has been asked of Gemma.
+
+## 9. Slice 2 is built
+
+`Xp.turningPointXp`: a High award for each hero when an act's turning point happens, once. When a great moment waits for a deed (`deed-turns.md`), the deed pays, won or at a price, and an act that is left pays nothing.
+
+## 10. Slice 1 as built
+
+The coordinator said yes to slice 1 as written, to slice 3 without a weight that grows, and put slice 4 to Ryan.
+
+| | |
+|---|---|
+| Who is asked about | the owner of the front of the act in play, and the plan's creatures; at most three after a page (`Menaces.unjudged`) |
+| The questions | what is it (creature, fighter, magic, one who does not fight, nothing with a body); does it attack of itself. Letters, both orders. A creature then gets #406's two questions. From 0.2 of the odds for "does not fight" on, no block (`MenaceStep`) |
+| No answer from the model | nothing is written down, and the next page asks again |
+| The strength | the first block of its list that weighs no more than the Low budget; half of it for a party of casters alone (`Menaces.limit`) |
+| Where it gets it | whoever makes them: the plan, or a page (`Decide.newNpc`). One made before, or before a new level, is fitted if unhurt (`CastMade.fitted`) |
+
+**One change to the plan: when it turns.** Section 6 said: when the event that needs it opens. Then nobody Hostile may come in with an event, and no event is told on top of a danger, so the turning point itself would not be told. Now it turns once *every* event that needs it is over, one of them told (`Menaces.rising`). So it is always on a page first. In 532 saved stories 178 of the 366 owners of a first act are needed by that act alone; 80 are needed later too and wait; 108 are needed by no event and never turn by code.
+
+**Found while building:** `Dangers` shuts out everybody of the story's own cast. So a block and a bad temper alone would have done nothing. One who has turned is a foe like any other there, by weight against the whole Low budget and not half of it.
+
+**Not in it:** a campaign file's own people (the file says who fights). The danger of the *last* act cannot strike yet: the book closes on the page after its last event. It can once `deed-turns.md` is in.
+
+## 11. The marks, written before the first run
+
+**The question.** `evals/menaces/tune.json`: the 120 dangers of section 1 with what the blind reader said they are. One reader, not two: only one more reader is allowed for this work. `Desk` (24 clerks, scholars, artisans, merchants) and `Attacks` (20 yes, 16 no, the rest open) are my own labels, made before any run and not blind.
+
+| | Mark |
+|---|---|
+| Of the 24 at a desk, with a block | 0 |
+| Creatures with a creature's block | 8 in 10 |
+| Fighters and those with magic, with a person's block | 8 in 10 |
+| Those who attack by their words, said to attack | 8 in 10 |
+| Those who do not, said to attack | no more than 2 in 10 |
+
+The wording may be mended on this set. Then it is frozen, and 60 other dangers of saved plans are judged once; the fresh reader at the end labels them without seeing the answers. The same marks hold there.
+
+**The strength** (rules alone, 60 fights a cell at Normal): with the block that code picks, no pair but casters alone loses more than half, and four heroes no more than a quarter. For a cleric and a wizard: two fights with their spells, played, before their half of the budget is raised.
+
+**Whole stories**, 8 of 40 pages by the player-bot, head beside new:
+
+| | Mark |
+|---|---|
+| Acts that end by their turning point | at least as many as head, less one |
+| Of the acts ended in new with a danger that has a block and attacks: fought, driven off, or dealt with in words | at least half of those that the party met after it turned |
+| A hero falls to a danger that no page had shown | 0 |
+| Fights | no more than one in 12 pages |
+
+**A second set, added before any story was played.** The player-bot seldom ends an act in 40 pages, so the eight stories may hold no danger that turns. `evals/scenarios/danger-told`: seven saved stories, each from three pages or so before the last event that needs its act's danger, 14 pages on by the player who follows leads, head beside new, one seed. Three bands, a hound, a walking armour, a scavenger and a gondolier in debt.
+
+| | Mark |
+|---|---|
+| A danger judged to attack, once its events are told | it turns on the next page in all |
+| Of those that turned and were where the party was within the pages left | at least half are fought, driven off or talked down |
+| Strikes with no page before that showed the danger | 0 |
+| The gondolier in debt | does not attack |
+
+The eight long stories: `evals/scenarios/danger-long` (Bell and Compass, 40 pages, the player who follows leads), seeds 11 to 14, Normal.
+
+## 12. The strength, measured
+
+`spikes/dangers-real/strength.fsx`, 60 fights a cell, no model. **The first mark was missed.** With the block that code picked, pairs of fighters lost more than half to a giant spider (55 to 86%), a giant octopus (31 to 71%), a dryad (33 to 81%) and, at level 1, a venomous snake (26 to 60%); four heroes of level 1 lost 41, 43 and 35% to the first three. Their XP hides that a held, charmed or poisoned hero does not strike back. They now weigh two and three times their XP, as the specter does.
+
+**After that both marks hold.** The worst for a pair of fighters is 50% (a dire wolf at level 2, a gray ooze at level 1); four heroes lose no more than 25% to anything. A cleric and a wizard who only hit lose 38 to 93% at level 1, with half the budget: their spells are not in it (section 15).
+
+## 13. The questions, measured
+
+On the set of 120, one pass each. Runs `20261231-112920-menaces-1` and `20261231-113224-menaces-2` (a new wording of one answer of the second question: guards and those who silence witnesses had not been taken for attackers).
+
+| | Mark | First | Second |
+|---|---|---|---|
+| At a desk, with a block | 0 of 24 | 0 | 0 |
+| Creatures with a creature's block | 8 in 10 | 37 of 37 | 37 of 37 |
+| Fighters and magic, with a person's block | 8 in 10 | **12 of 19** | **12 of 19** |
+| Said to attack, of those who do | 8 in 10 | **15 of 20** | 20 of 20 |
+| Said to attack, of those who do not | 2 in 10 | 0 of 16 | 0 of 16 |
+
+The mark on fighters is missed and stays missed. The seven are a gondolier with a taste for relics, a scholar with a stolen spell, a thief, a scavenger: between a schemer and a fighter, and the two orders of the question do not agree. They stay commoners, as today. The wording is frozen here.
+
+## 14. The seven told dangers, first run: a mark missed
+
+Run `20261231-113549-danger-told-new`. Two of the seven attack by the answers (the hound, the Syndicate). Both had their last event told, and **neither turned: 0 of 2**. They had never been made. A person whom an event needs is made only if the page's own answer makes them. Without that the event counts as told, and its danger does not exist. In saved stories it is so for 18 of 90 owners whose events are over.
+
+**The mend** (`Menaces.unmade`): one who would attack and was part of the event that the page has just told, but whom nobody made, is made there. Not where a foe stands already, and not on a later page. The warning still comes first.
+
+**The second run, with the mend:** `20261231-122029-danger-told-new-2`. Three who attack had their last event told. One was made and turned on that same page (the Black Sludge, an ooze; the last page of its story). Beside the other two a foe that a page had made stood already: a beast in the hound's place, which was fought, and two of the Syndicate's own people. So by the letter the mark is **missed again: 1 of 3**. The gondolier attacks nobody, and no strike came unshown.
+
+**Found there:** the Syndicate's scout and guard stood Hostile beside the party for over twenty pages and never struck. Together they are 125 XP, and an ordinary danger may weigh half the Low budget, 50 for two heroes of level 1 (`Dangers.limit`). A page may make a foe of any strength, and one over the limit is a threat for ever. Not changed here.
+
+**Played on**, set before the run: `evals/scenarios/danger-after`, from the page on which the Sludge turned, ten pages, three seeds. Marks: it is warned of before it strikes in 3 of 3; it is fought, driven off or left behind by the heroes in 3 of 3; no hero dead in more than 1.
+
+## 16. An outside read (31 December)
+
+No model. Each fault has a test that failed before its mend (`MenaceTests`, `MenaceStepTests`), but for the weights, which were measured. Worst first:
+
+1. **A danger was made anew just after its people were beaten**, when a page had brought them under other names: nobody hostile was left there, so `Menaces.unmade` made one. None is made within three pages of a fight.
+2. **One whom the party had beaten, spared, tied up or handed over turned on it again** once the last event was told, and a prisoner without a scratch got a new block with new arms at the next level. Whoever is paid for (`PaidFoes`), bound or captive is dealt with.
+3. **Two dangers armed after one page were given the same crossbow**, and only one held it: 96 of 659 states of saved stories, none now. They are armed one after another.
+4. **Two dangers of one event turned together**, each as heavy as the whole Low budget. They turn one after the other, and not beside a stray foe when all would be too many.
+5. **One who was won over by words on the very page of the event turned after it** (`Menaces.turning`).
+6. **One who waits for the party with a job turned meanwhile**, and the job had no end. Not before the job is over.
+7. **Three foes with two attacks at Hard were too strong for two heroes of level 2**: against a rogue and a fighter a ghoul won 89 to 90%, a goblin boss 76 to 81% and a brown bear 63 to 78% (at Normal 33 to 41, 14 to 21 and 11 to 21%). Each weighs one and a half times its XP, at every difficulty, since `Menaces` does not know which it is; so a pair meets them from level 3, and four heroes from level 2.
+8. **One whom nobody had made was made in a safe place**; and **a companion who is the plan's danger still had people on the road**. Neither now.
+
+**What held.** Whole turns (`MenaceStepTests`): told, turned, warned, the player's page, and only then the fight; no fight when no page warned, when it was answered, or when the party walked away. Old stories: the step was put after the middle and the last page of saved stories with canned answers (every danger a fighter who attacks): 45 turned in 659 states, 13 of them beside the party, 7 of those in a safe place, where only one who was there before can strike. A turning point's XP is in the log, so by reading it goes with a torn page and is paid once; a test has the page and the step after it, none has the tear.
+
+**Left.** The night attack (slice 4) is not in this branch and was not read. A page may bring the danger in under another name as nobody's enemy, and then a second one is made. Won words on the page of the event count whatever they were about.
+
+**Strength, for the coordinator's taste** (200 fights each, weapons alone, full hit points; share the party loses). Two heroes of level 1, a tough: 20 to 49% at Normal, 26 to 57% at Hard, 7 to 27% at Gentle; a gray ooze 30 to 51%. A cleric and a wizard alone at level 1: a bandit 46%, a wolf 59%; at level 2 a tough 86% and a gray ooze 92%. No limit looks at the heroes' wounds.

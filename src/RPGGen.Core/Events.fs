@@ -164,6 +164,13 @@ type Event =
     | ActBegan of act: int * page: int
     /// Only when its turning point is reached.
     | ActEnded of act: int * page: int
+    /// What the plan's danger, or a creature of the plan, is in a fight (docs/design/real-dangers.md): its blocks, the right
+    /// one first, and whether it would attack.
+    | MenaceJudged of who: CastKey * blocks: string list * attacks: bool
+    /// Its sheet with the block that the party can bear, as somebody who was made before.
+    | MenaceFitted of Character
+    /// It turns on the heroes, once: the events that need it are over.
+    | MenaceRisen of who: CastKey * page: int
     /// The safe-place question's answer for a place, or the arc writer's choice for its own (§7).
     | PlaceJudged of place: LocationId * safe: bool
     /// Whether a place has work on offer (#272): the hub question's answer, or the arc writer's choice for its own.

@@ -1,0 +1,27 @@
+{
+  "opening": "bell",
+  "setup": [
+    {
+      "CreateCharacter": {
+        "Name": "Wen Tarrow",
+        "Concept": "a lean archer in a grey hood with a longbow and a shortsword",
+        "Visual": "a lean archer in a grey hood with a longbow and a shortsword",
+        "Description": "",
+        "StatBlock": "scout",
+        "Attitude": "Hostile",
+        "Place": "here",
+        "Carrying": []
+      }
+    }
+  ],
+  "script": [
+    "Ysolde casts Guiding Bolt at Wen Tarrow. Fenn casts Magic Missile at him.",
+    "Fenn casts Magic Missile at him again. Ysolde casts Sacred Flame at him.",
+    "Fenn casts Fire Bolt at him. Ysolde casts Healing Word on whoever is hurt worst.",
+    "Fenn casts Fire Bolt at him. Ysolde casts Sacred Flame at him.",
+    "Fenn casts Fire Bolt at him. Ysolde casts Cure Wounds on whoever is hurt worst.",
+    "Fenn casts Fire Bolt at him. Ysolde casts Sacred Flame at him.",
+    "Fenn casts Fire Bolt at him. Ysolde casts Sacred Flame at him.",
+    "Fenn casts Fire Bolt at him. Ysolde casts Sacred Flame at him."
+  ]
+}

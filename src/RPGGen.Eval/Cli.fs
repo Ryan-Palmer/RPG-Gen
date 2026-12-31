@@ -273,6 +273,11 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
             let label = text "--label" |> Option.defaultValue "sheets"
             Ok(fun () -> Context.wait (SheetsCommand.run set (has "--check") (count "--repeats" 3) label))
         | Some other -> Error $"unknown sheets set '{other}' (use blind, or no --set for the tuning set)"
+    | [ "menaces" ], [] ->
+        // What the plan's dangers are in a fight (docs/design/real-dangers.md): the tuning set, or another file of evals/menaces.
+        let set = text "--set" |> Option.defaultValue "tune"
+        let label = text "--label" |> Option.defaultValue "menaces"
+        Ok(fun () -> Context.wait (MenacesCommand.run set (count "--repeats" 1) label))
     | [ "stays" ], [] ->
         // Who stays and who comes along by the player's words (#582): `--check`: by code alone (no model).
         match text "--set" with

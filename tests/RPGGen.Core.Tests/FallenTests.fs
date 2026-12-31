@@ -166,9 +166,9 @@ let tests =
                           world.Characters
                           |> Map.map (fun id one -> if id = bramId then { one with Class = Some "wizard" } else one) }
 
-              Expect.isTrue (Dangers.suits casters (Some "skeleton")) "with the rogue it is fair"
+              Expect.isTrue (Menaces.suits casters (Some "skeleton")) "with the rogue it is fair"
 
               Expect.isFalse
-                  (Dangers.suits (Evolve.fold casters [ died miraId ]) (Some "skeleton"))
+                  (Menaces.suits (Evolve.fold casters [ died miraId ]) (Some "skeleton"))
                   "without her it is not"
           } ]
