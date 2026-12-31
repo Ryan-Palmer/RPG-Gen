@@ -30,31 +30,34 @@
 - The same for a part of the sum, for a little more than it, and where the quest question says no.
 - The ticket's own idea, the giver kept in the log, would answer it, at the cost of a new field and new recordings.
 
-## Looked at once more, 31 December (origin/joined/mechanics 53ea9d8f7, no model)
+## Looked at once more, 31 December (code of 53ea9d8f7, no model)
 
-Four tickets, and no rule is built for any of them. Counts: `spikes/old-tickets-585/` and `spikes/paid-early-566/count.fsx`. The plays are batch 16 of 31 December (`20261231-*-b16-*`), three of each line.
+Four tickets, and no rule is built for any of them. Counts: `spikes/old-tickets-585/` and `spikes/paid-early-566/count.fsx`. The plays are batch 16 of 31 December (`20261231-*-b16-*`), three of each line. **Nothing merged after batch 16 was played on these lines.** "An evening" is taken as 40 pages, a guess.
 
-**#585.** Its faults are gone, but for two that show now and then:
+**#585.** Its faults are gone, with three known misses:
 
-- `check-13`, `quest-02`, `fight-08`, `fight-09`, `death-04`, `death-06`, `rest-13` and `gold-14` are right 3 of 3.
-- `level-01` 1 of 3: "that's the job done" still moves the party on through the gate. The plans say that a hero gets ready to go down. Nothing is lost.
-- `quest-01` 2 of 3: once the quest ended and the reeve, in doubt, kept his purse shut. The page and the log agree.
+- Right 3 of 3: `check-13`, `quest-02`, `fight-08`, `fight-09`, `death-04`, `death-06`, `rest-13`, `gold-14`.
+- `level-01` 1 of 3: "that's the job done" still moves the party on to the gate. It was decided on 30 December to leave talk that moves the party (DECISIONS).
+- `quest-01` 2 of 3: once the quest ended as a success while the reeve doubted the proof and did not pay. The 50 gold is still owed.
+- "Bram stops the blood before it is too late" uses the potion. The question's odds do not part it from a wish for the potion.
 
-**#530.** The question of `FirstAid.asked` settles it off a fight: `magic-11` is right 3 of 3, each time by a clear NONE.
+**#530.** Mended off a fight: `magic-11` is right 3 of 3, each time by a clear NONE to the question of `FirstAid.asked`.
 
-- In the 52,875 story pages since 20 December, 37 heals had nothing behind them in the log, 17 of these with no won Medicine check either. Many are one page written again by several builds. That is about one page in 3,000, or less.
-- 9 of the 17 are a spell that the words do name (8 are the same page). 4 are a cheat of the player-bot: ale, steam, magic regained by saying so.
-- All are of the kind that the question is now asked about. What it says of these pages is not known without the model.
+- 52,875 story pages since 20 December hold 37 heals with nothing behind them in the log. 20 have a won Medicine check, among them all 7 in a fight, where the question is not asked.
+- The other 17 pages are 8 different lines: about one page in 3,000, or one in 80 evenings. 9 of the 17 are a spell or a healing touch that the words do name. 4 are a cheat of the player-bot (ale, steam, magic regained by saying so).
+- The question is now asked about all 17. What it says of them is not known without the model.
 
-**#566.** Not mended, and rare. Since 28 December 7,619 different pages have 16 whose words may give gold to a hostile person.
+**#566.** Not mended, and rare.
 
-- On 8 of the 16 gold is handed or held out. All but one of these lines were typed for a test (#492, #531).
-- `rob-07` is right 2 of 3; on the third Bram loses his 5 gold and Rask does not get it.
-- No small sure rule: whether the robber takes it is told only on the page. May robbers ask before the first blow? That is Ryan's choice (`paid-early.md`, way 2).
+- Since 28 December 7,619 different pages have 16 whose words may give gold to a hostile person. On 8 it is handed or held out, and 7 of these lines were typed for a test (#492, #531). That leaves one page, a bribe that cost 1 gold: about one in 190 evenings. A person may pay robbers more often than the player-bot.
+- `rob-07` is right 2 of 3. On the third Bram loses his 5 gold, Rask is not credited and stays hostile. The missing credit belongs to `claude/both-sides`, which is not in this count.
+- No small sure rule: only the page tells whether the robber takes it. May robbers ask before the first blow? That is Ryan's choice (`paid-early.md`, way 2).
 
-**#347.** No reward owed to a hero was seen cut in the stories.
+**#347.** The cause is still there, and nothing in a saved story can meet it.
 
-- 70,208 pages, eval sets too, were played through today's code. Coin comes while a quest is open on 1,326. On 178 the purses gain less than was written and the quest stays open.
-- 5 of the 178 are in stories: two pay a healer 1 gold, one takes half back by a charge (an old play of #606; after its mend `one-dressing` had no second charge on 2 of 2), one is written 20 gold too much and is put right, one is a parting companion's own coin.
-- The other 173 are in the eval sets. Most are a healer's pay, or a share told twice. With the reward purse counted as treasure, 13 of the 178 leave the heroes with nothing. On 3 of these a reward is really lost and no rule or question of today looks at it, all lines typed for a test: two goals of 10,000 gold, and one letter with a seal, where a charge of the same sum takes the reward back.
-- Limit: a closed question has no answer in this count, so what the quest question adds or drops is not in it.
+- The cut needs more than a page may bring (200 gold at levels 1 to 4) with the quest left open (`PageLimit.own`).
+- In the stories 298 quests were open and no goal names a sum of gold; 273 promises were open and none is over the limit. On 91 of 82,715 story pages coin comes while a quest is open, and no reward was cut for this cause.
+- The ticket's own pages, a goal of 10,000 gold typed for a test: where the answer ends the quest, all is paid (500). Where it leaves it open, the promise is refused and the party has what the model wrote, 200 or nothing (`q-02`). The ring is handed over, so the quest question is asked now; this count cannot see its answer.
+- The eval sets have two more such first answers (`q-03`, `q2-05`), of 10,000 and 9,200 gold, that bring nothing.
+
+**Found on the way, beside #603:** a reward with a charge of the same sum stands as a charge when anything at all comes to a hero in the same answer (`TakenBack.ofThisPage`), here a letter worth nothing. The reward is lost. One answer of one test line, none in stories.

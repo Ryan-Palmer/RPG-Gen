@@ -2,6 +2,7 @@
 /// dotnet fsi spikes/old-tickets-585/heals.fsx > .run/heals.txt
 #load "../story-bugs/saved.fsx"
 
+open System
 open System.IO
 open RPGGen.Core
 open RPGGen.Engine
@@ -28,20 +29,20 @@ let sheet =
                        Error e.Message)
               with
               | Ok found ->
-                  for o in found do
+                  for outcome in found do
                       match
                           (try
-                              Some (MechanicsScenes.scene o.Scene).Page
+                              Some (MechanicsScenes.scene outcome.Scene).Page
                            with _ ->
                                None)
                       with
                       | None -> ()
                       | Some start ->
-                          let played = o.Pages |> List.filter (fun p -> p.Number > 0)
+                          let played = outcome.Pages |> List.filter (fun page -> page.Number > 0)
 
                           for i, page in List.indexed played do
                               yield
-                                  { From = sprintf "SHEET %s %s r%d" (Path.GetFileName folder) o.Id o.Repeat
+                                  { From = sprintf "SHEET %s %s r%d" (Path.GetFileName folder) outcome.Id outcome.Repeat
                                     Page = page
                                     Before = Evolve.ofPages (start :: List.take i played) }
               | Error _ -> () ]
@@ -49,86 +50,42 @@ let sheet =
 let stories =
     Saved.stories runs
     |> Seq.collect Saved.turns
-    |> Seq.map (fun t ->
-        { From = sprintf "%s %s p%d" t.Run t.Story t.Page.Number
-          Page = t.Page
-          Before = t.Before })
+    |> Seq.map (fun turn ->
+        { From = sprintf "%s %s p%d" turn.Run turn.Story turn.Page.Number
+          Page = turn.Page
+          Before = turn.Before })
     |> Seq.toList
 
 let stood (p: Page) =
     let r = p.Rejected |> List.map _.Op in p.Requested |> List.filter (fun op -> not (List.contains op r))
 
-let loose c =
+let loose case =
     try
-        stood c.Page |> List.choose (FirstAid.asked c.Before c.Page.Input (stood c.Page))
+        stood case.Page |> List.choose (FirstAid.asked case.Before case.Page.Input (stood case.Page))
     with _ ->
         []
 
-let all = sheet @ stories |> List.distinctBy (fun c -> c.Page.Input, c.Page.Beat, c.Page.Number)
-let asked c = c.Page.Timings.ContainsKey "healasked"
+let all =
+    sheet @ stories |> List.distinctBy (fun case -> case.Page.Input, case.Page.Beat, case.Page.Number)
 
-printfn
-    "pages %d; asked %d, dropped %d"
-    all.Length
-    (all |> List.filter asked |> List.length)
-    (all
-     |> List.filter (fun c -> c.Page.Timings.ContainsKey "healdropped" && c.Page.Timings["healdropped"] > 0.0)
-     |> List.length)
-
-let medicine c =
-    c.Page.Rolls
+let medicine case =
+    case.Page.Rolls
     |> List.exists (function
         | Checked(_, SkillCheck Medicine, _, _, true) -> true
         | _ -> false)
 
-let standing = all |> List.filter (loose >> List.isEmpty >> not)
+let recent = stories |> List.filter (fun case -> String.CompareOrdinal(case.From, "20261220") >= 0)
+let standing = recent |> List.filter (loose >> List.isEmpty >> not)
+let unexplained = standing |> List.filter (medicine >> not)
 
-printfn
-    "loose heals standing: %d (since 30 Dec %d)"
-    standing.Length
-    (standing |> List.filter (fun c -> c.From.Replace("SHEET ", "") >= "20261230") |> List.length)
+let show name (cases: Case list) =
+    let lines = cases |> List.distinctBy _.Page.Input |> List.length
+    let fights = cases |> List.filter _.Before.Combat.IsSome |> List.length
+    printfn "%s: %d pages, %d lines, %d in a fight" name cases.Length lines fights
 
-for c in standing |> List.filter (fun c -> c.From.Replace("SHEET ", "") >= "20261228") do
-    printfn
-        "## %s asked %b dropped %b medicine %b\n   > %s\n   %s"
-        c.From
-        (asked c)
-        (c.Page.Timings.ContainsKey "healdropped")
-        (medicine c)
-        (cut 200 (sq c.Page.Input))
-        (loose c |> List.map (fun (h, r) -> h.Name + ": " + r) |> String.concat " | " |> cut 200)
+printfn "story pages since 20 Dec: %d" recent.Length
+show "heals with nothing behind them" standing
+show "of these with no won Medicine check" unexplained
 
-printfn "######## DROPPED"
-
-for c in all |> List.filter asked do
-    printfn "## %s dropped %A\n   > %s" c.From (c.Page.Timings.TryFind "healdropped") (cut 160 (sq c.Page.Input))
-
-printfn "######## ASKED>0"
-let v (c: Case) k = c.Page.Timings.TryFind k |> Option.defaultValue 0.0
-
-for c in all |> List.filter (fun c -> v c "healasked" > 0.0) do
-    printfn
-        "## %s asked %g dropped %g\n   > %s\n   loose standing %s"
-        c.From
-        (v c "healasked")
-        (v c "healdropped")
-        (cut 200 (sq c.Page.Input))
-        (loose c |> List.map snd |> String.concat " | ")
-
-let recent = stories |> List.filter (fun c -> c.From >= "20261220")
-
-printfn
-    "stories since 20 Dec: %d pages, runs %d; loose standing %d; without medicine %d"
-    recent.Length
-    (recent |> List.map (fun c -> c.From.Split(' ').[0]) |> List.distinct |> List.length)
-    (recent |> List.filter (loose >> List.isEmpty >> not) |> List.length)
-    (recent |> List.filter (fun c -> not (loose c).IsEmpty && not (medicine c)) |> List.length)
-
-printfn "######## STORY since 20 Dec, no medicine"
-
-for c in recent |> List.filter (fun c -> not (loose c).IsEmpty && not (medicine c)) do
-    printfn
-        "## %s\n   > %s\n   %s"
-        c.From
-        (cut 200 (sq c.Page.Input))
-        (loose c |> List.map (fun (h, r) -> h.Name + ": " + r) |> String.concat " | " |> cut 200)
+for case in unexplained do
+    printfn "## %s\n   > %s" case.From (cut 200 (sq case.Page.Input))

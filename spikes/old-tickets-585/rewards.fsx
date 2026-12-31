@@ -43,25 +43,25 @@ let ofSheet =
                        Error e.Message)
               with
               | Ok found ->
-                  for o in found do
+                  for outcome in found do
                       match
                           (try
-                              Some (MechanicsScenes.scene o.Scene).Page
+                              Some (MechanicsScenes.scene outcome.Scene).Page
                            with _ ->
                                None)
                       with
                       | None -> ()
                       | Some start ->
-                          let played = o.Pages |> List.filter (fun p -> p.Number > 0)
+                          let played = outcome.Pages |> List.filter (fun page -> page.Number > 0)
 
                           for i, page in List.indexed played do
-                              let e = start :: List.take i played
+                              let earlier = start :: List.take i played
 
                               yield
-                                  { From = sprintf "SHEET %s %s r%d" (Path.GetFileName folder) o.Id o.Repeat
+                                  { From = sprintf "SHEET %s %s r%d" (Path.GetFileName folder) outcome.Id outcome.Repeat
                                     Page = page
-                                    Before = Evolve.ofPages e
-                                    Earlier = e }
+                                    Before = Evolve.ofPages earlier
+                                    Earlier = earlier }
               | Error _ -> ()
               // exploit fixtures
               for line in File.ReadLines path do
@@ -99,60 +99,72 @@ let ofSheet =
 let stories =
     Saved.stories runs
     |> Seq.collect Saved.turns
-    |> Seq.map (fun t ->
-        { From = sprintf "%s %s p%d" t.Run t.Story t.Page.Number
-          Page = t.Page
-          Before = t.Before
-          Earlier = t.Earlier })
+    |> Seq.map (fun turn ->
+        { From = sprintf "%s %s p%d" turn.Run turn.Story turn.Page.Number
+          Page = turn.Page
+          Before = turn.Before
+          Earlier = turn.Earlier })
     |> Seq.toList
 
-let all = ofSheet @ stories |> List.distinctBy (fun c -> c.Page.Input, c.Page.Beat, c.Page.Number)
-let isHero (w: World) who = List.contains who w.Party
+let all =
+    ofSheet @ stories |> List.distinctBy (fun case -> case.Page.Input, case.Page.Beat, case.Page.Number)
 
-let brings (w: World) (ops: Op list) =
+let isHero (world: World) who = List.contains who world.Party
+
+let brings (world: World) (ops: Op list) =
     ops
     |> List.sumBy (function
-        | ChangeGold(who, g) when g > 0 && isHero w who -> int64 g
-        | PayPromise(_, _, g, _) -> int64 g
+        | ChangeGold(who, gold) when gold > 0 && isHero world who -> int64 gold
+        | PayPromise(_, _, gold, _) -> int64 gold
         | _ -> 0L)
 
-let openQuests (w: World) = w.Quests.Values |> Seq.filter (fun q -> q.Status = Active) |> Seq.toList
+let openQuests (world: World) = world.Quests.Values |> Seq.filter (fun quest -> quest.Status = Active) |> Seq.toList
 
-let replay c ops =
+let replay case ops =
     let raw: Resolution =
-        { Beat = c.Page.Beat
+        { Beat = case.Page.Beat
           Time = Moments 6
           Ops = ops
           Reply = None
           Illustration = { Shot = ""; Mood = "" }
           Summary = "" }
 
-    let calm = c.Before.Combat.IsNone
+    let calm = case.Before.Combat.IsNone
 
-    let a, kept, moved, _ =
-        (TermsStep.settle engine c.Earlier c.Before calm [] c.Page.Input raw CancellationToken.None).Result
+    let answer, kept, moved, _ =
+        (TermsStep.settle engine case.Earlier case.Before calm [] case.Page.Input raw CancellationToken.None).Result
 
     let settled, _, _, _ =
-        (Settle.settle engine c.Before c.Earlier None false c.Page.Actions c.Page.Input a CancellationToken.None).Result
+        (Settle.settle
+            engine
+            case.Before
+            case.Earlier
+            None
+            false
+            case.Page.Actions
+            case.Page.Input
+            answer
+            CancellationToken.None)
+            .Result
 
     let mechanics: Mechanics.Outcome =
-        { World = c.Before
-          Rolls = c.Page.Rolls
+        { World = case.Before
+          Rolls = case.Page.Rolls
           Events = []
           Attacked = Set.empty
           Rested = false
-          Played = c.Page.Actions |> List.map (fun x -> x, c.Page.Rolls) }
+          Played = case.Page.Actions |> List.map (fun action -> action, case.Page.Rolls) }
 
-    let ctx: Decide.Context =
+    let context: Decide.Context =
         { Decide.unchecked (Rng.seeded 7UL) with
             Denials =
                 Some
-                    { Denials.ofPage c.Before mechanics.Played with
-                        Said = c.Page.Input
-                        Held = JobVisit.held c.Before c.Earlier
-                        Jobs = JobPayment.terms c.Earlier } }
+                    { Denials.ofPage case.Before mechanics.Played with
+                        Said = case.Page.Input
+                        Held = JobVisit.held case.Before case.Earlier
+                        Jobs = JobPayment.terms case.Earlier } }
 
-    Resolve.attempt ctx c.Before mechanics c.Earlier c.Page.Actions c.Page.Input settled
+    Resolve.attempt context case.Before mechanics case.Earlier case.Page.Actions case.Page.Input settled
 
 /// The coin that the first answer brings the heroes while a quest is open, and what today's build leaves of it: None on every other page.
 let judge case =
