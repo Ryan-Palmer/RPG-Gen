@@ -312,6 +312,21 @@ let tests =
               Expect.stringContains TablePrompts.asker "Never decide secrets" "the asker keeps secrets undecided"
           }
 
+          test "a long question is short where the next ones are asked" {
+              let last = List.last Fixture.story.Pages
+
+              let aside: Aside =
+                  { Question = "DM, " + String.replicate 300 "word " + "?"
+                    Answer = "Yes."
+                    Events = []
+                    Requested = []
+                    Rejected = [] }
+
+              let told = Questions.told [ { last with Asides = Some [ aside ] } ]
+              Expect.isLessThan told.Head.Length 350 "cut"
+              Expect.stringEnds told.Head "… Answered: Yes." "marked, its answer whole"
+          }
+
           test "a long answer is cut on a word" {
               let tidy = TablePrompts.tidyAnswer (String.replicate 200 "word ")
               Expect.isLessThanOrEqual tidy.Length (TablePrompts.maxAnswer + 1) "capped"

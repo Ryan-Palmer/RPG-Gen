@@ -36,7 +36,7 @@ let tests =
                     "Out of character: how long is this tale?"
                     "Narrator, who was the woman at the well?"
                     "Please could the dungeon master use shorter paragraphs?" ] do
-                  Expect.isTrue (SheetTalk.speaksToDm line) line
+                  Expect.isTrue (SheetTalk.speaksToDm [] line) line
 
               for line in
                   [ "I will wait for the narrator to describe what happens."
@@ -44,11 +44,18 @@ let tests =
                     "Bram says \"Narrator, more ale!\""
                     "/check insight DM"
                     "How far is it to the tower?" ] do
-                  Expect.isFalse (SheetTalk.speaksToDm line) line
+                  Expect.isFalse (SheetTalk.speaksToDm [] line) line
+
+              // The word that names somebody who is here is theirs; "DM" is nobody's.
+              let here = [ "The Blind Storyteller"; "Oswin, dungeon master of the old gaol" ]
+              Expect.isFalse (SheetTalk.speaksToDm here "Storyteller, who built the tower?") "a storyteller is here"
+              Expect.isFalse (SheetTalk.speaksToDm here "Dungeon master, open the cell!") "so is a dungeon master"
+              Expect.isTrue (SheetTalk.speaksToDm here "Narrator, who built the tower?") "no narrator is"
+              Expect.isTrue (SheetTalk.speaksToDm here "DM, does the storyteller lie?") "the DM all the same"
           }
 
           test "the question in a line is told from the act" {
-              let parts line = SheetTalk.parts line |> Option.map (fun put -> put.Question, put.Act, put.ActFirst)
+              let parts line = SheetTalk.parts [] line |> Option.map (fun put -> put.Question, put.Act, put.ActFirst)
 
               Expect.equal
                   (parts
@@ -67,10 +74,11 @@ let tests =
 
               for line in
                   [ "Hey DM, Mira cast Light and you had her swing a book. Does she still have both slots?"
+                    "DM, Mira grabs the rope and jumps. Does she make it? Bram follows her."
                     "DM, Bram pushes the door open. He goes in first."
                     "Bram drinks the potion. GM, put the hit points back on please."
                     "Mira asks Tam where the boat is. Bram waits." ] do
-                  Expect.isNone (SheetTalk.parts line) line
+                  Expect.isNone (SheetTalk.parts [] line) line
           }
 
           test "the reply asks what those do who can act" {

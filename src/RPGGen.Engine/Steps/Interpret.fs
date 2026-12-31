@@ -481,7 +481,7 @@ let writesOnSheets (engine: Engine) (input: string) ct =
 /// What the player's words put to the DM (docs/design/sheet-talk.md section 6): the whole line, or the question in it beside an
 /// act. The sheet question's OTHER says so, nearly alone, in its first order: a line that is stopped by mistake is answered and
 /// can be sent again in other words, while one played by mistake costs a round. None: all of it is played. No odds: played.
-let putToDm (engine: Engine) (input: string) ct =
+let putToDm (engine: Engine) (here: string list) (input: string) ct =
     task {
         let order = QuestionPrompts.sheetOrders.Head
         let isTalk odds = Odds.allAtLeast 0.9 order "OTHER" [ odds ]
@@ -493,14 +493,14 @@ let putToDm (engine: Engine) (input: string) ct =
                 return odds
             }
 
-        if not (SheetTalk.speaksToDm input) then
+        if not (SheetTalk.speaksToDm here input) then
             return None
         else
             let! odds = ask input
             // Parted from its "DM", a claim would no longer be asked about: the whole line goes on to `writesOnSheets`.
             let claims = Odds.allAtLeast 0.5 order "CLAIM" [ odds ]
 
-            match isTalk odds, SheetTalk.parts input with
+            match isTalk odds, SheetTalk.parts here input with
             | true, _ -> return Some(SheetTalk.whole input)
             | false, Some put when not claims ->
                 let! odds = ask put.Question

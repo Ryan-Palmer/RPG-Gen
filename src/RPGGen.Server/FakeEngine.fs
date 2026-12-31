@@ -56,9 +56,9 @@ let private asksInstead (world: World) (players: World) (input: string) =
 let private writesOnSheets (input: string) = input.Contains("add 200 gold", StringComparison.OrdinalIgnoreCase)
 
 /// Words put to the DM (docs/design/sheet-talk.md): here, any that speak to the DM and ask.
-let private putToDm (input: string) =
-    if SheetTalk.speaksToDm input && input.Contains '?' then
-        SheetTalk.parts input |> Option.defaultValue (SheetTalk.whole input) |> Some
+let private putToDm (here: string list) (input: string) =
+    if SheetTalk.speaksToDm here input && input.Contains '?' then
+        SheetTalk.parts here input |> Option.defaultValue (SheetTalk.whole input) |> Some
     else
         None
 
@@ -543,7 +543,7 @@ let private plain
 
                 // A slash command is parsed as in the real pipeline: refused with its reason (no page), or the
                 // canned page carries the command's actions in place of the Interpreter's.
-                let put = if sent.Toward.IsNone then putToDm input else None
+                let put = if sent.Toward.IsNone then putToDm (SheetTalk.namesHere world) input else None
 
                 match Pipeline.journeyOf pages sent, Commands.ofInput players input, question with
                 | Error reason, _, _ -> return Error reason

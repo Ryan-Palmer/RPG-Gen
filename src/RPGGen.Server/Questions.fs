@@ -41,7 +41,7 @@ let told (pages: Page list) =
     |> List.collect (fun page -> page.Asides |> Option.defaultValue [])
     |> fun asides -> asides |> List.skip (max 0 (asides.Length - TablePrompts.tableHistory))
     |> List.collect (fun aside ->
-        [ $"- Asked: {aside.Question.Trim()} Answered: {aside.Answer.Trim()}"
+        [ $"- Asked: {TablePrompts.tidyQuestion aside.Question} Answered: {aside.Answer.Trim()}"
           for event in aside.Events do
               match event with
               | FactSet(key, value) -> $"  Fact: {key} = {value}"
