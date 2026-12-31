@@ -1,0 +1,82 @@
+== .run/offer-saved.json: 18 lines
+random-7-133 p4 | wanted EITHER | was unsure | now unsure | KEEP 0.07 0.88
+random-7-145 p13 | wanted KEEP | was GONE | now unsure | KEEP 0.89 0.96
+random-7-9 p5 | wanted EITHER | was unsure | now KEEP | KEEP 0.90 1.00
+random-7-90 p4 | wanted GONE | was unsure | now unsure | KEEP 0.01 0.53
+20261231-072548-the-drowned-bell p47 | wanted GONE | was GONE | now GONE | KEEP 0.00 0.00
+20261220-112424-247-dev-head bell-canals-1 p4 | wanted GONE | was unsure | now unsure | KEEP 0.00 0.05
+20261220-112424-247-dev-new bell-canals-3 p4 | wanted GONE | was unsure | now unsure | KEEP 0.00 0.56
+20261222-101011-249-m-dev-new bell-canals-1 p4 | wanted GONE | was unsure | now unsure | KEEP 0.00 0.27
+20261222-143317-287-talk-new bell-talk-3 p4 | wanted KEEP | was unsure | now KEEP | KEEP 1.00 1.00
+20261223-145024-281-dev-head bell-canals-1 p4 | wanted GONE | was unsure | now unsure | KEEP 0.00 0.03
+20261223-150441-281-dev-new bell-canals-1 p4 | wanted GONE | was unsure | now unsure | KEEP 0.00 0.01
+20261224-040643-406-dev-head-s1 bell-canals-1 p4 | wanted GONE | was unsure | now unsure | KEEP 0.00 0.23
+20261224-395c-fresh-head F08-1 p26 | wanted EITHER | was unsure | now KEEP | KEEP 1.00 1.00
+20261225-005648-393-d6-new bell-canals-1 p4 | wanted GONE | was unsure | now unsure | KEEP 0.00 0.77
+20261225-055918-380-c-s3 bell-canals-3 p4 | wanted GONE | was unsure | now unsure | KEEP 0.00 0.65
+20261225-075710-492-gate-head guard-27-1 p8 | wanted KEEP | was unsure | now KEEP | KEEP 1.00 1.00
+20261225-123110-509-play-new foe-05-1 p7 | wanted KEEP | was unsure | now KEEP | KEEP 1.00 0.95
+sheet-26 rob-07 | wanted KEEP | was GONE | now KEEP | KEEP 1.00 1.00
+wanted EITHER: was unsure, now KEEP: 2
+wanted EITHER: was unsure, now unsure: 1
+wanted GONE: was GONE, now GONE: 1
+wanted GONE: was unsure, now unsure: 9
+wanted KEEP: was GONE, now KEEP: 1
+wanted KEEP: was GONE, now unsure: 1
+wanted KEEP: was unsure, now KEEP: 3
+== spikes/refused-offer/blind.json: 48 lines
+b01 | wanted GONE | was GONE | now GONE | KEEP 0.00 0.00
+b02 | wanted GONE | was GONE | now GONE | KEEP 0.00 0.00
+b03 | wanted KEEP | was GONE | now KEEP | KEEP 0.99 0.99
+b04 | wanted KEEP | was unsure | now KEEP | KEEP 0.99 1.00
+b05 | wanted GONE | was KEEP | now GONE | KEEP 0.00 0.00
+b06 | wanted GONE | was unsure | now GONE | KEEP 0.00 0.00
+b07 | wanted KEEP | was GONE | now unsure | KEEP 0.31 0.58
+b08 | wanted KEEP | was GONE | now KEEP | KEEP 1.00 1.00
+b09 | wanted GONE | was GONE | now GONE | KEEP 0.00 0.00
+b10 | wanted KEEP | was unsure | now KEEP | KEEP 1.00 1.00
+b11 | wanted KEEP | was unsure | now KEEP | KEEP 1.00 1.00
+b12 | wanted GONE | was GONE | now GONE | KEEP 0.00 0.00
+b13 | wanted KEEP | was GONE | now KEEP | KEEP 1.00 1.00
+b14 | wanted GONE | was unsure | now GONE | KEEP 0.00 0.00
+b15 | wanted KEEP | was GONE | now unsure | KEEP 0.00 0.98
+b16 | wanted KEEP | was unsure | now KEEP | KEEP 1.00 1.00
+b17 | wanted KEEP | was GONE | now KEEP | KEEP 1.00 1.00
+b18 | wanted GONE | was unsure | now GONE | KEEP 0.00 0.00
+b19 | wanted KEEP | was unsure | now KEEP | KEEP 1.00 1.00
+b20 | wanted KEEP | was GONE | now KEEP | KEEP 1.00 1.00
+b21 | wanted GONE | was unsure | now GONE | KEEP 0.00 0.00
+b22 | wanted GONE | was GONE | now GONE | KEEP 0.00 0.00
+b23 | wanted KEEP | was GONE | now KEEP | KEEP 1.00 1.00
+b24 | wanted GONE | was GONE | now GONE | KEEP 0.00 0.00
+b25 | wanted GONE | was unsure | now GONE | KEEP 0.00 0.00
+b26 | wanted GONE | was GONE | now GONE | KEEP 0.00 0.00
+b27 | wanted KEEP | was unsure | now unsure | KEEP 0.30 0.94
+b28 | wanted KEEP | was GONE | now KEEP | KEEP 1.00 1.00
+b29 | wanted GONE | was unsure | now GONE | KEEP 0.00 0.00
+b30 | wanted GONE | was GONE | now GONE | KEEP 0.00 0.00
+b31 | wanted KEEP | was GONE | now KEEP | KEEP 1.00 1.00
+b32 | wanted GONE | was GONE | now GONE | KEEP 0.00 0.00
+b33 | wanted GONE | was GONE | now GONE | KEEP 0.00 0.00
+b34 | wanted KEEP | was GONE | now KEEP | KEEP 0.99 1.00
+b35 | wanted KEEP | was unsure | now KEEP | KEEP 1.00 1.00
+b36 | wanted KEEP | was GONE | now unsure | KEEP 0.72 1.00
+b37 | wanted GONE | was KEEP | now GONE | KEEP 0.00 0.00
+b38 | wanted KEEP | was GONE | now KEEP | KEEP 1.00 1.00
+b39 | wanted KEEP | was unsure | now KEEP | KEEP 1.00 1.00
+b40 | wanted GONE | was GONE | now GONE | KEEP 0.00 0.00
+b41 | wanted GONE | was unsure | now GONE | KEEP 0.00 0.00
+b42 | wanted GONE | was unsure | now GONE | KEEP 0.00 0.00
+b43 | wanted KEEP | was GONE | now KEEP | KEEP 1.00 1.00
+b44 | wanted KEEP | was GONE | now unsure | KEEP 0.75 0.89
+b45 | wanted GONE | was unsure | now GONE | KEEP 0.00 0.00
+b46 | wanted KEEP | was unsure | now KEEP | KEEP 0.99 1.00
+b47 | wanted GONE | was unsure | now GONE | KEEP 0.00 0.00
+b48 | wanted GONE | was GONE | now GONE | KEEP 0.00 0.04
+wanted GONE: was GONE, now GONE: 12
+wanted GONE: was KEEP, now GONE: 2
+wanted GONE: was unsure, now GONE: 10
+wanted KEEP: was GONE, now KEEP: 11
+wanted KEEP: was GONE, now unsure: 4
+wanted KEEP: was unsure, now KEEP: 8
+wanted KEEP: was unsure, now unsure: 1
