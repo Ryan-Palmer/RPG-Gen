@@ -573,6 +573,12 @@ let private fightTests =
                           Holder = InLocation here }
 
               Expect.isNone (verdict (fought [])) "Oriel is at large"
+
+              // The page after it does not end the book either.
+              let fallen' = fought [] @ [ page 7 [ LifeChanged(tam, Dead) ] ]
+              Expect.isEmpty (Deeds.without (Evolve.ofPages fallen') 8) "nor for want of anything left"
+              Expect.isSome (Deeds.facing (Evolve.ofPages fallen')) "it still stands before them"
+
               Expect.isNone (verdict (foughtIn withThing (made :: fallen))) "the relic is as it was"
 
               Expect.isSome

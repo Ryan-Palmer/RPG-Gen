@@ -357,3 +357,13 @@ fog that takes souls after a book about a mist (met, at most 1 in 6).
 **A second limit that stays.** In a round of a fight no deed is asked about, as a fight used to decide the moment. Now a fight with a helper decides nothing, so what a hero does to the thing at
 stake during it is lost: once in these plays such a try came off (singers, second play) and the page after it knew nothing of it. The heroes can do it again when the fight is over. To mend: ask
 on a round too when the fight cannot settle the moment, and let the act end on the first page after the fight. Not built.
+
+**Checks after the advisor's review.**
+
+- **The animal, ten times more** (the same line in ten forks, build of 0a2915fdb): 0 of 10 counted, 0.84 to 0.93 in the first order, which is below the bar, so the other was not asked. With the 0.94 above, 11 plays
+  without one at 0.95. The margin is thin, and one kind of act was measured.
+- **The rule by names**, computed from the typed lines alone and after both halves were seen: a line counts only when it has a word of the story's question, of what the event needs or of the danger's
+  owner. It would hold back every close call (the animal, the soothed creature, the calmed owner, the spike). It would also lose three deeds that settle it, as players name the thing by its look: with
+  the two refused, 5 of 10 in the first half, so 8b fails by far. Not taken.
+- **A helper's fall could still close the book by another way:** `Deeds.without` ended the last act once everybody and everything that the event needs was gone, with the owner of the danger at large. A test showed it.
+  Now the last act waits while that owner is at large. After this change only tests were run, no story.

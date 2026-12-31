@@ -73,6 +73,13 @@ let private neededPeople (world: World) (arc: Arc) (moment: OpenMoment) : Charac
     |> Option.defaultValue []
     |> List.filter (fun id -> not (List.contains id world.Party))
 
+/// The owner of an act's danger, while they are alive and no deed has dealt with them.
+let private ownerAtLarge (world: World) (arc: Arc) (act: Act) : Character option =
+    act.Front.Owner
+    |> Option.bind (StoryArc.characterOf arc)
+    |> Option.bind (fun id -> World.tryCharacter id world)
+    |> Option.filter (fun owner -> owner.Life <> Dead && not ((StoryArc.dealtWith world).Contains owner.Id))
+
 /// A thing that the moment is about is still there to act on.
 let private thingWaits (world: World) (arc: Arc) (moment: OpenMoment) : bool =
     StoryArc.tryBeat moment.Beat arc
@@ -282,11 +289,7 @@ let private asTry (world: World) (fight: Ended) : (int * bool * Faced) option =
         // While the owner of the last act's danger is at large, whoever only serves them does not end a book by falling.
         let atLarge =
             if facing.IsLast then
-                Option.map2 (fun arc key -> StoryArc.characterOf arc key) fight.Start.Arc facing.Act.Front.Owner
-                |> Option.flatten
-                |> Option.bind (fun id -> World.tryCharacter id fight.Start)
-                |> Option.filter (fun owner ->
-                    owner.Life <> Dead && not ((StoryArc.dealtWith fight.Start).Contains owner.Id))
+                fight.Start.Arc |> Option.bind (fun arc -> ownerAtLarge fight.Start arc facing.Act)
             else
                 None
 
@@ -368,11 +371,14 @@ let unread (pages: Page list) : Event list =
     | _ -> []
 
 /// The act's end after a page with no deed that ended it (`world`: after the page): the heroes have left an earlier act's moment, or nothing
-/// that it needed is left to act on. The last act's waits for them, wherever they go.
+/// that it needed is left to act on. The last act's waits for them, wherever they go, and while the owner of its danger is at large.
 let without (world: World) (page: int) : Event list =
     match world.Arc, world.Moment with
     | Some arc, Some moment when arc.Closed.IsNone && world.Combat.IsNone ->
         let isLast = arc.Acts |> List.forall (fun act -> act.Number <= moment.Act)
+
+        let ownerIsLeft =
+            isLast && StoryArc.tryAct moment.Act arc |> Option.bind (ownerAtLarge world arc) |> Option.isSome
 
         let needed =
             StoryArc.tryBeat moment.Beat arc
@@ -386,7 +392,12 @@ let without (world: World) (page: int) : Event list =
 
         let ends how = MomentFaced(moment.Act, page, how) :: StoryArc.ended arc page moment.Act
 
-        if page > moment.Page && not needed.IsEmpty && needed |> List.forall (StoryArc.gone world) then
+        if
+            page > moment.Page
+            && not needed.IsEmpty
+            && not ownerIsLeft
+            && needed |> List.forall (StoryArc.gone world)
+        then
             ends Faced.NothingLeft
         elif not isLast && not (StoryArc.isAtMoment world moment) then
             ends Faced.Left
