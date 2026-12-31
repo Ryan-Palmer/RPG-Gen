@@ -117,6 +117,22 @@ let bystanders (world: World) : Character list =
     |> List.filter (fun person -> person.Life <> Dead && not (isParty world person.Id || person.Tags.Contains "hidden"))
     |> List.truncate mostBystanders
 
+/// Somebody whom the players have not met may be the one the page shows, here or as an enemy in the next place: the question
+/// cannot name them, and a new creature could be them a second time. `seen`: the world as the players see it.
+let hidesSomebody (world: World) (seen: World) : bool =
+    let nextDoor =
+        world.Locations.TryFind world.PartyLocation
+        |> Option.map (_.Exits >> List.map _.To)
+        |> Option.defaultValue []
+
+    seen.Characters.Values
+    |> Seq.exists (fun person ->
+        person.Tags.Contains "hidden"
+        && person.Life = Alive
+        && not (isParty world person.Id)
+        && (person.Location = world.PartyLocation
+            || person.Attitude = Hostile && List.contains person.Location nextDoor))
+
 /// The question's answers.
 let options (known: Character list) (bystanders: Character list) =
     (known |> List.map (_.Id >> Known))
@@ -201,18 +217,26 @@ let nameFrom (world: World) (page: string) (input: string) (copied: string) : st
         |> String.concat " "
         |> Some
 
-/// The page's own sentences about it: the first two that hold a telling word of its name; else the name.
+/// The page's own sentences about it: the two that hold the most telling words of its name, as the page orders them, and of
+/// equals first one with the name's last word; else the name.
 let lookFrom (page: string) (name: string) : string =
     let telling = wordsOf name |> List.filter (littleWords.Contains >> not)
+
+    let weight sentence =
+        let words = wordsOf sentence |> Set.ofList
+        telling |> List.filter words.Contains |> List.length, telling |> List.tryLast |> Option.exists words.Contains
 
     match
         Regex.Split(page.Trim(), @"(?<=[.!?])\s+")
         |> List.ofArray
-        |> List.filter (fun sentence -> wordsOf sentence |> List.exists (fun word -> List.contains word telling))
+        |> List.indexed
+        |> List.filter (snd >> weight >> fst >> (<) 0)
+        |> List.sortByDescending (snd >> weight)
         |> List.truncate 2
+        |> List.sortBy fst
     with
     | [] -> name
-    | sentences -> String.concat " " sentences
+    | sentences -> sentences |> List.map snd |> String.concat " "
 
 /// The new creature as an op, so that it is made as the storyteller's own are. A person is a bandit and anything else a wolf
 /// until the creature question finds a better stat block.

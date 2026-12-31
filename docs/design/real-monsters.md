@@ -126,4 +126,6 @@ The question and its wording stay as they were asked. A foe near by is still an 
 The saved answers of the blind run, played again through this rule with no model (`spikes/whom-blow/replay.fsx`): nobody becomes a foe on the 40 harm lines, no double on 20, nobody fetched on 20, 14 of 15 made.
 **This was chosen after the blind run was read.** The rule only takes an effect away, so the numbers for the new creature are blind ones, but there is no fresh set behind the choice.
 A name is sometimes odd ("Four Brown Hands"), a pack is one creature, and many are a wolf or a bandit by their stat block.
+The question is also not asked while somebody whom the players have not met is here, or is an enemy next door: it could not name them.
+A blow at the wolf that lives, beside the body of one with that name, is still refused as a blow at the body.
 A foe who is truly next door and is told as here in other words is still refused.

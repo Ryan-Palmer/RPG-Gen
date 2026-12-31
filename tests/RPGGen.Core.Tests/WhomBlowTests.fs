@@ -191,6 +191,27 @@ let tests =
                   (lookFrom told "Bloated Thing")
                   "A bloated thing with a lamp for an eye stood up out of the water. The bloated thing came at them, and the boat went over."
                   "the page's own sentences"
+
+              Expect.equal
+                  (lookFrom
+                      "The light was grey. The grey river ran high. A brute with cracked hide came in. The grey brute roared."
+                      "Grey Brute")
+                  "A brute with cracked hide came in. The grey brute roared."
+                  "not the first sentences with some word of it"
+          }
+
+          test "nobody is asked about while somebody unmet may be the one" {
+              let unmet id current =
+                  current
+                  |> update id (fun one ->
+                      { one with
+                          Tags = one.Tags.Add "hidden" })
+
+              Expect.isFalse (hidesSomebody scene scene) "all are met"
+              Expect.isTrue (hidesSomebody scene (unmet tam scene)) "here"
+              Expect.isTrue (hidesSomebody scene (unmet hunter scene)) "an enemy next door"
+              let friend = scene |> update hunter (fun one -> { one with Attitude = Friendly })
+              Expect.isFalse (hidesSomebody friend (unmet hunter friend)) "next door and no enemy"
           }
 
           test "a new one is made by the rules and is struck; the budget holds" {

@@ -61,7 +61,17 @@ let private newOne (engine: Engine) tier (world: World) page input whom blows ct
 
 /// The blows that a rule had refused, with what the player's words strike with: the attack question's own answer went with the
 /// refusal, and so did a smite's spell. `world`: with the foe in it. Another target than the foe is not heard.
-let private rearmed (engine: Engine) (world: World) (input: string) (blows: Set<int>) (struck: PlannedAction list) ct =
+/// The smite is kept only when it changes no act but a refused one, and the foe is still struck.
+let private rearmed
+    engine
+    (isStruck: PlannedAction list -> bool)
+    (world: World)
+    (input: string)
+    (before: PlannedAction list)
+    blows
+    (struck: PlannedAction list)
+    ct
+    =
     task {
         let! answers =
             struck
@@ -70,7 +80,7 @@ let private rearmed (engine: Engine) (world: World) (input: string) (blows: Set<
             |> TaskSeq.mapAsync (fun (index, action) ->
                 task {
                     match action.Kind with
-                    | Attack(foe, _) when blows.Contains index ->
+                    | Attack(foe, _) when Set.contains index blows ->
                         let! asked, calls = SideQuestions.askAttack engine world input action ct
 
                         return
@@ -84,7 +94,21 @@ let private rearmed (engine: Engine) (world: World) (input: string) (blows: Set<
                 })
             |> TaskSeq.toListAsync
 
-        return CastChoice.smites world input (List.map fst answers), List.collect snd answers
+        let armed = List.map fst answers
+        let smitten = CastChoice.smites world input armed
+
+        let isOnlyRefused =
+            smitten.Length = before.Length
+            && List.zip3 before armed smitten
+               |> List.forall (fun (was, plain, now) -> was.Kind.IsImpossible || plain = now)
+
+        return
+            [ if isOnlyRefused then
+                  smitten
+              armed ]
+            |> List.tryFind isStruck
+            |> Option.defaultValue struck,
+            List.collect snd answers
     }
 
 /// The page's acts, with each blow that found nobody at a foe whom only the page has, made now. A foe near by whom the answer
@@ -107,6 +131,7 @@ let settle
         match WhomBlow.missed world answer actions, List.tryLast pages with
         | [], _
         | _, None -> return unasked actions
+        | _ when WhomBlow.hidesSomebody world seen -> return unasked actions
         | missed, Some page ->
             let known = WhomBlow.known pages seen
             let blows = List.map snd missed
@@ -156,7 +181,14 @@ let settle
                         Said = said }
             | Some(events, struck) ->
                 let! struck, weaponCalls =
-                    rearmed engine (Evolve.fold world events) input (missed |> List.map fst |> Set.ofList) struck ct
+                    let after = Evolve.fold world events
+
+                    /// The foe who has just been made is still struck.
+                    let isStruck acts =
+                        Combat.partyAttacks storySeed pages.Length after acts
+                        |> List.exists (fun (id, _) -> not (world.Characters.ContainsKey id))
+
+                    rearmed engine isStruck after input actions (missed |> List.map fst |> Set.ofList) struck ct
 
                 return
                     { Events = events
