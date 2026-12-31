@@ -12,12 +12,16 @@ dead body.
 - **A campaign file's lost big event.** Only the reviser (a model) could give it to somebody else, and it was asked after
   each turn page until it did. Until then the act could not end. Mended: after three turn pages code does it
   (`NewTurn.takenOver`). The event happens at its own place without what is gone, in the file's own words, which may
-  still name them.
+  still name them: the next page is told those words, so it may show somebody who is dead. The reviser can reword a lost event; code cannot, and the words
+  cannot be changed once the event is no longer lost.
 - **A needed thing in somebody's hands** holds its event until the party gets it back. It is not lost: they can buy it
   back, ask, take it or loot it. Nothing tells them to, and whether a person parts with it is the model's answer.
   Not mended. Stopping the sale would be a hint that the thing matters.
-- Stories with no campaign file: no dead end among 2,944 saved plans, with the party getting what others hold.
-  An event lost in an act not yet begun waits for that act (`NewTurn` runs when it is in play).
+- **An event that waits for a person** (a campaign file may say so) holds in the same way while they are alive and
+  elsewhere, or an enemy: nothing counts them as lost. No file of ours or the player's has one. Not mended.
+- Saved plans since 23 December: no dead end among 2,947 with an act in play, with the party getting what others hold.
+  About 3 in 100 page lines no longer read and were skipped. An event lost in an act not yet begun waits for that act
+  (`NewTurn` runs when it is in play).
 
 ## Not walked
 

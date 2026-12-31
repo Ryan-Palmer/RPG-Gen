@@ -191,7 +191,16 @@ let nextEvents (world: World) : World list =
 
             [ for beat in coming do
                   match StoryArc.placeNeed arc.Cast beat with
-                  | Some place when place.Bound.IsNone -> beat.Key, after world beat
+                  | Some place when
+                      place.Bound.IsNone
+                      // What it waits for must be somewhere the party can have it.
+                      && beat.Waits
+                         |> Option.defaultValue []
+                         |> List.choose (fun key -> StoryArc.tryCast key arc)
+                         |> List.forall (fun entry ->
+                             places |> List.exists (fun at -> StoryArc.present (stand at world) entry))
+                      ->
+                      beat.Key, after world beat
                   | Some _ -> ()
                   | None ->
                       match places |> List.map (fun place -> stand place world) |> List.tryFind (allHere beat) with
@@ -357,7 +366,8 @@ let tests =
                   Expect.isEmpty (told (walk Party.GetsIt "ours" world)) "no act is left that cannot end"
           }
 
-          // What the party does not get for themselves can hold an act: nothing but a thing in somebody's hands.
+          // What the party does not get for themselves can hold an act: in our files, nothing but a thing in somebody's hands.
+          // (A file may also make an event wait for a person, which this walk does not bring: it would fail here.)
           test "only a thing that somebody else holds waits for the party to get it" {
               for world in campaigns () do
                   for one in walk Party.PicksUp "ours" world do
