@@ -69,14 +69,22 @@ let saysCast (world: World) (input: string) (spell: Spells.SpellData) (actor: Ch
 let private isDenied (spell: Spells.SpellData) (reason: string) = (Spellcasting.namedSpells reason).Contains spell.Key
 
 /// The act is a roll whose own words are the cast ("casting sleep"): Arcana, Religion or a saving throw of the hero's own for any spell,
-/// Medicine for one that heals, and any check for one that harms, when the player's words say outright that they cast it.
+/// Medicine for one that heals, and any check but one of the body for one that harms, when the player's words say outright that they cast it.
+/// A spell whose name is a plain word must be cast in them: "studies the light" is no spell.
 let isRolledCast (world: World) (input: string) (spell: Spells.SpellData) (action: PlannedAction) =
+    let isIn (words: string) =
+        (Spellcasting.namedSpells words).Contains spell.Key
+        && (not (Spellcasting.plainWordSpells.Contains spell.Key) || Spellcasting.namesACast words)
+
     match action.Kind with
-    | Check(reason, check, _, _, _) when (Spellcasting.namedSpells $"{action.Intent}. {reason}").Contains spell.Key ->
+    | Check(reason, check, _, _, _) when isIn action.Intent || isIn reason ->
         match check with
         | SkillCheck(Arcana | Religion)
         | SavingThrow _ -> true
         | SkillCheck Medicine when spell.Effect.IsHealing -> true
+        // A leap or a climb beside the cast is a deed of its own.
+        | SkillCheck(Athletics | Acrobatics | SleightOfHand | Stealth)
+        | AbilityCheck(Strength | Dexterity | Constitution) -> false
         | _ -> Spells.harms spell && saysCast world input spell action.Actor
     | _ -> false
 
@@ -155,13 +163,13 @@ let private givesOnlyCondition (spell: Spells.SpellData) =
     | Spells.ForcedSave { Damage = None } -> true
     | _ -> false
 
-/// The act refused, with the slot kept: the spell is for people, and none of those it is meant for is here.
+/// The act refused, with the slot kept: those the spell is meant for are not here.
 let onNobody (spell: Spells.SpellData) (action: PlannedAction) =
     { action with
         Kind = Impossible $"there is nobody here yet to cast {spell.Name} on" }
 
 /// The act as a `Cast` of the spell on these people. Of several in an area, a spell that harms is on those it can be meant for: the others are
-/// somebody the model counted in. A spell that only gives a condition, on nobody, is refused (`onNobody`). The act stays as it was for:
+/// somebody the model counted in. The act stays as it was for:
 /// - healing aimed at nobody here, which the rules would refuse;
 /// - harm to someone not hostile whom neither the player's words nor the act name, or to anyone the named-target check
 ///   refuses ("fire bolt at the wolf", with no wolf here; `story` is the slice that check reads);
@@ -206,9 +214,7 @@ let settle
     let isDoubtful =
         (spell.Effect.IsHealing && people.IsEmpty) || losesAttack || people |> List.exists isDoubted
 
-    if isDoubtful then action
-    elif givesOnlyCondition spell && people.IsEmpty then onNobody spell action
-    else castOn world spell people action
+    if isDoubtful then action else castOn world spell people action
 
 /// The act as a `Cast` on somebody at another place, which the rules refuse for that reason, with the slot kept (#624). None unless one
 /// such person is named by both the player's words and the act; for an attack, which stays a blow at whoever is here; and for a spell

@@ -504,7 +504,7 @@ let thrownGear =
           test "a spell on the sheet needs no thing in hand; one that lands with a blow needs its weapon" {
               let mira =
                   { world.Characters[CharacterId "mira"] with
-                      Spells = Some(Set [ "burning-hands"; "true-strike" ]) }
+                      Spells = Some(Set [ "burning-hands"; "true-strike"; "light" ]) }
 
               let cast spell =
                   Objects.checkAction
@@ -518,6 +518,7 @@ let thrownGear =
 
               Expect.isNone (cast "burning-hands") "the crossbow is the bandit's"
               Expect.isSome (cast "true-strike") "a blow with a weapon"
+              Expect.isSome (cast "light") "a light on a thing she has not got"
               Expect.isSome (cast "fireball") "not on the sheet"
           }
 

@@ -1180,8 +1180,8 @@ type private CastAim =
 
 /// The cast question (#333, docs/design/plain-casts.md) for one spell: whether the act is the member casting it now, and
 /// on whom, asked again in the other order when the first says it is. `OnThese` when both say so, and name the same ones
-/// (none for a thing or a place; for a spell that harms, those both name, or those one names when the other names none and the player's
-/// words say the cast outright), `OnAway` when both say that it is cast and one that it is on somebody who is not here; None otherwise.
+/// (none for a thing or a place; for a spell that harms, those both name, or those one names when the other names none, the act is a
+/// blow or the spell takes an area, and the player's words say the cast outright), `OnAway` when both say that it is cast and one that it is on somebody who is not here; None otherwise.
 let private askCast (engine: Engine) (world: World) (input: string) (action: PlannedAction) spell ct =
     task {
         use span = Telemetry.span "caster"
@@ -1236,7 +1236,11 @@ let private askCast (engine: Engine) (world: World) (input: string) (action: Pla
             // "At the brigands": the orders may count differently who they are.
             | [ Some(OnThese first); Some(OnThese second) ] when Spells.harms spell ->
                 match first |> List.filter (fun one -> List.contains one second) with
-                | [] when (first.IsEmpty || second.IsEmpty) && CastChoice.saysCast world input spell action.Actor ->
+                | [] when
+                    (first.IsEmpty || second.IsEmpty)
+                    && (action.Kind.IsAttack || spell.Targets = Spells.Area)
+                    && CastChoice.saysCast world input spell action.Actor
+                    ->
                     Some(OnThese(first @ second))
                 | [] -> None
                 | both -> Some(OnThese both)
@@ -1244,7 +1248,7 @@ let private askCast (engine: Engine) (world: World) (input: string) (action: Pla
             | [ Some(OnAway _ as away); Some _ ]
             | [ Some _; Some(OnAway _ as away) ] -> Some away
             | [ Some OnUnseen; Some(OnThese _ as these) ]
-            | [ Some(OnThese _ as these); Some OnUnseen ] -> Some(if these = OnThese [] then OnUnseen else these)
+            | [ Some(OnThese _ as these); Some OnUnseen ] -> Some these
             | _ -> None
 
         span.Tag("rpggen.cast", $"{Id.character action.Actor} {spell.Key} %A{targets}")
@@ -1405,6 +1409,16 @@ let askCasts
                 | [ index, action, targets ], _ ->
                     let targets = targets |> List.map CharacterId
                     List.updateAt index (CastChoice.settle world story input spell targets action) current
+                | several, _ when not several.IsEmpty ->
+                    // Two say yes, and one of them is a roll that only names the spell ("sneaks past under her Sleep").
+                    match
+                        several
+                        |> List.filter (fun (_, action, _) -> not (CastChoice.isRolledCast world input spell action))
+                    with
+                    | [ index, action, targets ] ->
+                        let targets = targets |> List.map CharacterId
+                        List.updateAt index (CastChoice.settle world story input spell targets action) current
+                    | _ -> current
                 | [], (index, cast) :: _ -> List.updateAt index cast current
                 | _ -> current
 

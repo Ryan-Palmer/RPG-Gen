@@ -536,11 +536,12 @@ let checkAction (world: World) (actor: Character) (input: string) (action: Plann
 
     let objectWords = objectWords |> Option.filter (isOwnSpell >> not)
 
-    // A spell on the sheet needs no thing in hand: "burning hands over the bandit with the crossbow". One that lands with a blow does.
+    // A spell on the sheet that harms needs no thing in hand: "burning hands over the bandit with the crossbow". One that lands with a blow does.
     let needsNothing =
         match action.Kind with
         | Cast(SpellId(Spells.Carried _), _) -> false
-        | Cast(SpellId key, _) -> actor.Spells |> Option.exists (Set.contains key)
+        | Cast(SpellId key, _) ->
+            actor.Spells |> Option.exists (Set.contains key) && Spells.tryFind key |> Option.exists Spells.harms
         | _ -> false
 
     match objectWords, action.Kind, gearNamed input, thrownIn input with

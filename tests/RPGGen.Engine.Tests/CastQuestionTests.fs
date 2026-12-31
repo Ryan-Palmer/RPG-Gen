@@ -436,6 +436,15 @@ let tests =
 
               Expect.equal (kinds, counts) ([ climbs ], (0, 0, 0)) "a climb"
 
+              // A plain word is no spell unless the act casts it.
+              let studies = Check("a strange glow", SkillCheck Arcana, Medium, Normal, None)
+              let glowing = Evolve.fold party [ SpellsSet(ysolde, Set [ "light" ]) ]
+
+              let! (kinds: ActionKind list), counts, (_: string list) =
+                  askIn glowing "Ysolde studies the light." [ act "Ysolde studies the light" studies ] []
+
+              Expect.equal (kinds, counts) ([ studies ], (0, 0, 0)) "a light"
+
               // Read, planned or asked about: it stays as it was.
               let! (kinds: ActionKind list), _, (_: string list) =
                   askIn
@@ -447,18 +456,75 @@ let tests =
               Expect.equal kinds [ casting (SkillCheck Arcana) Medium ] "only named"
 
               // Nobody here to put to sleep: refused, with the slot kept, in place of a check that would do it for nothing.
+              let nobodyYet = Evolve.fold party [ LifeChanged(foe, Dead) ]
+
               for replies in
                   [ [ says "OnAbsent"; says "OnAbsent" ]
                     [ says "OnThing"; says "OnThing" ]
                     [ says "OnThing"; says "OnAbsent" ] ] do
+                  let cast = act "Ysolde casts sleep on the goblins" (casting (SavingThrow Wisdom) Medium)
+
                   let! (kinds: ActionKind list), _, (_: string list) =
                       askIn
-                          party
+                          nobodyYet
                           "When the goblins break in Ysolde casts Sleep on the thick of them."
-                          [ act "Ysolde casts sleep on the goblins" (casting (SavingThrow Wisdom) Medium) ]
+                          [ cast ]
                           replies
 
-                  Expect.equal kinds [ Impossible "there is nobody here yet to cast Sleep on" ] $"%A{replies}"
+                  let outcome = Mechanics.run (Rng.fixedRolls []) nobodyYet [ { cast with Kind = kinds.Head } ]
+
+                  Expect.isTrue
+                      (outcome.Rolls.Length = 1 && outcome.Rolls |> List.forall _.IsRefused)
+                      $"refused: %A{replies}"
+
+                  Expect.equal
+                      outcome.World.Characters[ysolde].Resources
+                      nobodyYet.Characters[ysolde].Resources
+                      "the slot is kept"
+
+              // What takes a thing or a place is cast on it, also when one order looks for somebody.
+              let knows spell = Evolve.fold party [ SpellsSet(ysolde, Set [ spell ]) ]
+
+              for spell, name, second in
+                  [ "web", "Web", "OnThing"; "web", "Web", "OnAbsent"; "fire-bolt", "Fire Bolt", "OnAbsent" ] do
+                  let! (kinds: ActionKind list), _, (_: string list) =
+                      askIn
+                          (knows spell)
+                          $"Ysolde casts {name} at the barred door."
+                          [ act $"Ysolde casts {name} at the door" (casting (SkillCheck Arcana) Medium) ]
+                          [ says "OnThing"; says second ]
+
+                  Expect.equal kinds [ Cast(SpellId spell, []) ] $"{name}, {second}"
+
+              // A thing in one order and somebody beside it in the other: no fight that nobody asked for.
+              let bolt = casting (SkillCheck Arcana) Medium
+
+              let! (kinds: ActionKind list), _, (_: string list) =
+                  askIn
+                      (knows "fire-bolt")
+                      "Ysolde casts Fire Bolt at the lantern beside the ogre."
+                      [ act "Ysolde casts Fire Bolt at the lantern" bolt ]
+                      [ says "OnThing"; yes [ "ogre" ] ]
+
+              Expect.equal kinds [ bolt ] "a thing beside a foe"
+
+              // A leap in the same act keeps its roll; of two acts that say yes, the one with no roll of its own is the cast.
+              let leaps = Check("a wide gap", SkillCheck Acrobatics, Hard, Normal, None)
+
+              let! (kinds: ActionKind list), counts, (_: string list) =
+                  askIn party said [ act "Ysolde casts Sleep on the ogre and leaps the gap" leaps ] []
+
+              Expect.equal (kinds, counts) ([ leaps ], (0, 0, 0)) "a leap"
+              let lulls = casting (SkillCheck Persuasion) Medium
+
+              let! (kinds: ActionKind list), _, (_: string list) =
+                  askIn
+                      party
+                      said
+                      [ act "Ysolde sings" (NoRoll "easy"); act "Ysolde casts Sleep softly" lulls ]
+                      (onOgre @ onOgre)
+
+              Expect.equal kinds [ sleep [ foe ]; lulls ] "one cast, not none"
           }
 
           testTask
