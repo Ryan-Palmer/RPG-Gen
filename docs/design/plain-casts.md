@@ -206,3 +206,8 @@ caster who fell but had spent another resource on the page counts as having cast
 
 **Replayed** (`replay.fsx`): the acts of the pages through this build, with the answers that a reader would give. It shows what code
 makes of each answer. What Gemma answers on these lines is not measured: it needs the GPU.
+
+**In a fight, whatever the verb.** The third evening's "Fenn shoots a Fire Bolt at the marauder's hat" was a blow with his dagger: in a
+fight the question was asked only when the words said "casts" (#441). It is now asked also when they name a harmful spell where that hero
+acts (`CastChoice.namesHarm`), but for a guard, a refusal and a spell whose name is a plain word. Replayed, page 49 is the Fire Bolt.
+Its answer from the model is not measured.

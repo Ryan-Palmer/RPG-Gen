@@ -1,6 +1,6 @@
 // The pages of the second evening on which a spell was lost, put through this build's cast question with the answers a reader would give.
 // No model: what the model itself answers is not tested here.
-//   dotnet fsi spikes/spells-by-name/replay.fsx <story A> <story B>
+//   dotnet fsi spikes/spells-by-name/replay.fsx <story A> <story B> <story C, of the third evening>
 #load "../refs.fsx"
 
 open System.IO
@@ -45,15 +45,17 @@ type Server(reply: string) =
             )
         )
 
-let pell = CharacterId "pell-quillon"
 
-let replay name (pages: Page list) number (answer: string) (people: string list) =
+
+let replayOf (hero: string) name (pages: Page list) number (answer: string) (people: string list) =
+    let pell = CharacterId hero
     let before = pages |> List.takeWhile (fun page -> page.Number < number)
     let page = pages |> List.find (fun page -> page.Number = number)
     let world = Evolve.ofPages before
     let view = Interpret.view world before
     let raw = page.Interpreted.Value.Answer
-    let checkedActs = Interpret.answerChecks world view page.Input raw
+    let checks = if world.Combat.IsSome then Interpret.orderChecks else Interpret.answerChecks
+    let checkedActs = checks world view page.Input raw
 
     let seen = Interpret.withStruck view checkedActs
     let reply = Json.serialize {| Answer = answer; People = people |}
@@ -86,6 +88,10 @@ let replay name (pages: Page list) number (answer: string) (people: string list)
         (world.Characters[pell].Resources |> Map.map (fun _ uses -> uses.Current))
         (played.World.Characters[pell].Resources |> Map.map (fun _ uses -> uses.Current))
 
+let replay name = replayOf "pell-quillon" name
+let storyC = pagesOf fsi.CommandLineArgs[3]
+replayOf "fenn" "C" storyC 49 "OnPeople" [ "gondola-marauder" ]
+printfn "  in a fight: %b" (Evolve.ofPages (List.truncate 49 storyC)).Combat.IsSome
 replay "A" storyA 10 "OnlyNamed" [ "NOBODY" ]
 replay "A" storyA 12 "OnPeople" [ "fleeing-bandit" ]
 replay "A" storyA 13 "OnPeople" [ "shadowy-bandit" ]

@@ -336,7 +336,7 @@ let tests =
           }
 
           testTask
-              "in a fight a plain cast read as an attack, a refusal or a guard is asked about; looser words are not (#441)" {
+              "in a fight a plain cast read as an attack, a refusal or a guard is asked about, and so is a harmful spell named with any verb (#441)" {
               let ysolde = CharacterId "ysolde"
               let bandit = CharacterId "bandit"
 
@@ -371,10 +371,27 @@ let tests =
                   let! (kinds: ActionKind list) = play said kind onBandit
                   Expect.equal kinds [ flame ] $"%A{kind}"
 
-              let! (kinds: ActionKind list) =
-                  play "Ysolde burns the bandit with sacred flame." (Attack(bandit, None)) []
+              // Whatever the verb (the third evening: "shoots a Fire Bolt at the marauder's hat" was a dagger's blow).
+              for told in
+                  [ "Ysolde burns the bandit with sacred flame."
+                    "Ysolde shoots a Sacred Flame at the bandit's hat. Fenn swings his staff at him." ] do
+                  let! (kinds: ActionKind list) = play told (Attack(bandit, None)) onBandit
+                  Expect.equal kinds [ flame ] told
 
-              Expect.equal kinds [ Attack(bandit, None) ] "not said outright: no call"
+              // Kept for later: the answer is no, and the blow stays.
+              let! (kinds: ActionKind list) =
+                  play "Ysolde keeps her sacred flame and hits the bandit." (Attack(bandit, None)) [ says "OnlyNamed" ]
+
+              Expect.equal kinds [ Attack(bandit, None) ] "only named"
+
+              // Not asked: another's spell, a guard and a refusal with looser words.
+              for told, kind in
+                  [ "Ysolde hits the bandit. Fenn asks for a sacred flame, and Fenn burns him with sacred flame.",
+                    Attack(bandit, None)
+                    "Ysolde has sacred flame ready for the bandit.", Dodge "she waits"
+                    "Ysolde has sacred flame ready for the bandit.", Impossible "not yet" ] do
+                  let! (kinds: ActionKind list) = play told kind []
+                  Expect.equal kinds [ kind ] told
           }
 
           testTask "Sleep written as a check of any kind is the cast, and is never left a check (the second evening)" {

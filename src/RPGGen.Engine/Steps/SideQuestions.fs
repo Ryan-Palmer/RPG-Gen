@@ -1181,7 +1181,7 @@ type private CastAim =
 /// The cast question (#333, docs/design/plain-casts.md) for one spell: whether the act is the member casting it now, and
 /// on whom, asked again in the other order when the first says it is. `OnThese` when both say so, and name the same ones
 /// (none for a thing or a place; for a spell that harms, those both name, or those one names when the other names none, the act is a
-/// blow or the spell takes an area, and the player's words say the cast outright), `OnAway` when both say that it is cast and one that it is on somebody who is not here; None otherwise.
+/// blow or the spell takes an area, and the player's words say the cast outright or name it as theirs), `OnAway` when both say that it is cast and one that it is on somebody who is not here; None otherwise.
 let private askCast (engine: Engine) (world: World) (input: string) (action: PlannedAction) spell ct =
     task {
         use span = Telemetry.span "caster"
@@ -1239,7 +1239,8 @@ let private askCast (engine: Engine) (world: World) (input: string) (action: Pla
                 | [] when
                     (first.IsEmpty || second.IsEmpty)
                     && (action.Kind.IsAttack || spell.Targets = Spells.Area)
-                    && CastChoice.saysCast world input spell action.Actor
+                    && (CastChoice.saysCast world input spell action.Actor
+                        || CastChoice.namesHarm world input spell action.Actor)
                     ->
                     Some(OnThese(first @ second))
                 | [] -> None

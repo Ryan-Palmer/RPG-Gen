@@ -64,6 +64,15 @@ let saysCast (world: World) (input: string) (spell: Spells.SpellData) (actor: Ch
     told world input
     |> List.exists (fun (who, words) -> (who = Speaker || who = Member actor) && cast.IsMatch words)
 
+/// The player's words name this spell where this member acts, whatever the verb: "shoots a Fire Bolt at the marauder's hat". Only for a spell
+/// that harms and whose name is no plain word.
+let namesHarm (world: World) (input: string) (spell: Spells.SpellData) (actor: CharacterId) =
+    Spells.harms spell
+    && not (Spellcasting.plainWordSpells.Contains spell.Key)
+    && told world input
+       |> List.exists (fun (who, words) ->
+           (who = Speaker || who = Member actor) && (Spellcasting.namedSpells words).Contains spell.Key)
+
 /// A refusal whose reason is about this spell by its name: "Pip does not have the Cure Wounds spell" (#588). Asked only of a
 /// spell the hero knows (`missedCasts`), so such a reason is false or for Core to judge.
 let private isDenied (spell: Spells.SpellData) (reason: string) = (Spellcasting.namedSpells reason).Contains spell.Key
@@ -99,11 +108,12 @@ let isRolledCast (world: World) (input: string) (spell: Spells.SpellData) (actio
 /// - when the words say outright that the member casts it, a refusal (Core then judges whether they can, and says why not)
 ///   and, in a fight, standing on guard;
 /// - a refusal outside a fight that says the hero has not the spell (`isDenied`).
-/// In a fight, every one of them only when the words say so outright.
+/// In a fight, every one of them only when the words say so outright, or, but for a guard and a refusal, name a harmful spell as this
+/// member's (`namesHarm`).
 let canBeCast (world: World) (input: string) (spell: Spells.SpellData) (action: PlannedAction) =
     let isSaid = lazy (saysCast world input spell action.Actor)
 
-    (world.Combat.IsNone || isSaid.Value)
+    (world.Combat.IsNone || isSaid.Value || namesHarm world input spell action.Actor)
     && match action.Kind with
        | NoRoll _ -> spell.Effect.IsHealing || (Rulings.drinkAsked world action).IsNone
        | Check _ when isRolledCast world input spell action -> true
@@ -116,7 +126,7 @@ let canBeCast (world: World) (input: string) (spell: Spells.SpellData) (action: 
            true
        | Check(_, (SkillCheck _ | AbilityCheck _), (VeryEasy | Easy), _, _) -> isSaid.Value
        | Impossible reason -> isSaid.Value || isDenied spell reason
-       | Dodge _ -> world.Combat.IsSome
+       | Dodge _ -> world.Combat.IsSome && isSaid.Value
        | Attack _ -> Spells.harms spell
        | _ -> false
 
