@@ -291,7 +291,24 @@ let private carried (title: string) (pages: Page list) : World * Set<EntityRef> 
           yield! world.Items.Keys |> Seq.map Item
           yield! world.Locations.Keys |> Seq.map Location ]
 
-    let kept = everything |> List.filter (unmet.Contains >> not) |> withNeeds world Set.empty
+    // Whoever's danger the heroes ended stays in the tale of that book (docs/design/deed-turns.md), with what they have on them.
+    // Not one who goes with the party, or whom it holds.
+    let beaten =
+        Deeds.beaten world
+        |> Set.filter (fun id ->
+            not (List.contains id world.Party)
+            && not (world.Bound.ContainsKey id)
+            && World.tryCharacter id world |> Option.exists (World.isAway world >> not))
+        |> Set.map Character
+
+    let isBeatens (entity: EntityRef) =
+        beaten.Contains entity
+        || (entity.IsItem && not (Set.intersect beaten (withNeeds world Set.empty [ entity ])).IsEmpty)
+
+    let kept =
+        everything
+        |> List.filter (fun entity -> not (unmet.Contains entity) && not (isBeatens entity))
+        |> withNeeds world Set.empty
 
     let secrets =
         unmet
@@ -376,6 +393,7 @@ let private carried (title: string) (pages: Page list) : World * Set<EntityRef> 
         Promises.opened world
         |> List.filter (fun promise ->
             not (unmet.Contains(Character promise.From))
+            && not (beaten.Contains(Character promise.From))
             && promise.Item |> Option.forall (fun item -> not (unmet.Contains(Item item)))
             && tells promise.For)
         |> debts world
@@ -462,7 +480,9 @@ let private carried (title: string) (pages: Page list) : World * Set<EntityRef> 
                 |> List.filter (fun person ->
                     world.Characters.Values
                     |> Seq.exists (fun character ->
-                        StoryArc.sameName character.Name person.Name && not (unmet.Contains(Character character.Id))))
+                        StoryArc.sameName character.Name person.Name
+                        && not (unmet.Contains(Character character.Id))
+                        && not (beaten.Contains(Character character.Id))))
             Ways =
                 world.Ways
                 |> List.filter (fun way -> kept.Contains(Location way.One) && kept.Contains(Location way.Other))
@@ -791,12 +811,25 @@ let private stockWords = set [ "oakhaven" ]
 let private tellingWords (name: string) =
     StoryArc.nameWords name |> List.filter (fun word -> word.Length > 3) |> Set.ofList
 
+/// The dangers of a book and those who own them, by name.
+let private dangerNames (arc: Arc) : string list =
+    [ for act in arc.Acts do
+          act.Front.Name
+
+          yield!
+              act.Front.Owner
+              |> Option.bind (fun key -> StoryArc.tryCast key arc)
+              |> Option.map _.Name
+              |> Option.toList ]
+    |> List.distinct
+
 /// Whether a place's name shares no word with anybody or any place of the earlier books, nor with a place another book
 /// after the same one starts at, and is no stock one.
 let private unheard (sequel: Sequel) : ArcDraft.NewPlace -> bool =
     let heard =
         [ yield! sequel.World.Locations.Values |> Seq.map _.Name
           yield! sequel.World.Characters.Values |> Seq.map _.Name
+          yield! dangerNames sequel.Finished
           yield! sequel.Others |> List.map _.Place ]
         |> List.map tellingWords
         |> Set.unionMany
@@ -922,6 +955,8 @@ let private newCast (back: string option) (sequel: Sequel) (cast: ArcDraft.Cast 
     let old =
         [ yield! world.Characters.Values |> Seq.filter (fun who -> who.Kind = NonPlayer) |> Seq.map _.Name
           yield! world.Items.Values |> Seq.map _.Name
+          // Whoever was beaten is not in the world any more.
+          yield! dangerNames sequel.Finished
           yield!
               world.Locations.Values
               |> Seq.filter (fun place -> place.Id <> world.PartyLocation)
@@ -976,6 +1011,33 @@ let heldSpine (picks: Picks) (sequel: Sequel) (spine: ArcDraft.Spine) : ArcDraft
                     TurningPoint =
                         { act.TurningPoint with
                             Needs = act.TurningPoint.Needs |> List.map exact } }) }
+
+/// Ranks and the like, which any two people may share.
+let private commonWords =
+    set [ "captain"; "master"; "mistress"; "lord"; "lady"; "elder"; "guild"; "brother"; "sister" ]
+
+/// The dangers of a new plan that sound like one of the finished book's (docs/design/deed-turns.md): each one's name, or its owner's,
+/// with the old name that it shares a telling word with. Never the one who comes back.
+let echoes (picks: Picks) (sequel: Sequel) (spine: ArcDraft.Spine) : (string * string) list =
+    let back = returning picks sequel
+
+    let old = dangerNames sequel.Finished
+
+    let telling name = tellingWords name - commonWords
+
+    [ for act in spine.Acts do
+          act.Front.Name
+
+          if
+              act.Front.Owner <> StoryArc.nobody
+              && not (back |> Option.exists (StoryArc.sameName act.Front.Owner))
+          then
+              act.Front.Owner ]
+    |> List.distinct
+    |> List.choose (fun name ->
+        old
+        |> List.tryFind (fun other -> not (Set.intersect (telling name) (telling other)).IsEmpty)
+        |> Option.map (fun other -> name, other))
 
 /// An act's beats held to the picks, as `heldSpine`.
 let heldDetail (picks: Picks) (sequel: Sequel) (detail: ArcDraft.Detail) : ArcDraft.Detail =

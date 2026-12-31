@@ -44,7 +44,10 @@ let asked (pages: Page list) (world: World) (actions: PlannedAction list) : (Cha
     let isAsked =
         actions |> List.exists _.Kind.IsTakeRest && not (actions |> List.exists (_.Kind >> mayDeal))
 
-    if world.Combat.IsNone && isAsked && not (Dangers.obeyed actions) then
+    // A danger that waits for a party worn out (`Dangers.isWorn`) waits for their rest too: else a party with no way out could never end it.
+    let isWaiting = Dangers.isWorn world && (Dangers.live pages world).IsSome
+
+    if world.Combat.IsNone && isAsked && not (isWaiting || Dangers.obeyed actions) then
         List.tryLast pages
         |> Option.bind (fun last -> standing pages last world |> Option.map (fun foe -> foe, last))
     else

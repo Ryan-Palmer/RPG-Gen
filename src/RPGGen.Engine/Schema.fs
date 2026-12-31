@@ -653,6 +653,9 @@ let arcSpine =
 /// The places a sequel may start at (#223).
 let newPlaces = forType<ArcDraft.NewPlaces> Ids.Empty |> sizeAt [ "Places" ] 6 6
 
+/// The last act's moment, written again (docs/design/deed-turns.md).
+let reworded = forType<ArcDraft.Reworded> Ids.Empty
+
 /// Call 2, one act's detail: `nodes` node beats (StoryArc.nodesOf) and at most one more new cast entry than that.
 let arcDetail (nodes: int) =
     forType<ArcDraft.Detail> Ids.Empty

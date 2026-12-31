@@ -512,6 +512,7 @@ let byCodeAlone (calls: Plotter) : Plotter =
                 Routes = fun _ _ _ _ -> away ()
                 Revise = fun _ _ _ -> away ()
                 Nights = fun _ _ _ _ -> away ()
+                Reword = fun _ _ -> away ()
                 Where = fun _ _ _ -> away ()
                 Which = fun _ _ _ -> Threading.Tasks.Task.FromResult []
                 Odds = fun _ _ _ _ -> Threading.Tasks.Task.FromResult [] })

@@ -44,6 +44,7 @@
     <Compile Include="OneThingPageTests.fs" />
     <Compile Include="NotebookStepTests.fs" />
     <Compile Include="ArcStepTests.fs" />
+    <Compile Include="DeedStepTests.fs" />
     <Compile Include="ToldPlacesTests.fs" />
     <Compile Include="LandsTests.fs" />
     <Compile Include="NextLandTests.fs" />
@@ -97,6 +98,8 @@
     <Compile Include="JobTellingTests.fs" />
     <Compile Include="DangerStepTests.fs" />
     <Compile Include="MenaceStepTests.fs" />
+    <Compile Include="ActsAndDangersTests.fs" />
+    <Compile Include="OddWaysTests.fs" />
     <Compile Include="CampaignTurnTests.fs" />
     <Compile Include="ShopStepTests.fs" />
     <Compile Include="AfterPageWordsTests.fs" />

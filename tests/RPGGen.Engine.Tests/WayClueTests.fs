@@ -26,19 +26,26 @@ let private cast name kind role : ArcDraft.Cast =
       Safety = ArcDraft.Dangerous
       Hub = ArcDraft.NotHub }
 
-/// Every closed question answered NO.
-let private saysNo =
+/// Every closed question answered NO, but for those that hold some of `words`.
+let saysYesTo (words: string list) =
     { new HttpMessageHandler() with
-        member _.SendAsync(_, _) =
-            let body =
-                """{"choices":[{"logprobs":{"content":[{"token":"NO","top_logprobs":[{"token":"NO","logprob":0.0}]}]}}]}"""
+        member _.SendAsync(request, ct) =
+            task {
+                let! asked = (nonNull request.Content).ReadAsStringAsync ct
+                let answer = if words |> List.exists asked.Contains then "YES" else "NO"
 
-            Task.FromResult(
-                new HttpResponseMessage(
-                    HttpStatusCode.OK,
-                    Content = new StringContent(body, System.Text.Encoding.UTF8, "application/json")
-                )
-            ) }
+                let body =
+                    """{"choices":[{"logprobs":{"content":[{"token":"NO","top_logprobs":[{"token":"NO","logprob":0.0}]}]}}]}"""
+                        .Replace("NO", answer)
+
+                return
+                    new HttpResponseMessage(
+                        HttpStatusCode.OK,
+                        Content = new StringContent(body, System.Text.Encoding.UTF8, "application/json")
+                    )
+            } }
+
+let private saysNo = saysYesTo []
 
 /// What the Resolver writes: the beat, what somebody answers, and the changes.
 type private Written =
@@ -393,8 +400,7 @@ let tests =
               Expect.stringContains page.Narration "Lights have been moving" "their words are kept"
           }
 
-          testTask
-              "the page that is given the turning point pays each hero once, and the plot step after it adds nothing" {
+          testTask "the page that is given the turning point pays nobody, nor the plot step after it: the deed pays" {
               let opening, beat, _ = ArcStepTests.placedPages ()
 
               let due =
@@ -402,7 +408,7 @@ let tests =
                       Arced =
                           Some
                               [ for other in (Evolve.ofPages [ opening ]).Arc.Value.Beats do
-                                    if other.Act = beat.Act && other.Key <> beat.Key then
+                                    if other.Act = beat.Act && other.Key <> beat.Key && not other.Turn then
                                         // The turning point comes once the others have happened.
                                         BeatReached(other.Key, 0)
                                 ArcEdited(MakeTurn beat.Key, BeatLost beat.Key)
@@ -413,16 +419,11 @@ let tests =
                       Kind = NoRoll "nothing to roll" }
 
               let! page, _ = turnWith saysNo { plain with Beat = beat.What } [ wait ] due 1UL
-              let before = Evolve.ofPages [ due ]
-              Expect.isTrue (page.Events |> List.exists _.IsActEnded) "the act ends on the page"
 
-              Expect.equal
-                  (page.Events
-                   |> List.choose (function
-                       | XpGained(who, amount) -> Some(who, amount)
-                       | _ -> None))
-                  [ for hero in World.heroes before -> hero.Id, 100 ]
-                  "each hero, once"
+              Expect.isTrue (page.Events |> List.exists _.IsBeatReached) "told"
+
+              Expect.isFalse (page.Events |> List.exists _.IsActEnded) "the act waits for a deed"
+              Expect.isFalse (page.Events |> List.exists _.IsXpGained) "nobody has done anything yet"
 
               let! step =
                   PlotStep.stepAlone
@@ -431,6 +432,51 @@ let tests =
                       CancellationToken.None
 
               Expect.isFalse ((step: PlotStep.PlotStep).Arc |> List.exists _.IsXpGained) "the plot step adds nothing"
+          }
+
+          testTask "a deed at the moment that was told ends its act on the page that has it" {
+              let opening, _, _ = ArcStepTests.placedPages ()
+              let arc = (Evolve.ofPages [ opening ]).Arc.Value
+              let told = (StoryArc.turnOf 1 arc).Value
+
+              let open' =
+                  { opening with
+                      Arced = Some [ BeatReached(told.Key, 0) ] }
+
+              let act =
+                  { look with
+                      Kind = NoRoll "nothing to roll" }
+
+              let! page, requests = turnWith (saysYesTo [ "whether it is a deed" ]) plain [ act ] open' 1UL
+
+              Expect.equal
+                  (page.Events
+                   |> List.filter (fun event -> event.IsMomentFaced || event.IsActEnded || event.IsActBegan))
+                  [ MomentFaced(1, 1, Faced.Deed(act.Actor, act.Intent, None, true)); ActEnded(1, 1); ActBegan(2, 1) ]
+                  "over"
+
+              Expect.isTrue
+                  (requests |> Seq.exists (fun request -> $"{request}".Contains "THIS SETTLES WHAT STANDS"))
+                  "and its writer was told so"
+
+              Expect.equal
+                  (page.Events
+                   |> List.choose (function
+                       | XpGained(who, amount) -> Some(who, amount)
+                       | _ -> None))
+                  [ for hero in World.heroes (Evolve.ofPages [ open' ]) -> hero.Id, 100 ]
+                  "each hero is paid, once"
+
+              let! step =
+                  PlotStep.stepAlone
+                      (ArcStepTests.plotter (fun _ -> false) (ArcStepTests.fakeWriter []))
+                      [ open'; page ]
+                      CancellationToken.None
+
+              Expect.isFalse ((step: PlotStep.PlotStep).Arc |> List.exists _.IsXpGained) "the plot step pays no more"
+
+              let! looked, _ = turnWith saysNo plain [ act ] open' 1UL
+              Expect.isFalse (looked.Events |> List.exists _.IsMomentFaced) "a look is none"
           }
 
           testTask "an event whose page leaves it out records nothing and still waits" {
@@ -448,11 +494,6 @@ let tests =
                   task {
                       let! page, _ = turnWith saysNo { plain with Beat = beatText } [ wait ] due 1UL
                       let isGiven = page.Events |> List.exists _.IsBeatGiven
-
-                      Expect.equal
-                          (page.Events |> List.exists _.IsXpGained)
-                          (isGiven && beat.Turn)
-                          "a turning point pays on the page that has it"
 
                       return isGiven
                   }

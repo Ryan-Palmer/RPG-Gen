@@ -230,6 +230,7 @@ let due (world: World) : (NightEvent * int option) option =
         || world.Notebook.Danger |> Option.exists (_.Stage.IsOver >> not)
         || world.Notebook.Pending |> List.exists _.IsComplication
         || StoryArc.nextTurn world |> Option.exists _.Turn
+        || world.Moment |> Option.exists (StoryArc.isAtMoment world)
 
     match inPlay world with
     | Some(arc, act, nights) when not busy && World.nightLeft world = 0 ->
