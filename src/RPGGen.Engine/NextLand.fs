@@ -34,11 +34,20 @@ let private maxYears = 5
 /// many (`Journeys.quiet`), and something stops it once at most on each road, on a page of its own (`Road.stopped`).
 let private shortRoads = [ 16; Int32.MaxValue ]
 
-/// Where the land's road comes in, and where the road out of it begins: its first place.
+/// Where the land's road comes in, and where the road out of it begins: its first place. The file may give that another name
+/// since the story made it: then where the party stands, or any place there. With no road there is no way on.
 let private gateOf (world: World) (land: StoryLand) (region: Region) =
-    region.Places
-    |> Seq.tryFind (fun place ->
-        World.tryLocation place world |> Option.exists (fun location -> location.Name = land.Spec.StartName))
+    let places = region.Places |> Seq.choose (fun place -> World.tryLocation place world)
+
+    places
+    |> Seq.tryFind (fun location -> location.Name = land.Spec.StartName)
+    |> Option.orElse (
+        places
+        |> Seq.filter (_.Id >> World.isRoadside world >> not)
+        |> Seq.sortBy (fun location -> location.Id <> world.PartyLocation)
+        |> Seq.tryHead
+    )
+    |> Option.map _.Id
 
 /// The first map of a new story (`setup`: page 0's own events), if it begins in one of our lands.
 let first (spec: Setup.OpeningSpec) (setup: Event list) : Event list =

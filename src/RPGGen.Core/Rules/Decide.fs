@@ -636,7 +636,10 @@ let private isLand (world: World) (name: string) =
 
     (world.Regions |> List.map _.Name) @ toCome |> List.exists (Slug.samePlace name)
 
-let private decideCreateLocation (world: World) (spec: NewLocation) : Checked<Event list> =
+/// The ops of the answer that the rules judge together.
+let private answersOps (ctx: Context) = ctx.Denials |> Option.map _.Ops |> Option.defaultValue []
+
+let private decideCreateLocation (ctx: Context) (world: World) (spec: NewLocation) : Checked<Event list> =
     validation {
         let joint = spec.ConnectTo |> Option.traverseResult (place world)
         let known = joint |> Result.toOption |> Option.bind (placeNamed world spec)
@@ -714,7 +717,7 @@ let private decideCreateLocation (world: World) (spec: NewLocation) : Checked<Ev
                   yield! way id from spec.WayBack
               | _ -> ()
               if enters then
-                  PartyMoved(id, world.Party) ]
+                  yield! Escorted.moves (answersOps ctx) world id ]
     }
 
 let private decideAddExit (world: World) (from, toward, label) : Checked<Event list> =
@@ -769,7 +772,7 @@ let private decideMoveCharacter (ctx: Context) (world: World) (who, toward) : Ch
         return if character.Location = destination then [] else [ CharacterMoved(character.Id, destination) ]
     }
 
-let private decideMoveParty (world: World) toward : Checked<Event list> =
+let private decideMoveParty (ctx: Context) (world: World) toward : Checked<Event list> =
     result {
         let! destination = findLocation world toward
         let shut = shutOff world world.PartyLocation destination.Id
@@ -782,7 +785,7 @@ let private decideMoveParty (world: World) toward : Checked<Event list> =
                   shut.IsSome || reachable world world.PartyLocation destination.Id,
                   $"no route from here to {destination.Name}; create or connect it first" ]
 
-        return [ PartyMoved(destination.Id, world.Party) ]
+        return Escorted.moves (answersOps ctx) world destination.Id
     }
 
 /// The answer's ops come in any order, and the party may leave before the op that picks a thing up (#370). A thing not
@@ -1228,18 +1231,26 @@ let private decideSpendResource (world: World) (who, name, amount) : Checked<Eve
         return [ ResourceSet(character.Id, name, resource.Current - amount) ]
     }
 
+/// A shopkeeper pays and is paid out of the till, as at the counter: their purse is their own.
 let private decideChangeGold (world: World) (who, gold) : Checked<Event list> =
     result {
         let! character = findCharacter world who
+
+        let shop = if List.contains who world.Party then None else world.Shops.TryFind who
+
+        let has = shop |> Option.map _.Till |> Option.defaultValue character.Purse
 
         do!
             require
                 [ gold <> 0, "gold must not be zero"
                   not (gold > 0 && World.isAnimal character),
                   $"{character.Name} is an animal and keeps no coin: give it to someone who does"
-                  character.Purse + gold >= 0, $"{character.Name} has only {character.Purse} gold" ]
+                  has + gold >= 0, $"{character.Name} has only {has} gold" ]
 
-        return [ GoldChanged(character.Id, gold) ]
+        return
+            [ match shop with
+              | Some shop -> ShopSet(who, { shop with Till = has + gold })
+              | None -> GoldChanged(who, gold) ]
     }
 
 /// Someone here promises the party a reward now (#245): present, able to speak for themself, outside the party and
@@ -1320,6 +1331,7 @@ let private decidePayPromise
                   // A promiser may have joined since (#224).
                   taker.Id <> promiser.Id, $"{promiser.Name} cannot pay a promise to themselves"
                   not (World.isAnimal taker), $"{taker.Name} is an animal: a promise is paid to a hero"
+                  taker.Life <> Dead, $"{taker.Name} is dead: a promise is paid to a living hero"
                   gold >= 0, "gold must not be negative"
                   gold > 0 || not items.IsEmpty, "a payment holds coin or items"
                   List.distinct items = items, "name each item once"
@@ -1418,10 +1430,10 @@ let private decideOp (ctx: Context) (start: World) (world: World) (op: Op) : Che
     match op with
     | CreateCharacter spec -> decideCreateCharacter ctx world spec
     | CreateItem spec -> decideCreateItem world spec
-    | CreateLocation spec -> decideCreateLocation world spec
+    | CreateLocation spec -> decideCreateLocation ctx world spec
     | AddExit(from, toward, label) -> decideAddExit world (from, toward, label)
     | MoveCharacter(who, toward) -> decideMoveCharacter ctx world (who, toward)
-    | MoveParty toward -> decideMoveParty world toward
+    | MoveParty toward -> decideMoveParty ctx world toward
     | TransferItem(id, toward) -> decideTransferItem start world (id, toward)
     | DestroyItem(id, reason) -> decideDestroyItem ctx world (id, reason)
     | Damage(who, reason, severity, damageType) -> decideDamage ctx world (who, reason, severity, damageType)
@@ -1635,6 +1647,14 @@ let private applyPass (ctx: Context) (world: World) (judged: (Op * Verdict) list
             ctx, world, events, refusals, accepted
 
     let _, after, events, (rejections, idle), accepted =
+        // The page itself may have begun with a walk to a new place (#574).
+        let ctx =
+            match ctx.Budget with
+            | Budget.StrictUntilNewPlace(tier, visited) when not (visited.Contains world.PartyLocation) ->
+                { ctx with
+                    Budget = Budget.OneOver tier }
+            | _ -> ctx
+
         judged |> List.indexed |> List.fold folder (ctx, world, [], ([], []), [])
 
     { World = after

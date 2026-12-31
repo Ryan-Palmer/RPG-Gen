@@ -401,6 +401,8 @@ let losses (before: World) (after: World) (fight: Combat) (events: Event list) =
             && (attitude after <> attitude before || events |> List.contains (AttitudeChanged(one.Id, Hostile)))
 
         match left, life before one.Id, life after one.Id with
+        | None, _, Some Alive when Spare.isKnockedOut after one.Id && gaveUp ->
+            Some "is knocked out: alive, and lies unconscious"
         | None, _, Some Alive when gaveUp -> Some "has given up and fights no more"
         | Some LeftHow.Yielded, _, Some Alive -> Some "has given up and fights no more"
         | Some LeftHow.Fled, _, Some Alive -> Some "has run from the fight and is gone"

@@ -160,6 +160,7 @@ let private fromTheDm stories (backend: Backend.Backend) id question : HttpHandl
                     // Read again under the pen: a turn may have ended while the picture was drawn.
                     match Store.load stories id with
                     | Error error -> return! problem 404 error next ctx
+                    | Ok latest when lostOpening latest -> return! problem 409 tellNoOpening next ctx
                     | Ok latest ->
                         let page = latest.Pages.Length - 1
                         let schema = Schema.tableReply (PlayersView.world latest.Pages latest.World)

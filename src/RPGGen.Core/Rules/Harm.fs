@@ -202,7 +202,14 @@ let fortitude (rng: Rng) (world: World) (rolls: RollResult list) (events: Event 
 
 /// Healing up to the HP maximum; Healed records what was restored, not the roll (#88). Waking from Down ends
 /// Unconscious but leaves the character Prone (SRD 5.2.1 Unconscious: "When this condition ends, you remain Prone").
+/// Healing also wakes one who was knocked out at 1 hit point (#546).
 let heal (character: Character) (amount: int) =
+    let isKnockedOut =
+        character.Kind = NonPlayer
+        && character.Life = Alive
+        && character.Hp.Current = 1
+        && character.Conditions.ContainsKey Unconscious
+
     let hp =
         { character.Hp with
             Current = min character.Hp.Max (character.Hp.Current + amount) }
@@ -210,6 +217,8 @@ let heal (character: Character) (amount: int) =
     [ Healed(character.Id, hp.Current - character.Hp.Current, hp)
       if character.Life = Down && hp.Current > 0 then
           LifeChanged(character.Id, Alive)
+          ConditionRemoved(character.Id, Unconscious)
+      elif isKnockedOut && hp.Current > 1 then
           ConditionRemoved(character.Id, Unconscious) ]
 
 /// One death saving throw (SRD 5.2.1, #26): a d20 with no ability modifier. It is a D20 Test, so the Exhaustion

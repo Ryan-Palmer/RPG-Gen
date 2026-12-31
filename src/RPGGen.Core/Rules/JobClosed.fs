@@ -103,9 +103,7 @@ let refused (denials: Denials.Denials) (accepted: (int * Op * World) list) (afte
 
             /// The coin that `JobCoin` gives to this job.
             let pay =
-                if not (JobCoin.mayBeOf after job.Asker (JobCoin.isShownIn after job.Asker ops) denials.Said) then
-                    []
-                else
+                let moves =
                     JobAnswer.moves
                         (JobPayment.isPayOf job.Asker job.Job)
                         [ job.Quest ]
@@ -113,10 +111,15 @@ let refused (denials: Denials.Denials) (accepted: (int * Op * World) list) (afte
                         people
                         denials.Said
                         denials.WonByHand
-                        accepted
+                        (Denials.withoutPay denials accepted)
                         after
-                    |> JobCoin.ofJob sum 0
-                    |> List.map _.At
+                    |> JobCoin.searched denials.Said
+
+                // The sum alone shows nothing here: it would refuse such a find for the rest of the story.
+                if JobCoin.mayBeOf after job.Asker (JobCoin.isShownIn after job.Asker ops) 0 moves denials.Said then
+                    JobCoin.ofJob sum 0 moves |> List.map _.At
+                else
+                    []
 
             let isHere (world: World) = World.present world |> List.exists (fun person -> person.Id = job.Asker)
 

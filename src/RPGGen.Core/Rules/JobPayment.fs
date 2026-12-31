@@ -33,7 +33,13 @@ let private isTold (page: Page) (person: Character) =
 
 /// What `who` gave of the job's pay on this page, where they were there and spoken of. Where the page speaks of two who asked
 /// for a job, nobody can tell whose coin it is, and it counts for neither.
-let private givenOn (who: CharacterId) (quest: QuestId) (sum: int) (older: Set<PromiseId>) (page: Page) (after: World) =
+let private givenOn
+    (who: CharacterId)
+    (quest: QuestId)
+    (sum: int)
+    (older: Set<PromiseId>)
+    (page: Page, before: World, after: World)
+    =
     let told =
         World.present after
         |> List.filter (fun person ->
@@ -42,20 +48,23 @@ let private givenOn (who: CharacterId) (quest: QuestId) (sum: int) (older: Set<P
                |> List.exists (fun hook -> hook.Holder = ContactPerson person.Id && World.isOpenJob after hook))
         |> List.map _.Id
 
+    let moves = JobCoin.ofPage quest who older page before after
+
     if
         told = [ who ]
-        && JobCoin.mayBeOf after who (JobCoin.isShownBy after who (Evolve.pageEvents page)) page.Input
+        // The rules let no page give the very sum ahead (`JobAdvance`), so one that does shows nothing by it.
+        && JobCoin.mayBeOf after who (JobCoin.isShownBy after who (Evolve.pageEvents page)) 0 moves page.Input
     then
-        JobCoin.ofPage quest who older page after |> JobCoin.given sum
+        JobCoin.given sum moves
     else
         0
 
-let private termsOf (steps: (Page * World) list) (hook: Hook) : Terms option =
+let private termsOf (steps: (Page * World * World) list) (hook: Hook) : Terms option =
     match hook.Holder, hook.Taken with
     | ContactPerson who, Some(quest, taken) when hook.Place.IsSome ->
         steps
-        |> List.tryFind (fun (page, _) -> page.Number = taken)
-        |> Option.map (fun (_, atTaking) ->
+        |> List.tryFind (fun (page, _, _) -> page.Number = taken)
+        |> Option.map (fun (_, _, atTaking) ->
             let older =
                 atTaking.Promises |> List.filter (fun promise -> promise.From = who) |> List.map _.Id |> Set.ofList
 
@@ -66,16 +75,17 @@ let private termsOf (steps: (Page * World) list) (hook: Hook) : Terms option =
               Sum = sum
               Given =
                 steps
-                |> List.filter (fun (page, after) -> page.Number >= taken && World.isOpenJob after hook)
-                |> List.sumBy (fun (page, after) -> givenOn who quest sum older page after)
+                |> List.filter (fun (page, _, after) -> page.Number >= taken && World.isOpenJob after hook)
+                |> List.sumBy (givenOn who quest sum older)
               Older = older })
     | _ -> None
 
+/// Each page with the world before it and after it.
 let private stepsOf (pages: Page list) =
     pages
     |> List.scan (fun world page -> Evolve.fold world (Evolve.pageEvents page)) Evolve.empty
-    |> List.tail
-    |> List.zip pages
+    |> List.pairwise
+    |> List.map2 (fun page (before, after) -> page, before, after) pages
 
 /// The terms of the jobs that are open after the last of `pages`.
 let terms (pages: Page list) : Terms list =
@@ -83,7 +93,7 @@ let terms (pages: Page list) : Terms list =
 
     match List.tryLast steps with
     | None -> []
-    | Some(_, world) -> world.Hooks |> List.filter (World.isOpenJob world) |> List.choose (termsOf steps)
+    | Some(_, _, world) -> world.Hooks |> List.filter (World.isOpenJob world) |> List.choose (termsOf steps)
 
 /// What the one who asked owes the party for a job that ended so, in whole gold, less what they have given already. The one
 /// place that says so: a party that decides against them has not met the goal, and is owed nothing by them (Ryan, 24 Dec:
@@ -153,7 +163,9 @@ let private settledInWords (pages: Page list) (world: World) (who: CharacterId) 
 /// left out is made after the next page. Somebody in the party pays as the job ends (`JobPaid`); if they were elsewhere, they owe it once they have left.
 let after (pages: Page list) : Event list =
     let steps = stepsOf pages
-    let world = steps |> List.tryLast |> Option.map snd |> Option.defaultValue Evolve.empty
+
+    let world =
+        steps |> List.tryLast |> Option.map (fun (_, _, after) -> after) |> Option.defaultValue Evolve.empty
 
     world.Hooks
     |> List.choose (fun hook ->

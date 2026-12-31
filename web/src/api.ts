@@ -295,6 +295,10 @@ export interface StoryView {
   Ended: boolean;
   /** The last page's picture has still to be drawn (#363); any other plate without one stays without, unless it is asked for. */
   PlateToCome: boolean;
+  /** The last page's own steps still go on (its picture, its reading, its notes): what they find is not all told here yet. */
+  Unfinished: boolean;
+  /** What is missing because a file of the story was damaged (#599), in words for the reader. */
+  Missing: string[];
   /** Pictures are on: a page that missed its picture can still have it drawn (#594). */
   Draws: boolean;
   Dice: PageDice[];
