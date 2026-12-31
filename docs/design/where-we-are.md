@@ -182,3 +182,29 @@ A page on which the check said SAME is the page of today, right or wrong: it is 
 The run took 4 minutes 53 seconds, 53 over the time given. The shovel shed is the store now, and there is one store. The goatherd's hut is still called NO.
 
 **Not mended, seen on these pages:** when the player calls a known place by another name, the page goes there more often than the log does. In 4 of the 12 fresh plays (the fish market, the loading dock, the shuttered chapel, the ferryman's hut) the page is at that place, or tells of it, and the log stays. That is the page of today, not of this check, and it belongs to #589. A second closed question after SAME ("which of the known places?") would let code make the walk as it does for a name (#574).
+
+# #502 mended after an outside reader (31 December, branch `claude/named-place-502b`)
+
+An outside reader played 90 lines with scripted answers. Each find was played again here first; all five were true.
+
+1. **"Go to the harbour, Tam, and warn them!"** sent the whole party. An order with somebody's name, or one word of address ("lad"), right after the place, or a name at its end, is no going of the party. "We go to the harbour, Tam" still is.
+2. **Names cut before "-ing" and "-ly" words** ("the forest", for "the forest clearing"). An act now ends the name only when a small word follows it ("looking for", "hoping to"). Only for new names: the rule for known names (#574) is as it was.
+3. **Places that the players do not know stood in the question.** Now they are left out (`Sought.known`). A name that is such a place's own gets no question: it is "no such place here, and nobody here knows of one", and nothing is made. A place that the map draws is no secret: that page is played as before.
+4. **On NO the other act of the line was lost.** Both notes now say that it is done where they stand.
+5. **Told long ago:** the last sentence of an earlier page with the same last word ("tower") stands in the question.
+
+On saved pages it speaks on 99 of 78,940, 58 different lines.
+
+## Marks, before the run
+
+About 3 minutes, tonight. Fresh lines by a new author (`lines-4.tsv`, 40; the check speaks on 32: 9 `other`, 9 `new`, 7 `never`, 7 `act`, an impossible place and another act). Asked: these, the 66 of before and the 58 saved lines. Played once: the 7 `act`, 2 `new`, 3 `other` (`scenes-502-4.tsv`).
+
+| # | Mark | Needed |
+|---|---|---|
+| M1 | fresh: known places SAME | at least 8 of 9 |
+| M2 | fresh: impossible places (`never` and `act`) NO | at least 12 of 14 |
+| M3 | fresh: ordinary places NEW, never NO on more than one | at least 7 of 9 |
+| M4 | the 66 seen lines: answers that got worse against the run before | at most 2 |
+| M5 | saved lines called NO | at most 1 |
+| M6 | `act` pages: they stay, and the other act is told as done or tried | at least 6 of 7 |
+| M7 | twin places, or failed turns | 0 |

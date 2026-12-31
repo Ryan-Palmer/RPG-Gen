@@ -928,7 +928,7 @@ let private beginStage
             if walked.IsSome || sent.Toward.IsSome || fallen.IsSome then
                 Threading.Tasks.Task.FromResult(None, [])
             else
-                SoughtStep.judge engine pages players sent.Input ct
+                SoughtStep.judge engine pages before sent.Input ct
 
         let view =
             { view with
