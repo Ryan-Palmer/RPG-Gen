@@ -709,7 +709,10 @@ let createWith
 
     { backend with
         Opening = ChapterTitles.opening chapterTitler backend.Opening
-        Turn = ChapterTitles.turn chapterTitler backend.Turn }
+        // A command to go is the map's button here too.
+        Turn =
+            ChapterTitles.turn chapterTitler (fun header pages sent emit cancel ->
+                Pipeline.withGo pages sent emit (fun sent emit -> backend.Turn header pages sent emit cancel)) }
 
 /// `createWith` no campaigns and no known lands.
 let create = createWith [] []

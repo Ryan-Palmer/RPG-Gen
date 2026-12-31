@@ -1020,6 +1020,15 @@ let tests =
                       "the answer's own move"
           }
 
+          testTask "/go is the map's button: the page ends there whatever the answer says, and keeps the words as typed" {
+              for pages, goal in [ pagesWith (caveBeside here world.Locations[here]), cave; pagesWith [ road 8 ], ford ] do
+                  let name = World.placeName (Evolve.ofPages pages) goal
+                  let! (page: Page), _, _, _ = playedFrom pages (NoRoll "a look") $"/go {name}" false [ [] ]
+                  Expect.equal (Evolve.ofPages (pages @ [ page ])).PartyLocation goal name
+                  Expect.equal page.Input $"/go {name}" "as typed"
+                  Expect.isNonEmpty (Commands.pageSaid (Evolve.ofPages pages) page) "what they did is told"
+          }
+
           testTask "words that go back over a road of hours always arrive, and the march is counted" {
               let pages =
                   pagesWith [ road 8 ]

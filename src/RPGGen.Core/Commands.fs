@@ -1207,6 +1207,15 @@ let ofInput (world: World) (input: string) : Result<PlannedAction list, string> 
         | None, first :: _ -> Some(run first)
         | None, [] -> Some(Error "there is no party")
 
+/// Where a `/go` turn leads, when it is one and fits: the place and its name.
+let goesTo (world: World) (input: string) : (LocationId * string) option =
+    let command = addressed input |> Option.map snd |> Option.defaultValue input
+
+    match verbAndArgument command, ofInput world input with
+    | ("go", phrase), Some(Ok _) when isCommand command ->
+        wayOut world phrase |> Result.toOption |> Option.map (fun (exit, name) -> exit.To, name)
+    | _ -> None
+
 /// The ask of a `/recruit` turn (#224), when it is one and fits.
 let recruit (world: World) (input: string) : Recruit.Ask option =
     let command, actor =
@@ -1269,14 +1278,6 @@ let private wordsFor (world: World) (shown: PlannedAction list) (actions: Planne
 let turnSaid (world: World) (outcome: Mechanics.Outcome) (actions: PlannedAction list) (words: string) =
     wordsFor world (Mechanics.hideUnable world outcome actions |> fst) actions words
 
-/// The words the Narrator read for a stored page (#408), for the questions asked after it. `world`: the world before it.
-let pageSaid (world: World) (page: Page) =
-    match page.Round with
-    | Some _ -> roundSaid world page.Actions
-    | None ->
-        let words = if isOrder world page.Input then said page.Actions else page.Input
-        wordsFor world (Mechanics.shownActs world page) page.Actions words
-
 /// What the player wrote for a page, as the book shows it: a command in words ("Bram makes a Stealth check"), and their own
 /// words as they are. `world`: the world before the page.
 let inWords (world: World) (input: string) =
@@ -1285,6 +1286,20 @@ let inWords (world: World) (input: string) =
         // The models read "makes a Athletics check" as it is.
         Regex.Replace((said actions).TrimEnd '.', @"\bmakes a (?=[AEIOU])", "makes an ")
     | _ -> input
+
+/// The words the Narrator read for a stored page (#408), for the questions asked after it. `world`: the world before it.
+let pageSaid (world: World) (page: Page) =
+    match page.Round with
+    | Some _ -> roundSaid world page.Actions
+    | None ->
+        let words =
+            // A march has no acts.
+            if isOrder world page.Input && not page.Actions.IsEmpty then
+                said page.Actions
+            else
+                inWords world page.Input
+
+        wordsFor world (Mechanics.shownActs world page) page.Actions words
 
 // ---------- Completions ----------
 
