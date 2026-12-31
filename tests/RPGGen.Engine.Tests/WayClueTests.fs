@@ -26,19 +26,26 @@ let private cast name kind role : ArcDraft.Cast =
       Safety = ArcDraft.Dangerous
       Hub = ArcDraft.NotHub }
 
-/// Every closed question answered NO.
-let private saysNo =
+/// Every closed question answered NO, but for those that hold some of `words`.
+let private saysYesTo (words: string list) =
     { new HttpMessageHandler() with
-        member _.SendAsync(_, _) =
-            let body =
-                """{"choices":[{"logprobs":{"content":[{"token":"NO","top_logprobs":[{"token":"NO","logprob":0.0}]}]}}]}"""
+        member _.SendAsync(request, ct) =
+            task {
+                let! asked = (nonNull request.Content).ReadAsStringAsync ct
+                let answer = if words |> List.exists asked.Contains then "YES" else "NO"
 
-            Task.FromResult(
-                new HttpResponseMessage(
-                    HttpStatusCode.OK,
-                    Content = new StringContent(body, System.Text.Encoding.UTF8, "application/json")
-                )
-            ) }
+                let body =
+                    """{"choices":[{"logprobs":{"content":[{"token":"NO","top_logprobs":[{"token":"NO","logprob":0.0}]}]}}]}"""
+                        .Replace("NO", answer)
+
+                return
+                    new HttpResponseMessage(
+                        HttpStatusCode.OK,
+                        Content = new StringContent(body, System.Text.Encoding.UTF8, "application/json")
+                    )
+            } }
+
+let private saysNo = saysYesTo []
 
 /// What the Resolver writes: the beat, what somebody answers, and the changes.
 type private Written =
@@ -391,6 +398,35 @@ let tests =
                       "a seed wins"
 
               Expect.stringContains page.Narration "Lights have been moving" "their words are kept"
+          }
+
+          testTask "a deed at the moment that was told ends its act on the page that has it" {
+              let opening, _, _ = ArcStepTests.placedPages ()
+              let arc = (Evolve.ofPages [ opening ]).Arc.Value
+              let told = (StoryArc.turnOf 1 arc).Value
+
+              let open' =
+                  { opening with
+                      Arced = Some [ BeatReached(told.Key, 0) ] }
+
+              let act =
+                  { look with
+                      Kind = NoRoll "nothing to roll" }
+
+              let! page, requests = turnWith (saysYesTo [ "whether it is a deed" ]) plain [ act ] open' 1UL
+
+              Expect.equal
+                  (page.Events
+                   |> List.filter (fun event -> event.IsMomentFaced || event.IsActEnded || event.IsActBegan))
+                  [ MomentFaced(1, 1, Faced.Deed(act.Actor, act.Intent, None, true)); ActEnded(1, 1); ActBegan(2, 1) ]
+                  "over"
+
+              Expect.isTrue
+                  (requests |> Seq.exists (fun request -> $"{request}".Contains "THIS SETTLES WHAT STANDS"))
+                  "and its writer was told so"
+
+              let! looked, _ = turnWith saysNo plain [ act ] open' 1UL
+              Expect.isFalse (looked.Events |> List.exists _.IsMomentFaced) "a look is none"
           }
 
           testTask "an event whose page leaves it out records nothing and still waits" {

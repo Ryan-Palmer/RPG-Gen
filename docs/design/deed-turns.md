@@ -184,7 +184,8 @@ sentences tell a threat that stands rather than something that happens.
 sticks; none of the old acts that were over opens again, `sweep.fsx`):
 - A fight begun and won on one page counts, and so does each of two in a row (`Deeds.fightsEnded`): a quarter of the saved fights take one page.
 - "With the help of" another hero is not helping them.
-- `claude/real-dangers` pays experience as the event happens. With this rule that is on arrival, so the deed pays instead: `claude/deed-turns-xp`.
+- `claude/real-dangers` pays experience as the event happens. With this rule that is on arrival, so the two do not fit as they are. `claude/deed-turns-xp`
+  is a proposal that joins them: the deed pays.
 
 ## 6. For the builder: where "told" and "over" are one thing today
 

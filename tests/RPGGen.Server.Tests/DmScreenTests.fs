@@ -173,7 +173,14 @@ let pages =
               let page =
                   { Fixture.story.Pages.Head with
                       Timings =
-                          Map [ "resolve", 2.0; "companioncheck", 0.4; "companionasked", 1.0; "companionheld", 0.0 ] }
+                          Map
+                              [ "resolve", 2.0
+                                "companioncheck", 0.4
+                                "companionasked", 1.0
+                                "companionheld", 0.0
+                                // Nor that the page ended an act (docs/design/deed-turns.md).
+                                "deedcheck", 0.2
+                                "deedends", 1.0 ] }
 
               let shown spoilers =
                   let screen = DmScreen.ofPage spoilers Evolve.empty page (DmScreen.callsOf spoilers lines 3)
