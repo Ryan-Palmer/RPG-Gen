@@ -740,6 +740,11 @@ let rolls (world: World) (results: RollResult list) =
     |> List.map (fun result -> "- " + rollLine world result)
     |> fun lines -> String.Join("\n", lines)
 
+/// `rolls` as the players read them while the page is written: a blow that the last foe did not wait for is held back, not
+/// a turn lost (docs/design/honest-noes.md). The page's own badges say the same (`StoryView`).
+let rollsShown (world: World) (results: RollResult list) =
+    (rolls world results).Replace(": loses the turn (no foe left standing)", ": holds back (no foe left standing)")
+
 /// Events rendered as plain facts. `own`: other words for an event than the usual ones; an empty list leaves it out.
 let private factsWith (own: Event -> string list option) (before: World) (after: World) (events: Event list) =
     let characterName id = name after id

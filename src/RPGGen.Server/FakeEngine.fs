@@ -646,7 +646,13 @@ let private plain
                         let rolling = Telemetry.span "mechanics"
                         do! pause pauses.Roll cancel
                         (rolling :> IDisposable).Dispose()
-                        emit (Shared.Rolled(Slice.rolls named (Refusals.told named page.Input page.Actions page.Rolls)))
+
+                        emit (
+                            Shared.Rolled(
+                                Slice.rollsShown named (Refusals.told named page.Input page.Actions page.Rolls)
+                            )
+                        )
+
                         emit (Shared.Stage "resolving")
                         let resolving = Telemetry.span "resolve"
                         do! pause pauses.Resolve cancel

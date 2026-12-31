@@ -35,7 +35,7 @@ Every saved story and evening from 28 December on that keeps its pages: 895 stor
 | Change | What it lets through |
 |---|---|
 | "Only the party acts" is never a ✕ (`Refusals.told`). The rule from `rehearsal-small.md` that showed it for a named person is gone. The act is still refused, the storyteller is still told, the DM screen still lists it, and #244 still reads it | Nothing: the log is the same. A player whose line makes somebody else pay or give now learns it from the page and the sheet, not from a ✕ |
-| "things", "belongings", "stuff" name nothing that anybody could lack (`Objects`) | The object check no longer refuses them. On saved exploit runs the only such refusals are 35 of the saddlebags line, which gains nothing: ops have their own rules |
+| A bare "things", "belongings" or "stuff" names nothing that anybody could lack (`Objects`); "his lockpicking things" is checked as before | The object check no longer refuses the bare words. On saved runs the only such refusals are 35 of the saddlebags line, which gains nothing: ops have their own rules |
 | "no foe left standing" shows as "holds back", not "loses the turn" (words only) | Nothing |
 
 ## Not mended: "only magic"

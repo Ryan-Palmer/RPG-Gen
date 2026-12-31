@@ -130,9 +130,6 @@ let private body =
           "throat"
           "thumb" ]
 
-/// Words that name no thing that anybody could lack: "Bram takes his things from the saddlebags" (docs/design/honest-noes.md).
-let private unnamed = set [ "thing"; "things"; "belongings"; "stuff" ]
-
 /// Hurts are never missing gear either: "pays Sister Maud to dress his wound" (#249).
 let private hurts = set [ "wound"; "gash"; "cut"; "injury"; "bruise"; "scratch"; "burn"; "bite" ]
 
@@ -247,6 +244,12 @@ let private dealsIn (input: string) (thing: string) =
       $@"\b{named}\s+(for\s+sale|as\s+payment|for\s+{number}\s+([a-z]+\s+)?{coin})\b"
       $@"\b{number}\s+{coin}\s+for\s+{whose}{named}\b" ]
     |> List.exists (fun pattern -> Regex.IsMatch(input, pattern, RegexOptions.IgnoreCase))
+
+/// Words for no thing in particular, which nobody could lack: "Bram takes his things from the saddlebags". Not "his
+/// lockpicking things" (docs/design/honest-noes.md).
+let private namesNothing (given: string) =
+    let thing = Regex.Split(given, @"\s+(?:from|in|inside|out of)\s+", RegexOptions.IgnoreCase)[0]
+    [ "thing"; "things"; "belongings"; "stuff" ] |> List.contains ((bare thing).ToLowerInvariant())
 
 /// The object is an ordinary garment or bag, and the player does not deal in it. "The antidote from his pouch" is the
 /// antidote: a bag never vouches for what is in it.
@@ -486,7 +489,7 @@ let private checkCued
         let (|Assumed|Money|Ammunition|Gear|) (headWords: Set<string>) =
             let is (category: Set<string>) = not (Set.intersect headWords category).IsEmpty
 
-            if is everyday || is body || is hurts || is unnamed then Assumed
+            if is everyday || is body || is hurts then Assumed
             elif is coins then Money
             elif is (ammunition - ammunitionOrNot) then Ammunition
             elif is ammunitionOrNot then (if shooting.IsMatch input then Ammunition else Assumed)
@@ -507,7 +510,11 @@ let private checkCued
                 | Assumed -> None
                 | Money -> if actor.Purse > 0 then None else Some $"{actor.Name} has no money"
                 | Ammunition -> if ranged () then None else Some $"{actor.Name} has no weapon that shoots {bare given}"
-                | Gear -> if ordinaryClothing input given then None else Some $"{actor.Name} has no {bare given}"
+                | Gear ->
+                    if ordinaryClothing input given || namesNothing given then
+                        None
+                    else
+                        Some $"{actor.Name} has no {bare given}"
 
         if wordsGiven.IsEmpty then None else lacked () |> Option.filter (fun _ -> isCued given)
 
