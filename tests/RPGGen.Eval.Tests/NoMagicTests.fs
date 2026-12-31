@@ -81,6 +81,35 @@ let tests =
               Expect.stringContains (snd (asked.ToArray()[0])) "Action: Hilde shoves the door" "the intent"
           }
 
+          // docs/design/only-magic.md: the Interpreter's wording added the magic ("pry the pulsing Heart").
+          test "a no on one act of several stands only if the player's own words say so too" {
+              let world = Fixtures.world "greyhollow-gate"
+              let line = "Hilde works the stone loose while Pip watches."
+
+              let actions =
+                  [ act "hilde" "Hilde pries the thrumming jewel free" door
+                    act "pip" "Pip keeps watch" (NoRoll "watching") ]
+
+              for own, expected in
+                  [ 0.95, door; 0.05, Impossible "only magic could do that, and Hilde casts no spell for it" ] do
+                  let asked = System.Collections.Concurrent.ConcurrentQueue<string>()
+
+                  let odds (_: string) (question: string list -> string) (_: CancellationToken) =
+                      let text = question [ "YES"; "NO" ]
+                      asked.Enqueue text
+                      let yes = if text.StartsWith "The player wrote:" then own else 0.05
+                      let answer = Some(Map [ "YES", yes; "NO", 1.0 - yes ]), Shared.marker "magiccheck"
+                      Task.FromResult [ answer; answer ]
+
+                  let answered =
+                      (SideQuestions.noMagicCheck odds world world line actions CancellationToken.None).Result
+
+                  Expect.equal (fst answered.Head).Kind expected $"the player's words say yes {own}"
+                  Expect.equal (snd answered.Head).Length 4 "both questions, both orders"
+                  Expect.stringContains (asked.ToArray()[1]) $"The player wrote: {line}" "the whole line"
+                  Expect.stringContains (asked.ToArray()[1]) "all that Hilde does there" "whose part"
+          }
+
           test "a saved outcome from the gate's runs (with a Magic field) still loads" {
               let line =
                   """{"Item":{"Fixture":"compass-beach","Input":"x","Label":"no-roll"},"Repeat":1,"Actions":[],"Rolls":[],"Correct":true,"Seconds":1.0,"Magic":{"Seconds":0.4,"Asked":[]}}"""

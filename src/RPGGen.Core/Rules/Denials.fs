@@ -397,7 +397,15 @@ let private unearnedCoin (denials: Denials) (world: World) (who: CharacterId) (g
 let private madeFor (denials: Denials) (world: World) (holder: CharacterId option) (treasure: bool) (op: string) =
     match holder with
     | Some who when party world who ->
-        match refusedClaim denials who with
+        // The hero's own won roll keeps its result: a no-magic refusal of their other act does not bar it (evening 7: "pry
+        // it loose" refused, "carry it off" won). `Mundane`'s sentence.
+        let barred =
+            denials.Claims
+            |> List.tryFind (fun claim ->
+                claim.Actor = who
+                && not (denials.WonBy.Contains who && claim.Reason.StartsWith "only magic could do that"))
+
+        match barred with
         | Some claim when not (buys denials who) ->
             Some
                 $"{nameOf world who}'s act was refused on this page ({claim.Reason}): no item made this page reaches their hands or pack; leave the {op} out"

@@ -334,6 +334,22 @@ let tests =
                   [ Heal(bramId, "Second Wind", Light) ]
           }
 
+          // Evening 7: "works it loose and carries it up" was two acts; the first was said to need magic.
+          test "a magic no on one act does not bar what the same hero's won act brought to hand" {
+              let pry = impossible miraId "only magic could do that, and Mira casts no spell for it"
+
+              accepted packed [ pry; check miraId true ] [ gear "Pulsing Stone" "mira" ]
+              rejected packed [ pry; check miraId false ] (gear "Pulsing Stone" "mira") |> ignore
+              // Somebody else's roll is not hers.
+              rejected packed [ pry; check bramId true ] (gear "Pulsing Stone" "mira") |> ignore
+              // What she said she had is another matter.
+              rejected
+                  packed
+                  [ pry; impossible miraId "Mira has no grappling hook"; check miraId true ]
+                  (gear "Grappling Hook" "mira")
+              |> ignore
+          }
+
           test "the thing a refused member lacks reaches neither their hands nor their pack, a won roll or not" {
               let hook = [ impossible miraId "Mira has no grappling hook"; check bramId true ]
               let errors = rejected packed hook (gear "Grappling Hook" "mira")
