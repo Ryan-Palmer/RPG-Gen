@@ -1239,7 +1239,7 @@ let tests =
               Expect.equal (given 3) [] "within a town, a stair is a stair"
           }
 
-          test "a place known by its name alone is a short walk, and nothing is asked (a back stair of seven miles)" {
+          test "a place known by its name alone is a short walk, and nothing is asked (a stair of seven miles)" {
               let ask: RoadStep.Ask = fun _ _ _ words -> Task.FromResult(odds "ROAD" words)
 
               let lengths description =
@@ -1247,13 +1247,13 @@ let tests =
                       [ LocationCreated
                             { world.Locations[here] with
                                 Id = ford
-                                Name = "The Back Staircase"
+                                Name = "The Cellar Steps"
                                 Description = description
                                 Exits = [] }
                         ExitAdded(
                             here,
                             { To = ford
-                              Label = "the way to The Back Staircase"
+                              Label = "the way to The Cellar Steps"
                               Tags = Set.empty }
                         ) ]
 
@@ -1267,7 +1267,7 @@ let tests =
                       | _ -> false)
 
               Expect.isEmpty (lengths "") "no words"
-              Expect.isEmpty (lengths "The back staircase") "its name again"
+              Expect.isEmpty (lengths "The cellar steps") "its name again"
               Expect.isNonEmpty (lengths "A village a morning's walk off.") "words to go by"
           }
 

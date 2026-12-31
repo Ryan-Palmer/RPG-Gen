@@ -7,10 +7,18 @@ open ``Count-read``
 
 let arguments = fsi.CommandLineArgs |> List.ofArray |> List.tail
 let files = [| for folder in arguments.Tail do yield! Directory.GetFiles(folder, "pages.jsonl", SearchOption.AllDirectories) |]
+/// A story as the server saves it holds events in other files too, which `Store.load` joins.
+let storiesOf (file: string) =
+    let folder = Path.GetDirectoryName file
+    if File.Exists(Path.Combine(folder, "story.json")) then
+        match RPGGen.Engine.Store.load (RPGGen.Engine.Store.StoriesRoot(Path.GetDirectoryName folder)) (Path.GetFileName folder) with
+        | Ok story -> [ "", story.Pages ]
+        | Error _ -> []
+    else read file
 let rowsOf file =
     try
-        [ for story, pages in read file do
-              let folded = pages |> List.scan (fun world page -> Evolve.fold world page.Events) Evolve.empty
+        [ for story, pages in storiesOf file do
+              let folded = pages |> List.scan (fun world page -> Evolve.fold world (Evolve.pageEvents page)) Evolve.empty
               for page, (before, after) in List.zip pages (List.pairwise folded) do
                   let moves = page.Events |> List.choose (function PartyMoved(toward, _) -> Some toward | _ -> None)
                   match moves with

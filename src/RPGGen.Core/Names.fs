@@ -45,7 +45,7 @@ let bodyKey (name: string) =
     | key -> key
 
 /// Whether `name` is that of the body of the dead `earlier`: the same name with or without the words of death, or, under a
-/// name that begins with such a word, some of its words ("Dead Goblin", of a Goblin Raider). "Drowned Corpse" is no
+/// name that begins with such a word, some of its words ("Dead Wolf", of a Lean Wolf). "Drowned Corpse" is no
 /// "Drowned Hand": there the word is a kind of monster.
 let isBodyOf (earlier: string) (name: string) =
     let words key = Text.words key |> Set.ofSeq

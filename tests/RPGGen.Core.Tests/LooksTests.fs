@@ -14,7 +14,7 @@ let tests =
         "Looks"
         [ test "a passing state is no look for a hero; the other ops stand" {
               let fact = SetFact("fog", "unnatural")
-              let state = look (List.head world.Party) "is no longer unconscious"
+              let state = look (List.head world.Party) "awake again, and pale"
               let kept, dropped = Looks.dropRewritten world [] [ state; fact ]
               Expect.equal kept [ fact ] "the rest"
               Expect.equal (dropped |> List.map _.Op) [ state ] "her look stays"
@@ -38,7 +38,7 @@ let tests =
           test "the dead keep their look; one who died on this page may get that of a body" {
               let death = LifeChanged(tam, Dead)
               let after = Evolve.fold world [ death ]
-              let change = [ look tam "The creature is heavily wounded and enraged." ]
+              let change = [ look tam "A great brute, roaring with rage." ]
               Expect.equal (Looks.dropRewritten after [ death ] change) (change, []) "died on this page"
               let kept, dropped = Looks.dropRewritten after [] change
               Expect.isEmpty kept "dead before it"

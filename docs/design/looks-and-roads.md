@@ -4,10 +4,11 @@
 
 ## 1. A hero's look
 
-The storyteller's answer wrote passing states over how a hero looks: "is no longer unconscious". They stay on the sheet and in every later request, and each one asks for a new portrait.
+The storyteller's answer wrote passing states over how a hero looks, such as being awake again. They stay on the sheet and in every later request, and each one asks for a new portrait.
 
 - **Count:** in 94,025 saved pages the answers did this to members of the party (heroes and companions) 7,289 times, 4,182 of them different. I read 70 of those. None is a lasting change.
-- **Now** (`Looks.dropRewritten`): the answer never rewrites a hero's look. The op is dropped with its reason on the DM screen, and asks for no repair.
+- **Now** (`Looks.dropRewritten`): the answer never rewrites a hero's look. The op is dropped with its reason on the DM screen, and asks for no repair. When a repair is asked for something else, a dropped look still weighs as an op that stood, so the choice between the two answers is as before.
+- **What was lost and what was not:** the look that the player typed is kept apart (`Visual`) and was never changed; it draws the portrait. The line under the hero's name on the sheet, and "Now:" in the requests, are what was overwritten. A hero in a saved story keeps the last passing state there.
 - **What the player tells the DM still works** ("Mira has a scar now"): that goes another way (`Ask`).
 - **Lost:** a lasting change that the story itself makes, such as a scar. The player has to tell the DM.
 - **The player's own words may do it too** (hair cut off, a dyed cloak, a disguise): then the page tells it and the sheet does not. I searched the players' lines on the pages with a rewrite for such words (`asked.fsx`): 90 different rewrites, all read. None is such a change; the nearest is a dead guard's helmet put on as a trophy. But most saved lines are fixed or written by a model, so this says little about a person at play. If it is missed in play, that is the case to take up.
@@ -16,20 +17,20 @@ The storyteller's answer wrote passing states over how a hero looks: "is no long
 
 ## 2. The look of the dead
 
-- **Count:** 25 different new looks for somebody who was dead before the page. About 5 belong to somebody else ("heavily wounded and enraged", on the page that brought an ogre). The other 20 are mostly the body told again, with a detail or two.
+- **Count:** 25 different new looks for somebody who was dead before the page. About 5 belong to somebody else (the rage of a brute that the same page brought). The other 20 are mostly the body told again, with a detail or two.
 - **Now:** all 25 would be dropped. A body that is burned or searched later keeps its first look. The look given on the page of the death stays, for that is mostly a good one (198 different).
 - **Not mended:** a wrong look on somebody alive. Code cannot tell it from a right one.
 
 ## 3. A body that got up
 
-"Dead Goblin", beside a dead Goblin Raider, was made as a living zombie with a second set of the raider's gear. The rule against it compared whole names.
+A dead foe's body was made again as a living zombie, with a second set of the foe's gear, under "Dead" and a part of its name (as "Dead Wolf" beside a dead Lean Wolf, in a saved run). The rule against it compared whole names.
 
 - **Now** (`Names.isBodyOf`): on a fight's page, a name that begins with a word such as "Dead" and has only words of the dead one's name is that body, and is refused as before.
 - **Count:** five new people in the saved runs share only a part of the name. Four are such bodies. The fifth, "Drowned Corpse" beside a dead "Drowned Hand", is a new monster, and is still made.
 
 ## 4. The stair of 280 minutes
 
-The stair was measured: seven miles of rough land, before the first page. The place had no words but its name, so the question of how long the way is had nothing to go by, and code rolled the miles for its answer. So a bound on the answer's own hours would not have helped. That is not built either: of 3,363 walks, nearly all the long ones over a way without a length are nights in camp.
+The stair was measured: seven miles of rough land, before the first page. The place had no words but its name, so the question of how long the way is had nothing to go by, and code rolled the miles for its answer. So a bound on the answer's own hours would not have helped, and none is built. Of 5,160 different walks (`walks.fsx`), 103 took two hours or more over a way without a length, and I read them all: nights in camp and waits for dark or dawn, a few trips over more than one way, and this stair twice. On 32 walks a length was written by the page itself: most are roadsides, which code makes, and eight are ways back that the answer's own miles measured, 1 to 3 miles. None is a stair.
 
 - **Now** (`RoadStep.measureNew`): a way is not asked about when all that is known of one end is its name. It is a short walk of ten minutes.
 - **Count:** 768 different ways had a length. Of those, 92 had 3 miles or more and an end known by its name only. Among them are a landing, a crevice, an alley and a scrap heap.

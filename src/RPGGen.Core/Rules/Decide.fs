@@ -458,7 +458,7 @@ let private decideCreateCharacter (ctx: Context) (world: World) (spec: NewCharac
 
         // On a round page, code has just settled who is dead: a body here is not a new character (#220), whatever
         // its name (a wolf the party just killed is not "Grey Wolf" again, nor "Dead Grey Wolf", which got up and bit:
-        // #524; nor is a dead Goblin Raider a "Dead Goblin", who was a zombie with a second set of gear). Off a round
+        // #524; nor is a dead Lean Wolf a "Dead Wolf": one such body was a zombie with a second set of gear). Off a round
         // page a name may be reused.
         do!
             world.Characters.Values

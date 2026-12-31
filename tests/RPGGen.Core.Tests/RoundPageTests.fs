@@ -1250,7 +1250,7 @@ let private guardTests =
                   Expect.isOk (Decide.decide roundCtx killed (npc name (Some "wolf"))) name
           }
 
-          test "a body under a part of the dead one's name is no new foe (a zombie, on the evening's page)" {
+          test "a body under a part of the dead one's name is no new foe (it rose as a zombie)" {
               for name in [ "Dead Wolf"; "Body of the Wolf"; "Fallen Grey" ] do
                   Expect.isError (Decide.decide roundCtx killed (npc name (Some "zombie"))) name
 

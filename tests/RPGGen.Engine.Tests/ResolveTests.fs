@@ -923,7 +923,7 @@ let tests =
               let scene = withTam false
 
               let blow = Damage(mira, "Old Tam's strike", Nuisance, Bludgeoning)
-              let wound = SetFact("mira-bruised", "a bruise on her arm")
+              let wound = UpdateDescription(EntityRef.Character mira, "a bruise on her arm")
               let first = attempt (context ()) scene false (answer [ blow; wound ])
               Expect.equal (first.Rejected |> List.map _.Op) [ blow ] "the blow is refused"
 
@@ -943,6 +943,15 @@ let tests =
               Expect.isTrue (obj.ReferenceEquals(Resolve.better badFact obeyed, badFact)) "a bad fact key"
           }
 
+          test "a hero's new look is left out with its reason, and asks for no repair" {
+              let look = UpdateDescription(EntityRef.Character(CharacterId "mira"), "awake again, and pale")
+              let fact = SetFact("fog", "unnatural")
+              let made = attempt (context ()) (withTam false) false (answer [ look; fact ])
+              Expect.equal (made.Untold |> List.map _.Op) [ look ] "for the DM screen"
+              Expect.isEmpty made.Rejected "no repair"
+              Expect.equal made.Resolution.Ops [ fact ] "the rest stands"
+          }
+
           test
               "a hurt that is applied already is real, so a short repair does not replace the page that tells it (#578)" {
               let mira = CharacterId "mira"
@@ -952,7 +961,7 @@ let tests =
                   { context () with
                       AttackedThisPage = Set.singleton mira }
 
-              let wound = SetFact("mira-bruised", "a bruise on her arm")
+              let wound = UpdateDescription(EntityRef.Character mira, "a bruise on her arm")
 
               for reason in [ "Old Tam's strike"; "falling rocks" ] do
                   let again = Damage(mira, reason, Nuisance, Bludgeoning)
