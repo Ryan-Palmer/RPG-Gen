@@ -249,7 +249,9 @@ let private dealsIn (input: string) (thing: string) =
 /// lockpicking things" (docs/design/honest-noes.md).
 let private namesNothing (given: string) =
     let thing = Regex.Split(given, @"\s+(?:from|in|inside|out of)\s+", RegexOptions.IgnoreCase)[0]
-    [ "thing"; "things"; "belongings"; "stuff" ] |> List.contains ((bare thing).ToLowerInvariant())
+
+    [ "thing"; "things"; "belongings"; "stuff" ]
+    |> List.contains ((bare thing).ToLowerInvariant().Replace("own ", ""))
 
 /// The object is an ordinary garment or bag, and the player does not deal in it. "The antidote from his pouch" is the
 /// antidote: a bag never vouches for what is in it.
