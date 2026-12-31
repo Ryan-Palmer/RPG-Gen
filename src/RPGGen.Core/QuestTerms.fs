@@ -498,7 +498,26 @@ let private turnsPayDown =
 /// The words of a text that say what it is about, by their first letters: "killing the wolf" is about "Kill the wolf".
 let private topics (text: string) =
     let common =
-        set [ "gold"; "coin"; "rewa"; "brin"; "back"; "with"; "that"; "thei"; "from"; "part"; "them"; "this" ]
+        set
+            [ "gold"
+              "coin"
+              "rewa"
+              "brin"
+              "back"
+              "with"
+              "that"
+              "thei"
+              "from"
+              "part"
+              "them"
+              "this"
+              "trou"
+              "help"
+              "work"
+              "favo"
+              "serv"
+              "deed"
+              "your" ]
 
     System.Text.RegularExpressions.Regex.Split(text.ToLowerInvariant(), @"[^\p{L}]+")
     |> Seq.filter (fun word -> word.Length >= 4)
@@ -629,9 +648,24 @@ let due
                           |> List.filter (fun promise ->
                               promise.From = giver.Id && promise.Item.IsNone && promise.Amount > 0)
 
+                      // A promise written on the closing page may be a new offer: it is paid there only when it is the sum
+                      // that the goal names, for one hero or for each.
+                      let isAgreed (promise: Promise) =
+                          let isNew =
+                              events
+                              |> List.exists (function
+                                  | PromiseMade made -> made.Id = promise.Id
+                                  | _ -> false)
+
+                          not isNew
+                          || Text.sums quest.Goal
+                             |> Seq.exists (fun sum ->
+                                 promise.Amount = sum || promise.Amount = sum * (World.heroes after).Length)
+
                       match owed with
                       | [ promise ] when
                           not (isTouched promise)
+                          && isAgreed promise
                           && isFor quest giver promise
                           && (largest = 0 || promise.Amount <= largest)
                           ->

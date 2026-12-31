@@ -1045,7 +1045,32 @@ let owedTests =
               let roof = noLocket @ [ page 3 [ other 40 "mending her roof" ] ]
               Expect.equal (paidFor handOver roof []) 0 "an older debt"
               Expect.equal (paidFor handOver noLocket [ other 30 "fetching her ring" ]) 0 "a new offer"
-              Expect.equal (paidFor handOver noLocket [ other 30 "bringing the locket" ]) 30 "the reward, written late"
+
+              Expect.equal
+                  (paidFor handOver noLocket [ other 30 "fetching her silver ring" ])
+                  0
+                  "a new offer that shares a word"
+
+              let summed =
+                  noLocket
+                  |> List.map (fun earlier ->
+                      { earlier with
+                          Events =
+                              earlier.Events
+                              |> List.map (function
+                                  | QuestStarted quest when quest.Id = openQuest ->
+                                      QuestStarted
+                                          { quest with
+                                              Goal = "Bring Marta the silver locket, for 30 gold" }
+                                  | event -> event) })
+
+              Expect.equal (paidFor handOver summed [ other 30 "bringing the locket" ]) 30 "the reward, written late"
+              Expect.equal (paidFor handOver noLocket []) 0 "nothing owed"
+
+              Expect.equal
+                  (paidFor handOver (noLocket @ [ page 3 [ other 15 "your trouble" ] ]) [])
+                  15
+                  "for your trouble"
           }
 
           test "what was paid ahead in coin is not paid again" {
