@@ -184,3 +184,25 @@ let told (events: Event list) =
     |> List.tryPick (function
         | WayFound(_, words, _) -> Some words
         | _ -> None)
+
+let private signWords (name: string) =
+    (Slug.ofName name).Split '-'
+    |> Set.ofArray
+    |> Set.filter (fun word -> not (List.contains word [ "the"; "a"; "of"; "and"; "" ]))
+
+/// What the sentences of `seen` begin with.
+let private signs =
+    [ "fresh tracks"
+      "trail of scuffs and drag marks"
+      "faint sounds of movement"
+      "scrap of torn cloth" ]
+    |> List.map signWords
+
+/// Whether this makes a place of the sign that tells the way on this page: "Fresh tracks" would stand on the map for the
+/// rest of the story, and the party would go into them.
+let isSignMade (events: Event list) (op: Op) =
+    match op with
+    | CreateLocation spec when not spec.PartyEntersNow && (told events).IsSome ->
+        let name = signWords spec.Name
+        not name.IsEmpty && signs |> List.exists (Set.isSubset name)
+    | _ -> false
