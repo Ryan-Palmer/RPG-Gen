@@ -104,6 +104,45 @@ let tests =
               Expect.isNone put "the whole line goes on to the sheet question"
           }
 
+          testTask "are said to a storyteller who is in the story: they are played" {
+              let last: Page = List.last pages
+              let there = (Evolve.ofPages pages).Characters.Values |> Seq.find (fun person -> person.Kind = NonPlayer)
+
+              let teller =
+                  { there with
+                      Id = CharacterId "teller"
+                      Name = "The Blind Storyteller"
+                      Location = (Evolve.ofPages pages).PartyLocation
+                      Life = Alive
+                      Tags = Set.empty }
+
+              let met =
+                  pages
+                  @ [ { last with
+                          Number = last.Number + 1
+                          Events = [ CharacterCreated teller ]
+                          Narration = "The Blind Storyteller sits by the fire." } ]
+
+              for line in
+                  [ "Storyteller, what do you know of the tower?"
+                    "Mira bows to the blind storyteller. Storyteller, who built the tower?" ] do
+                  let odds = new Answers([ "What are these words?", "OTHER" ])
+                  let engine = Shared.create (new HttpClient(odds)) Llm.defaults
+
+                  let! turned =
+                      Pipeline.turnOrAsk
+                          engine
+                          PipelineTests.header
+                          met
+                          (Shared.PlayerTurn.first line)
+                          ignore
+                          CancellationToken.None
+
+                  match turned with
+                  | Ok(Shared.AsksDm put) -> failtest $"taken from the story: {put}"
+                  | _ -> ()
+          }
+
           testTask "speak of the narrator, or to nobody: nothing is asked" {
               for line in [ "We wait for the narrator to go on."; "Bram climbs the path."; "How far is the tower?" ] do
                   let! put, asked = putBy [ line ] line
