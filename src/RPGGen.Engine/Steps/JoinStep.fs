@@ -258,10 +258,11 @@ let private blockFor (engine: Engine) (animal: Character) ct =
             return picked |> Option.defaultValue (CompanionCheck.blockKey CompanionCheck.Dog), calls
     }
 
-/// The class a person with none takes up; a fighter when the model gives no answer, since the dice have said yes.
-let private classFor (engine: Engine) (person: Character) (intent: string) ct =
+/// The class a person with none takes up: that of their library file (#582), else the model's pick; a fighter when it gives
+/// no answer, since the dice have said yes.
+let private classFor (engine: Engine) (world: World) (person: Character) (intent: string) ct =
     task {
-        match person.Class with
+        match Companions.classOf world person with
         | Some key -> return key, []
         | None ->
             let request =
@@ -310,7 +311,11 @@ let settle (engine: Engine) (rng: Rng) (pages: Page list) (asking: Asking) (mech
 
             match Recruit.reply action rolls with
             | Recruit.Joins ->
-                let! key, calls = if animal then blockFor engine person ct else classFor engine person action.Intent ct
+                let! key, calls =
+                    if animal then
+                        blockFor engine person ct
+                    else
+                        classFor engine mechanics.World person action.Intent ct
 
                 let context = Decide.unchecked rng
                 let joined = Decide.applyInOrder context mechanics.World [ JoinParty(person.Id, key) ]

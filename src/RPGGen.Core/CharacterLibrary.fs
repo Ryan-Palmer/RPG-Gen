@@ -140,10 +140,19 @@ let people
 
         { Name = Text.oneLine hero.Name
           Pronouns = hero.Pronouns
-          // With the class: who joins the party takes up the class their words say (JoinStep).
           Role = $"{concept} (a {hero.Class})"
           Look = Some(Text.oneLine hero.Looks)
-          Talk = character.Talk |> Option.map Text.oneLine |> Option.filter ((<>) "") }
+          Talk = character.Talk |> Option.map Text.oneLine |> Option.filter ((<>) "")
+          Sheet =
+            match Creation.pc hero with
+            | Ok spec ->
+                Some
+                    { Class = spec.Class
+                      Abilities = spec.Abilities
+                      Skills = spec.Skills
+                      Expertise = spec.Expertise }
+            // Refused below, with the reasons.
+            | Error _ -> None }
 
     let given = picked |> List.map person
 

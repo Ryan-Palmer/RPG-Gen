@@ -1171,11 +1171,16 @@ let ofStoryWithPortraits (portraitsOf: CharacterId -> string list) (story: Store
                 let after = Evolve.fold before (Evolve.pageEvents page)
 
                 let gained =
-                    before.Party
-                    |> List.choose (fun id ->
-                        match before.Characters.TryFind id, after.Characters.TryFind id with
-                        | Some was, Some now -> Powers.brought was now
-                        | _ -> None)
+                    [ for id in before.Party do
+                          match before.Characters.TryFind id, after.Characters.TryFind id with
+                          | Some was, Some now -> yield! Powers.brought was now |> Option.toList
+                          | _ -> ()
+                      for event in page.Events do
+                          match event with
+                          | CompanionJoined who ->
+                              let name = Strangers.rename strangers who.Name
+                              yield! Powers.tookUp name (before.Characters.TryFind who.Id) who |> Option.toList
+                          | _ -> () ]
 
                 (pageDice (Strangers.rename strangers) world before page, gained, headingOf story.Pages before page),
                 after)

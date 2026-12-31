@@ -1177,7 +1177,8 @@ let tests =
                     Pronouns = None
                     Role = "a ferrywoman (a ranger)"
                     Look = None
-                    Talk = Some "Never says please." }
+                    Talk = Some "Never says please."
+                    Sheet = None }
 
               let here = world.PartyLocation
               let netta, oriel = given "Netta Crane", given "Oriel Vane"

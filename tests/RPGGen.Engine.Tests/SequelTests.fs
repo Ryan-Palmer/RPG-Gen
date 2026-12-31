@@ -197,7 +197,8 @@ let tests =
                                       Pronouns = netta.Pronouns
                                       Role = netta.Concept
                                       Look = None
-                                      Talk = Some "Never says please." } ] ] }
+                                      Talk = Some "Never says please."
+                                      Sheet = None } ] ] }
 
               let sequel = Expect.wantOk (Sequel.ofBook "Mill Ford" [ picked; friendly ]) "a sequel"
               let! (page: Page), (asked: (string * string) list), (heard: string) = open' (sequelBy sequel)

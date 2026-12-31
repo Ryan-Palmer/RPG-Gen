@@ -383,6 +383,13 @@ type QuestBrief =
       Places: BriefPlace list
       Scale: StoryScale }
 
+/// What a library character's file says for the rules (#582): theirs when they join the party.
+type GivenSheet =
+    { Class: string
+      Abilities: AbilityScores
+      Skills: Skill list
+      Expertise: Skill list }
+
 /// Someone code puts in the arc's cast before the story is written (#331): so far those the player picked from the
 /// character library. The players may know all of it, so nothing secret belongs here.
 type GivenPerson =
@@ -395,6 +402,8 @@ type GivenPerson =
         Look: string option
         /// How they talk.
         Talk: string option
+        /// None for a brief's people, and in logs written before #582.
+        Sheet: GivenSheet option
     }
 
 // ---------- The story arc (#211, docs/design/story-arc.md §4) ----------
