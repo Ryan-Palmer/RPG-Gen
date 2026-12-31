@@ -67,29 +67,32 @@ let refused (accepted: (int * Op * World) list) (rejected: Op list) : (int * str
 
         /// The answer shows what a hero has coin for: a promise paid, a quest's end, a thing that goes to somebody else.
         let isEarned =
-            rejected @ (accepted |> List.map (fun (_, op, _) -> op))
-            |> List.exists (fun op ->
+            accepted
+            |> List.exists (fun (_, op, world) ->
                 match op with
                 | PayPromise _
                 | CompleteQuest _ -> true
                 | TransferItem(item, Destination target) ->
-                    let isWithHero place = Denials.holderOf start Set.empty place |> Option.exists isHero
+                    let isWithHero place = Denials.holderOf world Set.empty place |> Option.exists isHero
                     isWithHero (Id.item item) && not (isWithHero target)
                 | _ -> false)
 
-        /// A hero's own sum, less and more: the giver's side written for the hero. Without it the coin is from nobody.
-        let own =
-            if isEarned then
-                []
-            else
-                stood
-                |> List.filter (fun (_, who, gold) -> gold > 0L && isHero who && List.contains (who, -gold) out)
+        /// Each hero's coin adds up to nothing, and nobody else pays any: the giver's side was written for the hero. What stands of it is
+        /// from nobody.
+        let isOwn =
+            out |> List.exists (fun (who, gold) -> gold < 0L && isHero who)
+            && all |> List.forall (fun (who, gold) -> isHero who || gold > 0L)
+            && all
+               |> List.filter (fst >> isHero)
+               |> List.groupBy fst
+               |> List.forall (fun (_, own) -> List.sumBy snd own = 0L)
+            && not isEarned
 
         /// The other side of what was refused. When nobody can tell whose a side is, it stands; and so does all
         /// that adds up to nothing, for it is whole.
         let others =
             if stood |> List.sumBy (fun (_, _, gold) -> gold) = 0L then []
-            elif not own.IsEmpty then own
+            elif isOwn then stood
             elif not pairs.IsEmpty then pairs
             elif isShared then stood
             else []

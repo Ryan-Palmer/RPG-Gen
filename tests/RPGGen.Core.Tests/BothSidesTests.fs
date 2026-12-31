@@ -63,7 +63,7 @@ let private play played said ops = playIn before played said ops
 let private holder (applied: Decide.Applied) item = applied.World.Items[item].Holder
 
 /// One to three payments of sums that differ, each with both its sides, in any order: a hero pays Jorn or Tobias, who may keep
-/// a shop, a shopkeeper pays a hero, or a hero's own sum is written less and more. Many are more than the payer has.
+/// a shop, a shopkeeper pays a hero, or, alone in the answer, a hero's own sum is written less and more. Many are more than the payer has.
 let private genPayments =
     gen {
         let! isShop = Gen.elements [ true; false ]
@@ -398,15 +398,60 @@ let tests =
           }
 
           test "but the more stands where the answer shows what it is for" {
+              let world =
+                  Evolve.fold
+                      before
+                      (Decide.applyInOrder (ctx [ 4 ]) before [ StartQuest("The Compass", "Find it") ]).Events
+
               let more shown =
-                  let moved, _ =
-                      play [] "Mira hands it over." [ ChangeGold(miraId, -40); ChangeGold(miraId, 40); shown ]
+                  let moved, applied =
+                      playIn world [] "Mira hands it over." [ ChangeGold(miraId, -40); ChangeGold(miraId, 40); shown ]
 
-                  moved[0]
+                  moved[0], applied.Rejected |> List.exists (fun refused -> refused.Op = shown)
 
-              Expect.equal (more (TransferItem(sword, Destination "bram"))) 0 "a thing between heroes earns nothing"
-              Expect.equal (more (TransferItem(sword, Destination "jorn"))) 40 "a thing that Jorn has now"
-              Expect.equal (more (CompleteQuest(QuestId "the-compass", "done"))) 40 "a quest's end"
+              Expect.equal
+                  (more (TransferItem(sword, Destination "bram")))
+                  (0, false)
+                  "a thing between heroes earns nothing"
+
+              Expect.equal (more (TransferItem(sword, Destination "jorn"))) (40, false) "a thing that Jorn has now"
+              Expect.equal (more (CompleteQuest(QuestId "the-compass", "done"))) (40, false) "a quest's end"
+              Expect.equal (more (CompleteQuest(QuestId "nothing", "done"))) (0, true) "not one that was refused"
+          }
+
+          test "nor is a hero's own sum looked at beside other coin" {
+              let owed, _ =
+                  play
+                      []
+                      "Mira pays Jorn, and Tobias pays Mira."
+                      [ ChangeGold(miraId, -40); ChangeGold(jorn, 40); ChangeGold(tobias, -40); ChangeGold(miraId, 40) ]
+
+              Expect.equal owed[0] 40 "Tobias pays her"
+
+              let first, _ =
+                  play
+                      []
+                      "Mira pays Tobias."
+                      [ ChangeGold(miraId, 22)
+                        ChangeGold(miraId, -35)
+                        ChangeGold(tobias, 35)
+                        ChangeGold(miraId, -22) ]
+
+              Expect.equal first [ -13; 0; 0; 35 ] "she could pay with what she had first"
+          }
+
+          test "a sum that the giver has as well, and nobody pays, goes whole" {
+              let moved, _ =
+                  play
+                      []
+                      "Mira asks Jorn about the weather."
+                      [ ChangeGold(miraId, -40)
+                        ChangeGold(bramId, -40)
+                        ChangeGold(jorn, 80)
+                        ChangeGold(miraId, 40)
+                        ChangeGold(bramId, 40) ]
+
+              Expect.equal moved [ 0; 0; 0; 0 ] "Jorn has none either"
           }
 
           test "a trader's coin that nobody gets is written for the wrong one" {
