@@ -145,7 +145,8 @@ let private attemptWith
         else
             told, [], []
 
-    let untold = taken @ handedOver @ held
+    let told, spellLooks = AnswerSlips.dropSpellLooks world mechanics.Events told
+    let untold = taken @ handedOver @ held @ spellLooks
     let unstarted, startsDropped = SideQuests.dropStarts world told
     let signs, unsigned = unstarted |> List.partition (WayClue.isSignMade mechanics.Events)
     let afterFall, fallDropped = Mechanics.fallDamage unsigned
@@ -770,6 +771,11 @@ type private Settled =
 let private settleAll (turn: Turn) (press: PartyMove.Press option) known (raw: Resolution) ct =
     task {
         let engine, world, input = turn.Engine, turn.Mechanics.World, turn.Input
+
+        // First of all, so that every step and the rules read the same ops.
+        let raw =
+            { raw with
+                Ops = AnswerSlips.mend world raw.Ops }
 
         // Before anything reads a purchase in it (#490, #586).
         let ops, undealt =

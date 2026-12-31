@@ -41,6 +41,20 @@ let private toHero (start: World) (spec: NewItem) =
     not holdsNothing
     && Denials.holderOf start Set.empty target |> Option.exists (fun who -> List.contains who start.Party)
 
+/// Is it an id where a name belongs: "barnaby-rope"? The Resolver writes so of what a new person carries.
+let private isId (name: string) = Slug.toWords name <> name
+
+/// The words of a name without an article and the "s" of an owner.
+let private wordsOf (name: string) =
+    (Slug.ofName name).Split '-' |> Names.withoutArticles |> Seq.filter ((<>) "s") |> List.ofSeq
+
+/// Does the id tell of the thing made under this name? All their words are equal, in order; an owner's "s" may turn them round:
+/// "scout-rope" and "rope-scout" are the "Scout's Rope", and "lamp-oil" is no "Oil Lamp".
+let private tellsOf (made: string) (id: string) =
+    let hasOwner = (Slug.ofName made).Split '-' |> Array.contains "s"
+    let made, id = wordsOf made, wordsOf id
+    made = id || hasOwner && List.sort made = List.sort id
+
 /// The things that an event speaks of, beside the one it makes and those that somebody wears, wields or takes up.
 let private named (event: Event) : ItemId list =
     match event with
@@ -130,15 +144,48 @@ let settle (start: World) (beat: string) (ops: Op list) (refused: Op list) (even
     let specs =
         ops
         |> List.choose (function
-            | CreateItem spec when spec.Description.Trim() <> "" -> Some spec
+            // The name that `Decide` gave the thing.
+            | CreateItem spec when spec.Description.Trim() <> "" ->
+                Some
+                    { spec with
+                        Name = Slug.toWords spec.Name }
             | _ -> None)
 
-    let carried =
+    let carrying =
         ops
         |> List.collect (function
-            | CreateCharacter spec -> spec.Carrying |> List.map Names.thingKey
+            | CreateCharacter spec -> spec.Carrying
             | _ -> [])
-        |> Set.ofList
+
+    // "messenger-satchel" is the "Messenger's Satchel" that the answer makes too: it has that name. Not when more people carry
+    // one than are made: two guards with a "guard-lantern" have one each. A thing made with the very name of the id comes first.
+    let nameOf =
+        [ for name, carriers in List.countBy id carrying do
+              if isId name && not (specs |> List.exists (fun spec -> Names.isSameThing spec.Name name)) then
+                  match specs |> List.filter (fun spec -> tellsOf spec.Name name) with
+                  | spec :: _ as made when carriers <= List.sumBy _.Quantity made -> name, spec.Name
+                  | _ -> () ]
+        |> Map.ofList
+
+    let events =
+        events
+        |> List.map (function
+            | ItemCreated item when item.Description = "" && nameOf.ContainsKey item.Name ->
+                ItemCreated { item with Name = nameOf[item.Name] }
+            | event -> event)
+
+    let spokenOf = events |> List.collect named |> Set.ofList
+
+    // Somebody of the story who comes again has what they had: "messenger-satchel" is the Messenger's Satchel in their hands.
+    let events =
+        events
+        |> List.filter (function
+            | ItemCreated({ Holder = HeldBy who } as item) when isId item.Name && item.Description = "" ->
+                spokenOf.Contains item.Id
+                || not (World.itemsHeldBy who start |> List.exists (fun had -> tellsOf had.Name item.Name))
+            | _ -> true)
+
+    let carried = carrying @ (nameOf |> Map.toList |> List.map snd) |> List.map Names.thingKey |> Set.ofList
 
     let items =
         events
@@ -158,8 +205,6 @@ let settle (start: World) (beat: string) (ops: Op list) (refused: Op list) (even
             | Equipped(_, id) -> Some id
             | _ -> None)
         |> Set.ofList
-
-    let spokenOf = events |> List.collect named |> Set.ofList
 
     let changed =
         items
@@ -196,3 +241,9 @@ let settle (start: World) (beat: string) (ops: Op list) (refused: Op list) (even
         match changed.TryFind index with
         | Some change -> change |> Option.map ItemCreated
         | None -> Some event)
+    |> List.map (function
+        | ItemCreated item ->
+            ItemCreated
+                { item with
+                    Name = Slug.toWords item.Name }
+        | event -> event)

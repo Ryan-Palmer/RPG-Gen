@@ -428,6 +428,31 @@ let tests =
               Expect.equal check 200 "and the quill takes it"
           }
 
+          test "a page's heading puts a command in words, and names nobody whom no page had named" {
+              let made = arcMade [ wennaMade "a smuggler" "a smuggler" ]
+
+              let headed narration =
+                  let story = withArcPage narration made
+                  let last = List.last story.Pages
+
+                  let next =
+                      { last with
+                          Number = last.Number + 1
+                          Events = []
+                          Input = "/say wenna \"Good day\""
+                          Narration = "Nothing more is said." }
+
+                  (List.last
+                      (StoryView.ofStory
+                          { story with
+                              Pages = story.Pages @ [ next ] })
+                          .Journal)
+                      .Input
+
+              Expect.equal (headed "Two strangers argue.") "/say wenna \"Good day\"" "not known: as it was typed"
+              Expect.stringContains (headed "Wenna Saltgrave waves.") "says to Wenna Saltgrave" "known: in words"
+          }
+
           test "the opening's people, made on page 0 after the arc is drafted, stay hidden until named (#238)" {
               let first = List.head Fixture.story.Pages
               let opened = Evolve.fold Evolve.empty first.Events

@@ -185,9 +185,17 @@ test.describe("the book", () => {
     const pictured = before.length;
     await expect(page.locator("#left-page .plate-placeholder.engraving")).toBeVisible();
 
-    // Answered at once: the server holds the turn until the plate is done, and the page says so.
+    // Answered at once: the server holds the turn until the plate is done, and the page says so, and no longer than that.
+    await page.evaluate(() => {
+      const told: string[] = ((window as unknown as { told: string[] }).told = []);
+      const status = document.querySelector("#status")!;
+      // Each word said is a new text, also one that the next replaces at once: the fake engine's notes take no time.
+      const added = (records: MutationRecord[]) => records.flatMap((record) => [...record.addedNodes]).map((node) => node.textContent ?? "");
+      new MutationObserver((records) => told.push(...added(records))).observe(status, { childList: true });
+    });
     await write(page, "We climb to the lighthouse.");
     await expect(page.locator("#right-page .live .stage")).toHaveText("The illustrator finishes the last plate");
+    await expect.poll(() => page.evaluate(() => (window as unknown as { told: string[] }).told)).toContain("The storyteller notes down the last page…");
     await expect(page.locator("#right-page .live")).toHaveCount(0);
     await settledOn(page, pictured + 1);
     expect((await pages(request)).length).toBe(before.length + 2);

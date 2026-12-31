@@ -1033,7 +1033,12 @@ let main args =
                 Log.started $"Fake engine: canned pages from {folder} (pace {settings.FakePace}); no model calls."
 
                 FakeEngine.createWith campaigns known canned.Header.Title canned.Pages settings.FakePace,
-                FakeEngine.closing stories (plots FakeEngine.plotter),
+                // The real notes take some seconds: a moment here too, so that a turn sent meanwhile is seen to wait.
+                (fun header pages ->
+                    task {
+                        do! Task.Delay(TimeSpan.FromSeconds settings.FakePace)
+                        return! FakeEngine.closing stories (plots FakeEngine.plotter) header pages
+                    }),
                 FakeEngine.plotter,
                 Voice.fakeWho
             | Error error -> failwith $"fake engine: {error}"

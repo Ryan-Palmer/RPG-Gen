@@ -2,7 +2,8 @@
 // live as it is spoken, then saved; a page turned back to is read from its saved audio; "Read again" reads the page
 // on view; mute is remembered. Playwright cannot hear, so the player's state on #voice is what is checked.
 import { expect, test } from "@playwright/test";
-import { fork, newStory, viewOf, write } from "./helpers.js";
+import type { APIRequestContext } from "@playwright/test";
+import { book, fork, newStory, settledOn, viewOf, write } from "./helpers.js";
 
 test("a page is saved with its audio, served as a WAV", async ({ request }) => {
   const id = await newStory(request, {});
@@ -44,25 +45,175 @@ test("a new page is heard live, read again, and read from its saved audio when t
   await expect(voice).toHaveAttribute("data-state", "saved");
 });
 
-test("mute is remembered, and a muted page still plays on silently", async ({ page, request }) => {
+/** Page `number`'s saved audio, if it has any. */
+const audioOf = async (request: APIRequestContext, id: string, number: number) =>
+  (await viewOf<{ Pages: { Audio?: string }[] }>(request, id)).Pages[number]?.Audio;
+
+test("mute is remembered, and a page muted while it is read plays on silently", async ({ page, request }) => {
   const id = await fork(request, 0);
   await page.goto(`/#/${id}`);
   const voice = page.locator("#voice");
   const mute = page.getByRole("button", { name: "Mute" });
-  await expect(mute).toHaveAttribute("aria-pressed", "false");
+  await write(page, "We wait for the tide to turn");
+  await expect(voice).toHaveAttribute("data-state", "live");
   await mute.click();
   await expect(mute).toHaveAttribute("aria-pressed", "true");
   await expect(voice).toHaveAttribute("data-muted", "true");
-
-  await page.reload();
-  await expect(page.getByRole("button", { name: "Mute" })).toHaveAttribute("aria-pressed", "true");
-
-  // Muted, the live page is still followed (so unmuting picks it up), at no volume.
-  await write(page, "We wait for the tide to turn");
   await expect(voice).toHaveAttribute("data-state", "live");
   await expect(voice).toHaveAttribute("data-page", "1");
-  await page.getByRole("button", { name: "Mute" }).click();
-  await expect(voice).toHaveAttribute("data-muted", "false");
+  await expect.poll(() => audioOf(request, id, 1)).toBe("voice/1.wav");
+
+  await page.reload();
+  await expect(mute).toHaveAttribute("aria-pressed", "true");
+});
+
+test("a muted page is not read; it is once the sound is turned on", async ({ page, request }) => {
+  const id = await fork(request, 0);
+  await page.goto(`/#/${id}`);
+  const voice = page.locator("#voice");
+  const mute = page.getByRole("button", { name: "Mute" });
+  await expect(voice).toHaveAttribute("data-on", "true");
+  await mute.click();
+  await write(page, "We wait for the tide to turn");
+  const aloud = page.getByRole("button", { name: "Read aloud" });
+  await expect(aloud).toBeEnabled({ timeout: 20_000 }); // all is done after the page, and it was not read
+  expect(await audioOf(request, id, 1)).toBeUndefined();
+  await expect(voice).toHaveAttribute("data-state", "idle");
+  await expect(page.locator("#status")).not.toContainText("could not be read");
+
+  await mute.click();
+  await expect(voice).toHaveAttribute("data-state", "live");
+  await expect(voice).toHaveAttribute("data-page", "1");
+  await expect.poll(() => audioOf(request, id, 1)).toBe("voice/1.wav");
+
+  // The button asks for sound too.
+  await mute.click();
+  await expect(voice).toHaveAttribute("data-state", "idle");
+  await page.getByRole("button", { name: "Read again" }).click();
+  await expect(mute).toHaveAttribute("aria-pressed", "false");
+  await expect(voice).toHaveAttribute("data-state", "saved");
+});
+
+test("a reader who writes on hears the sentence to its end and no other", async ({ page, request }) => {
+  const id = await fork(request, 0);
+  // The test is the storyteller: its sentences come when it says so, faster than they are heard, as the real ones do.
+  let say: (said: object | Buffer) => void = () => {};
+  const told: string[] = [];
+  await page.routeWebSocket(/\/api\/voice$/, (socket) => {
+    say = (said) => socket.send(Buffer.isBuffer(said) ? said : JSON.stringify(said));
+    socket.onMessage((message) => void told.push(String(message)));
+    say({ kind: "hello", on: true });
+  });
+  await page.goto(`/#/${id}`);
+  const voice = page.locator("#voice");
+  await expect(voice).toHaveAttribute("data-on", "true");
+  await expect.poll(() => told).toEqual(['{"Muted":false}']);
+  await write(page, "We wait for the tide to turn");
+  await expect(page.locator("#right-page .live")).toHaveCount(0);
+  await settledOn(page, 1);
+
+  const rate = 8000;
+  const sound = (seconds: number) => Buffer.alloc(rate * seconds * 2, 1);
+  const sentence = (index: number) => say({ kind: "sentence", story: id, page: 1, index, text: "", rate });
+  sentence(0);
+  say(sound(3));
+  sentence(1);
+  say(sound(30));
+  await expect(voice).toHaveAttribute("data-state", "live");
+  await write(page, "We climb to the cave");
+  await expect(book(page)).toHaveAttribute("data-page", "2");
+  await expect(voice).toHaveAttribute("data-page", "1");
+  await expect(voice).toHaveAttribute("data-state", "live"); // still in the first sentence
+  say(sound(30)); // more of the second, which was on its way
+  await expect(voice).toHaveAttribute("data-state", "idle", { timeout: 6_000 });
+
+  // A sentence that is still coming when the reader writes on is heard whole, and then it is over.
+  await expect(page.locator("#right-page .live")).toHaveCount(0);
+  await settledOn(page, 2);
+  const next = (index: number) => say({ kind: "sentence", story: id, page: 2, index, text: "", rate });
+  next(0);
+  say(sound(2));
+  await expect(voice).toHaveAttribute("data-page", "2");
+  await write(page, "We look about");
+  await expect(book(page)).toHaveAttribute("data-page", "3");
+  const heard = Number(await voice.getAttribute("data-heard"));
+  say(sound(1));
+  await expect(voice).toHaveAttribute("data-heard", String(heard + 1));
+  await expect(voice).toHaveAttribute("data-page", "2");
+  say({ kind: "unread", story: id, page: 2 });
+  await expect(voice).toHaveAttribute("data-state", "idle", { timeout: 6_000 });
+});
+
+test("the DM's question is heard after a saved reading that is ending", async ({ page, request }) => {
+  const id = await newStory(request, {}); // its opening has saved sound
+  let say: (said: object | Buffer) => void = () => {};
+  await page.routeWebSocket(/\/api\/voice$/, (socket) => {
+    say = (said) => socket.send(Buffer.isBuffer(said) ? said : JSON.stringify(said));
+    say({ kind: "hello", on: true });
+  });
+  // Page 0 as saved: sound to 4 s, then a pause, then sound to 30 s.
+  const rate = 8000;
+  const samples = Int16Array.from({ length: 30 * rate }, (_, index) => (index >= 4 * rate && index < 5 * rate ? 0 : 3000));
+  const header = Buffer.alloc(44);
+  header.write("RIFF", 0);
+  header.writeUInt32LE(36 + samples.byteLength, 4);
+  header.write("WAVEfmt ", 8);
+  header.writeUInt32LE(16, 16);
+  header.writeUInt16LE(1, 20);
+  header.writeUInt16LE(1, 22);
+  header.writeUInt32LE(rate, 24);
+  header.writeUInt32LE(rate * 2, 28);
+  header.writeUInt16LE(2, 32);
+  header.writeUInt16LE(16, 34);
+  header.write("data", 36);
+  header.writeUInt32LE(samples.byteLength, 40);
+  await page.route("**/voice/0.wav", (route) => route.fulfill({ contentType: "audio/wav", body: Buffer.concat([header, Buffer.from(samples.buffer)]) }));
+  await page.goto(`/#/${id}`);
+  const voice = page.locator("#voice");
+  await page.getByRole("button", { name: "Read again" }).click();
+  await expect(voice).toHaveAttribute("data-state", "saved");
+  await write(page, "We wait for the tide to turn");
+  await expect(book(page)).toHaveAttribute("data-page", "1");
+  await expect(voice).toHaveAttribute("data-state", "saved"); // on to its pause
+
+  say({ kind: "sentence", story: id, index: 0, text: "", rate });
+  say(Buffer.alloc(rate * 2, 1));
+  await expect(voice).toHaveAttribute("data-state", "live");
+  say({ kind: "silent", story: id });
+  await expect(voice).toHaveAttribute("data-state", "idle", { timeout: 8_000 });
+});
+
+test("a page whose reader has written on is left unread, and is read when asked for", async ({ page, request }) => {
+  const id = await fork(request, 0);
+  await page.goto(`/#/${id}`);
+  const voice = page.locator("#voice");
+  await write(page, "We wait for the tide to turn");
+  await expect(page.locator("#left-page .plate-placeholder.engraving")).toBeVisible(); // its picture is not there yet
+  await write(page, "We climb to the cave");
+  await expect(voice).toHaveAttribute("data-state", "live", { timeout: 20_000 });
+  await expect(voice).toHaveAttribute("data-page", "2");
+  await expect.poll(() => audioOf(request, id, 2)).toBe("voice/2.wav");
+  expect(await audioOf(request, id, 1)).toBeUndefined();
+
+  await settledOn(page, 2);
+  await page.getByRole("button", { name: "Previous page" }).click();
+  await settledOn(page, 1);
+  await page.getByRole("button", { name: "Read aloud" }).click();
+  await expect(voice).toHaveAttribute("data-page", "1");
+  await expect.poll(() => audioOf(request, id, 1)).toBe("voice/1.wav");
+});
+
+test("a reading of saved sound ends where the voice next pauses", async ({ page }) => {
+  await page.goto("/");
+  const pauses = await page.evaluate(async () => {
+    const { nextPause } = (await import("/voice.js" as string)) as { nextPause: (samples: Float32Array, rate: number, from: number) => number | undefined };
+    const rate = 1000;
+    // Sound but for a breath of 0.1 s at 2 s and a pause of 0.5 s at 5 s.
+    const samples = Float32Array.from({ length: 30 * rate }, (_, index) => ((index >= 2000 && index < 2100) || (index >= 5000 && index < 5500) ? 0 : 0.5));
+    return [nextPause(samples, rate, 1), nextPause(samples, rate, 6)];
+  });
+  expect(pauses[0]).toBeCloseTo(5.2, 1);
+  expect(pauses[1]).toBeUndefined();
 });
 
 test("the server answers the browser's close: the socket closes cleanly (#153)", async ({ page }) => {
