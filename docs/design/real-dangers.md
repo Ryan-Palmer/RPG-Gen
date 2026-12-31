@@ -486,4 +486,4 @@ An event of the night (`night-events.md`) that is due comes first, and then nobo
 | A quiet camp has no word of an attack | every quiet camp |
 | No act attacked twice | 0 |
 
-**The first run was stopped after five stories: nobody could ever come.** Every place that has been asked about work was taken for one that offers it. Mended, with a test; the marks stay.
+**The first run was stopped after five stories: nobody could ever come.** Every place that has been asked about work was taken for one that offers it. The second run was stopped after five too: "at Cliff Foot" was read as going to Cliff Ledge. Both mended, with tests; the marks stay.

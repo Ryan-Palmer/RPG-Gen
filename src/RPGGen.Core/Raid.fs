@@ -108,11 +108,19 @@ let isWild (world: World) =
         && (World.isRoadside world place.Id
             || (wild.IsMatch place.Name && not (roofed.IsMatch place.Description)))
 
-/// The player's words may take the party to a bed: a roof, or another place that they know by name.
+/// The player's words may take the party to a bed: a roof, or another place by a word of its name that this one's has not
+/// ("camp at Cliff Foot" is no Cliff Ledge).
 let private goesElsewhere (world: World) (input: string) =
+    let wordsOf (place: Location) = Cues.ownNamingWords (place.Name.ToLowerInvariant())
+
+    let here = world.Locations.TryFind world.PartyLocation |> Option.map wordsOf |> Option.defaultValue []
+
+    let said = input.ToLowerInvariant()
+
     roofed.IsMatch input
     || world.Locations.Values
-       |> Seq.exists (fun place -> place.Id <> world.PartyLocation && PlayersView.named place.Name input)
+       |> Seq.exists (fun place ->
+           wordsOf place |> List.except here |> List.exists (fun word -> Cues.hasWord word said))
 
 /// One night in so many, while the act has had none.
 let private oneIn (difficulty: StoryDifficulty option) =

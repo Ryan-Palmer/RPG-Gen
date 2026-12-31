@@ -117,6 +117,18 @@ let tests =
               Expect.isTrue (isRaided (sleeps camp (offering false))) "asked about, and neither safe nor offering work"
               Expect.isFalse (isRaided (sleeps "We go back to the inn and sleep." evening)) "to a bed"
               Expect.isTrue (isRaided (sleeps "We bed down under the stars." evening)) "no bed"
+
+              let beside =
+                  let ledge =
+                      { evening.Locations[here] with
+                          Id = LocationId "cliff-ledge"
+                          Name = "Cliff Ledge" }
+
+                  { evening with
+                      Locations = evening.Locations.Add(ledge.Id, ledge) }
+
+              Expect.isTrue (isRaided (sleeps "We make camp here at Cliff Foot." beside)) "the place they are at"
+              Expect.isFalse (isRaided (sleeps "We climb to Cliff Ledge and sleep." beside)) "another place"
           }
 
           test "never with a hero at 0 hit points, nor beside a foe, nor by day" {
