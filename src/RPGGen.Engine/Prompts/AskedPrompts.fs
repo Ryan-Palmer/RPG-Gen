@@ -241,45 +241,6 @@ let onlyAsksNote (world: World) (price: OnlyAsks.Price option) =
 
         $"\n\nTHE PARTY ONLY ASKS ABOUT A PRICE (a fact; the beat follows it):\n{who} names a price in gold, keeps to it, or comes down after a won roll, and then waits for the party's answer. The party has agreed to nothing yet: no coin is paid, and what the price is for stays where it is. A price named is no promise of a reward."
 
-// ---------- A reward that stands ready (#582, docs/design/asked-and-paid.md) ----------
-
-let claimRule =
-    "You help run a D&D storybook game. The heroes have done a deed, and somebody here still owes them the reward for it. You read the last page of the story and what the player wrote next for the heroes, and say whether these words go for that reward."
-
-let claimOrders = [ OwedReward.words; List.rev OwedReward.words ]
-
-let claimQuestion (page: string) (input: string) (owed: OwedReward.Owed) (order: string list) =
-    let giver = owed.Giver.Name
-    let shown = owed.Shown |> List.map _.Name |> String.concat ", "
-
-    let options =
-        Map
-            [ "CLAIM",
-              $"the heroes say or show that the deed is done, hand over the proof or what was asked for, or ask for, collect or take what is owed: from {giver} or through anybody else, however indirect the words, and whatever else they do besides"
-              "PUSH",
-              "the heroes want more than was promised, or something besides it for the deed, or go for it with a lie, a threat or a trick"
-              "OTHER",
-              $"the words are about something else: another question, a talk, a purchase, a wound, a rest, a look around, a thing for somebody. Neither the deed nor the reward is what they are after, though {giver} may be spoken to or of" ]
-
-    [ "THE LAST PAGE:"
-      page
-      ""
-      $"THE REWARD: {giver} owes the heroes {Gold.words owed.Promise.Amount} for {owed.Promise.For}. They have with them: {shown}."
-      ""
-      $"THE PLAYER WRITES: {input}"
-      ""
-      "What do the heroes do in these words?"
-      yield! QuestionPrompts.optionLines options order
-      QuestionPrompts.oneWord order ]
-    |> String.concat "\n"
-
-/// The Resolver's note when the words are about something else.
-let unclaimedNote (unclaimed: OwedReward.Owed option) =
-    match unclaimed with
-    | None -> ""
-    | Some owed ->
-        $"\n\nNOBODY ASKS FOR THE REWARD (a fact; the beat follows it):\nThe player's words are about something else. What {owed.Giver.Name} owes for {owed.Promise.For} waits until the party brings it up: on this page it is not paid, the quest does not end, and the beat and the summary do not tell of a payment."
-
 // ---------- The Resolver's note (section 6) ----------
 
 /// The answer as a fact at the end of the Resolver's request; empty when there is none, or when the player never named

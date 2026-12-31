@@ -291,7 +291,6 @@ let tests =
                       None
                       None
                       None
-                      None
                       (Shared.create http Llm.defaults)
                       hall
                       mechanics

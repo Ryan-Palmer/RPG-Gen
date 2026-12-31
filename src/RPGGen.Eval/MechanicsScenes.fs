@@ -461,7 +461,7 @@ let private make =
             (fighting [ "dirk", Close ])
             "A smuggler bars the way to Torva and Lisk at Saint Orla's Steps."
     | "second-level" -> stairFight "second-level" [ "Cob", Close ] (levelled 300)
-    | other -> ClaimScenes.scene other |> Option.defaultWith (fun () -> fixture other)
+    | other -> fixture other
 
 let private made = System.Collections.Concurrent.ConcurrentDictionary<string, Fixture>()
 

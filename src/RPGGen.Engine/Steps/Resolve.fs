@@ -719,8 +719,6 @@ type private Turn =
         Leaving: CharacterId list
         /// The words only ask about a price (#490).
         Price: OnlyAsks.Price option
-        /// The reward that stands ready, when the words are about something else (#582).
-        Unclaimed: OwedReward.Owed option
         /// The jobs that the party says it will not do.
         Refusing: JobWords.Refusing list
         Context: Decide.Context
@@ -766,17 +764,6 @@ let private settleAll (turn: Turn) (press: PartyMove.Press option) known (raw: R
                 | _ -> None)
             |> List.distinct
             |> List.fold (fun answer care -> CareStep.tellUntended world care answer) raw
-
-        // Nobody asked for the reward that stands ready (#582).
-        let ops, withheld =
-            turn.Unclaimed
-            |> Option.map (fun owed -> OwedReward.withhold world owed raw.Ops)
-            |> Option.defaultValue (raw.Ops, [])
-
-        let raw =
-            match turn.Unclaimed with
-            | Some owed when not withheld.IsEmpty -> telling (OwedReward.stillOwed owed) { raw with Ops = ops }
-            | _ -> raw
 
         // A quest's own thing that the words may keep, and a hero healed by nothing (#587).
         let! raw, kept, termCalls =
@@ -856,7 +843,7 @@ let private settleAll (turn: Turn) (press: PartyMove.Press option) known (raw: R
               Traded = traded
               Parts = parts
               SlipDropped = under "slipdropped" slipDropped
-              OwnDropped = under Nets.askingDropped undealt @ under Nets.withheld withheld @ ownDropped
+              OwnDropped = under Nets.askingDropped undealt @ ownDropped
               MoveCheck = moveCheck
               Calls =
                 termCalls
@@ -1208,7 +1195,7 @@ let coming (world: World) (pages: Page list) (press: PartyMove.Press) (inTheWay:
 /// (#263), a fact for the request's end and for the rules. `gift`: whose gift the player's words told (#261), for the rules. `joining`: what came of an ask to join the party (#224), the
 /// same way. `leaving`: whom the player's words send away (#604), who go when the answer has been applied. `truth`: the earned truth the words ask for (#507), and who tells it. `closed`: who will not tell what the
 /// words go for until tomorrow (#444). `dealing`: the party wants something of a person here (#449), who may hand them a
-/// thing. `price`: the words only ask about a price (#490). `unclaimed`: the reward that nobody asks for (#582). `telling`: the job that somebody here tells the party of (#334); at a job's place whoever stands in the way goes
+/// thing. `price`: the words only ask about a price (#490). `telling`: the job that somebody here tells the party of (#334); at a job's place whoever stands in the way goes
 /// first. `press`: what the map's button for a place near by comes to (#435).
 let resolveWith
     (round: RoundPlay option)
@@ -1220,7 +1207,6 @@ let resolveWith
     (closed: Character option)
     (dealing: bool)
     (price: OnlyAsks.Price option)
-    (unclaimed: OwedReward.Owed option)
     (telling: JobOffer.Offer option)
     (press: PartyMove.Press option)
     (difficulty: StoryDifficulty option)
@@ -1439,7 +1425,6 @@ let resolveWith
             + beforeGoing
             + (speaker |> Option.map standsNote |> Option.defaultValue "")
             + AskedPrompts.onlyAsksNote mechanics.World price
-            + AskedPrompts.unclaimedNote unclaimed
             + askedForNote truth
             + (round |> Option.map (speaksNote before mechanics) |> Option.defaultValue "")
             + closedNote repliers
@@ -1469,7 +1454,6 @@ let resolveWith
               Dealing = dealing && round.IsNone
               Leaving = leaving
               Price = price
-              Unclaimed = unclaimed
               Refusing = refusing
               Context = contextFor difficulty rng before mechanics pages input actions round answer gift joining }
 
@@ -1664,7 +1648,6 @@ let resolveStep engine before mechanics pages input actions rng emit ct =
         None
         None
         false
-        None
         None
         None
         None

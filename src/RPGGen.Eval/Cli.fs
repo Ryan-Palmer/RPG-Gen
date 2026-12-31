@@ -248,10 +248,6 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
             let label = text "--label" |> Option.defaultValue "sheets"
             Ok(fun () -> Context.wait (SheetsCommand.run set (has "--check") (count "--repeats" 3) label))
         | Some other -> Error $"unknown sheets set '{other}' (use blind, or no --set for the tuning set)"
-    | [ "claims" ], [] ->
-        // Do the words claim a reward that stands ready (#582)? `mechanics --sheet claims` plays the same lines.
-        let label = text "--label" |> Option.defaultValue "claims"
-        Ok(fun () -> Context.wait (ClaimsCommand.run (count "--repeats" 3) label))
     | [ "ransom" ], [] ->
         // Do the words pay the robbers (#531): `--check` the set and its counts (no model).
         match text "--set" with

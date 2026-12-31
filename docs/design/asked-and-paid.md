@@ -1,6 +1,6 @@
 # A question ends the quest and pays its reward (#582, #597, #412)
 
-30 December 2026. Counts and a plan. **Nothing is built.** No model was used.
+30 and 31 December 2026. Counts, a plan, and a question that **failed its first mark: both parts are out, and no code of them is here** (last section). The counts used no model.
 
 ## What happens
 
@@ -67,7 +67,7 @@ New lines by an author who has not read this page, nor `evals/plain-deals/` (spe
 
 If mark 1 or 2 fails, both parts are out, with no second wording. GPU: about 3 minutes for the question alone, and about 50 for the plays with head beside.
 
-## As built (31 December, before any run)
+## As built (31 December, before any run; the code is in f28e460b5 and c385946b2, not here)
 
 - The word for "more" is **PUSH**: MORE is not among the words that the model's answer is read by (`AnswerWords.fs`).
 - Code: `Core/OwedReward.fs` (when, the verdict, the roll that goes, the cut), `Steps/ClaimStep.fs`, the wording in `AskedPrompts.fs`. It asks only when exactly one reward stands ready.
@@ -85,3 +85,23 @@ The other side gains coin and no hero pays on 43 of about 300 pages where the ot
 `one-sided-gold.md` looked at this twice and refused a rule: to charge the hero is wrong about as often as right. `claude/heal-source-582` mends only a payment that the rules refused. If it is taken up, it needs a question ("who pays this sum?"), not a rule. Why the counter took one answer of "Mira pays Osric for two daggers" and not the other was not looked into.
 
 Scripts: `spikes/ends-582/` (`off.cjs`: the table; `dice.cjs`: the rolls; `bypass.fsx`: Core on saved pages; `count.cjs`, `sell.cjs`).
+
+## Result: mark 1 fails, both parts are out (31 December, `20261231-004948-582-claims`)
+
+The question alone, 60 fresh lines, 3 passes, eval mode:
+
+| Lines | Judged CLAIM | Judged OTHER | Not sure |
+|---|---|---|---|
+| 72 claims | 66 | **1** | 5 |
+| 72 about something else | 0 | 49 | 23 |
+| 36 that want more | 0 | 0 | 36 |
+
+- **Mark 1, claims judged OTHER: 1 of 72, none allowed. Failed.** It is "Fenn asks Gwen if she knows any good recipes for crab, a really big one, freshly killed", at 0.99 and 0.902 in the two orders; in the other two passes it was just under 0.9. The five not sure are the same line and "her husband can fish off the pier again tonight".
+- **Mark 2, more than was promised judged CLAIM: 0 of 36. Passed.**
+- Marks 3 to 5 were not played: the plan says that both parts go when mark 1 or 2 fails, with no second wording.
+
+**What the run says of the two parts, for whoever takes this up again:**
+
+- **Part A is the weak one.** The mark guards it alone, for only a sure OTHER holds a reward back. It would also have left 23 of 72 pages as they are.
+- **Nothing here speaks against part B.** Only a sure CLAIM takes the roll away: right on 66 of 72 claims, wrong on none of 108 other lines. It was not played, so no page shows that it pays.
+- The lines are spent.
