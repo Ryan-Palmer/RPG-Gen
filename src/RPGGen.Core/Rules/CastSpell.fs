@@ -87,6 +87,18 @@ let private slotFor (character: Character) (entry: Spells.ClassCasting) (spell: 
               left >= 1, $"{character.Name} has no level {level} spell slot left" ]
         |> Result.map (fun () -> level, Some pool)
 
+/// Why the caster has no slot for a spell of their own; None when they have one, or the spell is not theirs.
+let slotRefusal (character: Character) (spell: Spells.SpellData) =
+    if (Spellcasting.unknownReason character spell).IsSome then
+        None
+    else
+        character.Class
+        |> Option.bind (fun key -> Spells.casting |> List.tryFind (fun entry -> entry.Class = key))
+        |> Option.bind (fun entry ->
+            match slotFor character entry spell None with
+            | Error reasons -> List.tryLast reasons
+            | Ok _ -> None)
+
 /// Conditions a spell imposes on one creature, and those its Concentration holds. A Concentration spell holds its
 /// conditions, also those that are there already for a time: another spell's, or one with a clock (#344). One that is
 /// there with no end (a downed character's Prone) needs no holder. Other spells give theirs a clock: the spell's
@@ -664,7 +676,8 @@ let castLanding
                   ConcentrationStarted(
                       caster.Id,
                       { Spell = spell.Key
-                        Until = Spellcasting.until world duration
+                        // From the end of a ritual's ten minutes.
+                        Until = Spellcasting.until start.World duration
                         EndsAfterRound = lastRound duration
                         Holds = resolvedState.Holds }
                   ) ]

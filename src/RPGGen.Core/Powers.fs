@@ -46,7 +46,7 @@ let private spellLine (level: int) (spell: Spells.SpellData) =
             text
 
 /// What a page did to the spells that lie on somebody, a line for each: a boon made ready for what comes next
-/// (`Spellcasting.readied`), and one that is over, since nothing else says so. Not on a round page: there the dice tell it.
+/// (`Spellcasting.readied`), and one that is over, since nothing else says so. In a fight only what is over: a minute is ten rounds there.
 /// `world`: for the names.
 let lasting (world: World) (page: Page) : string list =
     let named (caster: CharacterId) (key: string) =
@@ -63,23 +63,20 @@ let lasting (world: World) (page: Page) : string list =
         | ConcentrationEnded(caster, key, _) -> Some((caster, key), false)
         | _ -> None
 
-    if page.Round.IsSome then
-        []
-    else
-        page.Events
-        |> List.choose change
-        |> List.groupBy fst
-        |> List.choose (fun ((caster, key), changes) ->
-            let isOn = changes |> List.last |> snd
+    page.Events
+    |> List.choose change
+    |> List.groupBy fst
+    |> List.choose (fun ((caster, key), changes) ->
+        let isOn = changes |> List.last |> snd
 
-            named caster key
-            |> Option.bind (fun (spell, name) ->
-                if not isOn then
-                    Some $"{name} is over."
-                elif spell.Duration = Spells.For(Spells.Minutes 1) && not (Spells.harms spell) then
-                    Some $"{name} will hold for ten minutes, or through a fight that begins in them."
-                else
-                    None))
+        named caster key
+        |> Option.bind (fun (spell, name) ->
+            if not isOn then
+                Some $"{name} is over."
+            elif page.Round.IsNone && spell.Duration = Spells.For(Spells.Minutes 1) && not (Spells.harms spell) then
+                Some $"{name} will hold for ten minutes, or through a fight that begins in them."
+            else
+                None))
 
 let private known (character: Character) =
     character.Spells

@@ -166,7 +166,7 @@ let private orderSteps (world: World) (view: View) (input: string) : Check list 
       "falseRefusal", BonusActs.mendRefusal view.Seen.World input
       "againstSelf", List.map Mechanics.notAgainstSelf
       "partyOnly", List.map (partyOnly world)
-      "settleTrivial", List.map (Mechanics.settleTrivial world) ]
+      "settleTrivial", List.map (Mechanics.settleTrivial world >> Mechanics.settleScroll world) ]
 
 /// The verdicts of checks that ran as steps.
 let private verdicts (steps: (string * PlannedAction list * PlannedAction list) list) =
@@ -258,7 +258,10 @@ let interpret (engine: Engine) (world: World) (view: View) (input: string) ct =
             let settledDcs, dcKept, dcChanged = Obstacles.settle world (List.map fst skilled)
             let targetCalls = targetCalls @ (skilled |> List.collect snd)
 
-            let actions = settledDcs |> Mechanics.settlePouring world |> List.map (Mechanics.settleTrivial world)
+            let actions =
+                settledDcs
+                |> Mechanics.settlePouring world
+                |> List.map (Mechanics.settleTrivial world >> Mechanics.settleScroll world)
 
             span.Tag("rpggen.actions.interpreted", Json.serialize actions)
             span.Tag("rpggen.dckept", dcKept)

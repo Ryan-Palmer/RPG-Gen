@@ -309,6 +309,66 @@ let concentrationSave (rng: Rng) (world: World) (who: CharacterId) (amount: int)
             []
     | _ -> []
 
+let private verbs = "drop(?:s|ping)?|end(?:s|ing)?|dismiss(?:es|ing)?|stop(?:s|ping)?|cease(?:s|ing)?"
+
+let private refusing =
+    Regex(@"\b(?:not|never|cannot|before|unless|until|if|without)\b|n't\b", RegexOptions.IgnoreCase)
+
+/// The spells that the player's own words let go (evening4, find 13): "Corin lets the laughter go", "she drops the spell". SRD
+/// 5.2.1: "You can end Concentration at any time (no action required)". By its name, by the last word of it when nobody of the party
+/// carries a thing so called, or as "the spell" when only one is held. `before`: the world before the page; a spell that the
+/// page itself replaced or broke is gone from `world` already.
+let letGo (before: World) (world: World) (input: string) : Event list =
+    let voice = Cues.outsideQuotes input
+
+    let held =
+        before.Party
+        |> List.choose before.Characters.TryFind
+        |> List.choose (fun caster -> caster.Concentration |> Option.map (fun spell -> caster, spell))
+
+    let isCarried (word: string) =
+        before.Items.Values
+        |> Seq.exists (fun item ->
+            match item.Holder with
+            | HeldBy who -> List.contains who before.Party && Cues.hasWord word (item.Name.ToLowerInvariant())
+            | _ -> false)
+
+    let words (spell: Spells.SpellData) =
+        let name = spell.Name.ToLowerInvariant()
+        let last = name.Split ' ' |> Array.last
+
+        [ name
+          if last <> name && last.Length > 3 && not (isCarried last) then
+              last
+          if held.Length = 1 then
+              "spell"
+              "concentration" ]
+        |> List.map Regex.Escape
+        |> String.concat "|"
+
+    let isLetGo (caster: Character) (spell: Spells.SpellData) =
+        let it = $@"(?:the\s+|h(?:is|er)\s+|their\s+|my\s+|that\s+)?(?:{words spell})\b"
+
+        let pattern =
+            $@"\blet(?:s|ting)?\s+(?:go\s+of\s+{it}|{it}[^.,;!?]{{0,25}}?\b(?:go|end|drop|fade|lapse)\b)"
+            + $@"|\b(?:{verbs})\s+(?:concentrating\s+on\s+)?{it}"
+
+        let isOnlyHolder = held |> List.filter (fun (_, other) -> other.Spell = spell.Key) |> List.length = 1
+
+        let found = Regex.Match(voice, pattern, RegexOptions.IgnoreCase)
+        let clause = voice.Substring(0, found.Index).Split([| '.'; ','; ';'; '!'; '?' |]) |> Array.last
+
+        found.Success
+        && not (refusing.IsMatch clause)
+        && (isOnlyHolder || Cues.namesSomeone caster.Name (Id.character caster.Id) clause)
+
+    held
+    |> List.filter (fun (caster, spell) ->
+        Spells.tryFind spell.Spell |> Option.exists (isLetGo caster)
+        && (world.Characters.TryFind caster.Id |> Option.bind _.Concentration) = Some spell)
+    |> List.map (fun (caster, _) -> caster, "let it go")
+    |> endConcentrations world
+
 /// A spell a character can cast without preparing it: a class feature's free cast (Favored Enemy's Hunter's Mark,
 /// Paladin's Smite's Divine Smite): the pool that pays for it in place of a slot.
 let featurePool (character: Character) (key: string) =

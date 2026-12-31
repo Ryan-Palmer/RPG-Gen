@@ -613,6 +613,15 @@ let castSpell
                 | Some _ -> Error(Cues.nobodyMeant order.Intent)
                 | None -> Ok()
 
+    // A spell aimed at nobody it could strike, by one with no slot left: that is the reason told.
+    let guarded =
+        guarded
+        |> Result.mapError (fun reason ->
+            match Spells.tryFind (Id.spell spell) with
+            | Some spell when (freeUse actor spell.Key).IsNone ->
+                CastSpell.slotRefusal actor spell |> Option.defaultValue reason
+            | _ -> reason)
+
     let request: CastSpell.Cast =
         { Caster = actor.Id
           Spell = Id.spell spell
@@ -987,6 +996,19 @@ let settleTrivial (world: World) (action: PlannedAction) =
     | AbilityOrSkillCheck(reason, _, VeryEasy) ->
         { action with
             Kind = NoRoll $"very easy, no roll needed ({reason})" }
+    | _ -> action
+
+let noScrolls = "this game has no rule for spell scrolls, so it is not read and not used up"
+
+/// A spell scroll is no weapon, and the game has no rule that casts from one (evening4, find 8): the players are told so.
+let settleScroll (world: World) (action: PlannedAction) =
+    match action.Kind with
+    | Attack(_, Some weapon) when
+        world.Items.TryFind weapon
+        |> Option.exists (fun item -> not item.Kind.IsWeapon && Cues.hasWord "scroll" (item.Name.ToLowerInvariant()))
+        ->
+        { action with
+            Kind = Impossible noScrolls }
     | _ -> action
 
 /// The acts that pour a potion lose their roll (`isPouring`). Not beside an attack, a spell or a feature: that may begin a fight,

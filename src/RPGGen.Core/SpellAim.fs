@@ -330,6 +330,9 @@ let aim
         else nothingToAimAt
 
     match spell.Effect with
+    // It circles the caster, who names whom it spares (SRD 5.2.1): every friend, whomever the answer lists.
+    | _ when spell.Key = "spirit-guardians" ->
+        foes world actor |> List.filter (World.isCaptive >> not) |> List.map _.Id |> Ok
     // It goes with a blow, which has its own guards.
     | Spells.OnHit _ -> Ok targets
     | Spells.Narrated when spell.Targets = Spells.SelfOnly ->

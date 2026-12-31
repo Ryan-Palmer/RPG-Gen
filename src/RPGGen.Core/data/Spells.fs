@@ -1319,8 +1319,32 @@ let spells: SpellData list =
 
 let tryFind (key: string) = spells |> List.tryFind (fun spell -> spell.Key = key)
 
-/// The SRD's Ritual spells that a hero is given: cast with no slot, in ten minutes more (`CastSpell.castLanding`).
-let rituals = set [ "speak-with-animals" ]
+/// The SRD's Ritual spells of levels 1 to 3 ("Action or Ritual" in SRD 5.2.1): cast with no slot, in ten minutes more
+/// (`CastSpell.castLanding`).
+let rituals =
+    set
+        [ "alarm"
+          "comprehend-languages"
+          "detect-magic"
+          "detect-poison-and-disease"
+          "find-familiar"
+          "floating-disk"
+          "identify"
+          "illusory-script"
+          "purify-food-and-drink"
+          "speak-with-animals"
+          "unseen-servant"
+          "animal-messenger"
+          "augury"
+          "gentle-repose"
+          "locate-animals-or-plants"
+          "magic-mouth"
+          "silence"
+          "meld-into-stone"
+          "phantom-steed"
+          "tiny-hut"
+          "water-breathing"
+          "water-walk" ]
 
 /// Without the one spell that code refuses, so that no hero is offered it (#360, #610).
 let castable (known: Set<string>) = known.Remove "revivify"

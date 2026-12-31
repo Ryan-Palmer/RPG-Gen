@@ -1267,9 +1267,12 @@ let private diceStage (turn: Turn) (ruled: Ruled) (talked: Talked) ct =
         let mechanics, rollText =
             mechanicsStage turn.Header ruled.Answers turn.Rng before talked.Actions ruled.Play turn.Fallen
 
+        let freed = Spellcasting.letGo before mechanics.World turn.Input
+
         let mechanics =
             { mechanics with
-                Events = turn.Opened @ mechanics.Events }
+                World = Evolve.fold mechanics.World freed
+                Events = turn.Opened @ mechanics.Events @ freed }
 
         // For the reader, while the page is written: without the Interpreter's reasons, which the Resolver reads.
         let played = ruled.Play |> Option.map _.Orders |> Option.defaultValue talked.Actions

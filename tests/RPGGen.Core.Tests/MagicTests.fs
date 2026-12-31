@@ -728,6 +728,134 @@ let tests =
               Expect.equal (SpellAim.boonsFirst world [ speak; rests; seeks ]) [ speak; rests; seeks ] "not past a rest"
           }
 
+          test "Detect Magic is a ritual, and lasts its ten minutes from the end of it" {
+              let world = Evolve.fold (worldOf "druid" 1) [ SpellsSet(cass, set [ "detect-magic" ]) ]
+              let outcome = asRitual world (cast "Cass casts Detect Magic" "detect-magic" [])
+              let ends = outcome.World.Characters[cass].Concentration |> Option.bind _.Until
+              Expect.equal ends (Some(GameTime(World.minutes world.Clock + 20))) "ten minutes left"
+              let events = [ TimeAdvanced 10 ]
+
+              Expect.equal
+                  ([ Minutes 10; Minutes 25; Moments 30; Hours 2 ] |> List.map (Clock.beside events))
+                  [ Moments 6; Minutes 15; Moments 30; Hours 2 ]
+                  "the storyteller's time counts the ritual once"
+
+              Expect.equal (Clock.beside [] (Minutes 10)) (Minutes 10) "no ritual"
+          }
+
+          test "Spirit Guardians circle the caster: foes here are struck, and no friend, whoever is listed" {
+              let world = Evolve.fold (worldOf "cleric" 5) [ SpellsSet(cass, set [ "spirit-guardians" ]) ]
+
+              let bram = CharacterId "bram"
+              let slots (world: World) = world.Characters[cass].Resources[Spellcasting.slotPool 3].Current
+
+              for targets in [ []; [ "cass" ]; [ "bram"; "cass" ] ] do
+                  let act = cast "Cass casts Spirit Guardians round the four of them" "spirit-guardians" targets
+
+                  for current, struck in [ world, true; withoutWolf world, false ] do
+                      let outcome = play [ 4 ] current act
+                      Expect.isNone (refusal outcome) $"{targets}"
+                      Expect.equal (slots outcome.World) (slots current - 1) "the slot"
+                      Expect.isSome outcome.World.Characters[cass].Concentration "held"
+
+                      let hurt =
+                          outcome.World.Characters[CharacterId "wolf"].Hp <> current.Characters[CharacterId "wolf"].Hp
+
+                      Expect.equal hurt struck "the wolf"
+                      Expect.equal outcome.World.Characters[bram].Hp current.Characters[bram].Hp "no friend"
+          }
+
+          test "a scroll is no weapon: the players are told that the game has no rule for it" {
+              let world = worldOf "wizard" 5
+              let bram = CharacterId "bram"
+              let sword = world.Items.Values |> Seq.find (fun item -> item.Kind.IsWeapon)
+
+              let scroll =
+                  { sword with
+                      Id = ItemId "scroll-of-fireball"
+                      Name = "Scroll of Fireball"
+                      Kind = Gear
+                      Holder = HeldBy bram }
+
+              let world =
+                  { world with
+                      Items = world.Items.Add(scroll.Id, scroll) }
+
+              let reads weapon =
+                  { Actor = bram
+                    Intent = "Bram reads the scroll out at the wolf"
+                    Kind = Attack(CharacterId "wolf", Some weapon) }
+
+              let settled = Mechanics.settleScroll world (reads scroll.Id)
+              Expect.equal settled.Kind (Impossible Mechanics.noScrolls) "refused"
+              Expect.equal (Refusals.forPlayers [ "Bram" ] Mechanics.noScrolls) Mechanics.noScrolls "in these words"
+              Expect.equal (Mechanics.settleScroll world (reads sword.Id)) (reads sword.Id) "a sword strikes"
+          }
+
+          test "no slot left is the reason, though nobody here is the target either" {
+              let world = worldOf "wizard" 1
+              let world = Evolve.fold world [ SpellsSet(cass, set [ "magic-missile" ]) ]
+              let act = cast "Cass sends darts at the thing in the dark" "magic-missile" [ "bram" ]
+              let spent = Evolve.fold world [ ResourceSet(cass, Spellcasting.slotPool 1, 0) ]
+              let reason current = refusal (play [ 4 ] current act) |> Option.defaultValue ""
+              Expect.stringContains (reason spent) "has no level 1 spell slot left" "spent"
+              Expect.isFalse ((reason world).Contains "slot") "with a slot, the target"
+          }
+
+          test "a hero lets a spell go in words" {
+              let holding spell world =
+                  Evolve.fold
+                      world
+                      [ ConcentrationStarted(
+                            cass,
+                            { Spell = spell
+                              Until = None
+                              EndsAfterRound = None
+                              Holds = [] }
+                        ) ]
+
+              let world = worldOf "bard" 5
+              let laughing = holding "hideous-laughter" world
+
+              let lets current (line: string) =
+                  Spellcasting.letGo current current line |> List.exists _.IsConcentrationEnded
+
+              for line in
+                  [ "Cass lets the laughter go and steps back."
+                    "Cass lets go of Hideous Laughter."
+                    "Cass drops the spell, and Bram runs in."
+                    "Cass stops concentrating on Hideous Laughter." ] do
+                  Expect.isTrue (lets laughing line) line
+                  Expect.isFalse (lets world line) $"{line} (nothing held)"
+
+              for line in
+                  [ "Cass will not let the laughter go."
+                    "Cass lets the wolf go."
+                    "\"Let the spell go!\" says Bram."
+                    "Bram laughs, and the laughter goes on."
+                    "Cass drops her sword and lets out a laugh." ] do
+                  Expect.isFalse (lets laughing line) line
+
+              let shield =
+                  { (Seq.head world.Items.Values) with
+                      Id = ItemId "oak-shield"
+                      Name = "Oak Shield"
+                      Holder = HeldBy cass }
+
+              let warded =
+                  { holding "shield-of-faith" world with
+                      Items = world.Items.Add(shield.Id, shield) }
+
+              Expect.isTrue (lets warded "Cass lets the Shield of Faith go.") "by its name"
+              Expect.isTrue (lets (holding "bless" world) "Cass lets the bless go.") "a name of one word"
+
+              let anew = laughing |> holding "bless"
+
+              Expect.isEmpty
+                  (Spellcasting.letGo laughing anew "Cass lets the laughter go and blesses them.")
+                  "replaced already"
+          }
+
           test "a ritual needs no slot, but its ten minutes; in a fight it costs one" {
               let world = worldOf "druid" 1
               let speak = cast "Cass speaks with the stag" "speak-with-animals" [ "stag" ]

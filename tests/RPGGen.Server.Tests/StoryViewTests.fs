@@ -89,6 +89,7 @@ let tests =
                   [ $"{name}'s Bless is over." ]
                   "cast and over on one page"
 
+              Expect.equal (lasts (Some 1) [ ended ]) [ $"{name}'s Bless is over." ] "in a fight only this"
               Expect.equal (lasts None [ over one; under "bless" one ]).Length 1 "cast again"
 
               Expect.equal (lasts None [ under "mage-armor" one ]) [] "eight hours"

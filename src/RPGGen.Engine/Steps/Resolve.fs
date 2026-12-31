@@ -181,7 +181,7 @@ let private attemptWith
     let unapplied, appliedDropped = Rulings.dropApplied world mechanics.Events mechanics.Played sourced
     let earned, xpDropped = Rulings.dropXp before world mechanics.Rolls unapplied
 
-    let timeFor ops = TimeTold.pageTime world input rested ops raw.Time
+    let timeFor ops = TimeTold.pageTime world input rested ops (Clock.beside mechanics.Events raw.Time)
 
     let judgedWith ops time =
         let timed = Evolve.fold world time
