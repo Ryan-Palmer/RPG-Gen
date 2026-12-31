@@ -984,21 +984,39 @@ let tests =
           } ]
 
 /// `QuestTerms.due` on the locket's hand-over: what code pays Mira's party, after these pages, with these words.
-let private paidFor (input: string) (pages: Page list) (more: Event list) =
+let private paidWith (played: (PlannedAction * RollResult list) list) (input: string) (pages: Page list) more =
     let before = Evolve.ofPages pages
 
-    let events =
-        more
-        @ [ ItemTransferred(ItemId "silver-locket", HeldBy marta)
-            QuestEnded(openQuest, QuestStatus.Completed "Marta has her locket.") ]
+    let events = more @ [ QuestEnded(openQuest, QuestStatus.Completed "Marta has her locket.") ]
 
-    match QuestTerms.due input pages before events (Evolve.fold before events) with
+    match QuestTerms.due input played pages before events (Evolve.fold before events) with
     | Some(_, ops) ->
         ops
         |> List.sumBy (function
             | PayPromise(_, _, gold, _) -> gold
             | _ -> 0)
     | None -> 0
+
+let private handedOver = ItemTransferred(ItemId "silver-locket", HeldBy marta)
+
+let private paidFor (input: string) (pages: Page list) (more: Event list) = paidWith [] input pages (handedOver :: more)
+
+/// Mira's roll of this skill, lost.
+let private lost (skill: Skill) =
+    [ { Actor = mira
+        Intent = "Mira talks"
+        Kind = Check("to talk her round", SkillCheck skill, Difficulty.Medium, Advantage.Normal, None) },
+      [ Checked(
+            mira,
+            SkillCheck skill,
+            15,
+            { Faces = [ 2 ]
+              Kept = 2
+              Modifier = 0
+              Total = 2
+              Advantage = Advantage.Normal },
+            false
+        ) ] ]
 
 let private page (number: int) (events: Event list) =
     { NotebookPromptTests.blank number with
@@ -1040,6 +1058,26 @@ let owedTests =
           test "a stray coin is not the reward, and coin between heroes is none of it" {
               Expect.equal (paidFor handOver story [ GoldChanged(bram, 1) ]) 19 "the rest"
               Expect.equal (paidFor handOver story [ GoldChanged(mira, -5); GoldChanged(bram, 5) ]) 20 "all of it"
+          }
+
+          test "nothing is paid while a hero still has the thing" {
+              Expect.equal (paidWith [] handOver story []) 0 "Mira has the locket"
+          }
+
+          test "a lie that is caught earns nothing, and a lost plea costs nothing" {
+              Expect.equal (paidWith (lost Skill.Deception) handOver story [ handedOver ]) 0 "the lie"
+              Expect.equal (paidWith (lost Skill.Persuasion) handOver story [ handedOver ]) 20 "the plea"
+          }
+
+          test "a valuable given ahead counts" {
+              let gem =
+                  story
+                  @ [ page
+                          2
+                          [ thing marta "garnet" "Garnet" (Treasure 12) 1
+                            ItemTransferred(ItemId "garnet", HeldBy mira) ] ]
+
+              Expect.equal (paidFor handOver gem []) 8 "the rest"
           }
 
           test "pay that is turned down is not paid" {

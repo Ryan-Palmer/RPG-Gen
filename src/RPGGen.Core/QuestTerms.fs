@@ -515,7 +515,7 @@ let private isFor (quest: Quest) (giver: Character) (promise: Promise) =
 /// The coin and treasure that a page's events bring the heroes and that may be this giver's pay: what the giver gave, or
 /// what came from nobody. What one hero gave another is none of it, and what somebody else paid for is not.
 let private received (before: World) (after: World) (giver: CharacterId) (events: Event list) =
-    let isHero who = List.contains who before.Party
+    let isHero who = List.contains who after.Party
 
     let coin =
         events
@@ -561,10 +561,13 @@ let private paidAhead (pages: Page list) (promise: Promise) =
         | PromiseMade made -> made.Id = promise.Id
         | _ -> false
 
-    List.zip pages (Pacing.worldsOf pages)
-    |> List.skipWhile (fun (page, _) -> not (Evolve.pageEvents page |> List.exists made))
+    let worlds = Pacing.worldsOf pages
+
+    // Each page with the world it began in and the one it ended in: a thing given on it was the giver's when it began.
+    List.zip3 pages (Evolve.empty :: List.truncate (max 0 (worlds.Length - 1)) worlds) worlds
+    |> List.skipWhile (fun (page, _, _) -> not (Evolve.pageEvents page |> List.exists made))
     |> List.indexed
-    |> List.sumBy (fun (index, (page, world)) ->
+    |> List.sumBy (fun (index, (page, began, world)) ->
         let events = Evolve.pageEvents page
 
         let events = if index = 0 then events |> List.skipWhile (made >> not) else events
@@ -579,7 +582,7 @@ let private paidAhead (pages: Page list) (promise: Promise) =
                 | PromisePaid(_, gold) -> gold
                 | _ -> 0)
 
-        if isHere then max 0 (received world world promise.From events - recorded) else 0)
+        if isHere then max 0 (received began world promise.From events - recorded) else 0)
 
 /// What a quest's asker promised is paid when the quest ends done and the page does not pay it: "I did the job and was
 /// not paid" (docs/design/mechanics-sheet.md section 9). The open promise of coin is the record of what they owe, less
@@ -588,6 +591,7 @@ let private paidAhead (pages: Page list) (promise: Promise) =
 /// Each hero who lives gets a share.
 let due
     (input: string)
+    (played: (PlannedAction * RollResult list) list)
     (pages: Page list)
     (before: World)
     (events: Event list)
@@ -608,15 +612,18 @@ let due
 
     let heroes = Harm.livingHeroes after
 
-    if heroes.IsEmpty || turnsPayDown.IsMatch input then
+    if heroes.IsEmpty || turnsPayDown.IsMatch input || isCaughtLying before played then
         None
     else
         [ for quest in ended do
+              // What was asked for is not handed over while a hero still has it.
+              let isKept = QuestPaid.goods after quest |> Seq.exists (holderOf after >> Option.isSome)
+
               let largest =
                   Text.sums quest.Goal |> Seq.map (fun sum -> sum * (World.heroes after).Length) |> Seq.fold max 0
 
               for giver in others after do
-                  if giver.Life = Alive && giver.Attitude <> Hostile && QuestPaid.names quest giver then
+                  if not isKept && giver.Life = Alive && giver.Attitude <> Hostile && QuestPaid.names quest giver then
                       let owed =
                           Promises.opened after
                           |> List.filter (fun promise ->

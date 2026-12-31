@@ -280,7 +280,7 @@ let private attemptWith
 
     // What the asker promised for a quest that ends here and that the page does not pay, code pays (#334 does so for jobs).
     let owedEvents, owedTold =
-        match QuestTerms.due input pages before paid.Events paid.World with
+        match QuestTerms.due input mechanics.Played pages before paid.Events paid.World with
         | Some(giver, ops) ->
             let _, events, _ = Decide.applyOps { context with Denials = None } (Evolve.fold paid.World shop) ops
 
