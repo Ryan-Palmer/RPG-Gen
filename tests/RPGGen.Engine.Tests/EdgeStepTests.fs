@@ -47,7 +47,7 @@ let private world =
 
 /// Answers every odds question with the first of `answers` whose words it holds ("FAIL": the call fails), else with a
 /// word that is no answer.
-type private Answers(answers: (string * string) list) =
+type Answers(answers: (string * string) list) =
     inherit HttpMessageHandler()
     let asked = ConcurrentQueue<string>()
     member _.Asked = List.ofSeq asked
