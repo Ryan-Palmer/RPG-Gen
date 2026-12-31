@@ -2,7 +2,7 @@
 // settings when the page is opened. The reader is told before a word is typed, and told again when it is there.
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
-import { fork, open, quill, write } from "./helpers.js";
+import { asTheyAre, fork, open, quill, write } from "./helpers.js";
 
 const status = (page: Page) => page.locator("#status");
 const waiting = "The storyteller's model is not loaded yet.";
@@ -59,6 +59,37 @@ test("a page that failed for want of the model says when it is there again; one 
   await expect(quill(page)).toHaveValue("We walk on");
   now.there = true;
   await expect(status(page)).toHaveText("The storyteller is ready.", { timeout: 15_000 });
+});
+
+/** What the server answers when its model is not loaded (Storyteller.guard). */
+const refusal = { status: 503, json: { error: `the storyteller is not there yet. ${waiting}` } };
+
+test("a turn that the server refuses for want of the model keeps its words, and can be sent once it is there", async ({ page, request }) => {
+  const now = await model(page, true);
+  await open(page, `/#/${await fork(request, 1)}`);
+  const last = (await page.locator("#book").getAttribute("data-page"))!;
+  now.there = false;
+  await page.route("**/turns", (route) => (now.there ? route.fallback() : route.fulfill(refusal)));
+  await write(page, "We walk on");
+  await expect(status(page)).toHaveText(`The page was not written; your words are kept. ${waiting}`, { timeout: 15_000 });
+  await expect(page.locator("#book")).toHaveAttribute("data-page", last);
+  await expect(quill(page)).toHaveValue("We walk on");
+  now.there = true;
+  await expect(status(page)).toHaveText(/The storyteller is ready\.$/, { timeout: 15_000 });
+  await write(page, "We walk on");
+  await expect(page.locator("#book")).not.toHaveAttribute("data-page", last);
+});
+
+test("an opening that the server refuses for want of the model says so", async ({ page }) => {
+  const now = await model(page, true);
+  await page.route("**/api/stories", (route) => (route.request().method() === "POST" ? route.fulfill(refusal) : route.fulfill({ json: [] })));
+  await page.goto("/");
+  now.there = false;
+  await page.locator('[data-tale="canned"]').click();
+  await asTheyAre(page);
+  await expect(status(page)).toHaveText(`The story could not begin. ${waiting}`, { timeout: 15_000 });
+  now.there = true;
+  await expect(status(page)).toHaveText("The story could not begin. The storyteller is ready.", { timeout: 15_000 });
 });
 
 test("words given back at a reload keep their notice, and the missing storyteller is told of after it", async ({ page, request }) => {

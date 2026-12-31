@@ -383,7 +383,8 @@ function Start-LmStudio {
         if ($mode -ne 'play') { Write-Host '  That is for tests and slower to play on. For an evening of play: dev.ps1 mode play' -ForegroundColor Yellow }
         return $true
     }
-    if ($instances | Where-Object { $_.contextLength -ge $ModelContext }) {
+    # LM Studio shares the context among the calls that it takes at once.
+    if ($instances | Where-Object { $_.contextLength / $_.parallel -ge $ModelContext }) {
         Write-Host "  $Model is loaded with settings of somebody's own; a page fits. For those of play: dev.ps1 mode play" -ForegroundColor Yellow
         return $true
     }

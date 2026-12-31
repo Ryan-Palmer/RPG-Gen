@@ -31,13 +31,19 @@ let ready (look: Look) : HttpHandler =
 
 let endpoints (look: Look) = [ GET [ route "/api/ready" (ready look) ] ]
 
-/// Whether a request asks the model something: those that may use the GPU, but for the ones of the voice and of code alone.
+/// Whether a request asks the model something: these routes and no other, so a new route that is code alone is never refused.
+/// `/missed` too: a page is read aloud only after the model has said who speaks.
 let asksModel (request: HttpRequest) =
     let path = request.Path.Value |> Option.ofObj |> Option.defaultValue ""
 
-    path.StartsWith "/api/"
-    && NewMusic.usesGpu request
-    && not ([ "/dictation"; "/undo"; "/fork" ] |> List.exists (fun route -> path.EndsWith route))
+    if HttpMethods.IsGet request.Method then
+        path.EndsWith "/suggestions"
+    else
+        path = "/api/stories"
+        || path = "/api/creation/roll"
+        || path.StartsWith "/api/creation/brief"
+        || path.StartsWith "/api/stories/"
+           && ([ "/turns"; "/ask"; "/sequel"; "/missed" ] |> List.exists (fun route -> path.EndsWith route))
 
 /// As middleware, ahead of the routes: 503 for what would ask a model that is not loaded. Of a model that is off, or answers no
 /// list, the request itself finds out.

@@ -30,6 +30,10 @@ let tests =
                   [ "POST", "/api/stories"
                     "POST", "/api/stories/one/turns"
                     "POST", "/api/stories/one/ask"
+                    "POST", "/api/stories/one/sequel"
+                    "POST", "/api/stories/one/missed"
+                    "POST", "/api/creation/roll"
+                    "POST", "/api/creation/brief"
                     "POST", "/api/creation/brief/answer"
                     "GET", "/api/stories/one/suggestions" ] do
                   let! status, said = through (Llm.Unloaded "Wait for it.") method path
@@ -41,6 +45,8 @@ let tests =
                     "POST", "/api/dictation"
                     "POST", "/api/stories/one/undo"
                     "POST", "/api/stories/one/fork"
+                    "POST", "/api/stories/one/characters/two/keep"
+                    "POST", "/api/stories/check"
                     "POST", "/api/stories/one/counter/offer" ] do
                   let! answered = through (Llm.Unloaded "Wait for it.") method path
                   Expect.equal answered (200, "asked") path

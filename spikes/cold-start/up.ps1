@@ -1,7 +1,7 @@
 <# What `dev.ps1 up` says from a cold PC, without touching a real service: a copy of the script with ports of its own (5571 to
    5574), node stand-ins for the programs, and a made-up lms and nvidia-smi. pwsh -File spikes/cold-start/up.ps1 [case,...]
    Exits 1 when a case does not say what it must. #>
-param([string[]] $Case = @('cold', 'game', 'eval', 'other', 'own', 'models', 'starting', 'broken', 'only'))
+param([string[]] $Case = @('cold', 'game', 'eval', 'other', 'own', 'models', 'shared', 'starting', 'stuck', 'broken', 'only'))
 $ErrorActionPreference = 'Stop'
 $here = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent
 $box = Join-Path $here '.run/cold/up'
@@ -24,7 +24,7 @@ function lms {
 function nvidia-smi { "$env:COLD_USED, 32607" }
 '@
 $source = $source -replace '(?m)^Set-StrictMode -Version Latest', ($fakes.Replace('$', '$$') + "`nSet-StrictMode -Version Latest")
-$source = $source -replace [regex]::Escape("`$Selected = if"), "foreach (`$one in 'comfyui', 'voice', 'app') { `$Services[`$one].Exe = 'node'; `$Services[`$one].Arguments = @(`$env:COLD_HALF, `$Services[`$one].Port, 'ok'); `$Services[`$one].WorkDir = `$env:COLD_BOX; `$Services[`$one].TimeoutSec = 15 }`nif (`$env:COLD_BROKEN) { `$Services[`$env:COLD_BROKEN].Arguments = @('-e', 'process.exit(3)') }`n`$Selected = if"
+$source = $source -replace [regex]::Escape("`$Selected = if"), "foreach (`$one in 'comfyui', 'voice', 'app') { `$Services[`$one].Exe = 'node'; `$Services[`$one].Arguments = @(`$env:COLD_HALF, `$Services[`$one].Port, 'ok'); `$Services[`$one].WorkDir = `$env:COLD_BOX; `$Services[`$one].TimeoutSec = 30 }`nif (`$env:COLD_BROKEN) { `$Services[`$env:COLD_BROKEN].Arguments = @('-e', 'process.exit(3)') }`n`$Selected = if"
 $bad = 0
 function Try-Up([string] $Name, [int] $Used, [string] $Loaded, [string] $Broken, [string[]] $Says, [string[]] $Never, [scriptblock] $Before, [string[]] $What = @()) {
     if ($Name -notin $Case) { return }
@@ -54,9 +54,12 @@ Try-Up game 18000 '' '' @('18\.0 GB', 'close it', 'up again', $page) @('^load', 
 Try-Up eval 21000 '24576 2' '' @('eval mode', 'mode play', $open) @('\nload', 'Failed')
 Try-Up other 21000 '4096 4' '' @('other settings', 'mode play', $page) @('\nload', $open)
 Try-Up own 21000 '16384 1' '' @('mode play', $open) @('\nload', 'Not running')
+Try-Up shared 21000 '12288 4' '' @('other settings', 'mode play', $page) @('\nload', $open)
 Try-Up models 24000 'other-model' '' @('LM Studio holds other models', 'lms unload', $page) @('\nload', 'A game')
 # ComfyUI was started a moment ago and is not well yet: it is waited for.
-Try-Up starting 21000 '12288 1' '' @('comfyui.*healthy', $open) @('Failed') { Start-Process node -ArgumentList "`"$half`"", 5572, 500, 6 -WindowStyle Hidden; Start-Sleep 1 }
+Try-Up starting 21000 '12288 1' '' @('comfyui.*healthy', $open) @('Failed') { Start-Process node -ArgumentList "`"$half`"", 5572, 500, 15 -WindowStyle Hidden; Start-Sleep 1 }
+# One that listens and never answers: the book opens all the same, and the program to end is named.
+Try-Up stuck 21000 '12288 1' '' @('stuck', 'end process \d+', 'app healthy', 'without', $open) @() { Start-Process node -ArgumentList "`"$half`"", 5572 -WindowStyle Hidden; Start-Sleep 1 }
 Try-Up broken 21000 '12288 1' 'voice' @('logs voice', 'without', $open) @()
 Try-Up only 21000 '12288 1' '' @('voice healthy') @($open) $null @('voice')
 exit $bad

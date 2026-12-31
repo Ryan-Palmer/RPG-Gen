@@ -30,7 +30,7 @@ Tried with stand-ins on ports of their own. **The real programs were not stopped
 
 The page asks `GET /api/ready` once as it is opened and after such a failure, then every 4 seconds until the model is there. It only reads LM Studio's list: a chat request would make LM Studio load the model with settings of its own.
 
-**Nothing is asked of a model that is not loaded** (`Storyteller.guard`): turns, openings, questions and suggestions are refused with 503 and the reason, and the words are kept. LM Studio would load the model for them by itself, with 8192 of context (DECISIONS, 18 December), and `up` would then find the wrong settings. Before this the suggestions alone, asked as a page is opened, could do that. A model that goes away inside a page is still waited for (#231).
+**Nothing is asked of a model that is not loaded** (`Storyteller.guard`): turns, openings, next books, questions, suggestions, the talk before a story and what a page missed are refused with 503 and the reason, and the words are kept. LM Studio would load the model for them by itself, with 8192 of context (DECISIONS, 18 December), and `up` would then find the wrong settings. Before this the suggestions alone, asked as a page is opened, could do that. A model that goes away inside a page is still waited for (#231).
 
 Sound before this: the server starts in a second with everything off, and saved stories can be read. A page without its picture or voice has a button for each once the program is back.
 
@@ -39,6 +39,7 @@ Sound before this: the server starts in a second with everything off, and saved 
 1. A voice that listens and never answers holds the next turn for about 45 s, and speaking for 60 s. The page itself comes first.
 2. A game started after the model was loaded is not noticed: pages and pictures become slow.
 3. The memory check is made only when `up` has to load the model, and looks at what is in use, not at who uses it.
-4. A program that `up` started and gave up waiting for is not stopped by `down` when it comes up later (older).
+4. Whether ComfyUI answers a small question within 10 s while it loads FLUX.3 was not tried: if not, a page would lose its picture (the button draws it).
+5. A program that `up` started and gave up waiting for is not stopped by `down` when it comes up later (older).
 
-Tests: `cold-start.spec.ts`, `ReloadRetryTests.fs`, `PicturesTests.fs`. `pwsh -File spikes/cold-start/up.ps1` plays `up` in nine cases with a made-up `lms` and `nvidia-smi` (not in CI). `half.mjs` and `cold.mjs` there try the server.
+Tests: `cold-start.spec.ts`, `ReloadRetryTests.fs`, `PicturesTests.fs`. `pwsh -File spikes/cold-start/up.ps1` plays `up` in eleven cases with a made-up `lms` and `nvidia-smi` (not in CI). `half.mjs` and `cold.mjs` there try the server.
