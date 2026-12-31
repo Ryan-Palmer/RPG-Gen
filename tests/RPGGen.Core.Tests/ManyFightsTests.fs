@@ -238,7 +238,7 @@ let private typed (rng: Rng) (world: World) (foes: CharacterId list) (able: Char
             match rng.Next 10 with
             | 1 -> "/dodge"
             | 2 -> "/check stealth"
-            | 3 -> "/say Stand back!"
+            | 3 -> $"/say {foe} \"Stand back!\""
             | 4 when not weapons.IsEmpty -> $"/spare {foe}"
             | _ when not weapons.IsEmpty -> $"/attack {foe} with {Id.item (oneOf rng weapons).Id}"
             | _ -> $"/attack {foe}"
@@ -301,8 +301,9 @@ let private eventFaults (before: World) (events: Event list) =
         (before, [])
     |> snd
 
-/// Each turn of the round: everybody has one, in order; nobody acts who cannot; the act is one, and is paid for.
-let private turnFaults (play: RoundPlay) =
+/// Each turn of the round: everybody has one, in order; nobody acts who cannot; the act is one, and is paid for. Whoever was
+/// given an order and could act does one of the acts they were told.
+let private turnFaults (given: PlannedAction list) (play: RoundPlay) =
     let order = play.Fight.Order |> List.map _.Id
 
     [ if List.map fst play.Outcome.Turns <> order then
@@ -339,6 +340,15 @@ let private turnFaults (play: RoundPlay) =
 
           if Sheet.canAct who && rolls |> List.forall (fun roll -> roll = Skipped(id, "no order")) then
               $"{name} could act and has no order"
+
+          let told = given |> List.filter (fun order -> order.Actor = id)
+
+          if
+              not told.IsEmpty
+              && Sheet.canAct who
+              && not (told |> List.exists (fun order -> List.contains order own))
+          then
+              $"{name} is told {told |> List.map _.Kind} and does {own |> List.map _.Kind}"
 
           let has key =
               own
@@ -594,7 +604,7 @@ let rec private fightOn
         [ yield! Invariants.check world after
           yield! Invariants.checkPage world written
           yield! eventFaults world events
-          yield! turnFaults play
+          yield! turnFaults orders play
           yield! worldFaults after
           yield!
               xpFaults
@@ -665,6 +675,21 @@ let private evening (seed: int) =
                     world
 
             let ready, foes = withFoes rng number world
+
+            // At times somebody who yielded, fled or was let go in the first fight is among them.
+            let back =
+                foeNames
+                |> List.choose (fun name -> world.Characters.TryFind(CharacterId(name.ToLowerInvariant())))
+                |> List.filter (fun foe -> foe.Life = Alive && chance rng 60)
+                |> List.truncate (max 0 (8 - world.Party.Length - foes.Length))
+                |> List.map _.Id
+
+            let ready =
+                back
+                |> List.collect (fun id -> [ CharacterMoved(id, world.PartyLocation); AttitudeChanged(id, Hostile) ])
+                |> Evolve.fold ready
+
+            let foes = foes @ back
 
             if chance rng 50 then
                 fightOn difficulty seed rng page ready (Combat.startingFoes ready [ foes.Head, Near ]) [] told
