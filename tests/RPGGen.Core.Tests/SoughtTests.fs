@@ -21,7 +21,11 @@ let tests =
                     "we go find the nearest inn, im soaked", "the nearest inn"
                     "We head for the glassworks.", "the glassworks"
                     "We walk to the fishing village and knock on doors.", "the fishing village"
-                    "bram and mira go to the moon", "the moon" ] do
+                    "bram and mira go to the moon", "the moon"
+                    // In a later sentence, too.
+                    "Is there a rope anywhere, Tam? We run down to the fishing village.", "the fishing village"
+                    "\"Leave it. Shall we go to the inn?\" Mira shuts the box. We head for the glassworks.",
+                    "the glassworks" ] do
                   Expect.equal (find words) (Some place) words
           }
           test "a place of the story, a thing told of, one hero alone and other acts are left alone" {
@@ -34,6 +38,9 @@ let tests =
                     "Mira walks to the airship dock."
                     "We search the crates for the glassworks key."
                     "We go find the thief."
+                    "Mira shuts the box. Head for the glassworks."
+                    "Mira shuts the box. \"We go to the glassworks,\" she says."
+                    "Mira shuts the box. We go to the glassworks tomorrow."
                     "Do we go to the airship dock?"
                     "We do not go to the airship dock." ] do
                   Expect.isNone (Sought.find [ told ] world words) words

@@ -729,6 +729,44 @@ let tests =
               Expect.isNone (PartyMove.setOutFor (Evolve.ofPages (pagesWith [ road 8 ])) "We walk on.") "nor at a place"
           }
 
+          test "what the words do before the going is played before the road is taken" {
+              let far = pagesWith [ road 40 ]
+              let world = Evolve.ofPages far
+
+              let goes line = (PartyMove.overRoad far world line [] [] [] [ MoveParty ford ]).Value.IsSetsOut
+
+              for line in
+                  [ "Mira takes one pair of the slippers along, in case we meet him. Then we go on to the ford."
+                    "\"Goodbye!\" says Mira. We set out for the ford."
+                    "Mira picks up the lantern and then we walk to the ford."
+                    "We fill our waterskins, and we go to the ford."
+                    "We take one pair of the slippers and go on to the ford."
+                    "They thank Tam. Then they go to the ford."
+                    "Mira returns the ring to Tam. Then we go to the ford."
+                    "Mira says, \"Goodbye, Tam.\" We set out for the ford."
+                    "Is there a boat, Tam? We go to the ford." ] do
+                  Expect.isFalse (goes line) line
+
+              for line in
+                  [ "We go on to the ford."
+                    "Mira decides to head toward the ford and look for the bell."
+                    "We leave the yard. Then we go to the ford."
+                    "We are done here. We set out for the ford."
+                    "We have seen enough! Mira sets out for the ford."
+                    "Enough of this place. We walk to the ford."
+                    "We go to the ford. Mira looks for the ferryman there."
+                    "We'll go to the ford. We follow the river road."
+                    "We need a boat. We go to the ford."
+                    "We can't stay here. We set out for the ford."
+                    "We take the river road to the ford and we walk until dusk."
+                    "Mira does not take the lantern. We go to the ford."
+                    "\"Come on, let's go!\" says Mira. We set out for the ford."
+                    "We return to the ford and Mira asks for the ferryman."
+                    "Enough of this old place. We walk to the ford."
+                    "" ] do
+                  Expect.isTrue (goes line) line
+          }
+
           test "a foe who stopped them by a road of days holds them there; one in a place they leave does not (#365)" {
               let robber =
                   { world.Characters[tam] with
@@ -746,7 +784,7 @@ let tests =
 
                   let world = Evolve.ofPages pages
                   Expect.isNonEmpty (Road.enemiesAt world place) "a foe who could attack"
-                  Road.alone pages world ford, PartyMove.overRoad pages world [] [] [] [ MoveParty ford ]
+                  Road.alone pages world ford, PartyMove.overRoad pages world "" [] [] [] [ MoveParty ford ]
 
               Expect.isSome (fst (at here far)) "from a place"
 
@@ -1067,6 +1105,227 @@ let tests =
                           "no march"
           }
 
+          testTask "typed words walk to any place that the players know, way by way (docs/design/walk-through.md)" {
+              let middle, far = LocationId "salt-yard", LocationId "far-chapel"
+
+              let placed (from: LocationId) id name =
+                  [ LocationCreated
+                        { world.Locations[here] with
+                            Id = id
+                            Name = name
+                            Exits = [] }
+                    ExitAdded(
+                        from,
+                        { To = id
+                          Label = $"to {name}"
+                          Tags = Set.empty }
+                    )
+                    ExitAdded(
+                        id,
+                        { To = from
+                          Label = "back"
+                          Tags = Set.empty }
+                    ) ]
+
+              let ways = placed here middle "Salt Yard" @ placed middle far "Far Chapel"
+
+              // The players know of a place from a page that names it.
+              let pages events =
+                  pagesWith (ways @ events)
+                  |> List.map (fun page ->
+                      { page with
+                          Narration = "Beyond the Salt Yard stands the Far Chapel." })
+
+              let person name place attitude =
+                  CharacterCreated
+                      { world.Characters[tam] with
+                          Id = CharacterId(Slug.ofName name)
+                          Name = name
+                          Location = place
+                          Attitude = attitude }
+
+              let been = [ PartyMoved(middle, world.Party); PartyMoved(here, world.Party) ]
+
+              let beenFar =
+                  [ PartyMoved(middle, world.Party); PartyMoved(far, world.Party); PartyMoved(here, world.Party) ]
+
+              let holds check one other =
+                  DcSet
+                      { Against = Obstacles.way one other
+                        Check = SkillCheck check
+                        Difficulty = Medium }
+
+              let hard = holds Athletics
+
+              let measured one other miles =
+                  WayMeasured
+                      { One = one
+                        Other = other
+                        Miles = miles
+                        Terrain = Terrain.Open }
+
+              let ghoul = person "Pale Ghoul" middle Hostile
+              let look = Check("a look", SkillCheck Perception, Easy, Normal, None)
+
+              for name, events, words, ops, ends, moves in
+                  [ "two ways off", [], "We go to the Far Chapel.", [], far, [ middle; far ]
+                    "and an act there", [], "We go to the Far Chapel and knock.", [], far, [ middle; far ]
+                    "over a place they know", been, "We go to the Far Chapel.", [], far, [ middle; far ]
+                    "the answer cannot take them on past a foe",
+                    [ ghoul ],
+                    "We go to the Far Chapel.",
+                    [ MoveParty far ],
+                    middle,
+                    [ middle ]
+                    "nothing stops the way back", beenFar @ [ ghoul ], "We go back to the Far Chapel.", [], far, [ far ]
+                    "a way once won is open",
+                    hard here middle :: been,
+                    "We go to the Far Chapel.",
+                    [],
+                    far,
+                    [ middle; far ]
+                    "a hard way from here is tried as before",
+                    [ hard here middle ],
+                    "We go to the Far Chapel.",
+                    [],
+                    here,
+                    []
+                    "somebody met there",
+                    person "The Silent Reeve" far Friendly :: beenFar,
+                    "We go back to the Silent Reeve.",
+                    [],
+                    far,
+                    [ middle; far ]
+                    "after something else",
+                    beenFar,
+                    "Ysolde wants to pray, so they visit the Far Chapel.",
+                    [],
+                    far,
+                    [ far ]
+                    "a river that rose since they came",
+                    beenFar @ [ hard here middle ],
+                    "We go back to the Far Chapel.",
+                    [],
+                    here,
+                    []
+                    "a search made on the way",
+                    beenFar @ [ holds Investigation here middle ],
+                    "We go back to the Far Chapel.",
+                    [],
+                    far,
+                    [ far ]
+                    "others go", beenFar, "We tell the guards of Vane. They go to the Far Chapel.", [], here, []
+                    "only if", beenFar, "If Tam agrees, then we go to the Far Chapel.", [], here, []
+                    "somebody whom no page has shown",
+                    beenFar
+                    @ [ person "Old Reeve" far Friendly
+                        TagSet(EntityRef.Character(CharacterId "old-reeve"), "hidden") ],
+                    "We go to Old Reeve.",
+                    [],
+                    here,
+                    []
+                    "a foe on the way costs the walk to it only",
+                    [ ghoul; measured here middle 3; measured middle far 9 ],
+                    "We go to the Far Chapel.",
+                    [],
+                    middle,
+                    [ middle ]
+                    "a foe here",
+                    beenFar @ [ person "Pale Ghoul" here Hostile ],
+                    "We search here and then go to the Far Chapel.",
+                    [],
+                    here,
+                    []
+                    "somebody who has moved unseen",
+                    beenFar
+                    @ [ person "Old Reeve" middle Friendly
+                        PartyMoved(middle, world.Party)
+                        PartyMoved(here, world.Party)
+                        CharacterMoved(CharacterId "old-reeve", far) ],
+                    "We go back to Old Reeve.",
+                    [],
+                    here,
+                    []
+                    "somebody whom they saw go there",
+                    beenFar @ [ person "Old Reeve" here Friendly; CharacterMoved(CharacterId "old-reeve", far) ],
+                    "We go to Old Reeve.",
+                    [],
+                    far,
+                    [ middle; far ]
+                    "put off", beenFar, "We go to the Far Chapel once we have rested.", [], here, []
+                    "once they are there",
+                    beenFar,
+                    "We go to the Far Chapel and once we are there we knock.",
+                    [],
+                    far,
+                    [ middle; far ]
+                    "others whom they watch",
+                    beenFar,
+                    "We watch the monks as they rise and go to the Far Chapel.",
+                    [],
+                    here,
+                    []
+                    "there and back", beenFar, "We go to the Far Chapel and back.", [], here, []
+                    "one is sent", beenFar, "We ask him to pack and go to the Far Chapel.", [], here, [] ] do
+                  let! (page: Page), _, _, _ = playedFrom (pages events) look words false [ ops ]
+
+                  let moved =
+                      page.Events
+                      |> List.choose (function
+                          | PartyMoved(toward, _) -> Some toward
+                          | _ -> None)
+
+                  Expect.equal ((Evolve.ofPages (pages events @ [ { page with Number = 1 } ])).PartyLocation) ends name
+                  Expect.equal (List.last (here :: moved)) ends name
+
+                  if name.StartsWith "a foe on the way costs" then
+                      let minutes events = World.minutes (Evolve.ofPages events).Clock
+                      let before, after = minutes (pages events), minutes (pages events @ [ { page with Number = 1 } ])
+
+                      Expect.isTrue
+                          (after - before >= 60 && after - before < 90)
+                          $"three miles: {after - before} minutes"
+
+                  if not moved.IsEmpty then
+                      Expect.equal moved moves $"{name}: way by way"
+          }
+
+          testTask "words that go up the only stairs here begin the page at their top, before any blow" {
+              let stairs label =
+                  caveBeside here world.Locations[here]
+                  |> List.map (function
+                      | ExitAdded(from, way) when from = here -> ExitAdded(from, { way with Label = label })
+                      | event -> event)
+
+              let bandit life =
+                  CharacterCreated
+                      { world.Characters[tam] with
+                          Id = CharacterId "shadowy-bandit"
+                          Name = "Shadowy Bandit"
+                          Location = here
+                          Life = life }
+
+              let first = "Now up the stairs, all of us!"
+              let blow = $"{first} We hit the nearest bandit."
+
+              for words, label, life, goes in
+                  [ blow, "up the stairs", Dead, true
+                    "We charge up the stairs and hit the nearest bandit.", "the stone steps up", Dead, true
+                    "Then we go upstairs and look around.", "climb the stairs", Dead, true
+                    blow, "down the stairs", Dead, false
+                    blow, "up the rock", Dead, false
+                    // Somebody alive here whom the words may mean.
+                    blow, "up the stairs", Alive, false
+                    "We look up the stairs and wait.", "up the stairs", Dead, false
+                    "We go up the stairs to the old gallery.", "up the stairs", Dead, false
+                    "Tam, up the stairs!", "up the stairs", Dead, false
+                    "We carry the dead bandit and go up the stairs.", "up the stairs", Dead, false ] do
+                  let! (page: Page), isThere, _, _ =
+                      playedFrom (pagesWith (stairs label @ [ bandit life ])) (NoRoll "a blow") words false [ [] ]
+
+                  Expect.equal (isThere, page.Events.Head.IsPartyMoved) (goes, goes) $"{words} | {label} | {life}"
+          }
+
           testTask "a page that tells the event waiting here ends here, whatever the answer has" {
               let opening, beat, _ = ArcStepTests.placedPages ()
               let before = Evolve.ofPages [ opening ]
@@ -1103,6 +1362,59 @@ let tests =
 
                   Expect.equal page.Timings["walkedfirst"] 1.0 "they walked"
                   Expect.equal (requests.Head.Contains beat.What) isTold words
+          }
+
+          testTask "an event that waits on the way stops the walk, and code says so above the storyteller's words" {
+              let opening, beat, _ = ArcStepTests.placedPages ()
+              let before = Evolve.ofPages [ opening ]
+              let place = before.PartyLocation
+              let far = LocationId "far-chapel"
+
+              // The story begins in the cave, so that they have never been where the event waits.
+              let opening =
+                  { opening with
+                      Events =
+                          opening.Events
+                          |> List.map (function
+                              | StoryBegan(bible, _) -> StoryBegan(bible, cave)
+                              | event -> event) }
+
+              let left =
+                  { blank 1 with
+                      Narration = $"Beyond {World.placeName before place} stands the Far Chapel."
+                      Events =
+                          caveBeside place before.Locations[place]
+                          @ [ LocationCreated
+                                  { before.Locations[place] with
+                                      Id = far
+                                      Name = "The Far Chapel"
+                                      Exits = [] }
+                              ExitAdded(
+                                  place,
+                                  { To = far
+                                    Label = "on"
+                                    Tags = Set.empty }
+                              )
+                              PartyMoved(cave, before.Party) ] }
+
+              let! (page: Page), _, (requests: string list), _ =
+                  playedFrom [ opening; left ] (NoRoll "a look") "We go to the Far Chapel." false [ [ MoveParty far ] ]
+
+              let line = "On the way to the Far Chapel, at "
+              Expect.equal (Evolve.ofPages [ opening; left; page ]).PartyLocation place "they stand where it waits"
+              Expect.stringContains requests.Head beat.What "the event is told"
+              Expect.stringStarts page.Narration line "and what stopped them"
+
+              // A walk that nothing stops says nothing of it.
+              let! (page: Page), _, _, _ =
+                  playedFrom
+                      [ opening; left ]
+                      (NoRoll "a look")
+                      $"We go to {World.placeName before place}."
+                      false
+                      [ [] ]
+
+              Expect.isFalse (page.Narration.Contains "something stopped them") "nothing stopped them"
           }
 
           testTask "whom the party escorts walks with it, unless the line before told them to wait (#574, #604)" {

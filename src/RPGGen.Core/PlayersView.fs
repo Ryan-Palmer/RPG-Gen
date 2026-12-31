@@ -586,7 +586,9 @@ let private names (world: World) =
 /// Do these words, told in this world, open the name of someone in it (`opens`)?
 let opensPerson (world: World) (person: Character) (text: string) =
     let entity = EntityRef.Character person.Id
-    opens (names world |> List.filter (fun (other, _) -> other <> entity)) (entity, person.Name) text
+
+    mayHold person.Name text
+    && opens (names world |> List.filter (fun (other, _) -> other <> entity)) (entity, person.Name) text
 
 /// The words the players have read, each with the names there were when they were written: a page's own events come before its
 /// words, its arc's after. So somebody they know stays known when a second Silas turns up later.

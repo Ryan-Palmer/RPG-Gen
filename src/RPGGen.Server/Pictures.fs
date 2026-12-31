@@ -453,7 +453,7 @@ let private lastSteps
             after "the plot step" (fun () ->
                 task {
                     match engraver.Plotter with
-                    | Some plotter -> do! plotter header chronicled
+                    | Some plotter -> do! plotter header chronicled (fun () -> emit (Shared.Stage "planning"))
                     | None -> ()
                 })
 
@@ -551,9 +551,10 @@ let finishLastPage
     task {
         let finish (page: Page) (engraver: Engraver) =
             task {
-                // The reader waits for their new page, and is told so once: the old one's own stages are not told.
+                // The reader waits for their new page, and is told so once: the old one's own stages are not told, but that an
+                // act is being written, which is long.
                 let quietly (event: Shared.TurnEvent) =
-                    if not event.IsStage then
+                    if not event.IsStage || event = Shared.Stage "planning" then
                         emit event
 
                 let undrawn =
@@ -579,7 +580,7 @@ let finishLastPage
             | Some plotter, Ok story when isLeft story ->
                 do!
                     afterStored engraver header page.Number () "the plot step by code alone" (fun () ->
-                        plotter header story.Pages)
+                        plotter header story.Pages ignore)
             | _ -> ()
 
             return true
