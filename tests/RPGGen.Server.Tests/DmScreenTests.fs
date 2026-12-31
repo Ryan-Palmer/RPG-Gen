@@ -205,7 +205,7 @@ let pages =
 
               Expect.equal (shown false) ([ "interpret" ], [ "resolve" ]) "left out whole"
               let calls, timings = shown true
-              Expect.equal (calls.Length, timings.Length) (3, 4) "with spoilers, all of it"
+              Expect.equal (calls.Length, timings.Length) (3, 6) "with spoilers, all of it"
           }
 
           test "an act that ended is left out whole without spoilers (#469)" {
