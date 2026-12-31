@@ -312,5 +312,83 @@
     "Holder": "Mira",
     "Input": "Mira weighs the pouch in her hand and looks for a name or a mark on it.",
     "Label": "NO"
+  },
+  {
+    "Id": "t-25",
+    "Party": [
+      "Mira",
+      "Bram",
+      "Jorn"
+    ],
+    "Purse": "Raider's Purse",
+    "Description": "A greasy leather pouch, half full.",
+    "Holder": "Bram",
+    "Input": "We split the coin four ways, the three of us and the guide, same for everybody.",
+    "Label": "NO"
+  },
+  {
+    "Id": "t-26",
+    "Party": [
+      "Mira",
+      "Bram",
+      "Jorn"
+    ],
+    "Purse": "Raider's Purse",
+    "Description": "A greasy leather pouch, half full.",
+    "Holder": "Bram",
+    "Input": "Bram gives the boy a gold piece out of the purse and we divide the rest evenly.",
+    "Label": "NO"
+  },
+  {
+    "Id": "t-27",
+    "Party": [
+      "Mira",
+      "Bram",
+      "Jorn"
+    ],
+    "Purse": "Raider's Purse",
+    "Description": "A greasy leather pouch, half full.",
+    "Holder": "Bram",
+    "Input": "Even shares for all of us. Old Tam gets his share too, he earned it.",
+    "Label": "NO"
+  },
+  {
+    "Id": "t-28",
+    "Party": [
+      "Mira",
+      "Bram",
+      "Jorn"
+    ],
+    "Purse": "Raider's Purse",
+    "Description": "A greasy leather pouch, half full.",
+    "Holder": "Bram",
+    "Input": "Half of the purse is for the shrine. We share the other half between us.",
+    "Label": "NO"
+  },
+  {
+    "Id": "t-29",
+    "Party": [
+      "Mira",
+      "Bram",
+      "Jorn"
+    ],
+    "Purse": "Raider's Purse",
+    "Description": "A greasy leather pouch, half full.",
+    "Holder": "Bram",
+    "Input": "\"No, you get nothing,\" Mira tells the prisoner. We split the coin three ways.",
+    "Label": "EVERY"
+  },
+  {
+    "Id": "t-30",
+    "Party": [
+      "Mira",
+      "Bram",
+      "Jorn"
+    ],
+    "Purse": "Raider's Purse",
+    "Description": "A greasy leather pouch, half full.",
+    "Holder": "Bram",
+    "Input": "Jorn thanks the guide and waves him off. Then we share the gold out evenly between the three of us.",
+    "Label": "EVERY"
   }
 ]

@@ -14,7 +14,7 @@ let ask (engine: Engine) (world: World) (input: string) (purse: Item) ct =
                 "splitcheck"
                 SplitPrompts.rule
                 SplitPurse.answers
-                (SplitPurse.verdict >> Option.exists ((<>) "NO"))
+                (SplitPurse.verdict >> Option.exists SplitPurse.pays)
                 (SplitPrompts.question world input purse)
                 SplitPurse.orders
                 ct

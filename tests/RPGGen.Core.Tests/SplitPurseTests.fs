@@ -111,6 +111,7 @@ let tests =
               Expect.isNone (pays "Bram and Mira look; she takes it all." (Some "ONE")) "which one is in doubt"
               Expect.isNone (pays "I take it all." (Some "ONE")) "nobody named"
               Expect.isNone (pays words (Some "NO")) "no"
+              Expect.isNone (pays words (Some "OTHER")) "a part goes to somebody else"
               Expect.isNone (pays words None) "no clear answer"
 
               let little = { purse with Kind = Treasure 2 }

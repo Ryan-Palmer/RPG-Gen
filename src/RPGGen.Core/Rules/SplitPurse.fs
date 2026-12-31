@@ -2,8 +2,11 @@
 /// writes nothing for it. Here: when to ask what the words mean, and the coin paid out in the answer's events once the rules have judged it.
 module RPGGen.Core.SplitPurse
 
-/// EVERY: all the heroes share its coin now. ONE: one of them has it all. NO: anything else.
-let answers = [ "EVERY"; "ONE"; "NO" ]
+/// EVERY: all the heroes share its coin now. ONE: one of them has it all. OTHER: somebody who is no hero gets a part. NO: anything else.
+/// Only the first two pay.
+let answers = [ "EVERY"; "ONE"; "OTHER"; "NO" ]
+
+let pays answer = List.contains answer [ "EVERY"; "ONE" ]
 
 let orders = [ answers; List.rev answers ]
 

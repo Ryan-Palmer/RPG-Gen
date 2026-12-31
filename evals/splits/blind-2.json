@@ -1,0 +1,897 @@
+[
+  {
+    "Id": "c-01",
+    "Party": [
+      "Dell",
+      "Rhosyn",
+      "Ungar"
+    ],
+    "Purse": "Goblin purse",
+    "Description": "A dirty purse cut from a goblin's belt.",
+    "Holder": "Ungar",
+    "Input": "\"Fair is fair,\" says Ungar. He empties the purse on his cloak and everyone of us takes an equal third.",
+    "Label": "EVERY"
+  },
+  {
+    "Id": "c-02",
+    "Party": [
+      "Kolb",
+      "Freda",
+      "Yannic"
+    ],
+    "Purse": "Mine foreman's purse",
+    "Description": "A dusty purse of gold.",
+    "Holder": "Freda",
+    "Input": "Freda takes a fifth off the top for the miners and gives it to their spokeswoman there and then. The rest of the purse we cut into three equal shares for Kolb, Freda and Yannic.",
+    "Label": "NO"
+  },
+  {
+    "Id": "c-03",
+    "Party": [
+      "Fenwick",
+      "Sorrel"
+    ],
+    "Purse": "Heap of coins",
+    "Description": "A heap of coins on the crypt floor.",
+    "Holder": "",
+    "Input": "Sorrel scoops the heap into two equal piles. Fenwick pockets one and she pockets the other",
+    "Label": "EVERY"
+  },
+  {
+    "Id": "c-04",
+    "Party": [
+      "Ulla",
+      "Fintan"
+    ],
+    "Purse": "Bandit chief's purse",
+    "Description": "The bandit chief's fat purse.",
+    "Holder": "Fintan",
+    "Input": "half for the village temple, half for us. Fintan counts it out on the altar step now and Ulla hands the priest his half",
+    "Label": "NO"
+  },
+  {
+    "Id": "c-05",
+    "Party": [
+      "Halla",
+      "Bertok"
+    ],
+    "Purse": "Rat-chewed purse",
+    "Description": "A rat-chewed purse of silver.",
+    "Holder": "Halla",
+    "Input": "split the purse three ways, Halla, Bertok and the guide",
+    "Label": "NO"
+  },
+  {
+    "Id": "c-06",
+    "Party": [
+      "Quill",
+      "Iska",
+      "Dorn"
+    ],
+    "Purse": "Silver pouch",
+    "Description": "A pouch of old silver.",
+    "Holder": "Quill",
+    "Input": "While the guide waters the mules, we divide the silver pouch equally among Quill, Iska and Dorn.",
+    "Label": "EVERY"
+  },
+  {
+    "Id": "c-07",
+    "Party": [
+      "Olwen",
+      "Pask"
+    ],
+    "Purse": "Fisher's pouch",
+    "Description": "A wet pouch of coins from the river.",
+    "Holder": "Pask",
+    "Input": "we go fifty fifty with the ferryman on the pouch, he did fish it out after all. Pask pays him his half on the spot",
+    "Label": "NO"
+  },
+  {
+    "Id": "c-08",
+    "Party": [
+      "Marl",
+      "Edda"
+    ],
+    "Purse": "Toll purse",
+    "Description": "The purse the toll thief dropped.",
+    "Holder": "Edda",
+    "Input": "Edda thanks the ferryman for his help, but this one is ours. She and Marl halve the coin from the purse between them.",
+    "Label": "EVERY"
+  },
+  {
+    "Id": "c-09",
+    "Party": [
+      "Miko",
+      "Sabeth",
+      "Grun"
+    ],
+    "Purse": "Velvet purse",
+    "Description": "A velvet purse with a crest.",
+    "Holder": "",
+    "Input": "look inside the velvet purse, any gold? dont take anything",
+    "Label": "NO"
+  },
+  {
+    "Id": "c-10",
+    "Party": [
+      "Yorick",
+      "Salla"
+    ],
+    "Purse": "Captain's purse",
+    "Description": "A fat purse with a brass clasp.",
+    "Holder": "Salla",
+    "Input": "Salla ignores the guards begging and splits all the coin in the purse with Yorick, half and half.",
+    "Label": "EVERY"
+  },
+  {
+    "Id": "c-11",
+    "Party": [
+      "Doran",
+      "Mim",
+      "Skye"
+    ],
+    "Purse": "Highwayman's purse",
+    "Description": "A heavy purse from the highwayman.",
+    "Holder": "Mim",
+    "Input": "We share the coin out evenly between Doran, Mim, Skye and old Ferrel, a quarter each.",
+    "Label": "NO"
+  },
+  {
+    "Id": "c-12",
+    "Party": [
+      "Ewan",
+      "Tyra",
+      "Lod"
+    ],
+    "Purse": "Wayfarer's purse",
+    "Description": "A wayfarer's purse of copper.",
+    "Holder": "Lod",
+    "Input": "We sit down and share the bread and cheese evenly, a third each. Lod uses the purse as a pillow, unopened.",
+    "Label": "NO"
+  },
+  {
+    "Id": "c-13",
+    "Party": [
+      "Osk",
+      "Jenna",
+      "Pellin"
+    ],
+    "Purse": "Bandit's pouch",
+    "Description": "A pouch of silver from the dead bandit.",
+    "Holder": "Jenna",
+    "Input": "Jenna tips the pouch out on a flat rock and deals the coins round, one for Osk, one for Pellin, one for herself, until theres none left.",
+    "Label": "EVERY"
+  },
+  {
+    "Id": "c-14",
+    "Party": [
+      "Gunnora",
+      "Teck",
+      "Hale",
+      "Birgit"
+    ],
+    "Purse": "Tomb purse",
+    "Description": "A purse of ancient coins.",
+    "Holder": "Teck",
+    "Input": "Sister Aubrey says the temple may not touch grave gold. Fine by us, so Gunnora, Teck, Hale and Birgit take a quarter of the coin each and she says a prayer.",
+    "Label": "EVERY"
+  },
+  {
+    "Id": "c-15",
+    "Party": [
+      "Rufin",
+      "Dakka"
+    ],
+    "Purse": "Skull pouch",
+    "Description": "A pouch with a skull painted on it.",
+    "Holder": "Rufin",
+    "Input": "A third to Rufin, a third to Dakka, a third to Hob our hired lantern man. thats the pouch empty, on we go",
+    "Label": "NO"
+  },
+  {
+    "Id": "c-16",
+    "Party": [
+      "Sten",
+      "Aldith",
+      "Coro"
+    ],
+    "Purse": "Spider's hoard",
+    "Description": "A webbed purse full of old coins.",
+    "Holder": "Coro",
+    "Input": "Aldith cuts the web open, takes out all of the money and stows it with her own coin",
+    "Label": "ONE"
+  },
+  {
+    "Id": "c-17",
+    "Party": [
+      "Umber",
+      "Tilda",
+      "Rook"
+    ],
+    "Purse": "Green purse",
+    "Description": "A green silk purse.",
+    "Holder": "Umber",
+    "Input": "ask the innkeeper for a table in the corner. there we split the green purse evenly, 3 equal piles, one per hero",
+    "Label": "EVERY"
+  },
+  {
+    "Id": "c-18",
+    "Party": [
+      "Thessa",
+      "Omund"
+    ],
+    "Purse": "Fox-fur purse",
+    "Description": "A fox-fur purse.",
+    "Holder": "Thessa",
+    "Input": "I ask Omund what he thinks we should do with the coin in the purse, split it or save it for a horse? we talk it over but dont touch it yet",
+    "Label": "NO"
+  },
+  {
+    "Id": "c-19",
+    "Party": [
+      "Adda",
+      "Joren"
+    ],
+    "Purse": "Dwarf's purse",
+    "Description": "A purse stamped with dwarf runes.",
+    "Holder": "Joren",
+    "Input": "Joren weighs the purse in his hand, peers at the coins to see whose face is on them, then ties it shut again.",
+    "Label": "NO"
+  },
+  {
+    "Id": "c-20",
+    "Party": [
+      "Marrec",
+      "Aud"
+    ],
+    "Purse": "Crimson purse",
+    "Description": "A crimson purse full of gold.",
+    "Holder": "Aud",
+    "Input": "split the night in two, Aud takes first watch and Marrec second. The purse stays buried under the fire stones till morning",
+    "Label": "NO"
+  },
+  {
+    "Id": "c-21",
+    "Party": [
+      "Bram",
+      "Ylva",
+      "Quen",
+      "Dirk"
+    ],
+    "Purse": "Bone purse",
+    "Description": "A purse with a bone toggle.",
+    "Holder": "Ylva",
+    "Input": "tomorrow we share out the bone purse equally, a quarter each. right now we need sleep, so Ylva puts it under her pillow",
+    "Label": "NO"
+  },
+  {
+    "Id": "c-22",
+    "Party": [
+      "Gerta",
+      "Lorn",
+      "Vim",
+      "Asa"
+    ],
+    "Purse": "Merchant's pouch",
+    "Description": "A pouch of coins from the wrecked cart.",
+    "Holder": "Lorn",
+    "Input": "Vim waves goodbye to the carter, opens the pouch and pockets all the money. mine!",
+    "Label": "ONE"
+  },
+  {
+    "Id": "c-23",
+    "Party": [
+      "Loth",
+      "Wenna",
+      "Tarrow",
+      "Gim"
+    ],
+    "Purse": "Bag of coins",
+    "Description": "A canvas bag of coins.",
+    "Holder": "Tarrow",
+    "Input": "Tarrow tells the hired men to wait outside. Then he shares the bag out, a quarter each to Loth, Wenna, Gim and himself.",
+    "Label": "EVERY"
+  },
+  {
+    "Id": "c-24",
+    "Party": [
+      "Bertil",
+      "Anwen",
+      "Crag",
+      "Loy"
+    ],
+    "Purse": "Gambler's purse",
+    "Description": "A purse won at dice.",
+    "Holder": "Loy",
+    "Input": "Loy shares the winnings out, equal parts for Bertil, Anwen, Crag and himself. Oh and he flips one coin from the purse to the serving girl first.",
+    "Label": "NO"
+  },
+  {
+    "Id": "c-25",
+    "Party": [
+      "Hedda",
+      "Corm"
+    ],
+    "Purse": "Moss-green pouch",
+    "Description": "A moss-green pouch of silver.",
+    "Holder": "Corm",
+    "Input": "\"Half each, tonight, when we make camp,\" Corm promises Hedda. He leaves the pouch in his pack and keeps walking.",
+    "Label": "NO"
+  },
+  {
+    "Id": "c-26",
+    "Party": [
+      "Hadra",
+      "Wim",
+      "Corvane",
+      "Lisk"
+    ],
+    "Purse": "Sack of coins",
+    "Description": "A heavy sack of mixed coins.",
+    "Holder": "",
+    "Input": "split the coins 4 ways, a quarter each",
+    "Label": "EVERY"
+  },
+  {
+    "Id": "c-27",
+    "Party": [
+      "Bastian",
+      "Kerra"
+    ],
+    "Purse": "Troll purse",
+    "Description": "A huge stinking purse of coins.",
+    "Holder": "",
+    "Input": "\"Look away, little one,\" Kerra says to the child. She and Bastian each take half the coins from the troll purse.",
+    "Label": "EVERY"
+  },
+  {
+    "Id": "c-28",
+    "Party": [
+      "Sunniva",
+      "Roke",
+      "Tibb",
+      "Wulf"
+    ],
+    "Purse": "Alchemist's pouch",
+    "Description": "A stained pouch of coins.",
+    "Holder": "Roke",
+    "Input": "Roke tucks the coin pouch away for later. then we divide the four healing herbs, one for each of us",
+    "Label": "NO"
+  },
+  {
+    "Id": "c-29",
+    "Party": [
+      "Lucan",
+      "Hespa",
+      "Odd"
+    ],
+    "Purse": "Wyvern coins",
+    "Description": "A pile of scorched coins in the nest.",
+    "Holder": "",
+    "Input": "equal shares for everybody who fought the wyvern: Lucan, Hespa, Odd and also Captain Reyne, so four piles. We each pick up our pile.",
+    "Label": "NO"
+  },
+  {
+    "Id": "c-30",
+    "Party": [
+      "Cael",
+      "Miri"
+    ],
+    "Purse": "Lizard-skin pouch",
+    "Description": "A lizard-skin pouch of gold.",
+    "Holder": "Miri",
+    "Input": "Old Benno has already been paid by the guild, so he gets no part. Miri and Cael go halves on the gold in the pouch.",
+    "Label": "EVERY"
+  },
+  {
+    "Id": "c-31",
+    "Party": [
+      "Tamsa",
+      "Greig",
+      "Olvo",
+      "Nance"
+    ],
+    "Purse": "Smuggler's purse",
+    "Description": "A salt-stained purse full of silver.",
+    "Holder": "Greig",
+    "Input": "Before anything else we open the smugglers purse and each take the same amount out of it, Tamsa, Greig, Olvo and Nance alike.",
+    "Label": "EVERY"
+  },
+  {
+    "Id": "c-32",
+    "Party": [
+      "Pavo",
+      "Rinka"
+    ],
+    "Purse": "Stolen purse",
+    "Description": "The thief's stolen purse.",
+    "Holder": "Pavo",
+    "Input": "Rinka says the purse should be split evenly. Pavo says he found it. They argue about it all the way down the hill and settle nothing.",
+    "Label": "NO"
+  },
+  {
+    "Id": "c-33",
+    "Party": [
+      "Rilla",
+      "Stig"
+    ],
+    "Purse": "Hermit's coins",
+    "Description": "A clay jar of old coins.",
+    "Holder": "Stig",
+    "Input": "Stig shakes the coins out. Half go to Rilla, half to him, except the two shiniest, which he drops in the hermit's bowl.",
+    "Label": "NO"
+  },
+  {
+    "Id": "c-34",
+    "Party": [
+      "Brannoc",
+      "Ysa"
+    ],
+    "Purse": "Beaded purse",
+    "Description": "A small purse with glass beads on it.",
+    "Holder": "Ysa",
+    "Input": "Ysa keeps half of what is in the purse and hands Brannoc the other half. Then we head for the stairs.",
+    "Label": "EVERY"
+  },
+  {
+    "Id": "c-35",
+    "Party": [
+      "Alaric",
+      "Nessa",
+      "Borim"
+    ],
+    "Purse": "White pouch",
+    "Description": "A white leather pouch of gold.",
+    "Holder": "Borim",
+    "Input": "Borim opens the pouch and we split the gold in three equal shares, one for each of us, once hes pressed a gold piece into the ferrymans palm from it.",
+    "Label": "NO"
+  },
+  {
+    "Id": "c-36",
+    "Party": [
+      "Colm",
+      "Trudi"
+    ],
+    "Purse": "Coins on the altar",
+    "Description": "A heap of coins on a stone altar.",
+    "Holder": "",
+    "Input": "Colm sweeps all the coins off the altar into his belt bag. Finders keepers.",
+    "Label": "ONE"
+  },
+  {
+    "Id": "c-37",
+    "Party": [
+      "Everd",
+      "Jocasta"
+    ],
+    "Purse": "Grey purse",
+    "Description": "A plain grey purse.",
+    "Holder": "Jocasta",
+    "Input": "split it evenly between us, and by us i mean Everd, Jocasta and Nib the stable boy, he earned his third",
+    "Label": "NO"
+  },
+  {
+    "Id": "c-38",
+    "Party": [
+      "Skarde",
+      "Ilsa",
+      "Tuck",
+      "Brom"
+    ],
+    "Purse": "Drowned man's purse",
+    "Description": "A sodden purse of silver.",
+    "Holder": "Tuck",
+    "Input": "Tuck keeps hold of the purse as it is, coins and all, for all of us. Check the next room for traps",
+    "Label": "NO"
+  },
+  {
+    "Id": "c-39",
+    "Party": [
+      "Kesh",
+      "Amalthe",
+      "Bo"
+    ],
+    "Purse": "Red pouch",
+    "Description": "A red velvet pouch of gold.",
+    "Holder": "Kesh",
+    "Input": "divvy up the red pouch evenly between the three of us, then search the desk",
+    "Label": "EVERY"
+  },
+  {
+    "Id": "c-40",
+    "Party": [
+      "Kirsa",
+      "Drum"
+    ],
+    "Purse": "Beggar's purse",
+    "Description": "A patched purse found in the straw.",
+    "Holder": "",
+    "Input": "Drum picks up the purse and gives the whole thing to the child. \"Buy your mum something hot.\"",
+    "Label": "NO"
+  },
+  {
+    "Id": "c-41",
+    "Party": [
+      "Bryn",
+      "Odalys",
+      "Heck"
+    ],
+    "Purse": "Jailer's purse",
+    "Description": "The purse from the jailer's hook.",
+    "Holder": "",
+    "Input": "\"None for you,\" Heck tells the prisoner, and he takes every coin in the jailers purse for himself",
+    "Label": "ONE"
+  },
+  {
+    "Id": "c-42",
+    "Party": [
+      "Dagmar",
+      "Pell",
+      "Icar",
+      "Runa"
+    ],
+    "Purse": "Thief's purse",
+    "Description": "A thief's purse of gold.",
+    "Holder": "Icar",
+    "Input": "Pell, Icar and Runa take a third of the gold each. Dagmar wants no part of stolen money and goes to look at the horses.",
+    "Label": "NO"
+  },
+  {
+    "Id": "c-43",
+    "Party": [
+      "Havel",
+      "Junia"
+    ],
+    "Purse": "Widow's find",
+    "Description": "A purse of coins hidden in the well.",
+    "Holder": "Havel",
+    "Input": "\"You really want none of it?\" Havel asks the widow. She shakes her head, so he and Junia split the purse down the middle.",
+    "Label": "EVERY"
+  },
+  {
+    "Id": "c-44",
+    "Party": [
+      "Orrin",
+      "Vashti",
+      "Clem"
+    ],
+    "Purse": "Cultist's pouch",
+    "Description": "A black pouch of coins with a wax seal.",
+    "Holder": "Vashti",
+    "Input": "I break the seal on the pouch and we share out the coin evenly, a third apeice. Orrin listens at the door while Clem does the sums.",
+    "Label": "EVERY"
+  },
+  {
+    "Id": "c-45",
+    "Party": [
+      "Ingrith",
+      "Sol",
+      "Maren"
+    ],
+    "Purse": "Tax collector's purse",
+    "Description": "The purse stolen by the tax collector.",
+    "Holder": "Maren",
+    "Input": "Maren hands the whole purse to the old widow, every coin. It was her money. Then the three of us share a pie on her doorstep.",
+    "Label": "NO"
+  },
+  {
+    "Id": "c-46",
+    "Party": [
+      "Torvik",
+      "Maelle"
+    ],
+    "Purse": "Greasy purse",
+    "Description": "A greasy leather purse found under the bench.",
+    "Holder": "Torvik",
+    "Input": "we split the purse 50/50",
+    "Label": "EVERY"
+  },
+  {
+    "Id": "c-47",
+    "Party": [
+      "Mave",
+      "Gorrick"
+    ],
+    "Purse": "Brass-bound purse",
+    "Description": "A purse with brass corners.",
+    "Holder": "Gorrick",
+    "Input": "Gorrick slides the innkeeper a handful of silver from the purse for the broken chairs, then he and Mave go halves on the remainder",
+    "Label": "NO"
+  },
+  {
+    "Id": "c-48",
+    "Party": [
+      "Arlen",
+      "Suki",
+      "Morv"
+    ],
+    "Purse": "Cloth pouch",
+    "Description": "A cloth pouch of silver.",
+    "Holder": "Suki",
+    "Input": "Suki and Arlen split the pouch half and half. Morv doesnt get any, he slept through the whole fight",
+    "Label": "NO"
+  },
+  {
+    "Id": "c-49",
+    "Party": [
+      "Benna",
+      "Ork",
+      "Tilly",
+      "Vance"
+    ],
+    "Purse": "Ambusher's purse",
+    "Description": "A bloodstained purse of silver.",
+    "Holder": "Vance",
+    "Input": "we all take the same from the purse. five people, five shares, our guide Sefa included, and Vance passes hers across to her",
+    "Label": "NO"
+  },
+  {
+    "Id": "c-50",
+    "Party": [
+      "Garrow",
+      "Linnet",
+      "Esk"
+    ],
+    "Purse": "Ship's pouch",
+    "Description": "A pouch of foreign coins.",
+    "Holder": "Esk",
+    "Input": "\"I say we go thirds!\" Linnet shouts. \"And I say no!\" says Esk, holding the pouch tight. Garrow tells them both to be quiet, theres somebody coming.",
+    "Label": "NO"
+  },
+  {
+    "Id": "c-51",
+    "Party": [
+      "Corin",
+      "Maud"
+    ],
+    "Purse": "Cursed coins",
+    "Description": "A pouch of coins that whisper.",
+    "Holder": "",
+    "Input": "We leave the pouch shut, those coins give me the creeps. Maud wraps it in a cloth and carries it along",
+    "Label": "NO"
+  },
+  {
+    "Id": "c-52",
+    "Party": [
+      "Zanna",
+      "Petrik"
+    ],
+    "Purse": "Wolf-hide purse",
+    "Description": "A purse sewn from wolf hide.",
+    "Holder": "Zanna",
+    "Input": "Zanna counts it out loud, then gives Petrik exactly half and puts the rest in her own pocket.",
+    "Label": "EVERY"
+  },
+  {
+    "Id": "c-53",
+    "Party": [
+      "Hob",
+      "Verity",
+      "Stellan"
+    ],
+    "Purse": "Buckled purse",
+    "Description": "A purse with a silver buckle.",
+    "Holder": "Verity",
+    "Input": "just Stellan and Verity divide the purse between them, equal halves, nothing for Hob",
+    "Label": "NO"
+  },
+  {
+    "Id": "c-54",
+    "Party": [
+      "Nils",
+      "Berrin",
+      "Oona"
+    ],
+    "Purse": "Baron's purse",
+    "Description": "A purse with the baron's seal.",
+    "Holder": "Berrin",
+    "Input": "nobody opens the purse. Berrin ties it to his belt with the seal unbroken and we ride for the barons hall",
+    "Label": "NO"
+  },
+  {
+    "Id": "c-55",
+    "Party": [
+      "Lysa",
+      "Morcant",
+      "Pip"
+    ],
+    "Purse": "Duellist's purse",
+    "Description": "The purse of the beaten duellist.",
+    "Holder": "Lysa",
+    "Input": "Morcant won that fight alone, so he takes everything out of the purse and keeps it",
+    "Label": "ONE"
+  },
+  {
+    "Id": "c-56",
+    "Party": [
+      "Ottar",
+      "Lene"
+    ],
+    "Purse": "Tarred pouch",
+    "Description": "A tarred pouch that clinks.",
+    "Holder": "Lene",
+    "Input": "Lene opens the pouch and counts the coins twice. How much is in there?",
+    "Label": "NO"
+  },
+  {
+    "Id": "c-57",
+    "Party": [
+      "Brede",
+      "Nolly",
+      "Harkan",
+      "Sif"
+    ],
+    "Purse": "Old purse",
+    "Description": "An old cracked purse from the chest.",
+    "Holder": "Brede",
+    "Input": "everybody gets the same cut of the old purse, all four of us. hand it out Brede",
+    "Label": "EVERY"
+  },
+  {
+    "Id": "c-58",
+    "Party": [
+      "Wystan",
+      "Elke"
+    ],
+    "Purse": "Miller's purse",
+    "Description": "A floury purse of silver.",
+    "Holder": "Wystan",
+    "Input": "The miller holds out his hand but Elke shakes her head. She tips the full purse into her own pouch, all of it, for herself.",
+    "Label": "ONE"
+  },
+  {
+    "Id": "c-59",
+    "Party": [
+      "Eskil",
+      "Fay",
+      "Ronan",
+      "Dagny"
+    ],
+    "Purse": "Ogre's sack",
+    "Description": "A sack of coins from the ogre's lair.",
+    "Holder": "",
+    "Input": "Dagny grabs the whole sack of coins, pours it into her pack and its hers now",
+    "Label": "ONE"
+  },
+  {
+    "Id": "c-60",
+    "Party": [
+      "Ruskin",
+      "Ilve",
+      "Mott"
+    ],
+    "Purse": "Coin pouch",
+    "Description": "A plain pouch that clinks.",
+    "Holder": "Mott",
+    "Input": "equal shares of the pouch for Ruskin, Ilve and Mott, right now, no arguing",
+    "Label": "EVERY"
+  },
+  {
+    "Id": "c-61",
+    "Party": [
+      "Signe",
+      "Tam",
+      "Robarr"
+    ],
+    "Purse": "Slaver's purse",
+    "Description": "A purse taken from the slaver.",
+    "Holder": "Signe",
+    "Input": "\"You suffered most of all,\" Signe tells the prisoner as she unties him. We divide the slavers purse evenly with him, everyone gets the same",
+    "Label": "NO"
+  },
+  {
+    "Id": "c-62",
+    "Party": [
+      "Ragna",
+      "Tobin"
+    ],
+    "Purse": "Striped purse",
+    "Description": "A striped cloth purse.",
+    "Holder": "Ragna",
+    "Input": "Tobin helps himself to the lot, all the coin from the striped purse goes in his boot, and then he climbs back up the rope",
+    "Label": "ONE"
+  },
+  {
+    "Id": "c-63",
+    "Party": [
+      "Perrin",
+      "Oda",
+      "Skell"
+    ],
+    "Purse": "Raider's purse",
+    "Description": "A purse taken from the raider captain.",
+    "Holder": "Skell",
+    "Input": "The prisoner can watch and weep. We cut his captains purse three ways, same for each of us, and he gets nothing",
+    "Label": "EVERY"
+  },
+  {
+    "Id": "c-64",
+    "Party": [
+      "Falk",
+      "Winnow",
+      "Tes"
+    ],
+    "Purse": "Orc's purse",
+    "Description": "A purse from the orc's neck.",
+    "Holder": "Falk",
+    "Input": "We'll split the purse three ways when we get back to town. For now Falk keeps it and we follow the tracks",
+    "Label": "NO"
+  },
+  {
+    "Id": "c-65",
+    "Party": [
+      "Neve",
+      "Ostin",
+      "Kub"
+    ],
+    "Purse": "Hunter's pouch",
+    "Description": "A pouch of copper and silver.",
+    "Holder": "Neve",
+    "Input": "we give the lost boy some bread and a blanket. The pouch we empty and divide between the three of us, Neve Ostin and Kub, same each.",
+    "Label": "EVERY"
+  },
+  {
+    "Id": "c-66",
+    "Party": [
+      "Vero",
+      "Hanke"
+    ],
+    "Purse": "Thin purse",
+    "Description": "A thin purse from the gutter.",
+    "Holder": "",
+    "Input": "Hanke empties the purse into his own pocket, every last coin.",
+    "Label": "ONE"
+  },
+  {
+    "Id": "c-67",
+    "Party": [
+      "Isolt",
+      "Barra",
+      "Joss"
+    ],
+    "Purse": "Blue pouch",
+    "Description": "A blue pouch of gold.",
+    "Holder": "Joss",
+    "Input": "Barra takes all the gold in the pouch for herself. \"I need it more than you lot\"",
+    "Label": "ONE"
+  },
+  {
+    "Id": "c-68",
+    "Party": [
+      "Jory",
+      "Cass",
+      "Embla",
+      "Thane"
+    ],
+    "Purse": "Knotted purse",
+    "Description": "A knotted purse of mixed coin.",
+    "Holder": "Cass",
+    "Input": "Cass undoes the knots and deals the coins round the fire, one each to Jory, Embla, Thane, herself and Wat the mule driver, again and again till they are gone",
+    "Label": "NO"
+  },
+  {
+    "Id": "c-69",
+    "Party": [
+      "Tove",
+      "Ricard"
+    ],
+    "Purse": "Rusty box purse",
+    "Description": "A purse from a rusty box.",
+    "Holder": "Tove",
+    "Input": "The widow gets the first ten silver out of the purse. Whats left Tove and Ricard split down the middle.",
+    "Label": "NO"
+  },
+  {
+    "Id": "c-70",
+    "Party": [
+      "Ansel",
+      "Drusa",
+      "Finch"
+    ],
+    "Purse": "Pirate's coins",
+    "Description": "A knotted kerchief full of coins.",
+    "Holder": "Finch",
+    "Input": "Finch unties the kerchief. Even thirds: Ansel, Drusa, me. \"What are you staring at?\" I ask the boatman and tie up my own share.",
+    "Label": "EVERY"
+  }
+]

@@ -23,8 +23,8 @@ type Item =
 let setName =
     function
     | None -> Ok "tune"
-    | Some "blind" -> Ok "blind"
-    | Some other -> Error $"unknown split set '{other}' (use blind, or no --set for the tuning set)"
+    | Some("blind" | "blind-2" as set) -> Ok set
+    | Some other -> Error $"unknown split set '{other}' (use blind or blind-2, or no --set for the tuning set)"
 
 let load (path: string) : Item list =
     match Json.deserialize<Item list>(File.ReadAllText path) with
@@ -69,7 +69,7 @@ let problems (items: Item list) =
           if count > 1 then
               $"{id}: used {count} times"
       for item in items do
-          if not (List.contains item.Label SplitPurse.answers) then
+          if not (List.contains item.Label [ "EVERY"; "ONE"; "NO" ]) then
               $"{item.Id}: unknown label {item.Label}"
 
           if [ item.Purse; item.Input ] |> List.exists String.IsNullOrWhiteSpace then

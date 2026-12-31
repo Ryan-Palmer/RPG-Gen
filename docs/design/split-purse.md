@@ -51,6 +51,18 @@ Somebody else's purse is code's to see and is not in the sets. Of the lines that
 
 By the rule above **the step does not go in**. The blind set is spent.
 
+## Second try: an answer for an outsider's part (marks written before any run)
+
+The question has a fourth answer, OTHER: somebody who is not one of the heroes gets a part of the coin, or all of it. It pays nothing, as NO does. EVERY now says "and nobody else gets any".
+
+- `tune.json` has six more lines (30): four with an outsider's part, two where an outsider is there and gets none.
+- `blind-2.json`: 70 lines (24 EVERY, 10 ONE, 36 NO) by a new writer who saw neither the first set, the code nor the question. 18 of the NO lines give an
+  outsider a part (`blind-2-outsiders.json`); in 12 EVERY and 3 ONE lines an outsider is there and gets none. A second reader, without the labels, gave the same label to 70 of 70.
+  The author of the rule has not read the lines. Frozen; run once.
+
+**Marks on `blind-2`, three answers each:** 1. paid out wrongly, in any answer: 0. 2. EVERY lines paid: at least 19 of 24. 3. ONE lines paid: at least 6 of 10. At most two rounds of
+tuning first. If mark 1 fails, the step is parked.
+
 ## Limits
 
 - The coin in a dead foe's own purse (a number, no thing) is not shared by this.

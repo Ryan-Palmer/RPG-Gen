@@ -17,10 +17,11 @@ let question (world: World) (input: string) (purse: Item) (order: string list) =
 
     let options =
         Map
-            [ "EVERY", "the heroes share the coin between all of them now, in equal parts"
+            [ "EVERY", "the heroes share the coin between all of them now, in equal parts, and nobody else gets any"
               "ONE", "one hero takes all the coin out now, for themselves"
+              "OTHER", "somebody who is not one of the heroes gets a part of the coin, or all of it"
               "NO",
-              "anything else: they only count it, look at it, keep it shut or carry it, talk of sharing it or will do it later, share it between only some of them or with somebody else, or give it away" ]
+              "anything else: they only count it, look at it, keep it shut or carry it, talk of sharing it or will do it later, or share it between only some of them" ]
 
     String.Join(
         "\n",

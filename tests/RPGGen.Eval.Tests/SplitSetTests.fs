@@ -22,6 +22,14 @@ let tests =
                   [ "EVERY", 24; "NO", 26; "ONE", 10 ]
                   "its labels"
 
+              let second = load "blind-2"
+              Expect.isEmpty (SplitSet.problems second) "the second blind set"
+
+              Expect.equal
+                  (second |> List.countBy _.Label |> List.sort)
+                  [ "EVERY", 24; "NO", 36; "ONE", 10 ]
+                  "its labels"
+
               Expect.isEmpty (items |> List.filter (SplitSet.isAsked >> not) |> List.map _.Id) "asked"
           }
 
