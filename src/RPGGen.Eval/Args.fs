@@ -144,6 +144,7 @@ let commands =
           []
           [ set; "--check", Switch; repeats; label ]
           "[--set blind] [--check] [--repeats N] [--label L]"
+      spec [ "claims" ] [] [ repeats; label ] "[--repeats N] [--label L]"
       spec
           [ "ransom" ]
           []

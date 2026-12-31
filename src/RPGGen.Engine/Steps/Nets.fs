@@ -127,6 +127,9 @@ let all: Net list =
       // Do the words only ask about a price (#490)? With the deal that the answer then still made.
       acts "price" (count "priceasked") (seconds "pricecheck") (count "priceonly")
       acts "undealt" None None (drops askingDropped)
+      // Do the words claim a reward that stands ready (#582)? A plain claim loses its roll.
+      acts "claim" (count "claimasked") (seconds "claimcheck") (count "claimplain")
+      acts "claimseen" None None (count "claimseen")
       // Someone asked to join the party (#224): it fires when they come.
       net "join" (count "joinasked") (seconds "joincheck") (count "joinyes") None
       acts "roll" (count "rollasked") (seconds "rollcheck") (count "rollsettled")

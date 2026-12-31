@@ -74,6 +74,7 @@
     <Compile Include="HandedTests.fs" />
     <Compile Include="HandInTests.fs" />
     <Compile Include="QuestPaidTests.fs" />
+    <Compile Include="OwedRewardTests.fs" />
     <Compile Include="PayTests.fs" />
     <Compile Include="SaleSetTests.fs" />
     <Compile Include="BlowSetTests.fs" />
