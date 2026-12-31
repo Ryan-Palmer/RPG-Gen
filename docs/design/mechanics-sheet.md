@@ -338,3 +338,30 @@ One author wrote all lines, who knows the tickets; so the open faults are well c
 - **Its own scenes:** 21 new ones, with the classes that the first sheet leaves out (druid, monk, sorcerer, warlock) and heroes of levels 1, 2, 3 and 5.
 - **Commands:** `mechanics --sheet 2 --check` needs no model. `mechanics --sheet 2 --repeats 1 --label <name>` is the one run. `mechanics rejudge <run>` reads either sheet. A run prints ids and facts, never a line, but its folder holds the lines and pages.
 - **Tests:** `MechanicsSheet2Tests` shows that the facts read, that every name in them is known, and that a right page can be made for 119 lines. The maker of pages cannot write the other two. A failure names ids alone.
+
+## 10. A saved run played again with no model (31 December)
+
+`mechanics replay <run> [--sheet <name or file>] [--set <ids>]` plays the pages of a saved run through this build: the same dice, the model's saved answers, this build's code and rules. It takes about ten seconds for each run. For every line whose log is another now it prints the events lost and gained, what is refused, the counters, and the sheet's verdict then and now.
+
+- **From this commit on a `mechanics` run keeps its calls** (`calls.jsonl`), and a later build needs nothing else. An older run has only its pages. `mechanics answers <run>`, in the build that played it, finds the closed questions' answers by trying them until the page's acts, dice and log come out again. That takes minutes to an hour, once.
+- **Same id, same words:** two lines of one file may share an id, so the player's words are part of the key.
+- **The second sheet is refused.**
+
+**What it cannot show.** What the model would say to a request whose words have changed, or to a question that was not asked then: it lists those pages. In an older run the Resolver's operations are those that code had already settled, so a rule that acts on what code then took out does not show. What no line of the run touches is not tested.
+
+**Batch 19 (f40c847d9) against batch 16 (a1644760a).** Three passes of the sheet, #587's 78 lines and #490's 54: 627 lines, 639 pages.
+
+| | |
+|---|---|
+| Pages that batch 16 itself gives again, exactly | 626 of 639 |
+| Lines with the same log in batch 19 | 609 |
+| **Right then, wrong now** | **0** |
+| Wrong then, right now | 2: a bandage gives no hit points (`own-s5`, bd78c0fb8); goods that Fenn cannot pay for are not handed over (`gold-15`, pass 2, 30d747d86) |
+| Another log, the same verdict | 3: `take-01`, the shop now notes the haggle |
+| A second try would be asked of the Resolver where none was then | 0 |
+| Refused now and not then | 1, just: `gold-15`, pass 2, above |
+| Lines not played (the 13 pages that did not come back) | 13 |
+| Pages with a question that was not asked then | 0 |
+| Pages with other words to the Resolver | 12: `gold-15`, `death-03`, `level-04`, `level-05`, each in all passes |
+
+The 13 pages were played by both builds with the same answers, though not the right ones: the two logs were the same.
