@@ -343,26 +343,29 @@ One author wrote all lines, who knows the tickets; so the open faults are well c
 
 `mechanics replay <run> [--sheet <name or file>] [--set <ids>]` plays the pages of a saved run through this build: the same dice, the model's saved answers, this build's code and rules. It takes about ten seconds for each run. For every line whose log is another now it prints the events lost and gained, what is refused, the counters, and the sheet's verdict then and now.
 
-- **From this commit on a `mechanics` run keeps its calls** (`calls.jsonl`), and a later build needs nothing else. An older run has only its pages. `mechanics answers <run>`, in the build that played it, finds the closed questions' answers by trying them until the page's acts, dice and log come out again. That takes minutes to an hour, once.
+- **From this commit on a `mechanics` run keeps its calls** (`calls.jsonl`), and a later build needs nothing else (tried once with the model: two lines, both came out again, run 20261231-060828-sheet-21-try). An older run has only its pages. `mechanics answers <run>`, in the build that played it, finds the closed questions' answers by trying them until the page's acts, dice and log come out again. That takes minutes to an hour, once.
 - **Same id, same words:** two lines of one file may share an id, so the player's words are part of the key.
 - **The second sheet is refused.**
 - **Start it as `dotnet <folder>/RPGGen.Eval.dll mechanics replay ...`**, never as the `.exe`: the queue for the card counts every process named `RPGGen.Eval.exe` as a run with the model.
 
-**What it cannot show.** What the model would say to a request whose words have changed, or to a question that was not asked then: it lists those pages. In an older run the Resolver's operations are those that code had already settled, so a rule that acts on what code then took out does not show. What no line of the run touches is not tested.
+**What it cannot show.** What the model would say to a request whose words have changed, or to a question that was not asked then: it lists those pages. In an older run the Resolver's operations are those that code had already settled, so a rule that acts on what code then took out does not show. The spoken beat is the saved one, with the sentences that code had added. What no line of the run touches is not tested.
 
-**Batch 19 (f40c847d9) against batch 16 (a1644760a).** Three passes of the sheet, #587's 78 lines and #490's 54: 627 lines, 639 pages.
+**Batches 19 (f40c847d9) and 21 (4ae56e311) against batch 16 (a1644760a).** Three passes of the sheet, #587's 78 lines and #490's 54: 627 lines, 639 pages.
 
-| | |
-|---|---|
-| Pages that batch 16 itself gives again, exactly | 626 of 639 |
-| Lines with the same log in batch 19 | 609 |
-| **Right then, wrong now** | **0** |
-| Wrong then, right now | 2: a bandage gives no hit points (`own-s5`, bd78c0fb8); goods that Fenn cannot pay for are not handed over (`gold-15`, pass 2, 30d747d86) |
-| Another log, the same verdict | 3: `take-01`, the shop now notes the haggle |
-| A second try would be asked of the Resolver where none was then | 0 |
-| Refused now and not then | 1, just: `gold-15`, pass 2, above |
-| Lines not played (the 13 pages that did not come back) | 13 |
-| Pages with a question that was not asked then | 0 |
-| Pages with other words to the Resolver | 12: `gold-15`, `death-03`, `level-04`, `level-05`, each in all passes |
+| | Batch 19 | Batch 21 |
+|---|---|---|
+| Lines with the same log | 609 | 591 |
+| **Right then, wrong now** | **0** | **0** |
+| Wrong then, right now, and nothing asked of the model is another | 1 | 7 |
+| Wrong then, right now, but the model could answer otherwise | 1 | 4 |
+| Another log, the same verdict | 3 | 12 |
+| Lines not played | 13 | 13 |
+| Pages where something is refused now and was not then | 1 | 2 |
+| Pages with a question that was not asked then | 0 | 15 |
 
-The 13 pages were played by both builds with the same answers, though not the right ones: the two logs were the same.
+- **Right now, for certain.** Both batches: `own-s5`, a bandage gives no hit points (bd78c0fb8). Batch 21 also: `trade-01` in all passes (a dagger that is bought is the shop's own dagger, and leaves its stock), `own-r2` and `quest-01` pass 3 (the promised reward is paid), `level-02` pass 2 (saying that one is level two ends no quest).
+- **Perhaps right.** `gold-15`, passes 2 and 3: what Fenn cannot pay for is not handed over (30d747d86), but the Resolver's request is another there. `trade-04` pass 2 and `hag-05` pass 3: it depends on the answer to a question.
+- **One new fault in a line that was wrong already.** `own-n4`, "Half in advance or no lantern": the giver gives 12 of 25 and says "the rest when the rain stops"; the Resolver ends the quest, and batch 21 now pays the other 13 on the same page.
+- **Refused now:** `gold-15` only, and it is just. Its page had already used its one repair, so whether a repair would be asked for the new reason alone cannot be told.
+- **Not played: 13 lines.** Their answers were not found. Played by batches 16, 19 and 21 with the same wrong answers, they gave the same logs.
+- **Same log does not mean that every answer is known.** Of the 626 pages whose acts, dice and log come out again in batch 16, 130 still have a counter that is off: 27 hang on an answer that was not found, 103 on what the Resolver first wrote. A rule that reads those would not show there.
