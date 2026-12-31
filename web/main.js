@@ -871,8 +871,10 @@ async function takeBack(before, number, typed, failed, question, toward) {
             if (!question)
                 return;
             const { invites } = question;
-            if (invites === undefined)
-                questioned = `${storyId}/${number}`; // only once the reader is shown it
+            // Only once the reader is shown it, and only in a fight (what do the heroes do?). Outside one the DM has only said that
+            // the sheets stay as they are (#525): the next words are new, and may ask somebody to join the party.
+            if (invites === undefined && before.Fighting)
+                questioned = `${storyId}/${number}`;
             const choices = invites === undefined
                 ? []
                 : [
@@ -1205,7 +1207,7 @@ async function writeOwn() {
             back: () => openPanel("library"),
             library: () => api.getCharacters().then((library) => library.Characters),
             check: (written) => api.checkBeginning(written).catch((error) => [error.message]),
-            roll: (line) => api.rollWorld(line),
+            roll: (line, taken) => api.rollWorld(line, taken),
             answer: api.answerTopic,
             write: api.writeBrief,
             begin: async (written) => {
@@ -1221,8 +1223,12 @@ async function writeOwn() {
                 const form = (state.begun = state.wizard);
                 state.wizard = undefined;
                 void beginStory(written).then((begun) => {
-                    if (!begun && !state.wizard)
+                    // An empty form opened meanwhile gives way to it.
+                    if (!begun && !state.wizard?.written()) {
                         state.wizard = form;
+                        if (state.panel === "wizard")
+                            renderPanel();
+                    }
                     state.begun = undefined;
                 });
                 return [];

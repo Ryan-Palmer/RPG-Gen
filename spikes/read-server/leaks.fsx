@@ -33,7 +33,7 @@ let header id : StoryHeader =
 
 let stories =
     Directory.GetDirectories "I:/Repos/RPGGen/evals/runs"
-    |> Seq.filter (fun run -> String.Compare(Path.GetFileName run, from) > 0 && File.Exists(Path.Combine(run, "pages.jsonl")))
+    |> Seq.filter (fun run -> not (run.Contains "blind") && String.Compare(Path.GetFileName run, from) > 0 && File.Exists(Path.Combine(run, "pages.jsonl")))
     |> Seq.collect (fun run ->
         File.ReadAllLines(Path.Combine(run, "pages.jsonl"))
         |> Array.filter ((<>) "")

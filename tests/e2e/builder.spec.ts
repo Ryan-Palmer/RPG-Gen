@@ -78,7 +78,10 @@ test.describe("the quest builder", () => {
     await expect(page.locator("form.wizard [name=title]")).toHaveValue("");
     const rolled = page.waitForRequest((request) => new URL(request.url()).pathname === "/api/creation/roll");
     await press(page, "Roll a world from this");
-    expect((await rolled).postDataJSON()).toEqual({ Line: "A city of canals whose bells have all fallen silent." });
+    expect((await rolled).postDataJSON()).toEqual({
+      Line: "A city of canals whose bells have all fallen silent.",
+      Taken: ["Oriel Vane", "Mother Sabine", "The Split Oar", "Tallow Quay"],
+    });
     await expect(page.locator("form.wizard [name=title]")).toHaveValue("The Canal Job");
     await expect(page.locator(".surprise-status")).toContainText("Change anything");
     await expect(page.locator(".wizard-errors")).toBeHidden();
@@ -87,6 +90,7 @@ test.describe("the quest builder", () => {
 
     const body = await begin(page);
     expect(body.Brief).toMatchObject({ MainQuest: "Find who is stealing the city's bells.", Scale: "Short" });
+    expect(body.Said).toContain("Somebody steals the city's bells"); // what was typed, so that a name in it is the reader's (#582)
     await expect(page.locator("#story-title")).toHaveText("The Canal Job");
   });
 
@@ -237,7 +241,7 @@ test.describe("the quest builder", () => {
     await expect(talk(page).locator(".talk-words")).toHaveText(["a cold coast"]);
   });
 
-  test("a brief's person cannot be one of the party", async ({ page }) => {
+  test("a brief's person who has a hero's name stops nobody: code gives that person another", async ({ page }) => {
     await openTalk(page);
     await press(page, "Talk it over");
     await say(page, "a cold coast");
@@ -245,7 +249,8 @@ test.describe("the quest builder", () => {
     await press(page, "Roll a world from this");
     await expect(page.locator(".surprise-status")).toContainText("Change anything");
     await page.locator(".character-card").first().locator("[name=name]").fill("Oriel Vane");
+    const title = await page.locator(".wizard [name=title]").inputValue();
     await page.getByRole("button", { name: "Begin this tale" }).click();
-    await expect(page.locator(".wizard-errors li").filter({ hasText: "Oriel Vane is in the party" })).toHaveCount(1);
+    await expect(page.locator("#story-title")).toHaveText(title);
   });
 });

@@ -1,7 +1,7 @@
 // Before a ready-made tale begins (#577): who are its heroes? Those who come with it, or a party of the player's own, made with
 // the new-story form's own cards (wizard.ts). The server holds the rules.
 import type { CreationView, Difficulty, LibraryCharacter, PcChoice } from "./api.js";
-import { button, el, svg } from "./dom.js";
+import { button, el, focusUnlessMoved, svg } from "./dom.js";
 import { icons } from "./icons.js";
 import { createDifficulty, createParty, enterMovesOn, reasonsBox } from "./wizard.js";
 
@@ -17,6 +17,8 @@ export interface Card {
 /** What the player chose for a tale, kept over a reload: their own heroes, if any, and the difficulty. */
 export interface TaleChoices {
   Party?: PcChoice[];
+  /** Heroes are written, but the tale's own are ticked. */
+  AsTheyAre?: boolean;
   Difficulty: Difficulty;
 }
 
@@ -51,7 +53,7 @@ export function createHeroes(card: Card, offer: CreationView, actions: HeroesAct
   const { input: ready, label: readyLabel } = choice("ready", card.Party);
   const { input: own, label: ownLabel } = choice("own", "Heroes of my own");
   if (kept?.Party) party.fill(kept.Party);
-  own.checked = kept?.Party !== undefined;
+  own.checked = kept?.Party !== undefined && !kept.AsTheyAre;
   ready.checked = !own.checked;
   party.root.hidden = !own.checked;
 
@@ -77,6 +79,7 @@ export function createHeroes(card: Card, offer: CreationView, actions: HeroesAct
     void actions.begin(chosen(), own.checked ? party.choices() : undefined).then((reasons) => {
       submit.disabled = false;
       if (!reasons.length) return;
+      focusUnlessMoved(submit); // which lost the focus as it was greyed out
       showReasons(reasons);
     });
   });
@@ -85,8 +88,8 @@ export function createHeroes(card: Card, offer: CreationView, actions: HeroesAct
     focus: () => submit.focus({ preventScroll: true }),
     written: () => {
       const choices = party.choices();
-      const Party = own.checked && JSON.stringify(choices) !== untouched ? choices : undefined;
-      return Party || chosen() !== offer.Difficulty ? { Party, Difficulty: chosen() } : undefined;
+      const Party = JSON.stringify(choices) !== untouched ? choices : undefined;
+      return Party || chosen() !== offer.Difficulty ? { Party, AsTheyAre: Party && !own.checked, Difficulty: chosen() } : undefined;
     },
   };
 }

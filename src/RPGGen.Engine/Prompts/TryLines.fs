@@ -68,10 +68,7 @@ let undone (turn: RoundTurns.Told) =
             | _ -> false)
 
     // Words before the act were not the act (`OneAct.withoutTalk`).
-    let acts =
-        turn.Orders
-        |> List.filter (fun order -> not (ActionKinds.isBonusFeature order.Kind))
-        |> List.sortBy _.Kind.IsNoRoll
+    let acts = turn.Orders |> List.filter (isBeside turn.Orders >> not) |> List.sortBy _.Kind.IsNoRoll
 
     match acts with
     | played :: extras when isRefused && not isLost && not (turn.Orders |> List.exists _.Kind.IsFlee) ->
