@@ -278,6 +278,42 @@ let tests =
               Expect.isEmpty (Dangers.attack world []) "nor begun"
           }
 
+          test "casters alone with no slot left are worn out too" {
+              let start = Evolve.fold Evolve.empty setupEvents
+
+              let casters left =
+                  { start with
+                      Characters =
+                          start.Characters
+                          |> Map.map (fun _ one ->
+                              if one.Kind = PlayerCharacter then
+                                  { one with
+                                      Class = Some "wizard"
+                                      Resources =
+                                          Map
+                                              [ "spell-slots-1",
+                                                { Current = left
+                                                  Max = 2
+                                                  Recharge = OnLongRest } ] }
+                              else
+                                  one) }
+
+              Expect.isFalse (Dangers.isWorn (casters 1)) "a slot each"
+              Expect.isTrue (Dangers.isWorn (casters 0)) "none"
+
+              let withRogue =
+                  let world = casters 0
+
+                  let rogue =
+                      { world.Characters[world.Party.Head] with
+                          Class = Some "rogue" }
+
+                  { world with
+                      Characters = world.Characters.Add(rogue.Id, rogue) }
+
+              Expect.isFalse (Dangers.isWorn withRogue) "one of them has a blade"
+          }
+
           test "it ends when the party has left, the foe is won over or a fight was fought" {
               let ends events = stageAfter (play [ hostile ] [ page 1 [], true; page 2 events, true ])
 

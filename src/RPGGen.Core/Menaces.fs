@@ -28,6 +28,17 @@ let weight (statBlock: string option) =
     | "shadow" -> 3 * block.Xp / 2
     | _ -> block.Xp
 
+/// What several foes weigh together: more than their sum, for each has a turn. Four bandits beat pairs of level 1 in 57 fights of
+/// 100, where one tough of the same XP does in 5 (docs/design/real-dangers.md section 18).
+let weighed (foes: Character list) =
+    let sum = foes |> List.sumBy (_.StatBlock >> weight)
+
+    match foes with
+    | []
+    | [ _ ] -> sum
+    | [ _; _ ] -> 3 * sum / 2
+    | _ -> 2 * sum
+
 /// The most that the plan's danger may weigh, with the other foes beside it: the party's Low budget. Half of it for a hero
 /// alone, whom nobody can raise or stand in for.
 let limit (world: World) =
@@ -142,7 +153,7 @@ let private isAwaited (world: World) (person: Character) =
 let private hasRoom (world: World) (person: Character) =
     match Encounter.foesAt world person.Location with
     | [] -> true
-    | foes -> person :: foes |> List.sumBy (_.StatBlock >> weight) <= limit world
+    | foes -> weighed (person :: foes) <= limit world
 
 /// Those who turn on the heroes after `page`: they would attack, they have a block to fight with, and every event that needs
 /// them is over, one of them told. Before that they would keep the event from being told: nobody Hostile comes in with one,

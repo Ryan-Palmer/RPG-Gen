@@ -304,6 +304,32 @@ let tests =
               let! spared = turn spared
               Expect.isFalse (fights spared) "answered: no fight"
 
+              // Badly hurt before the player's page: nobody strikes, however long they take, and it stays warned.
+              let hurt =
+                  let world = Evolve.ofPages answer
+
+                  { List.last answer with
+                      Events =
+                          [ for hero in World.heroes world do
+                                let left = 1
+
+                                Damaged(
+                                    hero.Id,
+                                    hero.Hp.Max - left,
+                                    Slashing,
+                                    "a fall",
+                                    { hero.Hp with Current = left }
+                                ) ] }
+
+              let! waits = plotted [] (List.truncate 2 answer @ [ hurt ])
+              Expect.isTrue (stage waits |> Option.exists _.IsWarned) "it waits"
+              let! waits = turn waits
+              Expect.isFalse (fights waits) "no fight"
+              let! waits = plotted [] waits
+              let! waits = turn waits
+              Expect.isFalse (fights waits) "nor later"
+              Expect.isTrue (stage waits |> Option.exists _.IsWarned) "still there, warned of"
+
               let away = LocationId "far-off"
               let here = Evolve.ofPages answer
 

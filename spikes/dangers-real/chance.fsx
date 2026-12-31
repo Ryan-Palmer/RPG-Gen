@@ -2,7 +2,8 @@
 // cantrips, spells and healing that those sheets have (docs/design/real-dangers.md section 18). No class feature that must be
 // asked for (Rage, Second Wind, Channel Divinity), no flight and no second plan, so a player does better.
 // `strength.fsx` gave its heroes `Attack(foe, None)`, which is a bare fist: its numbers are not to be used.
-// Usage: dotnet fsi spikes/dangers-real/chance.fsx <seeds> <out.tsv> <levels> <blocks> <parties: classes by +, or solos, pairs or fours>
+// Usage: dotnet fsi spikes/dangers-real/chance.fsx <seeds> <out.tsv> <levels> <blocks> <parties: classes by +, or solos, pairs or fours> [spent] [count]
+// A block may be several: tough*2. `spent`: with no slot left. `count`: also what each class did.
 #load "../refs.fsx"
 
 open System.IO
@@ -29,6 +30,16 @@ let blocks =
         |> List.sortBy (fun key -> (Srd.tryStatBlock key).Value.Xp, key)
     else
         args[3].Split ',' |> Array.toList
+
+let isSpent, isCounted = Array.contains "spent" args, Array.contains "count" args
+
+/// "wolf*2" is two wolves.
+let several (text: string) =
+    match text.Split '*' with
+    | [| key; count |] -> key, int count
+    | _ -> text, 1
+
+let xpOf text = let key, count = several text in count * (Srd.tryStatBlock key).Value.Xp
 
 let parties =
     match args[4] with
@@ -77,7 +88,7 @@ let partyOf level (party: string list) =
             if one.Kind = PlayerCharacter then
                 { one with
                     Hp = { one.Hp with Current = one.Hp.Max }
-                    Resources = one.Resources |> Map.map (fun _ pool -> { pool with Current = pool.Max }) }
+                    Resources = one.Resources |> Map.map (fun pool left -> { left with Current = if isSpent && Spellcasting.isSlotPool pool then 0 else left.Max }) }
             else
                 one
 
@@ -143,16 +154,20 @@ let orderOf (world: World) (hero: Character) (foe: CharacterId) =
 
         blow :: casts |> List.maxBy fst |> snd |> act
 
-let foe block =
+let foe number block =
     CreateCharacter
-        { Name = "The Danger"; Pronouns = None; Concept = "a danger"; Visual = "dark shapes"; Description = "dark shapes"
+        { Name = [ "The Danger"; "Second Threat"; "Third Menace"; "Fourth Peril" ][number - 1]; Pronouns = None; Concept = "a danger"; Visual = "dark shapes"; Description = "dark shapes"
           StatBlock = Some block; Attitude = Hostile; Place = Place "here"; Carrying = [] }
+
+let tally = System.Collections.Concurrent.ConcurrentDictionary<string, int>()
 
 /// One fight: whether the party fell, whether a hero died, the refused orders.
 let play difficulty (start: World) seed =
     let storySeed = Rng.scenarioSeed "chance" seed
     let foes = Encounter.foesAt start start.PartyLocation |> List.map _.Id
     let begun, _ = Combat.ambushWith (Some difficulty) storySeed 1 start [ StartFight(foes, false, "they come") ]
+
+    let done' = System.Collections.Generic.List<string>()
 
     let rec go round (world: World) last refused =
         let combat = world.Combat.Value
@@ -162,6 +177,11 @@ let play difficulty (start: World) seed =
             | Some foe -> [ for id in CombatOrders.actors world combat PartySide -> orderOf world world.Characters[id] foe ]
             | None -> []
 
+        if isCounted then
+            for order in orders do
+                let what = match order.Kind with Cast(spell, _) -> Id.spell spell | Attack(_, Some weapon) -> $"strikes with {Id.item weapon}" | Attack _ -> "BARE FIST" | _ -> "other"
+                done'.Add $"{world.Characters[order.Actor].Class.Value}: {what}"
+
         let played = (Combat.playRoundWith (Some difficulty) storySeed (round + 1) world [] last orders).Value
         let refused = refused @ (played.Outcome.Rolls |> List.choose (function Refused(who, reason) when List.contains who world.Party -> Some reason | _ -> None))
         let after = Evolve.fold world played.Outcome.Events
@@ -170,7 +190,10 @@ let play difficulty (start: World) seed =
 
         match played.Outcome.Events @ closing |> List.tryPick (function FightEnded ending -> Some ending | _ -> None) with
         | None when round < 30 -> go (round + 1) closed played.Orders refused
-        | ending -> ending = Some FightEnd.PartyFell, closed.Party |> List.exists (fun id -> closed.Characters[id].Life = Dead), refused
+        | ending ->
+            if isCounted then (if ending.IsNone then done'.Add "NO END in 30 rounds" else done'.Add $"ended: {ending.Value}")
+            for one in done' do tally.AddOrUpdate(one, 1, fun _ had -> had + 1) |> ignore
+            ending = Some FightEnd.PartyFell, closed.Party |> List.exists (fun id -> closed.Characters[id].Life = Dead), refused
 
     go 1 (Evolve.fold start begun) [] []
 
@@ -183,14 +206,23 @@ let jobs =
                let world = partyOf level party
                for block in blocks do
                    // The party's Low budget is the upper bound (`Menaces.limit`). What is far below it is left out of "all".
-                   let xp, budget = (Srd.tryStatBlock block).Value.Xp, Encounter.budget Low world
+                   let xp, budget = xpOf block, Encounter.budget Low world
 
                    if xp <= budget && (args[3] <> "all" || 5 * xp >= 2 * budget) then
                        level, party, world, block |]
 
 /// Not every core: other work runs on this machine.
 let measure (level, party, world, block) =
-    let met, _, _ = Decide.applyOps (Decide.unchecked (Rng.seeded 7UL)) world [ foe block ]
+    let key, count = several block
+
+    let met =
+        [ 1..count ]
+        |> List.fold
+            (fun world number ->
+                let met, _, refused = Decide.applyOps (Decide.unchecked (Rng.seeded 7UL)) world [ foe number key ]
+                if (Encounter.foesAt met met.PartyLocation).Length <> number then failwith $"%A{refused}"
+                met)
+            world
     let fights = [ for difficulty in difficulties -> [ for seed in 1..seeds -> play difficulty met seed ] ]
     let share test (fights: (bool * bool * string list) list) = 100 * (fights |> List.filter test |> List.length) / seeds
     let refused = fights |> List.concat |> List.collect (fun (_, _, refused) -> refused) |> List.countBy id
@@ -206,9 +238,12 @@ File.WriteAllLines(
     out,
     [ yield "level\tparty\tblock\txp\tnormal\thard\tgentle\tdead normal\tdead hard\tdead gentle"
       for level, party, block, fell, dead, _ in rows do
-          yield String.concat "\t" ([ string level; party; block; string (Srd.tryStatBlock block).Value.Xp ] @ (fell @ dead |> List.map string)) ])
+          yield String.concat "\t" ([ string level; party; block; string (xpOf block) ] @ (fell @ dead |> List.map string)) ])
 
 let fights = jobs.Length * 3 * seeds
 printfn $"{fights} fights in {clock.Elapsed.TotalSeconds:F0} s"
 for reason, count in rows |> Array.toList |> List.collect (fun (_, _, _, _, _, refused) -> refused) |> List.groupBy fst |> List.map (fun (reason, all) -> reason, List.sumBy snd all) |> List.sortByDescending snd |> List.truncate 8 do
     printfn $"refused {count}: {reason}"
+
+for KeyValue(what, count) in tally |> Seq.sortBy (fun pair -> pair.Key.Split(':')[0], -pair.Value) do
+    printfn $"{count,7}  {what}"

@@ -302,9 +302,13 @@ No model. Each fault has a test that failed before its mend (`MenaceTests`, `Men
 
 **Still over the rule:** at most a few pairs with a warlock, who has no Hex here, and the two warlocks. A share of 60 fights is unsure by about 5 points.
 
-**Wounds** (`Dangers.isWorn`): no danger begins its attack while half or more of the living heroes have less than half their hit points. It stays *warned*, for as long as the players like, and strikes only after a page on which they are fit again and do not answer. If the heroes strike first there is a fight. This holds for every danger, not only the plan's.
+**Several foes** weigh more than their sum, for each has a turn. Six pairs of level 1 at Normal, mean and worst share lost: two bandits 5 and 13%, two wolves 14 and 28%, two skeletons 36 and 55%, four bandits 57 and 88%, four giant rats 72 and 98%. So beside the plan's danger two foes count one and a half times and three or more twice (`Menaces.weighed`). What an ordinary danger may total, half the Low budget, is as it was, but a venomous snake now weighs its three times there too.
 
-**The table.** The worst share lost, Normal / Hard / Gentle, to any single foe that the weights and the limit allow. 40 or 60 fights a cell; foes far under the budget were not played.
+**Casters alone with no slot left** lose far more: fifteen pairs, mean at Normal, a tough of level 1 44%, a skeleton 34%, at level 2 a dire wolf 39% and a dryad 68%. So for a danger's attack they are worn out, like the badly hurt.
+
+**Wounds** (`Dangers.isWorn`): no danger begins its attack while half or more of the living heroes have less than half their hit points. It stays *warned*, for as long as the players like, and strikes only after a page on which they are fit again and do not answer. If the heroes strike first there is a fight. While it waits they may rest beside it (`RestBeside`), or a party with no way out could never end it; after a long rest it gives way, by the old rule. This holds for every danger, not only the plan's.
+
+**The table.** The worst share lost, Normal / Hard / Gentle, to any single foe that the weights and the limit allow. 40 or 60 fights a cell; foes far under the budget were not played. The fours are five parties, not all. Cells of 40 fights were played before the casters knew what a foe is immune to, so they are too dark if anything.
 
 **Four heroes**
 

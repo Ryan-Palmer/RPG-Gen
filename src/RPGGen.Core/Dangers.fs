@@ -28,23 +28,28 @@ let private fair (world: World) (joining: Character list) =
 
     let isLight =
         if foes |> List.exists (fun foe -> Menaces.hasRisen world foe.Id) then
-            foes |> List.sumBy (_.StatBlock >> Menaces.weight) <= Menaces.limit world
+            Menaces.weighed foes <= Menaces.limit world
         else
-            foes |> List.sumBy Encounter.xp <= limit world
+            foes |> List.sumBy (_.StatBlock >> Menaces.weight) <= limit world
 
     isLight && foes |> List.forall (fun foe -> not (isNeeded world foe.Id))
 
 let heroDown (world: World) =
     world.Party |> List.choose world.Characters.TryFind |> List.exists (fun hero -> hero.Life = Down)
 
-/// Half or more of the heroes who live have less than half their hit points (coordinator, 31 Dec): no danger begins its attack
-/// on them. It waits, and the players may take as long as they like.
+/// Half or more of the heroes who live have less than half their hit points (coordinator, 31 Dec), or they are casters alone
+/// with no slot left, who lose twice as often (docs/design/real-dangers.md section 18): no danger begins its attack on them.
+/// It waits, and the players may take as long as they like.
 let isWorn (world: World) =
     let heroes = World.heroes world |> List.filter (fun hero -> hero.Life <> Dead)
 
     let hurt = heroes |> List.filter (fun hero -> hero.Life = Down || 2 * hero.Hp.Current < hero.Hp.Max)
 
-    not hurt.IsEmpty && 2 * hurt.Length >= heroes.Length
+    let hasSlot (hero: Character) =
+        hero.Resources |> Map.exists (fun pool left -> Sheet.isSlotPool pool && left.Current > 0)
+
+    not heroes.IsEmpty
+    && (2 * hurt.Length >= heroes.Length || Menaces.onlyCasters world && not (List.exists hasSlot heroes))
 
 let private isFoe (character: Character) =
     character.Kind = NonPlayer && character.Attitude = Hostile && character.Life = Alive

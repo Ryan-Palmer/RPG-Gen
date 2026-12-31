@@ -97,6 +97,14 @@ let tests =
                         Risen = None }
 
               Expect.equal (Menaces.limit planned) 100 "two heroes"
+
+              let bandits count =
+                  List.replicate
+                      count
+                      { orielIn (madeIn planned) with
+                          StatBlock = Some "bandit" }
+
+              Expect.equal (List.map (bandits >> Menaces.weighed) [ 1; 2; 4 ]) [ 25; 75; 200 ] "more turns weigh more"
               Expect.equal (first [ "shadow"; "zombie" ] planned) (Some "zombie") "a shadow of 100 XP weighs 150"
 
               Expect.equal
