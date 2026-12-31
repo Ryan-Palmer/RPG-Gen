@@ -953,6 +953,26 @@ let tests =
               Expect.equal (guard.Equipped.Count) 3 "chain shirt, shield, spear"
           }
 
+          test "a thing named by an id is named in words" {
+              let named name =
+                  let made, _ =
+                      apply
+                          world
+                          [ CreateItem
+                                { Name = name
+                                  Description = ""
+                                  Category = ItemCategory.Gear
+                                  SrdKey = None
+                                  Worth = None
+                                  Destination = Destination "here"
+                                  Quantity = 1 } ]
+
+                  (made.Items.Values |> Seq.find (fun item -> not (world.Items.ContainsKey item.Id))).Name
+
+              Expect.equal (named "mud-stained-punt") "mud stained punt" "an id"
+              Expect.equal (named "Half-burnt Letter") "Half-burnt Letter" "a name with a hyphen"
+          }
+
           test "an item changes hands only within one place (#54)" {
               let tamId = CharacterId "old-tam"
 
