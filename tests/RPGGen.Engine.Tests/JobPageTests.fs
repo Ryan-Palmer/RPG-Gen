@@ -1004,24 +1004,38 @@ let tests =
                   Expect.equal holder mira $"{word}: it stays"
 
               let gives = "Mira gives Wend the owl stamp."
-              let! _, holder = play over gives "HAND" []
-              Expect.equal holder wend "the job was over"
               let! _, holder = play over gives "HAND" ending
-              Expect.equal holder wend "and the answer ends it again"
+              Expect.equal holder wend "the job was over, and the answer ends it again"
 
               for what, input, word, ops in
-                  [ "the words keep it", "Mira shows Wend the owl stamp.", "KEEP", []
-                    "no thing named", "Mira greets Wend.", "HAND", []
-                    "a sum is named", "Mira gives Wend the owl stamp for two gold.", "HAND", []
-                    "coin moves", gives, "HAND", [ ChangeGold(miraId, -1) ] ] do
+                  [ "the answer says nothing of the job: Wend may have refused it", gives, "HAND", []
+                    "the words keep it", "Mira shows Wend the owl stamp.", "KEEP", ending
+                    "no thing named", "Mira greets Wend.", "HAND", ending
+                    "a sum is named", "Mira gives Wend the owl stamp for two gold.", "HAND", ending
+                    "coin moves", gives, "HAND", ChangeGold(miraId, -1) :: ending ] do
                   let! _, holder = play over input word ops
                   Expect.equal holder mira what
 
+              let world = Evolve.ofPages over
+
+              let letters =
+                  { stamp with
+                      Name = "a bundle of letters in his name"
+                      Holder = mira }
+
+              let world =
+                  { world with
+                      Items = world.Items.Add(stamp.Id, letters) }
+
+              let isAsked input = (QuestTerms.leftOver world input ending).IsSome
+              Expect.isTrue (isAsked "Mira gives him the letters.") "the letters are named"
+              Expect.isFalse (isAsked "Mira shakes his hand.") "a small word of a name names nothing"
+
               let gone = over @ [ page 5 [ CharacterMoved(CharacterId "wend", kiln) ] ]
-              let! _, holder = play gone gives "HAND" []
+              let! _, holder = play gone gives "HAND" ending
               Expect.equal holder mira "Wend is not here"
               let failed = back @ [ page 4 [ QuestEnded(quest, Failed "no") ] ]
-              let! _, holder = play failed gives "HAND" []
+              let! _, holder = play failed gives "HAND" ending
               Expect.equal holder mira "a job that failed"
           }
 
