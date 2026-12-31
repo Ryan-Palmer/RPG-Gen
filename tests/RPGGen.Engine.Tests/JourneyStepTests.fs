@@ -855,7 +855,7 @@ let tests =
               Expect.isTrue (rolled.Rolls |> List.exists _.IsChecked) "the roll is on the page"
 
               let start = Evolve.ofPages atCave
-              let walk = PartyMove.walk start words here
+              let walk, _ = PartyMove.walk atCave start words here
               let there = Evolve.fold start walk
 
               let over reply ops = PartyMove.overRoad atCave there [] [] walk reply ops
