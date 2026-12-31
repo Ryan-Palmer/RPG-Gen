@@ -189,8 +189,7 @@ let tests =
               Expect.isTrue
                   (written.Rolls
                    |> List.exists (function
-                       | Attacked(who, target, _, _, _, _, _, _) ->
-                           who = CharacterId "mira" && target = targetOf "mira"
+                       | Attacked(who, target, _, _, _, _, _, _) -> who = CharacterId "mira" && target = targetOf "mira"
                        | _ -> false))
                   "and the dice are thrown"
           }
