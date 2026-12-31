@@ -40,6 +40,7 @@
     <Compile Include="CommandsTests.fs" />
     <Compile Include="SheetTalkTests.fs" />
     <Compile Include="AskTests.fs" />
+    <Compile Include="AskKnownTests.fs" />
     <Compile Include="DiceTests.fs" />
     <Compile Include="CreationTests.fs" />
     <Compile Include="EvolveTests.fs" />

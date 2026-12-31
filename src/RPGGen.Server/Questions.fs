@@ -88,6 +88,21 @@ let prompt (story: Store.Story) (question: string) =
         (describable (PlayersView.world story.Pages story.World))
         question
 
+/// What code answers of the question, and what is left for the DM (Core's AskKnown). The people are the page's own list, so
+/// nobody is named whom the players do not know.
+let known (story: Store.Story) (question: string) : AskKnown.Answered =
+    let met: AskKnown.Met list =
+        (StoryView.ofStory story).People
+        |> List.filter (fun person -> not (story.World.Party |> List.contains (CharacterId person.Id)))
+        |> List.map (fun person ->
+            { Id = CharacterId person.Id
+              Name = person.Name
+              Place = person.LastSeenAt
+              IsHere = person.Fate = "here" || (person.Fate = "bound" && person.Ask.IsSome)
+              IsDead = person.Life = "dead" })
+
+    AskKnown.answer story.Pages met question
+
 /// The question from a request body (any leading `/ask` dropped), or why it is refused.
 let questionOf (body: string) : Result<string, string> =
     let parsed =
@@ -150,8 +165,17 @@ let ofAside (page: int) (answer: Schema.TableAnswer) (aside: Aside) =
       Check = check |> Option.map Ask.checkOffer
       Skill = check |> Option.map Commands.skillName }
 
-/// The model's answer, made under the story's pen: from before the story is read until the aside is stored.
-let private fromTheDm stories (backend: Backend.Backend) id question : HttpHandler =
+/// The model's answer, made under the story's pen: from before the story is read until the aside is stored. Of a question
+/// that code answers in part (`parts`), the DM is asked the rest and the aside holds only that: what code says goes stale,
+/// and the DM would read it again under "told before".
+let private fromTheDm
+    stories
+    (backend: Backend.Backend)
+    id
+    (asked: string)
+    (parts: (string * string) list)
+    question
+    : HttpHandler =
     fun next ctx ->
         task {
             let scribe = Scribe.forStory id
@@ -175,7 +199,18 @@ let private fromTheDm stories (backend: Backend.Backend) id question : HttpHandl
                             let aside = settle latest.World question answer |> onTheMap latest.Pages
 
                             match Store.appendAside stories id page aside with
-                            | Ok() -> return! json (ofAside page answer aside) next ctx
+                            | Ok() ->
+                                let reply = ofAside page answer aside
+
+                                return!
+                                    json
+                                        { reply with
+                                            Question = asked
+                                            Answer =
+                                                (parts |> List.map snd |> List.distinct) @ [ reply.Answer ]
+                                                |> String.concat " " }
+                                        next
+                                        ctx
                             | Error error -> return! problem 500 error next ctx
                 finally
                     Scribe.release scribe claim
@@ -206,24 +241,25 @@ let ask
                     match opened stories id with
                     | Error error -> return! problem 404 error next ctx
                     | Ok story ->
-                        match Ask.answer story.World (Commands.defaultActor story.World) question with
-                        | Some answer ->
+                        match known story question with
+                        | { Rest = None; Parts = parts } ->
                             return!
                                 json
                                     { Page = story.Pages.Length - 1
                                       Question = question
-                                      Answer = answer
+                                      Answer = parts |> List.map snd |> List.distinct |> String.concat " "
                                       Source = "rules"
                                       Check = None
                                       Skill = None }
                                     next
                                     ctx
-                        | None ->
+                        | { Rest = Some rest; Parts = parts } ->
                             // Awaited like a page's last steps: a tear-out, a fork, an offer or a turn asked for meanwhile
                             // waits for the answer rather than be refused (#361).
                             let asked: HttpHandler =
                                 fun next ctx ->
-                                    Pictures.drawing pictures (fun () -> fromTheDm stories backend id question next ctx)
+                                    Pictures.drawing pictures (fun () ->
+                                        fromTheDm stories backend id question parts rest next ctx)
 
                             return! Asking.afterPictures pictures "no answer" asked next ctx
         }
