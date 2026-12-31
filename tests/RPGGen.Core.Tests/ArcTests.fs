@@ -2143,6 +2143,9 @@ let typedGoingTests =
 
               for words in
                   [ "We creep toward the Old Mill."
+                    "We go to the Old Mill on tiptoe."
+                    "We go covertly to the Old Mill."
+                    "We walk softly to the Old Mill."
                     "We climb to the Old Mill."
                     "Should we go to the Old Mill?"
                     "We go to the Old Mill tomorrow."
@@ -2263,6 +2266,7 @@ let typedGoingTests =
                     "We go secretly to the Old Mill."
                     "We go soundlessly to the Old Mill."
                     "We walk furtively to the Old Mill."
+                    "We go covertly to the Old Mill."
                     "We go to the Old Mill on tiptoe."
                     "We go to the Old Mill to see who burned the Old Mill." ] do
                   Expect.equal (isOnly words) (Some false) words
