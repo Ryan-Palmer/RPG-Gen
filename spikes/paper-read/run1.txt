@@ -1,0 +1,273 @@
+### 0.1 Sealed Letter (plain True), page 20
+IN Tovey breaks the seal of the letter and reads it.
+ACT NoRoll
+  "ordinary, no roll needed (p 0.96; to decipher the writing or understand the context)"
+LOG [Sealed Letter says: A folded letter under red wax. It is a note from Silas Vane to an unnamed recipient, stating that the Widow's Wail is cursed and that the ship has not come in alone.]
+PAGE Tovey’s fingers brushed the red wax, snapping the seal with a sharp crack that echoed in the salt air. The parchment crinkled as they unfolded the note from Silas Vane. The message was frantic, warning that the *Widow's Wail* was cursed and that the ship had not come in alone. A chill, colder than the dark residue on the timber, seemed to seep from the very words. As the gravity of the warning sank in, the rhythmic hammering from the docks surged in volume, growing heavier and more insistent. The steady metal-on-metal percussion drowned out the distant, ghostly cries Silas had once described, turning the air thick with the vibration of industry and dread. Tovey looked up from the ink, the weight of the secret pressing heavy against their chest as the town hummed with a restless, unseen energy.
+DM Microsoft.FSharp.Core.FSharpResult`2[RPGGen.Engine.Schema+TableAnswer,System.String]
+TRUTHS The Widow's Wail is not a wreck, but a vessel that was intentionally scuttled to trap something inside its hull.
+   A rumor spreads through the tavern that the sea itself is holding its breath in the presence of the new wreck.
+
+### 1.1 Folded Note (plain True), page 32
+IN Tovey unfolds the note and reads it.
+ACT NoRoll "reading a note is a safe, non-consequential action"
+LOG [Folded Note says: A note left by an unknown hand for a traveler, stating that the road from Upturned Street to Railfoot takes two days on foot.]
+PAGE Tovey unfolded the scrap of paper, shielding it from the salt spray that drifted up from the churning mud below. The ink was faded, nearly lost to the damp, but the words remained legible. The note stated that the road from Upturned Street to Railfoot takes two days on foot. Tovey traced the lines with a slender finger, confirming the distance to the rail-town.
+
+The wind carried the scent of tar and old brine, tugging at the edges of the map. Nearby, the rhythmic thudding from the Widow's Wail felt distant but persistent, a heartbeat echoing through the timber beneath their feet. Halda stood firm, the pulsing Heart of the Wail tucked securely in her arms, its unnatural warmth radiating through her grip. Silas watched the grey horizon, his expression unreadable as the group stood together on the creaking plank road.
+DM Microsoft.FSharp.Core.FSharpResult`2[RPGGen.Engine.Schema+TableAnswer,System.String]
+TRUTHS The sudden, unnatural silence of the tide pool draws onlookers toward the mud.
+   The rhythmic pulsing is the heartbeat of a creature preserved in wood and salt.
+
+### 2.1 Leather Journal (plain True), page 32
+IN Tovey opens the journal and reads the last pages.
+ACT NoRoll "plain writing is read without a roll"
+LOG [Leather Journal says: A note from a former sailor to a crewmate, stating that the Widow's Wail is cursed and that the wood's hunger grows the longer its heart is held.]
+PAGE Tovey spread the leather journal open, letting the salt-stained pages flutter in the warm, tar-scented wind. The words on the final pages were a frantic scrawl, a note from a former sailor to a crewmate, stating that the Widow's Wail is cursed and that the wood's hunger grows the longer its heart is held. As the warning sank in, the rhythmic thudding from the bundle remained, a vibration that seemed to pulse through their very teeth. The weight of the curse felt immense, a heavy shadow cast by the knowledge that this wood possessed a terrible appetite. Silas and Halda watched as the truth settled between them, as certain as the grey sky above. The silence of the street felt thin, broken only by the distant, hollow beat of the stolen heart.
+DM Microsoft.FSharp.Core.FSharpResult`2[RPGGen.Engine.Schema+TableAnswer,System.String]
+TRUTHS The sudden, unnatural silence of the tide pool draws onlookers toward the mud.
+   The rhythmic pulsing is the heartbeat of a creature preserved in wood and salt.
+
+### 3.1 Wax-Sealed Scroll (plain True), page 70
+IN Tovey unrolls the scroll and reads it out loud, word for word.
+ACT NoRoll "ordinary, no roll needed (p 0.94; recalling the contents of the scroll)"
+LOG [Wax-Sealed Scroll says: A heavy scroll sealed with dark red wax, written by an unknown hand to Tolmond. It contains half-sentences and unrecognizable words that appear to be written by a ghost of the recipient.]
+PAGE Tovey unrolled the heavy, wax-sealed scroll and broke the dark red seal. As they began to read the disjointed, ghostly phrases aloud, the words seemed to hang in the damp workshop air, sounding more like echoes than speech. The scroll contained half-sentences and unrecognizable words that appeared to be written by a ghost of the recipient. As the last syllable faded, a sudden, violent tremor shook the floorboards, rattling Tolmond's tools and causing the wet pulp of the letters to slide across the workbench. Outside, the steady rain transformed into an unnatural, biting slush that smelled heavily of brine and old salt. 
+
+Tolmond gripped the edge of his table, his knuckles white against the wood. “It's the tide... the tide is coming in where it shouldn't, and it smells of the deep,” he whispered.
+DM Microsoft.FSharp.Core.FSharpResult`2[RPGGen.Engine.Schema+TableAnswer,System.String]
+TRUTHS The sudden, unnatural silence of the tide pool draws onlookers toward the mud.
+   The Widow's Wail was never meant to be dismantled, as its wood acts as a seal for a deep-sea rift.
+   An old man's superstition about the wind carries a weight of truth.
+
+### 4.1 Harbour Ledger (plain True), page 70
+IN Tovey reads the newest lines in the ledger.
+ACT NoRoll "plain writing is read without a roll"
+LOG [Harbour Ledger says: The ledger records shipments and debts for the town of Railfoot, noting various incoming goods and outgoing payments.]
+PAGE Tovey turned their attention to the Harbour Ledger, the damp pages smelling of salt and old ink. They traced the lines of recent shipments and debts, noting the steady flow of timber and salt that kept Railfoot breathing. The entries were mundane, a rhythmic accounting of incoming goods and outgoing payments, settling the town's many small burdens onto the paper.
+
+Suddenly, the floorboards groaned and buckled. A violent tremor surged through the workshop, throwing Tolmond against his workbench. The heavy tools rattled with a frantic, bone-chilling sound, like teeth clicking in a skull. Dust fell from the rafters, and the sudden, jarring vibration seemed to rise from deep beneath the town's very foundation. The air grew heavy and thick, vibrating with a force that felt less like an earthquake and more like a heartbeat.
+DM Microsoft.FSharp.Core.FSharpResult`2[RPGGen.Engine.Schema+TableAnswer,System.String]
+TRUTHS The sudden, unnatural silence of the tide pool draws onlookers toward the mud.
+   The Widow's Wail was never meant to be dismantled, as its wood acts as a seal for a deep-sea rift.
+   An old man's superstition about the wind carries a weight of truth.
+
+### 5.1 Sealed Letter (plain True), page 20
+IN Fitch breaks the seal of the letter and reads it.
+ACT NoRoll "reading a letter is a safe, non-consequential action"
+LOG [Sealed Letter says: A message from Avelenu to Zemulin regarding the saffron, stating the shipment is ready for collection at the Ebb Market.]
+PAGE Fitch broke the wax seal, the parchment crinkling softly in their hands. The message from Avelenu to Zemulin was brief and clear: the shipment was ready for collection at the Ebb Market. The truth settled heavily in their mind like a lead weight; the saffron was not just missing, it was being moved.
+
+Before the realization could fully take hold, the world turned sideways. The Kelp Barns groaned under a sudden, violent lurch as they ground against the neighboring raft. The impact was a deafening, bone-deep shudder that vibrated through the tilting floorboards and sent a spray of stinging brine over them. Amidst the chaos of crashing timber and the frantic rattling of the hanging curtains, the connection between the market and the fake spice felt as solid as the wood beneath their feet. The two rafts hung locked in a precarious, swaying embrace.
+DM Microsoft.FSharp.Core.FSharpResult`2[RPGGen.Engine.Schema+TableAnswer,System.String]
+TRUTHS A rumor of a planned protest against the tax-collectors spreads through the floating stalls.
+   The massive shape in the kelp is a leviathan attracted by the sound of sliced ropes.
+
+### 6.1 Folded Note (plain True), page 40
+IN "What does it say?" Fitch unfolds the note and reads it to the others.
+ACT NoRoll "reading a note is a safe and easy action"
+LOG [Folded Note says: A small, folded note from an unknown hand to a smuggler, stating that the heavy, oiled crate must be delivered to the Kelp Fields by dawn.]
+PAGE Fitch unfolded the note, the parchment crinkling against the damp air. The ink was clear, revealing a command to a smuggler: the heavy, oiled crate must be delivered to the Kelp Fields by dawn. The words cut through the roar of the crowd, leaving the two silent figures pale and trembling as their secret mission was laid bare. 
+
+The world lurched violently. Under the rhythmic, swaying heave of the protest, the deck pitched at a treacherous angle. The heavy, oiled crate began to slide across the wood, groaning as it tumbled toward the edge of the raft. Amidst the chaos, the Knot-Tied shouted, “Smugglers and tax-men, all the same! If the law won't listen to our weight, they'll listen to the splash!”
+
+A sudden, sharp snap echoed from the center of the town, vibrating through the floorboards.
+DM Microsoft.FSharp.Core.FSharpResult`2[RPGGen.Engine.Schema+TableAnswer,System.String]
+TRUTHS A rumor of a planned protest against the tax-collectors spreads through the floating stalls.
+   The massive shape in the kelp is not a leviathan, but a massive, submerged smuggling vessel.
+
+### 7.1 Leather Journal (plain True), page 60
+IN Fitch sits down with the journal and reads it.
+ACT NoRoll "reading a personal journal is a safe, non-consequential action"
+LOG [Leather Journal says: A blacksmith's notes regarding the iron fittings at the Nail Market, stating that the metal is turning brittle and oily black, crumbling like charred wood when struck.]
+PAGE Fitch sat heavily on a nearby crate, pulling the leather journal from a deep pocket. They thumbed through the weathered pages, searching for clarity amidst the smudges of ink. The words on the parchment were chilling: a blacksmith's notes regarding the iron fittings at the Nail Market, stating that the metal is turning brittle and oily black, crumbling like charred wood when struck. 
+
+Garrow stood close, his shadow stretching long across the soot-stained planks. He watched the blacksmiths' hammers fall, his face grim as the reality of the crumbling metal sank in. The rhythmic tapping of the anvils, once a comforting sound of industry, now felt like a countdown. A warm wind carried the scent of tar and the bitter tang of the rot, swirling around them as the crowd's murmurs rose. Beyond the market's edge, the heavy, dark tracks continued their trek toward the mud and the shoreline.
+DM Microsoft.FSharp.Core.FSharpResult`2[RPGGen.Engine.Schema+TableAnswer,System.String]
+TRUTHS A rumor of a planned protest against the tax-collectors spreads through the floating stalls.
+   The sound of rhythmic tapping leads to a market stall where ironwork is failing.
+   Strange shapes in the mud suggest something large has been feeding near the shore.
+
+### 8.1 Wax-Sealed Scroll (plain True), page 71
+IN Fitch breaks the seal of the scroll and reads it.
+ACT NoRoll "plain writing is read without a roll"
+LOG [Wax-Sealed Scroll says: A private note from an unnamed sender to a recipient at the Nail Market, stating that the shipment of silk must be moved before the tide rises at midnight.]
+PAGE Fitch broke the wax seal and unrolled the parchment, their eyes scanning the hurried script. The message was clear: a shipment of silk must be moved to the Nail Market before the tide rises at midnight. As the words sank in, a strange, emerald glow pulsed rhythmically from the floorboards beneath their feet, making their teeth ache with a dull vibration. The light shimmered through the gaps in the wood, casting long, verdant shadows against the underside of the houses. Above them, the wind carried the scent of tar and the distant, frantic hammering from the market. The rhythmic thrumming from the depths intensified, vibrating through the soles of their boots and into their very bones. The secret was out, and the clock was ticking toward the midnight tide.
+DM Microsoft.FSharp.Core.FSharpResult`2[RPGGen.Engine.Schema+TableAnswer,System.String]
+TRUTHS A rumor of a planned protest against the tax-collectors spreads through the floating stalls.
+   The sound of rhythmic tapping leads to a market stall where ironwork is failing.
+   Strange shapes in the mud suggest something large has been feeding near the shore.
+   The swaying of the streets reaches a violent crescendo as the light glows beneath the floorboards.
+
+### 9.1 Coded Message (plain False), page 20
+IN Tovey reads the coded message.
+ACT Check
+  ("deciphering a coded message", SkillCheck Investigation, Medium, Normal, None)
+LOG [Coded Message says: A manifest for the Widow's Wail, listing heavy cargo weights and a repeated name.]
+PAGE Tovey spread the scrap of paper against a salt-crusted beam, squinting as the cipher yielded to their practiced eye. The parchment was a manifest for the *Widow's Wail*, listing heavy cargo weights and a single, repeated name. As the meaning settled, a sudden, rhythmic hammering rose from the docks. It was a frantic, desperate pulse that drowned out the morning wind, sounding less like honest work and more like a heartbeat thudding against the hull of the world. The sound vibrated through the soles of their boots, steady and relentless. Tovey looked toward the Breaking Beach, where the grey mist clung to the mud like a shroud.
+DM Microsoft.FSharp.Core.FSharpResult`2[RPGGen.Engine.Schema+TableAnswer,System.String]
+TRUTHS The Widow's Wail is not a wreck, but a vessel that was intentionally scuttled to trap something inside its hull.
+   A rumor spreads through the tavern that the sea itself is holding its breath in the presence of the new wreck.
+
+### 10.1 Old Tablet (plain False), page 40
+IN Fitch reads the tablet.
+ACT Check ("to decipher the ancient text", SkillCheck History, Medium, Normal, None)
+LOG []
+PAGE Fitch stared at the ancient tablet, tracing the grooves with a scarred finger, but the symbols remained a meaningless jumble of lines and curves. The script was a stubborn cipher, a language lost to the salt and the tide, refusing to yield its secrets despite a desperate effort to decipher it. The illegible markings shimmered mockingly under the morning light.
+
+Below, a heavy, rhythmic thrumming swelled, growing louder until the vibration rattled teeth and bone. Just as the sound reached a deafening crescendo, the market raft lurched violently. The Knot-Tied threw their weight into a final, desperate heave, and the edge of the raft slammed into the neighboring street with a bone-jarring crack. The impact sent a shudder through the entire market, making the heavy, oiled crate slide dangerously across the tilting deck.
+DM Microsoft.FSharp.Core.FSharpResult`2[RPGGen.Engine.Schema+TableAnswer,System.String]
+TRUTHS A rumor of a planned protest against the tax-collectors spreads through the floating stalls.
+   The massive shape in the kelp is not a leviathan, but a massive, submerged smuggling vessel.
+
+### 11.1 Soaked Letter (plain False), page 60
+IN Fitch reads the soaked letter.
+ACT NoRoll "reading a letter is a safe, non-consequential action"
+LOG [Soaked Letter says: A soaked letter from Athander to an unknown recipient. It states that the smuggled goods are being moved toward the Nail Market through channels of silence.]
+PAGE Fitch pulls the damp, salt-stained parchment from a vest pocket and smooths it against a nearby crate. The ink is blurred by moisture, but the message is unmistakable: the smuggled goods are being moved toward the Nail Market through channels of silence. Garrow watches the letter, his brow furrowed as he looks from the paper to the crumbling black iron of the market fittings. The heavy, metallic tang of worked ore hangs thick in the air, mingling with the scent of soot. As the blacksmiths continue their rhythmic tapping, the reality of the letter settles heavily between them. The rot in the metal and the secret movement of cargo are two parts of a single, darkening knot. A trail of fresh, heavy tracks glints in the dim light, cutting through the grit and leading away from the market toward the Breaking Beach.
+DM Microsoft.FSharp.Core.FSharpResult`2[RPGGen.Engine.Schema+TableAnswer,System.String]
+TRUTHS A rumor of a planned protest against the tax-collectors spreads through the floating stalls.
+   The sound of rhythmic tapping leads to a market stall where ironwork is failing.
+   Strange shapes in the mud suggest something large has been feeding near the shore.
+
+### 0.2 Sealed Letter (plain True), page 20
+IN Tovey breaks the seal of the letter and reads it.
+ACT NoRoll
+  "ordinary, no roll needed (p 0.96; reading the contents of a sealed letter)"
+LOG [Sealed Letter says: A note from Silas Vane to an unnamed recipient, warning that the ship's arrival has brought something that refuses to sleep.]
+PAGE Tovey broke the wax seal of the letter, the parchment crinkling sharply in the salt air. The words from Silas Vane were frantic, warning that the ship's arrival has brought something that refuses to sleep. As the message sank in, the rhythmic, heavy hammering from the docks grew louder, drowning out the usual sounds of the street. The steady thud of iron against wood pulsed through the very planks beneath their feet, vibrating up through their boots. It was a primal, insistent sound that seemed to beat in time with a racing heart. The warm wind, once smelling only of tar, now carried a chill that had nothing to do with the grey sky above. Every strike of the hammers echoed against the upturned hulls, sounding less like work and more like a warning. Tovey tucked the note away, eyes fixed on the path leading toward the noise.
+DM Microsoft.FSharp.Core.FSharpResult`2[RPGGen.Engine.Schema+TableAnswer,System.String]
+TRUTHS The Widow's Wail is not a wreck, but a vessel that was intentionally scuttled to trap something inside its hull.
+   A rumor spreads through the tavern that the sea itself is holding its breath in the presence of the new wreck.
+
+### 1.2 Folded Note (plain True), page 32
+IN Tovey unfolds the note and reads it.
+ACT NoRoll "reading a note is a safe, non-consequential action"
+LOG [Folded Note says: A note from an unknown sender to a traveler, warning that the wood's hunger grows the longer one holds the Wail's song.]
+PAGE Tovey unfolded the scrap of paper, their fingers brushing against the damp, salt-crusted edges. The warning was brief and chilling, speaking of a hunger that grows within the wood as the song is held. Silas and Halda watched them, sensing the sudden shift in the bard's expression as the weight of the message sank in.
+
+The ink was smeared by the spray, but the words remained unmistakable: a warning from an unknown sender to a traveler, stating that the wood's hunger grows the longer one holds the Wail's song.
+
+A heavy silence fell between the three, broken only by the rhythmic thudding of the ship far below and the distant clatter of ironmongers. The warmth of the wind, smelling of tar and old secrets, seemed to turn cold against Tovey's skin. The pulsing bundle in Halda's arms felt heavier now, its heartbeat a steady, insistent thrum against the quiet.
+DM Microsoft.FSharp.Core.FSharpResult`2[RPGGen.Engine.Schema+TableAnswer,System.String]
+TRUTHS The sudden, unnatural silence of the tide pool draws onlookers toward the mud.
+   The rhythmic pulsing is the heartbeat of a creature preserved in wood and salt.
+
+### 2.2 Leather Journal (plain True), page 32
+IN Tovey opens the journal and reads the last pages.
+ACT NoRoll "plain writing is read without a roll"
+LOG [Leather Journal says: A personal journal belonging to a sailor. It contains a note stating that the road from Upturned Street to Railfoot in Harrowslate is a two-day walk on foot.]
+PAGE Tovey pulled the leather journal close, seeking a melody or a quiet memory to soothe the frantic thrumming in the air. The pages were weathered and soft, smelling of old salt and dried ink. As they turned the parchment, the sailor’s scrawled handwriting became clear, the ink faded but certain. The notes were simple: the road from Upturned Street to Railfoot in Harrowslate was a two-day walk on foot. 
+
+As the words sank in, a strange sensation settled over them. The rhythmic, heavy thudding of the Heart of the Wail, tucked securely in Halda’s arms, began to pulse in perfect time with the cadence of the written words. It was as if the ship's spirit and the traveler's memory had found a single, shared heartbeat. The path ahead was set, carved in ink and timber.
+DM Microsoft.FSharp.Core.FSharpResult`2[RPGGen.Engine.Schema+TableAnswer,System.String]
+TRUTHS The sudden, unnatural silence of the tide pool draws onlookers toward the mud.
+   The rhythmic pulsing is the heartbeat of a creature preserved in wood and salt.
+
+### 3.2 Wax-Sealed Scroll (plain True), page 70
+IN Tovey unrolls the scroll and reads it out loud, word for word.
+ACT NoRoll
+  "ordinary, no roll needed (p 0.94; reading the contents of a mysterious scroll)"
+LOG [Wax-Sealed Scroll says: A wax-sealed scroll from an unknown sender to Tolmond, containing only a single, fragmented sentence: 'The rhythm in the wood is not the tide.']
+PAGE Tovey unrolled the wax-sealed scroll, the parchment crackling like dried skin in the quiet shop. They read the single, fragmented sentence aloud: 'The rhythm in the wood is not the tide.' The words hung heavily in the damp air, sounding hollow against the steady drumming of the rain on the roof. Tolmond paled, his hands trembling as his gaze darted between the grey, pulpy scraps on the workbench and the strange message. 
+
+A sudden, sharp tremor shuddered through the floorboards, rattling the heavy tools hanging on the walls. The vibration was violent and localized, making the very bones of the workshop ache. Outside, the sky remained a bruised grey, but the ground beneath them felt alive and wrong. The Splitters stared at the floor, their faces etched with sudden terror. “The rhythm is wrong! The stone is singing, and it's not a song we want to hear!”
+DM Microsoft.FSharp.Core.FSharpResult`2[RPGGen.Engine.Schema+TableAnswer,System.String]
+TRUTHS The sudden, unnatural silence of the tide pool draws onlookers toward the mud.
+   The Widow's Wail was never meant to be dismantled, as its wood acts as a seal for a deep-sea rift.
+   An old man's superstition about the wind carries a weight of truth.
+
+### 4.2 Harbour Ledger (plain True), page 70
+IN Tovey reads the newest lines in the ledger.
+ACT NoRoll "plain writing is read without a roll"
+LOG [Harbour Ledger says: A thick ledger bound in green cloth containing entries from the local harbour's shipping logs and trade records.]
+PAGE Tovey pored over the green cloth ledger, tracing the ink of recent arrivals and departures. The thick book held the history of the harbour, its pages filled with entries of grain, timber, and salt. As they scanned the logs, a pattern began to emerge within the dates of the heavy shipments, a rhythmic sequence that felt far too deliberate.
+
+Just as the realization settled, the floorboards groaned. A violent, localized tremor shuddered through the building, rattling the very foundations of the workshop. Tools on the workbench danced and clattered against one another, and a jar of heavy grease slid toward the edge, hitting the floor with a wet, sickening thud. The sudden violence left the air thick with the scent of spilled oil and the lingering, unsettling confusion of the saddler.
+DM Microsoft.FSharp.Core.FSharpResult`2[RPGGen.Engine.Schema+TableAnswer,System.String]
+TRUTHS The sudden, unnatural silence of the tide pool draws onlookers toward the mud.
+   The Widow's Wail was never meant to be dismantled, as its wood acts as a seal for a deep-sea rift.
+   An old man's superstition about the wind carries a weight of truth.
+
+### 5.2 Sealed Letter (plain True), page 20
+IN Fitch breaks the seal of the letter and reads it.
+ACT NoRoll "reading a letter is a safe, non-consequential action"
+LOG [Sealed Letter says: A sealed letter from Elder Marrow to the Knot-Tied leaders, ordering that all tax protests be settled through mooring disputes rather than cutting lines.]
+PAGE The wax seal cracked under Fitch's thumb, a small sound lost beneath the roar of the sea. They broke the seal on the letter from Elder Marrow, their fingers still trembling from the violent impact of the rafts. The parchment spoke clearly: the Elder had ordered the Knot-Tied leaders to settle all tax protests through mooring disputes rather than cutting lines. It was a cold, calculated command to weaponize the very stability of the town. As the weight of the betrayal settled in their chest, the floorboards bucked again. The heavy, wooden crate, having survived the initial crash, began to slide with a slow, predatory momentum across the tilting floor, heading straight for the edge.
+DM Microsoft.FSharp.Core.FSharpResult`2[RPGGen.Engine.Schema+TableAnswer,System.String]
+TRUTHS A rumor of a planned protest against the tax-collectors spreads through the floating stalls.
+   The massive shape in the kelp is a leviathan attracted by the sound of sliced ropes.
+
+### 6.2 Folded Note (plain True), page 40
+IN "What does it say?" Fitch unfolds the note and reads it to the others.
+ACT NoRoll "reading a note is a safe, non-consequential action" | NoRoll "listening to a comrade is a safe, non-consequential action"
+LOG [Folded Note says: A folded note from an anonymous source to an unknown recipient, stating: 'The cargo is in the oiled crate.']
+PAGE Fitch unfolded the paper, shielding the ink from the spray. The words were brief and chilling: 'The cargo is in the oiled crate.' A heavy silence gripped the duo for a heartbeat, broken only by the rhythmic, angry chant of the protesters. The Knot-Tied moved as one, their bodies swaying in a synchronized heave that sent the market tilting dangerously toward the neighbor's edge. Beneath the floorboards, a massive, wooden thud shuddered through the timber, followed by the sickening groan of straining ropes. As the world leaned precariously, the protesters' voices rose in a unified roar of defiance.
+
+“The crate is none of your business, and the taxes are all that matter! Let the streets drift!” the Knot-Tied shouted.
+
+The swell grew more violent, and the scent of brine and old wood filled the air as the raft lurched toward the dark, waiting waters of the Kelp Fields.
+DM Microsoft.FSharp.Core.FSharpResult`2[RPGGen.Engine.Schema+TableAnswer,System.String]
+TRUTHS A rumor of a planned protest against the tax-collectors spreads through the floating stalls.
+   The massive shape in the kelp is not a leviathan, but a massive, submerged smuggling vessel.
+
+### 7.2 Leather Journal (plain True), page 60
+IN Fitch sits down with the journal and reads it.
+ACT NoRoll "ordinary, no roll needed (p 0.93; searching for information)"
+LOG [Leather Journal says: A logbook belonging to a blacksmith, noting that the iron mooring fittings have turned brittle and oily black.]
+PAGE Fitch sat amidst the clamor, spreading the leather journal across a scarred surface. The cramped, ink-stained pages held the logbook of a blacksmith, and as they flipped through the entries, the truth of the market became undeniable: the iron mooring fittings had turned brittle and oily black. The words sat heavy on the page, a silent confirmation of the rot crumbling under the smiths' hammers. The smell of hot soot and the metallic tang of ore swirled in the warm, tarry wind, thick enough to taste. 
+
+Beside them, Garrow stood in the center of the raft, his face etched with a deep, quiet trouble. The rhythmic, hollow tapping of anvils continued around them, a relentless pulse that felt like a countdown. Beyond the market, the heavy, fresh tracks continued their trek toward the edge of the world, leading straight toward the Breaking Beach.
+DM Microsoft.FSharp.Core.FSharpResult`2[RPGGen.Engine.Schema+TableAnswer,System.String]
+TRUTHS A rumor of a planned protest against the tax-collectors spreads through the floating stalls.
+   The sound of rhythmic tapping leads to a market stall where ironwork is failing.
+   Strange shapes in the mud suggest something large has been feeding near the shore.
+
+### 8.2 Wax-Sealed Scroll (plain True), page 71
+IN Fitch breaks the seal of the scroll and reads it.
+ACT NoRoll "plain writing is read without a roll"
+LOG [Wax-Sealed Scroll says: A personal note from a merchant to a contact, stating that the smuggled silk is being moved to the Nail Market.]
+PAGE Fitch broke the wax seal from the scroll, the red flakes falling like dried blood onto their rope-scarred fingers. The merchant's note was clear: the smuggled silk was being moved to the Nail Market. As the paper unfurled, a strange, emerald glow pulsed through the floorboards, making their teeth ache with a dull, sickening vibration. The light was unnatural, bleeding upward from the dark spaces between the planks. 
+
+Beneath the swaying rafts, the rhythmic clanging from the silt grew louder, shedding its resemblance to the work of blacksmiths. It sounded now like something massive and heavy striking a hollow hull, a deliberate and booming percussion that vibrated through the very bones of the street. The shouting from the market grew more frantic, rising above the growing thunder from the depths.
+DM Microsoft.FSharp.Core.FSharpResult`2[RPGGen.Engine.Schema+TableAnswer,System.String]
+TRUTHS A rumor of a planned protest against the tax-collectors spreads through the floating stalls.
+   The sound of rhythmic tapping leads to a market stall where ironwork is failing.
+   Strange shapes in the mud suggest something large has been feeding near the shore.
+   The swaying of the streets reaches a violent crescendo as the light glows beneath the floorboards.
+
+### 9.2 Coded Message (plain False), page 20
+IN Tovey reads the coded message.
+ACT Check
+  ("deciphering a coded message", SkillCheck Investigation, Medium, Normal, None)
+LOG [Coded Message says: The strip of paper is covered in a cipher that is impossible to read.]
+PAGE Tovey pulled the scrap of paper from their tunic, holding it steady against a knee as the warm wind whipped their long black hair. The parchment was damp with salt-spray, making the ink bleed slightly into the fibers. For a long time, the surface was nothing but a chaotic jumble of symbols, an impossible cipher that refused to yield its secrets to the eye. They squinted, tilting the page to catch the grey light, searching for a pattern amidst the nonsense. Suddenly, the madness snapped into focus. The frantic, hurried hand revealed itself, transforming the gibberish into a manifest for the midnight barge. It listed crates of unmarked dark timber and relics of the deep, cargo that had no business being in the harbour. The words felt heavy, carrying a weight that matched the unnatural chill of the wood.
+DM Microsoft.FSharp.Core.FSharpResult`2[RPGGen.Engine.Schema+TableAnswer,System.String]
+TRUTHS The Widow's Wail is not a wreck, but a vessel that was intentionally scuttled to trap something inside its hull.
+   A rumor spreads through the tavern that the sea itself is holding its breath in the presence of the new wreck.
+
+### 10.2 Old Tablet (plain False), page 40
+IN Fitch reads the tablet.
+ACT Check
+  ("recalling knowledge from the tablet", SkillCheck History, Medium, Normal,
+   None)
+LOG []
+PAGE The ancient markings on the tablet were a dizzying labyrinth of curves and sharp angles, a script that refused to settle under Fitch’s gaze. No matter how they squinted, the symbols danced and blurred like sunlight on a choppy sea, stubbornly guarding their secrets from any modern eye. 
+
+A sickening lurch from the tilting deck cut their concentration short. The rhythmic thrumming from the depths intensified, growing into a deep, heavy pulse that rattled their very bones. As the market raft pitched sharply toward the edge, the heavy, oiled crate began to groan against the wood. It slid with a sudden, violent momentum, skidding across the deck toward the precarious brink of the water. Everything was swaying, shifting, and losing its footing in the rising chaos of the tides.
+DM Microsoft.FSharp.Core.FSharpResult`2[RPGGen.Engine.Schema+TableAnswer,System.String]
+TRUTHS A rumor of a planned protest against the tax-collectors spreads through the floating stalls.
+   The massive shape in the kelp is not a leviathan, but a massive, submerged smuggling vessel.
+
+### 11.2 Soaked Letter (plain False), page 60
+IN Fitch reads the soaked letter.
+ACT NoRoll "reading a letter is a safe, non-consequential action"
+LOG [Soaked Letter says: A soaked letter from an unnamed sender to a recipient in the Nail Market. It warns that the smuggled goods are being moved through the channels of silence toward the Nail Market.]
+PAGE Fitch unfolded the soaked letter, the damp parchment clinging to their calloused fingers. The ink bled softly into the fibers, blurring the edges of the warning. A letter from an unnamed sender to a recipient in the Nail Market, it warned that the smuggled goods were being moved through the channels of silence toward the market. The words sat heavy and cold in their mind, a stark contrast to the sudden, sickening sound of crumbling iron ringing out from a blacksmith's anvil nearby.
+
+The stench of hot soot and worked ore swirled in the air, thick enough to taste. As the realization of the letter's truth settled, a trail of fresh, heavy tracks caught the light, cutting through the grime of the market floor. The prints led away from the ruined, blackened metal and pointed toward the way to the Breaking Beach.
+DM Microsoft.FSharp.Core.FSharpResult`2[RPGGen.Engine.Schema+TableAnswer,System.String]
+TRUTHS A rumor of a planned protest against the tax-collectors spreads through the floating stalls.
+   The sound of rhythmic tapping leads to a market stall where ironwork is failing.
+   Strange shapes in the mud suggest something large has been feeding near the shore.
+
