@@ -196,6 +196,7 @@
     <Compile Include="Combat/FoeAi.fs" />
     <Compile Include="Combat/Round.fs" />
     <Compile Include="Combat.fs" />
+    <Compile Include="WhomBlow.fs" />
     <Compile Include="Combat/RoundTurns.fs" />
   </ItemGroup>
 
