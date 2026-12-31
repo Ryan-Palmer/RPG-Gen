@@ -59,7 +59,7 @@ let read (path: string) =
 
 let casts =
     Directory.GetDirectories "I:/Repos/RPGGen/evals/runs"
-    |> Array.filter (fun run -> String.Compare(Path.GetFileName run, from) > 0 && File.Exists(Path.Combine(run, "pages.jsonl")))
+    |> Array.filter (fun run -> not (run.Contains "blind") && String.Compare(Path.GetFileName run, from) > 0 && File.Exists(Path.Combine(run, "pages.jsonl")))
     |> Array.collect (fun run ->
         read (Path.Combine(run, "pages.jsonl"))
         |> Array.groupBy (fun line -> line.Scenario, line.Seed)

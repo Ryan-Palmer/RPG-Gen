@@ -345,6 +345,59 @@ let private lanternFight =
                partyAt "garrick" 8
                partyAt "odo" 5 ])
 
+/// Six heroes of level 5 with powers to ride on a blow or to use beside one, against the dead and a living robber (#610).
+let private cryptFight =
+    lazy
+        (let ofLantern =
+            lanternOpening.Party |> List.filter (fun hero -> List.contains hero.Name [ "Korga"; "Shen"; "Odo" ])
+
+         build
+             { lanternOpening with
+                 Party =
+                     ofLantern
+                     @ [ member'
+                             "Wick"
+                             Pronouns.They
+                             "a soft-footed thief"
+                             "rogue"
+                             (8, 16, 13, 14, 12, 10)
+                             [ Stealth; SleightOfHand; Perception; Acrobatics ]
+                             [ "Shortbow", Weapon "shortbow", true
+                               "Dagger", Weapon "dagger", false
+                               "Leather Armor", Armor "leather-armor", true ]
+                         member'
+                             "Sorrel"
+                             Pronouns.She
+                             "a tracker of the pine woods"
+                             "ranger"
+                             (12, 16, 13, 10, 15, 8)
+                             [ Survival; Perception; Stealth ]
+                             [ "Longbow", Weapon "longbow", true; "Leather Armor", Armor "leather-armor", true ]
+                         member'
+                             "Vane"
+                             Pronouns.He
+                             "a scholar with a dark bargain"
+                             "warlock"
+                             (8, 14, 14, 12, 10, 16)
+                             [ Arcana; Deception ]
+                             [ "Dagger", Weapon "dagger", true; "Leather Armor", Armor "leather-armor", true ] ] }
+             [ hostile Pronouns.It "Shambling Zombie" "a drowned man that walks" "zombie"
+               hostile Pronouns.It "Bone Archer" "a skeleton with a bow" "skeleton"
+               hostile Pronouns.He "Grave Robber" "a living man with a crowbar" "bandit"
+               exitTo "The Mill Road" ]
+         |> raised 5
+         |> wounded "korga" 9
+         |> fighting
+             [ partyAt "wick" 19
+               partyAt "shen" 17
+               partyAt "sorrel" 16
+               foeAt "grave-robber" 14 Close
+               foeAt "shambling-zombie" 13 Close
+               foeAt "bone-archer" 12 Near
+               partyAt "korga" 11
+               partyAt "vane" 9
+               partyAt "odo" 5 ])
+
 // ---------- Worlds for the rulings set (#181; evals/labelled/rulings.json) ----------
 
 /// Compass beach with Mira hurt (4 HP down) and holding one Potion of Healing; Bram, Old Tam and the Wolf here.
@@ -536,7 +589,8 @@ let pagesIn (playItems: string) =
 let pages = pagesIn playFolder
 
 /// The fight fixtures' names (for the set checks).
-let fights = [ "wolves-fight"; "wolves-down"; "goblins-fight"; "bandits-fight"; "lantern-fight" ]
+let fights =
+    [ "wolves-fight"; "wolves-down"; "goblins-fight"; "bandits-fight"; "lantern-fight"; "crypt-fight" ]
 
 /// A fixture's world, a play item's being read from `playItems`.
 let worldIn (playItems: string) =
@@ -553,6 +607,7 @@ let worldIn (playItems: string) =
     | "lantern-road" -> lanternRoad.Value
     | "lantern-spent" -> lanternSpent.Value
     | "lantern-fight" -> lanternFight.Value
+    | "crypt-fight" -> cryptFight.Value
     | "compass-potion" -> compassPotion.Value
     | "lantern-dying" -> lanternDying.Value
     | "lantern-poisoned" -> lanternPoisoned.Value

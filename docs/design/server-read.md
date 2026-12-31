@@ -38,5 +38,5 @@ A fresh reader then read the eight files, these mends and the ritual (`magic-rea
 ## 4. Decisions, worst first
 
 1. Core takes a secret role out of a person's description, not out of a thing's. A thing's role ("stolen from the chapel") can so stand in a hero's pack before a page tells it. Seen once in 3,695 runs. Recommended: leave.
-2. (The fresh reader found this too: somebody won over to go on ahead is "Fled".) "Fled" is said of anybody who walks away from the party, friendly people and paid robbers too (157 of the 277). A calmer word for those who are not hostile ("Went away") is a small change. Recommended: do it if Ryan minds the word.
+2. (The fresh reader found this too: somebody won over to go on ahead is "Fled".) "Fled" is said of anybody who walks away from the party, friendly people and paid robbers too (157 of the 277). A calmer word for those who are not hostile ("Went away") is a small change. **Decided and done, 31 December:** "Went away" (`BestiaryTests`).
 3. The book's download reads each picture after it has listed them. If a page is torn out in that moment, the download fails with an error and must be pressed again. Never seen in the storms. Recommended: leave, since a book that lacks a picture without a word is worse.

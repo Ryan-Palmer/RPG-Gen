@@ -252,6 +252,81 @@ let private text (label: string) (limit: int) (value: string) =
 let private optionalText (label: string) (limit: int) (value: string) =
     [ value.Length <= limit, $"{label} is longer than {limit} characters" ]
 
+/// Words that mean the player, everybody or nobody (#582): "Everyone looks up" would be a hero's own act.
+let private noNames =
+    set
+        [ "i"
+          "me"
+          "myself"
+          "we"
+          "us"
+          "ourselves"
+          "you"
+          "yourself"
+          "he"
+          "him"
+          "she"
+          "her"
+          "it"
+          "they"
+          "them"
+          "all"
+          "all-of-us"
+          "both"
+          "everyone"
+          "everybody"
+          "everything"
+          "anyone"
+          "anybody"
+          "someone"
+          "somebody"
+          "something"
+          "no-one"
+          "noone"
+          "nobody"
+          "nothing"
+          "none"
+          "nowhere"
+          "anywhere"
+          "everywhere"
+          "party"
+          "whole-party"
+          "group"
+          "others"
+          "other"
+          "heroes"
+          "player"
+          "players"
+          "narrator"
+          "storyteller"
+          "dm"
+          "gm"
+          "dungeon-master"
+          "game-master" ]
+
+/// Those that no name begins with: "You Reed" would be "You" for short.
+let private noFirstNames =
+    set
+        [ "you"
+          "your"
+          "our"
+          "everyone"
+          "everybody"
+          "anyone"
+          "anybody"
+          "someone"
+          "somebody"
+          "nobody" ]
+
+/// Whether a hero's name is no name but such a word, "The Party" too. "Itō" is a name: an accent is no gap in it.
+let isNoName (name: string) =
+    let isPlain =
+        name |> Seq.forall (fun letter -> not (System.Char.IsLetter letter) || System.Char.IsAscii letter)
+
+    isPlain
+    && (noNames.Contains(Slug.ofPlace name)
+        || noFirstNames.Contains((Slug.ofPlace name).Split '-' |> Array.head))
+
 /// A name becomes an id (Slug.ofName): it needs a letter or digit a-z / 0-9, and "here" is the party's place in ops.
 /// A blank name is already reported by `text`.
 let private nameRules (label: string) (value: string) =
@@ -280,7 +355,9 @@ let pc (choice: PcChoice) : Validation<Setup.PcSpec, string> =
                 @ nameRules $"{label}'s name" choice.Name
                 @ optionalText $"{label}'s concept" maxLine choice.Concept
                 @ text $"{label}'s looks" maxLine choice.Looks
-                @ [ choice.Pronouns.IsSome, $"{label}: choose their pronouns"
+                @ [ not (isNoName choice.Name),
+                    $"a name of their own for {label}: the tale uses that word for you, for everybody or for nobody"
+                    choice.Pronouns.IsSome, $"{label}: choose their pronouns"
                     List.sort (values choice.Array) = List.sort standardArray,
                     $"""{label}: the scores must be the Standard Array ({standardArray |> List.map string |> String.concat ", "}), each used once"""
                     choice.Plus2 <> choice.Plus1, $"{label}: the +2 and the +1 go to different abilities"
@@ -311,7 +388,7 @@ let pc (choice: PcChoice) : Validation<Setup.PcSpec, string> =
               GoldGp = classKit.GoldGp }
     }
 
-/// Words that open many names, beside `PlayersView.address` and `Names.isGeneric`.
+/// Words that open many names, the start of a last name that is no first name too ("Al" and "Van" are), beside `PlayersView.address` and `Names.isGeneric`.
 let private openers =
     set
         [ ""
@@ -350,10 +427,17 @@ let private openers =
           "red"
           "black"
           "white"
-          "grey" ]
+          "grey"
+          "mad"
+          "blind"
+          "von"
+          "de"
+          "du"
+          "la"
+          "le" ]
 
 /// The name's first word, unless it is a title, a kind or a look ("Sir Bram": none): then two may well share it.
-let private firstName (name: string) =
+let firstName (name: string) =
     name.Trim().Split(' ')
     |> Array.head
     |> Slug.ofName
@@ -361,7 +445,10 @@ let private firstName (name: string) =
     |> Option.filter (fun word ->
         not (PlayersView.address.Contains word || Names.isGeneric word || openers.Contains word))
 
-/// The heroes who are called as one before them is (#594): "Mira looks" would be either of them.
+/// Whether these two have one first name (#594): "Mira looks" would be either of them.
+let isCalledAs (one: string) (other: string) = (firstName one).IsSome && firstName one = firstName other
+
+/// The heroes who are called as one before them is.
 let private calledAlike (names: string list) =
     names
     |> List.indexed
@@ -369,7 +456,7 @@ let private calledAlike (names: string list) =
         let before = List.truncate index names
 
         not (before |> List.exists (fun other -> Slug.ofName other = Slug.ofName name))
-        && before |> List.exists (fun other -> (firstName name).IsSome && firstName other = firstName name))
+        && before |> List.exists (isCalledAs name))
     |> List.map snd
 
 /// A party of the player's own: how many, no name twice, no first name twice, and every character's sheet; every reason together.
@@ -405,7 +492,11 @@ let opening (choice: WorldChoice) : Validation<Setup.OpeningSpec, string> =
                 @ text "the starting place's description" maxLine choice.PlaceDescription
                 @ text "the starting place's looks" maxLine choice.PlaceLooks
                 @ optionalText "the weather" maxLine choice.Weather
-                @ [ choice.StartHour >= 0 && choice.StartHour <= 23, "the starting hour is 0 to 23" ]
+                @ [ choice.StartHour >= 0 && choice.StartHour <= 23, "the starting hour is 0 to 23"
+                    // As a ready tale does (Backend.withHeroes): "we go to X" must not name a hero too.
+                    for hero in choice.Party do
+                        not (Slug.samePlace hero.Name choice.Place),
+                        $"another name for {hero.Name.Trim()}: the tale begins in a place of that name" ]
             )
 
         and! party = party choice.Party
