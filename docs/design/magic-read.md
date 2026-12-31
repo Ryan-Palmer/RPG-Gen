@@ -43,8 +43,8 @@ No hero of level 1 to 5 has a detection spell. Divine Sense is the one feature t
 
 ## 4. Decisions, worst first
 
-1. **A ritual costs a slot** (`rules-cuts.md`). By the SRD it is free and takes ten minutes more. It touches one spell: Speak with Animals (druid, ranger). To make it free, the clock must take the ten minutes too.
-2. **Bless, Guidance and Heroism last one minute, and most pages take longer.** Cast on the page before a fight, they are gone when it begins, and nothing tells the player so. True to the SRD.
+1. ~~A ritual costs a slot~~ **Decided 31 Dec:** Speak with Animals, the one ritual that a hero is given, is free of a slot outside a fight and takes ten minutes (`CastSpell.castLanding`). In a fight it costs a slot.
+2. **Bless, Guidance and Heroism last one minute, and most pages take longer.** Cast on the page before a fight, they are gone when it begins, and nothing tells the player so. True to the SRD. **Decided 31 Dec:** as it is, but the page says "Ysolde's Bless lasts a minute." (`Powers.lastsAMinute`; not on a round page).
 3. **Hex or Hunter's Mark on a peaceful person whom the words name** starts no fight and angers nobody.
 4. **Turn Undead and Divine Sense spend their use with no undead here** (a cut: creature types are not on the sheet, so code cannot tell).
 5. **Long casting times do not move the clock** (Prayer of Healing: ten minutes), and no material has a cost. Both are cuts already.

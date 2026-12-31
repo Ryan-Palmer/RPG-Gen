@@ -26,6 +26,7 @@ export interface PageContext {
   /** What was bought and sold on this page (#328); and who the party can trade with now, on the latest page. */
   deals?: DealView[];
   gained?: string[]; // a line for each hero who gained a level on the page (#595)
+  lasts?: string[]; // a line for each spell cast on the page that lasts only a minute
   traders?: PersonView[];
   trade?: (trader: string) => void;
   /** Where the journey that stopped on this page was going (#348), on the latest page. */
@@ -313,6 +314,7 @@ export function rightPage(page: Page, context: PageContext): HTMLElement {
       chapter ? svg(vine, "vine") : null,
       narration,
       context.gained?.length ? el("section", { class: "level-gained", "aria-label": "Levels gained" }, ...context.gained.map((text) => el("p", { text }))) : null,
+      context.lasts?.length ? el("section", { class: "level-gained", "aria-label": "Spells that last a minute" }, ...context.lasts.map((text) => el("p", { text }))) : null,
       ...ledgers(context.deals ?? []),
       context.ended ? el("p", { class: "tale-end-line", text: "Here the tale ends." }) : null,
     ),

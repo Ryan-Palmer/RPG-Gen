@@ -223,6 +223,8 @@ export interface JournalEntry {
   Deals: DealView[];
   /** A line for each hero who gained a level on it (#595). */
   Gained: string[];
+  /** A line for each spell cast on it that lasts only a minute. */
+  Lasts: string[];
   /** The chronicle entry written after this page (#29), if one was. */
   Chronicle?: ChronicleView;
 }

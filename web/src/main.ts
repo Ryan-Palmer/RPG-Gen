@@ -166,6 +166,7 @@ function context(page: Page): PageContext {
     ended: view?.Ended === true && !state.writing && last,
     deals: entry?.Deals,
     gained: entry?.Gained,
+    lasts: entry?.Lasts,
     traders: open?.People.filter((person) => person.Trades),
     trade: (trader) => void openTrade(trader),
     going: open?.Going,
