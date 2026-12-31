@@ -228,7 +228,10 @@ let private attemptWith
                 if deal.IsSome || sale.IsSome then
                     events
                 else
-                    events |> OneOfMany.divide timed parts |> OneOfMany.join timed
+                    events
+                    |> OneOfMany.divide timed parts
+                    |> OneOfMany.join timed
+                    |> if context.RoundPage || traded.IsSome then id else FoundCoin.settle timed input refused
             // A weapon thrown with no fight on is in hand again as the next page begins (#554).
             |> Throws.marked timed actions
 
