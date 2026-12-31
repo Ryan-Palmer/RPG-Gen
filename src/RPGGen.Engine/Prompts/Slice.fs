@@ -57,7 +57,7 @@ let private itemLine (shows: ItemId -> bool) (world: World) (owner: Character op
         | Gear -> ""
 
     let contents =
-        match inside shows world item @ Srd.packContents item.Name with
+        match inside shows world item @ Packs.told world item with
         | [] -> ""
         | things -> $"""; contains {String.Join(", ", things)}"""
 
@@ -444,11 +444,13 @@ let private withoutOldestSentence (pages: Page list) =
         | _ -> None
 
 /// What each page's events say of `choose`'s things, as the last page that has each.
-let private lastPages (choose: Event -> 'thing option) (pages: Page list) =
+let private lastPagesIn (eventsOf: Page -> Event list) (choose: Event -> 'thing option) (pages: Page list) =
     Map
         [ for page in pages do
-              for thing in page.Events |> List.choose choose do
+              for thing in eventsOf page |> List.choose choose do
                   thing, page.Number ]
+
+let private lastPages choose = lastPagesIn _.Events choose
 
 /// What a cut chooses by, read once: a long state takes hundreds of cuts. The page of the latest of each thing, and the
 /// story so far, shorter and shorter (`thinner`).
@@ -476,7 +478,7 @@ let private lastPagesOf (pages: Page list) =
             | _ -> None)
       Visited =
         pages
-        |> lastPages (function
+        |> lastPagesIn Evolve.toldEvents (function
             | PartyMoved(toward, _) -> Some toward
             | _ -> None)
       Set =
@@ -883,6 +885,7 @@ let private factsWith (own: Event -> string list option) (before: World) (after:
                      | _ -> false)
               ->
               ()
+          | PackUsed(pack, thing, count) -> Packs.toldUse after pack thing count
           | QuantitySet(item, count) -> $"{itemName item}: one is used up, {count} left"
           | Damaged(who, 0, _, why, _) -> $"{characterName who} is not hurt by {why}"
           | Damaged(who, amount, damageType, why, hp) ->
@@ -1049,6 +1052,7 @@ let private shownEvent (seen: PlayersView.Seen) (event: Event) =
     | CharacterMoved(who, toward) -> person who && place toward
     | ItemTransferred(item, toward) -> thing item && holder toward
     | ItemDestroyed(item, _)
+    | PackUsed(item, _, _)
     | QuantitySet(item, _) -> thing item
     | DescriptionUpdated(EntityRef.Character id, _) -> person id
     | DescriptionUpdated(EntityRef.Item id, _) -> thing id

@@ -166,7 +166,7 @@ let opened (known: StoryLand list) (pages: Page list) (world: World) (act: Act) 
     match arc, act.Land |> Option.bind (fun _ -> isThere) |> Option.bind _.Land |> Option.bind (tryLand known) with
     | Some arc, Some land when world.Regions |> List.forall (fun region -> region.Name <> land.Name) ->
         let name = land.Name
-        let visited = pages |> Seq.collect _.Events |> Evolve.visited
+        let visited = pages |> Seq.collect Evolve.pageEvents |> Evolve.visited
         let before = chain world arc |> List.takeWhile ((<>) name)
 
         let isKnown name =

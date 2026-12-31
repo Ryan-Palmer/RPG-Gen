@@ -47,6 +47,7 @@ let tests =
                     "POST", "/api/stories/one/fork"
                     "POST", "/api/stories/one/characters/two/keep"
                     "POST", "/api/stories/check"
+                    "POST", "/api/stories/one/counter/portrait"
                     "POST", "/api/stories/one/counter/offer" ] do
                   let! answered = through (Llm.Unloaded "Wait for it.") method path
                   Expect.equal answered (200, "asked") path

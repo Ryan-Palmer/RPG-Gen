@@ -42,7 +42,7 @@ let work () =
                     let resolution: Resolution =
                         { Beat = page.Beat; Ops = ops; Summary = ""; Reply = None; Time = Unchecked.defaultof<_>; Illustration = Unchecked.defaultof<_> }
 
-                    let! parts, _ = ManyStep.settle run.Engine world page.Input resolution CancellationToken.None
+                    let! _, parts, _ = ManyStep.settle run.Engine world page.Input resolution.Ops resolution CancellationToken.None
                     printfn "%s r%d: wanted %d, moves %d orders, parts %A" outcome.Id outcome.Repeat line.moved (ops |> List.filter (fun op -> (OneOfMany.asked world op).IsSome) |> List.length) (parts |> List.map _.Pieces)
             | None -> ()
     }

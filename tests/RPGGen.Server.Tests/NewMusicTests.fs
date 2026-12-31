@@ -342,6 +342,7 @@ let tests =
                     "/api/creation/roll"
                     "/api/creation/brief/answer"
                     "/api/stories/counterfeit-crown/turns"
+                    "/api/stories/a/counter/portrait"
                     "/api/dictation" ] do
                   Expect.isTrue (uses "POST" path) path
 

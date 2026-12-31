@@ -28,6 +28,9 @@ type Place =
         /// The pages the party was there on.
         Pages: int list
         MaySetOut: bool
+        /// They may set out, and it is a few steps away: "We are already there" is offered (#589), whether it can be so or not, so
+        /// that no lack of it tells of what waits there.
+        IsNear: bool
         /// How far it is from the party, when that is a journey and a page has named the place (#469) or
         /// they may set out for it.
         FarOff: string option
@@ -54,7 +57,7 @@ type private Known =
       States: Map<LocationId, State> }
 
 let private knownAfter (seen: Seen) (told: string -> bool) (pages: Page list) (world: World) =
-    let visited = pages |> Seq.collect _.Events |> Evolve.visited
+    let visited = pages |> Seq.collect Evolve.pageEvents |> Evolve.visited
 
     let inSight = visited |> Seq.collect (waysFrom seen visited) |> Seq.map _.To |> Set.ofSeq
 
@@ -220,10 +223,12 @@ let private stays (pages: Page list) : Map<LocationId, int list> =
     pages
     |> List.mapFold
         (fun (here: LocationId list) page ->
-            let been = here @ (Evolve.visited page.Events |> Set.toList) |> List.distinct
+            // With a move that the player told the DM of (`AlreadyThere`): this very page has them there.
+            let events = Evolve.pageEvents page
+            let been = here @ (Evolve.visited events |> Set.toList) |> List.distinct
 
             let last =
-                page.Events
+                events
                 |> List.fold
                     (fun here event ->
                         match event with
@@ -285,6 +290,7 @@ let ofPages (pages: Page list) (world: World) : Chart =
                   waysFrom known.Seen known.Visited id |> List.filter (fun way -> not (World.isRoadside world way.To))
                 Pages = stays.TryFind id |> Option.defaultValue []
                 MaySetOut = maySetOut
+                IsNear = maySetOut && Road.isNearBy roads world id
                 FarOff = Option.map fst far
                 MayBeStopped = maySetOut && far |> Option.exists snd } ]
       Roads =

@@ -185,7 +185,10 @@ let tests =
               // Of the two the party knows, Netta is the friend.
               let friendly =
                   { book[1] with
-                      Events = book[1].Events @ [ AttitudeChanged(netta.Id, Friendly) ] }
+                      Narration = "Netta Crane shares her bread with them."
+                      Events =
+                          book[1].Events
+                          @ [ CharacterMoved(netta.Id, world.PartyLocation); AttitudeChanged(netta.Id, Friendly) ] }
 
               // The player had picked her from the library (#343).
               let picked =
@@ -197,7 +200,8 @@ let tests =
                                       Pronouns = netta.Pronouns
                                       Role = netta.Concept
                                       Look = None
-                                      Talk = Some "Never says please." } ] ] }
+                                      Talk = Some "Never says please."
+                                      Sheet = None } ] ] }
 
               let sequel = Expect.wantOk (Sequel.ofBook "Mill Ford" [ picked; friendly ]) "a sequel"
               let! (page: Page), (asked: (string * string) list), (heard: string) = open' (sequelBy sequel)

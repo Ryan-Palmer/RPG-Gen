@@ -545,7 +545,15 @@ let private plain
 
                 // A slash command is parsed as in the real pipeline: refused with its reason (no page), or the
                 // canned page carries the command's actions in place of the Interpreter's.
-                let put = if sent.Toward.IsNone then putToDm (SheetTalk.namesHere world) input else None
+                let put =
+                    let here = SheetTalk.namesHere world
+
+                    if sent.Toward.IsSome then
+                        None
+                    elif SheetTalk.speaksToDm here input && (AlreadyThere.read pages world input).IsSome then
+                        Some(SheetTalk.whole input)
+                    else
+                        putToDm here input
 
                 match Pipeline.journeyOf pages sent, command, question with
                 | Error reason, _, _ -> return Error reason

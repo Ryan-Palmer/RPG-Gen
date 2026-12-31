@@ -12,6 +12,9 @@ export const kept = 3;
 /** "an Insight", "a Perception", or "the" with no skill named. */
 const skillPhrase = (skill: string | undefined) => (skill ? `${/^[aeiou]/i.test(skill) ? "an" : "a"} ${skill}` : "the");
 
+/** What the reader put to the DM: asked, or said ("We are already at the mill"). */
+const put = (question: string) => el("p", { class: `table-talk-question${question.includes("?") ? "" : " said"}`, text: question });
+
 /** An answer the reader can give to the DM's question. */
 export type Choice = { label: string; choose: () => void };
 
@@ -35,7 +38,7 @@ export class TableTalk {
   pending(question: string): void {
     this.list.querySelector(".pending")?.remove();
     this.card.hidden = false; // before its words, so that they are told
-    this.list.prepend(el("li", { class: "table-talk-item pending" }, el("p", { class: "table-talk-question", text: question }), el("p", { class: "table-talk-answer", text: "…" })));
+    this.list.prepend(el("li", { class: "table-talk-item pending" }, put(question), el("p", { class: "table-talk-answer", text: "…" })));
   }
 
   /** Put an item on the card, above the others, and drop the oldest past `kept`. */
@@ -53,7 +56,7 @@ export class TableTalk {
       el(
         "li",
         { class: "table-talk-item", "data-source": answer.Source },
-        el("p", { class: "table-talk-question", text: answer.Question }),
+        put(answer.Question),
         el("p", { class: "table-talk-answer", text: answer.Answer }),
         check && button({ class: "table-talk-check plain-button", "data-check": check, text: `Make ${skillPhrase(answer.Skill)} check${/ for .+$/.exec(check)?.[0] ?? ""}` }, () => this.send(check)),
       ),
