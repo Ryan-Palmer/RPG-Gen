@@ -341,11 +341,17 @@ let private holding =
 let private has (pattern: string) (text: string) =
     Regex.IsMatch(text, pattern, RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant)
 
-/// Do the player's words say first that the whole party goes to this place (#288, #574)? The going comes first: the party, every
+let private firstWords (input: string) = (input.Split([| '.'; '!' |], 2)[0]).Trim()
+
+/// "The mill pond" is not the mill: after the name the words end, or go on with a small word or an act.
+let private endOfName =
+    @"(?=\s*(?:$|[,;:&)\-–—])|\s+(?:and|then|to|for|in|at|by|with|where|through|along|again|now|together|once|while|so|from|as|on|under|over|across|via|\w+ing|\w+ly)\b)"
+
+/// Do the player's words say first that the whole party goes to `there`, a pattern (#288, #574)? What it found. The going comes first: the party, every
 /// hero by name, or nobody (an order), and a verb of going that leads to the place. More may follow: what they do there, whoever
 /// does it. A question, a going put off or somebody left behind says no: a miss costs little, a wrong move much.
-let private leadsTo (world: World) (input: string) (place: LocationId) : bool =
-    let first = (input.Split([| '.'; '!' |], 2)[0]).Trim()
+let private goingWhere (world: World) (input: string) (words: string) (there: string) : Match option =
+    let first = firstWords input
     let nameOf (hero: Character) = Regex.Escape(hero.Name.Split(' ')[0])
     let living = Harm.livingHeroes world
     let any = living |> List.map nameOf |> String.concat "|"
@@ -356,18 +362,6 @@ let private leadsTo (world: World) (input: string) (place: LocationId) : bool =
         let alone = if (living |> List.filter _.Joined.IsNone).Length = 1 then "I|" else ""
         let each = $"(?:{any})(?:(?:,| and|, and) (?:{any})){{{others}}}"
         $"(?:{alone}(?:we|they|the party|let us|let's|{each})(?: both| all)?|(?:both|all|the two) of us)"
-
-    let name = StoryArc.bareName (World.placeName world place)
-
-    // A longer place name that holds this one ("... Quay") is another place: the longest name wins.
-    let words =
-        world.Locations.Values
-        |> Seq.map (fun other -> StoryArc.bareName other.Name)
-        |> Seq.filter (fun other ->
-            other.Length > name.Length && other.Contains(name, StringComparison.OrdinalIgnoreCase))
-        |> Seq.fold
-            (fun (text: string) other -> Regex.Replace(text, Regex.Escape other, "elsewhere", RegexOptions.IgnoreCase))
-            first
 
     let lead =
         @"(?:(?:decide|decides|begin|begins) to )?(?:\w+ly )?(?:(?:turn|turns) back and |(?:leave|get)s?(?: out)?(?: of)? (?:here|this place) and )?"
@@ -400,13 +394,12 @@ let private leadsTo (world: World) (input: string) (place: LocationId) : bool =
     // No verb at all: "Off to the mill!"
     let bare = @"(?:(?:off|back|on|over|up|down|straight|out) )*to"
 
-    // "The mill pond" is not the mill: after the name the words end, or go on with a small word or an act.
-    let on =
-        @"(?=\s*(?:$|[,;:&)\-–—])|\s+(?:and|then|to|for|in|at|by|with|where|through|along|again|now|together|once|while|so|from|as|on|under|over|across|via|\w+ing|\w+ly)\b)"
+    // A place that they do not know yet: "go and find the nearest inn". Not "go find the thief".
+    let seeking =
+        $@"{lead}(?:go|head|set out|set off)(?:s|es)?(?: out| off)?(?: and| to)? (?:find|look for|seek|search for)s?(?= (?:an?|some|the (?:nearest|closest)) )"
 
-    let there = $@"(?:the )?{Regex.Escape name}\b(?!['’]){on}"
-
-    let going = $@"(?:{lead}{verb}(?: for|{way})|{lead}{short}|{lead}(?:visit|enter)s?|{bare}) {there}"
+    let going =
+        $@"(?:{lead}{verb}(?: for|{way})|{lead}{short}|{lead}(?:visit|enter)s?|{bare}|{seeking}) {there}"
 
     let found =
         Regex.Match(words, $@"^\s*(?:{subject} ?)?{going}", RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant)
@@ -414,22 +407,61 @@ let private leadsTo (world: World) (input: string) (place: LocationId) : bool =
     // What comes before the name must be the plain going; after it, only what puts the going off or leaves somebody here.
     let after = words.Substring found.Length + input.Substring first.Length
 
-    found.Success
-    && not (input.Contains '?')
-    && not (holding.IsMatch found.Value)
-    && not (
-        has
-            @"\b(tomorrow|tonight|later|soon|but|stays?|staying|waits?|waiting|remains?|leaves?|leaving|alone|here|keeps (?:\w+ )?(?:watch|guard))\b"
-            after
-        || has $@"\bwhile (?:{any})\b" after
-    )
-    && not (
-        has
-            @"^\W*(after|before|first|if|when|unless|until|next|at (dawn|dusk|noon|midnight|night|nightfall|sun\w+|first light)|in the (morning|afternoon|evening)|(as soon as|once) (?!there|inside|we|they))\b"
-            after
-    )
-    // An order to one hero: "Go to the mill, Fenn."
-    && not (others > 0 && has $@"^\W*(?:{any})\W*$" after)
+    let isPlain =
+        found.Success
+        && not (input.Contains '?')
+        && not (holding.IsMatch found.Value)
+        && not (
+            has
+                @"\b(tomorrow|tonight|later|soon|but|stays?|staying|waits?|waiting|remains?|leaves?|leaving|alone|here|keeps (?:\w+ )?(?:watch|guard))\b"
+                after
+            || has $@"\bwhile (?:{any})\b" after
+        )
+        && not (
+            has
+                @"^\W*(after|before|first|if|when|unless|until|next|at (dawn|dusk|noon|midnight|night|nightfall|sun\w+|first light)|in the (morning|afternoon|evening)|(as soon as|once) (?!there|inside|we|they))\b"
+                after
+        )
+        // An order to one hero: "Go to the mill, Fenn."
+        && not (others > 0 && has $@"^\W*(?:{any})\W*$" after)
+
+    if isPlain then Some found else None
+
+/// Do the player's words say first that the whole party goes to this place?
+let private leadsTo (world: World) (input: string) (place: LocationId) : bool =
+    let name = StoryArc.bareName (World.placeName world place)
+
+    // A longer place name that holds this one ("... Quay") is another place: the longest name wins.
+    let words =
+        world.Locations.Values
+        |> Seq.map (fun other -> StoryArc.bareName other.Name)
+        |> Seq.filter (fun other ->
+            other.Length > name.Length && other.Contains(name, StringComparison.OrdinalIgnoreCase))
+        |> Seq.fold
+            (fun (text: string) other -> Regex.Replace(text, Regex.Escape other, "elsewhere", RegexOptions.IgnoreCase))
+            (firstWords input)
+
+    goingWhere world input words $@"(?:the )?{Regex.Escape name}\b(?!['’]){endOfName}" |> Option.isSome
+
+/// The place that the words set out for, in the player's own words, when no place of the story has a word of that name (#502):
+/// "the airship dock", "the nearest inn". Code cannot tell whether it is a place at all ("the shore", "our friend"): that is asked.
+let unknownNamed (world: World) (input: string) : string option =
+    let there =
+        $@"(?<place>(?:(?:the|a|an|some|that|this|our|my|his|her|their) )?(?!(?:the|an?)\b)[\w'’-]+(?: (?:(?!(?:and|then|to|for|by|with|where|through|along|again|now|together|once|while|so|from|as|under|over|across|via)\b)[\w'’-]+)){{0,5}}?){endOfName}"
+
+    let wordsOf (text: string) =
+        (Slug.ofName text).Split '-'
+        |> Array.filter (fun word -> word.Length > 2 && word <> "the")
+        |> Set.ofArray
+
+    let known = world.Locations.Values |> Seq.map (_.Name >> wordsOf) |> Set.unionMany
+
+    if world.Combat.IsSome then
+        None
+    else
+        goingWhere world input (firstWords input) there
+        |> Option.map _.Groups["place"].Value
+        |> Option.filter (fun name -> not (wordsOf name).IsEmpty && (Set.intersect (wordsOf name) known).IsEmpty)
 
 /// Do the words press the map's button for this place (#288)? A far place takes only words that end at its name, as a journey of
 /// its own would lose the rest. Not in a fight, nor with a foe named: a press rolls for nothing.

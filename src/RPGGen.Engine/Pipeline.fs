@@ -859,6 +859,8 @@ type private Turn =
         Opened: Event list
         /// Where the party walked from and to as the page began, by the player's words (`PartyMove.walkFor`).
         Walked: PartyMove.Press option
+        /// The place that the words name and nobody has told of (#502).
+        Sought: Sought.Sought option
         /// The whole party has fallen (#389): code says what became of them, and nobody can act on the words.
         Fallen: Aftermath.Aftermath option
         /// The player's words as read, their acts put right by code.
@@ -922,6 +924,16 @@ let private beginStage
         let fallen =
             Aftermath.after (PlayersView.showsExit view.Seen before.PartyLocation) header.Seed number before
 
+        let! sought, placeCalls =
+            if walked.IsSome || sent.Toward.IsSome || fallen.IsSome then
+                Threading.Tasks.Task.FromResult(None, [])
+            else
+                SoughtStep.judge engine pages players sent.Input ct
+
+        let view =
+            { view with
+                Slice = view.Slice + SoughtPrompts.planNote sought }
+
         let! heard =
             match fallen with
             | Some _ ->
@@ -958,12 +970,14 @@ let private beginStage
               Players = players
               Opened = returning @ walk @ drawnIn
               Walked = walked
+              Sought = sought
               Fallen = fallen
               Heard =
                 { heard with
                     Actions = struck
                     Extra =
-                        heard.Extra
+                        placeCalls
+                        @ heard.Extra
                         @ markers "calmedstruck" calmed.Length
                         @ markers "nextdoor" drawnIn.Length
                         @ markers "walkedfirst" (if walked.IsSome then 1 else 0) } }
@@ -1305,6 +1319,7 @@ let private answerStage (turn: Turn) (talked: Talked) (diced: Diced) ct =
                     asked.Price
                     talked.Telling.Offer
                     press
+                    (if diced.Play.IsSome then None else turn.Sought)
                     turn.Header.Difficulty
                     engine
                     before

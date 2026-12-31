@@ -1219,7 +1219,8 @@ let coming (world: World) (pages: Page list) (press: PartyMove.Press) (inTheWay:
 /// same way. `leaving`: whom the player's words send away (#604), who go when the answer has been applied. `truth`: the earned truth the words ask for (#507), and who tells it. `closed`: who will not tell what the
 /// words go for until tomorrow (#444). `dealing`: the party wants something of a person here (#449), who may hand them a
 /// thing. `price`: the words only ask about a price (#490). `telling`: the job that somebody here tells the party of (#334); at a job's place whoever stands in the way goes
-/// first. `press`: what the map's button for a place near by comes to (#435).
+/// first. `press`: what the map's button for a place near by comes to (#435). `sought`: the place that
+/// they name and nobody has told of (#502).
 let resolveWith
     (round: RoundPlay option)
     (answer: Asked.Answer option)
@@ -1232,6 +1233,7 @@ let resolveWith
     (price: OnlyAsks.Price option)
     (telling: JobOffer.Offer option)
     (press: PartyMove.Press option)
+    (sought: Sought.Sought option)
     (difficulty: StoryDifficulty option)
     (engine: Engine)
     (before: World)
@@ -1453,6 +1455,7 @@ let resolveWith
             + closedNote repliers
             + CompanionPrompts.leavingNote mechanics.World leaving
             + Prompts.goingNote mechanics.World press
+            + SoughtPrompts.goingNote mechanics.World sought
             + afterGoing
             + (telling |> Option.map WorkPrompts.tellingNote |> Option.defaultValue "")
             + (handing |> List.map WorkPrompts.handingNote |> String.concat "")
@@ -1672,6 +1675,7 @@ let resolveStep engine before mechanics pages input actions rng emit ct =
         None
         None
         false
+        None
         None
         None
         None
