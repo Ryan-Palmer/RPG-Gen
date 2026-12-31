@@ -165,7 +165,8 @@ let fightTests =
               | Ok(action :: _) -> Expect.equal action.Kind (Flee exit.To) "toward the exit"
               | other -> failtestf "%A" other
 
-              line "/flee nowhere" |> isRefusedFor "no way from here is called \"nowhere\"; you can flee to Ledge Cave" "no such exit"
+              line "/flee nowhere"
+              |> isRefusedFor "no way from here is called \"nowhere\"; you can flee to Ledge Cave" "no such exit"
           }
 
           test "a fight line may begin with the member it is for, and prose with a name stays prose (#582)" {

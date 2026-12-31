@@ -11,16 +11,6 @@ function endsInside(target) {
     return target instanceof Element && target.closest("#panel, #settings, textarea, input") !== null;
 }
 if (book) {
-    // On a narrow screen the turn buttons lie over the page (book.css): away while it is read down, back at its foot or
-    // with a scroll up.
-    let from = window.scrollY;
-    window.addEventListener("scroll", () => {
-        const down = window.scrollY - from;
-        if (Math.abs(down) < 8)
-            return;
-        from = window.scrollY;
-        book.classList.toggle("read-down", down > 0 && book.getBoundingClientRect().bottom > window.innerHeight);
-    }, { passive: true });
     book.addEventListener("touchstart", (event) => {
         const touch = event.touches[0];
         // On a page drawn larger with two fingers, one finger moves about it.
