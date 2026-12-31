@@ -169,3 +169,19 @@ and one row the reader calls "still".
 
 **Not covered:** a wrong op whose thing the words do name (the warhammer that has just hit a foe) still stands. A loss told in a word the rule does not know, as the two above, is dropped: the page tells it and the hero keeps the thing.
 The other words (pendant, tome, lamp, coil) are for the gear of the heroes in these runs, so a new hero's gear may need more.
+
+## A search takes and never gives (#620, 31 December)
+
+"Hilde goes through his pockets and boots", and the bound Cob has Hilde's warhammer. The rule let it through:
+
+- "The bandit's belongings" and "valuables" (the hero's act, as the Interpreter wrote it) counted as words for everything that the *hero* has.
+- "A clean **strip** of linen from her pack" counted as a loss from her bag.
+- Coin in the same answer exempts every op, since the thing may be what was sold. Coin found on a body did so too.
+
+#601's question does not cover this. It is asked only when somebody pays or several things go, and never when a hostile person gets the thing (Cob dead is still hostile).
+
+**The rule now.** Somebody dead, helpless, or beaten and yielded can take nothing. A hero's thing goes to them only when the words give that thing: its name, an everyday word for it ("bow", "blade", "pendant"), or "my" or "our" gear or weapons. Loose words and coin do not count. A thing that was that person's before goes back by any words, as today. Everybody else is judged as before.
+
+**Replay, no model** (`spikes/search-gives-620/replay.fsx`): 55,412 different saved pages since 1 December, 944 of them from sheet runs. The rule leaves out four more things than before, and all four are faults: the hammer, a leather armour, a torch, and a map case given on "Cob gratefully gives us the two hundred gold". In the bots' stories the rule changes nothing: what it leaves out there, the rule before it leaves out too.
+
+It misses a thing that the page names for another reason ("Hilde holds her torch over him").
