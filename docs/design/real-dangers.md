@@ -136,6 +136,6 @@ The 41 of 120 who are no fighters stay commoners, and that is right: a clerk is 
 ## 8. What I did not check
 
 - One reader sorted the dangers, not two, and nobody has checked the labels.
-- I did not read the 197 dangers that never fought page by page, so I cannot say how often the page told of a blow that the log did not have.
+- I did not read the pages of the 245 dangers that the party met and never fought, so I cannot say how often the page told of a blow that the log did not have.
 - Why 31 of the 39 jobs never closed.
 - No model was used, and neither question has been asked of Gemma.
