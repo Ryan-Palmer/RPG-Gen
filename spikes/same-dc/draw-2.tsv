@@ -1,0 +1,81 @@
+line	group	one (same, harder)	two
+1	left alone	ny	yy
+2	rule	yy	yy
+3	rule	nn	yn
+4	rule	nn	yn
+5	rule	yn	yn
+6	rule	yy	yy
+7	rule	yn	yy
+8	rule	yn	yy
+9	left alone	nn	nn
+10	rule	yn	yn
+11	left alone	nn	nn
+12	left alone	nn	nn
+13	left alone	nn	ny
+14	rule	yn	yn
+15	rule	yy	yy
+16	rule	yn	yn
+17	rule	yn	yn
+18	rule	yn	yy
+19	rule	yn	yn
+20	rule	yn	yn
+21	rule	yn	yn
+22	rule	nn	yn
+23	rule	yn	yn
+24	rule	yn	yn
+25	rule	yn	yn
+26	rule	yn	yn
+27	rule	yn	yn
+28	rule	yn	yn
+29	rule	yn	yn
+30	rule	yn	yn
+31	left alone	nn	ny
+32	rule	yn	yn
+33	left alone	nn	nn
+34	left alone	nn	nn
+35	left alone	yn	yn
+36	rule	yn	yn
+37	rule	yn	yn
+38	rule	yn	yn
+39	rule	yn	yn
+40	rule	yn	yn
+41	rule	yn	yn
+42	rule	yn	yn
+43	left alone	yn	yn
+44	rule	yn	yn
+45	rule	yn	yn
+46	left alone	nn	nn
+47	rule	yn	yn
+48	left alone	nn	ny
+49	rule	yn	yn
+50	rule	yn	yy
+51	rule	yn	yn
+52	left alone	nn	nn
+53	rule	yn	yn
+54	left alone	nn	nn
+55	rule	yn	yn
+56	left alone	nn	ny
+57	rule	yy	yy
+58	rule	yn	yy
+59	rule	yn	yn
+60	rule	yn	yn
+61	left alone	nn	yn
+62	rule	yn	yn
+63	rule	yn	yn
+64	left alone	nn	ny
+65	rule	yn	yy
+66	rule	yy	yy
+67	rule	yn	yn
+68	rule	yy	yy
+69	left alone	nn	nn
+70	left alone	nn	yn
+71	left alone	nn	ny
+72	rule	yn	yy
+73	rule	yn	yn
+74	rule	yn	yy
+75	rule	yn	yn
+76	rule	yy	yy
+77	rule	yn	yn
+78	rule	yn	yn
+79	rule	yy	yy
+80	rule	yn	yn

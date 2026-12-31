@@ -1,0 +1,121 @@
+line	group	one (same, harder)	two
+1	rule	yn	yn
+2	looser	yn	yy
+3	rule	yn	yn
+4	looser	nn	yy
+5	rule	yn	yn
+6	looser	nn	nn
+7	rule	yn	yn
+8	rule	yn	yn
+9	rule	yn	ny
+10	rule	yn	yn
+11	looser	yn	yn
+12	looser	yy	yy
+13	rule	yn	yn
+14	looser	ny	ny
+15	looser	yn	yn
+16	left alone	nn	nn
+17	left alone	nn	ny
+18	left alone	yy	yy
+19	left alone	nn	nn
+20	rule	yn	yn
+21	looser	yn	yn
+22	looser	yn	yn
+23	rule	yn	ny
+24	looser	yn	yn
+25	rule	yn	yn
+26	rule	yn	yn
+27	looser	yn	yy
+28	rule	yn	yn
+29	rule	yn	yn
+30	looser	yn	yn
+31	rule	yn	yn
+32	looser	yn	yn
+33	rule	yn	yn
+34	looser	nn	yn
+35	looser	yn	yn
+36	rule	yn	yn
+37	rule	nn	ny
+38	rule	yy	yy
+39	looser	yn	yn
+40	looser	yn	yy
+41	looser	nn	ny
+42	left alone	ny	ny
+43	rule	yn	yn
+44	looser	yn	yn
+45	looser	yn	yn
+46	looser	nn	nn
+47	rule	yn	nn
+48	rule	yn	yn
+49	left alone	nn	ny
+50	rule	nn	ny
+51	rule	yy	yy
+52	looser	yy	yy
+53	rule	yy	yy
+54	left alone	yn	ny
+55	looser	yn	yn
+56	rule	yn	yy
+57	rule	yn	yn
+58	looser	yn	yn
+59	looser	yn	yn
+60	rule	yn	yy
+61	rule	yn	yn
+62	rule	yy	yy
+63	left alone	nn	nn
+64	looser	yn	yn
+65	rule	yn	yn
+66	left alone	ny	ny
+67	rule	yn	yy
+68	rule	yy	yy
+69	looser	yy	yy
+70	left alone	nn	nn
+71	rule	yn	yn
+72	rule	yn	yn
+73	looser	nn	nn
+74	left alone	nn	nn
+75	looser	yn	yn
+76	left alone	nn	ny
+77	rule	yn	yn
+78	rule	yy	yy
+79	rule	yn	yn
+80	rule	yn	yn
+81	rule	yn	ny
+82	rule	ny	ny
+83	rule	yn	yn
+84	left alone	nn	nn
+85	left alone	nn	yy
+86	rule	yn	yn
+87	rule	yn	yn
+88	rule	ny	yn
+89	rule	yn	yn
+90	looser	yn	yn
+91	rule	yy	yy
+92	rule	yn	yn
+93	looser	yn	yn
+94	rule	nn	ny
+95	left alone	yy	yy
+96	rule	yn	yn
+97	looser	nn	ny
+98	left alone	nn	ny
+99	rule	yn	yn
+100	looser	yn	yn
+101	looser	yn	yn
+102	rule	yn	yn
+103	left alone	nn	ny
+104	looser	yy	yn
+105	rule	yn	yy
+106	left alone	yn	yn
+107	rule	yn	yn
+108	rule	yn	yn
+109	left alone	nn	nn
+110	rule	yn	yn
+111	looser	yn	yy
+112	looser	ny	ny
+113	rule	yy	yy
+114	looser	nn	ny
+115	looser	ny	ny
+116	rule	yn	yn
+117	looser	yn	yn
+118	rule	yn	yn
+119	left alone	ny	ny
+120	rule	nn	ny
