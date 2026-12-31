@@ -164,13 +164,59 @@ let repeated (accepted: (int * Op * World) list) : (int * string) list =
             | _ -> None)
     | _ -> []
 
+/// What the payer of a promise still owed has paid of it in plain coin, in an answer that pays no promise by its own op:
+/// it comes off the debt, or the promise paid whole later pays it again. It is the payer's own coin, or, where they take
+/// the goods of a quest that ends and no coin leaves their purse, the gains that nobody else paid for, up to the debt: more
+/// than that, out of nobody's purse, is another reward. Nothing where they
+/// get a thing of the heroes that no quest asks for: the coin may be its price. `after`: the world the answer leaves.
+let private partPaid (accepted: (int * Op * World) list) (after: World) : Event list =
+    match accepted with
+    | [] -> []
+    | (_, _, start) :: _ ->
+        let spent =
+            accepted
+            |> List.choose (fun (_, op, _) ->
+                match op with
+                | ChangeGold(who, gold) when gold < 0 -> Some(who, -(int64 gold))
+                | _ -> None)
+
+        let taker = rewarded start accepted |> Option.bind snd
+
+        let isAsked (item: ItemId) =
+            start.Items.TryFind item
+            |> Option.exists (fun item ->
+                start.Quests.Values |> Seq.exists (fun quest -> Cues.namesThing $"{quest.Title} {quest.Goal}" item))
+
+        let buys who = fst (goods accepted) |> List.exists (fun (item, taker) -> taker = who && not (isAsked item))
+
+        let stillOpen = Promises.opened after |> List.map _.Id |> Set.ofList
+
+        Promises.opened start
+        |> List.filter (fun promise -> promise.Item.IsNone && not (inParty start promise.From))
+        |> List.groupBy _.From
+        |> List.collect (fun (from, debts) ->
+            match debts with
+            | [ debt ] when stillOpen.Contains debt.Id && not (buys from) ->
+                let gained = payments accepted |> List.sumBy int64
+                let own = spent |> List.sumBy (fun (who, gold) -> if who = from then gold else 0L)
+
+                let paid =
+                    if own > 0L then min own gained
+                    elif taker = Some from then gained - List.sumBy snd spent
+                    else 0L
+
+                // More than the debt, out of nobody's purse, is another reward.
+                if paid <= 0L || (own = 0L && paid > int64 debt.Amount) then []
+                elif paid >= int64 debt.Amount then [ PromiseKept debt.Id ]
+                else [ PromisePaid(debt.Id, int paid) ]
+            | _ -> [])
+
 /// What Core keeps of a reward paid without a promise's own payment, as events that move no coin. The promise of that sum
 /// that was open before the answer is kept, and the purse of the same worth used up: that of the one who took the goods or, with no goods, the only one owed by
 /// somebody here. Else one is recorded as made and kept, by whoever wrote the dropped promise (`dropped`: the ops that
 /// `repeated` took out as `paidHere`) or by the one who took the goods. Nothing when code cannot tell whose the reward is
 /// (`rewarded`) or none is paid. A job's payer is its asker. `after`: the world the answer leaves.
-let kept (accepted: (Op * World) list) (dropped: Op list) (after: World) : Event list =
-    let accepted = accepted |> List.mapi (fun index (op, world) -> index, op, world)
+let private whole (accepted: (int * Op * World) list) (dropped: Op list) (after: World) : Event list =
     let payments = payments accepted
     let paysPromise = accepted |> List.exists (fun (_, op, _) -> op.IsPayPromise)
 
@@ -253,3 +299,14 @@ let kept (accepted: (Op * World) list) (dropped: Op list) (after: World) : Event
                     Open = true }
               PromiseKept id ]
         | _ -> []
+
+/// What Core keeps of an answer's plain payments of promises, as events that move no coin: a reward paid whole (`whole`),
+/// and else what has been paid of a debt (`partPaid`).
+let kept (accepted: (Op * World) list) (dropped: Op list) (after: World) : Event list =
+    let accepted = accepted |> List.mapi (fun index (op, world) -> index, op, world)
+    let found = whole accepted dropped after
+
+    if not found.IsEmpty || accepted |> List.exists (fun (_, op, _) -> op.IsPayPromise) then
+        found
+    else
+        partPaid accepted after

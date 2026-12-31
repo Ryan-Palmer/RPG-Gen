@@ -958,3 +958,57 @@ let tests =
                   Expect.isLessThanOrEqual (more gold till) (max 0 (more scene.Gold scene.Till)) scene.Name
                   Expect.equal (Invariants.check world written.World) [] scene.Name
           } ]
+
+/// What Marta still owes of her twenty gold after a page with these ops.
+let private owedAfter (words: string) (ops: Op list) =
+    task {
+        let scene =
+            { Name = "owed"
+              Words = words
+              Beat = "Marta takes the silver locket."
+              Ops = ops
+              Says = []
+              Gold = []
+              Till = 0
+              Things = [] }
+
+        let! (written: Resolve.Resolved), _ = played [ isHandedOver; isMet ] scene
+
+        return
+            Promises.opened written.World
+            |> List.filter (fun promise -> promise.From = marta)
+            |> List.sumBy _.Amount
+    }
+
+[<Tests>]
+let partPaidTests =
+    let locket = move "silver-locket" marta
+    let done' = CompleteQuest(openQuest, "Marta has her locket.")
+    let pays (gold: int) = [ ChangeGold(mira, gold); ChangeGold(marta, -gold) ]
+
+    testList
+        "a plain payment of another sum comes off what is owed"
+        [ for name, ops, left in
+              [ "half ahead, the quest still open", pays 10, 10
+                "less than promised at the end", [ locket; done' ] @ pays 5, 15
+                "more than promised at the end", [ locket; done' ] @ pays 25, 0
+                "coin from nobody beside a sale to another",
+                [ locket
+                  done'
+                  ChangeGold(mira, 15)
+                  move "handaxe" hesper
+                  ChangeGold(mira, 2)
+                  ChangeGold(hesper, -2) ],
+                5
+                "she buys something of theirs", move "handaxe" marta :: pays 12, 20
+                "coin that somebody else pays", [ ChangeGold(mira, 12); ChangeGold(rook, -12) ], 20 ] do
+              testTask name {
+                  let words =
+                      if name.StartsWith "she buys" then
+                          "Mira sells Marta her handaxe."
+                      else
+                          "Mira hands Marta the silver locket."
+
+                  let! owed = owedAfter words ops
+                  Expect.equal owed left name
+              } ]
