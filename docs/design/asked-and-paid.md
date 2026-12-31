@@ -67,6 +67,13 @@ New lines by an author who has not read this page, nor `evals/plain-deals/` (spe
 
 If mark 1 or 2 fails, both parts are out, with no second wording. GPU: about 3 minutes for the question alone, and about 50 for the plays with head beside.
 
+## As built (31 December, before any run)
+
+- The word for "more" is **PUSH**: MORE is not among the words that the model's answer is read by (`AnswerWords.fs`).
+- Code: `Core/OwedReward.fs` (when, the verdict, the roll that goes, the cut), `Steps/ClaimStep.fs`, the wording in `AskedPrompts.fs`. It asks only when exactly one reward stands ready.
+- B takes away a roll of Persuasion, Performance or plain Charisma. A lie, a threat and a hand in the money box always roll.
+- The lines are `evals/mechanics/claims.json`, in three scenes of `ClaimScenes.fs`. The question's wording was committed (f28e460b5) before anybody here had read them. `claims` asks the question alone; `mechanics --sheet claims` plays them.
+
 ## Purchases that charge nobody: counted, no rule
 
 The other side gains coin and no hero pays on 43 of about 300 pages where the other side gains, since 22 December. Those 43 are not clean: some are refused payments, some sales the wrong way round. In the run of 24 deal lines on 30 December (`20261230-200902-490-deal`) three purchases were free, one of them a potion of 50 gold, beside 49 pages where a hero paid.
