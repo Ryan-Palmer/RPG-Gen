@@ -12,13 +12,15 @@ open RPGGen.Engine
 
 let args = fsi.CommandLineArgs
 let mode, runs = args[1], args[2]
+/// The scenes and how many plays of each: `scenes.tsv` 3, or the last two arguments.
+let file, times = if args.Length > 6 then args[5], int args[6] else "scenes.tsv", 3
 
 type Scene =
     { Id: string; Ticket: string; Group: string; Place: string; Fault: string
       Scenario: string; Seed: int; Turn: Saved.Turn; Input: string; Toward: LocationId option }
 
 let scenes =
-    [ for row in File.ReadAllLines "spikes/where-we-are/scenes.tsv" |> Array.map (_.Split('\t')) do
+    [ for row in File.ReadAllLines $"spikes/where-we-are/{file}" |> Array.map (_.Split('\t')) do
           let scenario, seed = let parts = row[4].Split '/' in parts[0], parts[1]
           let story =
               RPGGen.Eval.StoryJudge.readStories (Path.Combine(runs, row[3]))
@@ -43,7 +45,7 @@ type Told =
     { Id: string; Play: int; Ticket: string; Group: string; Fault: string; Input: string; Pressed: bool; Asked: string
       Here: string; Ended: string; Known: string list; PeopleBefore: Person list; PeopleAfter: Person list
       Plan: string; Rolls: string; Beat: string; Page: string; Before: string; Ops: string
-      Repaired: bool; Fight: bool; Seconds: float }
+      Repaired: bool; Fight: bool; Seconds: float; Marks: string }
 
 let people (world: World) =
     [ for person in world.Characters.Values do
@@ -57,7 +59,7 @@ if mode = "check" then
 else
     let half, out = int args[3], args[4]
     // The first play of every scene, then the second, then the third: a run that is cut short stays even.
-    let plays = [ for play in 0..2 do for scene in scenes -> play, scene ] |> List.indexed |> List.filter (fun (index, _) -> index % 2 = half) |> List.map snd
+    let plays = [ for play in 0 .. times - 1 do for scene in scenes -> play, scene ] |> List.indexed |> List.filter (fun (index, _) -> index % 2 = half) |> List.map snd
 
     // 15 GPU minutes were given: nothing new is begun after 14.
     let begun = Diagnostics.Stopwatch.StartNew()
@@ -75,7 +77,8 @@ else
             try
                 match (Pipeline.turnOrAsk engine header turn.Earlier sent ignore CancellationToken.None).Result with
                 | Ok(Shared.Written page) -> Ok page
-                | other -> Error $"{other}"
+                | Ok(Shared.DmAsks(question, invites)) -> Error $"THE DM ASKS: {question} {invites}"
+                | Error error -> Error error
             with error -> Error(string error)
         match result with
         | Error error -> printfn $"FAILED {scene.Id}.{play}: {error.Substring(0, min 300 error.Length)}"
@@ -90,6 +93,7 @@ else
                   Plan = page.Actions |> List.map (fun act -> $"{act.Intent} [%A{act.Kind}]") |> String.concat " / "
                   Rolls = Slice.rolls turn.Before page.Rolls; Beat = page.Beat; Page = page.Narration
                   Before = (List.last turn.Earlier).Narration; Ops = Json.serialize page.Requested
-                  Repaired = page.Repaired; Fight = after.Combat.IsSome; Seconds = clock.Elapsed.TotalSeconds }
+                  Repaired = page.Repaired; Fight = after.Combat.IsSome; Seconds = clock.Elapsed.TotalSeconds
+                  Marks = page.Timings |> Map.filter (fun name _ -> name.StartsWith "place") |> Json.serialize }
             File.AppendAllText(out, Json.serialize told + "\n")
-            printfn $"{scene.Id}.{play} {told.Here} -> {told.Ended} ({told.Seconds:F1} s)"
+            printfn $"{scene.Id}.{play} {told.Here} -> {told.Ended} ({told.Seconds:F1} s) {told.Marks}"

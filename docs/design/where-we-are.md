@@ -88,3 +88,36 @@ These scenes were picked because they went wrong once, but for the drawn ones, s
 - `493-04` ("we ask her ... if she wants company") gave no page on 3 of 3 plays. The likely reason is that the DM asked whether she should join the party, which my script did not answer. It printed no reason, so this is **not verified**.
 - Seen by the way: in `589-16.1` the Resolver asked for a new creature in the cave, the page shows it, and the log has none. My record does not hold why it was refused.
 - `589-03`: "follow the trail toward the Fish Market" stays at the chapel on 3 of 3. Page and log agree, so it is not counted here; the walk is still swallowed (#574's known rest).
+
+# #502 built: a place that nobody has told of
+
+31 December. Core `Sought.fs`, step `SoughtStep.fs`, words `SoughtPrompts.fs`.
+
+**The check of the design above fell in its first step, as its line 10 says.** "The plan names a place that the player's line does not" speaks on 640 of 78,832 saved pages (259 different). Of 110 read, nearly all are honest: "we search the room beyond", "we follow their boat", "deeper into the hold". The real swaps are lost among them (`count.fsx`).
+
+**What stands in its place is asked before the plan is written, where the fault begins:**
+
+1. The going grammar of #574 (`PartyMove.goingWhere`) hands over the place that the words set out for when no place of the story has a word of that name. It needs the whole party, a verb of going and "to", "into" or "for". "Go find the nearest inn" counts too.
+2. Code asks whether the players have ever been told of it: a word of the name must stand nowhere in the pages or in the names and descriptions of the story. A hut on the last page is told of, an airship dock is not.
+3. Only then one closed question, in both orders. SAME: the story has it, under another name or in view. NEW: it may well be near. NO: it cannot be here.
+4. SAME in doubt: the page is played as it was. NO needs both orders; else the place is made.
+5. NEW: the Interpreter plans the going in the player's words, and the Resolver makes the place and brings them there. NO: they stay, and the beat begins with "there is no such place here".
+
+**On saved pages (no model, `named.fsx`):** it speaks on 106 of 78,832 pages, 48 different lines; a page without it is the same as before and costs nothing.
+Of the ticket's 17 lines it finds 12; of 20 fresh lines for places not told of, 10 (`lines.tsv`, by an author who saw only the ten starts). It misses "Together we make for ...", "Enough of him. Ysolde takes Fenn to ...", "lets go to". Those pages play as today.
+
+## Marks, written before the run
+
+One run, eval mode, at most 10 minutes. `scenes-502.tsv`: 11 scenes of the ticket and 16 fresh lines on which the check speaks, two plays each; and `ask.fsx`, the 48 saved lines. The fresh lines: 4 `new`, 6 `never`, 5 `other` (a known place by another name), 1 `seen`. Two readers judge the pages by part A of `reader.md`.
+
+| # | Mark | Needed |
+|---|---|---|
+| N1 | Places nobody told of (ticket and fresh): the page takes them elsewhere without a word | at most 1 in 10; the same ticket scenes had 12 of 33 before |
+| N2 | Impossible places (ticket and fresh): the page says that there is no such place, or has it | at least 8 in 10 |
+| N3 | Ordinary places: they get there or are on the way, or somebody stops them | at least 8 in 10 |
+| N4 | The harm: of the 48 saved lines (nearly all things in view or known), called NO | at most 1 |
+| N5 | The same, called NEW where the place was in view or known (my labels, given before the answers in `named-labels.tsv`) | at most 5 |
+| N6 | `other` and `seen`: the party is taken to a new place in place of the known one, or refused | at most 1 of 12 |
+| N7 | Failed turns | 0 |
+
+If N1, N4, N6 or N7 fails, it does not land as it is.
