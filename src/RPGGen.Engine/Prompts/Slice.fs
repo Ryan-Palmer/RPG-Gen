@@ -308,7 +308,8 @@ let private slice (seen: PlayersView.Seen option) (world: World) (pages: Page li
                     match world.Characters.TryFind who, world.Locations.TryFind place with
                     | Some person, Some at when
                         Escorted.isWaiting world person
-                        && not (List.contains who world.Party)
+                        // A hero goes with the party whatever is said; a companion may stay (#582).
+                        && (person.Joined.IsSome || not (List.contains who world.Party))
                         && person.Life <> Dead
                         && showsCharacter who
                         && showsPlace place
@@ -745,6 +746,25 @@ let private factsWith (own: Event -> string list option) (before: World) (after:
             | _ -> None)
         |> Map.ofList
 
+    /// Who stays behind at each event, and who is with the party again after it (#582).
+    let companyAt =
+        let worlds = events |> List.scan Evolve.evolve before |> List.pairwise
+
+        let changed (these: World) (those: World) what =
+            these.Party
+            |> List.filter (fun id ->
+                not (List.contains id those.Party)
+                && these.Characters[id].Joined.IsSome
+                && those.Characters |> Map.tryFind id |> Option.exists _.Joined.IsSome)
+            |> List.map (fun id -> $"; {characterName id} {what}")
+            |> String.concat ""
+
+        fun index ->
+            let was, now = worlds[index]
+
+            changed was now "stays behind, waiting as the party asked, and is not with them"
+            + changed now was Escorted.isBack
+
     let growth who =
         match before.Characters.TryFind who, after.Characters.TryFind who with
         | Some was, Some now -> Powers.growth was now |> String.concat "; "
@@ -768,8 +788,8 @@ let private factsWith (own: Event -> string list option) (before: World) (after:
           | ItemCreated item -> $"there is {item.Name}: {item.Description}"
           | LocationCreated location -> $"a place: {location.Name}, {location.Description}"
           | ExitAdded(from, way) -> $"from {locationName from}, {way.Label} leads to {locationName way.To}"
-          | CharacterMoved(who, toward) -> $"{characterName who} goes to {locationName toward}"
-          | PartyMoved(toward, _) -> $"the party goes to {locationName toward}"
+          | CharacterMoved(who, toward) -> $"{characterName who} goes to {locationName toward}{companyAt index}"
+          | PartyMoved(toward, _) -> $"the party goes to {locationName toward}{companyAt index}"
           | CompanionJoined joined -> $"{joined.Name} joins the party and goes with them from now on"
           | CompanionLeft(who, Hostile, _) ->
               $"{characterName who} turns on the party and is no longer one of them{taken who}"
