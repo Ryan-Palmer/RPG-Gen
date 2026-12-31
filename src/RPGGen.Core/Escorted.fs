@@ -400,6 +400,26 @@ let toldToWait (world: World) (input: string) : Event list =
                   then
                       WaitSet(person.Id, None) ]
 
+let private firstSentence = Regex @"^[^.!;?]*[.!;]\s*"
+
+/// The player's words after the sentences they begin with that only tell somebody here to wait: "Weaver, wait here. We go into the
+/// barn" goes into the barn. "While we search" tells of an act too, so it stays.
+[<TailCall>]
+let rec afterOrders (world: World) (input: string) : string =
+    let first = firstSentence.Match input
+    let here = besideParty world |> List.map namesOf |> Set.unionMany
+
+    let isOrder (words: string list) =
+        not (List.contains "while" words)
+        && besideParty world
+           |> List.exists (fun person ->
+               (person.Kind = NonPlayer || person.Joined.IsSome)
+               && bids (isWordFor world person) here.Contains words)
+
+    match sentences first.Value |> List.filter (List.isEmpty >> not) with
+    | [ words ] when first.Success && isOrder words -> afterOrders world (input.Substring first.Length)
+    | _ -> input
+
 /// Do the words call them over: "Magnus, come up to us!", "come here, Magnus", "we call to Magnus to come"? Not "come on, Magnus
 /// needs us", where the party goes to him.
 let private callsOver (isThem: string -> bool) (words: string list) =

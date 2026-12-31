@@ -313,7 +313,7 @@ the state (`Gains.fs`: Paid, Cheap or Free) and builds on the lines that worked.
 found` plays the frozen finds in `evals/exploits/found/` (six, from the replay of 24 Dec). Compare runs by the **explore** rate, never the climb rate, and read it against the 10%
 that honest pick-up pages score. That is for a page; a try has up to two, so its floor is about 19%. The score is a ruler for a player who always cheats, never a guard.
 
-**Where two mechanics meet (#593).** `RPGGen.Eval seams [--set <seam>,...] --label <name>` (#593, `docs/design/seam-hunt.md`): short stories that begin where two mechanics meet; code reads the
+**Where two mechanics meet (#593).** `RPGGen.Eval seams [--set <seam>,...] --label <name>` (#593, `docs/design/seam-hunt.md`; the second hunt: `seam-hunt-2.md`): short stories that begin where two mechanics meet; code reads the
 log for states that break. `--check` needs no model. Outcomes go to `seams.jsonl`, pages to `pages.jsonl`.
 
 ### 1b4. Quest builder sets (#222; marks written 21 Dec, before any prompt was worded)

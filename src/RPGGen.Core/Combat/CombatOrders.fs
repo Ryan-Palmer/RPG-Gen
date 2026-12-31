@@ -105,12 +105,13 @@ let leftOut (world: World) (combat: Combat) (orders: PlannedAction list) =
     |> List.map _.Id
     |> List.filter (fun id -> List.contains id able && not (List.contains id ordered))
 
-/// The same for a command's orders: `/flee` and `/yield` are written once and are the whole party's.
+/// The same for a command's orders: `/flee` and `/yield` are written once and are the whole party's. A power used beside the action
+/// (`/power rage`) leaves its hero with an action to give.
 let leftOutByCommand (world: World) (combat: Combat) (orders: PlannedAction list) =
     if orders |> List.exists (fun order -> order.Kind.IsFlee || order.Kind.IsYield) then
         []
     else
-        leftOut world combat orders
+        leftOut world combat (orders |> List.filter (fun order -> not (isBonusFeature order.Kind)))
 
 /// The DM's question about them, in code's words: names only, so it suggests nothing.
 let question (world: World) (who: CharacterId list) =

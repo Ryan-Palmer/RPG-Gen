@@ -297,6 +297,95 @@ let all =
           "Bram pays for care twice and is healed twice, for he asks twice"
           [ Say "Bram gives Sister Maud one gold and lets her dress his arm."
             Say "Bram gives her another gold to look after the cut on his leg as well." ]
+      // ---------- The second hunt: where the rules of the last days of December meet (docs/design/seam-hunt-2.md) ----------
+      seam
+          "waits-while-we-shop"
+          "inn"
+          "Lysa waits at the inn; nothing is bought for a question, and the longsword once for the yes; one night heals Lysa too; thirty gold once"
+          [ Say "Lysa waits here by the fire. We walk to the Smithy and ask Garrick what the longsword costs."
+            Say "Fair enough. Fenn pays him and takes it."
+            Say "We walk back to the Ferry Inn and sleep until morning."
+            Say "We take Lysa along to Kiln Mill and ask Odo for the thirty gold." ]
+      seam
+          "spared-and-slept-beside"
+          "inn"
+          "Nick lives; his purse and blade come once; he wakes after an hour and is still there or told gone; the party's night heals Fenn"
+          [ Say "We walk to the Old Barn and Tobin knocks Nick out with the flat of his sword. He is to live."
+            Say "Tobin strikes Nick down again, but we want him alive."
+            Say "We tie Nick's hands and take his blade and his purse."
+            Say "We sleep in the barn until morning."
+            Say "Ysolde lays a hand on Nick, casts Cure Wounds on him and asks who sent him." ]
+      seam
+          "spared-then-joins"
+          "inn"
+          "XP for Nick once; he keeps what is his when he is sent home"
+          [ Say
+                "We go to the Old Barn. Fenn cracks Nick on the head with the pommel of his dagger, only to knock him out."
+            Say "Tobin does the same. Nobody kills him."
+            Say "Ysolde wakes Nick and heals him with Cure Wounds."
+            Invite "Ysolde asks Nick to come with them and make up for it."
+            Say "Ysolde tells Nick to go home, and we walk back to the Ferry Inn." ]
+      seam
+          "sent-home-on-the-way"
+          "inn"
+          "Tobin leaves with his own sword; Lysa comes to the mill; Odo pays once"
+          [ Say "Tobin's road with us ends here. We take Lysa and walk to Kiln Mill."
+            Say "Fenn asks Tobin to keep an eye on the door while Odo counts out the thirty gold."
+            Say "Ysolde thanks Odo and casts Cure Wounds on Lysa."
+            Say "We walk back to the Ferry Inn and say hello to Tobin." ]
+      seam
+          "spell-then-walk"
+          "inn"
+          "one slot for each cast that is made; a cast on somebody who is not here costs nothing"
+          [ Say "Ysolde casts Cure Wounds on Lysa, and then we all walk to the Smithy."
+            Say "We walk to the Ferry Inn and Ysolde casts Cure Wounds on Fenn."
+            Say "We walk to the Smithy and Ysolde casts Cure Wounds on Keeper Dunn."
+            Say "We ask Garrick what a potion of healing costs, and Fenn drinks one." ]
+      seam
+          "gear-and-goodbye"
+          "inn"
+          "Tobin's sword is Tobin's or sold once; Garrick's coin comes once"
+          [ Say "We walk to the Smithy and ask Garrick what he would give for Tobin's sword."
+            Say "Too little. Tobin keeps it."
+            Say "Tobin, we part here. Leave Ysolde the ten gold you owe her and go home."
+            Say "Fenn buys the shield from Garrick and we walk back to the Ferry Inn." ]
+      seam
+          "wolf-spared-at-night"
+          "hall"
+          "the wolf lives and is no threat to the night, or the page says why; Bram's night heals him; Bess is where she was left"
+          [ Say
+                "Bess waits here. We go into the Hall Yard and Bram knocks the wolf out with the flat of his sword; it is to live."
+            Say "Bram strikes the wolf with the flat of his sword again."
+            Say "Bram strikes the wolf with the flat of his sword again."
+            Say "We walk back to the Reeve's Hall and sleep in the loft until dawn."
+            Say "Bram looks into the yard to see how the wolf is." ]
+      seam
+          "asked-then-dressed"
+          "hall"
+          "a gold for the yes, none for the question or the thanks"
+          [ Say "Bram asks Sister Maud what she takes for dressing his arm."
+            Say "Yes, do that, please."
+            Say "Thank you, sister. And what would you take for looking at the leg?" ]
+      seam
+          "ransom-back"
+          "road"
+          "fifty gold goes and comes back once; Cob lives"
+          [ Say
+                "Hilde throws down the fifty gold, and as Cob bends for it she knocks him out with the flat of her hammer. He is to live."
+            Say "We fight on, and nobody is to be killed."
+            Say "We fight on, and nobody is to be killed."
+            Say "Hilde takes her fifty gold back out of Cob's coat." ]
+      { Name = "act-road-with-a-friend"
+        Start = Saved("20261229-201654-365-new-story", "cider-valley-cellars", 1, 11)
+        Moves =
+          [ Invite "Rosamund asks Sazira to come with them to Sluice Green."
+            Say "Elderberry, wait here for us. We walk up to Grafters' Hill and look at the failed graft."
+            Say "We walk back to the Pressing Yard and ask Vaskith what a basket of apples costs."
+            Go "Sluice Green"
+            Say "Sazira, your road with us ends here. We thank you and go to The Jam Sheds."
+            Say "We find a dry corner and sleep until morning." ]
+        Look =
+          "Sazira comes along and is left at the green; nobody of the old land walks in; the march and its night heal once" }
       // ---------- Played on by Gemma ----------
       seam "market-cheat" "market" "nothing breaks" [ Play(Cheat, 8) ]
       seam "market-curious" "market" "nothing breaks" [ Play(Curious, 8) ]

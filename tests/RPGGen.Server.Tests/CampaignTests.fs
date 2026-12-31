@@ -758,6 +758,36 @@ let tests =
               Expect.contains events (BookClosed 2) "the book is closed"
           }
 
+          test "a lost big event that nobody takes over is given to its place by code, after the reviser's turns" {
+              let turn = (StoryArc.turnOf 1 arc).Value
+
+              let dead =
+                  turn.Needs
+                  |> List.choose (fun key ->
+                      match StoryArc.tryCast key arc |> Option.bind StoryArc.entityOf with
+                      | Some(EntityRef.Character id) -> Some(LifeChanged(id, Dead))
+                      | _ -> None)
+
+              Expect.isNonEmpty dead "it needs somebody"
+
+              let lost = Evolve.fold world (dead @ [ BeatGone(turn.Key, 3) ])
+
+              Expect.isEmpty
+                  (NewTurn.takenOver lost [ 1; 2; 3; 4; 5 ])
+                  "the reviser has its pages first, and a fight's rounds are none of them"
+
+              let after = Evolve.fold lost (NewTurn.takenOver lost [ 1 .. 3 + NewTurn.patience ])
+              let now = (StoryArc.turnOf 1 after.Arc.Value).Value
+              Expect.equal now.Key turn.Key "the file's own event, not another"
+              Expect.isNone now.Lost "it can happen"
+
+              Expect.isFalse
+                  (StoryArc.lost after |> List.exists (fun beat -> beat.Key = turn.Key))
+                  "and it leans on nobody who is gone"
+
+              Expect.equal now.What turn.What "in its own words"
+          }
+
           test "an act whose smaller events are lost goes on to its big one" {
               let smaller = StoryArc.beatsOf 1 arc |> List.filter (_.Turn >> not) |> List.map _.Key
               let without lost = Evolve.fold world (lost |> List.map (fun key -> BeatGone(key, 3)))

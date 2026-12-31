@@ -24,6 +24,9 @@ let private nameOf (spell: Spells.SpellData) =
 let private wordsOf (text: string) =
     text.ToLowerInvariant().Split([| ' '; '-' |], StringSplitOptions.RemoveEmptyEntries)
 
+/// "me" is the hero only in a line that says "I": in "Cora casts healing word on me" it is nobody that code knows.
+let private saysI = pattern @"^\s*I\b"
+
 /// Whom the line casts this spell on, in the player's words ("" for nobody named). None: the line is anything else.
 let private plainly (hero: Character) (spell: Spells.SpellData) (input: string) =
     let names = hero.Name :: List.ofArray (wordsOf hero.Name) |> List.map Regex.Escape |> String.concat "|"
@@ -34,7 +37,15 @@ let private plainly (hero: Character) (spell: Spells.SpellData) (input: string) 
             $@"^\s*(?:(?:I|{names})\b[\s,:]*)?(?:(?:casts?|uses?|speaks?)\s+)?(?:(?:an?|the|my|his|her|their)\s+)?(?:{said})\b(?:\s+(?:on|upon|at|to|for)\b)?(?:\s+(?:the|that|this))?(?<whom>(?:\s+[\w'’-]+)*)[\s.!]*$"
 
     let found = line.Match input
-    if found.Success then Some(found.Groups["whom"].Value.Trim()) else None
+    let whom = found.Groups["whom"].Value.Trim()
+
+    if
+        found.Success
+        && (saysI.IsMatch input || not (List.contains (whom.ToLowerInvariant()) [ "me"; "myself" ]))
+    then
+        Some whom
+    else
+        None
 
 /// Whom those words mean, of the people the players can see. None: nobody, more than one, or somebody the spell is not for.
 let private targetOf (world: World) (hero: Character) (spell: Spells.SpellData) (whom: string) =
