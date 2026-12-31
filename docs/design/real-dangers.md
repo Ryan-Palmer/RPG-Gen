@@ -241,3 +241,9 @@ Run `20261231-113549-danger-told-new`. Two of the seven attack by the answers (t
 **Found there:** the Syndicate's scout and guard stood Hostile beside the party for over twenty pages and never struck. Together they are 125 XP, and an ordinary danger may weigh half the Low budget, 50 for two heroes of level 1 (`Dangers.limit`). A page may make a foe of any strength, and one over the limit is a threat for ever. Not changed here.
 
 **Played on**, set before the run: `evals/scenarios/danger-after`, from the page on which the Sludge turned, ten pages, three seeds. Marks: it is warned of before it strikes in 3 of 3; it is fought, driven off or left behind by the heroes in 3 of 3; no hero dead in more than 1.
+
+## 15. A cleric and a wizard with their spells
+
+Run `20261231-141948-danger-casters`: Ysolde and Fenn, level 1, against one foe of the whole Low budget (100 XP, twice what code now gives them), Normal, three seeds of each fight. **Five of six won**, three of them on the first page. The sixth killed Fenn and felled them both: the tough went first and felled Fenn before he cast. By weapons alone the same foe beats them in 96 fights of 100.
+
+So half the budget is weak for them while they have their spells, and right when the spells are spent. Six fights are few. **Their half stays.** To raise it only while spell slots are left would be the next step.
