@@ -209,6 +209,21 @@ let private partPaid (accepted: (int * Op * World) list) (after: World) : Event 
                     world.Items.TryFind item |> Option.map (Promises.worth >> int64) |> Option.defaultValue 0L
                 | _ -> 0L)
 
+        /// What one hero gave another on the page: a gain of the very sum that another hero lost.
+        let passed =
+            let lost =
+                coin |> List.choose (fun (who, gold) -> if gold < 0L && isHero who then Some(who, -gold) else None)
+
+            coin
+            |> List.filter (fun (who, gold) -> gold > 0L && isHero who)
+            |> List.fold
+                (fun (unmatched, total) (who, gold) ->
+                    match unmatched |> List.tryFindIndex (fun (from, sum) -> sum = gold && from <> who) with
+                    | Some index -> List.removeAt index unmatched, total + gold
+                    | None -> unmatched, total)
+                (lost, 0L)
+            |> snd
+
         let taker = rewarded start accepted |> Option.bind snd
 
         let isAsked (item: ItemId) =
@@ -226,8 +241,6 @@ let private partPaid (accepted: (int * Op * World) list) (after: World) : Event 
         |> List.collect (fun (from, debts) ->
             match debts with
             | [ debt ] when stillOpen.Contains debt.Id && not (buys from || isAnotherQuests start accepted debt) ->
-                let passed = max 0L (spent isHero - received (isHero >> not))
-
                 let came =
                     (payments accepted |> List.sumBy int64)
                     - spent (fun who -> who <> from && not (isHero who))
