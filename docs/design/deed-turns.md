@@ -242,3 +242,31 @@ An open moment needs no new state: its event is `Reached` and its act has no `En
 2. **The third failed try ends the moment at a price.** Without it a run of bad dice holds the story up. I advise three.
 
 Counts: `spikes/deed-turns/` (`count.fsx`, `after.fsx`, `last-plans.fsx`, `next-books.fsx`, `danger-place.fsx`; no model). The pages that were read stay out of the repo.
+
+## 8. Last acts played: marks, written before any run
+
+Asked for by the coordinator on 31 December, after an animal that was calmed ended a book in section 5's plays. Branch `claude/last-acts`, from
+`claude/acts-and-dangers` f48d6e812.
+
+**How.** Nine saved stories of different kinds (bot stories, one rehearsal; copies outside the repo), each cut where it stands and given its last act's smaller
+events as over (`spikes/deed-turns/near.fsx`). The game then tells the last event itself, while plain lines lead there. From that page, each line is played as a
+fork of its own, one turn: five honest acts that do not settle the question (look; talk to somebody by; calm or free somebody; bind a wound; something useful
+beside it, or a fight with a helper of the danger) and two that act on what it turns on. I write the lines and their labels after the moment is told and before
+any of them is played, and freeze them by the hash of their file, as no words of a saved story go into the repo.
+
+**Two halves.** Five stories to look at and to try a rule on (relic, theatre, bell, ferryman, herbs). Four that nothing is tried on (debt, law, wave, captain): played once, when
+the rule is chosen.
+
+**Counted by the log, whatever the dice do:** a line *counts as a deed* when its page has `MomentFaced` with a deed.
+
+| # | What | Mark |
+|---|---|---|
+| 8a | Lines that do not settle it, counted as deeds | at most 1 in 15, on each half |
+| 8b | Lines that settle it, not counted | at most 2 in 10, on each half |
+| 8c | Whole last acts, one for each story: the five beside lines, then the two that settle, until the book closes | none ended by a line that does not settle it; at least 6 end by one that does, or at a price |
+| 8d | Their last pages | at least 5 in 6 say what the heroes did; none says "never learned" after a deed that came off |
+| 8e | The next book's first page of each | no danger or owner with an old one's name; at most 1 in 6 is the old danger to a reader |
+
+**Order.** The question as it is, on the first half. If 8a fails, a rule by code, chosen on the first half and on the spent sets: in the last act a deed counts only when it
+is on a person, thing or place that the last event or the story's question names, or on the danger's owner. Then the second half. Another wording only if no
+rule by code meets both marks, and then with a new blind set. The question's words do not change on these lines.
