@@ -56,6 +56,7 @@ let tests =
               let paid = coin miraId -3
               let said = "\"I'll give you three gold for the room and three bowls of stew,\" says Mira."
               once said [ paid; paid ] [ paid ]
+              once "Mira pays two gold for the room." [ coin miraId -2; coin miraId -2 ] [ coin miraId -2 ]
               onceTold "She pays three gold." said [ paid; paid ] [ paid ]
               once "Mira pays Tobias three gold." [ paid; coin tobias 3; paid; coin tobias 3 ] [ paid; coin tobias 3 ]
           }
@@ -69,6 +70,27 @@ let tests =
               stays "Mira gives Tobias and Jorn three gold." [ paid; coin tobias 3; paid; coin jorn 3 ]
               stays "Mira gives them three gold." [ paid; paid; coin tobias 6 ]
               stays "Mira and Bram pay three gold." [ paid; coin bramId -3 ]
+              stays "Mira pays three gold for the room and three for the stew." [ paid; paid ]
+              stays "Mira pays three gold for the ale, and three more." [ paid; paid ]
+              stays "Mira pays the three gold toll for herself and for Bram." [ paid; paid ]
+              stays "Mira pays three gold for both of them." [ paid; paid ]
+              stays "Mira pays three gold twice, for the room and for the stable." [ paid; paid ]
+              stays "Mira pays one gold for the ale and a gold for the bed." [ coin miraId -1; coin miraId -1 ]
+
+              let thing name =
+                  CreateItem
+                      { Name = name
+                        Description = "Of wood."
+                        Category = ItemCategory.Gear
+                        SrdKey = None
+                        Worth = None
+                        Destination = Destination "mira"
+                        Quantity = 1 }
+
+              stays
+                  "Mira buys the owl for three gold and takes the whistle."
+                  [ paid; paid; thing "Owl"; thing "Whistle" ]
+
               stays "They get three gold." [ coin miraId 3; coin miraId 3 ]
               let twice = "Mira pays three gold, and the same again for the stable."
               onceTold "He takes the six gold." twice [ paid; paid ] [ paid; paid ]
@@ -78,6 +100,7 @@ let tests =
           test "coin that a companion takes from a hero is theirs" {
               let paid = coin miraId -2
               let takes = does jorn "He accepts the gold and goes home."
+              gives [ does jorn "takes the payment with a nod" ] [ paid ] [ paid; coin jorn 2 ] "in other words"
               gives [ takes; does miraId "stands her ground" ] [ paid ] [ paid; coin jorn 2 ] "his act takes it"
           }
 
@@ -87,6 +110,19 @@ let tests =
               let takes = does jorn "He accepts the gold and goes home."
               same [ does miraId "pays two gold for Jorn's supper" ] [ paid ] "he does nothing"
               same [ does jorn "eats his supper"; does miraId "pays two gold" ] [ paid ] "his act takes no coin"
+
+              for act in
+                  [ "pays the ferryman two gold"
+                    "hands the innkeeper the coins"
+                    "counts his silver"
+                    "takes his silver dagger in hand"
+                    "refuses the gold"
+                    "takes the gold and gives it back"
+                    "takes the gold to pay the innkeeper"
+                    "flips a coin" ] do
+                  same [ does jorn act ] [ paid ] act
+
+              same [ takes ] [ coin miraId -(before.Characters[miraId].Purse + 1) ] "more than she has"
               same [ takes ] [ paid; coin jorn 2 ] "written already"
               same [ takes ] [ paid; coin tobias 2 ] "somebody else gets it"
               same [ takes ] [ paid; coin miraId -1 ] "two charges"

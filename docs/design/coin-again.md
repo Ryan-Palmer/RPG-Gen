@@ -7,16 +7,17 @@
 | A hero offers candles to a saddler for two gold | The candles to him, the hero **charged** 2, the saddler paid 2 | **Not mended**, see below |
 | "I'll give you three gold for the room and three bowls of stew" | The same charge of 3, twice | Taken once |
 | A hero presses two gold into a companion's hand | The hero's charge alone: the coin was in nobody's purse | The companion has it |
-| The heroes ask for the promised fifteen | 8 and 7 to the heroes, and 15 to a companion or stranger from nobody | The heroes' pay alone |
+| The heroes ask for the promised fifteen | 8 and 7 to the heroes, and 15 to somebody who is no member, from nobody | The heroes' pay alone |
 
 ## The rules (`Core/CoinOnce.fs`)
 
-- **`repeated`**: a hero's payment written twice counts once, and so does what the taker gets. Only when the words name that sum once, not for "each", not for
-  two people here, and hold no number equal to the times it is written ("for two nights"); and the beat and the summary name no other sum, and this one once at
-  most. The repeats are kept in the page's log as dropped (`moneydropped`).
-- **`toCompanion`**: the charge is the only coin of the answer, nothing is bought with it, and one companion has an act of their own on the page that speaks of
-  coin ("accepts the gold"). It runs after the question where the coin is, so coin that the hero keeps goes to nobody. The player's sentence is not read: "two gold
-  for Jorn's supper" names Jorn too. Heroes are left out: a sum beside another hero may be a share of a price.
+- **`repeated`**: a hero's payment written twice counts once, and so does what the taker gets. Only when the words name that sum once and nothing in them may tell of
+  a second payment: "each", "both", "again", "a gold", the number once more ("and three for the stew"; "three bowls" is no sum), the number of times ("for two nights"), another hero, two
+  people here. The beat and the summary may name no other sum, and this one once at most; and no two things may come. A word too many in the list only leaves the
+  answer as it is. The repeats are kept in the page's log as dropped (`moneydropped`).
+- **`toCompanion`**: the charge is the only coin of the answer, the hero has it, nothing is bought with it, and one companion has an act of their own on the page that takes
+  coin ("accepts the gold"), and does not pay, hand on, refuse or return it. It runs after the question where the coin is, so coin that the hero keeps goes to nobody. The player's
+  sentence is not read: "two gold for Jorn's supper" names Jorn too. Heroes are left out: a sum beside another hero may be a share of a price.
 - **`strayReward`**: works on the judged events. A promise is kept, its **whole** sum goes to the heroes, nobody pays anything, and somebody who is no member gets that
   very sum as well. Half of a reward given to a guide stays: then the heroes' sum is not the promise's.
 
@@ -38,7 +39,9 @@ people and quests were missing from their worlds. Read a server's story with `St
 
 ## Limits
 
-- "Three gold, and the same again" with a beat that names no sum is taken once.
-- A companion who takes coin to pay somebody else keeps it.
+- A second payment told in words that code does not know is taken once.
+- The same coin written for a companion as well as the heroes' pay is left.
 - Coin written for a stranger from nobody, with no promise kept, stays (14 other play pages; on many the words tell of a payment whose charge is missing).
 - Not played on the model.
+
+A fresh reader broke the first form: a companion who *pays* was given the coin, and "three gold for the room and three for the stew" was taken once. Both are tests now.
