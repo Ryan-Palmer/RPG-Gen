@@ -102,7 +102,7 @@ const quill = new Quill(form, input, {
 /** The streams of pages that are written, drawn, read or noted: what a page missed can be asked for only when they are over (#594),
  *  or the request would take the pen from the next turn. */
 let pagesInHand = 0;
-const state = { stories: [], unlisted: [], tales: [], pages: [], index: 0, writing: false, tearing: false };
+const state = { stories: [], unlisted: [], tales: [], pages: [], index: 0, writing: false, held: false, tearing: false };
 const latest = () => state.pages.length - 1;
 /** Counts the stories asked for (and the turns begun): a story's answer that arrives after a later one was asked for,
  *  or after a turn began, is stale and is dropped. */
@@ -128,6 +128,7 @@ function context(page) {
         // The tale's last page, once the whole party is dead (#126) or the book has closed; not a page being written.
         ended: view?.Ended === true && !state.writing && last,
         deals: entry?.Deals,
+        words: entry?.Input,
         gained: entry?.Gained,
         lasts: entry?.Lasts,
         traders: open?.People.filter((person) => person.Trades),
@@ -413,17 +414,22 @@ async function awaitLastSteps(id) {
     if (state.view?.Header.Id !== id)
         return;
     const number = latest();
+    finishing(id, number, "noting");
     for (let look = 0; look < 100; look++) {
         await pause(3000);
         const view = await api.getStory(id).catch(() => undefined);
-        if (state.view?.Header.Id !== id || state.writing || latest() !== number)
+        if (state.view?.Header.Id !== id)
+            return finishing(id, number); // not known any more
+        if (state.writing || latest() !== number)
             return;
         if (!view || state.engraving)
             continue; // an earlier page's picture, which the reader asked for
         if (view.Pages[number]?.Image && !state.pages[number]?.Image)
             await refresh(id).catch(() => undefined);
-        if (!view.Unfinished)
+        if (!view.Unfinished) {
+            finishing(id, number);
             return refreshAfter(id);
+        }
     }
 }
 /** A fork is on its way: a second click makes no second telling (#361). */
@@ -553,7 +559,7 @@ function longWait(words) {
     const heard = (event) => {
         if (statusLine.textContent === alarm)
             say(before);
-        within(event.kind === "Stage" && event.name === "waiting" ? 180 : 90);
+        within(event.kind === "Stage" && ["waiting", "noting"].includes(event.name) ? 180 : 90);
     };
     return { heard, stop };
 }
@@ -617,6 +623,23 @@ function pageInHandDone() {
     showPlateOnView();
     voice.offerReading();
 }
+/** The server is at this step of page `number`, or (none) has done all that the next turn waits for. */
+function finishing(storyId, number, step) {
+    if (step)
+        state.finishing = { storyId, number, step };
+    else if (state.finishing?.storyId === storyId && state.finishing.number <= number)
+        state.finishing = undefined;
+    showHeld();
+}
+/** Say what the turn just sent waits for, while it waits. */
+function showHeld() {
+    if (!state.held || !state.live)
+        return;
+    const here = (step) => (step?.storyId === state.view?.Header.Id ? step : undefined);
+    const stage = here(state.engraving) ? "waiting" : (here(state.finishing)?.step ?? "interpreting");
+    state.live.setStage(stage);
+    say(stageText(stage));
+}
 /** The engraver's events for page `number`, after the page itself was shown. */
 function onPicture(storyId, number, event) {
     if (event.kind === "Stage" && event.name === "illustrating") {
@@ -631,7 +654,11 @@ function onPicture(storyId, number, event) {
         if (state.view?.Header.Id === storyId)
             goesWithout(noPicture(number));
     }
+    else if (event.kind === "Stage" && (event.name === "covering" || event.name === "noting")) {
+        finishing(storyId, number, event.name);
+    }
     else if (event.kind === "Stage" && event.name === "noted") {
+        finishing(storyId, number);
         void refreshAfter(storyId); // the voices made after this take a while (#479)
     }
     else if (event.kind === "PictureReady") {
@@ -681,6 +708,7 @@ async function drawMissed(storyId, number) {
     }
     await learnPage(storyId, number);
     pictureDone(storyId, number);
+    finishing(storyId, number);
     pageInHandDone();
     if (focused && document.activeElement === document.body)
         (byId("book").querySelector(".plate-draw") ?? (input.disabled ? latestButton : input)).focus({ preventScroll: true });
@@ -728,6 +756,7 @@ function pictureDone(storyId, number) {
     if (number !== state.index)
         showPlateOnView(); // its own missed picture can be asked for now
     updateControls();
+    showHeld();
 }
 /** The page for these words is stored: they are not sent again. */
 function wordsWritten(typed) {
@@ -880,8 +909,10 @@ const travel = (to, typed) => send(typed, to);
 function hear(heard, live, storyId, number, event, show) {
     if (heard.shown && storyId)
         heard.shown = heard.shown.then(() => onPicture(storyId, number, event));
-    else if (event.kind === "PageReady" && storyId)
+    else if (event.kind === "PageReady" && storyId) {
+        finishing(storyId, number, "noting");
         heard.shown = show(storyId);
+    }
     else {
         if (event.kind === "Failed")
             heard.failure = event.error;
@@ -892,6 +923,7 @@ function hear(heard, live, storyId, number, event, show) {
  *  this tab. `unread`: the stored page could not be fetched when it was ready. */
 async function pageDone(storyId, number, dropped, unread = false) {
     pictureDone(storyId, number);
+    finishing(storyId, number);
     // Once more (#361), unless the reader has gone on meanwhile.
     if (unread && !state.writing && state.view?.Header.Id === storyId && state.view.Pages.length <= number)
         await refresh(storyId).then((read) => read && say(""), sayError);
@@ -972,10 +1004,9 @@ async function play(typed, answer, toward) {
         toward ??= givenBack.toward;
     keepSent({ storyId, number: page.Number, typed, toward });
     let question;
-    // The server holds this turn until the last page's picture is drawn.
-    const stage = state.engraving?.storyId === storyId ? "waiting" : "interpreting";
-    live.setStage(stage);
-    say(stageText(stage));
+    // The server holds this turn until the last page's picture is drawn and its notes are made.
+    state.held = true;
+    showHeld();
     updateControls();
     const heard = {};
     let unread = false;
@@ -996,6 +1027,8 @@ async function play(typed, answer, toward) {
         const asks = questioned === `${storyId}/${page.Number}` ? {} : undefined;
         await api.takeTurn(storyId, view.Pages.at(-1), typed, answer ?? asks, (event) => {
             taken = true;
+            if (state.live === live)
+                state.held = false; // not for the events of the page before, whose stream is still open
             if (heard.shown || event.kind === "PageReady")
                 quiet.stop();
             else
@@ -1031,6 +1064,8 @@ async function play(typed, answer, toward) {
         }
     }
     quiet.stop();
+    if (state.live === live)
+        state.held = false;
     pageInHandDone();
     if (!heard.shown && state.screen)
         state.screen.live = undefined; // no page came: the log tells of the run

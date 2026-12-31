@@ -28,10 +28,11 @@ const outcomeWords = {
 };
 /** The mark in the seal of a turn with no die: never a number, so never a "0". */
 const noDieMarks = { refused: "✕", skipped: "–", closed: "→" };
-/** A badge with no die: a refused action, or a round's lost (skipped) or spent (closed) turn. */
+/** A badge with no die: a refused action, a spell that never misses, or a round's lost (skipped) or spent (closed) turn. */
 function markBadge(roll, side) {
     const refused = roll.Outcome === "refused";
-    const verdict = outcomeWords[roll.Outcome] ?? roll.Outcome;
+    const damage = roll.Damage !== undefined ? `, ${roll.Damage} damage` : "";
+    const verdict = (outcomeWords[roll.Outcome] ?? roll.Outcome) + damage;
     const title = refused
         ? `${roll.Who} cannot: ${roll.Reason ?? ""}`
         : `${roll.Who} ${roll.What}${roll.Reason ? ` (${roll.Reason})` : ""}. ${verdict}.`;
@@ -88,10 +89,10 @@ function orderOfBattle(round, order) {
         title: `${combatant.Name}: ${combatant.Health}${combatant.Zone ? `, ${combatant.Zone}` : ""}${combatant.Defaulted ? `; no order given, so ${combatant.Defaulted}` : ""}`,
     }, el("span", { class: "combatant-name", text: combatant.Name }), el("span", { class: "combatant-health", text: combatant.Health }), combatant.Zone ? el("span", { class: "combatant-zone", text: combatant.Zone }) : null, combatant.Defaulted ? el("span", { class: "combatant-default", text: combatant.Defaulted }) : null))));
 }
-function heading(page, title) {
+function heading(page, title, words) {
     return isOpening(page)
         ? el("h2", { class: "action opening" }, el("span", { class: "chapter", text: "Here begins" }), el("span", { text: title }))
-        : el("h2", { class: "action", text: page.Input });
+        : el("h2", { class: "action", text: words });
 }
 /** A chapter's number and title, over its first page (#39). */
 function chapterHead(chapter) {
@@ -154,7 +155,7 @@ export function rightPage(page, context) {
         : round !== undefined
             ? roundDice(dice)
             : el("div", { class: "dice-row" }, ...dice.map(diceBadge));
-    return el("div", { class: classes.filter(Boolean).join(" "), "data-number": page.Number }, el("header", { class: "running-head", text: context.title }), round !== undefined && context.order?.length ? orderOfBattle(round, context.order) : null, el("div", { class: "text-scroll" }, chapter && !isOpening(page) ? chapterHead(chapter) : null, heading(page, context.title), chapter && isOpening(page) ? chapterHead(chapter) : null, diceRow, svg(fleuron, "rule"), 
+    return el("div", { class: classes.filter(Boolean).join(" "), "data-number": page.Number }, el("header", { class: "running-head", text: context.title }), round !== undefined && context.order?.length ? orderOfBattle(round, context.order) : null, el("div", { class: "text-scroll" }, chapter && !isOpening(page) ? chapterHead(chapter) : null, heading(page, context.title, context.words ?? page.Input), chapter && isOpening(page) ? chapterHead(chapter) : null, diceRow, svg(fleuron, "rule"), 
     // A chapter's first page: a vine down the margin beside its illuminated initial (book.css).
     chapter ? svg(vine, "vine") : null, narration, context.gained?.length ? el("section", { class: "level-gained", "aria-label": "Levels gained" }, ...context.gained.map((text) => el("p", { text }))) : null, context.lasts?.length ? el("section", { class: "level-gained", "aria-label": "Spells that last a minute" }, ...context.lasts.map((text) => el("p", { text }))) : null, ...ledgers(context.deals ?? []), context.ended ? el("p", { class: "tale-end-line", text: "Here the tale ends." }) : null), 
     // Under the text, not in it, so that it is in reach however long the page.
@@ -174,6 +175,9 @@ const stageWords = {
     illustrating: "The illustrator draws the plate…",
     // A turn sent while the last page's picture is still drawn: the server waits for it.
     waiting: "The illustrator finishes the last plate…",
+    // The same, once that picture is done: what the server still does for the last page.
+    covering: "The illustrator draws the book's cover…",
+    noting: "The storyteller notes down the last page…",
 };
 /** The words for a turn's stage. */
 export const stageText = (name) => stageWords[name] ?? name;

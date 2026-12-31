@@ -25,6 +25,8 @@ export interface PageContext {
   ended?: boolean;
   /** What was bought and sold on this page (#328); and who the party can trade with now, on the latest page. */
   deals?: DealView[];
+  /** What the player wrote, a command in words; unset while the page is written. */
+  words?: string;
   gained?: string[]; // a line for each hero who gained a level on the page (#595)
   lasts?: string[]; // a line for each spell cast on the page that lasts only a minute
   traders?: PersonView[];
@@ -90,10 +92,11 @@ const outcomeWords: Record<string, string> = {
 /** The mark in the seal of a turn with no die: never a number, so never a "0". */
 const noDieMarks: Record<string, string> = { refused: "✕", skipped: "–", closed: "→" };
 
-/** A badge with no die: a refused action, or a round's lost (skipped) or spent (closed) turn. */
+/** A badge with no die: a refused action, a spell that never misses, or a round's lost (skipped) or spent (closed) turn. */
 function markBadge(roll: RollView, side: string): HTMLElement {
   const refused = roll.Outcome === "refused";
-  const verdict = outcomeWords[roll.Outcome] ?? roll.Outcome;
+  const damage = roll.Damage !== undefined ? `, ${roll.Damage} damage` : "";
+  const verdict = (outcomeWords[roll.Outcome] ?? roll.Outcome) + damage;
   const title = refused
     ? `${roll.Who} cannot: ${roll.Reason ?? ""}`
     : `${roll.Who} ${roll.What}${roll.Reason ? ` (${roll.Reason})` : ""}. ${verdict}.`;
@@ -212,10 +215,10 @@ function orderOfBattle(round: number, order: CombatantView[]): HTMLElement {
   );
 }
 
-function heading(page: Page, title: string): HTMLElement {
+function heading(page: Page, title: string, words: string): HTMLElement {
   return isOpening(page)
     ? el("h2", { class: "action opening" }, el("span", { class: "chapter", text: "Here begins" }), el("span", { text: title }))
-    : el("h2", { class: "action", text: page.Input });
+    : el("h2", { class: "action", text: words });
 }
 
 /** A chapter's number and title, over its first page (#39). */
@@ -306,7 +309,7 @@ export function rightPage(page: Page, context: PageContext): HTMLElement {
       "div",
       { class: "text-scroll" },
       chapter && !isOpening(page) ? chapterHead(chapter) : null,
-      heading(page, context.title),
+      heading(page, context.title, context.words ?? page.Input),
       chapter && isOpening(page) ? chapterHead(chapter) : null,
       diceRow,
       svg(fleuron, "rule"),
@@ -344,6 +347,9 @@ const stageWords: Record<string, string> = {
   illustrating: "The illustrator draws the plate…",
   // A turn sent while the last page's picture is still drawn: the server waits for it.
   waiting: "The illustrator finishes the last plate…",
+  // The same, once that picture is done: what the server still does for the last page.
+  covering: "The illustrator draws the book's cover…",
+  noting: "The storyteller notes down the last page…",
 };
 
 /** The words for a turn's stage. */

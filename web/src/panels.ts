@@ -425,7 +425,7 @@ function galleryPlate(page: Page, view: StoryView, actions: PanelActions): HTMLE
       "span",
       { class: "gallery-caption" },
       el("span", { class: "gallery-number", text: opening ? "Frontispiece" : `Plate ${roman(page.Number)} · page ${page.Number}` }),
-      el("span", { class: "gallery-action", text: opening ? view.Header.Title : page.Input }),
+      el("span", { class: "gallery-action", text: opening ? view.Header.Title : (view.Journal.find((entry) => entry.Number === page.Number)?.Input ?? page.Input) }),
     ),
   );
   return el("li", { class: page.Image ? "gallery-plate drawn" : "gallery-plate", "data-number": page.Number }, open);
