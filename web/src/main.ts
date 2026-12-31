@@ -417,6 +417,7 @@ function showStory(view: StoryView, index: number): void {
   quill.setStory(view.Header.Id, view.Pages.length);
   byId("almanac").textContent = [view.Clock, view.Weather].filter(Boolean).join(" · ");
   book.show(spreadAt(index));
+  trade.faces();
 }
 
 /** What was last said to be missing from a story, because a file of it was damaged (#599). */
