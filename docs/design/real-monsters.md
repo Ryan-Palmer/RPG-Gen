@@ -176,8 +176,18 @@ In the third run m03 failed ("sends three Magic Missiles into the minotaur" beca
 
 **What stays of it: a harmful spell that the model put on its own caster, or on a companion whom the act does not name, found nobody.** `WhomBlow.missed` counts it, so the question of section 6 is asked for it, alone or beside another hero's blow. Not when the words cast it on the hero or on a friend.
 A spell whose words send it at a thing brings nobody. Beside a blow, the spell goes to the new foe only when its words name that foe or say "the creature", "the monster" and the like, and do not aim at a thing: the question was about the blow too.
-**Not measured:** the question's own marks (section 6) were made on blows, and no run has asked it for such a spell yet. Its wording and its 0.8 are the same.
+**Little measured:** the question's own marks (section 6) were made on blows. Its wording and its 0.8 are the same.
 
 **Fourth run, its mark set before it** (`late-foe-4`, the same eight seen lines, on the build without a second playing), read by hand as the third: right on **at least 6 of the 8**, and nobody is made on m08. m04 is told apart: is its foe made before the page and the spell cast at it? With 5 or fewer this way has failed too, and the rule on `9fe3e8b16` is the better one for these lines.
+
+**Found** (`20261231-173838-late-foe-4`): **the mark failed, 5 of 8.** The second playing stays out all the same (the coordinator, 31 December).
+- Right: m01, m05, m06, m07 and m08. On m08 the question was asked for the spell on its own caster, said "no enemy" in 0.13 seconds, and nobody was made.
+- m02: the question was asked and in doubt, as before. The spell was refused, the slot kept, and the bear came unhurt.
+- m03: three Magic Missiles became an unarmed blow, as before.
+- m04: the cultist was made before the page and Fire Bolt was aimed at them, with no refusal. Berit killed them first, so the spell was never rolled. By the words of the mark that is a miss.
+- So m08 is the one page that shows the new clause at work, and there it had to do nothing. A spell on its own caster that then hits a new foe is shown by tests alone.
+
+**Seen beside it: a known creature comes as a wolf (not mended).** In the runs of this section a ghoul, a river troll and a wet sheet that was a ghost got a wolf's stat block, though all three have blocks of their own. They are the only ones whose look was a sentence about the scenery: "Ghoul Under Altar" was given "Ivy had the altar now." (`WhomBlow.lookFrom` takes a page's sentence that shares any telling word with the name.) Those whose look was their bare name got their own block when there is one. A player meets this when their own words bring the monster and its name takes a word from the scenery.
+A minotaur is another matter: no block of ours is one, so it falls to the wolf that stands for all unknown creatures.
 
 **On saved pages, no model** (`spikes/whom-blow/late.fsx`, 10,440 pages since 27 December): the question would be asked on 102, and on none of them only for a spell on the hero's own side. So it costs next to nothing there, and the saved pages say nothing of how often it helps: a spell on its own caster was seen in the runs above (l01, m04).
