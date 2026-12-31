@@ -374,7 +374,7 @@ let maxAnswer = 400
 let tableHistory = 6
 
 /// The asker's user turn, from players-safe parts only (as `suggestUser`): the players' sheet, the people with the
-/// party as the party saw them, the journal's summaries, the latest page's words, what was told at the table before
+/// party as the party saw them, the journal's summaries, the latest page's words, the jobs they were told of and have not taken, what was told at the table before
 /// (earlier questions and answers, and the facts and lore they set), what an answer may describe (id: name), then the
 /// player's question.
 let askUser
@@ -382,12 +382,14 @@ let askUser
     (people: string list)
     (journal: string list)
     (latestPage: string)
+    (jobs: string list)
     (told: string list)
     (describable: string list)
     (question: string)
     =
     playersKnow sheet people journal latestPage
-    @ [ yield! section "TOLD AT THE TABLE BEFORE:" told
+    @ [ yield! section "JOBS THE PARTY WAS TOLD OF AND HAS NOT TAKEN YET:" jobs
+        yield! section "TOLD AT THE TABLE BEFORE:" told
         yield! section "YOU MAY DESCRIBE (id: name):" describable
         ""
         $"THE PLAYER ASKS: {question.Trim()}"

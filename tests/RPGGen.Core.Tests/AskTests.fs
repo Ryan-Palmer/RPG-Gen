@@ -580,6 +580,34 @@ let asideTests =
               Expect.isEmpty again.Rejected "nothing refused"
           }
 
+          test "a sum that somebody pays the party is told and never stored; a price is" {
+              let stored question facts =
+                  let aside = Ask.settle world question "the answer" facts
+                  Expect.equal aside.Answer "the answer" "never refused for it"
+                  Expect.isEmpty aside.Rejected "nothing refused"
+                  aside.Events.Length
+
+              for question, fact in
+                  [ "Do we have the job, and what does it pay?", Ask.Fact("Tam's fee", "50 gold pieces")
+                    "what does the paint works job pay?", Ask.Fact("paint-works", "50 gold")
+                    "what will he do for us?", Ask.Fact("old-tam-reward", "a handful of silver coins")
+                    "is she honest?", Ask.Lore "The widow promised the party ten gold for the ring."
+                    "how much will the clerk pay us?", Ask.Fact("clerk", "12 gp") ] do
+                  Expect.equal
+                      (stored question [ fact; Ask.Fact("the-day", "a market day") ])
+                      1
+                      $"%A{fact}: only the other"
+
+              for question, fact in
+                  [ "what does a bed cost?", Ask.Fact("tavern-price", "A meal and a bed cost 2 gold.")
+                    "how much do we pay for a rope?", Ask.Fact("rope", "1 gold")
+                    "what is the bow worth?", Ask.Fact("yew-longbow-value", "15 gold")
+                    "can he heal us?", Ask.Fact("healer-fee", "Brother Anselm charges 5 gold for a wound.")
+                    "what is the reward?", Ask.Fact("reward", "a silver ring")
+                    "how far is it?", Ask.Fact("tower-distance", "half a day") ] do
+                  Expect.equal (stored question [ fact ]) 1 $"%A{fact}: stored"
+          }
+
           test "a description that is only its target's name is dropped, not refused (#124)" {
               let mira = CharacterId "mira"
               let name = world.Characters[mira].Name
