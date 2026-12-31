@@ -224,7 +224,6 @@ let due (world: World) : (NightEvent * int option) option =
     let busy =
         world.Combat.IsSome
         || World.isAbroad world
-        || (World.servedSide world).IsSome
         || world.Party
            |> List.exists (fun id -> world.Characters.TryFind id |> Option.exists (fun hero -> hero.Life = Down))
         || world.Notebook.Danger |> Option.exists (_.Stage.IsOver >> not)

@@ -831,40 +831,8 @@ let tests =
               "a side quest and its hook stay behind; its quest goes on as an ordinary one, and its promised reward can be paid" {
               let job = QuestId "the-nephew"
 
-              let sideBeat key turn reached : Beat =
-                  { Key = BeatKey key
-                    Act = 0
-                    What = "it happens"
-                    Lead = "the way there"
-                    Turn = turn
-                    Needs = []
-                    Routes = []
-                    Opened = None
-                    Pushed = None
-                    Reached = reached
-                    Lost = None
-                    Waits = None }
-
-              let side: SideQuest =
-                  { Key = SideKey "s1"
-                    Hook = HookKey "h1"
-                    Quest = job
-                    Shape = Rescue
-                    Stakes =
-                      { Who = CastKey "s1k1"
-                        Loses = "his nephew" }
-                    HandIn = Some(ContactPerson tam)
-                    Cast = []
-                    Beats =
-                      [ sideBeat "s1b1" false (Some 1)
-                        sideBeat "s1b2" false (Some 1)
-                        sideBeat "s1b3" true (Some 1)
-                        sideBeat "s1b4" false None ]
-                    Drafted = 1
-                    Stage = SideRunning }
-
               let hook: Hook =
-                  { Key = side.Hook
+                  { Key = HookKey "h1"
                     Title = "The nephew"
                     Goal = "Bring Pell home."
                     Holder = ContactPerson tam
@@ -892,9 +860,6 @@ let tests =
                   [ HubJudged(world.PartyLocation, true)
                     HooksSeeded(world.PartyLocation, 1, [ hook ])
                     HookTaken(hook.Key, job, 1)
-                    SideQuestDrafted side
-                    QuestServed(Some side.Key, 1)
-                    SideQuestReturning(side.Key, 1)
                     RegionOpened
                         { Name = "The Low Country"
                           Places = Set.ofList [ world.PartyLocation; LocationId "nowhere" ]
@@ -909,12 +874,11 @@ let tests =
                                 At = None
                                 Land = "The Low Country" } ] ]
 
-              // The way back is all that is left: the side quest waits when the book closes.
               let finished = Evolve.ofPages (closedBook taken "" plot)
-              Expect.equal (finished.Hooks.Length, finished.Sides.Length) (1, 1) "in the first book"
+              Expect.equal finished.Hooks.Length 1 "in the first book"
 
               let next = (sequelOf (closedBook taken "" plot)).World
-              Expect.equal (next.Hooks, next.Seeded, next.Sides) ([], Map.empty, []) "not carried"
+              Expect.equal (next.Hooks, next.Seeded) ([], Map.empty) "not carried"
 
               Expect.equal
                   next.Regions
@@ -926,7 +890,6 @@ let tests =
 
               Expect.equal (next.Residents |> List.map _.Name) [ "Rowan Pell" ] "and who was not met there (#516)"
               Expect.equal (next.Hubs.TryFind world.PartyLocation) (Some true) "a hub stays one"
-              Expect.isNone next.Serving "the new book starts with its own story"
               Expect.equal next.Quests[job].Status Active "the quest itself goes on"
 
               let owed = Promises.opened next |> List.exactlyOne

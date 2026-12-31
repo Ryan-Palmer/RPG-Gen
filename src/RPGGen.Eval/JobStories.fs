@@ -220,7 +220,7 @@ let count (key: string) (pages: Page list) (failed: string option) : StoryCount 
               Offered =
                 steps
                 |> List.tryPick (fun (page, before, _) ->
-                    if SideQuests.offered before page.Number |> List.exists (fun offer -> offer.Key = hook.Key) then
+                    if SideQuests.offered before |> List.exists (fun offer -> offer.Key = hook.Key) then
                         Some page.Number
                     else
                         None)

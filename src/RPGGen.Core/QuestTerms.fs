@@ -526,9 +526,6 @@ let private lostLies (world: World) (played: (PlannedAction * RollResult list) l
            | _ -> false)
     |> List.map fst
 
-/// A hero lied on this page and the roll was lost: nobody believes them.
-let isCaughtLying (world: World) (played: (PlannedAction * RollResult list) list) = not (lostLies world played).IsEmpty
-
 /// A lost lie about this thing, to the one who asked for it or to nobody named (a hero backs another's). A lie about something else, or to somebody else, says nothing
 /// about who has the thing.
 let isCaughtLyingAbout (world: World) (held: Held) (played: (PlannedAction * RollResult list) list) =

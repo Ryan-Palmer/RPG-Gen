@@ -159,7 +159,7 @@ let tests =
                       Taken = None }
 
               let both = pages |> play [ HooksSeeded(town.Value, 1, [ other ]) ]
-              Expect.equal (SideQuests.offered (world both) 2 |> List.map _.Key) [ other.Key ] "on offer at once"
+              Expect.equal (SideQuests.offered (world both) |> List.map _.Key) [ other.Key ] "on offer at once"
           }
 
           test "done at the place: the asker owes the table's sum once, and is paid as any promise" {

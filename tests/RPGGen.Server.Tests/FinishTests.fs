@@ -187,7 +187,7 @@ let nextEvents (world: World) : World list =
                 |> List.choose (fun key -> StoryArc.tryCast key arc)
                 |> List.forall (fun entry -> entry.Bound.IsNone || StoryArc.present there entry)
 
-            let pushed = places |> List.exists (fun place -> not (StoryArc.waits (stand place world)))
+            let pushed = places |> List.exists (fun place -> not (StoryArc.isSafe (stand place world)))
 
             [ for beat in coming do
                   match StoryArc.placeNeed arc.Cast beat with

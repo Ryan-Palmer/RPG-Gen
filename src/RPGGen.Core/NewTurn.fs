@@ -32,11 +32,10 @@ let after (world: World) : Event list =
         |> Option.toList
     | None -> []
 
-/// The end of the act in play when none of its events can still happen (#564): after a turn page, and not while a side quest
-/// is served, as with the act's own turning point. An act that is only a sketch gets its events first.
+/// The end of the act in play when none of its events can still happen (#564): after a turn page. An act that is only a sketch gets its events first.
 let ended (world: World) (page: int) : Event list =
     match turnLost world with
-    | Some(arc, act, _, []) when act.Detailed && world.Serving.IsNone -> StoryArc.ended arc page act.Number
+    | Some(arc, act, _, []) when act.Detailed -> StoryArc.ended arc page act.Number
     | _ -> []
 
 /// The turn pages the reviser has to give a campaign file's lost big event to somebody else, before code does it.

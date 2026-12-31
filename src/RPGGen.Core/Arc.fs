@@ -410,7 +410,7 @@ module StoryArc =
     /// The main arc's beat that the story leans toward (§7): the turning point when it is in reach, else the waiting
     /// node beat with the most found routes (the first of equals). One beat at a time. None outside an act, or with no
     /// arc.
-    let private mainAim (world: World) =
+    let aim (world: World) =
         world.Arc
         |> Option.bind (fun arc ->
             current arc
@@ -444,48 +444,14 @@ module StoryArc =
     /// The book still takes turns: an act is in play and it is not closed.
     let inPlay (world: World) = world.Arc |> Option.exists (fun arc -> arc.Closed.IsNone && (current arc).IsSome)
 
-    // ---------- The story a page serves (#272, docs/design/side-quests-in-play.md §3) ----------
-
-    /// One story in the book: the main arc (`Side` None) or a side quest. The rules for beats, clues and cast below read
-    /// one of these, so there is one set of rules.
-    type Thread =
-        {
-            Side: SideKey option
-            Cast: CastEntry list
-            /// The beat it leans toward now.
-            Aim: Beat option
-        }
-
-    let private threadOf (world: World) (key: SideKey option) : Thread option =
-        match key with
-        | None ->
-            world.Arc
-            |> Option.map (fun arc ->
-                { Side = None
-                  Cast = arc.Cast
-                  Aim = mainAim world })
-        | Some _ ->
-            world.Sides
-            |> List.tryFind (fun side -> Some side.Key = key)
-            |> Option.map (fun side ->
-                { Side = key
-                  Cast = side.Cast
-                  Aim = if inPlay world then World.sideAim side else None })
-
-    /// The story that the last turn page served: its lines are in the next page's note, and no other's.
-    let serving (world: World) = threadOf world world.Serving
-
-    /// The beat the story leans toward now: the served story's.
-    let aim (world: World) = serving world |> Option.bind _.Aim
-
     let private entriesOf (cast: CastEntry list) (keys: CastKey list) =
         keys
         |> List.distinct
         |> List.choose (fun key -> cast |> List.tryFind (fun entry -> entry.Key = key))
 
     /// What a beat asks for now: the places of its clues until it is opened, then the cast it needs.
-    let private asked (thread: Thread) (beat: Beat) =
-        entriesOf thread.Cast (if beat.Opened.IsSome then beat.Needs else beat.Routes |> List.choose _.Via)
+    let private asked (cast: CastEntry list) (beat: Beat) =
+        entriesOf cast (if beat.Opened.IsSome then beat.Needs else beat.Routes |> List.choose _.Via)
 
     /// The world entity a bound entry stands for.
     let entityOf (entry: CastEntry) = entry.Bound |> Option.map fst
@@ -519,57 +485,25 @@ module StoryArc =
         | Some(Item id) -> World.tryItem id world |> Option.exists (fun item -> item.Tags.Contains "destroyed")
         | _ -> false
 
-    /// The served story is here: someone or something its aim asks for now is in the world and with the party. A clue
-    /// that can turn up anywhere, or a beat brought to the party, does not make it so. A side quest whose aim has nothing
-    /// in the world yet is here with whoever offered the job, or it could never come back. With only its reward left, it
-    /// is here with whom or where the party returns to, or at the reward's place: what the party carries is always here.
-    let private isHere (world: World) (thread: Thread) =
-        let returning =
-            world.Sides |> List.tryFind (fun side -> Some side.Key = thread.Side && side.Stage.IsSideReturning)
-
-        let counts (entry: CastEntry) =
-            match returning with
-            | None -> true
-            | Some side ->
-                match entityOf entry, side.HandIn with
-                | Some(Location _), _ -> true
-                | Some(Character id), Some(ContactPerson handIn) -> id = handIn
-                | _ -> false
-
-        let bound (entry: CastEntry) = entry.Bound.IsSome && counts entry
-
-        match thread.Aim |> Option.map (asked thread >> List.filter bound) with
-        | None -> false
-        | Some [] -> thread.Side.IsSome && thread.Cast |> List.tryHead |> Option.exists (present world)
-        | Some bound -> bound |> List.exists (present world)
-
-    /// Nothing presses the party now: they stand in a safe place (§7), or the story is a side quest that is not here or
-    /// has only its reward left.
-    let waits (world: World) =
-        isSafe world
-        || (match World.servedSide world with
-            | Some side -> not side.Stage.IsSideRunning || serving world |> Option.forall (isHere world >> not)
-            | None -> false)
-
     /// The cast entries the story may bring in now (§6): the aim's route sites until its lead is earned, then the
     /// cast it needs. Unbound only.
     let due (world: World) : CastEntry list =
-        match serving world with
-        | Some({ Aim = Some beat } as thread) -> asked thread beat |> List.filter _.Bound.IsNone
+        match world.Arc, aim world with
+        | Some arc, Some beat -> asked arc.Cast beat |> List.filter _.Bound.IsNone
         | _ -> []
 
     /// The aim beat when its "next turn" line is due on the next page (§7): opened, every needed entry bound and with
     /// the party. The only line that makes a beat happen.
     let nextTurn (world: World) =
-        match world.Arc, serving world with
-        | Some arc, Some({ Aim = Some beat } as thread) when beat.Opened.IsSome && arc.Closed.IsNone ->
+        match world.Arc, aim world with
+        | Some arc, Some beat when beat.Opened.IsSome && arc.Closed.IsNone ->
             // Every bound need is with the party; an unbound one is offered on the same page (it is due), since some
             // can never be bound by name (a guild, a crowd: smoke run, 17 Dec).
             let ready =
                 beat.Pushed.IsSome
                 || beat.Needs
                    |> List.forall (fun key ->
-                       entriesOf thread.Cast [ key ]
+                       entriesOf arc.Cast [ key ]
                        |> List.exists (fun entry -> entry.Bound.IsNone || present world entry))
 
             if ready then Some beat else None
@@ -825,10 +759,12 @@ module StoryArc =
     let askedLook (world: World) (name: string) : string option =
         askedPeople world |> List.tryFind (fun person -> sameName person.Name name) |> Option.bind _.Look
 
-    /// The entry of the arc's cast, or a side quest's, that has this name, bound or not, of any kind: the writer sometimes casts
+    /// The entry of the arc's cast that has this name, bound or not, of any kind: the writer sometimes casts
     /// a band of creatures as a thing. Names compare as when one of the cast is made again (#356).
     let castNamed (world: World) (name: string) : CastEntry option =
-        (world.Arc |> Option.map _.Cast |> Option.defaultValue []) @ (world.Sides |> List.collect _.Cast)
+        world.Arc
+        |> Option.map _.Cast
+        |> Option.defaultValue []
         |> List.tryFind (fun entry -> Names.nameKey entry.Name = Names.nameKey name)
 
     /// The secret role of the person of this name (#489). None when they have none: the player asked for them, or it is one or
@@ -1214,7 +1150,7 @@ module StoryArc =
     let unsited (world: World) : CastEntry list =
         let openedAway =
             match world.Arc |> Option.map (fun arc -> arc, current arc) with
-            | Some(arc, Some act) when act.Number > 1 && act.Land.IsSome && world.Serving.IsNone ->
+            | Some(arc, Some act) when act.Number > 1 && act.Land.IsSome ->
                 beatsOf act.Number arc
                 |> List.filter (fun beat -> waiting beat && beat.Opened.IsSome)
                 |> List.collect _.Routes
@@ -1224,7 +1160,7 @@ module StoryArc =
             | _ -> []
 
         match aim world with
-        | _ when World.isAbroad world && world.Serving.IsNone -> []
+        | _ when World.isAbroad world -> []
         | Some beat when beat.Opened.IsNone -> due world @ openedAway |> List.distinctBy _.Key
         | _ -> openedAway
 
@@ -1292,19 +1228,9 @@ module StoryArc =
                 | Location place -> choices world entry place
                 | _ -> []))
 
-    /// The cast bound by page `page`'s events (`bindIn`): the arc's and every open side quest's, served or not.
+    /// The cast bound by page `page`'s events (`bindIn`).
     let bind (world: World) (page: int) (events: Event list) : Event list =
-        [ yield! world.Arc |> Option.map _.Cast |> Option.toList
-          for side in world.Sides do
-              if not side.Stage.IsSideEnded then
-                  yield side.Cast ]
-        |> List.mapFold
-            (fun world cast ->
-                let bound = bindIn page world events cast
-                bound, Evolve.fold world bound)
-            world
-        |> fst
-        |> List.concat
+        world.Arc |> Option.map (_.Cast >> bindIn page world events) |> Option.defaultValue []
 
     /// The places a question is asked about after a page (§7): the party's place and the places the page created, but not
     /// those with an answer already (`world.Judged` for the safe-place question, `world.Hubs` for the hub question).
@@ -1461,12 +1387,11 @@ module StoryArc =
             else
                 waitingSmaller
 
-    /// The beats that wait where the party stands, in the order they may come. None while a side story is served, or once
-    /// the book is closed.
+    /// The beats that wait where the party stands, in the order they may come. None once the book is closed.
     /// One that still lacks what the heroes must bring (`Beat.Waits`) is not among them.
     let atParty (world: World) : Beat list =
         match world.Arc with
-        | Some arc when arc.Closed.IsNone && world.Serving.IsNone && not (closing world) ->
+        | Some arc when arc.Closed.IsNone && not (closing world) ->
             let brought (beat: Beat) =
                 beat.Waits
                 |> Option.defaultValue []
@@ -1492,7 +1417,6 @@ module StoryArc =
         match world.Arc, maker, world.Locations.TryFind here with
         | Some arc, Some page, Some location when
             world.Combat.IsNone
-            && world.Serving.IsNone
             && not (World.isRoadside world here)
             && not (arc.Cast |> List.exists (fun entry -> entityOf entry = Some(Location here)))
             ->
@@ -1523,7 +1447,7 @@ module StoryArc =
     /// may the players be given this place's name?
     let wayToTell (mayName: CastEntry -> bool) (world: World) : (Beat * CastEntry) option =
         match world.Arc with
-        | Some arc when arc.Closed.IsNone && world.Serving.IsNone && (current arc).IsSome ->
+        | Some arc when arc.Closed.IsNone && (current arc).IsSome ->
             let beats = beatsOf (current arc).Value.Number arc
             let waits = beats |> List.filter waiting |> List.sortBy _.Turn
             let smaller = waits |> List.filter (fun beat -> not beat.Turn)
@@ -1536,7 +1460,7 @@ module StoryArc =
                 |> List.choose (placeNeed arc.Cast >> Option.map _.Key)
 
             (smaller |> List.filter _.Opened.IsSome)
-            @ Option.toList (mainAim world)
+            @ Option.toList (aim world)
             @ (if smaller.IsEmpty then waits else smaller)
             |> List.tryPick (fun beat ->
                 match placeNeed arc.Cast beat with
@@ -1592,8 +1516,7 @@ module StoryArc =
         @ BeatGiven(beat.Key, page) :: reached arc page beat
 
     /// A beat of the main arc that waits at a place: a page there is given it, and it happens no other way (#469).
-    let waitsAtPlace (world: World) (beat: Beat) =
-        world.Serving.IsNone && world.Arc |> Option.exists (fun arc -> (placeOf arc beat).IsSome)
+    let waitsAtPlace (world: World) (beat: Beat) = world.Arc |> Option.exists (fun arc -> (placeOf arc beat).IsSome)
 
     /// The people a beat needs whom a page has named and who live elsewhere: the event waits for them. The dead are not
     /// waited for (their beat is lost and revised), and nor is one whom no page has named: nobody knows where they are, nor one on
@@ -1727,33 +1650,23 @@ module StoryArc =
             | ArcRevised _ -> true
             | _ -> false)
 
-    /// The page moved this story on (`story`: a side quest, or None for the main arc): one of its clues found, a beat
-    /// opened or reached, an act begun, a cast entry bound, a side quest drafted. `world`: after the page.
-    let private progressed (world: World) (page: Page) (story: SideKey option) =
-        let owner (owns: SideQuest -> bool) = world.Sides |> List.tryFind owns |> Option.map _.Key
-
-        let ofBeat (key: BeatKey) = owner (fun side -> side.Beats |> List.exists (fun beat -> beat.Key = key))
-        let ofCast (key: CastKey) = owner (fun side -> side.Cast |> List.exists (fun entry -> entry.Key = key))
-
+    /// The page moved the story on: one of its clues found, a beat opened or reached, an act begun, a cast entry bound.
+    /// `world`: after the page.
+    let private progressed (world: World) (page: Page) =
         let moved =
             Evolve.pageEvents page
-            |> List.exists (fun event ->
-                match event with
-                | ActBegan _ -> story.IsNone
-                | SideQuestDrafted side -> story = Some side.Key
-                | BeatOpened(key, _)
-                | BeatPushed(key, _)
-                | BeatReached(key, _) -> ofBeat key = story
-                | CastBound(key, _, _) -> ofCast key = story
+            |> List.exists (function
+                | ActBegan _
+                | BeatOpened _
+                | BeatPushed _
+                | BeatReached _
+                | CastBound _ -> true
                 | _ -> false)
 
-        let beats =
-            match story with
-            | None -> world.Arc |> Option.map _.Beats |> Option.defaultValue []
-            | Some key -> world.Sides |> List.filter (fun side -> side.Key = key) |> List.collect _.Beats
-
         let clueFound =
-            beats
+            world.Arc
+            |> Option.map _.Beats
+            |> Option.defaultValue []
             |> List.exists (fun beat ->
                 secretOf world.Notebook beat
                 |> Option.exists (fun secret ->
@@ -1761,70 +1674,19 @@ module StoryArc =
 
         moved || clueFound
 
-    /// The turn pages, each with the world after it and the story it served. A side quest that ended on its page served
-    /// it, though the main arc is served from then on.
-    let private turnPages (pages: Page list) : (Page * World * SideKey option) list =
-        pages
-        |> List.mapFold
-            (fun (before: World) page ->
-                let after = Evolve.fold before (Evolve.pageEvents page)
+    /// The turn pages outside safe places, each with the world after it.
+    let private pressing (pages: Page list) : (Page * World) list =
+        List.zip pages (Pacing.worldsOf pages)
+        |> List.filter (fun (page, world) -> page.Number > 0 && page.Round.IsNone && not (isSafe world))
 
-                let over =
-                    after.Sides |> List.exists (fun side -> Some side.Key = before.Serving && side.Stage.IsSideEnded)
-
-                (page, after, (if over then before.Serving else after.Serving)), after)
-            Evolve.empty
-        |> fst
-        |> List.filter (fun (page, _, _) -> page.Number > 0 && page.Round.IsNone)
-
-    let private pressing (pages: Page list) = turnPages pages |> List.filter (fun (_, world, _) -> not (isSafe world))
-
-    /// Turn pages outside safe places in a row, at the end of `pages`, on which the story now served did not move (§8,
-    /// drift). A page in a safe place neither adds to the run nor breaks it; one that served another story does not add,
-    /// but a beat of this one that happened on it breaks the run; a round page does not count. 0 with no arc.
+    /// Turn pages outside safe places in a row, at the end of `pages`, on which the story did not move (§8, drift). A page
+    /// in a safe place neither adds to the run nor breaks it; a round page does not count. 0 with no arc.
     let drift (pages: Page list) =
-        let story = (Evolve.ofPages pages).Serving
-
         pressing pages
         |> List.rev
-        |> List.filter (fun (_, world, _) -> world.Arc.IsSome)
-        |> List.takeWhile (fun (page, world, _) -> not (progressed world page story))
-        |> List.filter (fun (_, _, served) -> served = story)
+        |> List.filter (fun (_, world) -> world.Arc.IsSome)
+        |> List.takeWhile (fun (page, world) -> not (progressed world page))
         |> List.length
-
-    /// Whose page the last one was.
-    type Served =
-        | Serves of SideKey option
-        /// More than one story is here: a side quest, or None for the main arc.
-        | Unsure of SideKey option list
-
-    /// Which story the last of `pages` (a turn page) served, before that is on it (#272 §3, §4): the one that is here,
-    /// else the one before it. But a side quest served `driftAfter` turn pages in a row outside safe places, with nothing
-    /// of it here and no progress, is set aside: the main arc goes on, and the side quest comes back when it is here.
-    let serves (pages: Page list) : Served =
-        let world = Evolve.ofPages pages
-        let isHere (world: World) (story: SideKey option) = threadOf world story |> Option.exists (isHere world)
-
-        let stories =
-            [ for side in world.Sides do
-                  if not side.Stage.IsSideEnded then
-                      Some side.Key
-              None ]
-
-        match stories |> List.filter (isHere world), world.Serving with
-        | [ story ], _ -> Serves story
-        | _ :: _ as several, _ -> Unsure several
-        | [], None -> Serves None
-        | [], story ->
-            let away =
-                turnPages pages
-                |> List.rev
-                |> List.takeWhile (fun (page, world, served) ->
-                    served = story && not (isHere world story) && not (progressed world page story))
-                |> List.filter (fun (_, world, _) -> not (isSafe world))
-                |> List.length
-
-            Serves(if away >= driftAfter then None else story)
 
     /// Turn pages outside safe places an opened beat waits for its cast before it comes to the party (smoke runs, 17 Dec:
     /// opened beats waited at a place the party never went, and the drift push at twice `driftAfter` never came
@@ -1832,20 +1694,17 @@ module StoryArc =
     let openWait = 4
 
     /// The aim beat, opened and not yet pushed, that has waited `openWait` turn pages outside safe places since it
-    /// opened without its line being due: it now comes to the party. Never while `waits`.
+    /// opened without its line being due: it now comes to the party. Never while the party is safe.
     let comesHome (pages: Page list) : Beat option =
         let now = Evolve.ofPages pages
 
         match List.tryLast pages with
-        | Some last when last.Number > 0 && last.Round.IsNone && not (waits now) ->
+        | Some last when last.Number > 0 && last.Round.IsNone && not (isSafe now) ->
             match aim now with
             | Some beat when beat.Pushed.IsNone && (nextTurn now).IsNone ->
                 match beat.Opened with
                 | Some opened ->
-                    let waited =
-                        pressing pages
-                        |> List.filter (fun (page, _, served) -> page.Number > opened && served = now.Serving)
-                        |> List.length
+                    let waited = pressing pages |> List.filter (fun (page, _) -> page.Number > opened) |> List.length
 
                     if waited >= openWait then Some beat else None
                 | None -> None
@@ -1951,10 +1810,9 @@ module StoryArc =
             let isAbroad = World.isAbroad world
 
             let withSecret =
-                match serving world with
-                | Some thread when isAbroad && thread.Side.IsNone -> notebook
-                | Some({ Aim = Some beat } as thread) when beat.Opened.IsNone ->
-                    let clues = beat.Routes |> List.choose (clueOf world thread.Cast)
+                match aim world with
+                | Some beat when not isAbroad && beat.Opened.IsNone ->
+                    let clues = beat.Routes |> List.choose (clueOf world arc.Cast)
 
                     let clues =
                         if pushed then

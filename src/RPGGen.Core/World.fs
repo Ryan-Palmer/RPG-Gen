@@ -600,14 +600,11 @@ type NightEvent =
         Told: GameTime option
     }
 
-// ---------- Side quests (#227, docs/design/side-quests-in-play.md) ----------
-// Hidden from the players, like the arc. Made of the main arc's own beats, routes and cast; code's rules for them read
-// whichever story the page serves (StoryArc.serving).
+// ---------- Side jobs (#227, #334, docs/design/jobs-in-play.md) ----------
+// Hidden from the players, like the arc.
 
-/// Keys are given by code ("h1", "s1"), never by the model, and never reused in a story.
+/// Keys are given by code ("h1"), never by the model, and never reused in a story.
 type HookKey = HookKey of string
-
-type SideKey = SideKey of string
 
 /// Whom or where a job comes from, and whom or where the party returns to for its reward.
 type Contact =
@@ -675,57 +672,6 @@ type Hook =
         Taken: (QuestId * int) option
         /// None: a job that a model wrote.
         Place: JobPlace option
-    }
-
-/// The drafter's choice, from an enum without the shapes used last.
-type SideShape =
-    | Rescue
-    | Hunt
-    | Mystery
-    | Heist
-    /// Hold a place or a person.
-    | Defence
-    | Escort
-    /// Settle a quarrel.
-    | Feud
-    /// Beat a rival to it.
-    | Race
-    | Fetch
-
-/// Whom the job matters to, and what they lose if it fails.
-type Stakes = { Who: CastKey; Loses: string }
-
-type SideEnd =
-    /// The reward beat happened.
-    | Rewarded
-    /// A page ended its quest.
-    | QuestOver
-    /// The reward can no longer happen: whom the party was to return to, or whom or what the reward needs, is gone.
-    | Broken
-
-type SideStage =
-    | SideRunning
-    /// The job was settled on this page, and only the reward is left.
-    | SideReturning of page: int
-    | SideEnded of page: int * how: SideEnd
-
-type SideQuest =
-    {
-        Key: SideKey
-        Hook: HookKey
-        Quest: QuestId
-        Shape: SideShape
-        Stakes: Stakes
-        /// Whom or where the party returns to for the reward.
-        HandIn: Contact option
-        /// Its own cast, the hook's holder first; the keys carry the side quest's ("s1k1").
-        Cast: CastEntry list
-        /// Obstacle, setback, climax (its `Turn`) and reward, in the order they open; keys "s1b1" to "s1b4". The hook,
-        /// the first beat of five, has happened: the job is taken.
-        Beats: Beat list
-        /// The page it was drafted after.
-        Drafted: int
-        Stage: SideStage
     }
 
 // ---------- Combat (Phase 5, docs/combat-rounds.md §4) ----------
@@ -1177,10 +1123,6 @@ type World =
         Hooks: Hook list
         /// The page after which hooks were last written for each place (#227), even when none was kept.
         Seeded: Map<LocationId, int>
-        /// Side quests (#227), oldest first, over or not.
-        Sides: SideQuest list
-        /// The side quest the last turn page served; None for the main arc.
-        Serving: SideKey option
         /// The events in the night written for each act, by its number (#338); an empty list is an answer too.
         Nights: Map<int, NightEvent list>
         /// The events that code has told the party the way to (#469): no other way is told to them.
@@ -1462,7 +1404,9 @@ module World =
     /// The things that the story's plan or a job speaks of. Another of the same name opens nothing.
     let plannedThings (world: World) : Item list =
         let ofCast =
-            (world.Arc |> Option.map _.Cast |> Option.defaultValue []) @ (world.Sides |> List.collect _.Cast)
+            world.Arc
+            |> Option.map _.Cast
+            |> Option.defaultValue []
             |> List.choose (fun entry ->
                 match entry.Bound with
                 | Some(EntityRef.Item id, _) -> Some id
@@ -1573,30 +1517,9 @@ module World =
                        |> Option.exists (fun person -> person.Location = world.PartyLocation && person.Life <> Dead))
                 || (isOpenJob world hook && List.contains place.At ways)))
 
-    /// The side quest the story serves now (#272), if it is not the main arc. While it does, the main arc waits
-    /// (docs/design/side-quests-in-play.md §3).
-    let servedSide (world: World) =
-        world.Serving
-        |> Option.bind (fun key ->
-            world.Sides |> List.tryFind (fun side -> side.Key = key && not side.Stage.IsSideEnded))
-
-    /// The one beat of a side quest that can happen next: the first that has not; once the job is settled, the reward.
-    /// None when it is over.
-    let sideAim (side: SideQuest) : Beat option =
-        match side.Stage with
-        | SideEnded _ -> None
-        | SideReturning _ -> List.tryLast side.Beats
-        | SideRunning -> side.Beats |> List.tryFind _.Reached.IsNone
-
-    /// Whose secret this truth is, by its beat's lead: the main arc's (Some None) or a side quest's; None: the plotter's
-    /// own, which belongs to no story.
-    let storyOf (world: World) (truth: string) : SideKey option option =
-        let leads (beats: Beat list) = beats |> List.exists (fun beat -> beat.Lead = truth)
-
-        match world.Sides |> List.tryFind (fun side -> leads side.Beats) with
-        | Some side -> Some(Some side.Key)
-        | None when world.Arc |> Option.exists (fun arc -> leads arc.Beats) -> Some None
-        | None -> None
+    /// Is this truth the lead of one of the arc's beats? If not, it is the plotter's own.
+    let isArcLead (world: World) (truth: string) =
+        world.Arc |> Option.exists (fun arc -> arc.Beats |> List.exists (fun beat -> beat.Lead = truth))
 
     /// The act that is on happens in another land than the party is in (#365): nothing of it is seen or heard here, days
     /// off, but news of the road.
@@ -1614,9 +1537,6 @@ module World =
 
         [ for beat in ofArc do
               if isClosed || beat.Reached.IsSome || beat.Lost.IsSome then
-                  beat.Lead
-          for beat in world.Sides |> List.collect _.Beats do
-              if beat.Reached.IsSome || beat.Lost.IsSome then
                   beat.Lead ]
         |> Set.ofList
 
@@ -1654,30 +1574,21 @@ module World =
                   secret.EarnedOn.IsNone
                   && not toFind.IsEmpty
                   && toFind |> List.forall (_.Site >> isThere)
-                  && (storyOf world secret.Truth).IsNone
+                  && not (isArcLead world secret.Truth)
               then
                   secret.Truth ]
 
-    /// The truths of notebook secrets that wait (#272 §3): those of every story the last page did not serve, and the main
-    /// one's while its act is in another land (#365), and those `leftBehind`. Also, for good, those that lead to an event that is over, or to one of
+    /// The truths of notebook secrets that wait (#272 §3): the main
+    /// story's while its act is in another land (#365), and those `leftBehind`. Also, for good, those that lead to an event that is over, or to one of
     /// an act that is: the party often walks in on an event before it has found the clues to it. A parked secret keeps its
     /// found clues, but offers none and takes none of the notebook's places.
     let parked (world: World) : Set<string> =
-        let served = servedSide world
-        let aim = served |> Option.bind sideAim |> Option.map _.Key
-
         let ofMain =
             match world.Arc with
-            | Some arc when served.IsSome || isAbroad world -> arc.Beats |> List.map _.Lead
+            | Some arc when isAbroad world -> arc.Beats |> List.map _.Lead
             | _ -> []
 
-        let ofSides =
-            world.Sides
-            |> List.collect _.Beats
-            |> List.filter (fun beat -> Some beat.Key <> aim)
-            |> List.map _.Lead
-
-        Set.ofList (ofMain @ ofSides @ leftBehind world) + overLeads world
+        Set.ofList (ofMain @ leftBehind world) + overLeads world
 
     /// The tag of a place made by a stop (#348): a spot beside a road, not a place on the map.
     let roadside = "roadside"

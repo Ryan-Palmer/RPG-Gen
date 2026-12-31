@@ -71,7 +71,7 @@ let tests =
               Expect.isTrue (JobDeal.isWanted ready 1) "a hub with none"
               let after = Evolve.fold ready (JobDeal.dealt ready 1 (Set.ofList lands))
               let inn = goTo "Inn" after
-              Expect.isTrue (SideQuests.toSeed inn 2) "the inn is a hub with nobody who offers"
+              Expect.isTrue (SideQuests.toSeed inn) "the inn is a hub with nobody who offers"
               Expect.isFalse (JobDeal.isWanted inn 2) "but of the same town"
 
               let far =
@@ -99,7 +99,7 @@ let tests =
                   { world with
                       Ways = measured here 7 :: (miles |> Option.map (measured world.PartyLocation) |> Option.toList) }
 
-              Expect.isTrue (SideQuests.toSeed (docks None) 2) "the docks are a hub"
+              Expect.isTrue (SideQuests.toSeed (docks None)) "the docks are a hub"
               Expect.isFalse (JobDeal.isWanted (docks None) 2) "not yet measured: a short walk from a job's place"
               Expect.isFalse (JobDeal.isWanted (docks (Some 2)) 2) "nor once measured"
               Expect.isTrue (JobDeal.isWanted (docks (Some 8)) 2) "eight miles on is another town"
@@ -128,7 +128,7 @@ let tests =
                                 Holder = ContactPlace(LocationId "nowhere")
                                 Place = Some place } ] }
 
-              Expect.isTrue (SideQuests.toSeed atJob 2) "a job's place may be a hub"
+              Expect.isTrue (SideQuests.toSeed atJob) "a job's place may be a hub"
               Expect.isFalse (JobDeal.isWanted atJob 2) "it gets no jobs of its own"
           }
 

@@ -42,8 +42,7 @@ let rec private settle (rng: Rng) (id: CharacterId) (world: World, rolls, events
 /// The weapons the foes would take: none that a quest, a promise, a clue or the story's cast needs, nor what a companion
 /// brought.
 let private weapons (world: World) =
-    let cast =
-        (world.Arc |> Option.map _.Cast |> Option.defaultValue []) @ (world.Sides |> List.collect _.Cast)
+    let cast = world.Arc |> Option.map _.Cast |> Option.defaultValue []
 
     let quests =
         world.Quests.Values

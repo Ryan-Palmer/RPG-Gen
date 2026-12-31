@@ -1,5 +1,9 @@
 # Side quests in play (plan, 22 Dec 2026; #272, follows #227)
 
+**Status (31 Dec): history. A side job is now a place and its trouble (`jobs-place.md`, `jobs-in-play.md`). The code for the
+drafted side quest (its own beats and cast, and which story a page serves) is gone: nothing had made one since 23 Dec
+(`fewer-rules.md`).**
+
 **Status (23 Dec): slices 1 to 3 are built (§8); D2 of slice 3 has failed three times, D1 failed on its last run, and the drafts stop. Slice 4 (#334): pay is built, which story a page belongs to is built (§4b). No job is in play before slice 4.** It follows Ryan's sketch of 17 Dec
 (`story-arc.md` §15). Ryan, 22 Dec, on the three departures in the first plan: "Keep my sketch". On pay: yes.
 

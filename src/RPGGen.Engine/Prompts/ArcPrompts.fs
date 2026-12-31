@@ -810,7 +810,7 @@ let sequelOpening =
 /// The jobs on offer here that the party knows of (#272). Whether the page took one is asked after it (`takenQuestion`).
 /// One that nobody has told yet is not among them: `JobOffer` says when it is told.
 let private jobLines (world: World) (page: int) =
-    match SideQuests.known world page with
+    match SideQuests.known world with
     | [] -> []
     | hooks ->
         [ yield
@@ -843,7 +843,7 @@ let noteLines (world: World) (page: int) =
     | None -> []
     | Some arc when arc.Closed.IsSome -> []
     // Nothing of an act in another land comes here (#365).
-    | Some _ when World.isAbroad world && world.Serving.IsNone -> jobLines world page
+    | Some _ when World.isAbroad world -> jobLines world page
     | Some _ ->
         [ yield!
               StoryArc.due world
@@ -895,7 +895,7 @@ let plotLines (world: World) (pages: Page list) =
     match world.Arc, StoryArc.tension world with
     | Some arc, Some tension ->
         let act = StoryArc.tryAct tension.Act arc
-        let cast = StoryArc.serving world |> Option.map _.Cast |> Option.defaultValue []
+        let cast = world.Arc |> Option.map _.Cast |> Option.defaultValue []
 
         let place = if tension.Safe then "a safe place" else "a place of danger"
 
@@ -905,7 +905,7 @@ let plotLines (world: World) (pages: Page list) =
           | Some act -> yield $"- Act {tension.Act} of {tension.Of}: {act.Question} The party is in {place}."
           | None -> ()
           match StoryArc.aim world with
-          | Some _ when World.isAbroad world && world.Serving.IsNone -> ()
+          | Some _ when World.isAbroad world -> ()
           | Some beat ->
               yield $"- The story leans toward: {beat.What}"
 

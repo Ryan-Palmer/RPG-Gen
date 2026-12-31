@@ -1438,7 +1438,7 @@ let resolveWith
                       Joining = joining.IsSome
                       InTheWay = standing.IsSome
                       SpokenTo = repliers |> List.map _.Id
-                      Offered = SideQuests.offered before pages.Length
+                      Offered = SideQuests.offered before
                       Asked = truth.IsSome || not won.IsEmpty }
 
                 let ask question = yesNoOdds engine "awaycheck" ArrivalPrompts.rule question ct

@@ -158,8 +158,7 @@ let private isSaid (told: string) (place: string) =
 /// away). One who waits in a yard or an alley has it named. Not in a fight, not on a page with a move to a known place, not
 /// one of the plan's cast, who may be at their lair, and not a named person whom the story knows.
 let facing (world: World) (told: string) (ops: Op list) : Op list =
-    let cast =
-        (world.Arc |> Option.map _.Cast |> Option.defaultValue []) @ (world.Sides |> List.collect _.Cast)
+    let cast = world.Arc |> Option.map _.Cast |> Option.defaultValue []
 
     let isKnown (spec: NewCharacter) =
         let key = Names.nameKey spec.Name

@@ -19,7 +19,7 @@ type Offer =
 
 /// The jobs on offer on page `page` that nobody has told the party of, oldest first, each from somebody who can speak now. `world`: before the page.
 let untold (world: World) (page: int) : Offer list =
-    SideQuests.offered world page
+    SideQuests.offered world
     |> List.choose (fun hook ->
         match hook.Holder, hook.Place with
         | ContactPerson who, Some place when not place.Told && Sheet.canAct world.Characters[who] ->
@@ -149,7 +149,7 @@ let heard (pages: Page list) : Heard list =
 /// The jobs told before whose asker is elsewhere in the log, when the words name them or tell the goal: the page may have had them shout it
 /// after a party that was leaving, and the party then says yes to them, or simply does the job (story of 31 Dec: agreed, done and paid, and never a quest).
 let answeredAway (world: World) (page: int) (input: string) : Hook list =
-    SideQuests.knownAway world page
+    SideQuests.knownAway world
     |> List.filter (fun hook ->
         SideQuests.tellsGoal hook.Goal input
         || (match hook.Holder with

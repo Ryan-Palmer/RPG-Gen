@@ -521,9 +521,6 @@ let private thrownIn (input: string) =
             @"\b(throw|throws|threw|hurl|hurls|toss|tosses|lob|lobs|fling|flings|smash|smashes|scatter|scatters|strew|strews|spread|spreads|pour|pours|splash|splashes)\b(?![^.;!?]*\b(and|then)\b)[^.;!?]*$"
         ))
 
-/// The thrown gear the player's text throws, scatters or pours, if any.
-let gearThrown (input: string) = thrownIn input |> Option.map fst
-
 /// The actor is the one throwing the gear: the last person here named before it is the actor, or nobody
 /// is named before it ("He throws a flask"). "Pip throws ... while Hilde forces the door" is Pip's throw, not Hilde's.
 let private throwsIt (world: World) (actor: Character) (before: string) =
@@ -572,7 +569,7 @@ let private weaponMatch (world: World) (actor: Character) (input: string) =
 /// The object check for one planned action, given the words copied for its actor. The model often leaves the
 /// words empty on attacks ("Bram fires his crossbow at the wolf"), so for an attack code
 /// looks for a weapon named in the player's text, cued as the attacker's at the place it is named. A check that throws
-/// SRD gear (gearThrown, #129) needs it held, as an attack with it does.
+/// SRD gear (`thrownIn`, #129) needs it held, as an attack with it does.
 let checkAction
     (shown: string)
     (world: World)

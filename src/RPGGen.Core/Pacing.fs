@@ -177,10 +177,6 @@ let substantive (event: Event) =
     | GoalRefused _
     | JobDoubted _
     | JobTold _
-    | SideQuestDrafted _
-    | QuestServed _
-    | SideQuestReturning _
-    | SideQuestEnded _
     | NightsWritten _
     | NightReady _
     | NightTold _

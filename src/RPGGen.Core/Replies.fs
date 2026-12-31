@@ -35,14 +35,11 @@ let private bare (says: string) =
     if words <> "" && System.Char.IsLetterOrDigit words[words.Length - 1] then words + "." else words
 
 /// The DM's own lines, which nobody says aloud: secrets not yet earned, agendas, who people are (a person's secret is often
-/// in their `Concept`), and the beats to come, roles and aims of the arc and the side quests. Not the speaker's own aim: the
+/// in their `Concept`), and the beats to come, roles and aims of the arc. Not the speaker's own aim: the
 /// Resolver is asked to let them say what they want.
 let private untold (world: World) (speaker: Character) =
-    let beats =
-        (world.Arc |> Option.map _.Beats |> Option.defaultValue []) @ (world.Sides |> List.collect _.Beats)
-
-    let cast =
-        (world.Arc |> Option.map _.Cast |> Option.defaultValue []) @ (world.Sides |> List.collect _.Cast)
+    let beats = world.Arc |> Option.map _.Beats |> Option.defaultValue []
+    let cast = world.Arc |> Option.map _.Cast |> Option.defaultValue []
 
     [ for secret in world.Notebook.Secrets do
           if not (Notebook.earned secret) then

@@ -281,16 +281,12 @@ let words (world: World) (event: Event) : string =
     | LookWritten _
     | LookRefused _
     | ArcEdited _ -> "the DM's arc changes"
-    // Side quests (#227) are the DM's too: a hook is no more than words until a page tells it.
+    // Side jobs (#227) are the DM's too: a hook is no more than words until a page tells it.
     | HooksSeeded _
     | HookTaken _
     | GoalRefused _
     | JobDoubted _
-    | JobTold _
-    | SideQuestDrafted _
-    | QuestServed _
-    | SideQuestReturning _
-    | SideQuestEnded _ -> "the DM's side quests change"
+    | JobTold _ -> "the DM's side quests change"
     | NightsWritten _
     | NightReady _ -> "the DM's plans for the nights change"
     | NightTold _ -> "an event in the night is told"

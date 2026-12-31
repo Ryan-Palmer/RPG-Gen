@@ -55,8 +55,6 @@ let empty: World =
       Scale = None
       Hooks = []
       Seeded = Map.empty
-      Serving = None
-      Sides = []
       Nights = Map.empty
       WaysFound = Set.empty
       Due = None
@@ -319,20 +317,7 @@ let applyEdit (edit: ArcEdit) (arc: Arc) : Arc =
     | MakeTurn key -> arc |> updateBeat key (fun beat -> { beat with Turn = true })
     | AddCast entry -> { arc with Cast = arc.Cast @ [ entry ] }
 
-// ---------- Side quests (#227): copied in with no checks (SideQuests.fs checks before an event is made) ----------
-
-let private updateSide key update (world: World) =
-    { world with
-        Sides = world.Sides |> List.map (fun side -> if side.Key = key then update side else side) }
-
-/// A beat of the main arc or of a side quest: their keys never meet ("a1", "s1b1").
-let private moveBeat key update (world: World) =
-    { updateArc (updateBeat key update) world with
-        Sides =
-            world.Sides
-            |> List.map (fun side ->
-                { side with
-                    Beats = side.Beats |> List.map (fun beat -> if beat.Key = key then update beat else beat) }) }
+let private moveBeat key update (world: World) = updateArc (updateBeat key update) world
 
 /// The promise closed, paid or lapsed.
 let private closed (id: PromiseId) (world: World) =
@@ -979,12 +964,7 @@ let evolve (world: World) (event: Event) : World =
             { entry with
                 Bound = Some(entity, page) }
 
-        { updateArc (updateCast key bound) world with
-            Sides =
-                world.Sides
-                |> List.map (fun side ->
-                    { side with
-                        Cast = side.Cast |> List.map (fun entry -> if entry.Key = key then bound entry else entry) }) }
+        updateArc (updateCast key bound) world
     | ArcEdited(edit, _) -> world |> updateArc (applyEdit edit)
     | BriefGiven brief ->
         { world with
@@ -1010,10 +990,6 @@ let evolve (world: World) (event: Event) : World =
             Hooks =
                 world.Hooks
                 |> List.map (fun hook -> if hook.Key = key then { hook with Taken = Some(quest, page) } else hook) }
-    | SideQuestDrafted side ->
-        { world with
-            Sides = world.Sides @ [ side ] }
-    | QuestServed(side, _) -> { world with Serving = side }
     // The road to another land is not yet the way to the event there (#365).
     | WayFound(_, words, _) when words.Contains World.farRoad -> world
     | WayFound(key, _, _) ->
@@ -1024,15 +1000,6 @@ let evolve (world: World) (event: Event) : World =
         { world with
             Due = None
             Tellings = (key, page) :: world.Tellings }
-    | SideQuestReturning(key, page) -> world |> updateSide key (fun side -> { side with Stage = SideReturning page })
-    | SideQuestEnded(key, how, page) ->
-        world
-        |> updateSide key (fun side ->
-            { side with
-                Stage = SideEnded(page, how) })
-        |> fun ended ->
-            { ended with
-                Serving = ended.Serving |> Option.filter ((<>) key) }
     | NightsWritten(act, nights) ->
         { world with
             Nights = world.Nights.Add(act, nights) }

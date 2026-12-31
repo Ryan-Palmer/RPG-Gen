@@ -11,7 +11,7 @@ let count = 2
 /// it is not itself a job's place, nor a short walk from one that a town was dealt in this act (334-stories-trial: docks on
 /// the way out of a job's place, seven miles from their town, were taken for another).
 let isWanted (world: World) (page: int) =
-    SideQuests.toSeed world page
+    SideQuests.toSeed world
     && (let began = world.Arc |> Option.bind StoryArc.current |> Option.bind _.Began |> Option.defaultValue 0
         let town = Road.townOf world world.PartyLocation
 

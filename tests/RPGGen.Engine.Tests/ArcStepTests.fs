@@ -262,23 +262,6 @@ let private recorded (result: PlotStep.PlotStep) (pages: Page list) =
         )
     | [] -> pages
 
-let private sideBeat key reached : Beat =
-    { Key = BeatKey key
-      Act = 0
-      What = "w"
-      Lead = "l"
-      Turn = false
-      Needs = [ CastKey "s1k1" ]
-      Routes =
-        [ { Text = "t"
-            Via = Some(CastKey "s1k1") }
-          { Text = "u"; Via = None } ]
-      Opened = None
-      Pushed = None
-      Reached = reached
-      Lost = None
-      Waits = None }
-
 /// The calls made, without the notes of the checks and the place question (#469), which has its own tests.
 let private agents (fake: Fake) =
     fake.Asked
@@ -1399,79 +1382,7 @@ let tests =
               Expect.isFalse (pushes true) "one that waits at a place does not"
           }
 
-          test "no push of the main arc on a side quest's page, though the count before it calls for one (#227)" {
-              let arc = Evolve.fold world (drafted ())
-              let blank = openingPage ()
-
-              let at number events =
-                  { blank with
-                      Number = number
-                      Events = events }
-
-              let idle =
-                  { blank with
-                      Events = blank.Events @ [ PlaceJudged(world.PartyLocation, false) ] }
-                  :: [ for number in 1 .. 2 * StoryArc.driftAfter -> at number [] ]
-
-              let pushes pages =
-                  ArcStep.after pages arc.Notebook
-                  |> fst
-                  |> List.exists (fun event ->
-                      match event with
-                      | BeatPushed _ -> true
-                      | _ -> false)
-
-              Expect.isTrue (pushes idle) "sixteen idle pages push"
-
-              // Nothing of it is here: its cast is empty.
-              let side: SideQuest =
-                  { Key = SideKey "s1"
-                    Hook = HookKey "h1"
-                    Quest = QuestId "q"
-                    Shape = Fetch
-                    Stakes = { Who = CastKey "s1k1"; Loses = "x" }
-                    HandIn = None
-                    Cast = []
-                    Beats = [ sideBeat "s1b1" None ]
-                    Drafted = 17
-                    Stage = SideRunning }
-
-              let during = idle @ [ at 17 (SideQuests.drafted side 17); at 18 [] ]
-              Expect.isFalse (pushes during) "not while it is served"
-
-              // Page 16's push was held back: the count is past sixteen when the main story is served again.
-              let over = during @ [ at 19 [ QuestServed(None, 19) ]; at 20 [] ]
-              Expect.equal (StoryArc.drift over) (2 * StoryArc.driftAfter + 2) "eighteen"
-              Expect.isTrue (pushes over) "the push still comes"
-
-              let pushed =
-                  match ArcStep.after over arc.Notebook with
-                  | events, notebook ->
-                      List.updateAt
-                          (over.Length - 1)
-                          { List.last over with
-                              Arced = Some events
-                              Plotted = Some notebook }
-                          over
-
-              Expect.isFalse (pushes (pushed @ [ at 21 [] ])) "once"
-          }
-
-          test "the side-quest events survive the log (#227)" {
-              let key = SideKey "s1"
-
-              let side handIn stage : SideQuest =
-                  { Key = key
-                    Hook = HookKey "h1"
-                    Quest = QuestId "q"
-                    Shape = Hunt
-                    Stakes = { Who = CastKey "s1k1"; Loses = "x" }
-                    HandIn = handIn
-                    Cast = []
-                    Beats = [ sideBeat "s1b1" (Some 3); sideBeat "s1b2" None ]
-                    Drafted = 2
-                    Stage = stage }
-
+          test "the side jobs' events survive the log (#227)" {
               let hook holder : Hook =
                   { Key = HookKey "h1"
                     Title = "t"
@@ -1487,14 +1398,7 @@ let tests =
                   [ HubJudged(place, true)
                     HooksSeeded(place, 1, [])
                     HooksSeeded(place, 1, [ hook (ContactPlace place); hook (ContactPerson person) ])
-                    HookTaken(HookKey "h1", QuestId "q", 2)
-                    SideQuestDrafted(side None SideRunning)
-                    SideQuestDrafted(side (Some(ContactPerson person)) (SideReturning 4))
-                    SideQuestDrafted(side (Some(ContactPlace place)) (SideEnded(5, Broken)))
-                    QuestServed(Some key, 2)
-                    QuestServed(None, 3)
-                    SideQuestReturning(key, 4)
-                    SideQuestEnded(key, Rewarded, 5) ]
+                    HookTaken(HookKey "h1", QuestId "q", 2) ]
 
               Expect.equal (Json.deserialize<Event list>(Json.serialize events)) (Ok events) "read back"
           }

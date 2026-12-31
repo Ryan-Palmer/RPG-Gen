@@ -170,8 +170,7 @@ module Notebook =
             && secret.ToldOn.IsNone
             && not (over.Contains secret.Truth)
             // Learned over there, not days off (#365).
-            && not (World.isAbroad world && World.storyOf world secret.Truth = Some None)
-            && (world.Sides.IsEmpty || World.storyOf world secret.Truth |> Option.forall ((=) world.Serving))
+            && not (World.isAbroad world && World.isArcLead world secret.Truth)
             && not (isInLore secret.Truth))
         |> List.sortBy _.EarnedOn
         |> newest waitingShown

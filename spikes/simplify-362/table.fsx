@@ -261,7 +261,7 @@ let objects (world: World) (input: string) =
             @ (world.Items.Values |> Seq.truncate 8 |> Seq.map (fun item -> Some("the " + item.Name)) |> List.ofSeq)
 
         [ for line in lines do
-              $"%A{Objects.gearNamed line} %A{Objects.gearThrown line} {Objects.mayCue line}"
+              $"%A{Objects.gearNamed line} {Objects.mayCue line}"
 
               for actor in members do
                   for kind in

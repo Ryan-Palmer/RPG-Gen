@@ -374,7 +374,7 @@ let private dueTests =
               Expect.equal (tellings (sleep (later 16 quiet.World))) [ "n2" ] "then the new act's"
           }
 
-          test "not in a fight, on a side job, or while a hero is dying" {
+          test "not in a fight, or while a hero is dying" {
               let ready = having [ sign ]
 
               let fight =
@@ -386,25 +386,6 @@ let private dueTests =
                     Edges = None }
 
               Expect.isNone (Night.due { ready with Combat = Some fight }) "a fight"
-
-              let job =
-                  { Key = SideKey "s1"
-                    Hook = HookKey "h1"
-                    Quest = QuestId "a-job"
-                    Shape = Hunt
-                    Stakes = { Who = keyOf "Pell"; Loses = "a name" }
-                    HandIn = None
-                    Cast = []
-                    Beats = []
-                    Drafted = 1
-                    Stage = SideRunning }
-
-              Expect.isNone
-                  (Night.due
-                      { ready with
-                          Sides = [ job ]
-                          Serving = Some job.Key })
-                  "a side job"
 
               Expect.isNone (Night.due (Evolve.fold ready [ LifeChanged(mira, Down) ])) "a dying hero"
           }

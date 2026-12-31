@@ -275,19 +275,6 @@ let tests =
                               Closed = None
                               Truth = None }
 
-                    let side cast =
-                        SideQuestDrafted
-                            { Key = SideKey "s1"
-                              Hook = HookKey "h1"
-                              Quest = QuestId "q1"
-                              Shape = SideShape.Hunt
-                              Stakes = { Who = CastKey "k1"; Loses = "" }
-                              HandIn = None
-                              Cast = cast
-                              Beats = []
-                              Drafted = 1
-                              Stage = SideRunning }
-
                     // As the arc makes one: nobody has read of it.
                     let sealed' = CastMade.made 1UL (Evolve.ofPages pages) [ secret "Tar Shed" CastThing ]
 
@@ -296,7 +283,6 @@ let tests =
                     for events, name in
                         [ [ arc [ secret "Tar" CastPerson ] ], "one of the arc's"
                           [ arc [ secret "Tar Shed" CastThing ] ], "a thing of the arc's"
-                          [ side [ secret "Tar" CastPerson ] ], "one of a side quest's"
                           sealed', "a thing in the world" ] do
                         Expect.isFalse (shows (sited events)) $"a name that tells of {name} stays hidden"
 

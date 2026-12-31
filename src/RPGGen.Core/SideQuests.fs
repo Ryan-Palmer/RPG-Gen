@@ -1,56 +1,10 @@
 namespace RPGGen.Core
 
-/// The side-quest writer's drafts (#227, docs/design/side-quests-in-play.md): words by the model; code gives every key and
-/// checks every link (SideQuests.ofQuest).
-[<RequireQualifiedAccess>]
-module SideDraft =
-    type Beat =
-        {
-            What: string
-            Lead: string
-            /// Cast names.
-            Needs: string list
-            /// Three ways into it, each a clue at a cast name or anywhere, as for the arc's beats.
-            Routes: ArcDraft.Route list
-        }
-
-    /// It needs no clues: the party knows whom to return to, or stands where the job was settled.
-    type Reward = { What: string; Needs: string list }
-
-    /// Field order is the reasoning order: what kind of job, who is in it, whom it matters to, then what happens.
-    type Quest =
-        {
-            Shape: SideShape
-            /// New people, creatures, places and things; the hook's holder is in the cast already.
-            Cast: ArcDraft.Cast list
-            /// The name of a cast person or creature.
-            Who: string
-            Loses: string
-            Obstacle: Beat
-            Setback: Beat
-            Climax: Beat
-            /// The cast name of someone or somewhere the party has seen, or "nobody".
-            HandIn: string
-            Reward: Reward
-        }
-
-/// Side quests in motion (#227, #272, docs/design/side-quests-in-play.md). Pure and with no dice: code decides what is on offer,
-/// what is due and how a side quest ends; the model writes words and answers narrow questions.
+/// Side jobs (#227, #334, docs/design/jobs-in-play.md). Pure and with no dice: code decides what is on offer, and the model
+/// writes words and answers narrow questions.
 module SideQuests =
     /// Hooks one seeding may leave in a hub, and so in one page's note.
     let maxOffered = 3
-
-    /// Pages on which the draft of a job taken is asked for; then it stays an ordinary quest.
-    let draftTries = 3
-
-    /// The last shapes the next side quest may not have.
-    let shapesKept = 3
-
-    let private allShapes = [ Rescue; Hunt; Mystery; Heist; Defence; Escort; Feud; Race; Fetch ]
-
-    // ---------- Reading ----------
-
-    let private openSides (world: World) = world.Sides |> List.filter (fun side -> not side.Stage.IsSideEnded)
 
     /// Someone who could offer a job: a living non-player, not hidden and not Hostile.
     let private mayOffer (who: Character) =
@@ -88,23 +42,6 @@ module SideQuests =
         | 0 -> "There is no pay in it."
         | gold -> $"The pay is {gold} gold for the whole party, when it is done."
 
-    /// The job taken last whose side quest is still to be drafted, after page `page`. A job with a place of its own (#334)
-    /// has none, so it hides no other. None once the draft has
-    /// been asked for after `draftTries` pages, or once its quest is over.
-    let undrafted (world: World) (page: int) : Hook option =
-        if not (StoryArc.inPlay world) then
-            None
-        else
-            world.Hooks
-            |> List.tryFindBack (fun hook ->
-                match hook.Taken with
-                | Some(_, taken) ->
-                    hook.Place.IsNone
-                    && page - taken < draftTries
-                    && World.isOpenJob world hook
-                    && not (world.Sides |> List.exists (fun side -> side.Hook = hook.Key))
-                | None -> false)
-
     /// The one who has this job travels with the party: they joined it before it said yes.
     let private isCompanions (world: World) (hook: Hook) =
         match hook.Holder with
@@ -113,17 +50,13 @@ module SideQuests =
             && World.tryCharacter who world |> Option.exists (fun who -> who.Life = Alive)
         | ContactPlace _ -> false
 
-    /// No job is offered or taken while one is open or being drafted (slice 5 of #272 lifts this), in a fight, or when the book is closing.
-    let private isQuiet (world: World) (page: int) =
-        StoryArc.inPlay world
-        && world.Combat.IsNone
-        && (openSides world).IsEmpty
-        && (undrafted world (page - 1)).IsNone
+    /// No job is offered or taken in a fight, or when the book is closing.
+    let private isQuiet (world: World) = StoryArc.inPlay world && world.Combat.IsNone
 
-    /// The hooks in the note of the next page (`world`: before it), and so the ones asked about after it: held by the
+    /// The hooks in the note of the next page, and so the ones asked about after it: held by the
     /// party's place, someone there or a companion.
-    let offered (world: World) (page: int) : Hook list =
-        if not (isQuiet world page) then
+    let offered (world: World) : Hook list =
+        if not (isQuiet world) then
             []
         else
             world.Hooks
@@ -134,12 +67,11 @@ module SideQuests =
             |> List.truncate maxOffered
 
     /// Those of them that the party has been told of. A job with no place of its own has nobody to tell it for certain.
-    let known (world: World) (page: int) : Hook list =
-        offered world page |> List.filter (fun hook -> hook.Place |> Option.forall _.Told)
+    let known (world: World) : Hook list = offered world |> List.filter (fun hook -> hook.Place |> Option.forall _.Told)
 
     /// Jobs that the party was told of by somebody who is not here now. Not one with a thing to carry: they cannot hand it over from there.
-    let knownAway (world: World) (page: int) : Hook list =
-        if not (isQuiet world page) then
+    let knownAway (world: World) : Hook list =
+        if not (isQuiet world) then
             []
         else
             let here = holders world
@@ -153,26 +85,17 @@ module SideQuests =
                     | ContactPerson who -> World.tryCharacter who world |> Option.exists mayOffer
                     | ContactPlace _ -> false))
 
-    /// Hooks are wanted here now: the party stands in a hub, no job is open or being drafted,
+    /// Hooks are wanted here now: the party stands in a hub,
     /// no open hook is on offer here, and none was asked for here in this act.
-    let toSeed (world: World) (page: int) =
+    let toSeed (world: World) =
         let began = world.Arc |> Option.bind StoryArc.current |> Option.bind _.Began |> Option.defaultValue 0
 
         StoryArc.inPlay world
         && world.Combat.IsNone
         && world.Hubs.TryFind world.PartyLocation = Some true
-        && (openSides world).IsEmpty
-        && (undrafted world page).IsNone
         // A companion's job comes along, and is not this place's own.
-        && offered world (page + 1) |> List.forall (isCompanions world)
+        && offered world |> List.forall (isCompanions world)
         && world.Seeded.TryFind world.PartyLocation |> Option.forall (fun seeded -> seeded < began)
-
-    /// The shapes the next side quest may have: not those of the last `shapesKept`.
-    let shapes (world: World) =
-        let used = world.Sides |> List.rev |> List.truncate shapesKept |> List.map _.Shape
-        allShapes |> List.filter (fun shape -> not (List.contains shape used))
-
-    // ---------- Drafts ----------
 
     /// "Zelirel's" is "zelirel" (334-stories-first started a second quest for a job that it had just told).
     let private ownWords (text: string) =
@@ -263,257 +186,3 @@ module SideQuests =
                   |> List.truncate 1
                   |> List.map (fun hero -> ItemTransferred(item.Id, HeldBy hero.Id))
           | _ -> () ]
-
-    let private holderEntry (world: World) (key: CastKey) (hook: Hook) (page: int) : CastEntry option =
-        let entry kind name role entity =
-            { Key = key
-              Kind = kind
-              Name = name
-              Role = role
-              Wants = None
-              Bound = Some(entity, page)
-              Safe = false
-              Hub = None
-              Pronouns = World.pronounsOf world entity }
-
-        match hook.Holder with
-        | ContactPerson id ->
-            World.tryCharacter id world
-            |> Option.map (fun who -> entry CastPerson who.Name "who offered the job" (Character id))
-        | ContactPlace id ->
-            World.tryLocation id world
-            |> Option.map (fun place -> entry CastPlace place.Name "where the job was offered" (Location id))
-
-    /// The person or place a cast entry stands for, if the party has seen them: together on some page, and not a
-    /// lurker they never noticed. Bound is not enough: a name can be in the world before any page brings it.
-    let private seen (world: World) (met: Set<EntityRef>) (entry: CastEntry) : Contact option =
-        match StoryArc.entityOf entry with
-        | Some(Character id) when met.Contains(Character id) ->
-            World.tryCharacter id world
-            |> Option.filter (fun who -> not (who.Tags.Contains "hidden"))
-            |> Option.map (fun _ -> ContactPerson id)
-        | Some(Location id) when met.Contains(Location id) -> Some(ContactPlace id)
-        | _ -> None
-
-    /// The main cast that waiting beats of unended acts need.
-    let private mainNeeds (world: World) : CastEntry list =
-        match world.Arc with
-        | None -> []
-        | Some arc ->
-            arc.Beats
-            |> List.filter (fun beat ->
-                StoryArc.waiting beat && StoryArc.tryAct beat.Act arc |> Option.exists _.Ended.IsNone)
-            |> List.collect _.Needs
-            |> List.distinct
-            |> List.choose (fun key -> StoryArc.tryCast key arc)
-
-    /// The side quest from its draft after the last of `pages`. Every problem is a line, for the retry. As in the
-    /// arc's drafts, a needed name that is not in the cast is dropped, and so is a cast entry nothing uses.
-    let ofQuest (pages: Page list) (hook: Hook) (draft: SideDraft.Quest) : Result<SideQuest, string list> =
-        let world = Evolve.ofPages pages
-        let page = pages |> List.tryLast |> Option.map _.Number |> Option.defaultValue 0
-        let key = $"s{world.Sides.Length + 1}"
-
-        match hook.Taken, holderEntry world (CastKey $"{key}k1") hook page with
-        | None, _ -> Error [ "nobody has taken this job" ]
-        | _, None -> Error [ "whoever held this job is gone" ]
-        | Some(quest, _), Some holder ->
-            let added, castProblems = StoryArc.castOf $"{key}k" world page [ holder ] draft.Cast
-            let cast = holder :: added
-
-            let named (name: string) = cast |> List.tryFind (fun entry -> StoryArc.sameName entry.Name name)
-
-            let handIn, handInProblems =
-                if StoryArc.sameName draft.HandIn StoryArc.nobody then
-                    None, []
-                else
-                    let met = StoryArc.met pages |> List.map fst |> Set.ofList
-
-                    match
-                        named draft.HandIn
-                        |> Option.bind (fun entry -> seen world met entry |> Option.map (fun who -> entry.Key, who))
-                    with
-                    | Some found -> Some found, []
-                    | None -> None, [ $"the hand-in '{draft.HandIn}' is not a person or place the party has seen" ]
-
-            let who, whoProblems =
-                match named draft.Who with
-                | Some entry when StoryArc.canAct entry.Kind -> entry.Key, []
-                | _ ->
-                    holder.Key, [ $"'{draft.Who}', whom the job matters to, is not a person or a creature in the cast" ]
-
-            let line (what: string) (text: string) = StoryArc.lineProblems what StoryArc.maxLine text
-
-            let beatOf (number: int) (what: string) (lead: string) (needs: string list) : Beat =
-                { Key = BeatKey $"{key}b{number}"
-                  Act = 0
-                  What = Notebook.tidy what
-                  Lead = Notebook.tidy lead
-                  Turn = false
-                  Needs = needs |> List.choose (StoryArc.keyOfName cast) |> List.distinct
-                  Routes = []
-                  Opened = None
-                  Pushed = None
-                  Reached = None
-                  Lost = None
-                  Waits = None }
-
-            let parts = [ "the obstacle", draft.Obstacle; "the setback", draft.Setback; "the climax", draft.Climax ]
-
-            let beatProblems =
-                parts
-                |> List.collect (fun (name, beat) ->
-                    line name beat.What @ StoryArc.beatLength name beat.What @ line $"{name}'s lead" beat.Lead)
-
-            let unrouted =
-                parts
-                |> List.mapi (fun index (_, beat) ->
-                    { beatOf (index + 1) beat.What beat.Lead beat.Needs with
-                        Turn = index = parts.Length - 1 })
-
-            let routes: ArcDraft.Routes =
-                { Beats =
-                    List.zip unrouted parts
-                    |> List.map (fun (beat, (_, drafted)) ->
-                        { Beat = StoryArc.beatKey beat.Key
-                          Routes = drafted.Routes }) }
-
-            let found, routeProblems =
-                match StoryArc.withRoutes cast unrouted routes with
-                | Ok beats -> beats, []
-                | Error problems -> unrouted, problems
-
-            let climax = List.last found
-            let handInKey = handIn |> Option.map fst |> Option.toList
-
-            // The reward waits for the hand-in, whatever the draft says; with none, it is where the climax was.
-            let reward =
-                let drafted = beatOf (parts.Length + 1) draft.Reward.What "" draft.Reward.Needs
-
-                let there =
-                    if handInKey.IsEmpty then
-                        cast
-                        |> List.filter (fun entry -> entry.Kind = CastPlace && List.contains entry.Key climax.Needs)
-                        |> List.map _.Key
-                    else
-                        handInKey
-
-                { drafted with
-                    Needs = List.distinct (drafted.Needs @ there) }
-
-            let rewardProblems =
-                line "the reward" draft.Reward.What @ StoryArc.beatLength "the reward" draft.Reward.What
-
-            let beats = found @ [ reward ]
-
-            let used =
-                beats
-                |> List.collect (fun beat -> beat.Needs @ List.choose _.Via beat.Routes)
-                |> List.append [ holder.Key; who ]
-                |> Set.ofList
-
-            let kept = cast |> List.filter (fun entry -> used.Contains entry.Key)
-
-            let goneProblems =
-                kept
-                |> List.filter (StoryArc.gone world)
-                |> List.map (fun entry -> $"{entry.Name} is dead or destroyed")
-
-            // A hunt ends with its quarry dead: never someone the main story still needs. The quarry is whoever the
-            // climax needs, but not who asked for it or who pays.
-            let huntProblems =
-                if draft.Shape = Hunt then
-                    let needs = mainNeeds world
-
-                    let same (entry: CastEntry) (other: CastEntry) =
-                        StoryArc.sameName entry.Name other.Name
-                        || (entry.Bound.IsSome && StoryArc.entityOf entry = StoryArc.entityOf other)
-
-                    kept
-                    |> List.filter (fun entry ->
-                        StoryArc.canAct entry.Kind
-                        && List.contains entry.Key climax.Needs
-                        && not (List.contains entry.Key (holder.Key :: handInKey))
-                        && needs |> List.exists (same entry))
-                    |> List.map (fun entry -> $"the main story needs {entry.Name}: hunt someone or something else")
-                else
-                    []
-
-            match
-                castProblems
-                @ handInProblems
-                @ whoProblems
-                @ StoryArc.lineProblems "what they lose" StoryArc.maxLine draft.Loses
-                @ beatProblems
-                @ routeProblems
-                @ rewardProblems
-                @ goneProblems
-                @ huntProblems
-            with
-            | [] ->
-                Ok
-                    { Key = SideKey key
-                      Hook = hook.Key
-                      Quest = quest
-                      Shape = draft.Shape
-                      Stakes =
-                        { Who = who
-                          Loses = Notebook.tidy draft.Loses }
-                      HandIn = handIn |> Option.map snd
-                      Cast = kept
-                      Beats = beats
-                      Drafted = page
-                      Stage = SideRunning }
-            | problems -> Error problems
-
-    // ---------- In play ----------
-
-    /// A new side quest, which the story serves from this page on.
-    let drafted (side: SideQuest) (page: int) : Event list = [ SideQuestDrafted side; QuestServed(Some side.Key, page) ]
-
-    /// The job is done: only the reward is left, and it needs no clue.
-    let private settled (side: SideQuest) (page: int) : Event list =
-        [ BeatOpened((List.last side.Beats).Key, page); SideQuestReturning(side.Key, page) ]
-
-    /// A side quest's beat happened on `page`: the climax settles the job, the reward ends it.
-    let reached (side: SideQuest) (page: int) (beat: Beat) : Event list =
-        BeatReached(beat.Key, page)
-        :: (if beat.Turn then settled side page
-            elif beat.Key = (List.last side.Beats).Key then [ SideQuestEnded(side.Key, Rewarded, page) ]
-            else [])
-
-    /// What code does about the side quests after page `page`, a turn page or not. `world`: after it, with its binds and
-    /// its reached beat. A reward that can no longer happen; a quest that is over (read from the world, so a step that
-    /// was lost is made up on the next page); an obstacle or setback whose guardian fell (it is behind the party: a
-    /// fight's page is asked no beat question). A climax whose cast is gone waits: only the Resolver knows whether a dead
-    /// beast is the job done or a dead captive the job failed.
-    let after (world: World) (page: int) : Event list =
-        let gone (side: SideQuest) (beat: Beat) =
-            side.Cast
-            |> List.exists (fun entry -> List.contains entry.Key beat.Needs && StoryArc.gone world entry)
-
-        let unpayable (side: SideQuest) =
-            let handInDead =
-                match side.HandIn with
-                | Some(ContactPerson id) -> World.tryCharacter id world |> Option.exists (fun who -> who.Life = Dead)
-                | Some(ContactPlace _)
-                | None -> false
-
-            handInDead || (side.Stage.IsSideReturning && gone side (List.last side.Beats))
-
-        let passed (side: SideQuest) =
-            side.Beats
-            |> List.filter _.Reached.IsNone
-            |> List.takeWhile (fun beat -> not beat.Turn && gone side beat)
-            |> List.map (fun beat -> BeatReached(beat.Key, page))
-
-        openSides world
-        |> List.collect (fun side ->
-            match side.Stage, World.tryQuest side.Quest world |> Option.map _.Status with
-            | _ when unpayable side -> [ SideQuestEnded(side.Key, Broken, page) ]
-            | _, Some(Failed _) -> [ SideQuestEnded(side.Key, QuestOver, page) ]
-            | _, Some(Completed _) when side.HandIn.IsNone -> [ SideQuestEnded(side.Key, QuestOver, page) ]
-            // Done, as told or as the Resolver saw it: the reward still waits at the hand-in.
-            | SideRunning, Some(Completed _) -> settled side page
-            | SideRunning, _ -> passed side
-            | _ -> [])

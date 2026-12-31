@@ -26,9 +26,11 @@ let onlyCasters (world: World) =
 /// to one in 29% of fights (spikes/dangers-286/onefoe.fsx).
 let suits (world: World) (statBlock: string option) = not (onlyCasters world && statBlock = Some "skeleton")
 
-/// The story's own people (the arc's and the side quests' cast): never a danger, their part is written.
+/// The story's own people (the arc's cast): never a danger, their part is written.
 let isCast (world: World) (id: CharacterId) =
-    (world.Arc |> Option.map _.Cast |> Option.defaultValue []) @ (world.Sides |> List.collect _.Cast)
+    world.Arc
+    |> Option.map _.Cast
+    |> Option.defaultValue []
     |> List.exists (fun entry -> StoryArc.entityOf entry = Some(Character id))
 
 /// The Hostile foes at the party's place, with `joining` counted there too, are few and weak enough, and none is the

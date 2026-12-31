@@ -357,11 +357,10 @@ let conditionAdded (world: World) (character: Character) (condition: Condition) 
 
 // ---------- decide one op ----------
 
-/// The arc's own person whom `spec` makes again (#356): a named, living non-player bound to the cast of the arc or of a
-/// side quest, or one of a side job's people (#334: its asker, and who is at its place), by the same name.
+/// The arc's own person whom `spec` makes again (#356): a named, living non-player bound to the cast of the arc, or
+/// one of a side job's people (#334: its asker, and who is at its place), by the same name.
 let castNamesake (world: World) (spec: NewCharacter) : Character option =
-    let cast =
-        (world.Arc |> Option.map _.Cast |> Option.defaultValue []) @ (world.Sides |> List.collect _.Cast)
+    let cast = world.Arc |> Option.map _.Cast |> Option.defaultValue []
 
     let bound =
         cast
@@ -651,10 +650,11 @@ let private shutOff (world: World) (from: LocationId) (toward: LocationId) : str
 
         $"the way between {name way.One} and {name way.Other} is shut, so nobody gets to {name toward} on this page. {there} Make no other way there, and do not say what would open it")
 
-/// Does the arc or a side story have a place of this name that no page has made yet?
+/// Does the arc have a place of this name that no page has made yet?
 let private isPlannedPlace (world: World) (name: string) =
-    [ yield! world.Arc |> Option.map _.Cast |> Option.defaultValue []
-      yield! world.Sides |> List.collect _.Cast ]
+    world.Arc
+    |> Option.map _.Cast
+    |> Option.defaultValue []
     |> List.exists (fun entry -> entry.Kind = CastPlace && entry.Bound.IsNone && Slug.samePlace entry.Name name)
 
 /// The place a CreateLocation names that is already there (#368): the same name but for case and "the". Two inns may

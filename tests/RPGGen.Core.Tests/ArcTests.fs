@@ -1164,13 +1164,6 @@ let private editTests =
                        (StoryArc.feed gone false gone.Notebook).Secrets |> List.contains secret))
                   "the next act's notebook keeps it"
 
-              Expect.isEmpty
-                  (NewTurn.ended
-                      { world with
-                          Serving = Some(SideKey "s1") }
-                      6)
-                  "not while a side job is played"
-
               // Act 2 is a sketch: its events are written first.
               let second = Evolve.fold world (nextAct @ lost [ "b1" ])
               Expect.isEmpty (NewTurn.ended second 7) "a sketch"

@@ -45,8 +45,7 @@ type Situation =
       Party: Hero list
       Main: Main
       ``Story so far``: string
-      Job: Job
-      LastShapes: SideShape list }
+      Job: Job }
 
 type private File = { situations: Situation list }
 

@@ -64,7 +64,7 @@ let private arcMadeOn (page: Page) =
 
 let private arcMade (pages: Page list) = pages |> List.collect arcMadeOn
 
-/// The people whom a page's own answer made while the arc's cast, or a side quest's, had their name (#489). The DM's note
+/// The people whom a page's own answer made while the arc's cast had their name (#489). The DM's note
 /// offers a cast member with their secret role, and the answer mostly copies it as the new person's Concept. What binds the
 /// entry later, or that nothing does (a fight's page has no plot step; "The Gulls" were made as "Gulls"), changes nothing.
 /// Not somebody made before the cast named them: their Concept came first. Page 0 is `arcMadeOn`'s.
@@ -78,7 +78,6 @@ let private broughtIn (pages: Page list) (events: Event list) : EntityRef list =
         | ActDetailed(_, _, added) -> named added cast, people
         | ArcEdited(AddCast entry, _) -> named [ entry ] cast, people
         | ArcEdited(ReplaceCast(_, name, _, _), _) -> cast.Add(Names.nameKey name), people
-        | SideQuestDrafted side -> named side.Cast cast, people
         | CharacterCreated person when
             not isOpening && person.Kind = NonPlayer && cast.Contains(Names.nameKey person.Name)
             ->
@@ -1009,11 +1008,11 @@ let arcAsMet (pages: Page list) (world: World) (arc: Arc) : Arc =
 /// by the wider reading of a name (`mayTell`), but a line about "iron" stays though the Iron Sentinel is secret.
 let namesHidden (seen: Seen) (text: string) = hiddenNames seen |> List.exists (fun hidden -> mayTell hidden text)
 
-/// The people and things that the players have not met: whoever and whatever is in the world, then the casts' that are
+/// The people and things that the players have not met: whoever and whatever is in the world, then the cast's that are
 /// not made yet, by an id that nobody has.
 let private secretNames (seen: Seen) (world: World) =
     [ yield! hiddenNames seen |> List.filter (fun (entity, _) -> not entity.IsLocation)
-      for entry in (world.Arc |> Option.toList |> List.collect _.Cast) @ (world.Sides |> List.collect _.Cast) do
+      for entry in world.Arc |> Option.toList |> List.collect _.Cast do
           match entry.Bound, entry.Kind with
           | Some _, _
           | None, CastPlace -> ()
