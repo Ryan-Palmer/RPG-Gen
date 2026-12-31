@@ -389,7 +389,9 @@ let evolve (world: World) (event: Event) : World =
     | CompanionJoined character ->
         { world with
             Characters = world.Characters.Add(character.Id, character)
-            Party = world.Party @ [ character.Id ] }
+            Party = world.Party @ [ character.Id ]
+            // Whoever joins comes along, though told to wait before that.
+            Waiting = world.Waiting.Remove character.Id }
     | CompanionLeft(who, attitude, attacks) ->
         { world with
             Party = world.Party |> List.filter ((<>) who)

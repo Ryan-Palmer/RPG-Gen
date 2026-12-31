@@ -487,9 +487,42 @@ let unknownNamed (world: World) (input: string) : string option =
         |> Option.map _.Groups["place"].Value
         |> Option.filter (fun name -> not (wordsOf name).IsEmpty && (Set.intersect (wordsOf name) known).IsEmpty)
 
-/// Do the words press the map's button for this place (#288)? A far place takes only words that end at its name, as a journey of
-/// its own would lose the rest. Not in a fight, nor with a foe named: a press rolls for nothing.
-let saysGoingTo (pages: Page list) (world: World) (input: string) (place: LocationId) : bool =
+/// Do they say first that the party goes to a companion who waits at this place (#582): "we go back to Magnus"? His name has its
+/// capital letter and no "the", and a verb of going: "To Magnus!" is a toast. With `isLast`, his name is the end of the words.
+let private leadsToSomebody (world: World) (input: string) (isLast: bool) (place: LocationId) : bool =
+    let first = firstWords input
+
+    let isGoing (name: string) =
+        // "Magnus Hall" is a place.
+        let words =
+            world.Locations.Values
+            |> Seq.map (fun other -> StoryArc.bareName other.Name)
+            |> Seq.filter (has $@"\b{Regex.Escape name}\b")
+            |> Seq.fold
+                (fun (text: string) other ->
+                    Regex.Replace(text, Regex.Escape other, "elsewhere", RegexOptions.IgnoreCase))
+                first
+
+        goingWhere world input words $@"(?-i:{Regex.Escape name})\b(?!['’]){endOfName}"
+        |> Option.exists (fun found ->
+            not (has @"^\W*(?:(?:off|back|on|over|up|down|straight|out) )*to\b|\btakes?\b" found.Value))
+        && (not isLast || Regex.IsMatch(input, $@"\b{Regex.Escape name}[\s.!]*$"))
+
+    let namesOf (person: Character) =
+        let own = PlayersView.ownNames person.Name
+
+        person.Name
+        :: (person.Name.Split ' '
+            |> Array.filter (fun word -> own.Contains(word.ToLowerInvariant()))
+            |> Array.toList)
+
+    world.Characters.Values
+    |> Seq.filter (fun person -> World.isAway world person && person.Location = place && person.Life <> Dead)
+    |> Seq.collect namesOf
+    |> Seq.exists isGoing
+
+/// May words that lead to this place press the map's button? Not in a fight, nor with a foe named: a press rolls for nothing.
+let private mayPress (world: World) (input: string) (place: LocationId) : bool =
     let name = StoryArc.bareName (World.placeName world place)
 
     let isFoeNamed =
@@ -498,13 +531,15 @@ let saysGoingTo (pages: Page list) (world: World) (input: string) (place: Locati
         |> List.filter (fun part -> part.Length > 3 && not (has $@"\b{Regex.Escape part}\b" name))
         |> List.exists (fun part -> has $@"\b{Regex.Escape part}s?\b" input)
 
-    let isToTheEnd = Road.isNear pages world place || has $@"\b{Regex.Escape name}[\s.!]*$" input
+    world.Combat.IsNone && not (manner.IsMatch input) && not (holding.IsMatch input) && not isFoeNamed
 
-    world.Combat.IsNone
-    && not (manner.IsMatch input)
-    && not (holding.IsMatch input)
-    && not isFoeNamed
-    && isToTheEnd
+/// Do the words press the map's button for this place (#288)? A far place takes only words that end at its name, as a journey of
+/// its own would lose the rest.
+let saysGoingTo (pages: Page list) (world: World) (input: string) (place: LocationId) : bool =
+    let name = StoryArc.bareName (World.placeName world place)
+
+    mayPress world input place
+    && (Road.isNear pages world place || has $@"\b{Regex.Escape name}[\s.!]*$" input)
     && leadsTo world input place
 
 /// The words without what says nothing: "OK, we go to the mill right away".
@@ -602,7 +637,9 @@ let walkFor (pages: Page list) (world: World) (input: string) : LocationId optio
     else
         world.Locations.Values
         |> Seq.map _.Id
-        |> Seq.filter (fun place -> place <> world.PartyLocation && leadsTo world input place)
+        |> Seq.filter (fun place ->
+            place <> world.PartyLocation
+            && (leadsTo world input place || leadsToSomebody world input false place))
         |> Seq.tryFind (fun place ->
             (Road.isNear pages world place || isBack pages world place)
             && not (Road.asksForRoll pages world place)
@@ -640,19 +677,35 @@ let withoutWalksRolls (pages: Page list) (world: World) (input: string) (actions
 let walk (world: World) (input: string) (toward: LocationId) : Event list =
     TimeTold.marchTo world input toward @ Escorted.moves [] world toward
 
-/// The place that a way was told to and that the player's words set out for (#288): the press of the map's button.
+/// The place that a way was told to and that the player's words set out for (#288): the press of the map's button. So is a far
+/// place where a companion waits, by his name (#582); one near by is `walkFor`'s, which looks at what stands against it.
 let goingFor (pages: Page list) (world: World) (input: string) : LocationId option =
-    match world.Arc with
-    | Some arc ->
-        pages
-        |> List.collect _.Events
-        |> List.choose (function
-            | WayFound(key, _, _) -> StoryArc.tryBeat key arc |> Option.bind (StoryArc.placeOf arc)
-            | _ -> None)
-        |> List.distinct
-        |> List.filter (fun place -> place <> world.PartyLocation && world.Locations.ContainsKey place)
-        |> List.tryFind (saysGoingTo pages world input)
-    | None -> None
+    let told =
+        match world.Arc with
+        | Some arc ->
+            pages
+            |> List.collect _.Events
+            |> List.choose (function
+                | WayFound(key, _, _) -> StoryArc.tryBeat key arc |> Option.bind (StoryArc.placeOf arc)
+                | _ -> None)
+        | None -> []
+
+    let isElsewhere place = place <> world.PartyLocation && world.Locations.ContainsKey place
+
+    told
+    |> List.distinct
+    |> List.filter isElsewhere
+    |> List.tryFind (saysGoingTo pages world input)
+    |> Option.orElseWith (fun () ->
+        world.Characters.Values
+        |> Seq.filter (World.isAway world)
+        |> Seq.map _.Location
+        |> Seq.distinct
+        |> Seq.tryFind (fun place ->
+            isElsewhere place
+            && not (Road.isNear pages world place)
+            && mayPress world input place
+            && leadsToSomebody world input true place))
 
 /// An answer that takes the party over a road of days (#365).
 type Far =

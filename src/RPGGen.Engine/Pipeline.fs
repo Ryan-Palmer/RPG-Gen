@@ -901,6 +901,7 @@ let private beginStage
     (pages: Page list)
     (sent: PlayerTurn)
     (walkingTo: LocationId option)
+    (stays: Event list * Llm.CallRecord list)
     (asked: Sought.Sought option * Llm.CallRecord list)
     (span: Telemetry.Span)
     (emit: TurnEvent -> unit)
@@ -915,7 +916,7 @@ let private beginStage
         let returning = if before.Combat.IsSome then [] else Throws.returned before @ Xp.overdue before
 
         // Whom the words tell to wait here does not go along, whatever kind of page this is (#604).
-        let returning = returning @ Escorted.waiting pages before sent.Input
+        let returning = returning @ Escorted.waiting pages before sent.Input (fst stays)
         let before = Evolve.fold before returning
         // Whoever waits a few steps away comes when they are called (#582).
         let called = Road.calledBack pages before sent.Input
@@ -964,6 +965,10 @@ let private beginStage
                       Payment = NotPaid
                       IsYesToPrice = false }
             | None -> interpretStage engine header ready players pages view sent span emit ct
+
+        let heard =
+            { heard with
+                Extra = snd stays @ heard.Extra }
 
         let actions =
             match sent.Toward with
@@ -1532,6 +1537,8 @@ type private CodeWords =
         Sights: JobVisit.Told list
         /// What a job that is not done still wants.
         Undone: string list
+        /// Companions whom the words call into the fight from where they wait (#582).
+        NotComing: string list
         /// What the foes still standing want, on the page where it is chosen (#399).
         Wanting: string
     }
@@ -1576,6 +1583,7 @@ let private codeWords (turn: Turn) (ruled: Ruled) (diced: Diced) (resolverStep: 
         |> List.map (fun told ->
             let isHere = World.present after |> List.exists (fun person -> person.Name = told.Asker)
             JobStory.missing isHere told)
+      NotComing = Escorted.calledToFight before turn.Input
       Wanting =
         (if diced.Play.IsSome then ruled.Wants else [])
         |> List.filter (fun (foe, _) ->
@@ -1608,7 +1616,8 @@ let private withCodeWords (turn: Turn) (diced: Diced) (resolverStep: Resolved) (
           | _ -> ()
           yield! met turn diced ended (writing answered)
           yield! words.Sights |> List.map _.Says
-          yield! words.Undone ]
+          yield! words.Undone
+          yield! words.NotComing ]
 
     let withJob text =
         let text = String.concat " " (text :: atJob)
@@ -1730,7 +1739,7 @@ let private tellStage (turn: Turn) (diced: Diced) (resolverStep: Resolved) (ende
             @ met turn diced ended withReply
             @ JobVisit.leftOut withReply words.Sights
             @ ShutWays.leftOut withReply words.ShutWays
-            @ (words.Undone |> List.filter (withReply.Contains >> not))
+            @ (words.Undone @ words.NotComing |> List.filter (withReply.Contains >> not))
             @ Option.toList (untold ended withReply)
             |> List.map ((+) "\n\n")
             |> String.concat ""
@@ -1771,6 +1780,7 @@ let private writeTurn
     (pages: Page list)
     (sent: PlayerTurn)
     (walkingTo: LocationId option)
+    (stays: Event list * Llm.CallRecord list)
     (asked: Sought.Sought option * Llm.CallRecord list)
     (emit: TurnEvent -> unit)
     (ct: CancellationToken)
@@ -1782,7 +1792,7 @@ let private writeTurn
         span.Tag("rpggen.page", pages.Length)
         span.Tag("rpggen.input", sent.Input)
 
-        let! turn = beginStage engine header pages sent walkingTo asked span emit ct
+        let! turn = beginStage engine header pages sent walkingTo stays asked span emit ct
         let! ruled = ruleStage turn span ct
         let! talked = talkStage turn ruled.Play ct
         let! diced = diceStage turn ruled talked ct
@@ -1899,6 +1909,7 @@ let private journeyPage
     (input: string)
     (kept: Event list)
     (journey: Road.Journey)
+    (stays: Event list * Llm.CallRecord list)
     (emit: TurnEvent -> unit)
     (ct: CancellationToken)
     =
@@ -1918,7 +1929,7 @@ let private journeyPage
                         Events = last.Events @ kept } ]
             | _ -> pages
 
-        let page, note = JourneyStep.draft header pages input journey
+        let page, note = JourneyStep.draftWith (fst stays) header pages input journey
         let before = Evolve.ofPages pages
         let arrived = Evolve.fold before page.Events
         // A shut way where the journey ends (#567): what is seen there closes the page.
@@ -2008,6 +2019,7 @@ let private journeyPage
                         [ "narrate", call |> Option.map _.Seconds |> Option.defaultValue 0.0
                           "narrate_first", call |> Option.bind _.FirstTokenSeconds |> Option.defaultValue 0.0
                           "setting", seconds settingClock
+                          "stayscheck", snd stays |> List.sumBy _.Seconds
                           "total", seconds total ] }
 
         emit (PageReady page)
@@ -2091,17 +2103,57 @@ let turnOrAsk
             | Some toward -> Ok(Road.alone pages world toward)
             | None -> journeyOf pages sent
 
+        let! stays, staysCalls =
+            if Result.isOk journey then
+                staysHere engine pages world sent.Input ct
+            else
+                Threading.Tasks.Task.FromResult([], [])
+
+        // Whom the words send away for good does not wait here (#604), whoever read them so: they part on this page.
+        let isWait =
+            function
+            | WaitSet(who, Some _) -> List.contains who world.Party
+            | _ -> false
+
+        let! parting, partingCalls =
+            if
+                Result.isOk journey
+                && not (Commands.isCommand sent.Input)
+                && (stays @ Escorted.toldToWait world sent.Input |> List.exists isWait)
+            then
+                CompanionStep.sentAway engine world sent.Input ct
+            else
+                Threading.Tasks.Task.FromResult([], [])
+
+        let stays =
+            (stays
+             |> List.filter (function
+                 | WaitSet(who, _) -> not (List.contains who parting)
+                 | _ -> true))
+            @ (parting |> List.map (fun who -> WaitSet(who, None)))
+
+        // Under the name of the question that led to it: the page counts its own partings.
+        let staysCalls =
+            List.map snd staysCalls
+            @ (partingCalls
+               |> List.filter (fun call -> call.Seconds > 0.0)
+               |> List.map (fun call -> { call with Agent = "stayscheck" }))
+
         match journey with
         | Error reason -> return Error reason
         | Ok(Some journey) ->
-            return! journeyPage engine header pages sent.Input [] journey emit ct |> TaskResult.map Written
+            return!
+                journeyPage engine header pages sent.Input [] journey (stays, staysCalls) emit ct
+                |> TaskResult.map Written
         | Ok None ->
-            match! writeTurn engine header pages sent walkingTo asked emit ct with
+            match! writeTurn engine header pages sent walkingTo (stays, staysCalls) asked emit ct with
             | Ok page -> return Ok(Written page)
             | Error(Asks(question, invites)) -> return Ok(DmAsks(question, invites))
             | Error(Broke error) -> return Error error
             | Error(SetsOut(journey, kept)) ->
-                return! journeyPage engine header pages sent.Input kept journey emit ct |> TaskResult.map Written
+                return!
+                    journeyPage engine header pages sent.Input kept journey (stays, staysCalls) emit ct
+                    |> TaskResult.map Written
     }
 
 /// A turn by a player who means what they type (the evals and tests): always a page, or an error.
