@@ -960,3 +960,27 @@ Runs `20261231-065710-work-head-places`, `065729-work-head-work`, `065759-work-n
 - **V2.** The people know what is so, and may only stand there, as in the old samples. #379 came after those and should help, but nobody has tried it on a job. The next thing to try would be `Shown`, the clue one can see, in the place's own line of the note.
 - **A job that is done and never ends:** once in eight sample stories. Where the end is a thing in the asker's hands, Core could see it. The first run counts whether that is needed.
 - **The map.** Two new places a town. On #365's fixed maps that needs an answer from #327's session.
+
+## The thing of a job that has ended (evening 3, 31 December)
+
+**The fault.** A job "bring me the letters" ended and was paid, and the letters stayed in the hero's pack. Two later pages handed them over again, and the log had nothing for it: the job was over.
+
+**Why.** No rule dropped the hand-over: the answer had none. `JobEnd.finish` adds it only where the words show it, and the page said "clutches the bundle ... but does **not** reach for his purse": a sentence with "not" proves nothing. So the job question judged, said yes, and the job ended with its thing unmoved.
+
+**The rule** (`JobEnd.brought`, after Core's rules; no words, no question). A job that is only to bring a thing has ended in this page's events, its asker is here and can act, and a hero has the thing: the asker has it now. Not if the page does something else with the thing, nor if the party's report was doubted before (`Doubted`): the second report is accepted whatever is true, and they may mean to keep the thing.
+
+**Counted** (`spikes/letters-leave/count.fsx`, 9,983 different pages since 27 December, with stories played by hand):
+
+| | Pages |
+|---|---|
+| A job to bring something ended | 2: once the thing stayed with a hero (mended), once it lay elsewhere (the crutch, below) |
+| A plain gift, named, told as taken, and left out by the answer | 0. All 68 pages where a thing stays beside a word for giving were read: blows, refusals, "once he has the gold", or a quest's thing |
+| A quest's thing handed over while the quest is open | 6; `TermsStep` asks about each since #602 |
+| The same, to a giver who has joined the party | 1; not asked, not mended |
+| The same once the quest is over | 4: two follow from the fault above, one is older than #602, and one quest had been ended a page too early |
+
+So there is no rule for gifts in general: it would mend nothing on these pages, and it would have to tell a gift from "one hand on his greatsword".
+
+**Left.**
+- A thing that is still in the pack once its quest is over (old saves too) stays there when the player hands it over. The question of #602 could be asked there as well: 10 pages of 9,983, 4 of them a hand-over. That is a new use of a measured question, so it wants a run first.
+- **The crutch** (pages 24 to 29). The first answer of page 24 took the party into the shrine; the repair lost that move. So the true crutch lay "elsewhere", its hand-over was refused, and the answer made a second one. A second copy of a job's thing: 3 pages. A thing refused from elsewhere and made again: 8 pages. It is not mended here. A copy may not count as the asker's own crutch, or a forged one would be paid as well; the fault is the lost move.

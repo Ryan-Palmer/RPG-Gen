@@ -27,8 +27,18 @@ let private spokenTo =
     pattern
         @"gm|dm|(?:game|dungeon) ?master|(?<!\b(?:the|a|an|our|old|this|that)\s+)(?:narrator|storyteller)(?!['’]s)|out of character|ooc"
 
-/// Whether the player's own words, not a quoted line, speak to the DM.
-let speaksToDm (input: string) = not (input.TrimStart().StartsWith '/') && spokenTo.IsMatch(Cues.outsideQuotes input)
+/// Whether the player's own words, not a quoted line, speak to the DM. `here`: the names of those who are here, and what they
+/// are. With a storyteller by the fire, "Storyteller, who built the tower?" is said to that one.
+let speaksToDm (here: string list) (input: string) =
+    let isOneHere (word: string) = here |> List.exists _.Contains(word, System.StringComparison.OrdinalIgnoreCase)
+
+    let isDm (word: string) = word.Length <= 3 || not (isOneHere word)
+
+    not (input.TrimStart().StartsWith '/')
+    && spokenTo.Matches(Cues.outsideQuotes input) |> Seq.exists (fun found -> isDm found.Value)
+
+/// What `speaksToDm` is told of those who are here.
+let namesHere (world: World) = World.present world |> List.collect (fun person -> [ person.Name; person.Concept ])
 
 /// What a line puts to the DM: the question or remark, which is answered beside the book, and the act that the same line
 /// holds, if any, which is played. `ActFirst`: the question comes after the act, and is about how things stand then.
@@ -51,24 +61,22 @@ let private sentences (input: string) =
 
 let private isAsked (sentence: string) = sentence.TrimEnd().EndsWith '?'
 
-/// The part of a line that may be a question to the DM, and the act beside it: the first sentences up to the end of the first
-/// run of questions, when the first of all speaks to the DM; or the last ones, from the one that does. None: no such part, or
-/// nothing beside it.
-let parts (input: string) =
+/// The part of a line that may be a question to the DM, and the act beside it: the questions that the line begins with, when
+/// the first speaks to the DM; or those it ends with, from the one that does. Only questions: a sentence that is none may hold
+/// an act ("DM, Mira jumps. Does she make it? Bram follows."), which would be lost. None: no such part, or nothing beside it.
+let parts (here: string list) (input: string) =
     let said = sentences input
     let text (part: string list) = (String.concat "" part).Trim()
-    let opening = said |> List.tryFindIndex isAsked
 
     let ahead =
-        match said, opening with
-        | first :: _, Some at when speaksToDm first ->
-            let count = at + (said |> List.skip at |> List.takeWhile isAsked |> List.length)
-            Some(List.take count said, List.skip count said, false)
+        match said with
+        | first :: _ when isAsked first && speaksToDm here first ->
+            Some(List.takeWhile isAsked said, List.skipWhile isAsked said, false)
         | _ -> None
 
     let behind () =
         said
-        |> List.tryFindIndexBack speaksToDm
+        |> List.tryFindIndexBack (speaksToDm here)
         |> Option.map (fun at -> List.skip at said, List.take at said, true)
         |> Option.filter (fun (asked, _, _) -> List.forall isAsked asked)
 

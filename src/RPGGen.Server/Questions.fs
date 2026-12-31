@@ -34,9 +34,6 @@ type Reply =
         Skill: string option
     }
 
-/// How much of an earlier question the DM reads again.
-let private maxRepeated = 300
-
 /// What was told at the table before (the latest `TablePrompts.tableHistory` answers): each question and answer, and the
 /// facts and lore it set. Told to the players, so theirs to know. Not a description: its event holds all that was written of the
 /// person before, which the players may not know, and the answer says the new detail.
@@ -45,15 +42,7 @@ let told (pages: Page list) =
     |> List.collect (fun page -> page.Asides |> Option.defaultValue [])
     |> fun asides -> asides |> List.skip (max 0 (asides.Length - TablePrompts.tableHistory))
     |> List.collect (fun aside ->
-        let asked =
-            let question = aside.Question.Trim()
-
-            if question.Length > maxRepeated then
-                question.Substring(0, maxRepeated).TrimEnd() + "..."
-            else
-                question
-
-        [ $"- Asked: {asked} Answered: {aside.Answer.Trim()}"
+        [ $"- Asked: {TablePrompts.tidyQuestion aside.Question} Answered: {aside.Answer.Trim()}"
           for event in aside.Events do
               match event with
               | FactSet(key, value) -> $"  Fact: {key} = {value}"

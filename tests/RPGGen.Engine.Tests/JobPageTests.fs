@@ -967,6 +967,83 @@ let tests =
               Expect.isFalse (heads.Events |> List.exists _.IsQuestEnded) "on the way there nobody has shown it yet"
           }
 
+          testTask
+              "a whole page: a job that ends has its thing with the one who asked, whatever the words say (evening 3)" {
+              let has = [ taken true; walkIn 1; page 2 [ ItemTransferred(stamp.Id, HeldBy miraId); wayBack ] ]
+
+              let back = has @ [ page 3 [ PartyMoved(town, opened.Party) ] ]
+              let stub = ReplyTests.resolutionWith None
+
+              let answer =
+                  { stub with
+                      Beat = "Wend clutches the owl stamp, but does not reach for the purse."
+                      Ops = [ CompleteQuest(quest, "success") ] }
+
+              let playSaying word pages (answer: Resolution) =
+                  ReplyTests.playOn
+                      "Our pay, Wend, before it rains!"
+                      (new JobJudge(word))
+                      pages
+                      talk
+                      answer
+                      stub
+                      "They talk."
+
+              let holder pages (page: Page) = (Evolve.ofPages (pages @ [ page ])).Items[stamp.Id].Holder
+
+              let! (paid: Page), _, _, _ = playSaying "YES" back answer
+              Expect.isTrue (paid.Events |> List.exists _.IsQuestEnded) "done"
+              Expect.equal (holder back paid) (HeldBy(CharacterId "wend")) "Wend has it"
+
+              let! (refused: Page), _, _, _ = playSaying "NO" back answer
+              Expect.isFalse (refused.Events |> List.exists _.IsQuestEnded) "not done"
+              Expect.equal (holder back refused) (HeldBy miraId) "so it stays"
+
+              // The second report is accepted, true or not.
+              let doubted = back @ [ page 4 [ JobDoubted(HookKey "h1") ] ]
+              let! (again: Page), _, _, _ = playSaying "NO" doubted answer
+              Expect.isTrue (again.Events |> List.exists _.IsQuestEnded) "accepted"
+              Expect.equal (holder doubted again) (HeldBy miraId) "they may mean to keep it"
+          }
+
+          test "a job's end moves its thing only from a hero to an asker who is here" {
+              let pages =
+                  [ taken true
+                    walkIn 1
+                    page 2 [ ItemTransferred(stamp.Id, HeldBy miraId); wayBack ]
+                    page 3 [ PartyMoved(town, opened.Party) ] ]
+
+              let world = Evolve.ofPages pages
+              let ended = QuestEnded(quest, Completed "success")
+              let given = ItemTransferred(stamp.Id, HeldBy(CharacterId "wend"))
+              Expect.equal (JobEnd.brought world [ ended ]) [ ended; given ] "from Mira to Wend"
+
+              let stays what events before = Expect.equal (JobEnd.brought (Evolve.fold world before) events) events what
+
+              stays "failed" [ QuestEnded(quest, Failed "no") ] []
+              stays "another quest" [ QuestEnded(QuestId "other", Completed "success") ] []
+              stays "the asker is away" [ ended ] [ CharacterMoved(CharacterId "wend", kiln) ]
+              stays "the asker is dead" [ ended ] [ LifeChanged(CharacterId "wend", Dead) ]
+              stays "nobody of the party has it" [ ended ] [ ItemTransferred(stamp.Id, HeldBy(CharacterId "orra")) ]
+              stays "the page put it elsewhere" [ ItemTransferred(stamp.Id, InLocation town); ended ] []
+              stays "the page broke it" [ ItemDestroyed(stamp.Id, "it falls"); ended ] []
+
+              let asked fetch =
+                  { hook true with
+                      Taken = Some(quest, 0)
+                      Place = (hook true).Place |> Option.map (fun place -> { place with Fetch = fetch }) }
+
+              for fetch in [ None; Some BringMore ] do
+                  let other = { world with Hooks = [ asked fetch ] }
+                  Expect.equal (JobEnd.brought other [ ended ]) [ ended ] $"{fetch}: another job"
+
+              let just =
+                  { world with
+                      Hooks = [ asked (Some JustBring) ] }
+
+              Expect.equal (JobEnd.brought just [ ended ]) [ ended; given ] "the same job, to bring it"
+          }
+
           testTask "a whole page: back in town and handed over at once" {
               let stub = ReplyTests.resolutionWith None
 

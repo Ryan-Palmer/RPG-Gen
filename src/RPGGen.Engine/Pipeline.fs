@@ -2183,13 +2183,15 @@ let turnOrAsk
     ct
     =
     task {
+        let here = SheetTalk.namesHere (Evolve.ofPages pages)
+
         // Before anything reads them: a question about a place is no setting out for it.
         let! put =
-            if sent.Toward.IsSome || not (SheetTalk.speaksToDm sent.Input) then
+            if sent.Toward.IsSome || not (SheetTalk.speaksToDm here sent.Input) then
                 Threading.Tasks.Task.FromResult None
             else
                 emit (Stage "interpreting")
-                Interpret.putToDm engine sent.Input ct
+                Interpret.putToDm engine here sent.Input ct
 
         match put with
         | Some put -> return Ok(AsksDm put)
