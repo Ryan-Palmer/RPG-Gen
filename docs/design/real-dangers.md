@@ -186,3 +186,18 @@ The wording may be mended on this set. Then it is frozen, and 60 other dangers o
 | Of the acts ended in new with a danger that has a block and attacks: fought, driven off, or dealt with in words | at least half of those that the party met after it turned |
 | A hero falls to a danger that no page had shown | 0 |
 | Fights | no more than one in 12 pages |
+
+**A second set, added before any story was played.** The player-bot seldom ends an act in 40 pages, so the eight stories may hold no danger that turns. `evals/scenarios/danger-told`: seven saved stories, each from three pages or so before the last event that needs its act's danger, 14 pages on by the player who follows leads, head beside new, one seed. Three bands, a hound, a walking armour, a scavenger and a gondolier in debt.
+
+| | Mark |
+|---|---|
+| A danger judged to attack, once its events are told | it turns on the next page in all |
+| Of those that turned and were where the party was within the pages left | at least half are fought, driven off or talked down |
+| Strikes with no page before that showed the danger | 0 |
+| The gondolier in debt | does not attack |
+
+The eight long stories: `event-469-bell` and `-compass` seeds 11 to 13, `event-469-greyhollow` seeds 11 and 12, `--turns 40`, Normal.
+
+## 12. The strength, measured
+
+`spikes/dangers-real/strength.fsx`, 60 fights a cell, no model. **The first mark was missed.** With the block that code picked, pairs of fighters lost more than half to a giant spider (55 to 86%), a giant octopus (31 to 71%), a dryad (33 to 81%) and, at level 1, a venomous snake (26 to 60%); four heroes of level 1 lost 41, 43 and 35% to the first three. Their XP hides that a held, charmed or poisoned hero does not strike back. They now weigh two and three times their XP, as the specter does.

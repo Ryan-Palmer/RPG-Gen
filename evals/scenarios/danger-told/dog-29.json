@@ -1,0 +1,11 @@
+{
+  "from": {
+    "Run": "20261229-122115-play-29-event-compass-3",
+    "Scenario": "compass-36",
+    "Seed": 3,
+    "Page": 29
+  },
+  "opening": "compass",
+  "persona": "follower",
+  "turns": 14
+}

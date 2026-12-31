@@ -17,14 +17,19 @@ let onlyCasters (world: World) =
 /// to one in 29% of fights (spikes/dangers-286/onefoe.fsx).
 let suits (world: World) (statBlock: string option) = not (onlyCasters world && statBlock = Some "skeleton")
 
-/// What a foe weighs against a party. XP alone is not enough: weapons do little to a specter or an animated armour, which
-/// beat parties that a ghoul of the same XP does not (docs/design/real-dangers.md section 5).
+/// What a foe weighs against a party. XP alone is not enough: weapons do little to a specter or an animated armour, and a
+/// hero who is held, charmed or poisoned does not strike back. These beat parties that a ghoul of the same XP does not
+/// (docs/design/real-dangers.md sections 5 and 12).
 let weight (statBlock: string option) =
     let block = statBlock |> Option.bind Srd.tryStatBlock |> Option.defaultValue Srd.commoner
 
     match block.Key with
     | "specter"
-    | "animated-armor" -> 2 * block.Xp
+    | "animated-armor"
+    | "giant-spider"
+    | "giant-octopus"
+    | "dryad" -> 2 * block.Xp
+    | "giant-venomous-snake" -> 3 * block.Xp
     | "shadow" -> 3 * block.Xp / 2
     | _ -> block.Xp
 
