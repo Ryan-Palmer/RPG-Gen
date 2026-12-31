@@ -155,11 +155,17 @@ let private struckBy (world: World) (id: CharacterId) (page: Page) =
         | _ -> None)
     |> List.distinct
 
+/// Their own move took them from the party. Someone who comes to the party and is then left behind did not go off.
+let private goesOff (id: CharacterId) (moment: Moment) =
+    match moment.Event with
+    | CharacterMoved(who, _) -> who = id && withParty moment.Before id && not (withParty moment.After id)
+    | _ -> false
+
 /// What the party saw happen to them on one page.
 let private notesOn (id: CharacterId) (step: Step) : string list =
     seenEvents id step
-    |> List.map _.Event
-    |> List.choose (function
+    |> List.choose (fun moment ->
+        match moment.Event with
         | AttitudeChanged(who, value) when who = id -> Some $"Turned {attitude value}"
         | DescriptionUpdated(Character who, text) when who = id -> Some text
         // An immunity, or a wound halved to nothing (#360).
@@ -177,7 +183,7 @@ let private notesOn (id: CharacterId) (step: Step) : string list =
         | JoinRefused(who, _) when who = id -> Some "Would not join the party"
         | CompanionLeft(who, Hostile, _) when who = id -> Some "Turned against the party"
         | CompanionLeft(who, _, _) when who = id -> Some "Parted from the party"
-        | CharacterMoved(who, _) when who = id && not (withParty step.After id) -> Some "Left the party's sight"
+        | CharacterMoved _ when goesOff id moment && not (withParty step.After id) -> Some "Left the party's sight"
         | _ -> None)
 
 /// Something the party saw happen to them on a page.
@@ -195,11 +201,7 @@ let private fell id step =
         | _ -> false)
 
 /// They moved away from the party (fled, or went their way) on this page.
-let private wentOff id (step: Step) =
-    not (withParty step.After id)
-    && saw id step (function
-        | CharacterMoved(who, _) -> who = id
-        | _ -> false)
+let private wentOff id (step: Step) = not (withParty step.After id) && seenEvents id step |> List.exists (goesOff id)
 
 let private turnedFriendly id step =
     saw id step (function

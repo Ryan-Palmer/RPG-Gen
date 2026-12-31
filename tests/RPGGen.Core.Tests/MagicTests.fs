@@ -105,6 +105,14 @@ let private spendsOne world action =
     Expect.equal (slotsLeft outcome.World) (slotsLeft world - 1) "one slot is spent"
     outcome
 
+/// Cast as a ritual: no slot, and ten minutes on the clock.
+let private asRitual world action =
+    let outcome = play [ 4 ] world action
+    Expect.isNone (refusal outcome) action.Intent
+    Expect.equal (slotsLeft outcome.World) (slotsLeft world) "no slot is spent"
+    Expect.equal (World.minutes outcome.World.Clock) (World.minutes world.Clock + 10) "ten minutes"
+    outcome
+
 let private withoutWolf world = Evolve.fold world [ LifeChanged(CharacterId "wolf", Dead) ]
 let private toAim = "to aim at"
 
@@ -151,13 +159,13 @@ let tests =
           test "a told spell for the caster or for a thing is cast whomever the answer names" {
               let away = Evolve.fold (worldOf "druid" 1) [ CharacterMoved(CharacterId "nan", LocationId "ledge") ]
 
-              spendsOne (worldOf "druid" 1) (cast "Cass speaks with the stag" "speak-with-animals" [ "stag" ])
+              asRitual (worldOf "druid" 1) (cast "Cass speaks with the stag" "speak-with-animals" [ "stag" ])
               |> ignore
 
               spendsOne (worldOf "wizard" 5) (cast "Cass casts Misty Step past the guard" "misty-step" [ "guard" ])
               |> ignore
 
-              spendsOne away (cast "Cass speaks with the owl" "speak-with-animals" [ "nan" ]) |> ignore
+              asRitual away (cast "Cass speaks with the owl" "speak-with-animals" [ "nan" ]) |> ignore
 
               let light =
                   play
@@ -669,4 +677,67 @@ let tests =
 
               let acts = [ sneaks; rests; cast "At dawn Cass casts Pass without Trace" "pass-without-trace" [] ]
               Expect.equal (SpellAim.boonsFirst (worldOf "druid" 3) acts) acts "as they were"
+          }
+
+          test "a ritual comes after the page's rolls, so that no minute's boon runs out before them" {
+              let world = worldOf "druid" 1
+              let guidance = cast "Cass casts Guidance on Bram" "guidance" [ "bram" ]
+              let speak = cast "Cass speaks with the stag" "speak-with-animals" [ "stag" ]
+
+              let seeks =
+                  { Actor = CharacterId "bram"
+                    Intent = "Bram looks for tracks"
+                    Kind = Check("tracks", SkillCheck Survival, Medium, Normal, None) }
+
+              let rests =
+                  { Actor = CharacterId "bram"
+                    Intent = "they rest"
+                    Kind = TakeRest ShortRest }
+
+              Expect.equal (SpellAim.boonsFirst world [ guidance; speak; seeks ]) [ guidance; seeks; speak ] "last"
+              Expect.equal (SpellAim.boonsFirst world [ speak; rests; seeks ]) [ speak; rests; seeks ] "not past a rest"
+          }
+
+          test "a ritual needs no slot, but its ten minutes; in a fight it costs one" {
+              let world = worldOf "druid" 1
+              let speak = cast "Cass speaks with the stag" "speak-with-animals" [ "stag" ]
+
+              let without = Evolve.fold world [ ResourceSet(cass, Spellcasting.slotPool 1, 0) ]
+
+              asRitual without speak |> ignore
+
+              // What lasts a minute is over when the ritual is.
+              let bram = CharacterId "bram"
+              let active (world: World) = world.Characters[bram].Active |> Option.defaultValue []
+
+              let guided =
+                  Evolve.fold
+                      without
+                      [ FeatureStarted(bram, ClassFeatures.lasting without (Spelled("guidance", cass)) 1) ]
+
+              Expect.isNonEmpty (active guided) "guided"
+              Expect.isEmpty (active (asRitual guided speak).World) "no longer"
+
+              let fighting world =
+                  Evolve.fold
+                      world
+                      [ FightBegan
+                            { Round = 1
+                              Order = []
+                              Timers = []
+                              StartedOnPage = 1
+                              Fled = None
+                              Edges = None } ]
+
+              let request: CastSpell.Cast =
+                  { Caster = cass
+                    Spell = "speak-with-animals"
+                    SlotLevel = None
+                    Targets = [] }
+
+              let inFight = CastSpell.cast (Rng.fixedRolls [ 4 ]) (fighting world) request
+              let events = (Expect.wantOk inFight "cast").Events
+              Expect.contains events (ResourceSet(cass, Spellcasting.slotPool 1, slotsLeft world - 1)) "a slot"
+              Expect.isFalse (events |> List.exists _.IsTimeAdvanced) "and no minutes"
+              Expect.isError (CastSpell.cast (Rng.fixedRolls [ 4 ]) (fighting without) request) "no slot, no spell"
           } ]
