@@ -4,11 +4,14 @@ module RPGGen.Engine.SoughtStep
 open RPGGen.Core
 open RPGGen.Engine.Shared
 
-/// `players`: the world as the players know it.
-let judge (engine: Engine) (pages: Page list) (players: World) (input: string) ct =
+let judge (engine: Engine) (pages: Page list) (world: World) (input: string) ct =
     task {
+        let players = Sought.known pages world
+
         match Sought.find pages players input with
         | None -> return None, []
+        | Some name when Sought.isUndiscovered pages world name ->
+            return Some(Sought.NotHere name), [ marker "placenowhere" ]
         | Some name ->
             let page = pages |> List.tryLast |> Option.map _.Narration |> Option.defaultValue ""
 
@@ -19,7 +22,7 @@ let judge (engine: Engine) (pages: Page list) (players: World) (input: string) c
                     SoughtPrompts.rule
                     Sought.words
                     (Sought.read name >> Option.isSome)
-                    (SoughtPrompts.question players page input name)
+                    (SoughtPrompts.question players page (Sought.toldBefore pages name) input name)
                     SoughtPrompts.orders
                     ct
 

@@ -13,7 +13,7 @@ let turns = Saved.stories runs |> Seq.collect Saved.turns |> Seq.filter _.Before
 let named =
     turns
     |> List.choose (fun turn ->
-        let players = PlayersView.world turn.Earlier turn.Before
+        let players = Sought.known turn.Earlier turn.Before
         Sought.find turn.Earlier players turn.Page.Input |> Option.map (fun name -> turn, name))
 
 let different = named |> List.distinctBy (fun (turn, _) -> turn.Page.Input)
