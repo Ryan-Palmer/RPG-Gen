@@ -1,0 +1,436 @@
+/// Where an act's great moment (docs/design/deed-turns.md) and the plan's danger (docs/design/real-dangers.md) meet, played as whole
+/// turns with the whole plot step after each: what the heroes do about the danger ends the act and pays once.
+module RPGGen.Engine.Tests.ActsAndDangersTests
+
+open System.Net.Http
+open System.Threading
+open Expecto
+open RPGGen.Core
+open RPGGen.Engine
+
+let private blank = NotebookPromptTests.blank
+
+/// The questions that the plot step has answered YES when a page shows the danger threatening the party.
+let private shown = [ "threatcheck"; "enemycheck" ]
+
+/// The arc's writer, whose later acts have no part for Oriel: one who is needed again would wait.
+let private writer =
+    let fake = ArcStepTests.fakeWriter [ ArcStepTests.spine ]
+    let without = List.filter ((<>) "Oriel Vane")
+
+    { fake with
+        Writer =
+            { fake.Writer with
+                Detail =
+                    fun agent prompt ct ->
+                        task {
+                            let! drafted = fake.Writer.Detail agent prompt ct
+
+                            return
+                                drafted
+                                |> Result.map (fun detail ->
+                                    { detail with
+                                        Beats =
+                                            detail.Beats
+                                            |> List.map (fun beat -> { beat with Needs = without beat.Needs }) })
+                        }
+                Act =
+                    fun count places prompt ct ->
+                        task {
+                            let! drafted = fake.Writer.Act count places prompt ct
+
+                            return
+                                drafted
+                                |> Result.map (fun detail ->
+                                    { detail with
+                                        Beats =
+                                            detail.Beats
+                                            |> List.map (fun beat -> { beat with Needs = without beat.Needs }) })
+                        } } }
+
+/// A page with what the plot step makes of it; these questions are answered YES.
+let private plotted (yes: string list) (pages: Page list) =
+    task {
+        let calls =
+            { ArcStepTests.plotter (fun agent -> List.contains agent yes) writer with
+                Menaces =
+                    Some(fun _ ->
+                        MenaceStepTests.answering [ "menacekind", "uses weapons"; "menaceaim", "attack them" ]) }
+
+        let! step = PlotStep.plotStep calls pages CancellationToken.None
+        let step: PlotStep.PlotStep = step
+        let last = List.last pages
+
+        return
+            List.truncate (pages.Length - 1) pages
+            @ [ { last with
+                    Arced = Some step.Arc
+                    Plotted = step.Notebook |> Option.orElse last.Plotted } ]
+    }
+
+let private agent name client = Llm.agent client name "" 0.0f
+
+/// The next page: the first hero does this, and the question whether it is a deed is answered so.
+let private turn (isDeed: bool) (intent: string) (ops: Op list) (pages: Page list) =
+    task {
+        let words = if isDeed then [ "whether it is a deed" ] else []
+        use http = new HttpClient(WayClueTests.saysYesTo words)
+
+        let resolution: Resolution =
+            { Beat = intent
+              Time = Moments 6
+              Ops = ops
+              Reply = None
+              Illustration = { Shot = "shot"; Mood = "mood" }
+              Summary = "summary" }
+
+        let action =
+            { Actor = (Evolve.ofPages pages).Party.Head
+              Intent = intent
+              Kind = NoRoll "nothing to roll" }
+
+        let engine =
+            { Shared.create http Llm.defaults with
+                Notebook = true
+                Interpreter =
+                    agent
+                        "interpreter"
+                        (new AskPersonTests.Scripted([ fun () -> Json.serialize { Actions = [ action ] } ]))
+                Resolver = agent "resolver" (new AskPersonTests.Scripted([ fun () -> Json.serialize resolution ]))
+                Narrator = agent "narrator" (new NarrationTests.StubChat([ "The tide turns." ])) }
+
+        let! page = Pipeline.turn engine PipelineTests.header pages intent ignore CancellationToken.None
+        return pages @ [ Expect.wantOk page "played" ]
+    }
+
+/// A turn that only looks, with a quiet plot step after it.
+let private look (pages: Page list) : System.Threading.Tasks.Task<Page list> =
+    task {
+        let! pages = turn false "looks about" [] pages
+        return! plotted [] pages
+    }
+
+/// A story whose first act's danger is Oriel, who is with the party, and whose great moment is all that is left of the act. `isLast`: it
+/// is the story's only act.
+let private opening (isLast: bool) =
+    let first = ArcStepTests.openingPage ()
+
+    let events =
+        first.Events
+        |> List.map (function
+            | ArcDrafted arc when isLast ->
+                ArcDrafted
+                    { arc with
+                        Acts = [ arc.Acts.Head ]
+                        Beats = arc.Beats |> List.filter (fun beat -> beat.Act = 1) }
+            | event -> event)
+
+    let world = Evolve.ofPages [ { first with Events = events } ]
+    let arc = world.Arc.Value
+    let owner = arc.Cast |> List.find (fun entry -> entry.Name = "Oriel Vane")
+    let people = CastMade.made 3UL world [ owner ]
+    let bound = StoryArc.bind (Evolve.fold world people) 0 people
+
+    { first with
+        Events =
+            events
+            @ people
+            @ bound
+            @ [ for beat in StoryArc.beatsOf 1 arc do
+                    if not beat.Turn then
+                        BeatReached(beat.Key, 0) ]
+        Plotted = Some DangerStepTests.full }
+
+let private orielIn (world: World) = world.Characters.Values |> Seq.find (fun person -> person.Name = "Oriel Vane")
+
+/// The page that tells the moment, with the plot step after it.
+let private told isLast : System.Threading.Tasks.Task<Page list> =
+    let first = opening isLast
+    let arc = (Evolve.ofPages [ first ]).Arc.Value
+
+    plotted
+        shown
+        [ first
+          { blank 1 with
+              Narration = "Oriel Vane bars the way."
+              Events = [ BeatReached((StoryArc.turnOf 1 arc).Value.Key, 1) ] } ]
+
+/// The danger warned of, not answered, and the page on which it strikes.
+let private struck isLast : System.Threading.Tasks.Task<Page list> =
+    task {
+        let! pages = told isLast
+        let! pages = turn false "looks about" [] pages
+        let! pages = plotted [] pages
+        let! pages = turn false "looks about" [] pages
+        Expect.isTrue ((List.last pages).Events |> List.exists _.IsFightBegan) "it strikes"
+        return pages
+    }
+
+/// The fight's last round: these events, its end, and the XP for it.
+let private round (how: FightEnd) (events: Event list) (pages: Page list) =
+    let world = Evolve.fold (Evolve.ofPages pages) events
+    let paid = world.Combat |> Option.map (Xp.endOfFight world) |> Option.defaultValue []
+
+    pages
+    @ [ { blank pages.Length with
+            Round = Some 1
+            Events = events @ paid @ Clock.endFight (Evolve.fold world paid) how } ]
+
+let private eventsOf (page: Page) = Evolve.pageEvents page
+
+/// The awards of 100 XP or more: an act's or a job's.
+let private awards (page: Page) =
+    eventsOf page
+    |> List.choose (function
+        | XpGained(who, amount) when amount >= 100 -> Some who
+        | _ -> None)
+
+let private heroes (pages: Page list) = World.heroes (Evolve.ofPages pages) |> List.map _.Id
+
+let private faced (pages: Page list) = (Evolve.ofPages pages).Faced |> List.map (fun (act, _, how) -> act, how)
+
+let private ends (pages: Page list) = pages |> List.collect eventsOf |> List.filter _.IsActEnded |> List.length
+
+let private away = NotebookPromptTests.mill
+
+let private leaving (pages: Page list) = PartyMoved(away, (Evolve.ofPages pages).Party)
+
+/// The danger, and whoever stands with it, is no danger to anybody on the next pages, whatever they show.
+let private staysQuiet (pages: Page list) =
+    task {
+        let! pages = plotted shown pages
+        let! pages = turn false "looks about" [] pages
+        let! pages = plotted shown pages
+        let! pages = turn false "looks about" [] pages
+        let! pages = plotted shown pages
+        let! pages = turn false "looks about" [] pages
+        return pages |> List.collect eventsOf |> List.exists _.IsFightBegan |> not
+    }
+
+/// The moment told, and it is known what she is, but she could not turn yet, as beside other foes who would be too many with her.
+let private notTurned () =
+    task {
+        let! (before: Page list) = told false
+        let last = List.last before
+
+        return
+            List.truncate 1 before
+            @ [ { last with
+                    Arced =
+                        last.Arced
+                        |> Option.map (List.filter (fun event -> not (event.IsMenaceRisen || event.IsAttitudeChanged)))
+                    Plotted = Some DangerStepTests.full } ]
+    }
+
+[<Tests>]
+let tests =
+    testList
+        "an act's moment and its danger"
+        [ testTask "beaten in the fight that it began: the act ends on the next page and pays once" {
+              let! (pages: Page list) = struck false
+              let oriel = orielIn (Evolve.ofPages pages)
+              let pages = round FightEnd.Won [ LifeChanged(oriel.Id, Dead) ] pages
+              Expect.equal (ends pages) 0 "not on a round"
+              let! pages = turn false "looks about" [] pages
+              Expect.equal (faced pages) [ 1, Faced.Fought(true, [ oriel.Id ]) ] "the fight is the deed"
+              Expect.equal (awards (List.last pages)) (heroes pages) "each hero, once"
+              let! pages = plotted [] pages
+              let! pages = look pages
+              Expect.equal (ends pages) 1 "ended once"
+              Expect.equal (pages |> List.collect awards) (heroes pages) "and paid no more"
+              Expect.equal (StoryArc.current (Evolve.ofPages pages).Arc.Value |> Option.map _.Number) (Some 2) "act 2"
+          }
+
+          testTask "spared by a deed: the act ends and pays, and nobody strikes after it" {
+              let! (pages: Page list) = told false
+              Expect.equal (orielIn (Evolve.ofPages pages)).Attitude Hostile "turned as the moment is told"
+              let! pages = turn true "lets Oriel Vane go free with the ledger" [] pages
+              let oriel = orielIn (Evolve.ofPages pages)
+
+              Expect.isTrue
+                  (faced pages
+                   |> List.exists (function
+                       | 1, Faced.Deed(_, _, Some owner, true) -> owner = oriel.Id
+                       | _ -> false))
+                  "done to her"
+
+              Expect.equal (awards (List.last pages)) (heroes pages) "paid"
+              let! quiet = staysQuiet pages
+              Expect.isTrue quiet "the deed has settled it"
+          }
+
+          testTask "settled before it could turn: it does not turn on the page where the act ends, nor later" {
+              let! (pages: Page list) = notTurned ()
+              Expect.isFalse (Evolve.ofPages pages).Menaces.IsEmpty "she would attack"
+
+              Expect.equal (orielIn (Evolve.ofPages pages)).Attitude Indifferent "not yet"
+              let! pages = turn true "hands Oriel Vane over to the reeve" [] pages
+              Expect.equal (ends pages) 1 "over"
+              let! pages = plotted shown pages
+              Expect.equal (orielIn (Evolve.ofPages pages)).Attitude Indifferent "dealt with"
+              let! quiet = staysQuiet pages
+              Expect.isTrue quiet "for good"
+          }
+
+          testTask
+              "another deed ends the act and the danger turns on that page: beaten later, she pays as a foe and no more" {
+              let! (pages: Page list) = notTurned ()
+              let! pages = turn true "puts out the fire in the mill" [] pages
+              let! (pages: Page list) = plotted shown pages
+              let oriel = orielIn (Evolve.ofPages pages)
+              Expect.equal (ends pages, oriel.Attitude) (1, Hostile) "over, and she turns"
+              let! pages = turn false "looks about" [] pages
+              let! pages = plotted [] pages
+              let! (pages: Page list) = turn false "looks about" [] pages
+              Expect.isTrue ((List.last pages).Events |> List.exists _.IsFightBegan) "she strikes after a warning"
+              let! (pages: Page list) = look (round FightEnd.Won [ LifeChanged(oriel.Id, Dead) ] pages)
+              Expect.equal (ends pages) 1 "no act ends by it"
+              Expect.equal (faced pages).Length 1 "the fire was the deed"
+              let paid = pages |> List.filter (fun page -> not (awards page).IsEmpty)
+              Expect.isTrue (paid |> List.head |> _.Round |> Option.isNone) "the act"
+              Expect.isTrue (paid |> List.tail |> List.forall _.Round.IsSome) "and after it only the fight"
+          }
+
+          testTask
+              "attacked on the way to the next act: the act is left, the fight is no deed, and nobody is paid for the act" {
+              let! (pages: Page list) = told false
+              let tam = NotebookPromptTests.tam
+              let world = Evolve.ofPages pages
+              let going = [ leaving pages; CharacterMoved(tam, away); AttitudeChanged(tam, Hostile) ]
+
+              let began, _ =
+                  Combat.ambushWith
+                      None
+                      1UL
+                      pages.Length
+                      (Evolve.fold world going)
+                      [ StartFight([ tam ], false, "a robber on the road") ]
+
+              let! pages =
+                  plotted
+                      []
+                      (pages
+                       @ [ { blank pages.Length with
+                               Events = going @ began } ])
+
+              let! (pages: Page list) = look (round FightEnd.Won [ LifeChanged(tam, Dead) ] pages)
+              Expect.equal (faced pages) [ 1, Faced.Left ] "left"
+              Expect.equal (ends pages) 1 "over"
+              Expect.isEmpty (pages |> List.collect awards) "unpaid"
+              Expect.equal (orielIn (Evolve.ofPages pages)).Location world.PartyLocation "she stays where she was"
+          }
+
+          testTask "fled from: an earlier act is left and pays nothing" {
+              let! (pages: Page list) = struck false
+              let oriel = orielIn (Evolve.ofPages pages)
+              let pages = round FightEnd.Fled [ leaving pages ] pages
+              let! pages = look pages
+              Expect.equal (faced pages) [ 1, Faced.Fought(false, [ oriel.Id ]); 1, Faced.Left ] "a try, and left"
+              Expect.equal (ends pages) 1 "over"
+              Expect.isEmpty (pages |> List.collect awards) "nobody is paid"
+          }
+
+          testTask "a third failed try pays as a won one does" {
+              let! (pages: Page list) = struck false
+              let oriel = orielIn (Evolve.ofPages pages)
+
+              let tried =
+                  { blank pages.Length with
+                      Round = Some 1
+                      Events = [ for page in [ 1; 2 ] -> MomentFaced(1, page, Faced.Fought(false, [ oriel.Id ])) ] }
+
+              let pages = round FightEnd.Surrendered [] (pages @ [ tried ])
+              let! pages = look pages
+              Expect.equal (ends pages) 1 "at a price"
+              Expect.equal (pages |> List.collect awards) (heroes pages) "paid"
+          }
+
+          testTask
+              "the last act's danger: it warns and strikes, waits for those who flee, and beaten it closes the book" {
+              let! (pages: Page list) = struck true
+              let start = (Evolve.ofPages pages).PartyLocation
+              let oriel = orielIn (Evolve.ofPages pages)
+              let fled = round FightEnd.Fled [ leaving pages ] pages
+              let! fled = look fled
+              Expect.equal (ends fled) 0 "it waits"
+              Expect.isSome (Evolve.ofPages fled).Moment "open"
+              Expect.isEmpty (fled |> List.collect awards) "nobody is paid yet"
+              let back = PartyMoved(start, (Evolve.ofPages fled).Party)
+              Expect.isSome (Deeds.facing (Evolve.fold (Evolve.ofPages fled) [ back ])) "there on their return"
+
+              let pages = round FightEnd.Won [ LifeChanged(oriel.Id, Dead) ] pages
+              let! pages = look pages
+              Expect.equal (pages |> List.collect awards) (heroes pages) "paid once"
+              let! pages = look pages
+              Expect.isTrue (StoryArc.closed (Evolve.ofPages pages)) "the book closes"
+              Expect.equal (pages |> List.collect awards) (heroes pages) "and pays no more"
+          }
+
+          testTask "the next book: whom the heroes beat stays behind, and who got away is carried over as a foe" {
+              let! (pages: Page list) = struck true
+              let oriel = orielIn (Evolve.ofPages pages)
+
+              let next (pages: Page list) =
+                  task {
+                      let! pages = look pages
+                      let! pages = look pages
+                      return Expect.wantOk (Sequel.ofBook "one" pages) "another book"
+                  }
+
+              let! (beaten: Sequel.Sequel) = next (round FightEnd.Won [ AttitudeChanged(oriel.Id, Indifferent) ] pages)
+              Expect.isFalse (beaten.World.Characters.ContainsKey oriel.Id) "she stays in the tale"
+
+              let tried =
+                  { blank pages.Length with
+                      Round = Some 1
+                      Events = [ for page in [ 1; 2 ] -> MomentFaced(1, page, Faced.Fought(false, [ oriel.Id ])) ] }
+
+              let! (lost: Sequel.Sequel) = next (round FightEnd.Surrendered [] (pages @ [ tried ]))
+              let she: Character = Expect.wantSome (lost.World.Characters.TryFind oriel.Id) "she is still about"
+              Expect.equal (she.Attitude, she.StatBlock) (Hostile, Some "tough") "a foe, as she was"
+              Expect.isTrue lost.World.Menaces.IsEmpty "of no plan"
+              let story = Evolve.ofPages pages
+              // The sample's Old Tam has a fault of his own.
+              Expect.equal (Invariants.check lost.World lost.World) (Invariants.check story story) "no new fault"
+          }
+
+          testTask "beaten after its act was left: as much dealt with as at the moment" {
+              let! (pages: Page list) = struck false
+              let oriel = orielIn (Evolve.ofPages pages)
+              let! (pages: Page list) = look (round FightEnd.Fled [ leaving pages ] pages)
+              let there = Evolve.fold (Evolve.ofPages pages) [ CharacterMoved(oriel.Id, away) ]
+
+              let began, _ =
+                  Combat.ambushWith
+                      None
+                      1UL
+                      pages.Length
+                      there
+                      [ StartFight([ oriel.Id ], false, "she has followed them") ]
+
+              let! pages =
+                  pages
+                  @ [ { blank pages.Length with
+                          Events = CharacterMoved(oriel.Id, away) :: began } ]
+                  |> round FightEnd.Won [ AttitudeChanged(oriel.Id, Indifferent) ]
+                  |> look
+
+              Expect.isEmpty (pages |> List.collect awards) "the act pays nothing"
+              Expect.contains (Deeds.beaten (Evolve.ofPages pages)) oriel.Id "but they have beaten her"
+          }
+
+          testTask "a torn-out page: the act's end comes again, once" {
+              let! (pages: Page list) = struck false
+              let oriel = orielIn (Evolve.ofPages pages)
+              let fought = round FightEnd.Won [ LifeChanged(oriel.Id, Dead) ] pages
+              let! (once: Page list) = look fought
+              let! again = look (List.truncate (once.Length - 1) once)
+              Expect.equal (faced again) (faced once) "the same"
+              Expect.equal (again |> List.collect awards) (heroes again) "paid once"
+
+              // The page that told the moment torn out, with the turning on it.
+              let start = Evolve.ofPages (List.truncate 1 once)
+              Expect.equal (orielIn start).Attitude Indifferent "she has not turned"
+              Expect.isNone start.Moment "nothing is open"
+              Expect.isTrue (start.Menaces.IsEmpty) "nor has anybody asked"
+          } ]

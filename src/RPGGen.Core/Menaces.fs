@@ -88,9 +88,11 @@ let private bound (world: World) (entry: CastEntry) : Character option =
         |> Option.filter (fun person -> person.Kind = NonPlayer && person.Life = Alive && person.Joined.IsNone)
     | _ -> None
 
-/// Beaten, driven off, won over or tied up by the party, whatever the plan still says of them: they are no danger again by code.
+/// Beaten, driven off, won over or tied up by the party, or settled by a deed at an act's great moment, whatever the plan still says
+/// of them: they are no danger again by code.
 let private isDealtWith (world: World) (person: Character) =
-    (person.Attitude <> Hostile && world.PaidFoes.Contains person.Id)
+    (StoryArc.dealtWith world).Contains person.Id
+    || (person.Attitude <> Hostile && world.PaidFoes.Contains person.Id)
     || World.isBound world person
     || World.isCaptive person
 
@@ -233,7 +235,8 @@ let abroad (world: World) : (CastEntry * Menace) option =
         && not (StoryArc.gone world entry || isCompanion)
         && not (bound world entry |> Option.exists atPeace))
 
-/// Whether this is a danger of the plan that has turned on the heroes: a foe like any other from then on.
+/// Whether this is a danger of the plan that has turned on the heroes: a foe like any other from then on, until a deed settles it.
 let hasRisen (world: World) (id: CharacterId) =
-    entries world
-    |> List.exists (fun (entry, menace) -> menace.Risen.IsSome && StoryArc.entityOf entry = Some(Character id))
+    not ((StoryArc.dealtWith world).Contains id)
+    && entries world
+       |> List.exists (fun (entry, menace) -> menace.Risen.IsSome && StoryArc.entityOf entry = Some(Character id))

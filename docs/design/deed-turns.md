@@ -184,8 +184,12 @@ sentences tell a threat that stands rather than something that happens.
 sticks; none of the old acts that were over opens again, `sweep.fsx`):
 - A fight begun and won on one page counts, and so does each of two in a row (`Deeds.fightsEnded`): a quarter of the saved fights take one page.
 - "With the help of" another hero is not helping them.
-- `claude/real-dangers` pays experience as the event happens. With this rule that is on arrival, so the two do not fit as they are. `claude/deed-turns-xp`
-  is a proposal that joins them: the deed pays.
+
+**Joined with `real-dangers.md`** (31 December; whole turns in `ActsAndDangersTests`). The danger turns as the moment is told, so it can be met there.
+- Experience: an act that ends at its moment pays each hero a High award once, won or at a price, and also when nothing was left to act on. Only leaving pays nothing.
+- Whom a deed settled strikes nobody afterwards and does not turn later (`StoryArc.dealtWith`, which `Menaces` reads too).
+- Whoever turned and was beaten after their act was over counts as beaten, for the last act and for the next book.
+- The last moment told on the open road goes with the party. A fight elsewhere ends it only when it is with those whom it is about.
 
 ## 6. For the builder: where "told" and "over" are one thing today
 

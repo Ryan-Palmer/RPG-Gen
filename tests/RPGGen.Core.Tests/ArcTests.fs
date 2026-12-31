@@ -1222,8 +1222,20 @@ let private editTests =
               Expect.equal (Xp.turningPointXp world (faced (Faced.Fought(true, [])))) paid "a fight won there"
               // It is told as they come there: nobody has done anything yet (docs/design/deed-turns.md).
               Expect.isEmpty (Xp.turningPointXp world (StoryArc.reached (arcOf world) 9 turn)) "not for coming there"
-              Expect.isEmpty (Xp.turningPointXp world (faced (Faced.Deed(hero, "x", None, false)))) "nor at a price"
-              Expect.isEmpty (Xp.turningPointXp world (faced Faced.Left)) "nor for leaving it"
+              let failed = Faced.Deed(hero, "x", None, false)
+
+              Expect.equal
+                  (Xp.turningPointXp world (faced failed))
+                  paid
+                  "at a price: they stood in it, and it cost them"
+
+              Expect.isEmpty (Xp.turningPointXp world [ MomentFaced(1, 9, failed) ]) "not for a try that leaves it open"
+              Expect.equal (Xp.turningPointXp world (faced Faced.NothingLeft)) paid "nothing left to act on"
+              Expect.isEmpty (Xp.turningPointXp world (faced Faced.Left)) "not for leaving it"
+
+              Expect.isEmpty
+                  (Xp.turningPointXp world (MomentFaced(1, 9, failed) :: faced Faced.Left))
+                  "nor for a try and then leaving"
 
               let arc = arcOf world
 

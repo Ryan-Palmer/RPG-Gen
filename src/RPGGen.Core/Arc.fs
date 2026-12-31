@@ -526,6 +526,52 @@ module StoryArc =
         | Some(Item id) -> World.tryItem id world |> Option.exists (fun item -> item.Tags.Contains "destroyed")
         | _ -> false
 
+    /// The character that a cast entry has become.
+    let characterOf (arc: Arc) (key: CastKey) : CharacterId option =
+        tryCast key arc
+        |> Option.bind entityOf
+        |> Option.bind (function
+            | Character id -> Some id
+            | _ -> None)
+
+    /// Whom the heroes have dealt with already: by a deed or a fight at a great moment (docs/design/deed-turns.md), or elsewhere once
+    /// they had turned on the heroes (docs/design/real-dangers.md). Not one who owns the danger of a later act: they have come back.
+    let dealtWith (world: World) : Set<CharacterId> =
+        let ownsLater (act: int) (id: CharacterId) =
+            world.Arc
+            |> Option.exists (fun arc ->
+                arc.Acts
+                |> List.exists (fun other ->
+                    other.Number > act && (other.Front.Owner |> Option.bind (characterOf arc)) = Some id))
+
+        // The moment's act was over, so no deed is in the log.
+        let elsewhere =
+            [ match world.Arc with
+              | Some arc ->
+                  let over = arc.Acts |> List.filter _.Ended.IsSome |> List.length
+
+                  for KeyValue(key, menace) in world.Menaces do
+                      match characterOf arc key |> Option.bind (fun id -> World.tryCharacter id world) with
+                      | Some person when
+                          menace.Risen.IsSome
+                          && person.Attitude <> Hostile
+                          && world.PaidFoes.Contains person.Id
+                          && not (ownsLater over person.Id)
+                          ->
+                          person.Id
+                      | _ -> ()
+              | None -> () ]
+
+        world.Faced
+        |> List.collect (fun (act, _, how) ->
+            match how with
+            | Faced.Deed(_, _, Some owner, true) -> [ owner ]
+            | Faced.Fought(true, foes) -> foes
+            | _ -> []
+            |> List.filter (ownsLater act >> not))
+        |> List.append elsewhere
+        |> Set.ofList
+
     /// The served story is here: someone or something its aim asks for now is in the world and with the party. A clue
     /// that can turn up anywhere, or a beat brought to the party, does not make it so. A side quest whose aim has nothing
     /// in the world yet is here with whoever offered the job, or it could never come back. With only its reward left, it

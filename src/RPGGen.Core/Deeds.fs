@@ -48,39 +48,14 @@ let failedPages (world: World) (act: int) : int list =
         hows |> List.exists isFailed && not (hows |> List.exists isOver))
     |> List.map fst
 
-let private characterOf (arc: Arc) (key: CastKey) : CharacterId option =
-    StoryArc.tryCast key arc
-    |> Option.bind StoryArc.entityOf
-    |> Option.bind (function
-        | EntityRef.Character id -> Some id
-        | _ -> None)
-
-/// Whom the heroes' deeds have dealt with already. Not one who owns the danger of a later act: they have come back.
-let private dealtWith (world: World) : Set<CharacterId> =
-    let ownsLater (act: int) (id: CharacterId) =
-        world.Arc
-        |> Option.exists (fun arc ->
-            arc.Acts
-            |> List.exists (fun other ->
-                other.Number > act && (other.Front.Owner |> Option.bind (characterOf arc)) = Some id))
-
-    world.Faced
-    |> List.collect (fun (act, _, how) ->
-        match how with
-        | Faced.Deed(_, _, Some owner, true) -> [ owner ]
-        | Faced.Fought(true, foes) -> foes
-        | _ -> []
-        |> List.filter (ownsLater act >> not))
-    |> Set.ofList
-
 /// The people who own one of the story's dangers, of any act, whom a deed can still be done to and who stand before the party.
 let private ownersHere (world: World) (arc: Arc) : Character list =
-    let dealt = dealtWith world
+    let dealt = StoryArc.dealtWith world
 
     arc.Acts
     |> List.choose _.Front.Owner
     |> List.distinct
-    |> List.choose (characterOf arc >> Option.bind (fun id -> World.tryCharacter id world))
+    |> List.choose (StoryArc.characterOf arc >> Option.bind (fun id -> World.tryCharacter id world))
     |> List.filter (fun person ->
         person.Life <> Dead
         && person.Location = world.PartyLocation
@@ -92,7 +67,7 @@ let private ownersHere (world: World) (arc: Arc) : Character list =
 /// The people whom the moment is about, but for the heroes.
 let private neededPeople (world: World) (arc: Arc) (moment: OpenMoment) : CharacterId list =
     StoryArc.tryBeat moment.Beat arc
-    |> Option.map (fun beat -> beat.Needs |> List.choose (characterOf arc))
+    |> Option.map (fun beat -> beat.Needs |> List.choose (StoryArc.characterOf arc))
     |> Option.defaultValue []
     |> List.filter (fun id -> not (List.contains id world.Party))
 
@@ -299,7 +274,10 @@ let private asTry (world: World) (fight: Ended) : (int * bool * Faced) option =
             World.tryCharacter foe world
             |> Option.exists (fun foe -> foe.Life <> Dead && foe.Location = fight.Start.PartyLocation)
 
-        if (facing.Told.IsNone && not isAgainstOwner) || (fight.How.IsBoughtOff && not isAboutIt) then
+        // The last moment may have gone with the party (`isBefore`): whom they meet on the way has nothing to do with it either.
+        let isThere = fight.Start.Moment |> Option.exists (StoryArc.isAtMoment fight.Start)
+
+        if not isAboutIt && (fight.How.IsBoughtOff || not isThere) then
             None
         else
             Some(
@@ -396,11 +374,11 @@ let beaten (world: World) : Set<CharacterId> =
             |> Option.filter (fun act ->
                 world.Faced |> List.exists (fun (number, _, how) -> number = act.Number && isOver how))
 
-        let owner (act: Act) = act.Front.Owner |> Option.bind (characterOf arc)
+        let owner (act: Act) = act.Front.Owner |> Option.bind (StoryArc.characterOf arc)
 
         let owners = arc.Acts |> List.choose owner |> Set.ofList
 
-        Set.intersect owners (dealtWith world)
+        Set.intersect owners (StoryArc.dealtWith world)
         |> Set.union (settled |> Option.bind owner |> Option.toList |> Set.ofList)
 
 /// What the heroes did at an act's great moment and what came of it, for the pages after. None: the log has nothing of it.

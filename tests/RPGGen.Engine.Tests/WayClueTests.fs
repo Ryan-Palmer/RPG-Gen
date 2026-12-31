@@ -27,7 +27,7 @@ let private cast name kind role : ArcDraft.Cast =
       Hub = ArcDraft.NotHub }
 
 /// Every closed question answered NO, but for those that hold some of `words`.
-let private saysYesTo (words: string list) =
+let saysYesTo (words: string list) =
     { new HttpMessageHandler() with
         member _.SendAsync(request, ct) =
             task {

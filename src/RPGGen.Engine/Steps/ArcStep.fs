@@ -1382,12 +1382,12 @@ let before (calls: Calls) (pages: Page list) (ct: CancellationToken) : Task<Even
             // The fight there whose end no page has read.
             let fought = if turnPage then Deeds.unread pages else []
             let world = Evolve.fold world fought
-            let paid = Xp.turningPointXp beforeEvents (reached @ arrived @ fought)
-            let world = Evolve.fold world paid
 
             // An earlier act's great moment that the heroes have left, or one with nothing left to act on (docs/design/deed-turns.md).
             let without = if turnPage then Deeds.without world last.Number else []
             let world = Evolve.fold world without
+            let paid = Xp.turningPointXp beforeEvents (reached @ arrived @ fought @ without)
+            let world = Evolve.fold world paid
 
             // Never on a page that could not end the story (#569): a journey by itself, or one that leaves a fight on.
             let closed =
@@ -1472,8 +1472,8 @@ let before (calls: Calls) (pages: Page list) (ct: CancellationToken) : Task<Even
                 @ parts
                 @ arrived
                 @ fought
-                @ paid
                 @ without
+                @ paid
                 @ closed
                 @ lost
                 @ ended

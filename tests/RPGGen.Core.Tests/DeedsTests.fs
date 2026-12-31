@@ -431,6 +431,44 @@ let private fightTests =
               Expect.isNone read.End "a try"
           }
 
+          test
+              "the last moment, told on the open road, goes with the party: a fight elsewhere ends it only when it is about it" {
+              let story =
+                  asLast (arcWorld () |> withOriel)
+                  |> fun world ->
+                      let arc = arcOf world
+                      let key = arc.Cast |> List.find (fun entry -> entry.Name = "Oriel") |> _.Key
+
+                      { arc with
+                          Beats =
+                              arc.Beats
+                              |> List.map (fun beat -> if beat.Key = turn then { beat with Needs = [ key ] } else beat) }
+
+              let before foe =
+                  [ page
+                        0
+                        (setupEvents
+                         @ [ TagSet(Location here, World.roadside)
+                             ArcDrafted story
+                             CharacterCreated (arcWorld () |> withOriel).Characters[oriel] ])
+                    page 5 [ BeatReached(turn, 5) ]
+                    page 6 [ PartyMoved(away, [ mira; bram ]); CharacterMoved(foe, away) ] ]
+
+              let fought foe =
+                  before foe
+                  @ [ { page
+                            7
+                            [ FightBegan
+                                  { fight with
+                                      Order = [ { fight.Order.Head with Id = foe } ] }
+                              FightEnded FightEnd.Won ] with
+                          Round = Some 1 } ]
+
+              Expect.isSome (Deeds.facing (Evolve.ofPages (before tam))) "it goes with them"
+              Expect.isNone (verdict (fought tam)) "strangers on the road"
+              Expect.isSome (verdict (fought oriel)) "Oriel"
+          }
+
           test "read once: the page after an ordinary page says nothing of it" {
               Expect.isNone (verdict (ending FightEnd.Won @ [ page 8 [] ])) "once"
           } ]

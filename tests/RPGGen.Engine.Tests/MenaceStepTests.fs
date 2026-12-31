@@ -18,7 +18,7 @@ let private entry name role : CastEntry =
       Pronouns = None }
 
 /// Answers each question with the letter of the line that has these words, or with no odds.
-let private answering (answers: (string * string) list) : MenaceStep.Ask =
+let answering (answers: (string * string) list) : MenaceStep.Ask =
     fun agent _ question letters ->
         let words = answers |> List.tryFind (fst >> (=) agent) |> Option.map snd
 
