@@ -815,28 +815,16 @@ let private recruiting (world: World) (actor: Character) (phrase: string) =
         |> Result.bind (fun by -> withSkill by said))
     |> Option.defaultWith (fun () -> able world actor |> Result.bind (fun actor -> withSkill actor phrase))
 
-/// A command offered to one hero: in a fight it names them, since one that names nobody is the first hero's.
+/// A command offered to one hero: it names them, since one that names nobody is the first hero's.
 let private offered (world: World) (hero: Character) (command: string) =
-    if world.Combat.IsSome && (World.heroes world).Length > 1 then
-        $"{Id.character hero.Id}: {command}"
-    else
-        command
+    if (World.heroes world).Length > 1 then $"{Id.character hero.Id}: {command}" else command
 
 /// `/power <name>`: a power of this hero's own, or whose it is, or why it cannot be used now.
 let private power (world: World) (character: Character) (argument: string) =
     let heroes = World.heroes world
 
-    /// What to type for this hero's power. Outside a fight no name stands before a command: then only for the one hero who has it.
     let typed (hero: Character) (entry: Features.Usable) =
-        let isTheirs =
-            world.Combat.IsSome
-            || hero.Id = character.Id
-            || (heroes |> List.filter (fun other -> hasPower other entry)).Length = 1
-
-        if isTheirs then
-            $""", as in: {offered world hero $"/power {entry.Name.ToLowerInvariant()}"}"""
-        else
-            $"; for that, {ownWords}"
+        $""", as in: {offered world hero $"/power {entry.Name.ToLowerInvariant()}"}"""
 
     let instead =
         let having =

@@ -613,10 +613,7 @@ let named =
               Expect.stringContains two "uma: /power rage" "how"
               Expect.stringContains (why brams "/power rage") "Uma and Una" "in peace too"
 
-              Expect.stringContains
-                  (why brams "/power rage")
-                  "in your own words"
-                  "where no name stands before a command"
+              Expect.stringContains (why brams "/power rage") "uma: /power rage" "a name may stand first there too"
 
               Expect.equal (who' (atWar brams) "una: /power rage") [ una ] "named"
               let spent = atWar brams |> spend Features.Pools.rage uma
