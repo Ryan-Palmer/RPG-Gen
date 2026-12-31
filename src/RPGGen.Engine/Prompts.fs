@@ -395,15 +395,23 @@ let aftermathNote (after: World) (aftermath: Aftermath.Aftermath option) =
 
         $"\n\nAFTERMATH: The whole party had fallen in the last page. An hour has passed. {heroes} {what}{friend} The heroes are together where they fell, and still have everything else they carried. All of this has already happened: ask for no ops. Nobody in the party did or tried anything while they lay there. Tell how they wake, weak and hurt, and what they find. End with the next move theirs."
 
+/// The spell or feature that an order uses, by its name.
+let private powerOf (kind: ActionKind) =
+    match kind with
+    | Cast(spell, _) ->
+        let name = Spells.tryFind (Id.spell spell) |> Option.map _.Name
+        Some $"casts {name |> Option.defaultValue (Id.spell spell)}"
+    | UseFeature(feature, _) ->
+        let name = Features.tryUsable (Id.feature feature) |> Option.map _.Name
+        Some $"uses {name |> Option.defaultValue (Id.feature feature)}"
+    | _ -> None
+
 /// What a turn without a roll did (#210), from the order code played: an Attack order that rolled nothing is code's
 /// dodge (a foe with nobody to fight), so it keeps on guard like a Dodge.
 let private unrolledAct (world: World) (turn: RoundTurns.Told) =
     let name = Slice.name world turn.Who
 
-    let own =
-        turn.Orders
-        |> OneAct.withoutTalk world
-        |> List.filter (fun order -> not (isBonusFeature order.Kind))
+    let own = turn.Orders |> OneAct.withoutTalk world |> List.filter (isBeside turn.Orders >> not)
 
     // Beside a leaving, the act that was played is not always the first written (#397).
     let played = if own |> List.exists _.Kind.IsFlee then own |> List.sortBy Leaving.rank else own
@@ -417,19 +425,33 @@ let private unrolledAct (world: World) (turn: RoundTurns.Told) =
         | Attack _ -> $"{name} keeps on guard"
         | Flee _ -> $"{name} heads for the way out"
         | Yield _ -> $"{name} yields"
-        | Cast(spell, _) ->
-            let spellName =
-                Spells.tryFind (Id.spell spell) |> Option.map _.Name |> Option.defaultValue (Id.spell spell)
-
-            $"{name} casts {spellName}"
-        | UseFeature(feature, _) ->
-            let featureName =
-                Features.tryUsable (Id.feature feature)
-                |> Option.map _.Name
-                |> Option.defaultValue (Id.feature feature)
-
-            $"{name} uses {featureName}"
+        | Cast _
+        | UseFeature _ -> $"{name} {(powerOf order.Kind).Value}"
         | _ -> order.Intent.TrimEnd('.')
+
+/// The Bonus Action that opened a turn, when it rolled nothing (#610): "Pip casts Hunter's Mark on the Wolf".
+let private openingBonus (world: World) (turn: RoundTurns.Told) (rolls: RollResult list) =
+    let bonus =
+        turn.Orders
+        |> List.tryFind (fun order ->
+            isBeside turn.Orders order
+            && not (isFree order.Kind || isWithBlow order.Kind)
+            && usableOf order.Kind |> Option.forall (fun entry -> entry.Aim <> Features.Foe))
+
+    match rolls, bonus with
+    | Unrolled who :: _, Some order when who = turn.Who ->
+        let on =
+            match order.Kind with
+            | Cast(_, targets) -> targets
+            | UseFeature(_, target) -> Option.toList target
+            | _ -> []
+            |> function
+                | []
+                | [ _ ] as targets when List.forall ((=) who) targets -> ""
+                | targets -> $" on {targets |> List.map (Slice.name world) |> Names.joinAnd}"
+
+        powerOf order.Kind |> Option.map (fun power -> $"{Slice.name world who} {power}{on}")
+    | _ -> None
 
 /// The words of the turn-taker's check order, for its check's result.
 let private checkWords (world: World) (turn: RoundTurns.Told) =
@@ -559,8 +581,12 @@ let private act (world: World) (forNarrator: bool) (turn: RoundTurns.Told option
 /// What these dice of a turn did, in order, then for the Narrator what the hero had no time for (#517): the Resolver reads
 /// that a second order is not carried out.
 let private actsOf (world: World) (forNarrator: bool) (turn: RoundTurns.Told) (rolls: RollResult list) =
-    (rolls |> List.choose (act world forNarrator (Some turn)))
-    @ (if forNarrator then TryLines.undoneLines world turn else [])
+    let acts =
+        match openingBonus world turn rolls with
+        | Some opened -> opened :: (List.tail rolls |> List.choose (act world forNarrator (Some turn)))
+        | None -> rolls |> List.choose (act world forNarrator (Some turn))
+
+    acts @ (if forNarrator then TryLines.undoneLines world turn else [])
 
 /// A turn's acts in order, ending "<name> does not attack" when its dice struck nothing. Code's own line (#400) stands in
 /// place of the acts.

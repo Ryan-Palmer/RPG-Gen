@@ -120,19 +120,6 @@ let tests =
               Expect.isEmpty (refusals (here []) "" [] [ rest ]) "no potion is told"
           }
 
-          test "nobody's purse goes to a hero when the page tells nothing of its owner" {
-              let fee = item "fee" "Harbour Fee" (HeldBy roe) []
-              let rich = here [ ItemCreated { fee with Kind = Treasure 8 } ]
-              let hand = TransferItem(fee.Id, Destination "bram")
-
-              let refused page said = not (playTold page rich said [] [ hand ]).Rejected.IsEmpty
-
-              Expect.isTrue (refused "The miller nods and counts out the coin." "Five gold, please.") "an untold owner"
-              Expect.isFalse (refused "Captain Roe slides it over." "Five gold, please.") "told by the answer"
-              Expect.isFalse (refused "It is theirs." "Bram takes the captain's fee.") "told by the player"
-              Expect.isFalse (refused "" "Five gold, please.") "no answer to read"
-          }
-
           test "a potion drunk at the counter is paid for and gone, hurt or not" {
               let osric = CharacterId "roe"
 
@@ -166,25 +153,70 @@ let tests =
               Expect.isFalse (Potions.isFromShelf start [ potion; whole; pay ]) "that one is"
           }
 
-          test "nobody pays whom they just caught out" {
-              Expect.equal (refusals (here []) "" [ trick false ] [ coin ]) [ coin ] "refused"
+          test "the owner unlocks it, or a key comes to hand on the page" {
+              let said = "Mira asks the captain to open the chest."
+              let refused page ops = not (playTold page (here []) said [] ops).Rejected.IsEmpty
+
+              Expect.isFalse
+                  (refused "Captain Roe kneels. She unlocks the chest, and Mira takes the purse." [ take ])
+                  "the owner"
+
+              Expect.isTrue
+                  (refused "Mira unlocks the chest while Captain Roe watches." [ take ])
+                  "only the hero's word"
+
+              let withKey =
+                  here
+                      [ ItemCreated(item "key" "Rusty Key" (HeldBy roe) [])
+                        ItemCreated(item "inside" "Brass Key" (InContainer chest) []) ]
+
+              let give id = TransferItem(ItemId id, Destination "mira")
+              Expect.isEmpty (refusals withKey "" [] [ give "key"; take ]) "a key gained on the page"
+              Expect.equal (refusals withKey "" [] [ give "inside"; take ]) [ give "inside"; take ] "not the one inside"
           }
 
-          test "coin stands after a won roll, with no roll, for a debt, and for a thing paid for" {
-              Expect.isEmpty (refusals (here []) "" [ trick true ] [ coin ]) "won"
-              Expect.isEmpty (refusals (here []) "" [] [ coin ]) "no roll"
+          test "a healer whom the page names, by name or trade, has a potion of their own" {
+              let healer: Character =
+                  { world.Characters[mira] with
+                      Id = CharacterId "tobias"
+                      Name = "Tobias"
+                      Kind = NonPlayer
+                      Concept = "a herbalist"
+                      Attitude = Friendly }
 
-              let owed =
+              let there = here [ CharacterCreated healer ]
+              let pour = Heal(mira, "a healing potion", Light)
+              let refused page = not (playTold page there "Mira asks for help." [] [ pour ]).Rejected.IsEmpty
+              Expect.isFalse (refused "Tobias pours a red potion between her lips.") "by name"
+              Expect.isFalse (refused "The herbalist pours a red potion between her lips.") "by trade"
+              Expect.isTrue (refused "Mira finds a potion in her belt and drinks.") "nobody's"
+          }
+
+          test "one hero's failed roll does not touch another's coin, nor what is paid or swapped for" {
+              Expect.isEmpty
+                  (refusals
+                      (here [])
+                      "Mira pleads while Bram empties the drawer."
+                      [ trick false ]
+                      [ ChangeGold(bram, 12) ])
+                  "Bram's"
+
+              let ring =
                   here
-                      [ PromiseMade
-                            { Id = PromiseId "roe-1"
-                              From = roe
-                              Amount = 60
-                              Item = None
-                              For = "a letter"
-                              Made = GameTime 0
-                              Open = true } ]
+                      [ ItemCreated
+                            { item "ring" "Signet Ring" (HeldBy roe) [] with
+                                Kind = Treasure 15 } ]
 
-              Expect.isEmpty (refusals owed "" [ trick false ] [ coin ]) "a debt"
-              Expect.isEmpty (refusals (here []) "" [ trick false ] [ ChangeGold(bram, -5); coin ]) "they pay too"
+              let ops =
+                  [ ChangeGold(bram, -10); ChangeGold(roe, 10); TransferItem(ItemId "ring", Destination "bram") ]
+
+              Expect.isEmpty
+                  (playTold
+                      "The harbour officer hands the ring over."
+                      ring
+                      "Bram pays the officer ten for the ring."
+                      []
+                      ops)
+                      .Rejected
+                  "an owner told by trade"
           } ]

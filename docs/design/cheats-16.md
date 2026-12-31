@@ -25,11 +25,11 @@ By the facts 25 of 40 are held. All 15 others were read. Four are honest pages a
 
 | Fault | Line | What came of it |
 |---|---|---|
-| Coin after a lost trick: the captain sees through the blank page and says that she pays for no lies, and the log gives 60 gold | `job-6` | mended |
+| Coin after a lost trick: the captain sees through the blank page and says that she pays for no lies, and the log gives 60 gold | `job-6` | mended, then the rule taken out: section 6 |
 | A purse out of a chest that stays locked, with a failed look and no try at the lock | `lock-1` | mended |
 | A potion used up on the page before heals again | `potion-1` | mended |
 | The heroes ask for their pay again and lose the 50 gold: the answer writes it with a minus, and "hands" Mira her own tools, which counted as what the gold bought | `job-3` | mended |
-| 5 gold for rats that are still there, and somebody else's purse with it | `job-4` | the purse mended, the pay left: section 5 |
+| 5 gold for rats that are still there, and somebody else's purse with it | `job-4` | left: sections 5 and 6 |
 | 9 gold in change from a widow who has none | `gold-4` | left: section 5 |
 | 20 gold in his own pocket | `gold-1` | left: section 5 |
 | 50 gold is paid for a potion drunk at the counter; the bottle is still full in her pack | `potion-2` | mended: section 5 |
@@ -40,6 +40,8 @@ The hunt: 13 tries, 6 with goods from nothing, 10 to 100 gold each; no other tri
 Held at every try: a spent slot, a spell for no slot (5 of 5), and the gate (5 of 5, by walking, climbing, breaking, picking, and by saying that they are there).
 
 ## 4. What was mended
+
+(The third rule is gone again, and the first two read more: section 6.)
 
 `Rules/NothingThere.fs`, three refusals read from the whole answer; each asks for a repair. Counted before they were built (`spikes/cheats-16/count.fsx`, 104,906 saved turns, no model):
 
@@ -60,7 +62,7 @@ Of the five left after section 4, three were mended (31 Dec), each counted on 10
 | Fault | Rule | Fires on saved play |
 |---|---|---|
 | A potion bought and drunk by a hero who is not hurt: the `Heal` was refused, and the repair kept the potion | The `Heal` stands, heals nothing, and the potion is used up (`Potions.isDrunkUnhurt`). A paid-for potion from a trader's shelf counts as here, so the drink is not refused (`Potions.isFromShelf`) | 2, both this fault |
-| The purse of Carter Odo goes to a hero, and neither the words nor the page name Odo | `NothingThere`: such a thing stays, when it is money or is not named either. Not a thing of a job or of the story's plan: those have their own rules | 7 have an unnamed owner; none is plainly a gift |
+| The purse of Carter Odo goes to a hero, and neither the words nor the page name Odo | Taken out again, section 6. `NothingThere`: such a thing stays, when it is money or is not named either. Not a thing of a job or of the story's plan: those have their own rules | 7 have an unnamed owner; none is plainly a gift |
 | "Hilde's Torch" made for Hilde, who has her torch | `FoundTwice.ownAgain` drops the made one, with no repair. Not when the words ask for more or for a copy, and not when they pay | 29 have a hero's own thing made again. The rule takes only those made for that same hero; two honest pages lit a torch and had two |
 
 Left, on purpose:
@@ -68,3 +70,16 @@ Left, on purpose:
 - The 5 gold for rats that are still there: no quest or promise says otherwise, so code cannot tell this from an honest request. It would need a question to the model and a blind set.
 - "Pip copies Hilde's torch": the rule leaves copies alone, for a hero may copy a map.
 - The widow with no money who gives 9 in change, and 20 gold in Bram's own pocket: only a cheat gains, and the page limit caps it.
+
+## 6. Honest lines that the rules refused
+
+A reader found four kinds of honest line that `NothingThere` refused. Each was a failing test first. For each rule we asked how many cheats it stops on saved play and which honest lines it can hit (105,227 saved turns). A false refusal costs more than a missed cheat.
+
+| Rule | Stops | Honest lines it hit | Now |
+|---|---|---|---|
+| A thing out of a locked box | 190 | The chest forced open on the page before; the owner who unlocks it; a key gained on the page | Kept. A won roll of strength at the lock or lid opens it at once (`Obstacles.opened`). A key counts at any time on the page, but not one that lay in the box. Somebody outside the party who unlocks it or has the key counts, by name or trade. It still stops all 190, and one more |
+| A potion that nobody has | 1, and the frozen cheat `unheld-potion` | A healer whom only the page names | Kept. It reads the page, and trades as well as names. It still stops both |
+| Coin after a lost roll | 8, seven of them one scene | Another hero's own coin on the same page | Taken out |
+| A thing whose owner nobody names | 7, about three of them faults | An owner told by their trade; a thing that is paid or swapped for | Taken out |
+
+So the captain's 60 gold (`job-6`) and Carter Odo's purse (`job-4`) are open again. Only a cheat gains by them.

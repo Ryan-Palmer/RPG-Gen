@@ -63,6 +63,8 @@ type NewStoryRequest =
         Difficulty: StoryDifficulty option
         /// With a written world: what the player asked for in the quest builder (#222). Missing: begun without it.
         Brief: QuestBrief option
+        /// With a brief: what the player typed in its talk (#582), so that a name there is known from one that the model picked.
+        Said: string list option
         /// With a written world: the library ids of the characters who may turn up in it (#331). Missing: none.
         People: string list option
     }
@@ -225,6 +227,7 @@ let newStoryOf
                   Style = None
                   Difficulty = None
                   Brief = None
+                  Said = None
                   People = None }
         else
             // The parser's own message goes to the log, not the reader (#78).
@@ -264,27 +267,31 @@ let newStoryOf
                     | Ok(Some preset) -> { world with ArtStyle = preset.Prompt }
                     | _ -> world
 
-                let brief = request.Brief |> Option.map Brief.clean
+                let heroes = world.Party |> List.map _.Name
 
-                let briefProblems =
-                    brief
-                    |> Option.map (fun brief ->
-                        Brief.problems brief @ Brief.partyProblems (world.Party |> List.map _.Name) brief)
-                    |> Option.defaultValue []
-
-                let taken =
-                    [ world.Place
-                      yield! world.Party |> List.map _.Name
-                      for brief in Option.toList brief do
-                          yield! brief.People |> List.map _.Name
-                          yield! brief.Places |> List.map _.Name ]
-
-                let given =
+                let picked =
                     request.People
                     |> Option.defaultValue []
                     |> List.traverseResultM fromLibrary
                     |> Result.mapError List.singleton
-                    |> Result.bind (CharacterLibrary.people taken)
+
+                let brief, briefProblems =
+                    match request.Brief |> Option.map Brief.clean with
+                    | None -> None, []
+                    | Some brief ->
+                        let others = picked |> Result.defaultValue [] |> List.map _.Hero.Name
+                        let said = request.Said |> Option.defaultValue []
+
+                        match NewNames.brief said heroes others [ world.Place ] brief with
+                        | Ok named -> Some named, Brief.problems brief // as it was: a longer name of ours stops nobody
+                        | Error reasons -> None, Brief.problems brief @ reasons
+
+                let taken =
+                    [ world.Place; yield! brief |> Option.map _.Places |> Option.defaultValue [] |> List.map _.Name ]
+
+                let others = heroes @ (brief |> Option.map _.People |> Option.defaultValue [] |> List.map _.Name)
+
+                let given = picked |> Result.bind (CharacterLibrary.people others taken)
 
                 let opening =
                     match Creation.opening written, briefProblems, given with

@@ -15,7 +15,7 @@ import { nextBookForm } from "./nextbook.js";
 import { createHeroes } from "./heroes.js";
 import type { Card, HeroesForm, TaleChoices } from "./heroes.js";
 import { createWizard } from "./wizard.js";
-import type { Wizard } from "./wizard.js";
+import type { KeptWorld, Wizard } from "./wizard.js";
 import { createCharacters } from "./characters.js";
 import type { CharactersPage, WrittenCharacter } from "./characters.js";
 import { Voice } from "./voice.js";
@@ -895,7 +895,9 @@ async function takeBack(before: StoryView, number: number, typed: string, failed
         }
         if (!question) return;
         const { invites } = question;
-        if (invites === undefined) questioned = `${storyId}/${number}`; // only once the reader is shown it
+        // Only once the reader is shown it, and only in a fight (what do the heroes do?). Outside one the DM has only said that
+        // the sheets stay as they are (#525): the next words are new, and may ask somebody to join the party.
+        if (invites === undefined && before.Fighting) questioned = `${storyId}/${number}`;
         const choices =
           invites === undefined
             ? []
@@ -1231,7 +1233,7 @@ async function writeOwn(): Promise<void> {
       back: () => openPanel("library"),
       library: () => api.getCharacters().then((library) => library.Characters),
       check: (written) => api.checkBeginning(written).catch((error: Error) => [error.message]),
-      roll: (line) => api.rollWorld(line),
+      roll: (line, taken) => api.rollWorld(line, taken),
       answer: api.answerTopic,
       write: api.writeBrief,
       begin: async (written) => {
@@ -1244,12 +1246,16 @@ async function writeOwn(): Promise<void> {
         const form = (state.begun = state.wizard);
         state.wizard = undefined;
         void beginStory(written).then((begun) => {
-          if (!begun && !state.wizard) state.wizard = form;
+          // An empty form opened meanwhile gives way to it.
+          if (!begun && !state.wizard?.written()) {
+            state.wizard = form;
+            if (state.panel === "wizard") renderPanel();
+          }
           state.begun = undefined;
         });
         return [];
       },
-    }, kept<api.Written>(worldKey));
+    }, kept<KeptWorld>(worldKey));
   }
   openPanel("wizard");
 }

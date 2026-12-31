@@ -30,9 +30,9 @@ type PersonView =
         Befriended: bool
         /// alive | down | dead, as last seen
         Life: string
-        /// slain | dead | fallen | fled | here | waiting | parted
+        /// slain | dead | fallen | fled | went (away: no enemy) | here | waiting | parted
         Fate: string
-        /// The page that sealed the fate (slain, dead, fallen, fled).
+        /// The page that sealed the fate (slain, dead, fallen, fled, went).
         FatePage: int option
         Met: int
         MetAt: string
@@ -228,7 +228,7 @@ let private personView
         | Down -> "fallen", seen |> List.tryFindBack (fell id) |> Option.map pageOf
         | Alive when withParty now id -> "here", None
         | Alive when now.Waiting.ContainsKey id -> "waiting", None
-        | Alive when wentOff id last -> "fled", Some(pageOf last)
+        | Alive when wentOff id last -> (if character.Attitude = Hostile then "fled" else "went"), Some(pageOf last)
         | Alive -> "parted", None
 
     // Words about this very person: a name in them would be theirs.
