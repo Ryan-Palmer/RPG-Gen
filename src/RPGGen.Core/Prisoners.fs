@@ -61,12 +61,13 @@ let private isAtMercy world played (person: Character) =
     || isMastered world played person
 
 /// Whom the page may have tied up, or changed something for, as the answer ends. Off a fight only. `players`: the world as
-/// the players see it; `world`: as the answer finds it; `said`: the player's words, the acts and the beat.
+/// the players see it; `world`: as the answer finds it; `input`: the player's words; `told`: with the acts and the beat.
 let asked
     (players: World)
     (world: World)
     (played: (PlannedAction * RollResult list) list)
-    (said: string)
+    (input: string)
+    (told: string)
     (ops: Op list)
     : Character list =
     if world.Combat.IsSome then
@@ -81,7 +82,7 @@ let asked
                 && person.Location = world.PartyLocation
                 && not (World.isAnimal person))
 
-        let isNamed (person: Character) = Cues.namesSomeone person.Name (Id.character person.Id) said
+        let isNamed (person: Character) = Cues.namesSomeone person.Name (Id.character person.Id) told
 
         let bound, others = here |> List.partition (World.isBound world)
         let atMercy = others |> List.filter (isAtMercy world played)
@@ -97,8 +98,13 @@ let asked
                 | CreateLocation place -> place.PartyEntersNow
                 | _ -> false)
 
-        // "Him" can only be the one of them.
-        let isMeant (person: Character) = isNamed person || (bound @ atMercy).Length = 1
+        // "We cut him loose": he can only be the one of them.
+        let isMeant (person: Character) =
+            isNamed person
+            || ((bound @ atMercy).Length = 1
+                && person.Pronouns
+                   |> Option.exists (fun pronouns ->
+                       (Pronouns.written pronouns).Split '/' |> List.ofArray |> Cues.wholeWords |> _.IsMatch(input)))
 
         (bound |> List.filter (fun person -> isMeant person || isTouched person))
         @ (atMercy |> List.filter isMeant)

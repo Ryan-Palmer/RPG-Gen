@@ -168,6 +168,78 @@ let tests =
               Expect.isFalse (isBound walked) "free"
           }
 
+          testTask "nothing is asked on a page that does not touch the one man here, tied up or not" {
+              let! (_: Page list), (free: string list) =
+                  turn [ opening ] "tied up:" "Mira sings a song." "Mira sings to the sea." []
+
+              Expect.isEmpty free "beaten, and nobody speaks of him"
+              let! (tied: Page list), _ = turn [ opening ] "tied up:" "We tie him up." "They tie Rook's hands." []
+              Expect.isTrue (isBound tied) "the beat names him"
+
+              let! (_: Page list), (asked: string list) =
+                  turn tied "loose" "Mira sings a song." "Mira sings to the sea." []
+
+              Expect.isEmpty asked "a prisoner, and nobody speaks of him"
+          }
+
+          testTask "tied up, taken or left in a line that walks to a place near by" {
+              let toll = LocationId "toll-house"
+              let standing (pages: Page list) = (Evolve.ofPages pages).Characters[rook].Location, isBound pages
+              let here = (Evolve.ofPages [ opening ]).PartyLocation
+              let! (tied: Page list), _ = turn [ opening ] "tied up:" "We tie Rook up." "They tie Rook's hands." []
+
+              let! (left: Page list), _ =
+                  turn
+                      tied
+                      "tied up and left:"
+                      "We leave Rook tied up here and walk to the Toll House."
+                      "They leave Rook and walk."
+                      [ MoveParty toll ]
+
+              Expect.equal (Evolve.ofPages left).PartyLocation toll "there"
+              Expect.equal (standing left) (here, true) "left"
+
+              let! (taken: Page list), _ =
+                  turn
+                      tied
+                      "tied up:"
+                      "We take Rook with us to the Toll House."
+                      "They lead Rook up the path."
+                      [ MoveParty toll ]
+
+              Expect.equal (standing taken) (toll, true) "taken"
+
+              let! (both: Page list), _ =
+                  turn
+                      [ opening ]
+                      "tied up:"
+                      "We tie Rook up and walk to the Toll House."
+                      "They tie Rook up and walk."
+                      [ MoveParty toll ]
+
+              Expect.equal (standing both) (toll, true) "tied up and taken"
+
+              let! (walked: Page list), _ =
+                  turn
+                      tied
+                      "tied up and left:"
+                      "We walk to the Toll House and tie him to the gate there."
+                      "They leave Rook in the yard."
+                      []
+
+              Expect.equal (standing walked) (toll, true) "left where the walk ends"
+
+              let! (behind: Page list), _ =
+                  turn
+                      tied
+                      "tied up and left:"
+                      "We walk to the Toll House and leave him behind."
+                      "They walk up the path."
+                      []
+
+              Expect.equal (standing behind) (here, true) "left where the walk began"
+          }
+
           testTask "tied up on the page that sets out over a road of days: the journey keeps it" {
               let toll = LocationId "toll-house"
               let here = (Evolve.ofPages [ opening ]).PartyLocation

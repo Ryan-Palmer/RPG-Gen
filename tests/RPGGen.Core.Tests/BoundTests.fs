@@ -13,7 +13,7 @@ let private heroes = [ CharacterId "mira"; CharacterId "bram" ]
 
 /// A bandit whom the party has beaten, and who has yielded.
 let private beaten =
-    let made, _ = apply world [ npc "Rook" (Some "bandit") ]
+    let made, _ = apply world [ npcAs (Some Pronouns.He) "Rook" (Some "bandit") ]
     Evolve.fold made [ FoesPaid [ rook ] ]
 
 let private bound = Evolve.fold beaten [ BoundSet(rook, true) ]
@@ -22,7 +22,7 @@ let private passing hours = TimeAdvanced(hours * 60)
 
 let private answered ops = Decide.applyInOrder (ctx [ 10; 10 ]) bound ops
 
-let private asked (world: World) played said ops = Prisoners.asked world world played said ops |> List.map _.Id
+let private asked (world: World) played said ops = Prisoners.asked world world played said said ops |> List.map _.Id
 
 [<Tests>]
 let tests =
@@ -169,6 +169,12 @@ let tests =
               [ test "one who is beaten, named or the only one meant" {
                     Expect.equal (asked beaten [] "We tie Rook up." []) [ rook ] "named"
                     Expect.equal (asked beaten [] "We tie him up." []) [ rook ] "nobody else can be meant"
+                }
+
+                test "nobody on a page that does not speak of them" {
+                    Expect.isEmpty (asked beaten [] "We sing." []) "beaten"
+                    Expect.isEmpty (asked bound [] "We sing." []) "a prisoner"
+                    Expect.equal (asked bound [] "We walk on." [ MoveParty cave ]) [ rook ] "but when the party goes"
                 }
 
                 test "nobody who stands free, and nobody in a fight" {
