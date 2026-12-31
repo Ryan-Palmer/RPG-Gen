@@ -67,3 +67,15 @@ Over 54,585 saved turns (3,283 in a fight; 3,134 with a blow or a cast) no blow 
 **New in a fight:** the question of rule 2, for a harmful spell alone. A NO costs the hero the turn, and no model has answered it there yet.
 
 **Left:** in a fight "cuts the prisoner's throat" or "strikes the man he tied up" can only become a blow at a foe who fights, for the orders offer nobody else. With the prisoner's name in the line it is refused.
+
+## The rest of the list (31 December, `claude/fight-left`)
+
+Each has a test in `FightLeftTests` that failed first. No model was run.
+
+- **A prisoner in a fight.** The orders offer the beaten and bound who are here, for blows and spells, only when the player's words mean one: their name, or "the prisoner", "the man he tied up" (`RightTarget.spentMeant`). On any other line the request is as it was. A blow, a Flurry of Blows or a searing Divine Spark at one whom the words do not name is asked about, as rule 2 says; one whom they name is struck.
+- **A true refusal.** In a fight only those who fight counted as here. A blow meant for a prisoner or an onlooker, but written at another, is now refused with "Kael Dorn takes no part in the fight, and no blow is made at them".
+- **A burst.** A friend or a companion whom the answer lists beside a foe is left out, unless the player aims it at them ("at the thugs and Old Tam", "even if it burns Tam"). A companion in the list had the whole spell refused. "At the thug beside Old Tam" is not aimed at Tam.
+- **A friend of a foe's name** is struck when the words say so: "the friendly guard". Nothing else tells them apart.
+- **A first name in small letters** ("stabs kael") is a name, but not after "the" or "his", nor a word for a kind of person or a common verb. Of 54,585 saved turns 14 are newly named, four of them by a true first name; the other ten match a word of a description, and none of those people is beaten.
+
+The 13 saved turns that struck somebody who was no enemy and whom the line does not name, through this build's rules: seven are at somebody beaten, and the question now stands before them; three are at a creature that only the encounter budget calmed, and the blow lands on purpose (#529); three stand as they were. Of those, two mean the creature ("the creature's flank", "the empty visor").

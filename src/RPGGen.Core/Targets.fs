@@ -385,7 +385,21 @@ let refusal (world: World) (story: string) (input: string) (target: CharacterId)
             mentions world blanked |> List.exists (answers chosen)
             || Cues.namesSomeone chosen.Name (Id.character chosen.Id) blanked
 
-        if named then None else Some $"there is no {missing.Head.Phrase} {nobodyHere}"
+        // In a fight `absent` counts only who fights: a prisoner and one who looks on are here all the same.
+        let standsHere =
+            World.present world
+            |> List.filter (fun person ->
+                world.Combat.IsSome
+                && person.Life <> Dead
+                && not (person.Tags.Contains "hidden")
+                && answers person missing.Head)
+
+        if named || List.contains chosen standsHere then
+            None
+        else
+            match standsHere with
+            | person :: _ -> Some $"{person.Name} takes no part in the fight, and no blow is made at them"
+            | [] -> Some $"there is no {missing.Head.Phrase} {nobodyHere}"
 
 /// The acts the check reads: an attack, or a shove or grapple (a contest of strength). Not a talking contest: "bribe
 /// the guard" (Deception against a Hooded Watchman) loosely names the one it is aimed at.

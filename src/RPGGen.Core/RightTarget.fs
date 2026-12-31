@@ -12,8 +12,22 @@ let private oneOrMany (word: string) =
       if word.EndsWith 's' && not (word.EndsWith "ss") then
           word[.. word.Length - 2] ]
 
+/// Names that are common verbs too: "Bram will strike" is not Will Harrow.
+let private verbs = set [ "will"; "may"; "rose"; "mark"; "wade"; "chase" ]
+
+/// A word of a name in small letters where a name stands: "stabs kael", not "the nearest gull" nor "defends the boy".
+let private inSmall (input: string) (name: string) =
+    let word = name.ToLowerInvariant()
+
+    let determiner =
+        @"\b(?:the|an?|this|that|these|those|his|her|their|its|our|my|some|any|every|each|one|no)\s+(?:[a-z]+\s+)?"
+
+    not (Names.isGeneric word || verbs.Contains word)
+    && Regex.IsMatch(input, $@"(?<!\w)(?<!{determiner}){Regex.Escape word}(?!\w)")
+
 /// Do the player's own words give this person's name (#477): the whole name in any case ("kaelen"), or one of its identifying
-/// words written as the name writes it ("Tam" for Old Tam), for one or many ("the Watcher" for Watchers in the Dark, #478)?
+/// words written as the name writes it ("Tam" for Old Tam), for one or many ("the Watcher" for Watchers in the Dark, #478), or in
+/// small letters where a name stands (`inSmall`)?
 /// Stricter than `Cues.namesSomeone`: "the boy" does not name Lost Boy, whom "defends the boy" would otherwise have
 /// struck, nor "the nearest gull" the gang called The Gulls.
 let givesName (input: string) (target: Character) =
@@ -22,6 +36,10 @@ let givesName (input: string) (target: Character) =
 
     inWords RegexOptions.IgnoreCase whole
     || Cues.ownNamingWords target.Name |> List.collect oneOrMany |> List.exists (inWords RegexOptions.None)
+    || Cues.ownNamingWords target.Name
+       // Not "pushes back" for Broken-Back.
+       |> List.filter (fun word -> target.Name.Split ' ' |> Array.contains word)
+       |> List.exists (inSmall input)
 
 let private mark (other: Character) = $"(at {other.Name})"
 
@@ -48,6 +66,23 @@ let isUnsaid (world: World) (input: string) (intent: string) (person: Character)
 let private ofPrisoners =
     Cues.wholeWords [ "prisoners?|captives?|tied|bound|roped|surrendered|yielded|gave up|given up" ]
 
+/// The beaten and bound who are here and whom the player's words mean, by name or as a prisoner. A fight's orders offer them
+/// beside the foes who fight.
+let spentMeant (world: World) (input: string) =
+    let voice = Cues.outsideQuotes input
+
+    world.Characters.Values
+    |> Seq.filter (fun person ->
+        isSpent world person
+        && person.Life = Alive
+        && person.Location = world.PartyLocation
+        && (givesName voice person || ofPrisoners.IsMatch voice))
+    |> Seq.map _.Id
+    |> List.ofSeq
+
+/// Words that mean a friend, not a foe of the same name.
+let private ofFriends = Cues.wholeWords [ "friendly|peaceful|allied|innocent|harmless|our own" ]
+
 /// Words that mean a dead body.
 let private ofTheDead =
     Cues.wholeWords [ @"(?:the|a|his|her|their) dead|dead (?:body|man|men|woman|one)|corpses?|bodies|carcass" ]
@@ -61,7 +96,11 @@ let private instead (world: World) (input: string) (actor: Character) (target: C
         || (target.Life = Dead && not (ofTheDead.IsMatch input))
         || (isSpent world target && not (ofPrisoners.IsMatch input))
 
-    let isNoFoe = target.Attitude <> Hostile && not (ofPrisoners.IsMatch input) && target.Life <> Dead
+    let isNoFoe =
+        target.Attitude <> Hostile
+        && not (ofPrisoners.IsMatch input || ofFriends.IsMatch input)
+        && target.Life <> Dead
+
     let isFighting id = world.Combat |> Option.forall (_.Order >> List.exists (fun one -> one.Id = id))
 
     let foes =
@@ -102,6 +141,35 @@ let private instead (world: World) (input: string) (actor: Character) (target: C
 /// Is this a spell that harms whom it is cast on?
 let harms (SpellId key) = Spells.tryFind key |> Option.exists Spells.harms
 
+/// A feature that strikes somebody: Flurry of Blows.
+let isStrike (kind: ActionKind) = usableOf kind |> Option.exists (fun entry -> entry.Aim = Features.Foe)
+
+/// The player aims the burst at this person: "at the thugs and Old Tam", "even if it burns Tam". Not "at the thug beside Old
+/// Tam", nor "at the thugs and Bram strikes".
+let private isAimedBurst (input: string) (person: Character) =
+    let names = person.Name :: Cues.ownNamingWords person.Name |> List.map Regex.Escape |> String.concat "|"
+
+    (Cues.wholeWords
+        [ $@"(?:at|on|upon|against|and|or|burns?|burning|hits?|hitting|strikes?|catch(?:es|ing)?|engulfs?|includ(?:es|ing))\s+(?:the\s+)?(?:{names})(?=\s*(?:$|[.,;!?]|(?:and|or|with|too|as well|together|alike)\b))"
+          $@",\s*(?:the\s+)?(?:{names})(?=\s*(?:$|[.,;!?]|and\b))" ])
+        .IsMatch(Cues.outsideQuotes input)
+
+/// Whom a burst strikes: the friends whom the answer lists beside a foe only when the player aims it at them.
+let private inBurst (world: World) (input: string) (SpellId key) (targets: CharacterId list) =
+    let people = targets |> List.choose world.Characters.TryFind
+
+    let isSpared (person: Character) =
+        person.Attitude <> Hostile && not (isSpent world person || isAimedBurst input person)
+
+    if
+        Spells.tryFind key |> Option.exists (fun spell -> spell.Targets = Spells.Area)
+        && people |> List.exists (fun person -> person.Attitude = Hostile && person.Life = Alive)
+    then
+        let spared = people |> List.filter isSpared |> List.map _.Id
+        targets |> List.filter (fun id -> not (List.contains id spared))
+    else
+        targets
+
 /// The act's words with the name of the one it goes to in place of the other's: a page is told from them.
 let private renamed (world: World) (moved: (CharacterId * CharacterId) list) (intent: string) =
     (intent, moved)
@@ -132,9 +200,16 @@ let settle (world: World) (nextDoor: CharacterId list) (input: string) (actions:
                 Intent = renamed world [ target, foe ] action.Intent
                 Kind = Attack(foe, weapon) }
         | Cast(spell, targets), Some actor when List.contains actor.Id world.Party && harms spell ->
+            let targets = inBurst world input spell targets
             let foes = targets |> List.map (meant actor)
 
             { action with
                 Intent = renamed world (List.zip targets foes) action.Intent
                 Kind = Cast(spell, List.distinct foes) }
+        | UseFeature(feature, Some target), Some actor when List.contains actor.Id world.Party && isStrike action.Kind ->
+            let foe = meant actor target
+
+            { action with
+                Intent = renamed world [ target, foe ] action.Intent
+                Kind = UseFeature(feature, Some foe) }
         | _ -> action)
