@@ -164,11 +164,11 @@ The coordinator said yes to slice 1 as written, to slice 3 without a weight that
 
 ## 11. The marks, written before the first run
 
-**The question.** `evals/menaces/tune.json`: the 120 dangers of section 1 with what the blind reader said they are. One reader, not two: only one more reader is allowed for this work. `Desk` (23 clerks, scholars, artisans, merchants) and `Attacks` (20 yes, 16 no, the rest open) are my own labels, made before any run and not blind.
+**The question.** `evals/menaces/tune.json`: the 120 dangers of section 1 with what the blind reader said they are. One reader, not two: only one more reader is allowed for this work. `Desk` (24 clerks, scholars, artisans, merchants) and `Attacks` (20 yes, 16 no, the rest open) are my own labels, made before any run and not blind.
 
 | | Mark |
 |---|---|
-| Of the 23 at a desk, with a block | 0 |
+| Of the 24 at a desk, with a block | 0 |
 | Creatures with a creature's block | 8 in 10 |
 | Fighters and those with magic, with a person's block | 8 in 10 |
 | Those who attack by their words, said to attack | 8 in 10 |
