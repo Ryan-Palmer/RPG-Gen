@@ -154,6 +154,114 @@ let tests =
                   ((Json.serialize (StoryView.ofStory next)).Contains "fake engine's throughline")
                   "the settled arc is never shown"
           }
+          testTask
+              "three books in a row: title, style, difficulty, portraits and voices go on, and a stranger stays one" {
+              use folder = new Fixture.Stories()
+              let stories = folder.Root
+
+              let header =
+                  { Fixture.story.Header with
+                      Id = "book-one"
+                      Title = "The Lamp"
+                      Style = Some "ink-and-wash"
+                      Difficulty = Some StoryDifficulty.Hard }
+
+              let hero = Fixture.story.World.Party.Head
+
+              let stranger: Character =
+                  { Fixture.story.World.Characters[hero] with
+                      Id = CharacterId "oriel-vane"
+                      Name = "Oriel Vane"
+                      Kind = NonPlayer
+                      Concept = "a smuggler"
+                      Visual = "a tall woman with a grey braid"
+                      Description = "a tall woman with a grey braid"
+                      Location = (Evolve.ofPages [ canned.Head ]).PartyLocation
+                      Equipped = Set.empty }
+
+              let owes =
+                  PromiseMade
+                      { Id = PromiseId "oriel-vane-1"
+                        From = stranger.Id
+                        Amount = 20
+                        Item = None
+                        For = "the lamp oil"
+                        Made = Fixture.story.World.Clock
+                        Open = true }
+
+              let filesOf id =
+                  [ Portraits.original hero; Portraits.original stranger.Id; Clips.path stranger ]
+                  |> List.map (fun path -> IO.Path.Combine(Store.folder stories id, path))
+
+              /// The story's last page, and the step that closes its book.
+              let close (id: string) (events: Event list) =
+                  task {
+                      let story = Expect.wantOk (Store.load stories id) "loads"
+
+                      let last =
+                          { FakeEngine.lastPage canned story.Pages.Length "happily ever after" with
+                              Events = events }
+
+                      Expect.isOk (Store.append stories id last) "the last page"
+                      let pages = (Expect.wantOk (Store.load stories id) "loads").Pages
+                      do! FakeEngine.closing stories (fun _ _ -> Task.FromResult()) story.Header pages
+                  }
+
+              let follow (id: string) =
+                  task {
+                      let! (status: int), (next: string), (_: string) = post stories id
+                      Expect.equal status 200 "begun"
+                      return Expect.wantOk (Store.load stories next) "stored"
+                  }
+
+              Expect.isOk (Store.create stories header) "created"
+              Expect.isOk (Store.append stories header.Id canned.Head) "page 0"
+              do! close header.Id [ CharacterCreated stranger; owes ]
+
+              for file in filesOf header.Id do
+                  IO.Directory.CreateDirectory(IO.Path.GetDirectoryName file |> Option.ofObj |> Option.get) |> ignore
+                  IO.File.WriteAllText(file, "drawn in book one")
+
+              let shown = Expect.wantOk (Store.load stories header.Id) "loads" |> StoryView.ofStory
+
+              Expect.equal
+                  (shown.People |> List.map _.Name)
+                  [ "The tall woman with a grey braid" ]
+                  "met in the first book, by her look"
+
+              let! (second: Store.Story) = follow header.Id
+              // She comes to the inn of the second book, and says no name.
+              do! close second.Header.Id [ CharacterMoved(stranger.Id, second.World.PartyLocation) ]
+              let met = Expect.wantOk (Store.load stories second.Header.Id) "loads" |> StoryView.ofStory
+
+              Expect.equal
+                  (met.People |> List.map _.Name)
+                  [ "The tall woman with a grey braid" ]
+                  "one of the people, by her look"
+
+              Expect.isFalse ((Json.serialize met).Contains "Oriel") "and not by the name"
+              let! (third: Store.Story) = follow second.Header.Id
+
+              for book, number, before in [ second, 2, header.Id; third, 3, second.Header.Id ] do
+                  Expect.equal book.Header.Follows (Some { Story = before; Book = number }) "linked"
+                  Expect.equal book.Header.Title $"The Lamp, book {number}" "titled"
+                  Expect.equal (book.Header.Style, book.Header.Difficulty) (header.Style, header.Difficulty) "kept"
+
+                  for file in filesOf book.Header.Id do
+                      Expect.isTrue (IO.File.Exists file) $"book {number}: {IO.Path.GetFileName file}"
+
+                  Expect.isTrue (book.World.Characters.ContainsKey stranger.Id) "the stranger is in the world"
+                  let view = Json.serialize (StoryView.ofStory book)
+                  Expect.equal book.World.Promises.Length 1 "and still owes"
+                  Expect.isFalse (view.Contains "Oriel") $"book {number}: nobody has told the name"
+
+              let page = third.Pages.Head.Narration
+              Expect.stringStarts page "A week had gone by since the events of \"The Lamp, book 2\"." "the book before"
+              Expect.isFalse (page.Contains "The Lamp\"") "and not the first again"
+              Expect.exists third.World.Lore _.StartsWith("In the earlier book \"The Lamp\"") "the first book's tale"
+              Expect.exists third.World.Lore _.StartsWith("In the earlier book \"The Lamp, book 2\"") "and the second's"
+          }
+
           testTask "a new story hears of those told in its world; the next book does not (#482)" {
               use folder = new Fixture.Stories()
               let stories = folder.Root
