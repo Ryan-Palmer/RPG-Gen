@@ -33,7 +33,7 @@ let rolls (hero: CharacterId) (actions: PlannedAction list) =
     |> List.map (fun action ->
         match action.Kind with
         | Check(_, SavingThrow _, pick, _, _) -> $"save {Rules.dc pick}"
-        | Check(_, _, pick, _, _) -> $"check {Rules.dc pick}"
+        | Check(_, _, pick, advantage, _) -> $"check {Rules.dc pick} {advantage}"
         | Contest _ -> "contest"
         | kind -> (string kind).Split([| ' '; '\n' |])[0])
     |> String.concat "; "

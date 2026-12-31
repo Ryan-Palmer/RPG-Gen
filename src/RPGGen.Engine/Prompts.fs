@@ -28,18 +28,19 @@ Checks:
 Helping someone else is not its own roll: give the helped character Advantage instead.
 
 Kinds:
-- Check: give the reason first, then the skill (SkillCheck),
+- Check: the skill (SkillCheck),
   a raw ability (AbilityCheck) or a saving throw against a danger (SavingThrow), then the difficulty:
-  VeryEasy 5, Easy 10 when nothing hides, bars or resists it, Medium 15 when something does, Hard 20 when it does
-  so strongly, VeryHard 25, NearlyImpossible 30. More time or a better way never makes it harder.
+  VeryEasy 5, Easy 10 for most, Medium 15 only when someone works against it or it is well hidden or barred,
+  Hard 20 when strongly so, VeryHard 25, NearlyImpossible 30. Dark, weather, danger near, more time or a
+  better way never make it harder.
   Advantage only when circumstances clearly help (an ally helping, perfect tools); Disadvantage when they
-  clearly hinder (darkness, haste, injury).
+  hinder (darkness, haste, injury).
 - Contest: someone actively opposes (sneaking past a watchful guard: Stealth against their Perception;
   wrestling: Athletics against Athletics or Acrobatics).
 - Attack: striking someone. Give the target and the weapon item the actor holds (null for unarmed or a
   creature's natural weapon). Attacks are for real violence only.
 - TakeRest: ShortRest (one hour) or LongRest (eight hours).
-- NoRoll: only for talking, asking, looking around, easy or safe actions, walking along a known exit.
+- NoRoll: only for talking, asking, looking around, safe actions, walking along a known exit.
 - Impossible: the world rules or the sheet forbid it (using an item nobody holds, going somewhere unknown
   without exploring, magic the character does not have). Say why.
 Use only ids that exist in the state. The party moves together; nobody splits off."""

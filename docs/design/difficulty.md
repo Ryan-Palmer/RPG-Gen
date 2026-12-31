@@ -33,3 +33,24 @@ repeats each, the same build and everything else alike. A hero's roll is above 1
 
 Counts are of both repeats together. Head against itself is shown beside, as the noise. If a mark fails, the words are changed once and run on set B; if a mark fails there,
 the prompt stays as it is.
+
+## 4. The first run, set A: marks 1 and 3 failed
+
+14 minutes on a shared card gave 75 of the 90 lines, once each and not twice.
+
+| | head | new | |
+|---|---|---|---|
+| easy lines above 10 (39) | 25 | 20 | **down 20%; a third was the mark** |
+| hard lines above 10 (28) | 24 | 26 | holds |
+| lines that need a roll, not rolled (54) | 0 | 2 | **fails** |
+
+Rain, dark, mist and dread are on nearly every page, and "nothing hides, bars or resists it" lets them count. And NoRoll is for "easy or safe actions", so Easy with a
+meaning of its own sends rolls there.
+
+**The one rewording, on set B, written before its run:**
+
+> VeryEasy 5, Easy 10 for most, Medium 15 only when someone works against it or it is well hidden or barred, Hard 20 when strongly so, VeryHard 25, NearlyImpossible 30.
+> Dark, weather, danger near, more time or a better way never make it harder.
+
+and NoRoll loses its word "easy". Out for it: "give the reason first, then" (the schema has the order) and "clearly" before "hinder". The marks are the same. The lines without any label are left out of the run to save time, and Disadvantage is counted beside (no mark), since a
+difficulty that only moved there would be no gain.
