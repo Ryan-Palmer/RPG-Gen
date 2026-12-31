@@ -740,18 +740,36 @@ let tests =
 
               for line in
                   [ "Mira takes one pair of the slippers along, in case we meet him. Then we go on to the ford."
-                    "\"Goodbye!\" says Mira. We set out for the ford."
-                    "Mira picks up the lantern and then we walk to the ford."
-                    "We fill our waterskins, and we go to the ford."
+                    "Mira picks up the rusty bell and then we walk to the ford."
+                    "Mira asks Tam for the key, and we go to the ford."
+                    "\"Is it far, Tam?\" says Mira. We set out for the ford."
                     "We take one pair of the slippers and go on to the ford."
-                    "They thank Tam. Then they go to the ford."
-                    "Mira returns the ring to Tam. Then we go to the ford."
-                    "Mira says, \"Goodbye, Tam.\" We set out for the ford."
                     "Is there a boat, Tam? We go to the ford." ] do
                   Expect.isFalse (goes line) line
 
               for line in
                   [ "We go on to the ford."
+                    // Nothing new is taken and nobody is waited for: they set out at once.
+                    "Mira takes her staff and we set out for the ford."
+                    "Mira takes the shortsword and we set out for the ford."
+                    "Mira picks up the lantern and then we walk to the ford." // Bram's
+                    "We take the road to the ford."
+                    "Mira says goodbye and we go to the ford."
+                    "\"Goodbye!\" says Mira. We set out for the ford."
+                    "Mira says, \"Goodbye, Tam.\" We set out for the ford."
+                    "We pick up our packs and head for the ford."
+                    "We pick up the packs and head for the ford."
+                    "Bram gives a nod and we walk on to the ford."
+                    "Bram takes a last look at the yard and we go to the ford."
+                    "Mira takes Bram's hand and we go to the ford."
+                    "We take the old pass and go on to the ford."
+                    "We take the left fork and go on to the ford."
+                    "We take all we have and set out for the ford."
+                    "Shall we? We go to the ford."
+                    "They thank Tam. Then they go to the ford."
+                    "We fill our waterskins, and we go to the ford."
+                    "Mira asks the others to hurry, and we go to the ford."
+                    "\"Ready?\" Mira grins. We set out for the ford."
                     "Mira decides to head toward the ford and look for the bell."
                     "We leave the yard. Then we go to the ford."
                     "We are done here. We set out for the ford."

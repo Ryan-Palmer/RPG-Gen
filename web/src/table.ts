@@ -1,8 +1,8 @@
 // Table talk (#120): the DM's answers to `/ask` questions, on a card laid beside the book. Never a page and no time
 // passes; the DM's answers are kept in the Journal under the page they were asked on (the server stores them), and the
 // card keeps the last few until the story changes or the reader closes it. A
-// question only a roll could settle comes with a button that writes the check into the quill; the reader sends it,
-// and it turns a page as usual.
+// question only a roll could settle comes with a button that makes the check: it turns a page as usual. Once a page
+// is written, the answers of the pages before are folded away.
 import type { TableAnswer } from "./api.js";
 import { button, el, focusUnlessMoved } from "./dom.js";
 
@@ -17,13 +17,17 @@ export type Choice = { label: string; choose: () => void };
 
 export class TableTalk {
   private readonly list = el("ol", { class: "table-talk-list" });
+  /** The answers of the pages before, folded. Not told again by a screen reader as they are moved there. */
+  private readonly earlier = el("ol", { class: "table-talk-list" });
+  private readonly fold = el("details", { class: "table-talk-earlier", "aria-live": "off", hidden: true }, el("summary", { text: "Earlier answers" }), this.earlier);
 
   constructor(
     private readonly card: HTMLElement,
-    private readonly input: HTMLTextAreaElement,
+    /** Send a command as the reader's own. */
+    private readonly send: (command: string) => void,
   ) {
     const close = button({ class: "table-talk-close", "aria-label": "Put the answers away", text: "×" }, () => this.clear());
-    card.replaceChildren(el("h2", { class: "table-talk-title", text: "The DM says" }), close, this.list);
+    card.replaceChildren(el("h2", { class: "table-talk-title", text: "The DM says" }), close, this.list, this.fold);
     card.hidden = true;
   }
 
@@ -45,19 +49,13 @@ export class TableTalk {
   show(answer: TableAnswer): void {
     this.list.querySelector(".pending")?.remove();
     const check = answer.Check;
-    const writeCheck = () => {
-      // No input event: the command is whole, so the completion popup stays shut and Enter sends it.
-      this.input.value = check ?? "";
-      this.input.focus();
-      this.input.setSelectionRange(this.input.value.length, this.input.value.length);
-    };
     this.add(
       el(
         "li",
         { class: "table-talk-item", "data-source": answer.Source },
         el("p", { class: "table-talk-question", text: answer.Question }),
         el("p", { class: "table-talk-answer", text: answer.Answer }),
-        check && button({ class: "table-talk-check plain-button", "data-check": check, text: `Make ${skillPhrase(answer.Skill)} check` }, writeCheck),
+        check && button({ class: "table-talk-check plain-button", "data-check": check, text: `Make ${skillPhrase(answer.Skill)} check${/ for .+$/.exec(check)?.[0] ?? ""}` }, () => this.send(check)),
       ),
     );
   }
@@ -86,24 +84,35 @@ export class TableTalk {
   /** The page was written (or torn out): the DM's question about it goes. */
   answered(): void {
     this.list.querySelector(".dm-asks")?.remove();
-    this.card.hidden = this.list.childElementCount === 0;
+    this.showCard();
   }
 
-  /** A page was written or torn out: a check offered before it was for a moment that has gone. */
+  /** A page was written or torn out: a check offered before it was for a moment that has gone, and the answers are folded away. */
   turned(): void {
     for (const offer of this.list.querySelectorAll("[data-check]")) offer.remove();
     this.answered();
+    this.fold.open = false;
+    this.earlier.prepend(...this.list.querySelectorAll(".table-talk-item:not(.pending)"));
+    while (this.earlier.children.length > kept) this.earlier.lastElementChild?.remove();
+    this.showCard();
+  }
+
+  /** The card is there while it has anything on it. */
+  private showCard(): void {
+    this.fold.hidden = this.earlier.childElementCount === 0;
+    this.card.hidden = this.fold.hidden && this.list.childElementCount === 0;
   }
 
   /** The question was not answered: drop its pending line. */
   failed(): void {
     this.list.querySelector(".pending")?.remove();
-    this.card.hidden = this.list.childElementCount === 0;
+    this.showCard();
   }
 
   /** Another story, or the reader put the card away. */
   clear(): void {
     this.list.replaceChildren();
-    this.card.hidden = true;
+    this.earlier.replaceChildren();
+    this.showCard();
   }
 }

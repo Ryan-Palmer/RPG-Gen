@@ -1665,6 +1665,8 @@ html[data-motion="reduce"] .stage::after { content: "\2026"; animation: none !im
 .table-talk-item[data-source="rules"] .table-talk-answer::before { content: "From your sheet: "; color: var(--faded); }
 .table-talk-item.pending .table-talk-answer { color: var(--faded); }
 .table-talk-check { margin-top: 0.35rem; }
+.table-talk-earlier { margin-top: 0.45rem; }
+.table-talk-earlier > summary { color: var(--faded); cursor: pointer; }
 .table-talk-choices { display: flex; gap: 0.5rem; }
 
 @media (max-width: 800px), (max-aspect-ratio: 1/1), (max-height: 500px) {
@@ -1775,7 +1777,7 @@ dl.screen-tree dt { font-variant: small-caps; color: var(--faded); }
 dl.screen-tree dd { margin: 0 0 0.2em 0.8em; }
 
 /* Put away: these set a `display` of their own, which would show them. */
-:is(.dice-tray, .panel, .quill-note, .quill-suggestions, .settings-panel, .another-tune, .table-talk, .previously, .tale-end, .quill-row)[hidden] { display: none; }
+:is(.dice-tray, .panel, .quill-note, .quill-suggestions, .settings-panel, .another-tune, .table-talk, .table-talk-earlier, .previously, .tale-end, .quill-row)[hidden] { display: none; }
 
 /* Push-to-talk (#45): the Speak button under the seal. */
 .dictate { touch-action: none; user-select: none; }

@@ -83,6 +83,7 @@ const quill = new Quill(form, input, {
     storyId: () => state.view?.Header.Id,
     mayWrite: () => !state.writing && !state.tearing,
     tableCard: byId("table-talk"),
+    send: (command) => send(command),
     answered: () => {
         const id = state.view?.Header.Id;
         if (id)
@@ -1002,6 +1003,8 @@ async function askDm(storyId, typed, put) {
     if (state.view?.Header.Id !== storyId)
         return;
     sessionStorage.removeItem(sentKey);
+    if (statusLine.textContent === stageText("interpreting"))
+        say(""); // the scribe has read them
     const act = put.Act;
     if (act === undefined)
         return quill.ask(put.Question);
