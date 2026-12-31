@@ -161,6 +161,9 @@ module Slug =
     let isValid (candidate: string) =
         candidate.Length > 0 && candidate.Length <= maxLength && ofName candidate = candidate
 
+    /// A name that is written as an id, in words: "mud-stained-punt" is "mud stained punt".
+    let toWords (name: string) = if name.Contains '-' && ofName name = name then name.Replace('-', ' ') else name
+
     /// The slug cut to `length` characters at most, with no hyphen left at the end.
     let private cut (length: int) (slug: string) =
         if slug.Length <= length then slug else slug.Substring(0, length).TrimEnd '-'
