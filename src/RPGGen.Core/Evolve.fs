@@ -1034,6 +1034,7 @@ let evolve (world: World) (event: Event) : World =
     | MapDrawn _
     | SecretsCarried _
     | StrangersCarried _
+    | CameBack _
     | SequelBegan _ -> world
     | HooksSeeded(place, page, hooks) ->
         { world with
