@@ -66,6 +66,12 @@ let tests =
 
               Expect.isEmpty (Combat.hidBefore [ { hides true with Round = Some 1 } ] armed) "a fight has its own edges"
 
+              let rests =
+                  { hides true with
+                      Actions = [ { shoots with Kind = TakeRest LongRest } ] }
+
+              Expect.isEmpty (Combat.hidBefore [ rests ] armed) "a night later"
+
               let sneaks: Page =
                   { NotebookTests.blank with
                       Actions =

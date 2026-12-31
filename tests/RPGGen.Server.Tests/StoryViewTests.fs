@@ -416,6 +416,22 @@ let tests =
                   "both equipped items come first"
           }
 
+          test "a pack from a kit says what it holds, to the player and to the DM" {
+              let pack =
+                  { Id = ItemId "mira-pack"
+                    Name = "Burglar's Pack"
+                    Kind = Gear
+                    Description = ""
+                    Holder = HeldBy(CharacterId "mira")
+                    Quantity = 1
+                    Tags = Set.empty }
+
+              let story = StoryView.ofStory (withPage [ ItemCreated pack ])
+              let shown = (memberNamed "Mira" story).Items |> List.find (fun item -> item.Name = pack.Name)
+              Expect.stringContains shown.Description "rope" "the note on it"
+              Expect.stringContains story.TableSheet "Burglar's Pack (holds" "the DM's sheet"
+          }
+
           test "a destroyed item leaves the pack" {
               let story = StoryView.ofStory (withPage [ ItemDestroyed(ItemId "mira-dagger", "lost in the surf") ])
               let names = (memberNamed "Mira" story).Items |> List.map _.Name

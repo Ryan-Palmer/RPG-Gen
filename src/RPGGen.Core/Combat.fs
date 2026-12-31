@@ -204,6 +204,36 @@ module Combat =
                 Kind = Cast(SpellId key, targets @ others |> List.distinct) }
         | _ -> action
 
+    /// The rest of a band that had given up, as a hero strikes one of them: hostile again as the round ends, so that they act from
+    /// the next one on. Whoever is not in the fight rolls for their place in it. No more than there is room for.
+    let private rousing storySeed page (before: World) (events: Event list) (world: World) =
+        match world.Combat with
+        | None -> [], []
+        | Some fight ->
+            let ids = Bands.roused before events
+            let within, outside = ids |> List.partition (inOrder fight)
+            let free = max 0 (Bands.maxCombatants - fight.Order.Length)
+            let angry = within @ (outside |> List.truncate free)
+
+            let joined, rolls =
+                angry
+                |> List.choose (fun id ->
+                    join
+                        storySeed
+                        page
+                        world
+                        fight
+                        { Id = id
+                          Side = FoeSide
+                          Zone = Some Near })
+                |> List.unzip
+
+            (angry |> List.map (fun id -> AttitudeChanged(id, Hostile)))
+            @ joined
+            @ freshBreaths world (outside |> List.filter (fun id -> List.contains id angry))
+            @ Arms.takeUp world angry,
+            rolls
+
     /// Who dodged last round (its orders), still protected until their own turn this round.
     let lastDodgers (lastRound: PlannedAction list) =
         lastRound
@@ -402,11 +432,15 @@ module Combat =
         | Some fight when decided difficulty storySeed page world lastRound -> overcome streamOf world fight
         | _ -> []
 
-    /// The heroes who won their hiding on the page before the fight's first round, and have not gone elsewhere since: they are still
+    /// The heroes who won their hiding on the page before the fight's first round, and have not rested since: they are still
     /// hidden as it begins ("hides behind a pine", and on the next page "shoots from her hiding place").
     let hidBefore (pages: Page list) (world: World) : CharacterId list =
         match List.tryLast pages, world.Combat with
-        | Some last, fight when last.Round.IsNone && fight |> Option.forall (fun fight -> fight.Round = 1) ->
+        | Some last, fight when
+            last.Round.IsNone
+            && fight |> Option.forall (fun fight -> fight.Round = 1)
+            && not (last.Actions |> List.exists _.Kind.IsTakeRest)
+            ->
             let contests who =
                 last.Actions
                 |> List.exists (fun action ->
@@ -490,7 +524,20 @@ module Combat =
                 let all, defaulted, played, coming =
                     playBegun answers difficulty streamOf begun fight lastRound (OneAct.keepBlows begun orders)
 
-                let finish = finishing difficulty storySeed page streamOf (Evolve.fold played.World coming) all
+                let roused, places = rousing storySeed page world (startEvents @ played.Events) played.World
+
+                let played =
+                    { played with
+                        World = Evolve.fold played.World roused
+                        Events = played.Events @ roused
+                        Rolls = played.Rolls @ places }
+
+                // Those who have just taken up the fight again do not lose it in the same breath.
+                let finish =
+                    if roused.IsEmpty then
+                        finishing difficulty storySeed page streamOf (Evolve.fold played.World coming) all
+                    else
+                        []
 
                 // Those whom the heroes' last blows would kill: whom a player's melee order strikes is asked about, and one who is to live is not
                 // struck down so (#546).

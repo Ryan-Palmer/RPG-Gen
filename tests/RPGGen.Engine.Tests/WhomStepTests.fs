@@ -276,7 +276,12 @@ let tests =
                           DrawnInTests.agent
                               "interpreter"
                               (Json.serialize
-                                  { Actions = [ (if absent then { burn with Kind = NoRoll "easy" } else burn) ] })
+                                  { Actions =
+                                      [ (if absent then
+                                             { burn with
+                                                 Kind = Check("the fire", SkillCheck Arcana, Medium, Normal, None) }
+                                         else
+                                             burn) ] })
                       WhomNamer =
                           DrawnInTests.agent "whomnamer" """{"Name":"the rusty heap of bones","Pronouns":"It"}"""
                       Resolver = DrawnInTests.agent "resolver" (Json.serialize resolution)
@@ -288,7 +293,7 @@ let tests =
                       (setup @ [ CharacterCreated tam ])
                       "A heap of bones and rust stands up from the wet sand. The heap of bones comes at Fenn."
 
-              // `true`: the act was written as no blow, and the cast question finds nobody for the spell before the monster is there.
+              // `true`: the act was written as a roll, and the cast question finds nobody for the spell before the monster is there.
               for absent in [ false; true ] do
                   let! turned =
                       Pipeline.turn

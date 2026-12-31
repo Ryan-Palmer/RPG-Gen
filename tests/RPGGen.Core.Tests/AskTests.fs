@@ -571,7 +571,7 @@ let tests =
                     Survival ]
 
               for skill in skills do
-                  let offer = Ask.checkOffer skill
+                  let offer = Ask.checkOffer world "is he lying?" skill
 
                   match Commands.parse world mira offer with
                   | Ok [ action ] ->
@@ -579,6 +579,10 @@ let tests =
                       | Check(_, SkillCheck checkedSkill, _, _, _) -> Expect.equal checkedSkill skill offer
                       | other -> failtestf "%s: %A" offer other
                   | other -> failtestf "%s: %A" offer other
+
+              let offer question = Ask.checkOffer world question Perception
+              Expect.equal (offer "can Bram spot any tracks?") "/check perception for Bram" "the one it names"
+              Expect.equal (offer "can Mira or Bram spot any tracks?") "/check perception" "two: whoever acts"
           }
 
           test "/ask is not a story command: a turn would refuse it" {

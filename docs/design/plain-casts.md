@@ -304,12 +304,13 @@ Eval mode, once. Whole turns from where each story stood, 20 pages three times e
 
 An outside read of section 10 together with `claude/foes-read`, no model. What broke, worst first:
 
-1. **A spell at a monster that only the page has never reached the question that makes it.** The cast question refused the act first ("there is nobody here
-   yet to cast Fire Bolt on"), and `WhomBlow.missed` did not know that reason, though the same act as a blow would have made the monster. Now it does, and the
+1. **A spell at a monster that only the page has never reached the question that makes it**, when the act was written as a roll. The cast question refused the act first ("there is nobody here
+   yet to cast Fire Bolt on"), and `WhomBlow.missed` did not know that reason, though the same act as a blow makes the monster. Now it does, and the
    spell itself is cast at the one who is made.
+   An act with no roll at all is still only told: no slot, no monster.
 2. **Two acts that only magic could do gave two spells in one turn**, for each was judged by the acts as they first were. Now one after another.
 3. **"I drop the spell" ended both spells when two heroes held one.** Now "I" is the only holder whom the words can mean, else nobody. A hero is
-   also known by any word of their name ("Mira" for Sister Mira).
+   also known by any word of their name ("Mira" for Sister Mira) that nobody else has, and "Cass shouts, and the hag then drops the spell" is the hag's.
 
 What held: every SRD spell cast by every casting class at five sets of targets (`SpellsReadTests`): one slot at most and none for a refusal, a ritual or a free use; one
-Concentration; nothing left on anybody a day later; a ritual in a fight costs its slot or is refused, and no ten minutes pass.
+Concentration, and a second held spell ends the first with all that it did; nothing left on anybody a day later; a ritual in a fight costs its slot or is refused, and no ten minutes pass.

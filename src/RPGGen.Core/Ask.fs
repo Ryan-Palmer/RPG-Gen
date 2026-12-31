@@ -22,8 +22,18 @@ type Topic =
     | Uses of string
 
 /// The `/check` command the quill offers when a question needs a roll ("is he lying?" -> `/check insight`). Code
-/// writes it, never the model, so it always parses (Commands.parse).
-let checkOffer (skill: Skill) = $"/check {(Commands.skillName skill).ToLowerInvariant()}"
+/// writes it, never the model, so it always parses (Commands.parse). For the one hero whom the question names, else for whoever acts:
+/// a press makes it at once.
+let checkOffer (world: World) (question: string) (skill: Skill) =
+    let who =
+        match
+            World.heroes world
+            |> List.filter (fun hero -> Cues.namesSomeone hero.Name (Id.character hero.Id) question)
+        with
+        | [ one ] -> $" for {one.Name}"
+        | _ -> ""
+
+    $"/check {(Commands.skillName skill).ToLowerInvariant()}{who}"
 
 let private lower (text: string) = text.ToLowerInvariant()
 
