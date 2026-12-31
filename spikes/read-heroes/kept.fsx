@@ -25,10 +25,15 @@ let said =
             | None -> yield (if World.isAnimal who then "animal, not kept" else "no class, not kept"), who.Name
             | Some kept ->
                 yield "kept", ""
+                yield "different heroes", $"{kept.Hero}"
                 yield $"kept from level {who.Level}", ""
                 for fault in CharacterLibrary.faults kept do yield "FAULT " + fault.Replace(who.Name, "X"), who.Name
                 match first.Characters.TryFind id, Creation.pc { kept.Hero with Pronouns = kept.Hero.Pronouns |> Option.orElse (Some Pronouns.They) } with
                 | Some was, Ok spec ->
+                    let sheetOf hero = Creation.pc { hero with Creation.PcChoice.Pronouns = Some Pronouns.They } |> Result.toOption
+                    let asMade = CharacterLibrary.fromStory was |> Option.bind (fun first -> sheetOf first.Hero) |> Option.map _.Abilities
+                    if asMade = Some was.Abilities then yield "scores that the form can make", ""
+                    if asMade = Some was.Abilities && was.Abilities <> spec.Abilities then yield "FAULT and they come back otherwise", who.Name
                     if was.Abilities <> spec.Abilities then yield "other scores than at the start", $"{who.Name} {was.Abilities} -> {spec.Abilities}"
                     if was.SkillProficiencies <> set spec.Skills then yield "other skills", $"{who.Name} {was.SkillProficiencies} -> {spec.Skills}"
                     if was.Expertise <> set spec.Expertise then yield "other expertise", $"{who.Name}"
@@ -36,4 +41,4 @@ let said =
                     if was.Concept <> spec.Concept then yield "other concept", $"{who.Name}: {was.Concept} -> {spec.Concept}"
                 | None, Ok _ -> yield "joined in the story", who.Name
                 | _ -> () |])
-said |> Array.groupBy fst |> Array.sortBy fst |> Array.iter (fun (what, all) -> printfn "%d %s e.g. %s" all.Length what (all |> Array.countBy snd |> Array.sortByDescending snd |> Array.truncate 3 |> Array.map (fun (n, c) -> $"{c}x {n}") |> String.concat " || "))
+said |> Array.groupBy fst |> Array.sortBy fst |> Array.iter (fun (what, all) -> printfn "%d %s (%d different) e.g. %s" all.Length what (all |> Array.distinct |> Array.length) (all |> Array.countBy snd |> Array.sortByDescending snd |> Array.truncate 3 |> Array.map (fun (n, c) -> $"{c}x {n}") |> String.concat " || "))

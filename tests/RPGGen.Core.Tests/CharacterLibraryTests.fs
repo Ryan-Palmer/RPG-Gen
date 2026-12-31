@@ -181,8 +181,9 @@ let tests =
 
               Expect.isOk (picked [ "Tamsin Reed" ] [] [ "Odo Reed" ]) "one family"
               Expect.isOk (picked [ "Old Meg" ] [] [ "Old Tam" ]) "a look is no name"
-              Expect.isOk (picked [ "Van Holt" ] [] [ "Van Dorn" ]) "nor is the start of a last name"
+              Expect.isOk (picked [ "Von Holt" ] [] [ "Von Dorn" ]) "nor is the start of a last name"
               Expect.isOk (picked [ "Mad Jack" ] [] [ "Mad Meg" ]) "nor what they are called"
+              Expect.isError (picked [ "Al Holt" ] [] [ "Al Dorn" ]) "Al is a first name"
               Expect.isError (picked [ "Odo" ] [ "The Raven" ] [ "Raven" ]) "the place where it begins"
               Expect.isOk (picked [ "Odo" ] [ "Tamsin Hall" ] [ "Tamsin Vole" ]) "a place may have somebody's name"
           }

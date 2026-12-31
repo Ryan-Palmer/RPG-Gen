@@ -8,9 +8,9 @@ let hero name cls : Creation.PcChoice =
       Skills = List.truncate data.SkillCount data.SkillChoices; Expertise = List.truncate (Creation.expertiseCount cls) data.SkillChoices }
 let world place party : Creation.WorldChoice =
     { Title = "The Ford"; Genre = "g"; Tone = ""; Magic = ""; Limits = ""; ArtStyle = "a"; Place = place; PlaceDescription = "d"; PlaceLooks = "l"; Weather = ""; StartHour = 9; Party = party }
-let show what (r: Result<_, string list>) = printfn "%-34s %s" what (match r with Ok _ -> "TAKEN" | Error e -> String.concat " ; " e)
-let ids r = match r with Ok spec -> (match Setup.opening spec with Ok ev -> printfn "   ids %A" (Evolve.fold Evolve.empty ev).Party | _ -> ()) | _ -> ()
-let run what place names = let r = Creation.opening (world place (names |> List.map (fun n -> hero n "fighter"))) in show what r; ids r
+let show what (result: Result<_, string list>) = printfn "%-34s %s" what (match result with Ok _ -> "TAKEN" | Error reasons -> String.concat " ; " reasons)
+let ids result = match result with Ok spec -> (match Setup.opening spec with Ok events -> printfn "   ids %A" (Evolve.fold Evolve.empty events).Party | _ -> ()) | _ -> ()
+let run what place names = let result = Creation.opening (world place (names |> List.map (fun name -> hero name "fighter"))) in show what result; ids result
 run "hero is the place" "Mill Ford" [ "Mill Ford" ]
 run "hero is the place, the" "The Raven" [ "Raven" ]
 run "Zoe twice accents" "X" [ "Zoë"; "Zoé" ]

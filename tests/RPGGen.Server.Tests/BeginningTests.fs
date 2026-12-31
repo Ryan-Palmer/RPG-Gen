@@ -135,6 +135,38 @@ let tests =
                   (Program.newStoryOf library (fun () -> None) (Backend.withHeroes [] []) tales nulled)
                   "a null is nobody"
 
+              let brief: QuestBrief =
+                  { Premise = "a lost bell"
+                    MainQuest = "find it"
+                    People =
+                      [ { Name = "Odo Vane"
+                          Pronouns = Some Pronouns.He
+                          Nature = "a ferryman" } ]
+                    Places =
+                      [ { Name = "Gull Rock"
+                          About = "a bare rock"
+                          Safe = false } ]
+                    Scale = StoryScale.Full }
+
+              Expect.equal
+                  (Program.newStoryOf
+                      library
+                      (fun () -> None)
+                      (Backend.withHeroes [] [])
+                      tales
+                      (body
+                          { Tale = None
+                            Surprise = None
+                            Party = None
+                            World = Some world
+                            Style = None
+                            Difficulty = None
+                            Brief = Some brief
+                            People = Some [ "odo" ] })
+                   |> Result.map ignore)
+                  (Error [ "somebody other than Odo Marsh: one in this tale has the same first name already" ])
+                  "nor is somebody called as one of the talk is"
+
               Expect.equal
                   (ask (Some [ "wren" ]))
                   (Error [ "Wren is in this tale already: choose one of them" ])

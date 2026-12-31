@@ -311,7 +311,7 @@ let pc (choice: PcChoice) : Validation<Setup.PcSpec, string> =
               GoldGp = classKit.GoldGp }
     }
 
-/// Words that open many names, the start of a last name too, beside `PlayersView.address` and `Names.isGeneric`.
+/// Words that open many names, the start of a last name that is no first name too ("Al" and "Van" are), beside `PlayersView.address` and `Names.isGeneric`.
 let private openers =
     set
         [ ""
@@ -353,16 +353,11 @@ let private openers =
           "grey"
           "mad"
           "blind"
-          "van"
           "von"
           "de"
-          "di"
-          "da"
           "du"
           "la"
-          "le"
-          "el"
-          "al" ]
+          "le" ]
 
 /// The name's first word, unless it is a title, a kind or a look ("Sir Bram": none): then two may well share it.
 let private firstName (name: string) =
