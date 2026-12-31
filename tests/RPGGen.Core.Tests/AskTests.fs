@@ -544,7 +544,7 @@ let asideTests =
                       [ TagSet(Character(CharacterId "old-tam"), "hidden")
                         TagSet(Character(CharacterId "wolf"), "hidden") ]
 
-              let characters, _, _ = Ask.visible hidden
+              let characters, _ = Ask.visible hidden
               Expect.isFalse (List.contains (CharacterId "old-tam") characters) "hidden Old Tam"
               Expect.contains characters (CharacterId "mira") "the party"
               let aside = Ask.settle hidden "q" "a" [ Ask.Describe(Character(CharacterId "old-tam"), "watching") ]

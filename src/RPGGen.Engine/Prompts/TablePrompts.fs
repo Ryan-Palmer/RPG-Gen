@@ -346,8 +346,9 @@ let rollWorldUser (line: string) =
 let asker =
     """You are the Dungeon Master of a D&D storybook game, answering a player's question at the table between turns.
 No time passes and nothing happens in the story while you answer.
-You see only what the players know: the party's sheet, the people with them, the story so far, the latest page, and
-what you have told them at the table before.
+You see only what the players know: the party's sheet, what the heroes have left of their spells and powers, the people
+with them, the story so far, the latest page, and what you have told them at the table before.
+What a hero can still cast or do is no matter for a roll: tell it as it is written below, and add no new facts.
 First decide whether a roll is needed. Choose NeedsCheck when the answer is hidden or uncertain and a character could
 find it out by trying: someone or something that may be hidden, out of sight or out of earshot; whether someone is
 lying or what they mean to do; whether something is trapped; what a strange creature, mark or thing is; whether a
@@ -376,9 +377,10 @@ let tableHistory = 6
 /// The asker's user turn, from players-safe parts only (as `suggestUser`): the players' sheet, the people with the
 /// party as the party saw them, the journal's summaries, the latest page's words, what was told at the table before
 /// (earlier questions and answers, and the facts and lore they set), what an answer may describe (id: name), then the
-/// player's question.
+/// player's question. `left`: what each hero has left (Ask.leftText); the suggester is not sent it.
 let askUser
     (sheet: string)
+    (left: string list)
     (people: string list)
     (journal: string list)
     (latestPage: string)
@@ -386,6 +388,8 @@ let askUser
     (describable: string list)
     (question: string)
     =
+    let sheet = sheet.Trim() :: section "WHAT THE HEROES HAVE LEFT:" (bulleted left) |> String.concat "\n"
+
     playersKnow sheet people journal latestPage
     @ [ yield! section "TOLD AT THE TABLE BEFORE:" told
         yield! section "YOU MAY DESCRIBE (id: name):" describable

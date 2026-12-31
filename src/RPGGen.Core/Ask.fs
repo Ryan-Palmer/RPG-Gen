@@ -441,14 +441,40 @@ let comeBack (recharge: Recharge) =
 let private poolText (name: string) (character: Character) =
     match character.Resources.TryFind name with
     | Some pool ->
+        // Each point heals one hit point.
+        let unit = if name = "lay-on-hands" then "points" else "uses"
+
         Some(
-            $"{character.Name} has {pool.Current} of {pool.Max} uses of {poolWords name} left. {comeBack pool.Recharge}"
+            $"{character.Name} has {pool.Current} of {pool.Max} {unit} of {poolWords name} left. {comeBack pool.Recharge}"
                 .Trim()
         )
     | None -> None
 
 let private hitDiceText (character: Character) =
     $"{character.Name} has {character.HitDice.Current} of {character.HitDice.Max} hit dice (d{character.HitDie}) left."
+
+/// What a hero has left of spells, slots, powers and hit dice, for the DM who answers a question that code does not (#120):
+/// in the sentences of code's own answers, so the two never differ.
+let leftText (hero: Character) =
+    let slots = hero.Resources |> Map.toList |> List.filter (fst >> Spellcasting.isSlotPool)
+
+    [ if hero.Spells.IsSome then
+          spellsText hero
+      match slots with
+      | [] -> ()
+      | (_, pool) :: _ -> $"{slotsText hero} {comeBack pool.Recharge}".Trim()
+      yield!
+          hero.Resources
+          |> Map.toList
+          |> List.map fst
+          |> List.filter (fun name -> not (Spellcasting.isSlotPool name) && name <> "hit-dice")
+          |> List.choose (fun name -> poolText name hero)
+      hitDiceText hero
+      if hero.Exhaustion > 0 then
+          $"{hero.Name} is at exhaustion level {hero.Exhaustion}."
+      else
+          $"{hero.Name} is not exhausted." ]
+    |> String.concat " "
 
 /// The answer code gives to a question about the party's sheets, or None when it is for the DM. Asked about named
 /// party members, it answers for them; "I", "me" or "my" means `speaker`; otherwise the whole party. A question that
@@ -535,7 +561,8 @@ let opOf (world: World) (fact: TableFact) : Op =
 let cannotTell = "You can't tell from here."
 
 /// What the players can see and so a table answer may describe: the party and the people with them (never anyone
-/// hidden), the party's items and what lies here (never anything hidden or destroyed), and the quests.
+/// hidden), and the party's items and what lies here (never anything hidden or destroyed). Never a quest: its description is its
+/// goal, which is the story's to set (`told`).
 let visible (world: World) =
     let here = world.PartyLocation
 
@@ -551,12 +578,12 @@ let visible (world: World) =
         |> List.map _.Id
         |> List.distinct
 
-    characters, items, world.Quests |> Map.toList |> List.map fst
+    characters, items
 
 /// Why code refuses a told fact before Decide sees it: a fact key already set (hidden or not: the answer must not
 /// overrule the world, and the reason never says what it holds), something the players cannot see, or any other op.
 let private told (world: World) (op: Op) : string list =
-    let characters, items, quests = visible world
+    let characters, items = visible world
 
     match op with
     | SetFact(key, _) when world.Facts.ContainsKey(Slug.ofName key) -> [ "that is already settled" ]
@@ -564,7 +591,6 @@ let private told (world: World) (op: Op) : string list =
     | AddLore _ -> []
     | UpdateDescription(Character id, _) when not (List.contains id characters) -> [ "the party cannot see them" ]
     | UpdateDescription(Item id, _) when not (List.contains id items) -> [ "the party cannot see it" ]
-    | UpdateDescription(Quest id, _) when not (List.contains id quests) -> [ "the party knows no such quest" ]
     // A quest's description is its goal: the story sets it, never a table answer.
     | UpdateDescription(Quest _, _) -> [ "a quest's goal is the story's to change" ]
     | UpdateDescription _ -> []

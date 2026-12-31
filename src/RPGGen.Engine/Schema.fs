@@ -586,12 +586,11 @@ type TableReply = { Reply: TableAnswer }
 /// The ids a table answer may describe: only what the players can see (Ask.visible), never a place (a place keeps
 /// its description), so the grammar itself cannot name anything hidden.
 let tableIds (world: World) =
-    let characters, items, quests = Ask.visible world
+    let characters, items = Ask.visible world
 
     { Ids.Empty with
         Characters = characters |> List.map Id.character
-        Items = items |> List.map Id.item
-        Quests = quests |> List.map Id.quest }
+        Items = items |> List.map Id.item }
 
 /// The asker's schema for this world.
 let tableReply (world: World) = forType<TableReply>(tableIds world)

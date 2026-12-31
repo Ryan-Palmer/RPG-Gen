@@ -49,10 +49,10 @@ let told (pages: Page list) =
               | DescriptionUpdated(_, text) -> $"  Described: {text}"
               | _ -> () ])
 
-/// What a table answer may describe, as "id: name": the visible people, items and quests (Ask.visible), the same ids
+/// What a table answer may describe, as "id: name": the visible people and items (Ask.visible), the same ids
 /// as the asker's schema (Schema.tableIds). `world` is the players' view (PlayersView.world), as the schema's is.
 let describable (world: World) =
-    let characters, items, quests = Ask.visible world
+    let characters, items = Ask.visible world
 
     [ for id in characters do
           match world.Characters.TryFind id with
@@ -61,13 +61,9 @@ let describable (world: World) =
       for id in items do
           match world.Items.TryFind id with
           | Some item -> $"- {Id.item id}: {item.Name}"
-          | None -> ()
-      for id in quests do
-          match world.Quests.TryFind id with
-          | Some quest -> $"- {Id.quest id}: {quest.Title}"
           | None -> () ]
 
-/// The asker's prompt, built only from the players' view (StoryView): the players' sheet, the people with the party,
+/// The asker's prompt, built only from the players' view (StoryView): the players' sheet, what the heroes have left, the people with the party,
 /// the journal's summaries, the latest page's words, what was told at the table, what may be described, and the
 /// question. Never the model's state slice, the DM's notebook, facts or lore the Resolver set, hidden places, the
 /// Resolver's beat or the dice seed, so an answer cannot give a secret away.
@@ -77,6 +73,7 @@ let prompt (story: Store.Story) (question: string) =
 
     TablePrompts.askUser
         view.TableSheet
+        (World.heroes story.World |> List.map Ask.leftText)
         (Suggest.present view)
         (view.Journal |> List.map _.Summary)
         latestPage
