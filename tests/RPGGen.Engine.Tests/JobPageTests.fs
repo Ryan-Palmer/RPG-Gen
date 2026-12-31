@@ -1016,6 +1016,21 @@ let tests =
                   let! _, holder = play over input word ops
                   Expect.equal holder mira what
 
+              let world = Evolve.ofPages over
+
+              let letters =
+                  { stamp with
+                      Name = "a bundle of letters in his name"
+                      Holder = mira }
+
+              let world =
+                  { world with
+                      Items = world.Items.Add(stamp.Id, letters) }
+
+              let isAsked input = (QuestTerms.leftOver world input ending).IsSome
+              Expect.isTrue (isAsked "Mira gives him the letters.") "the letters are named"
+              Expect.isFalse (isAsked "Mira shakes his hand.") "a small word of a name names nothing"
+
               let gone = over @ [ page 5 [ CharacterMoved(CharacterId "wend", kiln) ] ]
               let! _, holder = play gone gives "HAND" ending
               Expect.equal holder mira "Wend is not here"

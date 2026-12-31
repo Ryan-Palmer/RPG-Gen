@@ -198,13 +198,17 @@ let leftOver (world: World) (input: string) (ops: Op list) : Held option =
                 world.Items.TryFind thing |> Option.map (fun item -> item, asker)
             | _ -> None)
 
+    // By a word that says something: "his hand" does not name "a bundle of letters in his name".
+    let isNamed (item: Item) =
+        Set.intersect (Objects.words (Cues.ownName item)) (Objects.words input) |> Set.isEmpty |> not
+
     let isAsked (quest: Quest) (item: Item) =
         ops
         |> List.exists (function
             | CompleteQuest(id, _) -> id = quest.Id
             | _ -> false)
         && if quest.Status.IsCompleted then
-               not moves && (Text.sums input).IsEmpty && Cues.namesThing input item
+               not moves && (Text.sums input).IsEmpty && isNamed item
            else
                quest.Status = Active && World.isJob world quest.Id
 

@@ -979,7 +979,7 @@ Only a clear HAND moves the thing, and the page is told. Any other answer change
 
 (3) The question at any page where the quest is over and the player names the thing: it does not see this page's beat, so "Marta closes her fingers round it: keep it" gave the locket away, and so did a loan. On every true hand-over the answer had ended the quest again, so that is now the condition.
 
-**Known and left.** With the hand-over added, a job that only asks for the thing is proven and gets no job question, as with a hand-over that the model writes. So a box that the party emptied before is paid for.
+**Known and left.** With the hand-over added, a job that only asks for the thing is proven and gets no job question, as with a hand-over that the model writes. So a box that the party emptied before is paid for. The first answer moves coin and is refused, and its repair does not: then the question is asked. A thing in a locked box: the added op is refused and brings a repair. The pennies job: its goal does not name its thing, so the sold question may be asked of the added op.
 
 **Counted** (`spikes/letters-leave/count.fsx`; stories played by hand are in it). First table: 9,983 different pages since 27 December.
 
@@ -991,7 +991,7 @@ Only a clear HAND moves the thing, and the page is told. Any other answer change
 | The same, to a giver who has joined the party | 1; not asked, not mended |
 | The same once the quest or job is over | 4: two are asked now; two are not, for coin moves on the page |
 
-The new question would have been asked on 4 of 20,582 pages since 24 December: page 40, two plain hand-overs, and one where the words do something else.
+The new question would have been asked on 3 of 20,582 pages since 24 December, all true hand-overs: pages 40 and 54, and one of a locket. Page 53 is not asked: coin moves in its answer, for candles.
 
 There is no rule for gifts in general: it would mend nothing on these pages.
 
