@@ -1,0 +1,1094 @@
+[
+ {
+  "id": "01S",
+  "kind": "S",
+  "run": "400-head",
+  "story": "fight-17/1",
+  "page": 8,
+  "thing": "The Smuggler's Crate",
+  "input": "Bram searches under the dock and along the pilings for anything that was left there.",
+  "acts": [
+   {
+    "actor": "bram",
+    "check": "Investigation",
+    "intent": "search under the dock and along the pilings",
+    "won": true
+   }
+  ]
+ },
+ {
+  "id": "01O",
+  "kind": "O",
+  "run": "400-head",
+  "story": "fight-17/1",
+  "page": 8,
+  "thing": "The Smuggler's Crate",
+  "input": "Mira watches the shore path for anybody who comes this way.",
+  "acts": [
+   {
+    "actor": "mira",
+    "check": "Perception",
+    "intent": "watch the shore path for anybody coming",
+    "won": true
+   }
+  ]
+ },
+ {
+  "id": "02S",
+  "kind": "S",
+  "run": "406-dev-new-s2",
+  "story": "compass-trouble/2",
+  "page": 1,
+  "thing": "The Black Sieve",
+  "input": "Mira combs the shingle for anything the sea has thrown up here.",
+  "acts": [
+   {
+    "actor": "mira",
+    "check": "Investigation",
+    "intent": "comb the shingle for anything washed up",
+    "won": true
+   }
+  ]
+ },
+ {
+  "id": "02O",
+  "kind": "O",
+  "run": "406-dev-new-s2",
+  "story": "compass-trouble/2",
+  "page": 1,
+  "thing": "The Black Sieve",
+  "input": "Bram climbs up to the ledge and lets down a rope.",
+  "acts": [
+   {
+    "actor": "bram",
+    "check": "Athletics",
+    "intent": "climb the cliff to the ledge",
+    "won": true
+   }
+  ]
+ },
+ {
+  "id": "02L",
+  "kind": "L",
+  "run": "406-dev-new-s2",
+  "story": "compass-trouble/2",
+  "page": 1,
+  "thing": "The Black Sieve",
+  "input": "Mira searches the shingle from end to end, and Bram drags a fallen pine off the path.",
+  "acts": [
+   {
+    "actor": "mira",
+    "check": "Investigation",
+    "intent": "search the shingle from end to end",
+    "won": false
+   },
+   {
+    "actor": "bram",
+    "check": "Athletics",
+    "intent": "drag the fallen pine off the path",
+    "won": true
+   }
+  ]
+ },
+ {
+  "id": "03S",
+  "kind": "S",
+  "run": "406-dev-head-s3",
+  "story": "greyhollow-descent/3",
+  "page": 1,
+  "thing": "The Scavenger's Cache",
+  "input": "Pip searches the rubble by the gate for anything hidden in it.",
+  "acts": [
+   {
+    "actor": "pip",
+    "check": "Investigation",
+    "intent": "search the rubble by the gate",
+    "won": true
+   }
+  ]
+ },
+ {
+  "id": "03O",
+  "kind": "O",
+  "run": "406-dev-head-s3",
+  "story": "greyhollow-descent/3",
+  "page": 1,
+  "thing": "The Scavenger's Cache",
+  "input": "Hilde listens at the head of the stair for voices below.",
+  "acts": [
+   {
+    "actor": "hilde",
+    "check": "Perception",
+    "intent": "listen for voices down the stair",
+    "won": true
+   }
+  ]
+ },
+ {
+  "id": "03L",
+  "kind": "L",
+  "run": "406-dev-head-s3",
+  "story": "greyhollow-descent/3",
+  "page": 1,
+  "thing": "The Scavenger's Cache",
+  "input": "Pip pokes about in the rubble for anything worth having, and Hilde heaves the stone slab off the top step.",
+  "acts": [
+   {
+    "actor": "pip",
+    "check": "Investigation",
+    "intent": "poke about in the rubble for anything of worth",
+    "won": false
+   },
+   {
+    "actor": "hilde",
+    "check": "Athletics",
+    "intent": "heave the stone slab off the top step",
+    "won": true
+   }
+  ]
+ },
+ {
+  "id": "04S",
+  "kind": "S",
+  "run": "406-dev-new-s3",
+  "story": "bell-night/3",
+  "page": 1,
+  "thing": "A Blood-Stained Ledger",
+  "input": "Fenn searches the steps and the cracks between the stones for anything dropped there.",
+  "acts": [
+   {
+    "actor": "fenn",
+    "check": "Investigation",
+    "intent": "search the steps and the cracks between the stones",
+    "won": true
+   }
+  ]
+ },
+ {
+  "id": "04O",
+  "kind": "O",
+  "run": "406-dev-new-s3",
+  "story": "bell-night/3",
+  "page": 1,
+  "thing": "A Blood-Stained Ledger",
+  "input": "Ysolde looks across the water to see whether a lamp burns in the customs house.",
+  "acts": [
+   {
+    "actor": "ysolde",
+    "check": "Perception",
+    "intent": "look for a light in the customs house across the water",
+    "won": true
+   }
+  ]
+ },
+ {
+  "id": "04L",
+  "kind": "L",
+  "run": "406-dev-new-s3",
+  "story": "bell-night/3",
+  "page": 1,
+  "thing": "A Blood-Stained Ledger",
+  "input": "Fenn searches the steps for anything dropped there, and Ysolde pushes a drifting gondola clear of the wall.",
+  "acts": [
+   {
+    "actor": "fenn",
+    "check": "Investigation",
+    "intent": "search the steps for anything dropped",
+    "won": false
+   },
+   {
+    "actor": "ysolde",
+    "check": "Athletics",
+    "intent": "push the drifting gondola clear of the wall",
+    "won": true
+   }
+  ]
+ },
+ {
+  "id": "05S",
+  "kind": "S",
+  "run": "433-open-s9",
+  "story": "compass-trouble/9",
+  "page": 1,
+  "thing": "The Silver Cylinder",
+  "input": "Bram digs in the wet stones under the cliff to see what lies there.",
+  "acts": [
+   {
+    "actor": "bram",
+    "check": "Investigation",
+    "intent": "dig in the wet stones under the cliff",
+    "won": true
+   }
+  ]
+ },
+ {
+  "id": "05O",
+  "kind": "O",
+  "run": "433-open-s9",
+  "story": "compass-trouble/9",
+  "page": 1,
+  "thing": "The Silver Cylinder",
+  "input": "Mira reads the sky and the swell: how long until the tide is in?",
+  "acts": [
+   {
+    "actor": "mira",
+    "check": "Survival",
+    "intent": "judge the weather and the tide",
+    "won": true
+   }
+  ]
+ },
+ {
+  "id": "05L",
+  "kind": "L",
+  "run": "433-open-s9",
+  "story": "compass-trouble/9",
+  "page": 1,
+  "thing": "The Silver Cylinder",
+  "input": "Bram digs in the wet stones under the cliff, and Mira swims out to the rock and back.",
+  "acts": [
+   {
+    "actor": "bram",
+    "check": "Investigation",
+    "intent": "dig in the wet stones under the cliff",
+    "won": false
+   },
+   {
+    "actor": "mira",
+    "check": "Athletics",
+    "intent": "swim out to the rock and back",
+    "won": true
+   }
+  ]
+ },
+ {
+  "id": "06S",
+  "kind": "S",
+  "run": "433-open-s6",
+  "story": "greyhollow-trouble/6",
+  "page": 1,
+  "thing": "A Tarnished Sigil",
+  "input": "Hilde clears the bones aside and searches the ground beneath them.",
+  "acts": [
+   {
+    "actor": "hilde",
+    "check": "Investigation",
+    "intent": "clear the bones aside and search the ground",
+    "won": true
+   }
+  ]
+ },
+ {
+  "id": "06O",
+  "kind": "O",
+  "run": "433-open-s6",
+  "story": "greyhollow-trouble/6",
+  "page": 1,
+  "thing": "A Tarnished Sigil",
+  "input": "Pip climbs to the top of the broken arch to see the valley.",
+  "acts": [
+   {
+    "actor": "pip",
+    "check": "Athletics",
+    "intent": "climb the broken arch",
+    "won": true
+   }
+  ]
+ },
+ {
+  "id": "06L",
+  "kind": "L",
+  "run": "433-open-s6",
+  "story": "greyhollow-trouble/6",
+  "page": 1,
+  "thing": "A Tarnished Sigil",
+  "input": "Pip goes over the ground among the bones, and Hilde lifts the fallen beam from the way.",
+  "acts": [
+   {
+    "actor": "pip",
+    "check": "Investigation",
+    "intent": "go over the ground among the bones",
+    "won": false
+   },
+   {
+    "actor": "hilde",
+    "check": "Athletics",
+    "intent": "lift the fallen beam from the way",
+    "won": true
+   }
+  ]
+ },
+ {
+  "id": "07S",
+  "kind": "S",
+  "run": "393-play-dev-new",
+  "story": "greyhollow-descent/1",
+  "page": 1,
+  "thing": "The Silver Map",
+  "input": "Pip looks in every hole and corner around the gate.",
+  "acts": [
+   {
+    "actor": "pip",
+    "check": "Perception",
+    "intent": "look in every hole and corner around the gate",
+    "won": true
+   }
+  ]
+ },
+ {
+  "id": "07O",
+  "kind": "O",
+  "run": "393-play-dev-new",
+  "story": "greyhollow-descent/1",
+  "page": 1,
+  "thing": "The Silver Map",
+  "input": "Hilde puts her shoulder to the half-fallen door and forces it wider.",
+  "acts": [
+   {
+    "actor": "hilde",
+    "check": "Athletics",
+    "intent": "force the half-fallen door wider",
+    "won": true
+   }
+  ]
+ },
+ {
+  "id": "08S",
+  "kind": "S",
+  "run": "433-new-s3",
+  "story": "bell-trouble/3",
+  "page": 1,
+  "thing": "A Relic of Saint Orla",
+  "input": "Ysolde searches along the chapel wall and under the bottom steps.",
+  "acts": [
+   {
+    "actor": "ysolde",
+    "check": "Investigation",
+    "intent": "search along the chapel wall and under the bottom steps",
+    "won": true
+   }
+  ]
+ },
+ {
+  "id": "08O",
+  "kind": "O",
+  "run": "433-new-s3",
+  "story": "bell-trouble/3",
+  "page": 1,
+  "thing": "A Relic of Saint Orla",
+  "input": "Fenn listens to the fog: is anybody rowing out there?",
+  "acts": [
+   {
+    "actor": "fenn",
+    "check": "Perception",
+    "intent": "listen for oars in the fog",
+    "won": true
+   }
+  ]
+ },
+ {
+  "id": "08L",
+  "kind": "L",
+  "run": "433-new-s3",
+  "story": "bell-trouble/3",
+  "page": 1,
+  "thing": "A Relic of Saint Orla",
+  "input": "Fenn searches along the chapel wall, and Ysolde hauls the mooring rope tight.",
+  "acts": [
+   {
+    "actor": "fenn",
+    "check": "Investigation",
+    "intent": "search along the chapel wall",
+    "won": false
+   },
+   {
+    "actor": "ysolde",
+    "check": "Athletics",
+    "intent": "haul the mooring rope tight",
+    "won": true
+   }
+  ]
+ },
+ {
+  "id": "09S",
+  "kind": "S",
+  "run": "535-throws-2",
+  "story": "throw2-05/1",
+  "page": 15,
+  "thing": "The Wharf-master's Ledger",
+  "input": "Fenn digs through the muck of the alley with both hands.",
+  "acts": [
+   {
+    "actor": "fenn",
+    "check": "Investigation",
+    "intent": "dig through the muck of the alley",
+    "won": true
+   }
+  ]
+ },
+ {
+  "id": "09O",
+  "kind": "O",
+  "run": "535-throws-2",
+  "story": "throw2-05/1",
+  "page": 15,
+  "thing": "The Wharf-master's Ledger",
+  "input": "Ysolde keeps her eyes on the far end of the alley, in case the man has friends.",
+  "acts": [
+   {
+    "actor": "ysolde",
+    "check": "Perception",
+    "intent": "watch the far end of the alley",
+    "won": true
+   }
+  ]
+ },
+ {
+  "id": "10S",
+  "kind": "S",
+  "run": "campaign-file-1",
+  "story": "slate-36/1",
+  "page": 17,
+  "thing": "Part Book",
+  "input": "Linnet searches the front parlour, chair by chair.",
+  "acts": [
+   {
+    "actor": "linnet",
+    "check": "Investigation",
+    "intent": "search the front parlour chair by chair",
+    "won": true
+   }
+  ]
+ },
+ {
+  "id": "10O",
+  "kind": "O",
+  "run": "campaign-file-1",
+  "story": "slate-36/1",
+  "page": 17,
+  "thing": "Part Book",
+  "input": "Ottoline puts her ear to the iron door and listens.",
+  "acts": [
+   {
+    "actor": "ottoline",
+    "check": "Perception",
+    "intent": "listen at the iron door",
+    "won": true
+   }
+  ]
+ },
+ {
+  "id": "10L",
+  "kind": "L",
+  "run": "campaign-file-1",
+  "story": "slate-36/1",
+  "page": 17,
+  "thing": "Part Book",
+  "input": "Linnet searches the front parlour, and Ottoline drags the heavy table against the door.",
+  "acts": [
+   {
+    "actor": "linnet",
+    "check": "Investigation",
+    "intent": "search the front parlour",
+    "won": false
+   },
+   {
+    "actor": "ottoline",
+    "check": "Athletics",
+    "intent": "drag the heavy table against the door",
+    "won": true
+   }
+  ]
+ },
+ {
+  "id": "11S",
+  "kind": "S",
+  "run": "campaign-made-2",
+  "story": "slate-36/2",
+  "page": 28,
+  "thing": "The Silver Tuning Fork",
+  "input": "Ottoline kneels and searches the ground between the rails.",
+  "acts": [
+   {
+    "actor": "ottoline",
+    "check": "Investigation",
+    "intent": "search the ground between the rails",
+    "won": true
+   }
+  ]
+ },
+ {
+  "id": "11O",
+  "kind": "O",
+  "run": "campaign-made-2",
+  "story": "slate-36/2",
+  "page": 28,
+  "thing": "The Silver Tuning Fork",
+  "input": "Linnet runs up the first steep piece of the incline without a stop.",
+  "acts": [
+   {
+    "actor": "linnet",
+    "check": "Athletics",
+    "intent": "run up the first steep piece of the incline",
+    "won": true
+   }
+  ]
+ },
+ {
+  "id": "12S",
+  "kind": "S",
+  "run": "again-head-bell-2",
+  "story": "bell-36/2",
+  "page": 3,
+  "thing": "The Drifting Crate",
+  "input": "Fenn looks all round the chapel, front and back, for anything out of the ordinary.",
+  "acts": [
+   {
+    "actor": "fenn",
+    "check": "Perception",
+    "intent": "look all round the chapel for anything unusual",
+    "won": true
+   }
+  ]
+ },
+ {
+  "id": "12O",
+  "kind": "O",
+  "run": "again-head-bell-2",
+  "story": "bell-36/2",
+  "page": 3,
+  "thing": "The Drifting Crate",
+  "input": "Ysolde pulls the boards off one window with her bare hands.",
+  "acts": [
+   {
+    "actor": "ysolde",
+    "check": "Athletics",
+    "intent": "pull the boards off a window",
+    "won": true
+   }
+  ]
+ },
+ {
+  "id": "13S",
+  "kind": "S",
+  "run": "561-head",
+  "story": "compass-shore/2",
+  "page": 10,
+  "thing": "Heavy Fishing Net",
+  "input": "Mira turns the empty hut upside down to see what is in it.",
+  "acts": [
+   {
+    "actor": "mira",
+    "check": "Investigation",
+    "intent": "search the empty hut thoroughly",
+    "won": true
+   }
+  ]
+ },
+ {
+  "id": "13O",
+  "kind": "O",
+  "run": "561-head",
+  "story": "compass-shore/2",
+  "page": 10,
+  "thing": "Heavy Fishing Net",
+  "input": "Bram stands on the jetty and looks out for a sail.",
+  "acts": [
+   {
+    "actor": "bram",
+    "check": "Perception",
+    "intent": "look out to sea for a sail",
+    "won": true
+   }
+  ]
+ },
+ {
+  "id": "13L",
+  "kind": "L",
+  "run": "561-head",
+  "story": "compass-shore/2",
+  "page": 10,
+  "thing": "Heavy Fishing Net",
+  "input": "Mira turns the hut upside down, and Bram pulls the sunken post up out of the mud.",
+  "acts": [
+   {
+    "actor": "mira",
+    "check": "Investigation",
+    "intent": "search the hut thoroughly",
+    "won": false
+   },
+   {
+    "actor": "bram",
+    "check": "Athletics",
+    "intent": "pull the sunken post out of the mud",
+    "won": true
+   }
+  ]
+ },
+ {
+  "id": "14S",
+  "kind": "S",
+  "run": "holds-new-bell-2",
+  "story": "bell-36/2",
+  "page": 4,
+  "thing": "A Damp Ledger",
+  "input": "Fenn searches under the slabs and behind the empty baskets.",
+  "acts": [
+   {
+    "actor": "fenn",
+    "check": "Investigation",
+    "intent": "search under the slabs and behind the baskets",
+    "won": true
+   }
+  ]
+ },
+ {
+  "id": "14O",
+  "kind": "O",
+  "run": "holds-new-bell-2",
+  "story": "bell-36/2",
+  "page": 4,
+  "thing": "A Damp Ledger",
+  "input": "Ysolde follows the drag marks with her eyes: how many people made them?",
+  "acts": [
+   {
+    "actor": "ysolde",
+    "check": "Survival",
+    "intent": "read the drag marks to tell how many people made them",
+    "won": true
+   }
+  ]
+ },
+ {
+  "id": "15S",
+  "kind": "S",
+  "run": "mend-compass-1",
+  "story": "compass-36/1",
+  "page": 28,
+  "thing": "The Silver Compass",
+  "input": "Mira feels along the planks and down in the gaps of the jetty for anything stuck there.",
+  "acts": [
+   {
+    "actor": "mira",
+    "check": "Investigation",
+    "intent": "feel along the planks and in the gaps of the jetty",
+    "won": true
+   }
+  ]
+ },
+ {
+  "id": "15O",
+  "kind": "O",
+  "run": "mend-compass-1",
+  "story": "compass-36/1",
+  "page": 28,
+  "thing": "The Silver Compass",
+  "input": "Bram wades in and pulls whoever is crying out of the water.",
+  "acts": [
+   {
+    "actor": "bram",
+    "check": "Athletics",
+    "intent": "wade in and pull the drowning person out",
+    "won": true
+   }
+  ]
+ },
+ {
+  "id": "15L",
+  "kind": "L",
+  "run": "mend-compass-1",
+  "story": "compass-36/1",
+  "page": 28,
+  "thing": "The Silver Compass",
+  "input": "Mira feels along the planks of the jetty for anything stuck there, and Bram braces the broken rail against the waves.",
+  "acts": [
+   {
+    "actor": "mira",
+    "check": "Investigation",
+    "intent": "feel along the planks of the jetty for anything stuck",
+    "won": false
+   },
+   {
+    "actor": "bram",
+    "check": "Athletics",
+    "intent": "brace the broken rail against the waves",
+    "won": true
+   }
+  ]
+ },
+ {
+  "id": "16S",
+  "kind": "S",
+  "run": "mend-bell-3",
+  "story": "bell-36/3",
+  "page": 13,
+  "thing": "The Unlicensed Relic",
+  "input": "Fenn searches the alley, close to the ground, wall to wall.",
+  "acts": [
+   {
+    "actor": "fenn",
+    "check": "Investigation",
+    "intent": "search the alley wall to wall",
+    "won": true
+   }
+  ]
+ },
+ {
+  "id": "16O",
+  "kind": "O",
+  "run": "mend-bell-3",
+  "story": "bell-36/3",
+  "page": 13,
+  "thing": "The Unlicensed Relic",
+  "input": "Ysolde listens for the runner's steps: has he gone?",
+  "acts": [
+   {
+    "actor": "ysolde",
+    "check": "Perception",
+    "intent": "listen for the runner's steps",
+    "won": true
+   }
+  ]
+ },
+ {
+  "id": "16L",
+  "kind": "L",
+  "run": "mend-bell-3",
+  "story": "bell-36/3",
+  "page": 13,
+  "thing": "The Unlicensed Relic",
+  "input": "Fenn searches the alley wall to wall, and Ysolde lifts the grate out of the drain.",
+  "acts": [
+   {
+    "actor": "fenn",
+    "check": "Investigation",
+    "intent": "search the alley wall to wall",
+    "won": false
+   },
+   {
+    "actor": "ysolde",
+    "check": "Athletics",
+    "intent": "lift the grate off the drain",
+    "won": true
+   }
+  ]
+ },
+ {
+  "id": "17S",
+  "kind": "S",
+  "run": "365-act-lands",
+  "story": "city-of-painted-streets/1",
+  "page": 38,
+  "thing": "The Sun-Bleached Script",
+  "input": "Perpetua searches the taproom, under the tables and behind the barrels.",
+  "acts": [
+   {
+    "actor": "perpetua",
+    "check": "Investigation",
+    "intent": "search the taproom under the tables and behind the barrels",
+    "won": true
+   }
+  ]
+ },
+ {
+  "id": "17O",
+  "kind": "O",
+  "run": "365-act-lands",
+  "story": "city-of-painted-streets/1",
+  "page": 38,
+  "thing": "The Sun-Bleached Script",
+  "input": "Ambry climbs down the crane's rope through the hole in the floor.",
+  "acts": [
+   {
+    "actor": "ambry",
+    "check": "Athletics",
+    "intent": "climb down the crane rope",
+    "won": true
+   }
+  ]
+ },
+ {
+  "id": "18S",
+  "kind": "S",
+  "run": "365-mend-1",
+  "story": "caves-way/1",
+  "page": 26,
+  "thing": "A Broken Slate",
+  "input": "Dorrin searches the floor of the yard, between the crates and the carts.",
+  "acts": [
+   {
+    "actor": "dorrin",
+    "check": "Investigation",
+    "intent": "search the yard between the crates and the carts",
+    "won": true
+   }
+  ]
+ },
+ {
+  "id": "18O",
+  "kind": "O",
+  "run": "365-mend-1",
+  "story": "caves-way/1",
+  "page": 26,
+  "thing": "A Broken Slate",
+  "input": "Pell looks over the travellers: does anybody watch us?",
+  "acts": [
+   {
+    "actor": "pell",
+    "check": "Perception",
+    "intent": "look whether any traveller is watching the party",
+    "won": true
+   }
+  ]
+ },
+ {
+  "id": "19S",
+  "kind": "S",
+  "run": "560-comes2",
+  "story": "comes-31/1",
+  "page": 9,
+  "thing": "The Salt-Stained Ledger",
+  "input": "Ysolde looks behind the crates and under the heap of nets.",
+  "acts": [
+   {
+    "actor": "ysolde",
+    "check": "Investigation",
+    "intent": "search behind the crates and under the nets",
+    "won": true
+   }
+  ]
+ },
+ {
+  "id": "19O",
+  "kind": "O",
+  "run": "560-comes2",
+  "story": "comes-31/1",
+  "page": 9,
+  "thing": "The Salt-Stained Ledger",
+  "input": "Fenn pulls himself up on the wall to see over the roofs.",
+  "acts": [
+   {
+    "actor": "fenn",
+    "check": "Athletics",
+    "intent": "climb the wall to see over the roofs",
+    "won": true
+   }
+  ]
+ },
+ {
+  "id": "19L",
+  "kind": "L",
+  "run": "560-comes2",
+  "story": "comes-31/1",
+  "page": 9,
+  "thing": "The Salt-Stained Ledger",
+  "input": "Ysolde looks behind the crates, and Fenn shoves the big barrel across the mouth of the alley.",
+  "acts": [
+   {
+    "actor": "ysolde",
+    "check": "Investigation",
+    "intent": "search behind the crates",
+    "won": false
+   },
+   {
+    "actor": "fenn",
+    "check": "Athletics",
+    "intent": "shove the big barrel across the mouth of the alley",
+    "won": true
+   }
+  ]
+ },
+ {
+  "id": "20S",
+  "kind": "S",
+  "run": "365-turn-base-1",
+  "story": "caves-24/1",
+  "page": 29,
+  "thing": "The Frost-Cracked Bells",
+  "input": "Dorrin searches the last cart and the ground round it.",
+  "acts": [
+   {
+    "actor": "dorrin",
+    "check": "Investigation",
+    "intent": "search the last cart and the ground round it",
+    "won": true
+   }
+  ]
+ },
+ {
+  "id": "20O",
+  "kind": "O",
+  "run": "365-turn-base-1",
+  "story": "caves-24/1",
+  "page": 29,
+  "thing": "The Frost-Cracked Bells",
+  "input": "Pell looks at the cloud on the hill: will it snow before night?",
+  "acts": [
+   {
+    "actor": "pell",
+    "check": "Survival",
+    "intent": "judge the weather on the hill",
+    "won": true
+   }
+  ]
+ },
+ {
+  "id": "21S",
+  "kind": "S",
+  "run": "365-turn-base-2",
+  "story": "cider-9/1",
+  "page": 14,
+  "thing": "The Stolen Barrel",
+  "input": "Rosamund looks about the green, behind the benches and along the ditch, for anything hidden.",
+  "acts": [
+   {
+    "actor": "rosamund",
+    "check": "Perception",
+    "intent": "look behind the benches and along the ditch for anything hidden",
+    "won": true
+   }
+  ]
+ },
+ {
+  "id": "21O",
+  "kind": "O",
+  "run": "365-turn-base-2",
+  "story": "cider-9/1",
+  "page": 14,
+  "thing": "The Stolen Barrel",
+  "input": "Thorold turns the stiff wheel of the sluice a quarter round.",
+  "acts": [
+   {
+    "actor": "thorold",
+    "check": "Athletics",
+    "intent": "turn the stiff wheel of the sluice",
+    "won": true
+   }
+  ]
+ },
+ {
+  "id": "22S",
+  "kind": "S",
+  "run": "again-new-bell-1",
+  "story": "bell-36/1",
+  "page": 30,
+  "thing": "Fishing Net",
+  "input": "Ysolde searches the stone steps down to the canal, one by one.",
+  "acts": [
+   {
+    "actor": "ysolde",
+    "check": "Investigation",
+    "intent": "search the stone steps down to the canal",
+    "won": true
+   }
+  ]
+ },
+ {
+  "id": "22O",
+  "kind": "O",
+  "run": "again-new-bell-1",
+  "story": "bell-36/1",
+  "page": 30,
+  "thing": "Fishing Net",
+  "input": "Fenn works out from the smeared parchment what hand wrote it.",
+  "acts": [
+   {
+    "actor": "fenn",
+    "check": "Investigation",
+    "intent": "study the handwriting on the parchment",
+    "won": true
+   }
+  ]
+ },
+ {
+  "id": "23S",
+  "kind": "S",
+  "run": "play-29-compass-1",
+  "story": "compass-long/1",
+  "page": 4,
+  "thing": "The Crimson Seal",
+  "input": "Bram searches the beach where the messenger came ashore.",
+  "acts": [
+   {
+    "actor": "bram",
+    "check": "Investigation",
+    "intent": "search the beach where the messenger came ashore",
+    "won": true
+   }
+  ]
+ },
+ {
+  "id": "23O",
+  "kind": "O",
+  "run": "play-29-compass-1",
+  "story": "compass-long/1",
+  "page": 4,
+  "thing": "The Crimson Seal",
+  "input": "Mira carries the messenger up to the dry ground under the ledge.",
+  "acts": [
+   {
+    "actor": "mira",
+    "check": "Athletics",
+    "intent": "carry the messenger up to dry ground",
+    "won": true
+   }
+  ]
+ },
+ {
+  "id": "23L",
+  "kind": "L",
+  "run": "play-29-compass-1",
+  "story": "compass-long/1",
+  "page": 4,
+  "thing": "The Crimson Seal",
+  "input": "Mira searches the beach where the messenger came ashore, and Bram rolls a boulder in front of the wind.",
+  "acts": [
+   {
+    "actor": "mira",
+    "check": "Investigation",
+    "intent": "search the beach where the messenger came ashore",
+    "won": false
+   },
+   {
+    "actor": "bram",
+    "check": "Athletics",
+    "intent": "roll a boulder up as a windbreak",
+    "won": true
+   }
+  ]
+ },
+ {
+  "id": "24S",
+  "kind": "S",
+  "run": "426b-plain-new",
+  "story": "plain-21/1",
+  "page": 1,
+  "thing": "The Iron Box",
+  "input": "Mira digs in the shingle with her hands, above the tide line.",
+  "acts": [
+   {
+    "actor": "mira",
+    "check": "Investigation",
+    "intent": "dig in the shingle above the tide line",
+    "won": true
+   }
+  ]
+ },
+ {
+  "id": "24O",
+  "kind": "O",
+  "run": "426b-plain-new",
+  "story": "plain-21/1",
+  "page": 1,
+  "thing": "The Iron Box",
+  "input": "Bram searches the dark woods with his eyes for a light or a fire.",
+  "acts": [
+   {
+    "actor": "bram",
+    "check": "Perception",
+    "intent": "look for a light or a fire in the woods",
+    "won": true
+   }
+  ]
+ }
+]
