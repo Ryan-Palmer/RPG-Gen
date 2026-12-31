@@ -691,7 +691,8 @@ let tests =
 
               Expect.isEmpty next.Characters[netta.Id].Tags "Netta has run far enough"
               Expect.isTrue (World.canWalk next.Characters[netta.Id]) "and may come to the party"
-              Expect.equal next.Characters[foe.Id].Tags (set [ "captive" ]) "a prisoner is held still, and no danger"
+              Expect.equal next.Characters[foe.Id].Tags (set [ "captive" ]) "a prisoner is held still"
+              Expect.isFalse (Dangers.mayThreaten next.Characters[foe.Id]) "and is no danger"
               Expect.equal next.Characters[tam].Tags (set [ "hidden" ]) "who hides is not shown"
               Expect.isEmpty next.Characters[mira].Tags "a week has dried the hero"
           }

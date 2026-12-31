@@ -41,7 +41,17 @@ let write root id (page: Page) =
     | Some notebook -> Store.appendPlot root id page.Number notebook (page.Arced |> Option.defaultValue []) |> wantOk "plot"
     | None -> ()
     page.Counter |> Option.defaultValue [] |> List.iter (Store.appendCounter root id page.Number >> wantOk "counter")
+    page.Image |> Option.iter (fun image -> Store.appendPicture root id { Number = page.Number; Image = image; ImagePrompt = "p"; Timings = Map.empty } |> wantOk "picture")
+    page.Audio |> Option.iter (fun audio -> Store.appendVoice root id { Number = page.Number; Audio = audio; Sentences = 1; Seconds = 1.0; Timings = Map.empty } |> wantOk "voice")
     page.Asides |> Option.defaultValue [] |> List.iter (Store.appendAside root id page.Number >> wantOk "aside")
+
+/// The page with a deal, an answer at the table, a picture and a reading: no saved eval story has a deal or an answer.
+let furnished (pages: Page list) =
+    let hero = (Evolve.ofPages (List.truncate 1 pages)).Party.Head
+    pages |> List.map (fun page ->
+        let deal: CounterEntry = { Trader = hero; Line = Some $"deal {page.Number}"; Roll = None; TakesBack = false; Events = [ GoldChanged(hero, 1 + page.Number) ] }
+        let answer: Aside = { Question = "?"; Answer = $"answer {page.Number}"; Requested = []; Rejected = []; Events = [ FactSet("told", string page.Number) ] }
+        { page with Counter = Some [ deal ]; Asides = Some [ answer ]; Image = Some(Store.picturePath page.Number); ImagePrompt = Some "p"; Audio = Some(Store.voicePath page.Number) })
 
 let header id : StoryHeader =
     { LogVersion = Store.currentLogVersion; Id = id; Title = "Copy"; Seed = 7UL; Created = DateTimeOffset.UnixEpoch
@@ -52,6 +62,7 @@ let every = stories |> Array.indexed |> Array.filter (fun (at, _) -> at % 6 = 0)
 let torn =
     every
     |> Array.Parallel.collect (fun (at, (name, pages)) ->
+        let pages = furnished pages
         let root = Store.StoriesRoot(Path.Combine(scratch, $"torn-{at}"))
         let id = $"copy-{at}"
         try
@@ -67,7 +78,10 @@ let torn =
             let again = Store.loadWith quiet root id |> wantOk "load again"
             let fork = Store.fork root id (kept.Length - 1) 9UL DateTimeOffset.UnixEpoch |> wantOk "fork"
             let forked = Store.loadWith quiet root fork.Id |> wantOk "load fork"
-            [| if less.Pages <> kept || less.World <> Evolve.ofPages kept then name, "torn is not the story before"
+            let furniture (story: Store.Story) = story.Pages |> List.forall (fun page -> page.Counter.IsSome && page.Asides.IsSome && page.Image.IsSome && page.Audio.IsSome)
+            [| if not (List.forall furniture [ whole; less; again; forked ]) then name, "a deal, an answer, a picture or a reading is missing"
+               if whole.World = Evolve.ofPages (pages |> List.map (fun page -> { page with Counter = None; Asides = None })) then name, "the deals and answers change nothing"
+               if less.Pages <> kept || less.World <> Evolve.ofPages kept then name, "torn is not the story before"
                if again.Pages <> whole.Pages || again.World <> whole.World then name, "played again is not the same"
                if before <> bytes () then name, "files differ"
                if forked.Pages <> kept || forked.World <> less.World then name, "fork is not the story before" |]
