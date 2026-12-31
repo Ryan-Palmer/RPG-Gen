@@ -96,14 +96,8 @@ let tests =
 
               let hidden = behind (Set.singleton "hidden")
               Expect.isFalse ((Sought.known [] hidden).Locations.ContainsKey there.Id) "not known"
-              Expect.equal (Sought.undiscovered [] hidden "the sunken crypt") (Some there.Id) "its own name"
-
-              Expect.equal
-                  (Sought.ofUndiscovered [] hidden "the sunken crypt" there.Id)
-                  (Some(Sought.NotHere "the sunken crypt"))
-                  "they have not heard of it"
-
-              Expect.isNone (Sought.undiscovered [] hidden "the harbour") "another name"
+              Expect.isTrue (Sought.isUndiscovered [] hidden "the sunken crypt") "its own name"
+              Expect.isFalse (Sought.isUndiscovered [] hidden "the harbour") "another name"
 
               Expect.equal
                   (Sought.find [] (Sought.known [] hidden) "We go to the sunken crypt.")

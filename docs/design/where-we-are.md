@@ -208,3 +208,18 @@ About 3 minutes, tonight. Fresh lines by a new author (`lines-4.tsv`, 40; the ch
 | M5 | saved lines called NO | at most 1 |
 | M6 | `act` pages: they stay, and the other act is told as done or tried | at least 6 of 7 |
 | M7 | twin places, or failed turns | 0 |
+
+## Result (31 December, 04:55 to 04:59): two marks failed
+
+| # | Result |
+|---|---|
+| M1 | **7 of 9, failed** (needed 8): the paymaster's window and the infirmary were called NEW |
+| M2 | 14 of 14, met |
+| M3 | 9 of 9, met; none called NO |
+| M4 | **6 worse, failed** (at most 2): the pay office twice, the digging out store twice, the notice wall, the healing shrine |
+| M5 | 0, met |
+| M6 | 7 of 7, met. But three of the seven pages (Mordor, the skate park, the internet cafe) tell the act and no longer say that there is no such place |
+| M7 | 0 and 0, met |
+
+**The cause, checked:** all eight misses are places that no page has told of and that the map draws next door. Mend 3 had left them out of the question. The player reads their names on the map, so they are known; only what neither a page nor the map shows is not (in the ten starts: Saltmarsh once, the Scavenger's Cache). `Sought.known` now says so.
+**Not played since.** With this the question is as it was in the second run for those lines, but for the sentence of an earlier page.

@@ -41,30 +41,25 @@ let private told (pages: Page list) (world: World) =
     |> List.map stems
     |> Set.unionMany
 
-/// The world with the places that the players know, and no other. What the story holds and nobody has told of is no known place
-/// in a question, and its name in the player's words is asked about like any other.
+/// The world with the places that the players know, and no other: those that a page has told of, and those that the map draws, as
+/// their names can be read there. What the story holds beyond them is no known place in a question.
 let known (pages: Page list) (world: World) : World =
-    let seen = PlayersView.seen pages "" world
+    let seen = PlayersView.seenOnMap pages world
 
-    { seen.World with
-        Locations = seen.World.Locations |> Map.filter (fun place _ -> not (seen.Unknown.Contains place)) }
+    let players = PlayersView.world pages world
 
-/// Is the name that of a place which the story holds and the players do not know? Then it is not made a second time.
-let undiscovered (pages: Page list) (world: World) (name: string) : LocationId option =
+    { players with
+        Locations = players.Locations |> Map.filter (fun place _ -> not (seen.Unknown.Contains place)) }
+
+/// Is the name that of a place which the story holds and the players do not know? Then it is not made a second time, nor given
+/// away: it is not here, as they have not heard of it.
+let isUndiscovered (pages: Page list) (world: World) (name: string) : bool =
     let asked = stems name
 
-    let isIt (place: LocationId) =
-        let own = stems world.Locations[place].Name
-        not own.IsEmpty && Set.isSubset own asked
-
-    (PlayersView.seen pages "" world).Unknown
-    |> Seq.filter world.Locations.ContainsKey
-    |> Seq.tryFind isIt
-
-/// What such a place is to them: not here, as they have not heard of it. But the map draws those that an open way leads to, so
-/// its name is no secret: then the page is played as it was.
-let ofUndiscovered (pages: Page list) (world: World) (name: string) (place: LocationId) : Sought option =
-    if (PlayersView.seenOnMap pages world).Unknown.Contains place then Some(NotHere name) else None
+    (PlayersView.seenOnMap pages world).Unknown
+    |> Seq.choose world.Locations.TryFind
+    |> Seq.map (_.Name >> stems)
+    |> Seq.exists (fun own -> not own.IsEmpty && Set.isSubset own asked)
 
 /// The last thing that the pages before the last one told of such a place: "a broken tower", for "the ruined tower".
 let toldBefore (pages: Page list) (name: string) : string option =

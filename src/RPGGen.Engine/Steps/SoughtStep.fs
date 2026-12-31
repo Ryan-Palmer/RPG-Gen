@@ -8,14 +8,11 @@ let judge (engine: Engine) (pages: Page list) (world: World) (input: string) ct 
     task {
         let players = Sought.known pages world
 
-        let found = Sought.find pages players input
-
-        match found, found |> Option.bind (Sought.undiscovered pages world) with
-        | None, _ -> return None, []
-        | Some name, Some place ->
-            let sought = Sought.ofUndiscovered pages world name place
-            return sought, (if sought.IsSome then [ marker "placenowhere" ] else [])
-        | Some name, None ->
+        match Sought.find pages players input with
+        | None -> return None, []
+        | Some name when Sought.isUndiscovered pages world name ->
+            return Some(Sought.NotHere name), [ marker "placenowhere" ]
+        | Some name ->
             let page = pages |> List.tryLast |> Option.map _.Narration |> Option.defaultValue ""
 
             let! answers =
