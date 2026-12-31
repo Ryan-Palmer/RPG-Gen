@@ -449,11 +449,14 @@ let private interpretStage
                               Payment = NotPaid
                               IsYesToPrice = false }
                     else
-                        Error(Asks(CombatOrders.question before words.AskAbout + RansomPrompts.reminder before, None)))
+                        Error(Asks(CombatOrders.question before words.AskAbout + RansomPrompts.reminder players, None)))
         }
 
-    // A command names only what the players can see (`players`: PlayersView.world), as the quill offers and checks.
-    match Commands.ofInput players input, before.Combat with
+    // A command names only what the players can see (`players`: `Strangers.hide`), as the quill offers and checks. The
+    // storyteller and the log get the names.
+    let command = Commands.ofInput players input |> Option.map (Result.map (Strangers.named players before))
+
+    match command, before.Combat with
     | None, None ->
         unlessForSheets
         <| fun () ->
@@ -887,6 +890,8 @@ type private Turn =
         Ready: World
         /// What the players see of `Ready`.
         Players: World
+        /// `Players` with its strangers by their look (`Strangers.hide`): what the player types is read against it.
+        Shown: World
         /// The events that made `Before` of the last page's world.
         Opened: Event list
         /// Where the party walked from and to as the page began, by the player's words (`PartyMove.walkFor`).
@@ -947,7 +952,7 @@ let private beginStage
             | None -> [], None
 
         let before = Evolve.fold before walk
-        // The Interpreter reads the players' view (#247), as the Narrator does (#239); `players` is its world.
+        // The Interpreter reads the players' view (#247), as the Narrator does (#239).
         let ready = Evolve.fold before (Throws.returned before)
         let view = Interpret.view ready pages
 
@@ -961,7 +966,8 @@ let private beginStage
                     Slice = view.Slice + Prompts.stoppedNote before from stop goal why }
             | _ -> view
 
-        let players = view.Seen.World
+        // What a command names, the player knows; whom no page has named, by their look (#582).
+        let shown = Strangers.hide (Strangers.ofStory pages ready) view.Seen.World
 
         let fallen =
             Aftermath.after (PlayersView.showsExit view.Seen before.PartyLocation) header.Seed number before
@@ -983,7 +989,7 @@ let private beginStage
                       Trace = None
                       Payment = NotPaid
                       IsYesToPrice = false }
-            | None -> interpretStage engine header ready players pages view sent span emit ct
+            | None -> interpretStage engine header ready shown pages view sent span emit ct
 
         let heard =
             { heard with
@@ -1011,7 +1017,8 @@ let private beginStage
               Rng = rng
               Before = Evolve.fold before drawnIn
               Ready = ready
-              Players = players
+              Players = view.Seen.World
+              Shown = shown
               Opened = returning @ walk @ drawnIn
               Walked = walked
               EndsAt = endsAt
@@ -1131,7 +1138,7 @@ let private talkStage (turn: Turn) (play: RoundPlay option) ct =
         let! joining =
             let actions = turn.Heard.Actions
 
-            match Commands.recruit turn.Players input with
+            match Commands.recruit turn.Shown input with
             | _ when not isOrdinary -> Threading.Tasks.Task.FromResult(JoinStep.nothing actions)
             | Some ask -> JoinStep.ofCommand engine before pages ask ct
             // The deal itself is what they want, and the price was the person's yes (#621).
@@ -1142,7 +1149,7 @@ let private talkStage (turn: Turn) (play: RoundPlay option) ct =
         // Nothing is rolled yet, so the page written once the player has answered has the same dice.
         do!
             match joining.Asking with
-            | JoinStep.Offers who -> Error(Asks(CompanionPrompts.offer (Slice.name before who), Some who))
+            | JoinStep.Offers who -> Error(Asks(CompanionPrompts.offer (Slice.name turn.Shown who), Some who))
             | _ -> Ok()
 
         let asked = joining.Asked
@@ -1841,7 +1848,15 @@ let private writeTurn
         let words = codeWords turn ruled diced resolverStep ended line
         let resolution = withCodeWords turn diced resolverStep ended line words
         let rejected, repaired = resolverStep.Rejected, resolverStep.Repaired
-        emit (Resolved(resolution.Beat, resolution.Summary, rejected.Length, Some resolution.Illustration))
+        // The page has yet to tell who is on it.
+        let strangers = Strangers.whileWriting pages turn.Input ended.Events
+        let veil = Strangers.veilPage strangers turn.Number
+
+        let shot =
+            { resolution.Illustration with
+                Shot = veil resolution.Illustration.Shot }
+
+        emit (Resolved(resolution.Beat, veil resolution.Summary, rejected.Length, Some shot))
 
         emit (Stage "narrating")
         let! narrated = tellStage turn diced resolverStep ended line words resolution ct
@@ -1977,7 +1992,9 @@ let private journeyPage
             { page with
                 Summary = String.concat " " (page.Summary :: shutWays) }
 
-        emit (Resolved(page.Beat, page.Summary, 0, page.Shot))
+        let veil = Strangers.veilPage (Strangers.whileWriting pages input page.Events) page.Number
+        let shot = page.Shot |> Option.map (fun shot -> { shot with Shot = veil shot.Shot })
+        emit (Resolved(page.Beat, veil page.Summary, 0, shot))
         emit (Stage "narrating")
 
         let! narration, call =

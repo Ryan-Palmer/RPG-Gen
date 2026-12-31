@@ -835,5 +835,9 @@ let tests =
 
           test "the players' view keeps the picture" {
               let page = Store.withPicture (Pictures.picture 1 drawing) written
-              Expect.equal (StoryView.forPlayers page).Image (Some "pages/1.png") "the path reaches the page"
+
+              Expect.equal
+                  (StoryView.forPlayers Strangers.none page).Image
+                  (Some "pages/1.png")
+                  "the path reaches the page"
           } ]
