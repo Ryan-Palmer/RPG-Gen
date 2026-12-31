@@ -492,6 +492,11 @@ let private attackTurn
 
             match world.Characters.TryFind targetId with
             | None -> refuse "no such target"
+            | Some target when
+                (target.Location <> actor.Location || target.Life = Dead)
+                && not (Cues.namesSomeone target.Name (Id.character target.Id) order.Intent)
+                ->
+                refuse (AttackChoice.nobodyReason order.Intent)
             | Some target when target.Location <> actor.Location -> refuse $"{target.Name} is not here"
             | Some target when target.Life = Dead -> refuse $"{target.Name} is already dead"
             | Some target when target.Kind = PlayerCharacter || isOn combat PartySide targetId ->
@@ -500,7 +505,7 @@ let private attackTurn
                 target.Attitude <> Hostile
                 && not (Cues.namesSomeone target.Name (Id.character target.Id) order.Intent)
                 ->
-                refuse $"there is no such foe here ({target.Name} is not hostile)"
+                refuse (AttackChoice.nobodyReason order.Intent)
             | Some _ -> heroBlows carried rng start state attacker targetId blow
 
 /// Flurry of Blows in a fight (#27; SRD 5.2.1: 1 Focus Point, two Unarmed Strikes as a Bonus Action). The foe is
