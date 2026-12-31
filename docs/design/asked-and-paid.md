@@ -11,7 +11,7 @@ The coin is earned, and it is paid once. The harm: the player never gets to hand
 ## The cause
 
 1. **The storyteller writes the end and the pay,** because the quest is nearly done and the reeve and the pelt are there. This is old.
-2. **The quest question is not put.** Since #587 (in v2 at 13:57 on 30 December), code takes the quest for done when the whole promise is paid and the party holds proof (`QuestPaid.isDone`). Run through Core on the saved pages: true on all 3 of the 4 answers that end the quest; the fourth ends nothing.
+2. **The quest question is not put.** Since #587 (in v2 at 13:57 on 30 December), code takes the quest for done when the whole promise is paid and the party holds proof (`QuestPaid.isDone`). Run through Core on the saved pages: true on the 3 answers that ended the quest (of 4 looked at; the fourth ended nothing and paid nothing).
 3. **#587 had a reason.** The quest question often said NO where the reward was paid, so the quest stayed open and the XP never came. To take the rule out brings that back.
 
 ## The counts
@@ -28,6 +28,7 @@ The reeve's hall: wolf dead, pelt in the pack, promise open. One count for each 
 - **The early pay is older than #587.** #587 added the end and the XP.
 - **The storyteller's beat is mostly innocent.** Of the beats read on such pages, 2 tell of the pay. Its summary does nearly always.
 - **The costlier fault is next door.** All 19 claims that did not end lost a needless Persuasion roll: the pelt lies on the table, and the reeve refuses. In the sheet runs since 14:00 a claim was rolled for on 46 of 59 answers, and 29 of those got no coin.
+- On 10 of the 44 claims that ended the quest, the coin did not come either.
 - **Story play:** 24,415 turns. A reward stood ready (owed, proof in the pack, the giver there) on 5, in 3 runs. One of the 5 was paid, and it was early ("Bram ... recovers"). So the test hall makes this look more common than it is. But each bounty that a person plays ends in this state.
 
 ## What was tried
