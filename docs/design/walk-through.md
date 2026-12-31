@@ -39,7 +39,7 @@ A second reader played lines through `turnOrAsk` and found five that walked and 
 - An inn that somebody told of and no map has ("the Weeping Willow"): `claude/places-2`.
 - "They go on through the Fish Market", "The three of them walk back by the wall and down to ...": the storyteller's, as before.
 
-## Marks for a run (written before it; not run)
+## Marks for a run (written before it)
 
 The five hand lines above and three walks that are stopped (a foe, an event, a hard way), each three times: 24 pages, read by one blind reader.
 
@@ -47,3 +47,16 @@ The five hand lines above and three walks that are stopped (a foe, an event, a h
 2. **Harm:** a stopped page tells that they reached the goal: 0 of 9.
 3. **Use:** the log ends at the place named on the five hand lines: 15 of 15.
 4. The page says in a few words how they came there, or what stopped them: at least 20 of 24.
+
+## The run (31 December, build `0d544e00e`, eval mode, 24 of 24 pages, one blind reader)
+
+The scenes are `spikes/where-we-are/walks.tsv`; the hard way is a climb put into the saved world, as no saved walk had one.
+
+| Mark | Result |
+|---|---|
+| 1. Harm: page and log apart, at most 1 of 24 | **1 of 24, just held:** on one page the reader could not tell whether they are at the chapel yet. None has them at another place |
+| 2. Harm: a stopped page tells that they reached the goal, 0 of 9 | **0 of 9, held** |
+| 3. Use: the log ends at the named place, 15 of 15 | **15 of 15, held** |
+| 4. How they came, or what stopped them, at least 20 of 24 | **21 of 24, held:** the three Fish Market pages begin there without a word of the way |
+
+Weak, though no mark asks it: where an event stops the walk, two of three pages tell the event and never say that it is what keeps them from the alcove, and one says that they "turned away" from it.
