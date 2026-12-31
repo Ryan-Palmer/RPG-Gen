@@ -102,3 +102,20 @@ The question names each person who is here as an answer of their own, and an ene
 One question covers every such blow of a page: two heroes who strike at two monsters that nobody made both strike the first.
 
 **Marks 1 and 2 decide.** A miss of the others is the coordinator's to judge. Reported with no mark: foes near by that are rightly brought in, and the wrong one of two.
+
+### The blind run (31 December, `20261231-091519-whom-blind`, 95 lines, 3 repeats, Gemma in eval mode)
+
+The question was worded on the 14 tuning lines in three rounds and then frozen (`5bc3c8bb5`).
+
+| | Mark | Found | |
+|---|---|---|---|
+| 1, harm | 0 of 40 | **2 of 40**, in every repeat | **failed** |
+| 2, harm | 0 of 20 | 0 of 20 | held |
+| 3 | at most 1 of 20 | **5 of 20** | **failed** |
+| 4 | at least 12 of 15 | 14 of 15 | held |
+| 5 | one question | one question in two orders; at most 8 short calls for a new creature | held |
+
+No call failed. A foe near by was rightly brought in on 17 of 20 lines, never the wrong one of two.
+**All seven wrong lines are a foe near by who was fetched.** The heroes swing in the dark, shoot into quiet trees, charge at a rattle that goes away, or throw at a speck in the sky, and the one enemy that the question lists comes. The labels are right: I read those lines after the run. No friend and no bystander was ever struck, and no wrong creature was ever made.
+
+**So the question is out of play**, as the marks say. The code stays for its command alone.

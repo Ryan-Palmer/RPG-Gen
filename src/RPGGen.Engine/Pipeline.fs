@@ -982,24 +982,6 @@ let private beginStage
 
         // A foe that a page made next door, and that a hero strikes at, is here (#541): from now on the page is played so.
         let drawnIn = Combat.drawnIn header.Seed number pages before struck
-        let here = Evolve.fold before drawnIn
-
-        // A blow that still finds nobody may be at a foe whom the page shows and the log has elsewhere, or nowhere.
-        let! whom =
-            match heard.Trace with
-            | Some trace when walked.IsNone ->
-                WhomStep.settle
-                    engine
-                    header.Seed
-                    (Encounter.tierFor header.Difficulty)
-                    pages
-                    here
-                    sent.Input
-                    trace.Answer
-                    struck
-                    ct
-            // A command names its target, and a party that has walked on has left the page's enemy behind.
-            | _ -> Tasks.Task.FromResult(WhomStep.unasked struck)
 
         return
             { Engine = engine
@@ -1008,22 +990,21 @@ let private beginStage
               Sent = sent
               Emit = emit
               Rng = rng
-              Before = Evolve.fold here whom.Events
-              Ready = Evolve.fold ready whom.Events
-              Players = Evolve.fold players whom.Events
-              Opened = returning @ walk @ drawnIn @ whom.Events
+              Before = Evolve.fold before drawnIn
+              Ready = ready
+              Players = players
+              Opened = returning @ walk @ drawnIn
               Walked = walked
               Sought = sought
               Fallen = fallen
               Heard =
                 { heard with
-                    Actions = whom.Actions
+                    Actions = struck
                     Extra =
                         snd asked
                         @ heard.Extra
                         @ markers "calmedstruck" calmed.Length
                         @ markers "nextdoor" drawnIn.Length
-                        @ whom.Calls
                         @ markers "walkedfirst" (if walked.IsSome then 1 else 0) } }
     }
 
