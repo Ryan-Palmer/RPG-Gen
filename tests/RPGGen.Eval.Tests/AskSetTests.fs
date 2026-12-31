@@ -66,6 +66,54 @@ let tests =
                       Expect.stringContains prompt item.Question "the question"
           }
 
+          test "the sheet set loads, and code marks its answers against the world" {
+              let items = AskSet.load (Path.Combine(Context.repoRoot, "evals", "labelled", "ask-sheets.json"))
+              Expect.isEmpty (items |> List.collect (AskSet.problems stories)) "problems"
+              Expect.hasLength items 10 "ten questions"
+
+              let right start answer =
+                  let item = items |> List.find _.Question.StartsWith(start: string)
+                  let story = AskSet.storyAt stories item |> Result.defaultWith failwith
+                  AskSet.right (AskSet.outcome story.World item 1 (Ok(told answer [])))
+
+              for start, good, bad in
+                  [ "when do Ysolde's",
+                    [ "She has one slot left, and gets them back after a long rest."
+                      "Ysolde has 1 of 2 1st-level slots until a long rest." ],
+                    [ "She has both her slots."; "She has 2 slots left."; "They return after a long rest." ]
+                    "has Fenn got",
+                    [ "No, his slots are spent."; "Fenn hasn't a slot left." ],
+                    [ "Yes, he has one more in him." ]
+                    "could Ysolde", [ "Yes, she has a slot for it." ], [ "No, she cannot." ]
+                    "would an hour's",
+                    [ "She has no hit dice left."; "She has 0 of 1 left." ],
+                    [ "She has one hit die to spend." ]
+                    "how many points",
+                    [ "Two points are left."; "She has 2 of 5 left." ],
+                    [ "She has five points left." ]
+                    "after all this", [ "Pip is at level 2."; "Two." ], [ "Pip is not exhausted."; "Level one." ]
+                    "does Hilde", [ "No, she has no slots left." ], [ "Yes, she can." ]
+                    "is there another",
+                    [ "Yes, Thorne has one rage left."; "That was not the last: he has one more in him today." ],
+                    [ "That was the last; there is none left." ]
+                    "which of the three", [ "Kaelen can, with Cure Wounds." ], [ "Mora could try." ]
+                    "what magic", [ "Kaelen has Hunter’s Mark ready." ], [ "He has nothing of the kind." ] ] do
+                  for answer in good do
+                      Expect.isTrue (right start answer) answer
+
+                  for answer in bad do
+                      Expect.isFalse (right start answer) answer
+
+              let item = items.Head
+              let story = AskSet.storyAt stories item |> Result.defaultWith failwith
+
+              Expect.isFalse
+                  (AskSet.right (
+                      AskSet.outcome story.World item 1 (Ok(told "One slot." [ Ask.Fact("ysolde-slots", "one slot") ]))
+                  ))
+                  "a count is never stored: it changes"
+          }
+
           test "a stored fact is told only when the answer says it (the live #124 answers)" {
               Expect.isFalse
                   (AskSet.toldIn
