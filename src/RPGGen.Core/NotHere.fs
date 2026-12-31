@@ -103,7 +103,7 @@ let unheard (players: World) (gone: Character list) (input: string) (actions: Pl
 /// when the words are about the dead one. Two heroes who wrestle need no names. `players`: the world as the players know it.
 let unopposed (players: World) (nextDoor: CharacterId list) (input: string) (actions: PlannedAction list) =
     let isMeant (action: PlannedAction) (person: Character) =
-        // "The innkeeper", of "an innkeeper, witness for the other side".
+        // "The innkeeper", of "an innkeeper, known in the whole valley".
         let head =
             System.Text.RegularExpressions.Regex.Split(
                 person.Concept.ToLowerInvariant(),

@@ -27,18 +27,21 @@ In the evening it was one goatherd two hours away nearly every time.
 - **Of two with one name, one gone, the one who is here opposes**, a foe first; not when the words are about the dead one.
 - **A harmful spell** (`SpellAim.aim`, at the dice) whose targets are all away, dead or companions, none named or described, is read as an answer that names only the caster. A cantrip at a rag goes
   off. A spell with a slot goes off only at a thing that is here; else it is refused with "nobody here is its target" and the slot is kept.
-- **Blows are left alone.** The attack question already asks "a thing, or somebody", and `claude/foes-read` reads the refused ones after it: it makes the monster that only the page has. It needs the refused act as it is.
+- **Blows are left alone.** The attack question already asks "a thing, or somebody", and `claude/foes-read` reads the refused ones after it: it makes the monster that only the page has. It needs the act as it was. Its step (`WhomStep.settle`) runs before the dice, so
+  it sees every blow and cast as before; the spell rule comes after it.
 - Two heroes who wrestle oppose each other without a name ("holds her back from the edge").
 
 On the saved turns (`after.fsx`) 107 acts change: 65 against somebody away or dead (29 are one scripted line, "tells the crowd that Fenn is a wanted criminal", with a guard two streets away as its opponent), 42 against a companion (20 are "we argue loudly
-about which way to go", and that pair does lose its real opponent; the others are shouts at the woods and moves in the dark), and one goes to the namesake who is here. In the evening it is pages 26 and 33. The spells are proved by tests with the
-evening's wording, not counted. In a fight nothing changes.
+about which way to go", and that pair does lose its real opponent; the others are shouts at the woods and moves in the dark), and one goes to the namesake who is here. In the evening it is pages 26 and 33. The eight harmful casts of
+this kind were aimed again (`spells.fsx`): the evening's Fire Bolt for a torch goes off, six are refused with "nobody here is its target", and one that named only its caster goes off as before. In a fight nothing changes.
 
 ## 3. What this does not mend
 
 - Somebody who is here and was not meant: haggling rolled against a tied prisoner. Of the contests and talks with somebody here, 178 of 580 name nobody; most of those I read do mean that person ("him"), so code cannot tell.
 - "The creature", when the dead one is picked and another, living one is here under another name: the act is a plain check, and the living one does not resist.
 - A blow or a Sleep at the dark is still refused, now with a true reason for the spell.
+
+- An op cannot move or describe a new body, as with all the dead: "we carry the drowned man to the chapel" stays on the page. A body whose name has a hyphen or a word in "-ing" stays alive, as before.
 
 ## 4. Proposed: a list of its own for whom an act is against
 
