@@ -31,9 +31,23 @@ let onOffer (world: World) : (CharacterId * int) list =
             Some(who, SideQuests.gold world hook.Pay)
         | _ -> None)
 
-/// The page speaks of this person, by any of their names.
-let private isTold (page: Page) (person: Character) =
-    not (Set.isEmpty (Set.intersect (Objects.words person.Name) (Objects.words page.Beat)))
+/// The words speak of this person, by any of their names.
+let private isTold (words: string) (person: Character) =
+    not (Set.isEmpty (Set.intersect (Objects.words person.Name) (Objects.words words)))
+
+/// The words tell that this person, whom the log has elsewhere, pays: they speak of coin, and of no other who asked for a job.
+let tellsPayBy (world: World) (words: string) (who: CharacterId) =
+    let askers =
+        world.Hooks
+        |> List.choose (fun hook ->
+            match hook.Holder with
+            | ContactPerson asker when hook.Place.IsSome && (asker = who || World.isOpenJob world hook) ->
+                World.tryCharacter asker world
+            | _ -> None)
+        |> List.distinctBy _.Id
+        |> List.filter (isTold words)
+
+    (askers |> List.map _.Id) = [ who ] && JobCoin.isTold words
 
 /// What `who` gave of the job's pay on this page, where they were there and spoken of. Where the page speaks of two who asked
 /// for a job, nobody can tell whose coin it is, and it counts for neither.
@@ -47,7 +61,7 @@ let private givenOn
     let told =
         World.present after
         |> List.filter (fun person ->
-            isTold page person
+            isTold page.Beat person
             && after.Hooks
                |> List.exists (fun hook -> hook.Holder = ContactPerson person.Id && World.isOpenJob after hook))
         |> List.map _.Id
@@ -133,7 +147,14 @@ let private carriedDebts (pages: Page list) : Set<PromiseId> =
 /// The story has settled this job's pay itself, so code adds none: `who` still owes the party coin they promised in
 /// words (the sum they agreed stands; a thing is no sum), or has paid such a promise since the job was taken; or the page that ended the quest
 /// did it in front of them: there code pays (`JobPaid`).
-let private settledInWords (pages: Page list) (world: World) (who: CharacterId) (quest: QuestId) (taken: int) =
+let private settledInWords
+    (pages: Page list)
+    (world: World)
+    (who: CharacterId)
+    (quest: QuestId)
+    (taken: int)
+    (sum: int)
+    =
     let jobs = world.Hooks |> List.map (fun hook -> promiseId who hook.Key)
 
     let carried = carriedDebts pages
@@ -179,8 +200,18 @@ let private settledInWords (pages: Page list) (world: World) (who: CharacterId) 
                     |> List.choose (World.tryCharacter who)
                     |> List.exists (fun person -> person.Attitude <> Hostile)
 
+                // The page told of them though the log had them elsewhere: then the very sum shows it (`JobPaid`).
+                let isPaidUnmet (person: Character) =
+                    tellsPayBy before page.Beat person.Id
+                    && page.Events
+                       |> List.sumBy (function
+                           | GoldChanged(member', gold) when gold > 0 && List.contains member' before.Party -> gold
+                           | _ -> 0)
+                        =
+                        sum
+
                 World.tryCharacter who before
-                |> Option.exists (fun person -> Sheet.canAct person && isCalm && isMet person)
+                |> Option.exists (fun person -> Sheet.canAct person && isCalm && (isMet person || isPaidUnmet person))
                 && page.Events
                    |> List.exists (function
                        | GoldChanged(member', gold) -> gold > 0 && List.contains member' before.Party
@@ -241,7 +272,7 @@ let after (pages: Page list) : Event list =
                 sum = 0
                 || not canOwe
                 || world.Promises |> List.exists (fun promise -> promise.Id = id)
-                || settledInWords pages world who quest taken
+                || settledInWords pages world who quest taken sum
                 || terms |> Option.exists (fun terms -> paidOver steps who quest terms.Sum)
             then
                 None

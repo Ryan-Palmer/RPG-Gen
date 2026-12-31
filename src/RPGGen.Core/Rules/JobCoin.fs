@@ -397,6 +397,15 @@ let price (item: Item) : int64 option =
     | 0 -> Worth.toBuy item |> Option.map int64
     | worth -> Some(int64 worth)
 
+let private coinWords =
+    Regex(
+        @"\b(?:gold|silver|coppers?|coins?|money|pennies|penny|purses?|pouch(?:es)?|pay|pays|paid|paying|payments?|pric(?:e|es|ed)|costs?|fees?|tolls?|fares?|tips?|alms|donat\w*|offer\w*|bribes?|bets?|wagers?|stakes?|buy|buys|buying|bought|purchas\w*|sell|sells|sold|spend|spends|spent|hir(?:e|es|ed|ing)|rent(?:s|ed)?|lodgings?|inns?|taverns?|beds?|rewards?|wages?|earn\w*|shares?|treasure|loot\w*)\b",
+        RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
+    )
+
+/// Do these words, the player's or the page's, speak of coin or of a payment at all? Coin that neither speaks of is nobody's to see.
+let isTold (words: string) = coinWords.IsMatch words
+
 /// The moves of a page that is written, as the job `quest` of `asker` sees them. `older`: the asker's debts from before the job.
 let ofPage
     (quest: QuestId)

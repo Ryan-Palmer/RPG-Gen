@@ -1,6 +1,11 @@
 /// The moves of an answer, as `JobCoin` judges them (#334, docs/design/jobs-in-play.md section 4u).
 module RPGGen.Core.JobAnswer
 
+/// Somebody who is not on the page, and to whom the answer takes nobody, pays nothing on it.
+let private isAway (people: Character list) (accepted: (int * Op * World) list) who =
+    not (people |> List.exists (fun person -> person.Id = who))
+    && not (accepted |> List.exists (fun (_, op, _) -> op.IsMoveParty || op.IsMoveCharacter))
+
 /// `isOwn`: the promise is this job's pay; `quests`, `askers`: the jobs in question and who asked for them; `people`: who is on the page; `accepted`: as
 /// `Promises.duplicates` takes them.
 let moves
@@ -37,7 +42,9 @@ let moves
                       |> List.map (fun promise -> JobCoin.Purse(int64 promise.Amount))
                   | ChangeGold(who, gold) when gold < 0 && List.contains who world.Party ->
                       [ JobCoin.Spent -(int64 gold) ]
-                  | ChangeGold(who, gold) when gold < 0 && not (List.contains who askers) ->
+                  | ChangeGold(who, gold) when
+                      gold < 0 && not (List.contains who askers) && not (isAway people accepted who)
+                      ->
                       [ JobCoin.Purse -(int64 gold) ]
                   | _ ->
                       match Rewards.handedIn world op with

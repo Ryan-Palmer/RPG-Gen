@@ -1391,6 +1391,20 @@ let private slips =
 
 let private kept =
     test "coin is asked about only when it goes nowhere" {
+        // Evening 7, page 59: "for the comforts of the road", which nobody typed or told.
+        let each = [ ChangeGold(mira, -1); ChangeGold(bram, -1) ]
+        let camp = "We make camp here for the night. Bram takes the first watch."
+        let left said told ops = CoinKept.withoutUntold market said told ops
+        let tag = SetTag(EntityRef.Character mira, "sleepy")
+        Expect.equal (left camp "The fire burns low." (each @ [ tag ])) [ tag ] "it stays"
+        Expect.equal (left "Mira offers the guard a gold to let them by." "He shakes his head." each) each "the words"
+        Expect.equal (left "We sleep at the inn." "They pay the innkeeper for two beds." each) each "the page"
+        let paid = each @ [ ChangeGold(jorn, 2) ]
+        Expect.equal (left camp "Jorn nods." paid) paid "somebody gets it"
+
+        let robbed = Evolve.fold market [ AttitudeChanged(jorn, Hostile) ]
+        Expect.equal (CoinKept.withoutUntold robbed camp "Jorn nods." each) each "it may buy an enemy off"
+
         let asked ops = CoinKept.asked market ops (ChangeGold(mira, -5))
         let paid = ChangeGold(mira, -5)
         Expect.equal (asked [ paid ] |> Option.map snd) (Some 5) "a charge alone"

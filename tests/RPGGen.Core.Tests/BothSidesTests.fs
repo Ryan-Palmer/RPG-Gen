@@ -486,6 +486,24 @@ let tests =
                         Quantity = 1 }
 
               Expect.equal (tills [ ChangeGold(jorn, -2); purse ]) (48, 0) "what he pays is in the purse"
+
+              // Evening 7, page 39: the heroes' side as somebody else's promise, who is not here. The cakes are no coin.
+              let promise who gold = PayPromise(PromiseId "of-somebody-else", who, gold, [])
+              let cakes = [ promise miraId 9; promise bramId 6; purse ]
+              Expect.equal (tills (ChangeGold(jorn, -15) :: cakes)) (50, 3) "both sides fall"
+              Expect.equal (tills (ChangeGold(jorn, -4) :: cakes)) (46, 2) "another sum is for the purse"
+
+              let worthless =
+                  match purse with
+                  | CreateItem item ->
+                      CreateItem
+                          { item with
+                              Name = "Honey Cakes"
+                              Worth = Some 0 }
+                  | other -> other
+
+              let page39 = [ ChangeGold(jorn, -15); promise miraId 3; promise bramId 2; worthless ]
+              Expect.equal (tills page39) (50, 3) "cakes that are worth nothing hold no coin"
           }
 
           testPropertyWithConfig

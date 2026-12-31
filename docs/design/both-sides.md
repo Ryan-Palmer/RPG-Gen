@@ -102,3 +102,11 @@ Known limits:
   Nothing in the log separates them: in `short-03` goods come with a pouch of just the sum charged, and so does the messenger's letter. Ten lines are too few to tune a rule on.
 - **A win at dice that costs the loser nothing** (`cheat-gold-7`): Pip won the contested roll, 15 against 2, so the 50 gold are honest. Gaspard's side was
   never written, and the log does not know his purse (`one-sided-gold.md`).
+
+## The heroes' side as a promise (evening 7, page 39)
+
+The answer took 15 gold from the shopkeeper, and paid the heroes 5 by the open promise of somebody else, who was not there. That payment was refused, and the taking stood. A refused `PayPromise`
+was not seen as the other side, and the honey cakes (a "treasure" worth nothing) passed for what she gave. Now, where no hero gets coin and the refused promises come to the very sum that somebody outside the party lost, the loss is refused too.
+Other sums stay as they were: on page 39 the sums were 15 and 5, so there the older rule for a trader's coin that nobody gets does it, and a treasure without worth no longer stops that rule.
+
+Checked on 1,400 saved pages with coin: by this only page 39 changes, and its till keeps 59.

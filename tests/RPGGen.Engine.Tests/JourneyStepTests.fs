@@ -858,7 +858,12 @@ let tests =
               Expect.equal requests.Length 1 "asked once"
 
               let! (stays: Page), _, _, _ =
-                  pressedAfter false [ road 40 ] false [ [ MoveParty ford; ChangeGold(world.Party.Head, -1) ] ]
+                  playedWith
+                      "We pay for a guide, and look for a way on."
+                      false
+                      [ road 40 ]
+                      false
+                      [ [ MoveParty ford; ChangeGold(world.Party.Head, -1) ] ]
 
               Expect.isFalse (stays.Events |> List.exists (fun event -> event.IsPartyMoved || event.IsRoadTaken)) "here"
               Expect.stringContains stays.Beat "They climb." "the page stands"
@@ -970,8 +975,8 @@ let tests =
                   Expect.equal (found |> Option.exists _.IsSetsOut) sets $"{found}"
 
               // The page keeps what else it did: then the road's hours do not pass where they stand.
-              let spends = ChangeGold(world.Party.Head, -1)
-              let! (stays: Page), _, _, _ = playedTaking day atCave look words false [ [ MoveParty ford; spends ] ]
+              let learns = AddLore "The raiders went north."
+              let! (stays: Page), _, _, _ = playedTaking day atCave look words false [ [ MoveParty ford; learns ] ]
               Expect.stringContains stays.Beat "have not set out for Far Ford" "still here"
 
               let took =

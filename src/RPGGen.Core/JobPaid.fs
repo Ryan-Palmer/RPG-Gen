@@ -60,7 +60,7 @@ let settle
             && ops |> List.exists (Completion.completes >> Option.exists (fst >> (=) terms.Quest)))
 
     // The others are not there to pay it, so code makes their promise after the page.
-    let payable = ended |> List.filter (fun terms -> canPay world ops terms.Asker)
+    let met = ended |> List.filter (fun terms -> canPay world ops terms.Asker)
     let accepted = ops |> List.mapi (fun index op -> index, op, world)
 
     let moves =
@@ -85,10 +85,21 @@ let settle
                 Sources = moves.Sources |> List.map (fun source -> if source.IsFound then JobCoin.Sought else source) }
 
     let written =
-        if not payable.IsEmpty && moves.Sources.IsEmpty then
+        if not met.IsEmpty && moves.Sources.IsEmpty then
             [ moves.Gains ]
         else
             JobCoin.atEnd (ended |> List.map (fun terms -> terms.Sum, terms.Given)) moves
+
+    // The log has the one who asked elsewhere, but the answer tells of them and writes their pay: it is paid here, and once.
+    let payable =
+        match met, ended with
+        | [], [ terms ] when
+            not written.IsEmpty
+            && World.tryCharacter terms.Asker world |> Option.exists JobPayment.mayPay
+            && JobPayment.tellsPayBy world told terms.Asker
+            ->
+            ended
+        | _ -> met
 
     let owed = payable |> List.sumBy (fun terms -> max 0 (terms.Sum - terms.Given))
 
