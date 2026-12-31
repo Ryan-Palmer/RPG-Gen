@@ -976,3 +976,4 @@ Phase 0 is done (go given by Ryan, 7 Dec); its record is `docs/phase0-findings.m
 - 31 Dec, #621: a short yes to a price is the deal for what was asked (`docs/design/yes-to-a-price.md`): a question on 0.4 % of turns, tested with a stand-in, not played with the model.
 - 31 Dec: people who are asked and do not tell: counted, two mends built and measured, both out (`people-tell.md`).
 - 31 Dec: somebody who has left is told as gone (#622: no roll for what is asked of them, a note for both writers); a spell on somebody elsewhere is refused for the right reason, but its page still tells it (#624, open) (`not-here.md`)
+- 31 Dec: what the player reads about the game checked against the code (`claude/true-texts`): README, refusals, the counter, powers, the hours of the form. Reasons for a refusal that a prompt may repeat changed too, with no eval run.

@@ -254,7 +254,7 @@ let told (classKey: string) (level: int) (feature: Feature) : string * string =
     | DangerSense -> "Danger Sense", "Advantage on Dexterity saving throws."
     | BardicInspiration ->
         "Bardic Inspiration",
-        $"Gives a friend a d{bardicDieAt level}, which adds to the next check that they fail, or to a save, but not one against a spell or a breath. It lasts an hour."
+        $"Gives a friend a d{bardicDieAt level}, which adds to the next check that they fail, or to a save against a danger that is no spell and no breath. It lasts an hour."
     | JackOfAllTrades -> "Jack of All Trades", "A little skill in everything: half proficiency where there is none."
     | ChannelDivinity when classKey = "paladin" ->
         "Channel Divinity", "Divine Sense: feel what is holy or unholy near by."

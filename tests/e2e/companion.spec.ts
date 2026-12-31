@@ -153,7 +153,7 @@ test("an animal is won over with food, and its card is an animal's (#319)", asyn
   await turn(page, "Biscuit arrives, sniffing at the packs", 1);
   await ribbon(page, "Bestiary").click();
   const biscuit = panel.locator(".person", { hasText: "Biscuit" });
-  await expect(biscuit.getByLabel("How to ask").locator("option")).toHaveText(["Persuasion", "Deception", "Intimidation", "Food"]);
+  await expect(biscuit.getByLabel("How to ask").locator("option")).toHaveText(["Persuasion", "Deception", "Intimidation", "Food (for an animal)"]);
   await biscuit.getByLabel("How to ask").selectOption("Food");
   await biscuit.getByRole("button", { name: "Ask to join" }).click();
   await written(page, 2);

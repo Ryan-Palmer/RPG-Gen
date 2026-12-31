@@ -156,7 +156,7 @@ let tests =
                       "the two others, and why"
 
                   let why = Expect.wantError (Store.load stories damaged.Id) "it does not open"
-                  Expect.stringContains (why.Split('\n')[0]) "its story.json is damaged" "in plain words first")
+                  Expect.stringContains (why.Split('\n')[0]) "its title page is damaged" "in plain words first")
           }
 
           test "a story whose pages are gone is told of; one whose opening was interrupted is not (#594)" {

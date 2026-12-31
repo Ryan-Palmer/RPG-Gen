@@ -165,7 +165,7 @@ test("bargain and insult, with the slider, the keyboard and a typed sum", async 
   await expect(trade.locator(".marks .bar")).toBeHidden();
   await slider.focus();
   await page.keyboard.press("ArrowLeft");
-  await expect(verdict).toHaveText(/^1 gold under the price: (hopeful|cheeky)$/);
+  await expect(verdict).toHaveText(/^1 gold more than the trader offers: (hopeful|cheeky)$/);
   await expect(offer).toHaveText(/^Ask: roll \d+ or more$/);
   await screen(page, "trade-bargain");
   await offer.focus();

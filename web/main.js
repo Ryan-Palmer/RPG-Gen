@@ -594,7 +594,7 @@ function showPlate(storyId, number) {
     if (page)
         redrawPlate(byId("book"), page, context(page));
 }
-const noPicture = (number) => `No picture came for page ${number}: ComfyUI is not running, or could not draw it. The story goes on without it; Draw this picture, on the empty plate, tries again.`;
+const noPicture = (number) => `No picture came for page ${number}: the program that draws (ComfyUI) is not running, or could not draw it. The story goes on without it; Draw this picture, on the empty plate, tries again.`;
 const noReading = (number) => `Page ${number} could not be read aloud: see that the voice program is running, then press Read aloud.`;
 const makingReady = "The storyteller makes ready to read…";
 const pageWritten = "The page is written.";

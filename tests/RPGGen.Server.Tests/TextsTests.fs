@@ -30,7 +30,12 @@ let tests =
 
           test "the quill offers the book's commands that Core knows" {
               let quill = read [ "web"; "src"; "quill.ts" ]
-              Expect.equal (found "{ Verb: \"([a-z-]+)\", (Help)" quill |> List.map fst) Commands.bookVerbs "the same"
+              let offered = found "{ Verb: \"([a-z-]+)\", (Help)" quill |> List.map (fun (verb, _) -> $"/{verb}")
+
+              match Commands.ofInput Fixture.story.World "/dance" with
+              | Some(Error reason) ->
+                  Expect.stringContains reason $"""for the book, {String.concat ", " offered};""" "the same"
+              | other -> failtestf "no refusal: %A" other
           }
 
           test "the form for a new tale names the hours as the book does" {

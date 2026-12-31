@@ -732,10 +732,10 @@ let recordedCalls root (id: string) = readSide<CallLine>(callsPath root id) |> r
 // What a reader is told of a file that does not read: the first line. The parser's words after it are for the log.
 
 let private unreadHeader (error: string) =
-    $"the story cannot be opened: its story.json is damaged. Its pages are still in its folder.\nstory.json: {error}"
+    $"the story cannot be opened: its title page is damaged. Its pages are still in its folder.\nstory.json: {error}"
 
 let private unreadPage (line: int) (error: string) =
-    $"the story cannot be opened: line {line} of its pages.jsonl is from a much older build, or a newer one. Nothing was deleted.\npage line {line}: {error}"
+    $"the story cannot be opened: one of its pages is from a much older or a newer version of the game. Nothing was deleted.\npage line {line}: {error}"
 
 /// What the DM reads of a page that is lost, as what happened on it.
 let private lostBeat = "(This page is damaged. What happened on it is not known.)"

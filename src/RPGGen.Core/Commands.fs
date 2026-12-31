@@ -885,7 +885,8 @@ let private verbAndArgument (input: string) =
     | space -> text.Substring(0, space).ToLowerInvariant(), text.Substring(space + 1).Trim()
 
 /// The commands about the book itself, which the page does (`bookVerbs` in web/src/quill.ts): they come here only with more words.
-let bookVerbs = [ "tear-out"; "party"; "quests"; "places"; "journal"; "gallery"; "bestiary"; "bind" ]
+let private bookVerbs =
+    [ "tear-out"; "party"; "quests"; "places"; "journal"; "gallery"; "bestiary"; "bind" ]
 
 /// What the player can do instead of a command that there is not.
 let private insteadOf (world: World) (verb: string) =
