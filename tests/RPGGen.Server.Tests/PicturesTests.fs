@@ -177,14 +177,24 @@ let tests =
                   let! drawn =
                       withStory before (fun stories header ->
                           task {
-                              let page, _, _ = Pictures.comfy stories (Uri $"http://127.0.0.1:{port}")
+                              let page, _, portrait = Pictures.comfy stories (Uri $"http://127.0.0.1:{port}")
                               let story = Store.load stories header.Id |> Result.defaultWith failwith
-                              return! (page story 0 CancellationToken.None).WaitAsync(TimeSpan.FromSeconds 30.0)
+
+                              // A trader's portrait too (#328).
+                              let! both =
+                                  Task
+                                      .WhenAll(
+                                          page story 0 CancellationToken.None,
+                                          portrait story (CharacterId "mira") CancellationToken.None
+                                      )
+                                      .WaitAsync(TimeSpan.FromSeconds 45.0)
+
+                              return List.ofArray both
                           })
 
                   Expect.equal
-                      (drawn |> Result.map ignore)
-                      (Error $"ComfyUI at http://127.0.0.1:{port}/ did not answer within 10 s")
+                      (drawn |> List.map (Result.map ignore))
+                      (List.replicate 2 (Error $"ComfyUI at http://127.0.0.1:{port}/ did not answer within 10 s"))
                       "why"
               finally
                   listener.Stop()

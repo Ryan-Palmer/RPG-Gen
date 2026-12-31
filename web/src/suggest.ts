@@ -26,6 +26,8 @@ export class SuggestedMoves {
   private timer: number | undefined;
   private request: AbortController | undefined;
 
+  private resting = false;
+
   constructor(
     form: HTMLFormElement,
     private readonly input: HTMLTextAreaElement,
@@ -72,6 +74,7 @@ export class SuggestedMoves {
 
   /** The trade screen covers the quill, or has gone: nothing is asked meanwhile, and the card is free for the trader's portrait. */
   rest(resting: boolean): void {
+    this.resting = resting;
     if (resting) this.stop();
     else this.wait();
   }
@@ -92,7 +95,7 @@ export class SuggestedMoves {
   }
 
   private ready(): boolean {
-    return turnedOn() && !this.asked && this.storyId !== undefined && !this.input.disabled && !this.input.closest("[inert]") && this.input.value.trim() === "";
+    return turnedOn() && !this.asked && this.storyId !== undefined && !this.input.disabled && !this.resting && this.input.value.trim() === "";
   }
 
   private async ask(): Promise<void> {

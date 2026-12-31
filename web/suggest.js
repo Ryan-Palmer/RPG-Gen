@@ -21,6 +21,7 @@ export class SuggestedMoves {
     asked = false;
     timer;
     request;
+    resting = false;
     constructor(form, input) {
         this.input = input;
         this.row = el("div", { id: "quill-suggestions", class: "quill-suggestions", role: "group", "aria-label": "Suggested moves" });
@@ -65,6 +66,7 @@ export class SuggestedMoves {
     }
     /** The trade screen covers the quill, or has gone: nothing is asked meanwhile, and the card is free for the trader's portrait. */
     rest(resting) {
+        this.resting = resting;
         if (resting)
             this.stop();
         else
@@ -85,7 +87,7 @@ export class SuggestedMoves {
         this.timer = window.setTimeout(() => void this.ask(), hesitation);
     }
     ready() {
-        return turnedOn() && !this.asked && this.storyId !== undefined && !this.input.disabled && !this.input.closest("[inert]") && this.input.value.trim() === "";
+        return turnedOn() && !this.asked && this.storyId !== undefined && !this.input.disabled && !this.resting && this.input.value.trim() === "";
     }
     async ask() {
         this.timer = undefined;
