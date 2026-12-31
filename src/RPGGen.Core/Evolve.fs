@@ -469,7 +469,10 @@ let evolve (world: World) (event: Event) : World =
             Bound =
                 world.Bound
                 |> Map.map (fun who since ->
-                    if world.Characters[who].Location = world.PartyLocation then world.Clock else since)
+                    // Nobody by that id: the page that made them is damaged (#599).
+                    match world.Characters.TryFind who with
+                    | Some person when person.Location = world.PartyLocation -> world.Clock
+                    | _ -> since)
             // Who waited here has them back.
             Waiting =
                 (world.Waiting, stays)

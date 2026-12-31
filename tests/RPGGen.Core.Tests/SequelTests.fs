@@ -697,6 +697,34 @@ let tests =
               Expect.isEmpty next.Characters[mira].Tags "a week has dried the hero"
           }
 
+          test
+              "a companion who waits is one of the party in the next book: rested as they are, and nobody from the past" {
+              let cave = LocationId "ledge-cave"
+              let joined = Evolve.fold world (played [ JoinParty(tam, "fighter") ])
+
+              let away =
+                  played [ JoinParty(tam, "fighter") ]
+                  @ [ WaitSet(tam, Some world.PartyLocation)
+                      TagSet(Character tam, "soaked")
+                      // A spell that was on them as the party went.
+                      ArmorClassSet(tam, joined.Characters[tam].ArmorClass + 2)
+                      PartyMoved(cave, world.Party) ]
+
+              let sequel = sequelOf (closedBook away "Old Tam waited." [])
+              let next = sequel.World
+              let there = next.Characters[tam]
+              Expect.isTrue (World.isAway next there) "waits on"
+              Expect.isEmpty there.Tags "a week has dried them"
+              Expect.equal there.Description joined.Characters[tam].Description "their own description"
+              Expect.equal there.ArmorClass joined.Characters[tam].ArmorClass "and no spell on them"
+              Expect.equal (Evolve.fold Evolve.empty sequel.Setup) next "fold is state"
+
+              match (Sequel.pick 1UL [] sequel).Thread with
+              | Some(Sequel.Person(who, _)) ->
+                  Expect.notEqual who tam "the plan would have them on the first page, where they are not"
+              | _ -> ()
+          }
+
           test "a weapon thrown on the last page is in the hero's hand in the next book (#582)" {
               let hero, blade =
                   world.Party
