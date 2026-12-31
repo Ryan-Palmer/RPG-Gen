@@ -160,6 +160,31 @@ Sets `evals/scenarios/gangs` (five, Normal) and `gangs-hard` (three, Hard), each
 2. A blow that the line gives lands, in the log, on a living foe whom the line can mean: at least 9 of 10. No blow is lost because its foe is dead or absent.
 3. A foe who still stands is told dead or gone: on no more than 1 page in all.
 
+### The result: 1 and 3 hold, 2 fails
+
+Runs `20261231-101705-gangs-normal` and `20261231-103210-gangs-hard`, 38fa54ff5. 16 pages; I alone read them, beside the log and the rolls.
+
+| Mark | Result |
+|---|---|
+| 1. The first page of the fight tells of several | **holds: 8 of 8** |
+| 2. The blow goes to a foe whom the line can mean, 9 of 10 | **fails: 26 of 32** (81%; Normal 16 of 18, Hard 10 of 14) |
+| 2b. None lost because its foe is dead or absent | holds: 0. Four times a hero's foe had fallen to a friend's blow, and theirs went to the next one |
+| 3. A standing foe told dead or gone, 1 page at most | holds: 0. One is near it: a man with 2 HP who gives up "slumped back, eyes vacant" |
+
+Counted: every blow the line gives to a hero who still stands at their turn, hit or miss.
+
+**The six:**
+
+- **Three on the first page of a fight:** "Mira at the one behind him", "the one beside him", "each at a different one". Both heroes struck the leader. When the line is read, the band is still one person, so there is no other one to name.
+- **Two from one line:** "all on the same one" sent four heroes to three guards.
+- **One had no roll:** Mira slipped up behind a man and stabbed him, and the sneaking took her action. That is the rule for one action a round, not the band.
+
+**Proposed, not built:** on the page where a band gathers, when the line sets the foes apart (other, another, beside, behind, next, different, one each), code gives the second hero's blow to the next of the band. "All on the same one": code sends everybody to the first one's foe. Both by words, no model.
+
+**Seen beside it, not the band's:** after a plea that failed, the Resolver made the leader Incapacitated for 0 minutes, and he lost his turn in two rounds. A heap of dead wolves became a place with a way to it.
+
+All eight fights were won. In two of the eight a hero went down (Mira both times, the halfling with 9 HP).
+
 ## 9. Bands and new monsters together (31 December, an outside read on `claude/foes-read`)
 
 With `real-monsters.md` section 6 merged, a blow can make a monster that only the page has, and the band rule then looks at it.
