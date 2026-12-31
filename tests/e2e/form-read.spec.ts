@@ -2,7 +2,7 @@
 // choice sends nothing, and the map's slip leads only where it can and stays beside its place.
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
-import { changeStory, fillWorld, open, writeOwn } from "./helpers.js";
+import { changeStory, fillWorld, hold, open, still, writeOwn } from "./helpers.js";
 
 const title = (page: Page) => page.locator("form.wizard [name=title]");
 const hero = (page: Page) => page.locator("form.wizard [name=name]").first();
@@ -56,6 +56,8 @@ test("what a roll wrote over can still be brought back after a reload", async ({
   await expect(page.locator(".surprise-status")).toContainText("Here is a world");
   await expect(page.getByRole("button", { name: "Surprise me" })).toBeFocused(); // the keyboard keeps its place too
   await page.reload();
+  await expect(page.locator("#right-page .page-content")).toBeVisible(); // opened: opening a story closes the panel
+  await still(page);
   await writeOwn(page);
   await expect(title(page)).not.toHaveValue("The Lantern Road");
   await before(page).click();
@@ -134,6 +136,25 @@ test("the keyboard keeps its place when an answer fails", async ({ page }) => {
   await page.locator(".talk textarea").press("Enter");
   await expect(page.locator(".talk-status")).toContainText("Try again");
   await expect(page.locator(".talk textarea")).toBeFocused();
+});
+
+test("the talk's world can be undone too, and its brief takes no keyboard from a field", async ({ page }) => {
+  await open(page);
+  await writeOwn(page);
+  await fillWorld(page);
+  const answers = await hold(page, "**/api/creation/brief/answer");
+  await page.getByRole("button", { name: "Talk it over" }).click();
+  await page.locator(".talk textarea").fill("a cold coast");
+  await page.getByRole("button", { name: "That is enough" }).click();
+  await expect.poll(() => answers.asked).toBe(1);
+  await title(page).focus(); // the reader writes on meanwhile
+  answers.release();
+  await expect(page.locator(".talk-brief")).toBeVisible();
+  await expect(title(page)).toBeFocused();
+  await page.getByRole("button", { name: "Roll a world from this" }).click();
+  await expect(title(page)).not.toHaveValue("The Lantern Road");
+  await before(page).click();
+  await expect(title(page)).toHaveValue("The Lantern Road");
 });
 
 test("the keyboard keeps its place when a tale's heroes are refused", async ({ page }) => {

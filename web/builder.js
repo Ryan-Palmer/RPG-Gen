@@ -112,7 +112,9 @@ export function createTalk(offer, actions) {
             return;
         }
         show(el("div", { class: "talk-actions" }, button("Write it down", write, true), never()));
-        now.querySelector("button")?.focus({ preventScroll: true });
+        const again = now.querySelector("button");
+        if (again)
+            focusUnlessMoved(again);
         write();
     };
     const write = () => void waiting("The storyteller is writing it down…", async (signal) => {

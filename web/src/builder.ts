@@ -163,7 +163,8 @@ export function createTalk(offer: CreationView, actions: TalkActions): Talk {
       return;
     }
     show(el("div", { class: "talk-actions" }, button("Write it down", write, true), never()));
-    now.querySelector("button")?.focus({ preventScroll: true });
+    const again = now.querySelector("button");
+    if (again) focusUnlessMoved(again);
     write();
   };
 
