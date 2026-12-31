@@ -1143,6 +1143,7 @@ let overRoad
                || event.IsSecondsPassed
                || event.IsDcSet
                || event.IsWaitSet
+               || event.IsPackUsed
                || event.IsWayFound
                || event.IsExitAdded
                || (match event with

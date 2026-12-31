@@ -327,16 +327,18 @@ let category (item: Item) =
         | Gear -> "gear"
         | Treasure _ -> "treasure"
 
-let private itemView (owner: Character) (inside: string option) (item: Item) =
+let private itemView (world: World) (owner: Character) (inside: string option) (item: Item) =
     { Id = Id.item item.Id
       Name = item.Name
       Category = category item
       Quantity = item.Quantity
       Equipped = owner.Equipped.Contains item.Id
       Description =
-        match item.Description, Srd.packContents item.Name with
+        match item.Description, Packs.told world item with
         | "", (_ :: _ as things) -> $"""holds {String.concat ", " things}"""
-        | description, _ -> description
+        // Its own words first: `playersSheet` reads from "holds " on.
+        | description, (_ :: _ as things) -> $"""{description}; holds {String.concat ", " things}"""
+        | description, [] -> description
       Worth =
         match item.Kind with
         | Treasure worth -> Some worth
@@ -348,7 +350,7 @@ let rec private packed (world: World) (owner: Character) (container: Item) : Ite
     world.Items.Values
     |> Seq.filter (fun item -> item.Holder = InContainer container.Id && alive item)
     |> Seq.toList
-    |> List.collect (fun item -> itemView owner (Some container.Name) item :: packed world owner item)
+    |> List.collect (fun item -> itemView world owner (Some container.Name) item :: packed world owner item)
 
 /// Everything a character carries: equipped first, then the rest by name, then what is packed inside.
 let private carried (world: World) (character: Character) =
@@ -357,7 +359,7 @@ let private carried (world: World) (character: Character) =
         |> List.filter alive
         |> List.sortBy (fun item -> not (character.Equipped.Contains item.Id), item.Name)
 
-    (held |> List.map (itemView character None)) @ (held |> List.collect (packed world character))
+    (held |> List.map (itemView world character None)) @ (held |> List.collect (packed world character))
 
 let private life =
     function
@@ -1098,9 +1100,10 @@ let playersSheet
                     item.Inside |> Option.map (fun container -> $" (in {container})") |> Option.defaultValue ""
 
                 let holds =
-                    match Srd.packContents item.Name with
-                    | [] -> ""
-                    | things -> $""" (holds {String.concat ", " things})"""
+                    // What is left of a pack from a kit (`Packs.told`): only its note begins so.
+                    match item.Description.LastIndexOf "holds " with
+                    | at when at >= 0 && not (Srd.packContents item.Name).IsEmpty -> $" ({item.Description[at..]})"
+                    | _ -> ""
 
                 $"{item.Name}{count}{worn}{inside}{holds}")
             |> String.concat ", "
