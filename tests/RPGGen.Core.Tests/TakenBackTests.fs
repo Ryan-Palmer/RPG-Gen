@@ -129,6 +129,28 @@ let tests =
               Expect.isEmpty applied.Rejected "no repair"
           }
 
+          test "one hero who had the whole of a promise is not charged for it (#586)" {
+              let owed =
+                  PromiseMade
+                      { Id = PromiseId "vance-1"
+                        From = vance
+                        Amount = 60
+                        Item = None
+                        For = "the salt"
+                        Made = GameTime 0
+                        Open = true }
+
+              let paid ending = [ setup; page 1 [ owed ]; page 2 (GoldChanged(miraId, 60) :: ending) ]
+              let kept = paid [ PromiseKept(PromiseId "vance-1") ]
+              let said = "Mira lifts the salt cask off Bess and gives it to the reeve for the promised sixty gold."
+              isDropped kept said [ ChangeGold(miraId, -60) ]
+              isPaid kept said [ ChangeGold(miraId, -20) ] 20
+              isPaid kept said [ ChangeGold(bramId, -40) ] 40
+              isPaid (paid []) said [ ChangeGold(miraId, -60) ] 60
+              let lost, _ = playAs false kept "Mira gives it all to the poor." [ ChangeGold(miraId, -60) ]
+              Expect.equal lost 60 "the words give it away"
+          }
+
           test "a price in the same shares is paid, and so it is where nobody can tell" {
               let lost, applied = playAs false (given 10 10 0) "We pay the toll, each for themselves." (minus 10 10)
               Expect.equal lost 20 "it is paid"

@@ -163,6 +163,60 @@ let tests =
               Expect.contains events (PromiseKept lampOwed) "kept"
           }
 
+          test "a promised thing that is handed over uses up nothing else of the giver's (#619)" {
+              let gear name =
+                  CreateItem
+                      { Name = name
+                        Description = name
+                        Category = ItemCategory.Gear
+                        SrdKey = None
+                        Worth = None
+                        Destination = Destination "old-tam"
+                        Quantity = 1 }
+
+              let start = fst (apply world [ gear "Lamp"; gear "Oar" ])
+              let holds = fst (apply start [ PromiseReward(tamId, 0, Some(ItemId "lamp"), "his thanks") ])
+              let after, _ = apply holds [ PayPromise(owedId, bramId, 0, [ ItemId "lamp" ]) ]
+              Expect.isTrue (Promises.holds after bramId (ItemId "lamp")) "Bram has the lamp"
+              Expect.isTrue (Promises.holds after tamId (ItemId "oar")) "Tam keeps his oar"
+          }
+
+          test "a delivered thing is no purse: not for a share, nor when the promise was for it (#619)" {
+              let gone (name, worth) reason shares =
+                  let holds =
+                      fst (apply world [ treasure name worth "old-tam"; PromiseReward(tamId, 20, None, reason) ])
+
+                  let after, _ = apply holds (shares |> List.map (fun (who, gold) -> PayPromise(owedId, who, gold, [])))
+
+                  Expect.isEmpty (Promises.opened after) "paid"
+
+                  not (
+                      after.Items.Values
+                      |> Seq.exists (fun item -> item.Name = name && Promises.holds after tamId item.Id)
+                  )
+
+              let halves, whole = [ miraId, 10; bramId, 10 ], [ miraId, 20 ]
+              Expect.isFalse (gone ("Salt Cask", 10) "his salt" halves) "worth one share"
+
+              Expect.isFalse
+                  (gone ("Salt Cask", 20) "bringing the salt cask to his hall" whole)
+                  "worth it all, and asked for"
+
+              Expect.isFalse (gone ("Strongbox", 20) "bringing the strongbox back" halves) "whatever it is called"
+
+              for name, reason in
+                  [ "Bounty Purse", "The bounty for the wolf's death"
+                    "Reward Purse", "a reward for finding his son"
+                    "Reward Purse", "the rewards for two wolves"
+                    "Pouch of Gold", "twenty gold for clearing the cellar"
+                    "Tam's Purse", "a purse for the lost nets" ] do
+                  Expect.isTrue (gone (name, 20) reason whole) $"{name}, {reason}"
+
+              for name in [ "Reward Purse"; "Oriel's Coffer"; "Hearth Fund" ] do
+                  Expect.isTrue (gone (name, 20) "bringing the salt cask to his hall" whole) $"{name}, at once"
+                  Expect.isTrue (gone (name, 20) "bringing the salt cask to his hall" halves) $"{name}, in shares"
+          }
+
           test "a part payment leaves the rest owed; the rest closes the promise" {
               let half who = PayPromise(owedId, who, 10, [])
               let partly, events = apply promised [ half miraId ]

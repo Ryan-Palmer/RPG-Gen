@@ -118,7 +118,37 @@ type Answer = { X: int }
 let tests =
     testList
         "reload retry (#231)"
-        [ testTask "one failure, the model listed again: the call is retried once and succeeds, tagged retried" {
+        [ testTask "the reader is told why no page can be written yet, and nothing when the model is there (cold start)" {
+              let list (fields: string) = $"""{{"data":[{{"id":"{settings.Model}",{fields}}}]}}"""
+
+              let told (respond: unit -> HttpResponseMessage) =
+                  let http = new HttpClient(new Script(fun _ -> respond ()))
+                  Llm.readiness http settings CancellationToken.None
+
+              /// The case and its words.
+              let saying respond = told respond |> Task.map string
+
+              let says (text: string) () = new HttpResponseMessage(HttpStatusCode.OK, Content = new StringContent(text))
+
+              let! off = saying (fun () -> raise (HttpRequestException "refused"))
+              Expect.stringContains off "LM Studio is not answering" "off"
+              Expect.stringContains off "scripts/dev.ps1 up" "how to start it"
+              let! unloaded = saying (says (list "\"state\":\"not-loaded\""))
+              Expect.stringContains unloaded "not loaded yet" "still loading"
+              let! small = saying (says (list "\"state\":\"loaded\",\"loaded_context_length\":4096"))
+              Expect.stringContains small "dev.ps1 mode play" "other settings"
+
+              for well in
+                  [ list "\"state\":\"loaded\",\"loaded_context_length\":12288"
+                    list "\"state\":\"loaded\",\"loaded_context_length\":24576"
+                    list "\"state\":\"loaded\"" // an LM Studio that does not say
+                    """{"data":[]}"""
+                    "no list" ] do
+                  let! nothing = told (says well)
+                  Expect.equal nothing Llm.Ready well
+          }
+
+          testTask "one failure, the model listed again: the call is retried once and succeeds, tagged retried" {
               let server = new FakeServer(1, 3)
               let! (response: ChatResponse) = ask server
               Expect.equal response.Text "hello" "the second try's reply"

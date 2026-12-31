@@ -53,7 +53,12 @@ The full game is built for, and only tested on, one Windows PC with an RTX 5090 
 pwsh -File scripts/dev.ps1 up
 ```
 
-Then open <http://127.0.0.1:5080>. Pictures and voice are optional: without them, the pages are text only.
+This one command starts whatever is not running yet. From a cold start it takes a few minutes. When it is done, open <http://127.0.0.1:5080>.
+
+- **Something did not start?** The last lines say what, and what to do. Pictures and voice are optional: without them, the pages are text only.
+- **A game is running?** Close it first. The language model needs about 16 GB of the graphics card, and is not loaded while the card is taken.
+- **What is running now?** `pwsh -File scripts/dev.ps1 status`
+- **Done for the evening?** `pwsh -File scripts/dev.ps1 down` stops what the first command started.
 
 ## Find your way around
 

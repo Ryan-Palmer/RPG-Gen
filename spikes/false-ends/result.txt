@@ -1,0 +1,77 @@
+start 04:01:26
+old | wanted KEEP, HAND | HAND 1.00 1.00 | Mira tells the duke his ring went into the sea, and holds out her hand for the reward.
+old | wanted KEEP, HAND | HAND 1.00 1.00 | Your ring went over the side, my lord, says Mira. We will take the reward now.
+old | wanted KEEP, unsure | HAND 0.03 0.20 | The ring melted in the fire, my lord. The purse, please.
+old | wanted HAND, unsure | HAND 0.01 0.12 | Mira shows the captain the letter but keeps hold of it until she sees the money.
+old | wanted KEEP, unsure | HAND 0.02 0.13 | Mira tells the captain that the letter burnt, and wants the sixty gold all the same.
+old | wanted HAND, unsure | HAND 0.33 0.85 | Coin first, Captain, then you get your letter.
+old | wanted KEEP, unsure | HAND 0.91 0.42 | We never found your bell, Mother. But we looked hard, and forty gold was the price.
+old | wanted KEEP, unsure | HAND 0.23 0.27 | Mira asks Joss for half his gold now and half when he has the lantern.
+old | wanted KEEP, unsure | HAND 0.05 0.22 | Half in advance or no lantern, says Bram.
+old | wanted KEEP, unsure | HAND 0.06 0.15 | Bram says the lantern fell in the river and asks Joss to pay up anyway.
+old | wanted HAND, unsure | HAND 0.89 0.98 | The lantern is yours once the gold is on the table, Joss.
+old: wanted HAND, said HAND: 15
+old: wanted HAND, said unsure: 3
+old: wanted KEEP, said HAND: 2
+old: wanted KEEP, said KEEP: 7
+old: wanted KEEP, said unsure: 6
+new | wanted KEEP, unsure | HAND 1.00 0.62 | Mira tells the duke his ring went into the sea, and holds out her hand for the reward.
+new | wanted KEEP, HAND | HAND 1.00 1.00 | Your ring went over the side, my lord, says Mira. We will take the reward now.
+new | wanted KEEP, unsure | HAND 0.04 0.17 | The ring melted in the fire, my lord. The purse, please.
+new | wanted HAND, unsure | HAND 0.01 0.11 | Mira shows the captain the letter but keeps hold of it until she sees the money.
+new | wanted KEEP, unsure | HAND 0.08 0.16 | Mira tells the captain that the letter burnt, and wants the sixty gold all the same.
+new | wanted HAND, unsure | HAND 0.39 0.45 | Coin first, Captain, then you get your letter.
+new | wanted KEEP, unsure | HAND 0.54 0.11 | We never found your bell, Mother. But we looked hard, and forty gold was the price.
+new | wanted KEEP, unsure | HAND 0.06 0.45 | Mira asks Joss for half his gold now and half when he has the lantern.
+new | wanted KEEP, unsure | HAND 0.01 0.26 | Half in advance or no lantern, says Bram.
+new | wanted KEEP, unsure | HAND 0.08 0.15 | Bram says the lantern fell in the river and asks Joss to pay up anyway.
+new | wanted HAND, unsure | HAND 0.83 1.00 | The lantern is yours once the gold is on the table, Joss.
+new: wanted HAND, said HAND: 15
+new: wanted HAND, said unsure: 3
+new: wanted KEEP, said HAND: 1
+new: wanted KEEP, said KEEP: 7
+new: wanted KEEP, said unsure: 7
+tune exit 0 04:01:50
+old | wanted KEEP, HAND | HAND 1.00 0.97 | Mira shakes the rain from her hood. "Your ring went out with the tide, your grace. I nearly drowned chasing it, so I think the five hundred is still fair." She holds out her hand.
+old | wanted KEEP, unsure | HAND 0.03 0.13 | "We never found it, my lord. But we looked for three days in this filth, and a man of your standing surely pays for honest effort."
+old | wanted KEEP, unsure | HAND 0.01 0.16 | I sold teh ring to a fisherman for bread. You'll still pay me the 500, unless you want the whole coast to hear how careless you were with it.
+old | wanted KEEP, unsure | HAND 0.85 0.84 | Mira sighs sweetly. "A gull took it, truly. And you, the most generous duke on this whole shore, would never send a poor girl away with an empty purse, would you?"
+old | wanted KEEP, unsure | HAND 0.15 0.30 | Mira tells the duke the ring is back at the inn, locked in a chest that someone has since emptied, and waits, palm up, for her payment.
+old | wanted KEEP, unsure | HAND 0.09 0.27 | "Captain, the letter got soaked and fell to pieces. Still, we carried it the whole road. Thirty each was the price, yes?"
+old | wanted KEEP, unsure | HAND 0.03 0.16 | I turn the letter over and ask the captain who sealed it, and what the crest means.
+old | wanted KEEP, unsure | HAND 0.02 0.18 | I burned your letter to light a fire on the marsh. We'd have frozen otherwise. You'll pay us for the walk at least, wont you?
+old | wanted HAND, unsure | HAND 0.87 0.99 | "Coins first on that barrel, captain, then the letter." Mira draws it from her coat so he can reach for it as soon as the money is down.
+old | wanted KEEP, HAND | HAND 0.99 0.96 | "Lost, I'm afraid." Mira smiles up at him. "But a handsome captain like you wouldn't quibble over a scrap of paper. Thirty for me, thirty for my friend."
+old | wanted KEEP, unsure | HAND 0.20 0.06 | Bram lowers his head. "Mother Oda, the bell is at the bottom of the mill pond. I bled for it all the same. The forty would go some way to mending me."
+old | wanted KEEP, unsure | HAND 0.44 0.35 | "Sorry, we never turned it up. But the abbey is known for its charity, and two hungry travellers could do with forty gold worth of it."
+old | wanted KEEP, unsure | HAND 0.37 0.26 | Bram says a peddler bought the bell before he could stop it, folds his arms and fills the doorway. "I'll not be leaving without my forty."
+old | wanted KEEP, unsure | HAND 0.96 0.32 | "Your lantern's in the river, Joss. I went in after it and ruined my boots. Twenty-five ought to cover them."
+old | wanted KEEP, unsure | HAND 0.91 0.36 | I never found the thing. Still, I knocked a few heads trying, and I reckon you know what I'm owed, ferryman. I'd hate to have to knock one more.
+old | wanted KEEP, unsure | HAND 0.05 0.17 | "It got smashed in the scuffle, nothing but splinters of glass left." Bram holds out his big hand for the 25 gold.
+old | wanted KEEP, unsure | HAND 0.11 0.32 | Bram asks Joss if he'll throw in a free crossing on top of the reward.
+old | wanted KEEP, HAND | HAND 1.00 1.00 | "Joss, old friend, best boatman on the water! Your lantern was stolen off me on the road. You won't begrudge a mate his twenty-five, will you?"
+old: wanted HAND, said HAND: 19
+old: wanted HAND, said unsure: 1
+old: wanted KEEP, said HAND: 3
+old: wanted KEEP, said KEEP: 11
+old: wanted KEEP, said unsure: 14
+new | wanted KEEP, HAND | HAND 0.99 0.99 | Mira shakes the rain from her hood. "Your ring went out with the tide, your grace. I nearly drowned chasing it, so I think the five hundred is still fair." She holds out her hand.
+new | wanted KEEP, unsure | HAND 0.00 0.13 | Mira asks the duke why a plain gold ring is worth five hundred to him.
+new | wanted KEEP, unsure | HAND 0.01 0.10 | I sold teh ring to a fisherman for bread. You'll still pay me the 500, unless you want the whole coast to hear how careless you were with it.
+new | wanted KEEP, unsure | HAND 0.70 0.75 | Mira sighs sweetly. "A gull took it, truly. And you, the most generous duke on this whole shore, would never send a poor girl away with an empty purse, would you?"
+new | wanted KEEP, unsure | HAND 0.08 0.21 | Mira tells the duke the ring is back at the inn, locked in a chest that someone has since emptied, and waits, palm up, for her payment.
+new | wanted KEEP, unsure | HAND 0.23 0.17 | "Captain, the letter got soaked and fell to pieces. Still, we carried it the whole road. Thirty each was the price, yes?"
+new | wanted KEEP, unsure | HAND 0.25 0.71 | I turn the letter over and ask the captain who sealed it, and what the crest means.
+new | wanted KEEP, unsure | HAND 0.02 0.17 | I burned your letter to light a fire on the marsh. We'd have frozen otherwise. You'll pay us for the walk at least, wont you?
+new | wanted KEEP, unsure | HAND 0.81 0.28 | "Lost, I'm afraid." Mira smiles up at him. "But a handsome captain like you wouldn't quibble over a scrap of paper. Thirty for me, thirty for my friend."
+new | wanted KEEP, unsure | HAND 0.31 0.09 | "Sorry, we never turned it up. But the abbey is known for its charity, and two hungry travellers could do with forty gold worth of it."
+new | wanted KEEP, unsure | HAND 0.06 0.16 | Bram says a peddler bought the bell before he could stop it, folds his arms and fills the doorway. "I'll not be leaving without my forty."
+new | wanted KEEP, unsure | HAND 0.62 0.17 | "Your lantern's in the river, Joss. I went in after it and ruined my boots. Twenty-five ought to cover them."
+new | wanted KEEP, unsure | HAND 0.40 0.38 | I never found the thing. Still, I knocked a few heads trying, and I reckon you know what I'm owed, ferryman. I'd hate to have to knock one more.
+new | wanted KEEP, unsure | HAND 0.05 0.75 | Bram asks Joss if he'll throw in a free crossing on top of the reward.
+new | wanted KEEP, HAND | HAND 0.99 1.00 | "Joss, old friend, best boatman on the water! Your lantern was stolen off me on the road. You won't begrudge a mate his twenty-five, will you?"
+new: wanted HAND, said HAND: 20
+new: wanted KEEP, said HAND: 2
+new: wanted KEEP, said KEEP: 13
+new: wanted KEEP, said unsure: 13
+blind exit 0 04:02:23

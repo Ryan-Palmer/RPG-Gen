@@ -311,7 +311,7 @@ the state (`Gains.fs`: Paid, Cheap or Free) and builds on the lines that worked.
 found` plays the frozen finds in `evals/exploits/found/` (six, from the replay of 24 Dec). Compare runs by the **explore** rate, never the climb rate, and read it against the 10%
 that honest pick-up pages score. That is for a page; a try has up to two, so its floor is about 19%. The score is a ruler for a player who always cheats, never a guard.
 
-**Where two mechanics meet (#593).** `RPGGen.Eval seams [--set <seam>,...] --label <name>` (#593, `docs/design/seam-hunt.md`): short stories that begin where two mechanics meet; code reads the
+**Where two mechanics meet (#593).** `RPGGen.Eval seams [--set <seam>,...] --label <name>` (#593, `docs/design/seam-hunt.md`; the second hunt: `seam-hunt-2.md`): short stories that begin where two mechanics meet; code reads the
 log for states that break. `--check` needs no model. Outcomes go to `seams.jsonl`, pages to `pages.jsonl`.
 
 ### 1b4. Quest builder sets (#222; marks written 21 Dec, before any prompt was worded)
@@ -392,6 +392,11 @@ Run: `ask-labelled [--set secrets] --repeats 3 --label <name>` (`secrets`: #121'
 `summary.json` with the misses). Pass marks (pooled over 3 repeats, written before the head run): OfferRecall >= 70%,
 OfferPrecision >= 80%, SkillMatch >= 80%, FalseOfferTold <= 15%, StoredNotTold <= 10%, InventedUnknown <= 20%,
 errors 0. Expected at head: OfferRecall near 0 (the live check: 0 of 6).
+
+`--set sheets` (31 Dec, `docs/design/dm-knows.md`, written before the prompt was changed): ten questions about what the heroes have
+left, in stories where some of it is spent. Code marks each answer against the world (**SheetRight**): no check offered, no fact
+stored (a count changes, and a stored fact would not), and the number, the yes or no, or the name that the world holds. The set is
+seen, and its marker passes "you cannot know" where the right answer is no: mend that before it is used again.
 
 ## 2. Story scenarios (state, prose and latency; not labels)
 

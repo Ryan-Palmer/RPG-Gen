@@ -224,8 +224,8 @@ let tests =
 
               Expect.equal
                   (judge backwards)
-                  ([ ChangeGold(fenn, 10000); ChangeGold(ilse, -10000) ], 0)
-                  "Ilse has no coin, and 10,000 gold for a dagger is over what a page may bring (#312)"
+                  ([ dagger; ChangeGold(fenn, 10000); ChangeGold(ilse, -10000) ], 0)
+                  "Ilse has no coin, and 10,000 gold for a dagger is over what a page may bring (#312): so he keeps it (#586)"
           } ]
 
 let private words = "Fenn sells his quarterstaff to the chandler."

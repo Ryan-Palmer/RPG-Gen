@@ -92,7 +92,7 @@ deal's orders came after the others), that "for Bram" was read as Bram paying, a
 - A sum above the price is read as a slip, also when it pays for something else too ("a room and a rope", 3 gold): the page says what was
   paid. Naming the sum keeps it.
 - Goods that cost more than a purse holds go for less when the Resolver writes a sum that the purse can pay (sheet gold-06).
-- Coin paid for a thing that never comes ("that red bottle"). Next, with one closed question.
+- Coin paid for a thing that never comes ("that red bottle"): section 8.
 - A sale of the buyer's own thing (fault 40), and coin alone for a thing too dear (fault 8, second line).
 - "One of everything she has": the Resolver reads a theft, or people who sell nothing.
 - An asked price that becomes a promise or a sale (faults 27 and 12, #490), and a debt on the slate that becomes a quest (trade-08).
@@ -165,5 +165,16 @@ of 48. trade-05, gold-07 and gold-16 3 of 3; trade-14 2 of 3 (the third is a wro
   table" keeps the lantern (0.71 and 0.75). The rope still goes with "the mule and her load" (0.81).
 - A friend who pays for a thing that a clear KEEP holds back has paid for nothing.
 - "Her old handaxe and three gold for a new one", when the answer leaves the new one out: nothing comes, and nothing is asked.
-- A thing bought "for Bram" may end with the one who pays. "That red bottle" is the next job.
+- A thing bought "for Bram" may end with the one who pays.
 - The words name the thing and two heroes have one like it: the Resolver's choice stands unless the shop has one too.
+
+## 8. Coin that buys nothing (#586, #619, 31 December)
+
+- **A reward taken back** (60 gold gone) has its own step (`TakenBack`, #538, #603): the log finds it, and one closed question asks whether the
+  words part with gold. It missed the page on which one hero alone had the whole reward. That is now asked about too, when the sum is just that of
+  a paid promise. Any other lone payment is a price, as before. On saved pages the question gives the 60 gold back on 3 of 4; on the fourth it is
+  not sure, and the charge stands. "Fenn buys the locket back" stays paid, 4 of 4.
+- **The salt cask was used up as the giver's purse** (#619): paid-purse.md.
+- **"That red bottle", charged and not received: tried and taken out.** A question on what the coin is for would be asked on 80 saved story pages,
+  and none of them buys a thing to keep. In nine played turns it was asked three times and changed nothing. The owed question
+  (section 7) sells what the shelf knows. A new case must show that the rule is needed.

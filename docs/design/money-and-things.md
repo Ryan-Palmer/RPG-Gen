@@ -13,11 +13,11 @@ written in the scene. Add a scene there for a new rule.
 | | Step (where) | What it does to gold and things |
 |---|---|---|
 | **Before the answer** | | |
-| 1 | Only a price? (`OnlyAsksStep`, #490) | Asks. The page then holds no deal (row 4) |
+| 1 | Only a price? (`OnlyAsksStep`, #490) | Asks, of the one whom a roll tries to sway, else whom the reader found. The page then holds no deal (row 4) |
 | 2 | Does the person agree? (`AskPerson`, #261, #263, #379) | A no, or a gift that only the player tells, goes to the rules (row 30) |
 | 3 | The dice (`Mechanics`) | A won bargaining roll frees the price. Potions drunk and arms thrown are moved by code |
 | **The answer, before the rules see it** (`Resolve.settleAll`) | | |
-| 4 | `OnlyAsks.withoutDeal` (#490) | Takes the deal out, first, so nothing below reads it as one |
+| 4 | `OnlyAsks.withoutDeal` (#490) | Takes the deal out, first, so nothing below reads it as one; also coin for a hero that is just the seller's price |
 | 5 | `TermsStep.settle` (#587, #602) | Asks if the quest's thing is handed over: it stays, or it goes though the answer forgot. Drops a heal by nothing (`FirstAid`) |
 | 6 | `CountAsGold` (#611) | Drops gold that is a number of things. Before row 21, which is asked only where no gold moves |
 | 7 | `PricedPromiseStep` (#287) | Asks if a promise is a price: dropped |

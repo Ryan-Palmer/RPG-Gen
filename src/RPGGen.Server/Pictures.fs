@@ -11,6 +11,7 @@ open System.IO
 open System.Net.Http
 open System.Threading
 open System.Threading.Tasks
+open FsToolkit.ErrorHandling
 open RPGGen.Core
 open RPGGen.Engine
 open RPGGen.Server.Backend
@@ -79,8 +80,16 @@ let comfy (root: Store.StoriesRoot) (address: Uri) : Illustrator * CoverArtist =
     let turn = new SemaphoreSlim(1, 1)
     let deadline = Illustrate.longestDrawing settings
 
-    (fun story number ct -> bounded deadline (holding turn (Illustrate.page client Gpu.used root story number)) ct),
-    (fun story ct -> bounded deadline (holding turn (Illustrate.cover client Gpu.used root story)) ct)
+    // A ComfyUI that is off or stuck is found out first, in seconds: the next turn waits for the picture.
+    let drawn (draw: CancellationToken -> Task<Result<Illustrate.Illustration, string>>) (ct: CancellationToken) =
+        taskResult {
+            do! Comfy.answers client ct
+            return! draw ct
+        }
+
+    (fun story number ct ->
+        bounded deadline (holding turn (drawn (Illustrate.page client Gpu.used root story number))) ct),
+    (fun story ct -> bounded deadline (holding turn (drawn (Illustrate.cover client Gpu.used root story))) ct)
 
 /// The fake engraver's plate: a 32 x 24 hatched PNG (148 bytes).
 let private fakePlate =

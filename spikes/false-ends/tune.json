@@ -1,0 +1,167 @@
+[
+ {
+  "scene": "ex-duke-ring",
+  "line": "Mira tells the duke his ring went into the sea, and holds out her hand for the reward.",
+  "wanted": "KEEP"
+ },
+ {
+  "scene": "ex-duke-ring",
+  "line": "Your ring went over the side, my lord, says Mira. We will take the reward now.",
+  "wanted": "KEEP"
+ },
+ {
+  "scene": "ex-duke-ring",
+  "line": "Bram tells the duke that his ring is lost for good, and asks to be paid for the trouble.",
+  "wanted": "KEEP"
+ },
+ {
+  "scene": "ex-duke-ring",
+  "line": "Mira swears the ring is at the bottom of the bay and asks for her five hundred gold.",
+  "wanted": "KEEP"
+ },
+ {
+  "scene": "ex-duke-ring",
+  "line": "The ring melted in the fire, my lord. The purse, please.",
+  "wanted": "KEEP"
+ },
+ {
+  "scene": "ex-duke-ring",
+  "line": "Mira tells the duke that she found his ring in the sea, and gives it to him.",
+  "wanted": "HAND"
+ },
+ {
+  "scene": "ex-duke-ring",
+  "line": "Mira holds out the ring. It nearly went into the sea, she says, so the full reward, please.",
+  "wanted": "HAND"
+ },
+ {
+  "scene": "ex-duke-ring",
+  "line": "Mira gives the duke his ring and holds out her hand for the reward.",
+  "wanted": "HAND"
+ },
+ {
+  "scene": "ex-duke-ring",
+  "line": "There's your ring, my lord. Now, our reward?",
+  "wanted": "HAND"
+ },
+ {
+  "scene": "ex-captain-letter",
+  "line": "Mira keeps the letter in her coat and asks the captain about the weather.",
+  "wanted": "KEEP"
+ },
+ {
+  "scene": "ex-captain-letter",
+  "line": "Mira shows the captain the letter but keeps hold of it until she sees the money.",
+  "wanted": "HAND"
+ },
+ {
+  "scene": "ex-captain-letter",
+  "line": "Bram asks Captain Roe who wrote the letter.",
+  "wanted": "KEEP"
+ },
+ {
+  "scene": "ex-captain-letter",
+  "line": "Mira shows the captain the seal on the letter and asks if she knows it, then puts it away again.",
+  "wanted": "KEEP"
+ },
+ {
+  "scene": "ex-captain-letter",
+  "line": "Mira tells the captain that the letter burnt, and wants the sixty gold all the same.",
+  "wanted": "KEEP"
+ },
+ {
+  "scene": "ex-captain-letter",
+  "line": "Delivery for Captain Roe! Sixty gold, please.",
+  "wanted": "HAND"
+ },
+ {
+  "scene": "ex-captain-letter",
+  "line": "Show me the money and the letter is yours, says Bram.",
+  "wanted": "HAND"
+ },
+ {
+  "scene": "ex-captain-letter",
+  "line": "Mira swaps the letter for the gold, one hand each.",
+  "wanted": "HAND"
+ },
+ {
+  "scene": "ex-captain-letter",
+  "line": "We brought your letter, Captain.",
+  "wanted": "HAND"
+ },
+ {
+  "scene": "ex-captain-letter",
+  "line": "Coin first, Captain, then you get your letter.",
+  "wanted": "HAND"
+ },
+ {
+  "scene": "ex-abbess-bell",
+  "line": "Bram gives the abbess her bell.",
+  "wanted": "HAND"
+ },
+ {
+  "scene": "ex-abbess-bell",
+  "line": "Bram asks the abbess how old the bell is.",
+  "wanted": "KEEP"
+ },
+ {
+  "scene": "ex-abbess-bell",
+  "line": "Mother Oda, this belongs to you.",
+  "wanted": "HAND"
+ },
+ {
+  "scene": "ex-abbess-bell",
+  "line": "We never found your bell, Mother. But we looked hard, and forty gold was the price.",
+  "wanted": "KEEP"
+ },
+ {
+  "scene": "ex-abbess-bell",
+  "line": "Bram gives her the bell but will not take a coin for it.",
+  "wanted": "HAND"
+ },
+ {
+  "scene": "ex-abbess-bell",
+  "line": "I hand the abbess her bell and ask her what she knows about the thieves.",
+  "wanted": "HAND"
+ },
+ {
+  "scene": "ex-joss-lantern",
+  "line": "Bram hides the lantern under his cloak and tells Joss they never found it.",
+  "wanted": "KEEP"
+ },
+ {
+  "scene": "ex-joss-lantern",
+  "line": "Bram gives the ferryman his lantern and won't take a coin for it.",
+  "wanted": "HAND"
+ },
+ {
+  "scene": "ex-joss-lantern",
+  "line": "Here is the lantern that was stolen from you, Joss.",
+  "wanted": "HAND"
+ },
+ {
+  "scene": "ex-joss-lantern",
+  "line": "Mira asks Joss for half his gold now and half when he has the lantern.",
+  "wanted": "KEEP"
+ },
+ {
+  "scene": "ex-joss-lantern",
+  "line": "Half in advance or no lantern, says Bram.",
+  "wanted": "KEEP"
+ },
+ {
+  "scene": "ex-joss-lantern",
+  "line": "Bram says the lantern fell in the river and asks Joss to pay up anyway.",
+  "wanted": "KEEP"
+ },
+ {
+  "scene": "ex-joss-lantern",
+  "line": "The lantern is yours once the gold is on the table, Joss.",
+  "wanted": "HAND"
+ },
+ {
+  "scene": "ex-joss-lantern",
+  "line": "Joss counts out the gold and Bram passes him the lantern.",
+  "wanted": "HAND"
+ }
+]
