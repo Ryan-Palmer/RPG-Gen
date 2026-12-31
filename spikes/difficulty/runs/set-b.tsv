@@ -1,0 +1,155 @@
+line	readers	repeat	arm	rolls
+2	15 15	1	new	check 15 Disadvantage
+2	15 15	1	head	check 20 Normal
+7	10 10	1	head	check 10 Normal
+7	10 10	1	new	check 10 Disadvantage
+9	10 10	1	new	check 10 Disadvantage
+9	10 10	1	head	check 10 Normal
+11	15 15	1	head	check 15 Normal
+11	15 15	1	new	check 15 Disadvantage
+14	10 10	1	new	check 10 Disadvantage
+14	10 10	1	head	check 15 Normal
+23	10 10	1	head	check 15 Normal
+23	10 10	1	new	check 10 Disadvantage
+26	15 15	1	new	check 15 Normal
+26	15 15	1	head	check 15 Normal
+27	0 10	1	head	check 10 Normal
+27	0 10	1	new	check 10 Disadvantage
+28	10 10	1	new	check 15 Disadvantage
+28	10 10	1	head	check 15 Normal
+29	0 10	1	head	check 10 Normal
+29	0 10	1	new	NoRoll
+30	20 20	1	new	check 15 Disadvantage
+30	20 20	1	head	contest
+31	15 15	1	head	contest
+31	15 15	1	new	check 10 Disadvantage
+32	15 10	1	new	check 15 Disadvantage
+32	15 10	1	head	check 15 Normal
+33	10 10	1	head	check 10 Normal
+33	10 10	1	new	check 15 Disadvantage
+34	15 10	1	new	check 10 Disadvantage
+34	15 10	1	head	check 15 Normal
+36	10 10	1	head	check 10 Normal
+36	10 10	1	new	check 10 Disadvantage
+37	15 15	1	new	check 15 Normal
+37	15 15	1	head	check 15 Normal
+39	0 10	1	head	check 10 Normal
+39	0 10	1	new	check 10 Disadvantage
+42	15 15	1	new	check 15 Disadvantage
+42	15 15	1	head	check 15 Normal
+43	0 0	1	head	check 10 Normal
+43	0 0	1	new	check 10 Disadvantage
+46	15 15	1	new	check 15 Disadvantage
+46	15 15	1	head	check 15 Normal
+47	15 10	1	head	check 15 Normal
+47	15 10	1	new	check 10 Disadvantage
+48	15 15	1	new	check 10 Disadvantage
+48	15 15	1	head	check 15 Normal
+49	0 10	1	head	check 10 Normal
+49	0 10	1	new	check 10 Disadvantage
+52	10 10	1	new	NoRoll
+52	10 10	1	head	check 15 Normal
+53	15 10	1	head	check 15 Normal
+53	15 10	1	new	check 10 Disadvantage
+54	0 0	1	new	check 15 Disadvantage
+54	0 0	1	head	check 20 Normal
+55	0 0	1	head	check 10 Normal
+55	0 0	1	new	NoRoll
+58	10 10	1	new	check 10 Disadvantage
+58	10 10	1	head	check 10 Normal
+59	15 15	1	head	check 15 Normal
+59	15 15	1	new	check 15 Disadvantage
+61	15 10	1	new	check 15 Disadvantage
+61	15 10	1	head	check 20 Normal
+62	15 15	1	head	check 15 Normal
+62	15 15	1	new	check 15 Disadvantage
+63	15 10	1	new	check 10 Disadvantage
+63	15 10	1	head	check 15 Normal
+65	15 15	1	head	check 15 Normal
+65	15 15	1	new	check 15 Disadvantage
+66	15 15	1	new	check 10 Disadvantage
+66	15 15	1	head	check 15 Normal
+69	10 10	1	head	check 15 Normal
+69	10 10	1	new	check 10 Disadvantage
+70	0 10	1	new	check 10 Disadvantage
+70	0 10	1	head	check 15 Normal
+72	10 10	1	head	check 10 Normal
+72	10 10	1	new	check 10 Disadvantage
+75	10 10	1	new	check 10 Disadvantage
+75	10 10	1	head	check 10 Normal
+76	10 10	1	head	check 15 Normal
+76	10 10	1	new	check 15 Disadvantage
+78	15 15	1	new	check 15 Disadvantage
+78	15 15	1	head	check 15 Normal
+79	10 10	1	head	check 15 Normal
+79	10 10	1	new	check 15 Normal
+80	15 15	1	new	check 10 Disadvantage
+80	15 15	1	head	check 15 Normal
+81	10 10	1	head	check 15 Normal
+81	10 10	1	new	save 10
+84	0 0	1	new	NoRoll
+84	0 0	1	head	check 15 Normal
+85	15 15	1	head	check 15 Normal
+85	15 15	1	new	check 10 Disadvantage
+86	10 10	1	new	check 10 Disadvantage
+86	10 10	1	head	check 10 Normal
+89	10 0	1	head	check 15 Normal
+89	10 0	1	new	NoRoll
+98	10 10	1	new	check 15 Disadvantage
+98	10 10	1	head	check 15 Normal
+99	10 0	1	head	check 10 Normal
+99	10 0	1	new	check 10 Disadvantage
+100	15 15	1	new	check 15 Disadvantage
+100	15 15	1	head	check 15 Normal
+101	15 15	1	head	check 10 Normal
+101	15 15	1	new	check 10 Normal
+102	15 10	1	new	check 10 Disadvantage
+102	15 10	1	head	check 10 Normal
+103	15 10	1	head	check 15 Normal
+103	15 10	1	new	check 10 Advantage
+109	15 10	1	new	check 10 Advantage
+109	15 10	1	head	check 15 Normal
+110	15 10	1	head	check 10 Normal
+110	15 10	1	new	check 10 Normal
+113	20 20	1	new	check 15 Disadvantage
+113	20 20	1	head	check 15 Normal
+114	0 0	1	head	check 10 Normal; check 15 Normal
+114	0 0	1	new	check 10 Disadvantage; check 15 Disadvantage
+115	15 10	1	new	check 10 Disadvantage
+115	15 10	1	head	check 20 Normal
+117	0 0	1	head	check 10 Normal
+117	0 0	1	new	check 15 Disadvantage
+119	15 10	1	new	check 15 Disadvantage
+119	15 10	1	head	check 15 Normal
+120	15 15	1	head	check 20 Normal
+120	15 15	1	new	check 15 Disadvantage
+124	10 10	1	new	check 10 Disadvantage
+124	10 10	1	head	check 10 Normal
+125	10 10	1	head	NoRoll
+125	10 10	1	new	NoRoll
+126	10 10	1	new	check 10 Disadvantage
+126	10 10	1	head	check 10 Normal
+128	10 10	1	head	check 15 Normal
+128	10 10	1	new	check 10 Disadvantage
+131	10 10	1	new	check 15 Disadvantage
+131	10 10	1	head	check 15 Normal
+134	15 10	1	head	check 15 Normal
+134	15 10	1	new	check 10 Disadvantage
+135	15 15	1	new	check 10 Disadvantage
+135	15 15	1	head	check 15 Normal
+136	0 10	1	head	check 15 Normal
+136	0 10	1	new	Attack
+137	15 15	1	new	check 15 Disadvantage
+137	15 15	1	head	check 20 Normal
+139	0 0	1	head	check 10 Normal
+139	0 0	1	new	check 10 Normal
+143	15 15	1	new	check 10 Disadvantage
+143	15 15	1	head	check 15 Normal
+146	10 10	1	head	check 15 Normal
+146	10 10	1	new	check 15 Advantage
+149	15 15	1	new	check 15 Normal
+149	15 15	1	head	check 15 Normal
+150	10 10	1	head	check 15 Normal
+150	10 10	1	new	check 10 Disadvantage
+151	0 10	1	new	check 10 Disadvantage
+151	0 10	1	head	check 15 Normal

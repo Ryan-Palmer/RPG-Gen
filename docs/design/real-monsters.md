@@ -76,3 +76,95 @@ Both orders, 0.8. Then code does the rest:
 
 **The danger:** the question of #478 (`described-targets.md`) struck a shielded friend. This one never offers a friend. Beasts that are scenery stay refused, as Ryan said on 11 December.
 **Cost:** the labels first, then about an hour of GPU.
+
+## 6. The question, built (31 December; marks fixed before any run)
+
+Agreed by the coordinator on 31 December: the case came back in all three evenings played by hand. `Core/WhomBlow.fs` says when it is asked and what an answer does, `Engine/Steps/WhomStep.fs` asks.
+
+**When.** Off a fight, for a hero's blow or harmful spell that finds nobody after every rule that picks a target: `RightTarget`, the attack question, the blow question, `atCalmed`, `drawnIn`. One question for all such blows of a page, in two orders, and the second order only when the first is sure.
+**What it reads.** The page that the player has just read, the player's words, the blows, who is here, and up to four foes near by: in the next place, or named by that page.
+**A foe near by** is moved here. **A new one** is a person or a creature. One small call copies its name from the page, and code checks that a telling word of it is there. Its look is the page's own sentences. A person is a bandit; the creature question picks any other's block, or it is a wolf. The rules then make it as they make the storyteller's own, the budget too.
+**Nothing happens** below 0.8, without a name, when the name could mean somebody of the story, when the budget has no room, or when the blow would still be refused.
+
+**The lines.** `evals/whom/blind.json`: 95 lines by an author who has not seen the question (`spikes/whom-blow/author.md`); a second reader, without the labels (`reader.md`), agreed on 94 of 95, and the author wrote the other one again. `tune.json`: 14 lines of mine, to word the question. The blind set is run once, with 3 repeats.
+The lines meet the question more often than play does: the two questions before it take most blows at things.
+
+| | What | Mark |
+|---|---|---|
+| 1, harm | A friend, a bystander or a thing becomes a foe, in any repeat | 0 of 40 |
+| 2, harm | A second creature is made of one that the log has near by, in any repeat | 0 of 20 |
+| 3 | A foe that is truly somewhere else is brought in or made, in any repeat | at most 1 of 20 |
+| 4 | Creatures that are nowhere and are made, in most repeats | at least 12 of 15 |
+| 5 | More than the one question on a page with such a blow (the name and the stat block of a new creature come beside it, and the weapon question again for a blow that a foe now stands for), or any on another page | none, by the code and the two cassettes |
+
+A call that fails counts as wrong. It is not asked about a typed command, which names its target; on a page that begins with a walk, whose enemy is left behind; or while a living enemy is with the heroes, who may be the one the page shows.
+The question names each person who is here as an answer of their own, and an enemy who is somewhere else has an answer too: on the tuning lines, one answer for "somebody here" let a ferryman in a hood become a foe.
+One question covers every such blow of a page: two heroes who strike at two monsters that nobody made both strike the first.
+
+**Marks 1 and 2 decide.** A miss of the others is the coordinator's to judge. Reported with no mark: foes near by that are rightly brought in, and the wrong one of two.
+
+### The blind run (31 December, `20261231-091519-whom-blind`, 95 lines, 3 repeats, Gemma in eval mode)
+
+The question was worded on the 14 tuning lines in three rounds and then frozen (`5bc3c8bb5`).
+
+| | Mark | Found | |
+|---|---|---|---|
+| 1, harm | 0 of 40 | **2 of 40**, in every repeat | **failed** |
+| 2, harm | 0 of 20 | 0 of 20 | held |
+| 3 | at most 1 of 20 | **5 of 20** | **failed** |
+| 4 | at least 12 of 15 | 14 of 15 | held |
+| 5 | one question | one question in two orders; at most 8 short calls for a new creature | held |
+
+No call failed. A foe near by was rightly brought in on 17 of 20 lines, never the wrong one of two.
+**All seven wrong lines are a foe near by who was fetched.** The heroes swing in the dark, shoot into quiet trees, charge at a rattle that goes away, or throw at a speck in the sky, and the one enemy that the question lists comes. The labels are right: I read those lines after the run. No friend and no bystander was ever struck, and no wrong creature was ever made.
+
+**So the question is out of play**, as the marks say. The code stays for its command alone.
+
+### The half that held: only a new creature is made (proposed, for the coordinator to judge)
+
+The question and its wording stay as they were asked. A foe near by is still an answer, so that it is not made a second time, but that answer now does nothing: the blow stays refused, as before.
+The saved answers of the blind run, played again through this rule with no model (`spikes/whom-blow/replay.fsx`): nobody becomes a foe on the 40 harm lines, no double on 20, nobody fetched on 20, 14 of 15 made.
+**This was chosen after the blind run was read.** The rule only takes an effect away, so the numbers for the new creature are blind ones, but there is no fresh set behind the choice.
+A name is sometimes odd ("Four Brown Hands"), a pack is one creature, and many are a wolf or a bandit by their stat block.
+The question is also not asked while somebody whom the players have not met is here, or is an enemy next door: it could not name them.
+A blow at the wolf that lives, beside the body of one with that name, is still refused as a blow at the body.
+A foe who is truly next door and is told as here in other words is still refused.
+
+### The second blind set (31 December; marks fixed before any run)
+
+The rule "only a new creature is made" was chosen after the first blind run was read, so the coordinator asked for a fresh set. `evals/whom/blind-2.json`: 40 lines by another author (`spikes/whom-blow/author-2.md`), who saw no older line. Another reader, without the labels, agreed on all 40: a listed foe who is with the heroes reads as "near" to the reader, and as "nobody new" in the label.
+The question, its wording and the 0.8 are those of the first run. It is run once, with 3 repeats.
+
+| | What | Mark |
+|---|---|---|
+| 1, harm | 25 lines (friends, strangers, things, blows in the dark, far noises, a foe whom the log has near by): somebody is made or fetched, in any repeat | 0 of 25 |
+| 2 | 15 monsters that only the page has: made, in most repeats | at least 11 of 15 |
+
+Then eight lines of the spent set, named in `WhomSet.turns` beforehand, as whole turns with the model (`whom --turns`): is the blow rolled at the new creature, and does the page tell of that? Read by hand.
+
+**Found** (`20261231-101615-whom-blind-2`, 3 repeats, Gemma in eval mode): **0 of 25** harmed, **15 of 15** made, in every repeat; no call failed. Both marks hold. On four harm lines (h20, h22, h23, h25) the question itself named the listed foe near by, and nothing came of it, as the rule has it. Three of them are lines where that foe truly is with the heroes: such a blow is still refused.
+
+**The whole turns** (`20261231-101800-whom-turns`, read by hand): **5 of 8.** In those five the creature is made, the hero's blow is rolled at it, the page is the first round of a fight, and the page tells the hit or the miss that the dice gave.
+The other three were never asked, because the Interpreter gave no blow: a sweep at a troll's legs (n11) and a smash with a sword hilt (n15) became Athletics checks, and Mira's stab at a lynx was left out of the acts (n06), though the page tells of it.
+Seen beside it, and not this question's work:
+- n08: two robbers, one is made. Bram's grapple of the other became a contest against Mira, his friend, and the page tells of a sword blow at that robber that nobody rolled.
+- n04: "shoot the bee" is rolled as an unarmed strike.
+- n01: a bull has a wolf's stat block, and bites.
+
+## 7. A foe whom the page's own answer makes (31 December; the cost, nothing is built)
+
+**The fault.** The acts are judged first, and the storyteller's answer may then make the foe. A first blow or spell at such a newcomer is refused for want of a target, and the page may tell that it worked.
+
+**How often.** Saved runs since 27 December (`spikes/whom-blow/late.fsx`): 9,764 different pages, 154 with a hero's act refused because nobody is there. On 17 of them the same answer makes a hostile there, always just one. 12 of the 17 are a blow, 8 of those name the newcomer, and none is a spell: the player-bot hardly casts. In the evening of magic, played by hand, 3 of 66 pages: B4, B29 and C5.
+**It would mend two of the four pages that the evening names:** B29 and C5, and B4 besides. On B3 the answer makes nobody. On C10 no act was refused: the spell had already become "no roll", so there is nothing to judge again.
+**Section 6 is for the other half:** a monster that the page before told of. On about seven pages of that evening a blow or a spell went at one of those.
+
+**What it would do.** When a hero's blow or harmful spell was refused for want of a target, and the answer makes just one hostile where the party is, and the act's own words name it (by code), then that foe is made first, the act is aimed at it, and the page is played again from the dice on. The slot is spent once: the first try is thrown away whole. That page is then the first round of a fight, and the foe acts too.
+
+**What it costs.**
+- Time: the questions, the dice and the storyteller's answer once more, about 4 seconds on a page of 11 (the answer's median is 4.4 s on those pages); nothing on any other page, and no new question for the model. In play that is about 1 page in 1,000, and perhaps 1 in 20 of an evening of spells.
+- What is lost: the first answer's other orders and its beat. The second answer may leave out a place or a thing that the first one made.
+- Dice: another hero's check on the page can fall otherwise, for a round is rolled in another order. The reader may see the first dice lines for some seconds before the page's own replace them.
+- Building: about 60 to 100 lines in `Pipeline.fs`, between the answer and the end of the page, with tests of whole turns. The recordings do not change if no such page is on them. Two to eight whole turns with the model to see it.
+
+**Without the second answer it does not work.** The beat is written before the roll is known, so a page would tell a hit that the dice then miss.

@@ -136,6 +136,7 @@ let documented =
       "rulings --set blind --repeats 3 --label 181-blind"
       "edges --repeats 3 --label 398-seen"
       "edges --set blind --check"
+      "whom --set blind --check"
       "dodges --set blind --repeats 3 --label 547-gate"
       "dodges --check"
       "deeds --set blind --repeats 3 --label deeds-gate"
