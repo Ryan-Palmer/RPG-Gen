@@ -209,7 +209,8 @@ sticks; none of the old acts that were over opens again, `sweep.fsx`):
 - "With the help of" another hero is not helping them.
 
 **Joined with `real-dangers.md`** (31 December; whole turns in `ActsAndDangersTests`). The danger turns as the moment is told, so it can be met there.
-- Experience: an act that ends at its moment pays each hero a High award once, won or at a price, and also when nothing was left to act on. Only leaving pays nothing.
+- Experience: an act that ends at its moment pays each hero a High award once, won or at a price, and also when nothing was left to act on. Leaving pays nothing,
+  nor does one fight lost to a foe who then went; as the third failed try it pays.
 - Whom a deed settled strikes nobody, on that page or later, and does not turn later (`StoryArc.dealtWith`, which `Menaces` reads too). They stay
   Hostile: code does not know what became of them. No other foe at their side strikes either, and they join a fight that the heroes begin there.
 - Whoever turned and was beaten after their act was over counts as beaten, for the last act and for the next book.
@@ -225,8 +226,8 @@ sticks; none of the old acts that were over opens again, `sweep.fsx`):
 - Held, played: a danger who joined the party can do the deed itself; one won over never turns, and a deed ends the act; with no block light enough for the party it
   never turns, and the moment is told and ended all the same; who never goes there keeps the act open, unpaid. All fall to a danger who stays: one failed try,
   unpaid, and the moment waits. Held, read: the DM's panel hides the moment, its end and both questions, live and stored.
-- **To decide: losing may pay.** A cowardly danger (a bandit, a tough) robs the fallen and runs. Nobody is left to try again on, so that one lost fight ends the act
-  at a price, or closes the book, and pays each hero the High award. The rules above say so; it is experience for being robbed.
+- **Decided: being robbed does not pay.** A cowardly danger (a bandit, a tough) robs the fallen and runs. Nobody is left to try again on, so that one lost fight ends the act
+  at a price, or closes the book. It is told and ends so, with no experience (`Xp.turningPointXp`); a price for a third failed try still pays.
 - Not tried, as only the model can say: whether "I send her to break the seal" is taken for the hero's deed.
 
 ## 6. For the builder: where "told" and "over" are one thing today

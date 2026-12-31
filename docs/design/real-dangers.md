@@ -142,7 +142,7 @@ The 41 of 120 who are no fighters stay commoners, and that is right: a clerk is 
 
 ## 9. Slice 2 is built
 
-`Xp.turningPointXp`: a High award for each hero when an act's turning point happens, once. When a great moment waits for a deed (`deed-turns.md`), the deed pays, won or at a price, and an act that is left pays nothing.
+`Xp.turningPointXp`: a High award for each hero when an act's turning point happens, once. When a great moment waits for a deed (`deed-turns.md`), the deed pays, won or at a price; an act that is left, or that ends since the danger beat the party and went, pays nothing.
 
 ## 10. Slice 1 as built
 

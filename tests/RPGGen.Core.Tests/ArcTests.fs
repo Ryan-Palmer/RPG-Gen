@@ -1230,6 +1230,12 @@ let private editTests =
                   "at a price: they stood in it, and it cost them"
 
               Expect.isEmpty (Xp.turningPointXp world [ MomentFaced(1, 9, failed) ]) "not for a try that leaves it open"
+
+              let lost = faced (Faced.Fought(false, []))
+              let tried pages = Evolve.fold world [ for page in pages -> MomentFaced(1, page, failed) ]
+              Expect.isEmpty (Xp.turningPointXp (tried [ 7 ]) lost) "nor for a fight lost to a foe who then goes"
+              Expect.equal (Xp.turningPointXp (tried [ 7; 8 ]) lost) paid "but for a third failed try"
+              Expect.isEmpty (Xp.turningPointXp (tried [ 8; 8 ]) lost) "two on one page are one"
               Expect.equal (Xp.turningPointXp world (faced Faced.NothingLeft)) paid "nothing left to act on"
               Expect.isEmpty (Xp.turningPointXp world (faced Faced.Left)) "not for leaving it"
 

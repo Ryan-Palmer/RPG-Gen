@@ -133,7 +133,7 @@ let tests =
           }
 
           testTask
-              "robbed at the moment by one who runs off with the weapons: nobody is left to try again on, so it ends once, at a price, and pays as section 5 says" {
+              "robbed at the moment by one who runs off with the weapons: nobody is left to try again on, so it ends once, at a price, unpaid" {
               for isLast in [ false; true ] do
                   let! (pages: Page list) = struck isLast
 
@@ -174,7 +174,7 @@ let tests =
                   let! (pages: Page list) = look pages
                   Expect.equal (faced pages).Length 1 "one try"
                   Expect.equal (counted pages) (1, (if isLast then 1 else 0)) "ended once"
-                  Expect.equal (pages |> List.collect awards) (heroes pages) "paid once each"
+                  Expect.isEmpty (pages |> List.collect awards) "nothing paid"
 
                   Expect.equal
                       (Deeds.told (Evolve.ofPages pages) 1)
