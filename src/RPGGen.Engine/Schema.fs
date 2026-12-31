@@ -470,6 +470,11 @@ type LookDraft = { Look: string }
 /// The look writer's schema.
 let look = forType<LookDraft> Ids.Empty
 
+/// What a writing says (docs/design/paper-read.md).
+type WritingDraft = { Says: string }
+
+let writing = forType<WritingDraft> Ids.Empty
+
 /// The look writer's schema for a person (#258).
 let personLook = forType<PersonLook.Draft> Ids.Empty
 
