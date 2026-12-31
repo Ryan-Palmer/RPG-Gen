@@ -28,7 +28,26 @@ type private Whom(chosen: string) =
                 | null -> Task.FromResult ""
                 | content -> content.ReadAsStringAsync ct
 
-            if not (body.Contains "Whom is the blow at?") then
+            // The cast question, once it can offer the new creature.
+            if body.Contains "OnPeople" && body.Contains "heap-of-bones" then
+                let reply =
+                    Json.serialize
+                        {| id = "caster"
+                           ``object`` = "chat.completion"
+                           created = 0
+                           model = Llm.defaults.Model
+                           choices =
+                            [ {| index = 0
+                                 finish_reason = "stop"
+                                 message =
+                                  {| role = "assistant"
+                                     content = """{"Answer":"OnPeople","People":["heap-of-bones"]}""" |} |} ] |}
+
+                return
+                    new HttpResponseMessage(
+                        Content = new StringContent(reply, System.Text.Encoding.UTF8, "application/json")
+                    )
+            elif not (body.Contains "Whom is the blow at?") then
                 return raise (HttpRequestException "no other question is answered")
             else
                 asked.Enqueue body
@@ -216,4 +235,67 @@ let tests =
                       [ (let named = "Mira stabs Old Tam" in { stab with Intent = named }) ]
 
               Expect.equal asked 0 "not asked"
+          }
+
+          testTask "a spell that was read as a blow is cast at the one who is made" {
+              let spec =
+                  { Samples.compass with
+                      Party = [ Samples.drownedBell.Party[1]; Samples.compass.Party[1] ] }
+
+              let setup = Setup.opening spec |> Result.defaultWith (failwithf "opening: %A")
+              let fenn = CharacterId "fenn"
+              let http = new HttpClient(new Whom("a beast, a monster"))
+
+              let resolution: RoundResolution =
+                  { Turns = []
+                    Reply = None
+                    Ops = []
+                    Illustration =
+                      { Shot = "Fenn burns it"
+                        Mood = "grim" }
+                    Summary = "Fenn burned it." }
+
+              let burn: PlannedAction =
+                  { Actor = fenn
+                    Intent = "Fenn casts Burning Hands at the heap of bones"
+                    Kind = Attack(CharacterId "old-tam", None) }
+
+              let engine =
+                  { Shared.create http Llm.defaults with
+                      Notebook = false
+                      Interpreter = DrawnInTests.agent "interpreter" (Json.serialize { Actions = [ burn ] })
+                      WhomNamer = DrawnInTests.agent "whomnamer" """{"Name":"the heap of bones","Pronouns":"It"}"""
+                      Resolver = DrawnInTests.agent "resolver" (Json.serialize resolution)
+                      Narrator = DrawnInTests.agent "narrator" "Fire runs over the bones." }
+
+              let before =
+                  page
+                      0
+                      (setup @ [ CharacterCreated tam ])
+                      "A heap of bones and rust stands up from the wet sand. The heap of bones comes at Fenn."
+
+              let! turned =
+                  Pipeline.turn
+                      engine
+                      PipelineTests.header
+                      [ before ]
+                      "Fenn casts Burning Hands at the heap of bones."
+                      ignore
+                      CancellationToken.None
+
+              let written = Expect.wantOk turned "played"
+
+              Expect.isTrue
+                  (written.Events
+                   |> List.exists (function
+                       | Damaged(who, _, Fire, _, _) -> who = CharacterId "heap-of-bones"
+                       | _ -> false))
+                  "it burns"
+
+              Expect.isFalse
+                  (written.Rolls
+                   |> List.exists (function
+                       | Attacked(who, _, _, _, _, _, _, _) -> who = fenn
+                       | _ -> false))
+                  "no fist"
           } ]

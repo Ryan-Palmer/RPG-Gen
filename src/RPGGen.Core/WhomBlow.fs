@@ -48,7 +48,8 @@ let private isMissed (world: World) (actor: Character) (intent: string) (target:
         other.Attitude = Hostile || not (Cues.namesSomeone other.Name (Id.character other.Id) intent)
     | Some other ->
         other.Kind = NonPlayer
-        && other.Attitude <> Hostile
+        // A prisoner is an enemy, and no enemy who fights.
+        && (other.Attitude <> Hostile || World.isCaptive other)
         && not (Cues.namesSomeone other.Name (Id.character other.Id) intent)
 
 /// A living enemy is with the heroes, seen or not: the page may show that one, so nobody else is looked for.

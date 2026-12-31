@@ -116,6 +116,23 @@ let tests =
               Expect.isEmpty (missed scene [ at ] [ other ]) "refused for another reason"
           }
 
+          test "a prisoner beside the heroes is no foe who was found, unless the words name them" {
+              let made, _ = apply scene [ npc "Corin Sallow" (Some "bandit") ]
+              let corin = CharacterId "corin-sallow"
+
+              let current =
+                  made
+                  |> update corin (fun one ->
+                      { one with
+                          Attitude = Hostile
+                          Tags = one.Tags.Add "captive" })
+
+              let other = blow bram corin "Bram hacks at the masked raider"
+              Expect.equal (missed current [ other ] [ other ]) [ 0, other ] "somebody else is meant"
+              let named = blow bram corin "Bram hacks at Corin Sallow"
+              Expect.isEmpty (missed current [ named ] [ named ]) "the prisoner is meant"
+          }
+
           test "a harmful spell counts, one for a friend or for a place does not" {
               let cast spell targets =
                   { at with

@@ -81,15 +81,30 @@ let private rearmed
                 task {
                     match action.Kind with
                     | Attack(foe, _) when Set.contains index blows ->
-                        let! asked, calls = SideQuestions.askAttack engine world input action ct
+                        let isCasting =
+                            struck |> List.exists (fun other -> other.Actor = action.Actor && other.Kind.IsCast)
 
-                        return
-                            (match asked.Kind with
-                             | Attack(target, weapon) when target = foe ->
-                                 { action with
-                                     Kind = Attack(foe, weapon) }
-                             | _ -> action),
-                            calls
+                        // "Casts Burning Hands at the robbers" can be read as a blow, and the cast question was asked when
+                        // nobody was there for the spell. No story: the foe who is meant has just come.
+                        let! cast, castCalls =
+                            if isCasting then
+                                System.Threading.Tasks.Task.FromResult([ action ], [])
+                            else
+                                SideQuestions.askCasts engine world "" input [ action ] [ action ] ct
+
+                        match cast with
+                        | [ { Kind = Cast(_, targets) } as cast ] when List.contains foe targets ->
+                            return cast, castCalls
+                        | _ ->
+                            let! asked, calls = SideQuestions.askAttack engine world input action ct
+
+                            return
+                                (match asked.Kind with
+                                 | Attack(target, weapon) when target = foe ->
+                                     { action with
+                                         Kind = Attack(foe, weapon) }
+                                 | _ -> action),
+                                castCalls @ calls
                     | _ -> return action, []
                 })
             |> TaskSeq.toListAsync
