@@ -314,3 +314,19 @@ last two pages, and for a mule. Where coin moves, a pile still goes whole if it 
 | Coin that the hero gives: 16 | at least 11 charged |
 
 A part whose honest mark (0) fails is taken out, by itself. A part that misses only its other mark stays if it does no harm, and the miss is reported.
+
+## 19. Result (31 Dec, once, build `d29f26fb6`, eval mode): five marks of six
+
+| Blind lines | Mark | Result |
+|---|---|---|
+| Beside a gift, and to a companion: no sale | 0 of 24 turned | **0** |
+| The same: sales | at least 17 of 22 | **20** (beside a gift 12 of 12, to a companion 8 of 10) |
+| A pile that goes whole | 0 of 10 divided | **0** |
+| A part of a pile | at least 8 of 10 | **7: missed** |
+| Coin that the hero does not part with | 0 of 16 charged | **0** |
+| Coin that the hero gives | at least 11 of 16 | **15** |
+
+- **The missed parts** (p-02, p-09, p-19): the pile goes whole, as it did before this change. By section 18's rule the part stays, for it does no harm. The lines are unread.
+- **Saved pages** (seen): both sales of evening 6 are turned (SELL 1.00) and one dagger of the two goes; the coin for the stew is charged (GONE 1.00). Of 8 pages with coin for the taker alone, 3 are charged and 5 are not. All 3 are
+  right. One of the 5 is a miss: a gold piece offered to a notary has 0.72 in the first order. The other 4 are right.
+- The set is one author's and is spent. Each line got an answer that code wrote in the known shape; whole pages were not played again.
