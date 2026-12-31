@@ -71,9 +71,17 @@ let empty: World =
       Passed = Set.empty
       March = None }
 
-/// `place`, in no region yet, belongs to the one of `beside`.
+/// `place`, in no region yet, belongs to the one of `beside`. Not where a sequel starts (`Sequel.startingAt`): a week's road
+/// joins it to a land that it is not in, and a stop on that road does not put it there.
 let private joinRegion (beside: LocationId) (place: LocationId) (world: World) =
-    if (World.regionOf place world).IsSome then
+    let isApart =
+        World.isRoadside world beside
+        && World.tryLocation place world
+           |> Option.exists (
+               _.Exits >> List.exists (fun exit -> exit.To <> beside && (World.regionOf exit.To world).IsSome)
+           )
+
+    if (World.regionOf place world).IsSome || isApart then
         world
     else
         { world with
@@ -92,6 +100,21 @@ let private updateCharacter id update (world: World) =
         { world with
             Characters = world.Characters.Add(id, update character) }
     | None -> world
+
+/// Companions who waited where the party now is, or who came to it, are of it again (#582).
+let private together (world: World) =
+    world.Characters.Values
+    |> Seq.filter (fun person ->
+        World.isAway world person && person.Location = world.PartyLocation && person.Life <> Dead)
+    |> Seq.fold
+        (fun (world: World) person ->
+            { world with
+                Party = world.Party @ [ person.Id ]
+                Waiting = world.Waiting.Remove person.Id }
+            |> updateCharacter person.Id (fun character ->
+                { character with
+                    Kind = PlayerCharacter }))
+        world
 
 /// Gold between a robber and the heroes (#531): to them (1) or from them (-1).
 let private moveShares sign robber shares (world: World) =
@@ -354,9 +377,13 @@ let evolve (world: World) (event: Event) : World =
         |> joinRegion from exit.To
         |> joinRegion exit.To from
     | CharacterMoved(who, toward) ->
+        let isAway = world.Characters.TryFind who |> Option.exists (World.isAway world)
+
         { world with
-            Waiting = world.Waiting.Remove who }
+            // Wherever a companion is without the party, they wait for it there.
+            Waiting = world.Waiting |> Map.change who (fun _ -> if isAway then Some toward else None) }
         |> updateCharacter who (fun character -> { character with Location = toward })
+        |> together
     | CompanionJoined character ->
         { world with
             Characters = world.Characters.Add(character.Id, character)
@@ -403,23 +430,38 @@ let evolve (world: World) (event: Event) : World =
             else
                 world.Regions
 
+        // A companion who does not go is out of the party until it is back (#582).
+        let stays =
+            world.Party
+            |> List.filter (fun id ->
+                not (List.contains id members) && world.Characters.TryFind id |> Option.exists _.Joined.IsSome)
+
         let moved =
             members
             |> List.fold
                 (fun movedSoFar id ->
                     movedSoFar |> updateCharacter id (fun character -> { character with Location = toward }))
-                world
+                (stays
+                 |> List.fold
+                     (fun left id -> left |> updateCharacter id (fun character -> { character with Kind = NonPlayer }))
+                     world)
 
         { moved with
+            Party = world.Party |> List.filter (fun id -> not (List.contains id stays))
             PartyLocation = toward
             // Who waited here has them back.
-            Waiting = world.Waiting |> Map.filter (fun who place -> place <> toward && not (List.contains who members))
+            Waiting =
+                (world.Waiting, stays)
+                ||> List.fold (fun waiting id -> waiting.Add(id, world.Characters[id].Location))
+                |> Map.filter (fun who place -> place <> toward && not (List.contains who members))
+            Parted = (world.Parted, stays) ||> List.fold (fun parted id -> parted.Add(id, world.Clock))
             Regions = regions
             Land = come |> Option.map _.Name |> Option.orElse world.Land
             Weather = come |> Option.bind _.Weather |> Option.defaultValue world.Weather
             Ride = None
             Going = None
             PaidHere = stillOwed world }
+        |> together
     | BroughtToo(id, item) ->
         world
         |> updateCharacter id (fun character ->

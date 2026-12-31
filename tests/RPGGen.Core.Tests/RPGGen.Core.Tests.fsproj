@@ -91,6 +91,7 @@
     <Compile Include="CompanionCheckTests.fs" />
     <Compile Include="RecruitTests.fs" />
     <Compile Include="BriefTests.fs" />
+    <Compile Include="NewNamesTests.fs" />
     <Compile Include="CharacterLibraryTests.fs" />
     <Compile Include="SideQuestTests.fs" />
     <Compile Include="JobDealTests.fs" />
@@ -99,6 +100,7 @@
     <Compile Include="PaidAgainTests.fs" />
     <Compile Include="PotionKeptTests.fs" />
     <Compile Include="TakenBackTests.fs" />
+    <Compile Include="NothingThereTests.fs" />
     <Compile Include="JobCoinCases.fs" />
     <Compile Include="RevealedLookTests.fs" />
     <Compile Include="SecretNamesTests.fs" />
@@ -106,6 +108,7 @@
     <Compile Include="SpeakersTests.fs" />
     <Compile Include="ResidentsTests.fs" />
     <Compile Include="SequelTests.fs" />
+    <Compile Include="WaitingCompanionTests.fs" />
     <Compile Include="SetPieceTests.fs" />
     <Compile Include="MusicMoodsTests.fs" />
     <Compile Include="GraphTests.fs" />
@@ -119,6 +122,7 @@
     <Compile Include="TablesTests.fs" />
     <Compile Include="MercyTests.fs" />
     <Compile Include="ArmsTests.fs" />
+    <Compile Include="AfterFightTests.fs" />
     <Compile Include="AftermathTests.fs" />
     <Compile Include="ImprovementTests.fs" />
     <Compile Include="PowersTests.fs" />

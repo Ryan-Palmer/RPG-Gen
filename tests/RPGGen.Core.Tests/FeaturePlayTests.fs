@@ -506,6 +506,40 @@ let private dice (rolls: (CharacterId * int list) list) =
 let private wolfBites target : PlannedAction = act wolfId "the wolf bites" (Attack(target, None))
 
 [<Tests>]
+let named =
+    testList
+        "the commands for powers (#614)"
+        [ let arena = fighting [ member' kai 18; member' una 12; foe wolfId 10 Close ] party
+
+          let atLevel level =
+              let grown (hero: Character) =
+                  match hero.Class with
+                  | Some key ->
+                      { hero with
+                          Level = level
+                          Resources = Features.pools key level hero.Abilities }
+                  | None -> hero
+
+              { arena with
+                  Characters = arena.Characters |> Map.map (fun _ hero -> grown hero) }
+
+          test "a command for a power goes to the hero who has it" {
+              for line, who in [ "/stun wolf", kai; "/reckless wolf", una; "/power rage", una ] do
+                  match Commands.ofInput (atLevel 5) line with
+                  | Some(Ok orders) -> Expect.all orders (fun order -> order.Actor = who) line
+                  | Some(Error why) -> failtest $"{line}: {why}"
+                  | None -> failtest line
+          }
+
+          test "the Party page says what to type" {
+              let told name = (Powers.sheet (who name (atLevel 5))).Features |> List.map _.Told |> String.concat " "
+
+              Expect.stringContains (told kai) "In a fight, type /stun." "Stunning Strike"
+              Expect.stringContains (told una) "In a fight, type /reckless." "Reckless Attack"
+              Expect.stringContains (told una) "Type /power rage." "Rage"
+          } ]
+
+[<Tests>]
 let rounds =
     testList
         "features in a round"

@@ -16,18 +16,24 @@ type Timed =
       Timings: Map<string, float> }
 
 /// The side questions asked on a turn (seconds, 0.0 when not asked); summed into one row: those of the counters' table
-/// (`Nets`), but for three the row never held, left out so that new runs compare with old ones.
+/// (`Nets`), but for three the row never held, left out so that new runs compare with old ones, and "setting" (#373),
+/// which is asked after the page is written.
 let sideQuestions =
     Nets.secondsKeys
-    |> List.filter (fun name -> not (List.contains name [ "attacker"; "magiccheck"; "companioncheck" ]))
+    |> List.filter (fun name -> not (List.contains name [ "attacker"; "magiccheck"; "companioncheck"; "setting" ]))
 
 /// Seconds from the turn's start to its first narrated text: everything before the narrate call, then the narrate
 /// call's first token (Pipeline writes "narrate_first" from the start of that call; 0.0 when it was not measured).
-/// "total" runs to after the cast question (#183), which follows the text, so "cast" comes off too (older runs have none).
+/// "total" runs to after the cast question (#183) and the setting question (#373), which follow the text, so "cast" and
+/// "setting" come off too (older runs have neither).
 let firstText (page: Timed) =
     match page.Timings.TryFind "total", page.Timings.TryFind "narrate", page.Timings.TryFind "narrate_first" with
     | Some total, Some narrate, Some first when first > 0.0 ->
-        Some(total - (page.Timings.TryFind "cast" |> Option.defaultValue 0.0) - narrate + first)
+        let after =
+            [ "cast"; "setting" ]
+            |> List.sumBy (fun name -> page.Timings.TryFind name |> Option.defaultValue 0.0)
+
+        Some(total - after - narrate + first)
     | _ -> None
 
 /// A reported stage: its name, and its seconds on a page (None where the page has no reading).

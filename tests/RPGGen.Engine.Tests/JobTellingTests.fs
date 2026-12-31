@@ -373,6 +373,14 @@ let tests =
               Expect.isTrue (isRolled page) "and the dice are rolled"
           }
 
+          test "nobody senseless tells of a job (#582)" {
+              let wend = CharacterId "wend"
+              let after events = Evolve.fold (Evolve.ofPages start) events
+              let askers world = JobOffer.untold world 1 |> List.map _.Asker.Name
+              Expect.equal (askers (after [])) [ "Wend"; "Orra" ] "both"
+              Expect.equal (askers (after [ ConditionAdded(wend, Unconscious, None) ])) [ "Orra" ] "not she"
+          }
+
           test "a page that tells the goal but not the pay gets the pay" {
               let offer = JobOffer.untold (Evolve.ofPages start) 1 |> List.head
               let goal = "Wend wants the nine clay owls from the kiln at Redbank."

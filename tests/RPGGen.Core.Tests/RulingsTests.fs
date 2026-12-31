@@ -84,6 +84,68 @@ let tests =
                   "a refused care leaves the Heal"
           }
 
+          test "first aid that makes the dying stable gives no hit points (#582)" {
+              let roll =
+                  { Faces = [ 15 ]
+                    Kept = 15
+                    Modifier = 0
+                    Total = 15
+                    Advantage = Normal }
+
+              let heal why = Heal(miraId, why, Light)
+              let stable = [ DeathSaveRolled(miraId, DeathSaves.stable) ]
+              let care = act bramId "Bram tends Mira" (Check("", SkillCheck Medicine, Easy, Normal, None))
+
+              let isKept world events others isWon input more why =
+                  let kept, _, patients =
+                      Rulings.dropStable
+                          world
+                          events
+                          (care :: others |> List.map (fun action -> action, []))
+                          [ Checked(bramId, SkillCheck Medicine, 10, roll, isWon) ]
+                          input
+                          (heal why :: more)
+
+                  let isKept = List.contains (heal why) kept
+                  Expect.equal patients (if isKept then [] else [ miraId ]) "whom the page tells of"
+                  isKept
+
+              for why in
+                  [ "Bram stabilized her wounds with a medicine check."
+                    "Bram's medical attention"
+                    "tending a wound" ] do
+                  Expect.isFalse (isKept world stable [] true "I stop the blood" [] why) why
+                  Expect.isTrue (isKept world [] [] true "I stop the blood" [] why) "she was not dying"
+
+                  Expect.isTrue
+                      (isKept world stable [] false "I stop the blood" [] why)
+                      "something else made her stable"
+
+              let isLeft others input more why = isKept world stable others true input more why
+              Expect.isTrue (isLeft [] "" [] "Old Tam's balm") "somebody else's care"
+              Expect.isTrue (isLeft [] "I bind her while Old Tam prays" [] "a prayer") "a healer in the words"
+              Expect.isTrue (isLeft [] "" [] "Bram casts Cure Wounds") "a spell"
+              let bath = act bramId "Bram lays Mira in the spring" (NoRoll "safe")
+              Expect.isTrue (isLeft [ bath ] "" [] "the power of the spring") "another act"
+              Expect.isFalse (isLeft [ act miraId "Mira lies still" (NoRoll "") ] "" [] "care") "her own is none"
+
+              let salve =
+                  CreateItem
+                      { Name = "Green Salve"
+                        Description = "a pot"
+                        Category = ItemCategory.Gear
+                        SrdKey = None
+                        Worth = None
+                        Destination = Destination "bram"
+                        Quantity = 1 }
+
+              Expect.isTrue (isLeft [] "" [ salve ] "Bram rubs the salve in") "a thing that this answer makes"
+
+              Expect.isTrue
+                  (isKept (fst (apply world [ salve ])) stable [] true "" [] "Bram rubs the salve in")
+                  "a thing that may heal"
+          }
+
           test "a won shove knocks the loser Prone; a won grapple holds them for a minute" {
               let shoved = contest "Bram shoves the wolf" [ 20; 1 ]
               Expect.contains shoved.Events (ConditionAdded(wolfId, Prone, None)) "Prone, untimed (#87)"

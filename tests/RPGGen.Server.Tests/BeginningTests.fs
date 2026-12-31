@@ -77,6 +77,7 @@ let tests =
                             Style = None
                             Difficulty = None
                             Brief = None
+                            Said = None
                             People = None }))
                   (Ok("The Drowned Bell", FromTale "bell"))
                   "the named tale"
@@ -109,6 +110,7 @@ let tests =
                                 Style = None
                                 Difficulty = None
                                 Brief = None
+                                Said = None
                                 People = people })
                   with
                   | Ok(_, Written(spec, _), _) -> Ok(spec.Given |> List.map (fun person -> person.Name, person.Talk))
@@ -128,12 +130,57 @@ let tests =
                         Style = None
                         Difficulty = None
                         Brief = None
+                        Said = None
                         People = Some [ "odo" ] })
                       .Replace("[\"odo\"]", "[null]")
 
               Expect.isError
                   (Program.newStoryOf library (fun () -> None) (Backend.withHeroes [] []) tales nulled)
                   "a null is nobody"
+
+              let brief: QuestBrief =
+                  { Premise = "a lost bell"
+                    MainQuest = "find it"
+                    People =
+                      [ { Name = "Odo Vane"
+                          Pronouns = Some Pronouns.He
+                          Nature = "a ferryman" } ]
+                    Places =
+                      [ { Name = "Gull Rock"
+                          About = "a bare rock"
+                          Safe = false } ]
+                    Scale = StoryScale.Full }
+
+              let talkOf (said: string list option) =
+                  match
+                      Program.newStoryOf
+                          library
+                          (fun () -> None)
+                          (Backend.withHeroes [] [])
+                          tales
+                          (body
+                              { Tale = None
+                                Surprise = None
+                                Party = None
+                                World = Some world
+                                Style = None
+                                Difficulty = None
+                                Brief = Some brief
+                                Said = said
+                                People = Some [ "odo" ] })
+                  with
+                  | Ok(_, Written(spec, _), _) -> Ok((Option.get spec.Brief).People.Head.Name, spec.Given.Length)
+                  | Ok other -> failtest $"{other}"
+                  | Error reasons -> Error reasons
+
+              let name, met = Expect.wantOk (talkOf None) "a name that the model picked stops nobody (#582)"
+              Expect.isFalse (Creation.isCalledAs name "Odo Marsh") name
+              Expect.equal met 1 "and Odo is met"
+
+              Expect.equal
+                  (talkOf (Some [ "a ferryman, Odo" ]))
+                  (Error [ "somebody other than Odo Marsh: one in this tale has the same first name already" ])
+                  "the player's own words are kept, and they choose"
 
               Expect.equal
                   (ask (Some [ "wren" ]))
@@ -153,6 +200,7 @@ let tests =
                             Style = None
                             Difficulty = difficulty
                             Brief = None
+                            Said = None
                             People = None })
                   |> Result.map (fun (_, _, difficulty) -> difficulty)
 
@@ -186,6 +234,7 @@ let tests =
                                 Style = None
                                 Difficulty = None
                                 Brief = None
+                                Said = None
                                 People = None }))
                       "unknown key"
                    |> String.concat "; ")
@@ -205,6 +254,7 @@ let tests =
                             Style = None
                             Difficulty = None
                             Brief = None
+                            Said = None
                             People = None })
               with
               | Ok(title, Written(spec, style)) ->
@@ -231,6 +281,7 @@ let tests =
                             Style = Some "watercolour"
                             Difficulty = None
                             Brief = None
+                            Said = None
                             People = None })
               with
               | Ok(_, (Written(spec, style) as beginning)) ->
@@ -251,6 +302,7 @@ let tests =
                             Style = Some "gouache"
                             Difficulty = None
                             Brief = None
+                            Said = None
                             People = None }))
                   "an empty written style with a preset"
 
@@ -270,6 +322,7 @@ let tests =
                                 Style = Some "crayon"
                                 Difficulty = None
                                 Brief = None
+                                Said = None
                                 People = None }))
                       "refused"
 
@@ -296,6 +349,7 @@ let tests =
                                 Style = None
                                 Difficulty = None
                                 Brief = None
+                                Said = None
                                 People = None }))
                       "refused"
 
@@ -315,6 +369,7 @@ let tests =
                         Style = None
                         Difficulty = None
                         Brief = None
+                        Said = None
                         People = None }
 
               for broken in

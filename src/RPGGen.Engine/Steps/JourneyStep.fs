@@ -261,9 +261,13 @@ let draft (header: StoryHeader) (pages: Page list) (input: string) (journey: Roa
 
     let lastWalk = howLong lastDay
 
-    // Who walks: the dead are still of the party, and the fallen are carried.
+    // Who walks: the dead are still of the party, and the fallen are carried. Not a companion who waited at the end (#582).
     let names =
-        after.Party |> List.choose after.Characters.TryFind |> List.filter Sheet.canAct |> List.map _.Name
+        after.Party
+        |> List.filter (fun id -> List.contains id before.Party)
+        |> List.choose after.Characters.TryFind
+        |> List.filter Sheet.canAct
+        |> List.map _.Name
 
     let party = listed names
 
@@ -415,6 +419,23 @@ let draft (header: StoryHeader) (pages: Page list) (input: string) (journey: Roa
             (if nights = 0 then "" else arrivedAt),
             (if nights = 0 then Some(RoadPrompts.arrivalNote arrival) else None)
 
+    // Companions who wait somewhere else, said once: on the first journey since they were left (#582).
+    let apart =
+        let lastSet =
+            pages
+            |> List.tryFindIndexBack (_.Events >> List.exists _.IsRoadTaken)
+            |> Option.map (fun index -> pages |> List.truncate (index + 1) |> Evolve.ofPages)
+
+        after.Characters.Values
+        |> Seq.filter (fun person ->
+            person.Life <> Dead
+            && World.isAway after person
+            && World.isAway before person
+            && lastSet
+               |> Option.forall (fun then' ->
+                   then'.Characters.TryFind person.Id |> Option.forall (World.isAway then' >> not)))
+        |> Seq.toList
+
     // Who goes with them and who stays, first on the page, whoever tells the rest.
     let company =
         let journeys = pages |> List.filter (_.Events >> List.exists _.IsRoadTaken) |> List.length
@@ -428,11 +449,22 @@ let draft (header: StoryHeader) (pages: Page list) (input: string) (journey: Roa
                       (turn (nth header journeys) ways) ]
 
         told "along" (Escorted.along before) Journeys.cameAlong
-        @ told "stayed" (leftBehind pages before) Journeys.stayed
+        @ told "stayed" (Escorted.staying before @ apart @ leftBehind pages before) Journeys.stayed
 
-    let summary = summary :: company |> String.concat " "
+    // A companion who waited where they come to (#582).
+    let met =
+        match
+            after.Party
+            |> List.filter (fun id -> not (List.contains id before.Party))
+            |> List.map (fun id -> calling after.Characters[id])
+        with
+        | [] -> []
+        | people -> [ $"{listed people} had waited as they were asked, and the party was together again." ]
 
-    let narration = company @ (if narration = "" then [] else [ narration ]) |> String.concat " "
+    let summary = summary :: company @ met |> String.concat " "
+    let note = note |> Option.map (fun note -> note :: met |> String.concat " ")
+
+    let narration = company @ (if narration = "" then [] else narration :: met) |> String.concat " "
 
     { Number = pages.Length
       Input = input

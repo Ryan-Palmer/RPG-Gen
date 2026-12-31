@@ -895,6 +895,10 @@ let private beginStage
         // Whom the words tell to wait here does not go along, whatever kind of page this is (#604).
         let returning = returning @ Escorted.waiting pages before sent.Input
         let before = Evolve.fold before returning
+        // Whoever waits a few steps away comes when they are called (#582).
+        let called = Road.calledBack pages before sent.Input
+        let returning = returning @ called
+        let before = Evolve.fold before called
         // Then the walk that the player's words begin with (#574): whatever else they do is judged where they come to.
         let walk = walkingTo |> Option.map (PartyMove.walk before sent.Input) |> Option.defaultValue []
 
@@ -1497,6 +1501,8 @@ type private CodeWords =
         WayPlace: CastEntry option
         /// What is seen at a shut way (#567), and that nobody got through it if the answer still has them go.
         ShutWays: string list
+        /// The arms still on the bodies that the player searches.
+        Bodies: string list
         /// What gives the trouble away at a job's place (#334), and who stood in the way if the page has no words of theirs.
         Sights: JobVisit.Told list
         /// What a job that is not done still wants.
@@ -1536,6 +1542,7 @@ let private codeWords (turn: Turn) (ruled: Ruled) (diced: Diced) (resolverStep: 
             ShutWays.told pages ended.Events after @ ShutWays.notThrough after resolverStep.Rejected
         else
             []
+      Bodies = if isOrdinary then Fallen.left turn.Players after diced.Said (writing ended.Answered) else []
       Sights = if isOrdinary then JobVisit.told before pages after diced.Mechanics.Rolls else []
       Undone =
         ended.Doubts
@@ -1595,7 +1602,9 @@ let private withCodeWords (turn: Turn) (diced: Diced) (resolverStep: Resolved) (
             (if words.Wanting = "" then answered.Beat else $"{words.Wanting} {answered.Beat}")
             |> Replies.toldAfter line
             |> withJob
-            |> fun beat -> String.concat " " (beat :: lost @ Option.toList ransomNews @ Option.toList ended.GaveWay)
+            // Not in the summary: it is stale once they are taken, and the Resolver reads what a body carries.
+            |> fun beat ->
+                String.concat " " (beat :: words.Bodies @ lost @ Option.toList ransomNews @ Option.toList ended.GaveWay)
             |> Deaths.toldAfter ended.Died
         Summary =
             String.concat
