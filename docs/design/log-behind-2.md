@@ -45,7 +45,7 @@
 
 Nothing in the code saw one of them. In 6 of the 22 the player had to go to the place where the page already had them.
 
-**Today's rules:** the first lines of the 34, put through today's walk rules: 6 now move the party to the right place (22 of the 102 pages). A typed `/go`, today the map's button, mends one more.
+**Today's rules:** the first lines of the 34, put through today's walk rules: on 6 they name the right place (the start of 22 of the 102 pages). On one of these (10 pages) it is the rule of the map's button, which something may still have held. A typed `/go`, today the map's button, mends one more.
 
 ## 3. The signs, scored once
 
