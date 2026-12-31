@@ -66,6 +66,12 @@ Runs `20261231-023225-597-batch16-sheet` and `20261231-023303-597-batch16-own`, 
 
 **The hole, in 3 of the 15:** the first answer is refused, and the repair leaves out the coin and keeps the bundle. Nothing in that answer is refused, so Fenn has the goods for nothing. Mark C did not see it, for it asks only about goods beside a refused payment.
 
-**The mend.** The repair of an answer in which a thing was refused for want of coin still knows who was short (`Denials.Short`, `Gifts.short`). While nobody pays, that hero gets nothing made and nothing of the seller's. A lower price that is paid stands, and so does what another hero pays for. The reason no longer says to keep what costs nothing. Tested, not played. Known cost: a stick that the same hero whittles on that page is lost too.
+**The mend.** The repair of an answer in which a thing was refused for want of coin still knows who was short (`Denials.Short`, `Gifts.short`). While nobody pays, that hero gets nothing made and nothing of the seller's. A lower price that is paid stands, and so does what another hero pays for. The reason no longer says to keep what costs nothing. Known cost: a stick that the same hero whittles on that page is lost too.
 
 **Left for #586's session:** on 2 of the 15 the repair has Fenn pay his 5 gold and get nothing.
+
+**Played** (`20261231-031240-597-short`, the same five lines three times, build `ad7249787`): 10 of 15 right.
+- The hole: 0 of 15 (3 of 15 before). Goods beside a refused payment of a hero: 0 of 15. Five gold for nothing: 0 of 15.
+- **Free goods all the same, once** (short-03): the answer took the 25 gold from Ilse, not from Fenn. No hero was short, so this rule was silent.
+- Three times the heroes paid a part or all of it and had the bundle, but Ilse was not given the gold.
+- Once (short-03) the charge alone was refused, and the page still tells of the sale: nothing was made, so nothing says that the deal is off.
