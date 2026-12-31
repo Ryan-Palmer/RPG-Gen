@@ -14,7 +14,7 @@ The four stories of the endurance run (60 pages each) were grown to 800 pages (`
 
 ## Does it fit?
 
-Yes, at every length. A request never has more than 32,000 letters, and the Resolver's state never more than about 24,200. In the endurance run the state had 3.6 to 4.6 letters a token, and what stands beside it did not grow with the pages (`tokens.fsx`, `plans.fsx`). So the Resolver's longest prompt is about 8,900 tokens of 12,288.
+Yes, at every length. A request never has more than 32,000 letters, and the Resolver's state never more than about 24,200. In the endurance run the state had 3.6 to 4.6 letters a token, and what stands beside it did not grow with the pages (`tokens.fsx`, `plans.fsx`). So the Resolver's longest prompt is about 9,100 tokens of 12,288.
 
 ## What was cut away
 
