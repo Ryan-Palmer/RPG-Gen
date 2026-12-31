@@ -1692,19 +1692,15 @@ let private withoutIdle (applied: Applied) (ops: Op list) =
     let idle = applied.Idle |> List.map fst |> Set.ofList
     ops |> List.indexed |> List.filter (fst >> idle.Contains >> not) |> List.map snd
 
-/// Each `CompleteQuest` and each payment by a member that the rules refused and no earlier pass has marked, by position with
-/// the reason: a quest that did not end excuses no gain (#350), nor does coin that nobody paid (#465), so the page denials
-/// must judge the answer again without it.
-let private refusedExcuses (world: World) (judged: (Op * Verdict) list) (applied: Applied) accepted =
+/// Each `CompleteQuest` that the rules refused and no earlier pass has marked, by position with the reason: a quest that did not end
+/// excuses no gain (#350), so the page denials must judge the answer again without it. Coin that nobody paid is `BothSides`'s.
+let private refusedExcuses (judged: (Op * Verdict) list) (applied: Applied) accepted =
     let stood = accepted |> List.map (fun (index, _, _) -> index) |> Set.ofList
 
     judged
     |> List.indexed
     |> List.choose (fun (index, (op, verdict)) ->
-        let excuses =
-            op.IsCompleteQuest || Op.payer op |> Option.exists (fun who -> List.contains who world.Party)
-
-        if excuses && verdict.IsUnjudged && not (stood.Contains index) then
+        if op.IsCompleteQuest && verdict.IsUnjudged && not (stood.Contains index) then
             applied.Rejected
             |> List.tryFind (fun refused -> refused.Op = op)
             |> Option.map (fun refused -> index, String.concat "; " refused.Errors)
@@ -1712,12 +1708,12 @@ let private refusedExcuses (world: World) (judged: (Op * Verdict) list) (applied
             None)
 
 /// Reject what only the whole answer shows to be wrong and apply the answer again, until a pass finds nothing new: a
-/// quest's end or a payment the rules refused (`refusedExcuses`), the reward of a quest that so did not end (`Rewards.unfinished`, #503), too
+/// quest's end that the rules refused (`refusedExcuses`), the reward of a quest that so did not end (`Rewards.unfinished`, #503), too
 /// much of a job's pay, or any once it is over (`JobAdvance`, `JobClosed`, #334), then the heroes' other new gold taken back (`TakenBack`, #538: dropped, not repaired), what cannot be had (`NothingThere`), the duplicates of a payment, then the gifts nothing stands behind (`Gifts`, #261), then a treasure paid as coin too
 /// (`TreasureCoin`, #353; not after a sum was lowered, for that can make two sums alike), then a thing handed over that is made again
 /// too (`FoundTwice`, #411), all on an exploration page, then a finished quest's reward promised beside its payment
 /// (`Rewards.repeated`, #350: dropped, not repaired; nor this after a sum was lowered), then the gains over the page's limit (`PageLimit.over`, #271), so a
-/// duplicate uses up none of it, then the payments for a thing that was refused (`Gifts.paidForNothing`, #465). Then a finished quest's reward is brought down (`PageLimit.lowered`, #312), and the
+/// duplicate uses up none of it, then the payments for a thing that was refused (`Gifts.paidForNothing`, #465), and last the other side of a payment of which one side was refused (`BothSides`, #586). Then a finished quest's reward is brought down (`PageLimit.lowered`, #312), and the
 /// smaller answer is judged the same way. Ends: each round rejects one more op or lowers a sum. A rejection is never
 /// lifted, even if a later pass rejects the PayPromise that made the op a duplicate, or lowers a sum the rules said no to;
 /// the repair is then asked for the whole answer again. `judged`: the ops, each with what was found of it so far;
@@ -1736,7 +1732,7 @@ let rec private settled
     let idle = applied.Idle |> List.map snd
 
     let found =
-        [ fun () -> refuse (refusedExcuses world judged applied accepted)
+        [ fun () -> refuse (refusedExcuses judged applied accepted)
           fun () -> refuse (Rewards.unfinished accepted applied.Rejected applied.World)
           fun () -> onPage (fun denials -> refuse (JobAdvance.refused denials accepted applied.World))
           fun () -> onPage (fun denials -> refuse (JobClosed.refused denials accepted applied.World))
