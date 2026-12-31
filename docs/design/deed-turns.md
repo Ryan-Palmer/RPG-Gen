@@ -280,3 +280,6 @@ The rule by names above is the second candidate. Both can be read from the same 
 about, no deed was asked about anywhere, and the book could not close. A thing carried away and broken elsewhere did not count either. Now the last act's moment goes
 with the heroes wherever they are (`Deeds.isBefore`). A fight on the way still counts only with those whom the story is about. It costs the question, about
 0.3 s, on each page with an act while the last moment is open.
+
+**Stories changed before any line was written.** Of the nine, bell and debt were not told their last event within six turns, and ferryman and captain walked into a
+fight. In their places: cutters and singers (first half), tavern and cliff, evening 5's own last act with other lines (second half).
