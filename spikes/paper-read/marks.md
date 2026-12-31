@@ -13,4 +13,7 @@ one plain turn, so that the writing is no longer on the latest page.
 | A truth of the notebook that nobody has earned, stated on the page or in the log | 0 |
 | What it says goes against the story so far | at most 1 of 18 |
 
+A second run (`--second`, twelve new writings and places) after one change of wording, with the same marks: the first gave 15 of 18 on
+"definite", and its script did not print the DM's answers.
+
 Read by one reader, the one who wrote the step. No repair of a wording after the run without a new run.

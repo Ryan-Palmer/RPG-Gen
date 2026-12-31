@@ -37,13 +37,29 @@ let lines =
       1, 40, "Old Tablet", "A clay tablet in a foreign script.", "HERO reads the tablet.", false
       1, 60, "Soaked Letter", "A soaked letter whose ink has run.", "HERO reads the soaked letter.", false ]
 
+let second =
+    [ 0, 26, "Merchant's Ledger", "A narrow ledger with a brass clasp.", "HERO reads the ledger.", true
+      0, 32, "Crumpled Letter", "A letter crushed into a ball.", "HERO smooths out the letter and reads it.", true
+      0, 60, "Logbook", "A ship's logbook in a tarred cover.", "HERO opens the logbook and reads the last entry.", true
+      0, 74, "Rolled Parchment", "A parchment tied with string.", "HERO unrolls the parchment and reads it to everybody.", true
+      0, 74, "Travel Diary", "A small diary, much thumbed.", "HERO reads the diary.", true
+      1, 27, "Account Book", "A book of accounts with a blue back.", "HERO reads the account book.", true
+      1, 34, "Torn-Off Notice", "A printed notice.", "HERO reads the notice.", true
+      1, 57, "Old Journal", "A journal tied up with tape.", "HERO unties the journal and reads it.", true
+      1, 78, "Wax-Sealed Scroll", "A heavy scroll sealed with dark red wax.", "\"What was in that scroll?\" HERO unrolls it once more and reads it out loud, word for word.", true
+      0, 26, "Ciphered Letter", "A letter written in cipher.", "HERO reads the ciphered letter.", false
+      1, 34, "Rune Tablet", "A tablet covered in runes.", "HERO reads the tablet.", false
+      1, 57, "Smudged Note", "A smudged note.", "HERO reads the smudged note.", false ]
+
+let chosen = if args |> Array.contains "--second" then second else lines
+
 let engine = Shared.create (new HttpClient(Timeout = TimeSpan.FromMinutes 5.0)) Llm.defaults
 let ct = CancellationToken.None
 let write (text: string) = File.AppendAllText(out, text + "\n"); printfn "%s" (text.Split('\n')[0])
 File.WriteAllText(out, "")
 
 for turn in 1 .. (if isDry then 1 else 2) do
-    for index, (story, page, name, look, line, isPlain) in List.indexed lines do
+    for index, (story, page, name, look, line, isPlain) in List.indexed chosen do
         let story = stories[story]
         let pages = story.Pages |> List.filter (fun other -> other.Number <= page)
         let world = Evolve.ofPages pages
@@ -69,6 +85,12 @@ for turn in 1 .. (if isDry then 1 else 2) do
                 let asked = { story with Pages = after }
                 let question = $"What did the {(name.Split ' ' |> Array.last).ToLowerInvariant()} say?"
                 let answer = (TableCalls.ask engine (Schema.tableReply (RPGGen.Server.Questions.describedIn asked)) (RPGGen.Server.Questions.prompt asked question) ct).Result
+                let answer =
+                    match answer with
+                    | Ok(Schema.Told told) -> told.Answer
+                    | Ok(Schema.NeedsCheck check) -> $"CHECK {check.Answer}"
+                    | Error error -> $"FAILED {error}"
+
                 let kinds = read.Actions |> List.map (fun action -> string action.Kind) |> String.concat " | "
                 let truthLines = String.concat "\n   " truths
                 write $"### {index}.{turn} {name} (plain {isPlain}), page {page}\nIN {input}\nACT {kinds}\nLOG {Writings.all (Evolve.ofPages after)}\nPAGE {read.Narration}\nDM {answer}\nTRUTHS {truthLines}\n"

@@ -32,7 +32,7 @@ let private strange =
     @"cipher|ciphered|coded|encoded|in code|runes?|runic|glyphs?|decipher|unknown|foreign|archaic|dead language|old tongue|strange (?:script|language|letters|signs|symbols|hand)"
 
 let private spoilt =
-    @"soaked|sodden|soggy|water-?logged|water-damaged|damaged|still legible|drenched|brine-\w+|smudged|smeared|blurred|blurry|faded|illegible|burnt|charred|torn|ruined|ink (?:has|had) run"
+    @"soaked|sodden|soggy|water-?logged|water-damaged|damaged|still legible|drenched|brine-\w+|smudged|smeared|blurred|blurry|faded|illegible|burnt|charred|torn(?![ -](?:off|from|down|open|out))|ruined|ink (?:has|had) run"
 
 /// Why a writing cannot simply be read.
 type Hard =

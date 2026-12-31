@@ -9,7 +9,9 @@ let writer =
     [ "You write what a letter, a note, a book or another writing says in an illustrated D&D storybook. A hero has just read it, and the players are told what it says."
       ""
       "- One or two plain sentences, at most 50 words: who wrote it and for whom, as far as it shows, and what it tells, asks or orders."
-      "- Say something definite that the players can use: a name, a place, a sum, a time or an order. Never that it is vague, hidden or hard to read."
+      "- Say something definite that the players can use: a name, a place, a sum, a time or an order."
+      "- The hero can read every word of it, whatever it looks like: never say that it is in a cipher, unreadable, broken off or vague."
+      "- A book, a journal or a ledger holds many entries: tell the one that matters most to the party, with its name and its sum, place or time. Never only what kind of entries it has."
       "- Take it from the story below: its people, places, jobs and troubles, and where the writing was found. Never contradict the story. When the story already says what is in this writing, that is what it says."
       "- The writing knows only what the one who wrote it knew. Where the story has a question that nobody has answered, the writing does not answer it."
       "- When a clue is listed that such a writing could hold, the writing holds it, in its own words. Else leave the clues out."
@@ -33,12 +35,14 @@ let user (world: World) (pages: Page list) (input: string) (reading: Writings.Re
 
     let section title lines = if List.isEmpty lines then [] else "" :: title :: lines
 
+    let madeOut = if reading.Hard.IsSome then " The hero has made out all of it." else ""
+
     [ $"THE WORLD: {world.Bible.Genre}. {world.Bible.Tone}"
       yield! Slice.storySoFar (Slice.withShortAccount pages) |> List.map veil
       yield! section "THE PARTY'S JOBS:" (List.map veil jobs)
       yield! section "THE LATEST PAGE:" (pages |> List.tryLast |> Option.map (_.Narration >> veil) |> Option.toList)
       yield! section "CLUES ON OFFER HERE:" clues
-      yield! section "THE WRITING:" [ veil look ]
+      yield! section "THE WRITING:" [ veil look + madeOut ]
       yield! section "THE PLAYER WRITES:" [ input.Trim() ]
       ""
       "What does the writing say?" ]
