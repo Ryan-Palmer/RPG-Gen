@@ -37,25 +37,30 @@ let openOr keep name =
     [ "OPEN", $"{name} would tell it, or say that they do not know"
       "KEEP", keep name ]
 
+let lives =
+    "Who they are counts as well: somebody whose trade or whose side lives by silence keeps its matters to themself, and somebody who fled, stole or was sent may not say from what, what, or by whom."
+
+let shown name =
+    [ "NO", $"nothing here gives {name} a reason to hold it back, and the words only ask"
+      "YES", "one of these is so" ]
+
+/// The first round's a to d are in git (737b859a0); d is the one to beat.
 let wordings =
-    [ { Key = "a"
-        Rule = $"{helps}A hero asks somebody something. Say whether that person has a reason of their own to hold the answer back. {reasons} {noReason} {beyond}"
-        Ask = fun name -> $"Would {name} tell it, or hold it back?"
-        Options = openOr (fun name -> $"{name} would hold it back, for a reason of their own") }
-      { Key = "b"
-        Rule = $"{helps}A hero asks somebody something. Say whether that person has a reason of their own to hold the answer back. {noReason} {reasons} {beyond} Judge by what the lines below say of the person, not by what might be."
-        Ask = fun name -> $"Is this an open matter for {name}, or one that they keep to themself?"
-        Options = openOr (fun name -> $"{name} keeps it to themself, for a reason that the lines above show") }
-      { Key = "c"
+    [ { Key = "e"
+        Rule = $"{helps}A hero asks somebody something. {reasons} {lives} {noReason}"
+        Ask = fun name -> $"Do the lines above give {name} a reason of their own to hold this answer back, or do the words want more than an answer?"
+        Options = shown }
+      { Key = "f"
         Rule = $"{helps}A hero asks somebody something. {reasons} {noReason}"
-        Ask = fun name -> $"Do the lines above show a reason of {name}'s own to hold this answer back, or do the words want more than an answer?"
-        Options = fun name -> [ "NO", $"nothing shows that {name} would hold it back, and the words only ask"
-                                "YES", "one of these is so" ] }
-      { Key = "d"
+        Ask = fun name -> $"Do the lines above show, or does who {name} is suggest, a reason of their own to hold this answer back? Or do the words want more than an answer?"
+        Options = shown }
+      { Key = "g"
         Rule = $"{helps}A hero asks somebody something. {reasons} {noReason}"
-        Ask = fun name -> $"Would an honest answer to this cost {name} something?"
-        Options = fun name -> [ "NO", $"{name} loses nothing by it"
-                                "YES", $"it would give away what {name} hides, harm them or their own, or help their enemies" ] } ]
+        Ask = fun name -> $"By what the lines above say of {name}, would an honest answer to this cost them something?"
+        Options =
+          fun name ->
+              [ "NO", $"nothing here says that {name} loses by it, and the words only ask"
+                "YES", $"it would give away what {name} hides, harm them or their own, or help their enemies; or the words want more than an answer" ] } ]
 
 let ask (rowsFile: string) (out: string) =
     let rows = File.ReadLines rowsFile |> Seq.map (Json.deserialize<Row> >> Result.defaultWith failwith) |> Seq.toList
