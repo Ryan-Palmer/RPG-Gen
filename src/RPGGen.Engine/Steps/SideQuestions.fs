@@ -365,7 +365,7 @@ let askDeed (engine: Engine) (moment: DeedPrompts.Moment) (input: string) (actor
                 "deedcheck"
                 DeedPrompts.rule
                 Deeds.words
-                Deeds.isDeed
+                (Deeds.isDeed moment.Settles.IsSome)
                 (DeedPrompts.question moment input actor intent)
                 QuestionPrompts.yesNoOrders
                 ct

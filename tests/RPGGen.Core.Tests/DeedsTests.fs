@@ -191,7 +191,8 @@ let private rulesTests =
               Expect.isSome (Deeds.facing (go here (asLast inPart))) "and deeds count there"
           }
 
-          test "the last act's moment goes with the people it is about" {
+          test
+              "the last act's moment goes with the heroes, wherever its people are; a fight on the way has nothing to do with it" {
               let world = withOriel (arcWorld ())
               let arc = arcOf world
               let key = arc.Cast |> List.find (fun entry -> entry.Name = "Oriel") |> _.Key
@@ -208,9 +209,19 @@ let private rulesTests =
                                               if beat.Turn then { beat with Needs = [ key ] } else beat) } }
 
               let gone = Evolve.fold (told needing) [ PartyMoved(away, world.Party) ]
-              Expect.isNone ((Deeds.facing gone) |> Option.bind _.Told) "Oriel stayed there"
-              let met = Evolve.fold gone [ CharacterMoved(oriel, away) ]
-              Expect.isSome (Expect.wantSome (Deeds.facing met) "Oriel is here").Told "so is the moment"
+              Expect.isSome (Expect.wantSome (Deeds.facing gone) "Oriel stayed there").Told "the moment did not"
+              // One that needs only a place, where nothing may be left to act on.
+              let bare = Evolve.fold (told (asLast (arcWorld ()))) [ PartyMoved(away, world.Party) ]
+              Expect.isSome (Expect.wantSome (Deeds.facing bare) "needs nobody").Told "this one too"
+              let earlier = Evolve.fold (told (arcWorld ())) [ PartyMoved(away, world.Party) ]
+              Expect.isNone (Deeds.facing earlier) "an earlier act's stays where it was told"
+          }
+
+          test "a deed that ends a whole book must be surer than one that ends an earlier act" {
+              let odds yes = [ Some(Map [ "YES", yes; "NO", 1.0 - yes ]); Some(Map [ "YES", 0.99; "NO", 0.01 ]) ]
+              Expect.isTrue (Deeds.isDeed false (odds 0.9)) "earlier"
+              Expect.isFalse (Deeds.isDeed true (odds 0.9)) "the last"
+              Expect.isTrue (Deeds.isDeed true (odds 0.96)) "sure"
           }
 
           test "an act that a deed has ended is not opened again by its event" {
@@ -485,7 +496,7 @@ let private fightTests =
               Expect.isSome (Deeds.facing (Evolve.ofPages (before tam))) "it goes with them"
               Expect.isNone (verdict (fought tam)) "strangers on the road"
 
-              // Where it was told, whoever the page made is what stands before them.
+              // Where it was told too: whoever only serves the danger does not end a book by falling. The heroes can go on.
               let there =
                   List.truncate 2 (before tam)
                   @ [ { page
@@ -496,8 +507,85 @@ let private fightTests =
                               FightEnded FightEnd.Won ] with
                           Round = Some 1 } ]
 
-              Expect.equal (Expect.wantSome (verdict there) "read").End (Some Deeds.CameOff) "they have not moved"
+              Expect.isNone (verdict there) "somebody whom the event is not about"
+              Expect.isSome (Deeds.facing (Evolve.ofPages there)) "and it still stands before them"
               Expect.isSome (verdict (fought oriel)) "Oriel"
+          }
+
+          test
+              "while the owner of the last act's danger is at large, one who only serves them does not end the book, though the event names them" {
+              let arc = asLast (arcWorld () |> withOriel) |> arcOf
+              let helper = CastKey "k99"
+
+              let story =
+                  { arc with
+                      Cast =
+                          { arc.Cast.Head with
+                              Key = helper
+                              Name = "Tam"
+                              Bound = Some(Character tam, 1) }
+                          :: arc.Cast
+                      Beats =
+                          arc.Beats
+                          |> List.map (fun beat -> if beat.Key = turn then { beat with Needs = [ helper ] } else beat) }
+
+              let relic = ItemId "relic"
+              let thing = CastKey "k98"
+
+              let withThing =
+                  { story with
+                      Cast =
+                          { story.Cast.Head with
+                              Key = thing
+                              Name = "The Relic"
+                              Bound = Some(Item relic, 1) }
+                          :: story.Cast
+                      Beats =
+                          story.Beats
+                          |> List.map (fun beat ->
+                              if beat.Key = turn then { beat with Needs = [ helper; thing ] } else beat) }
+
+              let foughtIn story before =
+                  [ page
+                        0
+                        (setupEvents
+                         @ [ ArcDrafted story; CharacterCreated (arcWorld () |> withOriel).Characters[oriel] ])
+                    page 5 (BeatReached(turn, 5) :: before)
+                    { page
+                          6
+                          [ FightBegan
+                                { fight with
+                                    Order = [ { fight.Order.Head with Id = tam } ] }
+                            FightEnded FightEnd.Won ] with
+                        Round = Some 1 } ]
+
+              let fought = foughtIn story
+              let fallen = [ CharacterMoved(oriel, away); LifeChanged(oriel, Dead) ]
+
+              let some = (arcWorld ()).Items.Values |> Seq.head
+
+              let made =
+                  ItemCreated
+                      { some with
+                          Id = relic
+                          Name = "The Relic"
+                          Tags = Set.empty
+                          Holder = InLocation here }
+
+              Expect.isNone (verdict (fought [])) "Oriel is at large"
+
+              // The page after it does not end the book either.
+              let fallen' = fought [] @ [ page 7 [ LifeChanged(tam, Dead) ] ]
+              Expect.isEmpty (Deeds.without (Evolve.ofPages fallen') 8) "nor for want of anything left"
+              Expect.isSome (Deeds.facing (Evolve.ofPages fallen')) "it still stands before them"
+
+              Expect.isNone (verdict (foughtIn withThing (made :: fallen))) "the relic is as it was"
+
+              Expect.isSome
+                  (verdict (foughtIn withThing (made :: TagSet(Item relic, "destroyed") :: fallen)))
+                  "nothing else is left"
+
+              Expect.isSome (verdict (fought [ CharacterMoved(oriel, away); LifeChanged(oriel, Dead) ])) "Oriel is dead"
           }
 
           test "read once: the page after an ordinary page says nothing of it" {

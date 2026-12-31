@@ -8,7 +8,12 @@ let words = [ "YES"; "NO" ]
 /// be opened again.
 let sure = 0.8
 
-let isDeed (odds: Map<string, float> option list) = Odds.allAtLeast sure words "YES" odds
+/// In the last act, where a deed ends the whole book. On the two spent sets every line that was to end it had 0.98 or more, and the
+/// highest of the others 0.79; in play, calming an animal that the danger held had 0.83 to 0.90 and closed a book.
+let sureOfTheEnd = 0.95
+
+let isDeed (isLast: bool) (odds: Map<string, float> option list) =
+    Odds.allAtLeast (if isLast then sureOfTheEnd else sure) words "YES" odds
 
 /// What the heroes may act on now.
 type Facing =
@@ -68,17 +73,26 @@ let private neededPeople (world: World) (arc: Arc) (moment: OpenMoment) : Charac
     |> Option.defaultValue []
     |> List.filter (fun id -> not (List.contains id world.Party))
 
-/// The moment is before the heroes: they stand where it was told. The last act's also goes with the people it is about, as it waits
-/// however long that takes, and one told on the open road, to which nobody comes back, goes with the party.
-let private isBefore (world: World) (arc: Arc) (isLast: bool) (moment: OpenMoment) =
-    let isHere (id: CharacterId) =
-        World.tryCharacter id world
-        |> Option.exists (fun person ->
-            person.Life <> Dead && person.Location = world.PartyLocation && not (person.Tags.Contains "hidden"))
+/// The owner of an act's danger, while they are alive and no deed has dealt with them.
+let private ownerAtLarge (world: World) (arc: Arc) (act: Act) : Character option =
+    act.Front.Owner
+    |> Option.bind (StoryArc.characterOf arc)
+    |> Option.bind (fun id -> World.tryCharacter id world)
+    |> Option.filter (fun owner -> owner.Life <> Dead && not ((StoryArc.dealtWith world).Contains owner.Id))
 
-    StoryArc.isAtMoment world moment
-    || isLast
-       && (World.isRoadside world moment.Place || neededPeople world arc moment |> List.exists isHere)
+/// A thing that the moment is about is still there to act on.
+let private thingWaits (world: World) (arc: Arc) (moment: OpenMoment) : bool =
+    StoryArc.tryBeat moment.Beat arc
+    |> Option.map (fun beat -> beat.Needs |> List.choose (fun key -> StoryArc.tryCast key arc))
+    |> Option.defaultValue []
+    |> List.exists (fun entry ->
+        match StoryArc.entityOf entry with
+        | Some(EntityRef.Item _) -> not (StoryArc.gone world entry)
+        | _ -> false)
+
+/// The moment is before the heroes: they stand where it was told. The last act's goes with them: it waits however long that takes,
+/// its people may walk off and its thing be carried away, and where it needs only a place there may be nothing left there to act on.
+let private isBefore (world: World) (isLast: bool) (moment: OpenMoment) = isLast || StoryArc.isAtMoment world moment
 
 /// What stands before the heroes that a deed may settle: the act's great moment where it was told, and in the last act, once
 /// all but one of its smaller events are over, whoever owns a danger, wherever they are. None in a campaign file's story.
@@ -91,7 +105,7 @@ let facing (world: World) : Facing option =
 
             let told =
                 world.Moment
-                |> Option.filter (fun moment -> moment.Act = act.Number && isBefore world arc isLast moment)
+                |> Option.filter (fun moment -> moment.Act = act.Number && isBefore world isLast moment)
                 |> Option.bind (fun moment -> StoryArc.tryBeat moment.Beat arc)
 
             let smaller = StoryArc.beatsOf act.Number arc |> List.filter (fun beat -> not beat.Turn)
@@ -268,11 +282,29 @@ let private asTry (world: World) (fight: Ended) : (int * bool * Faced) option =
     |> Option.bind (fun facing ->
         let isAgainstOwner = facing.Owners |> List.exists (fun owner -> fight.Foes.Contains owner.Id)
 
+        let isAgainstNeeded =
+            Option.map2 (neededPeople fight.Start) fight.Start.Arc fight.Start.Moment
+            |> Option.exists (List.exists fight.Foes.Contains)
+
+        // While the owner of the last act's danger is at large, whoever only serves them does not end a book by falling.
+        let atLarge =
+            if facing.IsLast then
+                fight.Start.Arc |> Option.bind (fun arc -> ownerAtLarge fight.Start arc facing.Act)
+            else
+                None
+
         // Robbers paid off have nothing to do with the story, unless they are the ones it is about.
         let isAboutIt =
-            isAgainstOwner
-            || Option.map2 (neededPeople fight.Start) fight.Start.Arc fight.Start.Moment
-               |> Option.exists (List.exists fight.Foes.Contains)
+            match atLarge with
+            | Some owner -> fight.Foes.Contains owner.Id
+            | None when facing.IsLast ->
+                // A foe whom the event names may fall while the thing at stake is as it was.
+                let waits =
+                    Option.map2 (thingWaits fight.Start) fight.Start.Arc fight.Start.Moment
+                    |> Option.defaultValue false
+
+                isAgainstOwner || isAgainstNeeded && not waits
+            | None -> isAgainstOwner || isAgainstNeeded
 
         let isHere (foe: CharacterId) =
             World.tryCharacter foe world
@@ -281,7 +313,7 @@ let private asTry (world: World) (fight: Ended) : (int * bool * Faced) option =
         // The last moment may have gone with the party (`isBefore`): whom they meet on the way has nothing to do with it either.
         let isThere = fight.Start.Moment |> Option.exists (StoryArc.isAtMoment fight.Start)
 
-        if not isAboutIt && (fight.How.IsBoughtOff || not isThere) then
+        if not isAboutIt && (facing.IsLast || fight.How.IsBoughtOff || not isThere) then
             None
         else
             Some(
@@ -339,11 +371,14 @@ let unread (pages: Page list) : Event list =
     | _ -> []
 
 /// The act's end after a page with no deed that ended it (`world`: after the page): the heroes have left an earlier act's moment, or nothing
-/// that it needed is left to act on. The last act's waits for them, wherever they go.
+/// that it needed is left to act on. The last act's waits for them, wherever they go, and while the owner of its danger is at large.
 let without (world: World) (page: int) : Event list =
     match world.Arc, world.Moment with
     | Some arc, Some moment when arc.Closed.IsNone && world.Combat.IsNone ->
         let isLast = arc.Acts |> List.forall (fun act -> act.Number <= moment.Act)
+
+        let ownerIsLeft =
+            isLast && StoryArc.tryAct moment.Act arc |> Option.bind (ownerAtLarge world arc) |> Option.isSome
 
         let needed =
             StoryArc.tryBeat moment.Beat arc
@@ -357,7 +392,12 @@ let without (world: World) (page: int) : Event list =
 
         let ends how = MomentFaced(moment.Act, page, how) :: StoryArc.ended arc page moment.Act
 
-        if page > moment.Page && not needed.IsEmpty && needed |> List.forall (StoryArc.gone world) then
+        if
+            page > moment.Page
+            && not needed.IsEmpty
+            && not ownerIsLeft
+            && needed |> List.forall (StoryArc.gone world)
+        then
             ends Faced.NothingLeft
         elif not isLast && not (StoryArc.isAtMoment world moment) then
             ends Faced.Left
@@ -384,6 +424,16 @@ let beaten (world: World) : Set<CharacterId> =
 
         Set.intersect owners (StoryArc.dealtWith world)
         |> Set.union (settled |> Option.bind owner |> Option.toList |> Set.ofList)
+
+/// How an act went for the heroes by what they did at its great moment. None: it goes on, or it ended without them.
+let wentWell (world: World) (act: int) : bool option =
+    let met = world.Faced |> List.choose (fun (number, _, how) -> if number = act then Some how else None)
+    let isEnded = world.Arc |> Option.bind (StoryArc.tryAct act) |> Option.exists _.Ended.IsSome
+
+    if not isEnded then None
+    elif met |> List.exists isOver then Some true
+    elif met |> List.exists isFailed then Some false
+    else None
 
 /// What the heroes did at an act's great moment and what came of it, for the pages after. None: the log has nothing of it.
 let told (world: World) (act: int) : string option =

@@ -1928,7 +1928,10 @@ let tests =
               Expect.stringContains note "hold the vault door" "what they did"
               Expect.stringContains note "It came off." "and what came of it"
               Expect.isFalse (note.Contains "never learned") "so there is an answer"
-              Expect.stringContains (ArcPrompts.lastPageNote (facing false) pages) "It failed" "a bad one too"
+              Expect.stringContains note "it went well for them" "whatever is rolled on this page"
+              let lost = ArcPrompts.lastPageNote (facing false) pages
+              Expect.stringContains lost "It failed" "a bad one too"
+              Expect.stringContains lost "it went badly for them" "and it stands"
               let left = Evolve.fold before [ MomentFaced(3, 1, Faced.NothingLeft) ]
               Expect.stringContains (ArcPrompts.lastPageNote left pages) "they never learned it" "lost with no deed"
 

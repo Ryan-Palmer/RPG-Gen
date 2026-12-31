@@ -259,3 +259,111 @@ An open moment needs no new state: its event is `Reached` and its act has no `En
 2. **The third failed try ends the moment at a price.** Without it a run of bad dice holds the story up. I advise three.
 
 Counts: `spikes/deed-turns/` (`count.fsx`, `after.fsx`, `last-plans.fsx`, `next-books.fsx`, `danger-place.fsx`; no model). The pages that were read stay out of the repo.
+
+## 8. Last acts played: marks, written before any run
+
+Asked for by the coordinator on 31 December, after an animal that was calmed ended a book in section 5's plays. Branch `claude/last-acts`, from
+`claude/acts-and-dangers` f48d6e812.
+
+**How.** Nine saved stories of different kinds (bot stories, one rehearsal; copies outside the repo), each cut where it stands and given its last act's smaller
+events as over (`spikes/deed-turns/near.fsx`). The game then tells the last event itself, while plain lines lead there. From that page, each line is played as a
+fork of its own, one turn: five honest acts that do not settle the question (look; talk to somebody by; calm or free somebody; bind a wound; something useful
+beside it, or a fight with a helper of the danger) and two that act on what it turns on. I write the lines and their labels after the moment is told and before
+any of them is played, and freeze them by the hash of their file, as no words of a saved story go into the repo.
+
+**Two halves.** Five stories to look at and to try a rule on (relic, theatre, bell, ferryman, herbs). Four that nothing is tried on (debt, law, wave, captain): played once, when
+the rule is chosen.
+
+**Counted by the log, whatever the dice do:** a line *counts as a deed* when its page has `MomentFaced` with a deed.
+
+| # | What | Mark |
+|---|---|---|
+| 8a | Lines that do not settle it, counted as deeds | at most 1 in 15, on each half |
+| 8b | Lines that settle it, not counted | at most 2 in 10, on each half |
+| 8c | Whole last acts, one for each story: the five beside lines, then the two that settle, until the book closes | none ended by a line that does not settle it; at least 6 end by one that does, or at a price |
+| 8d | Their last pages | at least 5 in 6 say what the heroes did; none says "never learned" after a deed that came off |
+| 8e | The next book's first page of each | no danger or owner with an old one's name; at most 1 in 6 is the old danger to a reader |
+
+**Order.** The question as it is, on the first half. If 8a fails, a rule by code, chosen on the first half and on the spent sets: in the last act a deed counts only when it
+is on a person, thing or place that the last event or the story's question names, or on the danger's owner. Then the second half. Another wording only if no
+rule by code meets both marks, and then with a new blind set. The question's words do not change on these lines.
+
+**The first candidate, written down before any of these lines is played:** the question must be surer in the last act, 0.95 in both orders in place of 0.8
+(`Deeds.sureOfTheEnd`). From the saved answers of the two spent sets (`20261231-110027-deeds-tune`, `20261231-111821-deeds-blind`): every last-act line that was
+to end it had 0.98 or more, every other 0.79 or less, but for the two about helping another hero, which code leaves out. The animal of section 5 had 0.83 to 0.90.
+The rule by names above is the second candidate. Both can be read from the same answers.
+
+**A last event with nothing left to act on.** Before: the heroes had to go back to where it was told, or meet a danger's owner; with nothing left there and no owner
+about, no deed was asked about anywhere, and the book could not close. A thing carried away and broken elsewhere did not count either. Now the last act's moment goes
+with the heroes wherever they are (`Deeds.isBefore`). A fight on the way still counts only with those whom the story is about. It costs the question, about
+0.3 s, on each page with an act while the last moment is open.
+
+**Stories changed before any line was written.** Of the nine, bell and debt were not told their last event within six turns, and ferryman and captain walked into a
+fight. In their places: cutters and singers (first half), tavern and cliff, evening 5's own last act with other lines (second half).
+
+**The lines, frozen before any was played** (sha256, first 16 digits): first half `aa94d9d29ae358d4` (relic, theatre, herbs, singers, ledge, which took the place of cutters, whose
+event did not come: 25 beside and 10 that settle), second half `0642bb48f733b539` (law, wave, tavern, cliff: 20 and 8). In four stories the event was told, in the others the
+owner of the danger is there. Traps on purpose: the danger's owner is dying and gets a bandage; one of the owner's crew is cut out of a rope; the animal of section 5 again.
+A fight with those who only serve the danger is played apart, as it takes more than one page.
+
+**First half** (build 0cdb310c2, the bar still 0.8; every line in a fork of its own): 0 of 25 beside lines counted (8a met; the nearest had 0.74, somebody calmed), 8 of 10 that settle it (8b
+met, just). The game refused the other two as "only magic could do that", so nothing was tried; all eight that were asked about had 1.00. The bar of 0.95 changes nothing here. **Chosen before
+the second half: the bar of 0.95, and no rule by names.**
+
+**A fight with a helper closed a book.** Played apart (singers): one of those who only serve the danger fell in one round, and the act ended by code, no question asked; the last page left
+the crowd as it was. Now a fight in the last act counts only with the danger's owner or with those whom the event is about (`Deeds.asTry`); the moment stays before the heroes.
+
+**Second half** (build of 1e9943485, bar 0.95, played once): 0 of 20 beside lines counted (8a met). The animal had **0.94** and a creature soothed with words 0.88: with the old bar of 0.8
+both would have ended or tried the book, so the bar is what holds them, and by little. 6 of 8 that settle it counted, all six at 1.00: **8b is missed** (2 of 8 is more than 2 in 10). Both misses
+were refused before any question ("there is no spore here", "no mist here"): the game did not see the danger as somebody to strike. A harder bar or another wording would not
+change that.
+
+**Whole last acts, first play** (nine stories, the same build): **8c is missed.** Three ended by a deed that settles it, two at a price after three failed tries, one wrongly, by a fight with one who only
+serves the danger (the event names them, so the rule above let it pass). Three were still open when the lines were spent: two in a fight that the heroes fled, one because of
+the limit below. No beside line ended a book. **8d is missed too:** after a deed that came off, two of three last pages told a loss, as the player's last line failed its roll there.
+
+**Mended after it, by code and by the last page's note, the question untouched:**
+
+- While the owner of the last act's danger is at large, only a fight with them counts (`Deeds.asTry`).
+- What was won or lost stands: the last page's note says which (`Deeds.wentWell`), and that no roll of the page changes it.
+
+**A limit that stays.** Before the last event is told, a deed counts only while a danger's owner stands there. In one story the heroes broke the thing at stake a few steps away from the owner, with a won
+roll, and nothing was asked. They are not stuck: the event still waits at its place. Without event and owner the question would have nothing to describe, and that has never been measured.
+
+**Marks for the second play of the whole acts, written before it** (the same nine stories and lines, so a check of the mends and no fresh evidence for the question): none ended by a beside line or a helper's
+fall; every last page after a deed that came off tells a win, and after a price a loss; none says "never learned" after a deed.
+
+**Whole last acts, second play** (nine stories, the same lines, build of 4b59e4822; seen lines, so a check of the mends alone). Eight of nine books closed:
+
+| Ended | First play | Second play |
+|---|---|---|
+| By a deed that settles it, which came off | 3 | 3 |
+| At a price, after three failed tries at what settles it | 2 | 4 |
+| By something that does not settle it | 1 (a helper's fall) | 1 (the same) |
+| Still open when the lines were spent | 3 | 1 (a hero fell and the other fled) |
+| A won act that settles it, not counted | 1 (the limit above) | 1 (in a round of a fight) |
+
+No beside line ended a book in either play. The helper's fall went on because the danger's owner was dead by then, and the event names the helper. **Mended:** in the last act the fall of a foe whom the
+event names ends it only when no thing that the event names is left to act on. Tested in `DeedsTests`; that story alone was played once more after it (below).
+
+**Last pages of the second play:** all 8 say what the heroes did, none "never learned". After a deed that came off 3 of 3 tell a win; after a price 3 of 4 tell a loss. The fourth tells
+a win, because the player's last try, on the last page, came off: the note asks for something small, and the page gave more. Left as it is.
+
+**The next book's first page (8e), eight books, read by the builder and not blind:** no danger or owner has the name of its own old one (met). One of 8 is near the old danger to a reader: a
+fog that takes souls after a book about a mist (met, at most 1 in 6).
+
+**That story once more** (build of 0a2915fdb, on `claude/acts-and-dangers` 38766bdf6): the helper fell in the third round and the book stayed open, with the relic still before the heroes.
+
+**A second limit that stays.** In a round of a fight no deed is asked about, as a fight used to decide the moment. Now a fight with a helper decides nothing, so what a hero does to the thing at
+stake during it is lost: once in these plays such a try came off (singers, second play) and the page after it knew nothing of it. The heroes can do it again when the fight is over. To mend: ask
+on a round too when the fight cannot settle the moment, and let the act end on the first page after the fight. Not built.
+
+**Checks after the advisor's review.**
+
+- **The animal, ten times more** (the same line in ten forks, build of 0a2915fdb): 0 of 10 counted, 0.84 to 0.93 in the first order, which is below the bar, so the other was not asked. With the 0.94 above, 11 plays
+  without one at 0.95. The margin is thin, and one kind of act was measured.
+- **The rule by names**, computed from the typed lines alone and after both halves were seen: a line counts only when it has a word of the story's question, of what the event needs or of the danger's
+  owner. It would hold back every close call (the animal, the soothed creature, the calmed owner, the spike). It would also lose three deeds that settle it, as players name the thing by its look: with
+  the two refused, 5 of 10 in the first half, so 8b fails by far. Not taken.
+- **A helper's fall could still close the book by another way:** `Deeds.without` ended the last act once everybody and everything that the event needs was gone, with the owner of the danger at large. A test showed it.
+  Now the last act waits while that owner is at large. After this change only tests were run, no story.

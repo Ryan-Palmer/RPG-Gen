@@ -39,7 +39,11 @@ let run (set: string) (check: bool) (repeats: int) (label: string) =
                                   Label = item.Label
                                   Wanted = DeedSet.wanted item
                                   Repeat = repeat
-                                  Deed = if List.forall Option.isSome odds then Some(Deeds.isDeed odds) else None
+                                  Deed =
+                                    if List.forall Option.isSome odds then
+                                        Some(Deeds.isDeed (item.Act = "LAST") odds)
+                                    else
+                                        None
                                   Odds = odds |> List.map (Option.bind (Map.tryFind "YES") >> Option.defaultValue 0.0) }
 
                             let odds = outcome.Odds |> List.map (sprintf "%.2f") |> String.concat " "
