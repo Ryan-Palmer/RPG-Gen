@@ -748,7 +748,14 @@ let private closeStage
                 else
                     []
 
-            Combat.ambushWith header.Difficulty header.Seed number resolved (accepted @ struck)
+            Combat.ambushGathered
+                header.Difficulty
+                header.Seed
+                number
+                pages
+                resolution.Beat
+                resolved
+                (accepted @ struck)
 
     // Off a round page, every party member dying since the page began makes one death save (#26, #110), each
     // from its own stream; nobody else's dice move, and a page with nobody dying rolls nothing.
@@ -1007,6 +1014,35 @@ let private beginStage
 
         // A foe that a page made next door, and that a hero strikes at, is here (#541): from now on the page is played so.
         let drawnIn = Combat.drawnIn header.Seed number pages before struck
+        let here = Evolve.fold before drawnIn
+
+        // A blow that still finds nobody may be at a foe whom the page shows and the log has elsewhere, or nowhere.
+        let! whom =
+            match heard.Trace with
+            | Some trace when walked.IsNone ->
+                WhomStep.settle
+                    engine
+                    header.Seed
+                    (Encounter.tierFor header.Difficulty)
+                    pages
+                    here
+                    sent.Input
+                    trace.Answer
+                    struck
+                    ct
+            // A command names its target, and a party that has walked on has left the page's enemy behind.
+            | _ -> Tasks.Task.FromResult(WhomStep.unasked struck)
+
+        let here = Evolve.fold here whom.Events
+
+        // A band that is struck at is several (docs/design/gangs.md), also one that has only now been made.
+        let gathered =
+            if fallen.IsSome then
+                []
+            else
+                Combat.gathering header.Difficulty header.Seed number pages (not whom.Events.IsEmpty) here whom.Actions
+
+        let comers = whom.Events @ gathered
 
         return
             { Engine = engine
@@ -1015,23 +1051,26 @@ let private beginStage
               Sent = sent
               Emit = emit
               Rng = rng
-              Before = Evolve.fold before drawnIn
-              Ready = ready
-              Players = view.Seen.World
-              Shown = shown
-              Opened = returning @ walk @ drawnIn
+              Before = Evolve.fold here gathered
+              Ready = Evolve.fold ready comers
+              Players = Evolve.fold view.Seen.World comers
+              Shown = Evolve.fold shown comers
+              Opened = returning @ walk @ drawnIn @ comers
               Walked = walked
               EndsAt = endsAt
               Sought = sought
               Fallen = fallen
               Heard =
                 { heard with
-                    Actions = struck
+                    Actions =
+                        whom.Actions |> Bands.spread here sent.Input gathered |> List.map (Combat.atGathered gathered)
                     Extra =
                         snd asked
                         @ heard.Extra
                         @ markers "calmedstruck" calmed.Length
                         @ markers "nextdoor" drawnIn.Length
+                        @ whom.Calls
+                        @ markers "band" (Bands.joining gathered).Length
                         @ markers "walkedfirst" (if walked.IsSome then 1 else 0) } }
     }
 
@@ -1289,7 +1328,7 @@ let private diceStage (turn: Turn) (ruled: Ruled) (talked: Talked) ct =
 
         // For the reader, while the page is written: without the Interpreter's reasons, which the Resolver reads.
         let played = ruled.Play |> Option.map _.Orders |> Option.defaultValue talked.Actions
-        turn.Emit(Rolled(Slice.rolls mechanics.World (Refusals.told before played mechanics.Rolls)))
+        turn.Emit(Rolled(Slice.rolls mechanics.World (Refusals.told before turn.Input played mechanics.Rolls)))
 
         // What a hero's try at something other than a blow came to, in code's own lines (#400).
         let! play, mechanics, tryCalls = triesStage engine before ruled.Answers ruled.Play mechanics ct
@@ -1682,7 +1721,22 @@ let private withCodeWords (turn: Turn) (diced: Diced) (resolverStep: Resolved) (
             |> withJob
             // Not in the summary: it is stale once they are taken, and the Resolver reads what a body carries.
             |> fun beat ->
-                String.concat " " (beat :: words.Bodies @ lost @ Option.toList ransomNews @ Option.toList ended.GaveWay)
+                // Who stands there (docs/design/gangs.md) comes before the blows at them, and after a page that ends in the attack.
+                let ofRound = Bands.told after turn.Opened
+
+                let atEnd = if ofRound.IsEmpty then Bands.told after ended.Events else []
+
+                let roused = if diced.Play.IsSome then Bands.toldRoused turn.Before after ended.Events else []
+
+                String.concat
+                    " "
+                    (ofRound
+                     @ beat :: words.Bodies
+                     @ atEnd
+                     @ lost
+                     @ roused
+                     @ Option.toList ransomNews
+                     @ Option.toList ended.GaveWay)
             |> Deaths.toldAfter ended.Died
         Summary =
             String.concat

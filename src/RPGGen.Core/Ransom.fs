@@ -46,7 +46,7 @@ let asked (world: World) =
     let speaker =
         gang
         |> List.filter (fun foe -> Sheet.canAct foe && Srd.talks foe.StatBlock)
-        |> List.sortByDescending (fun foe -> Xp.foeXp world foe.Id)
+        |> List.sortByDescending (fun foe -> Xp.foeXp world foe.Id, World.leadsBand world foe.Id)
         |> List.tryHead
 
     let wasPaid = foes world |> List.exists (fun foe -> world.Bribed.ContainsKey foe.Id)

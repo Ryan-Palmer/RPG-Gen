@@ -35,6 +35,7 @@ let private hiddenStage (name: string) =
     name.StartsWith "companion"
     || name = "awaycheck"
     || name = "deedcheck"
+    || name = "deedends"
     || name = "opencheck"
     || name = "wherecheck"
     || name = "eventcheck"
@@ -348,6 +349,10 @@ let words (world: World) (event: Event) : string =
             | FoeAim.Feed -> "to eat"
 
         $"{character who} wants {wants}"
+    | BandGathered band ->
+        let names = World.bandMembers band |> List.map character |> String.concat ", "
+        let rest = if band.HungBack then "; the rest hang back" else ""
+        $"{band.Called} are several, the leader first: {names}{rest}"
     | RansomAsked(by, gold) -> $"{character by} asks the party for {gold} gold, and will leave once it is paid"
     | RansomMet _ -> "the party pays the robbers: neither side strikes at the other in this round"
     | RansomPaid(robber, gang, shares) ->

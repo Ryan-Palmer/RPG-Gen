@@ -1,0 +1,26 @@
+{
+  "opening": "greyhollow",
+  "setup": [
+    {
+      "CreateCharacter": {
+        "Name": "The Ash Raiders",
+        "Concept": "soot-stained men in ragged cloaks with notched blades",
+        "Visual": "soot-stained men in ragged cloaks with notched blades",
+        "Description": "",
+        "StatBlock": "bandit",
+        "Attitude": "Hostile",
+        "Place": "here",
+        "Carrying": []
+      }
+    }
+  ],
+  "untilFightEnds": true,
+  "script": [
+    "We charge the raiders.",
+    "We both strike at their leader.",
+    "We attack whoever is left of the raiders.",
+    "We each strike at the nearest foe.",
+    "Whoever of us can still stand strikes at whoever of them still stands.",
+    "We each strike at the nearest foe."
+  ]
+}

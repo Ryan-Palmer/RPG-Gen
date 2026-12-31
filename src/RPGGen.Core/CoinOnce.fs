@@ -140,3 +140,82 @@ let strayReward (world: World) (events: Event list) : Event list =
             | _ -> true)
     else
         events
+
+/// The only coin of a page goes to somebody who is not here, before the page or after it, and nothing says who pays it: the price of the beds,
+/// written for somebody whom the page only speaks of. It goes to nobody. Where anybody pays, a thing leaves its holder or a quest
+/// ends, it may be sent; where others get coin too, it may be a share.
+let toNobody (world: World) (events: Event list) : Event list =
+    let after = Evolve.fold world events
+
+    let isAway who =
+        [ world; after ]
+        |> List.forall (fun world ->
+            world.Characters.TryFind who
+            |> Option.exists (fun person ->
+                person.Location <> world.PartyLocation && not (List.contains who world.Party)))
+
+    let mayPay =
+        function
+        | GoldChanged _
+        | ShopSet _
+        | ItemTransferred _
+        | ItemDestroyed _
+        | QuantitySet _
+        | PromiseKept _
+        | QuestEnded _ -> true
+        | _ -> false
+
+    match List.filter mayPay events with
+    | [ GoldChanged(who, gold) as stray ] when gold > 0 && isAway who -> events |> List.filter ((<>) stray)
+    | _ -> events
+
+/// A hero hands somebody what they promised to pay for, is paid, and is charged the very same sum, which nobody gets: the giver's side,
+/// written for the hero. The answer without that charge; with anything else in the answer that coin can be for, it stands.
+let payCharged (world: World) (ops: Op list) : Op list =
+    let inParty who = List.contains who world.Party
+    let holder place = Denials.holderOf world Set.empty place
+
+    let paid =
+        ops
+        |> List.choose (function
+            | PayPromise(id, who, gold, _) when inParty who -> Some(id, who, gold)
+            | _ -> None)
+
+    let payers =
+        world.Promises
+        |> List.filter (fun promise -> paid |> List.exists (fun (id, _, _) -> id = promise.Id))
+        |> List.map _.From
+
+    let brings =
+        function
+        | TransferItem(item, Destination target) ->
+            // Or he has it already.
+            holder (Id.item item) |> Option.exists (fun who -> inParty who || List.contains who payers)
+            && holder target |> Option.exists (fun who -> List.contains who payers)
+        | _ -> false
+
+    let charges, others = ops |> List.partition _.IsChangeGold
+
+    let written =
+        charges
+        |> List.choose (function
+            | ChangeGold(who, gold) -> Some(who, -gold)
+            | _ -> None)
+
+    let isTelling (op: Op) =
+        op.IsPayPromise
+        || op.IsCompleteQuest
+        || op.IsUpdateQuest
+        || op.IsUpdateDescription
+        || op.IsSetFact
+        || op.IsSetTag
+
+    if
+        not written.IsEmpty
+        && List.sort written = List.sort (paid |> List.map (fun (_, who, gold) -> who, gold))
+        && List.exists brings others
+        && others |> List.forall (fun op -> brings op || isTelling op)
+    then
+        others
+    else
+        ops

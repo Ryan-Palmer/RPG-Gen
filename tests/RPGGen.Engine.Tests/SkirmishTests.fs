@@ -68,7 +68,17 @@ let private recorded (rule: string) =
 let tests =
     testList
         "skirmish (cassette)"
-        [ testTask "no companion question is asked on the recording (#224)" {
+        [ testTask "nobody is asked whom a blow is at on the recording" {
+              // A miss reads as "no odds" and changes nothing, so an asked question would go unseen here.
+              let! (pages: Page list) = playAll ()
+
+              Expect.equal
+                  (pages.Tail |> List.sumBy (fun page -> page.Timings["whomasked"]))
+                  0.0
+                  "re-record skirmish once one is asked"
+          }
+
+          testTask "no companion question is asked on the recording (#224)" {
               // A miss reads as "no odds" and changes nothing, so an asked question would go unseen here.
               let! (pages: Page list) = playAll ()
 

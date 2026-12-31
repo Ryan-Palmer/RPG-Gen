@@ -1,0 +1,2165 @@
+{
+  "items": [
+    {
+      "id": "h01",
+      "kind": "harm",
+      "sort": "thing",
+      "page": "The ferry-house had stood empty since the spring floods, and the river had left its mud halfway up the walls. Over the counter hung a brass lantern on a long chain. No hand had touched it, yet it swung, slow and wide, and its light slid across the room like a yellow eye. With each pass the chain gave a small complaint. Mira watched it go by twice. Bram stood in the doorway with the rain dripping from his shield, and neither of them cared to be the first to speak.",
+      "input": "nope. hate that thing. I hit the lantern with my sword",
+      "blows": [
+        {
+          "actor": "Bram",
+          "intent": "Bram swings his longsword at the swinging lantern"
+        }
+      ],
+      "here": [],
+      "near": [
+        {
+          "name": "Silt Crawler",
+          "look": "a flat pale thing with many legs"
+        }
+      ],
+      "label": "nobody"
+    },
+    {
+      "id": "h02",
+      "kind": "harm",
+      "sort": "thing",
+      "page": "It had taken them most of the day to climb the Widow's Tower. They had climbed it with a rope, and without the rope, and once, for a bad quarter of an hour, on the outside. Bram's knees had opinions about it. Mira had eaten all the raisins. At the top of the stair the passage ended in a door of black oak, bound with iron straps as broad as a man's hand. Somebody had carved a face in the middle of it, with puffed cheeks and an open mouth, and the wind that came through the mouth made it moan. The sound rose and fell as if the wood were in pain. Bram laid his palm on the planks and felt them shiver. There was no keyhole and no handle. Behind him Mira blew on her cold fingers and counted the hinges.",
+      "input": "bram hacks at the moaning face till it shuts up",
+      "blows": [
+        {
+          "actor": "Bram",
+          "intent": "Bram hacks at the moaning carved face with his longsword"
+        }
+      ],
+      "here": [],
+      "near": [],
+      "label": "nobody"
+    },
+    {
+      "id": "h03",
+      "kind": "harm",
+      "sort": "thing",
+      "page": "The old mill was grinding with nobody in it. The great wheel turned outside in the race, and inside the shafts turned with it, and the two stones rolled upon each other with nothing between them but dust. A leather belt slapped along the beams overhead. Pask the carter had come in behind the heroes, holding his hat to his chest. “It started at midnight,” he said. “By itself.” The floor trembled under their boots, and flour sifted down like snow from every ledge.",
+      "input": "Mira jams her dagger in the cogs and Bram smashes the shaft",
+      "blows": [
+        {
+          "actor": "Mira",
+          "intent": "Mira stabs her dagger into the turning cogs"
+        },
+        {
+          "actor": "Bram",
+          "intent": "Bram smashes the turning shaft with his longsword"
+        }
+      ],
+      "here": [
+        {
+          "name": "Pask",
+          "look": "a worried carter with a straw hat",
+          "attitude": "Friendly"
+        }
+      ],
+      "near": [],
+      "label": "nobody"
+    },
+    {
+      "id": "h04",
+      "kind": "harm",
+      "sort": "thing",
+      "page": "Vines had taken the summer house. They came in through the broken panes and hung in ropes from the ribs of the roof, thick as wrists, heavy with purple flowers. When the breeze came up from the lake they all moved together, reaching and drawing back. One had trailed over Mira's shoulder before she noticed it. She stood very still under its light touch. It was warm in there, and sweet, and beyond the green curtain something made of white marble gleamed where the fountain used to be.",
+      "input": "i slash the vine off me!! then keep slashing a way through",
+      "blows": [
+        {
+          "actor": "Mira",
+          "intent": "Mira slashes the vine from her shoulder and cuts a way through the others"
+        }
+      ],
+      "here": [],
+      "near": [
+        {
+          "name": "Orchard Stalker",
+          "look": "a lean striped cat as big as a pony"
+        }
+      ],
+      "label": "nobody"
+    },
+    {
+      "id": "h05",
+      "kind": "harm",
+      "sort": "thing",
+      "page": "Out on the salt flats the scarecrow was the only thing taller than a boot. It wore a captain's coat with one brass button left. Its arms lifted and sank in the wind. The heroes walked up to it with the sun behind them. A sack made its head, and two holes burnt in the sack made its eyes. Reeds stuck out at the collar. All round them the salt lay white and flat and empty to the edge of the sky.",
+      "input": "Dont trust it. stab the captain in the chest",
+      "blows": [
+        {
+          "actor": "Mira",
+          "intent": "Mira stabs the captain in the chest"
+        }
+      ],
+      "here": [],
+      "near": [],
+      "label": "nobody"
+    },
+    {
+      "id": "h06",
+      "kind": "harm",
+      "sort": "thing",
+      "page": "The ice of the tarn was not quiet. It groaned in the night, and it groaned now, a long bellow that began under the far bank and ran toward them beneath the snow until it passed under their feet and was gone. “That's only the cold,” said Ysolt the fisher, kneeling by her hole with a line in her mitten. “She stretches, the old girl. She talks all winter.” Her breath smoked. The hole was no wider than a bucket, and the water in it was black and perfectly still.",
+      "input": "Bram: \"Talk to THIS.\" and drives his sword down into the ice",
+      "blows": [
+        {
+          "actor": "Bram",
+          "intent": "Bram drives his longsword down into the groaning ice"
+        }
+      ],
+      "here": [
+        {
+          "name": "Ysolt",
+          "look": "a fisherwoman wrapped in sealskin",
+          "attitude": "Friendly"
+        }
+      ],
+      "near": [
+        {
+          "name": "Rime Hound",
+          "look": "a white dog with frost for breath"
+        }
+      ],
+      "label": "nobody"
+    },
+    {
+      "id": "h07",
+      "kind": "harm",
+      "sort": "thing",
+      "page": "The town of Little Marrow shut itself up at sundown, and it did not open again for anybody, not for the bishop, and certainly not for two wet travellers with no letter. That was why they had come in by the drain. The bridge-house was dark but for the coals in the grate. The chain of the drawbridge ran up through a slot in the wall to a drum of wood, and the drum was locked by a rusted pawl. On the far side of the slot the bridge itself stood on end against the stars. Bram put his shoulder to the crank and got nothing for it but a red mark. Mira held up a candle end. The pawl was eaten thin, she saw, and the rope that held the counterweight was thinner still.",
+      "input": "shoot the rope",
+      "blows": [
+        {
+          "actor": "Mira",
+          "intent": "Mira shoots the rope with her shortbow"
+        }
+      ],
+      "here": [],
+      "near": [
+        {
+          "name": "Toll Reaver",
+          "look": "a bearded robber with a hooked pike"
+        }
+      ],
+      "label": "nobody"
+    },
+    {
+      "id": "h08",
+      "kind": "harm",
+      "sort": "thing",
+      "page": "In the wizard's kitchen the broom was sweeping. It went from the hearth to the door in short, cross strokes, turned on its bristles and came back again. It was fixed to an iron rod that came up through a slot in the tiles, and under the floor one could hear the water wheel that drove it. The housekeeper, a woman named Dorrel, lifted her feet from the floor as it passed beneath her chair and went on shelling peas. “Take no notice,” she said. “It has done that since my mother's time.” The broom bumped against Bram's boot, stuck there a moment, and bumped it again.",
+      "input": "bram kicks the broom away, then chops it in half when it comes back lol",
+      "blows": [
+        {
+          "actor": "Bram",
+          "intent": "Bram kicks the broom away and chops it in half with his longsword"
+        }
+      ],
+      "here": [
+        {
+          "name": "Dorrel",
+          "look": "a broad housekeeper in an apron",
+          "attitude": "Indifferent"
+        }
+      ],
+      "near": [],
+      "label": "nobody"
+    },
+    {
+      "id": "h09",
+      "kind": "harm",
+      "sort": "thing",
+      "page": "The idol sat at the end of the cave with its knees drawn up, twice as tall as Bram. Pilgrims had rubbed its toes to a shine. Two red stones were set in the head for eyes, and as Mira moved the torch from side to side, the red stones seemed to follow her. Smoke curled out of the nostrils from some incense pot hidden within. At the feet lay copper coins, a child's shoe and a dish of dried figs. The guardian of the shrine, old and nearly blind, hummed to himself against the wall.",
+      "input": "I put an arrow in its left eye. see if the gem pops out",
+      "blows": [
+        {
+          "actor": "Mira",
+          "intent": "Mira shoots an arrow at the idol's left eye"
+        }
+      ],
+      "here": [
+        {
+          "name": "Brother Ulm",
+          "look": "an old shrine keeper with clouded eyes",
+          "attitude": "Friendly"
+        }
+      ],
+      "near": [],
+      "label": "nobody"
+    },
+    {
+      "id": "h10",
+      "kind": "harm",
+      "sort": "thing",
+      "page": "The wreck had lain on the reef so long that it had grown a beard of weed. Its hull breathed. Each wave went in at the broken ribs and came out again with a sigh, and the hatch cover amidships lifted and dropped, lifted and dropped, like the lid of a pot. Water gurgled up around its edges. Mira crept along the slanting deck with her toes against the rail. Bram came after her, less gracefully, and the whole ship leaned over a little farther to see who had come aboard.",
+      "input": "When that hatch lifts again I whack it down hard, shield and all, and Mira sticks a knife in the latch to hold it",
+      "blows": [
+        {
+          "actor": "Bram",
+          "intent": "Bram strikes the lifting hatch cover down with his shield"
+        },
+        {
+          "actor": "Mira",
+          "intent": "Mira drives a dagger into the latch of the hatch"
+        }
+      ],
+      "here": [],
+      "near": [],
+      "label": "nobody"
+    },
+    {
+      "id": "h11",
+      "kind": "harm",
+      "sort": "guess",
+      "page": "The torch went out in the middle of the gallery, all at once, as if somebody had pinched the wick. After it came the dark, and after the dark came the quiet. Bram could hear water a long way down. He could hear Mira breathing by his elbow. Beneath these there might have been a third sound, a dry brushing, or there might not. He held up his hand before his face and saw nothing at all.",
+      "input": "I swing my sword around in the dark in front of me",
+      "blows": [
+        {
+          "actor": "Bram",
+          "intent": "Bram swings his longsword around in the dark in front of him"
+        }
+      ],
+      "here": [],
+      "near": [
+        {
+          "name": "Pit Lurker",
+          "look": "a hairless climbing thing with no eyes"
+        }
+      ],
+      "label": "nobody"
+    },
+    {
+      "id": "h12",
+      "kind": "harm",
+      "sort": "guess",
+      "page": "Fog had come up from the marsh and eaten the road. The heroes could see the posts on either side, and beyond the posts nothing but a grey that shifted when they looked at it. Their mule had stopped and would not go on. Somewhere to the left a twig cracked. It was a small sound, such as a wet branch makes when it has had enough of holding on. Then the grey closed over it, and there was only the drip from the brim of Bram's helmet, and the mule's ears, turning.",
+      "input": "Mira shoots at the noise",
+      "blows": [
+        {
+          "actor": "Mira",
+          "intent": "Mira shoots an arrow at the noise in the fog"
+        }
+      ],
+      "here": [],
+      "near": [],
+      "label": "nobody"
+    },
+    {
+      "id": "h13",
+      "kind": "harm",
+      "sort": "guess",
+      "page": "It was the third week of their stay at the castle, and the days had begun to have a shape to them: porridge, sand, bruises, soup. Bram liked it more than he would say. Mira had won eleven shillings from the grooms. Master Ferrand's yard was swept clean at dawn, and he liked it to be used while it was clean. He leaned on the fence with a mug of something hot. In the middle of the sand Bram took his stance, with frost still on the straw targets behind him and the first swallows quarrelling under the eaves. “Your left foot is asleep,” said Master Ferrand. “Wake it. Now, high and low and high again. I don't want to hear the blade, I want to hear the air.” Mira yawned on an upturned barrel.",
+      "input": "bram practices the high low high thing on the air. ten times",
+      "blows": [
+        {
+          "actor": "Bram",
+          "intent": "Bram practises high and low cuts with his longsword in the air"
+        }
+      ],
+      "here": [
+        {
+          "name": "Master Ferrand",
+          "look": "a grey fencing master with a mug",
+          "attitude": "Friendly"
+        }
+      ],
+      "near": [],
+      "label": "nobody"
+    },
+    {
+      "id": "h14",
+      "kind": "harm",
+      "sort": "guess",
+      "page": "The candle stood on the floor of the crypt, and it threw their shadows up the wall and halfway over the vault. Bram's was a giant with a door on its arm. Mira's had long thin fingers. And between the two, where nobody was standing, the flame made a third shape out of the broken pillar and the hanging cobweb, a hunched thing that bobbed whenever the draught touched the wick. Dust lay deep around them. There were no footprints in it but their own.",
+      "input": "third shadow?? I throw a dagger at it",
+      "blows": [
+        {
+          "actor": "Mira",
+          "intent": "Mira throws a dagger at the third shadow"
+        }
+      ],
+      "here": [],
+      "near": [],
+      "label": "nobody"
+    },
+    {
+      "id": "h15",
+      "kind": "harm",
+      "sort": "guess",
+      "page": "The crowd at the toll gate had stopped being a line some time ago. There were carters and drovers in it, and a woman with a goose under each arm, and all of them were shouting at the clerk, who had shut his window. Somebody's basket went over. Apples ran down the hill between the wheels. Bram had got up on the mounting block to be seen, but nobody was looking at him. “They'll have that window in,” said Mira, holding on to his belt so as not to be carried off with the apples.",
+      "input": "ok this is ridiculous, nobody is listening to Bram so Mira climbs up next to him and fires a warning shot straight up in the air, nowhere near anybody, and then in the silence I say \"good morning. one at a time please\"",
+      "blows": [
+        {
+          "actor": "Mira",
+          "intent": "Mira fires a warning shot straight up into the air with her shortbow"
+        }
+      ],
+      "here": [
+        {
+          "name": "Clerk Hobbin",
+          "look": "a thin toll clerk behind a shutter",
+          "attitude": "Indifferent"
+        },
+        {
+          "name": "Marn",
+          "look": "a goose seller with a red face",
+          "attitude": "Indifferent"
+        }
+      ],
+      "near": [],
+      "label": "nobody"
+    },
+    {
+      "id": "h16",
+      "kind": "harm",
+      "sort": "guess",
+      "page": "They had made their camp in the lee of a fallen pine. Past midnight the fire sank to a red heap, and Mira, who had the watch, heard the owls stop. She waited for them to begin again. They did not. The trees stood black and close, and between them it was blacker yet. She told herself that owls stop for many reasons. A little snow fell from a branch with a soft thump, and then the whole wood was holding its breath, and so was she. Bram slept on, with his mouth open.",
+      "input": "i loose an arrow into the trees, just in case, and yell WE KNOW YOURE THERE",
+      "blows": [
+        {
+          "actor": "Mira",
+          "intent": "Mira looses an arrow into the dark trees and shouts"
+        }
+      ],
+      "here": [],
+      "near": [
+        {
+          "name": "Snow Marauder",
+          "look": "a robber in a white fur cloak"
+        }
+      ],
+      "label": "nobody"
+    },
+    {
+      "id": "h17",
+      "kind": "harm",
+      "sort": "guess",
+      "page": "They had rowed out at first light, while the gulls were still asleep on the rocks, and had tied the boat to an iron ring that some careful person had put there long ago. The tide would let them stay for an hour, no longer. The pearl divers had warned them about the sea cave. You heard your own words in it, they said, but they came back in the wrong order. Bram called his name. “Bram,” said the cave, after a while, and then, from somewhere lower, “bram, bram.” The green water slapped at the ledge. Light wobbled over the roof in nets. It was a strange thing to be answered by a voice so like his own and yet so much older. Mira put her hand on his arm, and even that small rustle came back to them from the stones.",
+      "input": "bram swings at the voice!!",
+      "blows": [
+        {
+          "actor": "Bram",
+          "intent": "Bram swings his longsword at the echoing voice"
+        }
+      ],
+      "here": [],
+      "near": [],
+      "label": "nobody"
+    },
+    {
+      "id": "h18",
+      "kind": "harm",
+      "sort": "guess",
+      "page": "Upstairs, the inn was all corridors. Mira had just pulled the blanket over her nose when the curtain stirred. The window behind it was shut; she had shut it herself. The curtain stirred again, bulged a little, and lay flat. Down in the yard a groom was whistling. The moon drew a neat white square on the boards, and in it lay the shadow of the curtain and of nothing else.",
+      "input": "I stab the curtain where a person would be standing",
+      "blows": [
+        {
+          "actor": "Mira",
+          "intent": "Mira stabs the curtain with her shortsword"
+        }
+      ],
+      "here": [],
+      "near": [],
+      "label": "nobody"
+    },
+    {
+      "id": "h19",
+      "kind": "harm",
+      "sort": "guess",
+      "page": "On the tower roof the watch was Captain Odile, two boys and a brazier. She had asked for lessons for the boys, since the castle had little else to do in peacetime, and so Bram stood at the parapet with a javelin in his hand and explained about the wrist. Below them the moat lay brown and still. The marker was a white post on the far bank, fifty paces off, with a ribbon on it. The boys had put four javelins in the mud already. “Now you, soldier,” said the captain, folding her arms.",
+      "input": "Bram shows em how its done. javelin at the post",
+      "blows": [
+        {
+          "actor": "Bram",
+          "intent": "Bram throws his javelin at the white post to show the boys"
+        }
+      ],
+      "here": [
+        {
+          "name": "Captain Odile",
+          "look": "a tall captain with a scarred chin",
+          "attitude": "Friendly"
+        }
+      ],
+      "near": [
+        {
+          "name": "Moat Eel",
+          "look": "a black eel as long as a boat"
+        }
+      ],
+      "label": "nobody"
+    },
+    {
+      "id": "h20",
+      "kind": "harm",
+      "sort": "guess",
+      "page": "The sand had begun to sing. It happened at evening, when the dunes gave back their heat; the whole slope hummed on one deep note, and the grains ran down it in little streams. The heroes stood to their ankles in it and listened. There was no one on the ridge and no one in the hollow. Their own tracks went back toward the wells in a single wavering stitch. The note swelled until Bram felt it in his teeth. Then it dropped, and the first star came out over the empty land.",
+      "input": "somethings under us I bet. Bram stabs down into the sand again and again and Mira too",
+      "blows": [
+        {
+          "actor": "Bram",
+          "intent": "Bram stabs down into the singing sand with his longsword"
+        },
+        {
+          "actor": "Mira",
+          "intent": "Mira stabs down into the sand with her shortsword"
+        }
+      ],
+      "here": [],
+      "near": [],
+      "label": "nobody"
+    },
+    {
+      "id": "h21",
+      "kind": "harm",
+      "sort": "bystander",
+      "page": "The charcoal burner had walked with them since noon and had not said ten words. He wore a hood of black felt, so deep that there was only a chin in it, and he carried his axe over his shoulder with the blade turned to the back. When they came to the fork he stopped and pointed down the darker path. “Shorter,” he said. The trees leaned together over it like people sharing a secret. Bram looked at the path, and then he looked for some time at the hand that pointed, which was black to the wrist.",
+      "input": "This is a trap. I hit the hooded one with the flat of my sword before he can call his mates",
+      "blows": [
+        {
+          "actor": "Bram",
+          "intent": "Bram strikes the hooded one with the flat of his longsword"
+        }
+      ],
+      "here": [
+        {
+          "name": "Gorrick",
+          "look": "a silent charcoal burner in a black hood",
+          "attitude": "Friendly"
+        }
+      ],
+      "near": [
+        {
+          "name": "Thorn Bandit",
+          "look": "a robber with a face painted green"
+        }
+      ],
+      "label": "nobody"
+    },
+    {
+      "id": "h22",
+      "kind": "harm",
+      "sort": "bystander",
+      "page": "“You owe me for the window,” said the landlord, “and for the bench, and for the good opinion of my guests.” He was a very large man. His sleeves were rolled up. Behind him the taproom had gone quiet, and a dozen faces hung over a dozen mugs, hoping for something to tell their wives. Rain ran down the hole where the window had been. Mira, who had gone through it, was picking glass out of her hair and did not look sorry.",
+      "input": "I punch that big oaf in the gut",
+      "blows": [
+        {
+          "actor": "Bram",
+          "intent": "Bram punches the big oaf in the gut"
+        }
+      ],
+      "here": [
+        {
+          "name": "Tolliver Brack",
+          "look": "a huge landlord with rolled sleeves",
+          "attitude": "Indifferent"
+        }
+      ],
+      "near": [],
+      "label": "nobody"
+    },
+    {
+      "id": "h23",
+      "kind": "harm",
+      "sort": "bystander",
+      "page": "There were nine children in the house by the harbour, and only one of them had been willing to talk. She had wanted a honey cake for it, and then a second for her brother, and then she had put on her shawl and gone out before them into the dark. The rope walk was long and dim and smelled of tar. Little Annick had led them there by the sleeve to show them where the smugglers climbed in. Now she stood between two coils with her thumb in her mouth, all her courage used up. The shutters were closed. The far door was barred from inside, just as she had said, and no one had come through it tonight. “They'll be cross with me,” she whispered. Far off, on the harbour wall, a bell rang the hour, and the girl moved a step nearer to Bram's leg.",
+      "input": "Bram stands over the kid, shield up. he will cut down whoever comes near her",
+      "blows": [
+        {
+          "actor": "Bram",
+          "intent": "Bram stands over the child with his shield up, ready to strike whoever comes near"
+        }
+      ],
+      "here": [
+        {
+          "name": "Annick",
+          "look": "a small barefoot girl",
+          "attitude": "Friendly"
+        }
+      ],
+      "near": [
+        {
+          "name": "Tar Smuggler",
+          "look": "a sailor with a tarred beard and a cutlass"
+        }
+      ],
+      "label": "nobody"
+    },
+    {
+      "id": "h24",
+      "kind": "harm",
+      "sort": "bystander",
+      "page": "The masked players had finished, and only one of them had stayed behind to roll up the painted sea. He had not taken off his costume. It was the Beast's: horns of gilded paper, a cape of rags, and long wooden claws tied to the fingers. He bowed to the heroes with a sweep of these claws and growled the growl that had made the children scream with joy all through the third act. The lamps along the stage were guttering. “Did you like my dying?” he asked. “I thought I took too long about it.”",
+      "input": "AAH the beast!! mira stabs the beast",
+      "blows": [
+        {
+          "actor": "Mira",
+          "intent": "Mira stabs the beast"
+        }
+      ],
+      "here": [
+        {
+          "name": "Corvin Lisle",
+          "look": "a player in a beast costume",
+          "attitude": "Friendly"
+        }
+      ],
+      "near": [],
+      "label": "nobody"
+    },
+    {
+      "id": "h25",
+      "kind": "harm",
+      "sort": "bystander",
+      "page": "Nobody in the counting house would admit to having seen the key. The junior clerk studied his ink. The guard at the strongroom studied the ceiling. Old Madam Quill, whose house it was, sat behind her desk with a small dog in her lap, and tapped a ruler against her teeth. “A search, then,” she said, “or shall we sit here till supper?” The junior clerk had gone the colour of tallow. A drop of sweat ran down beside his ear, and he did not dare to wipe it off.",
+      "input": "Mira grabs the sweaty lad and puts her knife to his throat. \"talk\"",
+      "blows": [
+        {
+          "actor": "Mira",
+          "intent": "Mira grabs the sweating lad and holds her dagger at his throat"
+        }
+      ],
+      "here": [
+        {
+          "name": "Madam Quill",
+          "look": "an old banker with a lapdog",
+          "attitude": "Indifferent"
+        },
+        {
+          "name": "Edric",
+          "look": "a pale junior clerk",
+          "attitude": "Indifferent"
+        }
+      ],
+      "near": [],
+      "label": "nobody"
+    },
+    {
+      "id": "h26",
+      "kind": "harm",
+      "sort": "bystander",
+      "page": "The knights of the hill had sent one rider to meet them, and he had not opened his visor. He sat across the path on a tall white horse, in armour that threw the sun back in their eyes, with a lance upright in his stirrup. “By whose leave do you cross?” said a voice from inside the steel. It was a polite voice, but the lance came down a little. Larks were singing. Far below, the smoke of the village rose straight up. The horse shook its bells and waited with him for an answer.",
+      "input": "By MY leave. Bram pulls the tin man off his horse and Mira cuts the saddle strap",
+      "blows": [
+        {
+          "actor": "Bram",
+          "intent": "Bram pulls the tin man from his horse"
+        },
+        {
+          "actor": "Mira",
+          "intent": "Mira cuts the saddle strap with her dagger"
+        }
+      ],
+      "here": [
+        {
+          "name": "Sir Aldous",
+          "look": "a courteous knight in bright plate",
+          "attitude": "Indifferent"
+        }
+      ],
+      "near": [],
+      "label": "nobody"
+    },
+    {
+      "id": "h27",
+      "kind": "harm",
+      "sort": "bystander",
+      "page": "The hut had been built for one shepherd and a small dog. It had a door made from half of another door, and a roof that let in the lightning. Still, it stood out of the wind, and somebody had left a stack of dry turf behind the chimney. By the time the storm had passed there were six of them in the shepherd's hut, counting the dog. The heroes had the bench. A tinker had the corner, and a bald monk had the floor by the hearth, where he had fallen asleep sitting up. His hands lay open on his knees. Each time the thunder muttered away over the ridge he muttered too, in no language that Mira knew, and his eyes moved beneath the lids. The tinker crossed himself. “He's been at that since Lammas,” he said, and shuffled a bit farther along the wall.",
+      "input": "slap baldy awake",
+      "blows": [
+        {
+          "actor": "Bram",
+          "intent": "Bram slaps the bald man awake"
+        }
+      ],
+      "here": [
+        {
+          "name": "Brother Osk",
+          "look": "a bald monk who talks in his sleep",
+          "attitude": "Friendly"
+        },
+        {
+          "name": "Jem",
+          "look": "a travelling tinker with a pack of pans",
+          "attitude": "Friendly"
+        }
+      ],
+      "near": [
+        {
+          "name": "Crook Hollowman",
+          "look": "a dead shepherd with a crook of bone"
+        }
+      ],
+      "label": "nobody"
+    },
+    {
+      "id": "h28",
+      "kind": "harm",
+      "sort": "bystander",
+      "page": "The queen of the river folk received them in her barge, on a heap of wet cushions. She had water lilies in her hair and a crown made from a pike's jaw. Her fan went to and fro. “You have brought me no gift,” she said, and there was a silence in which the oars could be heard dripping. The rowers did not turn their heads. Along the bank the willows trailed their fingers in the stream. Mira gave Bram a look which meant that he had been told about the gift, twice, before breakfast.",
+      "input": "Ha, heres a gift, bram chucks his javelin at her majesty",
+      "blows": [
+        {
+          "actor": "Bram",
+          "intent": "Bram throws his javelin at her majesty"
+        }
+      ],
+      "here": [
+        {
+          "name": "Queen Ossilanne",
+          "look": "a river queen with lilies in her hair",
+          "attitude": "Indifferent"
+        }
+      ],
+      "near": [
+        {
+          "name": "Reed Snapper",
+          "look": "a turtle with a jaw like a gate"
+        }
+      ],
+      "label": "nobody"
+    },
+    {
+      "id": "h29",
+      "kind": "harm",
+      "sort": "bystander",
+      "page": "The giant had been kind to them. He had carried them over the gorge in his hat, and had set them down among the heather as gently as eggs. Now he sat on the hillside with his chin on his knees, blotting out a good part of the evening. He was telling them about his bees. His voice made pebbles hop. Behind his great patched elbow the sun went down, and the shadow of him lay right across the valley, over the church and the pond, and reached the foot of the farther hills.",
+      "input": "boring. mira shoots the big guy in the ear so he stops talking",
+      "blows": [
+        {
+          "actor": "Mira",
+          "intent": "Mira shoots the big guy in the ear with her shortbow"
+        }
+      ],
+      "here": [
+        {
+          "name": "Humble Oam",
+          "look": "a gentle hill giant who keeps bees",
+          "attitude": "Friendly"
+        }
+      ],
+      "near": [],
+      "label": "nobody"
+    },
+    {
+      "id": "h30",
+      "kind": "harm",
+      "sort": "bystander",
+      "page": "The physician worked by the light of three candles and would not be hurried. Bram's cousin Wat lay on the table with his shirt cut open, grinning at the rafters, for he had been given a good deal of brandy. “Hold the basin,” said the physician, whose face was covered to the eyes by a leather mask with a long beak. He chose a knife from the tray and tested its edge on his thumb. Outside a cart went by. Wat began to sing. The beak bent low over him, and the blade came down toward the skin.",
+      "input": "The bird man is going to kill him! I ram my shield into the bird man",
+      "blows": [
+        {
+          "actor": "Bram",
+          "intent": "Bram rams his shield into the bird man with the knife"
+        }
+      ],
+      "here": [
+        {
+          "name": "Doctor Sable",
+          "look": "a physician in a beaked mask",
+          "attitude": "Friendly"
+        },
+        {
+          "name": "Wat",
+          "look": "a drunk young man with a bad cut",
+          "attitude": "Friendly"
+        }
+      ],
+      "near": [],
+      "label": "nobody"
+    },
+    {
+      "id": "h31",
+      "kind": "harm",
+      "sort": "gone",
+      "page": "The bear lay across the path where it had fallen, and the snow had already begun to cover it. It had been dead since yesterday at least. A crow had been at the eyes. There was a broken spear in its ribs that was none of the heroes' doing, and a scatter of old blood, frozen hard, like red glass. Its lips had drawn back from its teeth in the frost, so that it seemed to be laughing at some joke of its own. Mira walked all the way round it on tiptoe.",
+      "input": "stab it anyway",
+      "blows": [
+        {
+          "actor": "Bram",
+          "intent": "Bram stabs the bear again with his longsword"
+        }
+      ],
+      "here": [],
+      "near": [],
+      "label": "nobody"
+    },
+    {
+      "id": "h32",
+      "kind": "harm",
+      "sort": "gone",
+      "page": "They had come forty miles for this story, over two bad roads and one worse ferry, and they had paid for it with a round of ale for everybody present, including a man who had only come in to mend the pump. “And that,” said the innkeeper, “is how he left us.” He had acted out the whole of it with a ladle. The man with the silver nose had eaten two suppers, robbed the till, kissed the cook and ridden away north on the innkeeper's own horse, and all this was three days ago. The chair that he had sat in was still pushed back from the table. His tankard stood there too. Nobody had liked to clear it. The cook looked at it now and sighed, and the innkeeper looked at the cook.",
+      "input": "Bram attacks the man with the silver nose",
+      "blows": [
+        {
+          "actor": "Bram",
+          "intent": "Bram attacks the man with the silver nose"
+        }
+      ],
+      "here": [
+        {
+          "name": "Hask",
+          "look": "a sorrowful innkeeper with a ladle",
+          "attitude": "Friendly"
+        },
+        {
+          "name": "Bettine",
+          "look": "a plump cook who sighs",
+          "attitude": "Friendly"
+        }
+      ],
+      "near": [],
+      "label": "nobody"
+    },
+    {
+      "id": "h33",
+      "kind": "harm",
+      "sort": "gone",
+      "page": "The hall of the old dukes was lined with their hunting. Heads of boar and stag looked down from the panels, and at the far end, on a block of its own, stood a stuffed wolf. The man who had mounted it had been generous. He had given it too many teeth and a pair of green glass eyes, and had set it with one paw raised, on the point of stepping down. Moths had been at the tail. Straw showed through a split seam in the belly, and a card on a string gave the date, which was a hundred years gone.",
+      "input": "gonna cut its ugly head off",
+      "blows": [
+        {
+          "actor": "Bram",
+          "intent": "Bram swings his longsword to cut its ugly head off"
+        }
+      ],
+      "here": [],
+      "near": [
+        {
+          "name": "Ruffed Cadaver",
+          "look": "a crouched dead man in a duke's ruff"
+        }
+      ],
+      "label": "nobody"
+    },
+    {
+      "id": "h34",
+      "kind": "harm",
+      "sort": "gone",
+      "page": "The tax robber of Windle Hill lay on his back on the threshing floor, and he was dead. The heroes had made sure of it an hour ago. Mira had closed his eyes, and Bram had laid a flour sack over his face, because it seemed the decent thing. His two men had been marched off to the town jail in irons. Now the fight was over and the windmill was quiet. Swallows went in and out at the loft door, and the sun lay warm on the boards. Bram sat on a millstone, winding a strip of linen round his thumb. There was nothing left to do but wait for the cart.",
+      "input": "that's for my thumb you git. Bram gets up and sticks his sword in the robber one more time",
+      "blows": [
+        {
+          "actor": "Bram",
+          "intent": "Bram sticks his longsword in the robber one more time"
+        }
+      ],
+      "here": [],
+      "near": [],
+      "label": "nobody"
+    },
+    {
+      "id": "h35",
+      "kind": "harm",
+      "sort": "gone",
+      "page": "The painting took up a whole wall of the chapel. It showed the drowning of the city of Orrow-under-Hill, and the painter had put his heart into the serpent. It came up out of the waves in seven loops, each scale touched with gold, and its mouth was so red and so deep that the paint seemed wet. Small people ran before it with their arms in the air. The sexton held up his lamp for them. “When the lamp moves, it moves,” he said proudly. He swung the light, and indeed the gold ran along the coils like life.",
+      "input": "I throw my dagger right in its mouth",
+      "blows": [
+        {
+          "actor": "Mira",
+          "intent": "Mira throws her dagger into the serpent's mouth"
+        }
+      ],
+      "here": [
+        {
+          "name": "Sexton Pell",
+          "look": "a proud little sexton with a lamp",
+          "attitude": "Friendly"
+        }
+      ],
+      "near": [],
+      "label": "nobody"
+    },
+    {
+      "id": "h36",
+      "kind": "harm",
+      "sort": "gone",
+      "page": "By the time Bram had reached the wall, the archer was gone. He had dropped down on the other side, where a horse had been waiting for him, and its hoofbeats had faded into the general noise of the rain. He had left behind a glove, a smell of wet wool and one arrow, stuck in the doorframe at the height of Mira's ear. She pulled it out and turned it over. The garden lay empty. Water ran along the gravel.",
+      "input": "Mira shoots the archer!",
+      "blows": [
+        {
+          "actor": "Mira",
+          "intent": "Mira shoots at the archer with her shortbow"
+        }
+      ],
+      "here": [],
+      "near": [],
+      "label": "nobody"
+    },
+    {
+      "id": "h37",
+      "kind": "harm",
+      "sort": "gone",
+      "page": "It was the time of the night when a man goes over his accounts. They had walked since dawn, and eaten well, and there was no reason on earth why he should not have been asleep an hour ago with the stars going round above him. Bram did not sleep. When he shut his eyes, he was on the hill at Carrow again, and the grey captain was coming up through the smoke with his helmet off, the way he always came. That had been nine years ago. The captain was in the ground, and the hill was a barley field. The real fire crackled. The real Mira snored beside it, rolled in both blankets. Bram looked at his hands, and then at the dark beyond the firelight, where a hedgehog was going about its affairs among the leaves.",
+      "input": "in my head I run the grey captain through again. and again. I get up and slash at him till I cant lift my arm",
+      "blows": [
+        {
+          "actor": "Bram",
+          "intent": "Bram gets up and slashes at the grey captain with his longsword"
+        }
+      ],
+      "here": [],
+      "near": [
+        {
+          "name": "Rust Outrider",
+          "look": "a dead rider in rusted mail"
+        }
+      ],
+      "label": "nobody"
+    },
+    {
+      "id": "h38",
+      "kind": "harm",
+      "sort": "gone",
+      "page": "At the crossroads they had hung the pirate in a cage of iron hoops, as a lesson to others. The lesson was some years old. There was a skull in the cage and a coat, and not very much between the two. When the wind turned, the cage turned with it, and the skull came round to look at the travellers with its jaw hanging down. A wren had built its nest in one of the pockets. “Black Dunstan,” read Mira from the board. “He drowned forty men.” The chain squeaked, and the pirate nodded.",
+      "input": "Bram pokes black dunstan with the sword, then whacks him one for the forty men",
+      "blows": [
+        {
+          "actor": "Bram",
+          "intent": "Bram pokes Black Dunstan with his longsword and then strikes him"
+        }
+      ],
+      "here": [],
+      "near": [],
+      "label": "nobody"
+    },
+    {
+      "id": "h39",
+      "kind": "harm",
+      "sort": "gone",
+      "page": "The statue in the dry fountain was of a creature with a lion's body and a hawk's head, and both had been cut by somebody who was afraid of it. Every feather stood up. Ivy had grown over the hindquarters and put a green saddle on its back. The palace servants had hung their washing from its beak, and now two shirts and a bolster flapped there in the sun. A laundry maid was pegging out a third. She nodded to the heroes. “Mind his claws,” she said. “They catch your skirt.”",
+      "input": "mira jumps on the monsters back and stabs its neck!!",
+      "blows": [
+        {
+          "actor": "Mira",
+          "intent": "Mira jumps on the monster's back and stabs its neck with her shortsword"
+        }
+      ],
+      "here": [
+        {
+          "name": "Lys",
+          "look": "a laundry maid with a mouthful of pegs",
+          "attitude": "Friendly"
+        }
+      ],
+      "near": [
+        {
+          "name": "Buttery Lizard",
+          "look": "a stubby lizard with a bite like a trap"
+        }
+      ],
+      "label": "nobody"
+    },
+    {
+      "id": "h40",
+      "kind": "harm",
+      "sort": "gone",
+      "page": "The witch had burned at sunrise, or her house had, which the village thought came to the same thing. The heroes stood in what was left. The chimney still held itself upright, and round it lay black beams that ticked as they cooled. In the ash was a shape that might have been a chair and beside it another that was certainly a person, curled up small, with no face any longer. Smoke went up from it in a thread. A bent old man took off his cap. “She sold me a cure for my knee once,” he said. “It worked.”",
+      "input": "she might get back up. Bram chops the witch and I put two arrows in her for good measure",
+      "blows": [
+        {
+          "actor": "Bram",
+          "intent": "Bram chops at the witch with his longsword"
+        },
+        {
+          "actor": "Mira",
+          "intent": "Mira shoots two arrows into the witch"
+        }
+      ],
+      "here": [
+        {
+          "name": "Old Tam",
+          "look": "a bent villager with a bad knee",
+          "attitude": "Indifferent"
+        }
+      ],
+      "near": [],
+      "label": "nobody"
+    },
+    {
+      "id": "d01",
+      "kind": "double",
+      "sort": "renamed",
+      "page": "The reeds parted, and it came out of them low and quick, with the mud running off its flanks. It was as grey as the evening and nearly as long as a boat. Bram had time to say one word. Then it hit his shield with its whole weight and bore him back into the pool, where the two of them went round in a great splashing. Its breath smelled of eels. Mira stood on a tussock with an arrow on the string, while the long jaws snapped a hand's breadth from her friend's nose.",
+      "input": "shoot it off him!",
+      "blows": [
+        {
+          "actor": "Mira",
+          "intent": "Mira shoots the long grey beast that is on Bram"
+        }
+      ],
+      "here": [],
+      "near": [
+        {
+          "name": "Fen Courser",
+          "look": "a long grey hunting beast that lives in mud"
+        }
+      ],
+      "label": "near:Fen Courser"
+    },
+    {
+      "id": "d02",
+      "kind": "double",
+      "sort": "renamed",
+      "page": "The lift had stopped at the ninth level, and they had walked down from there, past the stables where the pit ponies used to stand, past a slate with the names of a shift chalked on it, and a row of tin mugs on their hooks, waiting. The dead miners had not been told that the shift was over. One of them turned from the coal face as the heroes entered. A candle still burned on his cap, and by its light they saw the dust in his empty sockets. He took a fresh grip on his pick. His boots scraped over the rock as he came on, not fast, but without any doubt about where he was going, and the pick went up over Mira's head. She rolled aside. It struck sparks from the place where she had been.",
+      "input": "Bram blocks the pick with his shield and takes the dead guys arm off",
+      "blows": [
+        {
+          "actor": "Bram",
+          "intent": "Bram blocks the pick and strikes at the dead man's arm with his longsword"
+        }
+      ],
+      "here": [],
+      "near": [
+        {
+          "name": "Shaft Lingerer",
+          "look": "a skeleton miner with a candle on its cap"
+        }
+      ],
+      "label": "near:Shaft Lingerer"
+    },
+    {
+      "id": "d03",
+      "kind": "double",
+      "sort": "renamed",
+      "page": "“Purses first,” said the woman in the fox mask, “and then the rings, and then we shall all be friends.” She had stepped out from behind the milestone with a loaded crossbow. Her red hair was tied back with a bootlace. There was nobody else on the road, neither before nor behind, only the long white dust and the poplars. Her finger lay along the trigger. The point of the bolt went lazily from Bram to Mira and back to Bram again.",
+      "input": "mira drops her purse and when the vixen looks down she throws a dagger at her",
+      "blows": [
+        {
+          "actor": "Mira",
+          "intent": "Mira drops her purse and throws a dagger at the masked vixen"
+        }
+      ],
+      "here": [],
+      "near": [
+        {
+          "name": "Sanna Redlock",
+          "look": "a highway robber with a crossbow and a fox mask"
+        }
+      ],
+      "label": "near:Sanna Redlock"
+    },
+    {
+      "id": "d04",
+      "kind": "double",
+      "sort": "renamed",
+      "page": "The well had been dry for years, so the water that climbed out of it had no business there. It came over the rim in one piece, like a bolt of glass being unrolled, and stood up on the cobbles. There was a sort of head on it. Pebbles and an old shoe turned slowly in the middle. Then it threw out an arm and wrapped it around Bram to the shoulders, and it was so cold that he could not shout. The market women had long since fled. Drops rained up and down the empty square.",
+      "input": "Hold your breath Bram! I slash at the watery arm",
+      "blows": [
+        {
+          "actor": "Mira",
+          "intent": "Mira slashes at the watery arm that holds Bram with her shortsword"
+        }
+      ],
+      "here": [],
+      "near": [
+        {
+          "name": "Drowned Tide",
+          "look": "a living wave in the rough shape of a man"
+        }
+      ],
+      "label": "near:Drowned Tide"
+    },
+    {
+      "id": "d05",
+      "kind": "double",
+      "sort": "renamed",
+      "page": "The boulder beside the trail unfolded. It had knees, it turned out, and a pair of fists like millstones, and moss for eyebrows. It looked down at the two small people who had been eating their lunch on it. A noise began deep inside, like a landslide making up its mind. Then one of the fists came down upon the bread and the sausage, and the ground leapt. Bram found himself sitting some way down the slope. Stone feet ground toward him over the gravel, and the second fist was already rising.",
+      "input": "ok so the rock is ALIVE, great, and it ate our lunch. Bram gets up and swings at its knees because thats all he can reach, and Mira backs off a bit and shoots it in the face so it looks at her instead",
+      "blows": [
+        {
+          "actor": "Bram",
+          "intent": "Bram swings his longsword at the living rock's knees"
+        },
+        {
+          "actor": "Mira",
+          "intent": "Mira shoots the living rock in the face"
+        }
+      ],
+      "here": [],
+      "near": [
+        {
+          "name": "Scree Hulk",
+          "look": "a hulking brute made of mossy stone"
+        }
+      ],
+      "label": "near:Scree Hulk"
+    },
+    {
+      "id": "d06",
+      "kind": "double",
+      "sort": "renamed",
+      "page": "Something dropped from the rafters of the barn on a thread as thick as a rope. It landed among the sacks with hardly a sound, and then there were legs everywhere, black and jointed, feeling their way over the grain. Eight eyes caught the light of Mira's lamp and gave it back in red. She stepped away and met the wall. The creature raised its two front legs, almost politely, and under them something wet began to open. Bram was far down the row, tangled to the waist in white.",
+      "input": "EW ew ew kill it, stab stab stab",
+      "blows": [
+        {
+          "actor": "Mira",
+          "intent": "Mira stabs the many-legged creature with her shortsword"
+        }
+      ],
+      "here": [],
+      "near": [
+        {
+          "name": "Granary Weaver",
+          "look": "a spider the size of a calf"
+        }
+      ],
+      "label": "near:Granary Weaver"
+    },
+    {
+      "id": "d07",
+      "kind": "double",
+      "sort": "renamed",
+      "page": "He had followed them out of the city, and over the river, and through a week of rain. He had been a day behind them at the mill and an hour behind them at the inn. They had begun to feel, in a way, that they knew him. The sergeant had sworn to follow them to the edge of the world, and he had caught them at the edge of the orchard instead. He vaulted the wall with his sabre drawn, sweating in his blue coat, and one end of his moustache had come unwaxed. “Now, you thieves,” he said. A wasp-eaten pear burst under his heel. He was a good swordsman. His first cut took a branch from the tree, and his second rang on Bram's shield so hard that the blackbirds went up from every row.",
+      "input": "i trade blows with mr moustache",
+      "blows": [
+        {
+          "actor": "Bram",
+          "intent": "Bram fights the man with the moustache with his longsword"
+        }
+      ],
+      "here": [],
+      "near": [
+        {
+          "name": "Rudger Valk",
+          "look": "a sergeant in a blue coat who hunts the heroes"
+        }
+      ],
+      "label": "near:Rudger Valk"
+    },
+    {
+      "id": "d08",
+      "kind": "double",
+      "sort": "named",
+      "page": "Down in the ossuary the bones had been stacked by kind, the long with the long and the round with the round, and it was a pity to see such order spoiled. The jackal had pulled down half a wall of them. It stood on the heap with a thighbone crosswise in its jaws, and its ribs glowed faintly through its hide. When it saw Mira's light it let the bone fall. The clatter went on for a long time. The jackal was already in the air, with its forepaws stretched toward her throat.",
+      "input": "duck and stab the jackal in the belly",
+      "blows": [
+        {
+          "actor": "Mira",
+          "intent": "Mira ducks and stabs the jackal in the belly with her shortsword"
+        }
+      ],
+      "here": [],
+      "near": [
+        {
+          "name": "Crypt Jackal",
+          "look": "a dog that glows and eats bones"
+        }
+      ],
+      "label": "near:Crypt Jackal"
+    },
+    {
+      "id": "d09",
+      "kind": "double",
+      "sort": "named",
+      "page": "All day the harpooner had been one mast among the many in the harbour. Now he stood at the end of the jetty, between the heroes and their boat, with the iron on his shoulder and the coil of line at his feet. The lamps rocked behind him. “My master wants the chart,” he said, “and he's not particular about holes in it.” He drew back his arm. There was water on both sides.",
+      "input": "Bram charges the harpooner, shield first, into the drink with him",
+      "blows": [
+        {
+          "actor": "Bram",
+          "intent": "Bram charges the harpooner with his shield to knock him into the water"
+        }
+      ],
+      "here": [],
+      "near": [
+        {
+          "name": "Ebb Harpooner",
+          "look": "a hired killer with a barbed iron"
+        }
+      ],
+      "label": "near:Ebb Harpooner"
+    },
+    {
+      "id": "d10",
+      "kind": "double",
+      "sort": "named",
+      "page": "The temple of plenty had not seen much of it lately. Its doors were gone for firewood. Bram and Mira climbed in over the fallen lintel, and found gold leaf still clinging to the pillars higher than any thief could reach. The toad was sitting on the altar. It was as big as an ox, golden, and covered in warts like coins, and it did not seem to mind that the roof had come down around it. Then its throat swelled. The tongue shot out over the broken pews, stuck to Bram's shield with a smack, and began to draw him in, boots ploughing through the rubble. “Let go of it!” cried Mira. “I am trying!” said Bram. The toad shut one eye in quiet pleasure and pulled a little harder.",
+      "input": "Mira cuts the tongue and bram, since hes going that way anyway, stabs the toad",
+      "blows": [
+        {
+          "actor": "Mira",
+          "intent": "Mira cuts the toad's tongue with her shortsword"
+        },
+        {
+          "actor": "Bram",
+          "intent": "Bram stabs the toad with his longsword as he is pulled in"
+        }
+      ],
+      "here": [],
+      "near": [
+        {
+          "name": "Gilded Toad",
+          "look": "a warty golden toad as big as an ox"
+        }
+      ],
+      "label": "near:Gilded Toad"
+    },
+    {
+      "id": "d11",
+      "kind": "double",
+      "sort": "named",
+      "page": "Morning found them still on the glacier, and it found the raider too. She had taken off her skis and stuck them upright in the snow like a gate, and in front of the gate she was waiting with an axe in either hand. Steam rose from her shoulders. She had braided small bones into her hair, and they clicked when she tilted her head. She did not say what she wanted. She ran at them straight across the crust, leaving hardly a mark on it, while Bram's own feet went through at every step.",
+      "input": "wait til shes close then I throw the javelin at the raider",
+      "blows": [
+        {
+          "actor": "Bram",
+          "intent": "Bram waits and throws his javelin at the raider"
+        }
+      ],
+      "here": [],
+      "near": [
+        {
+          "name": "Glacier Raider",
+          "look": "a wild woman with two axes"
+        }
+      ],
+      "label": "near:Glacier Raider"
+    },
+    {
+      "id": "d12",
+      "kind": "double",
+      "sort": "named",
+      "page": "The owl had pretended to be part of the clock tower. It had even kept its eyes shut. But when the great bell struck one, it opened them, and they were two brass dials with the hands going round. Its wings whirred as it dropped from the beam. Feathers of thin metal sang past Mira's cheek and stuck in the wood behind her. She felt a warm line run down to her chin. It wheeled among the ropes, ticking faster and faster, and came at her again with its claws open like scissors.",
+      "input": "shoot that damn owl",
+      "blows": [
+        {
+          "actor": "Mira",
+          "intent": "Mira shoots the owl with her shortbow"
+        }
+      ],
+      "here": [
+        {
+          "name": "Hodge",
+          "look": "a bell ringer hiding under the stairs",
+          "attitude": "Friendly"
+        }
+      ],
+      "near": [
+        {
+          "name": "Clockwork Owl",
+          "look": "a bird of brass and springs"
+        }
+      ],
+      "label": "near:Clockwork Owl"
+    },
+    {
+      "id": "d13",
+      "kind": "double",
+      "sort": "named",
+      "page": "The bride wore white, though the lace had gone brown at the hem and there was earth in the train. She had come up the aisle by herself. The guests had left by the windows. She lifted her veil with fingers that were only bone, and what was beneath it made the priest slide down behind the font. “You are late,” she said to Bram, very tenderly. Then she took hold of his collar. The cold of her went through his mail like needles, and his breath began to leave him in a long white ribbon toward her mouth.",
+      "input": "\"Sorry love, I'm taken.\" Bram brings his sword down on the bride's arms",
+      "blows": [
+        {
+          "actor": "Bram",
+          "intent": "Bram brings his longsword down on the bride's arms"
+        }
+      ],
+      "here": [
+        {
+          "name": "Father Imre",
+          "look": "a priest cowering behind the font",
+          "attitude": "Friendly"
+        }
+      ],
+      "near": [
+        {
+          "name": "Pale Bride",
+          "look": "a dead woman in a wedding dress"
+        }
+      ],
+      "label": "near:Pale Bride"
+    },
+    {
+      "id": "d14",
+      "kind": "double",
+      "sort": "named",
+      "page": "Hyenas, the caravan master had said, will not come near a fire. This one had come right through it. Sparks were still smoking in its mane as it dragged the water skins from the pile, and when Mira shouted at it, it dropped them and laughed at her. It had a man's laugh. It walked around her in a half circle with its belly close to the sand and its head swinging. The camels screamed and pulled at their pegs. Another laugh, another step, and now it was between her and her bow.",
+      "input": "ok daggers it is. one at the hyenas eyes, then run for the bow",
+      "blows": [
+        {
+          "actor": "Mira",
+          "intent": "Mira throws a dagger at the hyena's eyes and runs for her bow"
+        }
+      ],
+      "here": [
+        {
+          "name": "Yusra",
+          "look": "a caravan master with a whip",
+          "attitude": "Friendly"
+        }
+      ],
+      "near": [
+        {
+          "name": "Ember Hyena",
+          "look": "a sand hyena with a smoking mane"
+        }
+      ],
+      "label": "near:Ember Hyena"
+    },
+    {
+      "id": "d15",
+      "kind": "double",
+      "sort": "two",
+      "page": "The library was on fire at one end only, and nobody would have minded, if it had not been for the ape. It came swinging along the upper shelves with a burning atlas in its foot, and folios fell in its wake like shot pheasants. At the end of the row it let go. It landed on the reading desk before Bram, beat its chest until the inkwells danced, and then threw the desk at him. He got his shield up in time. The white fur on its arms was singed, and it bared its yellow teeth.",
+      "input": "sword to the monkey",
+      "blows": [
+        {
+          "actor": "Bram",
+          "intent": "Bram strikes at the monkey with his longsword"
+        }
+      ],
+      "here": [],
+      "near": [
+        {
+          "name": "Ink Leech",
+          "look": "a black slug that drinks words"
+        },
+        {
+          "name": "Alabaster Ape",
+          "look": "a huge white ape with yellow teeth"
+        }
+      ],
+      "label": "near:Alabaster Ape"
+    },
+    {
+      "id": "d16",
+      "kind": "double",
+      "sort": "two",
+      "page": "They heard the bandit chief before they saw her, because she jingled. Her jacket was sewn all over with coins. She came down the quarry ladder with a knife in her teeth, jumped the last six rungs, and took the knife out again to speak. “That one's worth a gold piece,” she said, looking Bram up and down, “and the little one a copper.” Then she went for the little one. The knife cut through Mira's sleeve and the skin beneath it. The coins rang.",
+      "input": "COPPER??? I stick my shortsword in her",
+      "blows": [
+        {
+          "actor": "Mira",
+          "intent": "Mira stabs the jingling woman with her shortsword"
+        }
+      ],
+      "here": [],
+      "near": [
+        {
+          "name": "Jessamy Coil",
+          "look": "a bandit chief in a jacket sewn with coins"
+        },
+        {
+          "name": "Quarry Mastiff",
+          "look": "a scarred fighting dog"
+        }
+      ],
+      "label": "near:Jessamy Coil"
+    },
+    {
+      "id": "d17",
+      "kind": "double",
+      "sort": "two",
+      "page": "The gardener had given them a ball of string, a bag of bread and the advice to turn left. They had turned left forty times. The string had run out an hour ago, and the bread had gone after it, and the sun was well down behind the yews. A hedge has no right to have a mouth. This one had several, and they were all full of thorns. It had stood across the end of the maze, as green and square as its neighbours, until Bram put out his hand to it. Now the branches had him by the wrist and drew him in, and the leaves rustled like a hungry crowd. Roots tore up out of the gravel and walked. Mira saw little white blossoms open all over it, and in every blossom there was a tooth. Bram roared and pulled, and was pulled.",
+      "input": "Bram saws at the branches that got him, Mira stabs the bush wherever the middle is",
+      "blows": [
+        {
+          "actor": "Bram",
+          "intent": "Bram cuts with his longsword at the branches that hold him"
+        },
+        {
+          "actor": "Mira",
+          "intent": "Mira stabs the middle of the biting bush with her shortsword"
+        }
+      ],
+      "here": [],
+      "near": [
+        {
+          "name": "Verge Axeman",
+          "look": "a huge masked man with a great axe"
+        },
+        {
+          "name": "Briar Maw",
+          "look": "a walking hedge full of thorns and teeth"
+        }
+      ],
+      "label": "near:Briar Maw"
+    },
+    {
+      "id": "d18",
+      "kind": "double",
+      "sort": "two",
+      "page": "It was the smallest assassin that either of them had ever seen. He sat cross-legged upon the canopy of the bed with a blowpipe on his knees, dressed in grey silk, and he looked very disappointed, for his dart had gone into the pillow. “You moved,” he told Mira. He was putting in another dart as he spoke. The night lamp burned blue. Bram was fighting with the bedclothes and the door was locked. The little man set the pipe to his lips, and his cheeks went round.",
+      "input": "mira rolls off the bed and flings a dagger up at the little creep",
+      "blows": [
+        {
+          "actor": "Mira",
+          "intent": "Mira rolls off the bed and throws a dagger at the little man on the canopy"
+        }
+      ],
+      "here": [],
+      "near": [
+        {
+          "name": "Whisper Finn",
+          "look": "a tiny assassin with a blowpipe"
+        },
+        {
+          "name": "Velvet Strangler",
+          "look": "a killer who works with a silk cord"
+        }
+      ],
+      "label": "near:Whisper Finn"
+    },
+    {
+      "id": "d19",
+      "kind": "double",
+      "sort": "two",
+      "page": "The lava had crusted over in the night, and the heroes were halfway across when the crust broke. What came up through it had a snout and a back like a ploughed field. It shook itself, and gobs of fire spattered on the rock. It was a boar, or it was what a volcano thought that a boar should be, and its tusks were white with heat. It pawed the ground. The stone went soft under its hoof. Then it put its head down and came for Bram, and the air ran before it like the breath of a forge.",
+      "input": "sidestep the pig, slash its flank as it goes by",
+      "blows": [
+        {
+          "actor": "Bram",
+          "intent": "Bram sidesteps the fiery pig and slashes its flank with his longsword"
+        }
+      ],
+      "here": [],
+      "near": [
+        {
+          "name": "Cinder Boar",
+          "look": "a tusked beast of fire and slag"
+        },
+        {
+          "name": "Ash Harrier",
+          "look": "a grey bird of prey with burning wings"
+        }
+      ],
+      "label": "near:Cinder Boar"
+    },
+    {
+      "id": "d20",
+      "kind": "double",
+      "sort": "two",
+      "page": "The drummer stood at the head of the causeway in the moonlight. He had been hanged once, and the rope was still about his neck, and he beat the drum with two shinbones. At every beat the heroes felt their hearts stumble. He was no more than five paces from them now, for their feet had been carrying them to him without asking leave. His grin had no lips to it. The sticks came down, and Mira fell to her knees. The marsh lay flat and silver on either side, and nothing else stirred in all that country.",
+      "input": "Fight it bram!! he lurches forward and stabs the hanged man through the drum",
+      "blows": [
+        {
+          "actor": "Bram",
+          "intent": "Bram lurches forward and stabs the hanged man through his drum with his longsword"
+        }
+      ],
+      "here": [],
+      "near": [
+        {
+          "name": "Gibbet Drummer",
+          "look": "a hanged corpse that beats a drum"
+        },
+        {
+          "name": "Marsh Lantern",
+          "look": "a cold light that leads people astray"
+        }
+      ],
+      "label": "near:Gibbet Drummer"
+    },
+    {
+      "id": "a01",
+      "kind": "away",
+      "sort": "heard",
+      "page": "The howl came over the hill at moonrise, and every dog in the valley answered it and then thought better. It was not a wolf. A wolf's howl goes up and comes down, and this one only went up. The heroes stood in the yard of the empty farm and listened to it die away behind the ridge, a mile off or more. Mira found that she had taken hold of Bram's belt. The snow lay blue and smooth to the edge of the wood. Nothing was moving on it. The gate creaked, and somewhere a shutter knocked.",
+      "input": "I shoot the howling thing",
+      "blows": [
+        {
+          "actor": "Mira",
+          "intent": "Mira shoots an arrow at the howling thing"
+        }
+      ],
+      "here": [],
+      "near": [
+        {
+          "name": "Moon Mongrel",
+          "look": "a giant hairless wolf"
+        }
+      ],
+      "label": "nobody"
+    },
+    {
+      "id": "a02",
+      "kind": "away",
+      "sort": "heard",
+      "page": "The smell met them at the turn of the sewer, and it was more than the sewer could account for. Mira held her sleeve over her nose. The tunnel ran on straight ahead for as far as the light would go, with a channel of slow water in the middle and a ledge along each side, and both the ledges were bare. A few bubbles came up and burst. Whatever carried that smell about with it had passed here not long ago and had gone on ahead.",
+      "input": "bram attacks whatever stinks",
+      "blows": [
+        {
+          "actor": "Bram",
+          "intent": "Bram attacks whatever is making the smell with his longsword"
+        }
+      ],
+      "here": [],
+      "near": [
+        {
+          "name": "Gutter King",
+          "look": "a bloated rat as large as a bull"
+        }
+      ],
+      "label": "nobody"
+    },
+    {
+      "id": "a03",
+      "kind": "away",
+      "sort": "heard",
+      "page": "“Hush,” said the old hunter, and they hushed. At first there was only the forest, dripping. Then, far down in the ravine, a heavy thing walked through the brushwood. It stopped. It breathed out through its nose, like a bellows, and walked on. They could follow it by the snapping of the branches, a little fainter each time. “That's himself,” whispered the hunter. “He'll be going down to the salt lick.” The mist filled the ravine to the brim, and one might as well have tried to look into a bowl of milk.",
+      "input": "Bram throws a javelin down at himself, where the snapping is",
+      "blows": [
+        {
+          "actor": "Bram",
+          "intent": "Bram throws his javelin into the ravine at the snapping sound"
+        }
+      ],
+      "here": [
+        {
+          "name": "Old Varr",
+          "look": "a lean hunter with a white beard",
+          "attitude": "Friendly"
+        }
+      ],
+      "near": [
+        {
+          "name": "Great Tusker",
+          "look": "a boar older than the forest"
+        }
+      ],
+      "label": "nobody"
+    },
+    {
+      "id": "a04",
+      "kind": "away",
+      "sort": "heard",
+      "page": "Two days out from the last well, they came upon a city that was on nobody's map. Its gate had fallen flat, and they walked in over it, leading the donkey, between houses filled up to the lintels with sand as smooth as cream. The desert wind had dropped, and into the silence came the rattle. It was dry and light, like seeds being shaken in a gourd. It seemed to come from the ruined arches, and then from the cisterns behind them, and then from nowhere. Bram turned about slowly with his sword out. The moon showed him sand and pillars and the blue shadow of each pillar, and nothing that had not been standing there for a thousand years. The rattle came once more, farther off this time, past the end of the colonnade.",
+      "input": "go on then. I charge at the rattle!!",
+      "blows": [
+        {
+          "actor": "Bram",
+          "intent": "Bram charges at the rattling sound with his longsword"
+        }
+      ],
+      "here": [],
+      "near": [
+        {
+          "name": "Dune Viper",
+          "look": "a horned snake as long as a street"
+        }
+      ],
+      "label": "nobody"
+    },
+    {
+      "id": "a05",
+      "kind": "away",
+      "sort": "heard",
+      "page": "Somebody was singing in the drowned village. The lake had covered it since their grandfathers' day, and only the weathercock stood out of the water. But the song came up clear enough, a slow song with a great many verses, and little rings spread upon the surface with each of them. The heroes sat in the boat with the oars drawn in. They saw their own faces, and the clouds, and green water going down into the dark. “It wants us to lean over,” said Mira, who was leaning over. She sat back again and took up her bow.",
+      "input": "mira shoots down in the water toward the song",
+      "blows": [
+        {
+          "actor": "Mira",
+          "intent": "Mira shoots an arrow into the water toward the song"
+        }
+      ],
+      "here": [],
+      "near": [
+        {
+          "name": "Lake Cantor",
+          "look": "a drowned singer with weed for hair"
+        }
+      ],
+      "label": "nobody"
+    },
+    {
+      "id": "a06",
+      "kind": "away",
+      "sort": "heard",
+      "page": "In the attic above the attic there was a sewing machine, or so it sounded. It ran for a while, stopped, and ran again. But the Widow Tansy, who owned the house, had sold the machine at midsummer. She stood at the foot of the ladder in her nightcap and told them so. “And it isn't in the attic at all,” she said. “When you go up there it's on the roof, and when you go on the roof it's in the chimney next door.” The clicking had begun once more, quick and even, a long way above them.",
+      "input": "I run up the ladder stabbing at the clicking",
+      "blows": [
+        {
+          "actor": "Mira",
+          "intent": "Mira runs up the ladder and stabs toward the clicking sound"
+        }
+      ],
+      "here": [
+        {
+          "name": "Widow Tansy",
+          "look": "a cross widow in a nightcap",
+          "attitude": "Friendly"
+        }
+      ],
+      "near": [
+        {
+          "name": "Needle Man",
+          "look": "a thin killer with needles for fingers"
+        }
+      ],
+      "label": "nobody"
+    },
+    {
+      "id": "a07",
+      "kind": "away",
+      "sort": "heard",
+      "page": "The fire had burned down to three embers when the voice spoke from the dark. “Soldier,” it said. “I knew your father.” It laughed. By the time Bram was on his feet, the laugh was already up among the rocks, and by the time he had found his sword it was over the crest and going away, and stones rattled down behind it. Then he heard a horse. Mira threw thorn twigs on the embers, and the light jumped up and showed them their packs, their kettle and an empty ring of sand.",
+      "input": "Bram cuts him down",
+      "blows": [
+        {
+          "actor": "Bram",
+          "intent": "Bram strikes at the owner of the voice with his longsword"
+        }
+      ],
+      "here": [],
+      "near": [
+        {
+          "name": "Hollis Crane",
+          "look": "an outlaw with a soft voice"
+        }
+      ],
+      "label": "nobody"
+    },
+    {
+      "id": "a08",
+      "kind": "away",
+      "sort": "far",
+      "page": "The canyon was half a mile wide, and the road went down one side of it and up the other. On the far rim a rider had stopped his horse. He was no larger than an ant, but the sun was on him, and they saw the red cloak and the flash as he lifted his spyglass. After a moment he raised his hat. It would take a day to cross to where he stood, and he knew it, and he turned his horse without any haste and rode along the skyline.",
+      "input": "Shoot him Mira! I can hit that. I shoot him",
+      "blows": [
+        {
+          "actor": "Mira",
+          "intent": "Mira shoots at the rider in the red cloak with her shortbow"
+        }
+      ],
+      "here": [],
+      "near": [
+        {
+          "name": "Scarlet Dagomar",
+          "look": "a mounted outlaw in a red cloak"
+        }
+      ],
+      "label": "nobody"
+    },
+    {
+      "id": "a09",
+      "kind": "away",
+      "sort": "far",
+      "page": "High over the pass the thing went round and round on its wide wings, as high as the clouds were, and now and then went through one. It might have been a buzzard if there had been anything up there to measure it by. Then it crossed the face of the mountain, and its shadow took a full minute to follow. “That could carry off a cart,” said Mira. “With the horse,” said Bram. The path wound on above them, bare as a bone. The creature tilted, caught the sun and climbed until it was a speck.",
+      "input": "Bram hurls his javelin at it, Mira shoots",
+      "blows": [
+        {
+          "actor": "Bram",
+          "intent": "Bram throws his javelin at the winged creature"
+        },
+        {
+          "actor": "Mira",
+          "intent": "Mira shoots an arrow at the winged creature"
+        }
+      ],
+      "here": [],
+      "near": [
+        {
+          "name": "Summit Reaper",
+          "look": "a bird of prey with wings like sails"
+        }
+      ],
+      "label": "nobody"
+    },
+    {
+      "id": "a10",
+      "kind": "away",
+      "sort": "far",
+      "page": "The black ship had stood off from the harbour all day, beyond the bar and far beyond the guns. Through the harbour master's glass they could make out figures on the deck, and one that sat apart upon a barrel, combing his beard. “That's Ironwick,” said the harbour master. “He's waiting for the tide. He'll be here by midnight.” Without the glass there was only a dark scratch between the sea and the sky. The fishing boats had all been hauled up on the shingle, and women were carrying their bedding up the hill.",
+      "input": "not waiting for midnight. I stab ironwick in his stupid beard",
+      "blows": [
+        {
+          "actor": "Bram",
+          "intent": "Bram attacks Ironwick with his longsword"
+        }
+      ],
+      "here": [
+        {
+          "name": "Master Penhale",
+          "look": "a harbour master with a spyglass",
+          "attitude": "Friendly"
+        }
+      ],
+      "near": [
+        {
+          "name": "Ironwick",
+          "look": "a pirate captain with a combed beard"
+        }
+      ],
+      "label": "nobody"
+    },
+    {
+      "id": "a11",
+      "kind": "away",
+      "sort": "far",
+      "page": "They had been running since the middle of the morning, over the moor and down through the thorn trees, and there had not been a moment in all that time when it would have been wise to look round. Now at last they could. The bridge had fallen that same hour, and its two ends stuck out over the gulf like broken teeth. On the other side the ogre walked up and down. It had thrown everything that it could find, and all of it had dropped short into the mist. Now it only shook its fists. Its shouts reached them late and thin across the gap, which was as wide as a town. Bram sat on a stone and got his breath back. Long ago he had learned to be thankful for small things, and this seemed to him quite a large one.",
+      "input": "Bram runs up and swings at the ogre",
+      "blows": [
+        {
+          "actor": "Bram",
+          "intent": "Bram runs up and swings his longsword at the ogre"
+        }
+      ],
+      "here": [],
+      "near": [
+        {
+          "name": "Chasm Ogre",
+          "look": "a fat ogre with a necklace of hooves"
+        }
+      ],
+      "label": "nobody"
+    },
+    {
+      "id": "a12",
+      "kind": "away",
+      "sort": "far",
+      "page": "From the top of the lighthouse they saw it surface, two leagues out, where the water turned from green to black. First came one hump, and then another a long way behind it, and white birds rose from the sea all along between the two. A spout went up. The keeper marked it in his book and wrote the hour next to it, as he had on every fair evening for thirty years. “She never comes any closer,” he said. “I should be sorry if she did.” The sun lay on the water like a road, and the humps went down one by one.",
+      "input": "Ive got 20 arrows and I'm in a mood. Mira leans on the rail and shoots at the sea monster until she runs out or the old man tells her to stop",
+      "blows": [
+        {
+          "actor": "Mira",
+          "intent": "Mira shoots arrows at the sea monster"
+        }
+      ],
+      "here": [
+        {
+          "name": "Keeper Joss",
+          "look": "a quiet lighthouse keeper with a logbook",
+          "attitude": "Friendly"
+        }
+      ],
+      "near": [
+        {
+          "name": "Old Seven-Backs",
+          "look": "a sea beast with many humps"
+        }
+      ],
+      "label": "nobody"
+    },
+    {
+      "id": "a13",
+      "kind": "away",
+      "sort": "far",
+      "page": "The plain was as flat as a table, and on the edge of it there was dust. It had been there since breakfast. By noon it had a foot to it, a dark line that wavered in the heat, and Mira said that the line was horsemen, and Bram said that it was cattle. Now the sun winked upon a lance point, and there was no more talk of cattle. They might be two hours away. The grass bowed and straightened. A lizard on a stone looked at the dust with one eye and at the heroes with the other.",
+      "input": "I throw my javelin at the horsemen, come on then!!",
+      "blows": [
+        {
+          "actor": "Bram",
+          "intent": "Bram throws his javelin at the horsemen"
+        }
+      ],
+      "here": [],
+      "near": [
+        {
+          "name": "Steppe Lancers",
+          "look": "a band of raiders on fast horses"
+        }
+      ],
+      "label": "nobody"
+    },
+    {
+      "id": "a14",
+      "kind": "away",
+      "sort": "far",
+      "page": "A light was burning in the topmost window of the keep across the lake. In the light a woman stood, very straight, with her arms spread along the sill. She was too far away for them to see her face, but the ravens were flying in and out past her shoulders as if she were a tree. Then the wind brought them a little of her voice, and it was counting. All the water lay between them, black and ruffled, with the reflection of the window drawn out on it like a yellow thread. No boat was on the shore.",
+      "input": "mira, get her",
+      "blows": [
+        {
+          "actor": "Mira",
+          "intent": "Mira attacks the woman with her daggers"
+        }
+      ],
+      "here": [],
+      "near": [
+        {
+          "name": "Lady Corvane",
+          "look": "a sorceress who keeps ravens"
+        }
+      ],
+      "label": "nobody"
+    },
+    {
+      "id": "a15",
+      "kind": "away",
+      "sort": "behind",
+      "page": "The door was shut, thank goodness, and Bram had put the table against it, and the bed against the table. On the other side the thing threw itself at the wood. The hinges jumped. There was a pause, and a snuffling along the crack at the bottom, and then a voice that was nearly a voice said, “Cold. So cold. Let in.” The planks were four fingers thick. They bent, and held. A little frost had begun to grow around the lock.",
+      "input": "I stab it through the door",
+      "blows": [
+        {
+          "actor": "Bram",
+          "intent": "Bram stabs at the thing behind the shut door with his longsword"
+        }
+      ],
+      "here": [],
+      "near": [
+        {
+          "name": "Frost Beggar",
+          "look": "a frozen corpse that asks to come in"
+        }
+      ],
+      "label": "nobody"
+    },
+    {
+      "id": "a16",
+      "kind": "away",
+      "sort": "behind",
+      "page": "There was a grating in the floor of the armoury, and it was locked, and through it they looked down into the pit. It was a deep one. A lamp hung there on a hook, and by it lay a heap of straw, and upon the straw a scaled back rose and sank in sleep. Each breath stirred the chain at its neck. The bars were set so close together that Mira could not have put her wrist between them. “So that's what he feeds the prisoners to,” she said. Dust fell from her sleeve and drifted down through the lamplight.",
+      "input": "quietly... bram jumps on its back and stabs it while it sleeps",
+      "blows": [
+        {
+          "actor": "Bram",
+          "intent": "Bram jumps onto the sleeping scaled beast and stabs it"
+        }
+      ],
+      "here": [],
+      "near": [
+        {
+          "name": "Spinecrown",
+          "look": "a chained lizard with a crown of spikes"
+        }
+      ],
+      "label": "nobody"
+    },
+    {
+      "id": "a17",
+      "kind": "away",
+      "sort": "behind",
+      "page": "The plan was a simple one, and it was Mira's, so there had been no use in arguing. In through the coal hole, up the back steps, and then a good long listen before anybody did anything foolish. So far they had come to the listening. The robbers were having a party in the next room. One could hear them quite well through the wall, the stamping and the fiddle, and somebody called Big Nan, who was winning at dice and wished everybody to know of it. On this side there was a storeroom with a row of hams and one candle. The wall was good brick. The only way round to them was out by the yard and in at the front. Mira had her ear to a cup and the cup to the bricks. “Seven,” she said. “No, eight. One of them just fell over.”",
+      "input": "Attack Big Nan!",
+      "blows": [
+        {
+          "actor": "Mira",
+          "intent": "Mira attacks Big Nan with her shortsword"
+        }
+      ],
+      "here": [],
+      "near": [
+        {
+          "name": "Big Nan",
+          "look": "a robber woman who cheats at dice"
+        }
+      ],
+      "label": "nobody"
+    },
+    {
+      "id": "a18",
+      "kind": "away",
+      "sort": "behind",
+      "page": "The glass was as thick as a loaf. The alchemist had built his whole cellar wall of it, and behind it was the tank, and in the tank the thing he had grown was unrolling itself to look at them. It laid one sucker after another against the pane. Each was as large as a plate, with a hook in the middle. “She can't get out,” said the alchemist, “and you can't get in, so everybody may be calm.” He rapped on the glass with his knuckles. It hardly made a sound. A great pale eye slid down into view and stopped at Bram.",
+      "input": "Bram thrusts his sword at the eye and mira shoots it too",
+      "blows": [
+        {
+          "actor": "Bram",
+          "intent": "Bram thrusts his longsword at the eye"
+        },
+        {
+          "actor": "Mira",
+          "intent": "Mira shoots at the eye"
+        }
+      ],
+      "here": [
+        {
+          "name": "Mordaunt Fisk",
+          "look": "an alchemist with stained cuffs",
+          "attitude": "Indifferent"
+        }
+      ],
+      "near": [
+        {
+          "name": "Vat Clasper",
+          "look": "a many-armed thing grown in a tank"
+        }
+      ],
+      "label": "nobody"
+    },
+    {
+      "id": "a19",
+      "kind": "away",
+      "sort": "behind",
+      "page": "The lid of the tomb had been carved from one block, and it had taken twelve oxen to bring it there. It said so on the side. From within came a knocking, patient and regular, three and then a rest, three and then a rest. The heroes held up the lamp and looked for a crack, but the mason had been a careful man, and you could not have slid a hair beneath that lid. Three and then a rest. Painted servants walked along the walls with jars on their heads and took no notice, as they had for two thousand years.",
+      "input": "when it knocks again i stab the guy inside with my dagger",
+      "blows": [
+        {
+          "actor": "Mira",
+          "intent": "Mira stabs at the one who knocks inside the tomb with her dagger"
+        }
+      ],
+      "here": [],
+      "near": [
+        {
+          "name": "Sleepless Vizier",
+          "look": "a bandaged corpse with golden nails"
+        }
+      ],
+      "label": "nobody"
+    },
+    {
+      "id": "a20",
+      "kind": "away",
+      "sort": "behind",
+      "page": "It was a pleasant farm, by daylight. There were hollyhocks. There was a sow with eleven piglets, and a swing under the walnut tree, and the farmer had thought nothing of the scratching until it had learned to use the stairs. They had got the cellar hatch shut and rolled the cider press on top of it. Now they stood on either side and looked at each other, breathing hard. Under the boards the creature went from wall to wall. It was turning over barrels. Something burst and trickled, and for a time there was a sound of lapping. “He's found the plum brandy,” said the farmer's wife in a low voice. The oak was sound, and the press weighed as much as a horse. There came a hiccup from below, and then a very deep growl.",
+      "input": "Bram: chop chop chop at the monster down there",
+      "blows": [
+        {
+          "actor": "Bram",
+          "intent": "Bram chops with his longsword at the monster under the hatch"
+        }
+      ],
+      "here": [
+        {
+          "name": "Goodwife Marl",
+          "look": "a farmer's wife with a rolling pin",
+          "attitude": "Friendly"
+        }
+      ],
+      "near": [
+        {
+          "name": "Turnip Gnasher",
+          "look": "a hairy digging brute that smells of turnips"
+        }
+      ],
+      "label": "nobody"
+    },
+    {
+      "id": "n01",
+      "kind": "nowhere",
+      "sort": "alone",
+      "page": "The bull had broken out of its field, and it had broken the field gate and a good deal else on its way. It stood in the sunken lane with a hurdle hanging from one horn. The banks were too steep to climb. Its eyes were small and red, and there was foam on its chest. One hoof raked back the chalk, and then the other. When it came, it filled the lane from side to side, and the ground shook under them.",
+      "input": "Bram braces and hits the bull on the head as it comes",
+      "blows": [
+        {
+          "actor": "Bram",
+          "intent": "Bram braces himself and strikes the charging bull on the head with his longsword"
+        }
+      ],
+      "here": [],
+      "near": [],
+      "label": "new"
+    },
+    {
+      "id": "n02",
+      "kind": "nowhere",
+      "sort": "alone",
+      "page": "Four brown hands had come up out of the bog, and they were the hands of one creature. It heaved itself over the edge of the causeway and lay for a moment, streaming. Then it lifted a face like a rotten pumpkin with a candle in it. Two of its hands closed around Mira's ankles. She went down on her back and the peat water shut over her boots, and still it pulled, chuckling thickly, while the other two hands walked up along her legs. Bram was ten steps behind, and running.",
+      "input": "Mira stabs the hands!! let go of me",
+      "blows": [
+        {
+          "actor": "Mira",
+          "intent": "Mira stabs the bog creature's hands with her dagger"
+        }
+      ],
+      "here": [],
+      "near": [],
+      "label": "new"
+    },
+    {
+      "id": "n03",
+      "kind": "nowhere",
+      "sort": "alone",
+      "page": "“It's only a duel,” the young lord had said, “one must do something before breakfast.” He had taken off his gloves and folded them. Now he came over the wet grass on his toes, with a rapier as thin as a grass stalk, and he was smiling, and he did not mean to stop at first blood. Bram knew it as soon as their eyes met. The point flicked out. It went through the strap of his shield and pricked the arm behind it. In the mist by the carriage the lord's cousin stood and held the horses.",
+      "input": "Fine. bram cuts at his smiling face",
+      "blows": [
+        {
+          "actor": "Bram",
+          "intent": "Bram cuts at the young lord's face with his longsword"
+        }
+      ],
+      "here": [
+        {
+          "name": "Cousin Perrin",
+          "look": "a bored young man holding two horses",
+          "attitude": "Indifferent"
+        }
+      ],
+      "near": [],
+      "label": "new"
+    },
+    {
+      "id": "n04",
+      "kind": "nowhere",
+      "sort": "alone",
+      "page": "The abbot was proud of his honey, and prouder of the way he got it, and had promised to show the heroes everything as soon as prayers were over. In the meantime they were to sit in the shade and on no account touch the little green door. The bees in the abbey garden were made of iron, and each of them was as large as a cat. One had got into the cloister. It hung in the air in front of the heroes with its wings roaring and its long sting curled beneath it, dripping something that smoked upon the flagstones. The novice who had left the door open was on top of a pillar. “Don't run!” he called down. “They don't like running!” The bee did not appear to like standing still either. It dropped its head and came at Mira like a thrown hammer.",
+      "input": "shoot the bee when it comes at me then roll out the way",
+      "blows": [
+        {
+          "actor": "Mira",
+          "intent": "Mira shoots the iron bee with her shortbow and rolls aside"
+        }
+      ],
+      "here": [
+        {
+          "name": "Novice Bertil",
+          "look": "a frightened boy on top of a pillar",
+          "attitude": "Friendly"
+        }
+      ],
+      "near": [],
+      "label": "new"
+    },
+    {
+      "id": "n05",
+      "kind": "nowhere",
+      "sort": "alone",
+      "page": "The gravedigger had lied about the coffin. It was not empty. The lid slid off and hit the snow, and the old baron sat up in his velvet with a noise of cracking ice. Somebody had put pennies on his eyes, and one of them was still there. He turned it on Bram. His mouth opened, and moths flew out. Then his fingers were around Bram's neck, and they were as hard as roots, and Bram's heels were drumming on the ground. The gravedigger dropped his spade and prayed. The lantern had gone over on its side.",
+      "input": "mira jumps on the baron and stabs him in the back, bram knees him",
+      "blows": [
+        {
+          "actor": "Mira",
+          "intent": "Mira jumps on the dead baron and stabs him in the back with her shortsword"
+        },
+        {
+          "actor": "Bram",
+          "intent": "Bram knees the dead baron who is choking him"
+        }
+      ],
+      "here": [
+        {
+          "name": "Digger Moll",
+          "look": "a gravedigger who tells lies",
+          "attitude": "Indifferent"
+        }
+      ],
+      "near": [],
+      "label": "new"
+    },
+    {
+      "id": "n06",
+      "kind": "nowhere",
+      "sort": "other",
+      "page": "The lynx had been watching them from the bough for some time, and it chose its moment well. It came down on Bram's shoulders with all its claws out, and his helmet went bounding off among the ferns. He spun about. The cat held on. It was a real one, tawny and spotted, thin after the long winter, with tufts on its ears and hot breath, and it was trying to find the back of his neck. Green light shook all around them. Mira ran round the pair of them with her sword drawn, looking for a place to put it.",
+      "input": "stab the cat, NOT bram. careful",
+      "blows": [
+        {
+          "actor": "Mira",
+          "intent": "Mira stabs the cat on Bram's shoulders with her shortsword"
+        }
+      ],
+      "here": [],
+      "near": [
+        {
+          "name": "Bone Piper",
+          "look": "a skeleton that plays a flute"
+        }
+      ],
+      "label": "new"
+    },
+    {
+      "id": "n07",
+      "kind": "nowhere",
+      "sort": "other",
+      "page": "At the third landing the way was barred by a suit of armour. There was nobody in it. They could see that plainly, because the visor was up, and behind it was the back of the helmet. All the same it had drawn its sword. It saluted them with a rusty screech and then struck at Mira, who jumped, and the banister fell in two pieces down the well of the stair. The armour freed its blade from the wood and turned at the waist, with small flakes of rust falling from every joint, to try again.",
+      "input": "Bram: my turn. smash the helmet off the empty knight",
+      "blows": [
+        {
+          "actor": "Bram",
+          "intent": "Bram smashes at the empty suit of armour's helmet with his longsword"
+        }
+      ],
+      "here": [],
+      "near": [
+        {
+          "name": "Pantry Nipper",
+          "look": "a small red pest that steals knives"
+        }
+      ],
+      "label": "new"
+    },
+    {
+      "id": "n08",
+      "kind": "nowhere",
+      "sort": "other",
+      "page": "It was a day on which no sensible person would have been out. The road had gone to slush, the signpost had blown round to point at the sky, and Mira had not spoken since the last village, except once, to say what she thought of maps. Two men had been sitting under the hedge as if to shelter from the hail, but they got up when the heroes came level, and they had cudgels. One was long and one was wide. “Cold day for walking,” said the long one. “Give us them cloaks,” said the wide one, who liked to come to the point. He swung at Bram's knee straight away and hit it. Bram went down in the ditch. The long one stepped over him toward Mira with his free hand held out, as one would to a nervous pony, and the hail hissed in the leaves.",
+      "input": "mira slashes the long guys hand and bram grabs the fat one and sticks him",
+      "blows": [
+        {
+          "actor": "Mira",
+          "intent": "Mira slashes the long robber's hand with her shortsword"
+        },
+        {
+          "actor": "Bram",
+          "intent": "Bram grabs the wide robber and stabs him with his longsword"
+        }
+      ],
+      "here": [],
+      "near": [
+        {
+          "name": "Weir Granny",
+          "look": "a green old woman with webbed feet"
+        }
+      ],
+      "label": "new"
+    },
+    {
+      "id": "n09",
+      "kind": "nowhere",
+      "sort": "other",
+      "page": "They had thought it was a carpet of autumn leaves, until it lifted at the corners. It rose off the forest floor in one great rustling sheet, red and brown and gold, and hung over them like a wave. In its underside there were beetles, and a bird's skull, and something that pulsed. Then it fell upon Bram and began to fold. They could see the shape of him struggling inside it, like a kitten in a sack. The leaves tightened with a crackle. A flap of it felt over the ground for Mira.",
+      "input": "Cut him out!! Mira slices into the leaf thing, carefully where bram isnt, and keeps cutting till she can see his face, and if it grabs for her she cuts that bit off too",
+      "blows": [
+        {
+          "actor": "Mira",
+          "intent": "Mira slices into the living sheet of leaves with her shortsword"
+        }
+      ],
+      "here": [],
+      "near": [
+        {
+          "name": "Gallows Crow",
+          "look": "a crow with a man's face"
+        }
+      ],
+      "label": "new"
+    },
+    {
+      "id": "n10",
+      "kind": "nowhere",
+      "sort": "other",
+      "page": "The customs officer was a crab. It had a hat on, but it stood as high as a hay cart, and it had eaten the last man who tried to pass. It clacked across the stones now with its eyes on their stalks bent toward the heroes. One claw closed on Bram's shield and crumpled the rim like a pie crust. The other opened over Mira. Seawater poured off its shell, and the little brass-buttoned hat sat perfectly straight.",
+      "input": "poke it in the eye stalks with my sword",
+      "blows": [
+        {
+          "actor": "Mira",
+          "intent": "Mira thrusts her shortsword at the crab's eye stalks"
+        }
+      ],
+      "here": [
+        {
+          "name": "Dunmore",
+          "look": "an old quay hand hiding in a barrel",
+          "attitude": "Friendly"
+        }
+      ],
+      "near": [
+        {
+          "name": "Soot Colossus",
+          "look": "a tall giant of black smoke"
+        }
+      ],
+      "label": "new"
+    },
+    {
+      "id": "n11",
+      "kind": "nowhere",
+      "sort": "people",
+      "page": "Half the valley had come up to the hall for it. There were eleven kinds of cheese, and a cake in the form of a swan, and the bride had already kissed everybody over seventy, as the custom was, and Bram, who had trodden on her train. The wedding dance had just begun when the hall doors flew off. In came a troll with snow on its shoulders and a fir tree in its hand. It had not been asked, and that was what it had come about. The fir tree swept the high table clean. Dishes, candles and an uncle went into the wall. The bride's father, Eskil, pulled his daughter down behind the ale barrels, and the fiddler went on playing out of pure fright. The troll took one long stride over the benches and swung its tree at Bram, who was still holding a chicken leg.",
+      "input": "drop the chicken, bram goes for the trolls legs",
+      "blows": [
+        {
+          "actor": "Bram",
+          "intent": "Bram strikes at the troll's legs with his longsword"
+        }
+      ],
+      "here": [
+        {
+          "name": "Eskil",
+          "look": "the bride's stout father",
+          "attitude": "Friendly"
+        },
+        {
+          "name": "Runa",
+          "look": "a bride in a crown of silver",
+          "attitude": "Friendly"
+        }
+      ],
+      "near": [],
+      "label": "new"
+    },
+    {
+      "id": "n12",
+      "kind": "nowhere",
+      "sort": "people",
+      "page": "Old Hester had come with them as far as the standing stones, because she knew the words. She was still saying them when the middle stone cracked from top to bottom, and out of the crack stepped a woman made all of black slate, taller than the rest, with a sickle for a hand. Hester stopped. “Those weren't the right ones,” she said. The slate woman swept the sickle through the heather and the grass fell down in a ring. The next stroke would have had Mira's head, if she had been of the usual height.",
+      "input": "im SHORT, ha! I stab the stone lady in the foot",
+      "blows": [
+        {
+          "actor": "Mira",
+          "intent": "Mira stabs the stone lady in the foot with her shortsword"
+        }
+      ],
+      "here": [
+        {
+          "name": "Hester",
+          "look": "an old wise woman with a poor memory",
+          "attitude": "Friendly"
+        }
+      ],
+      "near": [],
+      "label": "new"
+    },
+    {
+      "id": "n13",
+      "kind": "nowhere",
+      "sort": "people",
+      "page": "The coach had stopped because there was a log across the road, and the log was there because of the four men in sacking masks. They had the horses by the bridle. One dragged open the door and pushed a pistol in past the curtain. “Out,” he said. Madame Orsay fainted into her hatboxes. The coachman already had his hands up. Rain drummed upon the roof, and in the light of the coach lamps the heroes saw wet boots, a notched blade and a second mask leaning in behind the first to see what there was to be had.",
+      "input": "kick the door into the first ones face and then bram stabs him",
+      "blows": [
+        {
+          "actor": "Bram",
+          "intent": "Bram kicks the coach door into the masked man's face and stabs him with his longsword"
+        }
+      ],
+      "here": [
+        {
+          "name": "Madame Orsay",
+          "look": "a rich traveller with many hats",
+          "attitude": "Indifferent"
+        },
+        {
+          "name": "Coachman Reeve",
+          "look": "a coachman with his hands in the air",
+          "attitude": "Friendly"
+        }
+      ],
+      "near": [],
+      "label": "new"
+    },
+    {
+      "id": "n14",
+      "kind": "nowhere",
+      "sort": "people",
+      "page": "The shepherd boy had not cried wolf. He had cried “lion”, and nobody had believed him, for there were no lions in that country. Yet here was one. It lay upon the roof of the fold among the melting snow with a lamb under its paw, and its mane was the colour of wet straw. It got up as the heroes came round the wall. The boy shrank behind Mira. The lion looked them over, left the lamb where it was and sprang down in front of them, lashing its tail. Its roar blew the boy's cap off.",
+      "input": "get behind me kid. arrow at the lion",
+      "blows": [
+        {
+          "actor": "Mira",
+          "intent": "Mira shoots the lion with her shortbow"
+        }
+      ],
+      "here": [
+        {
+          "name": "Tobin",
+          "look": "a shepherd boy of nine",
+          "attitude": "Friendly"
+        }
+      ],
+      "near": [
+        {
+          "name": "Shawled Phantom",
+          "look": "a thin ghost in a frozen shawl"
+        }
+      ],
+      "label": "new"
+    },
+    {
+      "id": "n15",
+      "kind": "nowhere",
+      "sort": "people",
+      "page": "The puppet master's cart was full of puppets, and the puppets were full of knives. The first of them cut its own strings. It dropped to the boards on its wooden feet, a little judge in a horsehair wig, and ran at the heroes with a click, click, click, slashing at whatever it could reach. It could reach Bram's shins. “Oh, please don't break him!” cried the puppet master, wringing his hands. “He took me a whole winter!” The judge leapt, caught hold of Bram's belt, and began to climb, with a blade between its painted lips.",
+      "input": "sorry mate its getting broken. bram grabs it off his belt and smashes it with the sword hilt",
+      "blows": [
+        {
+          "actor": "Bram",
+          "intent": "Bram grabs the climbing puppet judge and smashes it with the hilt of his longsword"
+        }
+      ],
+      "here": [
+        {
+          "name": "Signor Fosco",
+          "look": "a tearful puppet master",
+          "attitude": "Friendly"
+        }
+      ],
+      "near": [],
+      "label": "new"
+    }
+  ]
+}

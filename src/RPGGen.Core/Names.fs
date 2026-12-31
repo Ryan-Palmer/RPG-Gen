@@ -32,6 +32,13 @@ let isSameThing (first: string) (second: string) = thingKey first <> "" && thing
 /// A name's words ignoring case, numbers, "the"/"a"/"an" and order: "The Chapel Keeper 2" -> "chapel keeper".
 let nameKey (name: string) = Text.words name |> withoutArticles |> Seq.sort |> String.concat " "
 
+/// Is this person's name the same as `name`, or the one their band had together ("The Toll-Takers" is its leader now,
+/// docs/design/gangs.md)?
+let answersTo (world: World) (person: Character) (name: string) =
+    nameKey person.Name = nameKey name
+    || world.Bands
+       |> List.exists (fun band -> band.Leader = person.Id && nameKey band.Called = nameKey name)
+
 let private deathWords =
     set [ "dead"; "slain"; "fallen"; "lifeless"; "body"; "corpse"; "carcass"; "remains"; "of" ]
 
@@ -43,6 +50,17 @@ let bodyKey (name: string) =
     match Text.words whole |> Seq.filter (deathWords.Contains >> not) |> String.concat " " |> nameKey with
     | "" -> nameKey name
     | key -> key
+
+/// The name of a body, and not of somebody: it ends with such a word or begins with one ("Waterlogged Corpse", "Dead Sailor").
+/// Not "Body" alone, which may live ("Unconscious Body"), nor "The Fallen Guard", who walks, nor a "Whispering Corpse"; nor
+/// Dead-Eye Jack.
+let isBody (name: string) =
+    let words = Text.words name |> withoutArticles |> List.ofSeq
+    let isOneOf (told: string list) = Option.exists (fun word -> List.contains word told)
+
+    (List.tryLast words |> isOneOf [ "corpse"; "carcass"; "remains" ]
+     || List.tryHead words |> isOneOf [ "dead"; "slain"; "lifeless" ])
+    && not (name.Contains '-' || words |> List.exists _.EndsWith("ing"))
 
 /// Whether `name` is that of the body of the dead `earlier`: the same name with or without the words of death, or, under a
 /// name that begins with such a word, some of its words ("Dead Wolf", of a Lean Wolf). "Drowned Corpse" is no

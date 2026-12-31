@@ -37,6 +37,38 @@ let private market enters =
           WayBack = "through the archway"
           PartyEntersNow = enters }
 
+let private foe name place attitude =
+    CreateCharacter
+        { Name = name
+          Pronouns = Some Pronouns.They
+          Concept = "a fanatic"
+          Visual = "a hooded figure"
+          Description = ""
+          StatBlock = Some "bandit"
+          Attitude = attitude
+          Place = Place place
+          Carrying = [] }
+
+/// The world with a lane two ways from where the party stands, and its id.
+let private awayFrom () =
+    let lane =
+        { Name = "Gallows Lane"
+          Description = "A narrow lane."
+          Visual = "a narrow lane"
+          ConnectTo = Some(Place "here")
+          WayThere = "down the lane"
+          WayBack = "back up the lane"
+          PartyEntersNow = false }
+
+    let made, _, rejected = Decide.applyOps (ctx []) world [ CreateLocation lane ]
+    Expect.isEmpty rejected "the lane is made"
+    made, "gallows-lane"
+
+let private fought (world: World) ops =
+    let after, _, rejected = Decide.applyOps (ctx []) world ops
+    Expect.isEmpty rejected "the rules take it all"
+    after
+
 let private here = Id.location world.PartyLocation
 
 let private after ops =
@@ -89,6 +121,59 @@ let tests =
 
               let ops = [ person "Vendor" here []; known ]
               Expect.equal (AnswerSlips.mend world ops) ops "a place with an id that the answer could use"
+          }
+
+          // Page 66 of the evening of 31 December: they burst in on the page and were made two ways off.
+          test "a foe made at a place that neither the words nor the beat name is here" {
+              let away, lane = awayFrom ()
+
+              let burst = [ market true; foe "Cultist" lane Hostile; foe "Cultist" lane Hostile ]
+
+              let told = "Come and get us! Hooded figures surge in from the back kitchen."
+              let mended = AnswerSlips.facing away told burst
+              let after = fought away mended
+
+              for one in after.Characters.Values |> Seq.filter (fun one -> one.Name.StartsWith "Cultist") do
+                  Expect.equal one.Location after.PartyLocation "they stand where the party stands"
+
+              Expect.equal (after.Characters.Values |> Seq.filter _.Name.StartsWith("Cultist") |> Seq.length) 2 "both"
+          }
+
+          test "a foe whom the page leaves elsewhere stays there" {
+              let away, lane = awayFrom ()
+              let place = lane
+              let lurks = [ foe "Shadowy Wolf" place Hostile ]
+
+              let stays world told ops why = Expect.equal (AnswerSlips.facing world told ops) ops why
+
+              stays away "Something prowls in the direction of Gallows Lane." lurks "the beat names the place"
+              stays away "We creep to the lane." lurks "and so do the words, by one of its words"
+              stays away "" [ foe "Shadowy Wolf" place Indifferent ] "not hostile"
+              stays away "" [ MoveParty(LocationId place); foe "Shadowy Wolf" place Hostile ] "the party goes on"
+              stays away "" [ foe "Shadowy Wolf" "here" Hostile ] "here already"
+              stays away "" [ foe "Shadowy Wolf" "nowhere-yet" Hostile ] "a place that this answer makes"
+
+              stays away "He says they were seen on the lanes." lurks "a plural, in what somebody says"
+
+              // A named person whom the story knows stays where the answer says (#356).
+              let known =
+                  Evolve.fold
+                      away
+                      [ CharacterCreated
+                            { away.Characters[CharacterId "wolf"] with
+                                Id = CharacterId "grimjaw"
+                                Name = "Grimjaw" }
+                        CharacterCreated
+                            { away.Characters[CharacterId "wolf"] with
+                                Id = CharacterId "cultist"
+                                Name = "Cultist" } ]
+
+              stays known "" [ foe "Grimjaw" place Hostile ] "known by that name"
+
+              Expect.notEqual
+                  (AnswerSlips.facing known "" [ foe "Cultist" place Hostile ])
+                  [ foe "Cultist" place Hostile ]
+                  "a kind of foe seen before comes in like a new one"
           }
 
           test "a name is no id, and neither is what somebody is hurt by" {
