@@ -64,6 +64,7 @@
     <Compile Include="NewMusicTests.fs" />
     <Compile Include="StorytellerTests.fs" />
     <Compile Include="CrossSiteTests.fs" />
+    <Compile Include="TextsTests.fs" />
     <Compile Include="Main.fs" />
   </ItemGroup>
 

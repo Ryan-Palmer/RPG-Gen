@@ -105,7 +105,7 @@ let tests =
               // Its message stays in the server log; the reader gets a fixed sentence (#78).
               Expect.equal
                   outcome
-                  (Error(Scribe.Failed "the server hit an unexpected error (the details are in its log)"))
+                  (Error(Scribe.Failed "something went wrong in the storybook (its log has the details)"))
                   "the exception becomes Failed"
 
               let! claim = Scribe.claim scribe

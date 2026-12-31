@@ -333,7 +333,7 @@ let aim
             |> List.tryFind (fun person ->
                 person.Attitude <> Hostile && person.Life <> Dead && not (named person intent))
             |> function
-                | Some person -> Error $"there is no such foe here ({person.Name} is not hostile)"
+                | Some _ -> Error(Cues.nobodyMeant intent)
                 | None when others.IsEmpty ->
                     match
                         meant world actor intent spell, foes world actor |> List.filter (fun foe -> named foe intent)

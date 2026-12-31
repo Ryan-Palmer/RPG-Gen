@@ -244,7 +244,7 @@ function broken(name) {
         return rows.length && longer.length <= size + 5 ? [...rows.slice(0, -1), longer] : [...rows, word];
     }, []);
 }
-const known = { visited: "we have been here", sight: "in sight", heard: "we have heard of it" };
+const known = { visited: "we have been here", sight: "we have not been there", heard: "we have heard of it" };
 /** A place's name and the ground a click may fall on. */
 function spot(place) {
     const group = svg(`<svg><g class="map-spot" role="button" tabindex="0" transform="translate(${place.At.X} ${place.At.Y})"><rect x="-76" y="-66" width="152" height="118"/><ellipse class="map-ring" cx="0" cy="-8" rx="84" ry="58"/><text class="map-label" y="42"></text></g></svg>`).firstElementChild;
@@ -280,19 +280,37 @@ function pageLinks(pages, here, actions) {
     ];
 }
 const listed = (names) => (names.length < 2 ? names.join("") : `${names.slice(0, -1).join(", ")} or ${names.at(-1)}`);
+/** The map leads from here to the place, but only through a way that is shut. */
+function cutOff(place, view) {
+    const reaches = (mayPass) => {
+        const seen = new Set(view.Map.Places.filter((other) => other.Here).map((other) => other.Id));
+        // A set grows while it is walked, so this goes on to every place that it reaches.
+        for (const id of seen)
+            for (const way of view.Map.Places.find((other) => other.Id === id)?.Ways ?? [])
+                if (mayPass(way))
+                    seen.add(way.To);
+        return seen.has(place.Id);
+    };
+    return reaches(() => true) && !reaches((way) => !way.Shut);
+}
 /** What the slip of a place tells. `look` turns to another place: the end of a way is a link, on whichever sheet it is. */
 function about(place, view, actions, look) {
     const drawn = (id) => view.Map.Places.some((other) => other.Id === id && other.At);
     const from = view.Map.Places.filter((other) => other.Ways.some((way) => way.To === place.Id));
     // Why there is no button: the way is not known, or it leaves from somewhere else.
-    const shut = from.flatMap((other) => other.Ways.filter((way) => way.To === place.Id && way.Shut).map((way) => `The way there from ${other.Name} is shut. ${way.Shut}`))[0];
-    const barred = shut
-        ? shut
-        : place.State === "heard"
-            ? "The way there is not known yet."
-            : place.State === "sight" && from.length && !from.some((other) => other.Here)
-                ? `The way there leaves from ${listed(from.map((other) => other.Name))}.`
-                : "We cannot set out for it now.";
+    const ways = from.flatMap((other) => other.Ways.filter((way) => way.To === place.Id).map((way) => ({ ...way, From: other })));
+    const open = ways.filter((way) => !way.Shut).map((way) => way.From);
+    const shut = ways.find((way) => way.Shut);
+    // Only a shut way that the party has seen is on the map, so nothing new is told here.
+    const barred = shut && !open.length
+        ? `The way there from ${shut.From.Name} is shut. ${shut.Shut}`
+        : cutOff(place, view)
+            ? "The way there is shut."
+            : place.State === "heard"
+                ? "The way there is not known yet."
+                : place.State === "sight" && open.length && !open.some((other) => other.Here)
+                    ? `The way there leaves from ${listed(open.map((other) => other.Name))}.`
+                    : "We cannot set out for it now.";
     const go = button({ class: "map-go", "data-go": place.Id, text: place.State === "visited" ? "Go back there" : "Go there" }, () => actions.travel(place.Id, place.Name, place.State === "visited"));
     return [
         el("h3", { class: "map-slip-name", text: place.Name }),
