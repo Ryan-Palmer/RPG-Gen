@@ -23,7 +23,9 @@ let question (world: World) (page: string) (input: string) (name: string) (order
 
     [ $"THE STORY: {world.Bible.Genre}. {world.Bible.Magic}"
       $"THE HEROES STAND AT: {here.Name}. {here.Description}"
-      "KNOWN PLACES: " + (world.Locations.Values |> Seq.map _.Name |> String.concat ", ")
+      "KNOWN PLACES:"
+      for place in world.Locations.Values do
+          $"- {place.Name}: {place.Description}"
       "THE LAST PAGE:"
       page
       ""

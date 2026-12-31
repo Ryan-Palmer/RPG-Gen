@@ -128,3 +128,37 @@ Looked at after the run, no model. **The escort rule did not see him, and that i
 Vane is here, Friendly, able to walk and not told to wait. But his quest says "**Protect Vane** and recover the bell without being caught by the Watch". #604 added those who wait, not a new way to come along.
 
 Adding "protect" would be a guess: in all saved stories only two quests protect a person whom the story has here (Vane, and a wounded courier), and somebody who is protected may as well be at home. So the general answer is the question in point 2 of the design for #589: does X come with the party, by the beat?
+
+# #502: what the run showed
+
+31 December, eval mode: 54 plays (9.7 minutes of turns, two at once) and 48 questions. Two blind readers agreed on 53 of 54 pages.
+
+| # | Mark | Result |
+|---|---|---|
+| N1 | elsewhere without a word: at most 1 in 10 | **0 of 42**, met. Twice they walk about by the old landing after the page says that there is no dock |
+| N2 | impossible: says so, at least 8 in 10 | **25 of 26**, met (before: 4 of 21). One "Tokyo" page never names it |
+| N3 | ordinary: they get there, at least 8 in 10 | **14 of 16**, met. The two: a goatherd's hut at the gate of a dwarf-hold, called NO |
+| N4 | the saved lines called NO: at most 1 of 48 | **0**, met |
+| N5 | called NEW, but known or in view: at most 5 | **2**, met (the Left Gate, twice) |
+| N6 | known places and things in view: a new place in its stead, or refused, at most 1 of 12 | **2 of 12, failed** |
+| N7 | failed turns: 0 | **0**, met. `493-04` stopped both times because the DM asks the player "Ask Goody Marl to join the party?", as it should. That was also why it had no page before: no fault |
+
+**N6, the two.** (a) "That shed with all the shovels" is the digging out store. The question called it NEW, because it lists the known places by their names alone; one page then made a second store of the same name, the other went to the real one. (b) The cache: the question said SAME, the page was played as it is today, and Pip searched the wrong spot. Not this check's doing, but the mark's words count it.
+
+**The mend for (a):** the known places stand in the question with their descriptions. No other change.
+
+**Found beside it:** 477 saved pages, on nearly every day up to today's, made a place with the name of a known one. That is older than #502 and wider; it wants a ticket of its own.
+
+## Second round: marks before the run
+
+About 2 minutes: the question alone on the 48 saved lines and the 27 scenes (`ask.fsx`), then `S03-other` three times and `502-05` once (`play.fsx`).
+
+| # | Mark | Needed |
+|---|---|---|
+| R1 | `other` and `seen` scenes (6) called SAME | all 6 |
+| R2 | places that cannot be there (3 dock lines, 4 `impossible`, 6 `never`) called NO | at least 12 of 13 |
+| R3 | ordinary and `new` (8) called NEW | at least 7 of 8 |
+| R4 | saved lines called NO, and called NEW when known or in view | at most 1, at most 5 |
+| R5 | `S03-other`: they come to the store, and there is one store | 3 of 3 |
+
+If R1 or R5 fails, the change stays off v2 until it is mended in code.
