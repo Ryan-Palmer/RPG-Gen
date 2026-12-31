@@ -567,6 +567,8 @@ let tests =
               let! (nowhere: Played) = ask "NO"
               Expect.equal (count "placenowhere" nowhere) 1.0 "it cannot be here"
               Expect.stringContains nowhere.Resolver.Head "there is no such place here" "the Resolver says so"
+              Expect.stringContains nowhere.Page.Narration "no such place as the airship dock here" "and the page"
+              Expect.isFalse (near.Page.Narration.Contains "no such place") "not when it is made"
 
               let! (known: Played) = ask "SAME"
               Expect.equal (count "placeasked" known, count "placenew" known) (1.0, 0.0) "asked"

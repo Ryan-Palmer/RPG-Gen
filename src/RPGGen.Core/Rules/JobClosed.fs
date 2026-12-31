@@ -58,6 +58,9 @@ let private parting =
         RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
     )
 
+let private owing =
+    Regex(@"\b(?:repa(?:y|id)\w*|debts?|owe[sd]?|owing)\b", RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant)
+
 /// The op gives a member something other than coin, so coin that goes may be its price.
 let private isBought (world: World) (op: Op) =
     let isMember target =
@@ -134,7 +137,27 @@ let refused (denials: Denials.Denials) (accepted: (int * Op * World) list) (afte
                 |> List.sumBy (function
                     | _, ChangeGold(who, gold), world when gold < 0 && isMember world who && isHere world ->
                         -(int64 gold)
+                    // What another hero or somebody else gets is not the asker's.
+                    | _, ChangeGold(who, gold), _ when gold > 0 && who <> job.Asker -> -(int64 gold)
                     | _ -> 0L)
+
+            /// "Mira pays Wend", "settles her debt".
+            let isPaying =
+                owing.IsMatch denials.Said
+                || World.tryCharacter job.Asker start
+                   |> Option.exists (fun asker ->
+                       let names =
+                           Text.words asker.Name
+                           |> Seq.filter (fun word -> word.Length > 2)
+                           |> Seq.map Regex.Escape
+                           |> String.concat "|"
+
+                       names <> ""
+                       && Regex.IsMatch(
+                           denials.Said,
+                           $@"\bpay(?:s|ing)?\s+(?:[\w'’-]+\s+){{0,2}}(?:{names})\b",
+                           RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
+                       ))
 
             let isTakenBack =
                 // Half the pay or more: a drink or a bed costs less.
@@ -143,7 +166,7 @@ let refused (denials: Denials.Denials) (accepted: (int * Op * World) list) (afte
                 && not (isMember after job.Asker)
                 && sum > 0
                 && gone * 2L >= int64 sum
-                && not (parting.IsMatch denials.Said)
+                && not (parting.IsMatch denials.Said || isPaying)
                 && not (accepted |> List.exists (fun (_, op, world) -> isBought world op))
 
             accepted

@@ -589,7 +589,9 @@ let private isPlannedPlace (world: World) (name: string) =
 
 /// The place a CreateLocation names that is already there (#368): the same name but for case and "the". Two inns may
 /// each have a Common Room, so the name is enough only for the place it is to be joined to (the party's when it names
-/// none) or one right beside that; farther off the description must be word for word the same too.
+/// none) or one at most two ways from that; farther off the description must be word for word the same too, or begin with the
+/// same six words, or nothing is told yet of the one there. Two ways off or known by its words only in the same land: each land
+/// may have a pay office (#626, docs/design/twin-places.md).
 /// So is the inside of the joint or of one beside it (#560, docs/design/place-in-place.md): "The Gull Interior" is the Gull,
 /// where what waits for the party waits. The edge or the doorway only of the place where the party is. But a place that the
 /// plan has by that name is made.
@@ -604,6 +606,23 @@ let private placeNamed (world: World) (spec: NewLocation) (connect: LocationId o
     let toldTheSame (location: Location) =
         spec.Description.Trim() <> "" && location.Description.Trim() = spec.Description.Trim()
 
+    let sameLand (location: Location) = World.isSameLand world joint location.Id
+
+    let twoWaysOff (location: Location) =
+        world.Locations.TryFind joint
+        |> Option.exists (
+            _.Exits
+            >> List.exists (fun way -> world.Locations.TryFind way.To |> Option.exists (leadsTo location.Id))
+        )
+
+    let firstWords (text: string) = (Slug.ofName text).Split '-' |> Array.truncate 6
+
+    let begunTheSame (location: Location) =
+        Slug.ofName location.Description <> ""
+        && firstWords location.Description = firstWords spec.Description
+
+    let isUntold (location: Location) = Slug.samePlace location.Description location.Name
+
     let named =
         world.Locations.Values
         |> Seq.filter (fun location -> Slug.samePlace spec.Name location.Name)
@@ -616,7 +635,13 @@ let private placeNamed (world: World) (spec: NewLocation) (connect: LocationId o
             && (Slug.isInsideOf location.Name spec.Name
                 || location.Id = world.PartyLocation && Slug.isEdgeOf location.Name spec.Name))
 
-    [ (fun (location: Location) -> location.Id = joint); beside; toldTheSame ]
+    let known location = sameLand location && (begunTheSame location || isUntold location)
+
+    [ (fun (location: Location) -> location.Id = joint)
+      beside
+      toldTheSame
+      fun location -> twoWaysOff location && sameLand location
+      known ]
     |> List.tryPick (fun isIt -> named |> List.tryFind isIt)
     |> Option.orElseWith (fun () -> if isPlannedPlace world spec.Name then None else whole ())
 
@@ -628,6 +653,19 @@ let newPlaceAt (world: World) (spec: NewLocation) =
     match joint |> Option.map (Option.defaultValue world.PartyLocation) with
     | Some at when (placeNamed world spec (Some at)).IsNone && not (isPlannedPlace world spec.Name) ->
         world.Locations.TryFind at
+    | _ -> None
+
+/// The known place that an op takes the party to: by a move, or by a "new" place that is there already (#626).
+let goesTo (world: World) (op: Op) : LocationId option =
+    match op with
+    | MoveParty toward -> Some toward
+    | CreateLocation spec when spec.PartyEntersNow ->
+        spec.ConnectTo
+        |> Option.traverseResult (place world)
+        |> Result.toOption
+        |> Option.bind (placeNamed world spec)
+        |> Option.map _.Id
+        |> Option.filter ((<>) world.PartyLocation)
     | _ -> None
 
 /// Whether this is the name of a whole land (#365): of a map, or of the one where an act to come happens. A place of that
@@ -713,7 +751,8 @@ let private decideCreateLocation (ctx: Context) (world: World) (spec: NewLocatio
                         Exits = []
                         Tags = Set.empty }
               match connect with
-              | Some from when from <> id ->
+              // A known place that one can walk to from there needs no new way: its own may be long.
+              | Some from when from <> id && not (known.IsSome && reachable world from id) ->
                   yield! way from id spec.WayThere
                   yield! way id from spec.WayBack
               | _ -> () ]
@@ -1692,19 +1731,15 @@ let private withoutIdle (applied: Applied) (ops: Op list) =
     let idle = applied.Idle |> List.map fst |> Set.ofList
     ops |> List.indexed |> List.filter (fst >> idle.Contains >> not) |> List.map snd
 
-/// Each `CompleteQuest` and each payment by a member that the rules refused and no earlier pass has marked, by position with
-/// the reason: a quest that did not end excuses no gain (#350), nor does coin that nobody paid (#465), so the page denials
-/// must judge the answer again without it.
-let private refusedExcuses (world: World) (judged: (Op * Verdict) list) (applied: Applied) accepted =
+/// Each `CompleteQuest` that the rules refused and no earlier pass has marked, by position with the reason: a quest that did not end
+/// excuses no gain (#350), so the page denials must judge the answer again without it. Coin that nobody paid is `BothSides`'s.
+let private refusedExcuses (judged: (Op * Verdict) list) (applied: Applied) accepted =
     let stood = accepted |> List.map (fun (index, _, _) -> index) |> Set.ofList
 
     judged
     |> List.indexed
     |> List.choose (fun (index, (op, verdict)) ->
-        let excuses =
-            op.IsCompleteQuest || Op.payer op |> Option.exists (fun who -> List.contains who world.Party)
-
-        if excuses && verdict.IsUnjudged && not (stood.Contains index) then
+        if op.IsCompleteQuest && verdict.IsUnjudged && not (stood.Contains index) then
             applied.Rejected
             |> List.tryFind (fun refused -> refused.Op = op)
             |> Option.map (fun refused -> index, String.concat "; " refused.Errors)
@@ -1712,12 +1747,12 @@ let private refusedExcuses (world: World) (judged: (Op * Verdict) list) (applied
             None)
 
 /// Reject what only the whole answer shows to be wrong and apply the answer again, until a pass finds nothing new: a
-/// quest's end or a payment the rules refused (`refusedExcuses`), the reward of a quest that so did not end (`Rewards.unfinished`, #503), too
+/// quest's end that the rules refused (`refusedExcuses`), the reward of a quest that so did not end (`Rewards.unfinished`, #503), too
 /// much of a job's pay, or any once it is over (`JobAdvance`, `JobClosed`, #334), then the heroes' other new gold taken back (`TakenBack`, #538: dropped, not repaired), what cannot be had (`NothingThere`), the duplicates of a payment, then the gifts nothing stands behind (`Gifts`, #261), then a treasure paid as coin too
 /// (`TreasureCoin`, #353; not after a sum was lowered, for that can make two sums alike), then a thing handed over that is made again
 /// too (`FoundTwice`, #411), all on an exploration page, then a finished quest's reward promised beside its payment
 /// (`Rewards.repeated`, #350: dropped, not repaired; nor this after a sum was lowered), then the gains over the page's limit (`PageLimit.over`, #271), so a
-/// duplicate uses up none of it, then the payments for a thing that was refused (`Gifts.paidForNothing`, #465). Then a finished quest's reward is brought down (`PageLimit.lowered`, #312), and the
+/// duplicate uses up none of it, then the payments for a thing that was refused (`Gifts.paidForNothing`, #465), and last the other side of a payment of which one side was refused (`BothSides`, #586). Then a finished quest's reward is brought down (`PageLimit.lowered`, #312), and the
 /// smaller answer is judged the same way. Ends: each round rejects one more op or lowers a sum. A rejection is never
 /// lifted, even if a later pass rejects the PayPromise that made the op a duplicate, or lowers a sum the rules said no to;
 /// the repair is then asked for the whole answer again. `judged`: the ops, each with what was found of it so far;
@@ -1736,7 +1771,7 @@ let rec private settled
     let idle = applied.Idle |> List.map snd
 
     let found =
-        [ fun () -> refuse (refusedExcuses world judged applied accepted)
+        [ fun () -> refuse (refusedExcuses judged applied accepted)
           fun () -> refuse (Rewards.unfinished accepted applied.Rejected applied.World)
           fun () -> onPage (fun denials -> refuse (JobAdvance.refused denials accepted applied.World))
           fun () -> onPage (fun denials -> refuse (JobClosed.refused denials accepted applied.World))
@@ -1785,7 +1820,8 @@ let rec private settled
                       index, (if reason = Rewards.paidHere then Repeats reason else Refused [ reason ]))
           fun () -> refuse (PageLimit.over accepted applied.World)
           fun () ->
-              onPage (fun denials -> refuse (Gifts.paidForNothing denials accepted (applied.Rejected |> List.map _.Op))) ]
+              onPage (fun denials -> refuse (Gifts.paidForNothing denials accepted (applied.Rejected |> List.map _.Op)))
+          fun () -> onPage (fun _ -> refuse (BothSides.refused accepted (applied.Rejected |> List.map _.Op))) ]
         |> List.tryPick (fun find ->
             match find () with
             | [] -> None

@@ -186,7 +186,7 @@ let private attemptWith
 
     // One act of care heals once (#606), but a TendWound that Core refuses heals nobody: then the Heal beside it stays.
     let ops, careDropped =
-        match Rulings.dropTended Set.empty earned with
+        match Rulings.dropTended world Set.empty earned with
         | _, [] -> earned, []
         | once, _ ->
             let _, _, judged = judgedWith once (timeFor once)
@@ -199,7 +199,7 @@ let private attemptWith
                     | _ -> None)
                 |> Set.ofList
 
-            Rulings.dropTended refused earned
+            Rulings.dropTended world refused earned
 
     let judgedAt = judgedWith ops
 
@@ -207,8 +207,10 @@ let private attemptWith
     let time, timed, judged =
         let time, timed, judged = judgedAt (timeFor ops)
 
-        if judged.Rejected |> List.exists _.Op.IsMoveParty then
-            judgedAt (ops |> List.filter (_.IsMoveParty >> not) |> timeFor)
+        let goes op = (Decide.goesTo world op).IsSome
+
+        if judged.Rejected |> List.exists (_.Op >> goes) then
+            judgedAt (ops |> List.filter (goes >> not) |> timeFor)
         else
             time, timed, judged
 
@@ -910,17 +912,6 @@ let private judgedJobs (turn: Turn) (isPressed: bool) (raw: Resolution) ct =
                 JobWords.onlyTold engine now pages isPressed input raw.Ops ct
             else
                 Threading.Tasks.Task.FromResult(None, [])
-
-        // Which of two like things: the lantern on the post, not the one in a hero's hand (#582).
-        let raw =
-            if context.Denials.IsNone then
-                raw
-            else
-                let meant = WhichThing.settle now input raw.Ops
-
-                { raw with
-                    Ops = meant.Ops
-                    Beat = (if meant.Told = "" then raw.Beat else $"{raw.Beat} {meant.Told}") }
 
         let raw =
             { raw with

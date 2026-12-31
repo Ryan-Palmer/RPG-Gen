@@ -342,7 +342,9 @@ test.describe("the book", () => {
     await expect(page.locator(".tale:has([data-tale])")).toHaveCount(3); // the fake engine has one tale, our campaign (#515) and a made-up famous land (#516)
     await expect(page.locator(".own-tale")).toHaveCount(1); // and the wizard's card
     await expect(page.locator(".tale-party").first()).toHaveText("with Mira (rogue) and Bram (fighter)");
-    await expect(page.locator(".volume")).toHaveCount(2);
+    // Another file of this group may have left its own stories.
+    const before = ((await (await page.request.get("/api/stories")).json()) as unknown[]).length;
+    await expect(page.locator(".volume")).toHaveCount(before);
     await snap(page, "library");
 
     await page.locator('[data-tale="canned"]').click();
@@ -354,7 +356,7 @@ test.describe("the book", () => {
     await expect(page.locator("#right-page .narration p").first()).not.toBeEmpty();
 
     await page.getByRole("button", { name: "Library" }).click();
-    await expect(page.locator(".volume")).toHaveCount(3);
+    await expect(page.locator(".volume")).toHaveCount(before + 1);
     await page.locator(`.volume[data-story="${story}"]`).click();
     await expect(page).toHaveURL(new RegExp(`#/${story}/`));
   });

@@ -33,7 +33,7 @@ type Reading =
       Offer: string option }
 
 /// No odds in either order: the model did not answer (yesNoOdds never throws), so nothing was read.
-let unread = "the storyteller did not answer"
+let unread = "the storyteller did not answer: see that LM Studio is running with its model loaded"
 
 /// Read one answer to the topic's question.
 let read (builder: Builder) (topic: Brief.Topic) (words: string) (ct: CancellationToken) =

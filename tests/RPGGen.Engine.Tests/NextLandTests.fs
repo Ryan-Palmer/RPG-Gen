@@ -1109,6 +1109,21 @@ let tests =
               | Some(PartyMove.SetsOut journey) -> Expect.equal journey.Path [ road.Gate ] "the journey"
               | other -> failtest $"{other}"
 
+              // The same place written as a new one beside here (#626).
+              let again =
+                  CreateLocation
+                      { Name = World.placeName world road.Gate
+                        Description = "Told again."
+                        Visual = "v"
+                        ConnectTo = Some(Place "here")
+                        WayThere = "on"
+                        WayBack = "back"
+                        PartyEntersNow = true }
+
+              match over [] [ again ] with
+              | Some(PartyMove.SetsOut journey) -> Expect.equal journey.Path [ road.Gate ] "the same journey"
+              | other -> failtest $"written as new: {other}"
+
               // A ritual spends no slot, and the journey's page would lose it all the same.
               let speaks =
                   { Actor = hero
