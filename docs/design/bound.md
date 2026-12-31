@@ -17,7 +17,7 @@
 
 **Changed after a fresh reader, before any run** (31 December): "left" is an answer for somebody tied up on the same page too ("we tie him to the post and walk on"), and counts as bound in B1 and B2; the map's button is no exception, since typed walks look the same to the code; what a page made of a prisoner is kept when a journey's page takes its place.
 
-**Known limits.** Somebody let go, or handed to a person whom the words do not name, on a page that also travels stays where the page began, unless the answer moves them itself. A journey's page does not tell the tying. "Bound" on the page of people is as the party last saw them.
+**Known limits.** Somebody let go, or handed to a person whom the words do not name, on a page that also travels stays where the page began, unless the answer moves them itself. A journey's page does not tell the tying. A "he" in the player's line that means a hero still has the one man here asked about; the question then answers it. "Bound" on the page of people is as the party last saw them.
 
 ## Marks, frozen before any run
 
