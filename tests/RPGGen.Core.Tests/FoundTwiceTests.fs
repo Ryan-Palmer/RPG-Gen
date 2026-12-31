@@ -699,7 +699,8 @@ let letGo =
               for said in
                   [ "Bram puts his map case away."
                     "Bram puts his hand down on the map case."
-                    "Bram puts his book case down." ] do
+                    "Bram puts his book case down."
+                    "Bram puts his map case down to read, then picks it up again." ] do
                   Expect.isEmpty (takenOn cased said [ made "Map Case" "here" ]) said
           }
 
@@ -714,6 +715,9 @@ let letGo =
                     "Bram ties his torch to one of the ferry posts.", "Hanging Torch"
                     "Bram ties the torch to a post and leaves it there.", "Hanging Torch"
                     "Bram lights his torch, finds another and leaves it there.", "Old Torch"
+                    "Bram lights his torch from the old wall torch and leaves it there.", "Wall Torch"
+                    "Bram sets his torch beside the rusty one and leaves it there.", "Rusty Torch"
+                    "Bram ties half of his torch to a post and leaves it there.", "Torch"
                     "Bram drops his torch.", "Rusted Torch" ] do
                   Expect.isEmpty (takenOn beach said [ made name "here" ]) said
                   Expect.isEmpty (droppedOn beach said [ made name "here" ]) said
@@ -727,7 +731,9 @@ let letGo =
                   [ "Smuggler's Torch", "here", said
                     "Bram's Rusted Torch", "here", said
                     "Bram's Torch", "mira", said
-                    "Bram's Torch", "here", "Mira makes a copy of the torch." ] do
+                    "Bram's Torch", "here", "Mira makes a copy of the torch."
+                    "Bram's Torch", "here", "Bram asks the smith to make him a new torch, to collect tomorrow."
+                    "Bram's Torch", "here", "Mira casts Minor Illusion to show Bram's torch on the floor." ] do
                   Expect.isEmpty (takenOn beach said [ made name toward ]) $"{name} {toward}: {said}"
 
               let two = fst (apply beach [ made "Torch" "mira" ])

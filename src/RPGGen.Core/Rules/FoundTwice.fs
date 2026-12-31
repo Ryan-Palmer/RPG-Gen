@@ -429,22 +429,30 @@ let private letsGo (said: string) (keeper: Character) (item: Item) (way: Parting
         let isSaid deed who receiver own after =
             Regex.IsMatch(
                 said,
-                $@"\b({who})\s+(\w+ly\s+)?({deed})\s+{receiver}(\w+\s+of\s+)?({own})\s+{thing}\b{after}",
+                $@"\b({who})\s+(\w+ly\s+)?({deed})\s+{receiver}((?!half|part|piece|length|end)\w+\s+of\s+)?({own})\s+{thing}\b{after}",
                 RegexOptions.IgnoreCase
             )
 
         let isDone deed toWhom after =
             isSaid deed "I|we" toWhom "my|our" after || isSaid deed name "" "his|her|their" after
 
+        let isTakenUp =
+            Regex.IsMatch(said, @"\b(picks?|takes?)\s+((it|them)\s+(back\s+)?)?up\b", RegexOptions.IgnoreCase)
+
         match way with
+        | PutDown
+        | LeftThere when isTakenUp -> false
         // "I give Mira my torch"; not "Bram gives Mira his torch", for that may be hers or a guard's.
         | HandedOver -> isDone "gives?|hands?|lends?|pass(es)?" @"([\w'’-]+\s+){0,3}?" ""
         | PutDown ->
             isDone @"leaves?|drops?|throws?|puts?\s+down|sets?\s+down|lays?\s+down" "" ""
             || isDone "puts?|sets?|lays?" "" @"\s+down\b"
-        // "Mira ties her rope to a post and leaves it hanging there."
+        // "Mira ties her rope to a post and leaves it hanging there"; not "compares her key with the iron key and leaves it there".
         | LeftThere ->
-            isDone @"\w+" "" @"[^.,;:!?""“”]{0,60}\s+and\s+leaves?\s+(it|them)\s+(\w+\s+)?(there|here|behind)\b"
+            isDone
+                "ties?|fastens?|hangs?|props?|leans?|wedges?|sticks?|puts?|sets?|lays?"
+                ""
+                @"[^.,;:!?""“”]{0,60}\s+and\s+leaves?\s+(it|them)\s+(\w+\s+)?(there|here|behind)\b"
     | _ -> false
 
 /// Things that the answer makes and that may be a hero's own, put down or handed over (#582): "Bram leaves his javelins by the door" had five in his
@@ -617,13 +625,20 @@ let letGo (said: string) (accepted: (int * Op * World) list) : (int * Op option)
                     if not isMore && isLetGo keeper item spec isHandedOver then Some(index, take) else None
                 | _ -> None)
 
-        let isPlain (keeper: Character) item (spec: NewItem) isHandedOver =
+        let isPlain (keeper: Character) (item: Item) (spec: NewItem) isHandedOver =
             letsGo said keeper item (if isHandedOver then HandedOver else PutDown)
+            // Where the words name such a thing, it may be a new one: a letter written, a dagger forged, one that a spell shows.
             || (not isHandedOver
                 && isNamedAfter keeper spec.Name
-                && not (wantsCopy said spec.Name || isLikeness.IsMatch spec.Description))
+                && not (Cues.namesThing said item || isLikeness.IsMatch spec.Description))
 
-        let isLeft keeper item _ isHandedOver = not isHandedOver && letsGo said keeper item LeftThere
+        /// The words name nothing that the made one's name adds: "the iron key".
+        let isLeft keeper (item: Item) (spec: NewItem) isHandedOver =
+            let added = words spec.Name |> List.except (words item.Name)
+
+            not isHandedOver
+            && letsGo said keeper item LeftThere
+            && not (words said |> List.exists (fun word -> List.contains word added))
 
         /// The made one's name says more of the same thing.
         let isLonger own made =
