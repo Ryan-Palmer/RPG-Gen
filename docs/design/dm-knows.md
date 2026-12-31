@@ -2,7 +2,9 @@
 
 Decisions 1 and 2 of `asides-read.md`, taken by the coordinator on 31 December.
 
-## 1. What changes
+## 1. What was tried
+
+Not in play: the prompt change was taken out (section 3). The quests were settled in code afterwards (section 4).
 
 - The DM who answers a question at the table is sent each hero's spells, spell slots, hit dice, uses of powers and exhaustion. Before, a question about these that code did not know went to a DM who could only guess.
 - The quests are no longer among the things that an answer may describe. Code always refused such a detail, and the whole answer with it. The DM still reads the quests.
@@ -39,10 +41,13 @@ The other five stay within the spread. The set's own marks fail for InventedUnkn
 
 **Decision 2** was in the same prompt, so it has no result of its own. No answer was refused for a quest at head either.
 
-## 4. Proposed next, not built
+## 4. What came of it (31 December)
+
+**The quests: built, in code** (`391d8ea07`). The prompt is as it was. When the DM's answer adds a detail to a quest, code drops that detail and keeps the answer (`Ask.settle`). Any other refused detail still refuses the whole answer. No model was run on it.
+
+**What the heroes have left: not built.** The coordinator said no to the narrower version: code itself now answers what a player asks most ("How many rages has Una left?", "How many spell slots do I have left?"). If it is ever wanted:
 
 1. Send the section only when code sees that the question is about spells, slots, powers, rest or exhaustion. Every other question then gets head's prompt to the letter.
 2. For such a question code stores no facts, whatever the model writes.
-3. For quests, leave the prompt alone: code drops the quest detail and keeps the answer.
 
 The ten questions are now seen, so the words that code looks for need fresh ones.

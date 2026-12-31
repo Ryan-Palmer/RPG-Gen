@@ -215,4 +215,4 @@ No model. The question is left out when all of these hold (`Mundane.isPlainLook`
 - The blind lines have no act beside them, so they cannot be used: 6 of the 30 magic ones have a word of looking and none of the others on my first list ("watches last night's murder happen again"). They are held only by the second half, that the act itself must be a look for traces.
 - s087 was refused once more on 31 December (`20261231-000520-380-head`), so the fault was live.
 - **Stays:** the other 49 plain lines are asked about as before: in 46 the act is no look for traces, in 3 the player's line has no word of looking.
-- **Not run:** no model, and no cheat set (`exploits`). Nobody has read a page where such an act is played; it keeps the purpose that the reading invented, so a hero may roll to find magic that nobody asked about.
+- **Not run:** no model, and no cheat set (`exploits`): look at this rule when that set is next played. Nobody has read a page where such an act is played; it keeps the purpose that the reading invented, so a hero may roll to find magic that nobody asked about.
