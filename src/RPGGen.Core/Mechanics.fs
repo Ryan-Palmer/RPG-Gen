@@ -872,6 +872,20 @@ let private takes =
         System.Text.RegularExpressions.RegexOptions.IgnoreCase
     )
 
+/// Plain words for what somebody has on them. Not a lock on their belt, nor a dart in their neck.
+let private belongings =
+    Cues.wholeWords
+        [ "blades?"
+          "weapons?"
+          "swords?"
+          "armou?r"
+          "gear"
+          "belongings"
+          "purse"
+          "pouch"
+          "coins?"
+          "gold" ]
+
 /// A member's nimble hands take a thing that a beaten foe holds (#584, `Asked.isBeaten`): the foe is whom the act is against. The dice had Cob, on his
 /// knees with 2 hit points, keep his scimitar from Hilde's open hand. An act by strength may be a hold or a shove, so it rolls.
 let isDisarming (world: World) (action: PlannedAction) =
@@ -886,7 +900,10 @@ let isDisarming (world: World) (action: PlannedAction) =
     && takes.IsMatch action.Intent
     && foe
        |> Option.exists (fun foe ->
-           Asked.isBeaten world foe && Asked.holdings world foe |> List.exists (namesHeld action))
+           Asked.isBeaten world foe
+           // One who lies knocked out keeps nothing, whatever plain word is used: "his blade and his purse".
+           && (world.Characters[foe].Conditions.ContainsKey Unconscious && belongings.IsMatch action.Intent
+               || Asked.holdings world foe |> List.exists (namesHeld action)))
 
 /// A member takes something off this beaten foe with no roll, whichever step took the roll away (`settleTrivial`, `settleByOdds`, the Interpreter).
 /// Then nobody asks them for it, as nobody asks one whom a roll is against (`Asked.offered`). "Cob hands Pip his scimitar" is no taking.

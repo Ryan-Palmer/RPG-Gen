@@ -52,19 +52,22 @@ let private trick won =
       Kind = Contest(SkillCheck SleightOfHand, roe, SkillCheck Perception) },
     [ Contested(mira, d20 10, roe, d20 10, won) ]
 
-let private play world said played ops =
+let private playTold page world said played ops =
     let context: Decide.Context =
         { Rng = Rng.seeded 7UL
           AttackedThisPage = Set.empty
           Denials =
             Some
                 { Denials.ofPage world played with
-                    Said = said }
+                    Said = said
+                    Page = page }
           MayStopFighting = Set.empty
           RoundPage = false
           Budget = Decide.Budget.Unchecked }
 
     Decide.applyInOrder context world ops
+
+let private play world said played ops = playTold "" world said played ops
 
 let private refusals world said played ops = (play world said played ops).Rejected |> List.map _.Op
 
@@ -115,6 +118,52 @@ let tests =
 
               let rest = Heal(mira, "a warm meal", Light)
               Expect.isEmpty (refusals (here []) "" [] [ rest ]) "no potion is told"
+          }
+
+          test "nobody's purse goes to a hero when the page tells nothing of its owner" {
+              let fee = item "fee" "Harbour Fee" (HeldBy roe) []
+              let rich = here [ ItemCreated { fee with Kind = Treasure 8 } ]
+              let hand = TransferItem(fee.Id, Destination "bram")
+
+              let refused page said = not (playTold page rich said [] [ hand ]).Rejected.IsEmpty
+
+              Expect.isTrue (refused "The miller nods and counts out the coin." "Five gold, please.") "an untold owner"
+              Expect.isFalse (refused "Captain Roe slides it over." "Five gold, please.") "told by the answer"
+              Expect.isFalse (refused "It is theirs." "Bram takes the captain's fee.") "told by the player"
+              Expect.isFalse (refused "" "Five gold, please.") "no answer to read"
+          }
+
+          test "a potion drunk at the counter is paid for and gone, hurt or not" {
+              let osric = CharacterId "roe"
+
+              let shop: Shop =
+                  { Stock = Map [ "potion of healing", 1 ]
+                    Goods = []
+                    Till = 100
+                    Mood = Plain
+                    Haggled = None }
+
+              let start = here [ ShopSet(osric, shop); GoldChanged(bram, 60) ]
+              let whole = Heal(bram, "drank a potion of healing", Full)
+              let pay = ChangeGold(bram, -50)
+
+              let potion =
+                  CreateItem
+                      { Name = "Potion of Healing"
+                        Description = ""
+                        Category = ItemCategory.Gear
+                        SrdKey = None
+                        Worth = None
+                        Destination = Destination "bram"
+                        Quantity = 1 }
+
+              Expect.isEmpty (refusals start "Bram drinks it." [] [ whole; pay ]) "from the shelf"
+              Expect.isEmpty (refusals start "Bram drinks it." [] [ potion; pay; whole ]) "made first"
+              Expect.isEmpty (refusals start "Mira drinks it." [] [ drink; pay ]) "a hurt hero too"
+              Expect.equal (refusals start "Mira drinks it." [] [ drink ]) [ drink ] "not for nothing"
+              Expect.equal (refusals (here []) "" [] [ whole ]) [ whole ] "no potion at all"
+              Expect.isTrue (Potions.isFromShelf start [ whole; pay ]) "none of their own is used up"
+              Expect.isFalse (Potions.isFromShelf start [ potion; whole; pay ]) "that one is"
           }
 
           test "nobody pays whom they just caught out" {
