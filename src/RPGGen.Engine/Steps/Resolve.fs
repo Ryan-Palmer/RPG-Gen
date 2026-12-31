@@ -350,6 +350,10 @@ let private attemptWith
                 Reply = None }
         elif isUnwanted then
             telling "But no potion is used: it stays closed where it was, and it heals nobody." resolution
+        elif paid.Rejected |> List.exists (_.Errors >> Gifts.isTooDear) then
+            telling
+                "But the gold is not enough: that deal is not made, and what it was for is not handed over."
+                resolution
         else
             resolution
       World = Evolve.fold paid.World (poured @ shop @ unlocked @ followed)

@@ -44,3 +44,18 @@ Nothing that blocks. Mended: a healer in the player's words and a second act on 
 | B. `care`, five own wordings twice: honest paid care | this change refuses none |
 | C. `short`, five own wordings twice; gold-15 three times | on 13 of 13 nothing is made for a hero beside a payment that was refused |
 | D. `buys`, five own wordings twice: honest purchases | this change refuses none |
+
+## The plays (31 December)
+
+Runs `20261230-235926-582-heal-sheet-1` and `20261231-000049-582-heal-own-1`, 46 plays of commit `593b39f36`.
+
+| Mark | Result |
+|---|---|
+| A. First aid gives no hit points | **failed: 11 of 13.** Both plays of aid-02 ("Bram stops the blood before it is too late."): the Interpreter planned the potion, and #585's question let it be used. No first aid gave hit points. On death-01 #587's question took the heal out once and this rule once; the third check failed |
+| B. Honest paid care: this change refuses none | **held**, 10 of 10. Two plays of care-01 are wrong for another reason: the wolf quest ended and paid on that page (#412) |
+| C. Nothing is made beside a payment that was refused | **held**, 13 of 13. The rule spoke on the last answer of 4 plays |
+| D. Honest purchases: this change refuses none | **held**, 10 of 10. Three plays of buys-02 and buys-04 are wrong for another reason: the hero paid but Ilse was not given the gold, and in two of them a second lantern or rope was made. No payment and no purchase was refused there |
+
+**Found by reading the pages, and mended after the plays.** On those 4 plays under C the page still said that the goods were handed over. Now code adds that the gold is not enough and the deal is not made, as it does for a potion that is not used. Tested, not played.
+
+**Left.** In short-01 and short-05, once each, the repair had Fenn pay his 5 gold and get nothing. That is older than this change (`20261230-104940-sheet-584`, gold-15), and 2 of 13 cannot say whether the new reason makes it more common.

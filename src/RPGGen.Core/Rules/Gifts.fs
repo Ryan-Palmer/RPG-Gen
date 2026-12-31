@@ -42,6 +42,12 @@ let private isDebt (start: World) (who: CharacterId) (op: Op) =
                | None -> worth > 0 && worth <= promise.Amount)
     | _ -> false
 
+let private tooDear =
+    "does not have the coin that they pay here, so what it was for is not handed over: leave out both the coin and what it buys, or let the others pay a part. Keep only what costs nothing"
+
+/// Whether a rejection is of a thing that the hero cannot pay for (`unearned`): the page may tell that they have it.
+let isTooDear (errors: string list) = errors |> List.exists _.EndsWith(tooDear)
+
 /// The accepted ops that nothing stands behind, by position, each with its reason:
 /// - a thing or a promise from the person whose gift the player's words told (`Denials.Told`);
 /// - a thing of a person a party member just failed to rob or sway (`Denials.FailedAgainst`), in a member's hands or pack, unless that person agreed to it;
@@ -126,8 +132,7 @@ let unearned (denials: Denials.Denials) (accepted: (int * Op * World) list) (rej
                     match from, receiver world op with
                     | Some who, _ -> reason world who op
                     | None, Some taker when op.IsCreateItem && party start taker && isShort taker ->
-                        Some
-                            $"{name taker} does not have the coin that they pay here, so what it was for is not handed over: leave out both the coin and what it buys, or let the others pay a part. Keep only what costs nothing"
+                        Some $"{name taker} {tooDear}"
                     | _ -> None
 
                 why |> Option.map (fun why -> index, why))
