@@ -1,0 +1,41 @@
+# Looks that stay, and a stair that is a stair
+
+31 December. Three finds of a second evening played by hand. No model was used: counts on saved pages (`spikes/looks-and-roads/`), then code, each part with a test that was seen to fail.
+
+## 1. A hero's look
+
+The storyteller's answer wrote passing states over how a hero looks: "is no longer unconscious". They stay on the sheet and in every later request, and each one asks for a new portrait.
+
+- **Count:** in 94,025 saved pages the answers did this to members of the party (heroes and companions) 7,289 times, 4,182 of them different. I read 70 of those. None is a lasting change.
+- **Now** (`Looks.dropRewritten`): the answer never rewrites a hero's look. The op is dropped with its reason on the DM screen, and asks for no repair.
+- **What the player tells the DM still works** ("Mira has a scar now"): that goes another way (`Ask`).
+- **Lost:** a lasting change that the story itself makes, such as a scar. The player has to tell the DM.
+- A companion's look may still change, as they often join in a passing state.
+
+## 2. The look of the dead
+
+- **Count:** 25 different new looks for somebody who was dead before the page. About 5 belong to somebody else ("heavily wounded and enraged", on the page that brought an ogre). The other 20 are mostly the body told again, with a detail or two.
+- **Now:** all 25 would be dropped. A body that is burned or searched later keeps its first look. The look given on the page of the death stays, for that is mostly a good one (198 different).
+- **Not mended:** a wrong look on somebody alive. Code cannot tell it from a right one.
+
+## 3. A body that got up
+
+"Dead Goblin", beside a dead Goblin Raider, was made as a living zombie with a second set of the raider's gear. The rule against it compared whole names.
+
+- **Now** (`Names.isBodyOf`): on a fight's page, a name that begins with a word such as "Dead" and has only words of the dead one's name is that body, and is refused as before.
+- **Count:** five new people in the saved runs share only a part of the name. Four are such bodies. The fifth, "Drowned Corpse" beside a dead "Drowned Hand", is a new monster, and is still made.
+
+## 4. The stair of 280 minutes
+
+The stair was measured: seven miles of rough land, before the first page. The place had no words but its name, so the question of how long the way is had nothing to go by, and code rolled the miles for its answer. So a bound on the answer's own hours would not have helped. That is not built either: of 3,363 walks, nearly all the long ones over a way without a length are nights in camp.
+
+- **Now** (`RoadStep.measureNew`): a way is not asked about when all that is known of one end is its name. It is a short walk of ten minutes.
+- **Count:** 768 different ways had a length. Of those, 92 had 3 miles or more and an end known by its name only. Among them are a landing, a crevice, an alley and a scrap heap.
+- **Lost:** a village known by name only is then ten minutes off too (Saltmarsh, Oakhaven: about seven such names). Its road was a guess as well.
+- **Not mended:** a story that is saved already keeps its miles. A place with a description can still be guessed too far: one of the evening stays seven miles off.
+
+## 5. The recorded fight
+
+Its answers rewrite a hero's look twice, so later recorded requests no longer matched. The four requests were mended by hand: her own words put back in three, and the rewritten look taken out of the facts in two. The recorded answers are untouched. Nothing was asked of a model; the next real recording replaces this.
+
+The sample heroes begin with a passing state ("soaked to the skin and grumbling about it"), which now stays. To change it means to record both cassettes again.
