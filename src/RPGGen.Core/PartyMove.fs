@@ -726,6 +726,40 @@ let goingFor (pages: Page list) (world: World) (input: string) : LocationId opti
             && mayPress world input place
             && leadsToSomebody world input true place))
 
+/// Do the words have somebody do something before the going: "Pell takes the slippers along. Then we go on to the mill"? Not what only
+/// leaves, says how things stand, or tells somebody to wait. The journey's own page would lose it.
+let private doesMoreFirst (world: World) (input: string) : bool =
+    let heroes =
+        world.Party
+        |> List.choose world.Characters.TryFind
+        |> List.map (fun hero -> Regex.Escape(hero.Name.Split(' ')[0]))
+
+    let who = "we" :: "I" :: heroes |> String.concat "|"
+
+    let going =
+        @"(?:go|walk|head|travel|return|journey|ride|march|press|set|leave|depart|start|continue|move|follow|hurry|make for|make our way)(?:e?s)?"
+
+    let isGoing =
+        has
+            $@"^\W*(?:then |so |and )*(?:(?:{who})(?:(?:,| and|, and) (?:{who}))* )?(?:(?:decide|begin|want|agree)s? to )?(?:\w+ly )?{going}\b"
+
+    let isState =
+        has $@"^\W*(?:{who})(?:(?:,| and|, and) (?:{who}))*(?: (?:are|am|is|have|has)|['’](?:re|ve|m|s))\b"
+
+    let parts =
+        Regex.Split(
+            Escorted.afterOrders world input,
+            @"(?<=[.!;])\s+|,?\s+(?:and )?then\s+|,?\s+and (?=(?:we|I)\b)",
+            RegexOptions.IgnoreCase
+        )
+        |> List.ofArray
+
+    match parts |> List.tryFindIndexBack isGoing with
+    | Some last ->
+        List.take last parts
+        |> List.exists (fun part -> has $@"\b(?:{who})\b" part && not (isGoing part) && not (isState part))
+    | None -> false
+
 /// An answer that takes the party over a road of days (#365).
 type Far =
     /// A journey's own page tells it, in place of this one.
@@ -736,10 +770,12 @@ type Far =
 /// Whether the answer takes the party more than a day's march, whatever brings it about: the player's words, somebody who
 /// leads them, or a new place made at the other end. They set out when nothing bars it and the page holds nothing else that the
 /// journey's page would lose. `events`: the page's dice.
-/// A foe that this page's acts answered lets them go, but not on this page: the journey's would lose the answer (#492).
+/// A foe that this page's acts answered lets them go, but not on this page: the journey's would lose the answer (#492). Nor when the
+/// player's words do something before the going.
 let overRoad
     (pages: Page list)
     (world: World)
+    (input: string)
     (actions: PlannedAction list)
     (rolls: RollResult list)
     (events: Event list)
@@ -816,7 +852,7 @@ let overRoad
         | Some why, _ -> Some(Stays $"They do not get to {name}: {why}.")
         | None, _ when inTheWay.IsSome -> Some(Stays $"They do not get to {name}: {inTheWay.Value.Name} is in the way.")
         // They set out for the place where this march ends: the map can take them on to that one after a stop.
-        | None, Some journey when isQuiet && not isAnswered ->
+        | None, Some journey when isQuiet && not isAnswered && not (doesMoreFirst world input) ->
             Some(
                 SetsOut
                     { journey with

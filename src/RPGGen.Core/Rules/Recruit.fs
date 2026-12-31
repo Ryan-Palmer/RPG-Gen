@@ -168,6 +168,25 @@ let invitedWords = [ "YES"; "NO"; "CLAIM" ]
 
 let invitedOrders = [ invitedWords; List.rev invitedWords ]
 
+/// Words that an ask to join may hold.
+let private joining =
+    System.Text.RegularExpressions.Regex(
+        @"\b(join\w*|come|comes|coming|along|beside|with (us|me|them|him|her|the party|our)|(one|member|part|place|third|fourth|fifth) (of|in|among) (us|the party|our|them)|compan\w*|party|follow\w*|travel|travels|accompan\w*|recruit\w*|hire\w*|together|ours?|band|crew|team|partner\w*|from now on|sign on|throw in)\b",
+        System.Text.RegularExpressions.RegexOptions.IgnoreCase
+        ||| System.Text.RegularExpressions.RegexOptions.CultureInvariant
+    )
+
+let private isThere =
+    System.Text.RegularExpressions.Regex(
+        @"\b(is|are) there (a|an|any|some)\b[^.!?]*\?",
+        System.Text.RegularExpressions.RegexOptions.IgnoreCase
+        ||| System.Text.RegularExpressions.RegexOptions.CultureInvariant
+    )
+
+/// Do the words ask what is to be had here ("is there a bed for the night?", "is there any trouble that you'd pay us to put right?"), and
+/// hold no word of joining? Then they invite nobody, whatever the question's odds say (docs/design/companions.md).
+let asksWhatIsThere (input: string) = isThere.IsMatch input && not (joining.IsMatch input)
+
 type Invited =
     | Asks
     | AsksNot

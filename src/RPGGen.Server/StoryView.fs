@@ -875,6 +875,7 @@ let forPlayers (page: Page) : Page =
         FirstOps = None
         FirstRejected = None
         Beat = ""
+        Summary = BookCaption.ofSummary page.Summary
         // The DM's notebook after the page (#30) is never the players'.
         Plotted = None
         Arced = None
@@ -904,7 +905,7 @@ let eventForPlayers (event: Shared.TurnEvent) : Shared.TurnEvent =
                 ImagePrompt = versionOf picture.ImagePrompt
                 Timings = Map.empty }
     | Shared.Interpreted _ -> Shared.Interpreted []
-    | Shared.Resolved(_, summary, _, shot) -> Shared.Resolved("", summary, 0, shot)
+    | Shared.Resolved(_, summary, _, shot) -> Shared.Resolved("", BookCaption.ofSummary summary, 0, shot)
     | other -> other
 
 /// The ids of what the DM's arc made (#211) that no page has named yet (PlayersView.unrevealed, #238): the players do
@@ -1085,7 +1086,7 @@ let ofStoryWithPortraits (portraitsOf: CharacterId -> string list) (story: Store
         |> List.map (fun (page, gained, heading) ->
             { Number = page.Number
               Input = heading
-              Summary = page.Summary
+              Summary = BookCaption.ofSummary page.Summary
               Asides =
                 page.Asides
                 |> Option.defaultValue []

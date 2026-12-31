@@ -1103,7 +1103,7 @@ let tests =
 
               let world = Evolve.ofPages pages
               let hero = world.Party.Head
-              let over events ops = PartyMove.overRoad pages world [] [] events ops
+              let over events ops = PartyMove.overRoad pages world "" [] [] events ops
 
               match over [] [ MoveParty road.Gate ] with
               | Some(PartyMove.SetsOut journey) -> Expect.equal journey.Path [ road.Gate ] "the journey"
@@ -1130,7 +1130,7 @@ let tests =
                     Intent = "speaks with the stag about the road"
                     Kind = Cast(SpellId "speak-with-animals", []) }
 
-              match PartyMove.overRoad pages world [ speaks ] [] [ TimeAdvanced 10 ] [ MoveParty road.Gate ] with
+              match PartyMove.overRoad pages world "" [ speaks ] [] [ TimeAdvanced 10 ] [ MoveParty road.Gate ] with
               | Some(PartyMove.Stays _) -> ()
               | other -> failtest $"{other}"
 
@@ -1152,7 +1152,7 @@ let tests =
 
               let down = Evolve.ofPages fallen
 
-              match PartyMove.overRoad fallen down [] [] [] [ MoveParty road.Gate ] with
+              match PartyMove.overRoad fallen down "" [] [] [] [ MoveParty road.Gate ] with
               | Some(PartyMove.Stays told) ->
                   Expect.stringContains told $"do not get to {world.Locations[road.Gate].Name}" "barred"
                   Expect.stringContains told down.Characters[hero].Name "and why"
@@ -1185,7 +1185,7 @@ let tests =
                         Intent = "turns back"
                         Kind = NoRoll kind }
 
-                  match PartyMove.overRoad pages warned [ act ] [] [] [ MoveParty road.Gate ] with
+                  match PartyMove.overRoad pages warned "" [ act ] [] [] [ MoveParty road.Gate ] with
                   | Some(PartyMove.Stays told) -> told
                   | other -> failtest $"{other}"
 
@@ -1200,7 +1200,7 @@ let tests =
                                 Stage = DangerStage.GivingWay (List.last pages).Number } }
 
               Expect.isTrue
-                  (match PartyMove.overRoad pages givingWay [] [] [] [ MoveParty road.Gate ] with
+                  (match PartyMove.overRoad pages givingWay "" [] [] [] [ MoveParty road.Gate ] with
                    | Some(PartyMove.SetsOut _) -> true
                    | _ -> false)
                   "one who gave way before holds nobody"

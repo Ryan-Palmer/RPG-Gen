@@ -729,6 +729,31 @@ let tests =
               Expect.isNone (PartyMove.setOutFor (Evolve.ofPages (pagesWith [ road 8 ])) "We walk on.") "nor at a place"
           }
 
+          test "what the words do before the going is played before the road is taken" {
+              let far = pagesWith [ road 40 ]
+              let world = Evolve.ofPages far
+
+              let goes line = (PartyMove.overRoad far world line [] [] [] [ MoveParty ford ]).Value.IsSetsOut
+
+              for line in
+                  [ "Mira takes one pair of the slippers along, in case we meet him. Then we go on to the ford."
+                    "\"Goodbye!\" says Mira. We set out for the ford."
+                    "Mira picks up the lantern and then we walk to the ford."
+                    "We fill our waterskins, and we go to the ford." ] do
+                  Expect.isFalse (goes line) line
+
+              for line in
+                  [ "We go on to the ford."
+                    "Mira decides to head toward the ford and look for the bell."
+                    "We leave the yard. Then we go to the ford."
+                    "We are done here. We set out for the ford."
+                    "We have seen enough! Mira sets out for the ford."
+                    "Enough of this place. We walk to the ford."
+                    "We go to the ford. Mira looks for the ferryman there."
+                    "" ] do
+                  Expect.isTrue (goes line) line
+          }
+
           test "a foe who stopped them by a road of days holds them there; one in a place they leave does not (#365)" {
               let robber =
                   { world.Characters[tam] with
@@ -746,7 +771,7 @@ let tests =
 
                   let world = Evolve.ofPages pages
                   Expect.isNonEmpty (Road.enemiesAt world place) "a foe who could attack"
-                  Road.alone pages world ford, PartyMove.overRoad pages world [] [] [] [ MoveParty ford ]
+                  Road.alone pages world ford, PartyMove.overRoad pages world "" [] [] [] [ MoveParty ford ]
 
               Expect.isSome (fst (at here far)) "from a place"
 
