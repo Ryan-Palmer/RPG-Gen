@@ -47,7 +47,7 @@ let tests =
 
               Expect.equal
                   (failedMessage text)
-                  "the server hit an unexpected error (the details are in its log)"
+                  "something went wrong in the storybook (its log has the details)"
                   "fixed"
 
               Expect.isFalse (text.Contains "someone") "no path"

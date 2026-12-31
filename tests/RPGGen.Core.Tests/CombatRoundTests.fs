@@ -685,6 +685,26 @@ let private roundTests =
               Expect.equal outcome.Fallbacks [ wolfId; greyId ] "both foe orders were changed"
           }
 
+          test "in a round too, a refused blow never names somebody whom the order leaves out" {
+              let current = arena |> fighting [ party miraId 20; foe wolfId 10 Close ]
+
+              for current in [ current; Evolve.fold current [ LifeChanged(tamId, Dead) ] ] do
+                  let blow =
+                      { attack miraId tamId None with
+                          Intent = "Mira hacks at the roots" }
+
+                  match
+                      (freshRound (dice [ miraId, []; wolfId, [ 2 ] ]) current [ blow; attack wolfId miraId None ])
+                          .Rolls
+                  with
+                  | Refused(_, reason) :: _ ->
+                      Expect.equal
+                          reason
+                          "no attack is made: nobody here is its target (Mira hacks at the roots)"
+                          "Old Tam"
+                  | other -> failtestf "%A" other
+          }
+
           test "one action per round; orders from outside the fight are refused; no rest in a fight" {
               let current = arena |> fighting [ party miraId 20; foe wolfId 10 Close ]
 

@@ -150,7 +150,7 @@ let tests =
               Expect.isTrue
                   (written.Rolls
                    |> List.exists (function
-                       | Refused(who, reason) -> who = miraId && reason.Contains "not hostile"
+                       | Refused(who, reason) -> who = miraId && reason.Contains "nobody here is its target"
                        | _ -> false))
                   "refused"
           } ]

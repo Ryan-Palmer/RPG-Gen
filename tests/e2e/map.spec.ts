@@ -110,7 +110,7 @@ test("robbers who ask for gold: the button under the page pays it (#531)", async
   // This story has no fight, so the server would refuse the command.
   await page.route(`**/api/stories/${story}/commands/check`, (route) => route.fulfill({ status: 204 }));
   await open(page, `/#/${story}`);
-  await expect(page.locator(".ransom")).toHaveText("Rask asks for 13 gold, and will leave with it.Pay");
+  await expect(page.locator(".ransom")).toHaveText("Rask asks for 13 gold. Pay, and the robbers leave.Pay");
   await shot(page, "ransom");
   await page.locator(".ransom").getByRole("button", { name: "Pay" }).click();
   await expect.poll(() => sent.length).toBe(1);
@@ -326,4 +326,31 @@ test("a way that is shut has a bar on the map, and its place says what is seen t
   await expect(panel(page).locator(".map-go")).toHaveCount(0);
   await clear(page);
   await shot(page, "map-shut-way");
+});
+
+test("a shut way is the reason only when no other way leads there, and is named for a place beyond it", async ({ page }) => {
+  let hasOther = true;
+  await changeStory(page, (view) => {
+    const here = view.Map.Places.find((place) => place.Here)!;
+    const near = view.Map.Places.find((place) => !place.Here && place.At)!;
+    const far = { ...near, Id: "far-place", Name: "The Far Place", At: { ...near.At, X: 640, Y: 470 } };
+    view.Map.Places.push(far);
+    here.Ways = [
+      { Label: "down", To: near.Id, ToName: near.Name, Shut: "Black water stands on the steps." },
+      ...(hasOther ? [{ Label: "round", To: near.Id, ToName: near.Name }] : []),
+    ];
+    Object.assign(near, { SetOut: false, Ways: [{ Label: "on", To: far.Id, ToName: far.Name }] });
+    Object.assign(far, { State: "visited", SetOut: false, Ways: [] });
+  });
+  await openMap(page, story);
+  const spots = panel(page).locator(".map-spot:not(.here)");
+  await spots.first().click();
+  await expect(panel(page).locator(".map-barred")).toHaveText("We cannot set out for it now.");
+  hasOther = false;
+  await page.reload();
+  await openMap(page, story);
+  await spots.first().click();
+  await expect(panel(page).locator(".map-barred")).toContainText("is shut. Black water");
+  await spots.nth(1).click();
+  await expect(panel(page).locator(".map-barred")).toHaveText("The way there is shut.");
 });

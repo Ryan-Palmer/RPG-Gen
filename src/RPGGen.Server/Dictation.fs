@@ -92,7 +92,7 @@ let hear (listen: Listen option) (log: Log.Note -> unit) : HttpHandler =
     fun next ctx ->
         task {
             match listen with
-            | None -> return! problem 503 "speaking is off: the server runs without its voice service" next ctx
+            | None -> return! problem 503 "speaking is off: the storybook was started without its voice" next ctx
             // Not a type another site's page may send without asking first, so none can set the model to work.
             | Some _ when not (String.Equals(ctx.Request.ContentType, "audio/wav", StringComparison.OrdinalIgnoreCase)) ->
                 return! problem 415 "send the recording as audio/wav" next ctx

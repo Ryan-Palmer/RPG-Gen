@@ -539,13 +539,23 @@ let private rollerOf =
     | Helped _ -> None
 
 /// Whose turn each roll belongs to: the roller's, except a saving throw, which is no turn of the saver's (Core's
-/// `checkPage`) but part of the turn it was forced in; None for initiative, which comes before the turns.
-let private turnsOf (rolls: RollResult list) =
+/// `checkPage`) but part of the turn it was forced in; None for initiative, which comes before the turns. A save against the ward
+/// of Sanctuary is the saver's own turn: their attack, or its loss, comes next.
+let private turnsOf (world: World) (rolls: RollResult list) =
+    let isWarding = world.Characters.Values |> Seq.exists (Active.isUnder "sanctuary")
+
+    let isOwn index who =
+        match rolls |> List.tryItem (index + 1) with
+        | Some(Attacked(next, _, _, _, _, _, _, _) | Skipped(next, _)) -> isWarding && next = who
+        | _ -> false
+
     rolls
+    |> List.indexed
     |> List.mapFold
-        (fun previous roll ->
+        (fun previous (index, roll) ->
             match roll with
             | Initiative _ -> None, None
+            | Checked(who, SavingThrow Wisdom, _, _, _) when isOwn index who -> Some who, Some who
             | Checked(_, SavingThrow _, _, _, _) -> previous, previous
             | other -> rollerOf other, rollerOf other)
         None
@@ -606,7 +616,7 @@ let private rollViewsIn
                 Turn = turn |> Option.map Id.character
                 Round = round }
 
-    List.zip rolls (turnsOf rolls)
+    List.zip rolls (turnsOf world rolls)
     |> List.collect (fun (result, turn) ->
         match result with
         | Checked(who, check, dc, roll, success) ->
