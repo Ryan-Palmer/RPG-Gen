@@ -244,7 +244,7 @@ let tests =
                         ExitAdded(home, way yard.Id [])
                         BeatReached(BeatKey "a2", 2) ]
 
-              let turning = Evolve.fold world [ BeatReached(BeatKey "a4", 3); BeatReached(BeatKey "a1", 3) ]
+              let turning = Evolve.fold world [ BeatReached(BeatKey "a4", 3); BeatGone(BeatKey "a1", 3) ]
               let waits place = StoryArc.atParty { turning with PartyLocation = place } |> List.isEmpty |> not
               Expect.isTrue (waits there) "the turning point waits at the inn"
               Expect.equal (AlreadyThere.may [] turning there) (Error AlreadyThere.NotReached) "so they must go there"
