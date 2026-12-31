@@ -17,7 +17,7 @@ let rows =
     |> Seq.map (fun turn ->
         let played = turn.Page.Actions |> List.map (fun action -> action, [])
         let told = String.concat "\n" (turn.Page.Input :: turn.Page.Beat :: (turn.Page.Actions |> List.map _.Intent))
-        let asked = Prisoners.asked turn.Before turn.Before played turn.Page.Input told []
+        let asked = Prisoners.asked turn.Before turn.Before turn.Before played turn.Page.Input told []
 
         let isNamed (person: Character) = Cues.namesSomeone person.Name (Id.character person.Id) told
 

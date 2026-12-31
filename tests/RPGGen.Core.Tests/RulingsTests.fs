@@ -504,6 +504,21 @@ let tests =
               Expect.equal (Rulings.overcome hostile out success) [ wolfId ] "out cold"
               Expect.isEmpty (Rulings.overcome hostile out failure) "by no doing of theirs"
               Expect.isEmpty (Rulings.overcome out out success) "asleep when they came"
+              // Wrestled down, and yielding only as the ropes go on (#582): paid as the page closes, and once.
+              let ropes = [ AttitudeChanged(wolfId, Indifferent); BoundSet(wolfId, true) ]
+              let tied = Evolve.fold hostile ropes
+              let paid = Rulings.tiedXp hostile tied success []
+              Expect.equal (xpOf paid) [ miraId, 25; bramId, 25 ] "tied after a won hold"
+              Expect.isEmpty (Rulings.tiedXp hostile (Evolve.fold tied paid) success paid) "once"
+
+              Expect.isEmpty
+                  (Rulings.tiedXp hostile tied success [ XpGained(miraId, 50) ])
+                  "not beside the answer's own"
+
+              Expect.isEmpty (Rulings.tiedXp hostile tied failure []) "no success"
+              Expect.isEmpty (Rulings.tiedXp hostile calmed success []) "calmed, not tied"
+              let asleep = Evolve.fold out ropes
+              Expect.isEmpty (Rulings.tiedXp out asleep success []) "tied in his sleep"
           }
 
           test "a hostile foe killed with no fight on pays; in a fight, the fight pays" {

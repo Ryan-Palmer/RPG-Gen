@@ -1605,6 +1605,9 @@ let resolveWith
                 let! events, calls =
                     BoundStep.settle engine turn.Context players pages mechanics written.World said answer ct
 
+                let tied = Evolve.fold written.World events
+                let events = events @ Rulings.tiedXp before tied mechanics.Rolls written.Events
+
                 return
                     { written with
                         World = Evolve.fold written.World events
