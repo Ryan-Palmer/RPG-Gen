@@ -1294,13 +1294,14 @@ tearOutButton.addEventListener("click", async () => {
   const view = state.view;
   if (!view || !confirm("Tear out the last page? It cannot be put back.")) return;
   const id = view.Header.Id;
+  const torn = view.Pages.at(-1)!;
   // Nothing else may touch the last page until the answer: the server may wait for its picture first.
   state.tearing = true;
   updateControls();
   const slow = window.setTimeout(() => say(tearing), 400);
   let refusal: string | undefined;
   try {
-    await api.tearOut(id, view.Pages.at(-1)!);
+    await api.tearOut(id, torn);
   } catch (error) {
     refusal = (error as Error).message;
   }
@@ -1314,6 +1315,8 @@ tearOutButton.addEventListener("click", async () => {
     return false;
   });
   updateControls(); // another story was opened meanwhile, or this one could not be read
+  // Its line is back in the quill, to be sent again or mended. Not over words written since.
+  if (read && refusal === undefined && !input.value && state.view?.Header.Id === id) input.value = torn.Input;
   if (read) focusQuill(); // the button may be gone (no page left to tear out)
 });
 
