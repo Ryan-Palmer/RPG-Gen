@@ -12,7 +12,7 @@ let private item (id: string) (label: string) : MoveSet.Item =
       Input = "x"
       Beat = "x"
       Created = []
-      Staying = []
+      Going = []
       Label = label }
 
 let private yesNo = [ "YES"; "NO" ]

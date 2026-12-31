@@ -43,7 +43,7 @@ let tests =
                     Input = "We go."
                     Beat = "They go."
                     Created = [ "Old Ferry" ]
-                    Staying = []
+                    Going = []
                     Label = "enter:Pine Woods" }
 
               Expect.isNonEmpty (MoveSet.problems item) "not made"

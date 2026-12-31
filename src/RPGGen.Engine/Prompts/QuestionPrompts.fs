@@ -406,21 +406,24 @@ let private moveLines (here: string) (input: string) (beat: string) =
     [ $"The party was at: {here}"; $"The player wrote: {input}"; $"What happened: {beat}" ]
 
 /// The first party-move question (#188, docs/design/party-move.md section 13): is any member still at here? Here is
-/// that place alone, so going into a building beside it is being away. `staying`: who was told to wait here, and is not meant.
-let stillHereQuestion (here: string) (staying: string list) (input: string) (beat: string) (order: string list) =
-    let options =
-        Map
-            [ PartyMove.yes, $"at least one member is still at {here}"
-              PartyMove.no, "every member is somewhere else" ]
+/// that place alone, so going into a building beside it is being away. `going`: when a companion was told to
+/// wait here, the others, who are asked about by name (#582); else nobody.
+let stillHereQuestion (here: string) (going: string list) (input: string) (beat: string) (order: string list) =
+    let asked, stays, away =
+        match going with
+        | [] -> "any member of the party", $"at least one member is still at {here}", "every member is somewhere else"
+        | [ one ] -> one, $"{one} is still at {here}", $"{one} is somewhere else"
+        | names ->
+            let either = String.concat " or " names
+            either, $"{either} is still at {here}", $"""{String.concat " and " names} are somewhere else"""
+
+    let options = Map [ PartyMove.yes, stays; PartyMove.no, away ]
 
     String.Join(
         "\n",
         [ yield! moveLines here input beat
           yield $"{here} means that place only. A building, room, boat, path or ledge beside it is somewhere else."
-          if not staying.IsEmpty then
-              let names = String.concat " and " staying
-              yield $"Told to wait at {here}, and no member for this question: {names}."
-          yield $"At the end of this, is any member of the party still at {here}?"
+          yield $"At the end of this, is {asked} still at {here}?"
           yield! order |> List.map (fun word -> $"{word}: {options[word]}")
           yield answerLine order ]
     )

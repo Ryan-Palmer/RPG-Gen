@@ -75,6 +75,10 @@ Also mended: whoever waits here does not count when the page asks if any member 
 
 If 1 or 2 fails, the question does not go in.
 
+### The question whether the party has gone
+
+Mark 5 failed at the first run (`20261231-050147-582-moves-staying`): 0 of 6 pages on which the party goes were moved, with the line about who was told to wait or without it. So the fault is real, and the line did nothing. With somebody told to wait, the question now asks about the others by name: "is Mira or Bram still at the mill?" Without, its words are as they were. A second blind set of 20 items (12 go, 8 stay) by an agent that saw neither, marks before the run: 10 of 12 moved, and 1 of the 8 at most moved wrongly, each in the majority of three repeats.
+
 ### The fresh reader
 
 Nine faults, proved with scripts before the model run, all mended with a test: STAY for a task done while the party is there too (now OTHER by the question's own words); a wait over with the page before still taken for one; "To Magnus!" as a walk, and a place whose name a companion shares; the map's button past a foe or a lock for a companion near by; a second act lost on a far journey that ends in his name; a wait told on the page of joining wiped; whoever waits on the way to a place made on that page passed by; a walk by a hidden way, or by one of two as short, taken for the way they went (now nobody is taken along whom code does not know they passed); "they went on without Magnus" on the way back to him.

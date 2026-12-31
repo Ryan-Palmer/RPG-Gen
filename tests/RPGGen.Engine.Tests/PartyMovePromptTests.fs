@@ -24,14 +24,16 @@ let tests =
                   "places made, then NEW"
           }
 
-          test "the still question does not count whoever was told to wait here (#582)" {
+          test "with somebody told to wait here, the still question asks about the others by name (#582)" {
               let question =
-                  QuestionPrompts.stillHereQuestion "The Mill" [ "Tam"; "Osk" ] "We go." "They go." [ "NO"; "YES" ]
+                  QuestionPrompts.stillHereQuestion "The Mill" [ "Mira"; "Bram" ] "We go." "They go." [ "NO"; "YES" ]
 
               Expect.stringContains
                   question
-                  "Told to wait at The Mill, and no member for this question: Tam and Osk.\n"
+                  "is Mira or Bram still at The Mill?\nNO: Mira and Bram are somewhere"
                   "named"
+
+              Expect.isFalse (question.Contains "member") "nobody else is meant"
           }
 
           test "the still question asks whether any member is still here, here being that place only (#188)" {

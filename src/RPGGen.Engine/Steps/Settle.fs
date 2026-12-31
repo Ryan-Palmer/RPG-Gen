@@ -485,7 +485,7 @@ let moveOdds (engine: Engine) agent (words: string list) (prompt: string list ->
 let askMove
     (engine: Engine)
     (hereName: string)
-    (staying: string list)
+    (going: string list)
     (input: string)
     (beat: string)
     (question: PartyMove.Question)
@@ -495,7 +495,7 @@ let askMove
         let ask agent words prompt = moveOdds engine agent words prompt ct
 
         let! stillAnswers =
-            ask "movecheck" PartyMove.stillWords (QuestionPrompts.stillHereQuestion hereName staying input beat)
+            ask "movecheck" PartyMove.stillWords (QuestionPrompts.stillHereQuestion hereName going input beat)
 
         let stillOdds = stillAnswers |> List.map fst
 
@@ -578,8 +578,13 @@ let private settleMove (engine: Engine) (world: World) press isAway (input: stri
         | _, Some question ->
             let here = world.Locations.TryFind question.Here
             let hereName = here |> Option.map _.Name |> Option.defaultValue (Id.location question.Here)
-            let staying = Escorted.staying world |> List.map _.Name
-            let! choice, check, calls = askMove engine hereName staying input resolution.Beat question ct
+
+            let going =
+                match Escorted.staying world with
+                | [] -> []
+                | staying -> World.heroes world |> List.except staying |> List.map _.Name
+
+            let! choice, check, calls = askMove engine hereName going input resolution.Beat question ct
 
             let! made, placeCalls =
                 match choice, here with
