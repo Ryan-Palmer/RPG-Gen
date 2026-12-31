@@ -181,6 +181,9 @@ let tests =
                         [ WaitSet(bess, Some landing); PartyMoved(cliffFoot, fixture.World.Party) ] ]
 
               Expect.equal (people story |> named "Bess").Fate "waiting" "not parted"
+
+              let tied = withPages [ [ CharacterCreated(stranger "bess" "Bess" landing []); BoundSet(bess, true) ] ]
+              Expect.equal (people tied |> named "Bess").Fate "bound" "the party's prisoner"
           }
 
           test "what happens after the party leaves someone stays unknown" {

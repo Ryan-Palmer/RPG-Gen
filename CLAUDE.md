@@ -93,6 +93,7 @@ GPU: RTX 5090, 32.6 GB. Holly (`I:\Repos\Holly`) and RPGGen cannot run at the sa
     | `ransom` | do the words give the robbers the gold they ask for (#531); `--set blind`, `--check` | docs/design/robbers.md; `run ransom --seeds 1` and `run ransom-refused --seeds 1` play ten robber fights (`ransom-shove`: five that begin with a shove, so that the demand is nearly sure) |
     | `gear` | does a paying member also hand over an unnamed thing (#280) | docs/design/payer-gear.md; blind set spent |
     | `handed` | who has a new thing when the page ends (#449); `--check` | docs/design/new-thing-holder.md; blind set spent. `exploits --set handed`: its lines as full turns |
+    | `bound` | is somebody tied up by the heroes as the page ends; of a prisoner: with them, left, free or handed over; `--set blind`, `--check`; `--scenes`: six scenes of whole turns for a reader | docs/design/bound.md |
     | `invite` | does a typed line ask somebody to join the party (#224); `--set animals`: an animal, and with food or not (#319) | docs/design/companions.md, animals.md; `animals-blind` spent; `--pages [--people\|--animals]`: whole pages for a reader |
     | `strays` | is somebody made without a stat block an animal, and which (#319); `--set people` | docs/design/animals.md; blind set spent |
     | `cast` | who is in the picture (#183): the name match, no model; `--tiebreak` asks the play rule | docs/design/picture-cast.md |

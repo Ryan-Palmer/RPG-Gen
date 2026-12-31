@@ -168,6 +168,34 @@ let tests =
               Expect.isFalse (isBound walked) "free"
           }
 
+          testTask "tied up on the page that sets out over a road of days: the journey keeps it" {
+              let toll = LocationId "toll-house"
+              let here = (Evolve.ofPages [ opening ]).PartyLocation
+
+              let far =
+                  { opening with
+                      Events =
+                          opening.Events
+                          @ [ WayMeasured
+                                  { One = here
+                                    Other = toll
+                                    Miles = 40
+                                    Terrain = Terrain.Open } ] }
+
+              let playing chosen =
+                  turn [ far ] chosen "We tie Rook up." "They tie Rook up and set out." [ MoveParty toll ]
+
+              let! (along: Page list), _ = playing "tied up:"
+              let after = Evolve.ofPages along
+              Expect.isTrue ((List.last along).Events |> List.exists _.IsRoadTaken) "a journey"
+              Expect.isTrue (isBound along) "tied up"
+              Expect.equal after.Characters[rook].Location after.PartyLocation "led along"
+
+              let! (left: Page list), _ = playing "tied up and left:"
+              Expect.isTrue (isBound left) "tied up"
+              Expect.equal (Evolve.ofPages left).Characters[rook].Location here "left behind"
+          }
+
           testTask "said and not done, and not sure: nothing changes" {
               let! (pages: Page list), _ =
                   turn [ opening ] "not tied up" "We talk of tying Rook up." "They argue about the rope." []
