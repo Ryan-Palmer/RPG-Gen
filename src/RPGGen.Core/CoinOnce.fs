@@ -169,6 +169,19 @@ let toNobody (world: World) (events: Event list) : Event list =
     | [ GoldChanged(who, gold) as stray ] when gold > 0 && isAway who -> events |> List.filter ((<>) stray)
     | _ -> events
 
+/// Somebody who joined the party on this page (`mechanics`: its events) pays nobody for it: "we pay you a gold piece a day" cost the one who
+/// was hired. The answer without their coin when it is the only coin and brings nothing, and that coin.
+let ofHired (mechanics: Event list) (ops: Op list) : Op list * Op list =
+    let joined who =
+        mechanics
+        |> List.exists (function
+            | CompanionJoined person -> person.Id = who
+            | _ -> false)
+
+    match ops |> List.filter Sales.exchanges with
+    | [ ChangeGold(who, gold) as wage ] when gold < 0 && joined who -> ops |> List.filter ((<>) wage), [ wage ]
+    | _ -> ops, []
+
 /// A hero hands somebody what they promised to pay for, is paid, and is charged the very same sum, which nobody gets: the giver's side,
 /// written for the hero. The answer without that charge; with anything else in the answer that coin can be for, it stands.
 let payCharged (world: World) (ops: Op list) : Op list =

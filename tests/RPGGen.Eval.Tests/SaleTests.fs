@@ -102,6 +102,64 @@ let tests =
               notAsked line (sellerPaid @ [ PromiseReward(ilse, 1, None, "for the dagger") ]) "he is owed the price"
           }
 
+          test "what passes between the heroes is no part of the sale; a companion may buy" {
+              let line = "Fenn gives Ysolde his quarterstaff. Then he sells his dagger to Ilse for a gold piece."
+              let gift = TransferItem(ItemId "fenn-quarterstaff", Destination "ysolde")
+
+              for ordered in orders (gift :: sellerPaid) do
+                  Expect.equal (asked line ordered) (Some(ItemId "fenn-dagger")) "beside a gift"
+
+              notAsked line (staff :: gift :: sellerPaid) "two things for her"
+              let bought = made "Rope" ItemCategory.Gear "ysolde"
+              notAsked line (bought :: gift :: sellerPaid) "something is made"
+
+              // Ilse travels with them.
+              let joined =
+                  { market with
+                      Party = market.Party @ [ ilse ]
+                      Characters =
+                          market.Characters.Add(
+                              ilse,
+                              { market.Characters[ilse] with
+                                  Joined = Some market.Clock }
+                          ) }
+
+              let toHer ops = Sales.asked joined line ops |> Option.map _.Item.Id
+
+              for ordered in orders (gift :: sellerPaid) do
+                  Expect.equal (toHer ordered) (Some(ItemId "fenn-dagger")) "a companion buys"
+
+              let question buyer =
+                  QuestionPrompts.saleQuestion
+                      { Item = market.Items[ItemId "fenn-dagger"]
+                        Seller = market.Characters[fenn]
+                        Buyer = buyer }
+                      line
+                      Sales.answers
+
+              Expect.stringContains (question market.Characters[ilse]) "Chandler Ilse is not in the party." "as before"
+              Expect.isFalse ((question joined.Characters[ilse]).Contains "is not in the party") "she is"
+
+              let mule =
+                  { joined with
+                      Characters =
+                          joined.Characters.Add(
+                              ilse,
+                              { joined.Characters[ilse] with
+                                  StatBlock = Some "mule" }
+                          ) }
+
+              Expect.isNone (Sales.asked mule line (gift :: sellerPaid)) "a mule buys nothing"
+
+              // Heroes of the player's share as they like.
+              let hero =
+                  [ TransferItem(ItemId "fenn-dagger", Destination "ysolde")
+                    ChangeGold(fenn, -1)
+                    ChangeGold(ysolde, 1) ]
+
+              notAsked "Fenn hands Ysolde his dagger and a gold piece." hero "two heroes"
+          }
+
           test "another member's coin is left alone" {
               notAsked
                   "Fenn sells his dagger to Ilse while Ysolde buys rope from her."
