@@ -138,6 +138,27 @@ let tests =
                   "done and paid"
           }
 
+          test "an asker whom the players cannot name is not named" {
+              let others = met |> List.filter (fun person -> person.Id <> tam)
+
+              for pages in [ told; taken; owed; paid ] do
+                  match AskKnown.answer pages others "what jobs do we have?" with
+                  | { Rest = None; Parts = [ _, answer ] } ->
+                      Expect.isFalse (answer.Contains "Tam") answer
+                      Expect.isTrue (answer.Contains "roof" || answer.Contains "Roof") "the job is told"
+                  | other -> failtestf "code should answer it: %A" other
+
+              let answer = AskKnown.answer paid others "what jobs do we have?"
+
+              Expect.stringContains
+                  (answer.Parts |> List.map snd |> String.concat " ")
+                  $"You were paid {sum} gold"
+                  "the pay"
+
+              let byName = AskKnown.answer taken others "how much will Old Tam pay us?"
+              Expect.isEmpty byName.Parts "nor does code let on that the name is right"
+          }
+
           test "another debt of the same person is no pay of the job" {
               let boat =
                   { promise with

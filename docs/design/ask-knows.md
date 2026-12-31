@@ -21,6 +21,8 @@ The three questions of that evening each asked three things at once. Code answer
 | hit points, slots, spells, powers | as before (`Ask.answer`), now also as one part of a question | the sheet |
 
 - The DM is asked the parts that are left, in the player's words. Only that is stored as the aside: what code says goes stale, and the DM would read it again later.
+- Who asked for a job, or paid for it, is named only when the page's list has them or they are of the party. The same holds for the jobs in the DM's prompt.
+- What an earlier answer described is no longer repeated to the DM beside that answer: the event holds everything ever written of the person.
 - When a part that is left leans on an answered one ("and is she kind?"), a lone hero's name is put in. Otherwise, or when the part has lost its noun ("and how many does the wolf have?"), the question goes to the DM whole.
 - After a reload the page shows only the DM's part of a mixed answer, as it never kept code's answers.
 
@@ -28,7 +30,7 @@ A question typed without `/ask` (branch `claude/ask-in-line`) comes through the 
 
 ## 3. Numbers
 
-- The DM's prompt grows by nothing: its text and its rules are as they were. No cassette holds a call to the DM, so none changes.
+- The DM's prompt grows by nothing. Its rules are as they were; it loses the line of an earlier description, and the name of an asker nobody has named. No frozen story has a told job or an earlier answer, so the frozen prompts are the same. No cassette holds a call to the DM, so none changes.
 - Of the 88 frozen questions to the DM (`ask`, `ask-secrets`, `ask-sheets`) code takes none, so every one is asked as before.
 - The 128 questions in the older tests get the same answer as before, or none, to the letter.
 - On a story of 61 pages code takes about 0.1 s for a question.
