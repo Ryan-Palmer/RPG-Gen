@@ -2,6 +2,8 @@
 module RPGGen.Core.Tests.BothSidesTests
 
 open Expecto
+open FsCheck
+open FsCheck.FSharp
 open RPGGen.Core
 open RPGGen.Core.Tests.Fixture
 
@@ -59,6 +61,35 @@ let private playIn world played said ops =
 
 let private play played said ops = playIn before played said ops
 let private holder (applied: Decide.Applied) item = applied.World.Items[item].Holder
+
+/// One to three payments of sums that differ, each with both its sides, in any order: a hero pays Jorn or Tobias, who may keep
+/// a shop, a shopkeeper pays a hero, or a hero's own sum is written less and more. Many are more than the payer has.
+let private genPayments =
+    gen {
+        let! isShop = Gen.elements [ true; false ]
+        let! count = Gen.choose (1, 3)
+        let! sums = Gen.shuffle [ 3; 8; 14; 22; 35; 60; 90 ]
+
+        let payment sum =
+            gen {
+                let! hero = Gen.elements [ miraId; bramId ]
+                let! other = Gen.elements [ jorn; tobias ]
+                let! kind = Gen.choose (1, (if isShop then 5 else 4))
+
+                return
+                    match kind with
+                    | 5 -> [ ChangeGold(jorn, -sum); ChangeGold(hero, sum) ]
+                    | 4 when count = 1 -> [ ChangeGold(hero, -sum); ChangeGold(hero, sum) ]
+                    | _ -> [ ChangeGold(hero, -sum); ChangeGold(other, sum) ]
+            }
+
+        let! payments = sums |> List.ofArray |> List.truncate count |> List.map payment |> Gen.sequenceToList
+        let! ops = Gen.shuffle (Seq.concat payments |> Seq.toArray)
+        return isShop, List.ofArray ops
+    }
+
+type private Payments =
+    static member Any() = Arb.fromGen genPayments
 
 [<Tests>]
 let tests =
@@ -351,4 +382,55 @@ let tests =
 
               let _, applied = play [] said first
               Expect.equal (Gifts.short before applied.Rejected) [ bramId ] "Mira bought nothing"
-          } ]
+          }
+
+          test "one hero's own sum, less and more: when the less is refused, the more is too" {
+              let same =
+                  [ ChangeGold(miraId, -40); ChangeGold(bramId, -40); ChangeGold(miraId, 40); ChangeGold(bramId, 40) ]
+
+              let said = "Mira keeps the letter in her coat and asks about the weather."
+              let moved, applied = play [] said same
+              Expect.equal moved [ 0; 0; 0; 0 ] "nobody paid them"
+              Expect.hasLength applied.Rejected 4 "the repair writes the coin again, or none"
+
+              let covered, _ = play [] said [ ChangeGold(miraId, -10); ChangeGold(miraId, 10) ]
+              Expect.equal covered [ 0; 0; 0; 0 ] "as before where she has it"
+          }
+
+          test "but the more stands where the answer shows what it is for" {
+              let more shown =
+                  let moved, _ =
+                      play [] "Mira hands it over." [ ChangeGold(miraId, -40); ChangeGold(miraId, 40); shown ]
+
+                  moved[0]
+
+              Expect.equal (more (TransferItem(sword, Destination "bram"))) 0 "a thing between heroes earns nothing"
+              Expect.equal (more (TransferItem(sword, Destination "jorn"))) 40 "a thing that Jorn has now"
+              Expect.equal (more (CompleteQuest(QuestId "the-compass", "done"))) 40 "a quest's end"
+          }
+
+          testPropertyWithConfig
+              { FsCheckConfig.defaultConfig with
+                  arbitrary = [ typeof<Payments> ]
+                  maxTest = 1000 }
+              "whole payments make no gold and lose none, whatever is refused"
+              (fun (isShop: bool, ops: Op list) ->
+                  let shop: Shop =
+                      { Stock = Map.empty
+                        Goods = []
+                        Till = 20
+                        Mood = Plain
+                        Haggled = None }
+
+                  let world =
+                      if isShop then
+                          { before with
+                              Shops = before.Shops.Add(jorn, shop) }
+                      else
+                          before
+
+                  let all (world: World) =
+                      (world.Characters.Values |> Seq.sumBy _.Purse) + (world.Shops.Values |> Seq.sumBy _.Till)
+
+                  let _, applied = playIn world [] "They settle up." ops
+                  Expect.equal (all applied.World) (all world) $"{ops}") ]
