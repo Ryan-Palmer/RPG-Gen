@@ -163,6 +163,31 @@ let tests =
               Expect.contains events (PromiseKept lampOwed) "kept"
           }
 
+          test "a delivered thing is no purse, whatever it is worth; a purse is used up (#619)" {
+              let gone name worth =
+                  let holds = fst (apply world [ treasure name worth "old-tam"; promise ])
+                  Expect.exists holds.Items.Values (fun item -> item.Name = name) "he holds it"
+                  let half who = PayPromise(owedId, who, 10, [])
+                  let after, _ = apply holds [ half miraId; half bramId ]
+
+                  not (
+                      after.Items.Values
+                      |> Seq.exists (fun item -> item.Name = name && Promises.holds after tamId item.Id)
+                  )
+
+              for name, worth in [ "Salt Cask", 10; "Salt Cask", 20; "Silver Ring", 20; "Golden Idol", 20 ] do
+                  Expect.isFalse (gone name worth) $"{name} worth {worth} stays"
+
+              for name in
+                  [ "Reward Purse"
+                    "Marta's Reward"
+                    "Nerio's Strongbag"
+                    "Pouch of Silver"
+                    "Bag of Gold"
+                    "Old Coins" ] do
+                  Expect.isTrue (gone name 20) $"{name} paid it"
+          }
+
           test "a part payment leaves the rest owed; the rest closes the promise" {
               let half who = PayPromise(owedId, who, 10, [])
               let partly, events = apply promised [ half miraId ]

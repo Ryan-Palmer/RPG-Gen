@@ -329,8 +329,13 @@ let judgeSale (engine: Engine) (world: World) (input: string) (ops: Op list) ct 
     }
 
 /// The kept-coin check (Core/CoinKept.fs, #586): a charge that nothing on the page was bought with.
-let private coinCheck (world: World) (input: string) (ops: Op list) (op: Op) =
-    CoinKept.asked world ops op
+let private coinCheck (world: World) (pages: Page list) (input: string) (ops: Op list) (op: Op) =
+    let back =
+        CoinKept.backTo world pages ops
+        |> List.tryFind (fun (payer, gold) -> op = ChangeGold(payer.Id, -gold))
+
+    back
+    |> Option.orElse (CoinKept.asked world ops op)
     |> Option.map (fun (payer, gold) ->
         { Name = "coin"
           Changed = "coinkept"
@@ -338,8 +343,8 @@ let private coinCheck (world: World) (input: string) (ops: Op list) (op: Op) =
           Words = CoinKept.answers
           Orders = CoinKept.orders
           Wording = QuestionPrompts.coinQuestion payer gold input
-          Changes = CoinKept.isKept
-          AsksEach = false
+          Changes = (if back.IsSome then CoinKept.isBackKept else CoinKept.isKept)
+          AsksEach = back.IsSome
           Becomes = None })
 
 /// The answer with these words after its beat and its summary, for this page and the later ones.
@@ -652,7 +657,7 @@ let settle
             else
                 resolution
 
-        let! afterCoin, _, coinCalls = settleOps engine (coinCheck world input afterGear) afterGear ct
+        let! afterCoin, _, coinCalls = settleOps engine (coinCheck world pages input afterGear) afterGear ct
         let! afterCoin, owedCalls = judgeOwed engine world pages input (strays @ idle) afterCoin ct
         let! afterCoin, takenCalls = judgeCoinTaken engine world input beat afterCoin ct
         let! afterSales, _, saleCalls = judgeSale engine world input afterCoin ct

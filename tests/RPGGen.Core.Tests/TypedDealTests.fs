@@ -1258,8 +1258,45 @@ let private kept =
             Expect.isNone (asked [ paid; other ]) name
     }
 
+let private back =
+    test "a reward that the answer takes back is found by the log" {
+        let page number events =
+            { ArcTests.blank with
+                Number = number
+                Events = events }
+
+        let bram = CharacterId "bram"
+        let paid = [ page 1 []; page 2 [ GoldChanged(mira, 30); GoldChanged(bram, 30) ] ]
+        let coin who gold = ChangeGold(who, gold)
+        let found pages ops = CoinKept.backTo market pages ops |> List.map snd
+        let both = [ coin mira -30; coin bram -30 ]
+        Expect.equal (found paid both) [ 30; 30 ] "each share"
+        Expect.equal (found paid [ coin mira -60 ]) [ 60 ] "the whole of it from one"
+        Expect.equal (found (paid @ [ page 3 [] ]) both) [ 30; 30 ] "a page later"
+
+        Expect.equal
+            (found paid (move "handaxe" bram :: both))
+            [ 30; 30 ]
+            "a thing that moves among the heroes buys nothing"
+
+        for name, pages, ops in
+            [ "another sum", paid, [ coin mira -20 ]
+              "one of two is another sum", paid, [ coin mira -30; coin bram -5 ]
+              "somebody gets it", paid, coin jorn 60 :: both
+              "a thing comes for it", paid, gear "Rope" mira :: both
+              "a thing of somebody else's comes", paid, move "battleaxe" mira :: both
+              "long ago", paid @ [ page 3 []; page 4 [] ], both
+              "never gained", [], both ] do
+            Expect.isEmpty (found pages ops) name
+
+        let odds gone = Some(Map [ "GONE", gone; "KEEP", 0.0; "UNCLEAR", 1.0 - gone ])
+        Expect.isTrue (CoinKept.isBackKept [ odds 0.1; odds 0.3 ]) "the words give nothing away"
+        Expect.isFalse (CoinKept.isBackKept [ odds 0.95; odds 0.9 ]) "a gift of it"
+        Expect.isFalse (CoinKept.isBackKept [ None; None ]) "no answer: as written"
+    }
+
 [<Tests>]
 let tests =
     testList
         "deals in words (#586)"
-        [ slips; bought; traded; refused; once; honest; pooled; shared; stands; unpaid; kept ]
+        [ slips; bought; traded; refused; once; honest; pooled; shared; stands; unpaid; kept; back ]

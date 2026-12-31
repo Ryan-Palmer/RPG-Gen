@@ -3,6 +3,8 @@
 /// dies or the promised item leaves them.
 module RPGGen.Core.Promises
 
+open System.Text.RegularExpressions
+
 /// The item is in `who`'s hands or in a container they hold, and not destroyed.
 let holds (world: World) (who: CharacterId) (item: ItemId) =
     world.Items.TryFind item
@@ -144,6 +146,13 @@ let worth = Worth.treasure
 /// Why a purse is gone when its coin has paid a promise (`paidFrom`). Nobody is told of it: the page tells of the coin.
 let paidOut = "its coin paid the promise"
 
+/// Money by its name. A salt cask worth the same as a share was used up as one (#619).
+let private money =
+    Regex(
+        @"\b(?:purses?|pouch\w*|coins?|coinage|money|rewards?|payment|bounty|strongbag|strongbox|gold pieces|(?:bag|sack|box|chest|pile) of (?:gold|silver|copper))\b",
+        RegexOptions.IgnoreCase
+    )
+
 /// The purse `gold` paid on a promise of coin came out of (#354, docs/design/paid-purse.md): a treasure the promiser holds
 /// that is worth exactly this coin, or, when the coin settles the promise, all that was promised. The same reward held twice, so
 /// it goes with the payment and cannot be given again. None when the promiser is in the party: they pay from their own coin.
@@ -156,6 +165,7 @@ let paidFrom (world: World) (promise: Promise) (gold: int) =
         world.Items.Values
         |> Seq.tryFind (fun item ->
             holds world promise.From item.Id
+            && money.IsMatch item.Name
             && (worth item = gold || gold >= promise.Amount && worth item = all))
 
 /// What a thing costs to buy, all its pieces together; None for anything the table does not list.
