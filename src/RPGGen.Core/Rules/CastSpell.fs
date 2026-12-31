@@ -146,6 +146,12 @@ let private impose (world: World) (spell: Spells.SpellData) (bearer: Character) 
 
     List.concat events, List.concat holds
 
+/// Why the attack about to be rolled has two dice, for the reader of the page's dice.
+let swayed world (attacker: Character) target line extra =
+    Checks.whyTwoDice world attacker target line extra
+    |> Option.map (fun why -> TwoDice(attacker.Id, why))
+    |> Option.toList
+
 /// An NPC hit by a harmful spell turns Hostile, as one attacked does (Mechanics.strike); a dead one does not. Pass the
 /// target as the hit left it. The party's prisoner turns on nobody (docs/design/bound.md).
 let provoked (world: World) (target: Character) =
@@ -226,11 +232,13 @@ let private resolveSpellAttack (cast: Casting) (attack: Spells.AttackSpell) (sta
                 // Innate Sorcery: "Advantage on the attack rolls of Sorcerer spells you cast" (#27).
                 let sources =
                     [ if Active.has InnateSorcery cast.Caster then
-                          Advantage
+                          Advantage, "Innate Sorcery"
                       if
                           cast.Dodging.Contains targetId && Checks.seesAttacker target (current state cast.Caster.Id)
                       then
-                          Disadvantage ]
+                          Disadvantage, $"{target.Name} dodges" ]
+
+                let two = swayed state.World (current state cast.Caster.Id) target line sources
 
                 let roll, damageType =
                     Checks.attackWithLine cast.Rng state.World (current state cast.Caster.Id) target line sources
@@ -265,8 +273,9 @@ let private resolveSpellAttack (cast: Casting) (attack: Spells.AttackSpell) (sta
                     let told = Attacked(attacker, struck, name, d20, armorClass, true, critical, dealt)
                     let drained = if attack.Drain then heal afterHit.Characters[cast.Caster.Id] (dealt / 2) else []
 
-                    push state [ told ] (damaged @ conditions @ drained @ provoked state.World bearer) holds |> unedged
-                | _ -> push state [ roll ] (provoked state.World target) [] |> unedged)
+                    push state [ told ] (two @ damaged @ conditions @ drained @ provoked state.World bearer) holds
+                    |> unedged
+                | _ -> push state [ roll ] (two @ provoked state.World target) [] |> unedged)
         start
 
 /// A saving throw for each target, against one shared damage roll.

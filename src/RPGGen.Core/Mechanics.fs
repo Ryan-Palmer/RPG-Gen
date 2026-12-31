@@ -39,12 +39,22 @@ let hasSneaked (actor: Character) (events: Event list) =
         | Damaged(_, _, _, reason, _) -> reason.StartsWith $"{actor.Name}'s " && reason.Contains sneakMark
         | _ -> false)
 
+/// What a weapon too heavy for them does to a blow.
+let tooHeavy (world: World) (actor: Character) (weapon: ItemId option) =
+    if Sheet.heavyHampers world actor weapon then
+        Some(Disadvantage, "the weapon is too heavy to handle well")
+    else
+        None
+
 /// The roll with `line`, the damage on a hit with the attacker's trait that knocks the target down (#346), and an NPC
 /// target turned Hostile. `extraOn`: more damage for a roll that hit (Sneak Attack).
 let private land rng (world: World) (actor: Character) (target: Character) (line: AttackProfile) sources extraOn =
     let roll, damageType = Checks.attackWithLine rng world actor target line sources
 
-    let after = CastSpell.provoked world target @ Spellcasting.unwarded world actor.Id
+    let after =
+        CastSpell.swayed world actor target line sources
+        @ CastSpell.provoked world target
+        @ Spellcasting.unwarded world actor.Id
 
     match roll with
     | Attacked(attacker, struck, name, d20, armorClass, true, critical, amount) ->
@@ -98,7 +108,7 @@ let private strikeBy
     (actor: Character)
     (target: Character)
     (blow: Throws.Blow)
-    (sources: Advantage list)
+    (sources: (Advantage * string) list)
     =
     // A weapon, or any other held object as an improvised weapon (SRD); none means unarmed.
     let weaponHeld =
@@ -114,10 +124,7 @@ let private strikeBy
 
     weaponHeld
     |> Result.map (fun () ->
-        let sources =
-            [ yield! sources
-              if Sheet.heavyHampers world actor blow.Weapon then
-                  Disadvantage ]
+        let sources = sources @ (tooHeavy world actor blow.Weapon |> Option.toList)
 
         let wielder =
             match ability |> Option.map (Sheet.score actor.Abilities) with

@@ -264,6 +264,43 @@ let tests =
                       "a blow that tried the hold on a spell, whether it held or not"
           }
 
+          test "an attack with two dice says why, each its own reason" {
+              let world = Evolve.ofPages Fixture.story.Pages
+              let mira, bram = CharacterId "mira", CharacterId "bram"
+
+              let shot advantage =
+                  Attacked(
+                      mira,
+                      bram,
+                      "Shortbow",
+                      { Faces = (if advantage = Normal then [ 6 ] else [ 6; 9 ])
+                        Kept = 6
+                        Modifier = 5
+                        Total = 11
+                        Advantage = advantage },
+                      12,
+                      false,
+                      false,
+                      0
+                  )
+
+              let page =
+                  { List.last Fixture.story.Pages with
+                      Actions = []
+                      Rolls = [ shot Normal; shot Disadvantage; shot Advantage; shot Disadvantage ]
+                      Events = [ TwoDice(mira, "it is a long shot"); TwoDice(mira, "from hiding") ] }
+
+              for round in [ None; Some 1 ] do
+                  Expect.equal
+                      ((StoryView.pageDice id world world { page with Round = round }).Rolls |> List.map _.Reason)
+                      [ None
+                        Some "The lower of two dice: it is a long shot"
+                        Some "The higher of two dice: from hiding"
+                        // A page from before the reasons were kept.
+                        None ]
+                      $"{round}"
+          }
+
           test "a refusal of somebody the player did not name is no news to them" {
               let world = Evolve.ofPages Fixture.story.Pages
               let mira = CharacterId "mira"

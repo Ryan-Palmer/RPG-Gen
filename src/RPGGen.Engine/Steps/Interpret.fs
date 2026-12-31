@@ -370,12 +370,21 @@ let interpret (engine: Engine) (world: World) (view: View) (input: string) ct =
                 @ markers "magicasked" magicAsked.Length
                 @ markers "magicrefused" (changedBy final (answered |> List.map fst))
 
-            let! owned =
-                List.zip final (List.map fst answered)
-                |> inOrder (fun acts -> askOwnMagic engine view.Seen.World view.Slice input final acts ct)
+            // One after another, each judged with the acts as they are by then: a hero has one power a turn.
+            let! final, ownCalls =
+                List.indexed final
+                |> TaskSeq.ofList
+                |> TaskSeq.foldAsync
+                    (fun (current: PlannedAction list, calls) (index, before) ->
+                        task {
+                            let! own, asked =
+                                askOwnMagic engine view.Seen.World view.Slice input current (before, current[index]) ct
 
-            let final = List.map fst owned
-            let magicCalls = magicCalls @ List.collect snd owned
+                            return List.updateAt index own current, calls @ asked
+                        })
+                    (List.map fst answered, [])
+
+            let magicCalls = magicCalls @ ownCalls
 
             span.Tag("rpggen.actions", Json.serialize final)
 

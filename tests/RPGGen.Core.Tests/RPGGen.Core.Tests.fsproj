@@ -143,6 +143,7 @@
     <Compile Include="BandTests.fs" />
     <Compile Include="BoundTests.fs" />
     <Compile Include="FightReadTests.fs" />
+    <Compile Include="SpellsReadTests.fs" />
     <Compile Include="Main.fs" />
   </ItemGroup>
 

@@ -89,7 +89,7 @@ let private attackWithLine
     (attacker: Combatant)
     (targetId: CharacterId)
     (line: AttackProfile)
-    (strikeWith: World -> Character -> Character -> Advantage list -> Result<RollResult * Event list, string>)
+    (strikeWith: World -> Character -> Character -> (Advantage * string) list -> Result<RollResult * Event list, string>)
     =
     let world = state.Outcome.World
     let combat = currentCombat state start
@@ -120,16 +120,15 @@ let private attackWithLine
 
     let sources =
         [ if dodging then
-              Disadvantage
+              Disadvantage, $"{target.Name} dodges"
           if line.Ranged && zone = Far then
-              Disadvantage
+              Disadvantage, "it is a long shot"
           if pack then
-              Advantage
-          if
-              state.WithBlow.Contains(attacker.Id, "reckless-attack")
-              || state.WithBlow.Contains(attacker.Id, "steady-aim")
-          then
-              Advantage ]
+              Advantage, "the pack attacks together"
+          if state.WithBlow.Contains(attacker.Id, "reckless-attack") then
+              Advantage, "Reckless Attack"
+          if state.WithBlow.Contains(attacker.Id, "steady-aim") then
+              Advantage, "Steady Aim" ]
 
     match line.Ranged, zone with
     | false, Far when inOrder -> add state (Closed(attacker.Id, targetId, Near)) [ ZoneChanged(foe, Near) ]
@@ -270,7 +269,7 @@ let private foeAttacks (rng: Rng) start (state: State) (attacker: Combatant) tar
             if goesOn then
                 let struck =
                     attackWithLine start state attacker targetId line (fun world actor target sources ->
-                        let heavy = if Sheet.heavyHampers world actor weapon then [ Disadvantage ] else []
+                        let heavy = Mechanics.tooHeavy world actor weapon |> Option.toList
                         Ok(Mechanics.strikeLine rng world actor target line (sources @ heavy)))
 
                 struck,

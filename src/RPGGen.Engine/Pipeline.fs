@@ -620,6 +620,7 @@ let private withSpeaker (before: World) (pages: Page list) (mechanics: Mechanics
 
 /// A round page (#99): the fight runs, or a party attack that passes every guard starts one (round 1).
 let private playStage
+    walked
     (pays: Ransom.Payer option)
     (header: StoryHeader)
     (number: int)
@@ -641,7 +642,21 @@ let private playStage
             CombatOrders.toRepeat (Evolve.fold before (Throws.returned before)) rounds actions
         | _ -> []
 
-    Combat.playRoundAnswered pays wants answers header.Difficulty header.Seed number before arriving lastRound actions
+    // A walk that this page began with has left the hiding place behind.
+    let hidden = if walked then [] else Combat.hidBefore pages before
+
+    Combat.playRoundFrom
+        hidden
+        pays
+        wants
+        answers
+        header.Difficulty
+        header.Seed
+        number
+        before
+        arriving
+        lastRound
+        actions
 
 /// What a round's play did, as a page's mechanics. Public for the Resolver's labelled set.
 let roundMechanics (play: RoundPlay) : Mechanics.Outcome =
@@ -1114,7 +1129,17 @@ let private ruleStage (turn: Turn) (span: Telemetry.Span) ct =
             | Struck -> None
 
         let playWith answers =
-            playStage pays turn.Header turn.Number turn.Before turn.Pages answers wants arriving actions
+            playStage
+                turn.Walked.IsSome
+                pays
+                turn.Header
+                turn.Number
+                turn.Before
+                turn.Pages
+                answers
+                wants
+                arriving
+                actions
 
         let play = playWith answers
 

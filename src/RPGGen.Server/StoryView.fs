@@ -565,19 +565,45 @@ let private turnsOf (isWarding: bool) (rolls: RollResult list) =
         None
     |> fst
 
+/// Why each attack with two dice was rolled so: the attacker's first reason (`TwoDice`) for their first such roll, and so on.
+let private whyTwo (events: Event list) (rolls: RollResult list) =
+    let reasons =
+        events
+        |> List.choose (function
+            | TwoDice(who, why) -> Some(who, why)
+            | _ -> None)
+        |> List.groupBy fst
+        |> List.map (fun (who, reasons) -> who, List.map snd reasons)
+        |> Map.ofList
+
+    rolls
+    |> List.mapFold
+        (fun (left: Map<CharacterId, string list>) roll ->
+            match roll with
+            | Attacked(who, _, _, roll, _, _, _, _) when roll.Advantage <> Normal ->
+                match left.TryFind who with
+                | Some(why :: rest) ->
+                    let which = if roll.Advantage = Advantage then "higher" else "lower"
+                    Some $"The {which} of two dice: {why}", left.Add(who, rest)
+                | _ -> None, left
+            | _ -> None, left)
+        reasons
+    |> fst
+
 let private sideWord =
     function
     | PartySide -> "party"
     | FoeSide -> "foe"
 
 /// A round page's rolls (`round` Some) carry the roller's side, whose turn it is and the round; `sideOf` says which
-/// side someone fights on. Elsewhere those stay None. `isWarding`: as in `turnsOf`. `sure`: what somebody's spell struck with no roll (`sureHits`).
+/// side someone fights on. Elsewhere those stay None. `isWarding`: as in `turnsOf`. `sure`: what somebody's spell struck with no roll (`sureHits`). `events`: the page's.
 let private rollViewsIn
     isWarding
     (world: World)
     (round: int option)
     (sideOf: CharacterId -> Side option)
     (sure: CharacterId -> (string * CharacterId * int) list)
+    (events: Event list)
     (rolls: RollResult list)
     : RollView list =
     let name id = world.Characters.TryFind id |> Option.map _.Name |> Option.defaultValue (Id.character id)
@@ -621,8 +647,8 @@ let private rollViewsIn
                 Turn = turn |> Option.map Id.character
                 Round = round }
 
-    List.zip rolls (turnsOf isWarding rolls)
-    |> List.collect (fun (result, turn) ->
+    List.zip3 rolls (turnsOf isWarding rolls) (whyTwo events rolls)
+    |> List.collect (fun (result, turn, why) ->
         match result with
         | Checked(who, check, dc, roll, success) ->
             [ rolled (name who) (checkName check) roll $"DC {dc}" (if success then "success" else "failure") None ]
@@ -640,13 +666,14 @@ let private rollViewsIn
                 elif hit then "hit"
                 else "miss"
 
-            [ rolled
-                  (name attacker)
-                  $"attacks {name target} with {weapon}"
-                  roll
-                  $"AC {targetAc}"
-                  outcome
-                  (if hit then Some damage else None) ]
+            [ { rolled
+                    (name attacker)
+                    $"attacks {name target} with {weapon}"
+                    roll
+                    $"AC {targetAc}"
+                    outcome
+                    (if hit then Some damage else None) with
+                  Reason = why } ]
         | Refused(who, reason) -> [ unrolled (name who) "cannot" "refused" reason ]
         | Unrolled who ->
             sure who
@@ -671,7 +698,7 @@ let private rollViewsIn
 
 /// One page's rolls for the dice badge, off a round page; actions that needed no roll are left out.
 let rollViews (world: World) (rolls: RollResult list) : RollView list =
-    rollViewsIn false world None (fun _ -> None) (fun _ -> []) rolls
+    rollViewsIn false world None (fun _ -> None) (fun _ -> []) [] rolls
 
 /// Whom the caster's spells that never miss struck on this page, and for how much: such a spell has neither an attack nor a saving
 /// throw, so its damage stood nowhere in the dice (Magic Missile).
@@ -863,7 +890,14 @@ let pageDice (rename: string -> string) (world: World) (before: World) (page: Pa
     | None ->
         { Number = page.Number
           Rolls =
-            rollViewsIn false world None (fun _ -> None) (sureHits before page) (toldRolls rename before page)
+            rollViewsIn
+                false
+                world
+                None
+                (fun _ -> None)
+                (sureHits before page)
+                page.Events
+                (toldRolls rename before page)
             |> withHolds (fun _ -> None) world page
           Round = None
           Order = None }
@@ -897,7 +931,14 @@ let pageDice (rename: string -> string) (world: World) (before: World) (page: Pa
 
         { Number = page.Number
           Rolls =
-            rollViewsIn isWarding world page.Round sideOf (sureHits before page) (toldRolls rename before page)
+            rollViewsIn
+                isWarding
+                world
+                page.Round
+                sideOf
+                (sureHits before page)
+                page.Events
+                (toldRolls rename before page)
             |> withHolds sideOf world page
           Round = page.Round
           Order = combat |> Option.map (fun combat -> combat.Order |> List.choose view) }

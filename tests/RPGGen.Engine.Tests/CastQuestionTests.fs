@@ -10,6 +10,27 @@ open Expecto
 open RPGGen.Core
 open RPGGen.Engine
 
+let private said (content: string) =
+    let reply =
+        Json.serialize
+            {| id = "cast"
+               ``object`` = "chat.completion"
+               created = 0
+               model = Llm.defaults.Model
+               choices =
+                [ {| index = 0
+                     finish_reason = "stop"
+                     message =
+                      {| role = "assistant"
+                         content = content |}
+                     logprobs =
+                      {| content =
+                          [ {| token = content
+                               logprob = 0.0
+                               top_logprobs = [ {| token = content; logprob = 0.0 |} ] |} ] |} |} ] |}
+
+    new StringContent(reply, System.Text.Encoding.UTF8, "application/json")
+
 /// Replies in turn; one that is empty fails the call.
 type private Server(replies: string list) =
     inherit HttpMessageHandler()
@@ -31,29 +52,7 @@ type private Server(replies: string list) =
                 | true, reply -> reply
                 | _ -> failwith "more calls than replies"
 
-            let reply =
-                Json.serialize
-                    {| id = "cast"
-                       ``object`` = "chat.completion"
-                       created = 0
-                       model = Llm.defaults.Model
-                       choices =
-                        [ {| index = 0
-                             finish_reason = "stop"
-                             message =
-                              {| role = "assistant"
-                                 content = content |}
-                             logprobs =
-                              {| content =
-                                  [ {| token = content
-                                       logprob = 0.0
-                                       top_logprobs = [ {| token = content; logprob = 0.0 |} ] |} ] |} |} ] |}
-
-            return
-                new HttpResponseMessage(
-                    HttpStatusCode.OK,
-                    Content = new StringContent(reply, System.Text.Encoding.UTF8, "application/json")
-                )
+            return new HttpResponseMessage(HttpStatusCode.OK, Content = said content)
         }
 
 let private bram = CharacterId "bram"
@@ -142,6 +141,51 @@ let tests =
                   (actions |> List.map (fun action -> action.Kind))
                   [ Cast(SpellId "guiding-bolt", [ CharacterId "guard-two" ]) ]
                   "the free one"
+          }
+
+          testTask "of two acts that only magic could do, one is the hero's spell: one power a turn" {
+              let knowing = Evolve.fold world [ SpellsSet(bram, Set [ "sacred-flame"; "light" ]) ]
+
+              let magic intent =
+                  { does intent with
+                      Kind = Check("a wonder", SkillCheck Arcana, Hard, Normal, None) }
+
+              let answer =
+                  Json.serialize { Actions = [ magic "Bram makes his staff glow"; magic "Bram makes the rock glow" ] }
+
+              // "NO": by no means but magic. Then the hero's own spells, on nobody.
+              let handler =
+                  { new HttpMessageHandler() with
+                      member _.SendAsync(request, ct) =
+                          task {
+                              let! body =
+                                  match request.Content with
+                                  | null -> Task.FromResult ""
+                                  | content -> content.ReadAsStringAsync ct
+
+                              let content =
+                                  if body.Contains "the spell Light" then
+                                      """{"Power":"light","People":["NOBODY"]}"""
+                                  else
+                                      "NO"
+
+                              return new HttpResponseMessage(HttpStatusCode.OK, Content = said content)
+                          } }
+
+              let engine =
+                  { Shared.create (new HttpClient(handler)) Llm.defaults with
+                      Interpreter = DrawnInTests.agent "interpreter" answer }
+
+              let! (result: Result<PlannedAction list * InterpreterTrace, string>), _, _ =
+                  Interpret.interpret
+                      engine
+                      knowing
+                      (Interpret.view knowing [])
+                      "Bram makes his staff glow, and the rock."
+                      CancellationToken.None
+
+              let kinds = Expect.wantOk result "read" |> fst |> List.map _.Kind
+              Expect.equal (kinds |> List.map _.IsCast) [ true; false ] $"%A{kinds}"
           }
 
           testTask "a spell on the caster alone is cast, whoever the words speak to (#404)" {

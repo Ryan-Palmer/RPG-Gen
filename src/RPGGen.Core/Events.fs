@@ -140,6 +140,8 @@ type Event =
     | ResourceGranted of who: CharacterId * resource: string * pool: Resource
     | SpellsSet of who: CharacterId * spells: Set<string> // the spells known or prepared, after
     | ConcentrationStarted of who: CharacterId * concentration: Concentration
+    /// The attack that this one now rolls is rolled with two dice, for this reason.
+    | TwoDice of who: CharacterId * why: string
     /// Damage tried a caster's hold on this spell: the Constitution save. When it fails, `ConcentrationEnded` follows.
     | ConcentrationTried of who: CharacterId * spell: string * dc: int * roll: D20 * held: bool
     | ConcentrationEnded of who: CharacterId * spell: string * reason: string

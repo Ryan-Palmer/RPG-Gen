@@ -296,3 +296,17 @@ Eval mode, once. Whole turns from where each story stood, 20 pages three times e
   a friend stays as it is (c21, c29), c28 is left alone, and code never asks about "fire bolts the rope" (c21 of `blind2`).
 - After a fresh review (31 December): the hero's own spells are not asked about when another act of theirs is a power already, and a spell at somebody who is not here
   no longer takes along a blow that the words strike. Both are later than the run.
+
+## 11. Read again beside the monsters that a blow makes (31 December)
+
+An outside read of section 10 together with `claude/foes-read`, no model. What broke, worst first:
+
+1. **A spell at a monster that only the page has never reached the question that makes it.** The cast question refused the act first ("there is nobody here
+   yet to cast Fire Bolt on"), and `WhomBlow.missed` did not know that reason, though the same act as a blow would have made the monster. Now it does, and the
+   spell itself is cast at the one who is made (C10 and B16 of section 10 are of this kind; not played again).
+2. **Two acts that only magic could do gave two spells in one turn**, for each was judged by the acts as they first were. Now one after another.
+3. **"I drop the spell" ended both spells when two heroes held one.** Now "I" is the only holder whom the words can mean, else nobody. A hero is
+   also known by any word of their name ("Mira" for Sister Mira).
+
+What held: every SRD spell cast by every casting class at five sets of targets (`SpellsReadTests`): one slot at most and none for a refusal, a ritual or a free use; one
+Concentration; nothing left on anybody a day later; a ritual in a fight costs its slot or is refused, and no ten minutes pass.

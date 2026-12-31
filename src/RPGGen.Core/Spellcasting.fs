@@ -319,19 +319,19 @@ let private everydayHolds =
 /// The spells that the player's own words let go (evening4, find 13): "Corin lets the laughter go", "Cora drops the spell". SRD
 /// 5.2.1: "You can end Concentration at any time (no action required)". The words must have the caster do it, and say the
 /// spell's name, "the spell" or their concentration; the last word of the name counts only in "lets the laughter go".
+/// "I" is the one hero whose spell the words can mean, and nobody when two could be meant.
 /// `before`: the world before the page; a spell that the page itself replaced or broke is gone from `world` already.
 let letGo (before: World) (world: World) (input: string) : Event list =
-    let isLetGo (caster: Character) (spell: Spells.SpellData) =
+    let isLetGo (whoever: string) (spell: Spells.SpellData) =
         let name = spell.Name.ToLowerInvariant()
         let isEveryday = everydayHolds.Contains spell.Key
         let named = if isEveryday then $"{Regex.Escape name} spell" else Regex.Escape name + "(?: spell)?"
         let it = $@"(?:(?:the|h(?:is|er)|their|my)\s+)?(?:{named}|spell|concentration)"
         let last = if isEveryday then named else Regex.Escape(name.Split ' ' |> Array.last)
-        let called = Regex.Escape(caster.Name.Split ' ' |> Array.head)
 
         let pattern =
             // Who does it, and nobody else between: "Cora steps back and drops ...".
-            $@"\b(?:{called}|I)\b(?:[^.;!?]*(?:,|\band|\bthen))?(?:\s+(?:then|now|\w+ly))*\s+"
+            $@"\b(?:{whoever})\b(?:[^.;!?]*(?:,|\band|\bthen))?(?:\s+(?:then|now|\w+ly))*\s+"
             + $@"(?:lets?\s+(?:go\s+of\s+{it}|(?:{it}|(?:the|that)\s+{last})\s+(?:go|end|drop|fade|lapse)(?!\s+(?:on|out|off)\b))"
             + $@"|stops?\s+concentrating\s+on\s+{it}|(?:drop|end|stop|dismisse?|cease)s?\s+{it})"
             // Not "stops the spell the hag is weaving".
@@ -342,15 +342,25 @@ let letGo (before: World) (world: World) (input: string) : Event list =
             let found = Regex.Match(sentence, pattern, RegexOptions.IgnoreCase)
             found.Success && not (refusing.IsMatch(sentence.Substring(0, found.Index + found.Length))))
 
-    before.Party
-    |> List.choose before.Characters.TryFind
-    |> List.filter (fun caster ->
-        caster.Concentration
-        |> Option.exists (fun held ->
-            Spells.tryFind held.Spell |> Option.exists (isLetGo caster)
-            && (world.Characters.TryFind caster.Id |> Option.bind _.Concentration) = Some held))
-    |> List.map (fun caster -> caster, "let it go")
-    |> endConcentrations world
+    let holders =
+        before.Party
+        |> List.choose before.Characters.TryFind
+        |> List.choose (fun caster ->
+            caster.Concentration
+            |> Option.filter (fun held ->
+                (world.Characters.TryFind caster.Id |> Option.bind _.Concentration) = Some held)
+            |> Option.bind (fun held -> Spells.tryFind held.Spell)
+            |> Option.map (fun spell -> caster, spell))
+
+    let named (caster: Character, spell) =
+        isLetGo (Cues.namingWords caster.Name |> List.map Regex.Escape |> String.concat "|") spell
+
+    let freed =
+        match holders |> List.filter named, holders |> List.filter (snd >> isLetGo "I") with
+        | [], [ one ] -> [ one ]
+        | named, _ -> named
+
+    freed |> List.map fst |> List.map (fun caster -> caster, "let it go") |> endConcentrations world
 
 /// A spell a character can cast without preparing it: a class feature's free cast (Favored Enemy's Hunter's Mark,
 /// Paladin's Smite's Divine Smite): the pool that pays for it in place of a slot.
