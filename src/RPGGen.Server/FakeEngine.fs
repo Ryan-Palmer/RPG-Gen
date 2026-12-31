@@ -528,9 +528,11 @@ let private plain
                             |> Option.filter (fun _ -> not (Commands.isCommand input))
                             |> Option.map (fun who -> CompanionPrompts.offer players.Characters[who].Name, Some who))
 
+                let command = Commands.ofInput players input |> Option.map (Result.map (Strangers.named players world))
+
                 // A slash command is parsed as in the real pipeline: refused with its reason (no page), or the
                 // canned page carries the command's actions in place of the Interpreter's.
-                match Pipeline.journeyOf pages sent, Commands.ofInput players input, question with
+                match Pipeline.journeyOf pages sent, command, question with
                 | Error reason, _, _ -> return Error reason
                 // A journey (#348) is the real one, told in the words that code gives the Narrator.
                 | Ok(Some journey), _, _ ->

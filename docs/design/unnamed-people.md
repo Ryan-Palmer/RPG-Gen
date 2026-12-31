@@ -6,29 +6,33 @@
 
 A page said "a hooded man steps out", and the people's page said "Silas" at once: the state gives everybody a name when they are made. The player then knew what the heroes did not.
 
-Counted over the eval runs since 20 December (`spikes/unnamed-582/strangers.fsx`, no model): of 6,193 people met outside the party, 241 (4%) stood on a page that had not named them, and 119 of those were named on a later page. Most stay unnamed for one to three pages.
+Counted over the eval runs since 20 December (`spikes/unnamed-582/strangers.fsx`, no model): of 6,193 people met outside the party, 237 (4%) stood on a page that had not named them, and 142 of those were named on a later page. Two in three stay unnamed for three pages or fewer.
 
 ## 2. The rule (`Core/Strangers.fs`)
 
 - Somebody whom the party has met is a stranger until words that the players read name them: a page's text or an answer at the table, from the first page that shows them on. The player's own words count up to the page that makes the person ("I look for my brother Tomas"). A name typed later is a guess, and confirms nothing.
 - A name told before they were met does not say who this is: "Find Silas" stays as written, and the man at the gate is "the gaunt man in a wool coat" until somebody calls him Silas.
+- The storyteller often names somebody a page or two before the state has them ("a man named Oryn was on his knees"). Told in its own words, not in a speech, at the place where they first stand, that counts.
 - They are called by their look, cut short by code. Two alike are "the gaunt man" and "the second gaunt man". Nothing left to go by: "the stranger".
-- A trade is not a secret: "Guard" and "Silken Knot Lookout" are shown as they are.
+- A trade is not a secret: "Guard" and "Silken Knot Lookout" are shown as they are, and so is "Landlady" once a page has "the stout landlady". "Silas the Smuggler" has a name to tell.
 - It is applied where the server hands something to the player: people's page, quests, journal, counter, party, fight list, map, commands, dice, notes of refusals, summaries and the picture's words. Commands find them by the look, for `Commands.ofInput` reads the same renamed world.
-- The storyteller's prompts and the saved log keep the true name, so no cassette changed. The replies to a question to the DM and the suggested moves get the look in place of the name, in the same wording. What the model makes of that has not been measured.
+- The storyteller's prompts and the saved log keep the true name, also when a command was typed with the look (`Strangers.named`), so no cassette changed. The replies to a question to the DM and the suggested moves get the look in place of the name, in the same wording; a stranger is not among those whom an answer to a question may describe, for their id holds the name. What the model makes of that has not been measured.
 
-Checked by `StrangersTests` (five of the seven fail with the rule off) and by `leaks.fsx`, which looks for each hidden name in all that the book would have sent on every page of the saved runs.
+Checked by `StrangersTests` (five of the first seven fail with the rule off) and by `leaks.fsx`, which looks for each hidden name in all that the book would have sent on every page of the saved runs.
 
 ## 3. Known limits
 
 - The names inside identifiers (`old-harl-2`) and portrait addresses are not hidden: they are not shown, but a look at the page's source finds them.
+- Typed prose, and a suggested move, may say "ask the second hooded man". The Interpreter reads the looks, but not that order, and must guess. Not measured.
+- "Tom Butcher" is shown by name: the last word is a trade.
+- Somebody of whom only the player's own brief told, and whom the first page did not name, is a stranger until a page names them.
 - With three alike, "the second" becomes "the first" when the first one is named.
 - Somebody whom the plot made and no page has named is not on the people's page at all, as before.
 - The DM screen shows the true names. It is the DM's.
 
 ## 4. The other open points
 
-- **A plain no** to a deed or a reward gives way only when somebody was talked round on the page (Persuasion, Deception, Intimidation, Performance or Charisma). A won look does not. No to a thing still gives way to any won roll, since a thing can be found or taken.
+- **A plain no** to a deed or a reward gives way only when that person was talked round on the page (Persuasion, Deception, Intimidation, Performance or Charisma), or somebody whom the roll does not name. A won look does not, nor a merchant charmed beside the guard. No to a thing still gives way to any won roll, since a thing can be found or taken.
 - **Experience for a foe that calms down:** where a try to take or sway was lost, a won look on the same page earns nothing.
 - **Somebody asleep:** nothing built. Whoever the state has as Unconscious already answers nobody, trades nothing and joins nobody. In the saved runs since 15 December nobody was tagged "asleep". Of the four tagged "unconscious", one was dead, two were able to act by the state, and one had the condition, woke from it and kept the tag. A rule on tags would have silenced that person for good.
 

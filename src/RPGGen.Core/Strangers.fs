@@ -19,7 +19,10 @@ let private secretWords (person: Character) : Set<string> =
     let isPerson = person.StatBlock |> Option.forall Creatures.isPeoples
     let last = person.Name.Split ' ' |> Array.last
 
-    if not isPerson || PlayersView.isRole last then
+    // "Silas the Smuggler" has a name to tell.
+    let isTrade = PlayersView.isRole last && not (person.Name.Contains " the ")
+
+    if not isPerson || isTrade then
         Set.empty
     else
         let told = [ person.Visual; person.Description; person.Concept ] |> List.map lowerWords |> Set.unionMany
@@ -176,6 +179,13 @@ let private isThere (id: CharacterId) (world: World) =
     world.Characters.TryFind id
     |> Option.exists (fun person -> person.Location = world.PartyLocation && not (person.Tags.Contains "hidden"))
 
+/// Every word of the name stands in small letters after an article: "the landlady" is what she is, not what she is called.
+let private tellsTrade (words: Set<string>) (text: string) =
+    words
+    |> Seq.forall (fun word ->
+        text.Contains(word, StringComparison.Ordinal)
+        && Regex.IsMatch(text, $@"\b(?:[Tt]he|[Aa]n?)\s+(?:[a-z-]+,?\s+){{0,2}}{Regex.Escape word}\b"))
+
 /// Somebody the party has met whose name no page has told since. `Since`: the first page that shows them. `Named`: a page
 /// before it has the name: "Find Silas" stays as it is written, and nothing says that this is the man.
 type private Unknown =
@@ -234,7 +244,8 @@ let private read (pages: Page list) : Unknown list =
             let opens words (page: Page, worlds: World list) =
                 words page |> List.exists (PlayersView.opensPerson (List.last worlds) person)
 
-            let isTold = opens tells
+            let secret = secretWords person
+            let isTold page = opens tells page || tells (fst page) |> List.exists (tellsTrade secret)
 
             // The plan's people are seen from the first word that has their name, a summary's too (`PlayersView.unrevealed`).
             let shown =
@@ -254,9 +265,18 @@ let private read (pages: Page list) : Unknown list =
                 |> List.takeWhile (fun (page, _) -> page.Number <= number)
                 |> List.exists (opens (fun page -> [ page.Input ]))
 
+            // The storyteller often names somebody who stands there a page or two before the state has them: in its own words,
+            // at that place. In a speech it is talk of somebody.
+            let isSeenBefore (first: Page) place (page: Page, worlds: World list) =
+                page.Number < number
+                && page.Number < first.Number
+                && (List.last worlds).PartyLocation = place
+                && opens (PlayersView.ownWords >> Cues.outsideQuotes >> List.singleton) (page, worlds)
+
             match shown |> List.tryFind (snd >> List.exists (isThere person.Id)) with
-            | Some(first, _) when
+            | Some(first, worlds) when
                 not (all |> List.skipWhile (fun (page, _) -> page.Number < first.Number) |> List.exists isTold)
+                && not (all |> List.exists (isSeenBefore first (List.last worlds).PartyLocation))
                 && not (isPlayers ())
                 ->
                 Some
@@ -417,7 +437,8 @@ let hide (strangers: Strangers) (world: World) : World =
                 |> Map.map (fun _ place ->
                     { place with
                         Name = veil place.Name
-                        Description = veil place.Description })
+                        Description = veil place.Description
+                        Exits = place.Exits |> List.map (fun way -> { way with Label = veil way.Label }) })
             Quests =
                 world.Quests
                 |> Map.map (fun _ quest ->
@@ -425,6 +446,46 @@ let hide (strangers: Strangers) (world: World) : World =
                         Title = veil quest.Title
                         Goal = veil quest.Goal
                         Notes = quest.Notes |> List.map veil }) }
+
+/// What the players' typed words became, read against `shown` (`hide`), with the names of `world` again: the storyteller and
+/// the log know everybody. What a hero says aloud stays as it was typed.
+let named (shown: World) (world: World) (actions: PlannedAction list) : PlannedAction list =
+    let names =
+        [ for KeyValue(id, person) in shown.Characters do
+              match world.Characters.TryFind id with
+              | Some known when known.Name <> person.Name -> person.Name, known.Name
+              | _ -> () ]
+
+    if names.IsEmpty then
+        actions
+    else
+        // The longest first: "the man in a coat" is not "the man".
+        let either =
+            names
+            |> List.map fst
+            |> List.sortByDescending _.Length
+            |> List.map Regex.Escape
+            |> String.concat "|"
+
+        let name = Map.ofList names
+
+        let write (intent: string) =
+            let aloud =
+                match intent.IndexOfAny [| '"'; '“' |] with
+                | -1 -> intent.Length
+                | start -> start
+
+            Regex.Replace(
+                intent.Substring(0, aloud),
+                $"(?<![A-Za-z0-9-])(?:{either})(?![A-Za-z0-9-])",
+                fun (found: Match) -> name[found.Value]
+            )
+            + intent.Substring aloud
+
+        actions
+        |> List.map (fun action ->
+            { action with
+                Intent = write action.Intent })
 
 /// The world as the players know it: what `PlayersView.world` hides, and its strangers by their look.
 let known (pages: Page list) (world: World) : World = hide (ofStory pages world) (PlayersView.world pages world)

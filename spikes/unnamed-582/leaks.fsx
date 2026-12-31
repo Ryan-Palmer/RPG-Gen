@@ -20,11 +20,15 @@ let ofStory (run: string, story: StoryJudge.Story) =
               let view = StoryView.ofStory stored
               // The page's own words and the player's are as they are.
               let bare = { view with Pages = view.Pages |> List.map (fun page -> { page with Narration = ""; Input = "" }); Journal = view.Journal |> List.map (fun entry -> { entry with Input = "" }) }
-              let sent = Json.serialize bare + Json.serialize (Commands.completions (Strangers.known pages turn.After))
+              // A JSON key is no name ("Actor", of the Frantic Actor).
+              let sent = Json.serialize bare + Json.serialize (Commands.completions (Strangers.known pages turn.After)) |> _.Replace("\"Actor\":", "")
               // Sentences that name somebody read of before, on pages without them, are as they should be.
+              let shown = Strangers.known pages turn.After
               for name in strangers.Names do
+                  // Somebody else whom the player knows by that very name.
+                  let isShared = shown.Characters.Values |> Seq.exists (fun person -> name.Written.IsMatch person.Name)
                   for found in name.Written.Matches sent do
-                      yield $"{run} {story.Scenario}/{story.Seed} p{turn.Page.Number}", name.Told, sent.Substring(max 0 (found.Index - 90), min 200 (sent.Length - max 0 (found.Index - 90))) ]
+                      yield $"{run} {story.Scenario}/{story.Seed} p{turn.Page.Number}", name.Told, isShared, sent.Substring(max 0 (found.Index - 90), min 200 (sent.Length - max 0 (found.Index - 90))) ]
 
 let all =
     Directory.GetDirectories "I:/Repos/RPGGen/evals/runs"
@@ -33,6 +37,8 @@ let all =
         match (try StoryJudge.readStories run with error -> Error error.Message) with
         | Ok found -> found |> List.collect (fun story -> ofStory (Path.GetFileName run, story)) |> List.toArray
         | Error _ -> [||])
-let untold = all |> Array.filter (fun (_, isTold, _) -> not isTold)
-printfn $"names in what the book shows: {untold.Length} never read; {all.Length - untold.Length} read before"
-for where, isTold, words in Array.append (Array.truncate 12 untold) (all |> Array.filter (fun (_, isTold, _) -> isTold) |> Array.distinctBy (fun (where, _, _) -> where) |> Array.truncate 25) do printfn $"{isTold} {where}: {words}"
+for isTold, label in [ false, "never read"; true, "read before" ] do
+    let hits = all |> Array.filter (fun (_, told, _, _) -> told = isTold)
+    let own = hits |> Array.filter (fun (_, _, isShared, _) -> not isShared)
+    printfn $"{label}: {hits.Length}, of them {hits.Length - own.Length} the name of somebody else whom the player knows"
+    for where, _, _, words in own |> Array.distinctBy (fun (where, _, _, words) -> where.Split(" p")[0], words.Substring(0, min 60 words.Length)) |> Array.truncate 40 do printfn $"  {where}: {words}"

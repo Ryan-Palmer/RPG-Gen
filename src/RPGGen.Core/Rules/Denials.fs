@@ -30,8 +30,9 @@ type Denials =
         Won: bool
         /// The party members whose own roll succeeded.
         WonBy: Set<CharacterId>
-        /// A member talked somebody round: a won check or contest that sways. A won look does not change a mind.
-        Swayed: bool
+        /// Whom a member talked round, by a won check or contest that sways; None: a roll that names nobody. A won look does
+        /// not change a mind.
+        Swayed: Set<CharacterId option>
         /// A member got something by a won look or by skill of hand or body, not by talk: what they gain may be found or taken.
         WonByHand: bool
         /// The people a party member won something of: a contest or check that takes or sways (`takesOrSways`), a hit. To
@@ -223,11 +224,14 @@ let ofPage (before: World) (played: (PlannedAction * RollResult list) list) : De
       WonBy = partyWinners before rolls
       Swayed =
         played
-        |> List.exists (fun (action, rolls) ->
+        |> List.choose (fun (action, rolls) ->
             match action.Kind with
-            | Contest(check, _, _)
-            | Check(_, check, _, _, _) -> sways check && partyWon before rolls
-            | _ -> false)
+            | Contest(check, who, _) when sways check && partyWon before rolls -> Some(Some who)
+            | Check(_, check, _, _, None) when sways check && partyWon before rolls -> Some None
+            | Check(_, check, _, _, Some(ObstacleId id)) when sways check && partyWon before rolls ->
+                Some(Some(CharacterId id))
+            | _ -> None)
+        |> Set.ofList
       WonByHand = JobCoin.isWonByHand before.Party rolls
       WonAgainst =
         against
@@ -451,10 +455,17 @@ let private pageContradiction (denials: Denials) (world: World) (op: Op) =
 /// The reason the rules reject `op` because the person asked said no to it (#263, docs/design/npc-question.md section
 /// 6), or None. Narrow: only what was asked for. A refused thing, or one of its name made on the page, does not come to
 /// rest with the party, alone or inside something else (section 14). A won party roll may have taken the thing. No to a deed
-/// or a reward gives way only when somebody was talked round (`Swayed`, #582).
+/// or a reward gives way only when they were talked round (`Swayed`, #582), not when somebody beside them was.
 let private refusedByPerson (denials: Denials) (world: World) (op: Op) =
     match denials.Answer with
-    | Some { Ask = ask; Yes = false } when not (if ask.Favour.IsThing then denials.Won else denials.Swayed) ->
+    | Some { Ask = ask; Yes = false } when
+        not (
+            if ask.Favour.IsThing then
+                denials.Won
+            else
+                denials.Swayed.Contains None || denials.Swayed.Contains(Some ask.Person)
+        )
+        ->
         let refused what opName = Some $"{nameOf world ask.Person} said no on this page: {what}; leave the {opName} out"
 
         let itemName item = world.Items.TryFind item |> Option.map _.Name |> Option.defaultValue (Id.item item)

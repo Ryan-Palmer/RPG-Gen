@@ -50,7 +50,7 @@ let told (pages: Page list) =
               | _ -> () ])
 
 /// What a table answer may describe, as "id: name": the visible people, items and quests (Ask.visible), the same ids
-/// as the asker's schema (Schema.tableIds). `world` is the players' view (PlayersView.world), as the schema's is.
+/// as the asker's schema (Schema.tableIds). `world`: `describedIn`, as the schema's is.
 let describable (world: World) =
     let characters, items, quests = Ask.visible world
 
@@ -67,6 +67,14 @@ let describable (world: World) =
           | Some quest -> $"- {Id.quest id}: {quest.Title}"
           | None -> () ]
 
+/// The players' world for the ids above, with no strangers in it (#582): the id of one is made from the name.
+let describedIn (story: Store.Story) =
+    let strangers = Strangers.ofStory story.Pages story.World
+    let world = Strangers.known story.Pages story.World
+
+    { world with
+        Characters = world.Characters |> Map.filter (fun id _ -> not (strangers.Called.ContainsKey id)) }
+
 /// The asker's prompt, built only from the players' view (StoryView): the players' sheet, the people with the party,
 /// the journal's summaries, the latest page's words, what was told at the table, what may be described, and the
 /// question. Never the model's state slice, the DM's notebook, facts or lore the Resolver set, hidden places, the
@@ -81,7 +89,7 @@ let prompt (story: Store.Story) (question: string) =
         (view.Journal |> List.map _.Summary)
         latestPage
         (told story.Pages)
-        (describable (Strangers.known story.Pages story.World))
+        (describable (describedIn story))
         question
 
 /// The question from a request body (any leading `/ask` dropped), or why it is refused.
@@ -163,7 +171,7 @@ let private fromTheDm stories (backend: Backend.Backend) id question : HttpHandl
                     | Ok latest when lostOpening latest -> return! problem 409 tellNoOpening next ctx
                     | Ok latest ->
                         let page = latest.Pages.Length - 1
-                        let schema = Schema.tableReply (Strangers.known latest.Pages latest.World)
+                        let schema = Schema.tableReply (describedIn latest)
 
                         match! backend.Ask schema (prompt latest question) ctx.RequestAborted with
                         | Error error -> return! problem 502 (Failures.ofError "no answer" error) next ctx

@@ -135,6 +135,12 @@ let tests =
                     "the bound book", Bound.served "." view ] do
                   Expect.equal (leaks sent) [] what
 
+              // Nor may a model that answers the player see it in an id.
+              for what, sent in
+                  [ "the prompt", Questions.prompt story "Who is he?"
+                    "the schema", Schema.tableReply (Questions.describedIn story) ] do
+                  Expect.isFalse (sent.Contains "silas-marrow\"" || sent.Contains "silas-marrow:") what
+
               let person = view.People |> List.find (fun person -> person.Id = Id.character silas)
               Expect.equal person.Name "The gaunt man in a soaked wool coat" "his look stands for him"
 
@@ -201,6 +207,50 @@ let tests =
 
                   let story = storyOf [ meeting "I wait" "Something comes." [ CharacterCreated one ] ]
                   Expect.isNone (calledIn story) $"{name} says what they are"
+          }
+
+          test "whom the storyteller named before the state had them is no stranger; whom a speech names is" {
+              let before narration =
+                  calledIn (storyOf [ meeting "I look" narration []; { met with Number = met.Number + 1 } ])
+
+              Expect.isNone (before "A man named Silas Marrow kneels by the door.") "he was there"
+              Expect.isSome (before "“A man named Silas Marrow has it,” says Tam.") "talk of him"
+          }
+
+          test "a trade in small letters is told, and a name with a trade after it is not" {
+              let called name narration =
+                  calledIn (
+                      storyOf
+                          [ meeting "I wait" narration [ CharacterCreated(someone name "Stout, with a red apron") ] ]
+                  )
+
+              Expect.isNone (called "Landlady" "The stout landlady wipes a cup.") "that is what she is"
+              Expect.isSome (called "Landlady" "Somebody wipes a cup.") "not told"
+              Expect.isSome (called "Silas the Smuggler" "A smuggler steps out.") "his name is Silas"
+              Expect.isNone (called "Silas the Smuggler" "\"I am Silas,\" he says.") "told"
+          }
+
+          test "the storyteller and the log get the name for the look that the player typed" {
+              let story = storyOf [ met ]
+              let world = Strangers.known story.Pages story.World
+
+              let line = "/say the gaunt man in a soaked wool coat \"Are you the gaunt man in a soaked wool coat?\""
+              let actions = Expect.wantOk (Commands.ofInput world line).Value line
+              let intent = (Strangers.named world story.World actions).Head.Intent
+              Expect.stringContains intent "Silas Marrow" "whom she speaks to"
+              Expect.stringEnds intent "\"Are you the gaunt man in a soaked wool coat?\"" "her words are hers"
+          }
+
+          test "a look with 'with' or 'by' in it can be asked along" {
+              for visual in [ "A nervous woman with frantic eyes"; "A thin man by the door" ] do
+                  let one = someone "Orla Pell" visual
+
+                  let story = storyOf [ meeting "I wait" "Somebody comes." [ CharacterCreated one ] ]
+                  let world = Strangers.known story.Pages story.World
+
+                  for ending in [ ""; " with deception" ] do
+                      let line = $"/recruit {Strangers.look one}{ending}"
+                      Expect.isSome (Commands.recruit world line) line
           }
 
           test "two of one look are told apart" {

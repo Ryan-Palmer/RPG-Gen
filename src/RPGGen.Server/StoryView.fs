@@ -765,7 +765,14 @@ let forPlayers (strangers: Strangers.Strangers) (page: Page) : Page =
             page.Actions
             |> List.map (fun action ->
                 { action with
-                    Intent = Strangers.rename strangers action.Intent })
+                    Intent = Strangers.rename strangers action.Intent
+                    Kind =
+                        match action.Kind with
+                        | Impossible reason -> Impossible(Strangers.rename strangers reason)
+                        | NoRoll reason -> NoRoll(Strangers.rename strangers reason)
+                        | Check(reason, check, difficulty, advantage, against) ->
+                            Check(Strangers.rename strangers reason, check, difficulty, advantage, against)
+                        | other -> other })
         Rolls =
             page.Rolls
             |> List.map (fun roll ->
@@ -819,6 +826,11 @@ let eventForPlayers (before: Page list) (event: Shared.TurnEvent) : Shared.TurnE
     | Shared.Rolled words -> Shared.Rolled(rename words)
     | Shared.Questioned(question, invites) -> Shared.Questioned(rename question, invites)
     | Shared.Failed why -> Shared.Failed(rename why)
+    // Only that there is one matters to the page.
+    | Shared.PictureReady line ->
+        Shared.PictureReady
+            { line with
+                ImagePrompt = rename line.ImagePrompt }
     // The page asks the story again for these: their words go nowhere.
     | Shared.Interpreted _ -> Shared.Interpreted []
     | Shared.ChronicleReady line ->

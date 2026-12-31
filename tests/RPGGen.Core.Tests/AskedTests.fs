@@ -316,13 +316,15 @@ let tests =
                     Total = 18
                     Advantage = Normal }
 
-              let page skill success (op: Op) (favour: Asked.Favour) =
+              let pageAt target skill success (op: Op) (favour: Asked.Favour) =
                   let check = SkillCheck skill
-                  let action = act miraId (Check("", check, Medium, Normal, None))
+                  let action = act miraId (Check("", check, Medium, Normal, target))
 
                   { Denials.ofPage beach [ action, [ Checked(miraId, check, 15, d20, success) ] ] with
                       Answer = Some(said favour false) }
                   |> fun denials -> rejected denials [ op ]
+
+              let page = pageAt None
 
               for favour, op in
                   [ Asked.Favour.Deed, SetAttitude(tamId, Friendly)
@@ -330,6 +332,9 @@ let tests =
                   Expect.isNonEmpty (page Perception true op favour) "she saw something in the bushes"
                   Expect.isNonEmpty (page Persuasion false op favour) "a lost plea"
                   Expect.isEmpty (page Persuasion true op favour) "he was talked round"
+                  let aimedAt who = pageAt (Some(ObstacleId who)) Persuasion true op favour
+                  Expect.isEmpty (aimedAt "old-tam") "and by name"
+                  Expect.isNonEmpty (aimedAt "wolf") "somebody beside him was"
           }
 
           test "a yes makes the act the words wrote for them their own (#249)" {
