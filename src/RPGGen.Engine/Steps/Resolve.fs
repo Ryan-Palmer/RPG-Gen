@@ -155,7 +155,8 @@ let private attemptWith
     let shaped, shapeDropped, companionHeld = Mechanics.shapeMoves world afterFall
     let won = Rulings.haggled world mechanics.Played
     // A purchase, with what is traded in, is settled whole (#586); else a sale is brought down to its price.
-    let deal = TypedDeal.settle world (Rulings.lastTold pages) won traded input shaped
+    let settled ops = TypedDeal.settle world (Rulings.lastTold pages) won traded input ops
+    let deal = settled shaped
 
     // What is no such deal still has its prices put right, but not when a hero's thing may be part of the price.
     let priced, priceFixed =
@@ -163,6 +164,12 @@ let private attemptWith
             shaped, []
         else
             Rulings.fixPrices world (Rulings.lastTold pages) mechanics.Played input shaped
+
+    // A "Steel Dagger" is the shop's dagger only at the dagger's price (docs/design/same-thing.md): read again once the price is right.
+    let deal =
+        deal
+        |> Option.orElseWith (fun () -> if priceFixed.IsEmpty then None else settled priced)
+        |> Option.filter (fun found -> deal.IsSome || world.Shops.ContainsKey found.Seller)
 
     let sale = if deal.IsSome then None else Sales.capped (OneOfMany.pricedIn parts world) won input priced
 

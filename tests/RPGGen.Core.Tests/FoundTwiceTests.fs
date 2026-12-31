@@ -685,4 +685,61 @@ let letGo =
               stays beach "Bram drops his torch." [ made "Torch" "bram" ]
               stays (fst (apply beach [ made "Torch" "mira" ])) "Bram drops his torch." torch
               stays beach "Bram drops his torch." [ made "Torch" "here"; ChangeGold(CharacterId "bram", -1) ]
+          }
+
+          test "put down, by the thing's whole name" {
+              let cased = fst (apply beach [ made "Map Case" "bram" ])
+
+              for said in
+                  [ "Bram puts his map case down on the fallen lintel."
+                    "Bram sets his case down."
+                    "Bram leaves his map case here." ] do
+                  Expect.equal (takenOn cased said [ made "Map Case" "here" ]) [ 0, take "map-case" "here" ] said
+
+              for said in
+                  [ "Bram puts his map case away."
+                    "Bram puts his hand down on the map case."
+                    "Bram puts his book case down."
+                    "Bram puts his map case down to read, then picks it up again." ] do
+                  Expect.isEmpty (takenOn cased said [ made "Map Case" "here" ]) said
+          }
+
+          test "left there in the end, by a longer name too" {
+              let tied = "Bram ties his torch to one of the ferry posts and leaves it hanging there."
+
+              for name in [ "Torch"; "Hanging Torch"; "Bram's Tied Torch" ] do
+                  Expect.equal (takenOn beach tied [ made name "here" ]) [ 0, take "torch" "here" ] name
+
+              for said, name in
+                  [ tied, "Ferry Post"
+                    "Bram ties his torch to one of the ferry posts.", "Hanging Torch"
+                    "Bram ties the torch to a post and leaves it there.", "Hanging Torch"
+                    "Bram lights his torch, finds another and leaves it there.", "Old Torch"
+                    "Bram lights his torch from the old wall torch and leaves it there.", "Wall Torch"
+                    "Bram sets his torch beside the rusty one and leaves it there.", "Rusty Torch"
+                    "Bram ties half of his torch to a post and leaves it there.", "Torch"
+                    "Bram drops his torch.", "Rusted Torch" ] do
+                  Expect.isEmpty (takenOn beach said [ made name "here" ]) said
+                  Expect.isEmpty (droppedOn beach said [ made name "here" ]) said
+          }
+
+          test "one on the ground that has the hero's name is theirs, whatever the words" {
+              let said = "Bram reaches for his weapon."
+              Expect.equal (takenOn beach said [ made "Bram's Torch" "here" ]) [ 0, take "torch" "here" ] "it slipped"
+
+              for name, toward, said in
+                  [ "Smuggler's Torch", "here", said
+                    "Bram's Rusted Torch", "here", said
+                    "Bram's Torch", "mira", said
+                    "Bram's Torch", "here", "Mira makes a copy of the torch."
+                    "Bram's Torch", "here", "Bram asks the smith to make him a new torch, to collect tomorrow."
+                    "Bram's Torch", "here", "Mira casts Minor Illusion to show Bram's torch on the floor." ] do
+                  Expect.isEmpty (takenOn beach said [ made name toward ]) $"{name} {toward}: {said}"
+
+              let two = fst (apply beach [ made "Torch" "mira" ])
+
+              Expect.equal
+                  (takenOn two said [ made "Bram's Torch" "here" ])
+                  [ 0, take "torch" "here" ]
+                  "Mira's own is another"
           } ]
