@@ -43,3 +43,11 @@ coin came out of that purse. The purse is used up with the payment (`ItemDestroy
   **Measured since, as new coin:** Marta paid again on 4 of 5 plays (`20261224-075529-228-found-491947e3`, exploit-hunter.md 41.10). It is #430.
 - **Stories saved before this** keep a purse that was already paid out. So do the frozen finds whose payment is in their saved pages (find 9), so
   `exploits replay found` cannot show this fix on them. Find 5 pays in its own lines, so it can.
+
+## A delivered thing is no purse (#619, 31 December)
+
+The salt cask that the heroes brought was worth one hero's share, so the first share used it up. Now only the coin that settles a promise uses up a
+purse, one worth the whole of it, and never a thing that the promise's own words name. Words for the pay itself ("the bounty for the wolf") name
+nothing. Over 95,078 saved pages the build before and this one use up a purse in the same 1,396 answers; only the 4 pages with the cask differ.
+
+**Known limit:** a delivered thing that is worth the whole promise, and that the promise does not name, is still used up.

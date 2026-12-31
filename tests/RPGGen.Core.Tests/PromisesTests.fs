@@ -186,6 +186,12 @@ let tests =
 
               Expect.isFalse (gone ("Strongbox", 20) "bringing the strongbox back" halves) "whatever it is called"
 
+              for name, reason in
+                  [ "Bounty Purse", "The bounty for the wolf's death"
+                    "Reward Purse", "a reward for finding his son"
+                    "Tam's Purse", "a purse for the lost nets" ] do
+                  Expect.isTrue (gone (name, 20) reason whole) $"{name}, {reason}"
+
               for name in [ "Reward Purse"; "Oriel's Coffer"; "Hearth Fund" ] do
                   Expect.isTrue (gone (name, 20) "bringing the salt cask to his hall" whole) $"{name}, at once"
                   Expect.isTrue (gone (name, 20) "bringing the salt cask to his hall" halves) $"{name}, in shares"

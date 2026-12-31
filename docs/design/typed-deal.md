@@ -170,13 +170,11 @@ of 48. trade-05, gold-07 and gold-16 3 of 3; trade-14 2 of 3 (the third is a wro
 
 ## 8. Coin that buys nothing (#586, #619, 31 December)
 
-- **A reward taken back** ("sends the mule home", 60 gold gone) has its own step (`TakenBack`, #538, #603): the log finds it, and one closed
-  question asks whether the words part with gold. It missed two shapes of the mule story, both mended. Bram took his sword off the mule, and
-  that counted as goods bought: what a member already holds is not bought. And one hero alone had the whole reward: that is now asked about too,
-  when the sum is just that of a paid promise. Any other lone payment is a price, as before.
-- **The salt cask was used up as the giver's purse** (#619): it is worth one hero's share. Only the coin that settles a promise uses up a purse, one
-  worth the whole of it, and never the thing that the promise was made for. On the saved pages all 36 purses go as before, and the cask stays on
-  all 4.
+- **A reward taken back** (60 gold gone) has its own step (`TakenBack`, #538, #603): the log finds it, and one closed question asks whether the
+  words part with gold. It missed the page on which one hero alone had the whole reward. That is now asked about too, when the sum is just that of
+  a paid promise. Any other lone payment is a price, as before. On saved pages the question gives the 60 gold back on 3 of 4; on the fourth it is
+  not sure, and the charge stands. "Fenn buys the locket back" stays paid, 4 of 4.
+- **The salt cask was used up as the giver's purse** (#619): paid-purse.md.
 - **"That red bottle", charged and not received: tried and taken out.** A question on what the coin is for would be asked on 80 saved story pages,
   and none of them buys a thing to keep. In nine played turns it was asked three times and changed nothing. The owed question
   (section 7) sells what the shelf knows. A new case must show that the rule is needed.
