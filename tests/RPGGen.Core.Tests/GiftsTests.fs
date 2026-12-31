@@ -77,6 +77,31 @@ let tests =
               Expect.equal (refused id [ dear; gear "Shell" "here" ]) [ dear ] "a thing that lies here"
               Expect.isEmpty (refused id [ kit ]) "no coin is spoken of"
 
+              // The repair of such an answer.
+              let first =
+                  Decide.applyInOrder
+                      { ctx [ 4 ] with
+                          Denials = Some(Denials.ofPage beach []) }
+                      beach
+
+              let short ops = Gifts.short beach (first ops).Rejected
+              Expect.equal (short [ dear; kit ]) [ mira ] "she cannot pay"
+              Expect.isEmpty (short [ dear ]) "nothing was made for it"
+
+              let repaired denials =
+                  { denials with
+                      Denials.Denials.Short = [ mira ] }
+
+              Expect.equal (refused repaired [ kit ]) [ kit ] "only the coin is left out"
+              Expect.equal (refused repaired [ hand ]) [ hand ] "nor a thing of the seller's"
+
+              Expect.isEmpty
+                  (refused repaired [ kit; ChangeGold(mira, -purse); ChangeGold(tam, purse) ])
+                  "a lower price"
+
+              Expect.isEmpty (refused repaired [ kit; ChangeGold(CharacterId "bram", -1) ]) "another hero pays"
+              Expect.isEmpty (refused repaired [ gear "Shell" "bram" ]) "what another hero gets"
+
               Expect.equal
                   (refused id [ dear; kit; ChangeGold(mira, 20); ChangeGold(tam, -20) ] |> List.filter _.IsCreateItem)
                   []

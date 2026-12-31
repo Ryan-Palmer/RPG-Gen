@@ -42,10 +42,24 @@ let private isDebt (start: World) (who: CharacterId) (op: Op) =
     | _ -> false
 
 let private tooDear =
-    "does not have the coin that they pay here, so what it was for is not handed over: leave out both the coin and what it buys, or let the others pay a part. Keep only what costs nothing"
+    "does not have the coin that they pay here, so what it was for is not handed over: leave out both the coin and what it buys, or let the others pay a part"
 
 /// Whether a rejection is of a thing that the hero cannot pay for (`unearned`): the page may tell that they have it.
 let isTooDear (errors: string list) = errors |> List.exists _.EndsWith(tooDear)
+
+/// The members whose purse is too light for a payment of an answer in which a thing was refused for it (`Denials.Short`): a repair
+/// likes to leave out the coin alone.
+let short (world: World) (rejected: Rejection list) =
+    if rejected |> List.exists (_.Errors >> isTooDear) then
+        rejected
+        |> List.choose (fun refused ->
+            match refused.Op with
+            | ChangeGold(payer, gold) when party world payer && int64 world.Characters[payer].Purse + int64 gold < 0L ->
+                Some payer
+            | _ -> None)
+        |> List.distinct
+    else
+        []
 
 /// The accepted ops that nothing stands behind, by position, each with its reason:
 /// - a thing or a promise from the person whose gift the player's words told (`Denials.Told`);
@@ -72,7 +86,7 @@ let unearned (denials: Denials.Denials) (accepted: (int * Op * World) list) (rej
                 | CompleteQuest(quest, _) -> denials.Open.Contains quest
                 | _ -> false)
 
-        let unpaid = rejected |> List.choose payer
+        let unpaid = denials.Short @ (rejected |> List.choose payer)
 
         /// More than the hero's purse holds, also with what the answer gives them.
         let isShort who =
@@ -82,10 +96,12 @@ let unearned (denials: Denials.Denials) (accepted: (int * Op * World) list) (rej
                     | _, ChangeGold(taker, gold), _ when taker = who && gold > 0 -> int64 gold
                     | _ -> 0L)
 
-            rejected
-            |> List.exists (function
-                | ChangeGold(payer, gold) -> payer = who && int64 start.Characters[who].Purse + gained + int64 gold < 0L
-                | _ -> false)
+            List.contains who denials.Short
+            || rejected
+               |> List.exists (function
+                   | ChangeGold(payer, gold) ->
+                       payer = who && int64 start.Characters[who].Purse + gained + int64 gold < 0L
+                   | _ -> false)
 
         /// The member the op puts something in the hands or pack of.
         let receiver (world: World) op =

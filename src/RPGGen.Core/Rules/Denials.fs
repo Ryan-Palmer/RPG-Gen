@@ -72,6 +72,8 @@ type Denials =
         Finished: string option
         /// Why no potion of the heroes' own heals anybody on this page: the player's words do not want it (#585, `PotionKept`).
         Unwanted: string option
+        /// The members who could not pay for what the first answer made for them (`Gifts.short`, #597): its repair gives them nothing that nobody pays for.
+        Short: CharacterId list
         /// What the open jobs pay (#334, `JobAdvance`).
         Jobs: JobPayment.Terms list
         /// The jobs that code pays on this page, and the coin it wrote for them (`JobPaid`).
@@ -242,6 +244,7 @@ let ofPage (before: World) (played: (PlannedAction * RollResult list) list) : De
       Unshown = Map.empty
       Claimed = None
       Finished = None
+      Short = []
       Unwanted = None
       Jobs = []
       CodePaid = [], []
