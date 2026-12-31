@@ -111,8 +111,50 @@ let reunited (world: World) (events: Event list) : Event list =
        |> List.filter (fun id -> not (List.contains id world.Party))
        |> List.collect (Companions.caughtUp after))
 
-/// The party's move, with those who go along and without those who stay. `ops`: the answer's, which may say itself where one of them goes.
-let moves (ops: Op list) (world: World) (place: LocationId) : Event list =
+/// The shortest walk to `place` from where the party is, over ways that are not shut, with its start and its end; nothing but
+/// the start when no way leads there.
+let private walkTo (world: World) (place: LocationId) : LocationId list =
+    let next (path: LocationId list) =
+        world.Locations.TryFind path.Head
+        |> Option.map _.Exits
+        |> Option.defaultValue []
+        |> List.filter (fun way -> not (way.Tags.Contains "locked"))
+        |> List.map (fun way -> way.To :: path)
+
+    let rec search (seen: Set<LocationId>) (paths: LocationId list list) =
+        match paths |> List.tryFind (fun path -> path.Head = place) with
+        | Some path -> List.rev path
+        | None ->
+            match
+                paths
+                |> List.collect next
+                |> List.distinctBy List.head
+                |> List.filter (fun path -> not (seen.Contains path.Head))
+            with
+            | [] -> [ world.PartyLocation ]
+            | further -> search (Set.union seen (further |> List.map List.head |> Set.ofList)) further
+
+    search (Set.singleton world.PartyLocation) [ [ world.PartyLocation ] ]
+
+/// The companions who wait on this walk, at a place on it or at a stop beside one of its roads.
+let private passedOn (world: World) (path: LocationId list) : Character list =
+    let ways = List.pairwise path
+
+    let isBeside place =
+        world.Stops
+        |> List.exists (fun stop ->
+            stop.Place = place
+            && ways |> List.exists (fun way -> way = (stop.From, stop.Next) || way = (stop.Next, stop.From)))
+
+    world.Characters.Values
+    |> Seq.filter (fun person ->
+        World.isAway world person
+        && person.Life <> Dead
+        && (List.contains person.Location path || isBeside person.Location))
+    |> Seq.toList
+
+/// `moves` over the path that the party takes, its start and its end with it: whoever waits on it is taken along (#582).
+let movesOver (path: LocationId list) (ops: Op list) (world: World) (place: LocationId) : Event list =
     let isMovedBy person =
         ops
         |> List.exists (function
@@ -124,8 +166,16 @@ let moves (ops: Op list) (world: World) (place: LocationId) : Event list =
     PartyMoved(place, world.Party |> List.filter (fun id -> not (List.contains id stays)))
     :: [ for person in along world do
              if person.Location <> place && not (isMovedBy person.Id) then
+                 CharacterMoved(person.Id, place)
+         for person in passedOn world path do
+             if person.Location <> place then
                  CharacterMoved(person.Id, place) ]
     |> reunited world
+
+/// The party's move by the shortest walk, with those who go along and without those who stay. `ops`: the answer's, which may
+/// say itself where one of them goes.
+let moves (ops: Op list) (world: World) (place: LocationId) : Event list =
+    movesOver (walkTo world place) ops world place
 
 // ---------- Told to wait ----------
 
@@ -273,32 +323,6 @@ let private isComing (isThem: string -> bool) (words: string list) =
     || (words |> List.tryHead |> Option.exists comes.Contains
         && words |> List.truncate 5 |> List.exists isThem)
 
-let private moving =
-    Set.union
-        setsOut
-        (set [ "walk"; "walks"; "climb"; "climbs"; "creep"; "creeps"; "enter"; "enters"; "join"; "joins" ])
-
-/// Do these words have a companion who was told to wait go along after all: "Tobin goes down with us", "Mira and Tobin go
-/// down", "everyone, let's go"? Not "we nod to Tobin and go down".
-let private goesAlong (isThem: string -> bool) (isHere: string -> bool) (words: string list) =
-    let isGoing next =
-        match next |> List.tryFindIndex moving.Contains with
-        | Some 0 -> true
-        | Some found -> isList isHere (List.take found next)
-        | None -> false
-
-    let isEverybody =
-        List.contains "everyone" words
-        || List.contains "everybody" words
-        || words |> List.windowed 3 |> List.contains [ "all"; "of"; "us" ]
-
-    not (
-        words
-        |> List.exists (fun word -> denials.Contains word || waits.Contains word || leaves.Contains word)
-    )
-    && (words |> after 6 isThem |> List.exists isGoing
-        || (isEverybody && words |> List.exists moving.Contains))
-
 /// Do these words take somebody along, from where they were to wait: "Tobin, come along", "we escort Tobin to Kiln", "we set
 /// out with Tobin"? Not "Mira talks with Tobin".
 let private fetches (isThem: string -> bool) (words: string list) =
@@ -392,12 +416,7 @@ let toldToWait (world: World) (input: string) : Event list =
 
                   if told |> List.exists (bids isThem here.Contains) then
                       WaitSet(person.Id, Some person.Location)
-                  elif
-                      isWaiting world person
-                      && told
-                         |> List.exists (fun words ->
-                             fetches isThem words || (person.Joined.IsSome && goesAlong isThem here.Contains words))
-                  then
+                  elif isWaiting world person && told |> List.exists (fetches isThem) then
                       WaitSet(person.Id, None) ]
 
 /// Do the words call them over: "Magnus, come up to us!", "come here, Magnus", "we call to Magnus to come"? Not "come on, Magnus
@@ -428,19 +447,60 @@ let private callsOver (isThem: string -> bool) (words: string list) =
     )
     && (isCalled || words |> after 5 isThem |> List.exists isBidden)
 
+let private isCalled (world: World) (input: string) : Character list =
+    let told = sentences input
+
+    world.Characters.Values
+    |> Seq.filter (fun person ->
+        World.isAway world person
+        && Sheet.canAct person
+        && told |> List.exists (callsOver (namesOf person).Contains))
+    |> Seq.toList
+
 /// The companions waiting elsewhere whom the words call to the party (#582).
-let called (world: World) (input: string) : Character list =
-    if world.Combat.IsSome then
+let called (world: World) (input: string) : Character list = if world.Combat.IsSome then [] else isCalled world input
+
+/// Why those whom the words call into a fight do not come: one sentence each.
+let calledToFight (world: World) (input: string) : string list =
+    if world.Combat.IsNone then
         []
     else
-        let told = sentences input
+        isCalled world input
+        |> List.map (fun person ->
+            $"{person.Name} waits at {World.placeName world person.Location} and is too far off to come into this fight.")
 
-        world.Characters.Values
-        |> Seq.filter (fun person ->
-            World.isAway world person
-            && Sheet.canAct person
-            && told |> List.exists (callsOver (namesOf person).Contains))
-        |> Seq.toList
+/// Whom one closed question is asked about (#582): somebody who travels with the party or waits here, whom the words name, or mean by
+/// "all", and of whom code cannot tell whether they stay or go.
+let unsure (world: World) (input: string) : Character list =
+    if world.Combat.IsSome || input.TrimStart().StartsWith '/' then
+        []
+    else
+        let words =
+            input.ToLowerInvariant()
+            |> String.map (fun letter -> if Char.IsLetterOrDigit letter then letter else ' ')
+            |> _.Split(' ', StringSplitOptions.RemoveEmptyEntries)
+            |> Set.ofArray
+
+        let isSure person =
+            toldToWait world input
+            |> List.exists (function
+                | WaitSet(who, _) -> who = person
+                | _ -> false)
+
+        let isAll = [ "all"; "everyone"; "everybody" ] |> List.exists words.Contains
+        let travels = along world |> List.map _.Id
+
+        besideParty world
+        |> List.filter (fun person ->
+            (person.Joined.IsSome || List.contains person.Id travels || isWaiting world person)
+            && not (isSure person.Id)
+            && (not (Set.intersect words (namesOf person)).IsEmpty || (isAll && isWaiting world person)))
+
+/// What the answer changes: whether they stay here, or come. Nothing when it is so already.
+let answered (world: World) (person: Character) (stays: bool) : Event list =
+    if stays = isWaiting world person then []
+    elif stays then [ WaitSet(person.Id, Some person.Location) ]
+    else [ WaitSet(person.Id, None) ]
 
 /// Whose waiting is over because the party never left them (#604). A companion's is not: they wait until a word fetches them
 /// (#582). It holds for the line after the one that told them, for
@@ -473,9 +533,10 @@ let waitsOver (pages: Page list) (world: World) : Event list =
         && (isForThatPage person || (person.Joined.IsNone && not (isJustTold person))))
     |> List.map (fun person -> WaitSet(person.Id, None))
 
-/// Who waits from this line on, and who no longer: every page begins with these.
-let waiting (pages: Page list) (world: World) (input: string) : Event list =
-    let told = toldToWait world input
+/// Who waits from this line on, and who no longer: every page begins with these. `asked`: what `answered` made of the answers
+/// about those of whom the words are not plain.
+let waiting (pages: Page list) (world: World) (input: string) (asked: Event list) : Event list =
+    let told = toldToWait world input @ asked
 
     let isTold =
         function

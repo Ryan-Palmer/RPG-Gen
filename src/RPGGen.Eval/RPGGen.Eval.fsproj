@@ -122,6 +122,7 @@
     <Compile Include="Commands\AimsCommand.fs" />
     <Compile Include="Commands\SheetsCommand.fs" />
     <Compile Include="Commands\RansomCommand.fs" />
+    <Compile Include="Commands\StaysCommand.fs" />
     <Compile Include="Commands\SetPiecesCommand.fs" />
     <Compile Include="Commands\DangersCommand.fs" />
     <Compile Include="Commands\ShopsCommand.fs" />

@@ -19,6 +19,8 @@ type Item =
         Input: string
         Beat: string
         Created: string list
+        /// Who was told to wait at this place (#582).
+        Staying: string list
         /// stay | moved (left, any destination) | new | enter:<created name>; "?" in the probe.
         Label: string
     }
@@ -34,6 +36,10 @@ let load (path: string) =
             Input = text "input"
             Beat = text "beat"
             Created = [ for name in entry.GetProperty("created").EnumerateArray() -> name.GetString() |> string ]
+            Staying =
+              match entry.TryGetProperty "staying" with
+              | true, names -> [ for name in names.EnumerateArray() -> name.GetString() |> string ]
+              | _ -> []
             Label =
               match entry.TryGetProperty "label" with
               | true, label -> label.GetString() |> string
@@ -46,7 +52,8 @@ let setName =
     | Some "blind" -> Ok "moves-blind"
     | Some "confirm" -> Ok "moves-confirm"
     | Some "blind2" -> Ok "moves-blind-2"
-    | Some other -> Error $"unknown move set '{other}' (blind, confirm, blind2)"
+    | Some "staying" -> Ok "moves-staying"
+    | Some other -> Error $"unknown move set '{other}' (blind, confirm, blind2, staying)"
 
 /// The question as the app would ask it for this item (the place id is not used by the questions).
 let question (item: Item) : PartyMove.Question =
@@ -197,7 +204,7 @@ let ask (engine: Shared.Engine) (repeat: int) (item: Item) =
         let started = Diagnostics.Stopwatch.StartNew()
 
         let! choice, check, _ =
-            Settle.askMove engine item.Here item.Input item.Beat (question item) CancellationToken.None
+            Settle.askMove engine item.Here item.Staying item.Input item.Beat (question item) CancellationToken.None
 
         let choiceText = check.Choice
 

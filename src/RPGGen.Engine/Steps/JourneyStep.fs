@@ -201,8 +201,15 @@ let private leftBehind (pages: Page list) (before: World) =
 let above (page: Page) = if page.Narration = "" then "" else page.Narration + "\n\n"
 
 /// The page as code makes it, and the note for the Narrator who is to tell it (under `above`); None: code has told it.
-let draft (header: StoryHeader) (pages: Page list) (input: string) (journey: Road.Journey) : Page * string option =
-    let waiting = Escorted.waiting pages (Evolve.ofPages pages) input
+/// `asked`: as `Escorted.waiting`.
+let draftWith
+    (asked: Event list)
+    (header: StoryHeader)
+    (pages: Page list)
+    (input: string)
+    (journey: Road.Journey)
+    : Page * string option =
+    let waiting = Escorted.waiting pages (Evolve.ofPages pages) input asked
     let before = Evolve.fold (Evolve.ofPages pages) waiting
     let rng = Rng.forPageMixed header.Seed pages.Length
     let travelled = Road.travel rng header.Difficulty pages before journey
@@ -501,6 +508,10 @@ let draft (header: StoryHeader) (pages: Page list) (input: string) (journey: Roa
       Audio = None
       Timings = Map.empty },
     note
+
+/// `draftWith`, with nobody asked about.
+let draft (header: StoryHeader) (pages: Page list) (input: string) (journey: Road.Journey) =
+    draftWith [] header pages input journey
 
 /// What of the page's events the Narrator is told as facts: the beat has the road and its places.
 let told (events: Event list) =

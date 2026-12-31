@@ -827,6 +827,42 @@ let tests =
                     Expect.isFalse (Escorted.isWaiting back back.Characters[CharacterId "tobin"]) "until they are back"
                 }
 
+                test "a companion left at a roadside is found on the way home, and gone back to by his name (#582)" {
+                    let first = story []
+                    let events, after = travel (stopAt80 1) first mill
+                    let spot = (lastStop after).Place
+                    let tam = CharacterId "old-tam"
+
+                    let companion =
+                        { after.Characters[tam] with
+                            Kind = PlayerCharacter
+                            Class = Some "fighter"
+                            Joined = Some after.Clock
+                            Location = spot }
+
+                    let pages =
+                        first
+                        @ [ page 1 (events @ [ CompanionJoined companion ])
+                            page 2 [ WaitSet(tam, Some spot); went mill; TimeAdvanced(2 * 1440) ] ]
+
+                    let world = Evolve.ofPages pages
+                    Expect.isTrue (World.isAway world world.Characters[tam]) "away"
+                    let _, home = travel [ 1; 1; 1; 1 ] pages foot
+                    Expect.equal home.PartyLocation foot "home"
+                    Expect.isTrue (List.contains tam home.Party) "with him"
+
+                    Expect.equal (PartyMove.goingFor pages world "We go back to Tam.") (Some spot) "to him"
+                    Expect.equal (PartyMove.goingFor pages world "We go back to Old Tam.") (Some spot) "his name"
+                    Expect.isNone (PartyMove.goingFor pages world "We ask about Old Tam.") "only spoken of"
+                    let visited = pages |> Seq.collect _.Events |> Evolve.visited
+                    let seen = PlayersView.seenOnMap pages world
+                    Expect.isOk (Travel.maySetOut seen visited spot) "the button's rules let them"
+                    let journey = Expect.wantSome (Road.alone pages world spot) "a journey"
+                    let back = Evolve.fold world (Road.travel (dice nothing) None pages world journey)
+                    Expect.equal back.PartyLocation spot "there"
+                    Expect.isTrue (List.contains tam back.Party) "together"
+                }
+
                 test "a place made beside the spot is joined to the rest of the map by it" {
                     let first = story []
                     let events, after = travel (stopAt80 1) first mill

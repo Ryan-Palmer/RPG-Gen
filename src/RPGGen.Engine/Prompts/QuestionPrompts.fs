@@ -406,8 +406,8 @@ let private moveLines (here: string) (input: string) (beat: string) =
     [ $"The party was at: {here}"; $"The player wrote: {input}"; $"What happened: {beat}" ]
 
 /// The first party-move question (#188, docs/design/party-move.md section 13): is any member still at here? Here is
-/// that place alone, so going into a building beside it is being away.
-let stillHereQuestion (here: string) (input: string) (beat: string) (order: string list) =
+/// that place alone, so going into a building beside it is being away. `staying`: who was told to wait here, and is not meant.
+let stillHereQuestion (here: string) (staying: string list) (input: string) (beat: string) (order: string list) =
     let options =
         Map
             [ PartyMove.yes, $"at least one member is still at {here}"
@@ -417,6 +417,9 @@ let stillHereQuestion (here: string) (input: string) (beat: string) (order: stri
         "\n",
         [ yield! moveLines here input beat
           yield $"{here} means that place only. A building, room, boat, path or ledge beside it is somewhere else."
+          if not staying.IsEmpty then
+              let names = String.concat " and " staying
+              yield $"Told to wait at {here}, and no member for this question: {names}."
           yield $"At the end of this, is any member of the party still at {here}?"
           yield! order |> List.map (fun word -> $"{word}: {options[word]}")
           yield answerLine order ]
@@ -434,6 +437,36 @@ let goneQuestion (here: string) (input: string) (beat: string) (order: string li
         [ yield! moveLines here input beat
           yield
               $"Every member of the party is away from {here}. Have they actually gone, or have they only planned, arranged or tried to go?"
+          yield! order |> List.map (fun word -> $"{word}: {options[word]}")
+          yield answerLine order ]
+    )
+
+/// Do the player's words have this companion come along or stay here (#582)? In two orders.
+let staysWords = [ "GO"; "STAY"; "OTHER" ]
+
+let staysRule =
+    "You help run a D&D storybook game. You read what the player writes and say what it means for one companion of the party."
+
+let staysQuestion (name: string) (here: string) (isWaiting: bool) (input: string) (order: string list) =
+    let options =
+        Map
+            [ "GO",
+              $"{name} goes with the party, comes along again, or does something at the place where the party goes"
+              "STAY", $"{name} is to stay at {here}, now or while the party goes away from it"
+              "OTHER",
+              $"the words do not say either: nobody goes away from {here}, or {name} is only spoken of, spoken to or asked about" ]
+
+    let now =
+        if isWaiting then
+            $"{name} was told to wait at {here}, and the party is still there too."
+        else
+            $"The party is at {here}, and {name} is one of them."
+
+    String.Join(
+        "\n",
+        [ yield now
+          yield $"The player writes: {input}"
+          yield $"What do these words say of {name}?"
           yield! order |> List.map (fun word -> $"{word}: {options[word]}")
           yield answerLine order ]
     )

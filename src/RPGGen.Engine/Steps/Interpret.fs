@@ -480,6 +480,42 @@ let paysRansom (engine: Engine) (world: World) (ransom: RansomDemand) (input: st
         return holds (answers |> List.map fst), answers
     }
 
+/// Who stays here and who comes along by the player's words, where code cannot tell (`Escorted.unsure`, #582): one question for each. Only an
+/// answer with nearly all the odds in both orders changes anything: somebody left behind by mistake costs more than a wait not
+/// heard. With each order's odds and call.
+let staysHere (engine: Engine) (world: World) (input: string) ct =
+    task {
+        let ask (person: Character) =
+            task {
+                let isWaiting = Escorted.isWaiting world person
+                let sought = if isWaiting then "GO" else "STAY"
+                let holds = Odds.allAtLeast 0.9 QuestionPrompts.staysWords sought
+
+                let! answers =
+                    askClosed
+                        engine
+                        "stayscheck"
+                        QuestionPrompts.staysRule
+                        QuestionPrompts.staysWords
+                        holds
+                        (QuestionPrompts.staysQuestion
+                            person.Name
+                            (World.placeName world world.PartyLocation)
+                            isWaiting
+                            input)
+                        [ QuestionPrompts.staysWords; List.rev QuestionPrompts.staysWords ]
+                        ct
+
+                let events =
+                    if holds (answers |> List.map fst) then Escorted.answered world person (not isWaiting) else []
+
+                return events, answers
+            }
+
+        let! asked = Escorted.unsure world input |> TaskSeq.ofList |> TaskSeq.mapAsync ask |> TaskSeq.toListAsync
+        return List.collect fst asked, List.collect snd asked
+    }
+
 /// The player's words in a fight (#297): whom the DM asks about, and the orders.
 type FightWords =
     {

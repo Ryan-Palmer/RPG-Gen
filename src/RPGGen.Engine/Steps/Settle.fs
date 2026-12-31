@@ -482,12 +482,20 @@ let moveOdds (engine: Engine) agent (words: string list) (prompt: string list ->
 /// The party-move questions for an asked Question (Core/PartyMove.fs, #182, #188): is any member still at
 /// `hereName`; when none is, have they gone or only planned; then, when gone with places made, where is it now. Returns the choice, the check (Moved false: the caller sets it) and
 /// the calls. Public for the move set (Eval MoveSet), so it measures this code.
-let askMove (engine: Engine) (hereName: string) (input: string) (beat: string) (question: PartyMove.Question) ct =
+let askMove
+    (engine: Engine)
+    (hereName: string)
+    (staying: string list)
+    (input: string)
+    (beat: string)
+    (question: PartyMove.Question)
+    ct
+    =
     task {
         let ask agent words prompt = moveOdds engine agent words prompt ct
 
         let! stillAnswers =
-            ask "movecheck" PartyMove.stillWords (QuestionPrompts.stillHereQuestion hereName input beat)
+            ask "movecheck" PartyMove.stillWords (QuestionPrompts.stillHereQuestion hereName staying input beat)
 
         let stillOdds = stillAnswers |> List.map fst
 
@@ -570,7 +578,8 @@ let private settleMove (engine: Engine) (world: World) press isAway (input: stri
         | _, Some question ->
             let here = world.Locations.TryFind question.Here
             let hereName = here |> Option.map _.Name |> Option.defaultValue (Id.location question.Here)
-            let! choice, check, calls = askMove engine hereName input resolution.Beat question ct
+            let staying = Escorted.staying world |> List.map _.Name
+            let! choice, check, calls = askMove engine hereName staying input resolution.Beat question ct
 
             let! made, placeCalls =
                 match choice, here with

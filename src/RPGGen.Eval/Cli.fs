@@ -248,6 +248,15 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
             let label = text "--label" |> Option.defaultValue "sheets"
             Ok(fun () -> Context.wait (SheetsCommand.run set (has "--check") (count "--repeats" 3) label))
         | Some other -> Error $"unknown sheets set '{other}' (use blind, or no --set for the tuning set)"
+    | [ "stays" ], [] ->
+        // Who stays and who comes along by the player's words (#582): `--check`: by code alone (no model).
+        match text "--set" with
+        | None
+        | Some "blind" ->
+            let set = text "--set" |> Option.defaultValue "tune"
+            let label = text "--label" |> Option.defaultValue "stays"
+            Ok(fun () -> Context.wait (StaysCommand.run set (has "--check") (count "--repeats" 3) label))
+        | Some other -> Error $"unknown stays set '{other}' (use blind, or no --set for the tuning set)"
     | [ "ransom" ], [] ->
         // Do the words pay the robbers (#531): `--check` the set and its counts (no model).
         match text "--set" with

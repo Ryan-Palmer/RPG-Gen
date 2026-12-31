@@ -24,8 +24,18 @@ let tests =
                   "places made, then NEW"
           }
 
+          test "the still question does not count whoever was told to wait here (#582)" {
+              let question =
+                  QuestionPrompts.stillHereQuestion "The Mill" [ "Tam"; "Osk" ] "We go." "They go." [ "NO"; "YES" ]
+
+              Expect.stringContains
+                  question
+                  "Told to wait at The Mill, and no member for this question: Tam and Osk.\n"
+                  "named"
+          }
+
           test "the still question asks whether any member is still here, here being that place only (#188)" {
-              let question = QuestionPrompts.stillHereQuestion "The Cliff Foot" "We go." "They go." [ "NO"; "YES" ]
+              let question = QuestionPrompts.stillHereQuestion "The Cliff Foot" [] "We go." "They go." [ "NO"; "YES" ]
               let lines = question.Split('\n')
               Expect.equal lines[0] "The party was at: The Cliff Foot" "the place first"
               Expect.equal lines[2] "What happened: They go." "the beat"
@@ -52,6 +62,7 @@ let tests =
 
           test "the gone question asks gone or only planned (#188)" {
               let question = QuestionPrompts.goneQuestion "The Cliff Foot" "We go." "They go." [ "PLANNED"; "GONE" ]
+
               let lines = question.Split('\n')
               Expect.equal lines[0] "The party was at: The Cliff Foot" "the place first"
 

@@ -341,10 +341,18 @@ let private holding =
 let private has (pattern: string) (text: string) =
     Regex.IsMatch(text, pattern, RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant)
 
+/// What the player's words may call a place: its name, or a companion who waits there (#582): "we go back to Magnus".
+let private callsPlace (world: World) (place: LocationId) : string list =
+    StoryArc.bareName (World.placeName world place)
+    :: [ for person in world.Characters.Values do
+             if World.isAway world person && person.Location = place && person.Life <> Dead then
+                 person.Name
+                 yield! PlayersView.ownNames person.Name ]
+
 /// Do the player's words say first that the whole party goes to this place (#288, #574)? The going comes first: the party, every
 /// hero by name, or nobody (an order), and a verb of going that leads to the place. More may follow: what they do there, whoever
 /// does it. A question, a going put off or somebody left behind says no: a miss costs little, a wrong move much.
-let private leadsTo (world: World) (input: string) (place: LocationId) : bool =
+let private leadsToNamed (world: World) (input: string) (name: string) : bool =
     let first = (input.Split([| '.'; '!' |], 2)[0]).Trim()
     let nameOf (hero: Character) = Regex.Escape(hero.Name.Split(' ')[0])
     let living = Harm.livingHeroes world
@@ -356,8 +364,6 @@ let private leadsTo (world: World) (input: string) (place: LocationId) : bool =
         let alone = if (living |> List.filter _.Joined.IsNone).Length = 1 then "I|" else ""
         let each = $"(?:{any})(?:(?:,| and|, and) (?:{any})){{{others}}}"
         $"(?:{alone}(?:we|they|the party|let us|let's|{each})(?: both| all)?|(?:both|all|the two) of us)"
-
-    let name = StoryArc.bareName (World.placeName world place)
 
     // A longer place name that holds this one ("... Quay") is another place: the longest name wins.
     let words =
@@ -431,6 +437,9 @@ let private leadsTo (world: World) (input: string) (place: LocationId) : bool =
     // An order to one hero: "Go to the mill, Fenn."
     && not (others > 0 && has $@"^\W*(?:{any})\W*$" after)
 
+let private leadsTo (world: World) (input: string) (place: LocationId) : bool =
+    callsPlace world place |> List.exists (leadsToNamed world input)
+
 /// Do the words press the map's button for this place (#288)? A far place takes only words that end at its name, as a journey of
 /// its own would lose the rest. Not in a fight, nor with a foe named: a press rolls for nothing.
 let saysGoingTo (pages: Page list) (world: World) (input: string) (place: LocationId) : bool =
@@ -442,7 +451,9 @@ let saysGoingTo (pages: Page list) (world: World) (input: string) (place: Locati
         |> List.filter (fun part -> part.Length > 3 && not (has $@"\b{Regex.Escape part}\b" name))
         |> List.exists (fun part -> has $@"\b{Regex.Escape part}s?\b" input)
 
-    let isToTheEnd = Road.isNear pages world place || has $@"\b{Regex.Escape name}[\s.!]*$" input
+    let isToTheEnd =
+        Road.isNear pages world place
+        || callsPlace world place |> List.exists (fun name -> has $@"\b{Regex.Escape name}[\s.!]*$" input)
 
     world.Combat.IsNone
     && not (manner.IsMatch input)
@@ -494,19 +505,26 @@ let walkFor (pages: Page list) (world: World) (input: string) : LocationId optio
 let walk (world: World) (input: string) (toward: LocationId) : Event list =
     TimeTold.marchTo world input toward @ Escorted.moves [] world toward
 
-/// The place that a way was told to and that the player's words set out for (#288): the press of the map's button.
+/// The place that a way was told to, or where a companion waits, and that the player's words set out for (#288): the press of
+/// the map's button.
 let goingFor (pages: Page list) (world: World) (input: string) : LocationId option =
-    match world.Arc with
-    | Some arc ->
-        pages
-        |> List.collect _.Events
-        |> List.choose (function
-            | WayFound(key, _, _) -> StoryArc.tryBeat key arc |> Option.bind (StoryArc.placeOf arc)
-            | _ -> None)
-        |> List.distinct
-        |> List.filter (fun place -> place <> world.PartyLocation && world.Locations.ContainsKey place)
-        |> List.tryFind (saysGoingTo pages world input)
-    | None -> None
+    let told =
+        match world.Arc with
+        | Some arc ->
+            pages
+            |> List.collect _.Events
+            |> List.choose (function
+                | WayFound(key, _, _) -> StoryArc.tryBeat key arc |> Option.bind (StoryArc.placeOf arc)
+                | _ -> None)
+        | None -> []
+
+    let waiting =
+        world.Characters.Values |> Seq.filter (World.isAway world) |> Seq.map _.Location |> Seq.toList
+
+    told @ waiting
+    |> List.distinct
+    |> List.filter (fun place -> place <> world.PartyLocation && world.Locations.ContainsKey place)
+    |> List.tryFind (saysGoingTo pages world input)
 
 /// An answer that takes the party over a road of days (#365).
 type Far =
