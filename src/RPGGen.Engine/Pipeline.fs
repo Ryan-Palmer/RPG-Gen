@@ -934,6 +934,22 @@ let private beginStage
                       Payment = NotPaid }
             | None -> interpretStage engine header ready players view sent span emit ct
 
+        // A blow with a weapon that nobody here has is no other blow. With nobody else to act, the player is told so and no turn
+        // is spent; else the others' acts are played.
+        let! heard =
+            match Commands.ofInput players sent.Input with
+            | Some _ -> Ok heard
+            | None ->
+                let page = pages |> List.tryLast |> Option.map _.Narration |> Option.defaultValue ""
+                let orders, told = NoSuchWeapon.refuse players page sent.Input heard.Actions
+
+                let isAll = List.zip heard.Actions orders |> List.forall (fun (was, now) -> was.Kind <> now.Kind)
+
+                if walked.IsNone && isAll && not told.IsEmpty then
+                    Error(Asks(NoSuchWeapon.reply players told (orders |> List.map _.Actor), None))
+                else
+                    Ok { heard with Actions = orders }
+
         let actions =
             match sent.Toward with
             | Some toward -> PartyMove.withoutRolls pages before toward heard.Actions

@@ -23,6 +23,9 @@ let worthAsking (input: string) = table.IsMatch input || write.IsMatch input && 
 /// The first words of the DM's reply to such a line.
 let unchanged = "The sheets change only through the story, so I have left them as they are."
 
+/// What every reply says that stands in place of a page, whoever refused the words.
+let notPlayed = "Nothing in your words is played yet."
+
 /// What the DM says to such a line, in place of a page. It blames nobody. An act in the same line is not played either, so
 /// it says that too.
 let reply (heroes: string list) =
@@ -32,4 +35,4 @@ let reply (heroes: string list) =
         | [ hero ] -> $"What does {hero} do?"
         | heroes -> $"What do {Names.joinAnd heroes} do?"
 
-    $"{unchanged} Nothing in your words is played yet. {doing}"
+    $"{unchanged} {notPlayed} {doing}"

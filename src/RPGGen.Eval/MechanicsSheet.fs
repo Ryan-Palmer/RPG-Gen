@@ -174,7 +174,7 @@ let private refusedPage (number: int) (input: string) (template: Page) =
         Actions = []
         Narration = ""
         Summary = ""
-        Beat = "(no page: " + SheetTalk.unchanged + ")" }
+        Beat = "(no page: " + SheetTalk.notPlayed + ")" }
 
 /// Both pages of a line, or its one page, judged: a line is right when each page is. The second is judged from the world
 /// that the first left, so a fault there shows also after a wrong first page.
