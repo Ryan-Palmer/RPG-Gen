@@ -1,7 +1,10 @@
 // Hand-overs that the page tells and the log leaves out: a job that ended with its thing still in the pack, a plain gift, and a
 // second copy of a job's thing. No model.
 //   dotnet fsi spikes/letters-leave/count.fsx <evals/runs> <first run> <file with paths of other pages.jsonl> <report in .run>   (the report holds story text: never commit it)
+// First: the rule before the mend, as a module of its own (7c926e0d9 is the commit before it):
+//   git show 7c926e0d9:src/RPGGen.Core/Rules/JobEnd.fs | sed 's/^module RPGGen.Core.JobEnd/&Before/' > .run/JobEndBefore.fs
 #load "../story-bugs/saved.fsx"
+#load "../../.run/JobEndBefore.fs"
 
 open System.IO
 open System.Text.RegularExpressions
@@ -126,10 +129,13 @@ let leftOver (turn: Turn) =
                   let state = if quest.Status = Active then "open" else "over"
                   $"thing named, not moved: {state}, job {ofJob.IsSome}, {today}", turn, $"{item.Name} -> {one.Name}" ]
 
-/// The mend, on the saved events.
+/// The mend: where does `finish` answer otherwise than before it?
 let mended (turn: Turn) =
-    let events = Evolve.pageEvents turn.Page
-    if JobEnd.brought turn.Before events <> events then [ "THE MEND moves a job's thing", turn, "" ] else []
+    let page, world = turn.Page, turn.Before
+    let scene = turn.Earlier |> List.tryLast |> Option.map (fun last -> $"{last.Input} {last.Beat} {last.Narration}") |> Option.defaultValue ""
+    [ for ops in List.distinct [ page.Requested; page.FirstOps |> Option.defaultValue page.Requested ] do
+          let now, before = JobEnd.finish world Set.empty scene page.Input page.Beat ops, JobEndBefore.finish world Set.empty scene page.Input page.Beat ops
+          if now <> before then "THE MEND", turn, $"{List.except (fst before) (fst now)}" ]
 
 let rows = pages |> List.collect (fun turn -> ended turn @ gifts turn @ copies turn @ remade turn @ leftOver turn @ mended turn)
 let pagesOf some = some |> List.distinctBy (fun (_, turn, _) -> turn.Run, turn.Story, turn.Page.Number) |> List.length

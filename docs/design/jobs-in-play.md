@@ -967,7 +967,9 @@ Runs `20261231-065710-work-head-places`, `065729-work-head-work`, `065759-work-n
 
 **Why.** No rule dropped the hand-over: the answer had none. `JobEnd.finish` adds it only where the words show it, and the page said "clutches the bundle ... but does **not** reach for his purse": a sentence with "not" proves nothing. So the job question judged, said yes, and the job ended with its thing unmoved.
 
-**The rule** (`JobEnd.brought`, after Core's rules; no words, no question). A job that is only to bring a thing has ended in this page's events, its asker is here and can act, and a hero has the thing: the asker has it now. Not if the page does something else with the thing, nor if the party's report was doubted before (`Doubted`): the second report is accepted whatever is true, and they may mean to keep the thing.
+**The mend** (`JobEnd.finish`). A "but ..." with a doubt in it is read past, unless it speaks of the thing ("it", "them", "back", or its name). So the page's own words say who took the letters, and the hand-over goes the usual way.
+
+**Tried and out.** First, code gave the thing to the asker at every end of such a job, whatever the words said. A fresh reader found an honest page that it breaks: "Here are your boots, but let me take them back to his grave." The asker agrees, the job is rightly done, and the boots were taken from the hero all the same. The log knows that the job is done; only the page knows who keeps the thing.
 
 **Counted** (`spikes/letters-leave/count.fsx`, 9,983 different pages since 27 December, with stories played by hand):
 

@@ -256,6 +256,23 @@ let private taker (people: Character list) (nouns: Set<string>) (text: string) :
                     | _ -> None))
     |> Option.map _.Id
 
+/// The words without each doubt that is about something else: "Wend clutches the letters, but does not reach for the purse" tells who has the
+/// letters. One that speaks of the thing, or of it, stays.
+let private withoutOtherDoubts (nouns: Set<string>) (text: string) =
+    Regex.Replace(
+        text,
+        @",?\s+but\b(?<rest>[^.!?;“”""]*)",
+        (fun (found: Match) ->
+            let rest = found.Groups["rest"].Value
+
+            let isAboutThing =
+                Regex.IsMatch(rest, @"\b(?:it|them|this|that|these|those|back)\b", options)
+                || not (Set.isEmpty (Set.intersect (Objects.words rest) nouns))
+
+            if doubtful.IsMatch rest && not isAboutThing then "" else found.Value),
+        options
+    )
+
 /// Words that hand something over or let it be seen.
 let private giving =
     Regex(
@@ -344,9 +361,9 @@ let finish
 
     let isToldGiven (handover: Handover) =
         let called = calledIn world handover.Quest
+        let nouns = nouns handover.Thing.Name + nouns called
 
-        taker (handover.Asker :: World.present world) (nouns handover.Thing.Name + nouns called) told =
-            Some handover.Asker.Id
+        taker (handover.Asker :: World.present world) nouns (withoutOtherDoubts nouns told) = Some handover.Asker.Id
         || sentencesOf told |> Array.exists (isGiven world told handover called)
 
     /// Who has the thing after the answer.
@@ -400,41 +417,6 @@ let finish
                   CompleteQuest(handover.Quest, $"{handover.Asker.Name} has {handover.Thing.Name}.") ])
 
     ops @ added, finished |> List.map (fst >> _.Quest) |> Set.ofList
-
-/// A job to bring its asker a thing, and no more, has ended in front of them, and a hero has the thing still: the asker has it now (the
-/// letters that were paid for and never left the pack). `world`: before the events. Not where the party's report was doubted before: the second
-/// is accepted whatever is true, and they may mean to keep it. Nor where the page does something else with the thing.
-let brought (world: World) (events: Event list) : Event list =
-    let isMoved (thing: Item) =
-        events
-        |> List.exists (function
-            | ItemTransferred(id, _)
-            | ItemDestroyed(id, _) -> id = thing.Id
-            | _ -> false)
-
-    let handover quest =
-        errands world
-        |> List.tryPick (fun errand ->
-            match errand.Place.Thing |> Option.bind world.Items.TryFind with
-            | Some thing when
-                errand.Quest = quest
-                && errand.Place.Fetch = Some JustBring
-                && not errand.Place.Doubted
-                && isMet world [] errand.Asker.Id
-                && Sheet.canAct errand.Asker
-                && not (isMember world errand.Asker.Id)
-                && not (thing.Tags.Contains "destroyed")
-                && World.keeperOf world thing |> Option.exists (isMember world)
-                && not (isMoved thing)
-                ->
-                Some(ItemTransferred(thing.Id, HeldBy errand.Asker.Id))
-            | _ -> None)
-
-    events
-    |> List.collect (fun event ->
-        match event with
-        | QuestEnded(quest, Completed _) -> event :: Option.toList (handover quest)
-        | _ -> [ event ])
 
 /// The page says that a member has the job's thing now, and no op moved it: it is handed to them (334-stories-second ran
 /// off with a stamp that its keeper still had). Not where somebody stops it, nor for a member whose try failed, nor where the rules refuse it.
