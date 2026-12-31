@@ -41,6 +41,8 @@ let tests =
                   [ "Dungeoneer's Pack", "Bram throws a flask of oil at the wolf.", "oil", 1
                     "Dungeoneer's Pack", "Bram tries to throw a flask of oil at the wolf.", "oil", 1
                     "Burglar's Pack", "Bram pours two flasks of oil over the stairs.", "oil", 2
+                    "Dungeoneer's Pack", "Bram throws one of his two flasks of oil at the wolf.", "oil", 1
+                    "Explorer's Pack", "Bram lights one of his ten torches.", "torches", 1
                     "Dungeoneer's Pack", "Bram scatters the caltrops behind them.", "caltrops", 1
                     "Burglar's Pack", "Bram drops his ball bearings on the stair.", "ball bearings", 1
                     "Explorer's Pack", "We light a torch and start down the stair.", "torches", 1
@@ -63,7 +65,15 @@ let tests =
                     "Do we light a torch?"
                     "Bram throws a stone at the oil."
                     "Bram throws the oil lamp at the wolf."
-                    "Bram counts the rations." ] do
+                    "Bram counts the rations."
+                    "Bram strikes the bandit holding the torch."
+                    "Bram throws his cloak over the burning oil."
+                    "Bram tosses the merchant a coin for the oil."
+                    "Bram rolls past the caltrops and stabs the goblin."
+                    "Bram lights the fire using his torch."
+                    "Bram lights the torches on the wall."
+                    "Bram lights the torch again."
+                    "Bram fills his lantern with oil from the barrel." ] do
                   Expect.equal (spent "Dungeoneer's Pack" input) [] input
           }
 
@@ -106,10 +116,53 @@ let tests =
               Expect.isSome (ruled (without "Dungeoneer's Pack" "oil" 2)) "none left"
           }
 
-          test "the last torch is in hand while it burns" {
-              let item = (kitted "Explorer's Pack").Items[pack]
+          test "nothing else is refused for what has gone" {
+              for thing, input, count in
+                  [ "caltrops", "Bram shoots the goblin caught in the caltrops.", 1
+                    "caltrops", "Bram gathers up his caltrops.", 1
+                    "torches", "Bram holds his torch high.", 10
+                    "torches", "Bram lights the torch.", 10 ] do
+                  let world = without "Dungeoneer's Pack" thing count
+                  let wolf = CharacterId "wolf"
+
+                  for kind in [ NoRoll ""; Attack(wolf, None) ] do
+                      let order = { act bram input with Kind = kind }
+                      let words = Some $"his {thing}"
+                      Expect.equal (Objects.checkAction "" world world.Characters[bram] input order None) None input
+                      Expect.equal (Objects.checkAction "" world world.Characters[bram] input order words) None input
+          }
+
+          test "a torch of the hero's own, in a bag too, goes before the pack's" {
+              let sack =
+                  { (kitted "Sack").Items[pack] with
+                      Id = ItemId "sack" }
+
+              let torch =
+                  { sack with
+                      Id = ItemId "torch"
+                      Name = "Torch"
+                      Holder = InContainer sack.Id }
+
+              let world = Evolve.fold (without "Explorer's Pack" "torches" 10) [ ItemCreated sack; ItemCreated torch ]
+              let line = "Bram lights a torch."
+              Expect.equal (Packs.refusal world world.Characters[bram] line (act bram line)) None "not refused"
+              Expect.equal (Packs.usedUp world line [ act bram line ] []) [] "nor counted"
+          }
+
+          test "scattered caltrops can be gathered up, once" {
+              let line = "Bram gathers up the caltrops."
+              let world = without "Dungeoneer's Pack" "caltrops" 1
+              let back = Packs.usedUp world line [ act bram line ] []
+              Expect.equal back [ PackUsed(pack, "caltrops", -1) ] "back"
+              let after = Evolve.fold world back
+              Expect.contains (Packs.told after after.Items[pack]) "caltrops" "told"
+              Expect.equal (Packs.usedUp after line [ act bram line ] []) [] "none lies there"
+          }
+
+          test "the last torch can be lit again while it burns, and no new one can when it has burnt out" {
               let world = without "Explorer's Pack" "torches" 10
-              Expect.isTrue (Objects.packHolds world item "torch") "burning"
-              let later = Evolve.fold world [ TimeAdvanced 61 ]
-              Expect.isFalse (Objects.packHolds later item "torch") "burnt out"
+              let line = "Bram lights his torch."
+              let refused world = Packs.refusal world world.Characters[bram] line (act bram line)
+              Expect.equal (refused world) None "burning"
+              Expect.isSome (refused (Evolve.fold world [ TimeAdvanced 61 ])) "burnt out"
           } ]

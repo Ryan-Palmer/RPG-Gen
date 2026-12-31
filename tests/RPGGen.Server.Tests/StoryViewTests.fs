@@ -347,6 +347,16 @@ let tests =
               Expect.stringContains shown.Description "rope" "the note on it"
               Expect.stringContains shown.Description "oil (7 flasks), 5 rations" "with how many are left"
               Expect.stringContains story.TableSheet "Burglar's Pack (holds" "the DM's sheet"
+
+              let described =
+                  StoryView.ofStory (
+                      withPage
+                          [ ItemCreated
+                                { pack with
+                                    Description = "Patched twice." } ]
+                  )
+
+              Expect.stringContains described.TableSheet "Burglar's Pack (holds" "and with a note of its own"
           }
 
           test "a destroyed item leaves the pack" {

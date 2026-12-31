@@ -334,7 +334,9 @@ let private itemView (world: World) (owner: Character) (inside: string option) (
       Description =
         match item.Description, Packs.told world item with
         | "", (_ :: _ as things) -> $"""holds {String.concat ", " things}"""
-        | description, _ -> description
+        // Its own words first: `playersSheet` reads from "holds " on.
+        | description, (_ :: _ as things) -> $"""{description}; holds {String.concat ", " things}"""
+        | description, [] -> description
       Worth =
         match item.Kind with
         | Treasure worth -> Some worth
@@ -995,10 +997,9 @@ let playersSheet
 
                 let holds =
                     // What is left of a pack from a kit (`Packs.told`): only its note begins so.
-                    if (Srd.packContents item.Name).IsEmpty || not (item.Description.StartsWith "holds ") then
-                        ""
-                    else
-                        $" ({item.Description})"
+                    match item.Description.LastIndexOf "holds " with
+                    | at when at >= 0 && not (Srd.packContents item.Name).IsEmpty -> $" ({item.Description[at..]})"
+                    | _ -> ""
 
                 $"{item.Name}{count}{worn}{inside}{holds}")
             |> String.concat ", "
