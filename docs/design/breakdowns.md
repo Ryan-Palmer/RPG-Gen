@@ -28,11 +28,13 @@ What was tried, against the real server code with a stand-in for LM Studio (`spi
 
 `spikes/broken-services-594/`: `stack.sh` starts the real server with stand-ins for all three programs and for `nvidia-smi`; `model.mjs` breaks the model at a call of a page (Bram pays 2 gold and rolls a check), `after.mjs` the pictures and the voice, `lock.mjs` holds a file of the story. Each case has a story of its own. After it the next turn is sent with all well again.
 
-**In no case was a page, a word of the player's or a coin lost, or anything done twice, and none needed a restart.** Each page in the log has one roll and one payment. After a page that failed, the same words sent again make one page, with a new roll: the first was never stored.
+**In no case was a page, a word of the player's or a coin lost, or anything done twice, and none needed a restart.** Each page in the log has one roll and one payment. After a page that failed, the same words sent again make one page. Its roll is the one that the failed page had: the dice come from the story and the page's number.
+
+For the pictures and the voice the next turn was sent as soon as the page was there. For the model its wait is worked out: from the page to the end of its last step.
 
 | Broken | The page | The next turn waits |
 |---|---|---|
-| Model gone, unreadable or empty, in the reading, the dice, the rules or the text | Not written; told in 0.1 s (errors 500: 6 to 11 s), words kept. One unreadable answer is asked again and not noticed. | no |
+| Model gone or empty, in the reading, the dice, the rules or the text; unreadable in all but the text | Not written; told in 0.1 s (errors 500: 6 to 11 s), words kept. One unreadable answer is asked again and not noticed. | no |
 | The same after the text: picture questions, plot step (7 places) | Written. The picture's shot or the plot step does without that answer. | no (errors 500: up to 36 s) |
 | Text cut half way; stalls or hangs | Not written; told at once; after 100 s | no |
 | One question hangs | Before the page is stored: written 100 to 120 s late. In the plot step: on time | until it is given up |
@@ -50,12 +52,12 @@ What was tried, against the real server code with a stand-in for LM Studio (`spi
 
 What was mended:
 
-- **The park** (the voice off the card before a picture) is waited for 5 s, not 30. It takes half a second, and a sentence being said stops at its next sound. The card's ceiling does not rest on it: with the voice silent and a card that reads 26,200 MiB no picture was asked for ("no room for FLUX.3").
-- **A line of the DM's that is being said** ends when the player goes on. It held the voice's lane, and so the picture of the next page, for some 30 to 45 s.
-- **ComfyUI that stops** is found at the first look that nobody answers; one that answers its first small question with an error is not asked for a picture.
+- **The park** (the voice off the card before a picture) is waited for 5 s, not 30. It takes half a second, and a sentence being said stops at its next sound. The card's ceiling does not rest on it: with the voice silent and a card that reads 26,200 MiB no picture was asked for ("no room for FLUX.3"). The 5 s were not tried on the real voice. If a park takes longer, the page can lose its picture, and the button draws it. With no reading of the card's memory at all, only the park keeps the ceiling.
+- **A line of the DM's that is being said** ends when the player goes on. By its limit it could hold the voice's lane, and so the next page's picture, for 30 to 45 s (read in the code; a test shows the mend).
+- **ComfyUI that stops** is found at the first look that nobody answers, with no time to come back; one that answers its first small question with an error is not asked for a picture.
 - **A picture that is no whole PNG** is not recorded.
 
-With nobody waiting, a voice that never answers still delays the plot step by some 40 s; a player who sends words ends that.
+With nobody waiting, a voice that never answers still delays the plot step by some 40 s; a player who sends words ends that. Only the run with the full card, and none of the others, was sure to read the stand-in for `nvidia-smi`; the others may have read the real card's memory, which changes nothing there.
 
 ## A damaged file (#599)
 

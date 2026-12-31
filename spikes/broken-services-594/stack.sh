@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # One server with stand-ins for all its programs, until killed. bash stack.sh <base port> <folder> [app folder]
 # app on base, model on base+1, pictures on base+2 (told on base+12), voice on base+3. Nothing real is touched: a made-up
-# nvidia-smi.exe in the folder (2000 MiB in use) stands before the real one.
+# nvidia-smi.exe in the folder (build it from smi.cs) stands before the real one; without it the real one is read.
 set -u
 base=$1 dir=$(mkdir -p "$2" && cd "$2" && pwd) here=$(cd "$(dirname "$0")" && pwd) root=$(cd "$(dirname "$0")/../.." && pwd)
 app=$(cd "${3:-$root/src/RPGGen.Server/bin/Debug/net11.0}" && pwd)
