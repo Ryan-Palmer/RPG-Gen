@@ -6,9 +6,9 @@ place is asked about once, and one rule says who may get a condition from the st
 ## In short
 
 1. **Built: 2,000 lines fewer** (660 in `src`, the rest tests). The drafted side quest could not happen any more.
-2. **Best next step: do not ask again how a place looks.** Half of the most asked question is about the place's look, which
+2. **Built since (section 7): how a place looks is not asked again.** Half of the most asked question is about the place's look, which
    stays the same while the party stays. Three of four such calls repeat one already answered in the same story. This saves
-   about 0.12 s a page in play and risks almost nothing.
+   about 0.12 s a page in play.
 3. **Seven small rules keep one sum of coin from moving twice.** They could be one rule. Together the seven
    acted three times: twice in 930 scenes, and once on 23,296 story pages, where most of their work is hidden (see Limits). All are for real faults that readers found, so they need a joint design, not a cut.
 4. No rule between the line and the page is proved useless by the counts. Many never acted, but most of those are one to
@@ -99,18 +99,18 @@ where the model itself changed its mind.
 | A move that Core refuses takes no march (`Resolve.attemptWith`, 8 lines) | 26 | 1 | The time told is mostly the same without the move | Keep. The one page is the fault it was made for (#587): hours pass for a road not taken |
 | The second going of a walk (`settleMove`, 6 lines) | 40 | 0 in the log | Core refuses it as "already there" | Keep. Without it each such page pays a repair call (1.6 s) |
 | A move to where the party is (`shapeMoves`, its first half) | 8 | 0 in the log | Core refuses it as "already there" | **Keep. This row was wrong**: it said that Core does nothing. Core refuses the move, and a refusal costs a repair (1.6 s), as for the row above |
-| Prone in a round (`dropResolverProne`) | 41 | 22 | For a hero: `dropHeroConditions`, on the same page | See section 4 |
+| Prone in a round (`dropResolverProne`) | 41 | 22 | For a hero: `dropHeroConditions`, on the same page | Now one rule, section 7 |
 | Names in an answer (`AnswerSlips.named`) | 610 | 81 | Core reads most of these names itself | Keep. Of 155 looked at again, 25 differ in the log and 24 in the calls, mostly a repair |
 | A deal by the typed words (`TypedDeal.settle`, 594 lines) | 44, all in scenes | 26 | On 18 the model had written the same deal | Keep. The model is right in four of ten, not in all |
 
 ## 4. Two rules that could be one
 
-Ranked by what goes. None is built: each changes a result somewhere, so each needs marks first.
+Ranked by what goes. One is built. Each of the others changes a result somewhere, so each needs marks first.
 
 | Rules | What they share | Lines | Risk |
 |---|---|---|---|
 | `CoinOnce.repeated`, `.payCharged`, `.strayReward`, `.toNobody`; `Pay.once`; `Care.once`; `HandIn.oneSum` | One sum is written twice, or on the wrong side. Each finds its own shape of it, at four different steps | about 330 | Middle. One ledger for each page (who pays, who gets, for what) could say it once. A wrong one eats a real payment, the worse fault. First gather the scenes that each was made from |
-| `dropHeroConditions` and `dropResolverProne` | The storyteller may not give a condition that code plays | about 35 | Low. One rule "who may get a condition from the answer", with the round as a case |
+| `dropHeroConditions` and `dropResolverProne`. **Built**, section 7 | The storyteller may not give a condition that code plays | about 35 | Low. One rule "who may get a condition from the answer", with the round as a case |
 | `withBlow`, `againstSelf`, `partyOnly`, `refuseUnknown`, `refuseAbsent`, `rightTarget` in two lists | The chain for a fight and the one for any other page name the same guards, in two orders | about 15 | Low, but the order can matter. Small gain |
 | `Bands.told` before the page and after it | The same words, asked twice, the second only when the first has none | about 5 | Low. Small gain |
 
@@ -165,11 +165,15 @@ whether the look agreed with the open sky. No new state, and older stories gain 
 | No earlier page had a sure answer | Yes | There is nothing to keep |
 
 **Checked** on 9,477 saved pages of 1,080 stories, by the code itself with the saved answers: asked on 1,856 pages, kept on 7,621 (80%), and every page gets the `Setting` that it had.
+The check read the true world, where play reads the world as the players see it; the look's words are the same in both, and other words would only ask again.
 Reading the earlier pages takes 70 ms at the most, for the longest story. The seconds saved are reckoned from the calls, not measured. It is 19 lines **more** code.
 
 **One rule for conditions** (`Combat.dropConditions`, in place of `dropHeroConditions` and `dropResolverProne`): the storyteller gives no condition to a hero, and in a round no Prone to
 one who lost no contest, and none to a foe on whom an act won an edge. The counters stay as they were.
 
 It is 1 line less in `src`, so the gain is one place to read, not size.
-**Checked:** `mechanics replay` on 8 runs of planted scenes gives the same report to the byte, counters and refusals too. The rule for a round had acted 35 times on the runs in the list. 4 more
-runs are of other sheets and were not replayed.
+**Checked:** `mechanics replay` on 8 runs of planted scenes gives the same report to the byte, counters and refusals too. The rule for a round had acted 29 times on them. 4 more runs are of other
+sheets and were not replayed. The builds compared are from before the last merge of `joined/mechanics`; the four suites ran after it.
+
+**One order changed.** What a round drops now goes after the questions about the answer, not before them. A rule that asks for "nothing else in the answer" could so read a page of a
+fight in another way. No replayed page shows it.
