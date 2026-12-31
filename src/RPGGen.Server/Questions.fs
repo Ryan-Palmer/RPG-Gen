@@ -121,7 +121,8 @@ let prompt (story: Store.Story) (question: string) =
     TablePrompts.askUser
         view.TableSheet
         (Suggest.present view)
-        (Slice.storySoFar (Slice.withShortAccount asTold))
+        (Slice.storySoFar (Slice.withShortAccount asTold)
+         |> List.map (Strangers.veil (Strangers.ofPages story.Pages)))
         latestPage
         (jobs (AskKnown.isKnown story.World (metIn story view)) story.Pages)
         (told story.Pages |> List.map (Strangers.veil (Strangers.ofPages story.Pages)))
