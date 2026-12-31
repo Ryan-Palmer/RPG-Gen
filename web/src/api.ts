@@ -942,7 +942,7 @@ export interface Terms {
   Till: number;
   Purse: number;
   Firm?: string;
-  Offers: { From: number; Offer: string; Roll?: number }[];
+  Offers: { From: number; Offer: string; Roll?: number; Dice?: string }[]; // Dice: how it is rolled, when not one plain die
 }
 
 export interface CounterReply {

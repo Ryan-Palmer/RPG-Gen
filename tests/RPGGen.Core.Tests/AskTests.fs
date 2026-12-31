@@ -197,6 +197,11 @@ let tests =
 
               Expect.isSome (Ask.answer casters None "how many slots does Wren have?") "a named member needs no speaker"
               Expect.isSome (Ask.answer casters None "what does Fire Bolt do?") "a spell needs none either"
+
+              Expect.stringContains
+                  (Ask.answer casters None "what does Speak with Animals do?" |> Option.defaultValue "")
+                  "no slot"
+                  "a ritual's price"
           }
 
           test "anyone outside the party is the DM's, never read by code" {

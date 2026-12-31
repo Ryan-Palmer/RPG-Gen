@@ -19,6 +19,15 @@ Each has a test that failed first.
 | 3 | A log that threw as a clip ended would have stopped all new music until a restart | The state is settled before the log is told |
 | 4 | A turn in a story whose folder name begins "counter" did not stop a clip that was being made. Only a renamed folder can have such a name | Only the counter's four routes are let by |
 
+A fresh reader then read the eight files, these mends and the ritual (`magic-read.md`, decision 1). It found no lost or doubled turn or deal, no stuck pen, no secret and no damaged file, and nothing that the four mends make worse. Mended from its report, each with a test that failed first:
+
+| # | Fault | Now |
+|---|---|---|
+| 5 | New with the ritual: "Cass speaks with the stag, then we set out for ..." to a far place. A spent slot had kept the page; ten minutes alone did not, so the journey's page took its place and the talk was lost | A page with a ritual on it is kept, and the party has not set out yet |
+| 6 | New with the ritual: its ten minutes ended another hero's Guidance before the roll it was cast for | The ritual comes after the page's other acts, unless they rest |
+| 7 | The counter said "roll 13 or more" to a talker who is Poisoned or Frightened, who rolls two dice and takes the lower: 40% shown, 16% true. Guidance was left out too | The button says "with the lower of two dice", or "with a d4 more for Guidance" |
+| 8 | "What does Speak with Animals do?" did not tell of the ritual | It says that it takes ten minutes and spends no slot |
+
 ## 3. Secrets: what was looked at
 
 - A role is taken out of a new person's look and out of each later description by Core (`withPublicLook`, `withoutRole`).
@@ -29,5 +38,5 @@ Each has a test that failed first.
 ## 4. Decisions, worst first
 
 1. Core takes a secret role out of a person's description, not out of a thing's. A thing's role ("stolen from the chapel") can so stand in a hero's pack before a page tells it. Seen once in 3,695 runs. Recommended: leave.
-2. "Fled" is said of anybody who walks away from the party, friendly people and paid robbers too (157 of the 277). A calmer word for those who are not hostile ("Went away") is a small change. Recommended: do it if Ryan minds the word.
+2. (The fresh reader found this too: somebody won over to go on ahead is "Fled".) "Fled" is said of anybody who walks away from the party, friendly people and paid robbers too (157 of the 277). A calmer word for those who are not hostile ("Went away") is a small change. Recommended: do it if Ryan minds the word.
 3. The book's download reads each picture after it has listed them. If a page is torn out in that moment, the download fails with an error and must be pressed again. Never seen in the storms. Recommended: leave, since a book that lacks a picture without a word is worse.

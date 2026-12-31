@@ -346,7 +346,7 @@ export class TradeScreen {
     }
     offerWords(terms, band) {
         if (band.Roll !== undefined)
-            return `Ask: roll ${band.Roll} or more`;
+            return `Ask: roll ${band.Roll} or more${band.Dice ? ` ${band.Dice}` : ""}`;
         if (band.Offer === "insult")
             return "Say it anyway";
         if (band.Offer === "firm")

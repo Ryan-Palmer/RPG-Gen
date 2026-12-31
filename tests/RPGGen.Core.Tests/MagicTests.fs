@@ -567,6 +567,25 @@ let tests =
               Expect.equal (SpellAim.boonsFirst (worldOf "druid" 3) acts) acts "as they were"
           }
 
+          test "a ritual comes after the page's rolls, so that no minute's boon runs out before them" {
+              let world = worldOf "druid" 1
+              let guidance = cast "Cass casts Guidance on Bram" "guidance" [ "bram" ]
+              let speak = cast "Cass speaks with the stag" "speak-with-animals" [ "stag" ]
+
+              let seeks =
+                  { Actor = CharacterId "bram"
+                    Intent = "Bram looks for tracks"
+                    Kind = Check("tracks", SkillCheck Survival, Medium, Normal, None) }
+
+              let rests =
+                  { Actor = CharacterId "bram"
+                    Intent = "they rest"
+                    Kind = TakeRest ShortRest }
+
+              Expect.equal (SpellAim.boonsFirst world [ guidance; speak; seeks ]) [ guidance; seeks; speak ] "last"
+              Expect.equal (SpellAim.boonsFirst world [ speak; rests; seeks ]) [ speak; rests; seeks ] "not past a rest"
+          }
+
           test "a ritual needs no slot, but its ten minutes; in a fight it costs one" {
               let world = worldOf "druid" 1
               let speak = cast "Cass speaks with the stag" "speak-with-animals" [ "stag" ]

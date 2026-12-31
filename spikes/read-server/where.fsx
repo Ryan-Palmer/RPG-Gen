@@ -23,3 +23,13 @@ printfn "\nwhere"
               (kind, path), text ]
 |> List.groupBy fst
 |> List.iter (fun ((kind, path), some) -> printfn "  %s at %s: %d, such as %s" kind path some.Length (let t = snd some.Head in t.Substring(0, min 90 t.Length)))
+
+printfn "\nall that are no place's"
+[ for name, kind, text in found do
+      if not (kind.Contains "look") && not (kind.StartsWith "THROWS") then
+          let view = StoryView.ofStory { Header = header "20260101-000000-a-tale"; Pages = stories[name] }
+          for path in paths "" (JsonDocument.Parse(Json.serialize view)).RootElement text do
+              if path.Contains "Shot" || path.Contains "Chronicle" || path.Contains "People[].Description" || path.Contains "Notes" || path.Contains "Items" || path.Contains "Actions[].Kind.Check.reason" then
+                  $"  {kind} at {path}: {text}" ]
+|> List.distinct
+|> List.iter (printfn "%s")
