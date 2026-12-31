@@ -15,7 +15,7 @@ for (const [at, name] of readdirSync(from).sort().entries()) {
   writeFileSync(file, before);
   const view = await story(id);
   const fighting = !view.error && view.Dice.at(-1).Round !== undefined;
-  const words = fighting ? view.Party.filter((one) => one.Life === undefined || one.Life === "alive").map((one) => `${one.Name}: /dodge`).join("; ") : "We look round here.";
+  const words = fighting ? view.Party.filter((one) => one.Life === undefined || one.Life === "alive").map((one) => `${one.Name}: /dodge`).join("; ") || "We look round here." : "We look round here.";
   const first = view.error ? [["CLOSED", 0]] : await turn(id, words, {}, undefined, 120);
   // The fight ended on the last page.
   const got = first.some((event) => /no fight|outside a fight/.test(event[2] ?? "")) ? await turn(id, "We look round here.", {}, undefined, 120) : first;
