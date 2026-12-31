@@ -325,9 +325,9 @@ test.describe("the book", () => {
     await expect(tam.locator(".person-name")).toHaveText("Old Tam");
     await expect(tam.locator(".tag.attitude")).toHaveText("Hostile");
     await expect(tam.locator(".tag.fate")).toHaveText("Slain · p. 6");
-    await expect(tam.locator(".person-description")).toHaveText("a lifeless fisherman lying on the pier");
+    await expect(tam.locator(".person-description")).toHaveText("a weathered man with skin like cured leather and a heavy woollen shawl"); // no page told that he was a fisherman
     await expect(tam.locator(".person-met")).toContainText("Met on page 2 at Old Ferry Landing");
-    await expect(tam.locator(".person-notes li")).toContainText(["Took 7 damage (Bram's Longsword)", "Slain by Bram", "a lifeless fisherman"]);
+    await expect(tam.locator(".person-notes li")).toContainText(["Took 7 damage (Bram's Longsword)", "Slain by Bram"]);
     const cameo = tam.locator("img.portrait-image");
     await expect(cameo).toHaveAttribute("src", new RegExp(`^/story-files/${story}/portraits/old-tam\\.png\\?v=`));
     await expect.poll(() => cameo.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);

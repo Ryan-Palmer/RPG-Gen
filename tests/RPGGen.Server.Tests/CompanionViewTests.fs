@@ -34,8 +34,17 @@ let tests =
           }
 
           test "who joined is still who they were, with a class for the rules (#494)" {
-              let wren = (viewOf joined).Party |> List.last
-              Expect.equal wren.Concept "a ferrywoman who lost her boat" "not their class"
+              let untold = (viewOf joined).Party |> List.last
+              Expect.equal untold.Concept "someone who joined the party" "not their class, nor what no page has told"
+
+              let told =
+                  joined
+                  |> List.map (fun page ->
+                      { page with
+                          Narration = $"{page.Narration} She was a ferrywoman, she said, and had lost her boat." })
+
+              let wren = (viewOf told).Party |> List.last
+              Expect.equal wren.Concept "a ferrywoman who lost her boat" "once a page has told it"
           }
 
           test "one who parts is out of the party and among the people" {

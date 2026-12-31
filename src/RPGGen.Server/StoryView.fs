@@ -733,10 +733,17 @@ let private toldRolls (before: World) (page: Page) =
             let own = all |> List.filter (places.Value.Contains >> not)
             (if own.IsEmpty then all else own) |> List.exists typed.Value.Contains
 
+    // The Interpreter's own words are for the DM screen (`Refusals`).
+    let isRead who reason =
+        page.Actions |> List.exists (fun action -> action.Actor = who && action.Kind = Impossible reason)
+
     page.Rolls
     |> List.filter (function
         | Refused(who, reason) when reason = Commands.onlyTheParty -> isAsked who
         | _ -> true)
+    |> List.map (function
+        | Refused(who, reason) when isRead who reason -> Refused(who, Refusals.forPlayers reason)
+        | roll -> roll)
     |> withSureCasts before page
 
 /// unhurt | hurt | bloodied | down | dead: how someone looks, never their numbers.
@@ -1007,7 +1014,7 @@ let ofStoryWithPortraits (portraitsOf: CharacterId -> string list) (story: Store
     let party =
         world.Party
         |> List.choose (fun id -> World.tryCharacter id world)
-        |> List.map (memberView portraitsOf world)
+        |> List.map (PlayersView.asKnown story.Pages >> memberView portraitsOf world)
 
     let quests =
         world.Quests.Values

@@ -92,8 +92,10 @@ function orderOfBattle(round, order) {
 function heading(page, title, words) {
     return isOpening(page)
         ? el("h2", { class: "action opening" }, el("span", { class: "chapter", text: "Here begins" }), el("span", { text: title }))
-        : el("h2", { class: "action", text: words });
+        : el("h2", { class: /["“”]/.test(words) ? "action speech-in" : "action", text: curled(words) });
 }
+/** The player's straight quotation marks as a book prints them: opening before a word, closing after it. */
+export const curled = (words) => words.replace(/(^|[\s(\[—–-])"/g, "$1“").replace(/"/g, "”");
 /** A chapter's number and title, over its first page (#39). */
 function chapterHead(chapter) {
     return el("p", { class: "chapter-head", role: "heading", "aria-level": "2", "data-chapter": chapter.Number }, el("span", { class: "chapter-number", text: `Chapter ${roman(chapter.Number)}` }), el("span", { class: "chapter-name", text: chapter.Title }));

@@ -318,7 +318,7 @@ let tests =
               let page number events arced =
                   { last with
                       Number = last.Number + number
-                      Narration = "Wenna Saltgrave looks up."
+                      Narration = "Wenna Saltgrave looks up, afraid."
                       Events = events
                       Arced = arced }
 

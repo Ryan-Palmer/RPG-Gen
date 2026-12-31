@@ -345,8 +345,9 @@ a:focus-visible, summary:focus-visible, input:not([type="text"]):focus-visible, 
   color: var(--ink);
   text-wrap: balance;
 }
-.action:not(.opening)::before { content: "\201C"; color: var(--vermilion); }
-.action:not(.opening)::after { content: "\201D"; color: var(--vermilion); }
+/* A line with somebody's speech in it has quotation marks of its own. */
+.action:not(.opening, .speech-in)::before { content: "\201C"; color: var(--vermilion); }
+.action:not(.opening, .speech-in)::after { content: "\201D"; color: var(--vermilion); }
 .action.opening { font-style: normal; font-variant: small-caps; letter-spacing: 0.1em; font-size: 1.55em; }
 .action .chapter { display: block; font-size: 0.55em; letter-spacing: 0.3em; color: var(--vermilion); font-style: italic; font-variant: normal; text-transform: lowercase; }
 

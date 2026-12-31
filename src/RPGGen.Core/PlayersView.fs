@@ -144,6 +144,80 @@ let private shown (page: Page) =
     ownWords page :: page.Summary :: (page.Shot |> Option.map _.Shot |> Option.toList)
     @ (page.Asides |> Option.defaultValue [] |> List.map _.Answer)
 
+// ---------- What the players know of a person (docs/design/no-thoughts.md) ----------
+
+let private littleWords =
+    set (
+        ("the and with his her their its for from that this into onto over under who whom which was were are has have had "
+         + "but not now out off one two very still just while when then than them they him she you your been being like "
+         + "looks look looking seems appears stands standing")
+            .Split
+            ' '
+    )
+
+/// The words that say something, each by its first letters: "tremble" is "trembling".
+let private meaning (text: string) =
+    Regex.Matches(text.ToLowerInvariant(), @"\p{L}{3,}")
+    |> Seq.map _.Value
+    |> Seq.filter (littleWords.Contains >> not)
+    |> Seq.map (fun word -> word.Substring(0, min 5 word.Length))
+    |> Set.ofSeq
+
+/// Whether the players know what `text` says of a person. The storyteller writes down who somebody is as it pleases, also what the
+/// party has yet to find out ("a member of the gang, acting under duress"). So a text is known only when each of its words
+/// stands on one page (what the players typed, what they read, what they were told at the table) or in the person's name and look. Not on several pages
+/// together: a long story has used every word somewhere.
+let knowsOf (pages: Page list) : Character -> string -> bool =
+    let read =
+        lazy
+            (pages
+             |> List.map (fun page ->
+                 ownWords page
+                 :: page.Input
+                 :: (page.Asides
+                     |> Option.defaultValue []
+                     |> List.collect (fun aside ->
+                         aside.Answer
+                         :: (aside.Events
+                             |> List.choose (function
+                                 | DescriptionUpdated(_, text) -> Some text
+                                 | _ -> None))))
+                 |> String.concat "\n"
+                 |> meaning))
+
+    fun person text ->
+        let seen = meaning $"{person.Name} {person.Visual}"
+        let rest = meaning text - seen
+        rest.IsEmpty || read.Value |> List.exists (Set.isSubset rest)
+
+/// A person as the players know them: for every view that shows one. A description that they do not know (`knowsOf`) gives way to the
+/// person's look, a hero's to the one they were made with, and what a companion is to plain words. Never for a prompt that writes a page: the
+/// storyteller must have a new description to tell of it.
+let asKnown (pages: Page list) : Character -> Character =
+    let knows = knowsOf pages
+
+    let made =
+        lazy
+            (pages
+             |> List.collect _.Events
+             |> List.choose (function
+                 | CharacterCreated hero when hero.Kind = PlayerCharacter && hero.Joined.IsNone ->
+                     Some(hero.Id, hero.Description)
+                 | _ -> None)
+             |> Map.ofList)
+
+    fun person ->
+        let isHero = person.Kind = PlayerCharacter && person.Joined.IsNone
+        let own = if isHero then made.Value.TryFind person.Id else None
+
+        { person with
+            Description =
+                if own = Some person.Description || knows person person.Description then
+                    person.Description
+                else
+                    own |> Option.defaultValue person.Visual
+            Concept = if isHero || knows person person.Concept then person.Concept else "someone who joined the party" }
+
 /// Is the item in a party member's hands, or in something that is (a pack, a chest they carry)?
 [<TailCall>]
 let rec private held (world: World) (seen: Set<ItemId>) (id: ItemId) =
