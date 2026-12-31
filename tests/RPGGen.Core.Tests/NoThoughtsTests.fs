@@ -85,6 +85,12 @@ let tests =
 
               let known = PlayersView.asKnown { world with Given = [ given ] } pages rower
               Expect.equal known.Concept rower.Concept "their own words"
+
+              let mule =
+                  { rower with
+                      Concept = "a mule that joined the party" }
+
+              Expect.equal (PlayersView.asKnown world pages mule).Concept mule.Concept "and code's words for an animal"
           }
 
           test "what the table was told is known" {

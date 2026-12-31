@@ -212,6 +212,8 @@ let asKnown (world: World) (pages: Page list) : Character -> Character =
     // What the last book's form showed or the player wrote there (`Sequel`), and whom the player gave to the arc (#331).
     let isPlayers (person: Character) =
         (StoryArc.given world person.Name |> Option.exists (fun given -> given.Role = person.Concept))
+        // Code's own words for an animal (`Companions`).
+        || Regex.IsMatch(person.Concept, @"^a [\w ]{1,30} that joined the party$")
         || (pages
             |> List.tryHead
             |> Option.exists (fun first ->
