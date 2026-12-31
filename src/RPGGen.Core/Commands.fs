@@ -6,6 +6,7 @@
 module RPGGen.Core.Commands
 
 open System
+open System.Text.RegularExpressions
 open FsToolkit.ErrorHandling
 
 // ---------- Matching words to things ----------
@@ -1268,9 +1269,19 @@ let pageSaid (world: World) (page: Page) =
         let words = if isOrder world page.Input then said page.Actions else page.Input
         wordsFor world (Mechanics.shownActs world page) page.Actions words
 
+/// What the player wrote for a page, as the book shows it: a command in words ("Bram makes a Stealth check"), and their own
+/// words as they are. `world`: the world before the page.
+let inWords (world: World) (input: string) =
+    match ofInput world input with
+    | Some(Ok actions) when not actions.IsEmpty ->
+        // The models read "makes a Athletics check" as it is.
+        Regex.Replace((said actions).TrimEnd '.', @"\bmakes a (?=[AEIOU])", "makes an ")
+    | _ -> input
+
 // ---------- Completions ----------
 
-/// One choice for an argument: the words to insert and, for a skill, whether the character is proficient.
+/// One choice for an argument: the words to insert and, for a skill, whether the character is proficient, or for a way out,
+/// where it leads.
 type Choice =
     { Value: string
       Id: string option
@@ -1353,7 +1364,19 @@ let private forActor (world: World) (actor: Character) =
 
     let holding = held world actor.Id
     let having = holding @ Lookup.packed world actor.Id
-    let ways = List.map (fun exit -> exit.Label, Id.location exit.To) >> byName
+
+    // A way out with the place it leads to ("the way back": Harrow Mill), unless its own words name that place.
+    let ways (exits: Exit list) =
+        let leadsTo (exit: Exit) =
+            world.Locations.TryFind exit.To
+            |> Option.map _.Name
+            |> Option.filter (fun name -> not ((normal exit.Label).Contains(normal name)))
+
+        List.map2
+            (fun (choice: Choice) exit -> { choice with Note = leadsTo exit })
+            (exits |> List.map (fun exit -> exit.Label, Id.location exit.To) |> byName)
+            exits
+
     let party = world.Party |> List.choose world.Characters.TryFind
 
     let skills =

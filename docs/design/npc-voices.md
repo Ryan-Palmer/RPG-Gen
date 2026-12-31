@@ -279,7 +279,7 @@ Ryan heard a boy's low and high take of the same words and chose: "Yes, use the 
   - *Checked* against pYIN on 84 saved clips, men included: none an octave off, the furthest 0.36 of an octave. Over every three of each child's 12
     takes it keeps clips as high as pYIN's own pick (boy 231 and 231 Hz, girl 295 and 295, dwarf boy 227 and 227, "they" 368 and 379).
     Fifteen husky clips and very short lines had no reading; none of them was a child's.
-- **No turn waits for the extra takes.** They run behind the page, before it is read, about 22 s once a child (34 s with text evals on the card), and that page is heard that much later. Whatever a player asks that waits for the page (a turn,
+- **No turn waits for the extra takes.** (Changed 31 December: a player who goes on now ends the page's reading too, and a voice being made for it is thrown away, so fewer than three takes are never kept.) They run behind the page, before it is read, about 22 s once a child (34 s with text evals on the card), and that page is heard that much later. Whatever a player asks that waits for the page (a turn,
   a question to the DM, a tear-out, a new story) ends them the moment it arrives (`Voice.hurried`): the take being made stops, no other begins, and the best of what there is is kept. The first take is
   finished, as any new voice's is. Suggested moves, which the page asks for by itself, do
   wait for them, and a trade is refused ("still drying") while they are made, as during the rest of the page's last steps. A take that runs out of time ends them too: the sidecar is stuck.

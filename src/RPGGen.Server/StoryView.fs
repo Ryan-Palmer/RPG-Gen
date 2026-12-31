@@ -170,6 +170,7 @@ type ChronicleView =
 type JournalEntry =
     {
         Number: int
+        /// What the player wrote, a command in words (Commands.inWords): the page's heading.
         Input: string
         Summary: string
         /// The questions asked at the table while this was the latest page (#120), oldest first.
@@ -875,6 +876,15 @@ let playersSheet
       yield! section "QUESTS:" (quests |> List.map questLine) ]
     |> String.concat "\n"
 
+/// What the player wrote for a page, a command in words. Read as play read it, from the players' view of the world before
+/// the page: nobody the pages had not named is named here.
+let private headingOf (pages: Page list) (before: World) (page: Page) =
+    if Commands.isOrder before page.Input then
+        let earlier = pages |> List.takeWhile (fun earlier -> earlier.Number < page.Number)
+        Commands.inWords (PlayersView.world earlier before) page.Input
+    else
+        page.Input
+
 /// The story as the book shows it; `portraitsOf` gives a character's drawn portraits, oldest first (none: not drawn).
 let ofStoryWithPortraits (portraitsOf: CharacterId -> string list) (story: Store.Story) : StoryView =
     let world = story.World
@@ -889,7 +899,7 @@ let ofStoryWithPortraits (portraitsOf: CharacterId -> string list) (story: Store
 
     // Each page's dice from the world before it (a round page's order of battle is that page's fight), and the levels
     // gained on it (#595).
-    let dice, gained =
+    let dice, gained, headings =
         story.Pages
         |> List.mapFold
             (fun before page ->
@@ -902,10 +912,10 @@ let ofStoryWithPortraits (portraitsOf: CharacterId -> string list) (story: Store
                         | Some was, Some now -> Powers.brought was now
                         | _ -> None)
 
-                (pageDice world before page, gained), after)
+                (pageDice world before page, gained, headingOf story.Pages before page), after)
             Evolve.empty
         |> fst
-        |> List.unzip
+        |> List.unzip3
 
     let party =
         world.Party
@@ -955,10 +965,10 @@ let ofStoryWithPortraits (portraitsOf: CharacterId -> string list) (story: Store
                 { By = robber.Name
                   Sum = Gold.words ransom.Sum }))
       Journal =
-        List.zip story.Pages gained
-        |> List.map (fun (page, gained) ->
+        List.zip3 story.Pages gained headings
+        |> List.map (fun (page, gained, heading) ->
             { Number = page.Number
-              Input = page.Input
+              Input = heading
               Summary = page.Summary
               Asides =
                 page.Asides

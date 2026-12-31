@@ -588,6 +588,39 @@ let tests =
                   "the way"
           }
 
+          test "a page is headed by a command in words, and by the player's own words as they are" {
+              for typed, shown in
+                  [ "/go cave", "Mira leads the party to Ledge Cave, up the slick rock"
+                    "/check stealth for Bram", "Bram makes a Stealth check"
+                    "/rest short", "The party rests for about an hour"
+                    "/give rope to Bram", "Mira gives Rope to Bram"
+                    "Bram: /check athletics", "Bram makes an Athletics check"
+                    "We go up to the cave.", "We go up to the cave."
+                    "/go nowhere", "/go nowhere" ] do
+                  Expect.equal (Commands.inWords world typed) shown typed
+          }
+
+          test "a way out whose words name its place says it once" {
+              let here = world.Locations[world.Characters[CharacterId "mira"].Location]
+
+              let named =
+                  { world with
+                      Locations =
+                          world.Locations.Add(
+                              here.Id,
+                              { here with
+                                  Exits =
+                                      here.Exits
+                                      |> List.map (fun exit ->
+                                          { exit with
+                                              Label = "the path to Ledge Cave" }) }
+                          ) }
+
+              let go = (Commands.completions named).Actors.Head.Verbs |> List.find (fun verb -> verb.Verb = "go")
+
+              Expect.equal (go.Arguments.Head.Choices |> List.map _.Note) [ None ] "no second time"
+          }
+
           test "completions offer what the players can see, for each party member" {
               let completions = Commands.completions world
               Expect.equal completions.Default (Some "mira") "Mira acts by default"
@@ -602,6 +635,11 @@ let tests =
                   "verbs"
 
               Expect.equal (values (arguments "go").Head) [ "up the slick rock" ] "the exit"
+
+              Expect.equal
+                  ((arguments "go").Head.Choices |> List.map _.Note)
+                  [ Some "Ledge Cave" ]
+                  "with the place it leads to"
 
               Expect.equal
                   (values (arguments "attack").Head |> List.sort)
