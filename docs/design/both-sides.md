@@ -24,6 +24,21 @@ It acts only where the answer wrote both sides and the log knows both people. Wh
   quest names the thing. The model often writes a reward twice; the second coin goes, and the proof stays handed in.
 - A side that was never written is not looked for (`one-sided-gold.md`).
 
+## A trader's coin that nobody gets
+
+31 December, from the dress rehearsal (page 29). "Orsolya presses two gold into Barnaby's hand" was written as one op: Barnaby −2. The rule above
+needs two written sides, so it had nothing to judge. For anybody else outside the party the op is refused, for their purse is empty, and the
+repair writes it for the hero. Barnaby had just traded, so his till paid. (His second self, "Vendor", had no part in it.)
+
+Now a trader's coin is refused when nobody in the answer gets any, and the reason says who loses coin and who gains it. It stands beside a promise paid,
+or a treasure that goes to a hero, which may hold the coin.
+
+**Evidence, no model:** 5,703 saved answers with coin: 8 differ, all with Osric's coin going to nobody, none of them right. How well a repair mends it
+shows in the older runs where the purse was empty: of 6 gifts and purchases written for the wrong one, 5 repairs charged the hero the right sum, and one
+wrote no coin. On page 29 itself the op is refused, and the gift with both sides goes through. No repair of that page has been played.
+
+**Known limit:** if the repair writes no coin, the gift costs nothing. Code does not guess that the hero pays: on 7 of the 8 the hero was selling or only asking.
+
 ## Mended beside it
 
 - `JobClosed`: after a paid job, only coin that can go to the asker counts as pay given back. A debt paid to somebody else, or a
