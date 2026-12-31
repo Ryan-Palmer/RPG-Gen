@@ -1,0 +1,19 @@
+{
+  "from": {
+    "Run": "20261229-201654-365-new-story",
+    "Scenario": "cider-valley-cellars",
+    "Seed": 1,
+    "Page": 43
+  },
+  "opening": "cider-valley-cellars",
+  "script": [
+    "We go back to Sluice Green.",
+    "We ask the people here where we should go next, and which road goes there.",
+    "We go to The Left Eye.",
+    "We go on to The Left Eye.",
+    "We go on to The Left Eye.",
+    "We look around, and ask somebody here what is going on.",
+    "We follow what they tell us.",
+    "We go on with it."
+  ]
+}

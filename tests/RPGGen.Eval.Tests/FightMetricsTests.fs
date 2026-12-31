@@ -352,7 +352,8 @@ let private answer memberId kind target : FightOrders.Answered =
       Target = target
       Checks = []
       Refused = false
-      Feature = None }
+      Feature = None
+      Spell = None }
 
 let private scoreOf label answers = FightOrders.score (FightOrders.parse label |> Result.defaultWith failtest) answers
 

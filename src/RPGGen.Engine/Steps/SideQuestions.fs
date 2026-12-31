@@ -564,8 +564,14 @@ let checkObjects
     task {
         let open' = actions |> List.filter (fun action -> not action.Kind.IsImpossible)
 
+        // The copy call is made only where some copy could refuse an action.
+        let mayRefuse =
+            Objects.mayCue input
+            && open'
+               |> List.exists (fun action -> Objects.mayRefuse world world.Characters[action.Actor] input action)
+
         let! copied, objectsCall =
-            if open'.IsEmpty || not (Objects.mayCue input) then
+            if not mayRefuse then
                 Threading.Tasks.Task.FromResult(Map.empty, None)
             else
                 task {

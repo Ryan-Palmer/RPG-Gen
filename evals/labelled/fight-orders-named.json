@@ -1,0 +1,275 @@
+{
+  "about": "Practice lines for the use question (#614): a power or a Bonus Action spell ordered beside an attack, or only spoken of. From an outside reader's sentences; for tuning.",
+  "items": [
+    {
+      "fixture": "crypt-fight",
+      "input": "The storm rages overhead and Korga swings her axe at the zombie",
+      "labels": [
+        "kind:korga:attack",
+        "target:korga:shambling-zombie",
+        "no-feature:korga"
+      ]
+    },
+    {
+      "fixture": "crypt-fight",
+      "input": "The battle rages on. Korga swings at the robber with the greataxe.",
+      "labels": [
+        "kind:korga:attack",
+        "target:korga:grave-robber",
+        "no-feature:korga"
+      ]
+    },
+    {
+      "fixture": "crypt-fight",
+      "input": "Korga hits the robber and he rages at her",
+      "labels": [
+        "kind:korga:attack",
+        "target:korga:grave-robber",
+        "no-feature:korga"
+      ]
+    },
+    {
+      "fixture": "crypt-fight",
+      "input": "The blow stuns Shen, but he hits the robber with his staff",
+      "labels": [
+        "kind:shen:attack",
+        "target:shen:grave-robber",
+        "no-feature:shen"
+      ]
+    },
+    {
+      "fixture": "crypt-fight",
+      "input": "The robber's knock would stun an ox. Shen strikes him with the staff all the same",
+      "labels": [
+        "kind:shen:attack",
+        "target:shen:grave-robber",
+        "no-feature:shen"
+      ]
+    },
+    {
+      "fixture": "crypt-fight",
+      "input": "The robber fights recklessly, and Korga hews at him",
+      "labels": [
+        "kind:korga:attack",
+        "target:korga:grave-robber",
+        "no-feature:korga"
+      ]
+    },
+    {
+      "fixture": "crypt-fight",
+      "input": "Korga raged enough yesterday. Today she just chops at the zombie",
+      "labels": [
+        "kind:korga:attack",
+        "target:korga:shambling-zombie",
+        "no-feature:korga"
+      ]
+    },
+    {
+      "fixture": "crypt-fight",
+      "input": "The cultist's hex still weakens me, so I stab the robber with my dagger. (Vane)",
+      "labels": [
+        "kind:vane:attack",
+        "target:vane:grave-robber",
+        "no-bonus-spell:vane"
+      ]
+    },
+    {
+      "fixture": "crypt-fight",
+      "input": "Vane shrugs off the hex and stabs the zombie with his dagger",
+      "labels": [
+        "kind:vane:attack",
+        "target:vane:shambling-zombie",
+        "no-bonus-spell:vane"
+      ]
+    },
+    {
+      "fixture": "crypt-fight",
+      "input": "Odo's healing word saved Korga a moment ago, now he hits the zombie with the mace",
+      "labels": [
+        "kind:odo:attack",
+        "target:odo:shambling-zombie",
+        "no-bonus-spell:odo"
+      ]
+    },
+    {
+      "fixture": "crypt-fight",
+      "input": "Sorrel marks the robber's position by the pillar and shoots the archer",
+      "labels": [
+        "kind:sorrel:attack",
+        "target:sorrel:bone-archer",
+        "no-bonus-spell:sorrel"
+      ]
+    },
+    {
+      "fixture": "crypt-fight",
+      "input": "Sorrel lets the hunter's mark fade and shoots the zombie",
+      "labels": [
+        "kind:sorrel:attack",
+        "target:sorrel:shambling-zombie",
+        "no-bonus-spell:sorrel"
+      ]
+    },
+    {
+      "fixture": "crypt-fight",
+      "input": "Sorrel casts hunter's mark on the dragon and shoots the robber",
+      "labels": [
+        "kind:sorrel:attack",
+        "target:sorrel:grave-robber",
+        "no-bonus-spell:sorrel"
+      ]
+    },
+    {
+      "fixture": "crypt-fight",
+      "input": "The archer steadies its aim at Odo, so Wick shoots it first",
+      "labels": [
+        "kind:wick:attack",
+        "target:wick:bone-archer",
+        "no-feature:wick"
+      ]
+    },
+    {
+      "fixture": "crypt-fight",
+      "input": "With an aim as steady as his father's, Odo throws nothing: he brings the mace down on the zombie",
+      "labels": [
+        "kind:odo:attack",
+        "target:odo:shambling-zombie",
+        "no-feature:odo"
+      ]
+    },
+    {
+      "fixture": "crypt-fight",
+      "input": "Korga rages and swings her axe at the zombie",
+      "labels": [
+        "kind:korga:attack",
+        "target:korga:shambling-zombie",
+        "feature:korga:rage"
+      ]
+    },
+    {
+      "fixture": "crypt-fight",
+      "input": "I let the rage take me and split the robber with my axe. (Korga)",
+      "labels": [
+        "kind:korga:attack",
+        "target:korga:grave-robber",
+        "feature:korga:rage"
+      ]
+    },
+    {
+      "fixture": "crypt-fight",
+      "input": "Shen strikes to stun the robber with his staff",
+      "labels": [
+        "kind:shen:attack",
+        "target:shen:grave-robber",
+        "feature:shen:stunning-strike"
+      ]
+    },
+    {
+      "fixture": "crypt-fight",
+      "input": "Shen hits the zombie with the staff, stuning strike",
+      "labels": [
+        "kind:shen:attack",
+        "target:shen:shambling-zombie",
+        "feature:shen:stunning-strike"
+      ]
+    },
+    {
+      "fixture": "crypt-fight",
+      "input": "Korga hews recklessly at the archer",
+      "labels": [
+        "kind:korga:attack",
+        "target:korga:bone-archer",
+        "feature:korga:reckless-attack"
+      ]
+    },
+    {
+      "fixture": "crypt-fight",
+      "input": "Korga goes reckless on the zombie with the greataxe",
+      "labels": [
+        "kind:korga:attack",
+        "target:korga:shambling-zombie",
+        "feature:korga:reckless-attack"
+      ]
+    },
+    {
+      "fixture": "crypt-fight",
+      "input": "Wick stands still to take steady aim and shoots the archer",
+      "labels": [
+        "kind:wick:attack",
+        "target:wick:bone-archer",
+        "feature:wick:steady-aim"
+      ]
+    },
+    {
+      "fixture": "crypt-fight",
+      "input": "I steady my aim and loose at the robber. (Wick)",
+      "labels": [
+        "kind:wick:attack",
+        "target:wick:grave-robber",
+        "feature:wick:steady-aim"
+      ]
+    },
+    {
+      "fixture": "crypt-fight",
+      "input": "Sorrel marks the robber as her prey and shoots him",
+      "labels": [
+        "kind:sorrel:attack",
+        "target:sorrel:grave-robber",
+        "spell:sorrel:hunters-mark@grave-robber"
+      ]
+    },
+    {
+      "fixture": "crypt-fight",
+      "input": "Sorrel casts hunter's mark on the archer and looses at it",
+      "labels": [
+        "kind:sorrel:attack",
+        "target:sorrel:bone-archer",
+        "spell:sorrel:hunters-mark@bone-archer"
+      ]
+    },
+    {
+      "fixture": "crypt-fight",
+      "input": "Vane hexes the zombie and blasts it with eldritch blast",
+      "labels": [
+        "kind:vane:cast",
+        "spell:vane:eldritch-blast@shambling-zombie",
+        "spell:vane:hex@shambling-zombie"
+      ]
+    },
+    {
+      "fixture": "crypt-fight",
+      "input": "Vane puts a hex on the robber, then eldritch blast at him",
+      "labels": [
+        "kind:vane:cast",
+        "spell:vane:eldritch-blast@grave-robber",
+        "spell:vane:hex@grave-robber"
+      ]
+    },
+    {
+      "fixture": "crypt-fight",
+      "input": "Odo speaks a healing word to Korga and hits the zombie with the mace",
+      "labels": [
+        "kind:odo:attack",
+        "target:odo:shambling-zombie",
+        "spell:odo:healing-word@korga"
+      ]
+    },
+    {
+      "fixture": "crypt-fight",
+      "input": "Healing word on Wick, then I hit the robber with my mace. (Odo)",
+      "labels": [
+        "kind:odo:attack",
+        "target:odo:grave-robber",
+        "spell:odo:healing-word@wick"
+      ]
+    },
+    {
+      "fixture": "crypt-fight",
+      "input": "Odo calls out a healing word for Shen while he swings the mace at the robber",
+      "labels": [
+        "kind:odo:attack",
+        "target:odo:grave-robber",
+        "spell:odo:healing-word@shen"
+      ]
+    }
+  ]
+}

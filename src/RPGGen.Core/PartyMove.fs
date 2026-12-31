@@ -562,8 +562,15 @@ let overRoad
         | UpdateDescription _ -> true
         | _ -> false
 
+    // A ritual leaves only its minutes, which look like a roll's. The journey's page would lose what came of it.
+    let isRitual (act: PlannedAction) =
+        match act.Kind with
+        | Cast(spell, _) -> Spells.rituals.Contains(Id.spell spell)
+        | _ -> false
+
     let isQuiet =
-        ops |> List.forall isLight
+        not (List.exists isRitual actions)
+        && ops |> List.forall isLight
         && events
            |> List.forall (fun event ->
                // What a roll alone leaves: the road asks for none.
@@ -599,8 +606,31 @@ let overRoad
             )
         | None, _ -> Some(Stays $"They have not set out for {name} yet: it is {Road.onFoot minutes}.")
 
+/// Does the op make a thing or a place "here" that is new to the story, and that no other op of the answer names? Not a person: the rules for
+/// somebody who is here already, or who strikes, are read where the party stands.
+let private isFoundThere (world: World) (ops: Op list) (op: Op) =
+    let isHere (text: string) = text.Trim().ToLowerInvariant() = "here"
+
+    let made =
+        match op with
+        | CreateItem { Name = name
+                       Destination = Destination toward } when isHere toward -> Some name
+        | CreateLocation { Name = name
+                           ConnectTo = Some(Place from) } when isHere from -> Some name
+        | _ -> None
+
+    // An id stands in quotes in an op as it prints.
+    let names (id: string) (other: Op) = $"%A{other}".Contains $"\"{id}\""
+
+    made
+    |> Option.map Slug.ofName
+    |> Option.exists (fun id ->
+        not (World.idTaken world id) && ops |> List.forall (fun other -> other = op || not (names id other)))
+
 /// The answer's ops with that move made; None when they end there already, or a fight begins. The answer's other moves go,
-/// so that the way there is the one that leads from here and the rules never refuse it.
+/// so that the way there is the one that leads from here and the rules never refuse it. An answer without a move has it last, but for what it
+/// makes "here" and does nothing with (#582): that is where they come to. In the saved stories the party picked such a thing up there or left it,
+/// and never went back for one (docs/design/travel-read.md).
 let goTo (world: World) (toward: LocationId) (ops: Op list) =
     let isMove (op: Op) = op.IsMoveParty || isMemberMove world op || enters op
     let shaped, _, _ = Mechanics.shapeMoves world ops
@@ -609,9 +639,11 @@ let goTo (world: World) (toward: LocationId) (ops: Op list) =
     if last = Some(MoveParty toward) || ops |> List.exists _.IsStartFight then
         None
     else
-        let first = ops |> List.tryFindIndex isMove |> Option.defaultValue ops.Length
+        let here, there =
+            match ops |> List.tryFindIndex isMove with
+            | Some first -> List.splitAt first ops
+            | None -> ops |> List.partition (isFoundThere world ops >> not)
 
-        let here, there = List.splitAt first ops
         Some(here @ [ MoveParty toward ] @ stay world there)
 
 /// The answer of a page on which `who` stops the party (#334): nobody goes anywhere, and when the answer took them to a known

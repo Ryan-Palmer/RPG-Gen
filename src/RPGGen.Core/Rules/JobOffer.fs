@@ -17,12 +17,12 @@ type Offer =
         Pay: string
     }
 
-/// The jobs on offer on page `page` that nobody has told the party of, oldest first. `world`: before the page.
+/// The jobs on offer on page `page` that nobody has told the party of, oldest first, each from somebody who can speak now. `world`: before the page.
 let untold (world: World) (page: int) : Offer list =
     SideQuests.offered world page
     |> List.choose (fun hook ->
         match hook.Holder, hook.Place with
-        | ContactPerson who, Some place when not place.Told ->
+        | ContactPerson who, Some place when not place.Told && Sheet.canAct world.Characters[who] ->
             Some
                 { Job = hook.Key
                   Asker = world.Characters[who]

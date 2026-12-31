@@ -12,8 +12,10 @@ type Told =
         Goal: string
         /// The one who asked, by name.
         Asker: string
-        /// The party has been at the job's place since it took the job.
+        /// The party has been at the job's place, also before it took the job.
         HasBeen: bool
+        /// The same, since they took it.
+        HasGone: bool
         /// The one who asked is in front of them when the page begins.
         IsAskerHere: bool
         /// Their report has been doubted once since then.
@@ -24,7 +26,7 @@ type Told =
         IsThere: bool
     }
 
-    /// They report to the one who asked, since they went to the place and came away. The first such report may be doubted.
+    /// They report to the one who asked, after they went to the place and came away. The first such report may be doubted.
     member told.IsReport = told.HasBeen && not told.IsThere && told.IsAskerHere
 
     /// The next is accepted, true or not, so that nobody is stuck.
@@ -52,8 +54,9 @@ let since (world: World) (pages: Page list) (quest: QuestId) : Told option =
 
         let since =
             List.zip pages (List.pairwise worlds)
-            |> List.filter (fun (page, _) -> page.Number > taken)
             |> List.map (fun (page, (before, after)) -> page, World.isAtJob before hook || World.isAtJob after hook)
+            // What they saw to at the place before anybody asked them is done too.
+            |> List.filter (fun (page, isThere) -> page.Number > taken || isThere && page.Number > 0)
 
         let name = World.placeName world place.At
 
@@ -72,7 +75,10 @@ let since (world: World) (pages: Page list) (quest: QuestId) : Told option =
             | ContactPerson who -> world.Characters[who].Name
             | ContactPlace _ -> "The one who asked"
           HasBeen = since |> List.exists snd
-          IsAskerHere = World.present world |> List.exists (fun person -> hook.Holder = ContactPerson person.Id)
+          HasGone = since |> List.exists (fun (page, isThere) -> isThere && page.Number > taken)
+          IsAskerHere =
+            World.present world
+            |> List.exists (fun person -> hook.Holder = ContactPerson person.Id && person.Life <> Dead)
           IsDoubted = place.Doubted
           IsThere = World.isAtJob world hook
           Happened =

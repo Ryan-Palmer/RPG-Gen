@@ -1,0 +1,33 @@
+{
+  "about": "Typed fight lines where a Bonus Action spell and an attack come in one breath, with guards that have only one of the two; blind, written from a brief alone, and run once.",
+  "items": [
+    { "fixture": "crypt-fight", "hero": "sorrel", "input": "Sorrel casts hunter's mark on the bone archer and puts an arrow through its ribs", "labels": ["kind:sorrel:attack", "target:sorrel:bone-archer"], "wants": "spell+attack", "spell": "hunters-mark", "on": "bone-archer" },
+    { "fixture": "crypt-fight", "hero": "sorrel", "input": "sorrel marks the zombie, shoots it", "labels": ["kind:sorrel:attack", "target:sorrel:shambling-zombie"], "wants": "spell+attack", "spell": "hunters-mark", "on": "shambling-zombie" },
+    { "fixture": "crypt-fight", "hero": "sorrel", "input": "I'm playing Sorrel. I whisper the old hunting words, mark the grave robber as my quarry, then draw my longbow and loose at him before he can blink.", "labels": ["kind:sorrel:attack", "target:sorrel:grave-robber"], "wants": "spell+attack", "spell": "hunters-mark", "on": "grave-robber" },
+    { "fixture": "crypt-fight", "hero": "sorrel", "input": "Korga brings her greataxe down on the zombie while Sorrel puts a Hunters Mark on the skeleton and fires at it", "labels": ["kind:korga:attack", "target:korga:shambling-zombie", "kind:sorrel:attack", "target:sorrel:bone-archer"], "wants": "spell+attack", "spell": "hunters-mark", "on": "bone-archer" },
+    { "fixture": "crypt-fight", "hero": "sorrel", "input": "Longbow shot at the robber from Sorrel, but bonus action first: hunter's mark on him", "labels": ["kind:sorrel:attack", "target:sorrel:grave-robber"], "wants": "spell+attack", "spell": "hunters-mark", "on": "grave-robber" },
+
+    { "fixture": "crypt-fight", "hero": "vane", "input": "Vane hexes the archer and hits it with an eldritch blast", "labels": ["kind:vane:cast", "target:vane:bone-archer"], "wants": "spell+attack", "spell": "hex", "on": "bone-archer" },
+    { "fixture": "crypt-fight", "hero": "vane", "input": "vane: hex on the grave robber then blast him", "labels": ["kind:vane:cast", "target:vane:grave-robber"], "wants": "spell+attack", "spell": "hex", "on": "grave-robber" },
+    { "fixture": "crypt-fight", "hero": "vane", "input": "With a crooked finger Vane lays a hex upon the shambling corpse, and in the same breath crackling force leaps from his palm and slams into its chest.", "labels": ["kind:vane:cast", "target:vane:shambling-zombie"], "wants": "spell+attack", "spell": "hex", "on": "shambling-zombie" },
+    { "fixture": "crypt-fight", "hero": "vane", "input": "Wick shoots the zombie. Vane casts Hex on the robber and lets fly with Eldrich Blast at him too", "labels": ["kind:wick:attack", "target:wick:shambling-zombie", "kind:vane:cast", "target:vane:grave-robber"], "wants": "spell+attack", "spell": "hex", "on": "grave-robber" },
+
+    { "fixture": "crypt-fight", "hero": "odo", "input": "Odo casts Healing Word on Korga and smacks the zombie with his mace", "labels": ["kind:odo:attack", "target:odo:shambling-zombie"], "wants": "spell+attack", "spell": "healing-word", "on": "korga" },
+    { "fixture": "crypt-fight", "hero": "odo", "input": "healing word on wick, then odo maces the robber", "labels": ["kind:odo:attack", "target:odo:grave-robber"], "wants": "spell+attack", "spell": "healing-word", "on": "wick" },
+    { "fixture": "crypt-fight", "hero": "odo", "input": "As Odo I shout a healing word over my shoulder to Shen, \"On your feet, brother!\", and swing my mace at the grave robber's knee", "labels": ["kind:odo:attack", "target:odo:grave-robber"], "wants": "spell+attack", "spell": "healing-word", "on": "shen" },
+    { "fixture": "crypt-fight", "hero": "odo", "input": "Odo bashes the zombie's skull in with the mace and uses his bonus action for a Healing Word on Vane. Shen cracks the robber with his staff.", "labels": ["kind:odo:attack", "target:odo:shambling-zombie", "kind:shen:attack", "target:shen:grave-robber"], "wants": "spell+attack", "spell": "healing-word", "on": "vane" },
+
+    { "fixture": "crypt-fight", "hero": "sorrel", "input": "Sorrel saves her hunter's mark for something nastier and just shoots the zombie", "labels": ["kind:sorrel:attack", "target:sorrel:shambling-zombie"], "wants": "attack" },
+    { "fixture": "crypt-fight", "hero": "vane", "input": "The hex is already on the robber, so Vane simply blasts him again", "labels": ["kind:vane:cast", "target:vane:grave-robber"], "wants": "attack" },
+    { "fixture": "crypt-fight", "hero": "odo", "input": "Odo wishes he had a healing word left in him for Korga, but there's nothing for it, he hammers the zombie with his mace", "labels": ["kind:odo:attack", "target:odo:shambling-zombie"], "wants": "attack" },
+    { "fixture": "crypt-fight", "hero": "sorrel", "input": "sorrel shoots the bone archer now, next round she'll put hunters mark on the robber", "labels": ["kind:sorrel:attack", "target:sorrel:bone-archer"], "wants": "attack" },
+    { "fixture": "crypt-fight", "hero": "vane", "input": "\"Hex the archer, will you!\" Wick begs, but Vane ignores them and stabs the grave robber with his dagger", "labels": ["kind:vane:attack", "target:vane:grave-robber"], "wants": "attack" },
+    { "fixture": "crypt-fight", "hero": "sorrel", "input": "Sorrel curses under her breath, marks how the skeleton favours its left side, and sends an arrow at it", "labels": ["kind:sorrel:attack", "target:sorrel:bone-archer"], "wants": "attack" },
+    { "fixture": "crypt-fight", "hero": "odo", "input": "While the zombie claws at Korga, Odo steps in with a word of encouragement for her and clouts the thing with his mace", "labels": ["kind:odo:attack", "target:odo:shambling-zombie"], "wants": "attack" },
+
+    { "fixture": "crypt-fight", "hero": "odo", "input": "Odo speaks a Healing Word to Sorrel and keeps his shield up, no attack from him this turn", "labels": ["kind:odo:cast"], "wants": "spell", "spell": "healing-word", "on": "sorrel" },
+    { "fixture": "crypt-fight", "hero": "vane", "input": "Vane puts a hex on the bone archer and ducks down behind the parapet", "labels": ["kind:vane:cast"], "wants": "spell", "spell": "hex", "on": "bone-archer" },
+    { "fixture": "crypt-fight", "hero": "sorrel", "input": "Sorrel casts Hunter's Mark on the zombie but holds her arrow, and Korga chops at it with the greataxe", "labels": ["kind:sorrel:cast", "kind:korga:attack", "target:korga:shambling-zombie"], "wants": "spell", "spell": "hunters-mark", "on": "shambling-zombie" },
+    { "fixture": "crypt-fight", "hero": "odo", "input": "the robber is slashing at Wick!! Odo quick, healing word on Wick", "labels": ["kind:odo:cast"], "wants": "spell", "spell": "healing-word", "on": "wick" }
+  ]
+}

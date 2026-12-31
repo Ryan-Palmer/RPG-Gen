@@ -653,6 +653,12 @@ let private playTests =
               Expect.isEmpty (withBeat (fun beat -> { beat with Reached = Some 3 })) "they have been there"
               Expect.isEmpty (withBeat (fun beat -> { beat with Lost = Some 3 })) "it cannot happen"
               Expect.isEmpty (withArc (fun arc -> { arc with Closed = Some 9 })) "the book is closed"
+
+              let ended (arc: Arc) =
+                  { arc with
+                      Acts = arc.Acts |> List.map (fun act -> { act with Ended = Some 9 }) }
+
+              Expect.isEmpty (withArc ended) "its act is over: the event will not happen"
           }
 
           test "feed waits when the notebook's slots are full" {

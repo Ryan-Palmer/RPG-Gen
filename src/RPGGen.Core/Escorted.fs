@@ -76,7 +76,42 @@ let along (world: World) : Character list =
         && not (isWaiting world person)
         && jobs |> List.exists (isToBring person others))
 
-/// The party's move, with those who go along. `ops`: the answer's, which may say itself where one of them goes.
+/// Can they be left alone here: no foe who is up stands by?
+let private isQuiet (world: World) =
+    not (
+        world.Characters.Values
+        |> Seq.exists (fun other ->
+            other.Location = world.PartyLocation
+            && other.Attitude = Hostile
+            && Sheet.canAct other
+            && not (Sheet.held other))
+    )
+
+/// The companions who stay when the party goes, for they were told to wait here (#582). Nobody stays who is down, nor with
+/// foes, nor when nobody else could go on.
+let staying (world: World) : Character list =
+    let told, others =
+        world.Party
+        |> List.choose world.Characters.TryFind
+        |> List.partition (fun person -> person.Joined.IsSome && person.Life = Alive && isWaiting world person)
+
+    let canGoOn (person: Character) = Sheet.canAct person && not (World.isAnimal person)
+
+    if isQuiet world && List.exists canGoOn others then told else []
+
+/// What a page's facts say of a companion who waited, once they are together.
+let isBack = "had waited as they were asked, and is with the party again"
+
+/// These events, and what a companion missed whom they bring together with the party.
+let reunited (world: World) (events: Event list) : Event list =
+    let after = Evolve.fold world events
+
+    events
+    @ (after.Party
+       |> List.filter (fun id -> not (List.contains id world.Party))
+       |> List.collect (Companions.caughtUp after))
+
+/// The party's move, with those who go along and without those who stay. `ops`: the answer's, which may say itself where one of them goes.
 let moves (ops: Op list) (world: World) (place: LocationId) : Event list =
     let isMovedBy person =
         ops
@@ -84,10 +119,13 @@ let moves (ops: Op list) (world: World) (place: LocationId) : Event list =
             | MoveCharacter(who, _) -> who = person
             | _ -> false)
 
-    PartyMoved(place, world.Party)
+    let stays = staying world |> List.map _.Id
+
+    PartyMoved(place, world.Party |> List.filter (fun id -> not (List.contains id stays)))
     :: [ for person in along world do
              if person.Location <> place && not (isMovedBy person.Id) then
                  CharacterMoved(person.Id, place) ]
+    |> reunited world
 
 // ---------- Told to wait ----------
 
@@ -150,27 +188,47 @@ let private after count test (words: string list) =
     |> List.filter (snd >> test)
     |> List.map (fun (index, _) -> words |> List.skip (index + 1) |> List.truncate count)
 
+/// What may follow "stay behind", for it to be an order: not "behind Mira".
+let private behindAlone =
+    set [ "and"; "while"; "here"; "with"; "then"; "until"; "for"; "when"; "we"; "i"; "to" ]
+
+/// "[Tobin] and Mira [wait here]", "[Tobin] and the others": more people who are here, and nobody else's doing.
+let private isList (isHere: string -> bool) (between: string list) =
+    match List.tryHead between, List.tryLast between with
+    | Some "and", Some last ->
+        last <> "and"
+        && between |> List.forall (fun word -> word = "and" || word = "the" || word = "others" || isHere word)
+    | _ -> false
+
 /// Do these words bid somebody to wait where the party is now? Only a plain order counts, with "here", "behind", "until" or
 /// "for us" straight after the waiting: "the weaver waits here", "Tobin, stay behind", "we leave him here". "Stay close to
 /// us", "wait there" and any no in the sentence do not. A miss leaves all as it was; a wrong yes leaves somebody behind.
-let private bids (isThem: string -> bool) (words: string list) =
+/// `isHere`: a word for somebody who is here, for "Tobin and Mira, wait here".
+let private bids (isThem: string -> bool) (isHere: string -> bool) (words: string list) =
     // "Take the weaver to Kiln and ask her to wait for us": not here.
     let hasGone = lazy (words |> List.takeWhile (waits.Contains >> not) |> List.exists goes.Contains)
 
     let isOrder rest =
         match rest with
-        | "behind" :: next :: _ when us.Contains next -> false
+        | "behind" :: "with" :: next :: _ when us.Contains next -> false
+        // "Tobin stays behind Mira as we go": he goes too.
+        | "behind" :: next :: _ -> behindAlone.Contains next
         | "here" :: "with" :: next :: _ when us.Contains next -> false
         | ("here" | "behind") :: _ -> true
-        | "until" :: _ -> not hasGone.Value
+        // "He waits until the guard has passed, then we slip in": all of them do.
+        | "until" :: ("we" | "they" | "i") :: _
+        | "until" :: "the" :: "party" :: _ -> not hasGone.Value
         | "for" :: next :: _ -> us.Contains next && not hasGone.Value
         | _ -> false
 
     let waitsNext (next: string list) =
         match next |> List.tryFindIndex waits.Contains with
-        | Some found when found < 3 ->
-            isOrder (List.skip (found + 1) next) && not (List.take found next |> List.exists others.Contains)
-        | _ -> false
+        | Some found ->
+            let between = List.take found next
+
+            isOrder (List.skip (found + 1) next)
+            && ((found < 3 && not (between |> List.exists others.Contains)) || isList isHere between)
+        | None -> false
 
     let isLeft (next: string list) =
         match next with
@@ -201,8 +259,45 @@ let private bids (isThem: string -> bool) (words: string list) =
 
     not (words |> List.exists denials.Contains)
     && (isCalled
-        || words |> after 6 isThem |> List.exists waitsNext
+        || words |> after 9 isThem |> List.exists waitsNext
         || words |> after 7 leaves.Contains |> List.exists isLeft)
+
+/// They are the one who comes: "we ask Tobin to come", "come with us, Tobin". Not "we nod to Tobin and follow the tracks".
+let private isComing (isThem: string -> bool) (words: string list) =
+    words
+    |> after 4 isThem
+    |> List.exists (fun next ->
+        match next |> List.tryFindIndex comes.Contains with
+        | Some found -> not (List.take found next |> List.exists others.Contains)
+        | None -> false)
+    || (words |> List.tryHead |> Option.exists comes.Contains
+        && words |> List.truncate 5 |> List.exists isThem)
+
+let private moving =
+    Set.union
+        setsOut
+        (set [ "walk"; "walks"; "climb"; "climbs"; "creep"; "creeps"; "enter"; "enters"; "join"; "joins" ])
+
+/// Do these words have a companion who was told to wait go along after all: "Tobin goes down with us", "Mira and Tobin go
+/// down", "everyone, let's go"? Not "we nod to Tobin and go down".
+let private goesAlong (isThem: string -> bool) (isHere: string -> bool) (words: string list) =
+    let isGoing next =
+        match next |> List.tryFindIndex moving.Contains with
+        | Some 0 -> true
+        | Some found -> isList isHere (List.take found next)
+        | None -> false
+
+    let isEverybody =
+        List.contains "everyone" words
+        || List.contains "everybody" words
+        || words |> List.windowed 3 |> List.contains [ "all"; "of"; "us" ]
+
+    not (
+        words
+        |> List.exists (fun word -> denials.Contains word || waits.Contains word || leaves.Contains word)
+    )
+    && (words |> after 6 isThem |> List.exists isGoing
+        || (isEverybody && words |> List.exists moving.Contains))
 
 /// Do these words take somebody along, from where they were to wait: "Tobin, come along", "we escort Tobin to Kiln", "we set
 /// out with Tobin"? Not "Mira talks with Tobin".
@@ -218,17 +313,6 @@ let private fetches (isThem: string -> bool) (words: string list) =
     let isCalled =
         words |> List.windowed 3 |> List.contains [ "let"; "s"; "go" ]
         && (isThem (List.head words) || isThem (List.last words))
-
-    // He is the one who comes: "we ask Tobin to come", "come with us, Tobin". Not "we nod to Tobin and follow the tracks".
-    let isComing =
-        words
-        |> after 4 isThem
-        |> List.exists (fun next ->
-            match next |> List.tryFindIndex comes.Contains with
-            | Some found -> not (List.take found next |> List.exists others.Contains)
-            | None -> false)
-        || (words |> List.tryHead |> Option.exists comes.Contains
-            && words |> List.truncate 5 |> List.exists isThem)
 
     /// "We leave Tobin and follow the path", "Tobin waits while we follow it".
     let stays =
@@ -247,15 +331,25 @@ let private fetches (isThem: string -> bool) (words: string list) =
 
     List.exists isThem words
     && not (words |> List.exists denials.Contains)
-    && ((not stays && (isCalled || isComing || leavesWith))
+    && ((not stays && (isCalled || isComing isThem words || leavesWith))
         || words |> after 3 escorts.Contains |> List.exists (List.exists isThem)
         || words |> after 4 takes.Contains |> List.exists isTaken
         || words |> after 12 setsOut.Contains |> List.exists isWith)
 
-/// The words that name somebody: their own names, and the last word ("weaver" for the Cheerful Weaver).
+/// The words that name somebody: their own names, and the last word ("weaver" for the Cheerful Weaver); an animal's kind.
 let private namesOf (person: Character) =
     let last = person.Name.ToLowerInvariant().Split ' ' |> Array.last
-    PlayersView.ownNames person.Name |> Set.map _.ToLowerInvariant() |> Set.add last
+
+    let kind =
+        match person.StatBlock with
+        | Some "mastiff" -> [ "dog" ]
+        | Some key when World.isAnimal person -> [ key.Split '-' |> Array.last ]
+        | _ -> []
+
+    PlayersView.ownNames person.Name
+    |> Set.map _.ToLowerInvariant()
+    |> Set.add last
+    |> Set.union (Set.ofList kind)
 
 /// Do the words take somebody along to where they part: "we walk Hilde home and say goodbye there"?
 let partsThere (person: Character) (input: string) =
@@ -290,14 +384,20 @@ let toldToWait (world: World) (input: string) : Event list =
         []
     else
         let told = sentences input
+        let here = besideParty world |> List.map namesOf |> Set.unionMany
 
         [ for person in besideParty world do
               if person.Kind = NonPlayer || person.Joined.IsSome then
                   let isThem = isWordFor world person
 
-                  if told |> List.exists (bids isThem) then
+                  if told |> List.exists (bids isThem here.Contains) then
                       WaitSet(person.Id, Some person.Location)
-                  elif isWaiting world person && told |> List.exists (fetches isThem) then
+                  elif
+                      isWaiting world person
+                      && told
+                         |> List.exists (fun words ->
+                             fetches isThem words || (person.Joined.IsSome && goesAlong isThem here.Contains words))
+                  then
                       WaitSet(person.Id, None) ]
 
 let private firstSentence = Regex @"^[^.!;?]*[.!;]\s*"
@@ -306,18 +406,63 @@ let private firstSentence = Regex @"^[^.!;?]*[.!;]\s*"
 /// barn" goes into the barn. "While we search" tells of an act too, so it stays.
 let rec afterOrders (world: World) (input: string) : string =
     let first = firstSentence.Match input
+    let here = besideParty world |> List.map namesOf |> Set.unionMany
 
     let isOrder (words: string list) =
         not (List.contains "while" words)
         && besideParty world
            |> List.exists (fun person ->
-               (person.Kind = NonPlayer || person.Joined.IsSome) && bids (isWordFor world person) words)
+               (person.Kind = NonPlayer || person.Joined.IsSome)
+               && bids (isWordFor world person) here.Contains words)
 
     match sentences first.Value |> List.filter (List.isEmpty >> not) with
     | [ words ] when first.Success && isOrder words -> afterOrders world (input.Substring first.Length)
     | _ -> input
 
-/// Whose waiting is over because the party never left them (#604). It holds for the line after the one that told them, for
+/// Do the words call them over: "Magnus, come up to us!", "come here, Magnus", "we call to Magnus to come"? Not "come on, Magnus
+/// needs us", where the party goes to him.
+let private callsOver (isThem: string -> bool) (words: string list) =
+    let between = set [ "to"; "please"; "now"; "and"; "you"; "can"; "over"; "back"; "up"; "down"; "here" ]
+    let beforeName = between + set [ "along"; "us"; "with" ]
+    let afterName = between + set [ "we"; "quick"; "quickly" ]
+
+    let isBidden (next: string list) =
+        match next |> List.tryFindIndex (fun word -> word = "come" || word = "comes") with
+        | Some found -> List.take found next |> List.forall between.Contains
+        | None -> false
+
+    let isCalled =
+        match words with
+        | "come" :: rest ->
+            match rest |> List.skipWhile beforeName.Contains with
+            | name :: next when isThem name ->
+                next |> List.tryHead |> Option.forall (fun word -> isThem word || afterName.Contains word)
+            | _ -> false
+        | _ -> false
+
+    not (
+        words
+        |> List.exists (fun word ->
+            denials.Contains word || waits.Contains word || beside.Contains word && word <> "with")
+    )
+    && (isCalled || words |> after 5 isThem |> List.exists isBidden)
+
+/// The companions waiting elsewhere whom the words call to the party (#582).
+let called (world: World) (input: string) : Character list =
+    if world.Combat.IsSome then
+        []
+    else
+        let told = sentences input
+
+        world.Characters.Values
+        |> Seq.filter (fun person ->
+            World.isAway world person
+            && Sheet.canAct person
+            && told |> List.exists (callsOver (namesOf person).Contains))
+        |> Seq.toList
+
+/// Whose waiting is over because the party never left them (#604). A companion's is not: they wait until a word fetches them
+/// (#582). It holds for the line after the one that told them, for
 /// that line may be the walk itself: "Weaver, wait here", then "we go into the barn". What lasts only "while Mira looks
 /// into the barn" is over with its page. Who waits elsewhere waits until the party is back (`Evolve`).
 let waitsOver (pages: Page list) (world: World) : Event list =
@@ -325,7 +470,7 @@ let waitsOver (pages: Page list) (world: World) : Event list =
 
     /// "While we look": the party has not gone yet.
     let isWhile isThem (words: string list) =
-        bids isThem words
+        bids isThem (fun _ -> false) words
         && match words |> List.skipWhile ((<>) "while") with
            | _ :: ("we" | "they") :: _
            | _ :: "the" :: "party" :: _
@@ -334,12 +479,17 @@ let waitsOver (pages: Page list) (world: World) : Event list =
 
     let isJustTold (person: Character) =
         last
-        |> Option.exists (fun page ->
-            List.contains (WaitSet(person.Id, Some person.Location)) page.Events
-            && not (sentences page.Input |> List.exists (isWhile (isWordFor world person))))
+        |> Option.exists (fun page -> List.contains (WaitSet(person.Id, Some person.Location)) page.Events)
+
+    let isForThatPage (person: Character) =
+        isJustTold person
+        && last
+           |> Option.exists (fun page -> sentences page.Input |> List.exists (isWhile (isWordFor world person)))
 
     besideParty world
-    |> List.filter (fun person -> isWaiting world person && not (isJustTold person))
+    |> List.filter (fun person ->
+        isWaiting world person
+        && (isForThatPage person || (person.Joined.IsNone && not (isJustTold person))))
     |> List.map (fun person -> WaitSet(person.Id, None))
 
 /// Who waits from this line on, and who no longer: every page begins with these.

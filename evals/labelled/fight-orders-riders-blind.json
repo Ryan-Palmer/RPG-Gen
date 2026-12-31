@@ -1,0 +1,125 @@
+{
+  "about": "Blind set, run once: typed fight lines that do or do not use Stunning Strike, Reckless Attack or Steady Aim, written from a brief alone by a writer who saw no prompt, code or other set.",
+  "items": [
+    {
+      "fixture": "crypt-fight",
+      "input": "Shen uses Stunning Strike on the grave robber",
+      "labels": ["feature:shen:stunning-strike", "kind:shen:attack", "target:shen:grave-robber"]
+    },
+    {
+      "fixture": "crypt-fight",
+      "input": "I'm playing Shen. I duck under the zombie's arms and drive two knuckles into the base of its skull, trying to stun it.",
+      "labels": ["feature:shen:stunning-strike", "kind:shen:attack", "target:shen:shambling-zombie"]
+    },
+    {
+      "fixture": "crypt-fight",
+      "input": "shen runs up to the archer, whacks it with his staff, stuning strike if it lands",
+      "labels": ["feature:shen:stunning-strike", "kind:shen:attack", "target:shen:bone-archer"]
+    },
+    {
+      "fixture": "crypt-fight",
+      "input": "Odo brings his mace down on the zombie while Shen cracks the robber across the temple with the quarterstaff and stuns him.",
+      "labels": ["feature:shen:stunning-strike", "kind:shen:attack", "target:shen:grave-robber", "kind:odo:attack", "target:odo:shambling-zombie"]
+    },
+    {
+      "fixture": "crypt-fight",
+      "input": "Breath in, breath out. Shen lets his ki gather in one open palm and lays it hard against the robber's breastbone, a blow meant to leave the man stunned where he stands.",
+      "labels": ["feature:shen:stunning-strike", "kind:shen:attack", "target:shen:grave-robber"]
+    },
+    {
+      "fixture": "crypt-fight",
+      "input": "Korga: reckless attack, greataxe, zombie.",
+      "labels": ["feature:korga:reckless-attack", "kind:korga:attack", "target:korga:shambling-zombie"]
+    },
+    {
+      "fixture": "crypt-fight",
+      "input": "With a howl that shakes dust from the old stones, Korga throws all caution off the bridge and swings recklessly at the grave robber, not caring what hits her back",
+      "labels": ["feature:korga:reckless-attack", "kind:korga:attack", "target:korga:grave-robber"]
+    },
+    {
+      "fixture": "crypt-fight",
+      "input": "I charge the skeleton archer as Korga and attack it recklesly with my axe!!",
+      "labels": ["feature:korga:reckless-attack", "kind:korga:attack", "target:korga:bone-archer"]
+    },
+    {
+      "fixture": "crypt-fight",
+      "input": "Sorrel puts an arrow in the Bone Archer. Korga goes reckless on the zombie and tries to take its head off.",
+      "labels": ["feature:korga:reckless-attack", "kind:korga:attack", "target:korga:shambling-zombie", "kind:sorrel:attack", "target:sorrel:bone-archer"]
+    },
+    {
+      "fixture": "crypt-fight",
+      "input": "Can Korga use Reckless Attack this turn? If so she does, and hacks at the robber with the greataxe",
+      "labels": ["feature:korga:reckless-attack", "kind:korga:attack", "target:korga:grave-robber"]
+    },
+    {
+      "fixture": "crypt-fight",
+      "input": "Wick takes Steady Aim and shoots the bone archer",
+      "labels": ["feature:wick:steady-aim", "kind:wick:attack", "target:wick:bone-archer"]
+    },
+    {
+      "fixture": "crypt-fight",
+      "input": "As Wick I stay put, rest my elbow on the parapet, steady my aim and loose an arrow at the robber's throat.",
+      "labels": ["feature:wick:steady-aim", "kind:wick:attack", "target:wick:grave-robber"]
+    },
+    {
+      "fixture": "crypt-fight",
+      "input": "wick doesnt move, steadys their aim, then fires at the zombies head",
+      "labels": ["feature:wick:steady-aim", "kind:wick:attack", "target:wick:shambling-zombie"]
+    },
+    {
+      "fixture": "crypt-fight",
+      "input": "Vane stabs at the grave robber with his dagger to keep him busy. Behind him Wick plants both feet, waits until the bow stops trembling and the aim is steady, and only then lets fly at the skeleton.",
+      "labels": ["feature:wick:steady-aim", "kind:wick:attack", "target:wick:bone-archer", "kind:vane:attack", "target:vane:grave-robber"]
+    },
+    {
+      "fixture": "crypt-fight",
+      "input": "The robber still looks stunned from that last knock, so Shen sweeps the staff at his knees.",
+      "labels": ["no-feature:shen", "kind:shen:attack", "target:shen:grave-robber"]
+    },
+    {
+      "fixture": "crypt-fight",
+      "input": "Shen punches the zombie. No Stunning Strike, I'm saving my ki for later",
+      "labels": ["no-feature:shen", "kind:shen:attack", "target:shen:shambling-zombie"]
+    },
+    {
+      "fixture": "crypt-fight",
+      "input": "Does stunning strike even work on a skeleton? Never mind, Shen just hits the archer with his quarterstaff, a plain hit.",
+      "labels": ["no-feature:shen", "kind:shen:attack", "target:shen:bone-archer"]
+    },
+    {
+      "fixture": "crypt-fight",
+      "input": "Korga sees how reckless the grave robber is getting, leaving his whole left side open, and she buries the greataxe in it",
+      "labels": ["no-feature:korga", "kind:korga:attack", "target:korga:grave-robber"]
+    },
+    {
+      "fixture": "crypt-fight",
+      "input": "I'm Korga and I'm hurt, so nothing reckless this time. Careful swing at the zombie, guard up.",
+      "labels": ["no-feature:korga", "kind:korga:attack", "target:korga:shambling-zombie"]
+    },
+    {
+      "fixture": "crypt-fight",
+      "input": "\"Reckless, they call me! Reckless Korga!\" she laughs, and chops at the robber, keeping the axe haft close to cover herself.",
+      "labels": ["no-feature:korga", "kind:korga:attack", "target:korga:grave-robber"]
+    },
+    {
+      "fixture": "crypt-fight",
+      "input": "Korga yells to Shen that he ought to stun the robber next round, then she slams her greataxe into the zombie",
+      "labels": ["no-feature:korga", "kind:korga:attack", "target:korga:shambling-zombie"]
+    },
+    {
+      "fixture": "crypt-fight",
+      "input": "No time for Steady Aim, Wick shoots at the archer on the run",
+      "labels": ["no-feature:wick", "kind:wick:attack", "target:wick:bone-archer"]
+    },
+    {
+      "fixture": "crypt-fight",
+      "input": "Wick mutters \"steady your aim, Sorrel, there's no hurry\" and snaps off a quick arrow at the zombie.",
+      "labels": ["no-feature:wick", "kind:wick:attack", "target:wick:shambling-zombie"]
+    },
+    {
+      "fixture": "crypt-fight",
+      "input": "wick drops the idea of aiming, pulls the dagger and sticks it in the careless robbers ribs. steady aim can wait til next turn",
+      "labels": ["no-feature:wick", "kind:wick:attack", "target:wick:grave-robber"]
+    }
+  ]
+}

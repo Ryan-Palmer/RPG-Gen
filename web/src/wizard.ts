@@ -13,7 +13,7 @@ export interface WizardActions extends Omit<TalkActions, "rollFrom"> {
   /** Check the world without beginning it: every reason it would be refused. */
   check: (written: Written) => Promise<string[]>;
   /** A whole world and party from one line (#42); throws with the reason when none came. */
-  roll: (line: string) => Promise<RolledWorld>;
+  roll: (line: string, taken: string[]) => Promise<RolledWorld>;
   back: () => void;
   /** Everyone in the character library (#330), read each time it is asked for. */
   library: () => Promise<LibraryCharacter[]>;
@@ -56,7 +56,7 @@ export function reasonsBox(heading: string) {
   return { root, show };
 }
 
-/** Input types Enter moves through (#153): the typed fields, not checkboxes or buttons. */
+/** Input types Enter moves through (#153): the typed fields. On a box or a choice it does nothing. */
 const textTypes = new Set(["text", "search", "number", "email", "url", "tel"]);
 
 const bonus = (score: number) => {
@@ -77,9 +77,9 @@ export function enterMovesOn(form: HTMLFormElement, apart?: HTMLInputElement): v
       (field) => !field.disabled && field !== apart && (field instanceof HTMLTextAreaElement || textTypes.has(field.type)),
     );
     const index = texts.indexOf(target);
-    if (index < 0 || index === texts.length - 1) return;
+    if (index >= 0 && index === texts.length - 1) return;
     event.preventDefault();
-    texts[index + 1].focus();
+    if (index >= 0) texts[index + 1].focus();
   });
 }
 
@@ -410,11 +410,14 @@ export function createParty(offer: CreationView, library: Library, showReasons: 
   };
 }
 
+/** What is kept of the form over a reload: the world on it, and those that a roll wrote over. */
+export type KeptWorld = Written & { Aside?: WorldChoice[] };
+
 /** The wizard's form. Built once and kept by the caller, so what is typed survives the panel's re-renders. */
 export interface Wizard {
   root: HTMLElement;
   /** What the reader has written, to keep over a reload; none while the form is as it was made. */
-  written: () => Written | undefined;
+  written: () => KeptWorld | undefined;
 }
 
 /** The difficulty (#154): it picks the encounter budget. Normal to begin with; `kept`: the one chosen before. */
@@ -425,7 +428,7 @@ export function createDifficulty(offer: CreationView, kept?: Difficulty) {
 }
 
 /** `kept`: a world written before a reload, put back in the form. */
-export function createWizard(offer: CreationView, actions: WizardActions, kept?: Written): Wizard {
+export function createWizard(offer: CreationView, actions: WizardActions, kept?: KeptWorld): Wizard {
   const world = {
     Title: line("title", offer.MaxTitle, "The Lantern Road"),
     Genre: lines("genre", offer.MaxLine, "low fantasy on a cold, foggy coast"),
@@ -444,9 +447,10 @@ export function createWizard(offer: CreationView, actions: WizardActions, kept?:
   hour.value = "9";
 
   // Who is ticked is read from the list itself; the server says who cannot come, and why.
-  const ticked = (): string[] => [...meet.picks.querySelectorAll<HTMLInputElement>("input:checked")].map((box) => box.value);
+  const boxes = () => [...meet.picks.querySelectorAll<HTMLInputElement>("input:checked")];
+  const ticked = (): string[] => boxes().map((box) => box.value);
   const meet = fromLibrary(actions.library, "Choose from the library", (one) => {
-    const box = el("input", { type: "checkbox", name: "may-turn-up", value: one.Id });
+    const box = el("input", { type: "checkbox", name: "may-turn-up", value: one.Id, "data-name": one.Hero.Name });
     box.checked = ticked().includes(one.Id);
     return el("li", {}, el("label", { class: "choice" }, box, `${one.Hero.Name}, ${one.ClassName}`));
   });
@@ -472,6 +476,7 @@ export function createWizard(offer: CreationView, actions: WizardActions, kept?:
     Style: style.value,
     Difficulty: difficulty.value as Difficulty,
     Brief: talk.brief(), // no talk: left out of the request
+    Said: talk.said(),
     People: ticked(),
   });
 
@@ -484,15 +489,36 @@ export function createWizard(offer: CreationView, actions: WizardActions, kept?:
     if (Number.isInteger(rolled.StartHour) && rolled.StartHour >= 0 && rolled.StartHour <= 23) hour.value = String(rolled.StartHour);
     party.fill(rolled.Party);
   };
+  // What the player wrote and a roll wrote over is put aside, and one press brings it back. The world that stood there
+  // then waits its turn behind the others, so nothing is lost by a press either.
+  const aside: WorldChoice[] = [...(kept?.Aside ?? [])];
+  const asMade = JSON.stringify(currentWorld());
+  let asRolled = "";
+  const bringBack = button({ class: "talk-choice", hidden: aside.length === 0, text: "Bring back what was here before" }, () => {
+    const earlier = aside.pop();
+    if (!earlier) return;
+    aside.unshift(currentWorld());
+    fill(earlier);
+    showReasons([]); // they were about the other world
+    surpriseStatus.textContent = "It is as it was before. Press again for the other.";
+  });
   const roll = async (from: string) => {
     if (surpriseButton.disabled) return void (surpriseStatus.textContent = "Still rolling the last world: ask again when it is here.");
-    surpriseButton.disabled = true;
+    const pressed = document.activeElement === surpriseButton;
+    surpriseButton.disabled = bringBack.disabled = true;
     surpriseStatus.textContent = "Rolling a world…";
     surpriseStatus.scrollIntoView({ block: "center" }); // the news of it, and the title it fills, are in view
     try {
-      const rolled = await actions.roll(from);
+      const before = talk.brief();
+      // The names that no rolled hero may have.
+      const taken = [...(before ? [...before.People, ...before.Places] : []).map((one) => one.Name), ...boxes().map((box) => box.dataset.name ?? "")];
+      const rolled = await actions.roll(from, taken);
+      const there = currentWorld();
+      if (![asMade, asRolled].includes(JSON.stringify(there))) aside.push(there);
       fill(rolled.World);
-      const asked = talk.brief();
+      asRolled = JSON.stringify(currentWorld());
+      bringBack.hidden = aside.length === 0;
+      const asked = talk.brief(); // it may have come while the world was rolled
       surpriseStatus.textContent =
         asked && asked.Premise !== from
           ? "Here is a world. The tale you asked for above still goes with it: leave it out if it no longer fits."
@@ -502,7 +528,8 @@ export function createWizard(offer: CreationView, actions: WizardActions, kept?:
     } catch (error) {
       surpriseStatus.textContent = `No world came: ${(error as Error).message}`;
     } finally {
-      surpriseButton.disabled = false;
+      surpriseButton.disabled = bringBack.disabled = false;
+      if (pressed) focusUnlessMoved(surpriseButton); // which lost the focus as it was greyed out
     }
   };
   // The quest builder (#222): its brief's premise is the line a world is rolled from, when the reader asks for one.
@@ -530,6 +557,7 @@ export function createWizard(offer: CreationView, actions: WizardActions, kept?:
       field("One line", surpriseLine, "A world and party from a line; leave it empty for anything. You can change it all after."),
       surpriseButton,
       surpriseStatus,
+      bringBack,
     ),
     el(
       "fieldset",
@@ -594,7 +622,7 @@ export function createWizard(offer: CreationView, actions: WizardActions, kept?:
     root: form,
     written: () => {
       const written = current();
-      return JSON.stringify(written) === untouched ? undefined : written;
+      return JSON.stringify(written) === untouched && !aside.length ? undefined : { ...written, Aside: aside };
     },
   };
 }

@@ -9,6 +9,7 @@ import { fileURLToPath } from "node:url";
 
 const seconds = {
   "book.spec.ts": 91,
+  "form-read.spec.ts": 25,
   "companion.spec.ts": 78,
   "music.spec.ts": 76,
   "trade.spec.ts": 66,
@@ -33,7 +34,7 @@ const seconds = {
   "characters.spec.ts": 10,
   "covers.spec.ts": 9,
   "chronicle.spec.ts": 8,
-  "page-read.spec.ts": 88,
+  "page-read.spec.ts": 140,
   "walk.spec.ts": 20,
   "ready.spec.ts": 4,
   "surprise.spec.ts": 4,

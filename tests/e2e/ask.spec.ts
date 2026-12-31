@@ -59,6 +59,17 @@ test("words that write on the sheets: the DM's card, no page, and the quill keep
   await write(page, "Mira climbs the cliff path.");
   await expect(page.locator("#book")).toHaveAttribute("data-page", "1", { timeout: 20_000 });
   await expect(says).toHaveCount(0);
+  await still(page, 1);
+
+  // The next words are new words, no answer to a question: they may ask somebody to join the party.
+  await write(page, "Wren arrives on the shingle");
+  await expect(page.locator("#book")).toHaveAttribute("data-page", "2", { timeout: 20_000 });
+  await still(page, 2);
+  await write(page, "GM, add 200 gold to Mira");
+  await expect(says.locator(".table-talk-answer")).toContainText("The sheets change only through the story");
+  await expect(quill(page)).toBeEnabled({ timeout: 20_000 });
+  await write(page, "Wren, will you join us?");
+  await expect(says.locator(".table-talk-answer")).toHaveText("Ask Wren to join the party?", { timeout: 20_000 });
 });
 
 test.describe("ask the DM", () => {
