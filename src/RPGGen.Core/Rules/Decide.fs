@@ -375,9 +375,7 @@ let castNamesake (world: World) (spec: NewCharacter) : Character option =
         bound @ ofJobs
         |> List.choose world.Characters.TryFind
         |> List.tryFind (fun person ->
-            person.Kind = NonPlayer
-            && person.Life <> Dead
-            && Names.nameKey person.Name = Names.nameKey spec.Name)
+            person.Kind = NonPlayer && person.Life <> Dead && Names.answersTo world person spec.Name)
     else
         None
 
@@ -488,13 +486,28 @@ let private decideCreateCharacter (ctx: Context) (world: World) (spec: NewCharac
             world.Characters.Values
             |> Seq.tryFind (fun earlier ->
                 Names.isNamedPerson spec.Name
-                && Names.nameKey earlier.Name = Names.nameKey spec.Name
+                && Names.answersTo world earlier spec.Name
                 && earlier.Life <> Dead
                 && (earlier.Location = world.PartyLocation || earlier.Location = locationId))
             |> function
                 | Some existing ->
                     Error
                         [ $"{existing.Name} is already here, with the id '{Id.character existing.Id}': refer to that id, do not create them again" ]
+                | None -> Ok()
+
+        // Nor is a band that the story has met and beaten (docs/design/gangs.md): else a new gang would come each time.
+        do!
+            world.Bands
+            |> List.tryFind (fun band ->
+                Names.isNamedPerson band.Called
+                && Names.nameKey band.Called = Names.nameKey spec.Name
+                && World.bandMembers band
+                   |> List.choose world.Characters.TryFind
+                   |> List.forall (fun one -> one.Life = Dead))
+            |> function
+                | Some band ->
+                    Error
+                        [ $"{band.Called} are dead, all of them, and {band.LeaderCalled} ('{Id.character band.Leader}') led them: do not create them again; others need another name" ]
                 | None -> Ok()
 
         // Nor is the body of a named person who is here alive (#588): "Dead Cob", after a page that told a death the rules
@@ -830,7 +843,17 @@ let private decideMoveCharacter (ctx: Context) (world: World) (who, toward) : Ch
                 Ok()
 
         // Somebody who is already there goes nowhere: told as news, they arrive a second time (#492).
-        return if character.Location = destination then [] else [ CharacterMoved(character.Id, destination) ]
+        // A band's leader does not go without the band.
+        let mates =
+            match World.bandOf world character.Id with
+            | Some band when band.Leader = character.Id -> World.bandMates world character |> List.filter Sheet.canAct
+            | _ -> []
+
+        return
+            if character.Location = destination then
+                []
+            else
+                character :: mates |> List.map (fun one -> CharacterMoved(one.Id, destination))
     }
 
 let private decideMoveParty (ctx: Context) (world: World) toward : Checked<Event list> =
@@ -1147,7 +1170,10 @@ let private decideSetAttitude (ctx: Context) (world: World) (who, attitude) : Ch
             else
                 Ok()
 
-        return [ AttitudeChanged(character.Id, attitude) ]
+        // A band turns, gives way or is won over as one.
+        return
+            character :: World.bandMates world character
+            |> List.map (fun one -> AttitudeChanged(one.Id, attitude))
     }
 
 // Tags and fact keys are normalised to slugs ("climb_path" -> "climb-path") rather than rejected.

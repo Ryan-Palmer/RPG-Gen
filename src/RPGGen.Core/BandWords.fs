@@ -105,6 +105,25 @@ let isName (name: string) =
     isMatch $"^(?:{together})$" head
     || ((one head).IsSome && (name.StartsWith "The " || not (Names.isNamedPerson name) || isKind head))
 
+/// Words for people that say nothing of what they are.
+let private anybody = set [ "man"; "woman"; "person" ]
+
+/// The word for one of them, by the name: "Toll-Taker" of The Toll-Takers, "Smuggler" of a Hooded Smuggler. None when the name
+/// has none ("The Black Tide", "Vane's Men").
+let noun (name: string) : string option =
+    let head = head name
+    let single = one head |> Option.defaultValue head
+    let last = single.ToLowerInvariant().Split '-' |> Array.last
+
+    if
+        single <> ""
+        && not (anybody.Contains last || isMatch $"^(?:{together}|figure|stranger|leader)$" last)
+        && (isKind head || Names.isGeneric last || trades.Contains last)
+    then
+        Some(string (Char.ToUpperInvariant single[0]) + single[1..])
+    else
+        None
+
 let private startsTogether =
     $@"^\W*(?:an? |the )?(?:(?!(?:of|with|in|from|for|by|to|at|on|who|that)\b)[\w-]+,? ){{0,4}}(?:{together}) (?:of|that|who|which|working|operating|living)\b"
 
@@ -168,7 +187,12 @@ let private countIn (text: string) =
 /// Is this creature told as several: by its name, by its look or part, or by the page's own words about its kind?
 let told (name: string) (looks: string list) (statBlock: string option) (page: string) : Told =
     let kind = (defaultArg statBlock "").Split('-') |> Array.head
-    let onPage = counted [ head name; kind ] page
+
+    let onPage =
+        counted [ head name; kind ] page
+        // The Toll-Takers of a page are often "five men".
+        |> Option.orElseWith (fun () -> if isName name then counted [ "man"; "figure" ] page else None)
+
     let look = looks |> List.tryFind isLook
 
     { IsMany = isName name || look.IsSome || onPage.IsSome
@@ -185,6 +209,9 @@ let private harmless =
 
 /// Nor do these, though they steal.
 let private children = @"\b(?:urchins?|child(?:ren)?|orphans?|boys|girls|kids)\b"
+
+/// Do these words tell of children? They are never a gang.
+let areChildren (words: string list) = words |> List.exists (isMatch children)
 
 /// Not people: a page chooses their stat block.
 let private uncanny =

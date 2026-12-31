@@ -734,7 +734,14 @@ let private closeStage
                 else
                     []
 
-            Combat.ambushWith header.Difficulty header.Seed number resolved (accepted @ struck)
+            Combat.ambushGathered
+                header.Difficulty
+                header.Seed
+                number
+                pages
+                resolution.Beat
+                resolved
+                (accepted @ struck)
 
     // Off a round page, every party member dying since the page began makes one death save (#26, #110), each
     // from its own stream; nobody else's dice move, and a page with nobody dying rolls nothing.
@@ -982,6 +989,14 @@ let private beginStage
 
         // A foe that a page made next door, and that a hero strikes at, is here (#541): from now on the page is played so.
         let drawnIn = Combat.drawnIn header.Seed number pages before struck
+        let before = Evolve.fold before drawnIn
+
+        // A band that is struck at is several (docs/design/gangs.md).
+        let gathered =
+            if fallen.IsSome then
+                []
+            else
+                Combat.gathering header.Difficulty header.Seed number pages before struck
 
         return
             { Engine = engine
@@ -990,10 +1005,10 @@ let private beginStage
               Sent = sent
               Emit = emit
               Rng = rng
-              Before = Evolve.fold before drawnIn
-              Ready = ready
-              Players = players
-              Opened = returning @ walk @ drawnIn
+              Before = Evolve.fold before gathered
+              Ready = Evolve.fold ready gathered
+              Players = Evolve.fold players gathered
+              Opened = returning @ walk @ drawnIn @ gathered
               Walked = walked
               Sought = sought
               Fallen = fallen
@@ -1005,6 +1020,7 @@ let private beginStage
                         @ heard.Extra
                         @ markers "calmedstruck" calmed.Length
                         @ markers "nextdoor" drawnIn.Length
+                        @ markers "band" (Bands.joining gathered).Length
                         @ markers "walkedfirst" (if walked.IsSome then 1 else 0) } }
     }
 
@@ -1644,7 +1660,19 @@ let private withCodeWords (turn: Turn) (diced: Diced) (resolverStep: Resolved) (
             |> withJob
             // Not in the summary: it is stale once they are taken, and the Resolver reads what a body carries.
             |> fun beat ->
-                String.concat " " (beat :: words.Bodies @ lost @ Option.toList ransomNews @ Option.toList ended.GaveWay)
+                // Who stands there (docs/design/gangs.md) comes before the blows at them, and after a page that ends in the attack.
+                let ofRound = Bands.told after turn.Opened
+
+                let atEnd = if ofRound.IsEmpty then Bands.told after ended.Events else []
+
+                String.concat
+                    " "
+                    (ofRound
+                     @ beat :: words.Bodies
+                     @ atEnd
+                     @ lost
+                     @ Option.toList ransomNews
+                     @ Option.toList ended.GaveWay)
             |> Deaths.toldAfter ended.Died
         Summary =
             String.concat

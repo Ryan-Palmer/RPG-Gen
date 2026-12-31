@@ -32,6 +32,71 @@ let private words =
       "Scavenger Leader", "The leader of a trio of scavengers.", None
       "Old Silas", "A thief who sees too much.", None ]
 
+// ---------- a band in a fight ----------
+
+let private takers = CharacterId "the-toll-takers"
+
+let private hostile name look block : Op =
+    CreateCharacter
+        { Name = name
+          Pronouns = None
+          Concept = look
+          Visual = look
+          Description = look
+          StatBlock = Some block
+          Attitude = Hostile
+          Place = Place "here"
+          Carrying = [] }
+
+/// A party of `count` heroes of this level at the fixture's beach.
+let private partyOf classKey count level =
+    let member' index =
+        { mira with
+            Name = [ "Una"; "Bram"; "Cora"; "Kell"; "Dag"; "Eda" ][index]
+            Class = classKey
+            Abilities = (Creation.suggested classKey).Value
+            Skills = []
+            Expertise = []
+            Gear = (Creation.kit classKey).Value.Gear }
+
+    let members = List.init count member'
+
+    let spec =
+        { opening with
+            Party =
+                members
+                |> List.map (fun one ->
+                    let classData = Srd.classes |> List.find (fun data -> data.Key = classKey)
+
+                    { one with
+                        Skills = classData.SkillChoices |> List.truncate classData.SkillCount
+                        Expertise = classData.SkillChoices |> List.truncate (Creation.expertiseCount classKey) }) }
+
+    let begun = Evolve.fold Evolve.empty (Expect.wantOk (Setup.opening spec) "a valid party")
+
+    World.heroes begun
+    |> List.fold (fun world one -> Evolve.fold world (Xp.gained world one (Srd.xpForLevel[level - 1] - one.Xp))) begun
+
+let private foesIn (world: World) = Encounter.foesAt world world.PartyLocation |> List.map _.Id
+
+let private gather difficulty (world: World) = Bands.gather difficulty 7UL 1 [] "" world (foesIn world)
+
+/// The world with this one foe, then as the fight with it begins.
+let private meeting difficulty party foe =
+    let met, _ = apply party [ foe ]
+    let events = gather difficulty met
+    met, events, Evolve.fold met events
+
+let private toll = hostile "The Toll-Takers" "Rough-looking men in leather aprons" "bandit"
+
+/// Four fighters against three Toll-Takers, the fight begun.
+let private fighting () =
+    let _, _, world = meeting (Some StoryDifficulty.Normal) (partyOf "fighter" 4 1) toll
+
+    Evolve.fold world (fst (Combat.ambush 7UL 1 world [ StartFight(foesIn world, false, "they come") ]))
+
+let private felled id = LifeChanged(id, Dead)
+
 [<Tests>]
 let tests =
     testList
@@ -69,4 +134,300 @@ let tests =
 
               let man = (made "Old Silas" "A thief").Characters[CharacterId "old-silas"]
               Expect.equal man.StatBlock (Some "commoner") "as before"
+          }
+
+          test "how many stand, by the heroes and the difficulty" {
+              let size classKey heroes difficulty block =
+                  let _, _, world =
+                      meeting (Some difficulty) (partyOf classKey heroes 1) (hostile "The Toll-Takers" "a gang" block)
+
+                  (foesIn world).Length
+
+              let row classKey heroes block =
+                  [ StoryDifficulty.Gentle; StoryDifficulty.Normal; StoryDifficulty.Hard ]
+                  |> List.map (fun difficulty -> size classKey heroes difficulty block)
+
+              Expect.equal (row "fighter" 2 "bandit") [ 2; 2; 2 ] "two heroes, bandits"
+              Expect.equal (row "fighter" 4 "bandit") [ 2; 3; 4 ] "four heroes, bandits"
+
+              for block in [ "guard"; "goblin-warrior"; "wolf" ] do
+                  Expect.equal (row "fighter" 2 block) [ 1; 1; 1 ] $"two heroes, {block}"
+                  Expect.equal (row "fighter" 4 block) [ 2; 2; 3 ] $"four heroes, {block}"
+
+              Expect.equal (row "wizard" 2 "bandit") [ 1; 1; 1 ] "a pair of casters"
+          }
+
+          test "never more than the heroes, the difficulty's most or a full fight, and no name twice" {
+              for heroes in 1..6 do
+                  for level in 1..5 do
+                      let party = partyOf "fighter" heroes level
+
+                      for block in Srd.offeredBlocks |> List.filter (fun block -> block.Xp > 0) do
+                          for difficulty, most in
+                              [ Some StoryDifficulty.Gentle, 2
+                                Some StoryDifficulty.Normal, 3
+                                Some StoryDifficulty.Hard, 4
+                                None, 3 ] do
+                              let what = $"{heroes} heroes of level {level}, {block.Key}, {difficulty}"
+
+                              let _, _, world = meeting difficulty party (hostile "The Toll-Takers" "a gang" block.Key)
+
+                              let foes = foesIn world
+
+                              if foes.Length > List.min [ heroes; most; 8 - heroes ] then
+                                  failtest $"{what}: {foes.Length} foes"
+
+                              let names = foes |> List.map (fun id -> Names.nameKey world.Characters[id].Name)
+
+                              if names <> List.distinct names then
+                                  failtest $"{what}: {names}"
+          }
+
+          test "the others are of the block and no more: their own names and looks, and its gear alone" {
+              let met, events, world = meeting (Some StoryDifficulty.Normal) (partyOf "fighter" 4 1) toll
+
+              let leader = world.Characters[takers]
+              let others = Bands.joining events |> List.map (fun id -> world.Characters[id])
+
+              Expect.equal leader.Name "Toll-Taker Leader" "a name of their own"
+              Expect.equal { leader with Name = "The Toll-Takers" } met.Characters[takers] "else the one who was there"
+              Expect.equal others.Length 2 "two more"
+              Expect.all others (fun one -> one.Name.EndsWith " Toll-Taker") "named as the band is"
+              Expect.equal (others |> List.map _.Visual |> List.distinct |> List.length) 2 "looks of their own"
+              Expect.all others _.Visual.Contains("leather aprons") "clothes as the band's"
+
+              let gear id = World.itemsHeldBy id world |> List.map _.Name |> List.sort
+
+              let block = (Srd.tryStatBlock "bandit").Value
+
+              for one in others do
+                  Expect.equal one.Hp.Max leader.Hp.Max "the same hit points"
+                  Expect.equal (gear one.Id).Length block.Gear.Length $"{one.Name}'s gear"
+                  Expect.equal one.Purse 0 "no coins of their own"
+
+              let said = Bands.told world events
+              Expect.equal said.Length 1 "one sentence"
+              Expect.stringStarts said.Head "Two more stand with Toll-Taker Leader: " "code's words"
+          }
+
+          test "a page that tells of more than stand says that the rest are gone" {
+              let _, events, world =
+                  meeting
+                      (Some StoryDifficulty.Gentle)
+                      (partyOf "fighter" 4 1)
+                      (hostile "Hooded Smuggler" "five men in dark cloaks" "bandit")
+
+              Expect.equal world.Characters[CharacterId "hooded-smuggler"].Name "Hooded Smuggler" "one's name is kept"
+              Expect.equal (Bands.joining events).Length 1 "one more"
+
+              Expect.stringContains
+                  (Bands.told world events |> String.concat " ")
+                  "hang back, and are soon gone"
+                  "the rest"
+          }
+
+          test "the number that the page tells is the most there are" {
+              let met, _ = apply (partyOf "fighter" 4 1) [ hostile "The Toll-Takers" "a gang" "bandit" ]
+
+              let told narration =
+                  Bands.gather (Some StoryDifficulty.Hard) 7UL 1 [] narration met [ takers ]
+                  |> Bands.joining
+                  |> List.length
+
+              Expect.equal (told "Two men step out of the rain.") 1 "two"
+              Expect.equal (told "The Toll-Takers step out of the rain.") 3 "no number"
+          }
+
+          test
+              "one foe stays one: alone, a swarm, children, hurt, a prisoner, with another of its kind, or after a fight" {
+              let party = partyOf "fighter" 4 1
+              let none (world: World) why = Expect.isEmpty (gather None world) why
+
+              let met foes = apply party foes |> fst
+              none (met [ hostile "Hooded Smuggler" "a thin man in a hood" "bandit" ]) "one man"
+              none (met [ hostile "Jon Banks" "a man with two knives" "bandit" ]) "a name that ends in s"
+              none (met [ hostile "The Rats" "a carpet of rats" "swarm-of-rats" ]) "a swarm"
+              none (met [ hostile "The Canal Rats" "a gang of street urchins" "commoner" ]) "children"
+
+              none
+                  (met
+                      [ hostile "Goblins" "small and quick" "goblin-warrior"
+                        hostile "Grash" "a goblin" "goblin-warrior" ])
+                  "the page made them one by one"
+
+              let band = met [ toll ]
+              let after events = Evolve.fold band events
+
+              none
+                  (after
+                      [ Damaged(
+                            takers,
+                            1,
+                            Slashing,
+                            "a cut",
+                            { band.Characters[takers].Hp with
+                                Current = 10 }
+                        ) ])
+                  "hurt"
+
+              none (after [ TagSet(EntityRef.Character takers, "captive") ]) "a prisoner"
+
+              let fought: Page =
+                  { ArcTests.blank with
+                      Number = 1
+                      Events = fst (Combat.ambush 7UL 1 band [ StartFight([ takers ], false, "") ]) }
+
+              Expect.isEmpty (Bands.gather None 7UL 2 [ fought ] "" band [ takers ]) "they have fought as one"
+              none (Evolve.fold band fought.Events) "in the middle of such a fight, from an older story"
+          }
+
+          test "what the leader is brought to, all are; and the leader takes them along" {
+              let _, _, world = meeting (Some StoryDifficulty.Normal) (partyOf "fighter" 4 1) toll
+
+              let won, _ = apply world [ SetAttitude(takers, Friendly) ]
+              Expect.isEmpty (foesIn won) "none of them is an enemy"
+
+              let cave: Op =
+                  CreateLocation
+                      { Name = "Ledge Cave"
+                        Description = "a dry cave"
+                        Visual = "dark cave mouth"
+                        ConnectTo = Some(Place "here")
+                        WayThere = "up"
+                        WayBack = "down"
+                        PartyEntersNow = false }
+
+              let gone, _ = apply won [ cave; MoveCharacter(takers, Place "ledge-cave") ]
+              let band = gone.Bands.Head
+
+              Expect.all
+                  (World.bandMembers band)
+                  (fun id -> gone.Characters[id].Location = LocationId "ledge-cave")
+                  "all of them go"
+          }
+
+          test "when the leader falls one of them saves for all, and they go the same way" {
+              let before = fighting ()
+              let after = Evolve.fold before [ felled takers ]
+              let others = before.Bands.Head.Others
+
+              let morale roll = FoeAi.moraleWith None (fun _ -> Rng.fixedRolls [ roll ]) [] before after
+
+              let saves, broke = morale 1
+              Expect.equal saves.Length 1 "one save"
+              let now = Evolve.fold after broke
+
+              Expect.all
+                  others
+                  (fun id -> now.Characters[id].Attitude <> Hostile || now.Characters[id].Location <> now.PartyLocation)
+                  "none of them fights on"
+
+              Expect.isEmpty (snd (morale 20)) "a passed save holds them all"
+              Expect.equal (Combat.ending now now.Combat.Value).IsSome true "the fight is over"
+          }
+
+          test "a scratch on one of them breaks nobody; half of them down does" {
+              let before = fighting ()
+              let one, other = before.Bands.Head.Others.Head, before.Bands.Head.Others[1]
+              let hp = before.Characters[one].Hp
+
+              let morale world = FoeAi.moraleWith None (fun _ -> Rng.fixedRolls [ 1 ]) [] before world |> fst
+
+              Expect.isEmpty
+                  (morale (Evolve.fold before [ Damaged(one, 9, Slashing, "a cut", { hp with Current = 2 }) ]))
+                  "one is badly hurt"
+
+              Expect.isEmpty (morale (Evolve.fold before [ felled one ])) "one of three is down"
+              Expect.equal (morale (Evolve.fold before [ felled one; felled other ])).Length 1 "two of three"
+          }
+
+          test "a demand to give up is met or refused by all" {
+              let fight = fighting ()
+              let one, other = fight.Bands.Head.Others.Head, fight.Bands.Head.Others[1]
+              let before = Evolve.fold fight [ felled one ]
+              let hp = before.Characters[other].Hp
+              let hurt = Evolve.fold before [ Damaged(other, 9, Slashing, "a cut", { hp with Current = 2 }) ]
+
+              let held roll = FoeAi.moraleWith None (fun _ -> Rng.fixedRolls [ roll ]) [ other ] before hurt |> snd
+
+              let steeled =
+                  held 20
+                  |> List.choose (function
+                      | EdgeWon edge when edge.Kind = EdgeKind.Steeled -> Some edge.On
+                      | _ -> None)
+
+              Expect.equal (List.sort steeled) (List.sort [ takers; other ]) "both hold"
+              let now = Evolve.fold hurt (held 1)
+              Expect.isEmpty (foesIn now) "both give up or go"
+          }
+
+          test "a demand for gold is one, and the leader makes it" {
+              let world = fighting ()
+
+              let _, way =
+                  apply
+                      { world with Combat = None }
+                      [ CreateLocation
+                            { Name = "Ledge Cave"
+                              Description = "a dry cave"
+                              Visual = "dark cave mouth"
+                              ConnectTo = Some(Place "here")
+                              WayThere = "up"
+                              WayBack = "down"
+                              PartyEntersNow = false } ]
+
+              let robbing =
+                  Evolve.fold
+                      (Evolve.fold world way)
+                      [ yield! World.bandMembers world.Bands.Head |> List.map (fun id -> FoeAimed(id, FoeAim.Rob))
+                        GoldChanged(world.Party.Head, 100) ]
+
+              match Ransom.asked robbing with
+              | [ RansomAsked(by, _) ] -> Expect.equal by takers "the leader"
+              | other -> failtest $"{other}"
+          }
+
+          test "experience comes for each of them, as the rules give it" {
+              let world = fighting ()
+              let foes = World.bandMembers world.Bands.Head
+              let dead = Evolve.fold world (foes |> List.map felled)
+
+              let gained =
+                  Combat.close dead
+                  |> List.sumBy (function
+                      | XpGained(_, amount) -> amount
+                      | _ -> 0)
+
+              Expect.equal gained (4 * (3 * 25 / 4)) "three bandits, shared by four"
+          }
+
+          test "the band's name still finds its leader, and a beaten band does not come again" {
+              let world = Evolve.fold (fighting ()) []
+
+              let again (world: World) =
+                  let _, _, rejected =
+                      Decide.applyOps (ctx [ 4 ]) { world with Combat = None } [ npc "The Toll-Takers" (Some "bandit") ]
+
+                  rejected |> List.map (fun one -> one.Errors |> String.concat " ") |> String.concat " "
+
+              Expect.stringContains (again world) "'the-toll-takers'" "they are here"
+              let foes = World.bandMembers world.Bands.Head
+              Expect.stringContains (again (Evolve.fold world (foes |> List.map felled))) "are dead" "they are beaten"
+          }
+
+          test "a blow at a fallen one of the band is meant for one who stands, unless the words name the fallen" {
+              let world = Evolve.fold (fighting ()) [ felled takers ]
+
+              let blow: PlannedAction =
+                  { Actor = world.Party.Head
+                    Intent = "strikes the nearest raider"
+                    Kind = Attack(takers, None) }
+
+              let struck input =
+                  match (Bands.standIn world input blow).Kind with
+                  | Attack(target, _) -> target
+                  | _ -> failtest "a blow"
+
+              Expect.contains world.Bands.Head.Others (struck "I hit the nearest raider") "one who stands"
+              Expect.equal (struck "I kick the Toll-Taker Leader's body") takers "as the words have it"
           } ]

@@ -2150,8 +2150,7 @@ module StoryArc =
                 | Some entry when entry.Bound.IsSome -> Some $"{entry.Name} has been met on a page"
                 // Nothing binds one whose name differs a little ("The Oriel"), but their role is known by the old name (#505).
                 | Some entry when
-                    world.Characters.Values
-                    |> Seq.exists (fun person -> Names.nameKey person.Name = Names.nameKey entry.Name)
+                    world.Characters.Values |> Seq.exists (fun person -> Names.answersTo world person entry.Name)
                     ->
                     Some $"{entry.Name} has been met on a page"
                 | Some _ when tidy name = "" || tidy role = "" -> Some "a cast entry needs a name and a role"

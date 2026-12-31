@@ -1,6 +1,6 @@
 # Several foes where the page tells of several (#582)
 
-"The Toll-Takers" and "The Black Silt Raiders" were each one person with 4 hit points (second evening by hand, find 6). **State: counted and planned, nothing built.**
+"The Toll-Takers" and "The Black Silt Raiders" were each one person with 4 hit points (second evening by hand, find 6). **State: built (sections 3 and 7). Two of the five marks fail, the GPU one is not played.**
 
 ## 1. The counts, no model
 
@@ -66,7 +66,7 @@ Never fewer than the one asked for. A pair of casters alone gets one, as `Danger
 | Four heroes, bandits | 2 | 3 | 4 |
 | Four heroes, guards, goblins or wolves | 2 | 2 | 3 |
 
-**When.** Code, after the Resolver's answer and the creature question, before the rules judge it. A new Hostile creature stands for a group when its name is plural or a band's, its look begins with several, or the page counts several of its kind; and it is the only one of its block on the page. No new prompt words and no new question. A swarm stays one; children never become a gang.
+**When (changed while building).** Not on the page that makes the band, as first planned, but as the first fight with it begins: at the party's blow, or at the attack that ends a page. Until then the band is one entry. So it is talked to, paid and won over as one; the plan's id holds; a watch that never fights is not multiplied; the danger test and old saves are not touched. The price: a page before the fight counts one foe where the words tell of several. A Hostile creature stands for a group when its name is plural or a band's, its look begins with several, or the page counts several of its kind; and it is the only one of its block on the page. No new prompt words and no new question. A swarm stays one; children never become a gang.
 
 **Names.** "Tall Raider", "Scarred Raider", "Young Raider", "Grey Raider", as on the road. Not numbers: the rules read "Raider 1" and "Raider 2" as the same person and refuse the second. A word that is taken at that place is left out. "Silent Crew" has no single form, so its people take the block's name.
 
@@ -100,3 +100,46 @@ Never fewer than the one asked for. A pair of casters alone gets one, as `Danger
 
 - Hard at four heroes loses up to 61% in the dark count. Is Hard meant to be that hard? With three at most it is 17% for bandits, and 50 to 63% for goblins and guards; two of those lose 6 to 8%.
 - Is the rule for pairs (never more foes than heroes) right, or should the page's own "three men" win?
+
+## 7. What was built, and the marks
+
+`Core/BandWords.fs` reads the words, `Core/Combat/Bands.fs` makes the others. One event, `BandGathered`, holds who leads and who came.
+
+- **As one:** a changed attitude, a move of the leader, a yielding, a flight and the demand for gold go for the whole band. Morale is one save for all, by the leader or the first who can: when the leader falls, when half are down, or when the party demands it. A scratch on one breaks nobody.
+- **The leader** keeps id, part, purse and clue. The others carry their block's gear and no coins.
+- **Stays one:** a foe who has fought before or is hurt, a prisoner, a swarm, children, one of several whom the page made one by one, and any fight already going in an old save.
+- **A blow at a fallen one** goes to one who stands (`Bands.standIn`), unless the player gives the fallen one's whole name.
+
+| Mark | Result |
+|---|---|
+| 1. At least 40 of the marked become several, no single foe does | **Fails.** A reader labelled 78 without seeing the rule. Of 43 groups the rule knows 38; 5 are missed, three or four of them because the page made more than one itself. Of 34 single foes it takes one for a group ("Skittering Shadow": its look begins "a collection of bones"), which then stays one. But of the 39 that it knows **only 10 become several**: 37 of the 39 meet a pair or three heroes, and for them the table of section 3 gives guards, goblins and casters one foe. The mark did not go with the table |
+| 2. Never above the table, over 8, or two of one name | Holds: every block, one to six heroes, levels 1 to 5, each difficulty |
+| 3. Four heroes lose at most 25% at Normal, 65% at Hard | Normal holds (21% at worst). **Hard fails for wolves: 84%** |
+| 4. On the GPU | Not played |
+| 5. Both cassettes unchanged | Holds |
+
+**Fights by the built rule** (`spikes/gangs-582/built.fsx`, 200 for each cell, swings only, so too dark). Number of foes and share lost; in brackets the share with one foe, as before.
+
+| Level 1 | Gentle | Normal | Hard |
+|---|---|---|---|
+| Four heroes: bandits | 2: 0% (0) | 3: 21% (0) | 4: 60% (0) |
+| guards | 2: 4% (0) | 2: 7% (0) | 3: 58% (0) |
+| goblins | 2: 4% (0) | 2: 9% (0) | 3: 63% (0) |
+| wolves | 2: 3% (0) | 2: 5% (0) | 3: **84%** (0) |
+| skeletons | 2: 1% (0) | 2: 7% (0) | 3: 51% (0) |
+| Rogue and fighter: bandits | 2: 19% (1) | 2: 32% (3) | 2: 32% (3) |
+| Paladin and ranger: bandits | 2: 10% (0) | 2: 19% (0) | 2: 19% (0) |
+
+At level 1 every other cell of the pairs has one foe, as before. That one is hard enough for cleric and wizard: bandit 20, 45 and 55%, guard 74 to 83%.
+
+| Level 3 | Gentle | Normal | Hard |
+|---|---|---|---|
+| Four heroes: bandits | 2: 0% | 3: 0% | 4: 0% |
+| guards | 2: 0% | 3: 0% | 4: 18% |
+| goblins | 2: 0% | 3: 2% | 4: 22% |
+| wolves | 2: 0% | 3: 3% | 4: 56% |
+| skeletons | 2: 0% | 3: 0% | 4: 15% |
+| Rogue and fighter, two of any | 0 to 13% | 1 to 19% | 1 to 19% |
+| Paladin and ranger, two of any | 0 to 2% | 0 to 3% | 0 to 7% |
+
+With one foe those cells are all 0%. The marks were set on counts without a difficulty; at Hard wolves also have Pack Tactics, probably the cause of the 84% (not tested apart). **Proposed, not built:** at Hard count a wolf as 75 XP or stop at two wolves for four heroes at level 1.

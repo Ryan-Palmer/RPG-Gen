@@ -1,0 +1,114 @@
+/// A band in whole turns (docs/design/gangs.md): it is one until a fight with it begins, by the party's blow or the page's own
+/// attack; then several stand there, and the page's words say so.
+module RPGGen.Engine.Tests.BandTurnTests
+
+open System.Net.Http
+open System.Threading
+open Expecto
+open RPGGen.Core
+open RPGGen.Engine
+
+let private setup = Setup.opening Samples.compass |> Result.defaultWith (failwithf "opening: %A")
+
+let private start = Evolve.fold Evolve.empty setup
+let private takers = CharacterId "the-toll-takers"
+
+let private page number events narration =
+    { NotebookPromptTests.blank number with
+        Events = events
+        Narration = narration }
+
+let private coming =
+    let _, events, _ =
+        Decide.applyOps
+            (Decide.unchecked (Rng.seeded 7UL))
+            start
+            [ CreateCharacter
+                  { Name = "The Toll-Takers"
+                    Pronouns = None
+                    Concept = "a gang who take a toll"
+                    Visual = "rough men in leather aprons"
+                    Description = "rough men in leather aprons"
+                    StatBlock = Some "bandit"
+                    Attitude = Hostile
+                    Place = Place "here"
+                    Carrying = [] } ]
+
+    events
+
+let private pages =
+    [ page 0 setup "The rain falls."; page 1 coming "Five men in leather aprons step out of the rain." ]
+
+let private turn (input: string) (actions: PlannedAction list) (resolution: string) =
+    task {
+        use http = new HttpClient(new Cassette.Handler(Cassette.Replay "no-such-folder"))
+
+        let engine =
+            { Shared.create http Llm.defaults with
+                Notebook = false
+                Interpreter = DrawnInTests.agent "interpreter" (Json.serialize { Actions = actions })
+                Resolver = DrawnInTests.agent "resolver" resolution
+                Narrator = DrawnInTests.agent "narrator" "Steel rings in the rain." }
+
+        let! written = Pipeline.turn engine PipelineTests.header pages input ignore CancellationToken.None
+        return Expect.wantOk written "played"
+    }
+
+let private illustration =
+    { Shot = "men in the rain"
+      Mood = "grim" }
+
+/// What a page must hold on which the band is several.
+let private isSeveral (written: Page) =
+    let after = Evolve.ofPages (pages @ [ written ])
+    let band = Expect.wantSome (List.tryHead after.Bands) "a band"
+    Expect.equal band.Leader takers "led by the one who was there"
+    Expect.isNonEmpty band.Others "with others"
+
+    let fighters =
+        (Expect.wantSome after.Combat "a fight").Order
+        |> List.filter (fun one -> one.Side = FoeSide)
+        |> List.map _.Id
+
+    Expect.equal (List.sort fighters) (List.sort (World.bandMembers band)) "all of them in it, and nobody twice"
+    Expect.stringContains written.Beat "stands with Toll-Taker Leader" "the page is told of them"
+    Expect.stringContains written.Beat "hang back, and are soon gone" "and that the rest are gone"
+
+[<Tests>]
+let tests =
+    testList
+        "a band in a turn"
+        [ testTask "the party strikes at it: the round is played against several" {
+              let resolution: RoundResolution =
+                  { Turns = []
+                    Reply = None
+                    Ops = []
+                    Illustration = illustration
+                    Summary = "Mira struck." }
+
+              let! (written: Page) =
+                  turn
+                      "Mira stabs the nearest of the men."
+                      [ { Actor = CharacterId "mira"
+                          Intent = "Mira stabs the nearest of the men"
+                          Kind = Attack(takers, None) } ]
+                      (Json.serialize resolution)
+
+              Expect.equal written.Round (Some 1) "a round page"
+              isSeveral written
+              Expect.equal written.Timings["band"] 1.0 "counted"
+          }
+
+          testTask "it attacks as the page ends: the fight begins with several" {
+              let resolution: Resolution =
+                  { Beat = "The men draw their blades."
+                    Reply = None
+                    Ops = [ StartFight([ takers ], false, "they want the toll") ]
+                    Time = Moments 30
+                    Illustration = illustration
+                    Summary = "The men drew." }
+
+              let! (written: Page) = turn "Mira waits." [] (Json.serialize resolution)
+              Expect.isNone written.Round "no round page"
+              isSeveral written
+          } ]

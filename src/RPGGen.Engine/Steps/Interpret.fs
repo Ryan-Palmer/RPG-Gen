@@ -120,6 +120,7 @@ let refuseAbsent (view: View) (input: string) (actions: PlannedAction list) =
     let here = view.Seen.World
 
     actions
+    |> List.map (Bands.standIn here input)
     |> List.collect (fun action ->
         let world =
             match action.Kind with

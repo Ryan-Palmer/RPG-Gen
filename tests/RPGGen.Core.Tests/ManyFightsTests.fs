@@ -445,6 +445,20 @@ let private worldFaults (world: World) =
               if not hasEnd then
                   $"{name} is {condition} with no end"
 
+      // A band goes one way: none of it fights on here while another has gone or given up.
+      for band in world.Bands do
+          let members = World.bandMembers band |> List.map (fun id -> world.Characters[id])
+
+          let fights (one: Character) = one.Life = Alive && one.Attitude = Hostile && one.Location = world.PartyLocation
+
+          let hasLeft (one: Character) =
+              one.Life = Alive
+              && (one.Attitude <> Hostile || one.Location <> world.PartyLocation)
+              && not (Spare.isKnockedOut world one.Id)
+
+          if world.Combat.IsSome && List.exists fights members && List.exists hasLeft members then
+              $"{band.Called} are not as one: {members |> List.map (fun one -> one.Name, one.Life, one.Attitude, one.Location)}"
+
       match world.Combat with
       | Some fight ->
           for side in [ PartySide; FoeSide ] do
@@ -681,6 +695,62 @@ let private evening (seed: int) =
     let _, _, told = (partyOf rng, 1, nothing) |> fight 1 |> rested |> fight 2
     told
 
+/// The bands that fight: a name, a look and a stat block.
+let private bands =
+    [ "The Toll-Takers", "Rough-looking men in leather aprons", "bandit"
+      "The Canal Watch", "A squad of men in blue coats", "guard"
+      "Pack of Wolves", "lean grey shapes", "wolf"
+      "Goblins", "small, quick and many", "goblin-warrior"
+      "The Rattle-Bones", "A group of dry bones on their feet", "skeleton"
+      "Hooded Smuggler", "two hooded figures with a cart", "bandit" ]
+
+/// A party against a band, struck at or striking first; at times with a lone foe beside it.
+let private bandFight (seed: int) =
+    let rng = Rng.scenarioSeed "a band" seed |> Rng.seeded
+    let difficulty = [ StoryDifficulty.Gentle; StoryDifficulty.Normal; StoryDifficulty.Hard ][seed % 3]
+    let name, look, block = bands[seed / 3 % bands.Length]
+    let seed = uint64 seed
+
+    let world, _ =
+        apply
+            (partyOf rng)
+            [ CreateCharacter
+                  { Name = name
+                    Pronouns = None
+                    Concept = look
+                    Visual = look
+                    Description = look
+                    StatBlock = Some block
+                    Attitude = Hostile
+                    Place = Place "here"
+                    Carrying = [] }
+              if chance rng 30 then
+                  npc "Grash" (Some "bandit-captain") ]
+
+    let captain = world.Characters.Values |> Seq.filter (fun one -> one.Name = "Grash") |> Seq.toList
+
+    let world = Evolve.fold world (captain |> List.map (fun one -> AttitudeChanged(one.Id, Hostile)))
+
+    let leader = CharacterId(Slug.ofName name)
+    let strike = [ act world.Party.Head "strikes" (Attack(leader, None)) ]
+    let gathered = Combat.gathering (Some difficulty) seed 1 [] world strike
+
+    let _, _, told =
+        match gathered with
+        | _ :: _ when chance rng 50 ->
+            let there = Evolve.fold world gathered
+            let foes = Combat.startingFoes there [ leader, Close ]
+            fightOn difficulty seed rng 1 there foes [] nothing
+        | _ ->
+            let foes = leader :: (captain |> List.map _.Id)
+
+            let events, _ =
+                Combat.ambushGathered (Some difficulty) seed 1 [] "" world [ StartFight(foes, false, "they come") ]
+
+            fightOn difficulty seed rng 2 (Evolve.fold world events) [] [] nothing
+
+    told, (Bands.joining gathered).Length
+
 /// More of them for a search by hand: `RPGGEN_EVENINGS=2000`.
 let private evenings =
     System.Environment.GetEnvironmentVariable "RPGGEN_EVENINGS"
@@ -701,4 +771,14 @@ let tests =
               let ends = told |> List.collect _.Ends |> List.distinct |> List.sort
               Expect.equal ends [ "Fled"; "PartyFell"; "Routed"; "Surrendered"; "Won" ] "the ways a fight ends"
               Expect.isEmpty (told |> List.collect _.Unread) "typed lines"
+          }
+
+          test "and it holds in the fights with a band, which goes one way" {
+              let fights = [| 1..evenings |] |> Array.Parallel.map bandFight |> List.ofArray
+              let faults = fights |> List.collect (fst >> _.Faults)
+              Expect.isEmpty faults (faults |> List.truncate 20 |> String.concat "\n")
+
+              // Some bands come as several, and some alone.
+              let sizes = fights |> List.map snd |> List.distinct |> List.sort
+              Expect.containsAll sizes [ 0; 1; 2 ] "how many come beside the leader"
           } ]
