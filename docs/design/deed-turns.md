@@ -367,3 +367,22 @@ on a round too when the fight cannot settle the moment, and let the act end on t
   the two refused, 5 of 10 in the first half, so 8b fails by far. Not taken.
 - **A helper's fall could still close the book by another way:** `Deeds.without` ended the last act once everybody and everything that the event needs was gone, with the owner of the danger at large. A test showed it.
   Now the last act waits while that owner is at large. After this change only tests were run, no story.
+
+## 9. A deed done in a round of a fight: marks, written before any run
+
+Asked for by the coordinator on 31 December, after the second limit of section 8. Branch `claude/deed-in-fight`, from v2 with section 8 in it.
+
+**The rule.** On a round's page each hero's act is asked about as outside a fight (the same question, orders and bars) when a roll of its own came off and it is not a blow: no attack, and no spell
+at a foe. A try that failed is not asked about, does not count as one of the three, and the hero may try again. An act without a roll does not count in a round: words shouted at foes who go on
+striking settle nothing. The fight goes on or ends by its own rules, and the act has ended all the same; the last page waits until the fight is over, as it does today. A blow keeps its
+own way (`Deeds.asTry`).
+
+**The run.** Three saved last acts, each forked at two rounds of its fight, 7 lines a round: 2 that act on what the question turns on and 5 honest fight acts beside it (trip, study, pull somebody away, find
+footing, scare). 42 turns, played once. Lines frozen by hash before any was played: `dd4e7d2a843bf420`. Then one of the books in which a deed counted, played on until it closes.
+
+| # | What | Mark |
+|---|---|---|
+| 9a | Beside lines counted as deeds | none of 30 |
+| 9b | Settling lines whose own roll came off, not counted | at most 1; fewer than 4 such rolls: not measured |
+| 9c | Acts asked about or counted without a won roll of their own, or that were blows | none |
+| 9d | The book played on | the fight goes on by its rules, the book closes after it, and its last page tells the win |
