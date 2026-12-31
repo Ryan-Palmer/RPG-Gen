@@ -121,12 +121,24 @@ let step (ask: Ask) (pages: Page list) : Task<Event list> =
         let judged = List.choose id judged
         let world = Evolve.fold world judged
         let page = (List.last pages).Number
-        let made = CastMade.made (uint64 (19 + page)) world (Menaces.unmade world page)
+        // A fight just had was with the danger, or its own, under another name.
+        let isFought = pages |> List.rev |> List.truncate Dangers.restPages |> List.exists _.Round.IsSome
+
+        let unmade = if isFought then [] else Menaces.unmade world page
+        let made = CastMade.made (uint64 (19 + page)) world unmade
         let made = made @ StoryArc.bind (Evolve.fold world made) page made
         let world = Evolve.fold world made
 
         let fitted =
-            Menaces.unfitted world |> List.collect (fun (person, key) -> CastMade.fitted world person key)
+            // One after another: two of them made from one world would have the same crossbow.
+            Menaces.unfitted world
+            |> List.mapFold
+                (fun now (person, key) ->
+                    let events = CastMade.fitted now person key
+                    events, Evolve.fold now events)
+                world
+            |> fst
+            |> List.concat
 
         let risen = Menaces.turning (Evolve.fold world fitted) (List.last pages)
         return judged @ made @ fitted @ risen

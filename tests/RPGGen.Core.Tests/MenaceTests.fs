@@ -93,9 +93,14 @@ let tests =
               Expect.equal (first [ "shadow"; "zombie" ] planned) (Some "zombie") "a shadow of 100 XP weighs 150"
 
               Expect.equal
-                  (first [ "specter"; "ghoul" ] (atLevel 2 planned))
-                  (Some "ghoul")
+                  (first [ "specter"; "dire-wolf" ] (atLevel 2 planned))
+                  (Some "dire-wolf")
                   "a specter of 200 weighs 400"
+
+              for block in [ "ghoul"; "goblin-boss"; "brown-bear" ] do
+                  Expect.isNone (first [ block ] (atLevel 2 planned)) $"{block}: two attacks at Hard"
+                  Expect.equal (first [ block ] (atLevel 3 planned)) (Some block) $"{block}: from level 3"
+
 
               Expect.equal
                   (first [ "giant-spider"; "wolf" ] (atLevel 2 planned))
@@ -251,6 +256,22 @@ let tests =
                   Expect.isEmpty (Menaces.rising after 4) $"{name}: it does not turn"
                   Expect.isEmpty (Menaces.unfitted (atLevel 4 after)) $"{name}: no new arms"
                   Expect.isNone (Menaces.abroad after) $"{name}: nobody on the road"
+          }
+
+          test "a prisoner who is still an enemy is not armed anew, and a companion has nobody on the road" {
+              let id = (orielIn risen).Id
+              let caught = Evolve.fold risen [ TagSet(Character id, "captured") ]
+              Expect.isEmpty (Menaces.unfitted (atLevel 4 caught)) "no new arms"
+
+              let joined =
+                  Evolve.fold
+                      (madeIn (Evolve.fold planned [ judged ]))
+                      [ CompanionJoined
+                            { orielIn risen with
+                                Attitude = Friendly
+                                Joined = Some(GameTime 0) } ]
+
+              Expect.isNone (Menaces.abroad joined) "she walks with them"
           }
 
           test "two dangers of one event turn one after the other: together they are no fair fight" {

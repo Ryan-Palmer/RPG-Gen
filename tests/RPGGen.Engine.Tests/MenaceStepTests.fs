@@ -139,6 +139,52 @@ let tests =
                       (again |> List.exists (fun event -> event.IsMenaceRisen || event.IsCharacterCreated))
                       "once"
 
+              // Two made as commoners and armed after one page: each with arms of their own.
+              let beast =
+                  { owner with
+                      Key = CastKey "k90"
+                      Kind = CastCreature
+                      Name = "Netta's Shade" }
+
+              let two =
+                  let first = opening true
+                  let before = Evolve.ofPages [ first ]
+
+                  let cast =
+                      [ ArcDrafted
+                            { before.Arc.Value with
+                                Cast = before.Arc.Value.Cast @ [ beast ] } ]
+
+                  let world = Evolve.fold before cast
+                  let people = CastMade.made 5UL world [ beast ]
+
+                  { first with
+                      Events = first.Events @ cast @ people @ StoryArc.bind (Evolve.fold world people) 0 people }
+
+              let! (_: Event list), (armed: World) = play [ two; NotebookPromptTests.blank 1 ]
+              let unarmed = Evolve.ofPages [ two ]
+              // The sample's Old Tam has a fault of his own, there before the step.
+              Expect.equal (Invariants.check armed armed) (Invariants.check unarmed unarmed) "no new fault in the world"
+
+              Expect.all
+                  (armed.Characters.Values |> Seq.filter (fun one -> one.StatBlock = Some "tough"))
+                  (fun one -> not one.Equipped.IsEmpty)
+                  "both are armed"
+
+              // Her people, under another name, were beaten on the page before.
+              let round =
+                  { NotebookPromptTests.blank 1 with
+                      Round = Some 1 }
+
+              let! (after: Event list), _ =
+                  play
+                      [ opening false
+                        round
+                        { NotebookPromptTests.blank 2 with
+                            Events = [ BeatReached(turn.Key, 2) ] } ]
+
+              Expect.isFalse (after |> List.exists _.IsCharacterCreated) "a fight has just been had: nobody new"
+
               let id = (who (Evolve.ofPages [ opening true ])).Head.Id
 
               let roll total =
@@ -164,6 +210,116 @@ let tests =
                       play [ pages[0]; { pages[1] with Arced = Some events }; NotebookPromptTests.blank 2 ]
 
                   Expect.isFalse (later |> List.exists _.IsAttitudeChanged) "nor on the next page"
+          }
+
+          testTask "whole turns: told, turned and warned, answered or walked away from, and only then the fight" {
+              let start = NotebookPromptTests.world
+
+              let arc =
+                  StoryArc.ofSpine start start.PartyLocation 0 ArcStepTests.spine
+                  |> Result.defaultWith (failwithf "%A")
+
+              let owner = arc.Cast |> List.find (fun entry -> entry.Name = "Oriel Vane")
+
+              let drafted =
+                  [ ArcDrafted
+                        { arc with
+                            Beats =
+                                arc.Beats
+                                |> List.map (fun beat ->
+                                    { beat with
+                                        Needs = if beat.Act = 1 then [ owner.Key ] else [] }) }
+                    ActDetailed(1, [], []) ]
+
+              let world = Evolve.fold start drafted
+              let people = CastMade.made 3UL world [ owner ]
+
+              let id =
+                  people
+                  |> List.pick (function
+                      | CharacterCreated one -> Some one.Id
+                      | _ -> None)
+
+              let opening =
+                  { NotebookPromptTests.blank 0 with
+                      Events =
+                          NotebookPromptTests.setupEvents
+                          @ drafted
+                          @ people
+                          @ StoryArc.bind (Evolve.fold world people) 0 people
+                      Plotted = Some DangerStepTests.full }
+
+              let told =
+                  { NotebookPromptTests.blank 1 with
+                      Narration = "words-of-the-page"
+                      Events = [ BeatReached((StoryArc.turnOf 1 arc).Value.Key, 1) ] }
+
+              /// The pages with the plot step's work after the last of them; these agents are answered YES.
+              let plotted yes (pages: Page list) =
+                  task {
+                      let calls =
+                          { ArcStepTests.plotter (fun agent -> List.contains agent yes) (ArcStepTests.fakeWriter []) with
+                              Arc = None
+                              Menaces =
+                                  Some(fun _ -> answering [ "menacekind", "uses weapons"; "menaceaim", "attack them" ]) }
+
+                      let! step = PlotStep.plotStep calls pages System.Threading.CancellationToken.None
+                      let step: PlotStep.PlotStep = step
+                      let last = List.last pages
+
+                      return
+                          List.truncate (pages.Length - 1) pages
+                          @ [ { last with
+                                  Arced = Some step.Arc
+                                  Plotted = step.Notebook |> Option.orElse last.Plotted } ]
+                  }
+
+              let turn pages =
+                  task {
+                      let! page, (_: string) = DangerStepTests.turnAfter pages []
+                      let page: Page = page
+                      return pages @ [ page ]
+                  }
+
+              let stage pages = (Evolve.ofPages pages).Notebook.Danger |> Option.map _.Stage
+              let fights (pages: Page list) = (List.last pages).Events |> List.exists _.IsFightBegan
+
+              let! quiet = plotted [] [ opening; told ]
+              Expect.equal (Evolve.ofPages quiet).Characters[id].Attitude Hostile "turned"
+              Expect.isNone (stage quiet) "the page showed no threat: no danger yet"
+              let! quiet = turn quiet
+              Expect.isFalse (fights quiet) "and nobody strikes unannounced"
+
+              let! warned = plotted [ "threatcheck"; "enemycheck" ] [ opening; told ]
+              Expect.equal (stage warned) (Some(DangerStage.Warned 1)) "warned"
+              let! answer = turn warned
+              Expect.isFalse (fights answer) "the player's page"
+
+              let! struck = plotted [] answer
+              Expect.isTrue (stage struck |> Option.exists _.IsStriking) "not answered"
+              let! struck = turn struck
+              Expect.isTrue (fights struck) "the fight begins as the page closes"
+
+              let! spared = plotted [ "answercheck" ] answer
+              let! spared = turn spared
+              Expect.isFalse (fights spared) "answered: no fight"
+
+              let away = LocationId "far-off"
+              let here = Evolve.ofPages answer
+
+              let gone =
+                  List.truncate 2 answer
+                  @ [ { List.last answer with
+                          Events =
+                              [ LocationCreated
+                                    { here.Locations[here.PartyLocation] with
+                                        Id = away
+                                        Name = "Far Off" }
+                                PartyMoved(away, here.Party) ] } ]
+
+              let! gone = plotted [] gone
+              let! gone = turn gone
+              Expect.isFalse (fights gone) "walked away: no fight"
           }
 
           testTask "a band keeps the block of its words" {

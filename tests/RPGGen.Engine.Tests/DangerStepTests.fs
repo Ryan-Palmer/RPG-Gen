@@ -39,7 +39,7 @@ let private foeId =
         | _ -> None)
 
 /// A notebook that lacks nothing, so the plotter is not asked.
-let private full =
+let full =
     { notebook with
         Clocks =
             [ { Name = "the-other"
@@ -112,7 +112,7 @@ let private answering (asked: ConcurrentQueue<string>) (reply: string) =
         member _.Dispose() = () }
 
 /// A turn after these pages: the page, and all the Resolver was asked.
-let private turnAfter (pages: Page list) ops =
+let turnAfter (pages: Page list) ops =
     task {
         // Every side question fails (no server there), which keeps its default.
         use http = new HttpClient(new Cassette.Handler(Cassette.Replay "no-such-folder"))
@@ -137,7 +137,7 @@ let private turnAfter (pages: Page list) ops =
                             (ConcurrentQueue())
                             (Json.serialize
                                 { Actions =
-                                    [ { Actor = CharacterId "bram"
+                                    [ { Actor = (Evolve.ofPages pages).Party.Head
                                         Intent = "wait"
                                         Kind = NoRoll "waiting" } ] }))
                 Resolver = agent "resolver" (answering resolverAsked (Json.serialize resolution))

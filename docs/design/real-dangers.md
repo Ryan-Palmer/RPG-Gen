@@ -232,15 +232,19 @@ Run `20261231-113549-danger-told-new`. Two of the seven attack by the answers (t
 
 ## 16. An outside read (31 December)
 
-No model. Each fault has a test that failed before its mend (`MenaceTests`, `MenaceStepTests`), but for the bear, which was measured. Worst first:
+No model. Each fault has a test that failed before its mend (`MenaceTests`, `MenaceStepTests`), but for the weights, which were measured. Worst first:
 
-1. **One whom the party had beaten, spared, tied up or handed over turned on it again** once the last event was told, and a prisoner without a scratch got a new block with new arms at the next level. Whoever is paid for (`PaidFoes`), bound or captive is dealt with: no turn, no new arms, nobody of theirs on the road.
-2. **Two dangers of one event turned together**, each as heavy as the whole Low budget. They turn one after the other, and not beside a stray foe when all would be too many.
-3. **One who was won over by words on the very page of the event turned after it.** They have had their chance (`Menaces.turning`).
-4. **One who waits for the party with a job turned meanwhile**, and the job had no end. Not before the job is over.
-5. **A brown bear at Hard** won 63 to 78% of its fights with four pairs of a rogue and a fighter at level 2 (11 to 21% at Normal): two attacks. It weighs one and a half times its XP.
-6. **One whom nobody had made was made in a safe place** and could strike there. Not there.
+1. **A danger was made anew just after its people were beaten**, when a page had brought them under other names: nobody hostile was left there, so `Menaces.unmade` made one. None is made within three pages of a fight.
+2. **One whom the party had beaten, spared, tied up or handed over turned on it again** once the last event was told, and a prisoner without a scratch got a new block with new arms at the next level. Whoever is paid for (`PaidFoes`), bound or captive is dealt with.
+3. **Two dangers armed after one page were given the same crossbow**, and only one held it: 96 of 659 states of saved stories, none now. They are armed one after another.
+4. **Two dangers of one event turned together**, each as heavy as the whole Low budget. They turn one after the other, and not beside a stray foe when all would be too many.
+5. **One who was won over by words on the very page of the event turned after it** (`Menaces.turning`).
+6. **One who waits for the party with a job turned meanwhile**, and the job had no end. Not before the job is over.
+7. **Three foes with two attacks at Hard were too strong for two heroes of level 2**: against a rogue and a fighter a ghoul won 89 to 90%, a goblin boss 76 to 81% and a brown bear 63 to 78% (at Normal 33 to 41, 14 to 21 and 11 to 21%). Each weighs one and a half times its XP, at every difficulty, since `Menaces` does not know which it is; so a pair meets them from level 3, and four heroes from level 2.
+8. **One whom nobody had made was made in a safe place**; and **a companion who is the plan's danger still had people on the road**. Neither now.
 
-**What held:** a turning point's XP comes once, whatever page or step tells the event, and goes with a torn page, for it is an event of the log. The next book keeps who is paid for.
+**What held.** Whole turns (`MenaceStepTests`): told, turned, warned, the player's page, and only then the fight; no fight when no page warned, when it was answered, or when the party walked away. Old stories: the step was put after the middle and the last page of saved stories with canned answers (every danger a fighter who attacks): 45 turned in 659 states, 13 of them beside the party, 7 of those in a safe place, where only one who was there before can strike. A turning point's XP is in the log, so by reading it goes with a torn page and is paid once; a test has the page and the step after it, none has the tear.
 
-**Left:** at Hard, four heroes of level 1 lose 41% to a ghoul and 35% to a goblin boss (13 and 1% at Normal); only Normal has a mark. A page may bring the danger in under another name as nobody's enemy, and then `Menaces.unmade` makes a second one. Casters alone still lose 10 to 88% at level 1 by weapons alone (section 12).
+**Left.** The night attack (slice 4) is not in this branch and was not read. A page may bring the danger in under another name as nobody's enemy, and then a second one is made. Won words on the page of the event count whatever they were about.
+
+**Strength, for the coordinator's taste** (200 fights each, weapons alone, full hit points; share the party loses). Two heroes of level 1, a tough: 20 to 49% at Normal, 26 to 57% at Hard, 7 to 27% at Gentle; a gray ooze 30 to 51%. A cleric and a wizard alone at level 1: a bandit 46%, a wolf 59%; at level 2 a tough 86% and a gray ooze 92%. No limit looks at the heroes' wounds.

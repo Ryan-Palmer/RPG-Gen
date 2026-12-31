@@ -30,8 +30,10 @@ let weight (statBlock: string option) =
     | "giant-octopus"
     | "dryad" -> 2 * block.Xp
     | "giant-venomous-snake" -> 3 * block.Xp
-    // A bear has two attacks at Hard (#154), and won 63 to 78% of its fights with a rogue and a fighter of level 2 there.
+    // Two attacks at Hard (#346): there they won 49 to 90% of their fights with most pairs of heroes of level 2.
     | "brown-bear"
+    | "ghoul"
+    | "goblin-boss"
     | "shadow" -> 3 * block.Xp / 2
     | _ -> block.Xp
 
@@ -88,8 +90,9 @@ let private bound (world: World) (entry: CastEntry) : Character option =
 
 /// Beaten, driven off, won over or tied up by the party, whatever the plan still says of them: they are no danger again by code.
 let private isDealtWith (world: World) (person: Character) =
-    person.Attitude <> Hostile
-    && (world.PaidFoes.Contains person.Id || World.isBound world person || World.isCaptive person)
+    (person.Attitude <> Hostile && world.PaidFoes.Contains person.Id)
+    || World.isBound world person
+    || World.isCaptive person
 
 /// Those whose block is not the one that this party should meet, and the right one: made before anybody asked what they are, or
 /// before the party gained a level. Nobody who is hurt or dealt with: they have been fought, and a prisoner would be armed anew.
@@ -177,14 +180,15 @@ let rising (world: World) (page: int) : Event list =
         |> List.concat
     | _ -> []
 
+/// Words, which may win somebody over.
+let isTalk (check: CheckKind) =
+    match check with
+    | SkillCheck(Persuasion | Deception | Intimidation | Performance)
+    | AbilityCheck Charisma -> true
+    | _ -> false
+
 /// `rising` after this page, but those whom the party won over by words on it stay as they are: they have had their chance.
 let turning (world: World) (page: Page) : Event list =
-    let isTalk check =
-        match check with
-        | SkillCheck(Persuasion | Deception | Intimidation | Performance)
-        | AbilityCheck Charisma -> true
-        | _ -> false
-
     let isWonOver (person: CharacterId) =
         page.Actions
         |> List.exists (fun action ->
@@ -220,8 +224,13 @@ let abroad (world: World) : (CastEntry * Menace) option =
             || (person.Attitude = Indifferent && menace.Risen.IsSome)
             || isDealtWith world person
 
+        let isCompanion =
+            match StoryArc.entityOf entry with
+            | Some(Character id) -> world.Characters.TryFind id |> Option.exists _.Joined.IsSome
+            | _ -> false
+
         menace.Attacks
-        && not (StoryArc.gone world entry)
+        && not (StoryArc.gone world entry || isCompanion)
         && not (bound world entry |> Option.exists atPeace))
 
 /// Whether this is a danger of the plan that has turned on the heroes: a foe like any other from then on.

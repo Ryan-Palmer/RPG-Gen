@@ -186,11 +186,7 @@ let private isAct (check: CheckKind) =
     | _ -> true
 
 /// Words, which a mindless foe does not heed.
-let private isTalk (check: CheckKind) =
-    match check with
-    | SkillCheck(Persuasion | Deception | Intimidation | Performance)
-    | AbilityCheck Charisma -> true
-    | _ -> false
+let private isTalk = Menaces.isTalk
 
 /// The check that this member's contest was rolled with.
 let private contested (actions: PlannedAction list) (actor: CharacterId) =
