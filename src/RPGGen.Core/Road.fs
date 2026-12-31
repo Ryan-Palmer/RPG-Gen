@@ -691,6 +691,13 @@ let isNear (pages: Page list) (world: World) (goal: LocationId) =
     journey (knownTo goal pages world) world goal
     |> Option.exists (fun found -> List.tryLast found.Path = Some goal && not (isJourney world found.Path))
 
+/// The companions whom the player's words call to the party from where they wait, when that is a few steps away (#582).
+let calledBack (pages: Page list) (world: World) (input: string) : Event list =
+    Escorted.called world input
+    |> List.filter (fun person -> isNear pages world person.Location)
+    |> List.map (fun person -> CharacterMoved(person.Id, world.PartyLocation))
+    |> Escorted.reunited world
+
 /// Has a way on the path there a difficulty of its own, as the stuck door that a try failed at has (#135)?
 let asksForRoll (pages: Page list) (world: World) (goal: LocationId) =
     journey (knownTo goal pages world) world goal
@@ -984,10 +991,22 @@ let private unseen (known: Known) (world: World) =
     |> Seq.choose (fun place -> route world known (throughKnown known) place |> Option.map (fun path -> place, path))
     |> Seq.toList
 
+/// The party's move at the end of a march through `passed`, where a companion who waits is taken along (#582).
+let private goes (world: World) (passed: LocationId list) (place: LocationId) =
+    let moves = Escorted.moves [] world place
+
+    let found =
+        [ for person in world.Characters.Values do
+              if World.isAway world person && person.Life <> Dead && List.contains person.Location passed then
+                  CharacterMoved(person.Id, place) ]
+
+    moves @ Escorted.reunited (Evolve.fold world moves) found
+
 /// The whole path, with nothing on the way.
 let private arrive (rng: Rng) (world: World) (path: LocationId list) =
-    pass rng world (List.take (path.Length - 1) path) (march world path)
-    @ Escorted.moves [] world (List.last path)
+    let through = List.take (path.Length - 1) path
+    let marched = pass rng world through (march world path)
+    marched @ goes (Evolve.fold world marched) through (List.last path)
 
 /// A page's journey: its time, and the party where it ends, or stopped on the way at a roadside with what stopped them.
 let travel
@@ -1002,8 +1021,10 @@ let travel
     let stop (hit: Hit) =
         let from, next = hit.Road
         let place, made = spot known world hit
-        let marched = pass rng world (journey.Path |> List.takeWhile ((<>) next)) hit.Marched
-        let there = Evolve.fold world (marched @ made @ Escorted.moves [] world place)
+        let through = journey.Path |> List.takeWhile ((<>) next)
+        let marched = pass rng world through hit.Marched
+        let going = goes (Evolve.fold world (marched @ made)) through place
+        let there = Evolve.fold world (marched @ made @ going)
         let waiting = Encounter.foesAt there place
         let enemies = enemiesAt there place
         let brought = if waiting.IsEmpty then threat rng difficulty there else []
@@ -1044,7 +1065,7 @@ let travel
             Some(
                 marched
                 @ made
-                @ Escorted.moves [] world place
+                @ going
                 @ [ RoadStopped
                         { Place = place
                           From = from

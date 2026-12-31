@@ -115,6 +115,17 @@ let private attemptWith
     (raw: Resolution)
     =
     let world, rested = mechanics.World, mechanics.Rested
+
+    // First aid gives no hit points (#582), and the page says so: the answer may have them wake.
+    let cared, careless, patients =
+        Rulings.dropStable world mechanics.Events mechanics.Played mechanics.Rolls input raw.Ops
+
+    let raw =
+        patients
+        |> List.fold
+            (fun raw who -> Settle.telling $"{world.Characters[who].Name} is out of danger, but still unconscious." raw)
+            { raw with Ops = cared }
+
     let intents = mechanics.Played |> List.map (fst >> _.Intent)
     let plan = raw.Beat :: Replies.named world raw @ intents
     let told, taken = LetGo.dropUntold world input plan raw.Ops
@@ -278,6 +289,8 @@ let private attemptWith
         |> List.choose (function
             | Heal(who, reason, _) -> Some(who, reason)
             | _ -> None)
+        // One drunk at a trader's counter is none of the heroes' own.
+        |> List.filter (fun _ -> not (Potions.isFromShelf world (List.map snd tried)))
         |> Potions.poured world paid.World paid.Events
 
     // A lock picked, and what came out of a locked thing after a won roll against it, left it open (#584).
@@ -341,6 +354,10 @@ let private attemptWith
                 Reply = None }
         elif isUnwanted then
             telling "But no potion is used: it stays closed where it was, and it heals nobody." resolution
+        elif paid.Rejected |> List.exists (_.Errors >> Gifts.isTooDear) then
+            telling
+                "But the gold is not enough: that deal is not made, and what it was for is not handed over."
+                resolution
         else
             resolution
       World = Evolve.fold paid.World (poured @ shop @ unlocked @ followed @ healed)
@@ -364,7 +381,7 @@ let private attemptWith
             "ruledropped"
             (startsDropped
              @ doneAlready
-             @ (conditionsDropped @ appliedDropped @ careDropped @ xpDropped |> List.map _.Op))
+             @ (careless @ conditionsDropped @ appliedDropped @ careDropped @ xpDropped |> List.map _.Op))
         @ under "pricefixed" (priceFixed @ resold)
         @ under "idledropped" idle
         @ under "moneydropped" twice
@@ -969,6 +986,12 @@ let private judgedJobs (turn: Turn) (isPressed: bool) (raw: Resolution) ct =
                                     |> Option.fold
                                         (fun puppets held -> Set.remove held.Giver.Id puppets)
                                         denials.Puppeted
+                                Page =
+                                    raw.Reply
+                                    |> Option.map (fun reply -> [ reply.Says ])
+                                    |> Option.defaultValue []
+                                    |> List.append [ raw.Beat; raw.Summary ]
+                                    |> String.concat " "
                                 Unshown = unshown
                                 Claimed = claimed
                                 CodePaid = paid.Paid
@@ -1170,7 +1193,7 @@ let coming (world: World) (pages: Page list) (press: PartyMove.Press) (inTheWay:
     | _ when inTheWay || Arrival.busy pages world -> None
     | PartyMove.Goes toward
     | PartyMove.Came(_, toward, _) ->
-        let there = Evolve.fold world [ PartyMoved(toward, world.Party) ]
+        let there = Evolve.fold world (Escorted.moves [] world toward)
 
         StoryArc.atParty there
         |> List.filter (StoryArc.awaited there pages >> List.isEmpty)
@@ -1568,7 +1591,8 @@ let resolveWith
                                     let first = judged.Context.Denials
 
                                     { denials with
-                                        Finished = first |> Option.bind _.Finished }) } }
+                                        Finished = first |> Option.bind _.Finished
+                                        Short = Gifts.short mechanics.World rejected }) } }
 
             let! repair =
                 repairStage

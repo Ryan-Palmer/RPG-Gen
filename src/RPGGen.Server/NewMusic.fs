@@ -48,13 +48,28 @@ let composer
                     let clip = Music.nextClip folder mood
                     let file = Music.fileName clip
 
+                    // What it throws (a full disk) is a failed clip: the music model must still leave the GPU.
                     let! made =
-                        Music.make client gpuUsed Gpu.targetMiB (Path.Combine(folder, file)) (Music.graph clip) ct
+                        task {
+                            try
+                                let! made =
+                                    Music.make
+                                        client
+                                        gpuUsed
+                                        Gpu.targetMiB
+                                        (Path.Combine(folder, file))
+                                        (Music.graph clip)
+                                        ct
+
+                                return made |> Result.bind (fun _ -> Music.keepNew folder clip)
+                            with error ->
+                                return Error error.Message
+                        }
 
                     idle ()
 
                     let outcome =
-                        match made |> Result.bind (fun _ -> Music.keepNew folder clip) with
+                        match made with
                         | Ok() -> Made
                         | Error error -> Failed $"{file}: {error}"
 
@@ -152,12 +167,7 @@ and private compose (maker: Maker) (mood: MusicMood) (making: Making) =
         making.Idle.TrySetResult() |> ignore
         let stopped = making.Stop.IsCancellationRequested
 
-        match outcome with
-        | Made -> maker.Log(Log.news $"a new clip for {key mood}")
-        | _ when stopped -> ()
-        | NotNow reason -> maker.Log(Log.because $"no new clip for {key mood} yet" reason)
-        | Failed reason -> maker.Log(Log.because $"no new clip for {key mood}" reason)
-
+        // Before the log is told: were it to throw, no clip would ever be made again.
         update maker (fun state ->
             { state with
                 Making = None
@@ -167,6 +177,12 @@ and private compose (maker: Maker) (mood: MusicMood) (making: Making) =
         // The request that stopped it may be over already.
         if stopped then
             begin' maker
+
+        match outcome with
+        | Made -> maker.Log(Log.news $"a new clip for {key mood}")
+        | _ when stopped -> ()
+        | NotNow reason -> maker.Log(Log.because $"no new clip for {key mood} yet" reason)
+        | Failed reason -> maker.Log(Log.because $"no new clip for {key mood}" reason)
     }
 
 /// The reader would like a new clip of this mood. One is wanted at a time: a press while it is made adds nothing, and one
@@ -218,7 +234,8 @@ let usesGpu (request: HttpRequest) =
         not (
             path.StartsWith "/api/music/"
             || path.StartsWith "/api/characters"
-            || path.Contains "/counter"
+            || [ "/counter"; "/counter/terms"; "/counter/offer"; "/counter/undo" ]
+               |> List.exists (fun route -> path.EndsWith route)
             || path.EndsWith "/check"
         )
 

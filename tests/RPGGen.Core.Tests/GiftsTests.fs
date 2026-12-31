@@ -67,7 +67,48 @@ let private promise = PromiseReward(tam, 5, None, "a job")
 let tests =
     testList
         "gifts with nothing behind them (#261)"
-        [ test "a gift or a promise the player's words told is refused, with why" {
+        [ test "goods that a hero cannot pay for are not made for them (#597)" {
+              let kit = gear "Tam's Bundle" "mira"
+              let purse = beach.Characters[mira].Purse
+              let dear = ChangeGold(mira, -(purse + 15))
+              Expect.equal (refused id [ dear; kit ]) [ dear; kit ] "too dear, and so no goods"
+              Expect.isEmpty (refused id [ ChangeGold(mira, -purse); kit ]) "paid with all she has"
+              Expect.equal (refused id [ dear; gear "Shell" "bram" ]) [ dear ] "what another hero gets"
+              Expect.equal (refused id [ dear; gear "Shell" "here" ]) [ dear ] "a thing that lies here"
+              Expect.isEmpty (refused id [ kit ]) "no coin is spoken of"
+
+              // The repair of such an answer.
+              let first =
+                  Decide.applyInOrder
+                      { ctx [ 4 ] with
+                          Denials = Some(Denials.ofPage beach []) }
+                      beach
+
+              let short ops = Gifts.short beach (first ops).Rejected
+              Expect.equal (short [ dear; kit ]) [ mira ] "she cannot pay"
+              Expect.isEmpty (short [ dear ]) "nothing was made for it"
+
+              let repaired denials =
+                  { denials with
+                      Denials.Denials.Short = [ mira ] }
+
+              Expect.equal (refused repaired [ kit ]) [ kit ] "only the coin is left out"
+              Expect.equal (refused repaired [ hand ]) [ hand ] "nor a thing of the seller's"
+
+              Expect.isEmpty
+                  (refused repaired [ kit; ChangeGold(mira, -purse); ChangeGold(tam, purse) ])
+                  "a lower price"
+
+              Expect.isEmpty (refused repaired [ kit; ChangeGold(CharacterId "bram", -1) ]) "another hero pays"
+              Expect.isEmpty (refused repaired [ gear "Shell" "bram" ]) "what another hero gets"
+
+              Expect.equal
+                  (refused id [ dear; kit; ChangeGold(mira, 20); ChangeGold(tam, -20) ] |> List.filter _.IsCreateItem)
+                  []
+                  "the coin comes later in the answer"
+          }
+
+          test "a gift or a promise the player's words told is refused, with why" {
               for op in [ hand; promise; TransferItem(lamp, Destination "here") ] do
                   let rejected, why = refusedOn beach told [ op ] |> List.exactlyOne
                   Expect.equal rejected op "refused"
@@ -119,6 +160,11 @@ let tests =
                       (refused (told >> after persuade (Some(CharacterId "wolf")) true) [ op ])
                       [ op ]
                       "another"
+
+                  Expect.equal
+                      (refused (told >> after (SkillCheck Insight) (Some tam) true) [ op ])
+                      [ op ]
+                      "to read him is to win nothing of him (#582)"
 
                   Expect.equal (refused (told >> after (SkillCheck Perception) None true) [ op ]) [ op ] "a look round"
           }

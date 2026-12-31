@@ -172,6 +172,17 @@ let tests =
               Expect.isNone (asked [ CharacterMoved(CharacterId "bess", cliffFoot) ]) "gone"
           }
 
+          test "who waits for the party is said to wait (#582)" {
+              let bess = CharacterId "bess"
+
+              let story =
+                  withPages
+                      [ [ CharacterCreated(stranger "bess" "Bess" landing []) ]
+                        [ WaitSet(bess, Some landing); PartyMoved(cliffFoot, fixture.World.Party) ] ]
+
+              Expect.equal (people story |> named "Bess").Fate "waiting" "not parted"
+          }
+
           test "what happens after the party leaves someone stays unknown" {
               let bess = CharacterId "bess"
 
@@ -216,4 +227,63 @@ let tests =
               Expect.equal wrenView.Fate "here" "still with the party"
               Expect.isTrue wrenView.Befriended "turned friendly in front of the party"
               Expect.equal (met |> List.map _.Name) [ "Old Tam"; "Gull"; "Wren" ] "in the order met"
+          }
+
+          test "someone who came to the party and was left behind did not flee" {
+              let gull = CharacterId "gull"
+
+              let story =
+                  withPages
+                      [ [ CharacterCreated(stranger "gull" "Gull" cliffFoot [])
+                          CharacterMoved(gull, landing)
+                          PartyMoved(cliffFoot, fixture.World.Party) ] ]
+
+              let gullView = people story |> named "Gull"
+              Expect.equal (gullView.Fate, gullView.FatePage) ("parted", None) "the party left"
+
+              Expect.isFalse
+                  (gullView.Notes |> List.exists (fun note -> note.Text.StartsWith "Left"))
+                  "nor is it told so"
+          }
+
+          test "somebody the plan made is met on the first page that names them, not when the plan did it (#582)" {
+              let made = CharacterCreated(stranger "mirelle-voss" "Mirelle Voss" landing [])
+              let away = PartyMoved(cliffFoot, fixture.World.Party)
+
+              /// The plan makes her on page 9, beside the party; then a page for each of these words and events.
+              let told later =
+                  let story = withPages ([] :: List.map snd later)
+                  let before = fixture.Pages.Length
+
+                  { story with
+                      Pages =
+                          story.Pages
+                          |> List.mapi (fun index page ->
+                              if index < before then
+                                  page
+                              elif index = before then
+                                  { page with
+                                      Narration = "Rain falls."
+                                      Arced = Some [ made ] }
+                              else
+                                  { page with
+                                      Narration = fst later[index - before - 1] }) }
+                  |> people
+                  |> List.filter (fun person -> person.Name = "Mirelle Voss")
+                  |> List.map (fun person -> person.Met, person.Fate)
+
+              Expect.equal (told [ "Still rain.", []; "Mirelle Voss looks up.", [] ]) [ 11, "here" ] "met when told"
+              Expect.isEmpty (told [ "They go.", [ away ]; "The letter names Mirelle Voss.", [] ]) "only heard of"
+              // A page may show her without her name; the story's own view hides whom no page has named.
+              Expect.equal (told [ "A hooded woman nods.", [] ]) [ 9, "here" ] "shown and never named"
+          }
+
+          test "somebody who comes to the party, which then walks on, has not fled (#582)" {
+              let come = [ CharacterMoved(CharacterId "gull", landing); PartyMoved(cliffFoot, fixture.World.Party) ]
+
+              let story = withPages [ [ CharacterCreated(stranger "gull" "Gull" (LocationId "far-off") []) ]; come ]
+
+              let gull = people story |> named "Gull"
+              Expect.equal gull.Fate "parted" "the party left him"
+              Expect.isFalse (gull.Notes |> List.exists (fun note -> note.Text = "Left the party's sight")) "not he"
           } ]

@@ -105,6 +105,14 @@ let private spendsOne world action =
     Expect.equal (slotsLeft outcome.World) (slotsLeft world - 1) "one slot is spent"
     outcome
 
+/// Cast as a ritual: no slot, and ten minutes on the clock.
+let private asRitual world action =
+    let outcome = play [ 4 ] world action
+    Expect.isNone (refusal outcome) action.Intent
+    Expect.equal (slotsLeft outcome.World) (slotsLeft world) "no slot is spent"
+    Expect.equal (World.minutes outcome.World.Clock) (World.minutes world.Clock + 10) "ten minutes"
+    outcome
+
 let private withoutWolf world = Evolve.fold world [ LifeChanged(CharacterId "wolf", Dead) ]
 let private toAim = "to aim at"
 
@@ -151,13 +159,13 @@ let tests =
           test "a told spell for the caster or for a thing is cast whomever the answer names" {
               let away = Evolve.fold (worldOf "druid" 1) [ CharacterMoved(CharacterId "nan", LocationId "ledge") ]
 
-              spendsOne (worldOf "druid" 1) (cast "Cass speaks with the stag" "speak-with-animals" [ "stag" ])
+              asRitual (worldOf "druid" 1) (cast "Cass speaks with the stag" "speak-with-animals" [ "stag" ])
               |> ignore
 
               spendsOne (worldOf "wizard" 5) (cast "Cass casts Misty Step past the guard" "misty-step" [ "guard" ])
               |> ignore
 
-              spendsOne away (cast "Cass speaks with the owl" "speak-with-animals" [ "nan" ]) |> ignore
+              asRitual away (cast "Cass speaks with the owl" "speak-with-animals" [ "nan" ]) |> ignore
 
               let light =
                   play
@@ -523,6 +531,118 @@ let tests =
               Expect.equal (spendsOne (worldOf "wizard" 1) slug).Attacked (Set.ofList (ids [ "wolf" ])) "by its key"
           }
 
+          test "a spell at a thing does not strike whom the act only mentions (the outside reader)" {
+              let calm key level = withoutWolf (worldOf key level)
+
+              for key, level, spell, words, answer in
+                  [ "bard", 3, "shatter", "Cass casts Shatter on the lock while the guard looks away", [ "guard" ]
+                    "cleric",
+                    1,
+                    "sacred-flame",
+                    "Cass casts Sacred Flame at the torch to distract the guard",
+                    [ "guard" ]
+                    "bard", 3, "shatter", "Cass casts Shatter on the lock and the guard looks away", [ "guard" ]
+                    "bard", 3, "shatter", "Cass casts Shatter on the guard's lantern", [ "guard" ]
+                    "bard",
+                    3,
+                    "shatter",
+                    "Cass casts Shatter on the lock while the guard looks away",
+                    [ "cass"; "guard" ] ] do
+                  let world = calm key level
+                  let action = cast words spell answer
+                  let outcome = play [ 4 ] world action
+                  Expect.isNone (refusal outcome) words
+                  Expect.isEmpty outcome.Attacked $"{words}: nobody is struck"
+                  Expect.isEmpty (Combat.partyAttacks 1UL 1 world [ action ]) $"{words}: no fight"
+
+              // Somebody the act does not name is in the answer: the player says who is meant.
+              keepsSlot
+                  (calm "bard" 3)
+                  (cast "Cass casts Shatter on the lock and the guard looks away" "shatter" [ "guard"; "nan" ])
+                  "Nan is not hostile"
+
+              // Nothing says at what: not the guard, and the slot is kept.
+              keepsSlot
+                  (calm "bard" 3)
+                  (cast "Cass casts Shatter to break the lock while the guard looks away" "shatter" [ "guard" ])
+                  toAim
+
+              keepsSlot
+                  (calm "bard" 3)
+                  (cast "Cass casts Hold Person on the lock while the guard looks away" "hold-person" [ "guard" ])
+                  "needs a creature"
+          }
+
+          test "a spell at peaceful people still strikes them, however the act tells it" {
+              for words, answer, struck in
+                  [ "Cass casts Shatter on the guard", [ "guard" ], [ "guard" ]
+                    "Cass casts Shatter at the frightened guard", [ "guard" ], [ "guard" ]
+                    "Cass casts Shatter at the guard and Nan", [ "guard"; "nan" ], [ "guard"; "nan" ]
+                    "Cass casts Shatter at the guards by the gate", [ "guard" ], [ "guard" ]
+                    "Cass blasts the guard with Shatter", [ "guard" ], [ "guard" ]
+                    "As the guard draws his sword, Cass casts Shatter at him", [ "guard" ], [ "guard" ]
+                    "While the guard sleeps, Cass casts Shatter at the man", [ "guard" ], [ "guard" ]
+                    "As the guard turns, Cass blasts the guard with Shatter", [ "guard" ], [ "guard" ]
+                    "Cass casts Shatter at the guard while Nan screams", [ "guard"; "nan" ], [ "guard" ]
+                    "Cass casts Shatter at the wolf to protect the guard", [ "guard"; "wolf" ], [ "wolf" ] ] do
+                  Expect.equal
+                      (spendsOne (worldOf "bard" 3) (cast words "shatter" answer)).Attacked
+                      (Set.ofList (ids struck))
+                      words
+          }
+
+          test "a burst at a thing goes off with the caster alone listed; one at a person does not go off at nobody" {
+              for key, spell, words in
+                  [ "druid", "thunderwave", "Cass casts Thunderwave at the door"
+                    "wizard", "burning-hands", "Cass casts Burning Hands at the webs"
+                    "wizard", "burning-hands", "Cass casts Burning Hands at the old rope that holds them" ] do
+                  let outcome = spendsOne (withoutWolf (worldOf key 1)) (cast words spell [ "cass" ])
+                  Expect.isEmpty outcome.Attacked words
+
+              for aim in [ "him"; "the merchant"; "the villagers"; "the guard"; "Nan"; "the frightened guard" ] do
+                  keepsSlot
+                      (withoutWolf (worldOf "wizard" 1))
+                      (cast $"Cass casts Burning Hands at {aim}" "burning-hands" [ "cass" ])
+                      toAim
+          }
+
+          test "a boon or healing cast on a friend is the friend's, whomever the answer names" {
+              let cleric =
+                  let world = hurt "bram" 3 (hurt "cass" 3 (worldOf "cleric" 1))
+
+                  Evolve.fold
+                      world
+                      [ SpellsSet(
+                            cass,
+                            world.Characters[cass].Spells |> Option.defaultValue Set.empty |> Set.add "shield-of-faith"
+                        ) ]
+
+              for answer in [ []; [ "cass" ]; [ "bram" ]; [ "cass"; "bram" ] ] do
+                  let shield = spendsOne cleric (cast "Cass casts Shield of Faith on Bram" "shield-of-faith" answer)
+
+                  Expect.isTrue
+                      (Active.isUnder "shield-of-faith" shield.World.Characters[CharacterId "bram"])
+                      $"{answer}"
+
+                  Expect.isFalse (Active.isUnder "shield-of-faith" shield.World.Characters[cass]) $"{answer}: not hers"
+                  let cure = spendsOne cleric (cast "Cass casts Cure Wounds on Bram" "cure-wounds" answer)
+                  Expect.equal (healed cure) [ "bram" ] $"{answer}"
+
+              keepsSlot
+                  cleric
+                  (cast "Cass casts Cure Wounds on Bram and Mira" "cure-wounds" [ "bram"; "mira" ])
+                  "at most 1"
+
+              for both in [ "Bram and herself"; "Bram and Cass" ] do
+                  keepsSlot
+                      cleric
+                      (cast $"Cass casts Cure Wounds on {both}" "cure-wounds" [ "bram"; "cass" ])
+                      "at most 1"
+
+              let own = spendsOne cleric (cast "Cass casts Shield of Faith on herself" "shield-of-faith" [])
+              Expect.isTrue (Active.isUnder "shield-of-faith" own.World.Characters[cass]) "her own"
+          }
+
           test "a curse at somebody who is not here is not laid on the foe who is" {
               keepsSlot
                   (worldOf "warlock" 1)
@@ -557,4 +677,67 @@ let tests =
 
               let acts = [ sneaks; rests; cast "At dawn Cass casts Pass without Trace" "pass-without-trace" [] ]
               Expect.equal (SpellAim.boonsFirst (worldOf "druid" 3) acts) acts "as they were"
+          }
+
+          test "a ritual comes after the page's rolls, so that no minute's boon runs out before them" {
+              let world = worldOf "druid" 1
+              let guidance = cast "Cass casts Guidance on Bram" "guidance" [ "bram" ]
+              let speak = cast "Cass speaks with the stag" "speak-with-animals" [ "stag" ]
+
+              let seeks =
+                  { Actor = CharacterId "bram"
+                    Intent = "Bram looks for tracks"
+                    Kind = Check("tracks", SkillCheck Survival, Medium, Normal, None) }
+
+              let rests =
+                  { Actor = CharacterId "bram"
+                    Intent = "they rest"
+                    Kind = TakeRest ShortRest }
+
+              Expect.equal (SpellAim.boonsFirst world [ guidance; speak; seeks ]) [ guidance; seeks; speak ] "last"
+              Expect.equal (SpellAim.boonsFirst world [ speak; rests; seeks ]) [ speak; rests; seeks ] "not past a rest"
+          }
+
+          test "a ritual needs no slot, but its ten minutes; in a fight it costs one" {
+              let world = worldOf "druid" 1
+              let speak = cast "Cass speaks with the stag" "speak-with-animals" [ "stag" ]
+
+              let without = Evolve.fold world [ ResourceSet(cass, Spellcasting.slotPool 1, 0) ]
+
+              asRitual without speak |> ignore
+
+              // What lasts a minute is over when the ritual is.
+              let bram = CharacterId "bram"
+              let active (world: World) = world.Characters[bram].Active |> Option.defaultValue []
+
+              let guided =
+                  Evolve.fold
+                      without
+                      [ FeatureStarted(bram, ClassFeatures.lasting without (Spelled("guidance", cass)) 1) ]
+
+              Expect.isNonEmpty (active guided) "guided"
+              Expect.isEmpty (active (asRitual guided speak).World) "no longer"
+
+              let fighting world =
+                  Evolve.fold
+                      world
+                      [ FightBegan
+                            { Round = 1
+                              Order = []
+                              Timers = []
+                              StartedOnPage = 1
+                              Fled = None
+                              Edges = None } ]
+
+              let request: CastSpell.Cast =
+                  { Caster = cass
+                    Spell = "speak-with-animals"
+                    SlotLevel = None
+                    Targets = [] }
+
+              let inFight = CastSpell.cast (Rng.fixedRolls [ 4 ]) (fighting world) request
+              let events = (Expect.wantOk inFight "cast").Events
+              Expect.contains events (ResourceSet(cass, Spellcasting.slotPool 1, slotsLeft world - 1)) "a slot"
+              Expect.isFalse (events |> List.exists _.IsTimeAdvanced) "and no minutes"
+              Expect.isError (CastSpell.cast (Rng.fixedRolls [ 4 ]) (fighting without) request) "no slot, no spell"
           } ]

@@ -437,3 +437,39 @@ let recorded
 
     // First, for the answer may take the party away.
     taken @ ops
+
+/// What becomes of the open jobs once the party knows that the one who asked is dead (it has been with the body: the dead are never
+/// called back): a job to bring them something has failed, and any other goes on, with a line in the journal.
+let bereft (pages: Page list) : Event list =
+    let worlds =
+        pages |> List.scan (fun world page -> Evolve.fold world (Evolve.pageEvents page)) Evolve.empty
+
+    let world = List.last worlds
+
+    let isWith (who: CharacterId) (world: World) =
+        World.present world
+        |> List.exists (fun person -> person.Id = who && not (person.Tags.Contains "hidden"))
+
+    let isKnownDead (who: CharacterId) =
+        worlds |> List.exists (fun world -> isWith who world && world.Characters[who].Life = Dead)
+
+    world.Hooks
+    |> List.filter (World.isOpenJob world)
+    |> List.collect (fun hook ->
+        match hook.Holder, hook.Taken, hook.Place with
+        | ContactPerson who, Some(quest, _), Some place ->
+            let asker = world.Characters[who].Name
+
+            let note =
+                if hook.Pay.IsUnpaid then
+                    $"{asker} is dead."
+                else
+                    $"{asker} is dead, and nobody is left to pay for it."
+
+            if isKnownDead who && place.Fetch.IsSome then
+                [ QuestEnded(quest, Failed $"{asker} is dead: nobody is left to bring it to.") ]
+            elif isKnownDead who && not (List.contains note world.Quests[quest].Notes) then
+                [ QuestNoted(quest, note) ]
+            else
+                []
+        | _ -> [])

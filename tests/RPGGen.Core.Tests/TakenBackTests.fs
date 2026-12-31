@@ -129,30 +129,6 @@ let tests =
               Expect.isEmpty applied.Rejected "no repair"
           }
 
-          test "a hero's own thing that another member hands them buys nothing (#586)" {
-              let axe =
-                  CreateItem
-                      { Name = "Lantern"
-                        Description = ""
-                        Category = ItemCategory.Gear
-                        SrdKey = None
-                        Worth = None
-                        Destination = Destination "bram"
-                        Quantity = 1 }
-
-              let pages = given 30 30 0
-              let now = Evolve.ofPages pages
-              let made = Decide.applyInOrder { ctx [ 4 ] with RoundPage = false } now [ axe ]
-              let pages = pages @ [ page 2 made.Events ]
-
-              let lantern = (Evolve.ofPages pages).Items.Values |> Seq.find (fun item -> item.Name = "Lantern")
-
-              isDropped
-                  pages
-                  "Mira leads Bess out and sends her home; they do not need a mule any more."
-                  (TransferItem(lantern.Id, Destination "mira") :: minus 30 30)
-          }
-
           test "one hero who had the whole of a promise is not charged for it (#586)" {
               let owed =
                   PromiseMade
@@ -179,6 +155,15 @@ let tests =
               let lost, applied = playAs false (given 10 10 0) "We pay the toll, each for themselves." (minus 10 10)
               Expect.equal lost 20 "it is paid"
               Expect.isEmpty applied.Idle "nothing is dropped"
+          }
+
+          test "a thing they had already is not what it buys" {
+              let own = world.Items.Values |> Seq.find (fun item -> item.Holder = HeldBy miraId)
+
+              isDropped
+                  (given 25 25 0)
+                  "That was Bram's fifty. Mira killed the wolf too, so she'll have hers now."
+                  (minus 25 25 @ [ TransferItem(own.Id, Destination "mira") ])
           }
 
           test "a thing that comes to them may be what it buys, whatever the words" {

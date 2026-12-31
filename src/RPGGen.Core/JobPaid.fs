@@ -14,7 +14,7 @@ type Settled =
 
 /// In front of the party or one of it, or where the answer takes them.
 let private canPay (world: World) (ops: Op list) (who: CharacterId) =
-    JobEnd.isMet world ops who && World.tryCharacter who world |> Option.exists Sheet.canAct
+    JobEnd.isMet world ops who && World.tryCharacter who world |> Option.exists JobPayment.mayPay
 
 /// One op of the pay that the answer wrote itself (`payments`), or the same sum taken from the purse of one of `askers`.
 let private isWritten (askers: CharacterId list) (payments: JobCoin.Gain list list) (index: int, op: Op) =

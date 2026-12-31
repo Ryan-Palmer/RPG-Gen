@@ -32,7 +32,8 @@ type Denials =
         WonBy: Set<CharacterId>
         /// A member got something by a won look or by skill of hand or body, not by talk: what they gain may be found or taken.
         WonByHand: bool
-        /// The people a party member won a roll against: a contest, a check made against them, a hit.
+        /// The people a party member won something of: a contest or check that takes or sways (`takesOrSways`), a hit. To
+        /// read somebody well (Insight) wins nothing of theirs.
         WonAgainst: Set<CharacterId>
         /// The people a party member lost a roll to while taking from them, slipping past or swaying them (#261): a
         /// failed contest or check of that kind (`takesOrSways`). A missed blow is not one, and the dead lose nothing by it.
@@ -52,6 +53,8 @@ type Denials =
         Ops: Op list
         /// The player's words for the page (#411): whether they ask for more than one of a thing (`FoundTwice`).
         Said: string
+        /// What the answer tells of the page: its beat, its summary and what is said in it. Empty where no answer is judged.
+        Page: string
         /// The answer of the person the party asked for something on this page (#263, `Asked`), if one was clear.
         Answer: Asked.Answer option
         /// Whose gift or promise the player's own words told, by the reader (#261, `Asked.tells`): it is not theirs until
@@ -69,6 +72,8 @@ type Denials =
         Finished: string option
         /// Why no potion of the heroes' own heals anybody on this page: the player's words do not want it (#585, `PotionKept`).
         Unwanted: string option
+        /// The members who could not pay for what the first answer made for them (`Gifts.short`, #597): its repair gives them nothing that nobody pays for.
+        Short: CharacterId list
         /// What the open jobs pay (#334, `JobAdvance`).
         Jobs: JobPayment.Terms list
         /// The jobs that code pays on this page, and the coin it wrote for them (`JobPaid`).
@@ -208,7 +213,11 @@ let ofPage (before: World) (played: (PlannedAction * RollResult list) list) : De
       Won = partyWon before rolls
       WonBy = partyWinners before rolls
       WonByHand = JobCoin.isWonByHand before.Party rolls
-      WonAgainst = against |> List.choose (fun (who, _, success) -> if success then Some who else None) |> Set.ofList
+      WonAgainst =
+        against
+        |> List.choose (fun (who, check, success) ->
+            if success && check |> Option.forall takesOrSways then Some who else None)
+        |> Set.ofList
       FailedAgainst =
         against
         |> List.choose (fun (who, check, success) ->
@@ -227,6 +236,7 @@ let ofPage (before: World) (played: (PlannedAction * RollResult list) list) : De
       Open = before.Quests |> Map.filter (fun _ quest -> quest.Status = Active) |> Map.keys |> Set.ofSeq
       Ops = []
       Said = ""
+      Page = ""
       Answer = None
       Told = None
       Outside = None
@@ -234,6 +244,7 @@ let ofPage (before: World) (played: (PlannedAction * RollResult list) list) : De
       Unshown = Map.empty
       Claimed = None
       Finished = None
+      Short = []
       Unwanted = None
       Jobs = []
       CodePaid = [], []
@@ -542,7 +553,7 @@ let private claimed (denials: Denials) (world: World) (op: Op) =
         | MoveCharacter(who, Place toward) -> List.contains who world.Party && toward = Id.location place
         | _ -> false)
     |> Option.map (fun place ->
-        $"the party goes nowhere on this page: the player's words only tell of {World.placeName world place}, and the party has never been there. Leave this out, and write the Beat, the Reply and the Summary anew where the party is now: the others there hear what the party says, and nobody sees {World.placeName world place}")
+        $"the party goes nowhere on this page: the player's words only tell of {World.placeName world place}, and the party stays where it is. Leave this out, and write the Beat, the Reply and the Summary anew where the party is now: the others there hear what the party says, and nobody sees {World.placeName world place}")
 
 /// The reason the rules reject `op` because the page already said no, or None. Narrow on purpose (false refusals hurt
 /// play more than a missed cheat).

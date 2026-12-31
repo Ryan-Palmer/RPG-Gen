@@ -140,6 +140,50 @@ let tests =
                       })
           }
 
+          testTask "a talker who is poisoned or guided is told how they roll" {
+              do!
+                  withStory (fun stories id ->
+                      task {
+                          let! _, body = post (Counter.look stories id) (request None latest 0)
+                          let counter = Expect.wantOk (Json.deserialize<Counter.CounterView> body) "both sides"
+
+                          // Dear enough to bargain over.
+                          let good =
+                              counter.Stock
+                              |> List.find (fun good -> good.Barred.IsNone && good.Lots * good.Price >= 20)
+
+                          let deal =
+                              { ropes 0 with
+                                  Stock = Map [ good.Key, good.Lots ] }
+
+                          let rolls () =
+                              task {
+                                  let! status, body =
+                                      post
+                                          (Counter.terms stories id)
+                                          (request (Some deal) (load stories id).Pages.Length 0)
+
+                                  Expect.equal status 200 body
+                                  let terms = Expect.wantOk (Json.deserialize<Counter.TermsView> body) "terms"
+                                  return terms.Offers |> List.filter _.Roll.IsSome |> List.map _.Dice |> List.distinct
+                              }
+
+                          let! well = rolls ()
+                          Expect.equal well [ None ] "one die"
+
+                          let party = (load stories id).World.Party
+
+                          let ill =
+                              { List.last Fixture.story.Pages with
+                                  Number = latest + 1
+                                  Events = party |> List.map (fun who -> ConditionAdded(who, Poisoned, None)) }
+
+                          Expect.isOk (Store.append stories id ill) "poisoned"
+                          let! ill = rolls ()
+                          Expect.equal ill [ Some "with the lower of two dice" ] "both must show it"
+                      })
+          }
+
           testTask "a deal reloads, forks and tears out with its page" {
               do!
                   withStory (fun stories id ->

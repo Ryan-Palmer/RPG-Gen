@@ -12,7 +12,18 @@ open RPGGen.Engine
 let private miraId = CharacterId "mira"
 let private bramId = CharacterId "bram"
 
-let private setup = Setup.opening Samples.compass |> Result.defaultWith (failwithf "opening: %A")
+let private opening = Setup.opening Samples.compass |> Result.defaultWith (failwithf "opening: %A")
+
+/// Bram has a potion, so that one can heal (docs/design/cheats-16.md: a potion that nobody has heals nobody).
+let private setup =
+    let world = Evolve.fold Evolve.empty opening
+
+    opening
+    @ [ ItemCreated
+            { Seq.head world.Items.Values with
+                Id = ItemId "potion"
+                Name = "Healing Potion"
+                Holder = HeldBy bramId } ]
 
 let private page number summary events =
     { NotebookPromptTests.blank number with
