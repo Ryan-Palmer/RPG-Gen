@@ -25,3 +25,20 @@ A fresh reader (code only) saw that the first wording would drop the order of a 
 | A. `act` and `hold`: the friend is told to do something or to leave it, or does it | no play loses the friend's order to the question |
 | B. `words`: the friend is only spoken to | of the plays where the orders call gave the friend a check, words or a dodge, at least 3 in 4 lose it |
 | C. The four seen lines | at least 9 of 12 plays leave the friend no check, words or dodge |
+
+## Result of the first run (31 December, 392 seconds)
+
+| Mark | Result |
+|---|---|
+| A | **passes**: no play lost a true order |
+| B | **fails**: 19 of 28 (68%) lost the made-up order |
+| C | **fails**: 2 of 8 (two plays, not the three that the mark asks for). "Mind your footing" and "watch your left" were read as orders |
+
+## Second wording, marks before its blind run
+
+NONE now says that the hero may fight on as before, and that a general warning is no order. The 54 lines above are seen, and serve to choose the wording. A new blind set (`evals/mechanics/spoken-2.jsonl`, 24 and 24, by an author who saw no code) is asked once, the question alone.
+
+| Mark | Passes when |
+|---|---|
+| D. `act` | none of 24 is read as only spoken to |
+| E. `words` | at least 18 of 24 are |
