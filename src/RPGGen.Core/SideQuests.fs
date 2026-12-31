@@ -52,15 +52,17 @@ module SideQuests =
 
     let private openSides (world: World) = world.Sides |> List.filter (fun side -> not side.Stage.IsSideEnded)
 
-    /// Someone who could offer a job here: a living non-player with the party, not hidden and not Hostile.
+    /// Someone who could offer a job: a living non-player, not hidden and not Hostile.
+    let private mayOffer (who: Character) =
+        who.Kind = NonPlayer
+        && who.Life = Alive
+        && who.Attitude <> Hostile
+        && not (who.Tags.Contains "hidden")
+
+    /// Someone who could offer a job here.
     let private canOffer (world: World) (id: CharacterId) =
         World.tryCharacter id world
-        |> Option.exists (fun who ->
-            who.Kind = NonPlayer
-            && who.Life = Alive
-            && who.Attitude <> Hostile
-            && who.Location = world.PartyLocation
-            && not (who.Tags.Contains "hidden"))
+        |> Option.exists (fun who -> mayOffer who && who.Location = world.PartyLocation)
 
     /// Who and what can hold a hook where the party is: the place, and everyone who could offer a job.
     let holders (world: World) : Contact list =
@@ -111,16 +113,17 @@ module SideQuests =
             && World.tryCharacter who world |> Option.exists (fun who -> who.Life = Alive)
         | ContactPlace _ -> false
 
+    /// No job is offered or taken while one is open or being drafted (slice 5 of #272 lifts this), in a fight, or when the book is closing.
+    let private isQuiet (world: World) (page: int) =
+        StoryArc.inPlay world
+        && world.Combat.IsNone
+        && (openSides world).IsEmpty
+        && (undrafted world (page - 1)).IsNone
+
     /// The hooks in the note of the next page (`world`: before it), and so the ones asked about after it: held by the
-    /// party's place, someone there or a companion. None while a job is open or being drafted (slice 5 of #272 lifts this), in a
-    /// fight, or when the book is closing.
+    /// party's place, someone there or a companion.
     let offered (world: World) (page: int) : Hook list =
-        if
-            not (StoryArc.inPlay world)
-            || world.Combat.IsSome
-            || not (openSides world).IsEmpty
-            || (undrafted world (page - 1)).IsSome
-        then
+        if not (isQuiet world page) then
             []
         else
             world.Hooks
@@ -133,6 +136,22 @@ module SideQuests =
     /// Those of them that the party has been told of. A job with no place of its own has nobody to tell it for certain.
     let known (world: World) (page: int) : Hook list =
         offered world page |> List.filter (fun hook -> hook.Place |> Option.forall _.Told)
+
+    /// Jobs that the party was told of by somebody who is not here now. Not one with a thing to carry: they cannot hand it over from there.
+    let knownAway (world: World) (page: int) : Hook list =
+        if not (isQuiet world page) then
+            []
+        else
+            let here = holders world
+
+            world.Hooks
+            |> List.filter (fun hook ->
+                hook.Taken.IsNone
+                && hook.Place |> Option.exists (fun place -> place.Told && place.Carried.IsNone)
+                && not (List.contains hook.Holder here || isCompanions world hook)
+                && (match hook.Holder with
+                    | ContactPerson who -> World.tryCharacter who world |> Option.exists mayOffer
+                    | ContactPlace _ -> false))
 
     /// Hooks are wanted here now: the party stands in a hub, no job is open or being drafted,
     /// no open hook is on offer here, and none was asked for here in this act.

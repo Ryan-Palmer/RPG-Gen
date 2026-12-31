@@ -1607,6 +1607,29 @@ let tests =
               let both = step (plotter (fun agent -> agent = "takencheck") fake) (after @ [ blank 3 ])
               Expect.contains (both.Arc |> List.map _.IsHookTaken) true "a second job beside the first"
               Expect.equal (count "landcheck") LandPrompts.lands.Length "no town is dealt for twice in an act"
+
+              // The party has left the one who told it, and says yes to them by name all the same.
+              let first = known.Hooks[0]
+
+              let asker =
+                  match first.Holder with
+                  | ContactPerson who -> known.Characters[who].Name
+                  | ContactPlace _ -> failtest "a person asks"
+
+              let gone =
+                  read
+                  @ [ { blank 2 with
+                          Events = [ PartyMoved(first.Place.Value.At, known.Party) ] } ]
+
+              let answer input =
+                  (step (plotter (fun agent -> agent = "takencheck") fake) (gone @ [ { blank 3 with Input = input } ]))
+                      .Arc
+                  |> List.choose (function
+                      | HookTaken(key, _, _) -> Some key
+                      | _ -> None)
+
+              Expect.isEmpty (answer "We look round.") "not on every page"
+              Expect.equal (answer $"\"We will do it, {asker}.\"") [ first.Key ] "agreed from afar"
           }
 
           test "a place that is no hub has no jobs (#334)" {

@@ -31,7 +31,7 @@ let private start = joinTam "fighter" world |> fst
 let private blank = { SequelTests.blank with Number = 1 }
 
 /// The page's beginning by its words, on the page after `pages`.
-let private said pages input (current: World) = Evolve.fold current (Escorted.waiting pages current input)
+let private said pages input (current: World) = Evolve.fold current (Escorted.waiting pages current input [])
 
 let private goes place current = apply current [ MoveParty place ] |> fst
 
@@ -59,7 +59,7 @@ let tests =
           }
 
           test "however long: a line or five later, he still stays" {
-              let told = Escorted.waiting [] start "Tam, wait here."
+              let told = Escorted.waiting [] start "Tam, wait here." []
 
               let page =
                   { blank with
@@ -72,7 +72,7 @@ let tests =
               Expect.isTrue (said later "Tam, come along!" world |> goes cave |> isWith) "until a word fetches him"
 
               let brief = "Tam waits here while Mira looks into the barn."
-              let told = Escorted.waiting [] start brief
+              let told = Escorted.waiting [] start brief []
 
               let page =
                   { blank with
@@ -202,17 +202,20 @@ let tests =
 
               let told = said [] "Tam, wait here." start
 
+              // Plain words fetch him; of all others the model is asked (`unsure`).
+              Expect.isTrue (said [] "Tam, come along with us." told |> goes cave |> isWith) "fetched"
+
               for words in
                   [ "Tam goes down to the cellar with us."
                     "Mira and Tam go down to the cellar."
                     "Everyone, let's go."
                     "All of us head down."
-                    "Tam joins us and we go on." ] do
-                  Expect.isTrue (said [] words told |> goes cave |> isWith) words
-
-              for words in
-                  [ "We nod to Tam and go down."; "Tam stays and we all go down."; "We leave Tam and go down." ] do
+                    "Tam joins us and we go on."
+                    "We nod to Tam and go down."
+                    "Tam stays and we all go down."
+                    "We leave Tam and go down." ] do
                   Expect.isFalse (said [] words told |> goes cave |> isWith) words
+                  Expect.equal (Escorted.unsure told words |> List.map _.Id) [ tam ] $"asked: {words}"
           }
 
           test "a word fetches him from next door, and only a call" {
@@ -284,4 +287,161 @@ let tests =
               Expect.equal (sequel.Waiting.TryFind tam) (Some foot) "he waits on"
               Expect.isFalse (isWith sequel) "and is not with them"
               Expect.isTrue (goes foot sequel |> isWith) "until they are back"
+          }
+
+          test "a walk of two steps through the place where he waits takes him along" {
+              let shore = LocationId "shore"
+
+              let map =
+                  Evolve.fold
+                      start
+                      [ LocationCreated
+                            { start.Locations[cave] with
+                                Id = shore
+                                Name = "Shore"
+                                Exits = [] }
+                        ExitAdded(
+                            cave,
+                            { To = shore
+                              Label = "down"
+                              Tags = Set.empty }
+                        )
+                        ExitAdded(
+                            shore,
+                            { To = cave
+                              Label = "up"
+                              Tags = Set.empty }
+                        ) ]
+
+              // He waits in the cave, between the cliff's foot and the shore.
+              let away = map |> goes cave |> said [] "Tam, wait here." |> goes shore
+              Expect.isFalse (isWith away) "he stayed"
+              let home = goes foot away
+              Expect.isTrue (isWith home) "they came by him"
+              Expect.equal (tamIn home).Location foot "and he is where they are"
+              Expect.isFalse (map |> said [] "Tam, wait here." |> goes cave |> goes shore |> isWith) "not on their way"
+          }
+
+          test "asked again to join while he is told to wait, he comes along" {
+              let _, joining = joinTam "fighter" world
+              let told = Evolve.fold world [ WaitSet(tam, Some foot) ]
+              Expect.isTrue (Evolve.fold told joining |> goes cave |> isWith) "the old wait is over"
+          }
+
+          test "called into a fight from next door, he does not come, and a line says why" {
+              let away = said [] "Tam, wait here." start |> goes cave
+
+              let fight =
+                  { away with
+                      Combat =
+                          Some
+                              { Round = 1
+                                Order = []
+                                Timers = []
+                                StartedOnPage = 1
+                                Fled = None
+                                Edges = None } }
+
+              Expect.isEmpty (Escorted.called fight "Tam, come up and help us!") "he is not there"
+
+              Expect.equal
+                  (Escorted.calledToFight fight "Tam, come up and help us!")
+                  [ $"Old Tam waits at {World.placeName away foot} and is too far off to come into this fight." ]
+                  "said"
+
+              Expect.isEmpty (Escorted.calledToFight fight "Mira hits it.") "not called"
+              Expect.isEmpty (Escorted.calledToFight away "Tam, come up to us!") "no fight"
+          }
+
+          test "whom one question is asked about: a companion named, or meant by all, where the words are not plain" {
+              let asked (current: World) words = Escorted.unsure current words |> List.map _.Id
+              let told = said [] "Tam, wait here." start
+
+              for words in
+                  [ "We leave Tam with the mule and ride to the mill."
+                    "Tam, wait here and shout if anyone comes."
+                    "We go to the crypt and Tam guards the door." ] do
+                  Expect.equal (asked start words) [ tam ] words
+
+              for words in
+                  [ "We all go to the mill."; "We pick up Tam and go."; "We go to the mill and Tam picks the lock." ] do
+                  Expect.equal (asked told words) [ tam ] words
+
+              for words in [ "Tam, wait here."; "We all go to the mill."; "Mira looks around."; "/look Tam" ] do
+                  Expect.isEmpty (asked start words) words
+
+              Expect.isEmpty (asked told "Tam, come along.") "plain"
+              Expect.isEmpty (asked world "Tam guards the door.") "no companion"
+
+              Expect.isEmpty (Escorted.answered start (tamIn start) false) "he goes as it is"
+              Expect.equal (Escorted.answered start (tamIn start) true) [ WaitSet(tam, Some foot) ] "he stays"
+              Expect.equal (Escorted.answered told (tamIn told) false) [ WaitSet(tam, None) ] "he comes"
+          }
+          test "gone back to by his name next door, and what is no walk to him" {
+              let away = said [] "Tam, wait here." start |> goes cave
+              let walks words = PartyMove.walkFor [] away words
+
+              for words in [ "We go back to Tam."; "We walk back to Old Tam and Mira waves." ] do
+                  Expect.equal (walks words) (Some foot) words
+
+              for words in
+                  [ "To Tam!"
+                    "Back to Tam, wherever he is!"
+                    "We take to Tam."
+                    "We go to the tam."
+                    "We go to Tam's hut."
+                    "We ask about Tam." ] do
+                  Expect.isNone (walks words) words
+
+              Expect.isNone (PartyMove.goingFor [] away "We go back to Tam.") "near by, so no button"
+          }
+
+          test "whoever waits on the way to a new place comes along, and nobody whom a way as short goes round" {
+              let away = said [] "Tam, wait here." start |> goes cave
+
+              let boathouse =
+                  CreateLocation
+                      { Name = "Boat House"
+                        Description = "A shed"
+                        Visual = "A shed"
+                        ConnectTo = Some(Place "cliff-foot")
+                        WayThere = "along the shore"
+                        WayBack = "back"
+                        PartyEntersNow = true }
+
+              Expect.isTrue (apply away [ boathouse ] |> fst |> isWith) "one op"
+
+              let place id =
+                  LocationCreated
+                      { start.Locations[cave] with
+                          Id = id
+                          Name = Id.location id
+                          Exits = [] }
+
+              let ways tag one other =
+                  [ for from, toward in [ one, other; other, one ] ->
+                        ExitAdded(
+                            from,
+                            { To = toward
+                              Label = "on"
+                              Tags = tag }
+                        ) ]
+
+              let orchard, crypt = LocationId "orchard", LocationId "crypt"
+
+              let map tag =
+                  Evolve.fold
+                      away
+                      ([ place orchard; place crypt ]
+                       @ ways Set.empty foot crypt
+                       @ ways tag cave orchard
+                       @ ways tag orchard crypt)
+
+              Expect.isFalse (map Set.empty |> goes crypt |> isWith) "by either way"
+              Expect.isTrue (map (Set.singleton "hidden") |> goes crypt |> isWith) "the other way is hidden"
+          }
+
+          test "a stranger who waits is not asked about, unless the party is to bring them" {
+              let told = Evolve.fold world [ WaitSet(tam, Some foot) ]
+              Expect.isEmpty (Escorted.unsure told "We all go to the mill.") "a stranger"
           } ]

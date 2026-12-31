@@ -1,6 +1,6 @@
 /// A payment between two people is one thing (docs/design/both-sides.md): when the rules refuse one side of it, the other side is
 /// refused too, and so is the thing that was sold for it. The repair is then asked for both or neither. Only where the answer wrote
-/// both sides, and the log knows both people: a side that was never written is nobody's fault here (one-sided-gold.md).
+/// both sides, and the log knows both people: a side that was never written is nobody's fault here (one-sided-gold.md), but for a trader's coin that nobody gets.
 module RPGGen.Core.BothSides
 
 let private coinReason =
@@ -8,6 +8,9 @@ let private coinReason =
 
 let private thingReason =
     "the coin for this was refused, so it is not handed over: write the thing and its coin, or neither"
+
+let private nobodyReason =
+    "nobody in the answer gets this coin: the one who gives coin loses it, and the one who is given it gains it"
 
 /// The coin and the sold things of an answer whose other side was refused, by position, each with its reason. `accepted`: as
 /// `Promises.duplicates` takes them; `rejected`: the answer's other ops.
@@ -62,10 +65,34 @@ let refused (accepted: (int * Op * World) list) (rejected: Op list) : (int * str
             && out |> List.forall (fun (_, gold) -> gold < 0L)
             && not (isSale && all |> List.forall (fst >> isHero))
 
+        /// The answer shows what a hero has coin for: a promise paid, a quest's end, a thing that goes to somebody else.
+        let isEarned =
+            accepted
+            |> List.exists (fun (_, op, world) ->
+                match op with
+                | PayPromise _
+                | CompleteQuest _ -> true
+                | TransferItem(item, Destination target) ->
+                    let isWithHero place = Denials.holderOf world Set.empty place |> Option.exists isHero
+                    isWithHero (Id.item item) && not (isWithHero target)
+                | _ -> false)
+
+        /// Each hero's coin adds up to nothing, and nobody else pays any: the giver's side was written for the hero. What stands of it is
+        /// from nobody.
+        let isOwn =
+            out |> List.exists (fun (who, gold) -> gold < 0L && isHero who)
+            && all |> List.forall (fun (who, gold) -> isHero who || gold > 0L)
+            && all
+               |> List.filter (fst >> isHero)
+               |> List.groupBy fst
+               |> List.forall (fun (_, own) -> List.sumBy snd own = 0L)
+            && not isEarned
+
         /// The other side of what was refused. When nobody can tell whose a side is, it stands; and so does all
         /// that adds up to nothing, for it is whole.
         let others =
             if stood |> List.sumBy (fun (_, _, gold) -> gold) = 0L then []
+            elif isOwn then stood
             elif not pairs.IsEmpty then pairs
             elif isShared then stood
             else []
@@ -97,6 +124,29 @@ let refused (accepted: (int * Op * World) list) (rejected: Op list) : (int * str
                 && isWith buyers target |> Option.exists (isProof item >> not)
             | _ -> false
 
+        /// A trader's coin that nobody gets: most often what a hero gave them, written for the wrong one. Anybody else outside the party
+        /// is refused it for their empty purse. A treasure that a hero gets, or a promise paid, may hold the coin.
+        let toNobody =
+            let isPaid =
+                accepted
+                |> List.exists (fun (_, op, world) ->
+                    let isForHero place = Denials.holderOf world Set.empty place |> Option.exists isHero
+
+                    match op with
+                    | PayPromise _ -> true
+                    | CreateItem { Destination = Destination target
+                                   Category = ItemCategory.Treasure } -> isForHero target
+                    | TransferItem(item, Destination target) ->
+                        isForHero target && world.Items.TryFind item |> Option.exists _.Kind.IsTreasure
+                    | _ -> false)
+
+            if isPaid || all |> List.exists (fun (_, gold) -> gold > 0L) then
+                []
+            else
+                stood
+                |> List.filter (fun (_, who, _) -> not (isHero who) && start.Shops.ContainsKey who)
+                |> List.map (fun (index, _, _) -> index, nobodyReason)
+
         let coin = others |> List.map (fun (index, _, _) -> index, coinReason)
 
         let things =
@@ -104,4 +154,4 @@ let refused (accepted: (int * Op * World) list) (rejected: Op list) : (int * str
             |> List.filter (fun (_, op, world) -> isSold world op)
             |> List.map (fun (index, _, _) -> index, thingReason)
 
-        coin @ things
+        coin @ things @ toNobody

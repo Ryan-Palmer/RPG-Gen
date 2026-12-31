@@ -53,7 +53,7 @@ let settle
             if after.Combat.IsSome then
                 []
             else
-                Prisoners.asked players world mechanics.Played input said resolution.Ops
+                Prisoners.asked players world after mechanics.Played input said resolution.Ops
 
         let heroes = world.Party |> List.choose world.Characters.TryFind |> List.map _.Name
 
