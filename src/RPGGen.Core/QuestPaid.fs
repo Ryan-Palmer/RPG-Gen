@@ -75,27 +75,50 @@ let private wants (world: World) (item: Item) (quest: Quest) =
 
     meant |> List.exists (fun other -> other.Id = item.Id) || Cues.namesThing rest item
 
-/// The goal has something brought to them: "Bring Marta the locket", "Find the locket for Marta". Not "the locket that Rook stole", nor
-/// "Marta's sister".
-let private isBroughtTo (person: Character) (quest: Quest) =
+let private coins = set [ "silver"; "gold"; "copper" ]
+
+/// These words of a goal, what somebody is brought, are this thing: "the silver locket" or "it", and not "the money for the locket", "what the
+/// locket fetches" or "the silver".
+let private isObject (item: Item) (words: string) =
+    let own = Objects.words (Cues.ownName item)
+
+    Regex.Split(words, @",|\band\b", RegexOptions.IgnoreCase)
+    |> Array.exists (fun part ->
+        let what =
+            Regex.Split(
+                Regex.Replace(part, @"\bback\b", " ", RegexOptions.IgnoreCase),
+                @"\b(?:what|whatever|for|from|of|that|which|with|in|on|at|by|after|before|when|once)\b",
+                RegexOptions.IgnoreCase
+            )[0]
+
+        let head = Objects.headWords what
+
+        Regex.IsMatch(what, @"^\s*(?:it|them)\b", RegexOptions.IgnoreCase)
+        || not (Set.intersect head own).IsEmpty && (Set.intersect head coins).IsEmpty)
+
+/// The goal has this thing brought to them: "Bring Marta the locket", "Find the locket for Marta". Not "the locket that Rook stole", nor
+/// "Marta's sister", nor "Sell the locket and bring Marta the money".
+let private isBroughtTo (person: Character) (item: Item) (quest: Quest) =
     let names = Cues.namingWords person.Name |> List.map Regex.Escape |> String.concat "|"
 
     let who = $@"(?:\w+\s+)?(?:{names})\b(?!['’]s)"
     let gives = "bring|give|return|take|deliver|carry|hand|send"
+    let gets = $"{gives}|find|recover|fetch|get|win|steal"
 
     names <> ""
-    && Regex.IsMatch(
+    && Regex.Matches(
         quest.Goal,
-        $@"\b(?:{gives})\s+(?:back\s+)?{who}|\b(?:{gives}|find|recover|fetch|get|win|steal)\b[^.;!?]*?\b(?:to|for)\s+{who}",
+        $@"\b(?:{gives})\s+(?:back\s+)?{who}(?<what>[^.;!?]*)|\b(?:{gets})\b(?<what>(?:(?!\b(?:{gets}|to)\b)[^.;!?])*?)\b(?:to|for)\s+{who}",
         RegexOptions.IgnoreCase
-    )
+       )
+       |> Seq.exists (fun found -> isObject item found.Groups["what"].Value)
 
 let private wanting (world: World) (item: Item) =
     world.Quests.Values |> Seq.filter (fun quest -> quest.Status = Active && wants world item quest)
 
 /// An open quest has this very person get the thing.
 let isFor (world: World) (taker: CharacterId) (item: Item) =
-    wanting world item |> Seq.exists (isBroughtTo world.Characters[taker])
+    wanting world item |> Seq.exists (isBroughtTo world.Characters[taker] item)
 
 /// Handing this thing to them is a delivery that an open quest asks for, not a sale. A shopkeeper buys it only when the goal has it
 /// brought to somebody else and does not name them: they may be the one who asked.
@@ -106,6 +129,6 @@ let isAwaited (world: World) (taker: CharacterId) (item: Item) =
             not (names quest world.Characters[taker])
             && world.Characters.Values
                |> Seq.exists (fun person ->
-                   person.Id <> taker && not (inParty world person.Id) && isBroughtTo person quest)
+                   person.Id <> taker && not (inParty world person.Id) && isBroughtTo person item quest)
 
         not (world.Shops.ContainsKey taker && isForOther))

@@ -170,6 +170,33 @@ let tests =
               Expect.isFalse (attempt (onPage ()) started false fair).SumChanged "nor the reply"
           }
 
+          test "a page that tells of a deal which the hero cannot pay for says that it is not made (#597)" {
+              let mira = CharacterId "mira"
+
+              let onPage =
+                  { context () with
+                      Denials = Some(Denials.ofPage world []) }
+
+              let bundle =
+                  CreateItem
+                      { Name = "The Whole Stall"
+                        Description = "a bundle"
+                        Category = ItemCategory.Gear
+                        SrdKey = None
+                        Worth = None
+                        Destination = Destination "mira"
+                        Quantity = 1 }
+
+              let words = "But the gold is not enough: that deal is not made, and what it was for is not handed over."
+              let sold gold = attempt onPage world false (answer [ ChangeGold(mira, -gold); bundle ])
+              let purse = world.Characters[mira].Purse
+              let dear = sold (purse + 15)
+              Expect.equal dear.Resolution.Beat $"beat {words}" "the page"
+              Expect.equal dear.Resolution.Summary $"summary {words}" "and what later pages read"
+              Expect.equal dear.World.Items world.Items "nothing is made"
+              Expect.equal (sold purse).Resolution.Beat "beat" "a deal that is paid"
+          }
+
           test "resampled counts the repair call too" {
               let timings repairCall = Resolve.pageTimings (call "interpret" false) [] (resolved repairCall) None 3.0
 

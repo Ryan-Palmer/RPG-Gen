@@ -94,6 +94,36 @@ let tests =
                   Expect.equal (count "careunasked" calls) 0 "nothing dropped"
           }
 
+          test "care that was given a page or two ago is asked about as care given again (#617)" {
+              let page number ops =
+                  { (NotebookPromptTests.pages 1 |> List.head) with
+                      Number = number
+                      Requested = ops
+                      Rejected = [] }
+
+              let recent pages = Care.isRecent pages (CharacterId "old-tam") bram
+              Expect.isTrue (recent [ page 1 [ care ]; page 2 [] ]) "two pages ago"
+              Expect.isFalse (recent [ page 1 [ care ]; page 2 []; page 3 [] ]) "long ago"
+              Expect.isFalse (recent []) "never"
+
+              let refused =
+                  { page 1 [ care ] with
+                      Rejected = [ { Op = care; Errors = [ "no" ] } ] }
+
+              Expect.isFalse (recent [ refused ]) "refused then"
+
+              let told pages = (CareStep.tellUntended world pages (CharacterId "old-tam", bram) (answer' [])).Beat
+
+              Expect.stringEnds (told [ page 1 [ care ] ]) "wound now, and takes no more coin." "he did tend it"
+              Expect.stringEnds (told []) "wound, and takes no coin for it." "he did not"
+
+              let asked =
+                  QuestionPrompts.careAgainQuestion "Old Tam" "Bram" "He tied the knot." "Bram drinks." [ "YES"; "NO" ]
+
+              for part in [ "He tied the knot."; "has already looked after Bram's wound"; "Bram drinks." ] do
+                  Expect.stringContains asked part "the question holds it"
+          }
+
           testTask "a healer who said yes gives the care, and nothing is asked" {
               let answer: Asked.Answer =
                   { Ask =

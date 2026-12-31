@@ -178,6 +178,8 @@ type JournalEntry =
         Deals: DealView list
         /// A line for each hero who gained a level on it (#595).
         Gained: string list
+        /// A line for each spell cast on it that lasts only a minute (Powers.lastsAMinute).
+        Lasts: string list
         /// The chronicle entry written after this page (#29), if one was.
         Chronicle: ChronicleView option
     }
@@ -972,6 +974,7 @@ let ofStoryWithPortraits (portraitsOf: CharacterId -> string list) (story: Store
                         { Trader = world.Characters[entry.Trader].Name
                           Line = line }))
               Gained = gained
+              Lasts = Powers.lastsAMinute world page
               Chronicle =
                 page.Chronicle
                 |> Option.map (fun chronicle ->

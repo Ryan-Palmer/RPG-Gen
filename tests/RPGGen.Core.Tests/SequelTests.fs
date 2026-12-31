@@ -669,6 +669,64 @@ let tests =
               Expect.equal (Evolve.fold Evolve.empty next.Setup) next.World "fold is state"
           }
 
+          test "what a page tagged somebody with is over in the next book, but for who hides and for a foe (#582)" {
+              let mira = CharacterId "mira"
+              let netta = person "Netta Crane" world.PartyLocation
+
+              let foe =
+                  { person "Oriel Vane" world.PartyLocation with
+                      Attitude = Hostile }
+
+              let events =
+                  [ CharacterCreated netta
+                    CharacterCreated foe
+                    TagSet(Character netta.Id, "fled")
+                    TagSet(Character foe.Id, "captive")
+                    TagSet(Character tam, "hidden")
+                    TagSet(Character mira, "soaked")
+                    TagSet(Character mira, "hidden") ]
+
+              let next =
+                  (sequelOf (closedBook events "Netta Crane ran, Old Tam hid, and Oriel Vane was held." [])).World
+
+              Expect.isEmpty next.Characters[netta.Id].Tags "Netta has run far enough"
+              Expect.isTrue (World.canWalk next.Characters[netta.Id]) "and may come to the party"
+              Expect.equal next.Characters[foe.Id].Tags (set [ "captive" ]) "a prisoner is held still"
+              Expect.isFalse (Dangers.mayThreaten next.Characters[foe.Id]) "and is no danger"
+              Expect.equal next.Characters[tam].Tags (set [ "hidden" ]) "who hides is not shown"
+              Expect.isEmpty next.Characters[mira].Tags "a week has dried the hero"
+          }
+
+          test "a weapon thrown on the last page is in the hero's hand in the next book (#582)" {
+              let hero, blade =
+                  world.Party
+                  |> List.collect (fun id -> World.itemsHeldBy id world |> List.map (fun item -> id, item))
+                  |> List.find (fun (id, item) -> item.Kind.IsWeapon && world.Characters[id].Equipped.Contains item.Id)
+
+              let thrown = [ WeaponThrown blade.Id; ItemTransferred(blade.Id, InLocation world.PartyLocation) ]
+
+              let next = (sequelOf (closedBook thrown "" [])).World
+              Expect.equal next.Items[blade.Id].Holder (HeldBy hero) "back with its owner"
+              Expect.isTrue (next.Characters[hero].Equipped.Contains blade.Id) "and ready"
+          }
+
+          test "what a known person fights with goes on with them, though no page named it (#582)" {
+              let club =
+                  { (Seq.head world.Items.Values) with
+                      Id = ItemId "boathook"
+                      Name = "Boathook"
+                      Holder = HeldBy tam }
+
+              let made = [ ItemCreated club; TookUp(tam, OwnThing.Thing club.Id) ]
+              let next = (sequelOf (closedBook [] "Old Tam waited." made)).World
+              Expect.isTrue (next.Items.ContainsKey club.Id) "the boathook is there"
+
+              Expect.equal
+                  (Evolve.fold Evolve.empty (sequelOf (closedBook [] "Old Tam waited." made)).Setup)
+                  next
+                  "fold is state"
+          }
+
           test "a foe the party had XP for pays none in the next book (#582)" {
               let next = sequelOf (closedBook [ FoesPaid [ tam ] ] "" [])
               Expect.isTrue (next.World.Characters.ContainsKey tam) "Old Tam goes on"
@@ -871,6 +929,43 @@ let tests =
               let shown = Sequel.scene (Sequel.pick 1UL [] sequel) begun
               Expect.equal (shown.Characters.Keys |> Set.ofSeq) (Set.ofList begun.Party) "only the party is there"
               Expect.equal (shown.Locations.Keys |> Seq.toList) [ begun.PartyLocation ] "and the new place"
+          }
+
+          test "a stop on the road back does not put the new book's first place in the old land (#365)" {
+              let land =
+                  RegionOpened
+                      { Name = "The Low Country"
+                        Places = Set.singleton world.PartyLocation
+                        World = None
+                        Weather = None }
+
+              let sequel = sequelOf (closedBook [] "" [ land ])
+              let begun = (Sequel.startingAt (Sequel.wayside sequel) sequel).World
+              let start, old = begun.PartyLocation, world.PartyLocation
+              let stop = LocationId "a-stop"
+
+              let way toward : Exit =
+                  { To = toward
+                    Label = "the road"
+                    Tags = Set.empty }
+
+              let after =
+                  Evolve.fold
+                      begun
+                      [ LocationCreated
+                            { begun.Locations[start] with
+                                Id = stop
+                                Name = "A stop"
+                                Exits = []
+                                Tags = Set.singleton World.roadside }
+                        ExitAdded(old, way stop)
+                        ExitAdded(stop, way old)
+                        ExitAdded(stop, way start)
+                        ExitAdded(start, way stop) ]
+
+              let landOf place = World.regionOf place after |> Option.map _.Name
+              Expect.equal (landOf stop) (Some "The Low Country") "the stop is of the land its road leaves"
+              Expect.isNone (landOf start) "the first place is a week away from it"
           }
 
           test "a look written for someone lasts; what a page said of them before or after it does not" {

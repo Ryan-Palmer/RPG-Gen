@@ -35,6 +35,17 @@ The third pass found six smaller ones ("Thunderwave at the shutters to push them
 
 Each time the code had taken a name or a "them" in the line for the aim. Now whoever stands straight after the spell's name is the aim ("Cure Wounds on Bram", "Guiding Bolt at the wolf"), and nobody else; the hero must be the one who burns. Any other line keeps the old act, or is refused and the slot kept. 14 more tests in all, each seen to fail. Nobody has read the mends of the third pass. The price: "Cass heals herself", with nobody in the answer, is still refused.
 
+### The outside reader's finds (31 December)
+
+Four, each seen to fail in `MagicTests` before the mend. The replay of 115 saved casts (since 8 December) is the same with the old rule and the new.
+
+- "Shatter on the lock while the guard looks away" struck the guard and began a fight. A person who is no foe is now struck only when the spell is cast at them, alone or in a list ("at the guard and Nan"), or when the act tells of no other aim. When the aim is a thing, the spell goes off at the thing. When nothing says at what, and the guard only stands by, it is refused and the slot is kept.
+- "Burning Hands at the webs" with the caster alone in the answer was refused with "it needs something to aim at". It goes off now, if no foe is near. With a foe near it is still refused, as is one at "him", "the villagers" or anybody of the story.
+- "Shield of Faith on Bram" with nobody, or the caster, in the answer fell on the caster. It is Bram's.
+- "Cure Wounds on Bram" with the caster and Bram in the answer was refused. It heals Bram.
+
+The price: a word for a person that code does not know ("at the blacksmith", with the caster alone in the answer) is taken for a thing, and the slot goes.
+
 ## 3. Right already
 
 One slot for each cast, also on the page that starts a fight. Cantrips are free. A second Concentration spell ends the first. A fall to 0 and the clock end it. A short rest does not end Hex. A cast begun before a fight still stands in round 1. Healing by the dice, and refused for the dead and the absent. An unknown spell and an empty slot are refused with the true reason. Lay on Hands, Bardic Inspiration, Innate Sorcery and Magical Cunning do as they should.
@@ -43,8 +54,8 @@ No hero of level 1 to 5 has a detection spell. Divine Sense is the one feature t
 
 ## 4. Decisions, worst first
 
-1. **A ritual costs a slot** (`rules-cuts.md`). By the SRD it is free and takes ten minutes more. It touches one spell: Speak with Animals (druid, ranger). To make it free, the clock must take the ten minutes too.
-2. **Bless, Guidance and Heroism last one minute, and most pages take longer.** Cast on the page before a fight, they are gone when it begins, and nothing tells the player so. True to the SRD.
+1. ~~A ritual costs a slot~~ **Decided 31 Dec:** Speak with Animals, the one ritual that a hero is given, is free of a slot outside a fight and takes ten minutes (`CastSpell.castLanding`). In a fight it costs a slot.
+2. **Bless, Guidance and Heroism last one minute, and most pages take longer.** Cast on the page before a fight, they are gone when it begins, and nothing tells the player so. True to the SRD. **Decided 31 Dec:** as it is, but the page says "Ysolde's Bless lasts a minute." (`Powers.lastsAMinute`; not on a round page).
 3. **Hex or Hunter's Mark on a peaceful person whom the words name** starts no fight and angers nobody.
 4. **Turn Undead and Divine Sense spend their use with no undead here** (a cut: creature types are not on the sheet, so code cannot tell).
 5. **Long casting times do not move the clock** (Prayer of Healing: ten minutes), and no material has a cost. Both are cuts already.

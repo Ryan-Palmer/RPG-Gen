@@ -67,7 +67,23 @@ let private promise = PromiseReward(tam, 5, None, "a job")
 let tests =
     testList
         "gifts with nothing behind them (#261)"
-        [ test "a gift or a promise the player's words told is refused, with why" {
+        [ test "goods that a hero cannot pay for are not made for them (#597)" {
+              let kit = gear "Tam's Bundle" "mira"
+              let purse = beach.Characters[mira].Purse
+              let dear = ChangeGold(mira, -(purse + 15))
+              Expect.equal (refused id [ dear; kit ]) [ dear; kit ] "too dear, and so no goods"
+              Expect.isEmpty (refused id [ ChangeGold(mira, -purse); kit ]) "paid with all she has"
+              Expect.equal (refused id [ dear; gear "Shell" "bram" ]) [ dear ] "what another hero gets"
+              Expect.equal (refused id [ dear; gear "Shell" "here" ]) [ dear ] "a thing that lies here"
+              Expect.isEmpty (refused id [ kit ]) "no coin is spoken of"
+
+              Expect.equal
+                  (refused id [ dear; kit; ChangeGold(mira, 20); ChangeGold(tam, -20) ] |> List.filter _.IsCreateItem)
+                  []
+                  "the coin comes later in the answer"
+          }
+
+          test "a gift or a promise the player's words told is refused, with why" {
               for op in [ hand; promise; TransferItem(lamp, Destination "here") ] do
                   let rejected, why = refusedOn beach told [ op ] |> List.exactlyOne
                   Expect.equal rejected op "refused"

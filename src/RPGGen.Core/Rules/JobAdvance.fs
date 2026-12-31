@@ -47,7 +47,12 @@ let refused (denials: Denials.Denials) (accepted: (int * Op * World) list) (afte
         denials.Jobs
         |> List.collect (fun terms ->
             match World.tryQuest terms.Quest after with
-            | Some quest when quest.Status.IsActive ->
+            // What comes from the dead or an enemy is found.
+            | Some quest when
+                quest.Status.IsActive
+                && World.tryCharacter terms.Asker after
+                   |> Option.exists (fun asker -> asker.Life <> Dead && asker.Attitude <> Hostile)
+                ->
                 let pay = whole [ quest.Id ] terms.Asker terms.Sum terms.Given
 
                 let isHere = World.present after |> List.exists (fun person -> person.Id = terms.Asker)
