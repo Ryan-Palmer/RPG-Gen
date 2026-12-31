@@ -48,6 +48,7 @@
     <Compile Include="BriefsTests.fs" />
     <Compile Include="QuestionsTests.fs" />
     <Compile Include="DamageTests.fs" />
+    <Compile Include="StateSurvivesTests.fs" />
     <Compile Include="AsideStoreTests.fs" />
     <Compile Include="CounterTests.fs" />
     <Compile Include="ChronicleTests.fs" />
