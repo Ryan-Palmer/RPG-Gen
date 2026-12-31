@@ -78,7 +78,7 @@ No list of plans, threats or questions is needed: on those the answer takes minu
 - **rest-06** is right now (four hours, by replay). It is in the sheet and in no saved story.
 - **rest-16** stays red: the answer has a walk of 15 minutes that reaches the next place. The answer does not say that the act is long, so the words are not believed.
 - **rest-10** (a pace) and **rest-14** (turning back) hold no said length.
-- **To be sure of the guard:** the 22 lines above as full turns, to see that the answer takes less than an hour. Needs the GPU, about 10 minutes.
+- The guard is tried with the model in section 7.
 
 ## 7. The harm, as full turns: mark written before the run
 
@@ -86,3 +86,9 @@ The 22 blind lines that the words alone read wrongly are `evals/mechanics/hours.
 build merged with `joined/mechanics`. Each page is played again from its saved answers by a build without the rule: what differs is what the words moved.
 
 **Mark, for each pass of 22:** the words move the clock on one line at most, and on none by more than an hour. If it is missed, the rule for "until" and an hour of the day is judged alone, with its own numbers.
+
+**Result: the mark holds.** Run `20261231-165551-said-hours`, build `4da1ffbb3`: the words moved the clock on **0 of 66 turns**, in each pass 0 of 22. The same pages played again without the rule are the same to the byte.
+
+- On 63 turns the page took 20 minutes at the most, 15 where nobody went anywhere: far below the hour that the guard asks for.
+- The other three are one line, in all three passes: a stable lad is told to keep watch all night, and the heroes sleep the night (740 minutes). That is the rest rule, with or without this one. It may be what the player means.
+- The sheet's own count (51 of 66 right) holds other things: a place walked to, gold that changed hands. None of them is about time.
