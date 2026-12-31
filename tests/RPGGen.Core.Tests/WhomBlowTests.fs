@@ -326,6 +326,33 @@ let tests =
                         Kind = Cast(SpellId "shield", [ mira ]) } ] do
                   Expect.equal (besideBlow left |> Option.map snd) (Some left) left.Intent
 
+              // Alone, the question was about the spell: it need not have the new one's name, and a thing is still a thing.
+              let caster =
+                  scene
+                  |> update mira (fun one ->
+                      { one with
+                          Class = Some "wizard"
+                          Equipped = Set.empty
+                          Spells = Some(Set [ "burning-hands" ])
+                          Resources =
+                              one.Resources.Add(
+                                  Spellcasting.slotPool 1,
+                                  { Current = 1
+                                    Max = 1
+                                    Recharge = OnLongRest }
+                              ) })
+
+              let alone spell =
+                  bringNew 7UL 1 Moderate pages caster (missed caster [ spell ] [ spell ]) [ spell ] (op "wolf")
+                  |> Option.map (fun (events, struck) ->
+                      struck.Head.Kind = Cast(SpellId "burning-hands", [ (foeOf events).Id ]))
+
+              Expect.equal (alone (burn [ mira ] "Mira burns what comes out of the water")) (Some true) "at it"
+
+              Expect.isNone
+                  (alone (burn [ mira ] "Mira casts Burning Hands at the oil barrel"))
+                  "at a thing: nobody comes"
+
               let bear, _ = apply scene [ npc "Brown Bear" (Some "brown-bear") ]
               let crowded = bear |> update (CharacterId "brown-bear") (fun one -> { one with Attitude = Hostile })
               Expect.isNone (bring crowded "wolf") "no room beside a bear"

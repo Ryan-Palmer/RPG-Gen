@@ -188,13 +188,16 @@ let private ofAFoe =
 /// The act's words cast the spell on the caster, or on a friend without a name.
 let isOnFriend (spell: Spells.SpellData) (intent: string) = isOnSelf spell intent || ofFriend.IsMatch intent
 
+/// The act's words cast the spell at a thing, on the caster or on a friend. `world`: with a new foe in it, whose name is no thing's.
+let isAtNoFoe (world: World) (actor: Character) (spell: Spells.SpellData) (intent: string) =
+    isOnFriend spell intent || isAtThing world actor spell intent
+
 /// The act's words send a harmful spell at this one foe, whomever the answer lists: they name them, or say "the creature", and do
 /// not say that it is cast at a thing, on the caster or on a friend, nor that the foe only stands by.
 let isMeantFor (world: World) (actor: Character) (spell: Spells.SpellData) (intent: string) (foe: Character) =
     let isNamed = named foe intent && not (standsBy foe intent)
 
-    (isNamed || ofAFoe.IsMatch intent)
-    && not (isOnFriend spell intent || isAtThing world actor spell intent)
+    (isNamed || ofAFoe.IsMatch intent) && not (isAtNoFoe world actor spell intent)
 
 /// The words of a cast that say nothing of whom it is for.
 let private ofCasting =

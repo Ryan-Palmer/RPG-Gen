@@ -302,7 +302,7 @@ let private struckAt storySeed page (world: World) missed (actions: PlannedActio
 
 /// The new creature is made by the rules for the storyteller's own, the encounter budget too, and the missed blows are at it.
 /// A spell that the model had put on its caster, beside a blow that the question was about too, goes to it only when the act's words
-/// send it there.
+/// send it there; alone, unless they send it at a thing.
 let bringNew
     storySeed
     page
@@ -332,10 +332,15 @@ let bringNew
 
             let isAtFoe (act: PlannedAction) =
                 match act.Kind with
-                | Cast(SpellId key, _) when not isOnlySpells && isAstray world act ->
+                | Cast(SpellId key, _) when isAstray world act ->
                     Spells.tryFind key
                     |> Option.exists (fun spell ->
-                        SpellAim.isMeantFor after world.Characters[act.Actor] spell act.Intent foe)
+                        let caster = world.Characters[act.Actor]
+
+                        if isOnlySpells then
+                            not (SpellAim.isAtNoFoe after caster spell act.Intent)
+                        else
+                            SpellAim.isMeantFor after caster spell act.Intent foe)
                 | _ -> true
 
             struckAt storySeed page world (missed |> List.filter (snd >> isAtFoe)) actions foe events)
