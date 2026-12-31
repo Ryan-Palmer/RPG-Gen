@@ -96,6 +96,8 @@ type Sequel =
         Tale: string list
         /// The kinds of threat code knows the books so far had, newest first: the finished one's own, then those before it.
         Known: string list
+        /// Who or which quest of the earlier books has come back in one already, the latest first.
+        Back: EntityRef list
         /// The other books already begun after this one: the new one is told apart from them too.
         Others: Begun list
     }
@@ -548,6 +550,15 @@ let ofBook (title: string) (pages: Page list) : Result<Sequel, string> =
                           strangers.Called.TryFind who.Id |> Option.defaultValue who.Name ]
               Tale = tale
               Known = pages |> List.tryHead |> Option.bind pickedOn |> Option.map List.Cons |> Option.defaultValue []
+              Back =
+                pages
+                |> List.tryHead
+                |> Option.map _.Events
+                |> Option.defaultValue []
+                |> List.collect (fun event ->
+                    match event with
+                    | CameBack matters -> matters
+                    | _ -> [])
               Others = [] }
     }
 
@@ -630,7 +641,14 @@ type Picks =
         Earlier: string list
     }
 
-/// An owed promise, else an open quest, else a living person the party knows who is no foe, a friend first. Never someone
+/// What a thread is about, as page 0 keeps it. A promise is its maker's: its own id may be another in the next book.
+let private matterOf (thread: Thread) =
+    match thread with
+    | Person(id, _) -> Character id
+    | Errand quest -> Quest quest.Id
+
+/// An owed promise, else an open quest, else a living person the party knows who is no foe, a friend first: one that has not come back
+/// yet, and when all have, the one that did so longest ago. Never someone
 /// of the party: a companion who owes is no one from the past (#324), nor is one who waits for it: the plan would
 /// have them on the first page, and they stay where they were told to (`ArcStep.openingArrivals`).
 let private threadOf (sequel: Sequel) : Thread option =
@@ -639,7 +657,7 @@ let private threadOf (sequel: Sequel) : Thread option =
 
     let promised () =
         world.Promises
-        |> List.tryPick (fun promise ->
+        |> List.choose (fun promise ->
             World.tryCharacter promise.From world
             |> Option.filter (isOfParty >> not)
             |> Option.map (fun who ->
@@ -662,12 +680,22 @@ let private threadOf (sequel: Sequel) : Thread option =
             // Nobody they know, for no page has told the name; some were made out of sight.
             && not (sequel.Unnamed |> List.exists (fun one -> one.Who = who.Id)))
         |> Seq.sortBy (fun who -> who.Attitude <> Friendly)
-        |> Seq.tryHead
-        |> Option.map (fun who -> Person(who.Id, "whom the party has met"))
+        |> Seq.map (fun who -> Person(who.Id, "whom the party has met"))
+        |> Seq.toList
 
-    promised ()
-    |> Option.orElseWith (fun () -> world.Quests.Values |> Seq.tryHead |> Option.map Errand)
-    |> Option.orElseWith known
+    // The first way that each matter is known by: a debtor is one before they are a friend.
+    let all =
+        promised () @ (world.Quests.Values |> Seq.map Errand |> Seq.toList) @ known ()
+        |> List.distinctBy matterOf
+
+    let lastBack thread = sequel.Back |> List.tryFindIndex ((=) (matterOf thread))
+
+    all
+    |> List.tryFind (lastBack >> Option.isNone)
+    |> Option.orElseWith (fun () ->
+        match all with
+        | [] -> None
+        | all -> Some(all |> List.maxBy lastBack))
 
 /// Kinds that make much the same story: after a curse, a rite to raise the dead is no new one.
 let private alike = [ set [ "a curse or the restless dead"; "a forbidden rite" ] ]
@@ -744,6 +772,17 @@ let pick (seed: uint64) (old: string list) (sequel: Sequel) : Picks =
       Stake = stakes[int (seed / count % uint64 stakes.Length)]
       Thread = threadOf sequel
       Earlier = List.distinct (List.truncate 1 sequel.Known @ old @ sequel.Known) }
+
+/// What page 0 of the new book keeps of how it began, after the events that make its world (`Setup`).
+let began (picks: Picks) (recall: string) (sequel: Sequel) : Event list =
+    [ match picks.Thread with
+      | Some thread ->
+          let now = matterOf thread
+          CameBack(now :: List.except [ now ] sequel.Back)
+      | None when not sequel.Back.IsEmpty -> CameBack sequel.Back
+      | None -> ()
+      SequelBegan(picks.Threat, picks.Earlier, recall)
+      yield! sequel.Tale |> List.map LoreAdded ]
 
 /// Names the model gives a place in every world (step 1: 8 of 24 stories began in an "Oakhaven").
 let private stockWords = set [ "oakhaven" ]

@@ -74,7 +74,7 @@ let private nextBook (sequel: Sequel.Sequel) (events: Event list) (narration: st
     match closedBook events narration made with
     | first :: rest ->
         { first with
-            Events = started.Setup @ SequelBegan("a sickness", [], recall) :: List.map LoreAdded started.Tale
+            Events = started.Setup @ Sequel.began (Sequel.pick 1UL [] started) recall started
             Narration = recall + "\n\nRain fell on the inn." }
         :: rest
     | [] -> failtest "no pages"
@@ -490,6 +490,54 @@ let tests =
 
               let beside = Sequel.besides [ { blank with Events = begun.Setup } ] first
               Expect.notEqual (Sequel.wayside beside).Name inn.Name "another after the same book"
+          }
+
+          test "what has come back does so again only when nothing else can, and then the one longest ago" {
+              let promise =
+                  PromiseMade
+                      { Id = PromiseId "old-tam-1"
+                        From = tam
+                        Amount = 20
+                        Item = None
+                        For = "the boat"
+                        Made = world.Clock
+                        Open = true }
+
+              // Nobody else is known: everybody but Tam is a foe.
+              let foes =
+                  world.Characters.Values
+                  |> Seq.filter (fun who -> who.Kind = NonPlayer && who.Id <> tam)
+                  |> Seq.map (fun who -> AttitudeChanged(who.Id, Hostile))
+                  |> Seq.toList
+
+              let first =
+                  sequelOf (closedBook (foes @ [ promise ] @ played [ StartQuest("The Ferry", "raise it") ]) "" [])
+
+              let back sequel =
+                  match (Sequel.pick 1UL [] sequel).Thread with
+                  | Some(Sequel.Person(id, _)) -> Id.character id
+                  | Some(Sequel.Errand quest) -> quest.Title
+                  | None -> "nobody"
+
+              let second = thirdOf (nextBook first [] "" [])
+              let third = thirdOf (nextBook second [] "" [])
+              let fourth = thirdOf (nextBook third [] "" [])
+
+              Expect.equal
+                  (List.map back [ first; second; third; fourth ])
+                  [ "old-tam"; "The Ferry"; "old-tam"; "The Ferry" ]
+                  "in turn"
+
+              // A book begun before this was kept knows of none.
+              let older =
+                  match nextBook first [] "" [] with
+                  | opening :: rest ->
+                      { opening with
+                          Events = opening.Events |> List.filter (_.IsCameBack >> not) }
+                      :: rest
+                  | [] -> []
+
+              Expect.equal (back (thirdOf older)) "old-tam" "an older story"
           }
 
           test "one thing comes back: an owed promise first, else a quest, else someone known, never a secret or a foe" {
