@@ -137,7 +137,8 @@ let private answerSteps (world: World) (view: View) (input: string) : Check list
       absentGuard, refuseAbsent view input
       "againstSelf", List.map Mechanics.notAgainstSelf
       "partyOnly", List.map (partyOnly world)
-      "withBlow", Mechanics.withBlow world ]
+      "withBlow", Mechanics.withBlow world
+      "falseRefusal", BonusActs.mendRefusal world input ]
 
 /// The same checks on the orders call's actions (`Orders.toActions`), with `dropForTheFallen` (#116) after
 /// `dropUnasked`, the weapon check (#518) and the smites (#405) after the named-target check, and `settleTrivial` last.
@@ -150,6 +151,7 @@ let private orderSteps (world: World) (view: View) (input: string) : Check list 
       "withBlow", Mechanics.withBlow world
       "ownWeapon", List.map (AttackChoice.ownWeapon world input)
       "smites", CastChoice.smites world input
+      "falseRefusal", BonusActs.mendRefusal world input
       "againstSelf", List.map Mechanics.notAgainstSelf
       "partyOnly", List.map (partyOnly world)
       "settleTrivial", List.map (Mechanics.settleTrivial world) ]
@@ -212,9 +214,6 @@ let interpret (engine: Engine) (world: World) (view: View) (input: string) ct =
             let! asked = interpreted |> inOrder (fun action -> askAttack engine view.Seen.World input action ct)
             // A contest that the words make a plain blow (#613).
             let! answeredAttacks, kickCalls = askKicks engine view.Seen.World input (List.map fst asked) ct
-            // A Bonus Action spell or a power that the words order beside a blow (#614): after the strike question, so that
-            // none is spent on a blow that is not struck.
-            let! answeredAttacks, besideCalls = askBeside engine view.Seen.World input answeredAttacks ct
             // Counted in the page timings (#259): attacks the question moved to another target or weapon.
             let attackChanged =
                 List.zip interpreted (List.map fst asked)
@@ -226,7 +225,6 @@ let interpret (engine: Engine) (world: World) (view: View) (input: string) ct =
                 @ strikeCalls
                 @ (asked |> List.collect snd)
                 @ kickCalls
-                @ besideCalls
                 @ markers "attackchanged" attackChanged
             // The target question (#135), then stored DCs (Obstacles.settle), so the roll decisions below see the
             // difficulty that stands; then very easy checks need no roll (settleTrivial).
@@ -384,12 +382,10 @@ let interpretOrders (engine: Engine) (world: World) (fight: Combat) (view: View)
                 let! actions, powerCalls = askPowers engine view.Seen.World view.Slice input raw actions ct
                 let castCalls = castCalls @ powerCalls
 
-                // A contest that the words make a plain blow (#613), what they add to a blow (#614: "marks the wolf and
-                // kicks it"), and a blow that they make with the body (#558).
+                // A contest that the words make a plain blow (#613), and a blow that they make with the body (#558).
                 let! actions, kickCalls = askKicks engine view.Seen.World input actions ct
-                let! actions, besideCalls = askBeside engine view.Seen.World input actions ct
                 let! actions, bodyCalls = askBodies engine view.Seen.World input actions ct
-                let bodyCalls = kickCalls @ besideCalls @ bodyCalls
+                let bodyCalls = kickCalls @ bodyCalls
 
                 let! checkedActions, objectCalls =
                     checkObjects engine world (Schema.Ids.ofSeen view.Seen) input actions ct

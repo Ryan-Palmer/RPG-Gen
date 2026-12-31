@@ -1,5 +1,9 @@
 # Powers beside a blow (#610)
 
+**What stands (31 December): section 7.** Code adds no power, spell or blow that Gemma's orders leave out. The adds of sections 2 and 4 and the
+question of section 6 missed their marks and are gone. The round still plays a Bonus Action spell beside an act when the orders give both (section 2,
+points 7, 8 and 10).
+
 Two questions. Does Gemma pick the powers that a player asks for in their own words? And how do a spell or a feature that takes only a
 Bonus Action, and the attack in the same breath, both reach the round?
 
@@ -164,3 +168,26 @@ Over 54,163 saved pages it would have asked 0 times.
 
 `fight-orders-named.json` (30 lines, from the reader's sentences) is for practice. If a mark fails, #614 ends with the commands and the false refusals of
 one plain spell alone.
+
+### The runs (31 December, one wording)
+
+| Run | Build | Mentions that spent something, in any run | Orders right |
+|---|---|---|---|
+| Practice, `20261231-002105-614-named` | 48837c0ea | 5 of 15 | 12 of 15 |
+| Practice, `20261231-010929-614-named-2` | fe7ca28aa | 5 of 15 | 13 of 15 |
+| **Blind, once, `20261231-015929-614-named-blind`** | fe7ca28aa | **9 of 42 (bar 0): N1 missed** | powers 24 of 28 (bar 19), spells 10 of 14 (bar 10): N2 met |
+
+On seven of the nine Gemma had given the power itself ("the river rages like a mad bull", "a steady aim for a dead thing"), and the question gave no clear
+NO. On one ("a reckless man to stand so close") only the question added it, and on one ("next turn Korga can go reckless") it was both, in different runs.
+So taking the question out cures two lines at most: the other spends are Gemma's own orders, and stay. The odds were not saved, so why the
+question errs is not known. `fight-orders-named-blind.json` is spent.
+
+## 7. What stands: the commands, and a false refusal of one plain spell (31 December)
+
+1. **The commands** (`/stun`, `/reckless`, `/aim`, `/power rage`), with a line under each power on the Party page. This is the sure way to a power.
+2. **A false refusal of one plain spell** (`BonusActs.mendRefusal`, a check by code, no question): the whole line is one Bonus Action spell that the hero
+   knows and whom it is for ("Vane hexes the robber", "I cast healing word on Bram"), every order of that hero is Impossible, and the reason is the count
+   of acts in a turn or that they lack the spell. Then the spell is cast, if Core would play it now. A line with anything more in it is left alone, so
+   words that only speak of a spell cast nothing.
+3. **Left as they are:** Gemma often leaves out the power or the second half ("marks the wolf and shoots it" may be one order), refuses a spell
+   and a blast in one line, makes an easy Medicine check of a healing word, and gives a power itself for words that only sound like one.

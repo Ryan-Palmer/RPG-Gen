@@ -5,7 +5,7 @@ module RPGGen.Core.CastChoice
 open System.Text.RegularExpressions
 
 /// Who the player says acts.
-type Doer =
+type private Doer =
     /// "I", or nobody named.
     | Speaker
     | Member of CharacterId
@@ -14,7 +14,7 @@ type Doer =
 
 /// The player's words outside quotes, cut where another person starts to act, each with who acts in it. A member of the
 /// party acts where their name starts a clause or stands just before "smites"; anyone else only just before "smites".
-let told (world: World) (input: string) =
+let private told (world: World) (input: string) =
     let positions (pattern: string) (text: string) =
         Regex.Matches(text, pattern, RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant)
         |> Seq.map _.Index

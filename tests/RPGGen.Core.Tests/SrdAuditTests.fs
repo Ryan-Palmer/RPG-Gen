@@ -846,15 +846,6 @@ let private featureTests =
               Expect.isError (cast (knowing |> fight [ "wolf", Near ])) "not in a round"
           } ]
 
-/// The orders when the player orders everything that is asked about (#614).
-let private withAll (current: World) (words: string) (orders: PlannedAction list) =
-    let rec add asked orders =
-        match BonusActs.next current words asked orders with
-        | None -> orders
-        | Some opening -> add ((opening.Hero, opening.Asked) :: asked) opening.Orders
-
-    add [] orders
-
 /// A spell of a Bonus Action and the act beside it (#610, docs/design/bonus-acts.md).
 let private besideTests =
     let armed =
@@ -867,7 +858,6 @@ let private besideTests =
 
     let shot = order "rhea" (Attack(id "wolf", Some(ItemId "longbow")))
     let mark = Cast(SpellId "hunters-mark", [ id "wolf" ])
-    let kinds words orders = withAll armed words orders |> List.map _.Kind
     let quiet names = [ for name in names -> order name (NoRoll "waits") ]
 
     let stream name faces =
@@ -876,195 +866,63 @@ let private besideTests =
 
     testList
         "a spell beside a blow"
-        [ test "the words give the shot its Hunter's Mark" {
-              for words in
-                  [ "I mark the wolf and shoot it"
-                    "Rhea marks the wolf and shoots it"
-                    "Rhea casts hunters mark on the wolf, then shoots"
-                    "Pell guards Mira while Rhea marks it and shoots" ] do
-                  Expect.equal (kinds words [ shot ]) [ mark; shot.Kind ] words
-          }
+        [ test "a false refusal of one plain spell gives way to it" {
+              let refused who why = order who (Impossible why)
+              let count = "only one spell in one round"
 
-          test "words with no name of it, a quote and another hero's words ask nothing" {
-              for words in
-                  [ "Rhea shoots the wolf"
-                    "Rhea marks the trail with a cut and shoots the wolf"
-                    "Rhea shoots the wolf while Pell marks the scout"
-                    "\"Cast hunter's mark on the wolf!\" Rhea shoots it" ] do
-                  Expect.equal (kinds words [ shot ]) [ shot.Kind ] words
-          }
+              let mend who why words = BonusActs.mendRefusal armed words [ refused who why ] |> List.map _.Kind
 
-          test "nothing is added that Core would refuse, nor to a hero with two acts or a mark held" {
-              let words = "Rhea marks the wolf and shoots it"
-
-              let spent =
-                  armed
-                  |> set [ for pool in who ("rhea") armed |> _.Resources.Keys -> ResourceSet(id "rhea", pool, 0) ]
-
-              Expect.equal (withAll spent words [ shot ]) [ shot ] "no slot and no free use"
-              let two = [ shot; order "rhea" (Dodge "waits") ]
-              Expect.equal (withAll armed words two) two "two acts"
-
-              let held =
-                  (Mechanics.castSpell
-                      Set.empty
-                      (Rng.fixedRolls [])
-                      armed
-                      (who "rhea" armed)
-                      (order "rhea" mark)
-                      (fun _ -> false)
-                      (SpellId "hunters-mark")
-                      [ id "wolf" ]
-                   |> fun cast -> Expect.wantOk cast "marked")
-                  |> snd
-
-              Expect.equal (withAll (set held armed) words [ shot ]) [ shot ] "marked already"
-          }
-
-          test "the spell alone gets the blow of the words, at the marked one or the one named" {
-              let marking = order "rhea" mark
-              let bow = AttackChoice.offeredWeapons armed (who "rhea" armed) |> List.map _.Id
-
-              let struck words =
-                  match kinds words [ marking ] with
-                  | [ spell; Attack(foe, _) ] when spell = mark -> Some foe
-                  | [ _ ] -> None
-                  | other -> failtestf "%A" other
-
-              Expect.isNonEmpty bow "she is armed"
-              Expect.equal (struck "Rhea marks the wolf and shoots it") (Some(id "wolf")) "it"
-              Expect.equal (struck "Rhea marks the wolf and shoots the scout") (Some(id "scout")) "the other"
-
-              for words in [ "Rhea marks the wolf"; "Rhea marks the wolf while Bram strikes it" ] do
-                  Expect.equal (struck words) None words
-          }
-
-          test "a false refusal or an easy check gives way to the spell of the words; a true refusal stands" {
-              let refusal reason = order "wren" (Impossible reason)
-              let hex = Cast(SpellId "hex", [ id "wolf" ])
-              let blast = Cast(SpellId "eldritch-blast", [ id "wolf" ])
-              let two = "Wren cannot cast two spells in one round"
-
-              Expect.equal (kinds "Wren hexes the wolf and blasts it" [ refusal two ]) [ hex; blast ] "both"
-              Expect.equal (kinds "Wren hexes the wolf and steps back" [ refusal two ]) [ hex ] "the spell alone"
-              let flight = refusal "nobody can fly here"
+              for who, words, key, target in
+                  [ "wren", "Wren hexes the wolf", "hex", "wolf"
+                    "wren", "I cast Hex on the scout!", "hex", "scout"
+                    "wren", "Hex the wolf", "hex", "wolf"
+                    "rhea", "Rhea casts hunters mark on the wolf.", "hunters-mark", "wolf"
+                    "rhea", "I mark the wolf", "hunters-mark", "wolf"
+                    "lyra", "Lyra: healing word on Bram", "healing-word", "bram"
+                    "lyra", "I speak a healing word to myself", "healing-word", "lyra" ] do
+                  Expect.equal (mend who count words) [ Cast(SpellId key, [ id target ]) ] words
 
               Expect.equal
-                  (kinds "Wren hexes the wolf and flies away" [ flight ])
-                  [ flight.Kind ]
-                  "about something else"
+                  (mend "wren" "Wren does not have the hex spell" "Wren hexes the wolf")
+                  [ Cast(SpellId "hex", [ id "wolf" ]) ]
+                  "he has it"
 
-              let words = "Wren hexes the wolf and blasts it"
+              let two = [ refused "wren" count; refused "wren" "Wren has no action left in one turn" ]
+              Expect.hasLength (BonusActs.mendRefusal armed "Wren hexes the wolf" two) 1 "two refusals make one cast"
+          }
+
+          test "a refusal stands for any other line, any other reason and what Core would refuse" {
+              let stands current who why words =
+                  let given = [ order who (Impossible why) ]
+                  Expect.equal (BonusActs.mendRefusal current words given) given $"{who}: {words} ({why})"
+
+              let count = "only one spell in one round"
+
+              for who, words in
+                  [ "wren", "Wren hexes the wolf and blasts it"
+                    "wren", "Wren hexes the dragon"
+                    "wren", "Wren hexes"
+                    "wren", "Wren hexes the wolf tomorrow"
+                    "wren", "Does Wren hex the wolf?"
+                    "wren", "Wren does not hex the wolf"
+                    "wren", "The old hex on the wolf still holds"
+                    "wren", "Wren hexes Bram"
+                    "wren", "\"Hex the wolf\""
+                    "wren", "Rhea hexes the wolf"
+                    "lyra", "Lyra casts healing word"
+                    "lyra", "Lyra's healing word saved Bram"
+                    "mira", "Mira hexes the wolf" ] do
+                  stands armed who count words
+
+              stands armed "wren" "his mouth is gagged" "Wren hexes the wolf"
 
               let spent =
                   armed |> set [ for pool in (who "wren" armed).Resources.Keys -> ResourceSet(id "wren", pool, 0) ]
 
-              Expect.equal (withAll spent words [ refusal two ]) [ refusal two ] "no slot"
+              stands spent "wren" count "Wren hexes the wolf"
 
-              Expect.equal
-                  (kinds "Mira hexes the wolf" [ order "mira" (Impossible two) ])
-                  [ Impossible two ]
-                  "not known"
-
-              let tend = order "lyra" (Check("tending", SkillCheck Medicine, Easy, Normal, None))
-              let cut = order "lyra" (Attack(id "wolf", None))
-              let mend = Cast(SpellId "healing-word", [ id "bram" ])
-
-              Expect.equal
-                  (kinds "Lyra: healing word for Bram, rapier for the wolf" [ tend; cut ])
-                  [ mend; cut.Kind ]
-                  "a check"
-
-              Expect.equal
-                  (kinds "Lyra binds Bram's wounds and stabs the wolf" [ tend; cut ])
-                  [ tend.Kind; cut.Kind ]
-                  "no spell"
-          }
-
-          test "a refusal stands unless it is for the count of acts or a lack, and two make one cast" {
-              let refusal reason = order "wren" (Impossible reason)
-              let hex = Cast(SpellId "hex", [ id "wolf" ])
-              let twice () = refusal "Wren cannot cast two spells in one round"
-              Expect.equal (kinds "Wren hexes the wolf and steps back" [ twice (); twice () ]) [ hex ] "once"
-              let higher = refusal "Wren cannot cast Disintegrate yet (a level 6 spell)"
-              Expect.equal (kinds "Wren casts Disintegrate, then hexes the wolf" [ higher ]) [ higher.Kind ] "true"
-
-              let long =
-                  refusal "He cannot cast a spell and dodge: the player's command to keep his shield up is one order"
-
-              Expect.equal
-                  (kinds "Wren hexes the wolf and keeps low" [ long ])
-                  [ hex ]
-                  "a command and a shield are no spells here"
-
-              let gagged = refusal "Wren cannot cast spells while his mouth is gagged"
-              Expect.equal (kinds "Wren hexes the wolf" [ gagged ]) [ gagged.Kind ] "gagged"
-              let lacking = refusal "Wren does not have the hex spell"
-              Expect.equal (kinds "Wren hexes the wolf" [ lacking ]) [ hex ] "he has it"
-
-              Expect.equal
-                  (kinds "Wren hexes the scout beside the wolf and blasts it" [ twice () ])
-                  [ Cast(SpellId "hex", [ id "scout" ]); Cast(SpellId "eldritch-blast", [ id "scout" ]) ]
-                  "the foe named first"
-          }
-
-          test "added once: a second look, after a kick became a blow (#613), adds nothing twice" {
-              let words = "Rhea marks the wolf and kicks it"
-              let kick = order "rhea" (Attack(id "wolf", None))
-              let once = withAll armed words [ kick ]
-              Expect.equal (once |> List.map _.Kind) [ mark; kick.Kind ] "the mark and the kick"
-              Expect.equal (withAll armed words once) once "the same"
-          }
-
-          test "a spell for somebody who is not here goes to nobody else" {
-              let cut = order "wren" (Attack(id "wolf", None))
-
-              for words in
-                  [ "Wren casts hex on the dragon and hits the wolf"; "Wren hexes the dragon and hits the wolf" ] do
-                  Expect.equal (kinds words [ cut ]) [ cut.Kind ] words
-
-              let holy = armed |> knows "shield-of-faith" "lyra"
-              let stab = order "lyra" (Attack(id "wolf", None))
-
-              Expect.equal
-                  (withAll holy "Lyra casts shield of faith on the smith and stabs the wolf" [ stab ])
-                  [ stab ]
-                  "a stranger"
-
-              Expect.hasLength (withAll holy "Lyra casts shield of faith and stabs the wolf" [ stab ]) 2 "herself"
-          }
-
-          test "each goes at the foe of its own words, and in doubt nothing is added (the second reader's lines)" {
-              let blow who foe = order who (Attack(id foe, None))
-              let hexed foe = Cast(SpellId "hex", [ id foe ])
-              let marked foe = Cast(SpellId "hunters-mark", [ id foe ])
-              let stab = blow "wren" "scout"
-
-              for words, given, added in
-                  [ "Wren curses the wolf with a hex and stabs the scout", stab, hexed "wolf"
-                    "Rhea marks the wolf beside the scout and shoots the scout", blow "rhea" "scout", marked "wolf"
-                    "Rhea marks the wolf beside Bram and shoots it", shot, marked "wolf"
-                    "Rhea shoots the wolf while she marks it", shot, marked "wolf"
-                    "Wren puts a hex on his heart and stabs him", stab, hexed "scout" ] do
-                  Expect.equal (kinds words [ given ]) [ added; given.Kind ] words
-
-              let hex = order "wren" (hexed "wolf")
-
-              Expect.equal
-                  (kinds "Wren hexes the wolf and hits the scout with an eldritch blast" [ hex ])
-                  [ hex.Kind; Cast(SpellId "eldritch-blast", [ id "scout" ]) ]
-                  "the blast at the other"
-
-              let mend = order "lyra" (Cast(SpellId "healing-word", [ id "bram" ]))
-              let holy = armed |> knows "guiding-bolt" "lyra"
-
-              for words in
-                  [ "Lyra speaks a healing word to Bram as he swings at the wolf, and hits the scout"
-                    "Lyra casts healing word on Bram and hurls a guiding bolt at the wolf" ] do
-                  Expect.equal (withAll holy words [ mend ]) [ mend ] words
-
-              let two = [ order "lyra" (Impossible "Lyra cannot cast two leveled spells in one turn") ]
-              Expect.equal (withAll holy "Lyra casts healing word on Bram and guiding bolt at the wolf" two) two "true"
+              let beside = [ order "wren" (Impossible count); order "wren" (Attack(id "wolf", None)) ]
+              Expect.equal (BonusActs.mendRefusal armed "Wren hexes the wolf" beside) beside "he acts already"
           }
 
           test "my Hex, a spell the hero knows, is no thing to hold" {
@@ -1080,42 +938,6 @@ let private besideTests =
                   Objects.checkAction armed armed.Characters[id "rhea"] "I steady my aim and loose at the wolf" shoots
 
               Expect.isNone (aim (Some "my aim")) "an aim is no thing"
-          }
-
-          test "an added blow is struck with the weapon of the words" {
-              let both = armed |> arm "shortsword" "rhea"
-
-              let equipped =
-                  { both with
-                      Characters =
-                          both.Characters.Change(
-                              id "rhea",
-                              Option.map (fun hero ->
-                                  { hero with
-                                      Equipped = Set.ofList [ ItemId "shortsword" ] })
-                          ) }
-
-              let weapon words =
-                  match withAll equipped words [ order "rhea" mark ] |> List.map _.Kind with
-                  | [ _; Attack(_, weapon) ] -> weapon
-                  | other -> failtestf "%A" other
-
-              Expect.equal (weapon "Rhea marks the wolf and shoots it") (Some(ItemId "longbow")) "a shot"
-              Expect.equal (weapon "Rhea marks the wolf and strikes it") (Some(ItemId "shortsword")) "in hand"
-              Expect.equal (weapon "Rhea marks the wolf and hits it with the longbow") (Some(ItemId "longbow")) "named"
-          }
-
-          test "Hex goes with the blast, and Healing Word with a blow for a friend who is named" {
-              let blast = Cast(SpellId "eldritch-blast", [ id "wolf" ])
-              let hex = Cast(SpellId "hex", [ id "wolf" ])
-              let words = "Wren hexes the wolf and blasts it"
-              Expect.equal (kinds words [ order "wren" blast ]) [ hex; blast ] "from the blast"
-              Expect.equal (kinds words [ order "wren" hex ]) [ hex; blast ] "from the hex"
-
-              let cut = order "lyra" (Attack(id "wolf", None))
-              let mend = Cast(SpellId "healing-word", [ id "bram" ])
-              Expect.equal (kinds "Lyra casts healing word on Bram and stabs the wolf" [ cut ]) [ mend; cut.Kind ] ""
-              Expect.equal (kinds "Lyra casts healing word and stabs the wolf" [ cut ]) [ cut.Kind ] "for whom?"
           }
 
           test "the round plays both, the Mark first, and its die is on the arrow" {

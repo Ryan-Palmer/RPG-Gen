@@ -726,31 +726,6 @@ let strikeQuestion (input: string) (hero: string) (order: string list) =
           yield oneWord order ]
     )
 
-// ---------- The use question (#614, docs/design/bonus-acts.md) ----------
-
-let useRule =
-    "You help run a D&D 5e storybook game. You say whether the player orders one hero to do one thing now, by what the player writes. Words that only speak of the thing are no order."
-
-let useQuestion (input: string) (hero: string) (asked: BonusActs.Asked) (order: string list) =
-    let question, yes, no =
-        match asked with
-        | BonusActs.Uses name ->
-            $"{name} is something {hero} can use, and using it spends it. Does the player have {hero} use {name} now?",
-            $"{hero} uses {name} now, whatever else they do beside it",
-            $"{hero} does not use it now. The words are about somebody or something else, about a {name} that already works, was used before or is kept for later, or they refuse it or only ask about it"
-        | BonusActs.Strikes ->
-            $"Does the player have {hero} strike, shoot or throw at somebody now?",
-            $"{hero} strikes, shoots or throws now, whatever else they do beside it",
-            $"no blow from {hero} now. Somebody else strikes, or {hero} waits, gets ready or does something else"
-
-    String.concat
-        "\n"
-        [ yield $"The player writes: {input}"
-          yield $"If the player writes I or my, that is {hero}."
-          yield question
-          yield! optionLines (Map [ "YES", yes; "NO", no ]) order
-          yield oneWord order ]
-
 // ---------- The answer question (#492, docs/design/dangers.md section 18) ----------
 
 /// Whether the player's line does what a threatening foe asked, or answers it plainly.
