@@ -851,7 +851,7 @@ let private withAll (current: World) (words: string) (orders: PlannedAction list
     let rec add asked orders =
         match BonusActs.next current words asked orders with
         | None -> orders
-        | Some opening -> add ((opening.Hero, opening.Asked) :: asked) opening.Added
+        | Some opening -> add ((opening.Hero, opening.Asked) :: asked) opening.Orders
 
     add [] orders
 
@@ -1041,6 +1041,12 @@ let private besideTests =
 
               Expect.isNone (refused "wren") "known"
               Expect.isSome (refused "mira") "not known"
+              let shoots = order "rhea" (Attack(id "wolf", None))
+
+              let aim =
+                  Objects.checkAction armed armed.Characters[id "rhea"] "I steady my aim and loose at the wolf" shoots
+
+              Expect.isNone (aim (Some "my aim")) "an aim is no thing"
           }
 
           test "an added blow is struck with the weapon of the words" {

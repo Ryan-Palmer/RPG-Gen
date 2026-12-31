@@ -115,6 +115,8 @@ let private body =
           "palm"
           "mouth"
           "breath"
+          "aim"
+          "rage"
           "hair"
           "beard"
           "face"

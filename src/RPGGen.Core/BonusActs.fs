@@ -11,11 +11,11 @@ type Asked =
     | Uses of name: string
     | Strikes
 
-/// Something the orders may lack, and the orders with it.
+/// Something the orders may lack, and the orders with it; of `given`, something they have, and the orders without it.
 type Opening =
     { Hero: CharacterId
       Asked: Asked
-      Added: PlannedAction list }
+      Orders: PlannedAction list }
 
 [<Literal>]
 let Yes = "YES"
@@ -26,6 +26,9 @@ let words = [ Yes; "NO" ]
 let threshold = 0.8
 
 let isOrdered (odds: Map<string, float> option list) = Odds.allAtLeast threshold words Yes odds
+
+/// The share of NO, in both orders, that takes away what the Interpreter gave. In doubt its order stands.
+let isDenied (odds: Map<string, float> option list) = Odds.allAtLeast threshold words "NO" odds
 
 let private pattern text = Regex(text, RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant)
 
@@ -278,7 +281,7 @@ let private actBeside
                 None)
 
     let blow () =
-        List.allPairs [ LetGo.strikes; going ] clauses
+        List.allPairs [ LetGo.strikes; shots; going ] clauses
         |> List.tryPick (fun (kind, words) ->
             kind.Matches words
             |> Seq.tryPick (fun found -> atFoe (after found words))
@@ -317,7 +320,7 @@ let private openingsOf (world: World) (input: string) (actions: PlannedAction li
     let opening asked added =
         { Hero = hero.Id
           Asked = asked
-          Added = added }
+          Orders = added }
 
     /// The orders with these in place of one of them.
     let instead (one: PlannedAction) (orders: PlannedAction list) =
@@ -413,6 +416,37 @@ let private openingsOf (world: World) (input: string) (actions: PlannedAction li
                       opening (Uses entry.Name) (instead blow [ blow; used ]) ]
 
     spells @ act @ withBlow
+
+/// The powers and Bonus Action spells that the Interpreter gave beside another order, and that the words name: it is offered Rage
+/// for "the storm rages" too. Each with the orders without it.
+let given (world: World) (input: string) (actions: PlannedAction list) =
+    let spoken = Cues.outsideQuotes input
+
+    actions
+    |> List.choose (fun action ->
+        let isBeside =
+            actions |> List.exists (fun other -> other.Actor = action.Actor && other.Kind <> action.Kind)
+
+        let name =
+            match action.Kind with
+            | UseFeature(FeatureId key, _) ->
+                powers
+                |> List.tryFind (fun (power, naming) -> power = key && naming.IsMatch spoken)
+                |> Option.bind (fst >> Features.tryUsable)
+                |> Option.map _.Name
+            | Cast(SpellId key, _) when isBonusCast action.Kind ->
+                Spells.tryFind key
+                |> Option.filter (fun spell ->
+                    nameOf spell :: Option.toList (verbs.TryFind key) |> List.exists _.IsMatch(spoken))
+                |> Option.map _.Name
+            | _ -> None
+
+        name
+        |> Option.filter (fun _ -> isBeside && List.contains action.Actor world.Party)
+        |> Option.map (fun name ->
+            { Hero = action.Actor
+              Asked = Uses name
+              Orders = actions |> List.filter (fun other -> not (obj.ReferenceEquals(other, action))) }))
 
 /// The next thing that the orders may lack, by the player's words outside quotes, and that is not `asked` about yet.
 let next (world: World) (input: string) (asked: (CharacterId * Asked) list) (actions: PlannedAction list) =

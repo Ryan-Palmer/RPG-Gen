@@ -262,6 +262,23 @@ let tests =
                       $"{replies}"
           }
 
+          testTask "a power that the Interpreter gave is taken away only on a clear no in both orders (#614)" {
+              let rage =
+                  { blow None with
+                      Kind = UseFeature(FeatureId "rage", None) }
+
+              for replies, isLeft in [ [ "NO"; "NO" ], false; [ "NO"; "YES" ], true; [ "YES" ], true; [ "" ], true ] do
+                  let server = new Server(replies)
+                  let engine = Shared.create (new HttpClient(server)) Llm.defaults
+                  let words = "The storm rages and Bram hits Mira."
+
+                  let! (orders: PlannedAction list), _ =
+                      SideQuestions.askBeside engine world words [ rage; blow (Some longsword) ] CancellationToken.None
+
+                  Expect.equal orders.Length (if isLeft then 2 else 1) $"{replies}"
+                  Expect.equal server.Asked.Length replies.Length $"{replies}: asked"
+          }
+
           testTask "in any doubt a later round's order stands (#558)" {
               for replies in
                   [ [ "OPEN" ]

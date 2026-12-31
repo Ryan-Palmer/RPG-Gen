@@ -144,6 +144,13 @@ of sections 2 and 4 that read the sentence are gone. What stands now:
    count of acts in a turn or that the hero lacks the spell. An easy check in a fight may give way (healing: Medicine).
 4. **It comes after the strike question**, so nothing is spent on a blow that is not struck, and after #613's, so a kick has it too.
 
+5. **The same question for what the Interpreter gave** (after the first practice run, before the blind one). It is offered Rage whenever "rages" stands in
+   the line, and gave it itself for "the storm rages overhead". A power or a Bonus Action spell that it gave beside another order, and that the words
+   name, is asked about too: NO with 0.8 of the odds in both orders takes it away. In doubt its order stands.
+
+The first practice run (`20261231-002105-614-named`): 10 of 15 mentions spent nothing in any run; four of the five others were Gemma's own orders, for
+point 5. Orders right 12 of 15. Mended by code, the wording untouched: "looses at it" is a shot, and "my aim" is no thing to hold.
+
 Over 54,163 saved pages it would have asked 0 times.
 
 **Marks**, for `fight-orders-named-blind.json` (84 lines by a fresh writer, 42 orders and 42 mentions; one wording, run once, three times a line):
