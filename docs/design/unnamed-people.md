@@ -8,7 +8,7 @@ A page said "a hooded man steps out", and the people's page said "Silas" at once
 
 Counted over the eval runs since 20 December (`spikes/unnamed-582/strangers.fsx`, no model): of 6,193 people met outside the party, 237 (4%) stood on a page that had not named them, and 142 of those were named on a later page. Two in three stay unnamed for three pages or fewer.
 
-Counted again after the merge, over the runs since 28 December: of 2,030 people 97 were strangers at first (4.8%), 50 of them named later. That was before the trades of section 2 were widened, so it is now a little less.
+Counted again after the merge, over the runs since 28 December: of 2,030 people 87 were strangers at first (4%), 44 of them named later.
 
 ## 2. The rule (`Core/Strangers.fs`)
 

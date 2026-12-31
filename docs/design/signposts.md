@@ -2,7 +2,7 @@
 
 31 December 2026. A count on saved stories (`spikes/signposts-13/count.fsx`, no model) and a proposal. **Nothing is built.**
 
-When a won look or question tells the way to an event (`way-to-event.md`), code writes the sentence. If a person was pressed and won over, that person says it: "I heard a commotion back at the Splitting Sheds," from a man who lives three days' walk away.
+When a won look or question tells the way to an event (`way-to-event.md`), code writes the sentence. If a person was pressed and won over, that person says it: "I heard a commotion back at the Splitting Sheds," from a man who stands three days on foot away.
 
 ## The count
 
@@ -20,7 +20,7 @@ When a won look or question tells the way to an event (`way-to-event.md`), code 
 | Asked, and under an hour away or been there | 29 of 43 | 0 of 4 |
 
 - **It is rare in runs and worse in play.** The runs mostly stay within ten minutes of the start. A player who travels meets it: 3 of 4 by hand. Four is a small number.
-- **The moment is wrong less often than the place.** Seven lines ask nothing by a rough word list. Some of them still want the person to speak ("tries to comfort Oryn and get him to speak"). The clear miss is page 96: a shout at shipwrights in a trance.
+- **The moment is wrong less often than the place.** Seven lines ask nothing by a rough word list. Some of them still want the person to speak ("tries to comfort Oryn and get him to speak"). The clear miss is page 96: people in no state to talk are shouted at, and they tell the way.
 - **One mould:** three sentences, and three more for a place the party has been to. 55 of the 145 stories with two or more signposts use one sentence twice (what is seen counted too).
 
 ## Proposal: three rules in `WayClue`, no model and no prompt

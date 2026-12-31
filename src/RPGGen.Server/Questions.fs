@@ -108,7 +108,7 @@ let prompt (story: Store.Story) (question: string) =
         (view.Journal |> List.map _.Summary)
         latestPage
         (jobs (AskKnown.isKnown story.World (metIn story view)) story.Pages)
-        (told story.Pages)
+        (told story.Pages |> List.map (Strangers.veil (Strangers.ofPages story.Pages)))
         (describable (describedIn story))
         question
 

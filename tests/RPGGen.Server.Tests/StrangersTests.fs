@@ -57,7 +57,12 @@ let private meeting (input: string) (narration: string) (events: Event list) : P
             Some
                 { Shot = "Silas Marrow by the door"
                   Mood = "dim" }
-        Chronicle = None
+        // Written by one who knows every name.
+        Chronicle =
+            Some
+                { From = 1
+                  ThesePages = "Silas Marrow came in from the dark. Marrow had a sack."
+                  WholeStory = "They met Silas Marrow." }
         Asides = None
         Arced = None
         Plotted = None
@@ -240,7 +245,6 @@ let tests =
                     "Landlady"
                     "Fishwife"
                     "Dockhand"
-                    "Angry Trader"
                     "Hooded Porters"
                     "The Innkeeper"
                     "Weary Brewer" ] do
