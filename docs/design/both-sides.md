@@ -37,7 +37,7 @@ or a treasure that goes to a hero, which may hold the coin.
 shows in the older runs where the purse was empty: of 6 gifts and purchases written for the wrong one, 5 repairs charged the hero the right sum, and one
 wrote no coin. On page 29 itself the op is refused, and the gift with both sides goes through. No repair of that page has been played.
 
-**Known limit:** if the repair writes no coin, the gift costs nothing. Code does not guess that the hero pays: on 7 of the 8 the hero was selling or only asking.
+**Known limit:** if the repair writes no coin, the gift costs nothing. Code does not guess that the hero pays: on all 8 the hero was selling or only asking a price.
 
 ## Mended beside it
 
