@@ -126,10 +126,15 @@ let leftOver (turn: Turn) =
                   let state = if quest.Status = Active then "open" else "over"
                   $"thing named, not moved: {state}, job {ofJob.IsSome}, {today}", turn, $"{item.Name} -> {one.Name}" ]
 
-/// The mend, on the saved events.
+/// Where the hand-over question is asked since the mend, and was not before.
 let mended (turn: Turn) =
-    let events = Evolve.pageEvents turn.Page
-    if JobEnd.brought turn.Before events <> events then [ "THE MEND moves a job's thing", turn, "" ] else []
+    let world, page = turn.Before, turn.Page
+    [ for ops in List.distinct [ page.Requested; page.FirstOps |> Option.defaultValue page.Requested ] do
+          if not (isFight turn) && (QuestTerms.asked world ops).IsNone && (QuestTerms.unmoved world ops).IsNone then
+              match QuestTerms.leftOver world page.Input ops with
+              | Some held -> "ASKED NOW", turn, $"{held.Item.Name} -> {held.Giver.Name}, {held.Quest.Status}"
+              | None -> () ]
+    |> List.distinct
 
 let rows = pages |> List.collect (fun turn -> ended turn @ gifts turn @ copies turn @ remade turn @ leftOver turn @ mended turn)
 let pagesOf some = some |> List.distinctBy (fun (_, turn, _) -> turn.Run, turn.Story, turn.Page.Number) |> List.length
