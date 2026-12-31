@@ -240,17 +240,23 @@ let nameFrom (world: World) (page: string) (input: string) (copied: string) : st
         |> Some
 
 /// The page's own sentences about it: the two that hold the most telling words of its name, as the page orders them, and of
-/// equals first one with the name's last word; else the name.
-let lookFrom (page: string) (name: string) : string =
+/// equals first one with the name's last word. The name alone when none does, or when the player's words bring it and only its
+/// surroundings are on the page: "Ghoul Under Altar" is no "Ivy had the altar now".
+let lookFrom (page: string) (input: string) (name: string) : string =
     let telling = wordsOf name |> List.filter (littleWords.Contains >> not)
+    let heldBy text = let words = wordsOf text |> Set.ofList in telling |> List.filter words.Contains
+    let sentencesOf (text: string) = Regex.Split(text.Trim(), @"(?<=[.!?])\s+") |> List.ofArray
 
     let weight sentence =
-        let words = wordsOf sentence |> Set.ofList
-        telling |> List.filter words.Contains |> List.length, telling |> List.tryLast |> Option.exists words.Contains
+        let held = heldBy sentence
+        held.Length, telling |> List.tryLast |> Option.exists (fun last -> List.contains last held)
+
+    let most text = sentencesOf text |> List.map weight |> List.max
+
+    let isBrought = most input > most page && not (List.except (heldBy page) (heldBy input)).IsEmpty
 
     match
-        Regex.Split(page.Trim(), @"(?<=[.!?])\s+")
-        |> List.ofArray
+        sentencesOf page
         |> List.indexed
         |> List.filter (snd >> weight >> fst >> (<) 0)
         |> List.sortByDescending (snd >> weight)
@@ -258,6 +264,7 @@ let lookFrom (page: string) (name: string) : string =
         |> List.sortBy fst
     with
     | [] -> name
+    | _ when isBrought -> name
     | sentences -> sentences |> List.map snd |> String.concat " "
 
 /// The new creature as an op, so that it is made as the storyteller's own are. A person is a bandit and anything else a wolf

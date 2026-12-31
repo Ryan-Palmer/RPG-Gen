@@ -1009,3 +1009,4 @@ Phase 0 is done (go given by Ryan, 7 Dec); its record is `docs/phase0-findings.m
 - 31 Dec: a purse too short for the price makes no deal (`true-price.md`): gold-06 right on five replayed passes; the page’s own words after the refusal wait for a model run
 - 31 Dec: a camp for the night made by day lasts until the morning, and a morning line is no second rest (`camp-by-day.md`); the page’s own words wait for a model run
 - 31 Dec: who joins the party stays who they are (evening 7, number 9): concept kept in the log, a skill of their work, and a class's armour only for somebody who went armed (`companions.md` sections 3 and 5)
+- 31 Dec: a monster that the player's own words bring is judged by its name and not by the scenery, so a ghoul, a troll and a ghost can get their own blocks (`real-monsters.md` section 7); on the people page whoever the party has tied up is bound, also where the page that took the party there is lost (#599)

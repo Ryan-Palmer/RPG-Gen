@@ -231,7 +231,8 @@ let private personView
             let slain = death |> Option.exists (fun step -> not (struckBy step.After id step.Page).IsEmpty)
             (if slain then "slain" else "dead"), death |> Option.map pageOf
         | Down -> "fallen", seen |> List.tryFindBack (fell id) |> Option.map pageOf
-        | Alive when World.isBound now character -> "bound", None
+        // By the ropes alone: where the page that brought them together is lost, the party never saw this one tied (#599).
+        | Alive when now.Bound.ContainsKey id -> "bound", None
         | Alive when withParty now id -> "here", None
         | Alive when now.Waiting.ContainsKey id -> "waiting", None
         | Alive when wentOff id last -> (if character.Attitude = Hostile then "fled" else "went"), Some(pageOf last)

@@ -235,16 +235,35 @@ let tests =
                   "it could mean the Marsh Hunter"
 
               Expect.equal
-                  (lookFrom told "Bloated Thing")
+                  (lookFrom told "I hack at the bloated thing" "Bloated Thing")
                   "A bloated thing with a lamp for an eye stood up out of the water. The bloated thing came at them, and the boat went over."
                   "the page's own sentences"
 
               Expect.equal
                   (lookFrom
                       "The light was grey. The grey river ran high. A brute with cracked hide came in. The grey brute roared."
+                      ""
                       "Grey Brute")
                   "A brute with cracked hide came in. The grey brute roared."
                   "not the first sentences with some word of it"
+
+              // The player's words bring it, and the page has only the place where it comes from.
+              for page, input, name in
+                  [ "Moss had the old well now. A bird sang.",
+                    "A ghoul climbs out of the well! I strike it.",
+                    "Ghoul from Well"
+                    "The stream ran cold and fast.", "a troll rises from the stream", "Stream Troll"
+                    "The linen was old and torn.", "One of the shirts is a ghost!", "Old Shirt Ghost"
+                    "The roof was sound.", "An ogre comes in.", "Ogre" ] do
+                  Expect.equal (lookFrom page input name) name name
+
+              Expect.equal
+                  (lookFrom
+                      "A bull stood in the lane. Its eyes were red."
+                      "I strike the bull with the red eyes"
+                      "Bull with Red Eyes")
+                  "A bull stood in the lane. Its eyes were red."
+                  "the page has it, in two sentences"
           }
 
           test "nobody is asked about while somebody unmet may be the one" {
