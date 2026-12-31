@@ -162,9 +162,7 @@ let tests =
                           EndsAfterRound = None }
 
                     let after, _ =
-                        world
-                        |> change tam (fun who -> { who with Active = Some [ shielded ] })
-                        |> joinTam "cleric"
+                        world |> change tam (fun who -> { who with Active = Some [ shielded ] }) |> joinTam "cleric"
 
                     let tam' = tamIn after
                     Expect.equal tam'.Active (Some [ shielded ]) "the hero's spell is not lost"
