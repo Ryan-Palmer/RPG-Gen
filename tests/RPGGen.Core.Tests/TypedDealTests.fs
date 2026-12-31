@@ -726,8 +726,28 @@ let private unpaid =
               for name, promise in
                   [ "more than the price", PromiseReward(hesper, 5, None, "the axe")
                     "another thing", PromiseReward(hesper, 0, Some(ItemId "battleaxe"), "the axe")
+                    "a favour", PromiseReward(hesper, 0, None, "a passage on her boat")
                     "somebody else's", PromiseReward(jorn, 1, None, "news") ] do
                   Expect.isNone (sale "Mira sells the handaxe." (answer promise)) name
+
+              let twice = [ PromiseReward(hesper, 1, None, "the axe"); PromiseReward(hesper, 2, None, "news") ]
+              Expect.isNone (sale "Mira sells the handaxe." (move "handaxe" hesper :: twice)) "more in all"
+
+              let job = StartQuest("The Cellar", "Clear the cellar.")
+              let reward = PromiseReward(hesper, 1, None, "clearing the cellar")
+              Expect.isNone (sale "Mira sells the handaxe." [ move "handaxe" hesper; job; reward ]) "a job's pay"
+
+              let box =
+                  Evolve.fold
+                      market
+                      [ ItemCreated
+                            { market.Items[ItemId "handaxe"] with
+                                Id = ItemId "ruby"
+                                Name = "Ruby"
+                                Holder = InContainer(ItemId "crowbar") } ]
+
+              let ops = [ ChangeGold(mira, -2); TransferItem(ItemId "crowbar", Destination "here") ]
+              Expect.equal (ShopSlip.takenUp box "Mira pays for the crowbar." ops) ops "a thing with something in it"
           }
 
           test "coin that came to the party on the last two pages may be the price" {
@@ -1294,7 +1314,7 @@ let private slips =
               for name, ops, wanted in
                   [ "shared", [ coin mira -1; coin bram -1; down ], [ coin mira -1; coin bram -1; up mira ]
                     "written twice", [ coin bram -2; down; down ], [ coin bram -2; up bram ]
-                    "made as well", [ coin mira -3; down; gear "Jorn's Crowbar" bram ], [ coin mira -3; up bram ]
+                    "made as well", [ coin mira -2; down; gear "Jorn's Crowbar" bram ], [ coin mira -2; up bram ]
                     "the seller has the coin",
                     [ coin mira -2; coin jorn 2; down ],
                     [ coin mira -2; coin jorn 2; up mira ] ] do
@@ -1306,6 +1326,11 @@ let private slips =
               for name, words, ops in
                   [ "nobody pays", input, [ down ]
                     "less than its price", input, [ coin mira -1; down ]
+                    "more than its price: to put it down", input, [ coin mira -5; coin jorn 5; down ]
+                    "something else is bought", input, [ coin mira -2; down; gear "Rope" mira ]
+                    "a copy each", input, [ coin mira -2; down; gear "Crowbar" mira; gear "Crowbar" bram ]
+                    "part of a pile", input, [ coin mira -2; down; created "Crowbar" ItemCategory.Gear None mira 2 ]
+                    "handed over already", input, [ up bram; coin mira -2; down ]
                     "somebody else is paid", input, [ coin mira -2; coin hesper 2; down ]
                     "the words name no such thing", "Mira pays Jorn to put down what he holds.", [ coin mira -2; down ]
                     "a hero's own thing",

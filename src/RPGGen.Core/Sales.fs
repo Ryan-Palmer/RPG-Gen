@@ -194,12 +194,20 @@ let unpaid (world: World) (input: string) (ops: Op list) : (Sale * int * Op list
                 | PromiseReward _ -> false
                 | _ -> true)
 
+        /// A job begun on the page, or a favour with no sum, is owed for something else.
         let isOfSale price =
-            ops
-            |> List.forall (function
-                | PromiseReward(who, gold, thing, _) ->
-                    who = sale.Buyer.Id && gold <= price && thing |> Option.forall ((=) sale.Item.Id)
-                | _ -> true)
+            let promised =
+                ops
+                |> List.choose (function
+                    | PromiseReward(who, gold, thing, _) -> Some(who, gold, thing)
+                    | _ -> None)
+
+            promised.IsEmpty
+            || (not (ops |> List.exists _.IsStartQuest)
+                && (promised |> List.sumBy (fun (_, gold, _) -> gold)) <= price
+                && promised
+                   |> List.forall (fun (who, gold, thing) ->
+                       who = sale.Buyer.Id && (thing = Some sale.Item.Id || (thing.IsNone && gold > 0))))
 
         match price |> Option.filter isOfSale with
         | None -> None
