@@ -290,6 +290,8 @@ let tests =
               for summary, left in
                   [ "Tam pays the party 60 gold. The Reeve is a smuggler.",
                     "Mira warms her hands. The Reeve is a smuggler."
+                    "The party promises to deliver the letter in the morning.",
+                    "The party promises to deliver the letter in the morning."
                     "Mira greets Tam. She receives 60 gold as a reward.", "Mira warms her hands. Mira greets Tam."
                     "The party returns to the landing and learns of the Reeve.",
                     "The party returns to the landing and learns of the Reeve." ] do
