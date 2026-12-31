@@ -1,6 +1,6 @@
 # The page meets someone and the state does not know them (#415)
 
-Status: counted again on 31 December, when a hand-played evening met it; a proposal with marks waits for a decision ("Counted again"). Parked on 24 December: it was rare in play and no harm was found, so no design, marks or sets were made then. Reopen it if a real story loses somebody the player goes back to, or
+Status: counted again on 31 December, when a hand-played evening met it; a line for the Resolver is built on a branch and waits for its run ("Counted again"). Parked on 24 December: it was rare in play and no harm was found, so no design, marks or sets were made then. Reopen it if a real story loses somebody the player goes back to, or
 wants to trade with or be given something by.
 
 ## The 43 answers of #323
@@ -81,6 +81,17 @@ Marks, set before anything is built. Head and new are asked the same lines, thre
 4. **Eight whole turns, going back to the person**: they answer in their own words on six or more, and a price that is asked is said.
 
 If mark 2 or 3 fails, it is deleted.
+
+### Built on a branch, not run (31 December)
+
+Branch `claude/nobody-made-line`. The line is `Prompts.unrecordedNote`; code finds the person with `Addressed.unrecorded`. No cassette changes.
+
+- **The set**: `resolver-spoken.json`, 72 lines. A blind writer wrote 80. A second reader marked them before any run; 8 that a fair master could answer either way are out (one of them somebody new). That leaves 29 to somebody new, 19 to somebody here under another word, 9 to somebody elsewhere, 15 to a crowd or a thing. The reader could see the writer's groups.
+- **The scenes**: `evals/scenarios/spoken`, eight of three lines, four with a price. Three were written for the toll bridge, which is no opening; they start from the bell with a bridge made first.
+- **Found before any run: the line is given on 15 of the 29 lines to somebody new.** Eight or so of the others name a trade that no table of ours has (hermit, beggar, pilgrim, tinker); in some the word of talk is not put to the person ("asks if the tide is..."). So mark 1 can be met only if head already makes many of the 14. The marks stay as they were set, and the lines are not used to widen the rule. The result is also told for the 15 and the 14 apart.
+- It is given on 10 of the 19 and on 5 of the 9, where it could do harm, and on none of the 15.
+
+**To run**, head (the commit that adds the set) and new side by side: `resolver-labelled --set spoken --repeats 3`, 216 answers an arm at about 7 seconds each. Only if marks 1 to 3 are met: `run spoken --seeds 3`, 72 turns an arm, read by a blind reader.
 
 ## What else touches it
 

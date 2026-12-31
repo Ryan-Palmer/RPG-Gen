@@ -541,7 +541,10 @@ let private requestFor
     + care
     + note
     + ArcPrompts.truthNote before
-    + (if fight.IsSome then "" else Prompts.residentsNote mechanics.World)
+    + (if fight.IsSome then
+           ""
+       else
+           Prompts.residentsNote mechanics.World + Prompts.unrecordedNote mechanics.World input)
     + pacing
     + AskedPrompts.resolverNote mechanics.World answer
     + CompanionPrompts.joinNote mechanics.World joining

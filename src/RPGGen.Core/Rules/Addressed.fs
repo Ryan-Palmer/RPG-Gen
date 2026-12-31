@@ -186,6 +186,32 @@ let answerers (world: World) (company: Character list) (input: string) =
         | [] -> Only []
         | others -> Perhaps others
 
+/// "The innkeeper", "a net mender": one person, and the word before them.
+let private oneOf =
+    Regex(@"^(?:the|a|an|some|another|one)\s+(?:(?:nearest|first|next|closest)\s+)?", anyCase)
+
+/// Trades end in these: "goods clerk" is a clerk.
+let private trades = Tables.Trades.trades |> List.map (fun row -> lastWord row.Trade) |> Set.ofList
+
+/// The one person, by a trade or a role, to whom the words are put and whom nobody here is on record as (#415): "the innkeeper",
+/// as the player wrote it. They may be here under another word, or be somebody new.
+let unrecorded (world: World) (input: string) =
+    let isRecorded trade =
+        world.Characters.Values
+        |> Seq.exists (fun person ->
+            person.Location = world.PartyLocation
+            && (words $"{person.Name} {person.Concept} {person.Visual} {person.Description}").Contains trade)
+
+    talk.Matches(Cues.outsideQuotes input)
+    |> Seq.map (fun found -> rest.Replace(found.Groups["who"].Value, "").Trim())
+    |> Seq.tryFind (fun who ->
+        let trade = lastWord who
+
+        oneOf.IsMatch who
+        && not (trade.EndsWith 's' || trade.EndsWith "men")
+        && (trades.Contains trade || PlayersView.isRole trade)
+        && not (isRecorded trade))
+
 /// Are the words put to this person by name, and the person named nowhere else? "Runs after Tobin and asks Tobin" is more than talk, and
 /// "asks where Tobin went" is about him.
 let isPutTo (person: Character) (input: string) =
