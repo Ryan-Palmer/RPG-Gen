@@ -105,6 +105,43 @@ let private turn pages input words =
 
 let private yes = "Yes, do that, please."
 
+let private yard =
+    { start.Locations[start.PartyLocation] with
+        Id = LocationId "far-yard"
+        Name = "The Far Yard"
+        Exits = [] }
+
+let private left =
+    { saying price with
+        Events = [ LocationCreated yard; CharacterMoved(maudId, yard.Id) ] }
+
+/// Where no price stands that the party can say yes to.
+let private noPrice =
+    [ "no sum was named", [ opening; saying "It will sting a little." ]
+      "a page came between", [ opening; saying price; other ]
+      "she has gone", [ opening; left ]
+      "she threatens them",
+      [ opening
+        { saying "Ten gold and you may pass." with
+            Events = [ AttitudeChanged(maudId, Hostile) ] } ]
+      "she owes them a reward",
+      [ opening
+        { saying "I'll give you ten gold for it." with
+            Events =
+                [ PromiseMade
+                      { Id = PromiseId "p1"
+                        From = maudId
+                        Amount = 10
+                        Item = None
+                        For = "finding the bell"
+                        Made = start.Clock
+                        Open = true } ] } ]
+      "it is paid already",
+      [ opening
+        { saying "One gold, and here you are." with
+            Events = [ GoldChanged(bramId, -1) ] } ]
+      "a round of a fight", [ opening; { saying price with Round = Some 1 } ] ]
+
 [<Tests>]
 let tests =
     testList
@@ -130,6 +167,34 @@ let tests =
               Expect.equal (page.Actions |> List.map _.Actor) [ miraId ] "Mira"
           }
 
+          testTask "whoever dealt with her pays, not the hero who only looked on, nor the one it is for" {
+              let looksOn =
+                  { asks with
+                      Actor = miraId
+                      Intent = "watches the door" }
+
+              let two =
+                  { saying price with
+                      Actions = [ looksOn; asks ] }
+
+              let askedByMira =
+                  { saying price with
+                      Actions = [ { asks with Actor = miraId } ] }
+
+              for name, page, words, dealer in
+                  [ "Mira only watches", two, yes, bramId
+                    "it is for Bram", askedByMira, "Yes, please do it for Bram.", miraId ] do
+                  let! (page: Page), _ = turn [ opening; page ] words [ "YES"; "YES" ]
+                  Expect.equal (page.Actions |> List.map _.Actor) [ dealer ] name
+          }
+
+          testTask "a bed for the night is a rest too, and that is the reader's to find" {
+              let! _, (asked: string list) =
+                  turn [ opening; saying "Two silver a bed." ] "Yes, we'll take them for the night." []
+
+              Expect.isEmpty asked "not asked"
+          }
+
           testTask "any doubt leaves the words to the reader" {
               for words in [ [ "NO" ]; [ "YES"; "NO" ] ] do
                   let! (page: Page), (asked: string list) = turn [ opening; saying price ] yes words
@@ -137,23 +202,11 @@ let tests =
                   Expect.equal (page.Actions |> List.map _.Intent) [ unpacks.Intent ] "as it was read"
           }
 
-          testTask "nothing is asked where no price stands" {
-              let yard =
-                  { start.Locations[start.PartyLocation] with
-                      Id = LocationId "far-yard"
-                      Name = "The Far Yard"
-                      Exits = [] }
-
-              let left =
-                  { saying price with
-                      Events = [ LocationCreated yard; CharacterMoved(maudId, yard.Id) ] }
-
-              for name, pages in
-                  [ "no sum was named", [ opening; saying "It will sting a little." ]
-                    "a page came between", [ opening; saying price; other ]
-                    "she has gone", [ opening; left ]
-                    "a round of a fight", [ opening; { saying price with Round = Some 1 } ] ] do
-                  let! (page: Page), (asked: string list) = turn pages yes []
-                  Expect.isEmpty asked name
-                  Expect.equal (page.Actions |> List.map _.Intent) [ unpacks.Intent ] name
-          } ]
+          yield!
+              noPrice
+              |> List.map (fun (name, pages) ->
+                  testTask $"not asked: {name}" {
+                      let! (page: Page), (asked: string list) = turn pages yes [ "NO" ]
+                      Expect.isEmpty asked name
+                      Expect.equal (page.Actions |> List.map _.Intent) [ unpacks.Intent ] name
+                  }) ]

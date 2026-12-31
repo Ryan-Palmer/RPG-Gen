@@ -12,9 +12,9 @@
 
 ## 2. The rule
 
-1. **When.** On the page just read somebody named a sum of coin in their own words, they are still here and can deal, and it was no round of a fight. Of 14,303 saved turns, 130 (0.9 %) follow such a page. No other turn is changed.
+1. **When.** On the page just read somebody named a sum of coin in their own words, they are still here, can deal and are no enemy, and it was no round of a fight. Not when a hero's coin moved on that page (the deal is done), when a job was told there or the sum is what they owe the party, while a foe threatens, or when the new words speak of rest (a bed is paid for *and* slept in). Of 14,303 saved turns, 62 (0.4 %) follow such a page; without those guards 130, the other 68 mostly rewards for jobs and deals already paid. No other turn is changed.
 2. **One closed question** on the last page and the words: do they only say yes to that price? YES or NO, both orders, only YES at 0.9 in both. Haggling, a yes to something else, only a part of it, or anything more beside it is NO, and any doubt plays as before.
-3. **On a sure yes** the act is code's: the hero whom the words name, else the one who asked, "says yes to Sister Maud's price, and the deal is done now, at that price", with her words. No roll. The Interpreter is not asked, nor the person (the price was their yes), nor whether the words only ask a price.
+3. **On a sure yes** the act is code's: the hero whom the words name (not "for Bram"), else the one who spoke with that person on the page before, "says yes to Sister Maud's price, and the deal is done now, at that price", with her words. No roll. The Interpreter is not asked, nor the person (the price was their yes), nor whether the words only ask a price.
 4. **The rest is as it was:** the Resolver, which reads the page before, writes the coin and what it buys, and the rules for trade and care check it.
 
 Code: `Core/PriceNamed.fs`, `OnlyAsksStep.agreed`, the words in `AskedPrompts.fs`. Counts on the page: `yesasked`, `yestold`.
@@ -33,3 +33,9 @@ Code: `Core/PriceNamed.fs`, `OnlyAsksStep.agreed`, the words in `AskedPrompts.fs
 | 4. The seam `asked-then-dressed`, page 2 | Bram is tended for a gold |
 
 **Not run.** The question has not met the model yet; the tests use a stand-in.
+
+## 4. What a fresh reader found (code only, before any run)
+
+Mended, each with a test seen to fail: the first hero who acted was taken for the payer, though another had asked; "do it for Bram" made Bram pay; a bed for the night lost its rest; a threatening foe's demand, a reward and a deal already paid counted as prices. The question no longer says "pay for work", which is what a healer asks.
+
+Left, and known: a price for joining the party or for what somebody knows is kept out by the question alone; the care question (`CareStep`) is still asked after a sure yes; "Bram's arm first" still makes Bram the payer.

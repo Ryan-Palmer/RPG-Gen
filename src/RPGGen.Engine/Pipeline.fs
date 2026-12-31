@@ -459,11 +459,11 @@ let private interpretStage
         <| fun () ->
             task {
                 match! OnlyAsksStep.agreed engine players pages input ct with
-                | Some act, call :: asked ->
+                | Some act, asked ->
                     return
                         Ok
                             { Actions = [ act ]
-                              Call = call
+                              Call = commandCall
                               Extra = asked
                               Said = input
                               Trace = None

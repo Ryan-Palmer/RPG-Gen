@@ -251,7 +251,7 @@ let mayBePrice (world: World) (ops: Op list) =
     |> List.exists (fun (id, taker) -> sells taker || not (QuestPaid.isFor world taker world.Items[id]))
 
 /// "For Bram": the words say who gets it. They do not say that he pays.
-let private isReceiver (world: World) (who: CharacterId) (input: string) =
+let isReceiver (world: World) (who: CharacterId) (input: string) =
     let name = Regex.Escape((world.Characters[who].Name.Split ' ')[0])
     Regex.IsMatch(input, $@"\b(?:for|to)\s+{name}\b", RegexOptions.IgnoreCase)
 

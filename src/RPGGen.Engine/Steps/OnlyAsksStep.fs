@@ -9,7 +9,10 @@ open RPGGen.Engine.Shared
 /// price, or any doubt. `players`: the players' view of the world, before the page.
 let agreed (engine: Engine) (players: World) (pages: Page list) (input: string) ct =
     task {
-        match PriceNamed.standing players pages, PriceNamed.dealer players pages input with
+        // Words of a rest are the reader's: a bed for the night is paid for and slept in.
+        let offer = if Mechanics.mayRest input then None else PriceNamed.standing players pages
+
+        match offer, offer |> Option.bind (fun offer -> PriceNamed.dealer players pages offer input) with
         | Some offer, Some dealer ->
             let page = pages |> List.tryLast |> Option.map _.Narration |> Option.defaultValue ""
 
