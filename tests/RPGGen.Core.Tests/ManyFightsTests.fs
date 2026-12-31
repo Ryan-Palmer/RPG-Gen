@@ -377,8 +377,8 @@ let private turnFaults (given: PlannedAction list) (play: RoundPlay) =
           let casts = own |> List.exists (fun order -> order.Kind.IsCast)
 
           if who.Class.IsSome && not casts then
-              let isQuick = Active.isUnder "haste" who
-              let each = if isQuick || Sheet.hasFeature who Features.ExtraAttack then 2 else 1
+              let quick = if Active.isUnder "haste" who then 1 else 0
+              let each = if Sheet.hasFeature who Features.ExtraAttack then 2 else 1
               let actions = if has "action-surge" then 2 else 1
 
               let hands =
@@ -386,7 +386,7 @@ let private turnFaults (given: PlannedAction list) (play: RoundPlay) =
                   elif Sheet.hasFeature who Features.MartialArts then 1
                   else 0
 
-              if blows > each * actions + hands then
+              if blows > each * actions + quick + hands then
                   $"{name} strikes {blows} times"
 
           // Whoever strikes or casts is seen, and has no ward.

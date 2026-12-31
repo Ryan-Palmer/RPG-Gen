@@ -1378,7 +1378,7 @@ let told: Map<string, string> =
           "dispel-magic", story "Ends a spell that is at work on a creature or a thing."
           "fly", story "Gives a creature flight."
           "haste",
-          "For a minute, adds 2 to one friend's Armour Class, gives Advantage on Dexterity saving throws, and adds a second blow to the attack of one who has none."
+          "For a minute, adds 2 to one friend's Armour Class, gives Advantage on Dexterity saving throws, and adds a blow to their attack each turn."
           "tiny-hut", "A dome of force that shelters the party for the night." ]
 
 /// Told spells whose work code does (`CastSpell.laid`): a boon, a curse, a mending.

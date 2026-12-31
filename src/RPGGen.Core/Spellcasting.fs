@@ -287,23 +287,27 @@ let lapses (world: World) = world.Characters.Values |> Seq.toList |> List.choose
 
 /// Concentration on damage: a Constitution save, "DC equals 10 or half the damage taken (round down), whichever
 /// number is higher, up to a maximum DC of 30". `world` is the world after the damage. Dice are drawn only for a
-/// concentrating character who took damage and can still act, so no other roll moves. Returns the save, if one was
-/// rolled, and the events (the Concentration ending, if it does).
-let concentrationSave (rng: Rng) (world: World) (who: CharacterId) (amount: int) : RollResult option * Event list =
+/// concentrating character who took damage and can still act, so no other roll moves. The save, if one was
+/// rolled, and the Concentration ending, if it does.
+let concentrationSave (rng: Rng) (world: World) (who: CharacterId) (amount: int) : Event list =
     match world.Characters.TryFind who with
-    | Some character when character.Concentration.IsSome ->
+    | Some({ Concentration = Some concentration } as character) ->
         if not (Sheet.canAct character) then
-            None, lapsing character |> Option.toList |> endConcentrations world
+            lapsing character |> Option.toList |> endConcentrations world
         elif amount > 0 then
             let dc = min 30 (max 10 (amount / 2))
 
             match Checks.checkDc rng world character (SavingThrow Constitution) dc Normal with
-            | Checked(_, _, _, roll, false) as save ->
-                Some save, endConcentration world character $"failed a DC {dc} Constitution save ({roll.Total})"
-            | save -> Some save, []
+            | Checked(_, _, _, roll, held) ->
+                ConcentrationTried(who, concentration.Spell, dc, roll, held)
+                :: (if held then
+                        []
+                    else
+                        endConcentration world character $"failed a DC {dc} Constitution save ({roll.Total})")
+            | _ -> []
         else
-            None, []
-    | _ -> None, []
+            []
+    | _ -> []
 
 /// A spell a character can cast without preparing it: a class feature's free cast (Favored Enemy's Hunter's Mark,
 /// Paladin's Smite's Divine Smite): the pool that pays for it in place of a slot.

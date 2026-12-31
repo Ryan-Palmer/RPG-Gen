@@ -137,6 +137,8 @@ type Event =
     | ResourceGranted of who: CharacterId * resource: string * pool: Resource
     | SpellsSet of who: CharacterId * spells: Set<string> // the spells known or prepared, after
     | ConcentrationStarted of who: CharacterId * concentration: Concentration
+    /// Damage tried a caster's hold on this spell: the Constitution save. When it fails, `ConcentrationEnded` follows.
+    | ConcentrationTried of who: CharacterId * spell: string * dc: int * roll: D20 * held: bool
     | ConcentrationEnded of who: CharacterId * spell: string * reason: string
     // Class features (#27). Uses are Resources (ResourceSet); a feature in effect starts and ends with these.
     /// A feature takes effect; it replaces one of the same kind (a new Bardic die replaces a held one: "only one at a

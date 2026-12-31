@@ -140,6 +140,7 @@ let substantive (event: Event) =
     | ResourceGranted _
     | SpellsSet _
     | ConcentrationStarted _
+    | ConcentrationTried _
     | ConcentrationEnded _
     | FeatureStarted _
     | FeatureEnded _

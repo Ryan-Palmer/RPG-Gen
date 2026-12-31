@@ -887,6 +887,7 @@ let evolve (world: World) (event: Event) : World =
         |> updateCharacter who (fun character ->
             { character with
                 Concentration = Some concentration })
+    | ConcentrationTried _ -> world
     // With it goes what it did to anybody (#610).
     | ConcentrationEnded(who, spell, _) ->
         { world with

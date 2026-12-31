@@ -236,6 +236,30 @@ let tests =
                       Events = [ Damaged(bram, 3, Fire, "a fallen lantern", target.Hp) ] }
 
               Expect.isEmpty (StoryView.pageDice world world fire).Rolls "only what the spell did"
+
+              let tried held (total: int) =
+                  let roll =
+                      { Faces = [ total - 2 ]
+                        Kept = total - 2
+                        Modifier = 2
+                        Total = total
+                        Advantage = Normal }
+
+                  ConcentrationTried(bram, "bless", 10, roll, held)
+
+              let holds round =
+                  { page with
+                      Round = round
+                      Events = page.Events @ [ tried true 14 ] @ page.Events @ [ tried false 5 ] }
+
+              for round in [ None; Some 2 ] do
+                  Expect.equal
+                      ((StoryView.pageDice world world (holds round)).Rolls
+                       |> List.map (fun roll -> roll.Who, roll.What, roll.Total, roll.Against, roll.Outcome))
+                      [ "Mira", "strikes Bram with Magic Missile", 0, "", "hit"
+                        "Bram", "keeps Bless in mind", 14, "DC 10", "success"
+                        "Bram", "keeps Bless in mind", 5, "DC 10", "failure" ]
+                      "a blow that tried the hold on a spell, whether it held or not"
           }
 
           test "a refusal of somebody the player did not name is no news to them" {

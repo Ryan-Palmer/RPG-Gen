@@ -788,16 +788,25 @@ let concentration =
               let kept = Harm.damageRolled (Rng.fixedRolls [ 9 ]) slept false wren 4 Piercing "an arrow"
               Expect.isFalse (kept |> List.exists _.IsConcentrationEnded) "kept"
 
+              let tried events =
+                  events
+                  |> List.choose (function
+                      | ConcentrationTried(who, spell, dc, roll, held) -> Some(who, spell, dc, roll.Total, held)
+                      | _ -> None)
+
+              Expect.equal (tried kept) [ wren.Id, "sleep", 10, 10, true ] "the save that held is in the log"
+              Expect.equal (tried failed) [ wren.Id, "sleep", 10, 2, false ] "and the one that did not"
+
               let save amount =
                   match Spellcasting.concentrationSave (Rng.fixedRolls [ 1 ]) slept wren.Id amount with
-                  | Some(Checked(_, SavingThrow Constitution, dc, _, _)), _ -> dc
+                  | ConcentrationTried(_, _, dc, _, _) :: _ -> dc
                   | other -> failtestf "%A" other
 
               Expect.equal ([ 1; 21; 22; 45; 80 ] |> List.map save) [ 10; 10; 11; 22; 30 ] "the DC"
 
               Expect.equal
                   (Spellcasting.concentrationSave (Rng.fixedRolls []) casters wren.Id 5)
-                  (None, [])
+                  []
                   "no roll without Concentration"
           }
 

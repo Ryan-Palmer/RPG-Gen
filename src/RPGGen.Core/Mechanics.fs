@@ -490,9 +490,9 @@ let strikeFor
 
 /// Extra Attack (SRD 5.2.1, level 5): "You can attack twice instead of once whenever you take the Attack action". The one
 /// weapon that a hero threw is gone after the first blow; of a stack there is another. A crossbow or a firearm (Loading) shoots
-/// once in an action. Haste gives the second blow to one who has none, once in a turn (`isFirst`). No spell but a smite, a Bonus Action
+/// once in an action. Haste gives one blow more, once in a turn (`isFirst`). `struck`: the blows of this action so far. No spell but a smite, a Bonus Action
 /// beside the attack, is part of that action.
-let hasSecondBlow isFirst carried (world: World) (actor: Character) (blow: Throws.Blow) =
+let hasNextBlow struck isFirst carried (world: World) (actor: Character) (blow: Throws.Blow) =
     let isAttackAction =
         carried
         |> Option.forall (fun (spell: Spells.SpellData, _: Spells.HitSpell) -> spell.CastingTime = Spells.BonusAction)
@@ -504,9 +504,9 @@ let hasSecondBlow isFirst carried (world: World) (actor: Character) (blow: Throw
             not (Srd.tryWeapon key |> Option.exists (fun weapon -> weapon.Properties |> List.contains "loading"))
         | _ -> true
 
-    (Sheet.hasFeature actor Features.ExtraAttack || isFirst && Active.isUnder "haste" actor)
-    && isAttackAction
-    && canRepeat
+    let more = [ Sheet.hasFeature actor Features.ExtraAttack; isFirst && Active.isUnder "haste" actor ]
+
+    struck <= (more |> List.filter id |> List.length) && isAttackAction && canRepeat
 
 /// The spell carried by a blow, once the blow is rolled (#405). A hit that left the target standing casts it: the slot
 /// goes and the spell lands. The attack's roll names both, with the damage of both; then the spell's own rolls. A miss, or

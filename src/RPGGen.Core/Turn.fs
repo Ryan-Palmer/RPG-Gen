@@ -258,13 +258,6 @@ module Orders =
 
 // ---------- Mechanics (code) ----------
 
-type D20 =
-    { Faces: int list // one die, or two with advantage/disadvantage
-      Kept: int
-      Modifier: int
-      Total: int
-      Advantage: Advantage }
-
 type RollResult =
     | Checked of actor: CharacterId * check: CheckKind * dc: int * roll: D20 * success: bool
     | Contested of actor: CharacterId * roll: D20 * opponent: CharacterId * opposing: D20 * actorWins: bool

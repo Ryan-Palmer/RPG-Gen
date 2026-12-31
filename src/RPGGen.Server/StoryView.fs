@@ -757,6 +757,59 @@ let private toldRolls (before: World) (page: Page) =
     |> Refusals.told before page.Actions
     |> withSureCasts before page
 
+/// The page's dice with a line for each blow that tried a caster's hold on a spell (`ConcentrationTried`), after the roll that hurt
+/// them: the first such roll for the first try, and so on.
+let private withHolds sideOf (world: World) (page: Page) (views: RollView list) =
+    let name id = world.Characters.TryFind id |> Option.map _.Name |> Option.defaultValue (Id.character id)
+
+    let hurts who (view: RollView) =
+        view.Damage.IsSome && view.What.Contains $" {name who} with "
+        || view.Who = name who && view.What.EndsWith "saving throw"
+
+    page.Events
+    |> List.choose (function
+        | ConcentrationTried(who, spell, dc, roll, held) -> Some(who, spell, dc, roll, held)
+        | _ -> None)
+    |> List.groupBy (fun (who, _, _, _, _) -> who)
+    |> List.collect (fun (_, tries) -> tries |> List.indexed)
+    |> List.fold
+        (fun (views: RollView list) (number, (who, spell, dc, roll: D20, held)) ->
+            let places = views |> List.indexed |> List.filter (snd >> hurts who) |> List.map fst
+
+            let at = places |> List.tryItem number |> Option.orElse (List.tryLast places)
+            let near = at |> Option.map (fun index -> views[index])
+            let spell = Spells.tryFind spell |> Option.map _.Name |> Option.defaultValue spell
+
+            let line =
+                { Who = name who
+                  What = $"keeps {spell} in mind"
+                  Faces = roll.Faces
+                  Kept = roll.Kept
+                  Modifier = roll.Modifier
+                  Total = roll.Total
+                  Against = $"DC {dc}"
+                  Outcome = (if held then "success" else "failure")
+                  Damage = None
+                  Reason = None
+                  Side = sideOf who |> Option.map sideWord
+                  Turn = near |> Option.bind _.Turn
+                  Round = page.Round }
+
+            // After the lines of earlier tries that stand there.
+            let after =
+                match at with
+                | None -> views.Length
+                | Some at ->
+                    let earlier =
+                        views
+                        |> List.skip (at + 1)
+                        |> List.takeWhile (fun view -> view.Who = line.Who && view.What = line.What)
+
+                    at + 1 + earlier.Length
+
+            views |> List.insertAt after line)
+        views
+
 /// unhurt | hurt | bloodied | down | dead: how someone looks, never their numbers.
 let healthWord (character: Character) =
     match character.Life with
@@ -807,7 +860,9 @@ let pageDice (world: World) (before: World) (page: Page) : PageDice =
     match page.Round with
     | None ->
         { Number = page.Number
-          Rolls = rollViewsIn false world None (fun _ -> None) (sureHits before page) (toldRolls before page)
+          Rolls =
+            rollViewsIn false world None (fun _ -> None) (sureHits before page) (toldRolls before page)
+            |> withHolds (fun _ -> None) world page
           Round = None
           Order = None }
     | Some _ ->
@@ -837,7 +892,9 @@ let pageDice (world: World) (before: World) (page: Page) : PageDice =
         let isWarding = worlds |> List.exists (_.Characters.Values >> Seq.exists (Active.isUnder "sanctuary"))
 
         { Number = page.Number
-          Rolls = rollViewsIn isWarding world page.Round sideOf (sureHits before page) (toldRolls before page)
+          Rolls =
+            rollViewsIn isWarding world page.Round sideOf (sureHits before page) (toldRolls before page)
+            |> withHolds sideOf world page
           Round = page.Round
           Order = combat |> Option.map (fun combat -> combat.Order |> List.choose view) }
 
