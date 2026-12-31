@@ -669,26 +669,31 @@ let tests =
               Expect.equal (Evolve.fold Evolve.empty next.Setup) next.World "fold is state"
           }
 
-          test "what a page tagged somebody with is over in the next book; what they were made with is not (#582)" {
+          test "what a page tagged somebody with is over in the next book, but for who hides and for a foe (#582)" {
               let mira = CharacterId "mira"
+              let netta = person "Netta Crane" world.PartyLocation
 
-              let netta =
-                  { person "Netta Crane" world.PartyLocation with
-                      Tags = set [ "one-eyed"; "asleep" ] }
+              let foe =
+                  { person "Oriel Vane" world.PartyLocation with
+                      Attitude = Hostile }
 
               let events =
                   [ CharacterCreated netta
-                    TagRemoved(Character netta.Id, "asleep")
+                    CharacterCreated foe
                     TagSet(Character netta.Id, "fled")
+                    TagSet(Character foe.Id, "captive")
                     TagSet(Character tam, "hidden")
                     TagSet(Character mira, "soaked")
                     TagSet(Character mira, "hidden") ]
 
-              let next = (sequelOf (closedBook events "Netta Crane ran, and Old Tam hid." [])).World
-              Expect.equal next.Characters[netta.Id].Tags (set [ "one-eyed" ]) "she has run far enough"
+              let next =
+                  (sequelOf (closedBook events "Netta Crane ran, Old Tam hid, and Oriel Vane was held." [])).World
+
+              Expect.isEmpty next.Characters[netta.Id].Tags "Netta has run far enough"
               Expect.isTrue (World.canWalk next.Characters[netta.Id]) "and may come to the party"
-              Expect.isTrue (next.Characters[tam].Tags.Contains "hidden") "who hides is not shown"
-              Expect.equal next.Characters[mira].Tags world.Characters[mira].Tags "a week has dried her"
+              Expect.equal next.Characters[foe.Id].Tags (set [ "captive" ]) "a prisoner is held still, and no danger"
+              Expect.equal next.Characters[tam].Tags (set [ "hidden" ]) "who hides is not shown"
+              Expect.isEmpty next.Characters[mira].Tags "a week has dried the hero"
           }
 
           test "a weapon thrown on the last page is in the hero's hand in the next book (#582)" {

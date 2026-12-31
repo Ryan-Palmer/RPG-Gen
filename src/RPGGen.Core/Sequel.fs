@@ -163,16 +163,6 @@ let private firstLooks (pages: Page list) =
     |> _.Characters
     |> Map.map (fun _ character -> character.Description)
 
-/// The tags each person was made with. What a page tagged them with ("soaked", "fled") was that moment's, as their description was.
-let private firstTags (pages: Page list) : Map<CharacterId, Set<string>> =
-    pages
-    |> List.collect Evolve.pageEvents
-    |> List.choose (fun event ->
-        match event with
-        | CharacterCreated character -> Some(character.Id, character.Tags)
-        | _ -> None)
-    |> Map.ofList
-
 /// The longest look that says how somebody looks. A longer one tells what they did on a page ("hunches over a bloodied,
 /// empty crate near the ferry landing"), and the new book's first page would have them at it still.
 let private longestLook = 100
@@ -256,7 +246,6 @@ let private carried (title: string) (pages: Page list) : World * Set<EntityRef> 
     let tells (text: string) = not (secrets |> List.exists (fun secret -> PlayersView.mayTell secret text))
 
     let looks = firstLooks pages
-    let tagged = firstTags pages
 
     let person (character: Character) =
         let character =
@@ -267,12 +256,11 @@ let private carried (title: string) (pages: Page list) : World * Set<EntityRef> 
         { character with
             Kind = if character.Life = Dead then NonPlayer else character.Kind
             Tags =
-                let lasting = tagged.TryFind character.Id |> Option.defaultValue Set.empty
-
-                if List.contains character.Id world.Party then
-                    Set.intersect character.Tags lasting |> Set.remove "hidden"
-                else
-                    Set.intersect character.Tags (lasting.Add "hidden")
+                // Only pages tag people ("soaked", "fled"): that was the moment's, as their description was. A foe who ran or is
+                // held stays no danger.
+                if List.contains character.Id world.Party then Set.empty
+                elif character.Attitude = Hostile then character.Tags
+                else Set.intersect character.Tags (set [ "hidden" ])
             Concept =
                 // A companion's holds nothing secret: joining took the arc's role out (#224).
                 // Someone given to the arc is who the player says (#331).

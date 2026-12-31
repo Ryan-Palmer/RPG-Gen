@@ -16,11 +16,13 @@ Each has a test that failed before it (`SequelTests`).
 
 | What a player met | Cause | Mend |
 |---|---|---|
-| A week later, whole and rested, a hero was still "soaked", "exhausted" or "frightened"; a person who had run was still "fled", and so could not come to the party or start a scene | the tags that pages put on people went along, though those on places did not | people keep the tags they were made with. Somebody outside the party who is hidden stays hidden |
+| A week later, whole and rested, a hero was still "soaked", "exhausted" or "frightened"; a person who had run was still "fled", and so could not come to the party or start a scene | the tags that pages put on people went along, though those on places did not | those tags are left behind. Who is hidden outside the party stays so, and a foe keeps theirs: one who ran or is held is no danger yet |
 | A weapon thrown on the last page stayed on the ground, a week's walk away | it comes back as the next page begins, and there is none | it is in hand again before the book is carried over |
 | A villager who had fought with a boathook had bare hands | no page had named it, so it was left out as the arc's secret | it goes along with whoever holds it |
 
-How often, in the 2,365 stories closed by hand: 117 had a hero with such a tag and 183 had somebody else with one; 3 left out a person's own weapon; none ended on a throw.
+How often, in the 2,365 stories closed by hand: 117 had a hero with such a tag and 135 had somebody else, no foe, with one; 3 left out a person's own weapon; none ended on a throw.
+
+A fresh reader found that the first form of the tag mend made a prisoner or a foe who had run a danger again; a foe's tags stay now, with a test. A lasting change that only a tag tells ("branded") is lost with the rest, as one that only a description tells is (`sequel-books.md` section 7): the book's tale may still tell of it.
 
 ## To decide, worst for a player first
 
