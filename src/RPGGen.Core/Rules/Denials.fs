@@ -101,7 +101,8 @@ let failedLook (party: CharacterId list) (actor: CharacterId) (rolls: RollResult
            | _ -> false)
 
 /// A party member's look failed on the page and the party won nothing (#382): the clues on offer are left out of the
-/// Resolver's request, so none was given, and the plot step does not ask whether one was. They stay on offer.
+/// Resolver's request, and the writers hint at nothing. They stay on offer. One that slips out all the same, or that
+/// something else on the page gave, is still recorded (#303): the reader has it.
 let foundNothing (before: World) (rolls: RollResult list) =
     not (partyWon before rolls)
     && before.Party |> List.exists (fun actor -> failedLook before.Party actor rolls)

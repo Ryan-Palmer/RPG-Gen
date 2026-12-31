@@ -72,6 +72,18 @@ let private withoutPlaces (world: World) (input: string) =
             ))
         input
 
+/// The march to a place, over ways that code has measured; [] when it has measured none.
+let marchTo (world: World) (input: string) (place: LocationId) : Event list =
+    if carried.IsMatch(withoutPlaces world input) then
+        []
+    else
+        match
+            waysOf world input [ MoveParty place ]
+            |> List.sumBy (fun way -> way.Miles * Srd.minutesPerMile Pace.Normal way.Terrain)
+        with
+        | 0 -> []
+        | minutes -> Clock.advanceTime world minutes
+
 /// The page's time. `rested`: the party rested on the page. A walk over a measured way takes its march: a time shorter than the
 /// SRD's fast pace is brought up to the normal one. A longer time stands: more may happen on the way.
 let pageTime (world: World) (input: string) (rested: bool) (ops: Op list) (time: TimePassed) =

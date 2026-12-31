@@ -476,7 +476,10 @@ let private pass (rng: Rng) (world: World) (through: LocationId list) (marching:
         // Not `Night.rest`: a night on the road is quiet, and an event of the night (#338) waits for a rest that the player
         // takes, which has a page of its own.
         match Rest.restRefusal world LongRest with
-        | None -> before @ Rest.restFor (ends - lyingDown) rng world LongRest
+        | None ->
+            before
+            @ Rest.restFor (ends - lyingDown) rng world LongRest
+            @ Rest.sleepBeside (Escorted.along world)
         | Some _ -> before @ advanceTime world (ends - lyingDown)
 
     [ for index in 1..count do
@@ -487,6 +490,47 @@ let private pass (rng: Rng) (world: World) (through: LocationId list) (marching:
       movedOn ]
     |> List.fold add (world, [])
     |> snd
+
+// ---------- Who sleeps with them ----------
+
+/// Whoever is with the party and sleeps through its long rest heals too: somebody it escorts (waiting there too), a friend, a prisoner. Not a
+/// bystander, nor a foe who gave way or holds the party. Where the page ends, for "we go back to the inn and sleep" is
+/// rolled where they stood. Nobody who came in the night, and nobody hurt since waking. A page that sleeps and then walks on reads the same: there it
+/// heals a friend at the place they come to, and not one left at the camp. `before`: the world before the
+/// page; `rest`: the events of the dice; `answer`: those of the answer; `after`: the world after them.
+let sleepBeside (before: World) (rest: Event list) (answer: Event list) (after: World) : Event list =
+    if not (rest |> List.exists _.IsLongRestEnded) then
+        []
+    else
+        let along = Escorted.along after |> List.map _.Id
+
+        let wasThere (person: Character) =
+            before.Characters.TryFind person.Id
+            |> Option.exists (fun was -> was.Location = person.Location || was.Location = before.PartyLocation)
+
+        let sinceWaking = (rest |> List.skipWhile (_.IsLongRestEnded >> not)) @ answer
+
+        let isHurt (person: Character) =
+            sinceWaking
+            |> List.exists (function
+                | Damaged(who, _, _, _, _) -> who = person.Id
+                | _ -> false)
+
+        after.Characters.Values
+        |> Seq.filter (fun person ->
+            person.Location = after.PartyLocation
+            // The dice healed these; whoever joins on this page they did not.
+            && not (List.contains person.Id before.Party)
+            && not (person.Tags.Contains "hidden")
+            && (List.contains person.Id after.Party
+                || person.Attitude = Friendly
+                || Dangers.isHeld person
+                || Escorted.isWaiting after person
+                || List.contains person.Id along)
+            && wasThere person
+            && not (isHurt person))
+        |> Seq.toList
+        |> Rest.sleepBeside
 
 // ---------- What stops them ----------
 
@@ -646,6 +690,14 @@ let alone (pages: Page list) (world: World) (goal: LocationId) : Journey option 
 let isNear (pages: Page list) (world: World) (goal: LocationId) =
     journey (knownTo goal pages world) world goal
     |> Option.exists (fun found -> List.tryLast found.Path = Some goal && not (isJourney world found.Path))
+
+/// Has a way on the path there a difficulty of its own, as the stuck door that a try failed at has (#135)?
+let asksForRoll (pages: Page list) (world: World) (goal: LocationId) =
+    journey (knownTo goal pages world) world goal
+    |> Option.exists (fun found ->
+        steps world.PartyLocation found.Path
+        |> List.exists (fun (from, next) ->
+            world.Dcs |> List.exists (fun held -> held.Against = Obstacles.way from next)))
 
 let private enemyAtAnEnd (world: World) (from: LocationId, next: LocationId) =
     not (enemiesAt world from @ enemiesAt world next).IsEmpty

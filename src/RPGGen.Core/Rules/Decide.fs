@@ -1639,6 +1639,14 @@ let private applyPass (ctx: Context) (world: World) (judged: (Op * Verdict) list
             ctx, world, events, refusals, accepted
 
     let _, after, events, (rejections, idle), accepted =
+        // The page itself may have begun with a walk to a new place (#574).
+        let ctx =
+            match ctx.Budget with
+            | Budget.StrictUntilNewPlace(tier, visited) when not (visited.Contains world.PartyLocation) ->
+                { ctx with
+                    Budget = Budget.OneOver tier }
+            | _ -> ctx
+
         judged |> List.indexed |> List.fold folder (ctx, world, [], ([], []), [])
 
     { World = after
