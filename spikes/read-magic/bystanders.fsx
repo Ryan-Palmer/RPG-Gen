@@ -40,7 +40,7 @@ let read (path: string) =
 
 [ for run in Directory.GetDirectories "I:/Repos/RPGGen/evals/runs" do
       let path = Path.Combine(run, "pages.jsonl")
-      if String.Compare(Path.GetFileName run, from) > 0 && File.Exists path then
+      if not (run.Contains "blind") && String.Compare(Path.GetFileName run, from) > 0 && File.Exists path then
           for _, lines in read path |> Array.groupBy (fun line -> line.Scenario, line.Seed) do
               yield!
                   ((Evolve.empty, []), lines)

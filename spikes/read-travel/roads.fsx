@@ -14,7 +14,7 @@ let runs = "I:/Repos/RPGGen/evals/runs"
 let stories =
     Directory.GetDirectories runs
     |> Array.sortDescending
-    |> Seq.filter (fun run -> File.Exists(Path.Combine(run, "pages.jsonl")))
+    |> Seq.filter (fun run -> not (run.Contains "blind") && File.Exists(Path.Combine(run, "pages.jsonl")))
     |> Seq.collect (fun run ->
         File.ReadLines(Path.Combine(run, "pages.jsonl"))
         |> Seq.choose (Json.deserialize<Scorecard.SavedPage> >> Result.toOption)
