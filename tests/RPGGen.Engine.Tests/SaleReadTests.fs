@@ -341,6 +341,24 @@ let tests =
               Expect.isNone (Sales.askedWider world (line + " He gives her the odd lamp.") swap) "a swap"
           }
 
+          testTask "the last of a kit's pile is sold, and some of another hero's pile given, in one line (evening 7)" {
+              let! (after: After) =
+                  playing
+                      [ thing "axe" "Handaxes" (Weapon "handaxe") 1 mira
+                        thing "hammers" "Light Hammers" (Weapon "light-hammer") 8 bram
+                        friend 9 ]
+                      [ sale "SELL"; many "2" ]
+                      [ act mira; act bram ]
+                      "Mira sells Jorn the handaxe for 2 gold: \"You should have something sharp.\" And Bram gives Jorn two of his light hammers, for nothing."
+                      [ m -2; j 2; toWhom jorn "axe"; toWhom jorn "hammers" ]
+
+              check "the coin goes against the thing" after (2, 0, -2, 0) []
+              let moved = after.Page.Events |> List.filter _.IsItemTransferred |> List.length
+              Expect.equal moved 2 "both things go"
+
+              Expect.contains after.Page.Events (QuantitySet(ItemId "hammers", 2)) "two of the hammers, and six stay"
+          }
+
           testTask "a sale costs nobody of the party anything, whoever's the thing is" {
               let brams = thing "axe" "Handaxe" (Weapon "handaxe") 1 bram
               let line = "Mira sells Jorn Bram's handaxe."

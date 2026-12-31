@@ -391,7 +391,7 @@ A hero sold a companion a dagger for 2 gold, and in the same line another hero g
 - `askedWider` knew goods from one member only. What another member hands over is now left out of the count, as section 17 left out what the party passes among themselves.
 - **A starting kit names its pile in the plural.** The last of "Daggers" is "the dagger" in the player's words, and that did not name it, so no such sale was ever asked about, at a shop neither. A sale now reads the name in the singular too.
 
-The saved page is asked about today, and a yes gives the seller 2 gold and costs the buyer 2. Of 13,722 other saved turns none is newly asked about. No model run: Gemma's answer to this very line is not known.
+The saved page is asked about today, and a yes gives the seller 2 gold and costs the buyer 2. Over 13,875 saved turns (159 of them played by hand), it is the only one where a sale question or a sale's price by code differs from before (`asked`, `askedWider`, `unpaid`, `Pay`, `capped`, `TypedDeal`). No model run: Gemma's answer to this very line is not known.
 
 **Why it is asked and not settled by code.** A thing and coin that go the same way are a sale written backwards, or a present with coin: "Mira hands Bram the handaxe and 2 gold". Both give the very same ops, and only the words tell them apart.
 **Left:** the same line with only one side of the coin written stands as it is, for code cannot tell whose thing the coin is for.
