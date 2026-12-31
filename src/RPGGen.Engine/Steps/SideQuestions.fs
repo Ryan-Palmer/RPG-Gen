@@ -43,6 +43,18 @@ let noMagicCheck
 
                 let settled = Mundane.settle name action (List.map fst answers)
 
+                // With several acts the question read the Interpreter's wording, which may have added the magic. The no
+                // stands only if the player's own words say so too (docs/design/only-magic.md).
+                let! settled, answers =
+                    task {
+                        if actions.Length = 1 || settled = action then
+                            return settled, answers
+                        else
+                            let! own = put rule (QuestionPrompts.ownWordsMagicQuestion input name) ct
+                            let stands = Mundane.needsMagic (List.map fst own)
+                            return (if stands then settled else action), answers @ own
+                    }
+
                 let settled =
                     match (if settled = action then None else CastChoice.whyNoMagic players input action) with
                     | Some why -> { settled with Kind = Impossible why }
