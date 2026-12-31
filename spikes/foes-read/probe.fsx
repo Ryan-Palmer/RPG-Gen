@@ -52,3 +52,5 @@ show "13 beetles" C "Horned Beetles" "giant-crab" "Three horned beetles crawl ou
 show "14 single among guards" P "Tall Assassin" "bandit" "Three guards lie asleep. The tall assassin steps over them, and strikes at Bram."
 show "15 dead bandits" P "Scarred Bandit" "bandit" "Two bandits hang from the oak, long dead. The scarred bandit under them swings at Bram."
 show "16 lizard, wolves far off" C "Pale Lizard" "wolf" "Two wolves howl far away. The pale lizard drops on Bram."
+show "17 three-headed dog" C "Three-Headed Dog" "wolf" "A three-headed dog bursts from the cave. Three heads snap at Bram, and the dog howls."
+show "18 dog, three heads" C "Black Dog" "wolf" "The black dog has three heads. Two of its jaws close on Bram."
