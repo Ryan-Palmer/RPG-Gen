@@ -188,6 +188,29 @@ let tests =
               Expect.equal (Menaces.growth planned "ogre") (1, 1) "what is strong already stays"
           }
 
+          test "every creature of the plan is fitted once at each level, within the bound" {
+              let ladders =
+                  [ for kind in Creatures.kinds do
+                        for creature in Creatures.within kind do
+                            Creatures.ladder (Some kind) creature ]
+                  |> List.distinct
+
+              for blocks in ladders do
+                  for level in 1..5 do
+                      let world =
+                          Evolve.fold (atLevel level (madeIn planned)) [ MenaceJudged(CastKey "k2", blocks, true) ]
+
+                      let fitted =
+                          Menaces.unfitted world
+                          |> List.collect (fun (person, key) -> CastMade.fitted world person key)
+                          |> Evolve.fold world
+
+                      let what = $"{blocks.Head} at level {level}"
+                      Expect.isEmpty (Menaces.unfitted fitted) what
+                      let weight, limit = Menaces.weighed [ orielIn fitted ], Menaces.limit fitted
+                      Expect.isLessThanOrEqual weight limit what
+          }
+
           test "it turns on the heroes once the last event that needs it is told, and once only" {
               let ready = madeIn (Evolve.fold planned [ judged ])
               Expect.isEmpty (Menaces.rising ready 3) "its event waits"

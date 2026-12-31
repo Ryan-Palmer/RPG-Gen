@@ -525,6 +525,9 @@ The same crab at level 2 has 39 hit points, strikes for 2d6+1 and pays 150. That
 - **Over the mark:** four pairs against the crab at level 1, one against the skeleton and one against the swarm at level 2. Five of the six have a warlock, who is the known exception; the sixth is bard and wizard, on Gentle only (12). The rat's 15 on Gentle is 3 fights of 20.
 - **At level 3** the crab and the skeleton stay under it with every pair (worst 13 / 10 / 6). Wolf, centipede, crocodile, goblin, kobold and mastiff stay under it with the 12 weakest pairs at levels 1 to 3.
 - **A hero alone:** at level 2 a kobold beats one class in 22 of 100, on 40 fights. The other grown ones that were played keep the rule at levels 2 and 3.
-- **Still too weak:** at level 5 no grown creature beat a pair even once, and four heroes lose nearly nothing at any level, as in section 18. Not changed.
+- **Levels 4 and 5** (12 weak pairs, 25 fights a cell; dire wolf, brown bear, ghoul, giant spider, giant octopus, harpy, animated armour, specter, ogre, dryad, shadow, crocodile): the grown ones keep the rule. The gargoyle beats one pair in 40 of 100 at level 4 at Hard, but there it is not grown: that was so before.
+- **Still too weak:** from level 4 on most grown creatures beat a pair seldom or never, those of 25 and 50 XP never at level 5, and four heroes lose nearly nothing at any level, as in section 18. Not changed.
+
+**On the story itself** (its log read with this build, no model): the crab is made on page 37, grows after it to 39 hit points, grows again at level 2 to twice the dice, and meets the heroes on page 67 so. It weighs 150 of 200.
 
 **Not mended:** a creature that the page itself makes and fights at once has its plain block until the plot step after that page. The growth has not been seen in a story with the model.

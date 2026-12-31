@@ -20,6 +20,7 @@ The storybook can be played in full: pictures, voices, music, fights, spells, tr
 - **#486** another event becomes the turning point when its person dies: live. The dead one's part given to somebody else failed both wordings and is parked (`lost-part.md`).
 - **#365** a land for each act, with the journey between them: live (`map-acts-build.md`). The end of act 1 now mostly says why to go on (7 of 9 plans, two of them weakly). **Left:** Ryan judges it in play.
 - **#328** trade: live. **Next:** Ryan tries the screen. **Left:** the deal's line could say who paid (#471, parked).
+- **#582** a small creature of the plan grows to what the party can bear (`real-dangers.md` section 24). **Next:** see one in play; from level 4 on, and with four heroes, dangers are still too weak.
 - **#582** ready for the full play test: 108 of 165 lines of the mechanics sheet right, played once; 32 faults, worst first, in `mechanics-sheet.md` section 5. **Next:** mend them by cause, several sessions at once, after 12:00 UTC on 30 December; then the sheet three times, then a bug hunt.
 - **#516** a new story in a known land, by name or by "Surprise me": live, eleven lands; acts 2 and 3 go to other known lands of the same world (`known-lands.md` section 11). **Left:** no whole story has been played in one.
 - **#362** smaller Core and Engine: groups 1 to 5 are live (5: `Resolve.fs`). **Left:** `Pipeline.fs` (`writeTurn`, about 700 lines), after #365.

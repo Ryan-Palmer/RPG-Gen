@@ -28,7 +28,7 @@ let budget (tier: XpAward) (world: World) =
     |> List.sumBy (fun character -> Srd.xpAward tier character.Level)
 
 /// How many times its block's strength a grown creature has (`Menaces.grown`), read from its sheet: its hit points and its damage dice
-/// against the block's. 1 for anybody else.
+/// against the block's. 1 for anybody else: a companion who gained hit points has seldom a whole number of times the block's.
 let size (character: Character) =
     match character.StatBlock |> Option.bind Srd.tryStatBlock with
     | Some block when character.Kind = NonPlayer && character.Joined.IsNone ->
@@ -37,7 +37,9 @@ let size (character: Character) =
             | mine :: _, own :: _ -> mine.Damage.Count / max 1 own.Damage.Count
             | _ -> 1
 
-        max 1 (character.Hp.Max / max 1 (Srd.average block.Hp)) * max 1 blows
+        let own = max 1 (Srd.average block.Hp)
+
+        if character.Hp.Max % own = 0 then max 1 (character.Hp.Max / own) * max 1 blows else 1
     | _ -> 1
 
 /// A creature's XP: its stat block's, or a commoner's when it has none; a grown one's as many times as it is stronger.
