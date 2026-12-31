@@ -59,7 +59,11 @@ const trade = new TradeScreen(
     if (refusal !== undefined) say(refusal, true);
     const id = state.view?.Header.Id;
     const back = () => (byId("book").querySelector<HTMLElement>(".trader-here button") ?? input).focus();
-    if (dealt && id) void refresh(id).then(back, sayError);
+    const showDeal = () => {
+      back();
+      [...byId("right-page").querySelectorAll(".ledger")].at(-1)?.scrollIntoView({ block: "nearest" }); // under a long page's words
+    };
+    if (dealt && id) void refresh(id).then(showDeal, sayError);
     else back();
   },
 );
@@ -969,12 +973,18 @@ async function takeBack(before: StoryView, number: number, typed: string, failed
           void awaitLastSteps(storyId);
           return;
         }
+        if (failed && state.view?.Header.Id === storyId && state.pages.length > number) {
+          // Another tab's page came first: it is shown now, and this tab hears nothing of its picture.
+          say("The story has moved on in another tab. Your words are kept.", true);
+          void awaitLastSteps(storyId);
+        }
         const sent = sentWords();
         // The DM asks for more of them, or they may be sent again.
         if ((failed || question?.invites === undefined) && !input.value && sent?.storyId === state.view?.Header.Id) {
           input.value = typed; // a button's words, which were never in the quill
           givenBack = sent ?? undefined;
         }
+        if (!failed) say(""); // no page is being written: the last stage told is over
         if (!question) return;
         const { invites } = question;
         // Only once the reader is shown it, and only in a fight (what do the heroes do?). Outside one the DM has only said that
@@ -988,7 +998,6 @@ async function takeBack(before: StoryView, number: number, typed: string, failed
                 { label: "Carry on", choose: () => void play(typed, {}, toward) },
               ];
         quill.dmAsks(typed, question.question, choices);
-        say("");
       },
       (error: Error) => {
         // The story cannot be read again: back to its last page, without the one that was not written.
@@ -1115,7 +1124,7 @@ async function play(typed: string, answer?: api.Answer, toward?: string): Promis
 /** Begin a story from a tale or a written world. True once it has begun. */
 const beginStory = (beginning: api.Beginning): Promise<boolean> =>
   begin(
-    "World" in beginning ? beginning.World.Title.trim() || "A New Tale" : "A New Tale",
+    ("World" in beginning ? beginning.World.Title.trim() : "Tale" in beginning && state.tales.find((tale) => tale.Key === beginning.Tale)?.Title) || "A New Tale",
     (onEvent, onOpen) => api.newStory(beginning, onEvent, onOpen),
     "World" in beginning,
   );
@@ -1316,6 +1325,7 @@ tearOutButton.addEventListener("click", async () => {
   });
   updateControls(); // another story was opened meanwhile, or this one could not be read
   // Its line is back in the quill, to be sent again or mended. Not over words written since.
+  if (read && refusal === undefined) say(""); // what was said was of the page torn out, or before it
   if (read && refusal === undefined && !input.value && state.view?.Header.Id === id) input.value = torn.Input;
   if (read) focusQuill(); // the button may be gone (no page left to tear out)
 });

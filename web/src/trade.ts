@@ -150,7 +150,6 @@ export class TradeScreen {
     const counter = await api.counterLook(this.id, trader);
     if (ask !== this.asked || this.visible || !wanted()) return;
     this.dealt = false;
-    this.about = "";
     this.refusal = "";
     this.dice = undefined;
     this.side = "shop";
@@ -186,6 +185,7 @@ export class TradeScreen {
     this.laid = [];
     this.terms = undefined;
     this.coin = 0;
+    this.about = "";
     this.look = looks[counter.Mood] ?? "plain";
     // Whoever carried last carries on, if they still can.
     const carriers = counter.Packs.filter((pack) => pack.MayCarry);
@@ -212,7 +212,7 @@ export class TradeScreen {
     this.laid = this.laid.some(same)
       ? this.laid.map((laid) => (same(laid) ? { ...laid, lots } : laid)).filter((laid) => laid.lots > 0)
       : [...this.laid, { list, good, lots }];
-    if (good.Description) this.about = good.Description;
+    this.about = by > 0 ? good.Description : "";
     void this.weigh();
   }
 
@@ -248,6 +248,7 @@ export class TradeScreen {
         this.settle(counter);
       }
       this.refusal = error.message;
+      if (this.counter) this.speech = says[this.counter.Mood]; // what was said last was of another offer
       this.draw();
     } catch (gone) {
       if (ask !== this.asked) return;
@@ -415,7 +416,7 @@ export class TradeScreen {
     verdict.textContent = this.sent ? "The ink is still wet: the deal waits for it to dry" : this.refusal || (terms && band ? this.verdict(terms, band.Offer) : empty ? "Nothing on the scales yet" : "…");
     verdict.className = `verdict ${this.refusal || short > 0 ? "short" : short < 0 ? "over" : ""}`;
     const offer = part("offer") as HTMLButtonElement;
-    offer.textContent = this.sent ? "Waiting…" : terms && band ? this.offerWords(terms, band) : empty ? "Pick something" : "…";
+    offer.textContent = this.sent ? "Waiting…" : terms && band ? this.offerWords(terms, band) : empty ? "Pick something" : this.refusal ? "No deal" : "…";
     offer.disabled = !!this.sent || !band || band.Offer === "firm";
 
     const fill = (name: string, things: HTMLElement[], hint: string) =>
