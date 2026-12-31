@@ -460,7 +460,10 @@ let tests =
                       let! _ = Quill.commands stories id Http.finish commands
                       let checking = Http.request "POST" """{"Input":"/go the way to Tallow Foundry"}"""
                       let! _ = Quill.check stories id Http.finish checking
-                      return Http.answer commands, checking.Response.StatusCode
+                      let nowhere = Http.request "POST" """{"Input":"/go nowhere"}"""
+                      let! _ = Quill.check stories id Http.finish nowhere
+                      // What the quill offers, and the places that its refusal names.
+                      return Http.answer commands + Http.answer nowhere, checking.Response.StatusCode
                   }
 
               let unnamed = storyWith "Two strangers argue by the old forge."
