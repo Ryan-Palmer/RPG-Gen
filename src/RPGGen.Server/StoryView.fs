@@ -700,7 +700,10 @@ let private rollViewsIn
                   "DC 10"
                   (if DeathSaves.succeeds roll.Kept roll.Total then "success" else "failure")
                   None ]
-        | Skipped(who, reason) -> [ unrolled (name who) "loses the turn" "skipped" reason ]
+        | Skipped(who, reason) ->
+            // The last foe fell before their blow: they lose nothing by it.
+            let what = if reason = "no foe left standing" then "holds back" else "loses the turn"
+            [ unrolled (name who) what "skipped" reason ]
         | Closed(who, toward, _) ->
             [ unrolled (name who) $"closes on {name toward}" "closed" "the turn spent closing the distance" ]
         |> List.map (onRound result turn))
@@ -761,33 +764,9 @@ let private withSureCasts (before: World) (page: Page) (rolls: RollResult list) 
             List.insertAt at (Unrolled caster) others)
         rolls
 
-/// The page's rolls as the players see them. That somebody outside the party cannot act on the player's word is told only when the
-/// words name them: the Interpreter had them act by itself, and nobody asked it to. "Up to the Mill" goes to a place
-/// and does not name the Mill-Warden. The DM screen lists every refusal.
+/// The page's rolls as the players see them (`Refusals.told`), with names for ids.
 let private toldRolls (rename: string -> string) (before: World) (page: Page) =
-    let words (text: string) =
-        Text.RegularExpressions.Regex.Matches(text.ToLowerInvariant(), @"\p{L}{2,}")
-        |> Seq.map (fun found -> found.Value.TrimEnd 's')
-        |> Seq.except [ "the"; "of" ]
-        |> Seq.toList
-
-    let typed = lazy (Set.ofList (words page.Input))
-
-    // What a place is called for short: the last word of its name.
-    let places = lazy (before.Locations.Values |> Seq.choose (_.Name >> words >> List.tryLast) |> Set.ofSeq)
-
-    let isAsked who =
-        match before.Characters.TryFind who with
-        | None -> true
-        | Some person ->
-            let all = words person.Name
-            let own = all |> List.filter (places.Value.Contains >> not)
-            (if own.IsEmpty then all else own) |> List.exists typed.Value.Contains
-
     page.Rolls
-    |> List.filter (function
-        | Refused(who, reason) when reason = Commands.onlyTheParty -> isAsked who
-        | _ -> true)
     |> Refusals.told before page.Input page.Actions
     |> List.map (function
         | Refused(who, reason) -> Refused(who, rename reason)
