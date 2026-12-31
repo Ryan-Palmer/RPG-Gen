@@ -19,10 +19,11 @@ let private mostAt (difficulty: StoryDifficulty option) =
     | None -> 3
 
 /// What one more of these weighs. A guard has a bandit's XP and a goblin's armour: three of them won 63% of the fights with
-/// four heroes that three bandits won 17% of.
-let private weight (foe: Character) =
-    match foe.StatBlock with
-    | Some "guard" -> 50
+/// four heroes that three bandits won 17% of. Wolves fight as a pack at Hard: three of them won 84% there.
+let private weight (difficulty: StoryDifficulty option) (foe: Character) =
+    match foe.StatBlock, difficulty with
+    | Some "guard", _ -> 50
+    | Some "wolf", Some StoryDifficulty.Hard -> 75
     | _ -> max 1 (Encounter.xp foe)
 
 /// How many of this foe stand in the fight, itself among them: never more than were told of, than the difficulty has, than
@@ -43,7 +44,7 @@ let size
 
         if difficulty = Some StoryDifficulty.Hard then 3 * limit / 2 else limit
 
-    let fitting = (fair - (others |> List.sumBy Encounter.xp)) / weight foe
+    let fitting = (fair - (others |> List.sumBy Encounter.xp)) / weight difficulty foe
     let room = maxCombatants - world.Party.Length - others.Length
 
     let most =

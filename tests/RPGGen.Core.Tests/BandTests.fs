@@ -150,9 +150,9 @@ let tests =
               Expect.equal (row "fighter" 2 "bandit") [ 2; 2; 2 ] "two heroes, bandits"
               Expect.equal (row "fighter" 4 "bandit") [ 2; 3; 4 ] "four heroes, bandits"
 
-              for block in [ "guard"; "goblin-warrior"; "wolf" ] do
+              for block, atHard in [ "guard", 3; "goblin-warrior", 3; "wolf", 2 ] do
                   Expect.equal (row "fighter" 2 block) [ 1; 1; 1 ] $"two heroes, {block}"
-                  Expect.equal (row "fighter" 4 block) [ 2; 2; 3 ] $"four heroes, {block}"
+                  Expect.equal (row "fighter" 4 block) [ 2; 2; atHard ] $"four heroes, {block}"
 
               Expect.equal (row "wizard" 2 "bandit") [ 1; 1; 1 ] "a pair of casters"
           }
