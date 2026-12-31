@@ -43,6 +43,7 @@
     <Compile Include="Metrics\RoadMetrics.fs" />
     <Compile Include="Runner.fs" />
     <Compile Include="ExploitFixtures.fs" />
+    <Compile Include="ClaimScenes.fs" />
     <Compile Include="MechanicsScenes.fs" />
     <Compile Include="MechanicsScenes2.fs" />
     <Compile Include="InviteSet.fs" />
@@ -121,6 +122,7 @@
     <Compile Include="Commands\WonTriesCommand.fs" />
     <Compile Include="Commands\AimsCommand.fs" />
     <Compile Include="Commands\SheetsCommand.fs" />
+    <Compile Include="Commands\ClaimsCommand.fs" />
     <Compile Include="Commands\RansomCommand.fs" />
     <Compile Include="Commands\SetPiecesCommand.fs" />
     <Compile Include="Commands\DangersCommand.fs" />

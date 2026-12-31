@@ -138,6 +138,7 @@ let documented =
       "won-tries --set blind --repeats 3 --label 400-blind"
       "sheets --set blind --repeats 3 --label 525-blind"
       "ransom --set blind --repeats 3 --label 531-blind"
+      "claims --repeats 3 --label 582-claims"
       "exploits --check"
       "seams --check"
       "seams --set locket-sold,market-cheat --first 2 --repeats 1 --label a"

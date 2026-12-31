@@ -1039,6 +1039,8 @@ type private Talked =
         Actions: PlannedAction list
         /// Who is asked to join the party (#224), or is asked for something else (#263).
         Joining: JoinStep.Outcome
+        /// The reward that stands ready, when the words are about something else (#582).
+        Unclaimed: OwedReward.Owed option
         /// The earned truth that the words ask for (#507).
         Truth: Truths.Asked option
         /// Who will not tell what the words go for until tomorrow (#444).
@@ -1065,9 +1067,14 @@ let private talkStage (turn: Turn) (play: RoundPlay option) ct =
 
             not actions.IsEmpty && actions |> List.forall cannotAct
 
-        let! joining =
-            let actions = turn.Heard.Actions
+        // A plain claim of a reward that is owed needs no roll, so the one who owes it may answer (#582).
+        let! actions, unclaimed, claimCalls =
+            if isOrdinary && not isCommand && not (isUnable turn.Heard.Actions) then
+                ClaimStep.judge engine before pages said turn.Heard.Actions ct
+            else
+                Threading.Tasks.Task.FromResult(turn.Heard.Actions, None, [])
 
+        let! joining =
             match Commands.recruit turn.Players input with
             | _ when not isOrdinary -> Threading.Tasks.Task.FromResult(JoinStep.nothing actions)
             | Some ask -> JoinStep.ofCommand engine before pages ask ct
@@ -1155,10 +1162,11 @@ let private talkStage (turn: Turn) (play: RoundPlay option) ct =
         return
             { Actions = actions
               Joining = joining
+              Unclaimed = unclaimed
               Truth = truth
               Closed = closed
               Telling = telling
-              Calls = obeyCalls @ truthCalls @ hidesCalls @ termCalls }
+              Calls = claimCalls @ obeyCalls @ truthCalls @ hidesCalls @ termCalls }
     }
 
 /// The page once the dice have fallen.
@@ -1299,6 +1307,7 @@ let private answerStage (turn: Turn) (talked: Talked) (diced: Diced) ct =
                     talked.Closed
                     (AskPerson.dealing before asked)
                     asked.Price
+                    talked.Unclaimed
                     talked.Telling.Offer
                     press
                     turn.Header.Difficulty

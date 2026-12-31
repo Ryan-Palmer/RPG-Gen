@@ -84,6 +84,9 @@ let ransomDropped = "ransomdropped"
 /// A deal in the answer to words that only ask about a price (#490).
 let askingDropped = "askingdropped"
 
+/// The reward in the answer to words that do not ask for it (#582).
+let withheld = "withheld"
+
 /// What takes a party on that has just got away from a fight (#585, `PartyMove.afterFlight`).
 let onwardDropped = "onwarddropped"
 
@@ -127,6 +130,10 @@ let all: Net list =
       // Do the words only ask about a price (#490)? With the deal that the answer then still made.
       acts "price" (count "priceasked") (seconds "pricecheck") (count "priceonly")
       acts "undealt" None None (drops askingDropped)
+      // Do the words claim a reward that stands ready (#582)? A plain claim loses its roll; words about something else bring no payment.
+      acts "claim" (count "claimasked") (seconds "claimcheck") (count "claimplain")
+      acts "unclaimed" None None (count "claimother")
+      acts "withheld" None None (drops withheld)
       // Someone asked to join the party (#224): it fires when they come.
       net "join" (count "joinasked") (seconds "joincheck") (count "joinyes") None
       acts "roll" (count "rollasked") (seconds "rollcheck") (count "rollsettled")
