@@ -120,4 +120,39 @@ The new build got through 39 of the 66 lines in its piece of the card's time (th
 
 So its code is out as well. It stands at `1b9c5d95c`, with its two tests.
 
-**What the two failures say together.** A question about who has a reason to hold back does not divide the harmless from the guarded well enough, and a note at the end of a long request does not stop babble. Where the page before left somebody shrieking, the page after goes on so. The cause to look at next is there: how frightened people are written when they first come in, before anybody has asked them anything.
+**What the two failures say together.** A question about who has a reason to hold back does not divide the harmless from the guarded well enough, and a note at the end of a long request does not stop babble. Where the page before left somebody shrieking, the page after goes on so. A guess from these few pages was that the cause is how frightened people are written when they first come in. It was counted next, and it is not so.
+
+## Are people frightened before anybody asks? 31 December, no GPU
+
+`first.fsx` finds everybody who can speak and whom a page of the saved story runs since 27 December made: 849 after equal pages are taken out (runs on known worlds and the mechanics sheets are left out). Two blind readers judged 416 (`first-sheet.md`, `labels/first-*.jsonl`): all that the act, an event or a way brought, and a draw of the openings and of those the page made up. They agree on 385. The page shows 386 of the 416.
+
+| What brought them | Shown | Cannot answer | Frightened, hurt or worse | Spoken to within three pages | Of those, cannot answer |
+|---|---|---|---|---|---|
+| The opening | 61 | 14 (22%) | 33 (54%) | 23 | 6 |
+| The act's cast | 72 | 11 (15%) | 34 (47%) | 30 | 7 |
+| An event | 52 | 10 (19%) | 21 (40%) | 20 | 3 |
+| The page of a way or a new place | 78 | 9 (11%) | 17 (21%) | 23 | 5 |
+| Any other page, by itself | 121 | 21 (17%) | 34 (28%) | 39 | 7 |
+| A resident of the land | 2 | 0 | 1 | 0 | 0 |
+| **All** | **386** | **65 (16%)** | **140 (36%)** | **135** | **28** |
+
+"Cannot answer": dead, dying, mute, or beside themself (both readers). "Spoken to" is found by code: the line names them, or they are the only one there, and it has a word of speech.
+
+**No source stands out.** What divides them is a word. Where the story writer's own words for the person or the event hold one of fear or a wound, 29 of 87 cannot answer; where they do not, 6 of 98. And those words are everywhere it writes freely (`drafts.fsx`, 351 different arcs, a word search): 98 of 351 openings, 276 of 1,053 beats, 128 of 721 people's roles; "frantic" alone is in 141 beats.
+
+**No line of a prompt is to blame.** The opening's line gives "someone in trouble" as its first example, but the beats, whose lines ask for nothing of the kind, are as fearful (26%, the openings 28%). No table row asks for it. The people met on the ways of our own lands and campaigns are nearly free of it (2 of 53); the other sources there are not.
+
+**And it is not why people do not tell.** For the 143 questions counted first, two new readers judged how the person stood on the page before (`labels/before-*.jsonl`, they agree on 134):
+
+| On the page before | Asked | Evaded |
+|---|---|---|
+| Cannot answer | 21 | 6 (29%) |
+| Frightened or hurt, can talk | 54 | 10 (19%) |
+| Hostile | 10 | 3 |
+| Calm | 33 | 3 (9%) |
+| Not shown there | 17 | 7 (41%) |
+| The readers differ | 8 | 0 |
+
+Only 6 of the 29 evasions follow a person who could not answer. If all of those had evaded as seldom as the calm ones, about 4 of the 29 would go. Somebody whom the page before does not show evades more often, but 17 are too few to build on.
+
+**The smallest change, if the sameness is to go** (one beat in four has somebody frantic, collapsing or wounded): one sentence in `ArcPrompts.beatWords`, "The people in it are able to talk to the party." No list of forbidden words. It would be for variety, with its own marks, and not for the sake of this fault. **Not built;** better after Ryan has played.
