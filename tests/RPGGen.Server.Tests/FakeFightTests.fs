@@ -361,7 +361,7 @@ let tests =
                           Events = play.Outcome.Events }
 
                   let shown (page: Page) =
-                      (StoryView.pageDice (Evolve.fold start page.Events) start page).Order
+                      (StoryView.pageDice id (Evolve.fold start page.Events) start page).Order
                       |> Option.defaultValue []
                       |> List.tryPick (fun combatant -> if combatant.Name = "Mira" then combatant.Defaulted else None)
 
@@ -441,7 +441,7 @@ let tests =
                       | event -> Some event)
 
               let before = Evolve.ofPages (fight.Pages |> List.take 1)
-              let order = (StoryView.pageDice before before { page 1 with Events = unzoned }).Order
+              let order = (StoryView.pageDice id before before { page 1 with Events = unzoned }).Order
 
               Expect.equal
                   (order |> Option.defaultValue [] |> List.map _.Zone |> List.distinct)

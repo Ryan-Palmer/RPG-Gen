@@ -68,8 +68,15 @@ let interpretRequest (world: World) (view: View) (input: string) =
 let ordersRequest (world: World) (fight: Combat) (view: View) (input: string) =
     let seenIds = Schema.Ids.ofSeen view.Seen
 
+    let inFight = Schema.Ids.forFight PartySide world fight
+
+    // A prisoner, only when the player's words mean one.
+    let spent = RightTarget.spentMeant view.Seen.World input |> List.map Id.character
+
     let fightIds =
-        { Schema.Ids.forFight PartySide world fight with
+        { inFight with
+            Targets = List.distinct (inFight.Targets @ spent)
+            Fighters = List.distinct (inFight.Fighters @ spent)
             Characters = seenIds.Characters
             Items = seenIds.Items
             Locations = seenIds.Locations

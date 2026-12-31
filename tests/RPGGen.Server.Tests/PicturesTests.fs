@@ -748,7 +748,7 @@ let tests =
                           let engraver =
                               Pictures.engraver succeeds (RPGGen.Engine.Log.text >> logged.Enqueue)
                               |> Pictures.withChronicler (fun _ _ -> failwith "the chronicler broke")
-                              |> Pictures.withPlotter (fun _ pages ->
+                              |> Pictures.withPlotter (fun _ pages _ ->
                                   task { plotted.Enqueue (List.last pages).Number })
 
                           let! result =
@@ -835,5 +835,9 @@ let tests =
 
           test "the players' view keeps the picture" {
               let page = Store.withPicture (Pictures.picture 1 drawing) written
-              Expect.equal (StoryView.forPlayers page).Image (Some "pages/1.png") "the path reaches the page"
+
+              Expect.equal
+                  (StoryView.forPlayers Strangers.none page).Image
+                  (Some "pages/1.png")
+                  "the path reaches the page"
           } ]

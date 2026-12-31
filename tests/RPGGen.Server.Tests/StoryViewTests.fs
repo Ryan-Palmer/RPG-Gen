@@ -21,6 +21,7 @@ let private withPage (events: Event list) : Store.Story =
             fixture.Pages
             @ [ { last with
                     Number = last.Number + 1
+                    Narration = Fixture.naming events
                     Events = events } ] }
 
 [<Tests>]
@@ -203,7 +204,7 @@ let tests =
                       Rolls = [ Unrolled mira ]
                       Events = [ Damaged(bram, 10, Force, "Mira's Magic Missile", target.Hp) ] }
 
-              let rolls = (StoryView.pageDice world world page).Rolls
+              let rolls = (StoryView.pageDice id world world page).Rolls
 
               Expect.equal
                   (rolls |> List.map (fun roll -> roll.Who, roll.What, roll.Outcome, roll.Damage))
@@ -211,7 +212,7 @@ let tests =
                   "who, whom, what and how much"
 
               let shown rolls =
-                  (StoryView.pageDice world world { page with Rolls = rolls }).Rolls
+                  (StoryView.pageDice id world world { page with Rolls = rolls }).Rolls
                   |> List.map (fun roll -> roll.What, roll.Damage)
 
               let dart = "strikes Bram with Magic Missile", Some 10
@@ -236,7 +237,7 @@ let tests =
                   { page with
                       Events = [ Damaged(bram, 3, Fire, "a fallen lantern", target.Hp) ] }
 
-              Expect.isEmpty (StoryView.pageDice world world fire).Rolls "only what the spell did"
+              Expect.isEmpty (StoryView.pageDice id world world fire).Rolls "only what the spell did"
 
               let tried held (total: int) =
                   let roll =
@@ -255,7 +256,7 @@ let tests =
 
               for round in [ None; Some 2 ] do
                   Expect.equal
-                      ((StoryView.pageDice world world (holds round)).Rolls
+                      ((StoryView.pageDice id world world (holds round)).Rolls
                        |> List.map (fun roll -> roll.Who, roll.What, roll.Total, roll.Against, roll.Outcome))
                       [ "Mira", "strikes Bram with Magic Missile", 0, "", "hit"
                         "Bram", "keeps Bless in mind", 14, "DC 10", "success"
@@ -291,7 +292,7 @@ let tests =
                           Events = []
                           Rolls = [ Refused(who, Commands.onlyTheParty) ] }
 
-                  (StoryView.pageDice world world page).Rolls.Length
+                  (StoryView.pageDice id world world page).Rolls.Length
 
               Expect.equal (told world "We go through the archway into the market." other.Id) 0 "nobody spoke of them"
               Expect.equal (told world "We haul the chest up to the Mill." other.Id) 0 "a place's name is not theirs"
@@ -329,7 +330,7 @@ let tests =
                       Events = []
                       Rolls = [ Refused(other.Id, "it has no such breath") ] }
 
-              Expect.equal (StoryView.pageDice world world breath).Rolls.Length 1 "another refusal stays"
+              Expect.equal (StoryView.pageDice id world world breath).Rolls.Length 1 "another refusal stays"
           }
 
           test "the party in sheet order, with class, level, HP, AC and coin" {

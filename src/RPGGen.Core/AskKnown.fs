@@ -455,9 +455,14 @@ let private leansBack (part: string) =
         RegexOptions.IgnoreCase
     )
 
-/// The players have this person's name: the page lists them, or they are of the party.
+/// The players have this person's name: the page lists them by it (and not by their look, `Strangers`), or they are of the party.
 let isKnown (world: World) (met: Met list) (id: CharacterId) =
-    List.contains id world.Party || met |> List.exists (fun person -> person.Id = id)
+    let isTheirs (name: string) =
+        World.tryCharacter id world
+        |> Option.exists (fun person -> String.Equals(person.Name, name, StringComparison.OrdinalIgnoreCase))
+
+    List.contains id world.Party
+    || met |> List.exists (fun person -> person.Id = id && isTheirs person.Name)
 
 /// What code can say of the question. `met`: whom the party has met, companions apart.
 let answer (pages: Page list) (met: Met list) (question: string) : Answered =
