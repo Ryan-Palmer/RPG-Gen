@@ -133,6 +133,10 @@ let minutesOf (span: Spells.Span) =
     | Spells.Hours hours -> 60 * hours
     | Spells.Days days -> 1440 * days
 
+/// The minutes that what lasts a minute holds when it is made ready outside a fight: a page's clock is coarse, and the fight
+/// that it is meant for comes with the next page or the one after (docs/rules-cuts.md).
+let readied (world: World) (minutes: int) = if minutes = 1 && world.Combat.IsNone then 10 else minutes
+
 /// Rounds a span covers in a fight (10 a minute).
 let roundsOf (span: Spells.Span) =
     match span with
@@ -283,23 +287,88 @@ let lapses (world: World) = world.Characters.Values |> Seq.toList |> List.choose
 
 /// Concentration on damage: a Constitution save, "DC equals 10 or half the damage taken (round down), whichever
 /// number is higher, up to a maximum DC of 30". `world` is the world after the damage. Dice are drawn only for a
-/// concentrating character who took damage and can still act, so no other roll moves. Returns the save, if one was
-/// rolled, and the events (the Concentration ending, if it does).
-let concentrationSave (rng: Rng) (world: World) (who: CharacterId) (amount: int) : RollResult option * Event list =
+/// concentrating character who took damage and can still act, so no other roll moves. The save, if one was
+/// rolled, and the Concentration ending, if it does.
+let concentrationSave (rng: Rng) (world: World) (who: CharacterId) (amount: int) : Event list =
     match world.Characters.TryFind who with
-    | Some character when character.Concentration.IsSome ->
+    | Some({ Concentration = Some concentration } as character) ->
         if not (Sheet.canAct character) then
-            None, lapsing character |> Option.toList |> endConcentrations world
+            lapsing character |> Option.toList |> endConcentrations world
         elif amount > 0 then
             let dc = min 30 (max 10 (amount / 2))
 
             match Checks.checkDc rng world character (SavingThrow Constitution) dc Normal with
-            | Checked(_, _, _, roll, false) as save ->
-                Some save, endConcentration world character $"failed a DC {dc} Constitution save ({roll.Total})"
-            | save -> Some save, []
+            | Checked(_, _, _, roll, held) ->
+                ConcentrationTried(who, concentration.Spell, dc, roll, held)
+                :: (if held then
+                        []
+                    else
+                        endConcentration world character $"failed a DC {dc} Constitution save ({roll.Total})")
+            | _ -> []
         else
-            None, []
-    | _ -> None, []
+            []
+    | _ -> []
+
+let private refusing =
+    Regex(@"\b(?:not|never|cannot|before|unless|until|if|without)\b|n't\b", RegexOptions.IgnoreCase)
+
+/// Spells whose name is also an everyday word: only "the Silence spell" lets one go.
+let private everydayHolds =
+    set [ "darkness"; "entangle"; "fear"; "fly"; "heroism"; "silence"; "sleep"; "web" ]
+
+/// The spells that the player's own words let go (evening4, find 13): "Corin lets the laughter go", "Cora drops the spell". SRD
+/// 5.2.1: "You can end Concentration at any time (no action required)". The words must have the caster do it, and say the
+/// spell's name, "the spell" or their concentration; the last word of the name counts only in "lets the laughter go".
+/// "I" is the one hero whose spell the words can mean, and nobody when two could be meant.
+/// `before`: the world before the page; a spell that the page itself replaced or broke is gone from `world` already.
+let letGo (before: World) (world: World) (input: string) : Event list =
+    let isLetGo (whoever: string) (spell: Spells.SpellData) =
+        let name = spell.Name.ToLowerInvariant()
+        let isEveryday = everydayHolds.Contains spell.Key
+        let named = if isEveryday then $"{Regex.Escape name} spell" else Regex.Escape name + "(?: spell)?"
+        let it = $@"(?:(?:the|h(?:is|er)|their|my)\s+)?(?:{named}|spell|concentration)"
+        let last = if isEveryday then named else Regex.Escape(name.Split ' ' |> Array.last)
+
+        let pattern =
+            // Who does it, and nobody else between: "Cora steps back and drops ...", not "Cora shouts, and the hag then drops ...".
+            $@"\b(?:{whoever})\b(?:[^.;!?]*(?:,|\band)|(?:(?!\band\b)[^.,;!?])*\bthen)?(?:\s+(?:then|now|\w+ly))*\s+"
+            + $@"(?:lets?\s+(?:go\s+of\s+{it}|(?:{it}|(?:the|that)\s+{last})\s+(?:go|end|drop|fade|lapse)(?!\s+(?:on|out|off)\b))"
+            + $@"|stops?\s+concentrating\s+on\s+{it}|(?:drop|end|stop|dismisse?|cease)s?\s+{it})"
+            // Not "stops the spell the hag is weaving".
+            + @"(?=\s*(?:$|[.,;:!?]|(?:and|on|from|as|so|at|to|now|then)\b))"
+
+        (Cues.outsideQuotes (Text.straighten input)).Split([| '.'; '!'; '?'; ';' |])
+        |> Array.exists (fun sentence ->
+            let found = Regex.Match(sentence, pattern, RegexOptions.IgnoreCase)
+            found.Success && not (refusing.IsMatch(sentence.Substring(0, found.Index + found.Length))))
+
+    let holders =
+        before.Party
+        |> List.choose before.Characters.TryFind
+        |> List.choose (fun caster ->
+            caster.Concentration
+            |> Option.filter (fun held ->
+                (world.Characters.TryFind caster.Id |> Option.bind _.Concentration) = Some held)
+            |> Option.bind (fun held -> Spells.tryFind held.Spell)
+            |> Option.map (fun spell -> caster, spell))
+
+    // A name that two people share is nobody's: "Mara Quillon" is not Pell Quillon.
+    let named (caster: Character, spell) =
+        let others =
+            before.Characters.Values
+            |> Seq.filter (fun other -> other.Id <> caster.Id)
+            |> Seq.collect (_.Name >> Cues.namingWords)
+            |> Set.ofSeq
+
+        let own = Cues.namingWords caster.Name |> List.filter (others.Contains >> not)
+        isLetGo (caster.Name :: own |> List.map Regex.Escape |> String.concat "|") spell
+
+    let freed =
+        match holders |> List.filter named, holders |> List.filter (snd >> isLetGo "I") with
+        | [], [ one ] -> [ one ]
+        | named, _ -> named
+
+    freed |> List.map fst |> List.map (fun caster -> caster, "let it go") |> endConcentrations world
 
 /// A spell a character can cast without preparing it: a class feature's free cast (Favored Enemy's Hunter's Mark,
 /// Paladin's Smite's Divine Smite): the pool that pays for it in place of a slot.

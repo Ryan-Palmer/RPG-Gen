@@ -231,44 +231,37 @@ let private isJson (line: string) =
     with :? JsonException ->
         false
 
-/// A last line of a side file (or of pages.jsonl) with no newline after it is kept if it is a whole `'T` (or blank);
-/// otherwise it is torn (a write cut short) and the next append cuts it off.
-let private wholeLine<'T> (line: string) = line.Trim() = "" || (Json.deserialize<'T>(bare line)).IsOk
-
-let private wholeOrBlank = wholeLine<Page>
+/// A last line of a side file (or of pages.jsonl) with no newline after it is kept if it is whole JSON (or blank), whichever build
+/// wrote it: half a line never is. Otherwise it is torn (a write cut short) and the next append cuts it off.
+let private isWhole (line: string) = line.Trim() = "" || (line.TrimStart().StartsWith '{' && isJson (bare line))
 
 /// A JSON-lines text as its lines (blank lines skipped; "\r\n" from older builds is read too) and, apart, a torn last
-/// line: one with no newline after it that `whole` refuses, half a line from a write cut short. An unended last line
-/// that `whole` accepts is a line. A bad line that ends in a newline is a line (its reader decides what it means).
-let private splitLines (whole: string -> bool) (text: string) =
+/// line: one with no newline after it that is not whole (isWhole), half a line from a write cut short. An unended last line
+/// that is whole is a line. A bad line that ends in a newline is a line (its reader decides what it means).
+let private splitLines (text: string) =
     let parts = text.Split '\n' |> Array.map bare |> Array.toList
     // Split ends with "" exactly when the text ends in "\n" (or is empty); every other part ended in a newline.
     let ended = parts |> List.take (parts.Length - 1) |> List.filter (fun line -> line.Trim() <> "")
 
     match List.last parts with
     | last when last.Trim() = "" -> ended, None
-    | last when whole last -> ended @ [ last ], None
+    | last when isWhole last -> ended @ [ last ], None
     | torn -> ended, Some torn
 
-/// pages.jsonl's text as its page lines and, apart, a torn last line (splitLines). A bad line that ends in a newline is
-/// a page line.
-let private pageLines = splitLines wholeOrBlank
-
-/// A line of a side file that does not read (an older or newer shape): where it is, the page it is recorded against when
-/// that much reads, and why.
+/// A line of a side file that does not read, not even in part (OtherBuilds): where it is, and why.
 type private UnreadLine =
     {
         Place: string
-        Number: int option
         /// Not JSON at all (isJson): no build will read it.
         Damaged: bool
         Why: string
     }
 
-/// A side file as read: its lines that read as 'a, in order, those that do not, and what to say of a torn last line
-/// (splitLines), if it has one.
+/// A side file as read: its lines that read as 'a, in order, what was stepped over in them, those that do not read, and what to
+/// say of a torn last line (splitLines), if it has one.
 type private SideFile<'a> =
     { Read: 'a list
+      SteppedOver: string list
       Unread: UnreadLine list
       Torn: string option }
 
@@ -276,51 +269,87 @@ type private SideFile<'a> =
 /// newer shape) still has its number.
 type private Numbered = { Number: int }
 
-/// Each line as a 'a. When only one is JSON and does not read, it is read with its one turned bit turned back, if that is what ails
-/// it (TurnedBit): nothing is lost then, and the file stays as it is. More such lines are of another build.
-let private readLines<'a> (lines: string list) : Result<'a, string> list =
+/// Each line as a 'a, with the names of what was stepped over in it. When only one is JSON and does not read, it is read with its one
+/// turned bit turned back, if that is what ails it (TurnedBit): nothing is lost then. Any other is of another build, and what this
+/// one knows of it is read (OtherBuilds). The file stays as it is.
+let private readLines<'a> (lines: string list) : Result<'a * string list, string> list =
     let read = lines |> List.map Json.deserialize<'a>
     let isForeign (line, read: Result<'a, string>) = read.IsError && isJson line
 
+    let known line why = OtherBuilds.read<'a> line |> Result.requireSome why
+    let whole = List.map (Result.map (fun value -> value, []))
+
     match List.zip lines read |> List.indexed |> List.filter (snd >> isForeign) with
+    | [] -> whole read
     | [ at, (line, Error why) ] ->
         let mended =
-            TurnedBit.mend (fun text -> (Json.deserialize<'a> text).IsOk) why (List.removeAt at lines) line
-            |> Result.requireSome why
-            |> Result.bind Json.deserialize<'a>
+            TurnedBit.mend
+                (OtherBuilds.names<'a>()).Contains
+                (fun text -> (Json.deserialize<'a> text).IsOk)
+                why
+                (List.removeAt at lines)
+                line
+            |> Option.bind (Json.deserialize<'a> >> Result.toOption)
+            |> Option.map (fun value -> value, [])
 
-        List.updateAt at mended read
-    | _ -> read
+        whole read
+        |> List.updateAt at (mended |> Option.map Ok |> Option.defaultWith (fun () -> known line why))
+    | _ ->
+        List.zip lines (whole read)
+        |> List.map (fun (line, read) ->
+            match read with
+            | Error why when isJson line -> known line why
+            | read -> read)
+
+/// A story.json, as far as this build knows it.
+let private readHeader (text: string) = readLines<StoryHeader> [ text ] |> List.head |> Result.map fst
+
+/// What the log says of a line that another build wrote, and what was stepped over in it: names, never the story's words.
+let private steppedOver (place: string) (names: string list) =
+    let names =
+        names
+        |> List.countBy id
+        |> List.map (fun (name, times) -> if times > 1 then $"{name} x{times}" else name)
+
+    let names = String.concat ", " names
+    $"{place} is of another build: stepped over what this one does not know ({names}); the file keeps it"
 
 let private numberOf (line: string) =
-    readLines<Numbered> [ line ] |> List.head |> Result.toOption |> Option.map _.Number
+    readLines<Numbered> [ line ] |> List.head |> Result.toOption |> Option.map (fst >> _.Number)
 
 /// The side file at `path`, or why it cannot be read just now. No file: no lines.
 let private readSide<'a> (path: string) : Result<SideFile<'a>, string> =
     let name = Path.GetFileName path
 
     if not (File.Exists path) then
-        Ok { Read = []; Unread = []; Torn = None }
+        Ok
+            { Read = []
+              SteppedOver = []
+              Unread = []
+              Torn = None }
     else
         tryReadText path
         |> Result.requireSome $"{name} cannot be read"
         |> Result.map (fun text ->
-            let lines, torn = splitLines wholeLine<'a> text
+            let lines, torn = splitLines text
 
             let read, unread =
                 List.zip lines (readLines<'a> lines)
                 |> List.indexed
                 |> List.partitionWith (fun (index, (line, read)) ->
                     match read with
-                    | Ok read -> Choice1Of2 read
+                    | Ok(read, over) -> Choice1Of2(read, index, over)
                     | Error why ->
                         Choice2Of2
                             { Place = $"{name} line {index + 1}"
-                              Number = numberOf line
                               Damaged = not (isJson line)
                               Why = why })
 
-            { Read = read
+            { Read = read |> List.map (fun (read, _, _) -> read)
+              SteppedOver =
+                [ for _, index, over in read do
+                      if not over.IsEmpty then
+                          steppedOver $"{name} line {index + 1}" over ]
               Unread = unread
               Torn =
                 torn
@@ -335,6 +364,7 @@ let private readable (report: Log.Note -> unit) (file: Result<SideFile<'a>, stri
         []
     | Ok file ->
         file.Torn |> Option.iter (Log.fault >> report)
+        file.SteppedOver |> List.iter (Log.fault >> report)
         file.Read
 
 /// The file's lines that do not read. A file that cannot be read just now counts as none.
@@ -353,7 +383,7 @@ let private recordedReporting (report: Log.Note -> unit) (file: Result<SideFile<
 
 let private readPageLines root id =
     tryReadText (pagesPath root id)
-    |> Option.map pageLines
+    |> Option.map splitLines
     |> Result.requireSome "pages.jsonl cannot be read"
 
 /// Remove a story that never got its opening page (its opening or fork failed in this process). A story with a whole
@@ -368,7 +398,7 @@ let discard root (id: string) : Result<unit, string> =
         let pagesFile = pagesPath root id
 
         let pages =
-            if File.Exists pagesFile then tryReadText pagesFile |> Option.map (pageLines >> fst) else Some []
+            if File.Exists pagesFile then tryReadText pagesFile |> Option.map (splitLines >> fst) else Some []
 
         match pages with
         | Some(_ :: _) -> Error $"story '{id}' has a page: it is kept"
@@ -420,18 +450,18 @@ let private unendedLine (stream: FileStream) =
         Some(int64 start, Text.Encoding.UTF8.GetString(bytes, start, bytes.Length - start))
 
 /// Write `line` and its newline at the end of a JSON-lines file in one write, flushed to disk. A torn last line (an
-/// unended one that `whole` refuses) is cut off first (a copy of the file is kept, keepDamaged), and an unended last line that is whole gets its newline, so
+/// unended one that is not whole) is cut off first (a copy of the file is kept, keepDamaged), and an unended last line that is whole gets its newline, so
 /// the file holds exactly the lines its reader read, then this one. While another handle shuts the open out (a reader
 /// that shares only reading, #141), it is tried again for about a second before the line is given up. Throws on
 /// failure (callers wrap it in tryRead).
-let private appendLine (whole: string -> bool) (line: string) (path: string) =
+let private appendLine (line: string) (path: string) =
     retrying isSharing writeWaits (fun () ->
         use stream = new FileStream(path, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.Read)
 
         let before =
             match unendedLine stream with
             | None -> ""
-            | Some(_, last) when whole last -> "\n"
+            | Some(_, last) when isWhole last -> "\n"
             | Some(start, _) ->
                 keepDamaged path stream
                 stream.SetLength start
@@ -515,14 +545,14 @@ let private replaceDamaged (isLosing: bool) (lines: string seq) (path: string) =
 
     replaceLines lines path
 
-/// The side files whose lines are recorded against a page, each with its test of a whole line (wholeLine).
-let private sideFiles root id : (string * (string -> bool)) list =
-    [ picturesPath root id, wholeLine<Picture>
-      voicesPath root id, wholeLine<Voice>
-      asidesPath root id, wholeLine<AsideLine>
-      counterPath root id, wholeLine<CounterLine>
-      chroniclePath root id, wholeLine<ChronicleLine>
-      notebookPath root id, wholeLine<NotebookLine> ]
+/// The side files whose lines are recorded against a page.
+let private sideFiles root id : string list =
+    [ picturesPath root id
+      voicesPath root id
+      asidesPath root id
+      counterPath root id
+      chroniclePath root id
+      notebookPath root id ]
 
 /// Why a side file's stray lines were not forgotten: the file could not be read just now (a lock, a scan), so whether
 /// it holds any is not known; or it holds some and could not be rewritten.
@@ -542,7 +572,7 @@ type private Unforgotten =
 /// go: that page was damaged (#599). Why each file was not done (no path), or none.
 let private forgetFrom root id (first: int) (torn: int option) : Unforgotten list =
     sideFiles root id
-    |> List.choose (fun (path, whole) ->
+    |> List.choose (fun path ->
         let name = Path.GetFileName path
 
         if not (File.Exists path) then
@@ -551,7 +581,7 @@ let private forgetFrom root id (first: int) (torn: int option) : Unforgotten lis
             match tryReadText path with
             | None -> Some(Unread $"{name} cannot be read")
             | Some text ->
-                let lines, cut = splitLines whole text
+                let lines, cut = splitLines text
 
                 let kept =
                     lines |> List.filter (fun line -> numberOf line |> Option.forall (fun number -> number < first))
@@ -569,21 +599,15 @@ let private forgetFrom root id (first: int) (torn: int option) : Unforgotten lis
                     | None -> Some(NotRewritten $"{name} could not be rewritten"))
 
 /// The lines that do not read in the side files that hold events of the world: asides (#120), the plot step's (#30, #211)
-/// and deals (#328). Leaving one out changes the world, so `load` reports each loudly and `append` writes no page after
-/// one of another build's (#240); the story still opens, to read, tear out or fork from before it. After a damaged one the
-/// story goes on without it, and the reader is told (#599).
+/// and deals (#328). Leaving one out changes the world, so `load` reports each loudly. The story goes on without it (a story must
+/// always open; until 31 December none was played on after a line of another build's, #240), and the reader is told of a damaged
+/// one (#599).
 let private unreadWorldLines
     (asides: Result<SideFile<AsideLine>, string>)
     (notebooks: Result<SideFile<NotebookLine>, string>)
     (deals: Result<SideFile<CounterLine>, string>)
     =
     unread asides @ unread notebooks @ unread deals
-
-/// How a reader goes on past an unreadable line of the world: a fork from before its page leaves it behind.
-let private wayOut (line: UnreadLine) =
-    match line.Number with
-    | Some number when number > 0 -> $"to go on, tell it another way from a page before page {number}"
-    | _ -> "mend or delete that line in the story's folder to go on" // every fork and tear-out keeps it (#341)
 
 /// Record one line of a side file of a stored story: appendLine, one write flushed to disk. The caller holds the story's
 /// pen, so no page is written or torn out meanwhile. `failure` is the error's text; it names no path.
@@ -597,9 +621,7 @@ let private appendRecord<'T>
     result {
         do! requireStory root id
 
-        return!
-            tryRead (appendLine wholeLine<'T> (Json.serialize record)) (pathOf root id)
-            |> Result.requireSome failure
+        return! tryRead (appendLine (Json.serialize record)) (pathOf root id) |> Result.requireSome failure
     }
 
 /// Each page with the lines recorded against it put on it, oldest first; a line with no page is ignored.
@@ -612,15 +634,14 @@ let private putOn (lines: 'line list) (number: 'line -> int) (put: 'line list ->
         | Some lines -> put lines page
         | None -> page)
 
-/// Write `page` at the end of the log (appendLine; a torn last line, see pageLines, is cut off first), so the log
+/// Write `page` at the end of the log (appendLine; a torn last line, see splitLines, is cut off first), so the log
 /// holds exactly the pages `load` read, then this one.
-let private appendPage (page: Page) (path: string) = appendLine wholeOrBlank (Json.serialize page) path
+let private appendPage (page: Page) (path: string) = appendLine (Json.serialize page) path
 
 /// Add a page to a story. Side-file lines recorded against its number or later belong to a torn-out page (a tear-out
 /// that crashed or failed after rewriting pages.jsonl): they are forgotten first, so the page never takes them, and it
 /// is not stored while one is known and cannot be (#240). A side file that cannot be read just now (a lock, a scan) is
-/// told to `log` and does not cost the turn. No page is written after a line of the world that does not read
-/// and is no damage (unreadWorldLines): the error names it. Errors name no path (they reach the browser in the turn's Failed event).
+/// told to `log` and does not cost the turn. Errors name no path (they reach the browser in the turn's Failed event).
 let appendWith (log: Log.Note -> unit) root (id: string) (page: Page) =
     result {
         do! requireStory root id
@@ -635,18 +656,6 @@ let appendWith (log: Log.Note -> unit) root (id: string) (page: Page) =
             |> List.exists _.IsNotRewritten
             |> not
             |> Result.requireTrue "the page could not be stored (a torn-out page's lines could not be forgotten)"
-
-        match
-            unreadWorldLines
-                (readSide (asidesPath root id))
-                (readSide (notebookPath root id))
-                (readSide (counterPath root id))
-            |> List.filter (fun line ->
-                not line.Damaged && line.Number |> Option.forall (fun number -> number < page.Number))
-        with
-        | line :: _ ->
-            return! Error $"no new page is written while {line.Place} (the story's world) cannot be read; {wayOut line}"
-        | [] -> ()
 
         do! tryRead (appendPage page) (pagesPath root id) |> Result.requireSome "the page could not be stored"
 
@@ -740,9 +749,6 @@ let recordedCalls root (id: string) = readSide<CallLine>(callsPath root id) |> r
 let private unreadHeader (error: string) =
     $"the story cannot be opened: its title page is damaged. Its pages are still in its folder.\nstory.json: {error}"
 
-let private unreadPage (line: int) (error: string) =
-    $"the story cannot be opened: one of its pages is from a much older or a newer version of the game. Nothing was deleted.\npage line {line}: {error}"
-
 /// What the DM reads of a page that is lost, as what happened on it.
 let private lostBeat = "(This page is damaged. What happened on it is not known.)"
 
@@ -821,13 +827,13 @@ let private lostRecords pictures voices asides deals chronicles notebooks =
     |> List.map snd
 
 /// The story, and what the reader is told of what is missing from it (#599). A torn last line of pages.jsonl (half a page from a
-/// write cut short; see pageLines) is left out and told to `report`; the next append or tear-out cuts it off. A damaged line
-/// (isJson) among the pages costs its own page only; a line of another build's is an Error.
+/// write cut short; see splitLines) is left out and told to `report`; the next append or tear-out cuts it off. A damaged line
+/// (isJson) among the pages costs its own page only. Of a line of another build's, all that this one knows is read (readLines).
 let loadTold (report: Log.Note -> unit) root (id: string) : Result<Story * string list, string> =
     result {
         do! requireStory root id
         let! headerText = tryReadText (headerPath root id) |> Result.requireSome "story.json cannot be read"
-        let! header = Json.deserialize<StoryHeader> headerText |> Result.mapError unreadHeader
+        let! header = readHeader headerText |> Result.mapError unreadHeader
 
         do!
             header.LogVersion <= currentLogVersion
@@ -842,14 +848,20 @@ let loadTold (report: Log.Note -> unit) root (id: string) : Result<Story * strin
                     $"story '{id}': left out a torn last line of pages.jsonl ({line.Length} characters; a page write was cut short)"
             ))
 
-        let! read =
+        let read =
             List.zip lines (readLines<Page> lines)
             |> List.mapi (fun index (line, read) ->
+                let place = $"story '{id}': pages.jsonl line {index + 1}"
+
                 match read with
-                | Ok page -> Ok(Some page)
-                | Error error when isJson line -> Error(unreadPage (index + 1) error)
-                | Error _ -> Ok None)
-            |> List.sequenceResultM
+                | Ok(page, []) -> Some page
+                | Ok(page, over) ->
+                    report (Log.fault (steppedOver place over))
+                    Some page
+                | Error why when isJson line ->
+                    report (Log.because $"{place} does not read, not even its words: the page is lost" why)
+                    numberOf line |> Option.map lostPage
+                | Error _ -> None)
 
         let pages = read |> List.choose (fun page -> page) |> placed
 
@@ -871,16 +883,11 @@ let loadTold (report: Log.Note -> unit) root (id: string) : Result<Story * strin
         let deals = readSide<CounterLine>(counterPath root id)
 
         // A line of the world that does not read is reported loudly: the story opens (to read, tear out or fork) with
-        // the world read without it, and no new page is written (append).
+        // the world read without it.
         unreadWorldLines asides notebooks deals
         |> List.iter (fun line ->
-            let after =
-                if line.Damaged then
-                    "it is damaged and the story goes on without it"
-                else
-                    $"no new page is written until it is fixed; {wayOut line}"
-
-            side (Log.because $"{line.Place} does not read; the world is read without it; {after}" line.Why))
+            let why = if line.Damaged then "it is damaged" else "it is of another build"
+            side (Log.because $"{line.Place} does not read ({why}); the story goes on without it" line.Why))
 
         let pictures = readSide<Picture>(picturesPath root id)
         let voices = readSide<Voice>(voicesPath root id)
@@ -938,6 +945,24 @@ let loadTold (report: Log.Note -> unit) root (id: string) : Result<Story * strin
 let loadWith (report: Log.Note -> unit) root (id: string) : Result<Story, string> =
     loadTold report root id |> Result.map fst
 
+/// Whether a line of the story holds something that this build does not know: whose the pictures and portraits are is then not known.
+let hasUnknown root (id: string) =
+    let isUnknown (read: Result<'a * string list, string> list) =
+        read
+        |> List.exists (function
+            | Ok(_, over) -> not over.IsEmpty
+            | Error _ -> true)
+
+    let isIn (read: string list -> Result<'a * string list, string> list) (path: string) =
+        File.Exists path && tryReadText path |> Option.forall (splitLines >> fst >> read >> isUnknown)
+
+    isIn readLines<Page> (pagesPath root id)
+    || isIn readLines<AsideLine> (asidesPath root id)
+    || isIn readLines<NotebookLine> (notebookPath root id)
+    || isIn readLines<CounterLine> (counterPath root id)
+    || isIn readLines<Picture> (picturesPath root id)
+    || isIn readLines<Voice> (voicesPath root id)
+
 /// The story (loadWith), a torn last line reported on stderr.
 let load root (id: string) = loadWith (Log.write "Store") root id
 
@@ -952,7 +977,7 @@ let private hasPages (folder: string) : Result<bool, string> =
     let inFolder (name: string) = Path.Combine(folder, name)
 
     match tryReadText (inFolder "pages.jsonl") with
-    | Some text when fst (pageLines text) |> List.exists isJson -> Ok true
+    | Some text when fst (splitLines text) |> List.exists isJson -> Ok true
     | None when File.Exists(inFolder "pages.jsonl") -> Error "its pages cannot be read"
     // NULs are what a crash of the machine leaves; a picture or a reading is of a page that was there.
     | text when
@@ -966,7 +991,7 @@ let private headerIn (folder: string) =
     tryReadText (Path.Combine(folder, "story.json"))
     |> Result.requireSome "its title page is missing or cannot be read (its pages are still in its folder)"
     |> Result.bind (
-        Json.deserialize<StoryHeader>
+        readHeader
         >> Result.mapError (fun _ -> "its title page is damaged (its pages are still in its folder)")
     )
 
@@ -1054,7 +1079,7 @@ let private openingPage root (id: string) =
     readPageLines root id
     |> Result.toOption
     |> Option.bind (fst >> List.tryHead)
-    |> Option.bind (Json.deserialize<Page> >> Result.toOption)
+    |> Option.bind (fun line -> readLines<Page> [ line ] |> List.head |> Result.toOption |> Option.map fst)
 
 let private worldTitle (page: Page) =
     page.Events
@@ -1167,10 +1192,10 @@ let fork root (parentId: string) (page: int) (seed: uint64) (now: DateTimeOffset
                     // (#29), and the DM's notebook and story-arc events (#30, #211), which the new telling then moves
                     // its own way. A parent file that cannot be read fails the fork.
                     List.zip (sideFiles root parentId) (sideFiles root header.Id)
-                    |> List.iter (fun ((parentPath, whole), (childPath, _)) ->
+                    |> List.iter (fun (parentPath, childPath) ->
                         let lines =
                             if File.Exists parentPath then
-                                splitLines whole (readShared parentPath)
+                                splitLines (readShared parentPath)
                                 |> fst
                                 |> List.filter (fun line ->
                                     numberOf line |> Option.forall (fun number -> number <= page))

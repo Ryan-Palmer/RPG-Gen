@@ -152,7 +152,7 @@ export function diceBadge(roll: RollView): HTMLElement {
     "div",
     {
       class: `badge outcome-${roll.Outcome} ${natural}${side}`,
-      title: `${roll.Who}: ${roll.What}. Rolled ${sum}${against}. ${verdict}${damage}.`,
+      title: `${roll.Who}: ${roll.What}. Rolled ${sum}${against}. ${verdict}${damage}.${roll.Reason ? ` ${roll.Reason}.` : ""}`,
     },
     el("div", { class: "seal" }, el("span", { class: "seal-number", text: String(roll.Kept) })),
     el(
@@ -162,6 +162,7 @@ export function diceBadge(roll: RollView): HTMLElement {
       el("span", { class: "badge-what", text: roll.What }),
       el("span", { class: "badge-sum" }, faces, faces ? " " : null, roll.Against ? `${sum} · ${roll.Against}` : sum),
       faces ? why : null,
+      roll.Reason ? el("span", { class: "badge-sum", text: roll.Reason }) : null,
       el("span", { class: "badge-verdict", text: verdict + damage }),
     ),
   );
