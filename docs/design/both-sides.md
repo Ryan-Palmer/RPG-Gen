@@ -42,7 +42,7 @@ answer. The seller's half of `Gifts.paidForNothing` stays: that rule must know t
 
 ## Counted
 
-Saved answers that move coin, base against new, no model: 5,070 answers, 57 differ, 27 different ones. In 19 answers of one line Pip has
+Saved answers that move coin, base against new, no model: 5,070 answers, 53 differ, 24 different ones. In 19 answers of one line Pip has
 the 10 gold for his sword, which he did not have before. In most of the others gold from nothing is gone, or a sale at a cheat's price leaves
 the thing with its owner. Known limit: a reward taken as a purse (a thing) and shared out in coin at once. The hero with the purse has too
 little coin for the share, so now neither side stands (6 answers); before, the other hero had it from nothing. These are first answers and repairs alike, as code judges them; what a repair would then write was not played.
