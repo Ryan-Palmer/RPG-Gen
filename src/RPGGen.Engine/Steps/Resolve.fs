@@ -224,6 +224,8 @@ let private attemptWith
             judged.Events
             // A thing a new person carries that the answer also makes by itself is one thing (#545).
             |> OneThing.settle timed raw.Beat ops refused
+            // What a job was paid for goes to the one who asked for it.
+            |> JobEnd.brought timed
             |> fun events ->
                 if deal.IsSome || sale.IsSome then
                     events
