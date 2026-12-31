@@ -58,6 +58,7 @@
     <Compile Include="MechanicsFacts.fs" />
     <Compile Include="MechanicsSheet.fs" />
     <Compile Include="Gains.fs" />
+    <Compile Include="Endurance.fs" />
     <Compile Include="Hunter.fs" />
     <Compile Include="Breaks.fs" />
     <Compile Include="JobSets.fs" />
@@ -138,6 +139,7 @@
     <Compile Include="Commands\RescoreCommand.fs" />
     <Compile Include="Commands\ImagesCommand.fs" />
     <Compile Include="Commands\MaintenanceCommand.fs" />
+    <Compile Include="Commands\EnduranceCommand.fs" />
     <Compile Include="Commands\MusicCommand.fs" />
     <Compile Include="Args.fs" />
     <Compile Include="Cli.fs" />

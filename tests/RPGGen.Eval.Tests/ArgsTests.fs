@@ -163,6 +163,8 @@ let documented =
       "run dev --difficulty gentle"
       "run dev --difficulty normal"
       "run dev --difficulty hard"
+      "endurance check 20261231-run"
+      "endurance play 20261231-run --story tale --server RPGGen.Server.exe --minutes 8 --pages 60 --model http://127.0.0.1:5591/v1"
       "rescore 20261209-run"
       "rescore 20261209-run --out rescore.json"
       "fight-orders-rescore 20261209-run"

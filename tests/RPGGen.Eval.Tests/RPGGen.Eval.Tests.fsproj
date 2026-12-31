@@ -63,6 +63,7 @@
     <Compile Include="PaymentsTests.fs" />
     <Compile Include="JsonlTests.fs" />
     <Compile Include="GainsTests.fs" />
+    <Compile Include="EnduranceTests.fs" />
     <Compile Include="HunterTests.fs" />
     <Compile Include="SeamsTests.fs" />
     <Compile Include="SnatchedTests.fs" />

@@ -257,6 +257,12 @@ let commands =
             "--turns", Count
             "--from-seed", Count ]
           "[--seeds N] [--label L] [--no-notebook] [--difficulty gentle|normal|hard] [--turns N] [--from-seed N]"
+      spec [ "endurance"; "check" ] [ "<run or stories folder>" ] [] ""
+      spec
+          [ "endurance"; "play" ]
+          [ "<run folder>" ]
+          [ "--story", Text; "--minutes", Count; "--pages", Count; "--server", Text; "--model", Address ]
+          "--story <name> --server <RPGGen.Server.exe> [--minutes 8] [--pages 60] [--model <url>]   (docs/design/endurance.md)"
       spec [ "rescore" ] [ "<run>" ] [ out ] "[--out <file>]"
       spec [ "fight-orders-rescore" ] [ "<run>" ] [ out ] "[--out <file>]"
       spec [ "labelled-rescore" ] [ "<run>" ] [] ""

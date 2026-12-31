@@ -147,7 +147,8 @@ let private attemptWith
 
     let untold = taken @ handedOver @ held
     let unstarted, startsDropped = SideQuests.dropStarts world told
-    let afterFall, fallDropped = Mechanics.fallDamage unstarted
+    let signs, unsigned = unstarted |> List.partition (WayClue.isSignMade mechanics.Events)
+    let afterFall, fallDropped = Mechanics.fallDamage unsigned
     let shaped, shapeDropped, companionHeld = Mechanics.shapeMoves world afterFall
     let won = Rulings.haggled world mechanics.Played
     // A purchase, with what is traded in, is settled whole (#586); else a sale is brought down to its price.
@@ -377,7 +378,7 @@ let private attemptWith
                | _ -> false)
       Dropped =
         under "falldropped" (fallDropped |> List.map _.Op)
-        @ under "shapedropped" (shapeDropped |> List.map _.Op)
+        @ under "shapedropped" (signs @ (shapeDropped |> List.map _.Op))
         @ under "companionheld" companionHeld
         @ under
             "ruledropped"
