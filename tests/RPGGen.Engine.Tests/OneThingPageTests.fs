@@ -52,7 +52,7 @@ let private judged actions beat ops =
 
     let attempt = Resolve.attempt (ResolveTests.context ()) world mechanics [] actions "We wait." answer
 
-    Expect.equal attempt.Resolution.Ops (AnswerSlips.mend world ops) "the ops stand as written, but for an id as a name"
+    Expect.equal attempt.Resolution.Ops ops "the ops stand as written"
     Expect.isEmpty attempt.Rejected "nothing to repair"
     Expect.isEmpty attempt.Dropped "nothing dropped"
 

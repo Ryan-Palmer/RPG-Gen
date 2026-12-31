@@ -187,6 +187,28 @@ let tests =
                   [ "Mira", "strikes Bram with Magic Missile", "hit", Some 10 ]
                   "who, whom, what and how much"
 
+              let shown rolls =
+                  (StoryView.pageDice world world { page with Rolls = rolls }).Rolls
+                  |> List.map (fun roll -> roll.What, roll.Damage)
+
+              let dart = "strikes Bram with Magic Missile", Some 10
+              Expect.equal (shown [ Unrolled mira; Unrolled mira ]) [ dart ] "once, whatever else the caster did"
+
+              let save =
+                  Checked(
+                      bram,
+                      SavingThrow Constitution,
+                      10,
+                      { Faces = [ 12 ]
+                        Kept = 12
+                        Modifier = 2
+                        Total = 14
+                        Advantage = Normal },
+                      true
+                  )
+
+              Expect.equal (shown [ save ] |> List.head) dart "before the save of one who holds on to a spell"
+
               let fire =
                   { page with
                       Events = [ Damaged(bram, 3, Fire, "a fallen lantern", target.Hp) ] }
@@ -213,21 +235,54 @@ let tests =
                       Characters = world.Characters.Add(other.Id, other)
                       Locations = world.Locations.Add(place.Id, place) }
 
-              let told input who =
+              let told (world: World) input who =
                   let page =
                       { List.last Fixture.story.Pages with
                           Round = None
                           Input = input
                           Actions = []
                           Events = []
-                          Rolls = [ Refused(who, "only the party acts on the player's word") ] }
+                          Rolls = [ Refused(who, Commands.onlyTheParty) ] }
 
                   (StoryView.pageDice world world page).Rolls.Length
 
-              Expect.equal (told "We go through the archway into the market." other.Id) 0 "nobody spoke of them"
-              Expect.equal (told "We haul the chest up to the Sluice." other.Id) 0 "a place's name is not theirs"
-              Expect.equal (told "The master hands us his purse." other.Id) 1 "what the player had them do"
-              Expect.equal (told "We fly." mira) 1 "a hero's own refusal"
+              Expect.equal (told world "We go through the archway into the market." other.Id) 0 "nobody spoke of them"
+              Expect.equal (told world "We haul the chest up to the Sluice." other.Id) 0 "a place's name is not theirs"
+              Expect.equal (told world "The master hands us his purse." other.Id) 1 "what the player had them do"
+
+              let marta =
+                  { other with
+                      Id = CharacterId "marta"
+                      Name = "Marta Vell" }
+
+              let bo =
+                  { other with
+                      Id = CharacterId "bo"
+                      Name = "Bo" }
+
+              let world =
+                  { world with
+                      Characters = world.Characters.Add(marta.Id, marta).Add(bo.Id, bo)
+                      Locations =
+                          world.Locations.Add(
+                              LocationId "stall",
+                              { place with
+                                  Id = LocationId "stall"
+                                  Name = "Marta's Stall" }
+                          ) }
+
+              Expect.equal (told world "Marta unlocks the door for us." marta.Id) 1 "whose stall it is"
+              Expect.equal (told world "Bo opens the gate." bo.Id) 1 "a short name"
+
+              let breath =
+                  { List.last Fixture.story.Pages with
+                      Round = None
+                      Input = "We wait."
+                      Actions = []
+                      Events = []
+                      Rolls = [ Refused(other.Id, "it has no such breath") ] }
+
+              Expect.equal (StoryView.pageDice world world breath).Rolls.Length 1 "another refusal stays"
           }
 
           test "the party in sheet order, with class, level, HP, AC and coin" {

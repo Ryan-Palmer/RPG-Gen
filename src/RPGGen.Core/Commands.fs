@@ -938,6 +938,9 @@ let private runsOn (argument: string) =
     let outside = Cues.outsideQuotes argument
     Text.RegularExpressions.Regex.IsMatch(outside, @"[^\s:/;]+:\s*/")
 
+/// Why somebody outside the party does nothing that the player's words have them do.
+let onlyTheParty = "only the party acts on the player's word"
+
 /// Parse a command for `actor` (a party member). `/check ... for <character>` acts for someone else; a rest is the
 /// whole party's. Ok: the actions, as the Interpreter would give them; Error: why the command does not fit.
 let parse (world: World) (actor: CharacterId) (input: string) : Result<PlannedAction list, string> =
@@ -958,7 +961,7 @@ let parse (world: World) (actor: CharacterId) (input: string) : Result<PlannedAc
 
     match world.Characters.TryFind actor with
     | None -> Error $"no character '{Id.character actor}'"
-    | Some _ when not (world.Party |> List.contains actor) -> Error "only the party acts on the player's word"
+    | Some _ when not (world.Party |> List.contains actor) -> Error onlyTheParty
     | Some character ->
         match verb with
         | "" -> Error $"type a command after the slash: {known}"

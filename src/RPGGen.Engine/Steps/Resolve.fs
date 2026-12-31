@@ -116,10 +116,6 @@ let private attemptWith
     =
     let world, rested = mechanics.World, mechanics.Rested
 
-    let raw =
-        { raw with
-            Ops = AnswerSlips.mend world raw.Ops }
-
     // First aid gives no hit points (#582), and the page says so: the answer may have them wake.
     let cared, careless, patients =
         Rulings.dropStable world mechanics.Events mechanics.Played mechanics.Rolls input raw.Ops
@@ -773,6 +769,11 @@ type private Settled =
 let private settleAll (turn: Turn) (press: PartyMove.Press option) known (raw: Resolution) ct =
     task {
         let engine, world, input = turn.Engine, turn.Mechanics.World, turn.Input
+
+        // First of all, so that every step and the rules read the same ops.
+        let raw =
+            { raw with
+                Ops = AnswerSlips.mend world raw.Ops }
 
         // Before anything reads a purchase in it (#490, #586).
         let ops, undealt =

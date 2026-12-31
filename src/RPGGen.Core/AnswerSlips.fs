@@ -25,22 +25,22 @@ let private named (op: Op) =
     | Fall(who, feet, reason) -> Fall(who, feet, words reason)
     | _ -> op
 
-/// The party goes into a place that this answer makes, which has no id yet that the answer could use: so it puts the people and
-/// things it finds there "here", or in the place it comes from. They are made where the party is when the page ends, after
-/// it has gone in.
+/// The party goes into a place that this answer makes, which has no id yet that the answer could use: so it puts the people it
+/// finds there in the place it comes from, whether it writes them before or after the way in, and the things too. They are made
+/// where the party then stands. A thing written before the way in stays: as often as not it was left there. So does whoever and
+/// whatever is there already, for the rules know them by their name and place; and nothing is moved when the party goes on or back.
 let private withParty (world: World) (ops: Op list) =
     let isNew (spec: NewLocation) =
         spec.PartyEntersNow
         && not (world.Locations.Values |> Seq.exists (fun place -> Slug.samePlace place.Name spec.Name))
 
-    match
-        ops
-        |> List.tryFindIndex (function
-            | CreateLocation spec -> isNew spec
-            | _ -> false)
-    with
-    | None -> ops
-    | Some entering ->
+    let isEntry =
+        function
+        | CreateLocation spec -> isNew spec
+        | _ -> false
+
+    match List.tryFindIndex isEntry ops with
+    | Some entering when not (ops |> List.skip (entering + 1) |> List.exists _.IsMoveParty) ->
         let passed =
             Id.location world.PartyLocation
             :: (ops
@@ -49,31 +49,43 @@ let private withParty (world: World) (ops: Op list) =
                     | MoveParty(LocationId toward) -> Some toward
                     | _ -> None))
 
-        let isBehind index place = List.contains place passed || (index < entering && place = "here")
+        let isPassed (LocationId id) = List.contains id passed
 
-        let late, rest =
-            ops
-            |> List.indexed
-            |> List.partition (fun (index, op) ->
-                match op with
-                | CreateCharacter { Place = Place place } -> isBehind index place
-                | CreateItem { Destination = Destination place } -> isBehind index place
+        let isThere (name: string) =
+            world.Characters.Values
+            |> Seq.exists (fun one ->
+                one.Life <> Dead && isPassed one.Location && Names.nameKey one.Name = Names.nameKey name)
+
+        let liesThere (name: string) =
+            world.Items.Values
+            |> Seq.exists (fun one ->
+                match one.Holder with
+                | InLocation place -> isPassed place && Names.isSameThing one.Name name
                 | _ -> false)
 
-        let brought =
-            late
-            |> List.map (
-                snd
-                >> function
-                    | CreateCharacter spec -> CreateCharacter { spec with Place = Place "here" }
-                    | CreateItem spec ->
-                        CreateItem
-                            { spec with
-                                Destination = Destination "here" }
-                    | op -> op
-            )
+        let brought index op =
+            match op with
+            | CreateCharacter({ Place = Place place } as spec) when
+                (List.contains place passed || (index < entering && place = "here")) && not (isThere spec.Name)
+                ->
+                Some(CreateCharacter { spec with Place = Place "here" })
+            | CreateItem({ Destination = Destination place } as spec) when
+                index > entering && List.contains place passed && not (liesThere spec.Name)
+                ->
+                Some(
+                    CreateItem
+                        { spec with
+                            Destination = Destination "here" }
+                )
+            | _ -> None
 
-        rest |> List.collect (fun (index, op) -> if index = entering then op :: brought else [ op ])
+        let indexed = ops |> List.indexed
+        let late = indexed |> List.choose (fun (index, op) -> brought index op)
+
+        indexed
+        |> List.filter (fun (index, op) -> (brought index op).IsNone)
+        |> List.collect (fun (index, op) -> if index = entering then op :: late else [ op ])
+    | _ -> ops
 
 /// The answer as the rules judge it.
 let mend (world: World) (ops: Op list) : Op list = ops |> List.map named |> withParty world

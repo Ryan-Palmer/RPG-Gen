@@ -61,9 +61,33 @@ let tests =
           }
 
           test "so is a thing that lies there" {
-              let after = after [ item "Wet Crate" here; market true ]
+              let after = after [ market true; item "Wet Crate" here ]
               let crate = after.Items.Values |> Seq.find (fun one -> one.Name = "Wet Crate")
               Expect.equal crate.Holder (InLocation after.PartyLocation) "the crate"
+          }
+
+          test "what was there, was left there, or lies on a way that goes on or back, is not moved" {
+              let stays ops why = Expect.equal (AnswerSlips.mend world ops) ops why
+              stays [ item "Note for Tam" "here"; market true ] "left there on purpose"
+              stays [ market true; MoveParty world.PartyLocation; item "Wet Crate" here ] "the party came back"
+
+              let tam =
+                  { world.Characters[CharacterId "wolf"] with
+                      Id = CharacterId "old-tam"
+                      Name = "Old Tam"
+                      Location = world.PartyLocation }
+
+              let known = Evolve.fold world [ CharacterCreated tam ]
+              let again = [ person "Old Tam" here []; market true ]
+              Expect.equal (AnswerSlips.mend known again) again "he is there already, and the rules say so"
+
+              let crate =
+                  Evolve.fold
+                      world
+                      (Decide.applyOps (ctx []) world [ item "Wet Crate" "here" ] |> fun (_, events, _) -> events)
+
+              let again = [ market true; item "Wet Crate" here ]
+              Expect.equal (AnswerSlips.mend crate again) again "so is the crate"
           }
 
           test "nobody is moved when the party stays, or goes to a place it knows" {
