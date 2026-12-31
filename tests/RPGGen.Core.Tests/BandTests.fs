@@ -111,7 +111,7 @@ let private newOnes (change: World -> World) name block text =
           Kind = Attack(CharacterId "nobody", None) }
 
     let spec =
-        { WhomBlow.made WhomBlow.NewCreature name (WhomBlow.lookFrom text name) Pronouns.It with
+        { WhomBlow.made WhomBlow.NewCreature name (WhomBlow.lookFrom text "" name) Pronouns.It with
             StatBlock = Some block }
 
     let events, acts =

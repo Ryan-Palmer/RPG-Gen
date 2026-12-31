@@ -45,7 +45,7 @@ let private newOne (engine: Engine) tier (world: World) page input whom blows ct
         with
         | None -> return None, nameCall :: markers "whomfailed" (if reply.IsError then 1 else 0)
         | Some(name, pronouns) ->
-            let spec = WhomBlow.made whom name (WhomBlow.lookFrom page name) pronouns
+            let spec = WhomBlow.made whom name (WhomBlow.lookFrom page input name) pronouns
 
             // A person has a person's block already.
             if whom.IsNewPerson then

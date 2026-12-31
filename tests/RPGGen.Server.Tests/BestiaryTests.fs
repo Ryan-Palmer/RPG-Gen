@@ -210,6 +210,16 @@ let tests =
 
               Expect.equal (people left |> named "Bess").Fate "bound" "left tied up"
               Expect.isFalse (here left |> List.exists _.Contains("Bess")) "and not of one who was left"
+
+              // The page that took the party back to her is lost (#599).
+              let lost =
+                  withPages
+                      [ [ CharacterCreated(stranger "bess" "Bess" landing []) ]
+                        [ PartyMoved(cliffFoot, fixture.World.Party) ]
+                        [ BoundSet(bess, true) ]
+                        [ WaitSet(bess, Some landing) ] ]
+
+              Expect.equal (people lost |> named "Bess").Fate "bound" "tied where no page has the party"
           }
 
           test "what happens after the party leaves someone stays unknown" {
