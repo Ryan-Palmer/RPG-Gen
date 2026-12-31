@@ -212,7 +212,7 @@ let tests =
               let events = ResizeArray<Shared.TurnEvent>()
 
               for input, reason in
-                  [ "/go north", "there is no way north from here"
+                  [ "/go north", "no way from here is called \"north\""
                     "/give the moon to nobody", "does not hold the moon"
                     "/dance", "there is no /dance command" ] do
                   let! turn = Pipeline.turn engine header [ first ] input events.Add CancellationToken.None

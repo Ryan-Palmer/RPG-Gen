@@ -120,7 +120,7 @@ let tests =
               Expect.isOk (Store.append stories header.Id last) "the last page"
 
               let pages = (Expect.wantOk (Store.load stories header.Id) "loads").Pages
-              do! FakeEngine.closing stories (fun _ _ -> Task.FromResult()) header pages
+              do! FakeEngine.closing stories (fun () -> Task.CompletedTask) (fun _ _ -> Task.FromResult()) header pages
 
               let hero = Fixture.story.World.Party.Head
 
