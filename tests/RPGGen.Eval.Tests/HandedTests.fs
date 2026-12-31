@@ -286,7 +286,6 @@ let tests =
                       []
                       None
                       None
-                      []
                       true
                       None
                       None

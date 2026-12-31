@@ -254,8 +254,6 @@ let all: Net list =
       acts "truthAskedFor" (count "truthquestion") (seconds "askedforcheck") (count "truthasked")
       // What somebody hides, pressed for with no roll (#444): it fires when code adds the roll.
       acts "hidesRolled" (count "hidesasked") (seconds "hidescheck") (count "hidesrolled")
-      // Only a question, which nothing keeps them from answering: it fires when code takes the roll away.
-      acts "plainAnswer" (count "plainasked") (seconds "plaincheck") (count "plainanswered")
       // Somebody who is asked answers though a roll was lost.
       acts "lostAnswer" None None (count "lostanswered")
       acts "hidesClosed" (count "sameasked") (seconds "openupcheck") (count "hidesclosed")

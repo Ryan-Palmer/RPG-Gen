@@ -221,7 +221,6 @@ let private playedAfter (pages: Page list) (says: Says list) (scene: Scene) =
                 []
                 None
                 None
-                []
                 true
                 None
                 None

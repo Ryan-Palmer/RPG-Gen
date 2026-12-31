@@ -1043,8 +1043,6 @@ type private Talked =
         Truth: Truths.Asked option
         /// Who will not tell what the words go for until tomorrow (#444).
         Closed: Character option
-        /// Whom a hero only asks something that nothing keeps them from telling: no roll (docs/design/people-tell.md).
-        Plain: Character list
         /// The job that somebody here tells the party of (#334).
         Telling: JobTelling.Outcome
         /// Of the questions about truths alone: `diceStage` adds the others'.
@@ -1111,23 +1109,6 @@ let private talkStage (turn: Turn) (play: RoundPlay option) ct =
             |> Option.map (fun truth -> Truths.withoutRoll before truth actions)
             |> Option.defaultValue actions
 
-        // A question that nothing keeps somebody from answering needs no roll, and gets its answer (docs/design/people-tell.md).
-        // Before the question about what they hide, which may put a roll back. Not beside what is settled above.
-        let! plain, plainCalls =
-            if
-                isRead
-                && truth.IsNone
-                && asked.Answer.IsNone
-                && asked.Price.IsNone
-                && turn.Sent.Toward.IsNone
-                && not (isUnable actions)
-            then
-                TruthStep.plain (askSecretOdds engine) before pages actions said ct
-            else
-                Threading.Tasks.Task.FromResult([], [])
-
-        let actions = Truths.withPlain before plain actions
-
         // What somebody here hides, asked for with no roll planned or left: the dice decide (#444). What the party has earned
         // goes first. After a lost roll today it stays closed until tomorrow: no roll at all.
         let! pressedFor, hidesCalls =
@@ -1176,10 +1157,8 @@ let private talkStage (turn: Turn) (play: RoundPlay option) ct =
               Joining = joining
               Truth = truth
               Closed = closed
-              // Nor whoever turns out to be asked for what they hide, or for work.
-              Plain = if pressedFor.IsSome || telling.Offer.IsSome then [] else plain
               Telling = telling
-              Calls = obeyCalls @ truthCalls @ hidesCalls @ termCalls @ plainCalls }
+              Calls = obeyCalls @ truthCalls @ hidesCalls @ termCalls }
     }
 
 /// The page once the dice have fallen.
@@ -1318,7 +1297,6 @@ let private answerStage (turn: Turn) (talked: Talked) (diced: Diced) ct =
                     diced.Leaving
                     talked.Truth
                     talked.Closed
-                    talked.Plain
                     (AskPerson.dealing before asked)
                     asked.Price
                     talked.Telling.Offer

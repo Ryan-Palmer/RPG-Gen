@@ -86,3 +86,17 @@ One part may pass and the other fail; then only the one that passed is handed in
 **First round of wordings,** on the read rolls (29 `NOTHING`, 39 `GUARDS`): a 12 and 1, b 8 and 1, c 27 and 12, **d 13 and 0** (at 0.6 in both orders, the best by the rule). d is short of 6 in 10, so Q3 would most likely fail with it. One more round, the last, with three wordings between c and d; the rule stays, and if none finds more than d with at most 1 open, d is asked. The fresh odds are still unopened.
 
 **Last round:** at 0.8 e finds 19 with 3 open, f 25 with 8, g 21 with 4: none within the rule. **d at 0.6 in both orders is asked.** Committed before its fresh odds were opened; the other wordings' fresh odds are not opened at all.
+
+## The question fails its marks, 31 December
+
+Wording d at 0.6, asked once of the 96 fresh rows (the readers agree on 92; labels were committed before the odds were opened):
+
+| Mark | Allowed | Got |
+|---|---|---|
+| **Q1**, guarded and opened, all rows | 1 in 20 | **4 of 49: failed** |
+| **Q2**, guarded and opened, written lines | 1 | **2 of 26: failed** |
+| **Q3**, needless rolls found | 6 in 10 | **13 of 30: failed** |
+
+So it is out, and its code with it (it stands at `e865f0a39`, with the scripts that call it). Two of the four opened are harmless to look at (the talk of the docks; a sailor asked whether it was a ship), but the mark is the mark. On the players' own saved lines it found 11 of 18.
+
+**The note after a lost roll is played alone.** Points 4 and 5 of the design. The lines: 66, of which 40 are saved questions from fresh stories whose page then lost a roll (one a story) and 26 the written ones that both readers call guarded. The new build plays all of them; head plays those on which the note spoke. P1, P3 and P5 stand as they were set, P2 falls away. **P4** holds by how it is built if the note never speaks on a page where somebody who may answer was won over: counted.
