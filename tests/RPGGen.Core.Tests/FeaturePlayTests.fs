@@ -606,7 +606,7 @@ let named =
                     "/power patient defence", kai
                     "/power Patient Defense.", kai
                     "/power second", bramId ] do
-                  Expect.equal (who' (grownTo 2 one |> atWar) line) [ hero ] line
+                  Expect.equal (who' (grownTo 2 one |> hurt 3 bramId |> atWar) line) [ hero ] line
 
               let two = why (atWar brams) "/power rage"
               Expect.stringStarts two "Bram has no Rage; Uma and Una" "both"
@@ -627,7 +627,7 @@ let named =
           }
 
           test "every command that a refusal offers can be typed" {
-              let party = grownTo 5 brams
+              let party = grownTo 5 brams |> hurt 3 bramId
 
               let down (current: World) =
                   { current with
@@ -1121,7 +1121,8 @@ let rounds =
           }
 
           test "Action Surge: one more act in the turn, once a rest, and never for nothing (#600)" {
-              let arena = fighting [ member' bramId 18; foe wolfId 10 Close ] level2
+              let arena = fighting [ member' bramId 18; foe wolfId 10 Close ] (hurt 3 bramId level2)
+
               let blow = act bramId "Bram punches the wolf" (Attack(wolfId, None))
               let surge = act bramId "Bram surges" (feature "action-surge" None)
               let wind = act bramId "Bram catches his breath" (feature "second-wind" None)
@@ -1801,6 +1802,21 @@ let sneakAttack =
                       [ stab; wolfBites miraId ]
 
               Expect.equal (attacks single.Rolls |> List.head) (miraId, wolfId, true, 6) "no ally beside the wolf"
+          }
+
+          test "no power is spent for nothing: Second Wind for one who is not hurt, a verse for a foe" {
+              let spends actor intent key target pool current =
+                  let after = (run [ 5 ] current [ act actor intent (feature key target) ]).World
+                  uses actor pool current - uses actor pool after
+
+              let wind = spends bramId "Bram uses Second Wind" "second-wind" None "second-wind"
+              Expect.equal (wind party) 0 "not hurt"
+              Expect.equal (wind (hurt 3 bramId party)) 1 "hurt"
+
+              let verse on = spends lyra "Lyra inspires them" "bardic-inspiration" (Some on) "bardic-inspiration" party
+
+              Expect.equal (verse wolfId) 0 "a foe"
+              Expect.equal (verse miraId) 1 "a friend"
           }
 
           test "a page with a Sneak Attack keeps the round invariant: the replayed hit is the whole hit" {

@@ -338,6 +338,8 @@ let goingNote (world: World) (press: PartyMove.Press option) =
         $"\n\nWHERE THEY ARE (settled): as this page begins the whole party walks from {World.placeName world from} to {name}, as the player wrote, and they are at {name} now. No MoveParty for that. In the beat, first a few words of the way, then what they do at {name}.{time}"
     | Some(PartyMove.Kept(toward, why)) ->
         $"\n\nWHERE THEY GO (settled): the party wants to go to {World.placeName world toward} and stays here on this page, because {why}. Tell in the beat that this is what keeps them. No MoveParty."
+    | Some PartyMove.Remains ->
+        $"\n\nWHERE THEY ARE (settled): the party stays at {World.placeName world world.PartyLocation} on this page, as the player wrote. No MoveParty."
     | Some(PartyMove.Goes toward) ->
         let name = World.placeName world toward
 
@@ -388,12 +390,19 @@ let aftermathNote (after: World) (aftermath: Aftermath.Aftermath option) =
             | _ ->
                 $"{foes} left the party for dead and no longer care about them, though still there. They took nothing."
 
+        let freed =
+            if aftermath.Freed.IsEmpty then
+                ""
+            else
+                let left = if aftermath.Kind.IsRobbed then ", and gone with them" else ""
+                $" The party's prisoner is free{left}: {aftermath.Freed |> List.map _.Name |> names}."
+
         let friend =
             aftermath.Friend
             |> Option.map (fun friend -> $" {friend.Name} tended the party while they lay there.")
             |> Option.defaultValue ""
 
-        $"\n\nAFTERMATH: The whole party had fallen in the last page. An hour has passed. {heroes} {what}{friend} The heroes are together where they fell, and still have everything else they carried. All of this has already happened: ask for no ops. Nobody in the party did or tried anything while they lay there. Tell how they wake, weak and hurt, and what they find. End with the next move theirs."
+        $"\n\nAFTERMATH: The whole party had fallen in the last page. An hour has passed. {heroes} {what}{freed}{friend} The heroes are together where they fell, and still have everything else they carried. All of this has already happened: ask for no ops. Nobody in the party did or tried anything while they lay there. Tell how they wake, weak and hurt, and what they find. End with the next move theirs."
 
 /// The spell or feature that an order uses, by its name.
 let private powerOf (kind: ActionKind) =

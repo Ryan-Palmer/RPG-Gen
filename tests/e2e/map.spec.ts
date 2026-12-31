@@ -327,3 +327,28 @@ test("a way that is shut has a bar on the map, and its place says what is seen t
   await clear(page);
   await shot(page, "map-shut-way");
 });
+
+test("a shut way is the reason only when no other way leads there, and is named for a place beyond it", async ({ page }) => {
+  let hasOther = true;
+  await changeStory(page, (view) => {
+    const here = view.Map.Places.find((place) => place.Here)!;
+    const [near, far] = view.Map.Places.filter((place) => !place.Here && place.At);
+    here.Ways = [
+      { Label: "down", To: near!.Id, ToName: near!.Name, Shut: "Black water stands on the steps." },
+      ...(hasOther ? [{ Label: "round", To: near!.Id, ToName: near!.Name }] : []),
+    ];
+    Object.assign(near!, { SetOut: false, Ways: [{ Label: "on", To: far!.Id, ToName: far!.Name }] });
+    Object.assign(far!, { State: "visited", SetOut: false, Ways: [] });
+  });
+  await openMap(page, story);
+  const spots = panel(page).locator(".map-spot:not(.here)");
+  await spots.first().click();
+  await expect(panel(page).locator(".map-barred")).toHaveText("We cannot set out for it now.");
+  hasOther = false;
+  await page.reload();
+  await openMap(page, story);
+  await spots.first().click();
+  await expect(panel(page).locator(".map-barred")).toContainText("is shut. Black water");
+  await spots.nth(1).click();
+  await expect(panel(page).locator(".map-barred")).toHaveText("The way there is shut.");
+});

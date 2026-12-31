@@ -111,6 +111,38 @@ test.describe("slash commands in the quill", () => {
     expect(await pageCount(request)).toBe(count - 1);
   });
 
+  test("a power of a hero who is not in front is offered with that hero's name", async ({ page, request }) => {
+    const strike = (Verb: string, Power?: boolean) => ({
+      Verb,
+      Power,
+      Usage: `/${Verb} <target>`,
+      Help: "",
+      Arguments: [{ Name: "target", Optional: false, Choices: [{ Value: "wolf" }] }],
+    });
+    await page.route("**/commands", (route) =>
+      route.fulfill({
+        json: {
+          Default: "mira",
+          Actors: [
+            { Actor: "mira", Name: "Mira", Verbs: [strike("attack")] },
+            { Actor: "bram", Name: "Bram", Verbs: [strike("attack"), strike("surge", true)] },
+          ],
+        },
+      }),
+    );
+    await openLatest(page, request);
+    const offered = page.locator("#quill-options .quill-option-label");
+    await quill(page).pressSequentially("/");
+    await expect(offered.filter({ hasText: "/attack" })).toHaveCount(1);
+    await quill(page).pressSequentially("su");
+    await expect(offered).toHaveText(["Bram: /surge <target>"]);
+    await quill(page).press("Enter");
+    await expect(quill(page)).toHaveValue("Bram: /surge ");
+    await expect(offered).toHaveText(["wolf"]);
+    await quill(page).press("Enter");
+    await expect(quill(page)).toHaveValue("Bram: /surge wolf ");
+  });
+
   test("Enter on a name typed whole keeps it, though another name holds it too (#341)", async ({ page, request }) => {
     await page.route("**/commands", async (route) => {
       const Choices = ["Old Tam", "Tam", "Tamsin"].map((Value) => ({ Value }));

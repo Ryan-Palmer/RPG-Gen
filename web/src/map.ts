@@ -328,18 +328,34 @@ function pageLinks(pages: number[], here: boolean, actions: MapActions): Child[]
 
 const listed = (names: string[]) => (names.length < 2 ? names.join("") : `${names.slice(0, -1).join(", ")} or ${names.at(-1)}`);
 
+/** The map leads from here to the place, but only through a way that is shut. */
+function cutOff(place: MapPlace, view: StoryView): boolean {
+  const reaches = (mayPass: (way: MapPlace["Ways"][number]) => boolean) => {
+    const seen = new Set(view.Map.Places.filter((other) => other.Here).map((other) => other.Id));
+    // A set grows while it is walked, so this goes on to every place that it reaches.
+    for (const id of seen) for (const way of view.Map.Places.find((other) => other.Id === id)?.Ways ?? []) if (mayPass(way)) seen.add(way.To);
+    return seen.has(place.Id);
+  };
+  return reaches(() => true) && !reaches((way) => !way.Shut);
+}
+
 /** What the slip of a place tells. `look` turns to another place: the end of a way is a link, on whichever sheet it is. */
 function about(place: MapPlace, view: StoryView, actions: MapActions, look: (id: string) => void): Child[] {
   const drawn = (id: string) => view.Map.Places.some((other) => other.Id === id && other.At);
   const from = view.Map.Places.filter((other) => other.Ways.some((way) => way.To === place.Id));
   // Why there is no button: the way is not known, or it leaves from somewhere else.
-  const shut = from.flatMap((other) => other.Ways.filter((way) => way.To === place.Id && way.Shut).map((way) => `The way there from ${other.Name} is shut. ${way.Shut}`))[0];
-  const barred = shut
-    ? shut
+  const ways = from.flatMap((other) => other.Ways.filter((way) => way.To === place.Id).map((way) => ({ ...way, From: other })));
+  const open = ways.filter((way) => !way.Shut).map((way) => way.From);
+  const shut = ways.find((way) => way.Shut);
+  // Only a shut way that the party has seen is on the map, so nothing new is told here.
+  const barred = shut && !open.length
+    ? `The way there from ${shut.From.Name} is shut. ${shut.Shut}`
+    : cutOff(place, view)
+      ? "The way there is shut."
     : place.State === "heard"
       ? "The way there is not known yet."
-      : place.State === "sight" && from.length && !from.some((other) => other.Here)
-        ? `The way there leaves from ${listed(from.map((other) => other.Name))}.`
+      : place.State === "sight" && open.length && !open.some((other) => other.Here)
+        ? `The way there leaves from ${listed(open.map((other) => other.Name))}.`
         : "We cannot set out for it now.";
   const go = button({ class: "map-go", "data-go": place.Id, text: place.State === "visited" ? "Go back there" : "Go there" }, () =>
     actions.travel(place.Id, place.Name, place.State === "visited"),

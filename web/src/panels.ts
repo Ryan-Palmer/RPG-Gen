@@ -157,7 +157,7 @@ function powers({ Name, Powers: { Spells, Features } }: MemberView): HTMLElement
             "section",
             { class: "powers", "aria-label": `${Name}'s spells` },
             el("h4", { text: "Spells" }),
-            el("p", { class: "powers-note", text: `The story tells the effect of most spells that name no dice, number or saving throw.${back ? ` A spell above a cantrip spends a slot, unless its line says otherwise. ${back}` : ""}` }),
+            el("p", { class: "powers-note", text: `The story tells the effect of most spells that name no dice, number or saving throw.${back ? ` A spell above a cantrip spends a slot, unless its line says otherwise. ${back}` : ""} Most lasting spells need their caster's mind: a second one ends the first.` }),
             ...Spells.flatMap(({ Title, Slots, Spells }) => [
               el("h5", {}, el("span", { text: Title }), Slots?.Uses ? el("span", { class: "slots" }, `${Slots.Name} `, usesLeft(Slots.Uses)) : null),
               el("ul", {}, ...Spells.map(powerRow)),

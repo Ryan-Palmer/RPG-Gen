@@ -245,6 +245,8 @@ let all: Net list =
       net "partyMove" None (secondsOf "movecheck" [ "movecheck"; "newplace" ]) None (elsewhere "movemade")
       // The map's button for a place near by (#435): code made the move that the answer left out.
       acts "press" None None (kept "pressmoved")
+      // A move of the party on a page that keeps them where they are: by the player's words, or by the event it tells.
+      acts "stay" None None (kept "stayedhere")
       // A companion's own moves and attitudes, held for them (#224); "companionstayed": of those, the ones nobody
       // parted by.
       net

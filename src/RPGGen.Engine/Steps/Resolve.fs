@@ -147,7 +147,8 @@ let private attemptWith
 
     let untold = taken @ handedOver @ held
     let unstarted, startsDropped = SideQuests.dropStarts world told
-    let afterFall, fallDropped = Mechanics.fallDamage unstarted
+    let signs, unsigned = unstarted |> List.partition (WayClue.isSignMade mechanics.Events)
+    let afterFall, fallDropped = Mechanics.fallDamage unsigned
     let shaped, shapeDropped, companionHeld = Mechanics.shapeMoves world afterFall
     let won = Rulings.haggled world mechanics.Played
     // A purchase, with what is traded in, is settled whole (#586); else a sale is brought down to its price.
@@ -280,24 +281,6 @@ let private attemptWith
         | None, Some sale -> Sales.shopAfter won paid.World paid.Events sale
         | None, None -> []
 
-    // What the asker promised for a quest that ends here and that the page does not pay, code pays (#334 does so for jobs).
-    let owedEvents, owedTold =
-        match QuestTerms.due input mechanics.Played pages before paid.Events paid.World with
-        | Some(giver, ops) ->
-            let _, events, _ = Decide.applyOps { context with Denials = None } (Evolve.fold paid.World shop) ops
-
-            let gold =
-                events
-                |> List.sumBy (function
-                    | GoldChanged(_, gold) -> max 0 gold
-                    | _ -> 0)
-
-            events, (if gold > 0 then $"{giver.Name} pays the {gold} gold promised." else "")
-        | None -> [], ""
-
-    let beat, summary =
-        if owedTold = "" then beat, summary else $"{beat} {owedTold}".Trim(), $"{summary} {owedTold}".Trim()
-
     // A hero's potion that a `Heal` was poured from is used up (#530); the answer seldom says so itself.
     let poured =
         // One for one: of a Heal written twice, one stood.
@@ -380,8 +363,8 @@ let private attemptWith
                 resolution
         else
             resolution
-      World = Evolve.fold paid.World (poured @ shop @ unlocked @ followed @ healed @ owedEvents)
-      Events = time @ paid.Events @ poured @ paid.OvercomeXp @ shop @ unlocked @ followed @ healed @ owedEvents
+      World = Evolve.fold paid.World (poured @ shop @ unlocked @ followed @ healed)
+      Events = time @ paid.Events @ poured @ paid.OvercomeXp @ shop @ unlocked @ followed @ healed
       Rejected = paid.Rejected
       MustGo =
         isPaidAgain
@@ -395,7 +378,7 @@ let private attemptWith
                | _ -> false)
       Dropped =
         under "falldropped" (fallDropped |> List.map _.Op)
-        @ under "shapedropped" (shapeDropped |> List.map _.Op)
+        @ under "shapedropped" (signs @ (shapeDropped |> List.map _.Op))
         @ under "companionheld" companionHeld
         @ under
             "ruledropped"
@@ -506,7 +489,7 @@ let private requestFor
         |> Option.defaultWith (fun () ->
             Prompts.unableNote before mechanics.World (actions |> List.map _.Actor)
             + OutcomePrompts.note before mechanics.World mechanics pages input
-            + OutcomePrompts.gone true mechanics.World pages input)
+            + OutcomePrompts.notHere true mechanics.World mechanics pages input)
 
     let pacing =
         match fight with
@@ -1133,7 +1116,7 @@ let private repairStage
                                 |> JobClosed.withoutTurnedBack turn.Before.Party (refused |> List.map _.Op)
                                 |> QuestTerms.unended turn.Mechanics.World first.Attempt.Resolution.Ops }
 
-                    let! judged = judgedJobs turn press.IsSome answer ct
+                    let! judged = judgedJobs turn (press |> Option.exists (_.IsRemains >> not)) answer ct
                     return Some(passFrom turn settled judged judged.Answer)
             }
 
@@ -1211,7 +1194,8 @@ let arriving
 /// A fight, a danger, a hero down, somebody in the way or a person the event needs elsewhere holds it.
 let coming (world: World) (pages: Page list) (press: PartyMove.Press) (inTheWay: bool) =
     match press with
-    | PartyMove.Kept _ -> None
+    | PartyMove.Kept _
+    | PartyMove.Remains -> None
     | _ when inTheWay || Arrival.busy pages world -> None
     | PartyMove.Goes toward
     | PartyMove.Came(_, toward, _) ->
@@ -1452,6 +1436,16 @@ let resolveWith
             |> Option.map (fun (beat, note, _) -> note + ArrivalPrompts.landNote before beat)
             |> Option.defaultValue ""
 
+        // Nobody goes anywhere on this page: the player's words say so, or it tells the event that waits here, which it does only
+        // when their words keep them here.
+        let isStaying = press.IsNone && round.IsNone && PartyMove.staysHere mechanics.World said
+
+        let settlesAs =
+            if press.IsNone && round.IsNone && (isStaying || event.IsSome) then
+                Some PartyMove.Remains
+            else
+                press
+
         // A pressed page's note follows the one that says where they go; the others come first, as they always have.
         let beforeGoing, afterGoing = if press.IsSome then "", eventNote else eventNote, ""
 
@@ -1476,7 +1470,7 @@ let resolveWith
             + (round |> Option.map (speaksNote before mechanics) |> Option.defaultValue "")
             + closedNote repliers
             + CompanionPrompts.leavingNote mechanics.World leaving
-            + Prompts.goingNote mechanics.World press
+            + Prompts.goingNote mechanics.World (if isStaying then Some PartyMove.Remains else press)
             + SoughtPrompts.goingNote mechanics.World sought
             + afterGoing
             + (telling |> Option.map WorkPrompts.tellingNote |> Option.defaultValue "")
@@ -1509,7 +1503,7 @@ let resolveWith
             resolve engine mechanics.World repliers mustReply told prompt ct |> Task.map withExtras
 
         span.Tag("rpggen.turngaps", $"{turnGaps.Missing} {turnGaps.Dropped} {turnGaps.Doubled}")
-        let! settled = settleAll turn press Map.empty raw ct
+        let! settled = settleAll turn settlesAs Map.empty raw ct
         let! judged = judgedJobs turn press.IsSome settled.Answer ct
 
         // The page took a lie about a job for true, so its repair is kept whatever else it holds.
@@ -1605,6 +1599,9 @@ let resolveWith
                 let! events, calls =
                     BoundStep.settle engine turn.Context players pages mechanics written.World said answer ct
 
+                let tied = Evolve.fold written.World events
+                let events = events @ Rulings.tiedXp before tied mechanics.Rolls written.Events
+
                 return
                     { written with
                         World = Evolve.fold written.World events
@@ -1648,7 +1645,7 @@ let resolveWith
                     repairPrompt
                     first
                     settled.Creatures
-                    (if stopper.IsSome then None else press)
+                    (if stopper.IsSome then None else settlesAs)
                     (isBelieved || not stopped.IsEmpty)
                     stopper
                     emit

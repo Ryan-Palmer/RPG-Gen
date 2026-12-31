@@ -383,17 +383,20 @@ let discard root (id: string) : Result<unit, string> =
 
 let private newline = byte '\n'
 
-/// The name that what a damaged story had at `path` is kept under (#599).
-let private damagedName (path: string) =
-    let stamp = DateTime.UtcNow.ToString "yyyyMMdd-HHmmss-fff"
-    $"{path}.damaged-{stamp}"
+/// The name that what a damaged story had at `path` is kept under (#599): the time, and a number if another copy of that millisecond has it (#627).
+let damagedName (now: DateTime) (path: string) =
+    let stamp = now.ToString "yyyyMMdd-HHmmss-fff"
+    let name = $"{path}.damaged-{stamp}"
+
+    Seq.initInfinite (fun more -> if more = 0 then name else $"{name}-{more + 1}")
+    |> Seq.find (File.Exists >> not)
 
 /// Keep a copy of the damaged file at `path` beside it, flushed to disk, before what does not read is cut off it (#599).
 /// `source`: the file, open. Throws on failure, so that nothing is cut off without one.
 let private keepDamaged (path: string) (source: FileStream) =
     source.Seek(0L, SeekOrigin.Begin) |> ignore
 
-    use copy = new FileStream(damagedName path, FileMode.CreateNew, FileAccess.Write)
+    use copy = new FileStream(damagedName DateTime.UtcNow path, FileMode.CreateNew, FileAccess.Write)
 
     source.CopyTo copy
     copy.Flush true
@@ -651,7 +654,10 @@ let appendWith (log: Log.Note -> unit) root (id: string) (page: Page) =
         for relative in [ picturePath page.Number; voicePath page.Number ] do
             let path = Path.Combine(folder root id, relative)
 
-            if File.Exists path && (tryRead (fun path -> File.Move(path, damagedName path)) path).IsNone then
+            if
+                File.Exists path
+                && (tryRead (fun path -> File.Move(path, damagedName DateTime.UtcNow path)) path).IsNone
+            then
                 log (Log.fault $"story '{id}': the lost page's {relative} could not be kept")
     }
 

@@ -37,14 +37,22 @@ function markBadge(roll, side) {
         : `${roll.Who} ${roll.What}${roll.Reason ? ` (${roll.Reason})` : ""}. ${verdict}.`;
     return el("div", { class: `badge outcome-${roll.Outcome}${side}`, title }, el("div", { class: "seal" }, el("span", { class: "seal-mark", text: noDieMarks[roll.Outcome] ?? "•" })), el("div", { class: "badge-text" }, el("span", { class: "badge-who", text: roll.Who }), el("span", { class: "badge-what", text: refused ? (roll.Reason ?? "cannot do this") : roll.What }), !refused && roll.Reason ? el("span", { class: "badge-sum", text: roll.Reason }) : null, el("span", { class: "badge-verdict", text: verdict })));
 }
+/** Why two dice were rolled, for the reader who points at them or taps them. Two alike do not say which it was. */
+const twoDice = ({ Faces, Kept }) => [
+    Kept === Math.max(...Faces) ? "With Advantage, two dice are rolled and the higher counts." : "",
+    Kept === Math.min(...Faces) ? "With Disadvantage, two dice are rolled and the lower counts." : "",
+]
+    .filter(Boolean)
+    .join(" ");
 /** A dice badge: a wax seal holding the die that counted, and the sum beside it. */
 export function diceBadge(roll) {
     const side = roll.Side ? ` side-${roll.Side}` : "";
     if (roll.Faces.length === 0)
         return markBadge(roll, side);
     const natural = roll.Kept === 20 ? "natural-20" : roll.Kept === 1 ? "natural-1" : "";
+    const why = el("span", { class: "badge-dice", role: "status", hidden: true, text: twoDice(roll) });
     const faces = roll.Faces.length > 1
-        ? el("span", { class: "badge-faces" }, ...roll.Faces.map((face, index) => el("span", { class: face === roll.Kept && roll.Faces.indexOf(roll.Kept) === index ? "kept" : "dropped", text: String(face) })))
+        ? button({ class: "badge-faces", title: twoDice(roll) }, () => (why.hidden = !why.hidden), ...roll.Faces.map((face, index) => el("span", { class: face === roll.Kept && roll.Faces.indexOf(roll.Kept) === index ? "kept" : "dropped", text: String(face) })))
         : null;
     const sum = `${roll.Kept} ${signed(roll.Modifier).replace(/^([+−])/, "$1 ")} = ${roll.Total}`;
     // Initiative is the total itself; anything else is weighed against something (a DC, an AC, a contest).
@@ -55,7 +63,7 @@ export function diceBadge(roll) {
     return el("div", {
         class: `badge outcome-${roll.Outcome} ${natural}${side}`,
         title: `${roll.Who}: ${roll.What}. Rolled ${sum}${against}. ${verdict}${damage}.`,
-    }, el("div", { class: "seal" }, el("span", { class: "seal-number", text: String(roll.Kept) })), el("div", { class: "badge-text" }, el("span", { class: "badge-who", text: roll.Who }), el("span", { class: "badge-what", text: roll.What }), el("span", { class: "badge-sum" }, faces, faces ? " " : null, roll.Against ? `${sum} · ${roll.Against}` : sum), el("span", { class: "badge-verdict", text: verdict + damage })));
+    }, el("div", { class: "seal" }, el("span", { class: "seal-number", text: String(roll.Kept) })), el("div", { class: "badge-text" }, el("span", { class: "badge-who", text: roll.Who }), el("span", { class: "badge-what", text: roll.What }), el("span", { class: "badge-sum" }, faces, faces ? " " : null, roll.Against ? `${sum} · ${roll.Against}` : sum), faces ? why : null, el("span", { class: "badge-verdict", text: verdict + damage })));
 }
 /** A round's rolls in runs of one turn each, in the order rolled (initiative order); initiative is its own run. */
 function turnRuns(rolls) {

@@ -165,6 +165,7 @@ let useFeature (rng: Rng) (world: World) (request: UseFeature) : Checked<Feature
                   match request.Use, targetCharacter with
                   | FeatureUse.BardicInspiration _, Some found ->
                       found.Id <> user.Id, "it must be given to another creature"
+                      found.Attitude <> Hostile, $"{found.Name} is a foe"
 
                       not (Active.has (Inspired(0, user.Id)) found),
                       "a creature can have only one Bardic Inspiration die at a time"
@@ -173,6 +174,7 @@ let useFeature (rng: Rng) (world: World) (request: UseFeature) : Checked<Feature
                   | FeatureUse.DivineSpark _, Some found -> found.Id <> user.Id, "it must be given to another creature"
                   | FeatureUse.LayOnHandsCure _, Some found ->
                       found.Conditions.ContainsKey Poisoned, "only the Poisoned condition is cured"
+                  | FeatureUse.SecondWind, _ -> user.Hp.Current < user.Hp.Max, $"{user.Name} is not hurt"
                   | FeatureUse.Rage, _ ->
                       not (Sheet.raging user)
                       && Sheet.bodyArmor world user

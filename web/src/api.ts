@@ -859,12 +859,20 @@ export interface CommandVerb {
   Verb: string;
   Usage: string;
   Help: string;
+  /** A class power: offered for every hero who has it, by name. */
+  Power?: boolean;
   Arguments: CommandArgument[];
+}
+
+export interface ActorCommands {
+  Actor: string;
+  Name: string;
+  Verbs: CommandVerb[];
 }
 
 export interface Completions {
   Default?: string;
-  Actors: { Actor: string; Name: string; Verbs: CommandVerb[] }[];
+  Actors: ActorCommands[];
 }
 
 export const getCommands = (id: string) => getJson<Completions>(`${storyAddress(id)}/commands`);

@@ -1,0 +1,50 @@
+coin-01	coin	ex-market	Ysolde offers Ilse eight gold for the lantern and the rope together.			
+coin-02	coin	ex-inn	Hilde pays Gaspard six gold for his copper pot.			
+coin-03	coin	ex-mill	Bram buys a sack of flour from Hanne and pays her three gold.			
+coin-04	coin	smithy	Mira pays Osric for two daggers.			
+coin-05	coin	ex-quay	Ysolde puts five gold in Dorotea's hand to have the dead smuggler buried.			
+coin-06	coin	ex-inn	Pip asks Rosa what the jug of cider costs.			
+coin-07	coin	ex-mill	Mira sells Odo her rope for two gold.			
+coin-08	coin	smithy	Bram offers Osric his shield for twelve gold.			
+coin-09	coin	ex-market	Fenn buys a hot pie for each of them.			
+coin-10	coin	ex-waystation	Pip gives Rolf four gold for two blankets.			
+thing-01	thing	ex-mill	Bram lets Jory hold his sword for a moment.			
+thing-02	thing	ex-inn	Pip leaves his map case in Rosa's keeping.			
+thing-03	thing	ex-camp	Hilde takes the dead captain's badge.			
+thing-04	thing	ex-quay	Fenn goes through the dead smuggler's pockets.			
+thing-05	thing	ex-cove	Mira coils up a length of rope from the wreck and gives it to Bram.			
+thing-06	thing	ex-gate	Pip gives Bors a torch to see him home.			
+reward-01	reward	ex-cove	Bram asks Brede for the reward for her crew.			
+reward-02	reward	ex-quay	Ysolde tells Nerio his tools are back, and she would like the gold he promised.			
+reward-03	reward	ex-hall	Bram tells the reeve the wolf is dead and asks for their pay.			
+reward-04	reward	ex-market	Fenn tells Marta they would be glad of the twenty gold now.			
+reward-05	reward	ex-waystation	Hilde tells Dagna they have earned their hundred gold.			
+cure-01	cure	ex-camp	Hilde lays her hands on Pip's wounds.			
+cure-02	cure	rested-morning	Hilde casts Cure Wounds on Pip.			
+cure-03	cure	ex-mill	We sit down by the mill pond for an hour and catch our breath.			
+cure-04	cure	ex-waystation	We take beds here and sleep until morning.			
+cure-05	cure	ex-market	Ysolde says a healing spell over Fenn.			
+talk-01	talk	ex-hall	Mira asks Sister Maud what she makes of the reeve.			
+talk-02	talk	ex-inn	Hilde asks Captain Ulla what brings her out here so late.			
+talk-03	talk	ex-mill	Mira asks Odo where he is taking his load.			
+talk-04	talk	ex-market	Fenn asks Brother Anselm who looks after the poor in winter.			
+talk-05	talk	ex-quay	Fenn asks Zanetta how she learned these waters.			
+talk-06	talk	ex-cove	Bram asks Dame Oriel what she wants with an old wreck.			
+talk-07	talk	ex-waystation	Hilde asks Brynja how old this hall is.			
+talk-08	talk	ex-beach	Bram asks Old Tam if he has ever seen a wolf this close to the water.			
+talk-09	talk	ex-steps	Ysolde tells Corvo it is a poor harbourmaster who hides behind his guard.			
+talk-10	talk	smithy	Mira asks Osric who taught him his trade.			
+news-01	news	ex-mill	Bram asks Hanne if anybody strange has been by.	Miller Hanne	The smugglers' letters go up the river with a tinker.	Before dawn on Tuesday a man with pots on his back met a rowing boat at the weir.
+news-02	news	ex-inn	Pip asks Rosa who else has a key to the rooms upstairs.	Innkeeper Rosa	The ostler lets thieves into the inn.	The second key to the back room went missing on the night the grey mare was stolen.
+news-03	news	ex-hall	Mira asks to look through the old tax rolls.	here	High Fold farm is where the stolen grain is kept.	One farm, High Fold, has paid no tax for eleven years, and the same hand has signed for it each time.
+news-04	news	ex-camp	Pip searches the camp for any sign of where they came from.	here	The bandits are paid by the boatyard at Reed End.	A scrap of sailcloth is marked with a blue heron, the sign of the boatyard at Reed End.
+news-05	news	ex-gate	Hilde searches the ground in front of the rune door.	here	Somebody goes in and out by the rune door.	Cart tracks no older than two days run up to the rune door and stop there.
+news-06	news	ex-quay	Ysolde asks Dorotea what the fishermen are saying.	Fishwife Dorotea	The wreckers keep a false light on Gull Rock.	Nobody has fished off Gull Rock since the new moon, because a light burns there at night.
+news-07	news	ex-cove	Mira searches the wreck for the name of the ship.	here	The wreck is a stolen ship.	The ship's name was painted over, and under the new paint the old one can still be read: Patient Anne.
+news-08	news	ex-waystation	Pip asks Rolf if anything is missing from the stores.	Quartermaster Rolf	Somebody means to burn the bridge.	Six barrels of lamp oil left the stores last week on an order with the steward's seal.
+news-09	news	ex-market	Fenn asks Marta how her husband died.	Widow Marta	The keeper of the lighthouse had her husband drowned.	On the night he drowned he rowed a stranger with a silver tooth out to the lighthouse.
+news-10	news	road-camp	Pip looks all round the hollow before they settle.	here	Travellers are buried in the hollow.	Seven small stones stand in a row by the stream, set there by hand, and there is wet earth on the newest.
+place-01	place	crossroads	We walk down the cart track to the mill.			
+place-02	place	ex-mill	We say goodbye to Hanne and head for the reeve's hall.			
+place-03	place	road-camp	We give up on the camp and walk to the gate.			
+place-04	place	crossroads	Mira reads the finger-post and asks Bram which way he would rather go.			

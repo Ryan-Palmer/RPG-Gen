@@ -247,6 +247,18 @@ let tests =
               Expect.isEmpty (Invariants.check (Evolve.ofPages pages) played.After) "invariants"
           }
 
+          testTask "a wait told on the page of joining holds, and an older one does not (#582)" {
+              let foot = (Evolve.ofPages pages).PartyLocation
+              let older = pagesWith [ WaitSet(tam, Some foot) ]
+
+              let words = "Tam, will you be one of us? Tam, wait here until we are back."
+
+              for input, deed, waits in [ "/recruit Old Tam", Asked.Want.Nothing, false; words, Asked.Want.Deed, true ] do
+                  let! (played: Played) = playAfter older input talk deed ((invited, "YES") :: eager) []
+                  Expect.isTrue (isIn played) input
+                  Expect.equal (Escorted.isWaiting played.After played.After.Characters[tam]) waits input
+          }
+
           testTask "one who joins goes with the party: the answer's own move of them is no refusal" {
               let cave: NewLocation =
                   { Name = "The Cave"
@@ -396,6 +408,17 @@ let tests =
               Expect.equal parted.After.PartyLocation onward "they walked first"
               Expect.isFalse (isIn parted) "he is sent home"
               Expect.equal parted.After.Characters[tam].Location onward "and parts where they came to"
+
+              // A farewell may be read as "he stays here" too (#582): he parts all the same, and waits for nobody.
+              for story, words, ops in
+                  [ withTam, "They leave Old Tam here for good and walk on.", [ toTheMill ]
+                    besideMill, "They walk to the Old Mill and let Old Tam go home to his wife.", [] ] do
+                  let answers = [ "What do these words say of", "STAY"; sentAway, "YES" ]
+                  let! (gone: Played) = playAfter story words talk Asked.Want.Nothing answers ops
+                  let tam' = gone.After.Characters[tam]
+                  Expect.equal gone.After.PartyLocation onward "the party went"
+                  Expect.isFalse (isIn gone || World.isAway gone.After tam') $"parted: {words}"
+                  Expect.isFalse (Escorted.isWaiting gone.After tam') $"and waits for nobody: {words}"
 
               let! (joins: Played) = play "/recruit Old Tam" talk Asked.Want.Nothing ((sentAway, "YES") :: eager) []
 

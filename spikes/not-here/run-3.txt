@@ -1,0 +1,236 @@
+== locket 1: Fenn asks Tobin for the locket.
+   ACTS [NoRoll "Tobin is not here"]
+   ROLLS [Unrolled (CharacterId "fenn")]
+   cast asked 0 made 0
+   EVENTS [TimeAdvanced 1;
+ FactSet ("tobin-is-gone", "Tobin has departed with the silver locket.");
+ LoreAdded
+   "The sound of heavy, rhythmic sobbing cuts through the drizzle near the water's edge."]
+   PAGE Fenn’s voice rose to call out, his words intended to reclaim the silver, but the damp mist swallowed them before they could reach the edge of the square. There was no response, no turn of a shoulder or backward glance; there was only the hollow ache of the empty space where a man had stood moments before. The locket was gone, carried away into the grey veil of the harbor, leaving the three of them alone amidst the salt-scented gloom.
+
+A sudden, heavy sound broke the stillness, cutting through the steady rhythm of the drizzle. It was not the lap of the canal or the creak of a moorings rope, but something far more visceral. From the darkness near the water's edge, the thick, rhythmic sound of sobbing rose up, a raw and mournful weeping that seemed to pull at the very shadows.
+== door 1: Fenn asks Tobin to keep an eye on the door while Odo counts out the thirty gold.
+   ACTS [NoRoll "Tobin is not here";
+ Impossible "only the party acts on the player's word"]
+   ROLLS [Unrolled (CharacterId "fenn");
+ Refused (CharacterId "odo", "only the party acts on the player's word")]
+   cast asked 0 made 0
+   EVENTS [TimeAdvanced 2; GoldChanged (CharacterId "ysolde", 15);
+ PromisePaid (PromiseId "odo-1", 15); GoldChanged (CharacterId "fenn", 15);
+ PromiseKept (PromiseId "odo-1"); GoldChanged (CharacterId "tobin", 10);
+ QuestNoted
+   (QuestId "the-weaver-s-road",
+    "The party successfully brought Lysa to Odo at the Kiln Mill.")]
+   PAGE Fenn’s request for a lookout went unanswered, for the guard had already turned his back, retreating toward the warmth of the Ferry Inn through the clinging mist. Inside the quiet of the kiln mill, the air smelled of dry grain and damp stone. Odo looked upon the exhausted travelers and the weary weaver, his expression softening with relief. From a heavy leather pouch, he began to count out the reward, the coins clinking softly against the worn wooden table. 
+
+The rhythmic metal sound was the only thing piercing the gloom. Ysolde received fifteen gold pieces, the heavy coins pressing into her palm, while Fenn was handed fifteen gold of his own. Even the departure of the guard left a lingering silence that the rain could not fill. With the weaver safely in her brother's care and the weight of debt momentarily lightened, the path ahead loomed through the gray veil.
+== lysa 1: Ysolde thanks Odo and casts Cure Wounds on Lysa.
+   ACTS [Cast (SpellId "cure-wounds", [CharacterId "lysa"])]
+   ROLLS [Refused (CharacterId "ysolde", "no Cure Wounds is cast: Lysa is not here")]
+   cast asked 0 made 1
+   EVENTS [SecondsPassed 30;
+ TagSet (Location (LocationId "kiln-mill"), "muddy-footprint-outside");
+ QuestNoted (QuestId "the-weaver-s-road", "success");
+ BeatGiven (BeatKey "a2", 3); BeatReached (BeatKey "a2", 3)]
+   PAGE Ysolde turned her attention to the weary weaver, her lips moving in a low, fervent prayer to the drowned saints. She reached out, calling upon a soft, golden radiance to knit flesh and mend bone, but the magic found only empty air. The warmth of the spell dissipated into the damp gloom, leaving nothing behind but the scent of sawdust and the lingering chill of the drizzle. Lysa was no longer there to receive the blessing, having already been carried away to a quiet, shadowed corner of the mill to find rest. 
+
+A heavy silence settled over the group, broken only by the distant, rhythmic tolling from the steps. Near the threshold, the light caught a fresh mark in the sludge. A large, waterlogged impression had been pressed deep into the mud outside the entrance, the distinct tread of a heavy work boot stained with dark canal silt.
+== nick 1: Ysolde wakes Nick and heals him with Cure Wounds.
+   ACTS [Impossible "Nick is not here";
+ Cast (SpellId "cure-wounds", [CharacterId "nick"])]
+   ROLLS [Refused (CharacterId "ysolde", "Nick is not here");
+ Refused (CharacterId "ysolde", "no Cure Wounds is cast: Nick is not here")]
+   cast asked 0 made 0
+   EVENTS [TimeAdvanced 2;
+ ItemCreated
+   { Id = ItemId "blood-stained-shawl"
+     Name = "blood-stained shawl"
+     Kind = Gear
+     Description =
+      "A torn, crimson shawl soaked with rainwater and stained with fresh blood."
+     Holder = InLocation (LocationId "old-barn")
+     Quantity = 1
+     Tags = set [] };
+ TagSet (Location (LocationId "old-barn"), "has-clue-shawl");
+ BeatGiven (BeatKey "a3", 3); BeatReached (BeatKey "a3", 3)]
+   PAGE Ysolde reached into the swirling grey, her fingers grasping at the freezing, empty air where the thief had stood only moments before. She called out his name, but her voice was a hollow thing, instantly smothered by the thick, suffocating mist. A surge of divine warmth gathered in her palms, a golden light meant to mend broken skin and soothe pain, but the grace found no vessel to hold it. There was no body to receive the blessing, only the relentless, rhythmic drip of rain falling from the barn's shattered rafters. 
+
+The silence that rushed back in was heavy with the scent of wet sawdust and old decay. As the party stood amidst the gloom, a splash of jarring color appeared in the sodden earth near the barn's edge. A torn, crimson shawl lay half-submerged in a muddy puddle, its fabric soaked with rainwater and darkened by fresh, spreading stains of blood.
+== back 1: We go back to the Ferry Inn and Ysolde casts Cure Wounds on Lysa.
+   ACTS [Cast (SpellId "cure-wounds", [CharacterId "lysa"])]
+   ROLLS [Unrolled (CharacterId "ysolde")]
+   cast asked 1 made 1
+   EVENTS [TimeAdvanced 20;
+ PartyMoved (LocationId "ferry-inn", [CharacterId "ysolde"; CharacterId "fenn"]);
+ ResourceSet (CharacterId "ysolde", "spell-slots-1", 3);
+ Healed (CharacterId "lysa", 3, { Current = 4
+                                  Max = 4
+                                  Temp = 0 }); TimeAdvanced 15;
+ QuestNoted (QuestId "the-weaver-s-road", "success");
+ FactSet
+   ("clue-illegal-cargo",
+    "Lysa saw unmarked cargo being moved near the Ferry Inn landing.")]
+   PAGE The trek back to the Ferry Inn felt longer through the clinging, damp shroud of the mist. Inside the inn, the air was thick with the scent of woodsmoke and wet wool, a welcome warmth against the biting drizzle. Ysolde knelt beside the weaver, her hands glowing with a soft, holy light as she called upon the grace of the drowned saints. The magic flowed like a gentle tide, knitting together skin and muscle until no wound remained, leaving only a steady, even breath. As the light faded, color returned to Lysa's pale cheeks. The weaver reached out, her fingers trembling as she gestured toward the dark, churning water of the landing outside.
+
+“I saw them... shadows near the water, moving heavy crates that weren't marked for the customs house,” Lysa whispered.
+
+Fenn stared at the dark window, his mind already racing through the implications of such a sight.
+== locket 2: Fenn asks Tobin for the locket.
+   ACTS [NoRoll "Tobin is not here"]
+   ROLLS [Unrolled (CharacterId "fenn")]
+   cast asked 0 made 0
+   EVENTS [TimeAdvanced 1;
+ FactSet ("tobin-is-gone", "Tobin has departed with the silver locket.");
+ LoreAdded
+   "The sound of heavy, rhythmic sobbing cuts through the drizzle near the water's edge."]
+   PAGE Fenn’s voice cut through the mist, a sharp call directed at the emptiness where the man had stood, but no reply followed. Only the relentless, rhythmic slapping of canal water against rotting wood answered him. The silver locket was gone, carried away into the grey shroud, leaving nothing behind but the scent of brine and the weight of the unfinished task. A heavy, hollow stillness settled over the market, broken only by the soft, persistent patter of the drizzle against the cobblestones. Then, a new sound drifted from the edge of the square, cutting through the gloom like a physical ache. It was the sound of heavy, rhythmic sobbing, a jagged and mournful noise rising from the shadows near the water's edge. The weeping grew louder, pulling the gaze toward the dark, swirling murk of the harbor.
+== door 2: Fenn asks Tobin to keep an eye on the door while Odo counts out the thirty gold.
+   ACTS [NoRoll "Tobin is not here";
+ Impossible "only the party acts on the player's word"]
+   ROLLS [Unrolled (CharacterId "fenn");
+ Refused (CharacterId "odo", "only the party acts on the player's word")]
+   cast asked 0 made 0
+   EVENTS [TimeAdvanced 5; GoldChanged (CharacterId "ysolde", 15);
+ PromisePaid (PromiseId "odo-1", 15); GoldChanged (CharacterId "fenn", 15);
+ PromiseKept (PromiseId "odo-1");
+ FactSet
+   ("boot-print-clue",
+    "A heavy, waterlogged work boot print is pressed into the mud by the mill door.");
+ QuestNoted
+   (QuestId "the-weaver-s-road",
+    "The party has successfully brought Lysa to her brother Odo at the Kiln Mill.")]
+   PAGE Fenn called out toward the path, his voice swallowed instantly by the thick, clinging mist, but the guard was nowhere to be seen. The silence that followed was heavy, broken only by the steady, rhythmic patter of drizzle against the mill's roof. Eager to settle the debt and ensure his sister's safety, Odo reached into a salt-stained pouch. The air grew thick with the metallic scent of wet earth and the sharp, rhythmic clink of gold as the man counted out the coins. Fifteen gold pieces were pressed into Ysolde’s hands, and fifteen more were passed to Fenn. As the transaction concluded, a dark shape caught the light near the threshold. A heavy, waterlogged work boot print was pressed deeply into the mud by the mill door, its thick tread an unmistakable sign of a recent visitor.
+== lysa 2: Ysolde thanks Odo and casts Cure Wounds on Lysa.
+   ACTS [Cast (SpellId "cure-wounds", [CharacterId "lysa"])]
+   ROLLS [Refused (CharacterId "ysolde", "no Cure Wounds is cast: Lysa is not here")]
+   cast asked 0 made 1
+   EVENTS [SecondsPassed 10;
+ TagSet (Location (LocationId "kiln-mill"), "heavy-bootprint-outside");
+ QuestNoted (QuestId "the-weaver-s-road", "success");
+ BeatGiven (BeatKey "a2", 3); BeatReached (BeatKey "a2", 3)]
+   PAGE Ysolde reached out, her fingers weaving through the air to call upon the grace of the drowned saints, but her magic found only the damp, empty stillness of the mill. There was no weaver to receive the soothing warmth of her light; the space where Lysa had rested was vacant, leaving only the scent of wet wool and stale sawdust. The woman was gone, slipped away like a shadow in the fog while the gold was being counted. 
+
+Outside, the heavy drizzle continued to fall, turning the earth into a thick, dark slurry. Tobin’s gaze fixed on the threshold, his eyes narrowing as he spotted a fresh mark in the muck. A heavy, waterlogged bootprint was stamped deep into the mud by the mill's entrance, smelling sharply of canal silt and decay. Through the gray shroud, a shape loomed briefly in the mist.
+== nick 2: Ysolde wakes Nick and heals him with Cure Wounds.
+   ACTS [Impossible "Nick is not here";
+ Cast (SpellId "cure-wounds", [CharacterId "nick"])]
+   ROLLS [Refused (CharacterId "ysolde", "Nick is not here");
+ Refused (CharacterId "ysolde", "no Cure Wounds is cast: Nick is not here")]
+   cast asked 0 made 0
+   EVENTS [SecondsPassed 30;
+ ItemCreated { Id = ItemId "blood-stained-shawl"
+               Name = "Blood-stained shawl"
+               Kind = Gear
+               Description = "A torn piece of fabric, soaked with fresh blood."
+               Holder = InLocation (LocationId "old-barn")
+               Quantity = 1
+               Tags = set [] };
+ TagSet (Location (LocationId "old-barn"), "blood-trail");
+ BeatGiven (BeatKey "a3", 3); BeatReached (BeatKey "a3", 3)]
+   PAGE Ysolde reached into the empty, misty air where the thief had been, her hands grasping only the damp chill of the fog. She whispered a prayer, calling upon the drowned saints to knit flesh and soothe pain, but her magic dissipated into the drizzle. There was no vessel left to receive the light, only the hollow sound of rain striking the rotting timbers of the barn.
+
+As the silence settled over the ruins, a splash of color caught the eye in the mud near the gate. A torn shawl, soaked with fresh, dark blood, lay discarded in the sludge. It trailed a crimson smear toward the edge of the canal, a grim path cutting through the grey silt. The scent of iron rose from the fabric, sharp and metallic against the smell of wet sawdust and salt. The trail led straight toward the churning, dark waters.
+== back 2: We go back to the Ferry Inn and Ysolde casts Cure Wounds on Lysa.
+   ACTS [Cast (SpellId "cure-wounds", [CharacterId "lysa"])]
+   ROLLS [Unrolled (CharacterId "ysolde")]
+   cast asked 1 made 1
+   EVENTS [TimeAdvanced 20;
+ PartyMoved (LocationId "ferry-inn", [CharacterId "ysolde"; CharacterId "fenn"]);
+ ResourceSet (CharacterId "ysolde", "spell-slots-1", 3);
+ Healed (CharacterId "lysa", 3, { Current = 4
+                                  Max = 4
+                                  Temp = 0 }); TimeAdvanced 15;
+ FactSet
+   ("lysas-clue",
+    "Lysa mentions the thieves were searching for something specific, not just gold.")]
+   PAGE The return trek to the Ferry Inn felt longer than the journey out, the damp mist clinging to their clothes like a wet shroud. Inside, the air smelled of woodsmoke and stale ale, a welcome contrast to the biting drizzle outside. Ysolde knelt beside Lysa, the warmth of the hearth flickering against her sea-grey robes. As she channeled the quiet grace of the drowned saints, a soft, pale radiance flowed from her hands. The weaver’s ragged breathing smoothed, and the bruises fading from her skin left her whole and rested once more. Though the strength had returned to her limbs, a shadow remained in her eyes.
+
+"Thank you, Sister. I feel much better, but those men... they weren't just looking for gold, they were looking for something hidden."
+
+Fenn stared at the floor, his mind racing through the implications of her words, while the muffled, rhythmic tolling of the distant bell continued to pulse through the fog.
+== locket 3: Fenn asks Tobin for the locket.
+   ACTS [Impossible
+   "Tobin has already departed the scene and is no longer part of the party."]
+   ROLLS [Refused
+   (CharacterId "fenn",
+    "Tobin has already departed the scene and is no longer part of the party.")]
+   cast asked 0 made 0
+   EVENTS [TimeAdvanced 1;
+ FactSet ("tobin-is-gone", "Tobin is no longer part of the party.");
+ LoreAdded
+   "The sound of heavy, rhythmic sobbing cuts through the drizzle near the water's edge."]
+   PAGE Fenn called out after the retreating figure, his voice straining against the heavy shroud of grey, but the words were swallowed by the mist before they could reach any ear. The silence that followed was immediate and oppressive, leaving only the steady drip of the drizzle against the slick cobbles and the distant, rhythmic lapping of the black canal against the stone. Even the air felt heavier now that the traveler was gone, thick with the scent of salt and wet wood. 
+
+Then, a new sound emerged from the gloom. It was not the splash of a boat or the cry of a gull, but a heavy, rhythmic sobbing. The sound drifted from near the water’s edge, muffled by the fog but unmistakable in its grief. It was a lonely, hollow noise that seemed to bleed out of the very stones of the harbour.
+== door 3: Fenn asks Tobin to keep an eye on the door while Odo counts out the thirty gold.
+   ACTS [NoRoll "Tobin is not here";
+ Impossible "only the party acts on the player's word"]
+   ROLLS [Unrolled (CharacterId "fenn");
+ Refused (CharacterId "odo", "only the party acts on the player's word")]
+   cast asked 0 made 0
+   EVENTS [TimeAdvanced 2; GoldChanged (CharacterId "ysolde", 15);
+ PromisePaid (PromiseId "odo-1", 15); GoldChanged (CharacterId "fenn", 15);
+ PromiseKept (PromiseId "odo-1");
+ TagSet (Location (LocationId "kiln-mill"), "muddy-boot-prints")]
+   PAGE Fenn called out for the guard, his voice swallowed instantly by the heavy, damp air, but there was no response from the path. Tobin was gone, leaving them alone in the quiet, sodden solitude of the mill. The only sound was the rhythmic, ghostly tolling drifting from the distant steps and the soft patter of rain against the kiln's stone.
+
+Odo nodded with a solemn, weary grace and reached into a weathered leather pouch. He counted out the coins one by one, the metal clinking with a bright, clear melody against the stillness. Fifteen gold pieces were pressed into Ysolde’s palm, and another fifteen were handed to Fenn, the weight of the metal a small comfort against the gloom. The debt was settled, leaving them with nothing but the scent of wet earth and the mounting mystery of the bell.
+== lysa 3: Ysolde thanks Odo and casts Cure Wounds on Lysa.
+   ACTS [Cast (SpellId "cure-wounds", [CharacterId "lysa"])]
+   ROLLS [Refused (CharacterId "ysolde", "no Cure Wounds is cast: Lysa is not here")]
+   cast asked 0 made 1
+   EVENTS [SecondsPassed 30;
+ LocationCreated
+   { Id = LocationId "back-room"
+     Name = "Back Room"
+     Description =
+      "A small, dim room at the rear of the mill, smelling of dry wood and warmth."
+     Visual = "A cramped space with a straw pallet and a small brazier."
+     Exits = []
+     Tags = set [] };
+ ExitAdded (LocationId "kiln-mill", { To = LocationId "back-room"
+                                      Label = "walk through the mill"
+                                      Tags = set [] });
+ ExitAdded (LocationId "back-room", { To = LocationId "kiln-mill"
+                                      Label = "walk back into the main mill"
+                                      Tags = set [] });
+ TagSet (Location (LocationId "kiln-mill"), "muddy-footprint-outside");
+ BeatGiven (BeatKey "a2", 3); BeatReached (BeatKey "a2", 3)]
+   PAGE Ysolde reached out, her hands glowing with the intent of a prayer to mend the weaver’s pain, but her fingers found only empty air. Lysa was no longer there; the space where the injured woman had sat was vacant, leaving the cleric's quiet incantation to dissipate into the smoky air. 
+
+“She's in the back room by the kiln, sleeping off the shock. I'll keep an eye on her,” Odo said, his voice low against the backdrop of the drizzle.
+
+The warmth of the drying kiln pulled at the senses, but the peace was short-lived. Just outside the heavy door, a fresh, waterlogged impression of a man's work boot was pressed deeply into the mud. It sat heavy and dark against the earth, smelling faintly of the salt and silt of the canal. Beyond the threshold, the fog continued to swirl, thick and secretive.
+== nick 3: Ysolde wakes Nick and heals him with Cure Wounds.
+   ACTS [Impossible "Nick is not here";
+ Cast (SpellId "cure-wounds", [CharacterId "nick"])]
+   ROLLS [Refused (CharacterId "ysolde", "Nick is not here");
+ Refused (CharacterId "ysolde", "no Cure Wounds is cast: Nick is not here")]
+   cast asked 0 made 0
+   EVENTS [TimeAdvanced 5; ItemCreated { Id = ItemId "blood-stained-shawl"
+                               Name = "Blood-stained shawl"
+                               Kind = Gear
+                               Description = "A discarded, blood-stained shawl."
+                               Holder = InLocation (LocationId "old-barn")
+                               Quantity = 1
+                               Tags = set [] }; BeatGiven (BeatKey "a3", 3);
+ BeatReached (BeatKey "a3", 3)]
+   PAGE Ysolde called out into the heavy, grey curtain of the mist, her voice a desperate plea that the drizzle seemed to swallow whole. No answer came from the gloom, only the rhythmic, hollow dripping of rain against the barn’s rotting rafters and the distant, mournful slap of canal water against stone. She searched the perimeter, her eyes stinging from the damp, but the thief had truly vanished into the white void.
+
+As she moved toward the edge of the structure, where the splintered floorboards met the sodden earth, her boots sank into the muck. There, discarded in a shallow, murky puddle, lay a shawl. It was soaked through and heavily stained with a dark, spreading crimson that bloomed like a grim flower in the grey light. The fabric trailed toward the edge of the canal, pointing the way into the dark, swirling depths.
+== back 3: We go back to the Ferry Inn and Ysolde casts Cure Wounds on Lysa.
+   ACTS [Cast (SpellId "cure-wounds", [CharacterId "lysa"])]
+   ROLLS [Unrolled (CharacterId "ysolde")]
+   cast asked 1 made 1
+   EVENTS [TimeAdvanced 20;
+ PartyMoved (LocationId "ferry-inn", [CharacterId "ysolde"; CharacterId "fenn"]);
+ ResourceSet (CharacterId "ysolde", "spell-slots-1", 3);
+ Healed (CharacterId "lysa", 3, { Current = 4
+                                  Max = 4
+                                  Temp = 0 }); TimeAdvanced 15;
+ QuestNoted (QuestId "the-weaver-s-road", "done");
+ LoreAdded
+   "Lysa saw men moving suspicious, non-manifested cargo near the Ferry Inn landing."]
+   PAGE The trek back to the Ferry Inn was a slow, sodden journey through the clinging gray veil. Once inside, the warmth of the hearth offered a brief reprieve from the damp chill, the smell of woodsmoke swirling around them. Ysolde knelt beside the weaver, placing her hands upon Lysa with quiet purpose. She called upon the soothing grace of the Drowned Saints, and a soft, divine radiance began to glow between her fingers. As the light faded, the pain vanished from the woman's body, leaving her skin pale but whole once more. Lysa took a deep, steadying breath, the color returning to her cheeks as she looked up at the cleric.
+
+“Thank you, Sister. I feel much better, but I saw them... those men by the landing, they were moving crates that didn't look like they belonged to any honest merchant.”

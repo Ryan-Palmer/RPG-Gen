@@ -1292,6 +1292,8 @@ type VerbChoices =
     { Verb: string
       Usage: string
       Help: string
+      /// Some true for a class power, which the quill offers for every hero who has it, by name.
+      Power: bool option
       Arguments: Argument list }
 
 /// For one party member: each verb and its arguments' current choices.
@@ -1421,6 +1423,11 @@ let private forActor (world: World) (actor: Character) =
             { Verb = verb.Verb
               Usage = verb.Usage
               Help = verb.Help
+              Power =
+                if verb.Verb = powerVerb.Verb || powerBlows |> List.exists (fun (_, power, _) -> power.Verb = verb.Verb) then
+                    Some true
+                else
+                    None
               Arguments = arguments verb.Verb }) }
 
 let completions (world: World) : Completions =
