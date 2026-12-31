@@ -61,6 +61,19 @@ let private hasEnemyHere (world: World) =
         && person.Life = Alive
         && not (isParty world person.Id || World.isCaptive person || World.isBound world person))
 
+/// A harmful spell that the model put on its own caster, or on a companion whom the act does not name, for want of an enemy to pick. Not
+/// one that the words do cast on the hero or a friend.
+let private isAstray (world: World) (action: PlannedAction) =
+    match action.Kind with
+    | Cast(SpellId key as spell, targets) when not targets.IsEmpty && RightTarget.harms spell ->
+        targets
+        |> List.forall (fun id ->
+            id = action.Actor
+            || isParty world id
+               && not (Cues.namesSomeone world.Characters[id].Name (Id.character id) action.Intent))
+        && Spells.tryFind key |> Option.exists (fun spell -> not (SpellAim.isOnFriend spell action.Intent))
+    | _ -> false
+
 /// The heroes' blows and harmful spells that find nobody, by their place among the acts, each as it was before a rule refused
 /// it. `answer`: the Interpreter's own acts, which still hold the weapon or the spell; a refusal keeps the act's words.
 let missed (world: World) (answer: PlannedAction list) (actions: PlannedAction list) : (int * PlannedAction) list =
@@ -74,6 +87,7 @@ let missed (world: World) (answer: PlannedAction list) (actions: PlannedAction l
             | Some actor when isParty world actor.Id ->
                 match action.Kind, targetsOf action with
                 | _, Some targets when targets |> List.forall (isMissed world actor action.Intent) -> Some action
+                | _ when isAstray world action -> Some action
                 | Impossible reason, _ when AttackChoice.isNobodyReason reason || Targets.isNobodyHere reason ->
                     answer
                     |> List.tryFind (fun first ->
@@ -287,7 +301,18 @@ let private struckAt storySeed page (world: World) missed (actions: PlannedActio
         None
 
 /// The new creature is made by the rules for the storyteller's own, the encounter budget too, and the missed blows are at it.
-let bringNew storySeed page (tier: XpAward) (pages: Page list) (world: World) missed actions (op: Op) =
+/// A spell that the model had put on its caster, beside a blow that the question was about too, goes to it only when the act's words
+/// send it there; alone, unless they send it at a thing.
+let bringNew
+    storySeed
+    page
+    (tier: XpAward)
+    (pages: Page list)
+    (world: World)
+    (missed: (int * PlannedAction) list)
+    actions
+    (op: Op)
+    =
     let context =
         { Decide.unchecked (Rng.forKey storySeed page "whomblow") with
             Budget = Decide.budgetFor tier pages }
@@ -301,4 +326,21 @@ let bringNew storySeed page (tier: XpAward) (pages: Page list) (world: World) mi
         |> List.tryPick (function
             | CharacterCreated foe -> Some foe
             | _ -> None)
-        |> Option.bind (fun foe -> struckAt storySeed page world missed actions foe events)
+        |> Option.bind (fun foe ->
+            let after = Evolve.fold world events
+            let isOnlySpells = missed |> List.forall (snd >> isAstray world)
+
+            let isAtFoe (act: PlannedAction) =
+                match act.Kind with
+                | Cast(SpellId key, _) when isAstray world act ->
+                    Spells.tryFind key
+                    |> Option.exists (fun spell ->
+                        let caster = world.Characters[act.Actor]
+
+                        if isOnlySpells then
+                            not (SpellAim.isAtNoFoe after caster spell act.Intent)
+                        else
+                            SpellAim.isMeantFor after caster spell act.Intent foe)
+                | _ -> true
+
+            struckAt storySeed page world (missed |> List.filter (snd >> isAtFoe)) actions foe events)

@@ -84,3 +84,23 @@ let isBlow (turn: Saved.Turn) =
 
 printfn "a refused blow or spell: %d; its words name the newcomer: %d" (onePage |> List.filter isBlow |> List.length) (onePage |> List.filter (fun turn -> isBlow turn && fits turn) |> List.length)
 printfn "the calls between the acts and the telling, median: %.1f s" (onePage |> List.choose (fun turn -> Map.tryFind "resolve" turn.Page.Timings) |> List.sort |> fun all -> all[all.Length / 2])
+
+// The question of section 6 on the saved acts (`WhomBlow.missed`): how many pages it would be asked on, how many of them only for a
+// spell that the model put on its own caster or a companion, and how many of the pages with one newcomer it reaches.
+let missed (turn: Saved.Turn) =
+    match turn.Page.Interpreted with
+    | Some trace -> WhomBlow.missed turn.Before trace.Answer turn.Page.Actions |> List.map snd
+    | None -> []
+
+let isOnParty (turn: Saved.Turn) (act: PlannedAction) =
+    match act.Kind with
+    | Cast(_, targets) -> not targets.IsEmpty && targets |> List.forall (fun id -> List.contains id turn.Before.Party)
+    | _ -> false
+
+let asked = turns |> List.filter (missed >> List.isEmpty >> not)
+printfn "asked about on %d pages; on %d only for a spell on the hero's own side" asked.Length (asked |> List.filter (fun turn -> missed turn |> List.forall (isOnParty turn)) |> List.length)
+printfn "of the %d with one newcomer it reaches %d" onePage.Length (onePage |> List.filter (missed >> List.isEmpty >> not) |> List.length)
+
+let all17 = onePage |> List.map (fun turn -> turn.Page.Events |> List.choose (function LocationCreated _ -> Some "a place" | ItemCreated item when item.Holder <> HeldBy (newFoes turn).Head.Id -> Some "a thing" | CharacterCreated one when one.Id <> (newFoes turn).Head.Id -> Some "a person" | QuestStarted _ -> Some "a quest" | _ -> None))
+printfn "of all %d with one newcomer, %d have another making: %A" all17.Length (all17 |> List.filter (List.isEmpty >> not) |> List.length) (all17 |> List.concat |> List.countBy id)
+printfn "the party goes elsewhere on %d of them" (onePage |> List.filter (fun turn -> turn.Before.PartyLocation <> turn.After.PartyLocation) |> List.length)

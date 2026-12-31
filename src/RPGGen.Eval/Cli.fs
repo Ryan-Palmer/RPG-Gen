@@ -241,6 +241,8 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
 
             if has "--turns" then
                 fun () -> Context.wait (WhomCommand.turns label)
+            elif has "--late" then
+                fun () -> Context.wait (WhomCommand.late (set = "blind-2") (has "--check") label)
             else
                 fun () -> Context.wait (WhomCommand.run set (has "--check") (count "--repeats" 3) label))
     | [ "dodges" ], [] ->

@@ -136,8 +136,8 @@ let commands =
       spec
           [ "whom" ]
           []
-          [ set; "--check", Switch; "--turns", Switch; repeats; label ]
-          "[--set blind|blind-2] [--check | --turns] [--repeats N] [--label L]"
+          [ set; "--check", Switch; "--turns", Switch; "--late", Switch; repeats; label ]
+          "[--set blind|blind-2] [--turns | --late] [--check] [--repeats N] [--label L]"
       spec
           [ "dodges" ]
           []

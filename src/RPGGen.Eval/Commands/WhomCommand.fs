@@ -101,3 +101,98 @@ let turns (label: string) =
 
         return SetRun.finish run summary summary
     }
+
+/// Whole turns whose foe the player's own words bring (section 7), for a reader: `late.md` in the run's folder.
+let late (isSecond: bool) (isCheck: bool) (label: string) =
+    let file = if isSecond then "late-2.json" else "late.json"
+
+    task {
+        let items = WhomSet.lateTurns (Path.Combine(Context.repoRoot, "evals", "whom", file))
+
+        if isCheck then
+            for item in items do
+                let world = Evolve.ofPages [ WhomSet.lateStart item ]
+
+                printfn
+                    $"{item.Id}: %A{world.Party
+                                    |> List.map (fun id -> world.Characters[id].Level, world.Characters[id].Resources, world.Characters[id].Spells)}"
+
+            return 0
+        else
+            let! run =
+                SetRun.start
+                    "whom"
+                    (Path.GetFileNameWithoutExtension file |> string)
+                    $"{items.Length} whole turns"
+                    1
+                    label
+
+            let report = Path.Combine(run.Folder, "late.md")
+
+            let! outcomes =
+                items
+                |> SetRun.ask run (fun _ item ->
+                    task {
+                        let start = WhomSet.lateStart item
+                        let header = ExploitFixtures.header { Opening = "compass"; Page = start } $"late-{item.Id}" 1
+                        let dice = System.Collections.Concurrent.ConcurrentQueue<string>()
+
+                        let hear =
+                            function
+                            | Shared.Rolled text -> dice.Enqueue text
+                            | _ -> ()
+
+                        let! outcome = Pipeline.turn run.Engine header [ start ] item.Input hear CancellationToken.None
+
+                        match outcome with
+                        | Error error ->
+                            File.AppendAllText(report, $"# {item.Id}\n\nNo page: {error}\n\n")
+                            printfn $"  {item.Id} no page"
+
+                            return
+                                {| Id = item.Id
+                                   IsMade = false
+                                   Refused = 0
+                                   Slots = 0
+                                   Seconds = 0.0 |}
+                        | Ok page ->
+                            let isMade = page.Timings["whomnew"] > 0.0
+                            let refused = page.Rolls |> List.filter _.IsRefused |> List.length
+
+                            let slots =
+                                page.Events
+                                |> List.filter (function
+                                    | ResourceSet(_, pool, _) -> Spellcasting.isSlotPool pool
+                                    | _ -> false)
+                                |> List.length
+
+                            let made =
+                                page.Events
+                                |> List.choose (function
+                                    | CharacterCreated foe -> Some(foe.Name, foe.StatBlock)
+                                    | _ -> None)
+
+                            let said = dice |> String.concat "\n---\n"
+
+                            File.AppendAllText(
+                                report,
+                                $"# {item.Id}\n\nBEFORE: {item.Page}\n\n> {item.Input}\n\nMADE BEFORE THE PAGE: {isMade}\n\nACTS: %A{page.Actions}\n\nMADE: %A{made}\n\nDICE TOLD: {said}\n\nEVENTS: %A{page.Events |> List.filter (_.IsCharacterCreated >> not)}\n\nTIMINGS: %A{page.Timings |> Map.filter (fun _ seconds -> seconds > 0.0) |> Map.toList}\n\nPAGE: {page.Narration}\n\n"
+                            )
+
+                            printfn
+                                $"""  {item.Id} made {isMade}, round {page.Round}, refused {refused}, slots {slots}, {page.Timings["total"]:F1} s"""
+
+                            return
+                                {| Id = item.Id
+                                   IsMade = isMade
+                                   Refused = refused
+                                   Slots = slots
+                                   Seconds = page.Timings["total"] |}
+                    })
+
+            let summary =
+                {| Made = outcomes |> List.filter _.IsMade |> List.length
+                   Of = outcomes.Length |}
+
+            return SetRun.finish run summary summary
+    }
