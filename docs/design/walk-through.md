@@ -1,0 +1,42 @@
+# Typed words walk to any place that the players know (31 December)
+
+The count of 31 December ("two ways off: rare, not built") was of lines by scripts and AI players. A person who plays by hand types such a going several times in an evening, and then the page arrives and the log stays. So it is built.
+
+## Why the pages stayed (replayed, no model)
+
+| Line | Cause |
+|---|---|
+| "We go to the Shuttered Chapel." (never visited, two ways off) | `Travel.maySetOut`, the rule of the map's button, also judged typed words |
+| "We go to the Fish Market." (the same), "hurry back down to Saint Orla's Steps" (visited, next door) | the way between held the difficulty of a search made there earlier. The party had since walked that way, and it still held every walk over it, also back |
+| "We go back to the Silent Ferryman." | a name that begins with "The" was never matched |
+| "..., so they visit the healing shrine" | only the first sentence was read |
+
+The other guess, that the page before had told them there already, may be why the storyteller wrote no move. It is not tested, and no longer matters: code makes the move.
+
+## What it does
+
+- **The way (`Road.walkTo`):** over places they have been to if there is such a way, else over places they know of. A road of more than a day keeps its own page.
+- **The walk (`PartyMove.walk`):** way by way, one move for each place, before anything else on the line is read. A walk past other places counts every way: its measured march, or ten minutes.
+- **What stops it (`walkStop`):** a foe; an event that waits at a place where they have not been; a way whose difficulty nobody has won. The party then stands there, the page is told why, and the answer cannot take them on (`Stopped`). Nothing stops the way to a place where they have been, as with the button.
+- **The first way from here is hard:** as before, the page tells the try.
+- **Somebody by name:** anybody but a foe, at a place where the party has been. Two people of one name in two places: no walk.
+- **A going after something else (`endsAt`):** "We thank him. Then we go to the mill." What comes first happens here, and code makes the move at the end, as for the button. The party must be named.
+- **The map** still offers only the next places and those visited.
+
+## Counted, for harm only
+
+11,121 different pages outside a fight since 27 December: 987 goings are read. On 915 the log ended there too. The other 72 (57 stayed, 15 elsewhere) were read by the author: each line is a going to the place that is read.
+
+## Not covered
+
+- An inn that somebody told of and no map has ("the Weeping Willow"): `claude/places-2`.
+- "They go on through the Fish Market", "The three of them walk back by the wall and down to ...": the storyteller's, as before.
+
+## Marks for a run (written before it; not run)
+
+The five hand lines above and three walks that are stopped (a foe, an event, a hard way), each three times: 24 pages, read by one blind reader.
+
+1. **Harm:** the page has the party at another place than the log when it ends: at most 1 of 24.
+2. **Harm:** a stopped page tells that they reached the goal: 0 of 9.
+3. **Use:** the log ends at the place named on the five hand lines: 15 of 15.
+4. The page says in a few words how they came there, or what stopped them: at least 20 of 24.
