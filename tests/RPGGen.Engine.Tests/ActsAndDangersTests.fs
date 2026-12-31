@@ -11,10 +11,10 @@ open RPGGen.Engine
 let private blank = NotebookPromptTests.blank
 
 /// The questions that the plot step has answered YES when a page shows the danger threatening the party.
-let private shown = [ "threatcheck"; "enemycheck" ]
+let shown = [ "threatcheck"; "enemycheck" ]
 
 /// The arc's writer, whose later acts have no part for Oriel: one who is needed again would wait.
-let private writer =
+let writer =
     let fake = ArcStepTests.fakeWriter [ ArcStepTests.spine ]
     let without = List.filter ((<>) "Oriel Vane")
 
@@ -49,7 +49,7 @@ let private writer =
                         } } }
 
 /// A page with what the plot step makes of it; these questions are answered YES.
-let private plotted (yes: string list) (pages: Page list) =
+let plotted (yes: string list) (pages: Page list) =
     task {
         let calls =
             { ArcStepTests.plotter (fun agent -> List.contains agent yes) writer with
@@ -68,10 +68,16 @@ let private plotted (yes: string list) (pages: Page list) =
                     Plotted = step.Notebook |> Option.orElse last.Plotted } ]
     }
 
-let private agent name client = Llm.agent client name "" 0.0f
+let agent name client = Llm.agent client name "" 0.0f
 
 /// The next page: the first hero does this, and the question whether it is a deed is answered so.
-let private turnAsking (isDeed: bool) (intent: string) (ops: Op list) (pages: Page list) =
+let private turnAskingBy
+    (act: World -> PlannedAction)
+    (isDeed: bool)
+    (intent: string)
+    (ops: Op list)
+    (pages: Page list)
+    =
     task {
         let words = if isDeed then [ "whether it is a deed" ] else []
         use http = new HttpClient(WayClueTests.saysYesTo words)
@@ -84,10 +90,7 @@ let private turnAsking (isDeed: bool) (intent: string) (ops: Op list) (pages: Pa
               Illustration = { Shot = "shot"; Mood = "mood" }
               Summary = "summary" }
 
-        let action =
-            { Actor = (Evolve.ofPages pages).Party.Head
-              Intent = intent
-              Kind = NoRoll "nothing to roll" }
+        let action = act (Evolve.ofPages pages)
 
         let resolver = new AskPersonTests.Scripted([ fun () -> Json.serialize resolution ])
 
@@ -105,22 +108,31 @@ let private turnAsking (isDeed: bool) (intent: string) (ops: Op list) (pages: Pa
         return pages @ [ Expect.wantOk page "played" ], String.concat "\n" resolver.Requests
     }
 
-let private turn isDeed intent ops pages : System.Threading.Tasks.Task<Page list> =
+let turnBy act isDeed intent ops pages : System.Threading.Tasks.Task<Page list> =
     task {
-        let! pages, _ = turnAsking isDeed intent ops pages
+        let! pages, _ = turnAskingBy act isDeed intent ops pages
         return pages
     }
 
+let private byFirst intent (world: World) =
+    { Actor = world.Party.Head
+      Intent = intent
+      Kind = NoRoll "nothing to roll" }
+
+let private turnAsking isDeed (intent: string) = turnAskingBy (byFirst intent) isDeed intent
+
+let turn isDeed (intent: string) = turnBy (byFirst intent) isDeed intent
+
 /// A turn that only looks, with a quiet plot step after it.
-let private look (pages: Page list) : System.Threading.Tasks.Task<Page list> =
+let look (pages: Page list) : System.Threading.Tasks.Task<Page list> =
     task {
         let! pages = turn false "looks about" [] pages
         return! plotted [] pages
     }
 
-/// A story whose first act's danger is Oriel, who is with the party, and whose great moment is all that is left of the act. `isLast`: it
+/// A story whose first act's danger is Oriel, who is with the party, and whose great moment is all that is left of the act (`isLeft`: its smaller events are left too). `isLast`: it
 /// is the story's only act.
-let private opening (isLast: bool) =
+let openingWith (isLeft: bool) (isLast: bool) =
     let first = ArcStepTests.openingPage ()
 
     let events =
@@ -145,14 +157,16 @@ let private opening (isLast: bool) =
             @ people
             @ bound
             @ [ for beat in StoryArc.beatsOf 1 arc do
-                    if not beat.Turn then
+                    if not beat.Turn && not isLeft then
                         BeatReached(beat.Key, 0) ]
         Plotted = Some DangerStepTests.full }
 
-let private orielIn (world: World) = world.Characters.Values |> Seq.find (fun person -> person.Name = "Oriel Vane")
+let private opening = openingWith false
+
+let orielIn (world: World) = world.Characters.Values |> Seq.find (fun person -> person.Name = "Oriel Vane")
 
 /// The page that tells the moment, with the plot step after it.
-let private toldAs (yes: string list) isLast : System.Threading.Tasks.Task<Page list> =
+let toldAs (yes: string list) isLast : System.Threading.Tasks.Task<Page list> =
     let first = opening isLast
     let arc = (Evolve.ofPages [ first ]).Arc.Value
 
@@ -163,7 +177,7 @@ let private toldAs (yes: string list) isLast : System.Threading.Tasks.Task<Page 
               Narration = "Oriel Vane bars the way."
               Events = [ BeatReached((StoryArc.turnOf 1 arc).Value.Key, 1) ] } ]
 
-let private told isLast = toldAs shown isLast
+let told isLast = toldAs shown isLast
 
 /// The danger warned of and not answered: the next page is the one on which it strikes.
 let private striking isLast : System.Threading.Tasks.Task<Page list> =
@@ -174,16 +188,23 @@ let private striking isLast : System.Threading.Tasks.Task<Page list> =
     }
 
 /// The page on which it strikes.
-let private struck isLast : System.Threading.Tasks.Task<Page list> =
+let struck isLast : System.Threading.Tasks.Task<Page list> =
     task {
         let! pages = striking isLast
         let! pages = turn false "looks about" [] pages
         Expect.isTrue ((List.last pages).Events |> List.exists _.IsFightBegan) "it strikes"
+
+        // It turned in the plot step, behind the page (`Bestiary.turnedWhenTold` reads it there).
+        Expect.contains
+            (pages[1].Arced |> Option.defaultValue [])
+            (AttitudeChanged((orielIn (Evolve.ofPages pages)).Id, Hostile))
+            "turned behind the page that told the moment"
+
         return pages
     }
 
 /// The fight's last round: these events, its end, and the XP for it.
-let private round (how: FightEnd) (events: Event list) (pages: Page list) =
+let round (how: FightEnd) (events: Event list) (pages: Page list) =
     let world = Evolve.fold (Evolve.ofPages pages) events
     let paid = world.Combat |> Option.map (Xp.endOfFight world) |> Option.defaultValue []
 
@@ -192,27 +213,27 @@ let private round (how: FightEnd) (events: Event list) (pages: Page list) =
             Round = Some 1
             Events = events @ paid @ Clock.endFight (Evolve.fold world paid) how } ]
 
-let private eventsOf (page: Page) = Evolve.pageEvents page
+let eventsOf (page: Page) = Evolve.pageEvents page
 
 /// The awards of 100 XP or more: an act's or a job's.
-let private awards (page: Page) =
+let awards (page: Page) =
     eventsOf page
     |> List.choose (function
         | XpGained(who, amount) when amount >= 100 -> Some who
         | _ -> None)
 
-let private heroes (pages: Page list) = World.heroes (Evolve.ofPages pages) |> List.map _.Id
+let heroes (pages: Page list) = World.heroes (Evolve.ofPages pages) |> List.map _.Id
 
-let private faced (pages: Page list) = (Evolve.ofPages pages).Faced |> List.map (fun (act, _, how) -> act, how)
+let faced (pages: Page list) = (Evolve.ofPages pages).Faced |> List.map (fun (act, _, how) -> act, how)
 
-let private ends (pages: Page list) = pages |> List.collect eventsOf |> List.filter _.IsActEnded |> List.length
+let ends (pages: Page list) = pages |> List.collect eventsOf |> List.filter _.IsActEnded |> List.length
 
-let private away = NotebookPromptTests.mill
+let away = NotebookPromptTests.mill
 
-let private leaving (pages: Page list) = PartyMoved(away, (Evolve.ofPages pages).Party)
+let leaving (pages: Page list) = PartyMoved(away, (Evolve.ofPages pages).Party)
 
 /// Eight pages that show her threatening them, each unanswered: longer than any danger rests. Does no fight begin?
-let private staysQuiet (pages: Page list) : System.Threading.Tasks.Task<bool> =
+let staysQuiet (pages: Page list) : System.Threading.Tasks.Task<bool> =
     let rec go count (pages: Page list) : System.Threading.Tasks.Task<bool> =
         task {
             if pages |> List.collect eventsOf |> List.exists _.IsFightBegan then

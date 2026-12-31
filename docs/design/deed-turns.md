@@ -215,6 +215,20 @@ sticks; none of the old acts that were over opens again, `sweep.fsx`):
 - Whoever turned and was beaten after their act was over counts as beaten, for the last act and for the next book.
 - The last moment told on the open road goes with the party. A fight elsewhere ends it only when it is with those whom it is about.
 
+**A third outside reader, of the joined tree** (31 December; whole turns in `OddWaysTests`, worst first):
+- The People panel said "Hostile" and "Turned hostile" of the plan's danger as soon as the page that told the moment was written, one page before anything could warn.
+  It now says so from the next page on (`Bestiary.turnedWhenTold`).
+- A danger killed before its moment ends no act and pays nothing: another event becomes the great one. When every event left needs the dead one, the last act ends
+  and the book closes with no deed in the log, so its last page was told only that "they never learned it" may be the answer. The note now has the page of the death
+  and its summary (`ArcPrompts.diedEarly`), with none of the plan's words. **Not measured with the model.**
+- Heroes who tried, failed and then left were told of as having "left it as it was". Now it failed, and then they went away.
+- Held, played: a danger who joined the party can do the deed itself; one won over never turns, and a deed ends the act; with no block light enough for the party it
+  never turns, and the moment is told and ended all the same; who never goes there keeps the act open, unpaid. All fall to a danger who stays: one failed try,
+  unpaid, and the moment waits. Held, read: the DM's panel hides the moment, its end and both questions, live and stored.
+- **To decide: losing may pay.** A cowardly danger (a bandit, a tough) robs the fallen and runs. Nobody is left to try again on, so that one lost fight ends the act
+  at a price, or closes the book, and pays each hero the High award. The rules above say so; it is experience for being robbed.
+- Not tried, as only the model can say: whether "I send her to break the seal" is taken for the hero's deed.
+
 ## 6. For the builder: where "told" and "over" are one thing today
 
 From a second reader of the code. I checked that each name exists, and read some of them; the builder reads them all first.
