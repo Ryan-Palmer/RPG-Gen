@@ -64,7 +64,7 @@ Two of the 19 were no new test: one is the fork of another, and one had equal ac
 | 87 | 4,886 | 1,144 |
 | 95 | 5,877 | 1,137 |
 
-**Still open: code's words in the captions.** Where the captions are used (pages 39 and 47 here), the account is still in the present tense, and holds whatever code put in a caption, such as "But nobody gets a night's sleep". That is mended where captions are written, not here.
+**Code's words in the captions.** Where the captions are used (pages 39 and 47 here), the account is still in the present tense. Code's notes are taken out of each caption first (`BookCaption.ofSummary`, `book-notes.md`); what that keeps as news stays, such as who stayed behind.
 
 **The price.** The storyteller loses old sentences sooner: after four failures in a row, one sentence is left of the first 70 pages. #608 (below) found that a short account can lose a promise or move a death. Quests, promises and who has died stand in the request beside it, and the captions stay in the log. More than 1,100 letters of captions lose some of their own sentences, the oldest first.
 

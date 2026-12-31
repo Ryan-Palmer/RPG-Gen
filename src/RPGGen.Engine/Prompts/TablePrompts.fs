@@ -289,7 +289,7 @@ let private tellsAll (summaries: string) (account: string) = account.Length * 3 
 
 /// The entry code writes when the chronicler's answer cannot be kept (#269): the last entry's whole story, then what is
 /// new, in the answer's own account of the new pages (`account`) when it could be read and tells of them all, else in their
-/// summaries. Never longer than an entry of the chronicler's (#582): joined whole, it grew at every failure, and the next answer
+/// summaries, without code's notes (`BookCaption`, one caption at a time: a note may run to its end). Never longer than an entry of the chronicler's (#582): joined whole, it grew at every failure, and the next answer
 /// had to shorten the more and failed again. What is older is thinned out, and of what is new only summaries that are together
 /// longer than the room beside `oldStory`. None when those pages have no summary.
 let foldedChronicle (pages: Page list) (account: string option) : Chronicle option =
@@ -298,7 +298,7 @@ let foldedChronicle (pages: Page list) (account: string option) : Chronicle opti
     let since =
         pages
         |> List.filter (fun page -> page.Number >= from)
-        |> List.map (fun page -> asSentence page.Summary)
+        |> List.map (_.Summary >> BookCaption.ofSummary >> asSentence)
         |> List.filter (fun sentence -> sentence <> "")
 
     if since.IsEmpty then

@@ -102,10 +102,17 @@ let prompt (story: Store.Story) (question: string) =
     let view = StoryView.ofStory story
     let latestPage = view.Pages |> List.tryLast |> Option.map _.Narration |> Option.defaultValue ""
 
+    // The captions as the book has them: code's notes in them are for the storyteller.
+    let asTold =
+        story.Pages
+        |> List.map (fun page ->
+            { page with
+                Summary = BookCaption.ofSummary page.Summary })
+
     TablePrompts.askUser
         view.TableSheet
         (Suggest.present view)
-        (Slice.storySoFar (Slice.withShortAccount story.Pages))
+        (Slice.storySoFar (Slice.withShortAccount asTold))
         latestPage
         (jobs (AskKnown.isKnown story.World (metIn story view)) story.Pages)
         (told story.Pages)

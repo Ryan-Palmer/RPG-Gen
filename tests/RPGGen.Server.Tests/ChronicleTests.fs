@@ -302,6 +302,41 @@ let tests =
               Expect.isNone (TablePrompts.foldedChronicle blank None) "nothing to tell"
           }
 
+          test "code's entry has the captions without code's notes, and all that comes after a note (#582)" {
+              let noted =
+                  pages 16
+                  |> chronicled 7 0
+                  |> List.map (fun one ->
+                      match one.Number with
+                      | 9 ->
+                          { one with
+                              Summary =
+                                  "They look round the yard. Still in plain view: A goat stands on the roof. It eats the thatch." }
+                      | 12 ->
+                          { one with
+                              Summary =
+                                  "They ask the price. Nothing is bought yet: no coin is paid, and nothing changes hands." }
+                      | _ -> one)
+
+              let clean =
+                  String.Join(
+                      " ",
+                      [ for number in 8..15 ->
+                            match number with
+                            | 9 -> "They look round the yard."
+                            | 12 -> "They ask the price."
+                            | _ -> $"summary {number}." ]
+                  )
+
+              Expect.equal
+                  (TablePrompts.foldedChronicle noted None)
+                  (Some
+                      { From = 8
+                        ThesePages = clean
+                        WholeStory = $"the story to page 7 {clean}" })
+                  "in the Journal and in the story so far"
+          }
+
           test
               "all that is new is told, however many sentences the story before it has, and a runaway account is cut (#582)" {
               for sentences in 1..30 do

@@ -447,6 +447,33 @@ let tests =
               Expect.stringContains prompt "He has a red beard." "how somebody looks was told for good"
           }
 
+          test "the asker's story so far has the captions without code's notes (#582)" {
+              let page number summary =
+                  { Fixture.story.Pages.Head with
+                      Number = number
+                      Events = (if number = 0 then Fixture.story.Pages.Head.Events else [])
+                      Summary = summary
+                      Asides = None
+                      Chronicle = None }
+
+              let story =
+                  { Fixture.story with
+                      Pages =
+                          [ page 0 "They reach the yard."
+                            page
+                                1
+                                "They look round. Still in plain view: A goat stands on the roof. It eats the thatch."
+                            page 2 "They ask the price. Nothing is bought yet."
+                            page 3 "They walk on." ] }
+
+              let prompt = Questions.prompt story "What is open?"
+
+              Expect.stringContains
+                  prompt
+                  "1. They look round.\n2. They ask the price.\n3. They walk on."
+                  "every page, no notes"
+          }
+
           test "a long question is short where the next ones are asked" {
               let last = List.last Fixture.story.Pages
 
