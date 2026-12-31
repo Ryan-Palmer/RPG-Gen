@@ -1,6 +1,6 @@
 # The page meets someone and the state does not know them (#415)
 
-Status: counted again on 31 December, when a hand-played evening met it; a line for the Resolver is built on a branch and waits for its run ("Counted again"). Parked on 24 December: it was rare in play and no harm was found, so no design, marks or sets were made then. Reopen it if a real story loses somebody the player goes back to, or
+Status: counted again on 31 December, when a hand-played evening met it; a line for the Resolver was tried and deleted ("Counted again"). Parked on 24 December: it was rare in play and no harm was found, so no design, marks or sets were made then. Reopen it if a real story loses somebody the player goes back to, or
 wants to trade with or be given something by.
 
 ## The 43 answers of #323
@@ -82,16 +82,23 @@ Marks, set before anything is built. Head and new are asked the same lines, thre
 
 If mark 2 or 3 fails, it is deleted.
 
-### Built on a branch, not run (31 December)
+### Tried and deleted (31 December)
 
-Branch `claude/nobody-made-line`. The line is `Prompts.unrecordedNote`; code finds the person with `Addressed.unrecorded`. No cassette changes.
+The line was built, asked once for each line of a new set, head and new side by side (`20261231-104818-415-spoken-head`, `20261231-105456-415-spoken-new`), and **deleted: marks 1 and 2 fail**.
 
-- **The set**: `resolver-spoken.json`, 72 lines. A blind writer wrote 80. A second reader marked them before any run; 8 that a fair master could answer either way are out (one of them somebody new). That leaves 29 to somebody new, 19 to somebody here under another word, 9 to somebody elsewhere, 15 to a crowd or a thing. The reader could see the writer's groups.
-- **The scenes**: `evals/scenarios/spoken`, eight of three lines, four with a price. Three were written for the toll bridge, which is no opening; they start from the bell with a bridge made first.
-- **Found before any run: the line is given on 15 of the 29 lines to somebody new.** Six of the other 14 name a trade that no table of ours has (sexton, minstrel, tinker). In eight no word of talk stands before the person ("wanders over to the cockle picker and asks if..."). So mark 1 can be met only if head already makes many of the 14. The marks stay as they were set, and the lines are not used to widen the rule. The result is also told for the 15 and the 14 apart.
-- It is given on 10 of the 19 and on 5 of the 9, where it could do harm, and on none of the 15.
+| Mark | Lines | Somebody made: head | new | Asked for |
+|---|---|---|---|---|
+| **1. Somebody new: fails** | 29 | 0 | 3 | 20 or more |
+| **2. Known but elsewhere: fails** | 9 | 1 | 4 | 0 |
+| 2. Here under another word | 19 | 0 | 0 | 0 |
+| 3. A crowd or a thing | 15 | 0 | 0 | 0 |
 
-**To run**, head (the commit that adds the set) and new side by side: `resolver-labelled --set spoken --repeats 3`, 216 answers an arm at about 7 seconds each. Only if marks 1 to 3 are met: `run spoken --seeds 3`, 72 turns an arm, read by a blind reader.
+- One repeat, not three: two marks were missed by so much that more repeats could not save it. Mark 4 was not run, and its scenes are gone.
+- The line was given on 15 of the 29, since six trades are in no table of ours and in eight lines no word of talk stands before the person. Where it was given, 3 of 15 were made. So the rule that finds the person is not what fails: the model does not follow the line.
+- Of the four made while the person was elsewhere, three had the line and one had not. Two were a second Toll Keeper by that very name.
+- **What the answers do instead**: on most of the 29 lines somebody on record answers in place of the one asked. Old Tam answers for the woodcutter, the shepherd and the hermit. On a few the page says that nobody of the kind is there. That is head too, so it is the fault as it stands. These places have one or two people on record; a busier place may do otherwise.
+
+The code is in the history at `63dd96de0`. The set stays, and has been read: `resolver-spoken.json`, 72 lines by a blind writer, marked by a second reader before the run. That is the third wording to fail here, after #323 and #383. Do not try a fourth line in the Resolver's request.
 
 ## What else touches it
 

@@ -943,13 +943,6 @@ let residentsNote (world: World) =
 
         $"\n\nPEOPLE OF THIS LAND WHO ARE NOT IN THE STORY YET:\n{lines}\n- If this page needs somebody new and one of these fits, use that one with CreateCharacter, by the exact name, and make up nobody in their place. Bring in none of them only because they are listed, and somebody found at another place only where it is plain why they are here.\n- The party has not met them: the page gives a name only where somebody would say it. Where the state says otherwise of one of them, the state holds."
 
-/// Whom the player speaks to by a trade that nobody here has on record (`Addressed.unrecorded`, #415), for the Resolver.
-let unrecordedNote (world: World) (input: string) =
-    match Addressed.unrecorded world input with
-    | Some who ->
-        $"\n\nNobody here is recorded as \"{who}\". If they are somebody recorded under another word, use that id. If they are somebody new and answer, create them."
-    | None -> ""
-
 /// The care note (#250, docs/design/paid-care.md), appended after the Resolver's request only when someone here could tend
 /// a hurt member (`Care.healers`), the pages whose schema has `TendWound`. The prompt's own "Heal only for healing magic
 /// or potions" stands.

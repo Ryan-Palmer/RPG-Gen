@@ -172,20 +172,6 @@ let tests =
                     "I turn to the next page and ask Mira to read it.", "perhaps nobody" ]
           }
 
-          test "one person by a trade that nobody here has on record is found, as the player wrote it (#415)" {
-              for input, expected in
-                  [ "Mira asks the innkeeper what a room costs.", Some "the innkeeper"
-                    "Mira goes back to the lamplighter and asks the old smith if he saw her.", Some "the old smith"
-                    // Dorotea is one, by her concept.
-                    "Mira asks the eel seller what she has left.", None
-                    "Mira asks the innkeepers what a room costs.", None
-                    "Mira asks the crowd on the steps who shut the chapel.", None
-                    "Mira calls to the woods.", None
-                    "Mira asks Hob Tarrant what the toll is.", None
-                    "Mira looks at the innkeeper.", None ] do
-                  Expect.equal (Addressed.unrecorded town input) expected input
-          }
-
           test "a page that has asked somebody already lets only them answer" {
               let onPage answer joining = Addressed.onPage town [ dora; hob ] answer joining "Mira looks at the sea."
 
