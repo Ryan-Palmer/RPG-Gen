@@ -1328,6 +1328,7 @@ let before (calls: Calls) (pages: Page list) (ct: CancellationToken) : Task<Even
 
             let judged = judged @ hubs
             let world = Evolve.fold world judged
+            let beforeEvents = world
 
             let! reached =
                 // A page that was given an event (#469) had that as the story's turn.
@@ -1381,6 +1382,8 @@ let before (calls: Calls) (pages: Page list) (ct: CancellationToken) : Task<Even
             // The fight there whose end no page has read.
             let fought = if turnPage then Deeds.unread pages else []
             let world = Evolve.fold world fought
+            let paid = Xp.turningPointXp beforeEvents (reached @ arrived @ fought)
+            let world = Evolve.fold world paid
 
             // An earlier act's great moment that the heroes have left, or one with nothing left to act on (docs/design/deed-turns.md).
             let without = if turnPage then Deeds.without world last.Number else []
@@ -1469,6 +1472,7 @@ let before (calls: Calls) (pages: Page list) (ct: CancellationToken) : Task<Even
                 @ parts
                 @ arrived
                 @ fought
+                @ paid
                 @ without
                 @ closed
                 @ lost

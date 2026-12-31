@@ -1657,6 +1657,9 @@ let resolveWith
 
                 let tied = Evolve.fold written.World events
                 let events = events @ Rulings.tiedXp before tied mechanics.Rolls written.Events
+                // Last, so that it takes no other XP's place.
+                let after = Evolve.fold written.World events
+                let events = events @ Xp.turningPointXp after written.Events
 
                 return
                     { written with

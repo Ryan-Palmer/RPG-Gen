@@ -377,6 +377,11 @@ let private fightTests =
           test "a journey after the fight: the plot step reads it, once" {
               let pages = ending FightEnd.Won @ [ page 8 [] ]
               Expect.contains (Deeds.unread pages) (MomentFaced(1, 8, Faced.Fought(true, [ oriel ]))) "read"
+
+              Expect.isNonEmpty
+                  (Xp.turningPointXp (Evolve.ofPages pages) (Deeds.unread pages))
+                  "and paid, whichever page reads it"
+
               let written = ending FightEnd.Won @ [ page 8 (Deeds.unread pages) ]
               Expect.isEmpty (Deeds.unread written) "once"
           }
