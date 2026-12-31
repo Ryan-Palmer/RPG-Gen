@@ -40,12 +40,23 @@ let unwritten (world: World) : (Arc * Act) option =
     current world
     |> Option.filter (fun (_, act) -> act.Detailed && not (world.Nights.ContainsKey act.Number))
 
-/// The cast this act's events may use: not what its turning point needs, which waits at its own place, and not the dead.
+/// The cast this act's events may use: not what its turning point needs, which waits at its own place, not the dead, and nobody
+/// who lives in another land than the act's (#365).
 let private free (world: World) (arc: Arc) (act: Act) =
     let needed = StoryArc.turnOf act.Number arc |> Option.map _.Needs |> Option.defaultValue []
 
+    let isElsewhere (entry: CastEntry) =
+        match act.Land, StoryArc.entityOf entry |> Option.bind (World.whereIs world) with
+        // A land whose file is gone was never made: the act is where they are (`NextLand.settled`).
+        | Some land, Some place when
+            not (inParty world entry) && world.Regions |> List.exists (fun region -> region.Name = land)
+            ->
+            World.regionOf place world |> Option.exists (fun region -> region.Name <> land)
+        | _ -> false
+
     arc.Cast
-    |> List.filter (fun entry -> not (List.contains entry.Key needed) && not (StoryArc.gone world entry))
+    |> List.filter (fun entry ->
+        not (List.contains entry.Key needed) && not (StoryArc.gone world entry) && not (isElsewhere entry))
 
 /// The beats that still wait and need this one, or lead there by them.
 let private waitingFor (arc: Arc) (entry: CastEntry) =
@@ -204,10 +215,11 @@ let private canCome (world: World) (arc: Arc) (act: Act) (night: NightEvent) =
 
 /// The event a long rest that starts now tells, and the minutes slept first when it comes in the night. None on most
 /// nights: none is ready, the last rest told one, or something else has the party's attention (a fight, a danger on its
-/// way, somebody dying, a job, an event about to be told or being told here).
+/// way, somebody dying, a job, an event about to be told or being told here), or the act is in another land than the party (#365).
 let due (world: World) : (NightEvent * int option) option =
     let busy =
         world.Combat.IsSome
+        || World.isAbroad world
         || (World.servedSide world).IsSome
         || world.Party
            |> List.exists (fun id -> world.Characters.TryFind id |> Option.exists (fun hero -> hero.Life = Down))

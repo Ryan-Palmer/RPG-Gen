@@ -1199,10 +1199,24 @@ module StoryArc =
     /// The cast entries the aim's clue routes are at that are not in the world yet (Ryan, 17 Dec: "Site clues at
     /// once"): code makes or picks them now, so the clues can be found as soon as the party looks. Only before the
     /// aim is opened (its routes lead to it); the cast it needs is offered by the note (`due`).
+    /// None while the act is in another land (#365): whoever knows of it is made there, once the party is. An event opened on
+    /// the way there has had nobody made for it, so then its own are among them too.
     let unsited (world: World) : CastEntry list =
+        let openedAway =
+            match world.Arc |> Option.map (fun arc -> arc, current arc) with
+            | Some(arc, Some act) when act.Number > 1 && act.Land.IsSome && world.Serving.IsNone ->
+                beatsOf act.Number arc
+                |> List.filter (fun beat -> waiting beat && beat.Opened.IsSome)
+                |> List.collect _.Routes
+                |> List.choose _.Via
+                |> entriesOf arc.Cast
+                |> List.filter _.Bound.IsNone
+            | _ -> []
+
         match aim world with
-        | Some beat when beat.Opened.IsNone -> due world
-        | _ -> []
+        | _ when World.isAbroad world && world.Serving.IsNone -> []
+        | Some beat when beat.Opened.IsNone -> due world @ openedAway |> List.distinctBy _.Key
+        | _ -> openedAway
 
     /// An entry's namesake already in the world, of its kind (picked, not made).
     let namesake (world: World) (entry: CastEntry) = inWorld world entry.Kind entry.Name
@@ -1589,7 +1603,7 @@ module StoryArc =
                         character.Life <> Dead
                         && character.Location <> world.PartyLocation
                         // On another map (#365) they would be a march of days away.
-                        && World.regionOf character.Location world = World.regionOf world.PartyLocation world
+                        && World.isSameLand world character.Location world.PartyLocation
                         && pages
                            |> List.exists (fun page ->
                                page.Narration.Contains(character.Name, StringComparison.OrdinalIgnoreCase)))
@@ -1852,7 +1866,7 @@ module StoryArc =
 
     /// The person or place to bring back (§7), on every `callbackEvery`th turn page: a bound cast entry, or someone or
     /// somewhere the party met at least `callbackMet` pages ago, alive, and not with the party in the last
-    /// `callbackUnseen` pages. The first by when they were met. None on other pages.
+    /// `callbackUnseen` pages, in the land where the party is (#365). The first by when they were met. None on other pages.
     let callback (pages: Page list) : (string * string) option =
         let turnPages = pages |> List.filter (fun page -> page.Number > 0 && page.Round.IsNone)
 
@@ -1894,6 +1908,7 @@ module StoryArc =
             |> List.filter (fun (entity, first) ->
                 number - first >= callbackMet
                 && alive entity
+                && World.whereIs now entity |> Option.exists (World.isSameLand now now.PartyLocation)
                 && not (recent |> List.exists (fun (_, world) -> seen world entity)))
             |> List.sortBy (fun (entity, first) -> (if castFirst.Contains entity then 0 else 1), first)
             |> List.tryPick (fst >> describe)
