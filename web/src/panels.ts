@@ -239,7 +239,7 @@ function memberCard(character: MemberView, storyId: string, actions: PanelAction
         el("h3", { class: "member-name", text: character.Name }),
         classLine ? el("p", { class: "member-class", text: classLine }) : null,
         character.Joined ? el("p", { class: "member-joined", text: `${animal ? "Joined" : "Companion, joined"} ${character.Joined}` }) : null,
-        el("p", { class: "member-concept", text: animal ? animal.Attack : character.Concept }),
+        animal || character.Concept ? el("p", { class: "member-concept", text: animal ? animal.Attack : character.Concept }) : null,
         el("p", { class: "member-description", text: character.Description }),
       ),
       el(

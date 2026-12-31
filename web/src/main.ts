@@ -965,7 +965,9 @@ async function pageDone(storyId: string, number: number, dropped: boolean, unrea
 async function awaitOthersPage(id: string, number: number): Promise<void> {
   for (let look = 0; look < 100 && state.view?.Header.Id === id && !state.writing; look++) {
     if (state.pages.length > number) {
-      say("The story has moved on in another tab. Your words are kept.", true);
+      const { typed } = sentWords() ?? {};
+      if (state.view.Ended) say(`The tale has ended in another tab.${typed ? ` Your words were not used: "${typed}"` : ""}`, true); // the quill has gone
+      else say("The story has moved on in another tab. Your words are kept.", true);
       return awaitLastSteps(id);
     }
     await pause(3000);

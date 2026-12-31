@@ -93,6 +93,17 @@ test("words refused for another tab's page: it is said so, that page gets its pi
   await expect(first.locator(status)).toHaveText("");
 });
 
+test("words refused because another tab's page ended the tale are shown: the quill has gone", async ({ context, request }) => {
+  const id = await fork(request, 0);
+  const [first, second] = [await context.newPage(), await context.newPage()];
+  for (const tab of [first, second]) await open(tab, `/#/${id}`, 0);
+  const taken = second.waitForResponse((response) => response.url().endsWith("/turns"));
+  await write(second, "and they lived happily ever after");
+  expect((await taken).status()).toBe(200);
+  await write(first, "We look for the lost ring");
+  await expect(first.locator(status)).toHaveText('The tale has ended in another tab. Your words were not used: "We look for the lost ring"');
+});
+
 test("a chosen tale has its own title while its opening is written", async ({ page }) => {
   await open(page);
   await page.click("#new-story");

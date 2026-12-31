@@ -25,7 +25,7 @@ test("a companion joins the party on its ribbon, and is gone from it when they p
   await expect(wren.locator(".member-joined")).toHaveText(/^Companion, joined Day 1, /);
   await expect(panel.locator(".member-joined")).toHaveCount(1); // Mira and Bram are the story's own
   await expect(wren.locator(".item", { hasText: "Storm Lantern" })).toBeVisible();
-  await expect(panel).toContainText("someone who joined the party"); // not her class (#494), nor what no page has told
+  await expect(wren.locator(".member-concept")).toHaveCount(0); // neither her class (#494), nor what no page has told
   await wren.scrollIntoViewIfNeeded();
   await shot(page, "party-companion");
   await page.keyboard.press("Escape");

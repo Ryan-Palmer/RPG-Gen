@@ -399,7 +399,8 @@ let memberView (portraitsOf: CharacterId -> string list) (world: World) (charact
 
     { Id = Id.character character.Id
       Name = character.Name
-      Concept = character.Concept
+      // Of a companion whom no page has told of, the card says already that they joined.
+      Concept = if character.Concept = PlayersView.joined then "" else character.Concept
       Description = character.Description
       Visual = character.Visual
       Pronouns = character.Pronouns |> Option.map Pronouns.written

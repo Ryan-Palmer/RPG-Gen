@@ -26,7 +26,7 @@ const chooser = (hero: MemberView): HTMLSelectElement =>
 export function nextBookForm(title: string, heroes: MemberView[], begin: (lines: HeroLine[]) => void): HTMLFormElement {
   const written = heroes.map((hero) => ({
     hero,
-    line: Object.assign(el("textarea", { name: hero.Id, maxlength: longest, rows: 2 }), { value: hero.Concept }),
+    line: Object.assign(el("textarea", { name: hero.Id, maxlength: longest, rows: 2, placeholder: "Who they are, in a line." }), { value: hero.Concept }),
     pronouns: hero.Pronouns ? undefined : chooser(hero),
   }));
 
