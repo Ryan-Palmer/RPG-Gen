@@ -35,7 +35,16 @@ Three things were left to decide. Each decision's test was seen to fail with its
 | A hero could be "You", "Everyone", "Nobody" or "The Party" | refused, with the reason (`Creation.isNoName`) |
 | A file written by hand was refused for a missing `Concept`, "she" or a comma too many, in a programmer's words | read as it is meant (`CharacterFile.fs`): pronouns, skills and abilities as people write them, comments, commas, numbers in quotation marks, the old Windows encoding. What cannot be read is told with its line: `line 11: "juggling" is no skill` |
 
-**Clicked through** on the fake engine, at 1024 x 768 and as a phone: the library with a file by hand and a broken one, Edit (with "You" refused, then saved), "Surprise me" with its own heroes and with two brought from the library, Keep twice (one file), and a talk with a clash of names, typed (refused) and not (another name in the saved story). Nothing was wrong on the pages. The talk was clicked at desktop size only; Copy and Delete were not clicked.
+A second fresh reader found, and these are mended too, each with a test: one file with half a letter (`\ud83d`) hid the whole library, which was new; a place of the talk called as somebody picked from the library still stopped the tale; "Will the party" lost its "Will"; two of the talk's people with one first name got each other's; a typed "K'thar" was not seen as typed; and "Itō" was "it".
+
+**Left as it is:**
+
+- **A hero that "Roll a world" named, and somebody picked from the library afterwards with the same first name,** are refused, with what to change. The rolled hero is in the form in front of the player, and another name there without a word would surprise. Picked before the roll, nothing clashes.
+- A name typed as another word ("Ruby", "Rose") counts as typed only with a capital, for a list of such names (`ordinary` in `NewNames.fs`).
+- A name in capitals or small letters elsewhere in the brief is not replaced: the search in the text minds capitals.
+- A place that is renamed gets one of the same names, which are people's.
+
+**Clicked through** on the fake engine, at 1024 x 768 and as a phone (375 x 812), each at both: the library with a file by hand and one that cannot be read, Edit ("You" or "Everyone" refused, then saved), "Surprise me" with heroes brought from the library, and Keep. At one size: "Surprise me" with its own two and the talk with a clash of names, typed (refused) and not (another name in the saved story), at the desktop's; Copy, and Keep of a hero who is there already (still one file), on the phone. Nothing was wrong on the pages. Delete was not clicked.
 
 ## Traced and found right
 
