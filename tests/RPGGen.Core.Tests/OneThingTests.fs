@@ -294,4 +294,61 @@ let tests =
                   (things (snd (after withClub "" [ dagger ])) "dagger")
                   [ "in boot" ]
                   "a dagger in a boot is fine"
+          }
+
+          test "a thing named by an id has a name to read, and the name gives the same id (the rehearsal)" {
+              for carried, name in
+                  [ "barnaby-rope", "Barnaby Rope"
+                    "healer-s-kit", "Healer's Kit"
+                    "the-ledger-of-tides", "The Ledger of Tides"
+                    "lantern-1", "Lantern 1"
+                    "Red-dyed Cloak", "Red-dyed Cloak" ] do
+                  let _, world = after world "" [ person "Barnaby" None "a trader" "a wet apron" [ carried ] ]
+                  let had = world.Items.Values |> Seq.find (fun item -> item.Id = ItemId(Slug.ofName carried))
+                  Expect.equal had.Name name carried
+                  Expect.equal (Slug.ofName had.Name) (Slug.ofName carried) "the same id"
+
+              let _, made = after world "" [ gear "crooked-slates" "Loose." "here" ]
+              Expect.equal made.Items[ItemId "crooked-slates"].Name "Crooked Slates" "a thing that lies there"
+          }
+
+          test "a thing named by an id and made by itself too is one thing" {
+              for made, carried in
+                  [ "Messenger's Satchel", "messenger-satchel"
+                    "The Messenger's Satchel", "satchel-messenger"
+                    "messenger-satchel", "messenger-satchel" ] do
+                  let _, world = after world "" [ gear made "Wet leather." "here"; thug "Dying Messenger" [ carried ] ]
+
+                  let satchel =
+                      world.Items.Values
+                      |> Seq.filter (_.Name >> Cues.words >> Set.contains "satchel")
+                      |> Seq.exactlyOne
+
+                  Expect.equal satchel.Holder (HeldBy(CharacterId "dying-messenger")) carried
+                  Expect.isFalse (satchel.Name.Contains '-') "a name to read"
+          }
+
+          test "a thing that only may be the same is another: the outside review's answers" {
+              let here = Id.location world.PartyLocation
+
+              // The guard's own scimitar, and the one in the rack.
+              let rack = gear "Scimitar" "A rusted blade in the wall rack." "here"
+              Expect.equal (where "" [ thug "Porter" []; rack ] "Scimitar") [ here; "porter" ] "one in the rack"
+
+              // Each of two keys is its own.
+              let keys = [ gear "cell-key-1" "Brass." "here"; gear "cell-key-2" "Iron." "here" ]
+              let _, cells = after world "" (keys @ [ thug "Porter" [ "cell-key-2" ] ])
+              let iron = cells.Items.Values |> Seq.filter (fun item -> item.Description = "Iron.") |> Seq.exactlyOne
+              Expect.equal iron.Holder (HeldBy(CharacterId "porter")) "he has the iron key"
+              Expect.equal (things cells "cell-key-1") [ here ] "the brass one lies there"
+
+              // The lantern on the table is nobody's.
+              let table = gear "Lantern" "On the table." "here"
+              let people = [ thug "Ann" [ "ann-lantern" ]; thug "Bo" [ "bo-lantern" ] ]
+              let _, room = after world "" (table :: people)
+
+              Expect.equal
+                  (List.collect (things room) [ "Lantern"; "Ann Lantern"; "Bo Lantern" ])
+                  [ here; "ann"; "bo" ]
+                  "three lanterns"
           } ]

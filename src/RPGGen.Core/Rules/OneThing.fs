@@ -41,6 +41,30 @@ let private toHero (start: World) (spec: NewItem) =
     not holdsNothing
     && Denials.holderOf start Set.empty target |> Option.exists (fun who -> List.contains who start.Party)
 
+/// A name that is an id: "barnaby-rope". The Resolver writes so of what a new person carries (docs/design/one-thing.md).
+let private idName = Regex(@"^[a-z0-9]+(-[a-z0-9]+)+$", RegexOptions.CultureInvariant)
+
+let private small = set [ "of"; "the"; "a"; "an"; "and"; "in"; "with"; "to"; "for"; "on" ]
+
+/// An id as a reader has it: "barnaby-rope" -> "Barnaby Rope", "healer-s-kit" -> "Healer's Kit". It gives the same id, so each rule that
+/// looks a thing up by its name finds it as before.
+let readable (name: string) =
+    name.Split '-'
+    |> Array.mapi (fun index word ->
+        if index = 0 then $"{word[..0].ToUpperInvariant()}{word[1..]}"
+        elif word = "s" then "'s"
+        elif small.Contains word then $" {word}"
+        else $" {word[..0].ToUpperInvariant()}{word[1..]}")
+    |> String.concat ""
+
+/// All the words of a name in any order, but for an article and the "s" of an owner: "scout-rope" and "Scout's Rope" are equal.
+let private wordsOf (name: string) =
+    (Slug.ofName name).Split '-'
+    |> Names.withoutArticles
+    |> Seq.filter ((<>) "s")
+    |> Seq.sort
+    |> List.ofSeq
+
 /// The things that an event speaks of, beside the one it makes and those that somebody wears, wields or takes up.
 let private named (event: Event) : ItemId list =
     match event with
@@ -133,12 +157,32 @@ let settle (start: World) (beat: string) (ops: Op list) (refused: Op list) (even
             | CreateItem spec when spec.Description.Trim() <> "" -> Some spec
             | _ -> None)
 
-    let carried =
+    let carrying =
         ops
         |> List.collect (function
-            | CreateCharacter spec -> spec.Carrying |> List.map Names.thingKey
+            | CreateCharacter spec -> spec.Carrying
             | _ -> [])
-        |> Set.ofList
+
+    // "messenger-satchel" is the "Messenger's Satchel" that the answer makes too: it has that name. A thing made with the very
+    // name of the id comes first, and is no other's.
+    let nameOf =
+        [ for name in carrying do
+              if idName.IsMatch name then
+                  let isMade = specs |> List.exists (fun spec -> Names.isSameThing spec.Name name)
+
+                  match specs |> List.filter (fun spec -> wordsOf spec.Name = wordsOf name) with
+                  | spec :: _ when not isMade -> name, spec.Name
+                  | _ -> () ]
+        |> Map.ofList
+
+    let events =
+        events
+        |> List.map (function
+            | ItemCreated item when item.Description = "" && nameOf.ContainsKey item.Name ->
+                ItemCreated { item with Name = nameOf[item.Name] }
+            | event -> event)
+
+    let carried = carrying @ (nameOf |> Map.toList |> List.map snd) |> List.map Names.thingKey |> Set.ofList
 
     let items =
         events
@@ -196,3 +240,6 @@ let settle (start: World) (beat: string) (ops: Op list) (refused: Op list) (even
         match changed.TryFind index with
         | Some change -> change |> Option.map ItemCreated
         | None -> Some event)
+    |> List.map (function
+        | ItemCreated item when idName.IsMatch item.Name -> ItemCreated { item with Name = readable item.Name }
+        | event -> event)

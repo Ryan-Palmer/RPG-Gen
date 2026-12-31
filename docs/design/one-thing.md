@@ -75,3 +75,18 @@ repair is asked for. One "here", one for somebody else or one of another name is
 
 **Built** (`Arms.dropMade`; `spikes/act-lost-564/own-thing.fsx`): of 131 things asked for on 4,175 different saved rounds it leaves out 3: the two, and a cosh that the answer made
 again on the round after the enforcer took one up. All three were read and are the same thing twice. Tests and recordings pass.
+
+## A thing named by an id (the rehearsal, 31 December)
+
+The Resolver also writes an id where a name belongs: `Carrying: ["barnaby-rope"]`. The player read "barnaby-rope" on the ground, in a shop and on the sheets, and the rule above missed the "Messenger's Satchel" beside the "messenger-satchel".
+
+**The rule**, in the same place, on the events. The thing's id stays, so no op of the answer loses what it names.
+
+1. What a new person carries under an id takes the name of a thing that the answer makes by itself, when all their words are equal but for an article and the "s" of an owner. A thing made with the very name comes first. The rule above then makes them one.
+2. Every name that is still an id is written to be read: "Barnaby Rope", "Healer's Kit". It gives the same id as before, so every rule that looks a thing up by its name finds it as before.
+
+**The count** (`spikes/rehearsal-things/count.fsx`, 9,738 different pages of the runs since 27 December, old rule and new on the same events): names that are ids 169 -> 0; 141 pages change; 35 doubles on 33 pages go. No hero has a thing more or fewer, and no invariant is newly broken.
+
+**An outside review** (code only) turned down a first version that left out the owner and the number ("Rope"). A lantern on a table became Ann's; of two cell keys the guard got the wrong one; a scimitar in a rack went to a new bandit; the arc no longer knew "Captain Voss's Seal" by its name. The first three are tests now, and the fourth cannot happen: the name keeps its words.
+
+**What stays:** "barnaby-rope" and "hempen rope" on one page are still two ropes. Only their SRD key is equal, and a second rope may well lie there.
