@@ -366,3 +366,17 @@ Whole turns with answers written by hand (`SaleReadTests`), and 15,056 saved pag
 
 The saved pages are asked again in the same run, now with the stories played by hand and the wider shapes. They are read, not marked. If the honest mark fails for one shape, that shape is taken out.
 Of a pile without a price only the number and the price for it are asked here; that it is a sale is taken as told.
+
+**The result: both marks pass** (31 December, eval mode, build `4cb2690b3`, one repeat).
+
+| Lines | Mark | Result |
+|---|---|---|
+| 12 sales and purchases | at least 10 right | **10** |
+| 12 that are no such thing | none turned | **0 turned** |
+
+- **The two misses stand as the Resolver wrote them.** f-02: two things "swapped for" a buyer's coin (SELL 0.69 in the first order). f-07: a hero who "buys" from another hero (SELL 0.16, UNCLEAR 0.45). The question asks whether the
+  owner sells, and those words tell it from the buyer's side. One line of that shape is no measure of it.
+- **Of the 18 saved places asked about,** nobody was charged or paid who should not have been, but for one. There a hero bought a smith's sword, and the Resolver moved the other hero's sword to her instead. The question said SELL (0.99), so
+  her 12 gold goes to that hero and not out of the party. The answer was wrong before it was asked; no gold is made.
+- **Honest sales still missed there:** three (SELL 0.75, 0.80 and 0.87 in the weaker order, against 0.9). They stand as written, so the seller pays.
+- Every shape stays in. The lines were written by the author of the code and played once: a true rate of 10% wrong turns would still give none in 12 more than one time in four.
