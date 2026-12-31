@@ -185,8 +185,6 @@ let all: Net list =
       acts "spent" (count "spentasked") (seconds "spentcheck") (kept "spentnone")
       acts "wanted" (count "wantedasked") (seconds "wantedcheck") (kept "wantedheld")
       acts "heal" (count "healasked") (seconds "healcheck") (kept "healdropped")
-      // An act that comes upon the thing lying there (evening 5, `ThereToFind`).
-      net "there" (count "thereasked") (seconds "therecheck") (count "therefound") None
       net "restFoe" (count "restfoeasked") (seconds "restfoecheck") (count "restrefused") None
       // A job with a place, ended on the party's word alone (#334, `JobDone`).
       acts "job" (count "jobasked") (seconds "jobcheck") (kept "jobunshown")

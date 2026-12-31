@@ -23,38 +23,22 @@
 
 **So not every won look may find it.** Most of the 168 follow a trail, watch a guard or ask somebody.
 
-## The rule (`Core/ThereToFind.fs`)
+## Tried and out: the find told by code
 
-1. **The log says when to ask.** Exactly one unseen thing of the plan lies where the party stands, it is no job's thing, there is no fight, and an act of the party is won: a look (Perception, Investigation, Survival) or a feat of strength (Athletics, Strength).
-2. **One closed question for each such act:** does this act come upon it? YES or NO, two orders, 0.9 in both. Not sure: as before. It sees the act that was won, so nobody finds a thing by another hero's lost search.
-3. **On a clear YES code says it:** "The party finds what lies there: the Resonance Stone." It is in the note to both writers. It is in the beat, the summary and the page where they do not tell it themselves. So the recap has it too. A sentence that denies the thing does not count as telling it.
-4. **Nothing moves:** taking it is the player's next act. If the answer moves the thing or the party, code adds nothing.
+The log can say when to ask: one unseen thing of the plan lies here and an act of the party was won. That is 228 acts on 204 pages. **It cannot say what the act was for,** and most of them were for something else. Three ways to tell were tried:
 
-A lost look gives no clue, as before (Ryan's rule). The looks that were lost beside a find keep their note. A name that gives away a person not yet met is not told.
+1. **The player's words** (dig, search, rummage). A fresh reader broke it: the search of a prisoner, a look at the treeline and a trench dug in a fight all "found" the thing, and so did a hero whose friend had lost the search. A guild and a law could be found too.
+2. **One question that names the thing.** On 110 tuning acts it said a clear yes 30 times, most of them wrong.
+3. **What kind of act is it, with no thing named, and can the thing lie there.** 3 of 110 on the tuning acts, all right. On the lines nobody had tuned on it **missed two marks of three** (`spikes/there-to-find/marks.md`): two wrong finds, and 11 of 20 plain searches seen.
 
-**No request changes on any other page.** Both cassettes replay.
+A wrong find gives the main thing of an act away. So nothing is built, and page 80 would go wrong again. The code of the last try is at `ac9250b9c`.
 
-**Counted:** the question would be asked of 228 acts on 204 of 20,693 pages, about one page in a hundred.
+The log cannot narrow it either. The other things are crates, boats and a net, each needed by an event of the act; the stone's own event was already marked as reached, on page 54.
 
-**Not narrowed further by the log.** The other things are crates, boats and a net, each needed by an event of the act. The stone's own event was already marked as reached, on page 54: "only what an open event needs" would keep the crates and lose the stone.
+## Proposals, not built
 
-## Tried and out: the player's words
-
-The first rule read the words (dig, search, rummage). It mended page 80, and a fresh reader broke it: "searches the fallen collector" and "searches the treeline" passed for a search of the place; a trench dug in a fight counted; a guild, a law and a smell were "found"; a hero's won look beside another's lost search found it; and every lost look on such a page lost its note.
-
-## Measured
-
-Marks: `spikes/there-to-find/marks.md`. Not run yet.
-
-## A lost search may not deny it
-
-The line for it is "Say only that they found nothing, never that there is nothing to find". It must stand on **every** lost look. On some pages only it would be a sign that something is there. That changes a request on the compass cassette, so it is a branch of its own.
-
-## Left
-
-- No code checks a page for a denial after it is written.
-- A search that needs no roll finds nothing by this rule. Nor does one with two such things there.
-- Page 76: the lost place, and a dig refused as magic.
+1. **Tell the Resolver what it cannot see.** It has the thing in its list and does not know that the players have never heard of it. On these 204 pages (1 in 100) one line could say: "No page has shown the Resonance Stone yet. If a won act searches or digs where it lies, they find it, by its name." The Resolver judges, as it does for all else, and the storyteller hears nothing. Marks, to be set before a run: 24 won searches and 24 other won acts, new lines, head and new; found on at least 18 of the 24 searches; told on no more of the other acts than head.
+2. **A lost look never denies.** The line "Say only that they found nothing, never that there is nothing to find" must stand on every lost look: on some only, it would be a sign. The compass cassette must then be recorded again. Two pages of 20,693 plainly deny a thing that lies there, both of evening 5, so **I would leave it** until it shows again.
 
 ## A won question and no answer (find 4)
 

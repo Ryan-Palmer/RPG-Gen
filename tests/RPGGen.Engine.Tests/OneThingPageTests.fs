@@ -42,8 +42,7 @@ let private judged actions beat ops =
           Events = []
           Attacked = Set.empty
           Rested = false
-          Played = []
-          Found = None }
+          Played = [] }
 
     let answer =
         { ResolveTests.resolution with

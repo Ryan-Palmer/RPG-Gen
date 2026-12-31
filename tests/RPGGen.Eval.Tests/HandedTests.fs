@@ -275,8 +275,7 @@ let tests =
                     Events = []
                     Attacked = Set.empty
                     Rested = false
-                    Played = []
-                    Found = None }
+                    Played = [] }
 
               let! resolved =
                   Resolve.resolveWith

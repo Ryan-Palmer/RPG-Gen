@@ -652,8 +652,7 @@ let roundMechanics (play: RoundPlay) : Mechanics.Outcome =
             | _ -> None)
         |> Set.ofList
       Rested = false
-      Played = []
-      Found = None }
+      Played = [] }
 
 /// Stage 2, Mechanics: the page's actions in order, or on a round page every combatant's turn in initiative order
 /// (each from its own dice stream). An aftermath's (#389) are the events code made.
@@ -676,8 +675,7 @@ let private mechanicsStage
               Events = fallen.Events
               Attacked = Set.empty
               Rested = true
-              Played = []
-              Found = None }
+              Played = [] }
         | None, None -> Mechanics.runAnswered header.Difficulty answers rng before actions
         | None, Some play -> roundMechanics play
 
@@ -1290,13 +1288,6 @@ let private diceStage (turn: Turn) (ruled: Ruled) (talked: Talked) ct =
             else
                 Threading.Tasks.Task.FromResult([], [])
 
-        let! found, foundCalls =
-            if isOrdinary turn play then
-                TermsStep.found engine turn.Pages before turn.Input mechanics ct
-            else
-                Threading.Tasks.Task.FromResult(None, [])
-
-        let mechanics = { mechanics with Found = found }
         let way = wayTold turn talked play mechanics
 
         let mechanics =
@@ -1325,14 +1316,7 @@ let private diceStage (turn: Turn) (ruled: Ruled) (talked: Talked) ct =
               JoinAnswer = joinAnswer
               Leaving = leaving
               Way = way
-              Calls =
-                tryCalls
-                @ joining.Asked.Calls
-                @ joining.Calls
-                @ talked.Telling.Calls
-                @ joinCalls
-                @ sentCalls
-                @ foundCalls }
+              Calls = tryCalls @ joining.Asked.Calls @ joining.Calls @ talked.Telling.Calls @ joinCalls @ sentCalls }
     }
 
 /// The Resolver's answer, with one repair pass, and who joins the party or leaves it (#224).
@@ -1560,8 +1544,6 @@ type private CodeWords =
         ShutWays: string list
         /// The arms still on the bodies that the player searches.
         Bodies: string list
-        /// The thing of the plan that the party's search finds where it lies (evening 5).
-        Found: Item option
         /// What gives the trouble away at a job's place (#334), and who stood in the way if the page has no words of theirs.
         Sights: JobVisit.Told list
         /// What a job that is not done still wants.
@@ -1606,7 +1588,6 @@ let private codeWords (turn: Turn) (ruled: Ruled) (diced: Diced) (resolverStep: 
         else
             []
       Bodies = if isOrdinary then Fallen.left turn.Players after diced.Said (writing ended.Answered) else []
-      Found = diced.Mechanics.Found |> Option.filter (ThereToFind.isStillThere before after)
       Sights = if isOrdinary then JobVisit.told before pages after diced.Mechanics.Rolls else []
       Undone =
         ended.Doubts
@@ -1653,13 +1634,8 @@ let private withCodeWords (turn: Turn) (diced: Diced) (resolverStep: Resolved) (
           yield! words.Undone
           yield! words.NotComing ]
 
-    let withFound text =
-        match words.Found with
-        | Some item when not (ThereToFind.isTold item text) -> $"{text} {ThereToFind.told item}"
-        | _ -> text
-
     let withJob text =
-        let text = String.concat " " (withFound text :: atJob)
+        let text = String.concat " " (text :: atJob)
         String.concat " " (text :: Option.toList (untold ended text))
 
     // Whoever fell, died, gave up or ran in the round, one sentence each (#400).
@@ -1684,7 +1660,7 @@ let private withCodeWords (turn: Turn) (diced: Diced) (resolverStep: Resolved) (
         Summary =
             String.concat
                 " "
-                [ yield withFound answered.Summary
+                [ yield answered.Summary
                   yield! atJob
                   yield! Option.toList ransomTold
                   yield! Option.toList ended.GaveWay
@@ -1789,11 +1765,6 @@ let private tellStage (turn: Turn) (diced: Diced) (resolverStep: Resolved) (ende
             match words.Way, words.WayPlace with
             | Some way, Some place when not (StoryArc.namesPlace place withJob) -> addBelow emit withJob ("\n\n" + way)
             | _ -> withJob
-
-        let withWay =
-            words.Found
-            |> Option.filter (fun item -> not (ThereToFind.isTold item withWay))
-            |> Option.fold (fun text item -> addBelow emit text ("\n\n" + ThereToFind.told item)) withWay
 
         // The storyteller tells a death as an image ("the light left her eyes"): code says it plainly under the page when
         // the page has not (#296), and the voice reads it with the rest.

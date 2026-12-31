@@ -1202,55 +1202,6 @@ let restFoeQuestion (foe: Character) (narration: string) (input: string) (order:
           yield oneWord order ]
     )
 
-/// What an act that is won looks for (evening 5, Core/ThereToFind.fs). The thing that lies there is not named: a name draws a yes.
-let thereRule =
-    "You help run a D&D storybook game. You read what the player wrote and what one hero does, and say what kind of act that hero's act is. What another hero does counts for nothing."
-
-let thereQuestion (place: Location) (input: string) (actor: Character) (action: PlannedAction) (order: string list) =
-    let options =
-        Map
-            [ "A",
-              $"{actor.Name} searches the place itself for whatever may lie there, or digs there or clears something away to see what is under it"
-              "B",
-              $"{actor.Name} keeps watch, listens, looks round or into the distance, or looks for somebody, a danger, tracks, a camp or a way"
-              "C",
-              $"{actor.Name} examines or searches one certain person, body, book, mark or thing, or looks for one certain thing"
-              "D",
-              $"{actor.Name} does anything else: goes somewhere, climbs, holds, guards, helps, talks, makes or fights" ]
-
-    String.Join(
-        "\n",
-        [ yield $"Place: {place.Name}"
-          yield $"The player wrote: {input}"
-          yield $"{actor.Name}'s act: {action.Intent}"
-          yield $"What does {actor.Name} do?"
-          yield! optionLines options order
-          yield oneWord order ]
-    )
-
-let thereOrders = [ ThereToFind.answers; List.rev ThereToFind.answers ]
-
-/// Is the thing one that a search can turn up? The plan calls a guild, a law and a smell things too.
-let solidRule =
-    "You help run a D&D storybook game. The story's plan has a list of things. You say whether one of them is a real object that can lie at a place."
-
-let solidQuestion (place: Location) (item: Item) (order: string list) =
-    let options =
-        Map
-            [ "YES",
-              "it is an object, a wreck, a heap or a remnant that can lie at a place, and that somebody who digs or searches there could come upon"
-              "NO",
-              "it is anything else: a group of people, a person, a creature, a law, a debt, a sound, a smell, a light, weather, a ritual, an event, or a part of the place such as a stair, a wall or a door" ]
-
-    String.Join(
-        "\n",
-        [ yield $"Place: {place.Name}"
-          yield $"The plan's thing: {item.Name}. {item.Description}"
-          yield $"Could somebody who searches there come upon it?"
-          yield! optionLines options order
-          yield oneWord order ]
-    )
-
 /// Does anything heal this hero (#587, Core/Rules/FirstAid.fs)?
 let healRule =
     "You help run a D&D storybook game. Hit points come back by a potion, a salve, magic, a healer's care, good food or some power of the place. You read what happened and say whether anything of the kind heals a hero."

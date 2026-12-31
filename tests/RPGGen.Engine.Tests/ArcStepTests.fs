@@ -425,8 +425,7 @@ let withinTests =
                     Rolls = []
                     Attacked = Set.empty
                     Rested = false
-                    Played = []
-                    Found = None }
+                    Played = [] }
 
               let nothing: Arrival.Moment =
                   { Answered = false
@@ -683,8 +682,7 @@ let arrivalTests =
                     Rolls = []
                     Attacked = Set.empty
                     Rested = false
-                    Played = []
-                    Found = None }
+                    Played = [] }
 
               let nothing: Arrival.Moment =
                   { Answered = false

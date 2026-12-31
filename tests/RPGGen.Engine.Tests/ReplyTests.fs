@@ -85,13 +85,11 @@ let private recordingEach (requests: ResizeArray<string>) (answer: int -> string
 
 let private recording requests (text: string) = recordingEach requests (fun _ -> text)
 
-/// The odds calls: each question that is given here gets its word, for certain; every other gets no odds.
-type Spoken(answers: (string * string) list) =
+/// The odds calls: the player's words speak to somebody (`word`, for certain); every other question gets no odds.
+type Spoken(word: string, question: string) =
     inherit HttpMessageHandler()
     let asked = System.Collections.Concurrent.ConcurrentQueue<string>()
-    new(word: string, question: string) = new Spoken([ question, word ])
-    /// The player's words speak to somebody.
-    new(word: string) = new Spoken(word, "have a character speak to one of the others?")
+    new(word) = new Spoken(word, "have a character speak to one of the others?")
     member _.Asked = List.ofSeq asked
 
     override _.SendAsync(request, ct) =
@@ -101,8 +99,7 @@ type Spoken(answers: (string * string) list) =
                 | null -> Task.FromResult ""
                 | content -> content.ReadAsStringAsync ct
 
-            match answers |> List.tryFind (fst >> body.Contains) with
-            | Some(_, word) ->
+            if body.Contains question then
                 asked.Enqueue body
 
                 let token =
@@ -112,7 +109,7 @@ type Spoken(answers: (string * string) list) =
                     $"""{{"choices":[{{"index":0,"message":{{"role":"assistant","content":"{word}"}},"logprobs":{{"content":[{token}]}}}}]}}"""
 
                 return new HttpResponseMessage(System.Net.HttpStatusCode.OK, Content = new StringContent(reply))
-            | None ->
+            else
                 return
                     new HttpResponseMessage(System.Net.HttpStatusCode.NotFound, Content = new StringContent "no odds")
         }

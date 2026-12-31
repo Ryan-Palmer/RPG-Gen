@@ -150,11 +150,7 @@ let private lookLines (before: World) (now: World) (mechanics: Mechanics.Outcome
 
         // With something won on the page, a clue may still come of that.
         let noClue =
-            if
-                Denials.foundNothing before mechanics.Rolls
-                && (WayClue.told mechanics.Events).IsNone
-                && mechanics.Found.IsNone
-            then
+            if Denials.foundNothing before mechanics.Rolls && (WayClue.told mechanics.Events).IsNone then
                 "Give no new clue, and no hint that there is something to find."
             else
                 "This look itself gives no clue, and no hint that there is something to find."
@@ -199,11 +195,4 @@ let note (before: World) (now: World) (mechanics: Mechanics.Outcome) (pages: Pag
             $"\nWhy it matters to them, which the page says beside it in a few words, with the name of the land: {turn.What}")
         |> Option.defaultValue ""
 
-    let lying =
-        mechanics.Found
-        |> Option.filter (ThereToFind.isStillThere before now)
-        |> Option.map (fun item ->
-            $"\n\nTHE PARTY FINDS THIS ON THIS PAGE, whatever else found nothing. Tell it as it stands, with its name: {ThereToFind.told item}")
-        |> Option.defaultValue ""
-
-    outcome + lying + found + reason
+    outcome + found + reason
