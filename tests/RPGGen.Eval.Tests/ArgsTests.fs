@@ -138,6 +138,8 @@ let documented =
       "edges --set blind --check"
       "dodges --set blind --repeats 3 --label 547-gate"
       "dodges --check"
+      "deeds --set blind --repeats 3 --label deeds-gate"
+      "deeds --check"
       "aims --set robbers --label aims-robbers"
       "won-tries --set blind --repeats 3 --label 400-blind"
       "sheets --set blind --repeats 3 --label 525-blind"

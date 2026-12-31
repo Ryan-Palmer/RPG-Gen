@@ -239,6 +239,12 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
         |> Result.map (fun set ->
             let label = text "--label" |> Option.defaultValue "dodges"
             fun () -> Context.wait (DodgesCommand.run set (has "--check") (count "--repeats" 3) label))
+    | [ "deeds" ], [] ->
+        // Whether an act is the deed that a story's great moment waits for: `--check` the set's own checks (no model).
+        DeedSet.setName (text "--set")
+        |> Result.map (fun set ->
+            let label = text "--label" |> Option.defaultValue "deeds"
+            fun () -> Context.wait (DeedsCommand.run set (has "--check") (count "--repeats" 3) label))
     | [ "edges" ], [] ->
         // What a won act in a fight gives (#398): `--check` the set's own checks (no model).
         match text "--set" with

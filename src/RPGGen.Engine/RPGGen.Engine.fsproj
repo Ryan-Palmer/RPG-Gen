@@ -24,6 +24,7 @@
     <Compile Include="Prompts\AskedPrompts.fs" />
     <Compile Include="Prompts\CompanionPrompts.fs" />
     <Compile Include="Prompts\SetPiecePrompts.fs" />
+    <Compile Include="Prompts\DeedPrompts.fs" />
     <Compile Include="Prompts\ArcPrompts.fs" />
     <Compile Include="Prompts\ArrivalPrompts.fs" />
     <Compile Include="Prompts\SoughtPrompts.fs" />

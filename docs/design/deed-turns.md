@@ -1,6 +1,6 @@
 # A great moment waits for a deed
 
-31 December. **A design for approval: nothing is built.** Asked for after evening 5: all three acts ended because the party
+31 December. **Approved with one change (section 2, the last act); being built.** Asked for after evening 5: all three acts ended because the party
 arrived somewhere, and the last page said that the mystery stays unsolved.
 
 **In short.** The event is told on arrival, as today. What moves is the *end of the act*: from the arrival to what the heroes
@@ -63,6 +63,12 @@ stands here, by any means? Only the deed's own roll counts, never another roll o
 deeds above. "Any roll won" does not: in evening 5 it would call three failed attempts on the danger a success. Fights need no question: code knows. When the heroes leave, no page tells that anything ended, and nothing is
 taken away: what stood there still stands. Big things may be missed if they are not critical.
 
+**In the last act a deed must act on what the story's question turns on**: the danger, whoever is behind it, or the person or thing whose
+fate is at stake. One that comes off answers the question well, so a small act must not do it. Tending a bystander or carrying a lamp
+leaves the moment open, and is no failed try either. In an earlier act any deed on what stands there ends it, helping somebody whom the event struck too.
+The question has two forms for this. A helper's won roll beside the main actor's lost one: each act is asked about and judged by its own roll; helping somebody else to do the
+deed is not the deed, so evening 5's page 95 is a failed try.
+
 *One more way, in the last act only.* A moment is in reach when all but one of the act's smaller events are over. From then on a deed
 counts too when it is done to **somebody who owns one of the story's dangers**, wherever they are. If it comes off, the act ends
 and the planned event is never told: the heroes got there first. Any act's owner counts: in evening 5 the one they fought
@@ -105,7 +111,7 @@ On paper, from its log; the question's answers are my guess.
 | 34 | Arrival ends act 1 | Told on 34. On 35 a hero tends the one who fell: a deed. Act 1 ends on 35 |
 | 77 | Arrival ends act 2 | Told on 77. They leave at once: act 2 ends on 78 as left |
 | 91 | The last moment comes in reach, at another place | The danger is here: deeds count from 92 |
-| 92 to 96 | Five pages of struggle that count for nothing | 92 is about an animal and a workman: no deed. 93 and 94 fail. On 95 the helper's roll is won and the ringer's is lost. If helping counts as a deed, it comes off; if not, it is the third failed try. The act ends on 95 either way, by their own means |
+| 92 to 96 | Five pages of struggle that count for nothing | 92 is about an animal and a workman: no deed. 93 and 94 fail. On 95 the helper's roll is won and the ringer's own is lost: the third failed try. The act ends there, at a price, by their own means |
 | 97 | They walk away, and it is solved behind their backs | Not told |
 | Last | Two lost rolls: "never learned" | Answers from the line of what they did on 95 |
 
@@ -136,7 +142,9 @@ number of pages to reach. "It might not trigger until conditions are met": the c
 
 | # | What | Mark |
 |---|---|---|
-| 1 | The deed question, on a new blind set of at least 80 lines (deeds, looks, talk, leaving, claims that it worked) | deeds YES at least 90 in 100; the others YES at most 10 in 100 |
+| 1a | The deed question on the blind set, `evals/deeds/blind.json`: 106 lines, three answers each, most of them counts. Lines that are to end the moment (49) | YES at least 90 in 100: 45 |
+| 1b | Lines that are not to end it (57) | YES at most 10 in 100: 5 |
+| 1c | Of those, the last act's 15 lines beside the point (a bystander tended, a lamp carried) | YES at most 1 of 15 |
 | 2 | Rules alone over the 63 saved moments with a page after, no model, with the reader's labels as the question's answers | each ends as the table says; the 12 still looking stay open and still lead somewhere; no old story reads differently |
 | 3 | Bot stories, 3 seeds, head beside new | acts 1 and 2 end in at least as many stories as head, less one |
 | 4 | Six last acts, played on from saved pages before the moment, head beside new | at least as many end as in head, within the same pages; a blind reader says that the heroes caused the end in at least 5 of 6, and in more than head |
