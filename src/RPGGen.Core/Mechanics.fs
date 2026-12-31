@@ -832,6 +832,12 @@ let private act
                 Attacked = Set.union outcome.Attacked harmed }
     | TakeRest kind ->
         match (if outcome.Rested then None else Rest.restRefusal world kind) with
+        | Some _ when RulingAnswers.tryFind answers action = Some NightAnswer ->
+            // The sleep begins in the evening, so there is still one long rest in 24 hours.
+            let waited = Clock.advanceTime world (World.untilEvening world.Clock)
+
+            { commit outcome (Unrolled actor.Id) (waited @ Night.rest rng (Evolve.fold world waited) kind) with
+                Rested = true }
         | Some reason ->
             // Said plainly: the page told a whole night that gave nothing. They may still wait for the evening.
             refuse outcome actor.Id $"{reason}: nobody falls asleep, and no rest is taken however long they lie there"
