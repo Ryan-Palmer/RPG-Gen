@@ -41,10 +41,15 @@ let private closed (world: World) : Closed list =
                   Pay = pay })
         | _ -> None)
 
-/// The jobs that are over and settled, whose asker is one of `people`.
+let private isDealing (person: Character) = person.Life <> Dead && person.Attitude <> Hostile
+
+/// The jobs that are over and settled, whose asker is one of `people`. An enemy may still owe the pay (`JobPayment.after`), and what they
+/// part with is no pay, nor is what comes from the dead: it is found.
 let settledWith (world: World) (people: Character list) : Closed list =
     closed world
-    |> List.filter (fun job -> not job.Pay.IsOwed && people |> List.exists (fun person -> person.Id = job.Asker))
+    |> List.filter (fun job ->
+        not job.Pay.IsOwed
+        && people |> List.exists (fun person -> person.Id = job.Asker && isDealing person))
 
 /// Words with which the party itself parts with coin: a price, a gift, a bet. "Give us our pay" is none.
 let private parting =
@@ -121,7 +126,8 @@ let refused (denials: Denials.Denials) (accepted: (int * Op * World) list) (afte
                 else
                     []
 
-            let isHere (world: World) = World.present world |> List.exists (fun person -> person.Id = job.Asker)
+            let isHere (world: World) =
+                World.present world |> List.exists (fun person -> person.Id = job.Asker && isDealing person)
 
             let gone =
                 accepted

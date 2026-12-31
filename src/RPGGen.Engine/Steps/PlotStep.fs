@@ -197,7 +197,7 @@ let plotStepWithin (planDeadline: TimeSpan) (calls: Plotter) (pages: Page list) 
 
             // What a job that is over pays (#334): code's own rule, with no question.
             let pay = JobPayment.after pages
-            let arcBefore = arcBefore @ pay
+            let arcBefore = arcBefore @ pay @ JobEnd.bereft pages
             let pages = withArc arcBefore pages
             let world = Evolve.ofPages pages
 

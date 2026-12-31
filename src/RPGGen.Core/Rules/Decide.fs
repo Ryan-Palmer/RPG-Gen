@@ -410,6 +410,7 @@ let private comesInstead
                 [ not (
                       otherPerson
                       || heldFast
+                      || World.isAway world person
                       || not (reachable world person.Location toward)
                       || deniedHere (MoveCharacter(person.Id, spec.Place))
                   ),
@@ -752,6 +753,8 @@ let private decideMoveCharacter (ctx: Context) (world: World) (who, toward) : Ch
             require
                 [ character.Kind = NonPlayer, $"{character.Name} is in the party; the party moves together (MoveParty)"
                   alive character
+                  not (World.isAway world character),
+                  $"{character.Name} waits where the party told them to; leave them there"
                   not (inFight world character.Id), $"{character.Name} is in the fight; code moves combatants (#99)"
                   (shutOff world character.Location destination).IsNone,
                   shutOff world character.Location destination |> Option.defaultValue "" ]
@@ -797,7 +800,14 @@ let private wasWithinReach (start: World) (world: World) (item: Item) (Destinati
         let! taker = Denials.holderOf world Set.empty target
         let! stood = start.Characters.TryFind taker |> Option.map _.Location
         let! lay = start.Items.TryFind item.Id |> Option.bind (placeIn start)
-        return List.contains taker world.Party && lay = stood && placeIn world item = Some lay
+
+        // Between two of the party as the page began, though one of them stays behind (#582).
+        let isWithinParty =
+            List.contains taker start.Party
+            && World.keeperOf start start.Items[item.Id]
+               |> Option.exists (fun keeper -> List.contains keeper start.Party)
+
+        return lay = stood && (isWithinParty || List.contains taker world.Party && placeIn world item = Some lay)
     }
     |> Option.defaultValue false
 
@@ -1231,14 +1241,15 @@ let private decideSpendResource (world: World) (who, name, amount) : Checked<Eve
         return [ ResourceSet(character.Id, name, resource.Current - amount) ]
     }
 
-/// A shopkeeper pays and is paid out of the till, as at the counter: their purse is their own.
+/// A shopkeeper pays and is paid out of the till, as at the counter. What the till does not hold comes out of their own purse: half a
+/// payment refused would leave a hero with gold that nobody paid.
 let private decideChangeGold (world: World) (who, gold) : Checked<Event list> =
     result {
         let! character = findCharacter world who
 
         let shop = if List.contains who world.Party then None else world.Shops.TryFind who
 
-        let has = shop |> Option.map _.Till |> Option.defaultValue character.Purse
+        let has = character.Purse + (shop |> Option.map _.Till |> Option.defaultValue 0)
 
         do!
             require
@@ -1249,7 +1260,14 @@ let private decideChangeGold (world: World) (who, gold) : Checked<Event list> =
 
         return
             [ match shop with
-              | Some shop -> ShopSet(who, { shop with Till = has + gold })
+              | Some shop ->
+                  let till = max 0 (shop.Till + gold)
+
+                  if till <> shop.Till then
+                      ShopSet(who, { shop with Till = till })
+
+                  if shop.Till + gold < 0 then
+                      GoldChanged(who, shop.Till + gold)
               | None -> GoldChanged(who, gold) ]
     }
 
@@ -1692,7 +1710,7 @@ let private refusedExcuses (world: World) (judged: (Op * Verdict) list) (applied
 
 /// Reject what only the whole answer shows to be wrong and apply the answer again, until a pass finds nothing new: a
 /// quest's end or a payment the rules refused (`refusedExcuses`), the reward of a quest that so did not end (`Rewards.unfinished`, #503), too
-/// much of a job's pay, or any once it is over (`JobAdvance`, `JobClosed`, #334), then the heroes' other new gold taken back (`TakenBack`, #538: dropped, not repaired), the duplicates of a payment, then the gifts nothing stands behind (`Gifts`, #261), then a treasure paid as coin too
+/// much of a job's pay, or any once it is over (`JobAdvance`, `JobClosed`, #334), then the heroes' other new gold taken back (`TakenBack`, #538: dropped, not repaired), what cannot be had (`NothingThere`), the duplicates of a payment, then the gifts nothing stands behind (`Gifts`, #261), then a treasure paid as coin too
 /// (`TreasureCoin`, #353; not after a sum was lowered, for that can make two sums alike), then a thing handed over that is made again
 /// too (`FoundTwice`, #411), all on an exploration page, then a finished quest's reward promised beside its payment
 /// (`Rewards.repeated`, #350: dropped, not repaired; nor this after a sum was lowered), then the gains over the page's limit (`PageLimit.over`, #271), so a
@@ -1721,6 +1739,7 @@ let rec private settled
           fun () -> onPage (fun denials -> refuse (JobClosed.refused denials accepted applied.World))
           fun () -> onPage (fun denials -> refuse (PaidAgain.refused denials accepted))
           fun () -> onPage (fun denials -> refuse (PotionKept.refused denials world accepted))
+          fun () -> onPage (fun denials -> refuse (NothingThere.refused denials accepted applied.World))
           fun () -> onPage (fun denials -> TakenBack.payments denials accepted |> repeats TakenBack.reason)
           fun () -> onPage (fun _ -> refuse (Promises.duplicates accepted))
           fun () -> onPage (fun denials -> refuse (Gifts.unearned denials accepted (applied.Rejected |> List.map _.Op)))

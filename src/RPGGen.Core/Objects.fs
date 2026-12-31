@@ -405,12 +405,12 @@ let private checkCued
         // A word matches a known word, or the end of a compound ("sword" in "Shortsword", "bow" in "Longbow"; but
         // "crossbow" is not "Longbow"). A short word is no compound end: "oil" is not in "soil" (#157); only the
         // two three-letter weapon words are.
-        let knownWords = known world
+        let knownWords = lazy (known world)
 
         let matches (word: string) =
-            knownWords.Contains word
+            knownWords.Force().Contains word
             || ((word.Length >= 4 || word = "bow" || word = "axe")
-                && knownWords |> Set.exists (fun knownWord -> knownWord.EndsWith word))
+                && knownWords.Force() |> Set.exists (fun knownWord -> knownWord.EndsWith word))
 
         let head = headWords given
 
@@ -424,16 +424,19 @@ let private checkCued
             elif is ammunitionOrNot then (if shooting.IsMatch input then Ammunition else Assumed)
             else Gear
 
-        if wordsGiven.IsEmpty || not (isCued given) then
-            None
-        elif wordsGiven |> Set.exists matches || heldAs world actor given || partyLight world actor given then
-            None
-        else
-            match head with
-            | Assumed -> None
-            | Money -> if actor.Purse > 0 then None else Some $"{actor.Name} has no money"
-            | Ammunition -> if ranged () then None else Some $"{actor.Name} has no weapon that shoots {bare given}"
-            | Gear -> if ordinaryClothing input given then None else Some $"{actor.Name} has no {bare given}"
+        // Whether the text marks the thing as the actor's (`isCued`) is asked last: it builds patterns for each phrase,
+        // and `mayRefuse` tries many.
+        let lacked () =
+            if wordsGiven |> Set.exists matches || heldAs world actor given || partyLight world actor given then
+                None
+            else
+                match head with
+                | Assumed -> None
+                | Money -> if actor.Purse > 0 then None else Some $"{actor.Name} has no money"
+                | Ammunition -> if ranged () then None else Some $"{actor.Name} has no weapon that shoots {bare given}"
+                | Gear -> if ordinaryClothing input given then None else Some $"{actor.Name} has no {bare given}"
+
+        if wordsGiven.IsEmpty then None else lacked () |> Option.filter (fun _ -> isCued given)
 
 /// Some reason when the action should be refused because the actor lacks the object the player gave them.
 let check (world: World) (actor: Character) (input: string) (objectWords: string option) =
@@ -620,3 +623,32 @@ let otherOwnerNamed (world: World) (actor: CharacterId) (input: string) (objectW
 let ownerThreshold = 0.7
 
 let someoneElses (odds: Map<string, float> option list) = Odds.allAtLeast ownerThreshold [ "OWN"; "OTHER" ] "OTHER" odds
+
+/// The longest phrase `mayRefuse` tries, in words. A copy is a thing's name, far shorter.
+let private longestCopy = 8
+
+/// Every phrase of the player's text that a copy could be: from the start of a word to the end of a later one.
+let private phrases (input: string) =
+    let found = Regex.Matches(input, "[A-Za-z0-9]+") |> Seq.toArray
+
+    seq {
+        for first in 0 .. found.Length - 1 do
+            for last in first .. min (found.Length - 1) (first + longestCopy - 1) do
+                yield input.Substring(found[first].Index, found[last].Index + found[last].Length - found[first].Index)
+    }
+
+/// Some copy, or an empty one, would have `checkAction` refuse this action. It refuses only words that stand in the
+/// player's text, so every phrase of the text is tried. False: the object check cannot refuse, whatever the copy
+/// call answers, and the call is not made.
+let mayRefuse (world: World) (actor: Character) (input: string) (action: PlannedAction) =
+    let refuses copy = (checkAction world actor input action copy).IsSome
+
+    let knownWords = known world
+
+    // `checkCued` never refuses a phrase with a known word in it: left out here, to save the work.
+    let mayBeLacked (phrase: string) = words phrase |> Set.forall (knownWords.Contains >> not)
+
+    refuses None
+    || phrases input
+       |> Seq.distinct
+       |> Seq.exists (fun phrase -> mayBeLacked phrase && refuses (Some phrase))

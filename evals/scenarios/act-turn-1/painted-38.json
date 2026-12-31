@@ -1,0 +1,19 @@
+{
+  "from": {
+    "Run": "20261229-175824-365-act-lands",
+    "Scenario": "city-of-painted-streets",
+    "Seed": 1,
+    "Page": 38
+  },
+  "opening": "city-of-painted-streets",
+  "script": [
+    "We go to Windmill Row.",
+    "We ask the people here where we should go next, and which road goes there.",
+    "We go to Middle Ledge.",
+    "We go on to Middle Ledge.",
+    "We go on to Middle Ledge.",
+    "We look around, and ask somebody here what is going on.",
+    "We follow what they tell us.",
+    "We go on with it."
+  ]
+}

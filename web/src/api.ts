@@ -223,6 +223,8 @@ export interface JournalEntry {
   Deals: DealView[];
   /** A line for each hero who gained a level on it (#595). */
   Gained: string[];
+  /** A line for each spell cast on it that lasts only a minute. */
+  Lasts: string[];
   /** The chronicle entry written after this page (#29), if one was. */
   Chronicle?: ChronicleView;
 }
@@ -326,7 +328,7 @@ export interface PersonView {
   Attitude: "hostile" | "indifferent" | "friendly";
   Befriended: boolean;
   Life: "alive" | "down" | "dead";
-  Fate: "slain" | "dead" | "fallen" | "fled" | "here" | "parted";
+  Fate: "slain" | "dead" | "fallen" | "fled" | "here" | "waiting" | "parted";
   FatePage?: number;
   Met: number;
   MetAt: string;
@@ -940,7 +942,7 @@ export interface Terms {
   Till: number;
   Purse: number;
   Firm?: string;
-  Offers: { From: number; Offer: string; Roll?: number }[];
+  Offers: { From: number; Offer: string; Roll?: number; Dice?: string }[]; // Dice: how it is rolled, when not one plain die
 }
 
 export interface CounterReply {

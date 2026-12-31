@@ -108,11 +108,11 @@ let private oneOrMany (word: string) =
 /// Stricter than `Cues.namesSomeone`: "the boy" does not name Lost Boy, whom "defends the boy" would otherwise have
 /// struck, nor "the nearest gull" the gang called The Gulls.
 let private givesName (input: string) (target: Character) =
-    let inWords options (words: string) = Regex.IsMatch(input, Cues.boundedPattern "A-Za-z0-9" words, options)
+    let inWords options (words: string) = Regex.IsMatch(input, Cues.boundedPattern @"\p{L}0-9" words, options)
     let whole = Regex.Replace(target.Name, @"^(the|an?)\s+", "", RegexOptions.IgnoreCase)
 
     inWords RegexOptions.IgnoreCase whole
-    || Cues.namingWords target.Name |> List.collect oneOrMany |> List.exists (inWords RegexOptions.None)
+    || Cues.ownNamingWords target.Name |> List.collect oneOrMany |> List.exists (inWords RegexOptions.None)
 
 /// The intent with this person's name added, which every later guard reads.
 let private withName (action: PlannedAction) (other: Character) =
