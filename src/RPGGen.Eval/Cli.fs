@@ -233,6 +233,12 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
         let words = has "--words"
         let repeats = count "--repeats" 3
         Ok(fun () -> Context.wait (RulingsCommand.run setFile words repeats label))
+    | [ "splits" ], [] ->
+        // Is the coin of a purse shared out by the player's line (docs/design/split-purse.md): `--check` the set's own checks (no model).
+        SplitSet.setName (text "--set")
+        |> Result.map (fun set ->
+            let label = text "--label" |> Option.defaultValue "splits"
+            fun () -> Context.wait (SplitsCommand.run set (has "--check") (count "--repeats" 3) label))
     | [ "dodges" ], [] ->
         // Whether a won act gets its hero out of the way (#547): `--check` the set's own checks (no model).
         DodgeSet.setName (text "--set")

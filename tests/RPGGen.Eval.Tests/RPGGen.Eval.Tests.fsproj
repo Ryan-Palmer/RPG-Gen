@@ -82,6 +82,7 @@
     <Compile Include="StrikeSetTests.fs" />
     <Compile Include="FistSetTests.fs" />
     <Compile Include="DodgeSetTests.fs" />
+    <Compile Include="SplitSetTests.fs" />
     <Compile Include="CastSetTests.fs" />
     <Compile Include="UnclearSetTests.fs" />
     <Compile Include="ArgsTests.fs" />

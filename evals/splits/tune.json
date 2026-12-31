@@ -1,0 +1,316 @@
+[
+  {
+    "Id": "t-01",
+    "Party": [
+      "Mira",
+      "Bram",
+      "Jorn"
+    ],
+    "Purse": "Raider's Purse",
+    "Description": "A greasy leather pouch, half full.",
+    "Holder": "Bram",
+    "Input": "Bram tips the purse out on a flat stone and we split it three ways.",
+    "Label": "EVERY"
+  },
+  {
+    "Id": "t-02",
+    "Party": [
+      "Mira",
+      "Bram",
+      "Jorn",
+      "Tilda"
+    ],
+    "Purse": "Old Stash",
+    "Description": "Coins in a clay pot.",
+    "Holder": "",
+    "Input": "We share out the coins from the pot, even shares for everybody.",
+    "Label": "EVERY"
+  },
+  {
+    "Id": "t-03",
+    "Party": [
+      "Mira",
+      "Bram"
+    ],
+    "Purse": "Coin Pouch",
+    "Description": "A small pouch that clinks.",
+    "Holder": "Mira",
+    "Input": "Mira opens the pouch and deals the coins out, one for her, one for Bram, until it is empty.",
+    "Label": "EVERY"
+  },
+  {
+    "Id": "t-04",
+    "Party": [
+      "Mira",
+      "Bram",
+      "Jorn",
+      "Tilda"
+    ],
+    "Purse": "Raider's Purse",
+    "Description": "A greasy leather pouch, half full.",
+    "Holder": "Bram",
+    "Input": "\"Fair is fair,\" says Tilda. Each of us takes a quarter of the raider's gold. Then we move on up the road.",
+    "Label": "EVERY"
+  },
+  {
+    "Id": "t-05",
+    "Party": [
+      "Mira",
+      "Bram",
+      "Jorn"
+    ],
+    "Purse": "Coin Pouch",
+    "Description": "A small pouch that clinks.",
+    "Holder": "Mira",
+    "Input": "split the gold in the pouch between us",
+    "Label": "EVERY"
+  },
+  {
+    "Id": "t-06",
+    "Party": [
+      "Mira",
+      "Bram"
+    ],
+    "Purse": "Raider's Purse",
+    "Description": "A greasy leather pouch, half full.",
+    "Holder": "Bram",
+    "Input": "Bram halves the coin with Mira, there and then, and throws the empty purse in the ditch.",
+    "Label": "EVERY"
+  },
+  {
+    "Id": "t-07",
+    "Party": [
+      "Mira",
+      "Bram",
+      "Jorn",
+      "Tilda"
+    ],
+    "Purse": "Coin Pouch",
+    "Description": "A small pouch that clinks.",
+    "Holder": "Mira",
+    "Input": "Jorn keeps watch while Mira counts the pouch. We divide the money equally.",
+    "Label": "EVERY"
+  },
+  {
+    "Id": "t-08",
+    "Party": [
+      "Mira",
+      "Bram",
+      "Jorn"
+    ],
+    "Purse": "Old Stash",
+    "Description": "Coins in a clay pot.",
+    "Holder": "",
+    "Input": "We dig the coins out and everyone pockets a third.",
+    "Label": "EVERY"
+  },
+  {
+    "Id": "t-09",
+    "Party": [
+      "Mira",
+      "Bram",
+      "Jorn"
+    ],
+    "Purse": "Coin Pouch",
+    "Description": "A small pouch that clinks.",
+    "Holder": "Mira",
+    "Input": "Mira empties the pouch into her own purse.",
+    "Label": "ONE"
+  },
+  {
+    "Id": "t-10",
+    "Party": [
+      "Mira",
+      "Bram",
+      "Jorn",
+      "Tilda"
+    ],
+    "Purse": "Old Stash",
+    "Description": "Coins in a clay pot.",
+    "Holder": "",
+    "Input": "Tilda takes all the coins in the pot for herself and says nothing about it.",
+    "Label": "ONE"
+  },
+  {
+    "Id": "t-11",
+    "Party": [
+      "Mira",
+      "Bram"
+    ],
+    "Purse": "Raider's Purse",
+    "Description": "A greasy leather pouch, half full.",
+    "Holder": "Bram",
+    "Input": "Bram pockets the gold from the raider's purse and drops the purse.",
+    "Label": "ONE"
+  },
+  {
+    "Id": "t-12",
+    "Party": [
+      "Mira",
+      "Bram",
+      "Jorn"
+    ],
+    "Purse": "Raider's Purse",
+    "Description": "A greasy leather pouch, half full.",
+    "Holder": "Bram",
+    "Input": "\"Jorn has the debts, so Jorn has the coin.\" He takes every piece out of the purse.",
+    "Label": "ONE"
+  },
+  {
+    "Id": "t-13",
+    "Party": [
+      "Mira",
+      "Bram",
+      "Jorn"
+    ],
+    "Purse": "Raider's Purse",
+    "Description": "A greasy leather pouch, half full.",
+    "Holder": "Bram",
+    "Input": "Bram counts what is in the purse.",
+    "Label": "NO"
+  },
+  {
+    "Id": "t-14",
+    "Party": [
+      "Mira",
+      "Bram",
+      "Jorn",
+      "Tilda"
+    ],
+    "Purse": "Coin Pouch",
+    "Description": "A small pouch that clinks.",
+    "Holder": "Mira",
+    "Input": "\"We split this when we are back at the inn,\" says Mira, and ties the pouch shut.",
+    "Label": "NO"
+  },
+  {
+    "Id": "t-15",
+    "Party": [
+      "Mira",
+      "Bram"
+    ],
+    "Purse": "Raider's Purse",
+    "Description": "A greasy leather pouch, half full.",
+    "Holder": "Bram",
+    "Input": "Mira asks Bram whether they should share the gold now or later.",
+    "Label": "NO"
+  },
+  {
+    "Id": "t-16",
+    "Party": [
+      "Mira",
+      "Bram",
+      "Jorn"
+    ],
+    "Purse": "Coin Pouch",
+    "Description": "A small pouch that clinks.",
+    "Holder": "Mira",
+    "Input": "Jorn wants to split the pouch. Mira says no and keeps it on her belt.",
+    "Label": "NO"
+  },
+  {
+    "Id": "t-17",
+    "Party": [
+      "Mira",
+      "Bram",
+      "Jorn",
+      "Tilda"
+    ],
+    "Purse": "Raider's Purse",
+    "Description": "A greasy leather pouch, half full.",
+    "Holder": "Bram",
+    "Input": "Mira and Tilda share the coin in the purse between the two of them while the others sleep.",
+    "Label": "NO"
+  },
+  {
+    "Id": "t-18",
+    "Party": [
+      "Mira",
+      "Bram",
+      "Jorn"
+    ],
+    "Purse": "Old Stash",
+    "Description": "Coins in a clay pot.",
+    "Holder": "",
+    "Input": "We split the coins with the widow, half for her and half for us.",
+    "Label": "NO"
+  },
+  {
+    "Id": "t-19",
+    "Party": [
+      "Mira",
+      "Bram"
+    ],
+    "Purse": "Coin Pouch",
+    "Description": "A small pouch that clinks.",
+    "Holder": "Mira",
+    "Input": "Mira gives the whole pouch to the ferryman.",
+    "Label": "NO"
+  },
+  {
+    "Id": "t-20",
+    "Party": [
+      "Mira",
+      "Bram",
+      "Jorn",
+      "Tilda"
+    ],
+    "Purse": "Coin Pouch",
+    "Description": "A small pouch that clinks.",
+    "Holder": "Mira",
+    "Input": "We share out the bread and the last of the cheese. The pouch stays in Mira's pack.",
+    "Label": "NO"
+  },
+  {
+    "Id": "t-21",
+    "Party": [
+      "Mira",
+      "Bram",
+      "Jorn"
+    ],
+    "Purse": "Raider's Purse",
+    "Description": "A greasy leather pouch, half full.",
+    "Holder": "Bram",
+    "Input": "Bram takes two coins from the purse and flips one of them to Jorn.",
+    "Label": "NO"
+  },
+  {
+    "Id": "t-22",
+    "Party": [
+      "Mira",
+      "Bram"
+    ],
+    "Purse": "Raider's Purse",
+    "Description": "A greasy leather pouch, half full.",
+    "Holder": "Bram",
+    "Input": "Bram shakes the purse. \"Heavy! That is a new bow for each of us.\"",
+    "Label": "NO"
+  },
+  {
+    "Id": "t-23",
+    "Party": [
+      "Mira",
+      "Bram",
+      "Jorn",
+      "Tilda"
+    ],
+    "Purse": "Old Stash",
+    "Description": "Coins in a clay pot.",
+    "Holder": "",
+    "Input": "We put the coins back in the pot and bury it again.",
+    "Label": "NO"
+  },
+  {
+    "Id": "t-24",
+    "Party": [
+      "Mira",
+      "Bram",
+      "Jorn"
+    ],
+    "Purse": "Coin Pouch",
+    "Description": "A small pouch that clinks.",
+    "Holder": "Mira",
+    "Input": "Mira weighs the pouch in her hand and looks for a name or a mark on it.",
+    "Label": "NO"
+  }
+]
