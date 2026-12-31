@@ -62,7 +62,6 @@
     <Compile Include="LackTests.fs" />
     <Compile Include="StrikeTests.fs" />
     <Compile Include="FistTests.fs" />
-    <Compile Include="CastQuestionTests.fs" />
     <Compile Include="PowerQuestionTests.fs" />
     <Compile Include="JoinStepTests.fs" />
     <Compile Include="SheetTalkTests.fs" />
@@ -80,6 +79,7 @@
     <Compile Include="CareStepTests.fs" />
     <Compile Include="DrawnInTests.fs" />
     <Compile Include="BlowTests.fs" />
+    <Compile Include="CastQuestionTests.fs" />
     <Compile Include="NoNightTests.fs" />
     <Compile Include="ThrownOffFightTests.fs" />
     <Compile Include="CalmedStruckTests.fs" />

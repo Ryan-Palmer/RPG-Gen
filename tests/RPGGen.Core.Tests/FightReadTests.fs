@@ -122,7 +122,8 @@ let tests =
                     "Mira wants to tie him up, but Bram shakes his head." ] do
                   Expect.isEmpty (Prisoners.withLostTying world input []) input
 
-              Expect.hasLength (Prisoners.withLostTying world "Mira kneels to tie him up." []) 1 "she does it"
+              for input in [ "Mira kneels to tie him up."; "Bram says he is sorry and bends to tie him up." ] do
+                  Expect.hasLength (Prisoners.withLostTying world input []) 1 input
           }
 
           test "a spell that was not cast takes nothing from another hero's blow that knocks somebody out" {
@@ -130,7 +131,9 @@ let tests =
               let out = AddCondition(first, Unconscious, None)
 
               for intent, kept in
-                  [ "Bram knocks the bandit out with his pommel", [ out ]; "Bram strikes the bandit", [] ] do
+                  [ "Bram knocks the bandit out with his pommel", [ out ]
+                    "Bram knocks the ferryman out cold", []
+                    "Bram strikes the bandit", [] ] do
                   let left, _ = Rulings.dropUncast [] [ sleep; act bramId intent (NoRoll "") ] [ out ]
                   Expect.equal left kept intent
           }
@@ -174,6 +177,20 @@ let tests =
 
               Expect.equal moved.Kind (strike second) "the free one"
               Expect.isFalse (moved.Intent.Contains "Shadowy") moved.Intent
+          }
+
+          test "somebody whom the players have not seen is never struck instead, and an unknown id is left alone" {
+              let hidden =
+                  twoOf "Bandit" world
+                  |> update first (fun one -> { one with Location = cave })
+                  |> update second (fun one ->
+                      { one with
+                          Tags = one.Tags.Add "hidden" })
+
+              let blow = strike first
+              Expect.equal (settled hidden "Bram strikes the bandit." "Bram strikes Bandit" blow).Kind blow "not seen"
+              let nobody = strike (CharacterId "nobody")
+              Expect.equal (settled hidden "Bram strikes." "Bram strikes" nobody).Kind nobody "no such person"
           }
 
           test "of two with one name the enemy is struck, not the friend" {

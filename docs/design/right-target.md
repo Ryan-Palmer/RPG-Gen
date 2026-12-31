@@ -45,7 +45,7 @@ The saved stories hold few prisoners, so these numbers say that the rules do lit
 
 ## Read again with the three mends beside it (31 December)
 
-Right targets, spells by name, spells that keep their promises and real monsters, read together by somebody who wrote none of them. Each fault below failed in a test first (`FightReadTests`, `BlowTests`, `FakeFightTests`). No model was run.
+Right targets, spells by name, spells that keep their promises and real monsters, read together by somebody who wrote none of them. Each fault below fails in a test without its mend (`FightReadTests`, `BlowTests`, `CastQuestionTests`, `FakeFightTests`). No model was run.
 
 | Fault | Now |
 |---|---|
@@ -59,9 +59,11 @@ Right targets, spells by name, spells that keep their promises and real monsters
 | A blow moved to another kept the prisoner's name in its words, from which the page is told | the words name whom it goes to |
 | A burst "at them" was refused when the answer listed one who is dead or away too | those here are struck. Only for a spell with an area: Hold Person on somebody away is still refused |
 | "Threatens to tie him up", "asks Old Tam to tie him up" tied him | it does not |
-| A Sleep that was not cast took away another hero's knock-out | it does not |
+| A Sleep that was not cast took away another hero's knock-out of the same man | it does not |
 | When a ward was over, the foe's save on old pages moved to another turn's badges | it stays |
 
-Over 54,585 saved turns (3,283 in a fight; 3,134 with a blow or a cast) no blow moves (`spikes/fight-read/count.fsx`). They hold few prisoners and hardly any of these four spells, so that shows no harm, and no more.
+Over 54,585 saved turns (3,283 in a fight; 3,134 with a blow or a cast) no blow of the Interpreter's saved answers moves (`spikes/fight-read/count.fsx`). They hold few prisoners and hardly any of these four spells, so that shows no harm, and no more.
+
+**New in a fight:** the question of rule 2, for a harmful spell alone. A NO costs the hero the turn, and no model has answered it there yet.
 
 **Left:** in a fight "cuts the prisoner's throat" or "strikes the man he tied up" can only become a blow at a foe who fights, for the orders offer nobody else. With the prisoner's name in the line it is refused.

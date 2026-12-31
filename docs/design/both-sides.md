@@ -27,7 +27,7 @@ It acts only where the answer wrote both sides and the log knows both people. Wh
 ## A trader's coin that nobody gets
 
 31 December, from the dress rehearsal. A hero gave a trader two gold for his time, and the answer held one op: the trader −2. The rule above
-needs two written sides, so it had nothing to judge. For anybody else outside the party the op is refused, for their purse is empty, and
+needs two written sides, so it had nothing to judge. For anybody else outside the party the op is refused, for their purse is most often empty, and
 the repair writes the coin again. This man had just traded, so his till paid. (That he was in the log twice had no part in it.)
 
 Now a trader's coin is refused when nobody in the answer gets any, and the reason says who loses coin and who gains it. It stands beside a promise paid,
@@ -46,7 +46,8 @@ empty (32 answers):
 The other 20 are of other kinds: 3 were paid (a cheat, and two that asked for a reward again, which #430's question now stops), 17 wrote no coin.
 
 **Known limits.** The gift is refused and sent back; nothing makes sure that it costs the hero. If the repair writes no coin, the gift is free. A repair that wrote coin
-for a price question would stand, where the slip had cost the hero nothing; none did. No repair has been played on this build. On the page itself, read
+for a price question would stand, where the slip had cost the hero nothing; none did. A trader who is robbed, or whose coin is in a
+pouch written as gear or left on the ground, is refused it too. No repair has been played on this build. On the page itself, read
 without a model, the slip is refused and the gift with both sides goes through.
 
 ## Mended beside it

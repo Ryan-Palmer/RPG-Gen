@@ -33,7 +33,8 @@ let rows =
         let heroes = page.Actions |> List.filter (fun action -> List.contains action.Actor world.Party)
         let given = if inFight then page.Defaulted |> Option.defaultValue [] else []
         let own = heroes |> List.filter (fun action -> not (List.contains action.Actor given))
-        let settled = RightTarget.settle world nextDoor page.Input own
+        let answer = page.Interpreted |> Option.map _.Answer |> Option.defaultValue own
+        let settled = RightTarget.settle world nextDoor page.Input answer
         let names ids = ids |> List.map (nameOf world) |> String.concat " + "
 
         let cast =
@@ -68,7 +69,7 @@ let rows =
            InFight = inFight
            Blows = own |> List.exists (fun action -> action.Kind.IsAttack || action.Kind.IsCast)
            Moved =
-            List.zip own settled
+            List.zip answer settled
             |> List.filter (fun (was, is) -> was.Kind <> is.Kind)
             |> List.map (fun (was, is) -> $"{names (aims was.Kind)} -> {names (aims is.Kind)}")
            Cast = cast

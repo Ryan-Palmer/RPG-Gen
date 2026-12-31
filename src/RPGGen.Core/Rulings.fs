@@ -799,7 +799,7 @@ let private knocksOut =
 
 /// The Resolver's conditions that a spell of this page would have given, had it been cast: its caster fell before their turn, or the rules
 /// refused it, so no slot was spent (`events`: the mechanics'). Sleep's is told as Unconscious too. Returns the ops to apply and the
-/// dropped ones, each with the reason. Not when another hero knocks somebody out on this page.
+/// dropped ones, each with the reason. Not Unconscious, when another hero knocks that one out on this page.
 let dropUncast (events: Event list) (actions: PlannedAction list) (ops: Op list) =
     let hasPaid who =
         events
@@ -814,14 +814,21 @@ let dropUncast (events: Event list) (actions: PlannedAction list) (ops: Op list)
             | Cast(SpellId key, targets) when not (hasPaid action.Actor) ->
                 match Spells.tryFind key with
                 | Some({ Effect = Spells.ForcedSave { OnFail = gives } } as spell) when spell.Level > 0 ->
-                    let isKnockedOut =
+                    let isKnockedOut who =
+                        let id = Id.character who
+
                         actions
-                        |> List.exists (fun other -> other.Actor <> action.Actor && knocksOut.IsMatch other.Intent)
+                        |> List.exists (fun other ->
+                            other.Actor <> action.Actor
+                            && knocksOut.IsMatch other.Intent
+                            && Cues.namesSomeone (id.Replace('-', ' ')) id other.Intent)
 
-                    let gives =
-                        if List.contains Incapacitated gives && not isKnockedOut then Unconscious :: gives else gives
+                    [ for who in targets do
+                          for condition in gives do
+                              who, condition
 
-                    List.allPairs targets gives
+                          if List.contains Incapacitated gives && not (isKnockedOut who) then
+                              who, Unconscious ]
                 | _ -> []
             | _ -> [])
 

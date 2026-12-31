@@ -1239,6 +1239,38 @@ let tests =
               Expect.equal (given 3) [] "within a town, a stair is a stair"
           }
 
+          test "a place known by its name alone is a short walk, and nothing is asked (a stair of seven miles)" {
+              let ask: RoadStep.Ask = fun _ _ _ words -> Task.FromResult(odds "ROAD" words)
+
+              let lengths description =
+                  let stair =
+                      [ LocationCreated
+                            { world.Locations[here] with
+                                Id = ford
+                                Name = "The Cellar Steps"
+                                Description = description
+                                Exits = [] }
+                        ExitAdded(
+                            here,
+                            { To = ford
+                              Label = "the way to The Cellar Steps"
+                              Tags = Set.empty }
+                        ) ]
+
+                  let page =
+                      { blank 0 with
+                          Events = setupEvents @ stair }
+
+                  (RoadStep.measureNew ask [ page ]).GetAwaiter().GetResult()
+                  |> List.filter (function
+                      | WayMeasured way -> way.One = ford || way.Other = ford
+                      | _ -> false)
+
+              Expect.isEmpty (lengths "") "no words"
+              Expect.isEmpty (lengths "The cellar steps") "its name again"
+              Expect.isNonEmpty (lengths "A village a morning's walk off.") "words to go by"
+          }
+
           test "the next book asks nothing about the ways it takes over from the last one (#479)" {
               let ask: RoadStep.Ask = fun _ _ _ _ -> failtest "asked"
               let opening = pagesWith [ SecretsCarried [] ]

@@ -145,8 +145,8 @@ let private attemptWith
         else
             told, [], []
 
-    let told, spellLooks = AnswerSlips.dropSpellLooks world mechanics.Events told
-    let untold = taken @ handedOver @ held @ spellLooks
+    let told, looks = Looks.dropRewritten world mechanics.Events told
+    let untold = taken @ handedOver @ held @ looks
     let unstarted, startsDropped = SideQuests.dropStarts world told
     let signs, unsigned = unstarted |> List.partition (WayClue.isSignMade mechanics.Events)
     let afterFall, fallDropped = Mechanics.fallDamage unsigned
@@ -224,11 +224,16 @@ let private attemptWith
             judged.Events
             // A thing a new person carries that the answer also makes by itself is one thing (#545).
             |> OneThing.settle timed raw.Beat ops refused
+            // What a job was paid for goes to the one who asked for it.
+            |> JobEnd.brought timed
             |> fun events ->
                 if deal.IsSome || sale.IsSome then
                     events
                 else
-                    events |> OneOfMany.divide timed parts |> OneOfMany.join timed
+                    events
+                    |> OneOfMany.divide timed parts
+                    |> OneOfMany.join timed
+                    |> if context.RoundPage || traded.IsSome then id else FoundCoin.settle timed input refused
             // A weapon thrown with no fight on is in hand again as the next page begins (#554).
             |> Throws.marked timed actions
 
@@ -409,7 +414,10 @@ let attempt context before mechanics pages actions input raw =
 /// valid answer); on a tie in accepted ops, fewer rejections wins. A repair that no longer has a refused blow, a reward paid again (#430) or a potion nobody asked for (#585) is
 /// kept whatever its length: it is asked to drop the ops that tell of the wound too, and the first answer's beat tells it (#578).
 let better (first: Attempt) (repair: Attempt) =
-    let accepted (attempt: Attempt) = attempt.Resolution.Ops.Length - attempt.Rejected.Length
+    // A look that code left out (`Looks`) is no fault of the answer, so it weighs as if it stood.
+    let accepted (attempt: Attempt) =
+        let looks = attempt.Untold |> List.filter _.Op.IsUpdateDescription
+        attempt.Resolution.Ops.Length + looks.Length - attempt.Rejected.Length
 
     if
         (first.MustGo && not repair.MustGo)

@@ -106,13 +106,11 @@ let harms (SpellId key) = Spells.tryFind key |> Option.exists Spells.harms
 let private renamed (world: World) (moved: (CharacterId * CharacterId) list) (intent: string) =
     (intent, moved)
     ||> List.fold (fun words (from, toward) ->
-        let name = Cues.boundedPattern @"\p{L}0-9" world.Characters[from].Name
-        let other = world.Characters[toward].Name
-
-        if from = toward then
-            words
-        else
-            Regex.Replace(words, name, (fun _ -> other), RegexOptions.IgnoreCase))
+        match world.Characters.TryFind from, world.Characters.TryFind toward with
+        | Some old, Some other when from <> toward ->
+            let name = Cues.boundedPattern @"\p{L}0-9" old.Name
+            Regex.Replace(words, name, (fun _ -> other.Name), RegexOptions.IgnoreCase)
+        | _ -> words)
 
 /// Each blow and harmful spell of a hero at the free foe here whom it is meant for, or as it was. `nextDoor`: the foes whom a blow
 /// brings here (#541).

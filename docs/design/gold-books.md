@@ -75,7 +75,9 @@ the sum, so it came to nothing. It was seen on set lines, where purses are small
 
 - A thing goes to the captain and no quest ends (quest-12 in batch 16). The log cannot tell that from pay for the letter.
 - Honest wages, or an advance for a new job, written in this shape go to the repair. Not seen in a saved answer.
-- A hero's own sum beside other payments stands as before, and can still make gold.
+- Honest payments beside coin from a giver whom the answer does not name go to the repair when the hero's sums happen to cancel (the crowd gives 35; she pays
+  25 and 10). Not seen in a saved answer.
+- A hero's own sum beside other payments that do not cancel stands as before, and can still make gold.
 
 ## The property test
 

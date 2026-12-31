@@ -119,7 +119,7 @@ let private noTying =
 /// The tying is only spoken of: "threatens to tie him up", "asks Old Tam to tie him up".
 let private isOnlySaid =
     Cues.wholeWords
-        [ @"(?:threat\w*|offers?|offering|asks?|asking|tells?|telling|orders?|begs?|wants?|refuses?|swears?|promises?|says?)\b.*\bto$" ]
+        [ @"(?:threat\w*|offers?|offering|asks?|asking|tells?|telling|orders?|begs?|wants?|refuses?|swears?|promises?|says?)\b(?:(?!\band\b|,).)*\bto$" ]
 
 /// The tying that the plan lost (docs/design/right-target.md): the line has one hero tie up the only helpless person here, and
 /// no act does. The page would tell nothing of it, and the person would stay free.
