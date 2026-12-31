@@ -34,6 +34,7 @@ let private applied: Resolve.Attempt =
       Events = []
       Rejected = []
       MustGo = false
+      IsTooDear = false
       Dropped = []
       SumChanged = false
       Untold = [] }
@@ -927,6 +928,48 @@ let tests =
               for name, ops in [ "drops both", [ leaves ]; "the same again", Care.once [ pay; tend; leaves ] ] do
                   let repair = attempt context scene false (answer ops)
                   Expect.equal (gold (Resolve.better first repair)) (scene.Characters[mira].Purse) name
+          }
+
+          test "a deal that the purse cannot pay is not made, whichever of the two answers has it" {
+              let mira, tam = CharacterId "mira", CharacterId "old-tam"
+              let gold (attempt: Resolve.Attempt) = attempt.World.Characters[mira].Purse
+              let here = withTam false
+
+              let scene =
+                  Evolve.fold
+                      here
+                      [ GoldChanged(mira, 5 - here.Characters[mira].Purse)
+                        ItemCreated
+                            { Id = ItemId "tam-longsword"
+                              Name = "Longsword"
+                              Kind = Weapon "longsword"
+                              Description = ""
+                              Holder = HeldBy tam
+                              Quantity = 1
+                              Tags = Set.empty } ]
+
+              let mechanics: Mechanics.Outcome =
+                  { World = scene
+                    Rolls = []
+                    Events = []
+                    Attacked = Set.empty
+                    Rested = false
+                    Played = [] }
+
+              // Named, so that nobody else pays a part.
+              let buys = Resolve.attempt (context ()) scene mechanics [] [] "Mira buys the longsword."
+
+              let coin = [ ChangeGold(mira, -2); ChangeGold(tam, 2) ]
+
+              let deal = buys (answer (TransferItem(ItemId "tam-longsword", Destination "mira") :: coin))
+
+              let coinAlone = buys (answer (SetFact("!!!", "x") :: coin))
+              Expect.equal (deal.IsTooDear, gold deal) (true, 5) "15 gold, from a purse of 5"
+              Expect.stringContains deal.Resolution.Beat "only 5 gold, too little to pay 15 gold" "the page is told"
+              Expect.equal (coinAlone.IsTooDear, gold coinAlone) (false, 3) "two gold for nothing"
+
+              for first, repair in [ deal, coinAlone; coinAlone, deal ] do
+                  Expect.isTrue (obj.ReferenceEquals(Resolve.better first repair, deal)) "no thing and no coin"
           }
 
           test "a repair the rules accept more of is kept" {

@@ -69,6 +69,8 @@ type Attempt =
         Rejected: Rejection list // by the rules (Decide)
         /// One of them is a blow outside a fight (`Decide.isBlowOutsideFight`, #578), a reward paid again (#430) or a potion nobody asked for (#585).
         MustGo: bool
+        /// The purse is too short for what the answer buys, so no deal is made (`TypedDeal.settle`).
+        IsTooDear: bool
         /// Ops code dropped or changed itself, each under its counter's name (`Nets`): "falldropped", "shapedropped",
         /// "companionheld" (for the companion question, #224), "ruledropped", "pricefixed" and
         /// "idledropped" and "moneydropped" (refused, and the answer is right without them: `Decide.Applied.Idle`, #325;
@@ -386,6 +388,7 @@ let private attemptWith
                    [ world; paid.World ]
                    |> List.exists (fun world -> Decide.isBlowOutsideFight context world who reason)
                | _ -> false)
+      IsTooDear = deal |> Option.exists _.IsRefused
       Dropped =
         under "falldropped" (fallDropped |> List.map _.Op)
         @ under "shapedropped" (signs @ (shapeDropped |> List.map _.Op))
@@ -416,15 +419,20 @@ let attempt context before mechanics pages actions input raw =
 /// Keep the repair if the rules accepted at least as many of its ops (an empty repair must not replace a mostly
 /// valid answer); on a tie in accepted ops, fewer rejections wins. A repair that no longer has a refused blow, a reward paid again (#430) or a potion nobody asked for (#585) is
 /// kept whatever its length: it is asked to drop the ops that tell of the wound too, and the first answer's beat tells it (#578).
+/// A deal that the purse cannot pay is not made, whichever of the two answers says so: the other one has the coin go for nothing,
+/// or the goods for less.
 let better (first: Attempt) (repair: Attempt) =
     // A look that code left out (`Looks`) is no fault of the answer, so it weighs as if it stood.
     let accepted (attempt: Attempt) =
         let looks = attempt.Untold |> List.filter _.Op.IsUpdateDescription
         attempt.Resolution.Ops.Length + looks.Length - attempt.Rejected.Length
 
-    if
-        (first.MustGo && not repair.MustGo)
-        || accepted repair > accepted first
+    if first.MustGo && not repair.MustGo then
+        repair
+    elif first.IsTooDear <> repair.IsTooDear then
+        if repair.IsTooDear then repair else first
+    elif
+        accepted repair > accepted first
         || (accepted repair = accepted first && repair.Rejected.Length <= first.Rejected.Length)
     then
         repair
@@ -1720,6 +1728,7 @@ let aftermath
                   Events = []
                   Rejected = []
                   MustGo = false
+                  IsTooDear = false
                   Dropped = under "ruledropped" raw.Ops
                   SumChanged = false
                   Untold = [] }

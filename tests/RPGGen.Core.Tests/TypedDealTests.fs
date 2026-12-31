@@ -405,10 +405,34 @@ let private honest =
                   "the list price"
           }
 
-          test "a sum they can pay stands when they cannot pay the list price" {
+          test "a purse too short for the price makes no deal, whatever smaller sum the answer writes" {
               let ops = [ move "battleaxe" bram; ChangeGold(bram, -4) ]
               let deal = settle [] false "Bram buys the battleaxe." ops |> Option.get
-              Expect.equal (coinOf bram deal, deal.IsRefused) (-4, false) "his 4"
+              Expect.isTrue deal.IsRefused "he has 4, and it costs 10"
+              Expect.isEmpty deal.Ops "no thing and no coin"
+              Expect.stringContains deal.Told "only 4 gold, too little to pay 10 gold" "what it costs is told"
+          }
+
+          for input, told, won in
+              [ "Bram offers four gold for the battleaxe.", [], false
+                "Bram buys the battleaxe.", [ "Hesper says: “For you, four gold.”" ], false
+                "Bram buys the battleaxe.", [ "“Four gold for the battleaxe,” Jorn whispers." ], false
+                "Bram buys the battleaxe.", [ "She turns to Bram. “Four gold, and not a copper less.”" ], false
+                "Bram talks her down and buys the battleaxe.", [], true ] do
+              test $"a smaller sum with a word or a roll for it stands: {input} {told} {won}" {
+                  let ops = [ move "battleaxe" bram; ChangeGold(bram, -4) ]
+                  let deal = settle told won input ops |> Option.get
+                  Expect.equal (coinOf bram deal, deal.IsRefused) (-4, false) "his 4"
+              }
+
+          test "what somebody else here asks for their own work is no price of these goods" {
+              let ops = [ move "battleaxe" bram; ChangeGold(bram, -4) ]
+
+              let told =
+                  [ "Hesper calls her wares. By the door Jorn mends a boot and asks four gold for his trouble." ]
+
+              let deal = settle told false "Bram buys the battleaxe." ops |> Option.get
+              Expect.isTrue deal.IsRefused "Jorn's four gold is not hers"
           }
 
           test "nobody named: the party pays the list price together, though the one who is charged has the written sum" {
@@ -1311,6 +1335,26 @@ let private slips =
               Expect.equal (own two) (move "crowbar" bram :: two.Tail) "he has one"
               let hers = [ gear "Crowbar" bram; coin bram -2; coin hesper 2 ]
               Expect.equal (own hers) hers "Hesper's sale"
+          }
+
+          test "a thing made under the hero's own name is the seller's one such thing" {
+              let stall = Evolve.fold market [ make jorn "Hooded Lantern" Gear 1 ]
+              let own name = ShopSlip.theirOwn stall "Jorn hands it over." [ gear name bram; coin bram -2 ]
+
+              Expect.equal
+                  (own "Bram's Lantern")
+                  [ move "hooded-lantern" bram; coin bram -2 ]
+                  "the lantern on the stall"
+
+              for other in [ "Lantern"; "Bram's Silver Lantern"; "Bram's Lantern and Crowbar"; "Hesper's Lantern" ] do
+                  Expect.equal (own other) [ gear other bram; coin bram -2 ] $"in doubt, so as written: {other}"
+
+              let two = Evolve.fold stall [ make jorn "Storm Lantern" Gear 1 ]
+
+              Expect.equal
+                  (ShopSlip.theirOwn two "Jorn hands it over." [ gear "Bram's Lantern" bram; coin bram -2 ])
+                  [ gear "Bram's Lantern" bram; coin bram -2 ]
+                  "which of two?"
           }
 
           test "a copy of what a person without a shop holds is theirs, when the telling names them" {
