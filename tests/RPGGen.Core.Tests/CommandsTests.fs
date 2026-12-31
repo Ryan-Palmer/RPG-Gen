@@ -742,6 +742,74 @@ let sightTests =
               Expect.equal (only "/say bram: \"wait\"").Intent "Mira says to Bram: \"wait\"" "colon"
               Expect.equal (only "/say old tam , “wait”").Intent "Mira says to Old Tam: \"wait\"" "spaced comma"
               refused "/say , \"wait\"" "say who to: /say <character> \"...\""
+          }
+
+          test "a whole word of a name goes before the start of a longer one, and an owner is not the owned (#582)" {
+              let tam = world.Characters[CharacterId "old-tam"]
+
+              let beside name =
+                  let id = CharacterId(Slug.ofName name)
+
+                  { world with
+                      Characters = world.Characters.Add(id, { tam with Id = id; Name = name }) }
+
+              let asked name = Commands.parse (beside name) mira "/say tam \"Hello.\""
+              Expect.equal (asked "Tamsin") (parse "/say tam \"Hello.\"") "Old Tam, not Tamsin"
+              Expect.isError (asked "Tam's Widow") "which of the two?"
+          }
+
+          test "a dead namesake does not stand in the way of a gift or an ask (#582)" {
+              let tam = world.Characters[CharacterId "old-tam"]
+
+              let withDead =
+                  { world with
+                      Characters =
+                          world.Characters
+                          |> Map.remove tam.Id
+                          |> Map.add
+                              (CharacterId "guard")
+                              { tam with
+                                  Id = CharacterId "guard"
+                                  Name = "Guard"
+                                  Life = Dead }
+                          |> Map.add
+                              (CharacterId "guard-2")
+                              { tam with
+                                  Id = CharacterId "guard-2"
+                                  Name = "Guard" } }
+
+              let item = (World.itemsHeldBy mira world).Head
+              Expect.isOk (Commands.parse withDead mira $"/give {item.Name} to guard") "the living one"
+
+              Expect.equal
+                  (Commands.recruit withDead "/recruit guard" |> Option.map _.Who)
+                  (Some(CharacterId "guard-2"))
+                  "asked"
+
+              let alone =
+                  { withDead with
+                      Characters = withDead.Characters.Remove(CharacterId "guard-2") }
+
+              Expect.equal
+                  (Commands.parse alone mira $"/give {item.Name} to guard")
+                  (Error "Guard is dead")
+                  "and the reason when there is no other"
+
+              let tamsin =
+                  { world with
+                      Characters =
+                          world.Characters
+                          |> Map.add tam.Id { tam with Life = Dead }
+                          |> Map.add
+                              (CharacterId "tamsin")
+                              { tam with
+                                  Id = CharacterId "tamsin"
+                                  Name = "Tamsin" } }
+
+              Expect.equal
+                  (Commands.parse tamsin mira $"/give {item.Name} to tam")
+                  (Error "Old Tam is dead")
+                  "nobody else is meant"
           } ]
 
 /// Every command, with right, wrong and missing words, in peace and in a fight, with the heroes up, down and dead.

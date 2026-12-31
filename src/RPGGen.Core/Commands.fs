@@ -40,25 +40,28 @@ let private wordsOf (name: string) =
     (normal name).Split([| ' '; '-' |], StringSplitOptions.RemoveEmptyEntries) |> Array.toList
 
 /// The candidate a phrase names: an exact id first (`Names.Head`), then an exact name, then a unique prefix of a
-/// whole name, then a unique prefix of words in a name ("tam" -> Old Tam). Case does not matter. Names can repeat
+/// whole name, then whole words of a name ("tam" -> Old Tam, not Tamsin; which of the two beside Tam's Widow), then a
+/// unique prefix of words in a name. Case does not matter. Names can repeat
 /// (two wolves, "wolf" and "wolf-2"): those are told apart by id.
 let find (phrase: string) (candidates: Candidate<'a> list) : Match<'a> =
     let said = normal phrase
     let saidWords = wordsOf said
 
     // Each word said starts a word of the name, in order and next to each other.
-    let wordsStart (name: string) =
+    let wordsFit (fits: string -> string -> bool) (name: string) =
         not saidWords.IsEmpty
         && wordsOf name
            |> List.windowed saidWords.Length
-           |> List.exists (fun window ->
-               List.forall2 (fun (word: string) (start: string) -> word.StartsWith start) window saidWords)
+           |> List.exists (fun window -> List.forall2 fits window saidWords)
+
+    let isWord (word: string) (said: string) = word = said || word = said + "'s"
 
     let tiers: (Candidate<'a> -> bool) list =
         [ fun candidate -> candidate.Names |> List.tryHead |> Option.exists (fun id -> normal id = said)
           fun candidate -> candidate.Names |> List.exists (fun name -> normal name = said)
+          fun candidate -> candidate.Names |> List.exists (wordsFit isWord)
           fun candidate -> candidate.Names |> List.exists (fun name -> (normal name).StartsWith said)
-          fun candidate -> candidate.Names |> List.exists wordsStart ]
+          fun candidate -> candidate.Names |> List.exists (wordsFit _.StartsWith) ]
 
     // Same-named candidates are shown with their ids.
     let shown (several: Candidate<'a> list) =
@@ -362,6 +365,22 @@ let private present (world: World) (actor: CharacterId) (phrase: string) =
 
     presentOr instead world actor phrase
 
+/// As `present`, but a dead namesake is in no living one's way. "Tam" stays Old Tam when he is dead, and is never Tamsin.
+let private presentAlive (instead: string) (world: World) (actor: CharacterId) (phrase: string) =
+    let everybody = others world actor
+    let living = everybody |> List.filter _.Life.IsAlive
+
+    let among =
+        match find phrase (everybody |> List.map characterCandidate) with
+        | Found who when world.Characters[who].Life = Dead ->
+            living |> List.filter (fun other -> normal other.Name = normal world.Characters[who].Name)
+        | Ambiguous _ -> living
+        | _ -> []
+
+    match find phrase (among |> List.map characterCandidate) with
+    | NotFound -> presentOr instead world actor phrase
+    | found -> found |> required $"there is no {bare phrase} here; {instead}" phrase
+
 /// What the words name among `near`; only when that is nothing, what they name in the actor's bags.
 let private findOrPacked (world: World) (actor: Character) (near: Item list) (toCandidate: Item -> Candidate<'a>) said =
     match find said (near |> List.map toCandidate) with
@@ -614,7 +633,7 @@ let private give (world: World) (actor: Character) (phrase: string) =
                     (NoRoll "handing something over"))
             (findOrPacked world actor (held world actor.Id) itemCandidate itemSaid
              |> asHeld world actor (held world actor.Id @ Lookup.packed world actor.Id) itemSaid)
-            (presentOr instead world actor.Id whoSaid |> Result.bind receiver))
+            (presentAlive instead world actor.Id whoSaid |> Result.bind receiver))
     |> Option.defaultValue (Error "say who gets it: /give <item> to <character>")
 
 let private skillCandidates =
@@ -716,7 +735,7 @@ let private recruiting (world: World) (actor: Character) (phrase: string) =
             | [] -> $"nobody here can be asked to join now, so {ownWords}"
             | people -> $"""you can ask {people |> List.map _.Name |> few "or"}"""
 
-        presentOr instead world by.Id said
+        presentAlive instead world by.Id said
         |> Result.bind (fun who ->
             match Recruit.problems world world.Characters[who] with
             | problem :: _ -> Error problem

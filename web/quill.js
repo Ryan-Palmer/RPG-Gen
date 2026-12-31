@@ -17,6 +17,8 @@ export const heldNote = "The DM is answering; your words will be sent after.";
 /** What the quill says of words sent before the story is open (#268), and of those it then does not send. */
 export const earlyNote = "The story is still being opened; your words will be sent after.";
 export const unsentNote = "Your words were not sent: check the story, then send them again.";
+/** The same of a button's words, which were never in the quill. */
+const unsentButton = (typed) => `This was not sent, for the story has moved on: ${typed}`;
 /** How to answer the DM's question about a command (#297). */
 export const moreOrdersNote = "Add an order for each after a semicolon, as in: /dodge; name: /dodge. Or send it again as it is.";
 /** Commands about the book itself: done in the page, no page written. */
@@ -168,8 +170,8 @@ export class Quill {
         if (id !== this.storyShown) {
             this.table.clear();
             if (this.opened && this.held) {
-                this.held = undefined; // meant for the story left
-                this.say(unsentNote);
+                this.say(this.held.quill === undefined ? unsentButton(this.held.typed) : unsentNote); // meant for the story left
+                this.held = undefined;
             }
         }
         else if (pages !== this.pagesShown)
@@ -226,8 +228,10 @@ export class Quill {
             this.say(heldNote);
             return;
         }
-        if (!isOrder(typed))
+        if (!isOrder(typed)) {
+            this.say(""); // what was said of words sent before
             return play(typed);
+        }
         const question = askOf(typed);
         if (question !== undefined)
             return this.ask(question);
@@ -243,20 +247,26 @@ export class Quill {
             return;
         }
         const id = this.hooks.storyId();
-        if (!id || this.checking)
+        if (!id)
             return;
+        const inQuill = this.input.value.trim() === typed;
+        if (this.checking)
+            return inQuill ? undefined : this.say(unsentButton(typed));
         // Only while it is checked: `play` also waits for the page's picture, when the next words may be sent.
         this.checking = true;
         const reason = await api.checkCommand(id, typed).catch((error) => error.message);
         this.checking = false;
-        if (this.hooks.storyId() !== id)
-            return this.say(unsentNote); // meant for the story left meanwhile
+        // Meant for the story left meanwhile, or for a page now being torn out or followed by another.
+        if (this.hooks.storyId() !== id || !this.hooks.mayWrite())
+            return this.say(inQuill ? unsentNote : unsentButton(typed));
         if (reason) {
             this.say(reason);
             this.input.focus();
         }
-        else
+        else {
+            this.say("");
             await play(typed);
+        }
     }
     /** Ask the DM: the answer goes on the card beside the book, the quill is cleared, and no page is turned. */
     async ask(question) {
@@ -299,8 +309,16 @@ export class Quill {
                         this.say(""); // a failed answer's reason stays
                     void this.submit(held.typed, held.play);
                 }
-                else
+                else {
+                    // The quill rests now; or the words held were this question, sent twice, and it is answered.
+                    if (held && held.quill === undefined)
+                        this.say(unsentButton(held.typed));
+                    else if (held && this.input.value === held.quill)
+                        this.say(unsentNote);
+                    else if (this.note.textContent === heldNote)
+                        this.say("");
                     focusUnlessMoved(this.input); // not from a panel the reader opened meanwhile (#153)
+                }
             }
         }
     }
@@ -310,7 +328,7 @@ export class Quill {
         this.table.asks(typed, question, choices);
         if (choices.length)
             return;
-        if (isOrder(typed))
+        if (isOrder(typed) && this.input.value.trim() === typed)
             this.say(moreOrdersNote);
         this.input.setSelectionRange(this.input.value.length, this.input.value.length);
     }

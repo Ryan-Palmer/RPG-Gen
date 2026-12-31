@@ -1538,6 +1538,40 @@ let tests =
               Expect.equal (at "weaver" there) mill "with her"
               Expect.isEmpty (Escorted.along there) "and the walk is over"
           }
+          test "a companion who waits on the way is taken along, and one at its end has slept the nights too (#582)" {
+              let tam = CharacterId "old-tam"
+
+              let waitingAt place =
+                  let companion =
+                      { world.Characters[tam] with
+                          Kind = PlayerCharacter
+                          Class = Some "fighter"
+                          Joined = Some world.Clock }
+
+                  let hurt =
+                      Damaged(
+                          tam,
+                          1,
+                          Piercing,
+                          "an arrow",
+                          { companion.Hp with
+                              Current = companion.Hp.Max - 1 }
+                      )
+
+                  been [ mill; quarry; kiln; quarry; mill; foot ]
+                  @ [ page 7 [ CompanionJoined companion; hurt; CharacterMoved(tam, place); went foot ] ]
+
+              for place, goal in [ mill, quarry; kiln, kiln ] do
+                  let pages = waitingAt place
+                  Expect.isTrue (World.isAway (Evolve.ofPages pages) (Evolve.ofPages pages).Characters[tam]) "away"
+                  let events, after = travel (List.replicate 12 1) pages goal
+                  Expect.equal after.PartyLocation goal "they come there"
+                  Expect.isTrue (List.contains tam after.Party) $"with him, from {Id.location place}"
+                  Expect.equal after.Characters[tam].Location goal "and he is there"
+                  Expect.isTrue (events |> List.exists _.IsLongRestEnded) "a night on the way"
+                  Expect.equal after.Characters[tam].Hp.Current after.Characters[tam].Hp.Max "whole again"
+          }
+
           test "a land has its own weather when they come from another, by whatever way, and keeps what it gets (#592)" {
               let land name weather places =
                   RegionOpened

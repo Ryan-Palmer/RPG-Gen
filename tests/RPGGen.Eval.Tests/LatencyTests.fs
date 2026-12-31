@@ -39,6 +39,23 @@ let tests =
                   4.45
                   "the cast question follows the text"
 
+              let withSetting =
+                  timed 1 false [ "total", 6.11; "cast", 0.4; "setting", 0.5; "narrate", 0.95; "narrate_first", 0.19 ]
+
+              Expect.floatClose
+                  Accuracy.high
+                  (firstText withSetting |> Option.get)
+                  4.45
+                  "and so does the setting question"
+
+              let sides = rows Map.empty [ timed 1 false [ "rollcheck", 0.3; "setting", 0.5 ] ]
+
+              Expect.floatClose
+                  Accuracy.high
+                  (row "Side questions" sides).P50
+                  0.3
+                  "which is no side question before the text"
+
               Expect.isNone
                   (firstText (timed 1 false [ "total", 5.0; "narrate", 1.0; "narrate_first", 0.0 ]))
                   "0.0 means not measured"

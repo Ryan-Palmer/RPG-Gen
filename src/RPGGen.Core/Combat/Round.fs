@@ -882,6 +882,7 @@ let private startPlan deathSaves streamOf (world: World) (start: Combat) default
 
     let first =
         orders
+        |> OneAct.withoutTalk world
         |> List.filter (fun order -> inOrder start order.Actor && not (isBonusFeature order.Kind))
         |> List.sortBy rank
         |> List.distinctBy _.Actor
@@ -1227,12 +1228,13 @@ let private actOnTurn (plan: Plan) (combatant: Combatant) (state: State) =
         | None -> playOrders plan combatant state
 
 /// Anything past one action and one Bonus Action is refused, in the order given. A Flee beside another act is not an
-/// extra as the party leaves: leaving is movement (#397).
+/// extra as the party leaves: leaving is movement (#397). Nor are a few words before the act.
 let private refuseExtras (plan: Plan) (combatant: Combatant) (state: State) =
     let played = plan.First |> List.tryFind (fun order -> order.Actor = combatant.Id)
 
     let _, _, extras =
         plan.Orders
+        |> OneAct.withoutTalk plan.World
         |> List.filter (fun order ->
             order.Actor = combatant.Id && not (plan.Leaving.IsOk && order.Kind.IsFlee && played <> Some order))
         // The act that was played, first, so that it is not the one refused.

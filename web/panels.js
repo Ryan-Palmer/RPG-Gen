@@ -193,6 +193,7 @@ const fates = {
     fled: "Fled",
     went: "Went away",
     here: "With the party",
+    waiting: "Waiting for the party",
     parted: "Parted",
 };
 /** A page reference that opens the page. */

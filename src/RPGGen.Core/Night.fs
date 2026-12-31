@@ -209,7 +209,10 @@ let private canCome (world: World) (arc: Arc) (act: Act) (night: NightEvent) =
                 |> Option.exists (fun someone ->
                     Sheet.canAct someone
                     && someone.Attitude <> Hostile
-                    && List.contains id world.Party = (night.After = Joined key))
+                    // No more than anybody else do they pass a way that is shut (#567).
+                    && (World.shutBetween world someone.Location world.PartyLocation).IsNone
+                    && List.contains id world.Party = (night.After = Joined key)
+                    && not (World.isAway world someone))
             | Some _ -> false
             | None -> true
 

@@ -105,6 +105,7 @@
     <Compile Include="ManyStepTests.fs" />
     <Compile Include="MoneyAsOneTests.fs" />
     <Compile Include="JobsReadTests.fs" />
+    <Compile Include="AfterFightPageTests.fs" />
     <Compile Include="Main.fs" />
   </ItemGroup>
 

@@ -7,7 +7,7 @@ Ask the DM, the typed commands, words that would write on the sheets, a player's
 - 105 command lines (right, wrong and missing words) in 12 states of a small world: peace and a fight, no way out, a shut way, a hero down, all down, asleep, dead (`spikes/read-asides/commands.fsx`). Now a test too: 21 verbs with 16 endings in 8 states.
 - 48 questions that speak of the party beside a word of the sheets (`asks.fsx`).
 - The saved pages of our own eval runs, for a player's own dice (`saved.fsx`).
-- The advice of the refusals, typed in its turn in the saved worlds since 23 December: 49,860 offers followed, 2 truly refused (a dead and a living person of one name) (`advice.fsx`).
+- The advice of the refusals, typed in its turn in the saved worlds since 23 December: 49,860 offers followed, none truly refused (`advice.fsx`).
 - One fresh reader, over the same ground and the first mends.
 
 ## 2. The four questions
