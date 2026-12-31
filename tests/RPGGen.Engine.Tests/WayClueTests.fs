@@ -40,10 +40,16 @@ let private saysNo =
                 )
             ) }
 
-/// What the Resolver writes: the beat, and what somebody answers.
-type private Written = { Beat: string; Reply: Reply option }
+/// What the Resolver writes: the beat, what somebody answers, and the changes.
+type private Written =
+    { Beat: string
+      Reply: Reply option
+      Ops: Op list }
 
-let private plain = { Beat = "beat"; Reply = None }
+let private plain =
+    { Beat = "beat"
+      Reply = None
+      Ops = [] }
 
 /// The opening page of an arc whose events wait at the Drowned Mill, away from the party.
 let private opening (people: ArcDraft.Cast list) =
@@ -111,7 +117,7 @@ let private turnWith
                       Json.serialize (
                           { Beat = written.Beat
                             Time = Moments 6
-                            Ops = []
+                            Ops = written.Ops
                             Reply = written.Reply
                             Illustration = { Shot = "shot"; Mood = "mood" }
                             Summary = "summary" }
@@ -230,6 +236,37 @@ let tests =
               let (page: Page), (requests: string list) = lost.Head
               Expect.isNone (WayClue.told page.Events) "nothing on a failed roll"
               Expect.isFalse (requests.Head.Contains "THE PARTY FINDS THIS") "and no note"
+          }
+
+          testTask "the tracks that tell the way are no place on the map" {
+              let place name =
+                  CreateLocation
+                      { Name = name
+                        Description = "It leads away from here."
+                        Visual = "footprints in the mud"
+                        ConnectTo = None
+                        WayThere = "there"
+                        WayBack = "back"
+                        PartyEntersNow = false }
+
+              let written =
+                  { plain with
+                      Ops = [ place "Fresh tracks"; place "The Net Loft" ] }
+
+              let! turns =
+                  [ 1UL .. 12UL ] |> List.map (turnWith (new NoOdds()) written [ look ] (opening [])) |> Task.WhenAll
+
+              let made =
+                  turns
+                  |> Array.filter (fun (page: Page, _) -> (WayClue.told page.Events).IsSome)
+                  |> Array.map (fun (page, _) ->
+                      page.Events
+                      |> List.choose (function
+                          | LocationCreated place when place.Name <> "Drowned Mill" -> Some place.Name
+                          | _ -> None))
+
+              Expect.isNonEmpty made "a seed wins"
+              Expect.allEqual made [ "The Net Loft" ] "a real place is made, the tracks are not"
           }
 
           testTask "a person of the plan who is asked says it, in their own mouth" {
