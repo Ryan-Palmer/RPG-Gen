@@ -558,6 +558,91 @@ let tests =
                   Expect.isTrue (isKept notes before) "which are in a copy")
           }
 
+          for file, name, turned in
+              [ "pages.jsonl", "Narration", "Narratinn"
+                "pages.jsonl", "Number", "Numbmr"
+                "notebook.jsonl", "Notebook", "Notejook"
+                "notebook.jsonl", "Number", "Numcer"
+                "counter.jsonl", "Trader", "Trafer"
+                "asides.jsonl", "Question", "Questinn"
+                "pictures.jsonl", "ImagePrompt", "ImagePrompv" ] do
+              for at in [ 1; 3 ] do
+                  test $"one bit turned in {name} on line {at + 1} of {file}: nothing is lost, and the story goes on" {
+                      withStory (fun stories ->
+                          let whole = fst (opened stories)
+                          let path = pathOf stories file
+
+                          let turn (line: string) =
+                              let index = line.IndexOf $"\"{name}\""
+                              line.Remove(index + 1, name.Length).Insert(index + 1, turned)
+
+                          harm path (List.mapi (fun index line -> if index = at then turn line else line) >> ended)
+                          let damaged = File.ReadAllBytes path
+                          let story, missing = opened stories
+                          Expect.equal story.Pages whole.Pages "every page as it was"
+                          Expect.isEmpty missing "nothing is missing"
+                          Expect.equal (File.ReadAllBytes path) damaged "opening writes nothing"
+                          Expect.isOk (Store.append stories id next) "the next page"
+                          Expect.equal (fst (opened stories)).Pages.Length (count + 1) "is there")
+                  }
+
+          test "the same letter other on two pages is no turned bit: the story stays closed" {
+              withStory (fun stories ->
+                  harm
+                      (pathOf stories "pages.jsonl")
+                      (List.mapi (fun at line ->
+                          if at < 2 then line.Replace("\"Narration\"", "\"Narratinn\"") else line)
+                       >> ended)
+
+                  Expect.isError (Store.load stories id) "of another build")
+          }
+
+          test "the notes of a torn-out page are forgotten also when a bit was turned in their number" {
+              withStory (fun stories ->
+                  harm
+                      (pathOf stories "notebook.jsonl")
+                      (List.mapi (fun at line -> if at = 3 then line.Replace("\"Number\":4", "\"Numcer\":4") else line)
+                       >> ended)
+
+                  Expect.isOk (Store.tearOut stories id) "page 4 torn out"
+                  Expect.isOk (Store.append stories id { next with Number = 4 }) "written anew"
+                  Expect.isNone (fst (opened stories)).Pages[4].Plotted "without the old one's notes")
+          }
+
+          for name in [ "TideTurned"; "PartyMovd"; "PartyWent" ] do
+              test $"an event of another build on one page ({name}): the story stays closed, and no file is touched" {
+                  withStory (fun stories ->
+                      let path = pathOf stories "pages.jsonl"
+
+                      let moved =
+                          { next with
+                              Events = [ PartyMoved(Fixture.story.World.PartyLocation, []) ] }
+
+                      Expect.isOk (Store.append stories id moved) "a page"
+
+                      Expect.isOk
+                          (Store.append
+                              stories
+                              id
+                              { next with
+                                  Number = count + 1
+                                  Events = [] })
+                          "a good one after it"
+
+                      File.WriteAllText(path, (File.ReadAllText path).Replace("\"PartyMoved\"", $"\"{name}\""))
+                      let before = File.ReadAllBytes path
+                      let files () = Directory.GetFiles(Store.folder stories id) |> Array.sort
+                      let had = files ()
+
+                      Expect.stringContains
+                          (Expect.wantError (Store.load stories id) "it does not open")
+                          "is from a much older build"
+                          "in plain words"
+
+                      Expect.equal (File.ReadAllBytes path) before "nothing is cut or written"
+                      Expect.equal (files ()) had "and no copy made")
+              }
+
           test "a line of another build is no damage: no page is written over what a newer build may read" {
               withStory (fun stories ->
                   let foreign = """{"Number":2,"Page":"of another build"}"""

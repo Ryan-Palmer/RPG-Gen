@@ -222,8 +222,8 @@ let private bare (line: string) =
     | "" when line.Contains '\000' -> line
     | bare -> bare
 
-/// Whether a line is JSON at all. One that is not was damaged (#599); one that is, and still does not read, is of an older or a
-/// newer build, which may read it.
+/// Whether a line is JSON at all. One that is not was damaged (#599); one that is, and still does not read (readLines), is of an
+/// older or a newer build, which may read it.
 let private isJson (line: string) =
     try
         use _json = JsonDocument.Parse line
@@ -276,7 +276,24 @@ type private SideFile<'a> =
 /// newer shape) still has its number.
 type private Numbered = { Number: int }
 
-let private numberOf (line: string) = Json.deserialize<Numbered> line |> Result.toOption |> Option.map _.Number
+/// Each line as a 'a. When only one is JSON and does not read, it is read with its one turned bit turned back, if that is what ails
+/// it (TurnedBit): nothing is lost then, and the file stays as it is. More such lines are of another build.
+let private readLines<'a> (lines: string list) : Result<'a, string> list =
+    let read = lines |> List.map Json.deserialize<'a>
+    let isForeign (line, read: Result<'a, string>) = read.IsError && isJson line
+
+    match List.zip lines read |> List.indexed |> List.filter (snd >> isForeign) with
+    | [ at, (line, Error why) ] ->
+        let mended =
+            TurnedBit.mend (fun text -> (Json.deserialize<'a> text).IsOk) why (List.removeAt at lines) line
+            |> Result.requireSome why
+            |> Result.bind Json.deserialize<'a>
+
+        List.updateAt at mended read
+    | _ -> read
+
+let private numberOf (line: string) =
+    readLines<Numbered> [ line ] |> List.head |> Result.toOption |> Option.map _.Number
 
 /// The side file at `path`, or why it cannot be read just now. No file: no lines.
 let private readSide<'a> (path: string) : Result<SideFile<'a>, string> =
@@ -291,10 +308,10 @@ let private readSide<'a> (path: string) : Result<SideFile<'a>, string> =
             let lines, torn = splitLines wholeLine<'a> text
 
             let read, unread =
-                lines
+                List.zip lines (readLines<'a> lines)
                 |> List.indexed
-                |> List.partitionWith (fun (index, line) ->
-                    match Json.deserialize<'a> line with
+                |> List.partitionWith (fun (index, (line, read)) ->
+                    match read with
                     | Ok read -> Choice1Of2 read
                     | Error why ->
                         Choice2Of2
@@ -820,9 +837,9 @@ let loadTold (report: Log.Note -> unit) root (id: string) : Result<Story * strin
             ))
 
         let! read =
-            lines
-            |> List.mapi (fun index line ->
-                match Json.deserialize<Page> line with
+            List.zip lines (readLines<Page> lines)
+            |> List.mapi (fun index (line, read) ->
+                match read with
                 | Ok page -> Ok(Some page)
                 | Error error when isJson line -> Error(unreadPage (index + 1) error)
                 | Error _ -> Ok None)
