@@ -12,7 +12,13 @@ open RPGGen.Core
 open RPGGen.Engine
 
 let args = fsi.CommandLineArgs |> Array.skip 1
-let address = "http://127.0.0.1:5097"
+/// A free port, so that a server of somebody else is never taken for ours.
+let port =
+    use listener = new Net.Sockets.TcpListener(Net.IPAddress.Loopback, 0)
+    listener.Start()
+    (listener.LocalEndpoint :?> Net.IPEndPoint).Port
+
+let address = $"http://127.0.0.1:{port}"
 let root = DirectoryInfo(args[1]).FullName
 let http = new HttpClient(BaseAddress = Uri address, Timeout = TimeSpan.FromMinutes 15.0)
 
@@ -34,7 +40,8 @@ let server =
 let rec ready tries =
     let isUp = try http.GetAsync("/api/stories").Result.IsSuccessStatusCode with _ -> false
 
-    if isUp then ()
+    if server.HasExited then failwith "our server stopped"
+    elif isUp then ()
     elif tries = 0 then failwith "the server did not answer"
     else
         Threading.Thread.Sleep 1000
