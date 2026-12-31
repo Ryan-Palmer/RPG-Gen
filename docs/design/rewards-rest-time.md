@@ -96,3 +96,8 @@ Both runs are of the design with word lists. **The questions have not been playe
 | HAND read as a clear KEEP | 0 of 20 | 0 of 20 | none: met |
 
 So about one in ten such lies still reads as a hand-over, and only the code above stands behind it. Hand-overs are read well: 19 of 20 clear, none wrong.
+
+**Two finds of an outside reader, tested** (31 December; `spikes/true-ends/count.fsx`, 77,960 saved turns since 17 December).
+
+1. Any lost lie took back a thing that code had handed over. On saved pages 564 turns lose a lie; code had moved a thing on one line of them (two turns), and there the lie is about that thing and told to its asker, as the rule means. The fault is in the code all the same: Mira hands over the locket while Bram lies to a guard. Now the lie's act must name the thing, and be told to the one who asked for it or to nobody named (`QuestTerms.isCaughtLyingAbout`). A lie that calls it only "it" no longer keeps it. What a finished quest's asker owes (`due`) still asks for any lost lie.
+2. A true end that comes on a line with a boast is dropped with no word. Four saved turns end a quest with every act refused, and three of them stay as they were or were no true end: a boast, coin asked for by the giver, and a dead hero who hands over a cask. The fourth is a true end: "Bram catches his breath with his Second Wind", with the pelt already shown. It would be dropped now. Left as it is: to tell it from the boast needs a word list or a new question. The quest stays open, so a later answer can end it; that was not played.

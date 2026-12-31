@@ -1089,6 +1089,45 @@ let owedTests =
               Expect.equal (paidWith [] handOver story []) 0 "Mira has the locket"
           }
 
+          test "a lost lie takes back a thing handed over only when it is about that thing, to the one who asked for it" {
+              let world = Evolve.ofPages story
+              let written = [ CompleteQuest(openQuest, "done") ]
+              let held = QuestTerms.unmoved world written |> Option.get
+
+              // The quest question left it open: the thing alone goes.
+              let answer =
+                  { Beat = "Mira talks to them."
+                    Reply = None
+                    Time = Moments 6
+                    Ops = [ TransferItem(held.Item.Id, Destination(Id.character marta)) ]
+                    Illustration = { Shot = "the hall"; Mood = "quiet" }
+                    Summary = "They talk." }
+
+              let staysAfter against intent =
+                  let played =
+                      lost Skill.Deception
+                      |> List.map (fun (action, rolls) ->
+                          { action with
+                              Intent = intent
+                              Kind =
+                                  Check(
+                                      "to be believed",
+                                      SkillCheck Skill.Deception,
+                                      Difficulty.Medium,
+                                      Advantage.Normal,
+                                      against
+                                  ) },
+                          rolls)
+
+                  TermsStep.untaken world played (Some held) answer |> snd |> Option.isSome
+
+              let toMarta = Some(ObstacleId(Id.character marta))
+              Expect.isTrue (staysAfter toMarta "says that the locket is at the bottom of the sea") "about it, to her"
+              Expect.isTrue (staysAfter None "says that the locket is at the bottom of the sea") "to nobody named"
+              Expect.isFalse (staysAfter toMarta "says that they come from the north") "about something else"
+              Expect.isFalse (staysAfter (Some(ObstacleId "bram")) "swears that the locket is brass") "to somebody else"
+          }
+
           test "a lie that is caught earns nothing, and a lost plea costs nothing" {
               Expect.equal (paidWith (lost Skill.Deception) handOver story [ handedOver ]) 0 "the lie"
               Expect.equal (paidWith (lost Skill.Persuasion) handOver story [ handedOver ]) 20 "the plea"

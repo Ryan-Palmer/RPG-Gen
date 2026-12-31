@@ -175,8 +175,8 @@ let settle
         return answer, kept, moved, onceCalls @ goodsCalls @ healCalls
     }
 
-/// After the quest question, for a thing that only code moved, where the quest is still open and its giver gives nothing. After a lie that
-/// failed, its holder has it still: the words were no hand-over. Else the page is told that it goes: the goal may ask for more
+/// After the quest question, for a thing that only code moved, where the quest is still open and its giver gives nothing. After a lie about it
+/// that failed, its holder has it still: the words were no hand-over. Else the page is told that it goes: the goal may ask for more
 /// than that. The answer, and the thing if it stays.
 let untaken
     (world: World)
@@ -189,7 +189,7 @@ let untaken
     | Some held ->
         let line = handedLine held
 
-        if QuestTerms.isCaughtLying world played then
+        if QuestTerms.isCaughtLyingAbout world held played then
             let ops, keeps = QuestTerms.kept held answer.Ops
             let without (text: string) = text.Replace($" {line}", "")
 

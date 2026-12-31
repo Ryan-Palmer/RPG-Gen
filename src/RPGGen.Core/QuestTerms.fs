@@ -441,10 +441,10 @@ let isForNothing (world: World) (held: Held) (ops: Op list) =
     |> List.exists (fun op -> ends held op || pays world held op || op.IsCreateItem || op.IsPromiseReward)
     |> not
 
-/// A hero lied on this page and the roll was lost: nobody believes them.
-let isCaughtLying (world: World) (played: (PlannedAction * RollResult list) list) =
+/// The heroes' lies of this page whose roll was lost.
+let private lostLies (world: World) (played: (PlannedAction * RollResult list) list) =
     played
-    |> List.exists (fun (action, rolls) ->
+    |> List.filter (fun (action, rolls) ->
         List.contains action.Actor world.Party
         && match action.Kind with
            | Check(_, SkillCheck Deception, _, _, _)
@@ -455,6 +455,28 @@ let isCaughtLying (world: World) (played: (PlannedAction * RollResult list) list
                    | Contested(_, _, _, _, isWon) -> not isWon
                    | _ -> false)
            | _ -> false)
+    |> List.map fst
+
+/// A hero lied on this page and the roll was lost: nobody believes them.
+let isCaughtLying (world: World) (played: (PlannedAction * RollResult list) list) = not (lostLies world played).IsEmpty
+
+/// A lost lie about this thing, to the one who asked for it or to nobody named. A lie about something else, or to somebody else, says nothing
+/// about who has the thing.
+let isCaughtLyingAbout (world: World) (held: Held) (played: (PlannedAction * RollResult list) list) =
+    lostLies world played
+    |> List.exists (fun action ->
+        let words, told =
+            match action.Kind with
+            | Contest(_, opponent, _) -> action.Intent, Some(Id.character opponent)
+            | Check(reason, _, _, _, against) -> $"{action.Intent} {reason}", against |> Option.map Id.obstacle
+            | _ -> action.Intent, None
+
+        let isToAnother =
+            told
+            |> Option.exists (fun id ->
+                id <> Id.character held.Giver.Id && world.Characters.ContainsKey(CharacterId id))
+
+        not isToAnother && Cues.namesThing words held.Item)
 
 /// Once the quest question is answered: where the quest stays open, the whole reward was paid for the thing, and goes with the note that
 /// the quest is done. Not where a won roll talked it out of the giver, or where the answer holds other business that the coin
