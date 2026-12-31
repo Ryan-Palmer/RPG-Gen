@@ -461,6 +461,9 @@ a:focus-visible, summary:focus-visible, input:not([type="text"]):focus-visible, 
 .badge-who { font-variant: small-caps; letter-spacing: 0.06em; font-weight: 600; }
 .badge-what { font-style: italic; color: var(--ink-soft); }
 .badge-sum { font-variant-numeric: lining-nums tabular-nums; color: var(--ink-soft); }
+.badge-faces { all: unset; cursor: help; }
+.badge-faces:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.badge-dice { max-width: 16em; color: var(--ink-soft); }
 .badge-faces .kept { font-weight: 700; }
 .badge-faces .dropped { text-decoration: line-through; color: var(--faded); }
 .badge-faces span + span::before { content: "/"; color: var(--faded); text-decoration: none; display: inline-block; }

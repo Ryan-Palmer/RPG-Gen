@@ -867,7 +867,7 @@ let private factsWith (own: Event -> string list option) (before: World) (after:
           | ItemTransferred(item, InLocation _) when (isFight || List.contains (WeaponThrown item) events) && letGo item ->
               $"{itemName item}: now on the ground here, out of their hand"
           | ItemTransferred(item, toward) -> $"{itemName item}: {holder toward}"
-          | ItemDestroyed(_, why) when why = Promises.paidOut || why = Lookup.joined -> ()
+          | ItemDestroyed(_, why) when List.contains why [ Promises.paidOut; Lookup.joined; FoundCoin.takenOut ] -> ()
           | ItemDestroyed(item, why) -> $"{itemName item} is destroyed ({why})"
           | QuantitySet(item, _) when
               isPiece item
@@ -931,6 +931,9 @@ let private factsWith (own: Event -> string list option) (before: World) (after:
           | TookUp(who, OwnThing.Thing item) -> $"{characterName who} fights with {itemName item}"
           | TookUp(who, OwnThing.BareHands) -> $"{characterName who} fights with bare hands"
           | GoldChanged(who, gold) when gold > 0 -> $"{characterName who} gains {Gold.words gold}"
+          // Taken from a body (`FoundCoin`): the page tells who has it.
+          | GoldChanged(who, _) when after.Characters.TryFind who |> Option.exists (fun person -> person.Life = Dead) ->
+              ()
           | GoldChanged(who, gold) -> $"{characterName who} pays {Gold.words -gold}"
           | DescriptionUpdated(_, text) -> text
           // Combat (#95); nothing emits these yet. Timers show as ConditionAdded/Removed.
@@ -985,6 +988,7 @@ let private factsWith (own: Event -> string list option) (before: World) (after:
                   let name = Spells.tryFind spell |> Option.map _.Name |> Option.defaultValue spell
                   $"{characterName who} is under {characterName by}'s {name}"
               | Stunning foe -> $"{characterName who}'s blow leaves {characterName foe} stunned"
+          | FeatureEnded(who, Spelled("sanctuary", _), _) -> $"the ward on {characterName who} is gone"
           | FeatureEnded(who, Raging, why) -> $"{characterName who}'s rage ends ({why})"
           | FeatureEnded(who, Inspired _, "spent on a failed roll") ->
               $"{characterName who} draws on the inspiration and it is spent"

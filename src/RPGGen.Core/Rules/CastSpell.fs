@@ -409,7 +409,18 @@ let private laid (cast: Casting) (state: Resolving) =
     | "guidance"
     | "mage-armor"
     | "shield-of-faith"
-    | "barkskin" -> friends 1 |> List.map under
+    | "barkskin"
+    | "sanctuary"
+    | "haste" -> friends 1 |> List.map under
+    // "The spell ends early if you cast it again."
+    | "magic-weapon" ->
+        let effect = Spelled(spell.Key, cast.Caster.Id)
+
+        [ for one in state.World.Characters.Values do
+              if Active.has effect one then
+                  FeatureEnded(one.Id, effect, "it was cast again") ]
+        @ (friends 1 |> List.map under)
+    | "invisibility" -> friends (1 + cast.Steps) |> List.map (fun friend -> ConditionAdded(friend.Id, Invisible, None))
     | "hex"
     | "hunters-mark" -> here cast.Aimed |> List.truncate 1 |> List.map under
     // The SRD raises the hit point maximum by as much for 8 hours: here they are temporary.
@@ -470,7 +481,7 @@ let castLanding
             require
                 [ Sheet.canAct caster, $"{caster.Name} cannot act right now"
                   free.IsSome || caster.Spells |> Option.exists _.Contains(spell.Key),
-                  $"""{caster.Name} does not know {spell.Name} (knows: {caster.Spells |> Option.defaultValue Set.empty |> String.concat ", "})"""
+                  $"{caster.Name} does not know {spell.Name}"
                   // SRD 5.2.1 Armor Training: without training, "you can't cast spells" (#85).
                   not (Sheet.wearsUntrainedArmor world caster),
                   $"{caster.Name} cannot cast spells in armour they are not trained with"
@@ -561,6 +572,15 @@ let castLanding
               if spell.Concentration && not isHeld then
                   yield! Spellcasting.endConcentration world caster $"cast {spell.Name}" ]
 
+        // Any spell shows the unseen and ends Sanctuary on the caster: one that may attack does so once it is cast.
+        let isNarrated = spell.Effect = Spells.Narrated
+
+        let opening =
+            if isNarrated then
+                opening @ Spellcasting.unwarded (Evolve.fold world opening) caster.Id
+            else
+                opening
+
         let opening = if isRitual then opening @ Clock.advanceTime (Evolve.fold world opening) 10 else opening
 
         let start =
@@ -594,7 +614,15 @@ let castLanding
             | _ when atThing && request.Targets.IsEmpty -> push start [ Unrolled caster.Id ] [] []
             | Spells.Narrated ->
                 let stable = spared |> Option.map (fun id -> DeathSaveRolled(id, DeathSaves.stable))
-                push start [ Unrolled caster.Id ] (Option.toList stable @ laid cast start) []
+                let boons = laid cast start
+
+                let holds =
+                    boons
+                    |> List.choose (function
+                        | ConditionAdded(who, condition, _) -> Some { Bearer = who; Effect = condition }
+                        | _ -> None)
+
+                push start [ Unrolled caster.Id ] (Option.toList stable @ boons) holds
             | Spells.SpellAttack attack -> resolveSpellAttack cast attack start
             | Spells.ForcedSave save ->
                 let saves = resolveForcedSave cast save start
@@ -636,9 +664,11 @@ let castLanding
 
         let concentration = started @ Spellcasting.lapses after @ ClassFeatures.lapses after
 
+        let shown = if isNarrated then [] else Spellcasting.unwarded (Evolve.fold after concentration) caster.Id
+
         return
             { CastOutcome.Rolls = resolvedState.Rolls
-              Events = resolvedState.Events @ concentration }
+              Events = resolvedState.Events @ concentration @ shown }
     }
 
 /// `castLanding` with no weapon's blow before it.

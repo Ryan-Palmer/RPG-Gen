@@ -20,6 +20,7 @@
     <Compile Include="OneThingTests.fs" />
     <Compile Include="LetGoTests.fs" />
     <Compile Include="BetweenHeroesTests.fs" />
+    <Compile Include="LooksTests.fs" />
     <Compile Include="TreasureCoinTests.fs" />
     <Compile Include="PropertyTests.fs" />
     <Compile Include="SrdPropertyTests.fs" />
@@ -57,6 +58,7 @@
     <Compile Include="FeaturePlayTests.fs" />
     <Compile Include="SmiteTests.fs" />
     <Compile Include="MagicTests.fs" />
+    <Compile Include="WardsTests.fs" />
     <Compile Include="RoundPageTests.fs" />
     <Compile Include="DeathSaveTests.fs" />
     <Compile Include="DifficultyTests.fs" />
@@ -73,6 +75,7 @@
     <Compile Include="SrdKeyTests.fs" />
     <Compile Include="GoldPricesTests.fs" />
     <Compile Include="AttackChoiceTests.fs" />
+    <Compile Include="RightTargetTests.fs" />
     <Compile Include="PartyMoveTests.fs" />
     <Compile Include="MundaneTests.fs" />
     <Compile Include="ApostropheTests.fs" />
@@ -89,6 +92,7 @@
     <Compile Include="CompanionsReadTests.fs" />
     <Compile Include="OneOfManyTests.fs" />
     <Compile Include="CountAsGoldTests.fs" />
+    <Compile Include="FoundCoinTests.fs" />
     <Compile Include="AnimalTests.fs" />
     <Compile Include="CompanionCheckTests.fs" />
     <Compile Include="RecruitTests.fs" />

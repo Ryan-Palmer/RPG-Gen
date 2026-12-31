@@ -651,7 +651,7 @@ let tests =
 
                       Expect.stringContains
                           (Expect.wantError (Store.load stories id) "it does not open")
-                          "is from a much older build"
+                          "is from a much older or a newer version of the game"
                           "in plain words"
 
                       Expect.equal (File.ReadAllBytes path) before "nothing is cut or written"
@@ -672,7 +672,7 @@ let tests =
 
                   Expect.stringContains
                       (Expect.wantError (Store.load stories id) "it does not open")
-                      "line 3 of its pages.jsonl is from a much older build"
+                      "one of its pages is from a much older or a newer version of the game"
                       "in plain words")
           } ]
 

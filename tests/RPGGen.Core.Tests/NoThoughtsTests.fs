@@ -144,6 +144,23 @@ let tests =
                   "without the Interpreter's words for the act"
           }
 
+          test "an act that the rules refuse is told without the Interpreter's words for it, whoever refuses" {
+              let reason = Cues.nobodyMeant "Mira (who may be a spy) strikes"
+              let told = Refusals.told world [] [ Refused(mira.Id, reason) ]
+              Expect.equal told [ Refused(mira.Id, "nobody here is its target") ] "no words in brackets"
+
+              let cast =
+                  CastChoice.onNobody
+                      (Spells.tryFind "fireball" |> Option.get)
+                      { Actor = mira.Id
+                        Intent = "Mira casts it"
+                        Kind = NoRoll "" }
+
+              match cast.Kind with
+              | Impossible reason -> Expect.equal (Refusals.forPlayers names reason) reason "code's own"
+              | kind -> failtestf "not refused: %A" kind
+          }
+
           test "the model's reasoning is one plain sentence of code's" {
               for thought in
                   [ "Mira is not a spellcaster in this context; she is a Rogue, but the player's description 'keeps a flame ready' implies a prepared action, and the rules forbid assuming magic."

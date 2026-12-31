@@ -53,6 +53,8 @@ let private checkSources (world: World) (character: Character) (check: CheckKind
       // 2): "Advantage on Dexterity saving throws unless you have the Incapacitated condition".
       if abilityOf check = Strength && Sheet.raging character then
           Advantage
+      if check = SavingThrow Dexterity && Active.isUnder "haste" character then
+          Advantage
       if
           check = SavingThrow Dexterity
           && Sheet.hasFeature character Features.DangerSense
@@ -228,7 +230,7 @@ let private attackSources (world: World) (attacker: Character) (target: Characte
           Disadvantage ]
 
 /// Armour Class with the spells at work on it (#610): Mage Armor makes the base "13 plus its Dexterity modifier" for one who
-/// wears no armour, Shield of Faith adds 2, and with Barkskin it is 17 at least.
+/// wears no armour, Shield of Faith and Haste add 2 each, and with Barkskin it is 17 at least.
 let armorClass (world: World) (character: Character) =
     let own = character.ArmorClass
 
@@ -238,7 +240,8 @@ let armorClass (world: World) (character: Character) =
         else
             own
 
-    let guarded = if Active.isUnder "shield-of-faith" character then dressed + 2 else dressed
+    let guards = [ "shield-of-faith"; "haste" ] |> List.filter (fun spell -> Active.isUnder spell character)
+    let guarded = dressed + 2 * guards.Length
     if Active.isUnder "barkskin" character then max 17 guarded else guarded
 
 /// An attack roll and, on a hit, its damage. Natural 20 always hits and doubles the damage dice;

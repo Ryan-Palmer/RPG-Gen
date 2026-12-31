@@ -12,7 +12,7 @@ From the third evening played by hand (finds 7 and 9). The numbers come from 56,
 
 **What it costs.** Of 3,150 different rewrites 241 stay, and of 1,117 new people's descriptions 220 (compared with the page that made them). In a sample of 60 of the others most were moods, wounds and looks that the page may have told in other words. So the People page says less of the moment than it did. The look is always there.
 
-**Not changed.** The storyteller's own requests still hold the description, also the one that writes the page: it must have a new one to tell it. So a page can still give a secret away in words. A portrait drawn after a rewrite is drawn from it too; its words are shown nowhere. Things and places: 86 of 5,510 different descriptions had a word that might tell a secret; I read about half, and they only say what the thing is.
+**Not changed.** Within a book the storyteller's own requests still hold the description, also the one that writes the page: it must have a new one to tell it. So a page can still give a secret away in words. A portrait drawn after a rewrite is drawn from it too; its words are shown nowhere. Things and places: 86 of 5,510 different descriptions had a word that might tell a secret; I read about half, and they only say what the thing is.
 
 ## The model's thoughts under the ✕
 

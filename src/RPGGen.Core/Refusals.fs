@@ -21,6 +21,8 @@ let private ours (names: string list) =
       // `Targets`, `AttackChoice` (without the act, in the Interpreter's words), `NotHere`
       $"there is no {words} here to attack"
       "no attack is made: nobody here is its target"
+      // `CastChoice.onNobody`
+      $"there is nobody here yet to cast ({spells}) on"
       $"{who} is not here"
       // `RestBeside`, `Jumps`
       @"nobody can rest with .{1,60} here, ready to attack: no rest is taken and only minutes pass"
@@ -32,10 +34,13 @@ let private ours (names: string list) =
     |> String.concat "|"
     |> fun sentences -> Regex($"^({sentences})$", RegexOptions.CultureInvariant)
 
+/// A refusal of code's without the act in the Interpreter's words that `Cues.nobodyMeant` puts behind it.
+let private withoutAct (reason: string) =
+    Regex.Replace(reason, @"(nobody here is its target) \(.*\)", "$1", RegexOptions.Singleline)
+
 /// The reason of an `Impossible` act for the players: code's own sentence, or `unclear` for the Interpreter's words.
 let forPlayers (names: string list) (reason: string) =
-    let bare =
-        Regex.Replace(reason, @"^(no attack is made: nobody here is its target) \(.*\)$", "$1", RegexOptions.Singleline)
+    let bare = withoutAct reason
 
     if (ours names).IsMatch bare || Leaving.tellsWhoStayed bare then bare else unclear
 
@@ -50,4 +55,5 @@ let told (world: World) (actions: PlannedAction list) (rolls: RollResult list) =
             actions |> List.exists (fun action -> action.Actor = who && action.Kind = Impossible reason)
             ->
             Refused(who, forPlayers names reason)
+        | Refused(who, reason) -> Refused(who, withoutAct reason)
         | roll -> roll)
