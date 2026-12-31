@@ -180,6 +180,12 @@ sentences tell a threat that stands rather than something that happens.
 - An owner to whom a deed was done in act 1 or 2 is done with, unless a later act's danger is theirs too.
 - What ends an act is written also when that page begins a new fight.
 
+**A second outside reader** (31 December; saved stories cut open at 152 told moments, `spikes/deed-read/middle.fsx`: every one ends as section 2 says, none
+sticks; none of the old acts that were over opens again, `sweep.fsx`):
+- A fight begun and won on one page counts, and so does each of two in a row (`Deeds.fightsEnded`): a quarter of the saved fights take one page.
+- "With the help of" another hero is not helping them.
+- `claude/real-dangers` pays experience as the event happens. With this rule that is on arrival, so the deed pays instead: `claude/deed-turns-xp`.
+
 ## 6. For the builder: where "told" and "over" are one thing today
 
 From a second reader of the code. I checked that each name exists, and read some of them; the builder reads them all first.

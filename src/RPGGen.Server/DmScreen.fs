@@ -35,6 +35,7 @@ let private hiddenStage (name: string) =
     name.StartsWith "companion"
     || name = "awaycheck"
     || name = "deedcheck"
+    || name = "deedends"
     || name = "opencheck"
     || name = "wherecheck"
     || name = "eventcheck"
