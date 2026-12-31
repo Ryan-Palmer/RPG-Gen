@@ -37,6 +37,19 @@ let tests =
               Expect.isEmpty (asked said [ blow; check; { blow with Actor = bramId } ]) "or one of two is"
               let pleads = act bramId (Check("yield", SkillCheck Persuasion, Medium, Normal, None))
               Expect.isEmpty (asked "Bram calls on it to yield while Mira strikes." [ blow; pleads ]) "his own plea"
+
+              for words in
+                  [ "Bram tells Mira that the goblin favours its left leg."
+                    "Bram, grinning, tells Mira to take heart."
+                    "Bram just lowers his sword and tells Mira to breathe."
+                    "\"Let's be sensible,\" says Bram." ] do
+                  Expect.isEmpty (asked words [ blow; check ]) $"the one who speaks: {words}"
+
+              for words in
+                  [ "Mira strikes and tells Bram she loves these fights."
+                    "Mira strikes and grumbles to Bram that this is the last time." ] do
+                  Expect.isNonEmpty (asked words [ blow; check ]) $"the one spoken to: {words}"
+
               Expect.isEmpty (asked said [ check ]) "nobody else acts"
               Expect.isEmpty (asked "Mira strikes and shouts." [ blow; check ]) "he is not named"
               Expect.isEmpty (asked "Mira strikes while Bram looks for a way out." [ blow; check ]) "nobody speaks"

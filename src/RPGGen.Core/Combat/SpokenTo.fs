@@ -20,6 +20,17 @@ let private isAddressed (name: string) (input: string) =
 
     Regex.IsMatch(input, $@"\b{name}\s*[,!?]|,\s*{name}\b", RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant)
 
+/// The hero does something in the words, talk too: "Lisk tells Torva", "Pip keeps the arrow nocked", "says Lisk". The question reads
+/// such a one as only spoken to (4 of 12), so they are never asked about.
+let private isDoing (name: string) (input: string) =
+    let name = Regex.Escape(name.Split(' ')[0])
+
+    Regex.IsMatch(
+        input,
+        $@"(?<!\b(?:to|tells?|told|have|has)\s)\b{name}(?:,\s+\w+ing\b|\s+(?:\w+\s+)?(?:\w+(?:s|ed)|said|told)\b)|\b(?:say|ask|call|shout|yell|cr(?:y|ie)|whisper|mutter|growl|roar)s?\s+{name}\b",
+        RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
+    )
+
 /// The heroes whose order may be made up from what is said to them: named in words that hold speech, beside another hero's order, with
 /// nothing but a check, words or a dodge of their own.
 let asks (world: World) (input: string) (orders: PlannedAction list) =
@@ -41,7 +52,8 @@ let asks (world: World) (input: string) (orders: PlannedAction list) =
         && not others.IsEmpty
         && own |> List.forall isSoft
         && Cues.namesSomeone hero.Name (Id.character hero.Id) input
-        && (speech.IsMatch input || isAddressed hero.Name input))
+        && (speech.IsMatch input || isAddressed hero.Name input)
+        && not (isDoing hero.Name input))
 
 /// NONE by at least 0.9 in both orders. Anything less leaves the hero's order as it is.
 let isOnlySpokenTo (odds: Map<string, float> option list) = Odds.allAtLeast 0.9 answers "NONE" odds
