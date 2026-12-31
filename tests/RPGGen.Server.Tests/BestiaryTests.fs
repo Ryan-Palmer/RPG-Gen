@@ -216,4 +216,21 @@ let tests =
               Expect.equal wrenView.Fate "here" "still with the party"
               Expect.isTrue wrenView.Befriended "turned friendly in front of the party"
               Expect.equal (met |> List.map _.Name) [ "Old Tam"; "Gull"; "Wren" ] "in the order met"
+          }
+
+          test "someone who came to the party and was left behind did not flee" {
+              let gull = CharacterId "gull"
+
+              let story =
+                  withPages
+                      [ [ CharacterCreated(stranger "gull" "Gull" cliffFoot [])
+                          CharacterMoved(gull, landing)
+                          PartyMoved(cliffFoot, fixture.World.Party) ] ]
+
+              let gullView = people story |> named "Gull"
+              Expect.equal (gullView.Fate, gullView.FatePage) ("parted", None) "the party left"
+
+              Expect.isFalse
+                  (gullView.Notes |> List.exists (fun note -> note.Text.StartsWith "Left"))
+                  "nor is it told so"
           } ]

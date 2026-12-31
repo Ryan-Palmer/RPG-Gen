@@ -1092,6 +1092,16 @@ let tests =
               | Some(PartyMove.SetsOut journey) -> Expect.equal journey.Path [ road.Gate ] "the journey"
               | other -> failtest $"{other}"
 
+              // A ritual spends no slot, and the journey's page would lose it all the same.
+              let speaks =
+                  { Actor = hero
+                    Intent = "speaks with the stag about the road"
+                    Kind = Cast(SpellId "speak-with-animals", []) }
+
+              match PartyMove.overRoad pages world [ speaks ] [] [ TimeAdvanced 10 ] [ MoveParty road.Gate ] with
+              | Some(PartyMove.Stays _) -> ()
+              | other -> failtest $"{other}"
+
               // "The weaver waits here. We set out" (#604).
               match over [ WaitSet(CharacterId "weaver", Some place.Id) ] [ MoveParty road.Gate ] with
               | Some(PartyMove.SetsOut _) -> ()

@@ -44,6 +44,22 @@ let private spellLine (level: int) (spell: Spells.SpellData) =
         else
             text
 
+/// The spells cast on a page that last only a minute, each in a line for it: they are often over before the next page's fight,
+/// and nothing else says so. Not on a round page: there a minute is ten rounds. `world`: for the names.
+let lastsAMinute (world: World) (page: Page) : string list =
+    if page.Round.IsSome then
+        []
+    else
+        page.Events
+        |> List.choose (function
+            | FeatureStarted(_, { Feature = Spelled(key, caster) }) ->
+                match Spells.tryFind key, world.Characters.TryFind caster with
+                | Some spell, Some caster when spell.Duration = Spells.For(Spells.Minutes 1) ->
+                    Some $"{caster.Name}'s {spell.Name} lasts a minute."
+                | _ -> None
+            | _ -> None)
+        |> List.distinct
+
 let private known (character: Character) =
     character.Spells
     |> Option.defaultValue Set.empty

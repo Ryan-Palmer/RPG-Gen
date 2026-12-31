@@ -424,4 +424,16 @@ let boonsFirst (world: World) (actions: PlannedAction list) =
             List.insertAt at act acts
         | _ -> acts @ [ act ]
 
-    actions |> List.fold place []
+    let isRitual (act: PlannedAction) =
+        match act.Kind with
+        | Cast(spell, _) -> world.Combat.IsNone && Spells.rituals.Contains(Id.spell spell)
+        | _ -> false
+
+    let acts = actions |> List.fold place []
+
+    // A ritual's ten minutes would end a minute's boon before the roll it was cast for.
+    if acts |> List.exists _.Kind.IsTakeRest then
+        acts
+    else
+        let rituals, others = acts |> List.partition isRitual
+        others @ rituals

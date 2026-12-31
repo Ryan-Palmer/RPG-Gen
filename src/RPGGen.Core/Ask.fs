@@ -295,8 +295,14 @@ let private spellText (party: Character list) (key: string) =
             | _ when spell.Level = 0 -> " It does more at character levels 5, 11 and 17."
             | _ -> ""
 
+        let ritual =
+            if Spells.rituals.Contains spell.Key then
+                " Outside a fight it is cast as a ritual: it takes ten minutes and spends no slot."
+            else
+                ""
+
         Some
-            $"{spell.Name} is {level}. Casting time {castingText spell.CastingTime}, range {rangeText spell.Range}, duration {duration}. {effect}{grows} {who}"
+            $"{spell.Name} is {level}. Casting time {castingText spell.CastingTime}, range {rangeText spell.Range}, duration {duration}. {effect}{grows}{ritual} {who}"
 
 let private slotsText (character: Character) =
     let pools =
