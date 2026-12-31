@@ -236,3 +236,254 @@ test("words of a page that was not written are kept over a tear-out and a reload
   await still(page, 1);
   await expect(quill(page)).toHaveValue("a long plan, sent once");
 });
+
+/** What a turn's stream tells, made up. */
+const stream = (...events: [string, object][]) => ({
+  headers: { "Content-Type": "text/event-stream" },
+  body: events.map(([kind, data]) => `event: ${kind}\ndata: ${JSON.stringify(kind === "Screen" ? data : { [kind]: data })}\n\n`).join(""),
+});
+
+test("a button's words that were not sent are told whole: they were never in the quill", async ({ page, request }) => {
+  const [one, other] = [await fork(request, 2), await fork(request, 1)];
+  await open(page, `/#/${one}`);
+  const checks = await hold(page, "**/commands/check");
+  await page.locator('[data-panel="bestiary"]').click();
+  await page.locator(".person-ask button").first().click();
+  await expect.poll(() => checks.asked).toBe(1);
+  await page.evaluate((id) => (location.hash = `#/${id}/1`), other);
+  await expect(page).toHaveURL(new RegExp(`${other}/1$`));
+  await expect(page.locator("#left-page .page-content")).toHaveAttribute("data-number", "1"); // it is open, not only asked for
+  checks.release();
+  await expect(page.locator("#quill-note")).toContainText("/recruit");
+  await expect(page.locator("#quill-note")).not.toContainText("send them again");
+  await expect(quill(page)).toHaveValue("");
+});
+
+test("a button's words that the DM asks about come into the empty quill, to be added to", async ({ page, request }) => {
+  await open(page, `/#/${await fork(request, 2)}`);
+  await page.route("**/turns", (route) => route.fulfill(stream(["Questioned", { question: "And what does Bram do?" }])));
+  await page.locator('[data-panel="bestiary"]').click();
+  await page.locator(".person-ask button").first().click();
+  await expect(page.locator("#table-talk")).toContainText("And what does Bram do?");
+  await expect(quill(page)).toBeEnabled();
+  await expect(quill(page)).toHaveValue(/^\/recruit /);
+});
+
+test("a journey the DM asks about is still one when it is carried on with", async ({ page, request }) => {
+  const id = await fork(request, 3);
+  await open(page, `/#/${id}`);
+  const sent: { Input: string; Toward?: string }[] = [];
+  await page.route("**/turns", (route) => {
+    sent.push(route.request().postDataJSON());
+    return sent.length === 1 ? route.fulfill(stream(["Questioned", { question: "Do you ask Old Tam to join you?", invites: "old-tam" }])) : route.abort();
+  });
+  await page.locator('[data-panel="places"]').click();
+  await page.locator(".map-spot.visited:not(.here)").first().click();
+  await page.locator(".map-go").click();
+  await page.locator("#table-talk").getByRole("button", { name: "Carry on" }).click();
+  await expect.poll(() => sent.length).toBe(2);
+  expect(sent[0]!.Toward).toBeTruthy();
+  expect(sent[1]).toMatchObject({ Input: sent[0]!.Input, Toward: sent[0]!.Toward });
+});
+
+test("the DM screen does not go on writing a page that failed", async ({ page, request }) => {
+  await open(page, `/#/${await fork(request, 2)}`);
+  await page.locator('[data-panel="screen"]').click();
+  await expect(page.locator(".screen-page")).toHaveCount(3);
+  const called = { Called: { Stage: "interpret", Seconds: 1, Trace: "#" } };
+  await page.route("**/turns*", (route) => route.fulfill(stream(["Screen", called], ["Failed", { error: "the storyteller did not answer" }])));
+  await write(page, "look around");
+  await expect(status(page)).toContainText("The page was not written");
+  await expect(quill(page)).toBeEnabled();
+  await expect(page.locator(".screen-page")).toHaveCount(3);
+  await expect(page.locator(".screen-live")).toHaveCount(0);
+});
+
+test("a counter that comes late does not open over an earlier page, a panel or another story", async ({ page, request }) => {
+  const [id, other] = [await fork(request, 1), await fork(request, 1)];
+  await open(page, `/#/${id}`);
+  await write(page, "we look for Osric");
+  await expect(page.locator(".trader-here")).toContainText("Osric");
+  for (const leave of [
+    async () => {
+      await page.locator("#previous").click();
+      await still(page, 1);
+    },
+    () => page.locator('[data-panel="party"]').click(),
+    async () => {
+      await page.evaluate((story) => void (location.hash = `#/${story}/1`), other);
+      await expect(page.locator("#left-page .page-content")).toHaveAttribute("data-number", "1");
+    },
+  ]) {
+    const looks = await hold(page, "**/counter");
+    await page.locator(".trader-here button").click();
+    await expect.poll(() => looks.asked).toBe(1);
+    await leave();
+    const answered = page.waitForResponse("**/counter");
+    looks.release();
+    await answered;
+    await page.waitForTimeout(300);
+    await expect(page.locator("#trade")).toBeHidden();
+    await page.keyboard.press("Escape");
+    if (await page.locator("#next").isEnabled()) await page.locator("#next").click();
+    await still(page);
+    await page.unroute("**/counter");
+  }
+});
+
+test("no other story comes in under the counter", async ({ page, request }) => {
+  const [id, other] = [await fork(request, 1), await fork(request, 1)];
+  await open(page, `/#/${id}`);
+  await write(page, "we look for Osric");
+  await expect(page.locator(".trader-here")).toContainText("Osric");
+  // A telling is set down as the counter is opened: it waits in the library.
+  const forks = await hold(page, "**/fork");
+  await page.locator('[data-panel="journal"]').click();
+  await page.locator('[data-fork="1"]').click();
+  await expect.poll(() => forks.asked).toBe(1);
+  await page.keyboard.press("Escape");
+  await page.locator(".trader-here button").click();
+  await expect(page.locator("#trade")).toBeVisible();
+  forks.release();
+  await expect(status(page)).toContainText("in the library");
+  await expect(page).toHaveURL(new RegExp(`${id}/2$`));
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#trade")).toBeHidden();
+  await expect(status(page)).toContainText("in the library"); // which the counter lay over
+  // Another story is asked for before the counter comes: the story opens, and the counter does not.
+  const looks = await hold(page, "**/counter");
+  const stories = await hold(page, `**/api/stories/${other}`);
+  await page.locator(".trader-here button").click();
+  await expect.poll(() => looks.asked).toBe(1);
+  await page.evaluate((story) => void (location.hash = `#/${story}/1`), other);
+  await expect.poll(() => stories.asked).toBe(1);
+  const answered = page.waitForResponse("**/counter");
+  looks.release();
+  await answered;
+  await page.waitForTimeout(300);
+  await expect(page.locator("#trade")).toBeHidden();
+  stories.release();
+  await still(page, 1);
+  await expect(page).toHaveURL(new RegExp(`${other}/1$`));
+});
+
+test("a command is not lost without a word when a page is torn out while it is checked", async ({ page, request }) => {
+  await open(page, `/#/${await fork(request, 2)}`);
+  const checks = await hold(page, "**/commands/check");
+  const tears = await hold(page, "**/undo");
+  page.on("dialog", (dialog) => void dialog.accept());
+  await page.locator('[data-panel="bestiary"]').click();
+  await page.locator(".person-ask button").first().click();
+  await expect.poll(() => checks.asked).toBe(1);
+  await page.locator("#undo").click();
+  await expect.poll(() => tears.asked).toBe(1);
+  const answered = page.waitForResponse("**/commands/check");
+  checks.release();
+  await answered;
+  await expect(page.locator("#quill-note")).toContainText("/recruit");
+  tears.release();
+  await still(page, 1);
+  await expect(page.locator("#quill-note")).toContainText("/recruit");
+});
+
+test("a button's words held while the DM answers are told of when they cannot be sent after all", async ({ page, request }) => {
+  await open(page, `/#/${await fork(request, 2)}`);
+  const asks = await hold(page, "**/ask");
+  await quill(page).fill("/ask What is the weather?");
+  await quill(page).press("Enter");
+  await expect.poll(() => asks.asked).toBe(1);
+  await page.locator('[data-panel="bestiary"]').click();
+  await page.locator(".person-ask button").first().click();
+  await expect(page.locator("#quill-note")).toContainText("sent after");
+  await page.locator("#previous").click();
+  await still(page, 1);
+  asks.release();
+  await expect(page.locator("#quill-note")).toContainText("/recruit");
+});
+
+test("a question sent twice is answered, and nothing is said to be unsent", async ({ page, request }) => {
+  await open(page, `/#/${await fork(request, 2)}`);
+  const asks = await hold(page, "**/ask");
+  await quill(page).fill("/ask What is the weather?");
+  await quill(page).press("Enter");
+  await expect.poll(() => asks.asked).toBe(1);
+  await quill(page).press("Enter");
+  await expect(page.locator("#quill-note")).toContainText("sent after");
+  asks.release();
+  await expect(quill(page)).toHaveValue("");
+  await expect(page.locator("#table-talk .pending")).toHaveCount(0);
+  await expect(page.locator("#quill-note")).toBeHidden();
+});
+
+test("a button's words are told of when a page of other words begins while they are checked", async ({ page, request }) => {
+  await open(page, `/#/${await fork(request, 2)}`);
+  const checks = await hold(page, "**/commands/check");
+  const turns = await hold(page, "**/turns");
+  await page.locator('[data-panel="bestiary"]').click();
+  await page.locator(".person-ask button").first().click();
+  await expect.poll(() => checks.asked).toBe(1);
+  await write(page, "look around");
+  await expect.poll(() => turns.asked).toBe(1);
+  checks.release();
+  await expect(page.locator("#quill-note")).toContainText("/recruit");
+  // Sent again, and this time written: the note goes.
+  turns.release();
+  await written(page, 3);
+  await page.locator('[data-panel="bestiary"]').click();
+  await page.locator(".person-ask button").first().click();
+  await written(page, 4);
+  await expect(page.locator("#quill-note")).toBeHidden();
+});
+
+test("a counter that comes late does not open over a page that is being torn out", async ({ page, request }) => {
+  await open(page, `/#/${await fork(request, 1)}`);
+  await write(page, "we look for Osric");
+  await expect(page.locator(".trader-here")).toContainText("Osric");
+  await expect(page.locator("#undo")).toBeVisible();
+  page.on("dialog", (dialog) => void dialog.accept());
+  const looks = await hold(page, "**/counter");
+  const tears = await hold(page, "**/undo");
+  await page.locator(".trader-here button").click();
+  await expect.poll(() => looks.asked).toBe(1);
+  await page.locator("#undo").click();
+  await expect.poll(() => tears.asked).toBe(1);
+  const answered = page.waitForResponse("**/counter");
+  looks.release();
+  await answered;
+  await page.waitForTimeout(300);
+  await expect(page.locator("#trade")).toBeHidden();
+  tears.release();
+  await still(page, 1);
+});
+
+test.describe("on a phone", () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+
+  test("a finger that moves about a page drawn larger does not turn it", async ({ page, request, context }) => {
+    await open(page, `/#/${await fork(request, 3)}`);
+    const touch = await context.newCDPSession(page);
+    const swipe = async () => {
+      // From within the words, wherever they are on the screen now; the places are the screen's own.
+      const [x, y] = await page.evaluate(() => {
+        const { left, top } = document.querySelector("#right-page")!.getBoundingClientRect();
+        const { offsetLeft, offsetTop, scale } = visualViewport!;
+        return [Math.max(20, (left - offsetLeft) * scale + 40), Math.max(20, (top - offsetTop) * scale + 60)];
+      });
+      await touch.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y }] });
+      for (const across of [90, 180, 260]) await touch.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: x + across, y }] });
+      await touch.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    };
+    await page.locator("#right-page").evaluate((words) => words.scrollIntoView());
+    await touch.send("Emulation.setPageScaleFactor", { pageScaleFactor: 2.5 });
+    await expect.poll(() => page.evaluate(() => visualViewport!.scale)).toBeGreaterThan(2);
+    await page.evaluate(() => document.addEventListener("touchstart", (event) => (document.body.dataset.touched = String((event.target as Element).closest("#book") !== null)), true));
+    await swipe();
+    await expect(page.locator("body")).toHaveAttribute("data-touched", "true");
+    await page.waitForTimeout(500);
+    await still(page, 3);
+    await touch.send("Emulation.setPageScaleFactor", { pageScaleFactor: 1 });
+    await expect.poll(() => page.evaluate(() => visualViewport!.scale)).toBeLessThan(1.05);
+    await swipe();
+    await still(page, 2);
+  });
+});
