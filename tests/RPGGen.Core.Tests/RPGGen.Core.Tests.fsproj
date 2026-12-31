@@ -83,6 +83,7 @@
     <Compile Include="ArcTests.fs" />
     <Compile Include="DeedsTests.fs" />
     <Compile Include="NoThoughtsTests.fs" />
+    <Compile Include="BookCaptionTests.fs" />
     <Compile Include="SoughtTests.fs" />
     <Compile Include="TradeTests.fs" />
     <Compile Include="TypedDealTests.fs" />

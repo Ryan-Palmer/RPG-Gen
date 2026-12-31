@@ -273,6 +273,23 @@ let tests =
               Expect.equal (Recruit.invited [ says "YES"; shares 0.45 0.55 0.0 ]) Recruit.Doubt "a split"
           }
 
+          test "a question about what is to be had here asks nobody to join" {
+              for line in
+                  [ "Mira shows the bell. \"Whose is this?\" And is there a bed for two tired travellers tonight?"
+                    "\"Tam, is there any trouble up here that you'd pay a strong back to put right?\""
+                    "sorry about the gull, Tam. is there a tavern near here?" ] do
+                  Expect.isTrue (Recruit.asksWhatIsThere line) line
+
+              for line in
+                  [ "\"There is a place for you beside us, Tam.\""
+                    "\"Is there any way we can get you to join us, Tam?\""
+                    "Tam, is there any reason why you will not fight for us?"
+                    "\"Is there a chance that you would come with us?\""
+                    "\"Two of us won't be enough. Will you be the third, Holt?\""
+                    "\"Is there a price for your sword? We would sign on a fourth.\"" ] do
+                  Expect.isFalse (Recruit.asksWhatIsThere line) line
+          }
+
           test "a typed ask takes the place of the check it was read from, or of the asker's only act" {
               let asked = Recruit.action world ask (Some Recruit.Persuadable)
 

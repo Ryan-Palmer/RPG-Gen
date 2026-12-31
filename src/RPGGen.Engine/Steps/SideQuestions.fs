@@ -937,17 +937,43 @@ let private aimAtYielded engine (world: World) (input: string) (action: PlannedA
                 @ markers "yieldedstruck" (if isAtThem then 1 else 0)
     }
 
-/// A harmful spell without the beaten or tied up people whom the player's words do not name, each kept only when the yielded
-/// question says that it is at them. With nobody left it is not cast.
+/// A blow, a striking feature or a harmful spell without the beaten or tied up people whom the player's words do not name, each kept only
+/// when the yielded question says that it is at them. With nobody left it is not done. Those whom only the player's words name are
+/// named in the intent too, which every later guard reads.
 let askAtSpent (engine: Engine) (world: World) (input: string) (action: PlannedAction) (ct: CancellationToken) =
     task {
-        match action.Kind, world.Characters.TryFind action.Actor with
-        | Cast(spell, targets), Some actor when List.contains actor.Id world.Party && RightTarget.harms spell ->
-            let unsaid =
-                targets
-                |> List.choose world.Characters.TryFind
+        let actor =
+            world.Characters.TryFind action.Actor
+            |> Option.filter (fun actor -> List.contains actor.Id world.Party)
+
+        let targets =
+            match action.Kind, actor with
+            | Cast(spell, targets), Some _ when RightTarget.harms spell -> targets
+            | Attack(target, _), Some _ -> [ target ]
+            | UseFeature(feature, Some target), Some actor ->
+                let isSpark =
+                    feature = FeatureId "divine-spark"
+                    && world.Characters.TryFind target
+                       |> Option.exists (fun person -> Mechanics.isSearing actor person action.Intent)
+
+                if RightTarget.isStrike action.Kind || isSpark then [ target ] else []
+            | _ -> []
+
+        let spent =
+            targets
+            |> List.choose world.Characters.TryFind
+            |> List.filter (fun person -> person.Location = world.PartyLocation && RightTarget.isSpent world person)
+
+        match actor with
+        | Some actor when not spent.IsEmpty ->
+            let unsaid = spent |> List.filter (RightTarget.isUnsaid world input action.Intent)
+
+            let action =
+                spent
                 |> List.filter (fun person ->
-                    person.Location = actor.Location && RightTarget.isUnsaid world input action.Intent person)
+                    RightTarget.givesName input person
+                    && not (Cues.namesSomeone person.Name (Id.character person.Id) action.Intent))
+                |> List.fold AttackChoice.atYielded action
 
             let! asked =
                 unsaid
@@ -980,9 +1006,12 @@ let askAtSpent (engine: Engine) (world: World) (input: string) (action: PlannedA
             let left = targets |> List.filter (fun id -> spared |> List.forall (fun (person, _) -> person.Id <> id))
 
             let kind =
-                if spared.IsEmpty then action.Kind
-                elif left.IsEmpty then Impossible(AttackChoice.nobodyReason action.Intent)
-                else Cast(spell, left)
+                if spared.IsEmpty then
+                    action.Kind
+                else
+                    match action.Kind with
+                    | Cast(spell, _) when not left.IsEmpty -> Cast(spell, left)
+                    | _ -> Impossible(AttackChoice.nobodyReason action.Intent)
 
             return { named with Kind = kind }, calls
         | _ -> return action, []

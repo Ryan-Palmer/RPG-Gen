@@ -184,11 +184,11 @@ let ready (pages: Page list) (world: World) : Event list =
         |> List.map (fun night -> NightReady(night.Key, last.Number))
     | _ -> []
 
-/// The minutes slept before something happens in the dark (20:00 to 05:00), about the middle of the rest; None when the
-/// party sleeps by day.
+/// The minutes until something happens in the dark (20:00 to 05:00), about the middle of the sleep; None when the
+/// party sleeps by day. A party that sits up first (`Rest.waitUp`) is not asleep before that.
 let private untilDark (world: World) =
     [ 4; 3; 5; 2; 6; 1; 7 ]
-    |> List.map ((*) 60)
+    |> List.map (fun hours -> Rest.waitUp world + hours * 60)
     |> List.tryFind (fun slept ->
         let hour = (World.minutes world.Clock + slept) % 1440 / 60
         hour >= 20 || hour < 5)
@@ -217,7 +217,7 @@ let private canCome (world: World) (arc: Arc) (act: Act) (night: NightEvent) =
             | Some _ -> false
             | None -> true
 
-/// The event a long rest that starts now tells, and the minutes slept first when it comes in the night. None on most
+/// The event a long rest that starts now tells, and the minutes until it when it comes in the night. None on most
 /// nights: none is ready, the last rest told one, or something else has the party's attention (a fight, a danger on its
 /// way, somebody dying, a job, an event about to be told or being told here), or the act is in another land than the party (#365).
 let due (world: World) : (NightEvent * int option) option =

@@ -137,6 +137,7 @@ let private view (story: Store.Story) (trader: CharacterId) =
     result {
         let world = story.World
         let! person, shop = Trade.shopOf world trader
+        let called = Strangers.ofPages story.Pages
 
         let pack (member': Character) =
             let worn (item: Item) =
@@ -157,7 +158,7 @@ let private view (story: Store.Story) (trader: CharacterId) =
             { Page = (List.last story.Pages).Number
               Seen = (entries story).Length
               Trader = Id.character trader
-              Name = person.Name
+              Name = called.Called.TryFind trader |> Option.defaultValue person.Name |> Strangers.heading
               Mood =
                 match Trade.mood world shop with
                 | Warm -> "warm"
@@ -219,7 +220,8 @@ let private answering (stories: Store.StoriesRoot) reply (id: string) : HttpHand
                 | Ok story ->
                     match reply story request with
                     | Ok answer -> return! json answer next ctx
-                    | Error reason -> return! problem 409 reason next ctx
+                    | Error reason ->
+                        return! problem 409 (Strangers.rename (Strangers.ofPages story.Pages) reason) next ctx
         }
 
 let private dealOf request = request.Deal |> Result.requireSome "Nothing is on the counter."

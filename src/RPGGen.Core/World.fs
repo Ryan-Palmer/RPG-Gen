@@ -1226,8 +1226,41 @@ type World =
         March: March option
     }
 
+/// The part of the day, for the almanac on the page and for the rules alike.
+[<RequireQualifiedAccess>]
+type DayPart =
+    | DeepNight
+    | EarlyMorning
+    | Morning
+    | Midday
+    | Afternoon
+    | Evening
+    | Night
+
 module World =
     let minutes (GameTime elapsed) = elapsed
+
+    /// The hour at which the evening begins, and with it the time for bed.
+    let private eveningHour = 17
+
+    let dayPart (GameTime elapsed) =
+        let hour = elapsed % 1440 / 60
+
+        if hour < 5 then DayPart.DeepNight
+        elif hour < 8 then DayPart.EarlyMorning
+        elif hour < 12 then DayPart.Morning
+        elif hour < 14 then DayPart.Midday
+        elif hour < eveningHour then DayPart.Afternoon
+        elif hour < 20 then DayPart.Evening
+        else DayPart.Night
+
+    /// Minutes until a party that lies down does so for the night: 0 from the evening until the morning.
+    let untilEvening (time: GameTime) =
+        match dayPart time with
+        | DayPart.Evening
+        | DayPart.Night
+        | DayPart.DeepNight -> 0
+        | _ -> eveningHour * 60 - minutes time % 1440
 
     /// How often the story has turned: the acts of its arc that are over, or without an arc the quests completed.
     let turnsOfStory (world: World) =

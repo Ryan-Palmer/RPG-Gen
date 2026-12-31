@@ -2,6 +2,7 @@
 module RPGGen.Engine.TablePrompts
 
 open System
+open System.Text.RegularExpressions
 open RPGGen.Core
 
 /// `text` on one line, spaces collapsed.
@@ -49,18 +50,18 @@ let suggestionJournal = 6
 let maxMove = 120
 
 /// What the players know: their sheet (StoryView.playersSheet), the people with the party as the party saw them, the
-/// journal's latest one-line summaries and the latest page's words.
-let private playersKnow (sheet: string) (people: string list) (journal: string list) (latestPage: string) =
-    let recent = journal |> List.skip (max 0 (journal.Length - suggestionJournal))
-
+/// story so far and the latest page's words.
+let private playersKnow (sheet: string) (people: string list) (story: string list) (latestPage: string) =
     [ sheet.Trim()
       yield! section "PEOPLE WITH THE PARTY:" people
-      yield! section "STORY SO FAR (one line per page):" (bulleted recent)
+      yield! story
       yield! section "THE LATEST PAGE:" (if String.IsNullOrWhiteSpace latestPage then [] else [ latestPage.Trim() ]) ]
 
 /// The suggester's user turn, from players-safe parts only.
 let suggestUser (sheet: string) (people: string list) (journal: string list) (latestPage: string) =
-    playersKnow sheet people journal latestPage
+    let recent = journal |> List.skip (max 0 (journal.Length - suggestionJournal))
+
+    playersKnow sheet people (section "STORY SO FAR (one line per page):" (bulleted recent)) latestPage
     @ [ ""; "Three moves for the party now: one bold, one careful, one strange." ]
     |> String.concat "\n"
 
@@ -140,11 +141,19 @@ let chronicleEvery = 8
 /// of N pages costs about N summary lines (as its slice did before the chronicle), not N pages of words.
 let private chronicleFullPages = 8
 
-/// The longest account the book takes from the chronicler, in characters: of the new pages (cut to fit; only the Journal
-/// shows it), and of the whole story (never cut: a longer one is refused, #152, since its tail is the newest pages, and
-/// code writes the entry instead, `foldedChronicle`, #269).
+/// The longest account the book takes from the chronicler, in characters: of the new pages (cut to fit; the Journal shows
+/// it), and of the whole story (never cut at its end, #152, since that is the newest pages: a longer one is thinned from its oldest
+/// sentences on, `tidyChronicle`).
 let maxThesePages = 700
 let private maxWholeStory = 1600
+
+/// What code writes or shortens is shorter than an entry may be, so that the next answer has room: after it 15 of 19 next answers
+/// fitted, and 7 of 19 after one of up to 1,600 letters (`docs/design/chronicle.md`). Only eight long summaries make it
+/// longer.
+let private codesWholeStory = 1200
+
+/// Of an entry that code writes, the letters that what is older always has room for.
+let private oldStory = 500
 
 /// The first page the latest entry does not tell of (0 before any entry).
 let private unchronicled (pages: Page list) =
@@ -225,15 +234,22 @@ let private tidyAccount (limit: int) (text: string) =
         | stop when stop > limit / 2 -> cut.Substring(0, stop + 1)
         | _ -> cutAtWord limit single
 
-/// The entry after the last of `pages` from the chronicler's answer, or Error when either account is empty or the
-/// whole story is longer than `maxWholeStory`. The whole story is never cut (#152): it is told in order, so a cut would
-/// drop the newest pages, and the slice (storySoFar) lists one line per page only after the entry.
+/// The entry after the last of `pages` from the chronicler's answer, or Error when either account is empty. A whole story
+/// longer than `maxWholeStory` is thinned from its oldest sentences on, its newest half whole (#582): it tells the old story
+/// better than code can. It is never cut at its end (#152), since the slice (storySoFar) lists one line per page only after the
+/// entry: one that cannot be thinned enough is an Error.
 let tidyChronicle (pages: Page list) (reply: Schema.ChronicleReply) : Result<Chronicle, string> =
     let these = tidyAccount maxThesePages reply.ThesePages
-    let whole = oneLine reply.WholeStory
+    let told = oneLine reply.WholeStory
+
+    let whole =
+        if told.Length <= maxWholeStory then
+            told
+        else
+            Slice.shortAccount codesWholeStory (codesWholeStory / 2) told
 
     if these = "" || whole = "" then
-        Error "the chronicler wrote an empty account"
+        Error "the chronicler's answer was empty or cut off"
     elif whole.Length > maxWholeStory then
         Error $"the chronicler's whole story is {whole.Length} characters, over {maxWholeStory}"
     else
@@ -248,39 +264,69 @@ let private asSentence (summary: string) =
 
     if single = "" || ".!?…\"'”’".Contains single[single.Length - 1] then single else single + "."
 
-/// The entry code writes when the chronicler's answer cannot be kept (#269): the last entry's whole story, then the
-/// summary of every page since, nothing cut, so it tells no less than the slice already did and the next entry is asked
-/// about new pages only. It is saved whole, however long; what is sent of it is cut (`Slice.within`, `Slice.withShortAccount`, #608). A refused answer left to be asked again grew with every page and was never accepted.
-/// `account`: the answer's own account of the new pages, when it could be read. None when those pages have no summary.
-let foldedChronicle (pages: Page list) (account: string option) : Chronicle option =
-    let previous = Slice.latestChronicle pages
+/// An answer that ran into its length limit, with the account of the new pages that it had already written: that part is
+/// whole in what is left of the answer, and the whole story is not. None when the account was cut off too.
+let cutOffChronicle (answer: string) : Schema.ChronicleReply option =
+    let found =
+        Regex.Match(
+            answer,
+            @"\x22ThesePages\x22\s*:\s*(?<account>\x22(?:[^\x22\\]|\\.)*\x22)",
+            RegexOptions.CultureInvariant
+        )
 
+    if found.Success then
+        Json.deserialize<string> found.Groups["account"].Value
+        |> Result.toOption
+        |> Option.map (fun account ->
+            { ThesePages = account
+              WholeStory = "" })
+    else
+        None
+
+/// Does this account tell of its pages, and not of the last of them only? A third of their summaries' letters: of 5,010
+/// saved accounts half are shorter, and the shortest leave most pages out.
+let private tellsAll (summaries: string) (account: string) = account.Length * 3 >= summaries.Length
+
+/// The entry code writes when the chronicler's answer cannot be kept (#269): the last entry's whole story, then what is
+/// new, in the answer's own account of the new pages (`account`) when it could be read and tells of them all, else in their
+/// summaries, without code's notes (`BookCaption`, one caption at a time: a note may run to its end). Never longer than an entry of the chronicler's (#582): joined whole, it grew at every failure, and the next answer
+/// had to shorten the more and failed again. What is older is thinned out, and of what is new only summaries that are together
+/// longer than the room beside `oldStory`. None when those pages have no summary.
+let foldedChronicle (pages: Page list) (account: string option) : Chronicle option =
     let from = unchronicled pages
 
     let since =
         pages
         |> List.filter (fun page -> page.Number >= from)
-        |> List.map (fun page -> asSentence page.Summary)
+        |> List.map (_.Summary >> BookCaption.ofSummary >> asSentence)
         |> List.filter (fun sentence -> sentence <> "")
 
     if since.IsEmpty then
         None
     else
+        // Thinned from the oldest on, its newest half last, and never more than the room.
+        let within (room: int) (text: string) = Slice.shortAccount room (room / 2) text |> tidyAccount room
+
         let summaries = String.Join(" ", since)
 
-        let these =
+        let account = account |> Option.map (tidyAccount maxThesePages) |> Option.filter ((<>) "")
+
+        let added =
             account
-            |> Option.filter (fun text -> not (String.IsNullOrWhiteSpace text))
-            |> Option.defaultValue summaries
+            |> Option.filter (tellsAll summaries)
+            |> Option.defaultWith (fun () -> within (maxWholeStory - oldStory - 1) summaries)
 
         let whole =
-            match previous with
-            | Some(_, chronicle) -> $"{oneLine chronicle.WholeStory} {summaries}"
-            | None -> summaries
+            match Slice.latestChronicle pages with
+            | Some(_, chronicle) ->
+                let before = within (max oldStory (codesWholeStory - added.Length - 1)) (oneLine chronicle.WholeStory)
+
+                $"{before} {added}"
+            | None -> added
 
         Some
             { From = from
-              ThesePages = tidyAccount maxThesePages these
+              ThesePages = tidyAccount maxThesePages (account |> Option.defaultValue summaries)
               WholeStory = whole }
 
 // ---------- Roll a world (#42) ----------
@@ -370,24 +416,24 @@ Speak as the DM to the players: warm, plain and short, at most three sentences, 
 /// A table answer as the page shows it, at most.
 let maxAnswer = 400
 
-/// The latest answers given at the table that the asker sees.
+/// The latest answers given at the table that the asker is told of: an older one's facts only (`Questions.told`).
 let tableHistory = 6
 
 /// The asker's user turn, from players-safe parts only (as `suggestUser`): the players' sheet, the people with the
-/// party as the party saw them, the journal's summaries, the latest page's words, the jobs they were told of and have not taken, what was told at the table before
-/// (earlier questions and answers, and the facts and lore they set), what an answer may describe (id: name), then the
+/// party as the party saw them, the story so far (`Slice.storySoFar`), the latest page's words, the jobs they were told of
+/// and have not taken, what was told at the table before (`Questions.told`), what an answer may describe (id: name), then the
 /// player's question.
 let askUser
     (sheet: string)
     (people: string list)
-    (journal: string list)
+    (story: string list)
     (latestPage: string)
     (jobs: string list)
     (told: string list)
     (describable: string list)
     (question: string)
     =
-    playersKnow sheet people journal latestPage
+    playersKnow sheet people story latestPage
     @ [ yield! section "JOBS THE PARTY WAS TOLD OF AND HAS NOT TAKEN YET:" jobs
         yield! section "TOLD AT THE TABLE BEFORE:" told
         yield! section "YOU MAY DESCRIBE (id: name):" describable
