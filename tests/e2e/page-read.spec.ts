@@ -252,6 +252,7 @@ test("a button's words that were not sent are told whole: they were never in the
   await expect.poll(() => checks.asked).toBe(1);
   await page.evaluate((id) => (location.hash = `#/${id}/1`), other);
   await expect(page).toHaveURL(new RegExp(`${other}/1$`));
+  await expect(page.locator("#left-page .page-content")).toHaveAttribute("data-number", "1"); // it is open, not only asked for
   checks.release();
   await expect(page.locator("#quill-note")).toContainText("/recruit");
   await expect(page.locator("#quill-note")).not.toContainText("send them again");
@@ -309,13 +310,15 @@ test("a counter that comes late does not open over an earlier page, a panel or a
       await still(page, 1);
     },
     () => page.locator('[data-panel="party"]').click(),
-    () => page.evaluate((story) => void (location.hash = `#/${story}/1`), other),
+    async () => {
+      await page.evaluate((story) => void (location.hash = `#/${story}/1`), other);
+      await expect(page.locator("#left-page .page-content")).toHaveAttribute("data-number", "1");
+    },
   ]) {
     const looks = await hold(page, "**/counter");
     await page.locator(".trader-here button").click();
     await expect.poll(() => looks.asked).toBe(1);
     await leave();
-    await page.waitForTimeout(500); // the story is there
     const answered = page.waitForResponse("**/counter");
     looks.release();
     await answered;
@@ -326,6 +329,42 @@ test("a counter that comes late does not open over an earlier page, a panel or a
     await still(page);
     await page.unroute("**/counter");
   }
+});
+
+test("no other story comes in under the counter", async ({ page, request }) => {
+  const [id, other] = [await fork(request, 1), await fork(request, 1)];
+  await open(page, `/#/${id}`);
+  await write(page, "we look for Osric");
+  await expect(page.locator(".trader-here")).toContainText("Osric");
+  // A telling is set down as the counter is opened: it waits in the library.
+  const forks = await hold(page, "**/fork");
+  await page.locator('[data-panel="journal"]').click();
+  await page.locator('[data-fork="1"]').click();
+  await expect.poll(() => forks.asked).toBe(1);
+  await page.keyboard.press("Escape");
+  await page.locator(".trader-here button").click();
+  await expect(page.locator("#trade")).toBeVisible();
+  forks.release();
+  await expect(status(page)).toContainText("in the library");
+  await expect(page).toHaveURL(new RegExp(`${id}/2$`));
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#trade")).toBeHidden();
+  await expect(status(page)).toContainText("in the library"); // which the counter lay over
+  // Another story is asked for before the counter comes: the story opens, and the counter does not.
+  const looks = await hold(page, "**/counter");
+  const stories = await hold(page, `**/api/stories/${other}`);
+  await page.locator(".trader-here button").click();
+  await expect.poll(() => looks.asked).toBe(1);
+  await page.evaluate((story) => void (location.hash = `#/${story}/1`), other);
+  await expect.poll(() => stories.asked).toBe(1);
+  const answered = page.waitForResponse("**/counter");
+  looks.release();
+  await answered;
+  await page.waitForTimeout(300);
+  await expect(page.locator("#trade")).toBeHidden();
+  stories.release();
+  await still(page, 1);
+  await expect(page).toHaveURL(new RegExp(`${other}/1$`));
 });
 
 test("a command is not lost without a word when a page is torn out while it is checked", async ({ page, request }) => {

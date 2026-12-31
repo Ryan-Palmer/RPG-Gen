@@ -44,7 +44,8 @@ const previously = new Previously(byId("previously"));
 // The trade screen (#328): it covers the book, which rests meanwhile. A deal leaves the story on show behind.
 const trade = new TradeScreen(() => state.view, (dealt, refusal) => {
     rest(false);
-    say(refusal ?? "", refusal !== undefined);
+    if (refusal !== undefined)
+        say(refusal, true);
     const id = state.view?.Header.Id;
     const back = () => (byId("book").querySelector(".trader-here button") ?? input).focus();
     if (dealt && id)
@@ -57,12 +58,14 @@ const rest = (resting) => document.querySelectorAll("body > :is(header, main, fo
 async function openTrade(trader) {
     if (state.writing)
         return say(wait, true);
-    const id = state.view?.Header.Id;
+    const ask = asked;
     // Not over a page asked for or torn out meanwhile, an earlier page, a panel or another story.
-    const wanted = () => !state.writing && !state.tearing && !state.panel && state.index === latest() && state.view?.Header.Id === id;
+    const wanted = () => !state.writing && !state.tearing && !state.panel && state.index === latest() && ask === asked;
     try {
         await trade.open(trader, wanted);
         rest(trade.visible);
+        if (trade.visible)
+            say(""); // what is said from now on is still there when the counter is left
     }
     catch (error) {
         if (wanted())
@@ -360,12 +363,12 @@ function showStory(view, index) {
 }
 /** What was last said to be missing from a story, because a file of it was damaged (#599). */
 let missing = "";
-/** Open a story. False if its answer came too late to be shown (another story was asked for, or a turn began).
- *  `recap`: a story being reopened, so the "Previously..." card is laid over it if it opens on its latest page. */
+/** Open a story. False if its answer came too late to be shown (another story was asked for, a turn began, or the
+ *  trade counter was opened). `recap`: a story being reopened, so the "Previously..." card is laid over it if it opens on its latest page. */
 async function openStory(id, page, recap = false) {
     const ask = ++asked;
     const view = await api.getStory(id);
-    if (ask !== asked || state.writing)
+    if (ask !== asked || state.writing || trade.visible)
         return false;
     // The server answers 404 for a story whose opening failed; a view with no pages would leave no page to show.
     if (!view.Pages.length)
