@@ -912,15 +912,14 @@ let lastPageNote (world: World) (pages: Page list) =
             else
                 "\nWHAT THE PARTY DID WHEN IT CAME TO IT, act by act:" + String.concat "" lines
 
-        // They did something about the last moment, so there is an answer.
-        let isAnswered =
-            world.Faced
-            |> List.exists (fun (number, _, how) -> number = arc.Acts.Length && (how.IsDeed || how.IsFought))
-
+        // What they did about the last moment is the answer, and no roll of this page changes it.
         let answer =
-            if isAnswered then
-                "what they have won or lost by what they did, the last act above all. What came off there answers it well, and what failed there answers it badly. The dice of this page decide only what is tried on it."
-            else
+            match Deeds.wentWell world arc.Acts.Length with
+            | Some true ->
+                "it went well for them, by what they did in the last act, which came off. Say what they won. It is won for good: a roll that fails on this page costs them something small and takes nothing of it back."
+            | Some false ->
+                "it went badly for them, as what they did in the last act failed. Say what is lost. It is lost for good: a roll that comes off on this page saves something small and wins nothing of it back."
+            | None ->
                 "what they have won or lost, as the pages so far show it. If the pages do not show the answer, it says that they never learned it."
 
         $"\n\nTHIS IS THE LAST PAGE OF THE BOOK.\nThe question of the whole story: {arc.Ending}{deeds}{known}\nOn this page the Beat has one more sentence, and it comes first. It begins with \"In the end\" and answers the question of the whole story for the party: {answer} After it, tell what comes of the player's words, finished within the page.\nNothing begins on this page: no danger, no arrival, no find, no new sound, person or place."

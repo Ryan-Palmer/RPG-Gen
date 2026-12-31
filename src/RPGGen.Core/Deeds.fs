@@ -268,11 +268,26 @@ let private asTry (world: World) (fight: Ended) : (int * bool * Faced) option =
     |> Option.bind (fun facing ->
         let isAgainstOwner = facing.Owners |> List.exists (fun owner -> fight.Foes.Contains owner.Id)
 
+        let isAgainstNeeded =
+            Option.map2 (neededPeople fight.Start) fight.Start.Arc fight.Start.Moment
+            |> Option.exists (List.exists fight.Foes.Contains)
+
+        // While the owner of the last act's danger is at large, whoever only serves them does not end a book by falling.
+        let atLarge =
+            if facing.IsLast then
+                Option.map2 (fun arc key -> StoryArc.characterOf arc key) fight.Start.Arc facing.Act.Front.Owner
+                |> Option.flatten
+                |> Option.bind (fun id -> World.tryCharacter id fight.Start)
+                |> Option.filter (fun owner ->
+                    owner.Life <> Dead && not ((StoryArc.dealtWith fight.Start).Contains owner.Id))
+            else
+                None
+
         // Robbers paid off have nothing to do with the story, unless they are the ones it is about.
         let isAboutIt =
-            isAgainstOwner
-            || Option.map2 (neededPeople fight.Start) fight.Start.Arc fight.Start.Moment
-               |> Option.exists (List.exists fight.Foes.Contains)
+            match atLarge with
+            | Some owner -> fight.Foes.Contains owner.Id
+            | None -> isAgainstOwner || isAgainstNeeded
 
         let isHere (foe: CharacterId) =
             World.tryCharacter foe world
@@ -281,7 +296,6 @@ let private asTry (world: World) (fight: Ended) : (int * bool * Faced) option =
         // The last moment may have gone with the party (`isBefore`): whom they meet on the way has nothing to do with it either.
         let isThere = fight.Start.Moment |> Option.exists (StoryArc.isAtMoment fight.Start)
 
-        // Whoever only serves the danger does not end a book by falling.
         if not isAboutIt && (facing.IsLast || fight.How.IsBoughtOff || not isThere) then
             None
         else
@@ -385,6 +399,16 @@ let beaten (world: World) : Set<CharacterId> =
 
         Set.intersect owners (StoryArc.dealtWith world)
         |> Set.union (settled |> Option.bind owner |> Option.toList |> Set.ofList)
+
+/// How an act went for the heroes by what they did at its great moment. None: it goes on, or it ended without them.
+let wentWell (world: World) (act: int) : bool option =
+    let met = world.Faced |> List.choose (fun (number, _, how) -> if number = act then Some how else None)
+    let isEnded = world.Arc |> Option.bind (StoryArc.tryAct act) |> Option.exists _.Ended.IsSome
+
+    if not isEnded then None
+    elif met |> List.exists isOver then Some true
+    elif met |> List.exists isFailed then Some false
+    else None
 
 /// What the heroes did at an act's great moment and what came of it, for the pages after. None: the log has nothing of it.
 let told (world: World) (act: int) : string option =

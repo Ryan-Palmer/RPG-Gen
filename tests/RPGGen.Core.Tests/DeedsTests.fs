@@ -494,6 +494,41 @@ let private fightTests =
               Expect.isSome (verdict (fought oriel)) "Oriel"
           }
 
+          test
+              "while the owner of the last act's danger is at large, one who only serves them does not end the book, though the event names them" {
+              let arc = asLast (arcWorld () |> withOriel) |> arcOf
+              let helper = CastKey "k99"
+
+              let story =
+                  { arc with
+                      Cast =
+                          { arc.Cast.Head with
+                              Key = helper
+                              Name = "Tam"
+                              Bound = Some(Character tam, 1) }
+                          :: arc.Cast
+                      Beats =
+                          arc.Beats
+                          |> List.map (fun beat -> if beat.Key = turn then { beat with Needs = [ helper ] } else beat) }
+
+              let fought before =
+                  [ page
+                        0
+                        (setupEvents
+                         @ [ ArcDrafted story; CharacterCreated (arcWorld () |> withOriel).Characters[oriel] ])
+                    page 5 (BeatReached(turn, 5) :: before)
+                    { page
+                          6
+                          [ FightBegan
+                                { fight with
+                                    Order = [ { fight.Order.Head with Id = tam } ] }
+                            FightEnded FightEnd.Won ] with
+                        Round = Some 1 } ]
+
+              Expect.isNone (verdict (fought [])) "Oriel is at large"
+              Expect.isSome (verdict (fought [ CharacterMoved(oriel, away); LifeChanged(oriel, Dead) ])) "Oriel is dead"
+          }
+
           test "read once: the page after an ordinary page says nothing of it" {
               Expect.isNone (verdict (ending FightEnd.Won @ [ page 8 [] ])) "once"
           } ]

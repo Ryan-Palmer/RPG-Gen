@@ -295,3 +295,23 @@ the second half: the bar of 0.95, and no rule by names.**
 
 **A fight with a helper closed a book.** Played apart (singers): one of those who only serve the danger fell in one round, and the act ended by code, no question asked; the last page left
 the crowd as it was. Now a fight in the last act counts only with the danger's owner or with those whom the event is about (`Deeds.asTry`); the moment stays before the heroes.
+
+**Second half** (build of 1e9943485, bar 0.95, played once): 0 of 20 beside lines counted (8a met). The animal had **0.94** and a creature soothed with words 0.88: with the old bar of 0.8
+both would have ended or tried the book, so the bar is what holds them, and by little. 6 of 8 that settle it counted, all six at 1.00: **8b is missed** (2 of 8 is more than 2 in 10). Both misses
+were refused before any question ("there is no spore here", "no mist here"): the game did not see the danger as somebody to strike. A harder bar or another wording would not
+change that.
+
+**Whole last acts, first play** (nine stories, the same build): **8c is missed.** Three ended by a deed that settles it, two at a price after three failed tries, one wrongly, by a fight with one who only
+serves the danger (the event names them, so the rule above let it pass). Three were still open when the lines were spent: two in a fight that the heroes fled, one because of
+the limit below. No beside line ended a book. **8d is missed too:** after a deed that came off, two of three last pages told a loss, as the player's last line failed its roll there.
+
+**Mended after it, by code and by the last page's note, the question untouched:**
+
+- While the owner of the last act's danger is at large, only a fight with them counts (`Deeds.asTry`).
+- What was won or lost stands: the last page's note says which (`Deeds.wentWell`), and that no roll of the page changes it.
+
+**A limit that stays.** Before the last event is told, a deed counts only while a danger's owner stands there. In one story the heroes broke the thing at stake a few steps away from the owner, with a won
+roll, and nothing was asked. They are not stuck: the event still waits at its place. Without event and owner the question would have nothing to describe, and that has never been measured.
+
+**Marks for the second play of the whole acts, written before it** (the same nine stories and lines, so a check of the mends and no fresh evidence for the question): none ended by a beside line or a helper's
+fall; every last page after a deed that came off tells a win, and after a price a loss; none says "never learned" after a deed.

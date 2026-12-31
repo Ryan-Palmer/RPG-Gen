@@ -1,7 +1,8 @@
 /// Turns on a real server, for docs/design/deed-turns.md section 8 (no pictures, no voice; LM Studio). Pages go outside the repo.
-/// dotnet fsi spikes/deed-turns/lead.fsx <server folder> <stories folder> <lines file> <out file> <lead | forks | whole>
+/// dotnet fsi spikes/deed-turns/lead.fsx <server folder> <stories folder> <lines file> <out file> <lead | forks | whole | next>
 /// Lines file: story | mark | typed words. lead: each story's lines in turn until something stands before the heroes. forks: each line
-/// alone, in a fork from the story's last page. whole: all of a story's lines in one fork, until the book closes.
+/// alone, in a fork from the story's last page. whole: all of a story's lines in one fork, until the book closes. next: the first
+/// field is a closed story; the book after it is begun, and its plan is set beside the old one's.
 #load "../refs.fsx"
 
 open System
@@ -127,6 +128,44 @@ try
                 try
                     turn id words |> ignore
                 with error -> say $"failed: {error.Message}"
+        | "next" ->
+            let status, _ = post $"/api/stories/{story}/sequel" "{}"
+
+            let made =
+                Directory.GetDirectories root
+                |> Array.map Path.GetFileName
+                |> Array.filter (fun id ->
+                    let header = Path.Combine(root, id, "story.json")
+                    File.Exists header && (File.ReadAllText header).Contains "\"Follows\"" && (File.ReadAllText header).Contains story)
+                |> Array.tryLast
+
+            say $"next book ({status}): {made}"
+
+            match made with
+            | None -> ()
+            | Some id ->
+                let rec planned tries =
+                    if tries > 0 && (worldOf id).Arc.IsNone then
+                        Threading.Thread.Sleep 3000
+                        planned (tries - 1)
+
+                planned 60
+
+                let plan (world: World) =
+                    match world.Arc with
+                    | None -> "no plan"
+                    | Some arc ->
+                        let dangers =
+                            arc.Acts
+                            |> List.map (fun act ->
+                                let owner = act.Front.Owner |> Option.bind (fun key -> StoryArc.tryCast key arc) |> Option.map _.Name
+                                sprintf "%s, owner %A, wants: %s" act.Front.Name owner act.Front.Wants)
+
+                        $"QUESTION: {arc.Ending}\n  " + String.concat "\n  " dangers
+
+                say $"OLD {plan (worldOf story)}"
+                say $"NEW {plan (worldOf id)}"
+                pagesOf id |> List.iter (told >> say)
         | _ ->
             let id = fork story
             say $"== whole ({id})"

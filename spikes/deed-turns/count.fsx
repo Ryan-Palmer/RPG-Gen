@@ -24,14 +24,11 @@ let asked id =
     |> List.groupBy fst
     |> List.map (fun (act, odds) -> act, odds |> List.map snd |> List.min, odds.Length)
 
-let mutable story = ""
-
 let lines =
     use file = new StreamReader(new FileStream(args[1], FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
     file.ReadToEnd().Replace("\r", "").Split '\n'
 
-for line in lines do
-    if line.StartsWith "########" then story <- line.Substring(9).Trim()
+let count story (line: string) =
     let found = Regex.Match(line, @"^== (\w) (\w+) \((\S+)\)$")
 
     if found.Success then
@@ -51,3 +48,7 @@ for line in lines do
                 |> String.concat ", "
             let odds = asked id |> List.map (fun (act, yes, orders) -> $"%.2f{yes}/{orders} [{act}]") |> String.concat "; "
             printfn "%-8s %s %-7s | %-18s | %s" story found.Groups[1].Value found.Groups[2].Value faced odds
+
+    if line.StartsWith "########" then line.Substring(9).Trim() else story
+
+lines |> Array.fold count "" |> ignore
