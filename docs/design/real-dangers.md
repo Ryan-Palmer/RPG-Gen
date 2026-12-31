@@ -196,7 +196,7 @@ The wording may be mended on this set. Then it is frozen, and 60 other dangers o
 | Strikes with no page before that showed the danger | 0 |
 | The gondolier in debt | does not attack |
 
-The eight long stories: `event-469-bell` and `-compass` seeds 11 to 13, `event-469-greyhollow` seeds 11 and 12, `--turns 40`, Normal.
+The eight long stories: `evals/scenarios/danger-long` (Bell and Compass, 40 pages, the player who follows leads), seeds 11 to 14, Normal.
 
 ## 12. The strength, measured
 
