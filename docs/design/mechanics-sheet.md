@@ -438,7 +438,7 @@ Run `20261231-060850-sheet-21`: batch 21 (4ae56e311), eval mode, 21 minutes. **1
 | Line | Kind | What happened | Done |
 |---|---|---|---|
 | `quest-12` | page against log | The first answer charged the heroes their reward. The repair paid it and made two purses of it too; those were refused as "too dear", and the page told of a deal that failed | **Mended**: where a quest ends, a treasure made for a hero who pays nothing is its reward. It is refused only when the same sum comes in coin, and the page says nothing of it; a repair that pays in purses alone now pays (before, that reward was lost). The line stays wrong: the hand-over question says KEEP, so the letter stays with Mira |
-| `quest-08` | real, a delay | "Takes the purse that Brede promised" is read as a theft in all 14 saved passes. The dice then decide. The promise stays open | Out. The question tried for it cleared other rolls; one saved turn of 50,041 has a nimble hand at somebody who owes the party, and it is another matter |
+| `quest-08` | real, a delay | "Takes the purse that Brede promised" is read as a theft in all 16 saved passes. The dice then decide. The promise stays open | Out. The question tried for it cleared other rolls; one saved turn of 50,041 has a nimble hand at somebody who owes the party, and it is another matter |
 | `rest-06`, `rest-16` | real, page against log | The hours that the words name are not the clock's | Out: no saved turn has such words. Of 289 rests on a page that also moves the party, none goes over a measured way |
 | `rest-14` | real | "Turn round at the first milestone" took the party down another road; the time is always short | Out: code does not know how far they came. No saved turn turns round and lands elsewhere |
 | `rest-10` | strict | Hurried, with a stumble, in 120 minutes, not 90. A walk written too short gets the normal march by design | Out: 4 of 1,043 saved walks over a measured way are hurried |
@@ -447,3 +447,5 @@ Run `20261231-060850-sheet-21`: batch 21 (4ae56e311), eval mode, 21 minutes. **1
 | `magic-11` | chance | "Feels his wound close" healed 5 hit points. The question said NONE, but not clearly (0.75 in one order, 0.9 needed). Right in 4 of 7 passes | None without a new wording and the GPU |
 
 A repeat has its own dice: repeat 1 always rolls 7 in `quest-08` and always loses. So a sheet played once fails it every time, and that is no fall. Counts: `spikes/rewards-rests/`.
+
+**One fresh reader** read the first form of the `quest-12` rule and found four cases. Mended: a reward in purses alone was lost, coin and purses shared out differently still told of a failed deal, and a failed purchase went untold where no quest ends. Left: a giver who cannot pay the coin, beside purses of the same sum; the hero gets neither, as before, and now the page says nothing of it. Nobody has read the final form.
