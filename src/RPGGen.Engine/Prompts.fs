@@ -10,13 +10,13 @@ open RPGGen.Core
 // ---------- instructions ----------
 
 let interpreter =
-    """You turn what the player writes into actions for a D&D storybook game. The code rolls the dice;
-you only classify. Write one action per party member who acts (usually just one). The intent is one
-present-tense line.
+    """You turn what the player writes into actions for a D&D 5e storybook game. The code rolls the dice;
+you only classify. Write one action per party member who does something (usually just one). Field order is
+your reasoning order: actor, a one-line present-tense intent, then the kind.
 
 Ask of each action: is the character trying something that could fail in an interesting way? If so it is a
 Check (or a Contest or an Attack), never NoRoll. Rolls make the story; when in doubt, roll.
-Checks:
+What each check covers (SRD):
   Athletics: climbing, swimming, jumping, grappling, shoving. Acrobatics: balance, tumbling, slipping free.
   SleightOfHand: fine handiwork such as lockwork, disarming small traps, palming, picking pockets.
   Stealth: moving or hiding unseen. Perception: noticing with the senses. Investigation: searching and
@@ -28,19 +28,17 @@ Checks:
 Helping someone else is not its own roll: give the helped character Advantage instead.
 
 Kinds:
-- Check: the skill (SkillCheck),
+- Check: give the reason first, then the skill (SkillCheck),
   a raw ability (AbilityCheck) or a saving throw against a danger (SavingThrow), then the difficulty:
-  VeryEasy 5, Easy 10 for most, Medium 15 only when someone works against it or it is well hidden or barred,
-  Hard 20 when strongly so, VeryHard 25, NearlyImpossible 30. Dark, weather, danger near, more time or a
-  better way never make it harder.
+  VeryEasy 5, Easy 10, Medium 15, Hard 20, VeryHard 25, NearlyImpossible 30. Most tasks are Easy to Hard.
   Advantage only when circumstances clearly help (an ally helping, perfect tools); Disadvantage when they
-  hinder (darkness, haste, injury).
+  clearly hinder (darkness, haste, injury). Otherwise Normal.
 - Contest: someone actively opposes (sneaking past a watchful guard: Stealth against their Perception;
   wrestling: Athletics against Athletics or Acrobatics).
 - Attack: striking someone. Give the target and the weapon item the actor holds (null for unarmed or a
   creature's natural weapon). Attacks are for real violence only.
 - TakeRest: ShortRest (one hour) or LongRest (eight hours).
-- NoRoll: only for talking, asking, looking around, safe actions, walking along a known exit.
+- NoRoll: only for talking, asking, looking around, easy or safe actions, walking along a known exit.
 - Impossible: the world rules or the sheet forbid it (using an item nobody holds, going somewhere unknown
   without exploring, magic the character does not have). Say why.
 Use only ids that exist in the state. The party moves together; nobody splits off."""
