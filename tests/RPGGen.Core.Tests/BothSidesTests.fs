@@ -409,6 +409,40 @@ let tests =
               Expect.equal (more (CompleteQuest(QuestId "the-compass", "done"))) 40 "a quest's end"
           }
 
+          test "a trader's coin that nobody gets is written for the wrong one" {
+              let world =
+                  { before with
+                      Shops =
+                          before.Shops.Add(
+                              jorn,
+                              { Stock = Map.empty
+                                Goods = []
+                                Till = 50
+                                Mood = Warm
+                                Haggled = None }
+                          ) }
+
+              let tills ops =
+                  let _, applied = playIn world [] "Mira presses two gold into Jorn's hand." ops
+                  applied.World.Shops[jorn].Till, applied.Rejected.Length
+
+              Expect.equal (tills [ ChangeGold(jorn, -2) ]) (50, 1) "Mira gives them: the repair writes it so"
+              Expect.equal (tills [ ChangeGold(jorn, -2); ChangeGold(miraId, 2) ]) (48, 0) "Jorn pays her"
+              Expect.equal (tills [ ChangeGold(jorn, 2); ChangeGold(miraId, -2) ]) (52, 0) "the gift as it should be"
+
+              let purse =
+                  CreateItem
+                      { Name = "Jorn's Purse"
+                        Description = "two gold"
+                        Category = ItemCategory.Treasure
+                        SrdKey = None
+                        Worth = Some 2
+                        Destination = Destination "mira"
+                        Quantity = 1 }
+
+              Expect.equal (tills [ ChangeGold(jorn, -2); purse ]) (48, 0) "what he pays is in the purse"
+          }
+
           testPropertyWithConfig
               { FsCheckConfig.defaultConfig with
                   arbitrary = [ typeof<Payments> ]

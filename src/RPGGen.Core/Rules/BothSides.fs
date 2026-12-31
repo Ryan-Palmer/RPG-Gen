@@ -9,6 +9,9 @@ let private coinReason =
 let private thingReason =
     "the coin for this was refused, so it is not handed over: write the thing and its coin, or neither"
 
+let private nobodyReason =
+    "nobody in the answer gets this coin: the one who gives coin loses it, and the one who is given it gains it"
+
 /// The coin and the sold things of an answer whose other side was refused, by position, each with its reason. `accepted`: as
 /// `Promises.duplicates` takes them; `rejected`: the answer's other ops.
 let refused (accepted: (int * Op * World) list) (rejected: Op list) : (int * string) list =
@@ -118,6 +121,29 @@ let refused (accepted: (int * Op * World) list) (rejected: Op list) : (int * str
                 && isWith buyers target |> Option.exists (isProof item >> not)
             | _ -> false
 
+        /// A trader's coin that nobody gets: most often what a hero gave them, written for the wrong one. Anybody else outside the party
+        /// is refused it for their empty purse. A treasure that a hero gets, or a promise paid, may hold the coin.
+        let toNobody =
+            let isPaid =
+                accepted
+                |> List.exists (fun (_, op, world) ->
+                    let isForHero place = Denials.holderOf world Set.empty place |> Option.exists isHero
+
+                    match op with
+                    | PayPromise _ -> true
+                    | CreateItem { Destination = Destination target
+                                   Category = ItemCategory.Treasure } -> isForHero target
+                    | TransferItem(item, Destination target) ->
+                        isForHero target && world.Items.TryFind item |> Option.exists _.Kind.IsTreasure
+                    | _ -> false)
+
+            if isPaid || all |> List.exists (fun (_, gold) -> gold > 0L) then
+                []
+            else
+                stood
+                |> List.filter (fun (_, who, _) -> not (isHero who) && start.Shops.ContainsKey who)
+                |> List.map (fun (index, _, _) -> index, nobodyReason)
+
         let coin = others |> List.map (fun (index, _, _) -> index, coinReason)
 
         let things =
@@ -125,4 +151,4 @@ let refused (accepted: (int * Op * World) list) (rejected: Op list) : (int * str
             |> List.filter (fun (_, op, world) -> isSold world op)
             |> List.map (fun (index, _, _) -> index, thingReason)
 
-        coin @ things
+        coin @ things @ toNobody
