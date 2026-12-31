@@ -1,7 +1,7 @@
 <# What `dev.ps1 up` says from a cold PC, without touching a real service: a copy of the script with ports of its own (5571 to
    5574), node stand-ins for the programs, and a made-up lms and nvidia-smi. pwsh -File spikes/cold-start/up.ps1 [case,...]
    Exits 1 when a case does not say what it must. #>
-param([string[]] $Case = @('cold', 'game', 'eval', 'other', 'starting', 'broken', 'only'))
+param([string[]] $Case = @('cold', 'game', 'eval', 'other', 'own', 'models', 'starting', 'broken', 'only'))
 $ErrorActionPreference = 'Stop'
 $here = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent
 $box = Join-Path $here '.run/cold/up'
@@ -18,7 +18,7 @@ function lms {
     elseif ($args[0] -eq 'load') { Set-Content (Join-Path $env:COLD_BOX 'loaded.txt') '12288 1' }
     elseif ($args[0] -eq 'ps') {
         $file = Join-Path $env:COLD_BOX 'loaded.txt'
-        if (Test-Path $file) { $context, $parallel = (Get-Content $file) -split ' '; "[{`"identifier`":`"google/gemma-4-26b-a4b-qat`",`"modelKey`":`"google/gemma-4-26b-a4b-qat`",`"status`":`"idle`",`"queued`":0,`"sizeBytes`":1,`"contextLength`":$context,`"parallel`":$parallel}]" } else { '[]' }
+        if (Test-Path $file) { $context, $parallel = (Get-Content $file) -split ' '; if (-not $parallel) { return '[{"identifier":"other-model","modelKey":"other-model","contextLength":8192,"parallel":1}]' }; "[{`"identifier`":`"google/gemma-4-26b-a4b-qat`",`"modelKey`":`"google/gemma-4-26b-a4b-qat`",`"status`":`"idle`",`"queued`":0,`"sizeBytes`":1,`"contextLength`":$context,`"parallel`":$parallel}]" } else { '[]' }
     }
 }
 function nvidia-smi { "$env:COLD_USED, 32607" }
@@ -53,6 +53,8 @@ Try-Up cold 3500 '' '' @('loaded', $open) @('Failed')
 Try-Up game 18000 '' '' @('18\.0 GB', 'close it', 'up again', $page) @('^load', '\nload', 'comfyui healthy', 'voice healthy')
 Try-Up eval 21000 '24576 2' '' @('eval mode', 'mode play', $open) @('\nload', 'Failed')
 Try-Up other 21000 '4096 4' '' @('other settings', 'mode play', $page) @('\nload', $open)
+Try-Up own 21000 '16384 1' '' @('mode play', $open) @('\nload', 'Not running')
+Try-Up models 24000 'other-model' '' @('LM Studio holds other models', 'lms unload', $page) @('\nload', 'A game')
 # ComfyUI was started a moment ago and is not well yet: it is waited for.
 Try-Up starting 21000 '12288 1' '' @('comfyui.*healthy', $open) @('Failed') { Start-Process node -ArgumentList "`"$half`"", 5572, 500, 6 -WindowStyle Hidden; Start-Sleep 1 }
 Try-Up broken 21000 '12288 1' 'voice' @('logs voice', 'without', $open) @()

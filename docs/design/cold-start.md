@@ -13,7 +13,8 @@ Tried with stand-ins on ports of their own. **The real programs were not stopped
 | All goes well | Ended with GPU numbers | Ends with "Open http://127.0.0.1:5080" |
 | A game holds the card (over about 14 GB in use) | Loaded the model beside it | Loads nothing that needs the card, says to close the game and run it again. Saved stories can be read. |
 | Model loaded for tests (eval mode) | Took it without a word | Plays, and names `dev.ps1 mode play` |
-| A program that was started a moment ago | "Failed" at once | Waits for it, as for one that it started |
+| A program that was started a moment ago | "Failed" at once | Waits for it, a minute at the most, then says which process to end if it is stuck |
+| LM Studio holds other models | Loaded Gemma beside them | Loads nothing, names them and `lms unload` |
 | Pictures or voice do not start | "Failed: voice" | Where to look, and that the story can be played without it |
 
 ## What the page says
@@ -29,12 +30,15 @@ Tried with stand-ins on ports of their own. **The real programs were not stopped
 
 The page asks `GET /api/ready` once as it is opened and after such a failure, then every 4 seconds until the model is there. It only reads LM Studio's list: a chat request would make LM Studio load the model with settings of its own.
 
-Sound before this: the server starts in a second with everything off, and saved stories can be read. An opening sent while the model loads waits for it and is written. A page without its picture or voice has a button for each once the program is back.
+**Nothing is asked of a model that is not loaded** (`Storyteller.guard`): turns, openings, questions and suggestions are refused with 503 and the reason, and the words are kept. LM Studio would load the model for them by itself, with 8192 of context (DECISIONS, 18 December), and `up` would then find the wrong settings. Before this the suggestions alone, asked as a page is opened, could do that. A model that goes away inside a page is still waited for (#231).
+
+Sound before this: the server starts in a second with everything off, and saved stories can be read. A page without its picture or voice has a button for each once the program is back.
 
 ## Left
 
 1. A voice that listens and never answers holds the next turn for about 45 s, and speaking for 60 s. The page itself comes first.
 2. A game started after the model was loaded is not noticed: pages and pictures become slow.
-3. The memory check looks at what is in use, not at who uses it.
+3. The memory check is made only when `up` has to load the model, and looks at what is in use, not at who uses it.
+4. A program that `up` started and gave up waiting for is not stopped by `down` when it comes up later (older).
 
-Tests: `cold-start.spec.ts`, `ReloadRetryTests.fs`, `PicturesTests.fs`. `pwsh -File spikes/cold-start/up.ps1` plays `up` in seven cases with a made-up `lms` and `nvidia-smi` (not in CI). `half.mjs` and `cold.mjs` there try the server.
+Tests: `cold-start.spec.ts`, `ReloadRetryTests.fs`, `PicturesTests.fs`. `pwsh -File spikes/cold-start/up.ps1` plays `up` in nine cases with a made-up `lms` and `nvidia-smi` (not in CI). `half.mjs` and `cold.mjs` there try the server.

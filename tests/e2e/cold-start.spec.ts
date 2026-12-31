@@ -41,7 +41,8 @@ test("with the library open the reader is told there too", async ({ page }) => {
 
 test("a page that failed for want of the model says when it is there again; one that failed otherwise keeps its words", async ({ page, request }) => {
   const now = await model(page, true);
-  await open(page, `/#/${await fork(request, 1)}`);
+  const [mine, other] = [await fork(request, 1), await fork(request, 1)];
+  await open(page, `/#/${mine}`);
   const failed = { error: "the storyteller's model did not answer: see that LM Studio is running" };
   await page.route("**/turns", (route) => route.fulfill({ contentType: "text/event-stream", body: `event: Failed\ndata: ${JSON.stringify({ Failed: failed })}\n\n` }));
   await write(page, "We walk on");
@@ -51,9 +52,27 @@ test("a page that failed for want of the model says when it is there again; one 
   now.there = false;
   await write(page, "We walk on");
   await expect(status(page)).toHaveText(`The page was not written; your words are kept. ${waiting}`);
+  // Another story has nothing to do with that page.
+  await page.goto(`/#/${other}`);
+  await expect(status(page)).toHaveText(waiting, { timeout: 15_000 });
+  await page.goto(`/#/${mine}`);
+  await expect(quill(page)).toHaveValue("We walk on");
   now.there = true;
   await expect(status(page)).toHaveText("The storyteller is ready.", { timeout: 15_000 });
-  await expect(quill(page)).toHaveValue("We walk on");
+});
+
+test("words given back at a reload keep their notice, and the missing storyteller is told of after it", async ({ page, request }) => {
+  await open(page, `/#/${await fork(request, 1)}`);
+  await page.route("**/turns", () => undefined); // a page that never comes
+  await write(page, "We walk on");
+  await page.waitForTimeout(500);
+  await page.unroute("**/turns");
+  const now = await model(page);
+  await page.reload();
+  await expect(quill(page)).toHaveValue("We walk on", { timeout: 30_000 });
+  await expect(status(page)).toHaveText(new RegExp(`^That page was not written.* ${waiting}$`), { timeout: 15_000 });
+  now.there = true;
+  await expect(status(page)).toHaveText(/^That page was not written.* The storyteller is ready\.$/, { timeout: 15_000 });
 });
 
 test("with the server gone the reader is told how to start it", async ({ page, request }) => {

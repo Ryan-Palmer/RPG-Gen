@@ -123,17 +123,20 @@ let tests =
 
               let told (respond: unit -> HttpResponseMessage) =
                   let http = new HttpClient(new Script(fun _ -> respond ()))
-                  Llm.waiting http settings CancellationToken.None
+                  Llm.readiness http settings CancellationToken.None
+
+              /// The case and its words.
+              let saying respond = told respond |> Task.map string
 
               let says (text: string) () = new HttpResponseMessage(HttpStatusCode.OK, Content = new StringContent(text))
 
-              let! off = told (fun () -> raise (HttpRequestException "refused"))
-              Expect.stringContains (Option.get off) "LM Studio is not answering" "off"
-              Expect.stringContains (Option.get off) "scripts/dev.ps1 up" "how to start it"
-              let! unloaded = told (says (list "\"state\":\"not-loaded\""))
-              Expect.stringContains (Option.get unloaded) "not loaded yet" "still loading"
-              let! small = told (says (list "\"state\":\"loaded\",\"loaded_context_length\":4096"))
-              Expect.stringContains (Option.get small) "dev.ps1 mode play" "other settings"
+              let! off = saying (fun () -> raise (HttpRequestException "refused"))
+              Expect.stringContains off "LM Studio is not answering" "off"
+              Expect.stringContains off "scripts/dev.ps1 up" "how to start it"
+              let! unloaded = saying (says (list "\"state\":\"not-loaded\""))
+              Expect.stringContains unloaded "not loaded yet" "still loading"
+              let! small = saying (says (list "\"state\":\"loaded\",\"loaded_context_length\":4096"))
+              Expect.stringContains small "dev.ps1 mode play" "other settings"
 
               for well in
                   [ list "\"state\":\"loaded\",\"loaded_context_length\":12288"
@@ -142,7 +145,7 @@ let tests =
                     """{"data":[]}"""
                     "no list" ] do
                   let! nothing = told (says well)
-                  Expect.isNone nothing well
+                  Expect.equal nothing Llm.Ready well
           }
 
           testTask "one failure, the model listed again: the call is retried once and succeeds, tagged retried" {

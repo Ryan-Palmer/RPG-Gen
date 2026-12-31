@@ -521,25 +521,30 @@ let failedBefore: string | undefined;
 let looking = false;
 
 /** Is the storyteller's model there? If not, say so at the quill (and on the open panel) with what to do, and say when it is. Asked as
- *  the page is opened, and after a failure (`failed` says what failed); then every few seconds until it is there. At the start another
- *  notice that is on show stays until it has gone. */
+ *  the page is opened, and after a failure (`failed` says what failed); then every few seconds until it is there. Another notice that
+ *  is on show at the start (words given back, say) stays before it. */
 async function lookForStoryteller(failed?: string): Promise<void> {
   if (failed !== undefined) failedBefore = failed;
   if (looking) return;
   looking = true;
   let told: string | undefined;
   let prefix = "";
+  let story: string | undefined; // whose the prefix is
   try {
     for (;;) {
       const answer = await api.getReady().catch(() => undefined); // the server itself is gone: each request says so
       const shown = statusLine.textContent ?? "";
       if (answer && !answer.Waiting) {
-        if (told !== undefined && shown === told && !state.writing) say("The storyteller is ready.");
+        if (told !== undefined && shown === told && !state.writing) say(`${prefix}The storyteller is ready.`);
         return;
       }
       if (!answer && told === undefined) return;
-      if (answer?.Waiting && !state.writing && (failedBefore !== undefined || !shown || shown === told)) {
-        prefix = failedBefore ?? (shown ? prefix : "");
+      if (answer?.Waiting && !state.writing && (failedBefore !== undefined || told === undefined || !shown || shown === told)) {
+        const here = state.view?.Header.Id;
+        if (failedBefore !== undefined) prefix = failedBefore;
+        else if (told === undefined) prefix = shown && `${shown} `;
+        else if (!shown || here !== story) prefix = "";
+        story = here;
         failedBefore = undefined;
         const notice = prefix + answer.Waiting;
         // Said once: a screen reader would read it out at each asking.

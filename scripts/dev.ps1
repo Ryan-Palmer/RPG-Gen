@@ -6,8 +6,8 @@
     dev.ps1 up     [service...]   Start each service whose port is not already answering, wait for its health check,
                                   log to .run/logs/<service>.log and record the listening PID in .run/pids/<service>.pid.
                                   For LM Studio: `lms server start` if the server is down, then load Gemma unless it is
-                                  already loaded with the expected context and parallel settings. While another program
-                                  (a game) holds too much of the graphics card, nothing that needs the card is started,
+                                  already loaded with the expected context and parallel settings. When Gemma is to be
+                                  loaded and another program (a game) holds too much of the graphics card, nothing that needs the card is started,
                                   only the app, where saved stories can be read. Ends with the address to open, or with
                                   what to do.
     dev.ps1 down   [service...]   Stop only what dev.ps1 started: a recorded PID that still listens on its service's
@@ -284,6 +284,8 @@ function Show-Status {
 
 # Set when another program holds so much of the card that Gemma does not fit: nothing else that needs the card is started.
 $script:CardTaken = $false
+# The other models LM Studio holds then.
+$script:OtherModels = @()
 
 function Format-Argument([string] $Value) { if ($Value -match '[\s"]') { '"' + ($Value -replace '"', '\"') + '"' } else { $Value } }
 
@@ -381,6 +383,10 @@ function Start-LmStudio {
         if ($mode -ne 'play') { Write-Host '  That is for tests and slower to play on. For an evening of play: dev.ps1 mode play' -ForegroundColor Yellow }
         return $true
     }
+    if ($instances | Where-Object { $_.contextLength -ge $ModelContext }) {
+        Write-Host "  $Model is loaded with settings of somebody's own; a page fits. For those of play: dev.ps1 mode play" -ForegroundColor Yellow
+        return $true
+    }
     if ($instances) {
         $found = ($instances | ForEach-Object { "context $($_.contextLength), parallel $($_.parallel)" }) -join '; '
         Write-Host "  $Model is loaded with other settings ($found). Not loading a second copy (VRAM); use dev.ps1 mode play (or unload it yourself), then rerun." -ForegroundColor Yellow
@@ -392,6 +398,7 @@ function Start-LmStudio {
     $gpu = Get-Gpu
     if ($gpu -and $gpu.UsedMiB + $ModelMiB -gt $VramTargetMiB) {
         $script:CardTaken = $true
+        $script:OtherModels = @($others | ForEach-Object identifier)
         Write-Host "  Other programs hold $(Format-GB $gpu.UsedMiB) of the graphics card, and $Model needs about $(Format-GB $ModelMiB). Not loading it." -ForegroundColor Yellow
         return $false
     }
@@ -424,10 +431,13 @@ function Invoke-Up {
                 if ($health.Ok) { $true }
                 elseif ($WhatIfPreference) { $false }
                 else {
-                    # It may have been started a moment ago.
-                    Write-Host "  waiting up to $($spec.TimeoutSec) s for it to be ready"
-                    $well = Wait-Healthy $name $spec $null
+                    # It may have been started a moment ago. Not the whole time of a start: it may be stuck too.
+                    $brief = $spec.Clone()
+                    $brief.TimeoutSec = [Math]::Min(60, $spec.TimeoutSec)
+                    Write-Host "  waiting up to $($brief.TimeoutSec) s for it to be ready"
+                    $well = Wait-Healthy $name $brief $null
                     if ($well) { Write-Host "  $name healthy" -ForegroundColor Green }
+                    else { Write-Host "  still starting, or stuck. If it is not ready in a few minutes, end process $((Get-ListenerPids $spec.Port) -join ', ') and run up again." -ForegroundColor Yellow }
                     $well
                 }
             }
@@ -445,7 +455,8 @@ function Invoke-Up {
 function Write-NextStep([string[]] $Failed) {
     $up = 'pwsh -File scripts/dev.ps1 up'
     if ($Failed) { Write-Host "Not running: $($Failed -join ', ')" -ForegroundColor Red }
-    if ($script:CardTaken) { Write-Host "A game or another program holds the graphics card: close it, then run $up again." -ForegroundColor Yellow }
+    if ($script:CardTaken -and $script:OtherModels) { Write-Host "LM Studio holds other models on the graphics card ($($script:OtherModels -join ', ')). If nothing uses them: lms unload <name>, then run $up again." -ForegroundColor Yellow }
+    elseif ($script:CardTaken) { Write-Host "A game or another program holds the graphics card: close it, then run $up again." -ForegroundColor Yellow }
     else {
         foreach ($name in $Failed) {
             $without = switch ($name) {

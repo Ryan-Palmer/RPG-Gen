@@ -805,14 +805,6 @@ let makeMissed (services: Services) (id: string) : HttpHandler =
             | _ -> return! problem 400 "say which page, and what it missed" next ctx
         }
 
-/// GET /api/ready: `Waiting`, why no page can be written yet and what to do, or nothing when the storyteller is there.
-let storytellerReady (waiting: CancellationToken -> Task<string option>) : HttpHandler =
-    fun next ctx ->
-        task {
-            let! waiting = waiting ctx.RequestAborted
-            return! json {| Waiting = waiting |} next ctx
-        }
-
 let endpoints (services: Services) =
     // Ids from URLs pass Replies.storyId first: 404 before any scribe or path.
     [ GET
@@ -1121,17 +1113,18 @@ let main args =
         | None, _ -> Music.Library folder, None
 
     // Is the storyteller's model there? The page asks before a word is typed.
-    let waiting =
+    let look: Storyteller.Look =
         match settings.Fake with
-        | Some _ -> fun _ -> Task.FromResult None
+        | Some _ -> fun _ -> Task.FromResult Llm.Ready
         | None ->
             let http = new Net.Http.HttpClient()
-            fun ct -> Llm.waiting http settings.Model ct
+            fun ct -> Llm.readiness http settings.Model ct
 
     let app = builder.Build()
     app.UseWebSockets() |> ignore
     // Ahead of everything another site could start, change or read (#305, #460).
     CrossSite.guard app |> ignore
+    Storyteller.guard look app |> ignore
     maker |> Option.iter (fun maker -> NewMusic.giveWay maker app |> ignore)
     let web = Path.Combine(repoRoot, "web")
     let files = new PhysicalFileProvider(web)
@@ -1172,7 +1165,7 @@ let main args =
         .UseRouting()
         .UseGiraffe(
             endpoints services
-            @ [ GET [ route "/api/ready" (storytellerReady waiting) ] ]
+            @ Storyteller.endpoints look
             @ Characters.endpoints characters stories
             @ Dictation.endpoints ears (Log.write "Dictation")
             @ Music.endpoints music maker
