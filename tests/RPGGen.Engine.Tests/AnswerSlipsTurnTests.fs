@@ -34,7 +34,7 @@ let private market =
 
 let private seller =
     CreateCharacter
-        { Name = "Barnaby"
+        { Name = "Osgar"
           Pronouns = Some Pronouns.He
           Concept = "a merchant"
           Visual = "a stout man behind a stall"
@@ -42,7 +42,7 @@ let private seller =
           StatBlock = None
           Attitude = Friendly
           Place = Place(Id.location start.PartyLocation)
-          Carrying = [ "barnaby-healer-kit" ] }
+          Carrying = [ "osgar-healer-kit" ] }
 
 [<Tests>]
 let tests =
@@ -60,10 +60,10 @@ let tests =
                               "resolver"
                               (Json.serialize
                                   { ResolveTests.resolution with
-                                      Beat = "They go through the archway. Barnaby stands at a stall."
+                                      Beat = "They go through the archway. Osgar stands at a stall."
                                       Reply = None
                                       Ops = [ market; seller ] })
-                      Narrator = DrawnInTests.agent "narrator" "Barnaby stood at his stall in the market." }
+                      Narrator = DrawnInTests.agent "narrator" "Osgar stood at his stall in the market." }
 
               let opening =
                   { NotebookPromptTests.blank 0 with
@@ -80,11 +80,11 @@ let tests =
                       CancellationToken.None
 
               let world = Evolve.ofPages [ opening; Expect.wantOk played "played" ]
-              let barnaby = world.Characters.Values |> Seq.find (fun one -> one.Name = "Barnaby")
+              let osgar = world.Characters.Values |> Seq.find (fun one -> one.Name = "Osgar")
               Expect.notEqual world.PartyLocation start.PartyLocation "the party went in"
-              Expect.equal barnaby.Location world.PartyLocation "he is there"
+              Expect.equal osgar.Location world.PartyLocation "he is there"
 
               Expect.isTrue
-                  (world.Items.Values |> Seq.exists (fun one -> one.Name = "barnaby healer kit"))
+                  (world.Items.Values |> Seq.exists (fun one -> one.Name = "osgar healer kit"))
                   "no id for a name"
           } ]

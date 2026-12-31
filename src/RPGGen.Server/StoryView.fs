@@ -710,8 +710,8 @@ let private withSureCasts (before: World) (page: Page) (rolls: RollResult list) 
         rolls
 
 /// The page's rolls as the players see them. That somebody outside the party cannot act on the player's word is told only when the
-/// words name them: the Interpreter had them act by itself, and nobody asked it to. "Up to the Sluice" goes to a place
-/// and does not name the Sluice-Master. The DM screen lists every refusal.
+/// words name them: the Interpreter had them act by itself, and nobody asked it to. "Up to the Mill" goes to a place
+/// and does not name the Mill-Warden. The DM screen lists every refusal.
 let private toldRolls (before: World) (page: Page) =
     let words (text: string) =
         Text.RegularExpressions.Regex.Matches(text.ToLowerInvariant(), @"\p{L}{2,}")

@@ -60,16 +60,9 @@ let tests =
                   Expect.equal (whereIs "Vendor" after) after.PartyLocation "they stand where the party stands"
           }
 
-          test "so is a thing that lies there" {
-              let after = after [ market true; item "Wet Crate" here ]
-              let crate = after.Items.Values |> Seq.find (fun one -> one.Name = "Wet Crate")
-              Expect.equal crate.Holder (InLocation after.PartyLocation) "the crate"
-          }
-
-          test "what was there, was left there, or lies on a way that goes on or back, is not moved" {
+          test "who was there, or stands on a way that goes on or back, is not moved" {
               let stays ops why = Expect.equal (AnswerSlips.mend world ops) ops why
-              stays [ item "Note for Tam" "here"; market true ] "left there on purpose"
-              stays [ market true; MoveParty world.PartyLocation; item "Wet Crate" here ] "the party came back"
+              stays [ market true; MoveParty world.PartyLocation; person "Vendor" here [] ] "the party came back"
 
               let tam =
                   { world.Characters[CharacterId "wolf"] with
@@ -80,14 +73,6 @@ let tests =
               let known = Evolve.fold world [ CharacterCreated tam ]
               let again = [ person "Old Tam" here []; market true ]
               Expect.equal (AnswerSlips.mend known again) again "he is there already, and the rules say so"
-
-              let crate =
-                  Evolve.fold
-                      world
-                      (Decide.applyOps (ctx []) world [ item "Wet Crate" "here" ] |> fun (_, events, _) -> events)
-
-              let again = [ market true; item "Wet Crate" here ]
-              Expect.equal (AnswerSlips.mend crate again) again "so is the crate"
           }
 
           test "nobody is moved when the party stays, or goes to a place it knows" {
@@ -107,17 +92,17 @@ let tests =
           }
 
           test "a name is no id, and neither is what somebody is hurt by" {
-              let after = after [ person "Barnaby" "here" [ "barnaby-healer-kit" ]; item "the-vendor-stock" "here" ]
+              let after = after [ person "Osgar" "here" [ "osgar-healer-kit" ]; item "the-vendor-stock" "here" ]
               let names = after.Items.Values |> Seq.map _.Name |> Set.ofSeq
-              Expect.isTrue (names.Contains "barnaby healer kit") "what a new person carries"
+              Expect.isTrue (names.Contains "osgar healer kit") "what a new person carries"
               Expect.isTrue (names.Contains "the vendor stock") "a thing by itself"
               Expect.isTrue (after.Items.ContainsKey(ItemId "the-vendor-stock")) "the id is as it was"
 
-              let mended = AnswerSlips.mend world [ Damage(CharacterId "bram", "rising-tide-surge", Nuisance, Cold) ]
+              let mended = AnswerSlips.mend world [ Damage(CharacterId "bram", "high-wave-surge", Nuisance, Cold) ]
 
               Expect.equal
                   mended
-                  [ Damage(CharacterId "bram", "rising tide surge", Nuisance, Cold) ]
+                  [ Damage(CharacterId "bram", "high wave surge", Nuisance, Cold) ]
                   "the People page tells of it"
 
               for name in [ "Half-Plate"; "Salt-Warden"; "the tide-gate"; "rope" ] do

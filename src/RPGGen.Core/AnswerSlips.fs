@@ -8,7 +8,7 @@ open System.Text.RegularExpressions
 let private isId =
     Regex(@"^[a-z0-9']+([-_][a-z0-9']+)+$", RegexOptions.CultureInvariant ||| RegexOptions.Compiled)
 
-/// "barnaby-rope" -> "barnaby rope", for the players read it. The id that code makes of it stays the same.
+/// "osgar-rope" -> "osgar rope", for the players read it. The id that code makes of it stays the same.
 let words (name: string) = if isId.IsMatch(name.Trim()) then name.Trim().Replace('-', ' ').Replace('_', ' ') else name
 
 /// The names that the answer gives new things, people and places, and what somebody is hurt by, with no id among them.
@@ -26,9 +26,9 @@ let private named (op: Op) =
     | _ -> op
 
 /// The party goes into a place that this answer makes, which has no id yet that the answer could use: so it puts the people it
-/// finds there in the place it comes from, whether it writes them before or after the way in, and the things too. They are made
-/// where the party then stands. A thing written before the way in stays: as often as not it was left there. So does whoever and
-/// whatever is there already, for the rules know them by their name and place; and nothing is moved when the party goes on or back.
+/// finds there in the place it comes from, whether it writes them before or after the way in. They are made where the party then
+/// stands. Not somebody who is in that old place already, for the rules know them by name and place; and nobody is moved when
+/// the party goes on or back. Things found there are the rules' (`Decide.foundHere`, #519).
 let private withParty (world: World) (ops: Op list) =
     let isNew (spec: NewLocation) =
         spec.PartyEntersNow
@@ -56,27 +56,12 @@ let private withParty (world: World) (ops: Op list) =
             |> Seq.exists (fun one ->
                 one.Life <> Dead && isPassed one.Location && Names.nameKey one.Name = Names.nameKey name)
 
-        let liesThere (name: string) =
-            world.Items.Values
-            |> Seq.exists (fun one ->
-                match one.Holder with
-                | InLocation place -> isPassed place && Names.isSameThing one.Name name
-                | _ -> false)
-
         let brought index op =
             match op with
             | CreateCharacter({ Place = Place place } as spec) when
                 (List.contains place passed || (index < entering && place = "here")) && not (isThere spec.Name)
                 ->
                 Some(CreateCharacter { spec with Place = Place "here" })
-            | CreateItem({ Destination = Destination place } as spec) when
-                index > entering && List.contains place passed && not (liesThere spec.Name)
-                ->
-                Some(
-                    CreateItem
-                        { spec with
-                            Destination = Destination "here" }
-                )
             | _ -> None
 
         let indexed = ops |> List.indexed

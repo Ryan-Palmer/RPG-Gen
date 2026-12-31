@@ -4,13 +4,13 @@ One book of 31 pages and its second telling ("T", 45 pages) were played by hand.
 
 ## Mended
 
-Code only, after the answer comes: no prompt, schema or request changes. `AnswerSlips` mends the Resolver's answer before the rules judge it; the badges are the view's.
+Code only: no prompt or schema changes, and the cassettes replay green. The side questions that follow the answer, and a repair, now read the mended names and places. `AnswerSlips` mends the Resolver's answer before the rules judge it; the badges are the view's.
 
 | Find | Cause | Saved pages | Now |
 |---|---|---|---|
-| 25: the seller was not in the market | The party goes into a place that this same answer makes. It has no id yet, so the answer puts the people and things it finds there in the place they come from | 110 people (41 different) and 105 things (30 different) are moved by the mend as it stands | They are made where the party goes in. A thing written before the way in stays: it may have been left there. So does what was there already, and nothing moves when the party goes on or back |
+| 25: the seller was not in the market | The party goes into a place that this same answer makes. It has no id yet, so the answer puts the people it finds there in the place the party comes from (for things the rules mend it since #519) | 88 people (35 different) are moved by the mend; roughly, for a page keeps its answer as it was after the side questions | They are made where the party goes in. Not somebody who was there already, and nobody is moved when the party goes on or back |
 | "rising-tide-surge" as a cause; "barnaby-healer-kit" as a thing | The answer writes an id where a name belongs | 1 cause (only here), 760 things, 70 places | "rising tide surge". The id stays the same. Words with capitals or spaces are left |
-| 7 to 21: the look tells of Mage Armor | The Resolver wrote the spell into the hero's look, and nothing takes it out when the spell ends | No saved page has a lasting spell on a hero, so there is nothing to count | A look of a hero on whom a spell begins on that page is left out; the DM screen says so |
+| 7 to 21: the look tells of Mage Armor | The Resolver wrote the spell into the hero's look, and nothing takes it out when the spell ends | No saved page has a lasting spell on a hero, so there is nothing to count | A look of a hero on whom a spell begins on that page is left out, with whatever else it told of; the DM screen says so |
 | T42: the darts' 10 damage | A spell without an attack or a saving throw had no line in the dice at all | 1 pages where Magic Missile hurts somebody | "strikes X with Magic Missile. Hit, 10 damage" |
 | 25, T34: "only the party acts on the player's word" | The Interpreter gave the party's walk, or a question to somebody, to that person as an act of theirs | 44 of 475 such badges off the fights are hidden now | Shown only when the typed words name them. The word a place's name ends with is not theirs. A plural of another form ("thieves" for Thief) is not seen as their name: one page. The DM screen lists all. The storyteller and #244's denials read the same as before |
 
@@ -24,4 +24,4 @@ Code only, after the answer comes: no prompt, schema or request changes. `Answer
 
 ## Not tested with the model
 
-Nothing here was played. What to look at: a foe found in a new place now stands with the party, so it counts for that page's budget and may begin a fight, where before it was left behind.
+Nothing here was played. 56 of the 88 people are hostile, and now stand with the party where before they were left behind. The saved answers of the 248 pages that the mend changes were judged again as written and as mended: no page has a refusal or a fight that it had not before. What the next pages make of such a foe is not known.

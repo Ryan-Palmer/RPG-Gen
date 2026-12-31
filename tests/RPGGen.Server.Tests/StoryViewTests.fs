@@ -222,13 +222,13 @@ let tests =
 
               let other =
                   { world.Characters[mira] with
-                      Id = CharacterId "sluice-master"
-                      Name = "The Sluice-Master" }
+                      Id = CharacterId "mill-warden"
+                      Name = "The Mill-Warden" }
 
               let place =
                   { world.Locations[world.PartyLocation] with
-                      Id = LocationId "sluice"
-                      Name = "Oakhaven Sluice" }
+                      Id = LocationId "mill"
+                      Name = "Hollow Mill" }
 
               let world =
                   { world with
@@ -247,8 +247,8 @@ let tests =
                   (StoryView.pageDice world world page).Rolls.Length
 
               Expect.equal (told world "We go through the archway into the market." other.Id) 0 "nobody spoke of them"
-              Expect.equal (told world "We haul the chest up to the Sluice." other.Id) 0 "a place's name is not theirs"
-              Expect.equal (told world "The master hands us his purse." other.Id) 1 "what the player had them do"
+              Expect.equal (told world "We haul the chest up to the Mill." other.Id) 0 "a place's name is not theirs"
+              Expect.equal (told world "The warden hands us his purse." other.Id) 1 "what the player had them do"
 
               let marta =
                   { other with
