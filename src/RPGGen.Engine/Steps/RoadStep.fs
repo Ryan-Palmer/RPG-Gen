@@ -37,7 +37,8 @@ let land (ask: Ask) (way: NewWay) =
 
 /// The lengths of the ways that the last page made (#348), as events for it. Gemma says how far each looks, code rolls the
 /// miles, the same for the same way of the same page. One that is a few steps, or that could not be asked, has none, unless
-/// a long road joins its ends already (#458).
+/// a long road joins its ends already (#458). Nor is a way asked about when all that is known of an end is its name: the answer
+/// was then a guess, and a back stair was seven miles long (docs/design/looks-and-roads.md).
 let measureNew (ask: Ask) (pages: Page list) : Task<Event list> =
     match List.rev pages with
     | [] -> Task.FromResult []
@@ -52,7 +53,12 @@ let measureNew (ask: Ask) (pages: Page list) : Task<Event list> =
             let location = world.Locations[place]
             World.placeName world place, location.Description
 
+        let isNameOnly place =
+            let name, description = described place
+            description.Trim() = "" || Names.isSameThing name description
+
         Road.newWays before world
+        |> List.filter (fun (from, exit) -> not (isNameOnly from || isNameOnly exit.To))
         |> TaskSeq.ofList
         |> TaskSeq.mapAsync (fun (from, exit) ->
             task {

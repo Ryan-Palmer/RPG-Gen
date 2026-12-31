@@ -1250,6 +1250,15 @@ let private guardTests =
                   Expect.isOk (Decide.decide roundCtx killed (npc name (Some "wolf"))) name
           }
 
+          test "a body under a part of the dead one's name is no new foe (a zombie, on the evening's page)" {
+              for name in [ "Dead Wolf"; "Body of the Wolf"; "Fallen Grey" ] do
+                  Expect.isError (Decide.decide roundCtx killed (npc name (Some "zombie"))) name
+
+              // "Drowned Corpse" beside a dead "Drowned Hand" was a new monster.
+              for name in [ "Grey Corpse"; "Dead Wolf Rider"; "Dead" ] do
+                  Expect.isOk (Decide.decide roundCtx killed (npc name (Some "zombie"))) name
+          }
+
           test "the body of a named person who is here alive is refused (#588)" {
               for name in [ "Dead Old Tam"; "Old Tam's Body"; "Corpse of Old Tam" ] do
                   Expect.isError (Decide.decide (ctx [ 4 ]) world (npc name (Some "commoner"))) name

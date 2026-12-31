@@ -145,7 +145,8 @@ let private attemptWith
         else
             told, [], []
 
-    let untold = taken @ handedOver @ held
+    let told, looks = Looks.dropRewritten world mechanics.Events told
+    let untold = taken @ handedOver @ held @ looks
     let unstarted, startsDropped = SideQuests.dropStarts world told
     let signs, unsigned = unstarted |> List.partition (WayClue.isSignMade mechanics.Events)
     let afterFall, fallDropped = Mechanics.fallDamage unsigned

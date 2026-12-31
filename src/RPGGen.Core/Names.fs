@@ -44,6 +44,18 @@ let bodyKey (name: string) =
     | "" -> nameKey name
     | key -> key
 
+/// Whether `name` is that of the body of the dead `earlier`: the same name with or without the words of death, or, under a
+/// name that begins with such a word, some of its words ("Dead Goblin", of a Goblin Raider). "Drowned Corpse" is no
+/// "Drowned Hand": there the word is a kind of monster.
+let isBodyOf (earlier: string) (name: string) =
+    let words key = Text.words key |> Set.ofSeq
+    let body = bodyKey name
+
+    body = bodyKey earlier
+    || (Text.words name |> withoutArticles |> Seq.tryHead |> Option.exists deathWords.Contains
+        && body <> nameKey name
+        && Set.isSubset (words body) (words (nameKey earlier)))
+
 /// Words that describe a kind, a role or a look, not a person (docs/evals.md, Recreations, 9 Dec, #58): the keys and
 /// names of the stat blocks on offer, plus the creature, role and descriptor words the saved dev runs use in names.
 let private genericWords =

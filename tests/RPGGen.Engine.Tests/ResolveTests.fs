@@ -923,7 +923,7 @@ let tests =
               let scene = withTam false
 
               let blow = Damage(mira, "Old Tam's strike", Nuisance, Bludgeoning)
-              let wound = UpdateDescription(EntityRef.Character mira, "a bruise on her arm")
+              let wound = SetFact("mira-bruised", "a bruise on her arm")
               let first = attempt (context ()) scene false (answer [ blow; wound ])
               Expect.equal (first.Rejected |> List.map _.Op) [ blow ] "the blow is refused"
 
@@ -952,7 +952,7 @@ let tests =
                   { context () with
                       AttackedThisPage = Set.singleton mira }
 
-              let wound = UpdateDescription(EntityRef.Character mira, "a bruise on her arm")
+              let wound = SetFact("mira-bruised", "a bruise on her arm")
 
               for reason in [ "Old Tam's strike"; "falling rocks" ] do
                   let again = Damage(mira, reason, Nuisance, Bludgeoning)
