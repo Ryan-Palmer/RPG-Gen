@@ -118,19 +118,21 @@ let private runChecks (checks: Check list) (actions: PlannedAction list) =
 /// The named-target check's name in a trace.
 let absentGuard = "refuseAbsent"
 
-/// The named-target check on the view (#132). For a blow at a foe that a page made next door, that foe is here (#541).
-let refuseAbsent (view: View) (input: string) (actions: PlannedAction list) =
+/// The view's world for these acts: a foe that a page made next door, and that one of them strikes at, is here (#541).
+let withStruck (view: View) (actions: PlannedAction list) =
     let here = view.Seen.World
 
     actions
-    |> List.collect (fun action ->
-        let world =
-            match action.Kind with
-            | Attack(target, _) when List.contains target view.NextDoor ->
-                Evolve.fold here [ CharacterMoved(target, here.PartyLocation) ]
-            | _ -> here
+    |> List.collect Combat.struckAt
+    |> List.filter (fun target -> List.contains target view.NextDoor)
+    |> List.distinct
+    |> List.map (fun target -> CharacterMoved(target, here.PartyLocation))
+    |> Evolve.fold here
 
-        Targets.refuseAbsent world view.Whole input [ action ])
+/// The named-target check on the view (#132), with the foe of a blow next door here (`withStruck`).
+let refuseAbsent (view: View) (input: string) (actions: PlannedAction list) =
+    actions
+    |> List.collect (fun action -> Targets.refuseAbsent (withStruck view [ action ]) view.Whole input [ action ])
 
 /// The code checks on the Interpreter's actions that read only the words and the state, in order: `dropUnasked`, the
 /// spell check (#125), the jump check (#129), the
@@ -138,6 +140,7 @@ let refuseAbsent (view: View) (input: string) (actions: PlannedAction list) =
 /// (#542), the party only, and a false refusal of one plain spell (#614).
 let private answerSteps (world: World) (view: View) (input: string) : Check list =
     [ "dropUnasked", Mechanics.dropUnasked world input
+      "rightTarget", RightTarget.settle view.Seen.World view.NextDoor input
       "refuseUnknown", Spellcasting.refuseUnknown world input
       "refuseBeyond", Jumps.refuseBeyond world input
       absentGuard, refuseAbsent view input
@@ -145,7 +148,8 @@ let private answerSteps (world: World) (view: View) (input: string) : Check list
       "partyOnly", List.map (partyOnly world)
       "unheard", NotHere.unheard view.Seen.World view.Gone input
       "withBlow", Mechanics.withBlow world
-      "falseRefusal", BonusActs.mendRefusal view.Seen.World input ]
+      "falseRefusal", BonusActs.mendRefusal view.Seen.World input
+      "lostTying", Prisoners.withLostTying view.Seen.World input ]
 
 /// The same checks on the orders call's actions (`Orders.toActions`), with `dropForTheFallen` (#116) after
 /// `dropUnasked`, the weapon check (#518) and the smites (#405) after the named-target check, and `settleTrivial` last.
@@ -207,7 +211,9 @@ let interpret (engine: Engine) (world: World) (view: View) (input: string) ct =
             return Error error, call, []
         | Ok(answer, guards, interpreted) ->
             // The cast question (#333), before the attack question: a cast read as an attack is no attack.
-            let! interpreted, castCalls = askCasts engine view.Seen.World view.Slice input answer interpreted ct
+            // A foe next door whom one of the acts strikes at may be the one the spell is for.
+            let! interpreted, castCalls =
+                askCasts engine (withStruck view interpreted) view.Slice input answer interpreted ct
             // The strike question (#317): an attack with no blow in the player's words is no attack.
             let! struck = interpreted |> inOrder (fun action -> askStrike engine view.Seen.World input action ct)
             let interpreted = struck |> List.map fst
@@ -238,6 +244,11 @@ let interpret (engine: Engine) (world: World) (view: View) (input: string) ct =
             // The smites first (#405), once each attack has its target and weapon.
             let! targeted, targetCalls =
                 askTargets engine view.Seen.World input (CastChoice.smites world input answeredAttacks) ct
+
+            // A spell at somebody beaten or tied up, last, once each cast has its targets.
+            let! spared = targeted |> inOrder (fun action -> askAtSpent engine view.Seen.World input action ct)
+            let targeted = List.map fst spared
+            let targetCalls = targetCalls @ List.collect snd spared
 
             // The skill question (#351) first: a DC that stands is one for this kind of check.
             let! skilled = targeted |> inOrder (fun action -> askLostSkill engine view.Seen.World action ct)
