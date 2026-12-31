@@ -6,7 +6,7 @@ import type { APIRequestContext, Page as BrowserPage } from "@playwright/test";
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { fillWorld, open, shot, tamsin, viewOf, writeOwn } from "./helpers.js";
+import { face, fillWorld, open, shot, tamsin, viewOf, writeOwn } from "./helpers.js";
 
 const run = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..", ".run");
 const port = process.env.RPGGEN_E2E_PORT ?? "5081";
@@ -27,11 +27,6 @@ interface Member {
   Skills: { Name: string; Bonus: number; Expertise: boolean }[];
 }
 
-/** A whole picture, 32 x 24. */
-const face = Buffer.from(
-  "iVBORw0KGgoAAAANSUhEUgAAACAAAAAYCAIAAAAUMWhjAAAAW0lEQVR42mOIcdC4d3oZMglBmGzy1DBQ3UQ0NgPVTUQjGWgUMnA2A41CBosPaOQPBprGMBYfUN0fDDSNYSz5gOr+YKBpDOPMB1S0lWG0LBoti0bLotGyaBCURQBh8GJMs4QhfgAAAABJRU5ErkJggg==",
-  "base64",
-);
 
 const drop = (name: string, text: string) => {
   mkdirSync(folder, { recursive: true });

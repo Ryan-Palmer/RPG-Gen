@@ -103,6 +103,8 @@ export class TradeScreen {
     teller = el("p", { class: "visually-hidden", role: "status" });
     /** The button that lost the focus when it was greyed out. */
     held;
+    /** The story's portraits by their address: kept while the rest is drawn anew, so that no face flickers. */
+    portraits = new Map();
     /** Counts the questions asked, so an answer to an older one is dropped. */
     asked = 0;
     /** `story`: the one on show. `closed`: the screen went; `dealt` when an offer was made (the story on show is behind),
@@ -295,6 +297,40 @@ export class TradeScreen {
         }
     }
     // ---------- Drawing ----------
+    /** Put somebody's newest portrait in their frame, as the Party and People pages show it. Until it is here, or when they
+     *  have none, their drawing; an earlier portrait stays until the newer one is here. */
+    sit(frame, sitter, drawing) {
+        const url = sitter?.Portrait && api.storyFile(this.id, sitter.Portrait, `${sitter.Name}: ${sitter.Visual}`);
+        if (!url)
+            return void frame.replaceChildren(drawing());
+        const image = this.portraits.get(url) ?? el("img", { class: "portrait-image", src: url, alt: "" });
+        this.portraits.set(url, image);
+        if (image.complete && image.naturalWidth) {
+            if (frame.firstChild !== image)
+                frame.replaceChildren(image);
+            return;
+        }
+        if (!(frame.firstChild instanceof HTMLImageElement))
+            frame.replaceChildren(drawing());
+        image.onload = () => frame.replaceChildren(image);
+        image.onerror = () => this.portraits.delete(url); // the drawing stays, and it is asked for again
+    }
+    /** The faces at the counter; again when the story has new portraits (a picture was drawn while the screen was open). */
+    faces() {
+        const { counter } = this;
+        const story = this.story();
+        if (!this.visible || !counter || !story)
+            return;
+        const frames = this.root.querySelectorAll(".hero .cameo");
+        counter.Packs.forEach((pack, index) => this.sit(frames[index], story.Party.find((member) => member.Id === pack.Id), () => bust(index)));
+        this.keeper();
+    }
+    /** The trader's own face. A drawn one follows the offer. */
+    keeper() {
+        const frame = this.root.querySelector('[data-part="cameo"]');
+        if (frame)
+            this.sit(frame, this.story()?.People.find((person) => person.Id === this.counter?.Trader), () => face(this.look));
+    }
     card(list, good) {
         const laid = this.lotsLaid(list, good);
         const left = good.Quantity - laid * good.Lot;
@@ -396,7 +432,7 @@ export class TradeScreen {
         part("haggle").classList.toggle("fixed", !!terms && !reach.low);
         part("bar").textContent = terms?.Firm ?? "the till holds no more";
         this.root.dataset.look = this.look;
-        part("cameo").replaceChildren(face(this.look));
+        this.keeper();
         part("mood").textContent =
             this.look === "wry"
                 ? "listening"
@@ -454,10 +490,10 @@ export class TradeScreen {
     }
     packs(counter) {
         const shown = counter.Packs.find((pack) => pack.Id === this.hero) ?? counter.Packs[0];
-        return el("section", { id: "trade-packs", class: "sheet right", "aria-label": "Your packs" }, el("div", { class: "keeper" }, el("div", { class: counter.Packs.length > 3 ? "heroes many" : "heroes", role: "group", "aria-label": "Whose pack" }, ...counter.Packs.map((pack, index) => button({ class: "hero", title: pack.Name, "aria-pressed": String(pack === shown), "data-focus": `hero/${pack.Id}` }, () => {
+        return el("section", { id: "trade-packs", class: "sheet right", "aria-label": "Your packs" }, el("div", { class: "keeper" }, el("div", { class: counter.Packs.length > 3 ? "heroes many" : "heroes", role: "group", "aria-label": "Whose pack" }, ...counter.Packs.map((pack) => button({ class: "hero", title: pack.Name, "aria-pressed": String(pack === shown), "data-focus": `hero/${pack.Id}` }, () => {
             this.hero = pack.Id;
             this.draw();
-        }, el("div", { class: "cameo" }, bust(index)), el("span", { text: pack.Name })))), el("p", { class: "holds" }, "in your purses", el("b", { text: gold(counter.Packs.reduce((sum, pack) => sum + pack.Purse, 0)) }))), el("p", { class: "shelf-name", text: `In ${shown.Name}'s pack` }), el("ul", { class: "goods" }, ...shown.Goods.map((good) => this.card("Sold", good))), el("p", { class: "about", text: "Gear sells for half its price, but never under 1 gold; treasure for all of its worth." }));
+        }, el("div", { class: "cameo" }), el("span", { text: pack.Name })))), el("p", { class: "holds" }, "in your purses", el("b", { text: gold(counter.Packs.reduce((sum, pack) => sum + pack.Purse, 0)) }))), el("p", { class: "shelf-name", text: `In ${shown.Name}'s pack` }), el("ul", { class: "goods" }, ...shown.Goods.map((good) => this.card("Sold", good))), el("p", { class: "about", text: "Gear sells for half its price, but never under 1 gold; treasure for all of its worth." }));
     }
     /** Who carries what the party gets, whoever's pack is in view: nothing to choose for one hero, and a list for more
      *  than three, so that it stays on one line. */
@@ -502,6 +538,7 @@ export class TradeScreen {
         // Laid out as they were, so that they swing from there.
         this.scales.getBoundingClientRect();
         this.paint();
+        this.faces();
         if (!held)
             return;
         // The control that had the focus; one that is gone or greyed out hands it to the screen.
