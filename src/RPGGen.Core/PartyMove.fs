@@ -29,11 +29,20 @@ let placeWords = [ "ONE"; "TWO"; "THREE" ]
 /// What the questions offer: the party's place, and the places the answer made and did not enter (each with its
 /// answer word and name, at most three).
 type Question =
-    { Here: LocationId
-      Created: (string * string) list }
+    {
+        Here: LocationId
+        Created: (string * string) list
+        /// The known place at which the answer works, when it moves nobody there (`atKnown`).
+        Known: (LocationId * string) option
+    }
 
-    /// The second question's words: the places made, then NEW. Asked only when there is a place made.
-    member question.WhereWords = (question.Created |> List.map fst) @ [ somewhereNew ]
+    /// The places offered, each with its answer word and name.
+    member question.Offered =
+        question.Created
+        @ (question.Known |> Option.map (fun (_, name) -> placeWords.Head, name) |> Option.toList)
+
+    /// The second question's words: the places offered, then NEW. Asked only when there is a place to offer.
+    member question.WhereWords = (question.Offered |> List.map fst) @ [ somewhereNew ]
 
 /// A new place for NEW, from its own small call (Settle.newPlace). Code adds the connection and the entering.
 type Sketch =
@@ -87,13 +96,55 @@ let question (world: World) (ops: Op list) =
     else
         Some
             { Here = world.PartyLocation
-              Created = List.zip (List.truncate created.Length placeWords) created }
+              Created = List.zip (List.truncate created.Length placeWords) created
+              Known = None }
+
+/// A hero alive who cannot walk: nobody leaves without them.
+let private isStuck (member': Character) = member'.Life <> Dead && (not (Sheet.canAct member') || Sheet.held member')
+
+/// The place that an op works at: it is marked there, or somebody or something is brought there.
+let private worksAt (world: World) (op: Op) : LocationId option =
+    match op with
+    | SetTag(Location place, _) -> Some place
+    | MoveCharacter(_, Place text)
+    | TransferItem(_, Destination text) -> Some(LocationId text)
+    | _ -> None
+    |> Option.filter (fun place -> place <> world.PartyLocation && world.Locations.ContainsKey place)
+
+/// The same questions for an answer that has no move at all, when it works at one other known place near by that the player's words
+/// name (docs/design/where-pages-part.md): "We carry Bram to the pay office and sleep there." Not when somebody holds the party here.
+let atKnown (pages: Page list) (world: World) (input: string) (ops: Op list) : Question option =
+    let wordsOf (text: string) =
+        (Slug.ofName text).Split '-' |> Array.filter (fun word -> word.Length > 3) |> Set.ofArray
+
+    let nameOf = World.placeName world
+
+    let isNamed place =
+        not (Set.intersect (wordsOf (nameOf place) - wordsOf (nameOf world.PartyLocation)) (wordsOf input)).IsEmpty
+
+    let isMoving =
+        ops |> List.exists (fun op -> op.IsMoveParty || op.IsCreateLocation || isMemberMove world op)
+
+    let isHeld =
+        world.Combat.IsSome
+        || not (Road.captors pages).IsEmpty
+        || world.Party |> List.choose world.Characters.TryFind |> List.exists isStuck
+
+    match ops |> List.choose (worksAt world) |> List.distinct with
+    | [ place ] when not isMoving && not isHeld && isNamed place && Road.isNear pages world place ->
+        Some
+            { Here = world.PartyLocation
+              Created = []
+              Known = Some(place, nameOf place) }
+    | _ -> None
 
 type Choice =
     | Stay
     | GoNew
     /// Enter the place the answer made with this name (its CreateLocation, the first with that name).
     | Enter of name: string
+    /// Go to the known place at which the answer works.
+    | GoKnown of LocationId
 
 /// The least share of YES the first question needs, as the mean over the option orders of YES's share of the two
 /// words (0.7, as the slip and object checks). The mean, not every order: Gemma's order flips would turn into STAY.
@@ -135,12 +186,25 @@ let where (question: Question) (odds: Map<string, float> option list) =
             |> Option.map (snd >> Enter)
             |> Option.defaultValue GoNew)
 
+/// Is the party at the known place offered? Any doubt is a no: the page is the one of today.
+let private isThere (question: Question) (odds: Map<string, float> option list) =
+    meanShares question.WhereWords odds
+    |> Option.exists (fun mean -> mean[placeWords.Head] >= threshold)
+
 /// The choice: Stay unless the party has left; then NEW when the answer made no place, else the second answer (Stay
 /// when it is unclear).
 let choose (question: Question) (hasLeft: bool) (whereOdds: Map<string, float> option list) =
-    if not hasLeft then Stay
-    elif question.Created.IsEmpty then GoNew
-    else where question whereOdds |> Option.defaultValue Stay
+    if not hasLeft then
+        Stay
+    elif question.Known.IsSome then
+        question.Known
+        |> Option.filter (fun _ -> isThere question whereOdds)
+        |> Option.map (fst >> GoKnown)
+        |> Option.defaultValue Stay
+    elif question.Created.IsEmpty then
+        GoNew
+    else
+        where question whereOdds |> Option.defaultValue Stay
 
 /// A check that getting somewhere asks for: to climb, to swim, to keep one's feet, to bear it, to find the way. One to look, to
 /// know, to talk or to go unseen may be lost by somebody who gets there all the same.
@@ -193,9 +257,6 @@ let private why (stuck: Character list) =
         |> String.concat " and "
 
     $"{each} and nobody leaves without them"
-
-/// A hero alive who cannot walk: nobody leaves without them.
-let private isStuck (member': Character) = member'.Life <> Dead && (not (Sheet.canAct member') || Sheet.held member')
 
 /// Where a press leaves them: at a place near by, or here, when something bars a road of days (#365). None: as any words would, when foes hold them prisoner, a danger strikes on
 /// this page, or a hero lost a roll of the body, which the way asked for (`isOnTheWay`). `now`: after the dice.
@@ -467,6 +528,21 @@ let private leadsTo (world: World) (input: string) (place: LocationId) : bool =
 
     goingWhere world input words $@"(?:the )?{Regex.Escape name}\b(?!['’]){endOfName}" |> Option.isSome
 
+/// The words from each later sentence on, without what somebody says aloud: "Tam, is there a rope? We run down to the docks."
+let private laterWords (input: string) : string list =
+    let sentences =
+        Regex.Split(Regex.Replace(input, "\"[^\"]*\"|“[^”]*”", " "), @"(?<=[.!?])\s+")
+        |> Array.map _.Trim()
+        |> Array.filter ((<>) "")
+        |> List.ofArray
+
+    sentences
+    |> List.mapi (fun index _ -> sentences |> List.skip index |> String.concat " ")
+    |> List.skip (min 1 sentences.Length)
+
+/// Is the going to this place in a later sentence than the first? Then what comes before it happens here, and the page does not begin there.
+let isLater (input: string) (name: string) = not ((firstWords input).Contains(name, StringComparison.OrdinalIgnoreCase))
+
 /// The place that the words set out for, in the player's own words, when no place of the story has a word of that name (#502):
 /// "the airship dock", "the nearest inn". Code cannot tell whether it is a place at all ("the shore", "our friend"): that is asked.
 let unknownNamed (world: World) (input: string) : string option =
@@ -480,12 +556,17 @@ let unknownNamed (world: World) (input: string) : string option =
 
     let known = world.Locations.Values |> Seq.map (_.Name >> wordsOf) |> Set.unionMany
 
+    // Later, the party must be named: an order there may be to somebody else.
+    let goes isLater text =
+        goingWhere world text (firstWords text) there
+        |> Option.filter (fun found -> not isLater || found.Groups["who"].Success)
+        |> Option.map _.Groups["place"].Value
+        |> Option.filter (fun name -> not (wordsOf name).IsEmpty && (Set.intersect (wordsOf name) known).IsEmpty)
+
     if world.Combat.IsSome then
         None
     else
-        goingWhere world input (firstWords input) there
-        |> Option.map _.Groups["place"].Value
-        |> Option.filter (fun name -> not (wordsOf name).IsEmpty && (Set.intersect (wordsOf name) known).IsEmpty)
+        goes false input |> Option.orElseWith (fun () -> laterWords input |> List.tryPick (goes true))
 
 /// Do the words press the map's button for this place (#288)? A far place takes only words that end at its name, as a journey of
 /// its own would lose the rest. Not in a fight, nor with a foe named: a press rolls for nothing.
@@ -845,6 +926,11 @@ let rewrite (world: World) (ops: Op list) (choice: Choice) (made: Op option) =
     match choice, made with
     | Stay, _
     | GoNew, None -> None
+    | GoKnown place, _ ->
+        // What the answer does before its first work there happens here.
+        let index = ops |> List.tryFindIndex (worksAt world >> (=) (Some place)) |> Option.defaultValue 0
+
+        Some(List.insertAt index (MoveParty place) ops)
     | Enter name, _ ->
         let entered =
             ops

@@ -442,7 +442,7 @@ let whereQuestion (here: string) (input: string) (beat: string) (question: Party
     let options =
         Map
             [ PartyMove.somewhereNew, "somewhere else: on the way, or a place not named here"
-              yield! question.Created |> List.map (fun (word, name) -> word, $"in or at {name}") ]
+              yield! question.Offered |> List.map (fun (word, name) -> word, $"in or at {name}") ]
 
     String.Join(
         "\n",

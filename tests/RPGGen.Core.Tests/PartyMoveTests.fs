@@ -124,7 +124,7 @@ let tests =
 
               Expect.equal
                   (asked [ MoveParty beach ])
-                  (Some { Here = beach; Created = [] })
+                  (Some { Here = beach; Created = []; Known = None })
                   "a MoveParty to where the party stands"
 
               Expect.equal
@@ -173,7 +173,7 @@ let tests =
 
               Expect.equal
                   (PartyMove.question world [ joined (Some(Place "ledge-cave")); MoveParty beach ])
-                  (Some { Here = beach; Created = [] })
+                  (Some { Here = beach; Created = []; Known = None })
                   "with a dropped move to here: STAY or NEW"
           }
 

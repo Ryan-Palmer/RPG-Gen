@@ -33,3 +33,26 @@ Counted as "stayedhere". Tests in `JourneyStepTests` were seen to fail on the bu
 `PartyMove.question` asks nothing when the answer has no move at all. It could ask its two measured questions there too, when the answer works at one other known place near by that the words name, and offer that place. That covers these pages with no new verb or name in code. It needs a run with the model and marks written first.
 
 Spikes: `spikes/where-we-are/back.fsx`, `elsewhere.fsx`.
+
+## Places-2: the next step, built (31 December)
+
+1. **The move question where an answer has no move** (`PartyMove.atKnown`). When the answer works at exactly one other known place near by (marks it, or brings somebody or something there) and the player's words name that place, the measured questions are asked: is any member still here, and have they gone. Then the third, with that one place or NEW. Code moves the party only when all three are sure (0.7). NEW or a doubt is the page of today. Not in a fight, for captors, for a hero who cannot walk, or after the map's button or a walk that began the page.
+2. **A going in a later sentence** (`PartyMove.unknownNamed`). The check of new places (#502) reads later sentences too, without quoted speech, when the party is named as the one that goes. One question: which known place it may be (#589) is not asked there.
+
+Asked newly on 78 different pages of 17,283 (1) and on 2 (2). No wording is new.
+
+### Marks, written before the run and before any line or label was read
+
+Lines by a new author who saw only nine starts. Labels of the 78 saved pages by a fresh reader, before the run.
+
+| # | Mark | Needed |
+|---|---|---|
+| X1 | **The harm, played.** Fresh lines whose words stay, or only talk of or look at a place (at least 20): the party is moved | 0 |
+| X2 | **The harm, asked.** The saved pages that the reader labels `not there`: code moves the party | at most 1 |
+| X3 | The saved pages that the reader labels `there`: code moves the party | at least half |
+| X4 | Fresh lines that carry or haul to a known place, or go to one in a later sentence: page and log agree on the place at the end | at least 3 in 4 |
+| X5 | Fresh lines that go to a place nobody has told of, in a later sentence: the party ends at a known place that is not the one named | at most 1 in 9 |
+| X6 | The four lines of the rehearsal, twice each: page and log agree | reported |
+| X7 | Failed turns | 0 |
+
+If X1, X2 or X7 fails, the part that did it does not come in.

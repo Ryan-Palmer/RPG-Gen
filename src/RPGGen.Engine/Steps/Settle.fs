@@ -501,7 +501,7 @@ let askMove (engine: Engine) (hereName: string) (input: string) (beat: string) (
         let hasLeft = PartyMove.left stillOdds goneOdds
 
         let! whereAnswers =
-            if hasLeft && not question.Created.IsEmpty then
+            if hasLeft && not question.Offered.IsEmpty then
                 ask "movecheck" question.WhereWords (QuestionPrompts.whereQuestion hereName input beat question)
             else
                 Threading.Tasks.Task.FromResult []
@@ -520,6 +520,7 @@ let askMove (engine: Engine) (hereName: string) (input: string) (beat: string) (
                 | PartyMove.Stay -> "STAY"
                 | PartyMove.GoNew -> PartyMove.somewhereNew
                 | PartyMove.Enter name -> $"ENTER {name}"
+                | PartyMove.GoKnown place -> $"GO {Id.location place}"
               Moved = false }
 
         return
@@ -534,7 +535,7 @@ let askMove (engine: Engine) (hereName: string) (input: string) (beat: string) (
 /// `press`: what the map's button comes to (#435). Then nothing is asked: code makes the move, or keeps them there, and says it in the words
 /// that the page and later pages are told from.
 /// `isAway`: the round has moved them already (#585), so nothing is asked.
-let private settleMove (engine: Engine) (world: World) press isAway (input: string) (resolution: Resolution) ct =
+let private settleMove (engine: Engine) pages (world: World) press isAway (input: string) (resolution: Resolution) ct =
     task {
         // They walked there as the page began: the answer's own order for that is no second going, so nothing is asked of it.
         let resolution =
@@ -544,7 +545,13 @@ let private settleMove (engine: Engine) (world: World) press isAway (input: stri
                     Ops = List.removeAt index resolution.Ops }
             | _ -> resolution
 
-        let question = if isAway then None else PartyMove.question world resolution.Ops
+        let question =
+            if isAway then
+                None
+            else
+                PartyMove.question world resolution.Ops
+                |> Option.orElseWith (fun () ->
+                    if press.IsNone then PartyMove.atKnown pages world input resolution.Ops else None)
 
         match press, question with
         | Some PartyMove.Remains, _ ->
@@ -673,7 +680,7 @@ let settle
                 judgeUnpaid engine world input unpaid ct
 
 
-        let! afterMove, moveCheck, moveCalls = settleMove engine world press isAway input afterPay ct
+        let! afterMove, moveCheck, moveCalls = settleMove engine pages world press isAway input afterPay ct
 
         // After the move check: a place that it sends them into is not asked about.
         let! afterParts, _, partCalls =

@@ -6,7 +6,8 @@ open RPGGen.Engine
 
 let private made: PartyMove.Question =
     { Here = LocationId "cliff-foot"
-      Created = [ "ONE", "Old Ferry"; "TWO", "Pine Woods" ] }
+      Created = [ "ONE", "Old Ferry"; "TWO", "Pine Woods" ]
+      Known = None }
 
 [<Tests>]
 let tests =
