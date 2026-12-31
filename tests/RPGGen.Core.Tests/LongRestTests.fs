@@ -147,7 +147,7 @@ let tests =
 
               Expect.equal
                   (refusals outcome)
-                  [ "the party cannot take another long rest yet (11 hours 40 minutes left): nobody falls asleep, and no rest is taken however long they lie there" ]
+                  [ "the party cannot take another long rest yet (11 hours 40 minutes to go, or less if it is evening by then): nobody falls asleep, and no rest is taken however long they lie there" ]
                   "refused"
 
               Expect.equal outcome.World.Characters[mira].Hp.Current 2 "no healing"
@@ -241,9 +241,9 @@ let tests =
               // From the eight hours, over at 01:40; the party got up at 06:00.
               let reason minutes = refusals (rest LongRest (later (minutes - 260) rested)) |> List.tryHead
 
-              Expect.stringContains (reason (5 * 60)).Value "(11 hours left)" "after 5 hours"
-              Expect.stringContains (reason (15 * 60 + 30)).Value "(30 minutes left)" "after 15.5 hours"
-              Expect.stringContains (reason (15 * 60 + 59)).Value "(1 minute left)" "one minute short"
+              Expect.stringContains (reason (5 * 60)).Value "(11 hours to go" "after 5 hours"
+              Expect.stringContains (reason (15 * 60 + 30)).Value "(30 minutes to go" "after 15.5 hours"
+              Expect.stringContains (reason (15 * 60 + 59)).Value "(1 minute to go" "one minute short"
               Expect.isNone (reason (16 * 60)) "16 hours exactly"
               Expect.isNone (reason (30 * 60)) "later"
           }

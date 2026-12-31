@@ -46,6 +46,54 @@ let tests =
                       $"{key} is a spell that the story tells"
           }
 
+          test "how long a power lasts is told as it is played" {
+              let user key =
+                  { heroOf key 1 with
+                      Id = CharacterId "user"
+                      Life = Alive
+                      Location = Fixture.world.PartyLocation }
+
+              let friend = Fixture.world.Party.Head
+
+              for key, power, feature, told, minutes in
+                  [ "barbarian", UseFeature.FeatureUse.Rage, Features.Rage, "ten minutes", 10
+                    "bard", UseFeature.FeatureUse.BardicInspiration friend, Features.BardicInspiration, "an hour", 60 ] do
+                  let user = user key
+                  let world = Evolve.evolve Fixture.world (CharacterCreated user)
+
+                  let used =
+                      UseFeature.useFeature
+                          (Rng.seeded 1UL)
+                          world
+                          { UseFeature.UseFeature.User = user.Id
+                            Use = power }
+                      |> Result.defaultWith (failwithf "%A")
+
+                  let ends =
+                      used.Events
+                      |> List.pick (function
+                          | FeatureStarted(_, held) -> Some held.Ends
+                          | _ -> None)
+
+                  Expect.equal ends (Some(GameTime(World.startMinute world + minutes))) key
+                  Expect.stringContains (snd (Features.told key 1 feature)) told key
+          }
+
+          test "a ritual's line says that it costs no slot outside a fight" {
+              let lines =
+                  (Powers.sheet
+                      { heroOf "druid" 1 with
+                          Spells = Some(set [ "speak-with-animals"; "goodberry" ]) })
+                      .Spells
+                  |> List.collect _.Spells
+                  |> List.map _.Told
+
+              Expect.equal
+                  (lines |> List.filter _.EndsWith("Outside a fight it takes ten minutes and no slot.") |> List.length)
+                  1
+                  "one of the two"
+          }
+
           test "no hero is given a spell that nobody can cast, and an older one loses it (#610)" {
               Expect.isEmpty
                   (preparable |> List.map _.Key |> List.filter (fun key -> key = "revivify" || key = "counterspell"))
