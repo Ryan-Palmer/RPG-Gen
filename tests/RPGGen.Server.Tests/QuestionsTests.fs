@@ -312,6 +312,56 @@ let tests =
               Expect.stringContains TablePrompts.asker "Never decide secrets" "the asker keeps secrets undecided"
           }
 
+          test "the asker is told the story, and no old answer that set nothing (#582)" {
+              let aside question answer events =
+                  { Question = question
+                    Answer = answer
+                    Requested = []
+                    Rejected = []
+                    Events = events }
+
+              let page number =
+                  { Fixture.story.Pages.Head with
+                      Number = number
+                      Events = (if number = 0 then Fixture.story.Pages.Head.Events else [])
+                      Summary = $"summary {number}."
+                      Asides = None
+                      Chronicle = None }
+
+              let pages =
+                  [ for number in 0..20 ->
+                        match number with
+                        | 2 ->
+                            { page number with
+                                Asides =
+                                    Some
+                                        [ aside "What is open?" "You have not followed the trail to the mill." []
+                                          aside
+                                              "How deep is the ford?"
+                                              "Knee-deep."
+                                              [ FactSet("ford-depth", "knee-deep") ] ] }
+                        | 15 ->
+                            { page number with
+                                Chronicle =
+                                    Some
+                                        { From = 0
+                                          ThesePages = "They went to the mill."
+                                          WholeStory = "They went to the mill and found it burnt." } }
+                        | 20 ->
+                            { page number with
+                                Asides = Some [ aside "Is it dark?" "It is noon." [] ] }
+                        | _ -> page number ]
+
+              let story = { Fixture.story with Pages = pages }
+
+              let prompt = Questions.prompt story "Where are we, and what is still open?"
+              Expect.stringContains prompt "found it burnt" "the story so far"
+              Expect.stringContains prompt "16. summary 16." "and every page since"
+              Expect.isFalse (prompt.Contains "not followed the trail") "an answer of long ago says nothing of now"
+              Expect.stringContains prompt "Fact: ford-depth = knee-deep" "what it set still holds"
+              Expect.stringContains prompt "It is noon." "an answer of this page"
+          }
+
           test "a long answer is cut on a word" {
               let tidy = TablePrompts.tidyAnswer (String.replicate 200 "word ")
               Expect.isLessThanOrEqual tidy.Length (TablePrompts.maxAnswer + 1) "capped"

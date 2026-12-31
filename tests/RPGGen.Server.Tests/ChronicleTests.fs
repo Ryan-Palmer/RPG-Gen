@@ -247,7 +247,7 @@ let tests =
                   if one.Number > told then
                       Expect.contains lines $"{one.Number}. {one.Summary}" $"page {one.Number} in the slice"
 
-          test "code's entry is the last whole story, then every summary since, nothing cut (#269)" {
+          test "code's entry is the last whole story, then what is new (#269)" {
               let story = pages 16 |> chronicled 7 0
               let entry = TablePrompts.foldedChronicle story (Some "They met Tam.")
 
@@ -259,7 +259,14 @@ let tests =
                       { From = 8
                         ThesePages = "They met Tam."
                         WholeStory = $"the story to page 7 {summaries}" })
-                  "folded"
+                  "an account that leaves most pages out: their summaries"
+
+              let account = "They met Tam at the mill and he showed them the way to the old quarry."
+
+              Expect.equal
+                  (TablePrompts.foldedChronicle story (Some account) |> Option.map _.WholeStory)
+                  (Some $"the story to page 7 {account}")
+                  "the answer's own account of the new pages, in place of their summaries"
 
               Expect.equal
                   (TablePrompts.foldedChronicle story None |> Option.map _.ThesePages)
@@ -268,6 +275,43 @@ let tests =
 
               let blank = pages 8 |> List.map (fun one -> { one with Summary = " " })
               Expect.isNone (TablePrompts.foldedChronicle blank None) "nothing to tell"
+          }
+
+          test "code's entries stay as short as the chronicler's own, however often it fails (#582)" {
+              let told (number: int) = $"On page {number} they walked on past the {number}th stone of the long road."
+
+              let story, sizes =
+                  [ 0..199 ]
+                  |> List.fold
+                      (fun (story, sizes) number ->
+                          let story =
+                              story
+                              @ [ { page number with
+                                      Summary = told number } ]
+
+                          if TablePrompts.chronicleDue story then
+                              let entry = TablePrompts.foldedChronicle story None
+
+                              (story
+                               |> List.map (fun one ->
+                                   if one.Number = number then { one with Chronicle = entry } else one)),
+                              sizes @ [ entry |> Option.map _.WholeStory.Length |> Option.defaultValue 0 ]
+                          else
+                              story, sizes)
+                      ([], [])
+
+              Expect.equal sizes.Length 25 "an entry every eight pages"
+              Expect.isLessThanOrEqual (List.max sizes) 1600 "never longer than an entry may be"
+
+              let whole =
+                  Slice.latestChronicle story
+                  |> Option.map (fun (_, entry) -> entry.WholeStory)
+                  |> Option.defaultValue ""
+
+              Expect.stringStarts whole (told 0) "how it began"
+
+              for number in 192..199 do
+                  Expect.stringContains whole (told number) "all that is new"
           }
 
           testTask "an answer refused every time still gives an entry every eight pages, asked once each (#269)" {
@@ -301,7 +345,7 @@ let tests =
               let told = Slice.storySoFar story |> String.concat "\n"
 
               for number in 0..59 do
-                  Expect.stringContains told $"summary {number}" "no page lost"
+                  Expect.stringContains told $"summary {number}" "no page lost while there is room"
           }
 
           testPropertyWithConfig

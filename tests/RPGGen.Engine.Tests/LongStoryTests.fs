@@ -268,7 +268,7 @@ let tests =
               Expect.stringStarts state (Slice.stateSlice world few) "whole"
           }
 
-          test "the account that code writes is saved whole, and sent short enough to read (#608)" {
+          test "the account that code writes keeps its beginning and its newest pages, however many it tells of (#582)" {
               let pages =
                   [ for number in 0..2000 ->
                         { blank number with
@@ -287,7 +287,7 @@ let tests =
                               Summary = "On page 2001 it snowed" } ]
 
                   let asked = TablePrompts.chronicleUser "One" [ "Mira" ] next
-                  Expect.isLessThan asked.Length 11000 "the chronicler reads less"
+                  Expect.isLessThan chronicle.WholeStory.Length 1601 "as short as the chronicler's own"
                   Expect.stringContains asked "On page 2000 it rained." "the newest"
                   Expect.stringContains asked "On page 2001 it snowed" "and the page since"
 

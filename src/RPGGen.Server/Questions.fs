@@ -34,14 +34,19 @@ type Reply =
         Skill: string option
     }
 
-/// What was told at the table before (the latest `TablePrompts.tableHistory` answers): each question and answer, and the
-/// facts and lore it set. Told to the players, so theirs to know.
+/// What was told at the table before (the latest `TablePrompts.tableHistory` answers): the facts and lore that each set, and
+/// the question and answer themselves when they were asked on the latest page. An older answer tells of a page long past
+/// ("you have not yet followed the trail"), and was told again as if it were so now (#582). Told to the players, so theirs to know.
 let told (pages: Page list) =
-    pages
-    |> List.collect (fun page -> page.Asides |> Option.defaultValue [])
+    let last = pages |> List.tryLast |> Option.map _.Number
+
+    [ for page in pages do
+          for aside in page.Asides |> Option.defaultValue [] do
+              page.Number, aside ]
     |> fun asides -> asides |> List.skip (max 0 (asides.Length - TablePrompts.tableHistory))
-    |> List.collect (fun aside ->
-        [ $"- Asked: {aside.Question.Trim()} Answered: {aside.Answer.Trim()}"
+    |> List.collect (fun (number, aside) ->
+        [ if Some number = last then
+              $"- Asked: {aside.Question.Trim()} Answered: {aside.Answer.Trim()}"
           for event in aside.Events do
               match event with
               | FactSet(key, value) -> $"  Fact: {key} = {value}"
@@ -71,7 +76,7 @@ let describable (world: World) =
 let jobs (pages: Page list) = JobOffer.heard pages |> List.map (fun job -> $"- {job.Asker}: {job.Goal} {job.Pay}")
 
 /// The asker's prompt, built only from the players' view (StoryView): the players' sheet, the people with the party,
-/// the journal's summaries, the latest page's words, what was told at the table, what may be described, and the
+/// the story so far (written from what they read), the latest page's words, what was told at the table, what may be described, and the
 /// question. Never the model's state slice, the DM's notebook, facts or lore the Resolver set, hidden places, the
 /// Resolver's beat or the dice seed, so an answer cannot give a secret away.
 let prompt (story: Store.Story) (question: string) =
@@ -81,7 +86,7 @@ let prompt (story: Store.Story) (question: string) =
     TablePrompts.askUser
         view.TableSheet
         (Suggest.present view)
-        (view.Journal |> List.map _.Summary)
+        (Slice.storySoFar (Slice.withShortAccount story.Pages))
         latestPage
         (jobs story.Pages)
         (told story.Pages)

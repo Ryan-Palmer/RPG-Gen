@@ -16,6 +16,35 @@ line per page. After one code entry the model condensed 8 of 18 times, and 9 of 
 - **Separate calls** for the old story and the new pages. The answer already has a new-pages account, so this is the two
   ideas above together.
 
+## 31 December: code's account stays short (#582)
+
+This takes the place of "saved whole" below.
+
+**The fault.** In a story of 98 pages the chronicler failed on pages 71, 79, 87 and 95. Its answer copied the old story and then the pages' own prose, until it ran out of its 800 tokens. Code then joined all the captions to the old story: 2,560 letters, then 5,877, where 1,600 is the limit. The next answer had to shorten that, and failed again. The Journal's "In brief" showed captions in the present tense, with code's notes in them.
+
+**The mend**, by code; no prompt was changed:
+
+1. An answer that is cut off still has a whole account of the new pages, for that is written first. All four had one: past tense, no notes, every page told. Code now keeps it (`TablePrompts.cutOffChronicle`), for the Journal and for the story so far.
+2. What code writes is never longer than the chronicler may be: 1,600 letters. Of what is older, every other sentence goes, from the oldest on; the first sentence and up to 1,200 letters of what is new stay (`Slice.shortAccount`).
+3. An account that is shorter than a third of its pages' captions is not trusted for the story so far, since many of the short ones tell of the last pages only. The captions are used, as before. Of 5,010 saved accounts about half are that short.
+
+**Replayed with the saved answers** (`spikes/recap-holds/replay.fsx`):
+
+| Page | Before | Now |
+|---|---|---|
+| 39 | 1,856 | 1,572 |
+| 47 | 2,875 | 1,588 |
+| 71 | 2,560 | 1,539 |
+| 79 | 3,718 | 1,527 |
+| 87 | 4,886 | 1,545 |
+| 95 | 5,877 | 1,547 |
+
+**The price.** Old sentences are lost from what the storyteller reads, sooner than before: after four failures in a row, eight sentences told of the first 87 pages. A sentence that is left can point to one that went ("It showed the long road"). The test of #608 (below) says that a short account can lose a promise or move a death. Quests, promises and who has died stand in the request beside it. The captions stay in the log. A good answer of the chronicler's has 760 to 1,450 letters in this story, so the storyteller reads as much as after a good one.
+
+**Not known:** whether the next answer now succeeds more often. That needs the model. If it fails, the account stays as short.
+
+**Asking the DM** (`/ask`) read only the last six captions, beside its own earlier answers without a date. On page 73 it gave the answer of page 26 again. It now reads the story so far, as the storyteller does. An earlier answer is told again only on its own page; the facts and lore that it set are still told. Not tried with the model.
+
 ## 30 December: saved whole, and told how long it is (#608)
 
 The account that code writes is saved whole again; what a request holds of it is cut to its newest 10,000 letters, or less (`Slice.withShortAccount`, `Slice.within`).
