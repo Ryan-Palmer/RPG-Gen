@@ -1,3 +1,4 @@
+// Needs the build of 2090e37ea: the change itself is out (docs/design/first-secret.md).
 // #380 step 2, offline: saved stories to play on. Each is cut at the first page after the one that earned a truth, where
 // the truth still waits both for this build and for v2, and this build has somebody to name for it.
 //   dotnet fsi spikes/first-secret-380/stories.fsx <runs folder> <first run stamp> <out.jsonl>    (after building src/RPGGen.Eval)

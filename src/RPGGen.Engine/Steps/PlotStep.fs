@@ -247,7 +247,7 @@ let plotStepWithin (planDeadline: TimeSpan) (calls: Plotter) (pages: Page list) 
                 if last.Number = 0 || outsidePlot then
                     Threading.Tasks.Task.FromResult []
                 else
-                    StoryArc.untold { world with Notebook = advanced }
+                    Notebook.waiting { world with Notebook = advanced }
                     |> inOrder (fun truth ->
                         task {
                             let! told =
@@ -256,7 +256,7 @@ let plotStepWithin (planDeadline: TimeSpan) (calls: Plotter) (pages: Page list) 
                                     "toldcheck"
                                     NotebookPrompts.toldRule
                                     (NotebookPrompts.toldQuestion
-                                        (StoryArc.earnedTruth world truth)
+                                        (StoryArc.withPlace world truth)
                                         last.Input
                                         last.Narration)
 
@@ -265,7 +265,7 @@ let plotStepWithin (planDeadline: TimeSpan) (calls: Plotter) (pages: Page list) 
                     |> Task.map (List.choose id)
 
             let advanced = Notebook.told last.Number toldNow advanced
-            let toldLore = toldNow |> List.map (StoryArc.earnedTruth world >> LoreAdded)
+            let toldLore = toldNow |> List.map (StoryArc.withPlace world >> LoreAdded)
             let pages = withArc toldLore pages
 
             // After the notebook moved: the aim opened, the notebook fed from the arc (§7), then the revision code calls

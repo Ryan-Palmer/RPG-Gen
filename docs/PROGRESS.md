@@ -43,7 +43,7 @@ Folded on 29 December (closed; the kept ticket has their counts and next steps):
 | #323 the plan makes mostly men | `plan-people.md` | Code can tell what names suit a world |
 | #351 names of checks | `one-check-list.md`, `forced-names.md` | A cure that also stops the needless roll, against today's build; the blind set is unread |
 | #371, #372, #376 to #378 pictures and portraits | `picture-moment.md`, `portraits.md` | A shot line that knows who does what, on new pages; #372 alone perhaps |
-| #380 nothing behind the first mystery | `first-secret.md` | Built: an earned lead names whom it has to do with. Step 2, about 15 GPU minutes, waits for a yes |
+| #380 nothing behind the first mystery | `first-secret.md` | Tried and out: names in the plan did not reach the page. To close |
 | #383 a danger neither comes nor goes | `hung-threats.md` § 12, `left-out.md`, `waiting-dangers.md` | Why pages hang even when a danger began; an unseen list for the kind question. Pages that leave a foe out are not the cause to mend (`left-out.md`: 3 faults in 149 pages read) |
 | #383 whoever follows a sign finds somebody | `signs-followed.md` § 9 | Not another question about the player's act: two have failed on unseen sets |
 | #383, #568 "nobody is there", told as a fact | `signs-nobody.md` | The next rehearsal, with the sound filter in, still has as many hung pages. Marks and an unread set are ready |

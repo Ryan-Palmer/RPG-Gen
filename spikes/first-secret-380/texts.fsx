@@ -1,3 +1,4 @@
+// Needs the build of 2090e37ea: the change itself is out (docs/design/first-secret.md).
 // #380 step 1, offline: the first secret of each new plan as this build writes it once it is earned, and as v2 wrote it.
 //   dotnet fsi spikes/first-secret-380/texts.fsx <runs folder> <first run stamp> <out.jsonl>     (after building src/RPGGen.Eval)
 // `now.fsx` picks the plans; the story's state is the one after the page that earned the secret.

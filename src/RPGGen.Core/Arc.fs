@@ -1642,69 +1642,15 @@ module StoryArc =
         let own = contentWords beat.What - contentWords place - contentWords before
         own.IsEmpty || 5 * (Set.intersect own (contentWords told)).Count >= own.Count
 
-    /// The names of those an event has to do with (#380, docs/design/first-secret.md): the living beings that it needs. No role
-    /// and no aim, which may tell the event or what they hide. Not one who has died, nor one of a campaign file, whose cast may
-    /// hold the heart of its secret. The plan does not say whether they do it, suffer it or are only named by it.
-    let private concerns (world: World) (arc: Arc) (beat: Beat) : string list =
-        let isTold (entry: CastEntry) =
-            match entityOf entry |> Option.orElse (namesake world entry) with
-            | Some(Character id) ->
-                not (List.contains id world.Party)
-                && World.tryCharacter id world |> Option.exists (fun character -> character.Life <> Dead)
-            | Some _ -> false
-            | None -> not (partyMember world entry.Name)
-
-        if fromFile arc then
-            []
-        else
-            entriesOf arc.Cast beat.Needs
-            |> List.filter (fun entry -> canAct entry.Kind && isTold entry)
-            |> List.map _.Name
-            // A name that the lead has already tells nothing more.
-            |> List.filter (fun name -> not (beat.Lead.Contains(name, System.StringComparison.OrdinalIgnoreCase)))
-
-    let private leadsTo (world: World) (truth: string) =
+    /// An earned truth as the writers and the questions read it: a placed beat's lead with the name of its place, which
+    /// few leads say themselves (#469).
+    let withPlace (world: World) (truth: string) : string =
         world.Arc
         |> Option.bind (fun arc ->
-            arc.Beats |> List.tryFind (fun beat -> beat.Lead = truth) |> Option.map (fun beat -> arc, beat))
-
-    /// An earned truth as the writers and the questions read it: a placed beat's lead with the name of its place, which
-    /// few leads say themselves (#469), and whom it has to do with (#380): the lead alone is most often only a sound or a
-    /// trace.
-    let earnedTruth (world: World) (truth: string) : string =
-        match leadsTo world truth with
-        | None -> truth
-        | Some(arc, beat) ->
-            let place =
-                placeName arc beat
-                |> Option.filter (fun name -> not (truth.Contains(name, System.StringComparison.OrdinalIgnoreCase)))
-                |> Option.map (fun name -> $" It points to {name}.")
-                |> Option.defaultValue ""
-
-            let people =
-                match concerns world arc beat with
-                | [] -> ""
-                | people -> $""" It has to do with {String.concat " and " people}."""
-
-            truth + place + people
-
-    /// The earned truths that no page has told yet (`Notebook.waitingBut`), by their leads. A sound in the lore is not yet the
-    /// whole of it (#380): the lore must also name whom it has to do with.
-    let untold (world: World) : string list =
-        let isInLore (truth: string) =
-            let names =
-                leadsTo world truth
-                |> Option.map (fun (arc, beat) -> concerns world arc beat)
-                |> Option.defaultValue []
-
-            let givesAway = Copies.givesAway world truth
-
-            world.Lore
-            |> List.exists (fun lore ->
-                givesAway lore
-                && names |> List.forall (fun name -> lore.Contains(name, System.StringComparison.OrdinalIgnoreCase)))
-
-        Notebook.waitingBut isInLore world
+            arc.Beats |> List.tryFind (fun beat -> beat.Lead = truth) |> Option.bind (placeName arc))
+        |> Option.filter (fun name -> not (truth.Contains(name, System.StringComparison.OrdinalIgnoreCase)))
+        |> Option.map (fun name -> $"{truth} It points to {name}.")
+        |> Option.defaultValue truth
 
     /// The beat that the page after `page` may tell: it was found due after that page, still waits, and the party has
     /// not moved.

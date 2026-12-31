@@ -429,12 +429,12 @@ let notebookNote (world: World) (pages: Page list) (strikes: bool) (foundNothing
                 :: [ for clue in offered -> $"- {clue.Text} ({siteWords world clue.Site})" ]
 
         let earned =
-            match StoryArc.untold world with
+            match Notebook.waiting world with
             | _ when wayTold -> []
             | [] -> []
             | truths ->
                 "THE PARTY HAS EARNED THIS (it may come out plainly now, when the action fits):"
-                :: [ for truth in truths -> $"- {StoryArc.earnedTruth world truth}" ]
+                :: [ for truth in truths -> $"- {StoryArc.withPlace world truth}" ]
 
         let wants =
             match Notebook.agendasHere world with

@@ -669,7 +669,7 @@ let arrivalTests =
                   [ other.Lead ]
                   "the next beat's lead"
 
-              Expect.stringContains (StoryArc.earnedTruth world other.Lead) "Far Tower" "names its place"
+              Expect.stringContains (StoryArc.withPlace world other.Lead) "Far Tower" "names its place"
           }
 
           test "a due page that the words leave room on gets the note; leaving words do not" {

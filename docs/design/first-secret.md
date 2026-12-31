@@ -1,6 +1,6 @@
 # The first secret: the plan knows the cause, and code sends only the sign (#380)
 
-30 December 2026. Counts, a design, and the build with its first step. No GPU was used. It follows `first-mystery.md` (a cause written by one more call: good plans, failed in play) and `first-mystery-next.md` (somebody who knows it: stopped).
+30 December 2026. **Closed on 31 December: names in the plan did not reach the page (see the end). The code is out.** It follows `first-mystery.md` (a cause written by one more call: good plans, failed in play) and `first-mystery-next.md` (somebody who knows it: stopped).
 
 ## The count
 
@@ -114,3 +114,21 @@ Two blind readers, arms mixed, `step2-sheet.md`.
 Reported: the sign laid at somebody else's door; the truths counted as told by the told check; P1 where somebody besides the party was there. One run each, so P4 has noise of a few pages; the mark stays strict all the same.
 
 If P1 fails, the change does nothing for the player and is not joined. If P4 fails alone, one mend of the return, and one more play of the same size after a yes.
+
+### Result (31 December): P1 and P4 failed, the code is out
+
+Runs `20261231-000520-380-head` and `20261231-000951-380-new`, 24 stories and 72 pages each.
+
+| | Mark | head | new | |
+|---|---|---|---|---|
+| P1 | new at least 12, and 8 more than head | 5 | 8 | **failed** |
+| P2 | at most 1 more | 0 | 0 | passed |
+| P3 | at most 1 more | 1 | 1 | passed |
+| P4 | no more than head | 9 | 12.5 (11 and 14) | **failed** |
+| P5 | no more than head | 0 | 0 | passed |
+
+The sign laid at somebody else's door: 4 and 2 by the two readers, the same in both builds. The told check counted 8 truths told in head and 6 in new, whose check asks for the name as well. Where somebody besides the party was there: 5 and 6 of 16.
+
+**What stands in the way is the page, not the plan.** I read the first page of the 16 stories that did not name anybody. Of the 10 that asked somebody, all but one or two evade: they babble, faint, shake their head or speak of something else. Of the 6 that searched, most find nothing or only more signs. The truth stood in the notes with its name, and the page did not tell it. December's tests of a plan with a whole cause ended the same way (`first-mystery.md`). So a better truth in the plan is not worth another try while pages do not hand over the ones they have.
+
+The code was `2090e37ea` (gate good, run 52864651169); `texts.fsx` and `stories.fsx` need that build. One fault it mended is there without #380 too: an earned lead of an act that is over goes on waiting, since `Notebook.waiting` asks for `World.spentLeads` where `World.overLeads` is meant.

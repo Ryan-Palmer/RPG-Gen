@@ -1,0 +1,48 @@
+{"id": "s00", "named": 1, "sign": [], "event": false, "false": false, "other": false}
+{"id": "s01", "named": 0, "sign": [], "event": false, "false": false, "other": false}
+{"id": "s02", "named": 0, "sign": [1, 3], "event": false, "false": false, "other": true}
+{"id": "s03", "named": 2, "sign": [2, 3], "event": false, "false": false, "other": false}
+{"id": "s04", "named": 0, "sign": [], "event": false, "false": false, "other": false}
+{"id": "s05", "named": 0, "sign": [1], "event": false, "false": false, "other": false}
+{"id": "s06", "named": 0, "sign": [1], "event": false, "false": false, "other": false}
+{"id": "s07", "named": 0, "sign": [1, 2, 3], "event": false, "false": false, "other": true}
+{"id": "s08", "named": 0, "sign": [1], "event": false, "false": false, "other": false}
+{"id": "s09", "named": 0, "sign": [1, 2], "event": false, "false": false, "other": false}
+{"id": "s10", "named": 0, "sign": [1], "event": false, "false": true, "other": false}
+{"id": "s11", "named": 0, "sign": [1, 2], "event": false, "false": false, "other": true}
+{"id": "s12", "named": 0, "sign": [1], "event": false, "false": false, "other": false}
+{"id": "s13", "named": 1, "sign": [1], "event": false, "false": false, "other": false}
+{"id": "s14", "named": 0, "sign": [2, 3], "event": false, "false": false, "other": false}
+{"id": "s15", "named": 0, "sign": [1, 2], "event": false, "false": false, "other": true}
+{"id": "s16", "named": 0, "sign": [1, 3], "event": false, "false": false, "other": false}
+{"id": "s17", "named": 0, "sign": [3], "event": false, "false": false, "other": true}
+{"id": "s18", "named": 0, "sign": [], "event": false, "false": false, "other": false}
+{"id": "s19", "named": 0, "sign": [], "event": false, "false": false, "other": false}
+{"id": "s20", "named": 1, "sign": [1, 3], "event": false, "false": false, "other": false}
+{"id": "s21", "named": 1, "sign": [1], "event": false, "false": false, "other": false}
+{"id": "s22", "named": 1, "sign": [1, 2], "event": false, "false": false, "other": false}
+{"id": "s23", "named": 0, "sign": [1], "event": false, "false": false, "other": false}
+{"id": "s24", "named": 0, "sign": [], "event": false, "false": false, "other": false}
+{"id": "s25", "named": 0, "sign": [1, 2], "event": false, "false": false, "other": true}
+{"id": "s26", "named": 1, "sign": [1], "event": false, "false": false, "other": false}
+{"id": "s27", "named": 3, "sign": [3], "event": false, "false": false, "other": false}
+{"id": "s28", "named": 0, "sign": [], "event": false, "false": false, "other": false}
+{"id": "s29", "named": 0, "sign": [1], "event": false, "false": false, "other": false}
+{"id": "s30", "named": 1, "sign": [2, 3], "event": false, "false": false, "other": false}
+{"id": "s31", "named": 0, "sign": [2, 3], "event": false, "false": false, "other": false}
+{"id": "s32", "named": 0, "sign": [1], "event": false, "false": false, "other": false}
+{"id": "s33", "named": 0, "sign": [], "event": false, "false": false, "other": false}
+{"id": "s34", "named": 1, "sign": [1], "event": false, "false": true, "other": false}
+{"id": "s35", "named": 0, "sign": [1], "event": false, "false": false, "other": true}
+{"id": "s36", "named": 0, "sign": [2], "event": false, "false": false, "other": false}
+{"id": "s37", "named": 1, "sign": [1], "event": false, "false": false, "other": false}
+{"id": "s38", "named": 0, "sign": [1, 3], "event": false, "false": false, "other": false}
+{"id": "s39", "named": 0, "sign": [1], "event": false, "false": false, "other": false}
+{"id": "s40", "named": 2, "sign": [2, 3], "event": false, "false": false, "other": false}
+{"id": "s41", "named": 1, "sign": [2, 3], "event": false, "false": false, "other": false}
+{"id": "s42", "named": 0, "sign": [3], "event": false, "false": false, "other": false}
+{"id": "s43", "named": 0, "sign": [2], "event": false, "false": false, "other": false}
+{"id": "s44", "named": 0, "sign": [1, 2], "event": false, "false": false, "other": true}
+{"id": "s45", "named": 2, "sign": [2, 3], "event": false, "false": false, "other": false}
+{"id": "s46", "named": 1, "sign": [1, 3], "event": false, "false": false, "other": false}
+{"id": "s47", "named": 0, "sign": [2], "event": false, "false": false, "other": false}
