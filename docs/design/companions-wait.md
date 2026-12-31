@@ -33,6 +33,17 @@ A walk or a journey through the place where they wait takes them along, and past
 - Called into a fight from next door, they do not come: the page says that they are too far off.
 - Told to wait, and then forgotten by the player five lines later: they stay, and the page says so.
 
+### Half a name, and a goodbye (evening 3, 31 December)
+
+A rehearsal could not send "The Silent Ferryman" home. "Go home and rest", said to "the ferryman", was read as STAY, and the question whether they part (`companions-read.md`) was never asked: it took only the whole name.
+
+- **Any part of a name** that nobody else here has will do, for both questions (`Escorted.isMeant`): their own names, the last word, a title ("Captain"). Two ferrymen here: only the whole name. A word that only describes ("silent") is no name.
+- **A goodbye goes first.** The parting question is asked also about one who waits here already. YES parts them and ends the wait, whatever the stay question said. No prompt was changed.
+- **Called in two sentences:** "Ferryman, on your feet! Come here, come to us!" brings one who waits next door. The first must begin or end with the name, the second must hold only the call.
+- **"We go back to the ferryman"** walks to where he waits, if no other in the story ends in that word.
+
+The saved pages 43, 44, 47 and 55 were read again by the code only. What Gemma answers to the parting question on pages 47 and 55 is not measured.
+
 ## 4. Played
 
 `spikes/wait-582/play.fsx`: saved starts with somebody of the place in the party, four turns each: told to wait and gone, a look around, back, and away together. Marks, written before the run:

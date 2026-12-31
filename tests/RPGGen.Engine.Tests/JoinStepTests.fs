@@ -420,6 +420,27 @@ let tests =
                   Expect.isFalse (isIn gone || World.isAway gone.After tam') $"parted: {words}"
                   Expect.isFalse (Escorted.isWaiting gone.After tam') $"and waits for nobody: {words}"
 
+              // He waits here already (evening 3): a goodbye parts with him all the same, and his wait is over.
+              let waits = pagesWith []
+
+              let waiting =
+                  withTam
+                  @ [ { waits[waits.Length - 1] with
+                          Number = withTam.Length
+                          Events = [ WaitSet(tam, Some start.PartyLocation) ] } ]
+
+              let! (goodbye: Played) =
+                  playAfter
+                      waiting
+                      "Mira tells Tam that their ways part here."
+                      talk
+                      Asked.Want.Nothing
+                      [ "What do these words say of", "STAY"; sentAway, "YES" ]
+                      []
+
+              Expect.isFalse (isIn goodbye) "gone"
+              Expect.isFalse (Escorted.isWaiting goodbye.After goodbye.After.Characters[tam]) "and waits no longer"
+
               let! (joins: Played) = play "/recruit Old Tam" talk Asked.Want.Nothing ((sentAway, "YES") :: eager) []
 
               Expect.isTrue (isIn joins) "nobody who joins on the page is sent away by it"

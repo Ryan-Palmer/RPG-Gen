@@ -2123,7 +2123,9 @@ let turnOrAsk
             if
                 Result.isOk journey
                 && not (Commands.isCommand sent.Input)
-                && (stays @ Escorted.toldToWait world sent.Input |> List.exists isWait)
+                && (stays @ Escorted.toldToWait world sent.Input |> List.exists isWait
+                    // Who waits here already, and is told goodbye now.
+                    || CompanionCheck.maySend world sent.Input |> List.exists (Escorted.isWaiting world))
             then
                 CompanionStep.sentAway engine world sent.Input ct
             else

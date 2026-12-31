@@ -408,6 +408,26 @@ let private besideParty (world: World) =
     |> Seq.filter (fun person -> person.Location = world.PartyLocation && person.Life = Alive)
     |> Seq.toList
 
+/// Do the words name this person, by the whole name or by any part of it that nobody else here has: "ferryman" for the Silent
+/// Ferryman, unless another ferryman stands by? A word that only describes is no such part: "Mira is silent". It only means being
+/// asked about.
+let isMeant (world: World) (input: string) (person: Character) : bool =
+    let partsOf (one: Character) =
+        namesOf one
+        + (Cues.ownNamingWords one.Name
+           |> List.map _.ToLowerInvariant()
+           |> List.filter PlayersView.address.Contains
+           |> Set.ofList)
+
+    let others =
+        besideParty world
+        |> List.filter (fun other -> other.Id <> person.Id)
+        |> List.map partsOf
+        |> Set.unionMany
+
+    PlayersView.named person.Name input
+    || not (Set.intersect (partsOf person - others) (Cues.words input)).IsEmpty
+
 /// Is a word one for this person? "She" is somebody only when nobody else here may be meant, a hero neither.
 let private isWordFor (world: World) (person: Character) =
     let isShared =
@@ -596,6 +616,50 @@ let private callsOver (isThem: string -> bool) (words: string list) =
     )
     && (isCalled || words |> after 5 isThem |> List.exists isBidden)
 
+/// What may follow "come" in a sentence that only calls somebody over.
+let private calling =
+    set
+        [ "come"
+          "here"
+          "over"
+          "to"
+          "us"
+          "me"
+          "back"
+          "up"
+          "down"
+          "along"
+          "with"
+          "now"
+          "quick"
+          "quickly"
+          "please" ]
+
+/// Are they spoken to and then called, in two sentences: "Ferryman, on your feet! Come here, come to us!"? The second names nobody.
+let private isBeckoned (isThem: string -> bool) (input: string) =
+    let wordsOf (text: string) = Regex.Matches(text, @"[\p{L}0-9]+") |> Seq.map _.Value |> Seq.toList
+
+    /// "Ferryman, on your feet", "the ferryman", "up with you, ferryman".
+    let isAddress (sentence: string) =
+        let parts = sentence.Split ',' |> Array.map wordsOf |> Array.filter (List.isEmpty >> not)
+
+        let isName (part: string list) =
+            match part |> List.filter ((<>) "the") with
+            | [ name ] -> isThem name
+            | _ -> false
+
+        [ Array.tryHead parts; Array.tryLast parts ] |> List.choose id |> List.exists isName
+
+    let isCall (sentence: string) =
+        match wordsOf sentence with
+        | "come" :: next :: rest -> next :: rest |> List.forall calling.Contains
+        | _ -> false
+
+    Regex.Split(input.ToLowerInvariant(), "[.!?;\"“”]+")
+    |> Array.filter (wordsOf >> List.isEmpty >> not)
+    |> Array.pairwise
+    |> Array.exists (fun (first, second) -> isAddress first && isCall second)
+
 let private isCalled (world: World) (input: string) : Character list =
     let told = sentences input
 
@@ -603,7 +667,8 @@ let private isCalled (world: World) (input: string) : Character list =
     |> Seq.filter (fun person ->
         World.isAway world person
         && Sheet.canAct person
-        && told |> List.exists (callsOver (namesOf person).Contains))
+        && (told |> List.exists (callsOver (namesOf person).Contains)
+            || isBeckoned (namesOf person).Contains input))
     |> Seq.toList
 
 /// The companions waiting elsewhere whom the words call to the party (#582).
@@ -618,8 +683,8 @@ let calledToFight (world: World) (input: string) : string list =
         |> List.map (fun person ->
             $"{person.Name} waits at {World.placeName world person.Location} and is too far off to come into this fight.")
 
-/// Whom one closed question is asked about (#582): somebody who travels with the party or waits here, whom the words name, or mean by
-/// "all", and of whom code cannot tell whether they stay or go.
+/// Whom one closed question is asked about (#582): somebody who travels with the party or waits here, whom the words name (`isMeant`), or
+/// mean by "all", and of whom code cannot tell whether they stay or go.
 let unsure (world: World) (input: string) : Character list =
     if world.Combat.IsSome || input.TrimStart().StartsWith '/' then
         []
@@ -644,7 +709,7 @@ let unsure (world: World) (input: string) : Character list =
         |> List.filter (fun person ->
             (person.Joined.IsSome || List.contains person.Id travels)
             && not (isSure person.Id)
-            && (not (Set.intersect words (namesOf person)).IsEmpty || (isAll && isWaiting world person)))
+            && (isMeant world input person || (isAll && isWaiting world person)))
 
 /// What the answer changes: whether they stay here, or come. Nothing when it is so already.
 let answered (world: World) (person: Character) (stays: bool) : Event list =
