@@ -501,3 +501,30 @@ An event of the night (`night-events.md`) that is due comes first, and then nobo
 | No act attacked twice | 0, but no story began a second night: shown by the Core test alone |
 
 After each attack the old rule went on as meant: the danger stood as warned on that page, the fight began two pages later, after an answer, and all four parties slept on afterwards. Nothing was changed after the reading.
+
+## 24. A small creature of the plan grows (evening 8, fault 5)
+
+**Found.** The danger of the last act, told as a beast "of impossible scale", was a giant crab: 25 XP and 13 hit points against a bound of 200. It died in two rounds. `Menaces.blockFor` takes the first block of the list that is not too strong, and the creature's own comes first. Nothing asked whether it was far too weak. The party's level did not help: the fit is looked at again after every page, but the crab comes first at every level. Neither the count nor the early meeting made it weak.
+
+**Now** (`Menaces.growth`, by code): a creature that is far below the bound keeps its block, its armour and its way of striking, and has several times the hit points, at most six, and from four times the strength on twice the damage dice. It grows again when the party gains a level, until it is hurt. It weighs and pays as many times its block's XP. No heavier block of another kind: a crab would bite like a wolf. People do not grow, nor do merfolk. No new event, no question, no prompt.
+
+The same crab at level 2 has 39 hit points, strikes for 2d6+1 and pays 150. That story's pair, a cleric and a rogue, loses to it in 4 fights of 100 at Normal, 6 at Hard, 0 on Gentle (50 fights each).
+
+**Hit points alone were tried first and are wrong:** a crab of level 2 with eight times the hit points beat one pair in 65 fights of 100.
+
+**The mark is the rule of section 18** (at most 20 / 33 / 10 lost of 100, Normal / Hard / Gentle; `chance.fsx ... fitted`, 20 to 50 fights a cell). Mean and worst pair:
+
+| Creature, all 66 pairs | Level 1 | Level 2 |
+|---|---|---|
+| giant crab | 6 and 28 / 9 and 34 / 2 and 12 | 5 and 20 / 6 and 26 / 1 and 6 |
+| skeleton | not grown | 4 and 22 / 4 and 22 / 1 and 16 |
+| giant rat | 3 and 20 / 4 and 20 / 1 and 15 | 1 and 10 / 2 and 10 / 0 and 5 |
+| zombie | 4 and 16 / 7 and 32 / 0 and 4 | 3 and 13 / 5 and 23 / 0 and 6 |
+| swarm of rats | 3 and 13 / 5 and 13 / 0 and 0 (12 weak pairs) | 4 and 30 / 4 and 20 / 1 and 6 |
+
+- **Over the mark:** four pairs against the crab at level 1, one against the skeleton and one against the swarm at level 2. Five of the six have a warlock, who is the known exception; the sixth is bard and wizard, on Gentle only (12). The rat's 15 on Gentle is 3 fights of 20.
+- **At level 3** the crab and the skeleton stay under it with every pair (worst 13 / 10 / 6). Wolf, centipede, crocodile, goblin, kobold and mastiff stay under it with the 12 weakest pairs at levels 1 to 3.
+- **A hero alone:** at level 2 a kobold beats one class in 22 of 100, on 40 fights. The other grown ones that were played keep the rule at levels 2 and 3.
+- **Still too weak:** at level 5 no grown creature beat a pair even once, and four heroes lose nearly nothing at any level, as in section 18. Not changed.
+
+**Not mended:** a creature that the page itself makes and fights at once has its plain block until the plot step after that page. The growth has not been seen in a story with the model.

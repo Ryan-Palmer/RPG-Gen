@@ -30,7 +30,7 @@ let private fair (world: World) (joining: Character list) =
         if foes |> List.exists (fun foe -> Menaces.hasRisen world foe.Id) then
             Menaces.weighed foes <= Menaces.limit world
         else
-            foes |> List.sumBy (_.StatBlock >> Menaces.weight) <= limit world
+            foes |> List.sumBy Menaces.weightOf <= limit world
 
     isLight && foes |> List.forall (fun foe -> not (isNeeded world foe.Id))
 

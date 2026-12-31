@@ -27,9 +27,23 @@ let budget (tier: XpAward) (world: World) =
     |> List.filter (fun hero -> hero.Life <> Dead)
     |> List.sumBy (fun character -> Srd.xpAward tier character.Level)
 
-/// A creature's XP: its stat block's, or a commoner's when it has none.
+/// How many times its block's strength a grown creature has (`Menaces.grown`), read from its sheet: its hit points and its damage dice
+/// against the block's. 1 for anybody else.
+let size (character: Character) =
+    match character.StatBlock |> Option.bind Srd.tryStatBlock with
+    | Some block when character.Kind = NonPlayer && character.Joined.IsNone ->
+        let blows =
+            match character.Attacks, block.Attacks with
+            | mine :: _, own :: _ -> mine.Damage.Count / max 1 own.Damage.Count
+            | _ -> 1
+
+        max 1 (character.Hp.Max / max 1 (Srd.average block.Hp)) * max 1 blows
+    | _ -> 1
+
+/// A creature's XP: its stat block's, or a commoner's when it has none; a grown one's as many times as it is stronger.
 let xp (character: Character) =
-    character.StatBlock |> Option.bind Srd.tryStatBlock |> Option.defaultValue Srd.commoner |> _.Xp
+    size character
+    * (character.StatBlock |> Option.bind Srd.tryStatBlock |> Option.defaultValue Srd.commoner |> _.Xp)
 
 /// The Hostile foes standing at a place: NPCs neither down nor dead.
 let foesAt (world: World) (place: LocationId) =

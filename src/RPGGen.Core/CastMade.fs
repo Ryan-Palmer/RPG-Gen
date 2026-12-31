@@ -43,7 +43,7 @@ let creation (entry: CastEntry) : Op =
               Quantity = 1 }
 
 /// Somebody made before the plan's danger had its block, or before the party gained a level (`Menaces.unfitted`): the sheet
-/// and the arms of this block. Who they are, how they look and where they stand stays.
+/// and the arms of this block, a creature's grown to the party's strength (`Menaces.grown`). Who they are, how they look and where they stand stays.
 let fitted (world: World) (person: Character) (key: string) : Event list =
     let gearOf (statBlock: string option) =
         statBlock |> Option.bind Srd.tryStatBlock |> Option.map _.Gear |> Option.defaultValue []
@@ -72,7 +72,7 @@ let fitted (world: World) (person: Character) (key: string) : Event list =
     | CharacterCreated sheet :: arms ->
         [ for id in old -> TagSet(Item id, "destroyed") ]
         @ MenaceFitted
-            { sheet with
+            { Menaces.grown world sheet with
                 Visual = person.Visual
                 Description = person.Description
                 Purse = person.Purse
