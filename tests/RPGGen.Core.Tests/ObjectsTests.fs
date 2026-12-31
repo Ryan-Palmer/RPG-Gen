@@ -22,6 +22,21 @@ let objects =
               refused "bram" "Bram drinks the antidote from his belt pouch." "antidote"
           }
 
+          test "the copy call is skipped only where no copy could refuse" {
+              let may input =
+                  let act: PlannedAction =
+                      { Actor = CharacterId "mira"
+                        Intent = input
+                        Kind = Check("", SkillCheck Perception, Medium, Normal, None) }
+
+                  Objects.mayRefuse world world.Characters[act.Actor] input act
+
+              Expect.isTrue (may "Mira uses her healing potion on Bram.") "nobody has a potion"
+              Expect.isTrue (may "Mira opens the chest with the master key.") "nobody has a key"
+              Expect.isFalse (may "Mira ties her rope to a rock.") "her rope, and nothing else is hers"
+              Expect.isFalse (may "Mira scratches her head.") "the body is assumed"
+          }
+
           test "held things, things here and people here pass" {
               allowed "mira" "Mira ties her rope to a rock." "rope"
               allowed "bram" "Bram raises his shield." "shield"
