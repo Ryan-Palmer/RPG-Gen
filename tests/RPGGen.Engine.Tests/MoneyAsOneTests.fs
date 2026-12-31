@@ -981,3 +981,85 @@ let tests =
                   Expect.isLessThanOrEqual (more gold till) (max 0 (more scene.Gold scene.Till)) scene.Name
                   Expect.equal (Invariants.check world written.World) [] scene.Name
           } ]
+
+/// `QuestTerms.due` on the locket's hand-over: what code pays Mira's party, after these pages, with these words.
+let private paidFor (input: string) (pages: Page list) (more: Event list) =
+    let before = Evolve.ofPages pages
+
+    let events =
+        more
+        @ [ ItemTransferred(ItemId "silver-locket", HeldBy marta)
+            QuestEnded(openQuest, QuestStatus.Completed "Marta has her locket.") ]
+
+    match QuestTerms.due input pages before events (Evolve.fold before events) with
+    | Some(_, ops) ->
+        ops
+        |> List.sumBy (function
+            | PayPromise(_, _, gold, _) -> gold
+            | _ -> 0)
+    | None -> 0
+
+let private page (number: int) (events: Event list) =
+    { NotebookPromptTests.blank number with
+        Events = events }
+
+[<Tests>]
+let owedTests =
+    let handOver = "Mira hands Marta the silver locket."
+
+    let other (amount: int) (reason: string) =
+        PromiseMade
+            { Id = PromiseId "marta-2"
+              From = marta
+              Amount = amount
+              Item = None
+              For = reason
+              Made = opened.Clock
+              Open = true }
+
+    testList
+        "what a finished quest's asker owes"
+        [ test "the open promise is paid" { Expect.equal (paidFor handOver story []) 20 "all of it" }
+
+          test "a promise for something else is not, nor one just made" {
+              let noLocket = story @ [ page 2 [ PromiseKept owed ] ]
+              let roof = noLocket @ [ page 3 [ other 40 "mending her roof" ] ]
+              Expect.equal (paidFor handOver roof []) 0 "an older debt"
+              Expect.equal (paidFor handOver noLocket [ other 30 "fetching her ring" ]) 0 "a new offer"
+              Expect.equal (paidFor handOver noLocket [ other 30 "bringing the locket" ]) 30 "the reward, written late"
+          }
+
+          test "what was paid ahead in coin is not paid again" {
+              let ahead = story @ [ page 2 [ GoldChanged(marta, -12); GoldChanged(mira, 12) ] ]
+              Expect.equal (paidFor handOver ahead []) 8 "the rest"
+              let all = story @ [ page 2 [ GoldChanged(mira, 20) ] ]
+              Expect.equal (paidFor handOver all []) 0 "nothing left"
+          }
+
+          test "a stray coin is not the reward, and coin between heroes is none of it" {
+              Expect.equal (paidFor handOver story [ GoldChanged(bram, 1) ]) 19 "the rest"
+              Expect.equal (paidFor handOver story [ GoldChanged(mira, -5); GoldChanged(bram, 5) ]) 20 "all of it"
+          }
+
+          test "pay that is turned down is not paid" {
+              for words in
+                  [ "Keep it, says Mira."
+                    "We can't accept anything for it."
+                    "You owe us nothing."
+                    "No need to pay us."
+                    "Mira waves away the reward."
+                    "Give the money to the orphans instead."
+                    "Mira won't take a coin for it."
+                    "We don't want your gold." ] do
+                  Expect.equal (paidFor words story []) 0 words
+          }
+
+          test "pay that is asked for is paid" {
+              for words in
+                  [ "Don't forget the reward."
+                    "We didn't do this for nothing, pay up."
+                    "I won't leave without my gold."
+                    "You don't have to count the gold twice."
+                    "There's no charge on the ring now, Mira says, and holds out her hand." ] do
+                  Expect.equal (paidFor words story []) 20 words
+          } ]

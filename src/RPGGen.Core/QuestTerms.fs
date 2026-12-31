@@ -433,30 +433,122 @@ let unpaid (world: World) (won: bool) (held: Held) (written: Op list) (ops: Op l
         else
             ops, None
 
-/// The player's words turn pay down: "won't take a coin", "keep your gold", "for free", "no reward".
+/// The player's words turn pay down: "won't take a coin", "keep it", "you owe us nothing".
 let private turnsPayDown =
     System.Text.RegularExpressions.Regex(
-        @"\b(won['’]?t|will not|would not|wouldn['’]?t|refus\w+|declin\w+|turns? down|do(es)?n['’]?t|do(es)? not)\b[^.!?]{0,30}\b(coins?|gold|pay(ment)?|reward|money)\b|\b(no|without)( any)? (coins?|gold|pay(ment)?|reward|charge)\b|\bkeeps? (your|the|his|her|their) (coins?|gold|money|reward)\b|\bfor (free|nothing)\b|\b(wants?|asks?( for)?|takes?|expects?) nothing\b|\bnothing in return\b",
+        String.concat
+            "|"
+            [ @"\b(won['’]?t|will not|would not|wouldn['’]?t|can['’]?t|can ?not|don['’]?t|do not|does ?n['’]?t|does not) (take|accept|want|ask for)\b[^.!?]{0,30}\b(coins?|gold|pay(ment)?|reward|money|anything|a thing|it)\b"
+              @"\b(refus\w+|declin\w+|turns? down|waves? (away|off))\b[^.!?]{0,20}\b(coins?|gold|pay(ment)?|reward|money)\b"
+              @"\bowes? (us|me) nothing\b"
+              @"\bno need to pay\b"
+              @"\bkeeps? (your|the|his|her|their) (coins?|gold|money|reward)\b"
+              @"\bkeep it\b(?! (safe|hidden|close|dry))"
+              @"\bgive (the|your|that) (money|gold|coins?|reward) to (?!(me|us)\b)"
+              @"\bfor free\b"
+              @"\b(wants?|asks?( for)?|takes?|expects?) nothing\b"
+              @"\bnothing in return\b" ],
         System.Text.RegularExpressions.RegexOptions.IgnoreCase
     )
 
-/// What a quest's asker promised is paid when the quest ends done and nothing on the page pays it: "I did the job and was
-/// not paid" (docs/design/mechanics-sheet.md section 9). The open promise of coin is the record of what they owe, so a
-/// share already paid is off it. A goal that names sums bounds it: a debt for something else is larger than they are.
-/// `input`: the player's words; `before`: the world as the page begins; `events`: the page's; `after`: with them. Each
-/// hero who lives gets a share.
-let due (input: string) (before: World) (events: Event list) (after: World) : (Character * Op list) option =
+/// The words of a text that say what it is about, by their first letters: "killing the wolf" is about "Kill the wolf".
+let private topics (text: string) =
+    let common =
+        set [ "gold"; "coin"; "rewa"; "brin"; "back"; "with"; "that"; "thei"; "from"; "part"; "them"; "this" ]
+
+    System.Text.RegularExpressions.Regex.Split(text.ToLowerInvariant(), @"[^\p{L}]+")
+    |> Seq.filter (fun word -> word.Length >= 4)
+    |> Seq.map (fun word -> word.Substring(0, 4))
+    |> Seq.filter (common.Contains >> not)
+    |> Set.ofSeq
+
+/// The promise may be for this quest: it says nothing of what it is for, or something that the quest says too.
+let private isFor (quest: Quest) (giver: Character) (promise: Promise) =
+    let about = topics promise.For - topics giver.Name
+
+    about.IsEmpty || not (Set.intersect about (topics $"{quest.Title} {quest.Goal}")).IsEmpty
+
+/// The coin and treasure that a page's events bring the heroes and that may be this giver's pay: what the giver gave, or
+/// what came from nobody. What one hero gave another is none of it, and what somebody else paid for is not.
+let private received (before: World) (after: World) (giver: CharacterId) (events: Event list) =
     let isHero who = List.contains who before.Party
 
-    let isPaid =
+    let coin =
         events
-        |> List.exists (function
-            | GoldChanged(who, gold) -> gold > 0 && isHero who
-            | ItemTransferred(id, HeldBy who) -> isHero who && after.Items.TryFind id |> Option.exists _.Kind.IsTreasure
-            | ItemCreated { Id = id; Holder = HeldBy who } ->
-                isHero who && after.Items.TryFind id |> Option.exists _.Kind.IsTreasure
-            | _ -> false)
+        |> List.choose (function
+            | GoldChanged(who, gold) -> Some(who, gold)
+            | _ -> None)
 
+    let passed =
+        coin |> List.choose (fun (who, gold) -> if gold < 0 && isHero who then Some -gold else None)
+
+    let gains =
+        coin
+        |> List.choose (fun (who, gold) -> if gold > 0 && isHero who then Some gold else None)
+        |> List.fold
+            (fun (unmatched, total) gold ->
+                match List.tryFindIndex ((=) gold) unmatched with
+                | Some index -> List.removeAt index unmatched, total
+                | None -> unmatched, total + gold)
+            (passed, 0)
+        |> snd
+
+    let treasure =
+        events
+        |> List.sumBy (function
+            | ItemTransferred(id, HeldBy who)
+            | ItemCreated { Id = id; Holder = HeldBy who } when isHero who ->
+                match before.Items.TryFind id, after.Items.TryFind id with
+                | Some { Holder = HeldBy old }, _ when isHero old -> 0
+                | _, Some { Kind = Treasure worth } -> worth
+                | _ -> 0
+            | _ -> 0)
+
+    let given = coin |> List.sumBy (fun (who, gold) -> if who = giver && gold < 0 then -gold else 0)
+    let isFromOthers = coin |> List.exists (fun (who, gold) -> gold < 0 && who <> giver && not (isHero who))
+
+    if isFromOthers then min given (gains + treasure) else gains + treasure
+
+/// What the giver has handed the heroes since they promised, outside the promise's own record (a `PayPromise` is off the
+/// sum already): on the pages where they were with the party.
+let private paidAhead (pages: Page list) (promise: Promise) =
+    let made =
+        function
+        | PromiseMade made -> made.Id = promise.Id
+        | _ -> false
+
+    List.zip pages (Pacing.worldsOf pages)
+    |> List.skipWhile (fun (page, _) -> not (Evolve.pageEvents page |> List.exists made))
+    |> List.indexed
+    |> List.sumBy (fun (index, (page, world)) ->
+        let events = Evolve.pageEvents page
+
+        let events = if index = 0 then events |> List.skipWhile (made >> not) else events
+
+        let isHere =
+            world.Characters.TryFind promise.From
+            |> Option.exists (fun giver -> giver.Location = world.PartyLocation)
+
+        let recorded =
+            events
+            |> List.sumBy (function
+                | PromisePaid(_, gold) -> gold
+                | _ -> 0)
+
+        if isHere then max 0 (received world world promise.From events - recorded) else 0)
+
+/// What a quest's asker promised is paid when the quest ends done and the page does not pay it: "I did the job and was
+/// not paid" (docs/design/mechanics-sheet.md section 9). The open promise of coin is the record of what they owe, less
+/// what they have given in coin beside it. It must be for this quest, and a goal that names sums bounds it. `input`: the
+/// player's words; `pages`: before the page; `before`: the world as it begins; `events`: the page's; `after`: with them.
+/// Each hero who lives gets a share.
+let due
+    (input: string)
+    (pages: Page list)
+    (before: World)
+    (events: Event list)
+    (after: World)
+    : (Character * Op list) option =
     let isTouched (promise: Promise) =
         events
         |> List.exists (function
@@ -472,7 +564,7 @@ let due (input: string) (before: World) (events: Event list) (after: World) : (C
 
     let heroes = Harm.livingHeroes after
 
-    if isPaid || heroes.IsEmpty || turnsPayDown.IsMatch input then
+    if heroes.IsEmpty || turnsPayDown.IsMatch input then
         None
     else
         [ for quest in ended do
@@ -487,16 +579,22 @@ let due (input: string) (before: World) (events: Event list) (after: World) : (C
                               promise.From = giver.Id && promise.Item.IsNone && promise.Amount > 0)
 
                       match owed with
-                      | [ promise ] when not (isTouched promise) && (largest = 0 || promise.Amount <= largest) ->
-                          giver, promise
+                      | [ promise ] when
+                          not (isTouched promise)
+                          && isFor quest giver promise
+                          && (largest = 0 || promise.Amount <= largest)
+                          ->
+                          let rest = promise.Amount - paidAhead pages promise - received before after giver.Id events
+
+                          if rest > 0 then
+                              giver, promise.Id, rest
                       | _ -> () ]
         |> List.tryHead
-        |> Option.map (fun (giver, promise) ->
+        |> Option.map (fun (giver, promise, rest) ->
             giver,
-            // Shared as a job's pay is (`JobPaid`); the giver who has joined pays the others.
+            // Shared as a job's pay is (`JobPaid`).
             heroes
-            |> List.filter (fun hero -> hero.Id <> giver.Id)
             |> List.map (fun hero -> { Member = hero.Id; Amount = 0 })
-            |> Payments.divide promise.Amount
+            |> Payments.divide rest
             |> List.filter (fun share -> share.Amount > 0)
-            |> List.map (fun share -> PayPromise(promise.Id, share.Member, share.Amount, [])))
+            |> List.map (fun share -> PayPromise(promise, share.Member, share.Amount, [])))
