@@ -250,4 +250,70 @@ let tests =
               let bear, _ = apply scene [ npc "Brown Bear" (Some "brown-bear") ]
               let crowded = bear |> update (CharacterId "brown-bear") (fun one -> { one with Attitude = Hostile })
               Expect.isNone (bring crowded "wolf") "no room beside a bear"
+          }
+          test "a foe whom the page's own answer makes takes the refused blows that name them, with what they carry" {
+              let answer = [ npc "Marsh Bandit" (Some "bandit") ]
+              let after, events = apply scene answer
+              let bandit = CharacterId "marsh-bandit"
+
+              let hostile = after |> update bandit (fun one -> { one with Attitude = Hostile })
+
+              let events =
+                  events
+                  |> List.map (function
+                      | CharacterCreated one -> CharacterCreated { one with Attitude = Hostile }
+                      | other -> other)
+
+              let named = blow bram tam "Bram hacks at the bandit"
+              let other = blow mira tam "Mira stabs the thing in the reeds"
+              let acts = [ named; other ]
+              let find after events = late 7UL 1 scene after events acts (acts |> List.map refused)
+
+              match find hostile events with
+              | Some found ->
+                  Expect.equal found.Foe.Id bandit "that one"
+                  Expect.equal found.Events events "with their gear"
+                  Expect.equal found.At (Set [ 0 ]) "only the act that names them"
+
+                  Expect.equal
+                      (found.Struck |> List.map _.Kind)
+                      [ Attack(bandit, Some(ItemId "bram-longsword")); (refused other).Kind ]
+                      "aimed, and the other as it was"
+              | None -> failtest "nobody"
+
+              // A spell read as a roll was refused in other words, and is the cast again.
+              let fire = Spells.tryFind "burning-hands" |> Option.get
+
+              let waits =
+                  CastChoice.onNobody
+                      fire
+                      { named with
+                          Actor = bram
+                          Intent = "Bram burns the bandit" }
+
+              let caster =
+                  scene
+                  |> update bram (fun one ->
+                      { one with
+                          Class = Some "wizard"
+                          Equipped = Set.empty
+                          Spells = Some(Set [ fire.Key ])
+                          Resources =
+                              one.Resources.Add(
+                                  Spellcasting.slotPool 1,
+                                  { Current = 1
+                                    Max = 1
+                                    Recharge = OnLongRest }
+                              ) })
+
+              match late 7UL 1 caster hostile events [ waits ] [ waits ] with
+              | Some found ->
+                  Expect.equal (found.Struck |> List.map _.Kind) [ Cast(SpellId fire.Key, [ bandit ]) ] "cast at them"
+              | None -> failtest "the spell waits still"
+
+              let isLeft (why: string) after = Expect.isNone (find after events) why
+              isLeft "no enemy in the end" after
+              isLeft "dead in the end" (hostile |> update bandit (fun one -> { one with Life = Dead }))
+              isLeft "gone in the end" (hostile |> update bandit (fun one -> { one with Location = cave }))
+              isLeft "the party has gone" { hostile with PartyLocation = cave }
           } ]

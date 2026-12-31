@@ -151,20 +151,26 @@ Seen beside it, and not this question's work:
 - n04: "shoot the bee" is rolled as an unarmed strike.
 - n01: a bull has a wolf's stat block, and bites.
 
-## 7. A foe whom the page's own answer makes (31 December; the cost, nothing is built)
+## 7. A foe whom the page's own answer makes
 
-**The fault.** The acts are judged first, and the storyteller's answer may then make the foe. A first blow or spell at such a newcomer is refused for want of a target, and the page may tell that it worked.
+**The fault.** The acts are judged first, and the storyteller's answer may then make the foe. A first blow or spell at such a newcomer was refused for want of a target, and the page could tell that it worked.
 
-**How often.** Saved runs since 27 December (`spikes/whom-blow/late.fsx`): 9,764 different pages, 154 with a hero's act refused because nobody is there. On 17 of them the same answer makes a hostile there, always just one. 12 of the 17 are a blow, 8 of those name the newcomer, and none is a spell: the player-bot hardly casts. In the evening of magic, played by hand, 3 of 66 pages: B4, B29 and C5.
-**It would mend two of the four pages that the evening names:** B29 and C5, and B4 besides. On B3 the answer makes nobody. On C10 no act was refused: the spell had already become "no roll", so there is nothing to judge again.
-**Section 6 is for the other half:** a monster that the page before told of. On about seven pages of that evening a blow or a spell went at one of those.
+**The rule** (`WhomBlow.late`, `Pipeline.playTurn`). The page is played again from its dice, once, when all of this is so:
+- it is no round of a fight, no enemy was here, and the model read the words (no typed command, no button);
+- a hero's blow or harmful spell found nobody;
+- the answer makes just one enemy where the heroes are, who is alive and in sight at its end, and the party goes nowhere;
+- the act's own words name that enemy, by code;
+- with the enemy there, the acts begin a fight.
 
-**What it would do.** When a hero's blow or harmful spell was refused for want of a target, and the answer makes just one hostile where the party is, and the act's own words name it (by code), then that foe is made first, the act is aimed at it, and the page is played again from the dice on. The slot is spent once: the first try is thrown away whole. That page is then the first round of a fight, and the foe acts too.
+The enemy is the one that the answer made, with its stat block and its things, and comes first among the page's events. The refused acts are aimed at it. A spell that the words name and that was read as a blow for want of a target is asked about again, then the weapon.
 
-**What it costs.**
-- Time: the questions, the dice and the storyteller's answer once more, about 4 seconds on a page of 11 (the answer's median is 4.4 s on those pages); nothing on any other page, and no new question for the model. In play that is about 1 page in 1,000, and perhaps 1 in 20 of an evening of spells.
-- What is lost: the first answer's other orders and its beat. The second answer may leave out a place or a thing that the first one made.
-- Dice: another hero's check on the page can fall otherwise, for a round is rolled in another order. The reader may see the first dice lines for some seconds before the page's own replace them.
-- Building: about 60 to 100 lines in `Pipeline.fs`, between the answer and the end of the page, with tests of whole turns. The recordings do not change if no such page is on them. Two to eight whole turns with the model to see it.
+**What stays of the first try:** its seconds (`firsttry`) and a count (`latefoe`). Its dice, slots, refusals and answer are nowhere: the page is stored once, at its end, so a stop between the tries leaves no page and no slot spent. The dice begin again from the page's own seed. In the browser the die tumbles until the last answer, so the first dice were never shown; code takes them back all the same, for a page that breaks in the second try.
 
-**Without the second answer it does not work.** The beat is written before the roll is known, so a page would tell a hit that the dice then miss.
+**What is lost:** whatever else the first answer made.
+
+**What it does not mend:** an answer that makes nobody, two enemies at once, and a spell that was already read as "no roll".
+
+**Marks, fixed before the run.** Ten whole turns with the model (`evals/whom/late.json`, `whom --late`): on eight the words bring a foe that the page before does not tell of, and on two (l09, l10) there is none to be brought. Read by hand.
+1. On every page that is played again: the act is rolled at the newcomer, no "nobody is here" stays, the newcomer is made once, a slot is spent once, and the page tells what the dice gave. One page that fails any of these fails the mark.
+2. l09 and l10 are not played again.
+3. At least 4 of the 8 are played again. The others are told by why not.

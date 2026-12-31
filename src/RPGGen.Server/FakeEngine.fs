@@ -639,6 +639,18 @@ let private plain
                         let named = if page.Round.IsSome then Evolve.fold world page.Events else world
 
                         emit (Shared.Interpreted page.Actions)
+
+                        // As when the page's own answer brings the foe that a blow was for: the page is played twice, and the
+                        // first dice are taken back.
+                        if
+                            page.Round.IsSome && input.Contains("out of nowhere", StringComparison.OrdinalIgnoreCase)
+                        then
+                            emit (Shared.Stage "rolling")
+                            emit (Shared.Rolled "- Mira: no attack is made: nobody here is its target")
+                            emit (Shared.Stage "resolving")
+                            do! pause pauses.Resolve cancel
+                            emit (Shared.Rolled "")
+
                         emit (Shared.Stage "rolling")
                         let rolling = Telemetry.span "mechanics"
                         do! pause pauses.Roll cancel

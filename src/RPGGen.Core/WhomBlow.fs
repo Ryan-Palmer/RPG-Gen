@@ -294,3 +294,74 @@ let bringNew storySeed page (tier: XpAward) (pages: Page list) (world: World) mi
             | CharacterCreated foe -> Some foe
             | _ -> None)
         |> Option.bind (fun foe -> struckAt storySeed page world missed actions foe events)
+
+/// A foe whom the page's own answer made, whom a refused blow or spell was for (section 7).
+type Late =
+    {
+        Foe: Character
+        /// What makes them, with what they carry: first on the page that is played again.
+        Events: Event list
+        /// The page's acts, each refused one that names the foe at them now.
+        Struck: PlannedAction list
+        /// The places of those acts.
+        At: Set<int>
+    }
+
+/// The answer's events that make this person, with what they hold.
+let private making (foe: CharacterId) (events: Event list) =
+    events
+    |> List.filter (function
+        | CharacterCreated made -> made.Id = foe
+        | ItemCreated item -> item.Holder = HeldBy foe
+        | Equipped(who, _)
+        | ArmorClassSet(who, _) -> who = foe
+        | _ -> false)
+
+/// The heroes' harmful spells that code refused because nobody was here yet, each as the cast that it was.
+let private awaited (world: World) (actions: PlannedAction list) =
+    if world.Combat.IsSome || hasEnemyHere world then
+        []
+    else
+        [ for index, action in List.indexed actions do
+              match action.Kind with
+              | Impossible reason when isParty world action.Actor ->
+                  match CastChoice.awaiting reason with
+                  | Some spell when Spells.harms spell ->
+                      index,
+                      { action with
+                          Kind = Cast(SpellId spell.Key, []) }
+                  | _ -> ()
+              | _ -> () ]
+
+/// The acts are judged before the answer is written, so a first blow at somebody whom the answer brings finds nobody. Some only
+/// when the answer makes one enemy where the heroes are, the party stays there, and a refused act's own words name that enemy.
+/// `world`: the page's own before the acts; `after` and `events`: what the answer came to.
+let late storySeed page (world: World) (after: World) (events: Event list) answer (actions: PlannedAction list) =
+    let foes =
+        events
+        |> List.choose (function
+            | CharacterCreated made -> after.Characters.TryFind made.Id
+            | _ -> None)
+        |> List.filter (fun foe ->
+            foe.Attitude = Hostile
+            && foe.Life = Alive
+            && foe.Location = world.PartyLocation
+            && not (foe.Tags.Contains "hidden"))
+
+    match foes with
+    | [ foe ] when after.PartyLocation = world.PartyLocation ->
+        let meant =
+            missed world answer actions @ awaited world actions
+            |> List.filter (fun (_, act) -> Cues.namesSomeone foe.Name (Id.character foe.Id) act.Intent)
+
+        if meant.IsEmpty then
+            None
+        else
+            making foe.Id events
+            |> struckAt storySeed page world meant actions foe
+            |> Option.map (fun (events, struck) ->
+                { Foe = foe
+                  Events = events
+                  Struck = struck
+                  At = meant |> List.map fst |> Set.ofList })
+    | _ -> None

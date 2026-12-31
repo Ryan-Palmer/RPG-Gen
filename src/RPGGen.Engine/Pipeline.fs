@@ -907,6 +907,18 @@ type private Turn =
 /// Neither a round page nor the page after the whole party's fall.
 let private isOrdinary (turn: Turn) (play: RoundPlay option) = play.IsNone && turn.Fallen.IsNone
 
+/// The page with a new foe in it from its beginning, and the acts at them.
+let private withComer (comer: WhomStep.Outcome) (turn: Turn) =
+    { turn with
+        Before = Evolve.fold turn.Before comer.Events
+        Ready = Evolve.fold turn.Ready comer.Events
+        Players = Evolve.fold turn.Players comer.Events
+        Opened = turn.Opened @ comer.Events
+        Heard =
+            { turn.Heard with
+                Actions = comer.Actions
+                Extra = turn.Heard.Extra @ comer.Calls } }
+
 /// The world before the page, and the player's words as acts in it.
 let private beginStage
     (engine: Engine)
@@ -1027,24 +1039,23 @@ let private beginStage
               Sent = sent
               Emit = emit
               Rng = rng
-              Before = Evolve.fold here whom.Events
-              Ready = Evolve.fold ready whom.Events
-              Players = Evolve.fold players whom.Events
-              Opened = returning @ walk @ drawnIn @ whom.Events
+              Before = here
+              Ready = ready
+              Players = players
+              Opened = returning @ walk @ drawnIn
               Walked = walked
               EndsAt = endsAt
               Sought = sought
               Fallen = fallen
               Heard =
                 { heard with
-                    Actions = whom.Actions
                     Extra =
                         snd asked
                         @ heard.Extra
                         @ markers "calmedstruck" calmed.Length
                         @ markers "nextdoor" drawnIn.Length
-                        @ whom.Calls
                         @ markers "walkedfirst" (if walked.IsSome then 1 else 0) } }
+            |> withComer whom
     }
 
 /// The rulings on the acts, and the round if this is a round page.
@@ -1822,6 +1833,106 @@ let private tellStage (turn: Turn) (diced: Diced) (resolverStep: Resolved) (ende
               IsRansomAdded = ransom.IsSome }
     }
 
+/// A page as played, before its end is worked out and it is told.
+type private Tried =
+    { Turn: Turn
+      Ruled: Ruled
+      Talked: Talked
+      Diced: Diced
+      Step: Resolved }
+
+/// The page from its dice to the storyteller's answer.
+let private playOut (turn: Turn) (ruled: Ruled) ct =
+    taskResult {
+        let! talked = talkStage turn ruled.Play ct
+        let! diced = diceStage turn ruled talked ct
+        let! step = answerStage turn talked diced ct
+
+        return
+            { Turn = turn
+              Ruled = ruled
+              Talked = talked
+              Diced = diced
+              Step = step }
+    }
+
+/// The page with the foe whom its own answer made there from the start (docs/design/real-monsters.md, section 7), when a hero's
+/// blow or spell was refused because that foe was not here yet; None: the page stands. Only words that the model read: a
+/// command names whom it is at, and the map's button strikes nobody.
+let private withLateFoe (first: Tried) (span: Telemetry.Span) ct =
+    task {
+        let turn = first.Turn
+
+        let late =
+            match turn.Heard.Trace with
+            | Some trace when isOrdinary turn first.Diced.Play && turn.Sent.Toward.IsNone ->
+                WhomBlow.late
+                    turn.Header.Seed
+                    turn.Number
+                    turn.Before
+                    first.Step.World
+                    first.Step.Events
+                    trace.Answer
+                    turn.Heard.Actions
+                |> Option.map (fun late -> trace.Answer, late)
+            | _ -> None
+
+        match late with
+        | None -> return None
+        | Some(answer, late) ->
+            let ready = Evolve.fold turn.Ready late.Events
+
+            let! comer =
+                WhomStep.strikeLate
+                    turn.Engine
+                    turn.Header.Seed
+                    turn.Number
+                    (Evolve.fold turn.Before late.Events)
+                    (Interpret.view ready turn.Pages).Slice
+                    turn.Input
+                    answer
+                    turn.Heard.Actions
+                    late
+                    ct
+
+            // The dice begin again: what the first try rolled never was.
+            let again =
+                { withComer comer turn with
+                    Rng = Rng.forPageMixed turn.Header.Seed turn.Number }
+
+            let! ruled = ruleStage again span ct
+            // With no fight to play there is nothing to win by it.
+            return if ruled.Play.IsSome then Some(again, ruled) else None
+    }
+
+/// The page as it stands: played once, or a second and last time when its answer brought the foe that an act was for.
+let private playTurn (turn: Turn) (span: Telemetry.Span) ct =
+    taskResult {
+        let clock = Stopwatch.StartNew()
+        let! ruled = ruleStage turn span ct
+        let! first = playOut turn ruled ct
+
+        let firstTry =
+            { marker "firsttry" with
+                Seconds = seconds clock }
+
+        match! withLateFoe first span ct with
+        | None -> return first
+        | Some(again, ruled) ->
+            span.Tag("rpggen.late_foe", true)
+            // The reader's page forgets the first dice.
+            turn.Emit(Rolled "")
+
+            return!
+                playOut
+                    { again with
+                        Heard =
+                            { again.Heard with
+                                Extra = again.Heard.Extra @ [ firstTry ] } }
+                    ruled
+                    ct
+    }
+
 /// A turn page from the player's words to the finished page, a stage at a time. What a stage finds out is in its record, and
 /// no later stage changes it.
 let private writeTurn
@@ -1844,10 +1955,9 @@ let private writeTurn
         span.Tag("rpggen.input", sent.Input)
 
         let! turn = beginStage engine header pages sent walkingTo endsAt stays asked span emit ct
-        let! ruled = ruleStage turn span ct
-        let! talked = talkStage turn ruled.Play ct
-        let! diced = diceStage turn ruled talked ct
-        let! resolverStep = answerStage turn talked diced ct
+        let! played = playTurn turn span ct
+        let turn, ruled, talked = played.Turn, played.Ruled, played.Talked
+        let diced, resolverStep = played.Diced, played.Step
         let ended = endStage turn talked diced resolverStep
 
         let reply = replyChecked turn diced resolverStep ended

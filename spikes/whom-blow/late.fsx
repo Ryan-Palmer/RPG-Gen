@@ -84,3 +84,30 @@ let isBlow (turn: Saved.Turn) =
 
 printfn "a refused blow or spell: %d; its words name the newcomer: %d" (onePage |> List.filter isBlow |> List.length) (onePage |> List.filter (fun turn -> isBlow turn && fits turn) |> List.length)
 printfn "the calls between the acts and the telling, median: %.1f s" (onePage |> List.choose (fun turn -> Map.tryFind "resolve" turn.Page.Timings) |> List.sort |> fun all -> all[all.Length / 2])
+
+// The rule itself on the same pages (`WhomBlow.late`), and what else their first answer made.
+let fires =
+    turns
+    |> List.choose (fun turn ->
+        match turn.Page.Interpreted with
+        | Some trace when turn.Page.Round.IsNone ->
+            WhomBlow.late 1UL turn.Page.Number turn.Before turn.After turn.Page.Events trace.Answer turn.Page.Actions
+            |> Option.map (fun late -> turn, late)
+        | _ -> None)
+
+let others (turn: Saved.Turn) (late: WhomBlow.Late) =
+    turn.Page.Events
+    |> List.filter (fun event -> not (List.contains event late.Events))
+    |> List.choose (function
+        | LocationCreated _ -> Some "a place"
+        | ItemCreated _ -> Some "a thing"
+        | CharacterCreated _ -> Some "a person"
+        | QuestStarted _ -> Some "a quest"
+        | _ -> None)
+
+let made = fires |> List.map (fun (turn, late) -> others turn late)
+printfn "the rule plays %d pages again; %d of them lose another making: %A" fires.Length (made |> List.filter (List.isEmpty >> not) |> List.length) (made |> List.concat |> List.countBy id)
+
+let all17 = onePage |> List.map (fun turn -> turn.Page.Events |> List.choose (function LocationCreated _ -> Some "a place" | ItemCreated item when item.Holder <> HeldBy (newFoes turn).Head.Id -> Some "a thing" | CharacterCreated one when one.Id <> (newFoes turn).Head.Id -> Some "a person" | QuestStarted _ -> Some "a quest" | _ -> None))
+printfn "of all %d with one newcomer, %d have another making: %A" all17.Length (all17 |> List.filter (List.isEmpty >> not) |> List.length) (all17 |> List.concat |> List.countBy id)
+printfn "the party goes elsewhere on %d of them" (onePage |> List.filter (fun turn -> turn.Before.PartyLocation <> turn.After.PartyLocation) |> List.length)

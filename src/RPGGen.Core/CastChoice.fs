@@ -173,10 +173,15 @@ let private givesOnlyCondition (spell: Spells.SpellData) =
     | Spells.ForcedSave { Damage = None } -> true
     | _ -> false
 
+let private nobodyYet (spell: Spells.SpellData) = $"there is nobody here yet to cast {spell.Name} on"
+
 /// The act refused, with the slot kept: those the spell is meant for are not here.
 let onNobody (spell: Spells.SpellData) (action: PlannedAction) =
     { action with
-        Kind = Impossible $"there is nobody here yet to cast {spell.Name} on" }
+        Kind = Impossible(nobodyYet spell) }
+
+/// The spell of a refusal of `onNobody`'s.
+let awaiting (reason: string) = Spells.spells |> List.tryFind (fun spell -> nobodyYet spell = reason)
 
 /// The act as a `Cast` of the spell on these people. Of several in an area, a spell that harms is on those it can be meant for: the others are
 /// somebody the model counted in. The act stays as it was for:

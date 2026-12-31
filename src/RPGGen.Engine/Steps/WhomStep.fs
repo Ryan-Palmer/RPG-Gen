@@ -196,3 +196,42 @@ let settle
                       Calls = calls @ newCalls @ weaponCalls @ [ marker "whomnew" ]
                       Said = said }
     }
+
+/// The acts of a page that is played again with the foe whom its own answer made (`WhomBlow.late`). A spell that the words name
+/// and that found nobody to be cast on was read as a blow, so the cast question comes first, then the weapon's.
+/// `world`: with the foe in it; `story`: what the storyteller reads of it.
+let strikeLate
+    engine
+    storySeed
+    page
+    (world: World)
+    (story: string)
+    (input: string)
+    answer
+    before
+    (late: WhomBlow.Late)
+    ct
+    =
+    task {
+        /// The foe is still struck, and nobody else's act has changed.
+        let holds (acts: PlannedAction list) =
+            acts.Length = late.Struck.Length
+            && List.zip acts late.Struck
+               |> List.indexed
+               |> List.forall (fun (index, (now, was)) -> now = was || late.At.Contains index)
+            && Combat.partyAttacks storySeed page world acts |> List.exists (fun (id, _) -> id = late.Foe.Id)
+
+        let! cast, castCalls = SideQuestions.askCasts engine world story input answer late.Struck ct
+        let struck = if holds cast then cast else late.Struck
+
+        let isStruck acts =
+            Combat.partyAttacks storySeed page world acts |> List.exists (fun (id, _) -> id = late.Foe.Id)
+
+        let! armed, weaponCalls = rearmed engine isStruck world input before late.At struck ct
+
+        return
+            { Events = late.Events
+              Actions = armed
+              Calls = castCalls @ weaponCalls @ [ marker "latefoe" ]
+              Said = None }
+    }

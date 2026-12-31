@@ -267,6 +267,94 @@ let start (item: Item) : Page =
 /// The lines of the spent blind set that are played as whole turns, chosen before any was played.
 let turns = [ "n01"; "n02"; "n04"; "n06"; "n08"; "n11"; "n13"; "n15" ]
 
+/// A whole turn whose foe only the page's own answer can make (section 7): the page before, which tells of none, and the words.
+type LateTurn =
+    { Id: string
+      Page: string
+      Input: string }
+
+let lateTurns (path: string) : LateTurn list =
+    use doc = JsonDocument.Parse(File.ReadAllText path)
+
+    [ for entry in doc.RootElement.GetProperty("items").EnumerateArray() ->
+          let text (name: string) = entry.GetProperty(name).GetString() |> string
+
+          { Id = text "id"
+            Page = text "page"
+            Input = text "input" } ]
+
+/// Berit, a fighter, and Anselm, a wizard, both of level 5.
+let private lateParty: Setup.OpeningSpec =
+    let opening = Samples.compass
+
+    let hero name words look className abilities skills weapon key : Setup.PcSpec =
+        { opening.Party.Head with
+            Name = name
+            Concept = words
+            Visual = look
+            Description = look
+            Class = className
+            Abilities = abilities
+            Skills = skills
+            Expertise = []
+            Gear =
+                [ { opening.Party.Head.Gear.Head with
+                      Name = weapon
+                      Kind = Weapon key } ] }
+
+    { opening with
+        Party =
+            [ hero
+                  "Berit"
+                  "a soldier who has come home"
+                  "a tall woman with cropped fair hair and a dented round shield"
+                  "fighter"
+                  { Str = 16
+                    Dex = 12
+                    Con = 15
+                    Int = 10
+                    Wis = 12
+                    Cha = 8 }
+                  [ Athletics; Perception ]
+                  "Longsword"
+                  "longsword"
+              hero
+                  "Anselm"
+                  "a wizard who reads other people's letters"
+                  "a thin man with ink on his cuffs and a grey travelling cloak"
+                  "wizard"
+                  { Str = 8
+                    Dex = 14
+                    Con = 13
+                    Int = 16
+                    Wis = 12
+                    Cha = 10 }
+                  [ Arcana; Investigation ]
+                  "Quarterstaff"
+                  "quarterstaff" ] }
+
+/// The page before a late turn.
+let lateStart (item: LateTurn) : Page =
+    let opening = Setup.opening lateParty |> Result.defaultWith (failwithf "opening: %A")
+
+    let world = Evolve.fold Evolve.empty opening
+
+    let levels = world.Party |> List.collect (fun id -> Xp.gain world.Characters[id] 6500)
+
+    let anselm = (Evolve.fold world levels).Characters[CharacterId "anselm"]
+
+    let known =
+        SpellsSet(
+            anselm.Id,
+            (anselm.Spells |> Option.defaultValue Set.empty)
+            + Set [ "burning-hands"; "fireball"; "magic-missile"; "fire-bolt" ]
+        )
+
+    { blank with
+        Events = opening @ levels @ [ known ]
+        Narration = item.Page
+        Summary = item.Page }
+
 let ask (engine: Shared.Engine) (repeat: int) (item: Item) =
     task {
         let world = world item

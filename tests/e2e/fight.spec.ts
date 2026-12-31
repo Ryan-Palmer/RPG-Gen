@@ -186,3 +186,23 @@ test("an order that begins with a hero's name is a command, checked in the quill
   await expect(page.locator("#table-talk .dm-asks .table-talk-answer")).toHaveText("What does Mira do?");
   await expect(page.locator("#quill-note")).toContainText("after a semicolon");
 });
+
+test("a page played again because its foe came late never shows the first dice", async ({ page, request }) => {
+  const id = await fork(request, 0);
+  await page.goto(`/#/${id}`);
+  // Every text that the dice tray has held while the page was written.
+  await page.evaluate(() => {
+    const seen: string[] = [];
+    Object.assign(window, { traySeen: seen });
+    new MutationObserver(() => {
+      for (const tray of document.querySelectorAll(".dice-tray")) seen.push(tray.textContent ?? "");
+    }).observe(document.body, { subtree: true, childList: true, characterData: true });
+  });
+  await turn(page, "Wolves leap out of nowhere: Mira stabs one", 1);
+  await expect(right(page).locator(".round-label")).toHaveText("Round 1");
+  await expect(right(page).locator(".round-dice")).toBeVisible();
+  const seen = await page.evaluate(() => (window as unknown as { traySeen: string[] }).traySeen);
+  expect(seen.some((text) => /\d/.test(text))).toBe(true); // the tray was watched
+  expect(seen.filter((text) => text.includes("nobody here"))).toEqual([]);
+  await expect(page.locator("#book")).not.toContainText("nobody here is its target");
+});
