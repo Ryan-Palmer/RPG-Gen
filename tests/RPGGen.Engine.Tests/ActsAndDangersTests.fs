@@ -152,16 +152,18 @@ let private opening (isLast: bool) =
 let private orielIn (world: World) = world.Characters.Values |> Seq.find (fun person -> person.Name = "Oriel Vane")
 
 /// The page that tells the moment, with the plot step after it.
-let private told isLast : System.Threading.Tasks.Task<Page list> =
+let private toldAs (yes: string list) isLast : System.Threading.Tasks.Task<Page list> =
     let first = opening isLast
     let arc = (Evolve.ofPages [ first ]).Arc.Value
 
     plotted
-        shown
+        yes
         [ first
           { blank 1 with
               Narration = "Oriel Vane bars the way."
               Events = [ BeatReached((StoryArc.turnOf 1 arc).Value.Key, 1) ] } ]
+
+let private told isLast = toldAs shown isLast
 
 /// The danger warned of and not answered: the next page is the one on which it strikes.
 let private striking isLast : System.Threading.Tasks.Task<Page list> =
@@ -292,6 +294,14 @@ let tests =
                   Expect.isFalse (last.Events |> List.exists _.IsFightBegan) "and no fight begins"
                   Expect.equal (orielIn (Evolve.ofPages pages)).Attitude Hostile "she is their enemy still"
                   Expect.equal (awards last) (heroes pages) "paid"
+          }
+
+          testTask "handed over before any page showed that she has turned: no page is told to show it" {
+              let! (pages: Page list) = toldAs [] false
+              let! (_: Page list), (asked: string) = turnAsking false "looks about" [] pages
+              Expect.stringContains asked "has turned on the party" "it was to be shown"
+              let! (_: Page list), (asked: string) = turnAsking true "hands Oriel Vane over to the reeve" [] pages
+              Expect.isFalse (asked.Contains "DANGER:") "its writer is told of the deed alone"
           }
 
           testTask "a deed that failed settles nothing: the danger strikes on that page" {

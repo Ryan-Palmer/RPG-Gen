@@ -1495,12 +1495,16 @@ let resolveWith
                     Truth = StoryArc.withPlace before asked.Truth })
             |> NotebookPrompts.askedForNote
 
-        // A danger that the heroes' own deed settles does not attack: the deed's note tells of it.
+        // A danger that the heroes' own deed settles neither shows itself nor attacks: the deed's note tells of it.
         let asBefore =
-            match asBefore.Notebook.Danger, deeds with
-            | Some danger, Some verdict when Deeds.settles danger.Foe verdict ->
-                { asBefore with Notebook.Danger = None }
-            | _ -> asBefore
+            match deeds with
+            | Some verdict ->
+                let faced = verdict.Met |> List.map (fun how -> MomentFaced(verdict.Act, pages.Length, how))
+
+                { Evolve.fold asBefore faced with
+                    Notebook.Danger =
+                        asBefore.Notebook.Danger |> Option.filter (fun danger -> not (Deeds.settles danger.Foe verdict)) }
+            | None -> asBefore
 
         let requestWith =
             requestFor fight told engine asBefore mechanics pages said actions answer joining repliers
