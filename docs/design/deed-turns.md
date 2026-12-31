@@ -187,7 +187,8 @@ sticks; none of the old acts that were over opens again, `sweep.fsx`):
 
 **Joined with `real-dangers.md`** (31 December; whole turns in `ActsAndDangersTests`). The danger turns as the moment is told, so it can be met there.
 - Experience: an act that ends at its moment pays each hero a High award once, won or at a price, and also when nothing was left to act on. Only leaving pays nothing.
-- Whom a deed settled strikes nobody afterwards and does not turn later (`StoryArc.dealtWith`, which `Menaces` reads too).
+- Whom a deed settled strikes nobody, on that page or later, and does not turn later (`StoryArc.dealtWith`, which `Menaces` reads too). They stay
+  Hostile: code does not know what became of them. No other foe at their side strikes either, and they join a fight that the heroes begin there.
 - Whoever turned and was beaten after their act was over counts as beaten, for the last act and for the next book.
 - The last moment told on the open road goes with the party. A fight elsewhere ends it only when it is with those whom it is about.
 

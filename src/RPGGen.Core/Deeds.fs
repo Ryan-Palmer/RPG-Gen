@@ -194,6 +194,13 @@ type Verdict =
         End: End option
     }
 
+/// A deed that came off was done to this one.
+let settles (who: CharacterId) (verdict: Verdict) =
+    verdict.Met
+    |> List.exists (function
+        | Faced.Deed(_, _, Some owner, true) -> owner = who
+        | _ -> false)
+
 /// What the page's deeds come to: one that came off ends the act, and so does the third page of failed ones. `gone`: a lost
 /// fight left no foe to try again on.
 let verdict (world: World) (page: int) (act: int) (gone: bool) (met: Faced list) : Verdict option =

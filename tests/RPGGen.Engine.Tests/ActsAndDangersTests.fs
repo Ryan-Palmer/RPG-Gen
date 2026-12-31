@@ -71,7 +71,7 @@ let private plotted (yes: string list) (pages: Page list) =
 let private agent name client = Llm.agent client name "" 0.0f
 
 /// The next page: the first hero does this, and the question whether it is a deed is answered so.
-let private turn (isDeed: bool) (intent: string) (ops: Op list) (pages: Page list) =
+let private turnAsking (isDeed: bool) (intent: string) (ops: Op list) (pages: Page list) =
     task {
         let words = if isDeed then [ "whether it is a deed" ] else []
         use http = new HttpClient(WayClueTests.saysYesTo words)
@@ -89,6 +89,8 @@ let private turn (isDeed: bool) (intent: string) (ops: Op list) (pages: Page lis
               Intent = intent
               Kind = NoRoll "nothing to roll" }
 
+        let resolver = new AskPersonTests.Scripted([ fun () -> Json.serialize resolution ])
+
         let engine =
             { Shared.create http Llm.defaults with
                 Notebook = true
@@ -96,11 +98,17 @@ let private turn (isDeed: bool) (intent: string) (ops: Op list) (pages: Page lis
                     agent
                         "interpreter"
                         (new AskPersonTests.Scripted([ fun () -> Json.serialize { Actions = [ action ] } ]))
-                Resolver = agent "resolver" (new AskPersonTests.Scripted([ fun () -> Json.serialize resolution ]))
+                Resolver = agent "resolver" resolver
                 Narrator = agent "narrator" (new NarrationTests.StubChat([ "The tide turns." ])) }
 
         let! page = Pipeline.turn engine PipelineTests.header pages intent ignore CancellationToken.None
-        return pages @ [ Expect.wantOk page "played" ]
+        return pages @ [ Expect.wantOk page "played" ], String.concat "\n" resolver.Requests
+    }
+
+let private turn isDeed intent ops pages : System.Threading.Tasks.Task<Page list> =
+    task {
+        let! pages, _ = turnAsking isDeed intent ops pages
+        return pages
     }
 
 /// A turn that only looks, with a quiet plot step after it.
@@ -155,12 +163,18 @@ let private told isLast : System.Threading.Tasks.Task<Page list> =
               Narration = "Oriel Vane bars the way."
               Events = [ BeatReached((StoryArc.turnOf 1 arc).Value.Key, 1) ] } ]
 
-/// The danger warned of, not answered, and the page on which it strikes.
-let private struck isLast : System.Threading.Tasks.Task<Page list> =
+/// The danger warned of and not answered: the next page is the one on which it strikes.
+let private striking isLast : System.Threading.Tasks.Task<Page list> =
     task {
         let! pages = told isLast
         let! pages = turn false "looks about" [] pages
-        let! pages = plotted [] pages
+        return! plotted [] pages
+    }
+
+/// The page on which it strikes.
+let private struck isLast : System.Threading.Tasks.Task<Page list> =
+    task {
+        let! pages = striking isLast
         let! pages = turn false "looks about" [] pages
         Expect.isTrue ((List.last pages).Events |> List.exists _.IsFightBegan) "it strikes"
         return pages
@@ -195,17 +209,21 @@ let private away = NotebookPromptTests.mill
 
 let private leaving (pages: Page list) = PartyMoved(away, (Evolve.ofPages pages).Party)
 
-/// The danger, and whoever stands with it, is no danger to anybody on the next pages, whatever they show.
-let private staysQuiet (pages: Page list) =
-    task {
-        let! pages = plotted shown pages
-        let! pages = turn false "looks about" [] pages
-        let! pages = plotted shown pages
-        let! pages = turn false "looks about" [] pages
-        let! pages = plotted shown pages
-        let! pages = turn false "looks about" [] pages
-        return pages |> List.collect eventsOf |> List.exists _.IsFightBegan |> not
-    }
+/// Eight pages that show her threatening them, each unanswered: longer than any danger rests. Does no fight begin?
+let private staysQuiet (pages: Page list) : System.Threading.Tasks.Task<bool> =
+    let rec go count (pages: Page list) : System.Threading.Tasks.Task<bool> =
+        task {
+            if pages |> List.collect eventsOf |> List.exists _.IsFightBegan then
+                return false
+            elif count = 0 then
+                return true
+            else
+                let! pages = plotted shown pages
+                let! pages = turn false "looks about" [] pages
+                return! go (count - 1) pages
+        }
+
+    go 8 pages
 
 /// The moment told, and it is known what she is, but she could not turn yet, as beside other foes who would be too many with her.
 let private notTurned () =
@@ -257,6 +275,23 @@ let tests =
               Expect.equal (awards (List.last pages)) (heroes pages) "paid"
               let! quiet = staysQuiet pages
               Expect.isTrue quiet "the deed has settled it"
+          }
+
+          testTask "handed over on the page on which it would strike: that is the answer" {
+              for isLast in [ false; true ] do
+                  let! (pages: Page list) = striking isLast
+                  let! (_: Page list), (asked: string) = turnAsking false "looks about" [] pages
+                  Expect.stringContains asked "attacks as this page ends" "it was about to"
+
+                  let! (pages: Page list), (asked: string) =
+                      turnAsking true "hands Oriel Vane over to the reeve" [] pages
+
+                  Expect.isFalse (asked.Contains "DANGER:") "its writer is told of the deed alone"
+                  let last = List.last pages
+                  Expect.isTrue (last.Events |> List.exists _.IsActEnded) "the act ends"
+                  Expect.isFalse (last.Events |> List.exists _.IsFightBegan) "and no fight begins"
+                  Expect.equal (orielIn (Evolve.ofPages pages)).Attitude Hostile "she is their enemy still"
+                  Expect.equal (awards last) (heroes pages) "paid"
           }
 
           testTask "settled before it could turn: it does not turn on the page where the act ends, nor later" {
@@ -428,9 +463,16 @@ let tests =
               Expect.equal (faced again) (faced once) "the same"
               Expect.equal (again |> List.collect awards) (heroes again) "paid once"
 
-              // The page that told the moment torn out, with the turning on it.
-              let start = Evolve.ofPages (List.truncate 1 once)
-              Expect.equal (orielIn start).Attitude Indifferent "she has not turned"
-              Expect.isNone start.Moment "nothing is open"
-              Expect.isTrue (start.Menaces.IsEmpty) "nor has anybody asked"
+              // The page after which she turned, torn out and played again.
+              let! (retold: Page list) =
+                  plotted
+                      shown
+                      (List.truncate 1 once
+                       @ [ { once[1] with
+                               Arced = None
+                               Plotted = None } ])
+
+              let risings = retold |> List.collect eventsOf |> List.filter _.IsMenaceRisen
+              Expect.equal risings.Length 1 "she turns again, once"
+              Expect.equal (orielIn (Evolve.ofPages retold)).Attitude Hostile "a foe"
           } ]
