@@ -472,25 +472,29 @@ let writesOnSheets (engine: Engine) (input: string) ct =
 /// can be sent again in other words, while one played by mistake costs a round. None: all of it is played. No odds: played.
 let putToDm (engine: Engine) (input: string) ct =
     task {
-        let isTalk words =
+        let order = QuestionPrompts.sheetOrders.Head
+        let isTalk odds = Odds.allAtLeast 0.9 order "OTHER" [ odds ]
+
+        let ask words =
             task {
-                let order = QuestionPrompts.sheetOrders.Head
                 let question = QuestionPrompts.sheetQuestion words order
                 let! odds, _ = askOdds engine "sheettalk" QuestionPrompts.sheetRule question order ct
-                return Odds.allAtLeast 0.9 order "OTHER" [ odds ]
+                return odds
             }
 
         if not (SheetTalk.speaksToDm input) then
             return None
         else
-            let! all = isTalk input
+            let! odds = ask input
+            // Parted from its "DM", a claim would no longer be asked about: the whole line goes on to `writesOnSheets`.
+            let claims = Odds.allAtLeast 0.5 order "CLAIM" [ odds ]
 
-            match all, SheetTalk.parts input with
+            match isTalk odds, SheetTalk.parts input with
             | true, _ -> return Some(SheetTalk.whole input)
-            | false, None -> return None
-            | false, Some put ->
-                let! talks = isTalk put.Question
-                return if talks then Some put else None
+            | false, Some put when not claims ->
+                let! odds = ask put.Question
+                return if isTalk odds then Some put else None
+            | false, _ -> return None
     }
 
 /// Do the player's words give the robbers the gold they ask for (#531)? Only when YES holds nearly all the odds in both

@@ -163,7 +163,8 @@ let private isOfSomebodyElse (party: Character list) (text: string) =
     let heroes = party |> List.filter (named text) |> List.choose _.Pronouns |> List.map Pronouns.subject
     let others = [ "he"; "she"; "they" ] |> List.except heroes |> String.concat "|"
 
-    [ $@"\b(?:{others})\b"
+    [ if others <> "" then
+          $@"\b(?:{others})\b"
       @"\bon (?:us|me)\b"
       @"\b(?:is|are|was|were|do|does|did|can|could|will|would) (?:the|that|this|these|those|a|an|his|her|their) (?!party|group|hero|spell|cantrip|slot|hit|other|names? of|rest of)" ]
     |> List.exists (fun pattern -> Regex.IsMatch(text, pattern))

@@ -92,7 +92,7 @@ A second evening played by hand put three lines to the DM and got a page for eac
 
 1. **Code sees who is spoken to** (`SheetTalk.speaksToDm`): "DM", "GM", "dungeon master", "out of character"; a narrator or a storyteller only without "the", "a", "our" before it, since a story may have one. Not in a quoted line, and never a command.
 2. **OTHER at 0.9 in the first order: the whole line is the DM's.** One order, because the marks above are for that one, and a line that is answered by mistake costs nothing. No page, no time, no dice.
-3. **Else, the question in it, if it stands at the front or the end** (`SheetTalk.parts`), is asked about alone. OTHER again: the question is answered and the act is played alone, as the page's words. A question at the end is asked after the act's page ("Bram strikes. DM, is it dead?").
+3. **Else, the question in it, if it stands at the front or the end** (`SheetTalk.parts`), is asked about alone. Not when CLAIM leads for the whole line: parted from its "DM", the claim would no longer be asked about. OTHER again: the question is answered and the act is played alone, as the page's words. A question at the end is asked after the act's page ("Bram strikes. DM, is it dead?").
 4. **The answer is `/ask`'s own**, on the card and in the Journal. The server writes nothing: it sends `PutToDm` on the turn's stream, and the page asks and sends the act. Another program that posts turns must do the same. The evals' `Pipeline.turn` plays such lines as before.
 
 This is asked before the ways, waits and partings are read, so that "DM, how far is the mill?" is no setting out.
@@ -100,4 +100,6 @@ This is asked before the ways, waits and partings are read, so that "DM, how far
 **Code answers "do they still have both their spell slots?"** when the hero named is "they" (`Ask.isOfSomebodyElse`): the DM is not sent the slots and would have guessed.
 
 Not changed: a question that does not name the DM ("how much gold have we got on the sheets") is played as before.
+**Seen, not a gate:** the 0.9 and the single order were chosen on the odds in the table, from a tuning set and a spent blind set. Fresh blind lines are still to be written and run.
+
 **Not run on the model:** the evening's lines with this build, and what the DM answers to a true slip (it must not say that the gold is on the sheet now). Their odds are saved ones; only the DM's answers would be new.

@@ -43,6 +43,7 @@ let objects =
               allowed "bram" "We take our prisoner back down on his halter, Bram first." "halter"
 
               refused "bram" "Bram strikes the bandit with the silver dagger." "silver dagger"
+              refused "bram" "Bram slashes at the tall man with the silver dagger." "silver dagger"
               refused "mira" "Mira treats the wound with the healing salve." "healing salve"
               refused "bram" "We hold the line and Bram fires his crossbow." "crossbow"
           }
@@ -57,6 +58,17 @@ let objects =
               Expect.isNone (mira page bars "crate") "the page does"
               Expect.isNone (mira page "Mira shoots the hulking thing with the crate." "crate") "whosever it is"
               Expect.isSome (mira page "Mira raises her sceptre." "sceptre") "said to be hers, and it is not"
+
+              // What the sheet settles, no page does.
+              let poor =
+                  { world.Characters[CharacterId "mira"] with
+                      Purse = 0 }
+
+              let pays = "Mira pays the ferryman with the gold."
+
+              Expect.isSome
+                  (Objects.checkShown "Gold gleams in the chest." world poor pays (Some "gold"))
+                  "an empty purse"
           }
 
           test "the copy call is skipped only where no copy could refuse" {

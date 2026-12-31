@@ -294,9 +294,9 @@ let private notTheirTool =
         "strik|stab|slash|hit|attack|cut|smash|bash|club|beat|smit|punch|chop|hack|shoot|spear|skewer|pierc"
 
     Regex(
-        $@"(?<!\b(?:{strike})\w*\s+)\b(?:the|a|an|that|this|those|these|another)\s+(?:[a-z'-]+\s+){{0,3}}?(?:{somebody}|{kinds})\s+$"
+        $@"(?<!\b(?:{strike})\w*\s+(?:at\s+)?)\b(?:the|a|an|that|this|those|these|another)\s+(?:[a-z'-]+\s+){{0,3}}?(?:{somebody}|{kinds})\s+$"
         + @"|\b(?:help|helps|helping|assist|assists|assisting)\s+(?:[a-z'-]+\s+){1,3}$"
-        + @"|\b(?:do|does|did|doing|done|deal|deals|dealing|wrestl\w*(?:\s+match)?)\s+$",
+        + @"|\b(?:do|does|did|doing|done|deal|deals|dealing)\s+$",
         RegexOptions.CultureInvariant
     )
 
@@ -329,7 +329,9 @@ let private cuedAt (shown: string) (world: World) (actor: Character) (text: stri
     // "with the key", "using her rope"; but not bare materials ("with soaked driftwood").
     let (|WithOrUsing|_|) (sentence: string) =
         let isShown =
-            lazy (headWords thing |> Set.exists (fun word -> Cues.hasWord word (shown.ToLowerInvariant())))
+            lazy
+                ((Set.intersect (headWords thing) (coins + ammunition)).IsEmpty
+                 && headWords thing |> Set.exists (fun word -> Cues.hasWord word (shown.ToLowerInvariant())))
 
         Regex.Matches(sentence, $@"\b(with|using)\s+(the|{whose}|[a-z]+'s)\s+([a-z'-]+\s+){{0,2}}" + Regex.Escape thing)
         |> Seq.exists (fun found ->

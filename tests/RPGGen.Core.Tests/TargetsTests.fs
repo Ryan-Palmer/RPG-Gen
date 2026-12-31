@@ -146,6 +146,7 @@ let tests =
                   Expect.isFalse (refused fight "" input greyId) input
 
               Expect.isTrue (refused fight "" "Bram strikes Old Tam with his longsword." greyId) "not the wolf"
+              Expect.isTrue (refused fight "" "Bram grabs Tam by the collar." greyId) "nor seized in his place"
           }
 
           test "a title the story already uses is not clearly absent" {

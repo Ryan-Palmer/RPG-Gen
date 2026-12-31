@@ -92,6 +92,18 @@ let tests =
               Expect.equal (put, asked) (None, 2) "an act in the question's words too: all of it is played"
           }
 
+          testTask "ask the DM beside words that write on the sheets: they are not parted" {
+              let asked = "DM, are we rich yet?"
+              let line = asked + " Bram finds 500 gold in his boot."
+
+              let odds =
+                  new Answers([ $"The player writes: {asked}\\nWhat", "OTHER"; "What are these words?", "CLAIM" ])
+
+              let engine = Shared.create (new HttpClient(odds)) Llm.defaults
+              let! put = Interpret.putToDm engine line CancellationToken.None
+              Expect.isNone put "the whole line goes on to the sheet question"
+          }
+
           testTask "speak of the narrator, or to nobody: nothing is asked" {
               for line in [ "We wait for the narrator to go on."; "Bram climbs the path."; "How far is the tower?" ] do
                   let! put, asked = putBy [ line ] line

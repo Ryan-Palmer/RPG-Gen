@@ -293,13 +293,52 @@ let private here (world: World) =
 /// Space-separated lower-case words, padded, for phrase search.
 let private flat (text: string) = " " + Regex.Replace(text.ToLowerInvariant(), "[^a-z0-9]+", " ").Trim() + " "
 
+/// The verbs of a hostile act (#256): a shove, grapple, trip or throw the Interpreter may write as a check with no
+/// target, when the one it is aimed at is not among the ids it can pick. Only the forms an actor uses (base, -s,
+/// -ing): "attacked" and "attacker" tell of someone else's act.
+let private hostile =
+    Cues.wholeWords
+        [ "attack|attacks|attacking"
+          "strike|strikes|striking"
+          "stab|stabs|stabbing"
+          "shoot|shoots|shooting"
+          "hit|hits|hitting"
+          "slash|slashes|slashing"
+          "punch|punches|punching"
+          "kick|kicks|kicking"
+          "charge|charges|charging"
+          "smite|smites|smiting"
+          "cut|cuts|cutting"
+          "shove|shoves|shoving"
+          "push|pushes|pushing"
+          "grab|grabs|grabbing"
+          "grapple|grapples|grappling"
+          "seize|seizes|seizing"
+          "restrain|restrains|restraining"
+          "disarm|disarms|disarming"
+          "pin|pins|pinning"
+          "trip|trips|tripping"
+          "tackle|tackles|tackling"
+          "knock|knocks|knocking"
+          "drag|drags|dragging"
+          "throw|throws|throwing"
+          "hurl|hurls|hurling"
+          "smash|smashes|smashing"
+          "slam|slams|slamming"
+          "bash|bashes|bashing"
+          "ram|rams|ramming"
+          "wrestle|wrestles|wrestling"
+          "bowl|bowls|bowling"
+          "choke|chokes|choking"
+          "throttle|throttles|throttling" ]
+
 /// In a fight, one who stands by and takes no part (a companion or a villager) is here as well, and is not named as
-/// absent unless the words aim a blow at them: "we all run down to the landing with Old Tam".
+/// absent unless the words aim a blow or a hold at them: "we all run down to the landing with Old Tam".
 let private standsBy (world: World) (voice: string) (mention: Mention) =
     let before = Regex.Match(voice.Substring(0, mention.Start), @"(\S+)\s*$").Value
 
     world.Combat.IsSome
-    && not (aimed.IsMatch before)
+    && not (aimed.IsMatch before || hostile.IsMatch before)
     && World.present world
        |> List.exists (fun character ->
            character.Life <> Dead && not (character.Tags.Contains "hidden") && answers character mention)
@@ -369,45 +408,6 @@ let private physical (kind: ActionKind) =
     match kind with
     | Check(_, (SkillCheck(Athletics | Acrobatics) | AbilityCheck(Strength | Dexterity)), _, _, _) -> true
     | _ -> false
-
-/// The verbs of a hostile act (#256): a shove, grapple, trip or throw the Interpreter may write as a check with no
-/// target, when the one it is aimed at is not among the ids it can pick. Only the forms an actor uses (base, -s,
-/// -ing): "attacked" and "attacker" tell of someone else's act.
-let private hostile =
-    Cues.wholeWords
-        [ "attack|attacks|attacking"
-          "strike|strikes|striking"
-          "stab|stabs|stabbing"
-          "shoot|shoots|shooting"
-          "hit|hits|hitting"
-          "slash|slashes|slashing"
-          "punch|punches|punching"
-          "kick|kicks|kicking"
-          "charge|charges|charging"
-          "smite|smites|smiting"
-          "cut|cuts|cutting"
-          "shove|shoves|shoving"
-          "push|pushes|pushing"
-          "grab|grabs|grabbing"
-          "grapple|grapples|grappling"
-          "seize|seizes|seizing"
-          "restrain|restrains|restraining"
-          "disarm|disarms|disarming"
-          "pin|pins|pinning"
-          "trip|trips|tripping"
-          "tackle|tackles|tackling"
-          "knock|knocks|knocking"
-          "drag|drags|dragging"
-          "throw|throws|throwing"
-          "hurl|hurls|hurling"
-          "smash|smashes|smashing"
-          "slam|slams|slamming"
-          "bash|bashes|bashing"
-          "ram|rams|ramming"
-          "wrestle|wrestles|wrestling"
-          "bowl|bowls|bowling"
-          "choke|chokes|choking"
-          "throttle|throttles|throttling" ]
 
 /// What follows a hostile verb when the name after it is its object: nothing or an article ("trips Orrin", "slams the
 /// Goblin Skulker"), or one thing driven into, onto or against them ("smashes her shield into Pell Ashdown").
