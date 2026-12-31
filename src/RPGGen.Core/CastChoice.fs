@@ -142,11 +142,18 @@ let canBeCast (world: World) (input: string) (spell: Spells.SpellData) (action: 
 /// Insight), a blow for a spell that does no harm ("puts a Hex on them"). Asked about only when no act of
 /// `canBeCast` is the cast: beside a better one, such an act is a deed of its own.
 let mayBeCast (world: World) (input: string) (spell: Spells.SpellData) (action: PlannedAction) =
+    // "Casts Burning Hands" as a Dexterity check: the ability is the one that the spell's own save asks of its targets.
+    let isItsSave check =
+        match check, spell.Effect with
+        | AbilityCheck ability, Spells.ForcedSave save ->
+            save.Ability = ability && saysCast world input spell action.Actor
+        | _ -> false
+
     not (canBeCast world input spell action)
     && (saysCast world input spell action.Actor || names world input spell action.Actor)
     && match action.Kind with
        | Check(_, check, _, _, _)
-       | Contest(check, _, _) -> not (isOfBody check)
+       | Contest(check, _, _) -> not (isOfBody check) || isItsSave check
        | Attack _ -> true
        | _ -> false
 

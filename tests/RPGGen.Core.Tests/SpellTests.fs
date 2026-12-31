@@ -2145,6 +2145,12 @@ let missedCasts =
                     light, check Religion Medium, [ "light" ]
                     "Cora reads by the light.", check Religion Medium, []
                     "Cora casts sacred flame at him.", blow, [ "sacred-flame" ]
+                    "Cora casts sacred flame at him.",
+                    Check("the flame", AbilityCheck Dexterity, Medium, Normal, None),
+                    [ "sacred-flame" ]
+                    "Cora casts sacred flame at him.",
+                    Check("the door", AbilityCheck Strength, Medium, Normal, None),
+                    []
                     light, blow, [ "light" ]
                     "Cora lays a bless on Bram.", blow, [ "bless" ]
                     "Cora lays a bless on Bram.", check Persuasion Hard, [ "bless" ]
