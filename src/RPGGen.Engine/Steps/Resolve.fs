@@ -859,13 +859,20 @@ let private settleAll (turn: Turn) (press: PartyMove.Press option) known (raw: R
         let! traded, tradeCalls = judgeTrade engine world input settled.Ops ct
         let! parts, partCalls = ManyStep.settle engine world input settled ct
 
+        // Found coin leaves where it lay. After the questions, which read the answer as it was written.
+        let found =
+            if turn.Fight.IsSome || traded.IsSome then settled.Ops else FoundCoin.settle world input settled.Ops
+
         return
-            { Answer = settled
+            { Answer = { settled with Ops = found }
               Handed = handed
               Traded = traded
               Parts = parts
               SlipDropped = under "slipdropped" slipDropped
-              OwnDropped = under Nets.askingDropped undealt @ ownDropped
+              OwnDropped =
+                under Nets.askingDropped undealt
+                @ ownDropped
+                @ under "coinfound" (found |> List.except settled.Ops |> List.truncate 1)
               MoveCheck = moveCheck
               Calls =
                 termCalls

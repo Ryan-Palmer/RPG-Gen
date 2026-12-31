@@ -1790,7 +1790,7 @@ let private refusedExcuses (judged: (Op * Verdict) list) (applied: Applied) acce
 /// (`TreasureCoin`, #353; not after a sum was lowered, for that can make two sums alike), then a thing handed over that is made again
 /// too (`FoundTwice`, #411), all on an exploration page, then a finished quest's reward promised beside its payment
 /// (`Rewards.repeated`, #350: dropped, not repaired; nor this after a sum was lowered), then the gains over the page's limit (`PageLimit.over`, #271), so a
-/// duplicate uses up none of it, then the payments for a thing that was refused (`Gifts.paidForNothing`, #465), and last the other side of a payment of which one side was refused (`BothSides`, #586). Then a finished quest's reward is brought down (`PageLimit.lowered`, #312), and the
+/// duplicate uses up none of it, then the payments for a thing that was refused (`Gifts.paidForNothing`, #465), and last the other side of a payment of which one side was refused (`BothSides`, #586) and the purse whose coin was refused (`FoundCoin.stranded`). Then a finished quest's reward is brought down (`PageLimit.lowered`, #312), and the
 /// smaller answer is judged the same way. Ends: each round rejects one more op or lowers a sum. A rejection is never
 /// lifted, even if a later pass rejects the PayPromise that made the op a duplicate, or lowers a sum the rules said no to;
 /// the repair is then asked for the whole answer again. `judged`: the ops, each with what was found of it so far;
@@ -1859,7 +1859,11 @@ let rec private settled
           fun () -> refuse (PageLimit.over accepted applied.World)
           fun () ->
               onPage (fun denials -> refuse (Gifts.paidForNothing denials accepted (applied.Rejected |> List.map _.Op)))
-          fun () -> onPage (fun _ -> refuse (BothSides.refused accepted (applied.Rejected |> List.map _.Op))) ]
+          fun () -> onPage (fun _ -> refuse (BothSides.refused accepted (applied.Rejected |> List.map _.Op)))
+          fun () ->
+              onPage (fun _ ->
+                  FoundCoin.stranded accepted ((applied.Rejected @ idle) |> List.map _.Op)
+                  |> repeats "its coin was refused, so it is as it was") ]
         |> List.tryPick (fun find ->
             match find () with
             | [] -> None

@@ -148,6 +148,30 @@ let tests =
               Expect.equal asked 0 "not asked"
           }
 
+          testTask "found coin shared out is not on the floor as well" {
+              let stash =
+                  CreateItem
+                      { Name = "Smuggler's Stash"
+                        Description = "Coins in a pouch."
+                        Category = ItemCategory.Treasure
+                        SrdKey = None
+                        Worth = Some 15
+                        Destination = Destination "here"
+                        Quantity = 1 }
+
+              let! _, (page: Page), _ = playing "1 of the 2" [ stash; ChangeGold(giver, 7); ChangeGold(taker, 7) ]
+
+              let coin =
+                  Evolve.pageEvents page
+                  |> List.choose (function
+                      | GoldChanged(who, gold) -> Some(who, gold)
+                      | _ -> None)
+
+              Expect.equal coin [ giver, 8; taker, 7 ] "all 15"
+              Expect.isFalse (Evolve.pageEvents page |> List.exists _.IsItemCreated) "nothing on the floor"
+              Expect.equal page.Timings["coinfound"] 1.0 "counted"
+          }
+
           testTask "the number written as gold too is no payment, and the pile is asked about (#611)" {
               let ops = [ give; ChangeGold(giver, -1) ]
               let! (piles: (Holder * int) list), (page: Page), asked = playing "1 of the 2" ops
