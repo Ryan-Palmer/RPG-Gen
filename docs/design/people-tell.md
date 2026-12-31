@@ -80,3 +80,5 @@ The coordinator said yes, with two more points: a won roll loses nothing, and so
 - **P5:** no broken page and no failed turn more than head.
 
 One part may pass and the other fail; then only the one that passed is handed in.
+
+**How the wording is chosen** (before the fresh odds are opened): on the 70 read rolls against somebody named, four wordings beside the built one. The one that finds most of `NOTHING` with at most 1 of the 39 `GUARDS` open wins, with the threshold it needs (0.6, 0.7 or 0.8 in both orders). The built one found 8 of 29, with 1 of 39 open.
