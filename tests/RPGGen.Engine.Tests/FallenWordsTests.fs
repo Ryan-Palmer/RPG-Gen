@@ -387,6 +387,17 @@ let aftermath =
               Expect.stringContains captured "Mira is dead." "the dead"
               Expect.stringContains captured "Bram is alive and does not wake yet." "the one who cannot act"
 
+              Expect.isFalse (captured.Contains "prisoner is free") "they had none"
+
+              let freed =
+                  Prompts.aftermathNote
+                      after
+                      (Some
+                          { made with
+                              Freed = [ world.Characters[bramId] ] })
+
+              Expect.stringContains freed "The party's prisoner is free: Bram." "whom they had tied up"
+
               Expect.stringContains
                   (note [] (Aftermath.Kind.Robbed way) [])
                   "found no weapon to take and left, by this way"

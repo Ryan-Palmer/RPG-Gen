@@ -24,6 +24,8 @@ type Aftermath =
         /// Somebody friendly there who tends the party.
         Friend: Character option
         Taken: Item list
+        /// The party's prisoners there, whom its captors or robbers untied (docs/design/bound.md).
+        Freed: Character list
         Rolls: RollResult list
         Events: Event list
     }
@@ -173,11 +175,30 @@ let after (shows: Exit -> bool) (storySeed: uint64) (page: int) (before: World) 
                       if foe.Tags.Contains "hidden" then
                           TagRemoved(EntityRef.Character foe.Id, "hidden") ]
 
+        // Whoever takes the party unties the one it had tied up (docs/design/bound.md). Beasts do not.
+        let freed = if taker.IsSome then others |> List.filter (World.isBound settled) else []
+
+        let untied =
+            [ for person in freed do
+                  BoundSet(person.Id, false)
+
+                  for tag in Dangers.heldTags person do
+                      TagRemoved(EntityRef.Character person.Id, tag)
+
+                  if settled.Waiting.ContainsKey person.Id then
+                      WaitSet(person.Id, None)
+
+                  match kind with
+                  | Kind.Robbed way ->
+                      CharacterMoved(person.Id, way.To)
+                      TagSet(EntityRef.Character person.Id, "fled")
+                  | _ -> () ]
+
         let events =
             if kind.IsAllDied then
                 saves
             else
-                let parting = saves @ handed @ parted
+                let parting = saves @ handed @ parted @ untied
                 let world = Evolve.fold before parting
                 let rest = Rest.rest (stream "aftermath") world ShortRest
                 let rested = Evolve.fold world rest
@@ -196,5 +217,6 @@ let after (shows: Exit -> bool) (storySeed: uint64) (page: int) (before: World) 
               Foes = foes
               Friend = others |> List.tryFind (fun person -> person.Attitude = Friendly && Sheet.canAct person)
               Taken = taken
+              Freed = freed
               Rolls = rolls
               Events = events }

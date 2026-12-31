@@ -574,7 +574,7 @@ let called (world: World) (input: string) : Character list =
         |> Seq.toList
 
 /// Whose waiting is over because the party never left them (#604). A companion's is not: they wait until a word fetches them
-/// (#582). It holds for the line after the one that told them, for
+/// (#582). Nor is that of somebody tied up and left (docs/design/bound.md). It holds for the line after the one that told them, for
 /// that line may be the walk itself: "Weaver, wait here", then "we go into the barn". What lasts only "while Mira looks
 /// into the barn" is over with its page. Who waits elsewhere waits until the party is back (`Evolve`).
 let waitsOver (pages: Page list) (world: World) : Event list =
@@ -601,6 +601,7 @@ let waitsOver (pages: Page list) (world: World) : Event list =
     besideParty world
     |> List.filter (fun person ->
         isWaiting world person
+        && not (World.isBound world person)
         && (isForThatPage person || (person.Joined.IsNone && not (isJustTold person))))
     |> List.map (fun person -> WaitSet(person.Id, None))
 
