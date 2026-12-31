@@ -14,6 +14,14 @@ let tests =
         [ test "the tuning set is whole, and code asks about each line" {
               let items = load "tune"
               Expect.isEmpty (SplitSet.problems items) "sound"
+              let blind = load "blind"
+              Expect.isEmpty (SplitSet.problems blind) "the blind set"
+
+              Expect.equal
+                  (blind |> List.countBy _.Label |> List.sort)
+                  [ "EVERY", 24; "NO", 26; "ONE", 10 ]
+                  "its labels"
+
               Expect.isEmpty (items |> List.filter (SplitSet.isAsked >> not) |> List.map _.Id) "asked"
           }
 

@@ -42,8 +42,7 @@ lost when its coin was refused. On the second form they found a silver locket ta
 
 ## Not mended
 
-- **"We split it", and the answer writes no coin.** Only the player's words say that it was a split, and code reads no such words. Of 5 saved pages where a hero's
-  treasure is put on the ground, 4 are honest (lost, dropped). It needs a closed question.
+- **"We split it", and the answer writes no coin.** Taken up in `split-purse.md`, with a closed question.
 - **Another hero's thing that goes with a payment.** `PayerGear.asked` asks only about the payer's own things. To ask about any hero's when one of them pays is a small
   change, but the question's words were measured on payers only.
 - **A purse handed over and its shares in the same answer** is `TreasureCoin`'s: the coin goes and the purse stays, so the money is right and one hero holds it.

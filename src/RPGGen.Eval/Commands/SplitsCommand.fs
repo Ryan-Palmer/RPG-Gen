@@ -30,18 +30,13 @@ let run (set: string) (check: bool) (repeats: int) (label: string) =
                         task {
                             let world = SplitSet.world item
 
-                            let! answer, odds =
-                                task {
-                                    match SplitPurse.asked world item.Input [] with
-                                    | None -> return None, []
-                                    | Some purse ->
-                                        let! answer, odds, _ =
-                                            SplitStep.ask run.Engine world item.Input purse CancellationToken.None
+                            let purse = world.Items[SplitSet.purseId]
 
-                                        return answer, odds
-                                }
+                            // Also of a thing that play would not ask about, as nothing says that it is coin (`--check`).
+                            let! answer, odds, _ =
+                                SplitStep.ask run.Engine world item.Input purse CancellationToken.None
 
-                            let payout = SplitPurse.payout world item.Input world.Items[SplitSet.purseId] answer
+                            let payout = SplitPurse.payout world item.Input purse answer
 
                             let outcome: SplitSet.Outcome =
                                 { Id = item.Id

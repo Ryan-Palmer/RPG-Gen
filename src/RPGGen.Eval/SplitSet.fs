@@ -1,5 +1,5 @@
 /// The split sets (docs/design/split-purse.md): a player's line beside a purse, labelled with whether its coin is shared out now. Put through
-/// the app's own step (`SplitPurse.asked`, `SplitStep.ask`, `SplitPurse.payout`). Ids and answers only are printed, never a line's text.
+/// the app's own question and rule (`SplitStep.ask`, `SplitPurse.payout`). Ids and answers only are printed, never a line's text.
 /// The blind set is frozen.
 module RPGGen.Eval.SplitSet
 
@@ -60,7 +60,7 @@ let world (item: Item) =
                 Quantity = 1
                 Tags = Set.empty } ]
 
-/// Whether code asks about the line.
+/// Whether play asks about the line: its purse is told to be of coin.
 let isAsked (item: Item) = (SplitPurse.asked (world item) item.Input []).IsSome
 
 /// Problems with the set itself: a repeated id, an unknown label, a blank, a holder who is no hero.

@@ -34,12 +34,11 @@ let private here = InLocation world.PartyLocation
 let tests =
     testList
         "Split purse"
-        [ test "a purse that a hero has is asked about when the words speak of coin and nobody is paid" {
+        [ test "a purse that a hero has is asked about when nobody is paid" {
               let held = withAll [ ItemCreated purse ]
               Expect.isTrue (isAsked held []) "no op"
               Expect.isTrue (isAsked held [ TransferItem(purse.Id, Destination "here") ]) "put down"
               Expect.isTrue (isAsked held [ TransferItem(purse.Id, Destination "mira") ]) "to another hero"
-              Expect.isNone (SplitPurse.asked held "They walk on to the mill." []) "nothing of coin"
               Expect.isFalse (isAsked held [ ChangeGold(miraId, 7); ChangeGold(bramId, 7) ]) "paid already"
               Expect.isFalse (isAsked world []) "no purse"
           }
@@ -56,6 +55,13 @@ let tests =
               asks "in his hand" false [ alone; jorn Alive Hostile; ItemCreated { purse with Holder = HeldBy jornId } ]
               asks "named after him" false [ jorn Alive Friendly; ItemCreated { purse with Name = "Jorn's Purse" } ]
               asks "an enemy's" true [ jorn Alive Hostile; ItemCreated { purse with Name = "Jorn's Purse" } ]
+
+              let bound = ConditionAdded(jornId, Restrained, None)
+
+              asks
+                  "a prisoner's"
+                  true
+                  [ jorn Alive Indifferent; bound; ItemCreated { purse with Name = "Jorn's Purse" } ]
 
               asks
                   "a locket"

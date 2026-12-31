@@ -1,0 +1,46 @@
+# We split the purse
+
+31 December. "Pell counts what is in the pouch and we split it four ways": the answer laid the purse on the ground and paid nobody (`found-coin.md`). The player-bot never writes such a line;
+a party of people does it after every fight.
+
+## What happens now
+
+1. **Code finds the case** (`Core/Rules/SplitPurse.fs`, `asked`): no fight, the answer moves no coin, pays no promise, ends no quest and gives the purse to nobody outside the party. There is
+   one purse that is told to be of coin (its name or description), is worth more than 1 gold and has nothing in it. A hero has it; or it lies here or on a dead body, and nobody is here but the party, enemies,
+   prisoners and animals. It is nobody else's: not promised, not brought by a companion, not in an open quest's goal, not named after somebody living, unless that is an enemy or a prisoner. Of two
+   such purses it is the one that the words name, else none.
+2. **A closed question reads the player's words** (`SplitPrompts`): EVERY (all the heroes share it now), ONE (one hero takes it all) or NO. An answer needs 0.9 in both orders. A pattern is not
+   sure enough: "we split this at the inn", "Mira wants to split it" and "we split the bread" have the same words.
+3. **Code pays** once the rules have judged the answer: equal shares with the rest to the first hero (2 gold for four: the first has both); or all of it to the one hero whom the words name (none or two
+   named: nothing). The purse is gone, wherever the answer had put it. The page is told who gets what.
+
+In any doubt the answer stands. Companions get no share: a line that gives them one is a NO.
+
+## Count, no model
+
+9,355 play pages with no fight: the question is put on 80, among them the page above. There is no word list before it: one was tried, and it passed over 12 of 34 blind lines that share
+the coin out. A chest or a crate whose text does not speak of coin is not asked about: in saved stories they hold maps, relics and a bell.
+
+## The sets and the marks (written before any run)
+
+- `tune.json`: 24 lines by the author of the rule (8 EVERY, 4 ONE, 12 NO). For the wording, at most two rounds.
+- `blind.json`: 60 lines (24, 10, 26) by a writer who saw neither the code nor the question. A second reader, without the labels, gave the same label to all 60. Frozen; once.
+  Seen before the run: the names and descriptions of its purses, and which ids play would skip (15, all chests, boxes, bags and pots). The players' lines were not read. The command asks about all 60.
+
+`splits [--set blind] --repeats 3`. **Marks on the blind set:**
+
+| | Mark |
+|---|---|
+| 1. Lines paid out wrongly, in any of three answers | 0 of 60 |
+| 2. EVERY lines paid | at least 19 of 24 |
+| 3. ONE lines paid | at least 6 of 10 |
+
+If mark 1 fails, the step does not go in. If only 3 fails, ONE goes and EVERY stays.
+
+**Not run yet: the question has never been put to the model.** Until it passes, the step must not be joined.
+
+## Limits
+
+- The coin in a dead foe's own purse (a number, no thing) is not shared by this.
+- Two purses at once ("we split all of it"): nothing.
+- Shares between some of the heroes, or with a companion: nothing.

@@ -2,8 +2,6 @@
 /// writes nothing for it. Here: when to ask what the words mean, and the coin paid out in the answer's events once the rules have judged it.
 module RPGGen.Core.SplitPurse
 
-open System.Text.RegularExpressions
-
 /// EVERY: all the heroes share its coin now. ONE: one of them has it all. NO: anything else.
 let answers = [ "EVERY"; "ONE"; "NO" ]
 
@@ -18,25 +16,21 @@ type Payout =
     { Purse: ItemId
       Shares: (CharacterId * int) list }
 
-/// Only so that the question is put on few pages: the question reads the words.
-let private speaksOfCoin =
-    Regex(
-        @"\b(?:purses?|pouch(?:es)?|coins?|stash|hoard|gold|silver|copper|money|loot)\b",
-        RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
-    )
-
 /// The heroes who share: the living ones of the party, without those who only go along.
 let sharers (world: World) = World.heroes world |> List.filter (fun hero -> hero.Joined.IsNone && hero.Life <> Dead)
 
+/// An enemy, or a prisoner of the heroes: what was theirs is loot.
+let private isBeaten (person: Character) = person.Attitude = Hostile || person.Conditions.ContainsKey Restrained
+
 /// Somebody else's, so that the heroes cannot share it: promised, brought by a companion, asked for by a quest, or named after somebody living who is
-/// no enemy.
+/// no enemy and no prisoner.
 let private isClaimed (world: World) (item: Item) =
     world.Promises |> List.exists (fun promise -> promise.Open && promise.Item = Some item.Id)
     || world.Characters.Values
        |> Seq.exists (fun person ->
            person.Brought |> Option.exists (Set.contains item.Id)
            || (person.Life <> Dead
-               && person.Attitude <> Hostile
+               && not (isBeaten person)
                && not (List.exists (fun (hero: Character) -> hero.Id = person.Id) (sharers world))
                && Cues.namesSomeone person.Name (Id.character person.Id) item.Name))
     || world.Quests.Values
@@ -50,7 +44,7 @@ let private isTheirs (world: World) (item: Item) =
             List.contains person.Id world.Party
             || person.Life = Dead
             || World.isAnimal person
-            || person.Attitude = Hostile
+            || isBeaten person
             || not (Sheet.canAct person))
 
     match World.keeperOf world item with
@@ -68,7 +62,7 @@ let private isPurse (world: World) (item: Item) =
     && not (isClaimed world item)
     && world.Items.Values |> Seq.forall (fun other -> other.Holder <> InContainer item.Id)
 
-/// The one purse that the words may share out, when the answer pays nobody and gives it to nobody outside the party. Two such purses: the one
+/// The one purse that the words may share out (no word list here: the question reads them), when the answer pays nobody and gives it to nobody outside the party. Two such purses: the one
 /// that the words name, else none.
 let asked (world: World) (input: string) (ops: Op list) : Item option =
     let isHero who = List.contains who world.Party
@@ -99,7 +93,7 @@ let asked (world: World) (input: string) (ops: Op list) : Item option =
 
         match named, purses with
         | [ purse ], _ -> Some purse
-        | [], [ purse ] when speaksOfCoin.IsMatch input -> Some purse
+        | [], [ purse ] -> Some purse
         | _ -> None
         |> Option.filter (isGivenAway >> not)
 
