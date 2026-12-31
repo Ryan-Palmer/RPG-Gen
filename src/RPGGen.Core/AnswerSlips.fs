@@ -1,6 +1,5 @@
 /// Small slips in the Resolver's answer that code mends before the rules judge it (the dress rehearsal of 31 December,
-/// docs/design/rehearsal-small.md): an id where a name belongs, somebody new left in the place that the party goes out of, and a
-/// spell written into a hero's look.
+/// docs/design/rehearsal-small.md): an id where a name belongs, and somebody new left in the place that the party goes out of.
 module RPGGen.Core.AnswerSlips
 
 open System.Text.RegularExpressions
@@ -74,24 +73,3 @@ let private withParty (world: World) (ops: Op list) =
 
 /// The answer as the rules judge it.
 let mend (world: World) (ops: Op list) : Op list = ops |> List.map named |> withParty world
-
-/// Without the look of a hero on whom a spell has just begun: it tells of the spell, whose end would leave it there. The sheet shows
-/// the spell for as long as it lasts. `events`: what the page's acts did.
-let dropSpellLooks (world: World) (events: Event list) (ops: Op list) : Op list * Rejection list =
-    let spelled =
-        events
-        |> List.choose (function
-            | FeatureStarted(who, { Feature = Spelled _ }) when List.contains who world.Party -> Some who
-            | _ -> None)
-
-    let dropped, kept =
-        ops
-        |> List.partition (function
-            | UpdateDescription(Character who, _) -> List.contains who spelled
-            | _ -> false)
-
-    kept,
-    dropped
-    |> List.map (fun op ->
-        { Op = op
-          Errors = [ "a spell that has begun on them is on their sheet as long as it lasts; it is no lasting look" ] })

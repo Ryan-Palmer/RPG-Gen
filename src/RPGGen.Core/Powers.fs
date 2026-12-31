@@ -34,6 +34,7 @@ let private counted (pool: Resource) (power: Power) =
 
 let private spellLine (level: int) (spell: Spells.SpellData) =
     match Spells.told.TryFind spell.Key with
+    | Some told when Spells.rituals.Contains spell.Key -> $"{told} Outside a fight it takes ten minutes and no slot."
     | Some told -> told
     | None ->
         let text = Ask.effectText (CastSpell.effectAt level spell)

@@ -95,7 +95,7 @@ let steeled (combat: Combat) id = has combat id EdgeKind.Steeled
 let private lasting = 3
 
 /// The events of a hero's won act, and the foe told to give up, if one was. The edge falls on the foe
-/// the question was about, if it still stands; an act nothing was asked about (a command's) wins none.
+/// the question was about, if it still stands; an act nothing was asked about wins none.
 /// `before`: the world and fight as the turn began (a held hero who has just broken free did only that); `combat`: the
 /// fight now (a contest may have closed with the foe).
 let won

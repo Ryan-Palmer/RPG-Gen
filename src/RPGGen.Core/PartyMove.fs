@@ -465,6 +465,21 @@ let private goingTo (world: World) (input: string) (place: LocationId) : Match o
 /// Do the player's words say first that the whole party goes to this place?
 let private leadsTo (world: World) (input: string) (place: LocationId) = (goingTo world input place).IsSome
 
+/// The words from each later sentence on, without what somebody says aloud: "Tam, is there a rope? We run down to the docks."
+let private laterWords (input: string) : string list =
+    let sentences =
+        Regex.Split(Regex.Replace(input, "\"[^\"]*\"|“[^”]*”", " "), @"(?<=[.!?])\s+")
+        |> Array.map _.Trim()
+        |> Array.filter ((<>) "")
+        |> List.ofArray
+
+    sentences
+    |> List.mapi (fun index _ -> sentences |> List.skip index |> String.concat " ")
+    |> List.skip (min 1 sentences.Length)
+
+/// Is the going to this place in a later sentence than the first? Then what comes before it happens here, and the page does not begin there.
+let isLater (input: string) (name: string) = not ((firstWords input).Contains(name, StringComparison.OrdinalIgnoreCase))
+
 /// The place that the words set out for, in the player's own words, when no place of the story has a word of that name (#502):
 /// "the airship dock", "the nearest inn". Code cannot tell whether it is a place at all ("the shore", "our friend"): that is asked.
 let unknownNamed (world: World) (input: string) : string option =
@@ -478,12 +493,17 @@ let unknownNamed (world: World) (input: string) : string option =
 
     let known = world.Locations.Values |> Seq.map (_.Name >> wordsOf) |> Set.unionMany
 
+    // Later, the party must be named: an order there may be to somebody else.
+    let goes isLater text =
+        goingWhere world text (firstWords text) there
+        |> Option.filter (fun found -> not isLater || found.Groups["who"].Success)
+        |> Option.map _.Groups["place"].Value
+        |> Option.filter (fun name -> not (wordsOf name).IsEmpty && (Set.intersect (wordsOf name) known).IsEmpty)
+
     if world.Combat.IsSome then
         None
     else
-        goingWhere world input (firstWords input) there
-        |> Option.map _.Groups["place"].Value
-        |> Option.filter (fun name -> not (wordsOf name).IsEmpty && (Set.intersect (wordsOf name) known).IsEmpty)
+        goes false input |> Option.orElseWith (fun () -> laterWords input |> List.tryPick (goes true))
 
 /// Do they say first that the party goes to somebody at this place: a companion who waits there (#582), or anybody but a foe when they
 /// have been there: "we go back to Magnus", "to the Silent Ferryman"? The name has its capital letters, with "the" only where it is part
@@ -576,6 +596,7 @@ let private plain (input: string) =
 
     input
     |> without @"^\W*(?:ok|okay|all ?right|right|well|yes)(?: then)?,\s*"
+    |> without @"^\W*(?:and )?(?:now|then|so),?\s+(?=\w)"
     |> without @",?\s+(?:(?:right|straight) away|immediately)(?=[\s.!]*$)"
 
 /// The words without a short remark before them that nobody does anything in: "Enough of this place. We walk back to the mill."
@@ -661,6 +682,35 @@ let private walkStop (pages: Page list) (world: World) (path: LocationId list) :
             from, $"the way on to {World.placeName world next} is a hard one and must be tried")
     )
 
+/// A stair in words, and whether it goes up: "the stone steps down", "climb the stairs", "upstairs".
+let private stairs (text: string) : bool option =
+    let isStair = has @"\b(?:stairs?|steps|staircase|stairway|ladder|upstairs|downstairs)\b" text
+    let isUp = has @"\b(?:up|upstairs|climb\w*|ascend\w*)\b" text
+    let isDown = has @"\b(?:down|downstairs|descend\w*)\b" text
+    if isStair && isUp <> isDown then Some isUp else None
+
+/// The player's words with a place's name in the stead of the stairs that lead to it, so that the rules for a named going read them
+/// (`walkFor`): "Now up the stairs, all of us!" Only when one way from here is a stair in that direction, and the words name no end.
+let byStairs (world: World) (input: string) : string option =
+    let found =
+        Regex.Match(
+            input,
+            @"\b(?:(?:up|down) (?:(?:the|those|these) )?(?:[\w'’-]+ )?(?:stairs?|steps|staircase|stairway|ladder)|upstairs|downstairs)\b(?! (?:back )?(?:to|toward|towards|into)\b)",
+            RegexOptions.IgnoreCase
+        )
+
+    let ways =
+        world.Locations[world.PartyLocation].Exits
+        |> List.filter (fun way -> found.Success && stairs way.Label = stairs found.Value)
+        |> List.map _.To
+        |> List.distinct
+
+    match ways with
+    | [ place ] ->
+        let name = StoryArc.bareName (World.placeName world place)
+        Some(input.Remove(found.Index, found.Length).Insert(found.Index, $"to {name}"))
+    | _ -> None
+
 /// The known place that the player's words walk to first (#574, #544, docs/design/walk-first.md): the page begins there, or where
 /// something stops them on the way (`walkStop`), and what else the words do is judged there. None when something here may stop them: a
 /// fight, a foe, captors, a danger, somebody who stands in the way of a job, a hero who cannot walk, or a way from here that has asked
@@ -689,6 +739,8 @@ let walkFor (pages: Page list) (world: World) (input: string) : LocationId optio
         World.present world
         |> List.exists (fun person ->
             not (List.contains person.Id world.Party)
+            // One of the dead stays where they lie, unless the words are of a body.
+            && (person.Life <> Dead || has @"\b(?:dead|body|bodies|corpses?|remains)\b" words)
             && Cues.namesSomeone person.Name (Id.character person.Id) words)
         || world.Items.Values
            |> Seq.exists (fun item -> item.Holder = InLocation world.PartyLocation && Cues.namesThing words item)

@@ -1216,6 +1216,42 @@ let tests =
                       Expect.equal moved moves $"{name}: way by way"
           }
 
+          testTask "words that go up the only stairs here begin the page at their top, before any blow" {
+              let stairs label =
+                  caveBeside here world.Locations[here]
+                  |> List.map (function
+                      | ExitAdded(from, way) when from = here -> ExitAdded(from, { way with Label = label })
+                      | event -> event)
+
+              let bandit life =
+                  CharacterCreated
+                      { world.Characters[tam] with
+                          Id = CharacterId "shadowy-bandit"
+                          Name = "Shadowy Bandit"
+                          Location = here
+                          Life = life }
+
+              let first = "Now up the stairs, all of us!"
+              let blow = $"{first} We hit the nearest bandit."
+
+              for words, label, life, goes in
+                  [ blow, "up the stairs", Dead, true
+                    "We charge up the stairs and hit the nearest bandit.", "the stone steps up", Dead, true
+                    "Then we go upstairs and look around.", "climb the stairs", Dead, true
+                    blow, "down the stairs", Dead, false
+                    blow, "up the rock", Dead, false
+                    // Somebody alive here whom the words may mean.
+                    blow, "up the stairs", Alive, false
+                    "We look up the stairs and wait.", "up the stairs", Dead, false
+                    "We go up the stairs to the old gallery.", "up the stairs", Dead, false
+                    "Tam, up the stairs!", "up the stairs", Dead, false
+                    "We carry the dead bandit and go up the stairs.", "up the stairs", Dead, false ] do
+                  let! (page: Page), isThere, _, _ =
+                      playedFrom (pagesWith (stairs label @ [ bandit life ])) (NoRoll "a blow") words false [ [] ]
+
+                  Expect.equal (isThere, page.Events.Head.IsPartyMoved) (goes, goes) $"{words} | {label} | {life}"
+          }
+
           testTask "a page that tells the event waiting here ends here, whatever the answer has" {
               let opening, beat, _ = ArcStepTests.placedPages ()
               let before = Evolve.ofPages [ opening ]
@@ -1386,6 +1422,38 @@ let tests =
 
               Expect.equal (given 38) [ 19 ] "half the road"
               Expect.equal (given 3) [] "within a town, a stair is a stair"
+          }
+
+          test "a place known by its name alone is a short walk, and nothing is asked (a stair of seven miles)" {
+              let ask: RoadStep.Ask = fun _ _ _ words -> Task.FromResult(odds "ROAD" words)
+
+              let lengths description =
+                  let stair =
+                      [ LocationCreated
+                            { world.Locations[here] with
+                                Id = ford
+                                Name = "The Cellar Steps"
+                                Description = description
+                                Exits = [] }
+                        ExitAdded(
+                            here,
+                            { To = ford
+                              Label = "the way to The Cellar Steps"
+                              Tags = Set.empty }
+                        ) ]
+
+                  let page =
+                      { blank 0 with
+                          Events = setupEvents @ stair }
+
+                  (RoadStep.measureNew ask [ page ]).GetAwaiter().GetResult()
+                  |> List.filter (function
+                      | WayMeasured way -> way.One = ford || way.Other = ford
+                      | _ -> false)
+
+              Expect.isEmpty (lengths "") "no words"
+              Expect.isEmpty (lengths "The cellar steps") "its name again"
+              Expect.isNonEmpty (lengths "A village a morning's walk off.") "words to go by"
           }
 
           test "the next book asks nothing about the ways it takes over from the last one (#479)" {

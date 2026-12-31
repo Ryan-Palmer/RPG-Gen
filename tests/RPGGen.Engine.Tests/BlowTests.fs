@@ -163,4 +163,32 @@ let tests =
                   Expect.equal server.Asked expected $"{yielded}: the calls"
                   Expect.equal (count "yieldedasked" calls) 1 "counted"
                   Expect.equal (count "yieldedstruck" calls) (if isStruck then 1 else 0) "counted"
+
+              // A harmful spell asks the same, and is not cast when it is meant for nobody here.
+              let bolt =
+                  { blow with
+                      Intent = "Bram casts Guiding Bolt at the bandit"
+                      Kind = Cast(SpellId "guiding-bolt", [ mira ]) }
+
+              for yielded, isCast in [ "YES", true; "NO", false ] do
+                  let server = new Server("mira", "", "", yielded)
+                  let engine = Shared.create (new HttpClient(server)) Llm.defaults
+
+                  let! (settled: PlannedAction), _ =
+                      SideQuestions.askAtSpent engine beaten "If the thug is there, a bolt." bolt CancellationToken.None
+
+                  Expect.equal settled.Kind.IsCast isCast $"{yielded}: cast"
+                  Expect.isTrue (List.contains "yielded" server.Asked) "asked"
+
+              let heal =
+                  { bolt with
+                      Kind = Cast(SpellId "cure-wounds", [ mira ]) }
+
+              let server = new Server("mira", "", "", "NO")
+              let engine = Shared.create (new HttpClient(server)) Llm.defaults
+
+              let! (healed: PlannedAction), _ =
+                  SideQuestions.askAtSpent engine beaten "Bram heals her." heal CancellationToken.None
+
+              Expect.equal healed heal "healing is never held back"
           } ]

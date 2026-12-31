@@ -115,17 +115,27 @@ function markBadge(roll: RollView, side: string): HTMLElement {
   );
 }
 
+/** Why two dice were rolled, for the reader who points at them or taps them. Two alike do not say which it was. */
+const twoDice = ({ Faces, Kept }: RollView) =>
+  [
+    Kept === Math.max(...Faces) ? "With Advantage, two dice are rolled and the higher counts." : "",
+    Kept === Math.min(...Faces) ? "With Disadvantage, two dice are rolled and the lower counts." : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
+
 /** A dice badge: a wax seal holding the die that counted, and the sum beside it. */
 export function diceBadge(roll: RollView): HTMLElement {
   const side = roll.Side ? ` side-${roll.Side}` : "";
   if (roll.Faces.length === 0) return markBadge(roll, side);
 
   const natural = roll.Kept === 20 ? "natural-20" : roll.Kept === 1 ? "natural-1" : "";
+  const why = el("span", { class: "badge-dice", role: "status", hidden: true, text: twoDice(roll) });
   const faces =
     roll.Faces.length > 1
-      ? el(
-          "span",
-          { class: "badge-faces" },
+      ? button(
+          { class: "badge-faces", title: twoDice(roll) },
+          () => (why.hidden = !why.hidden),
           ...roll.Faces.map((face, index) =>
             el("span", { class: face === roll.Kept && roll.Faces.indexOf(roll.Kept) === index ? "kept" : "dropped", text: String(face) }),
           ),
@@ -151,6 +161,7 @@ export function diceBadge(roll: RollView): HTMLElement {
       el("span", { class: "badge-who", text: roll.Who }),
       el("span", { class: "badge-what", text: roll.What }),
       el("span", { class: "badge-sum" }, faces, faces ? " " : null, roll.Against ? `${sum} · ${roll.Against}` : sum),
+      faces ? why : null,
       el("span", { class: "badge-verdict", text: verdict + damage }),
     ),
   );
@@ -335,7 +346,7 @@ const goingOn = (name: string, goOn: () => void) =>
 
 /** A robber waits for the party's gold: the button pays it (#531). */
 const asksForGold = (demand: { By: string; Sum: string }, pay: () => void) =>
-  el("div", { class: "trader-here ransom" }, el("p", {}, el("b", { text: demand.By }), ` asks for ${demand.Sum}, and will leave with it.`), button({ class: "seal-button", text: "Pay" }, pay));
+  el("div", { class: "trader-here ransom" }, el("p", {}, el("b", { text: demand.By }), ` asks for ${demand.Sum}. Pay, and the robbers leave.`), button({ class: "seal-button", text: "Pay" }, pay));
 
 const stageWords: Record<string, string> = {
   interpreting: "The scribe reads your words…",

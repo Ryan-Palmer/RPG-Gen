@@ -193,6 +193,10 @@ let namesSomeone (name: string) (id: string) (text: string) =
            // Al is no ale.
            || (word.Length >= 3 && (found.Contains(word + "s") || found.Contains(word + "es"))))
 
+/// Why an act at somebody whom its words do not name is refused: it says what the player aimed at. The person whom the model
+/// had to pick from its list is not told: they said nothing of them.
+let nobodyMeant (intent: string) = $"nobody here is its target ({intent})"
+
 /// A thing's name without its owner's.
 let ownName (item: Item) = owner.Replace(item.Name, " ")
 

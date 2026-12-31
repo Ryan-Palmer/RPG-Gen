@@ -74,7 +74,7 @@ The first three matter most. Choice 1 is decided and built (Ryan, 23 Dec: "Yes, 
 13. Lesser Restoration changes nothing on the sheet by code (Spare the Dying does since #600); the storyteller can end the condition. (Revivify is fixed: G.)
 14. Fear and Stinking Cloud do not cost the target its actions.
 15. A successful save against a hazard means no damage. Three of the SRD's traps deal half.
-16. Invisible does not end when its bearer attacks, and a hero cannot become Invisible at all since #281.
+16. (Fixed 31 Dec: the spell Invisibility gives the condition, and it ends as the SRD says; `what-spells-do.md`.)
 17. The stable do not wake after hours alone.
 18. Checks that need sight do not fail for the Blinded.
 19. The last blow always kills a foe. The SRD lets the attacker knock it out.

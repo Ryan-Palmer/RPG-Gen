@@ -539,6 +539,14 @@ let private act (world: World) (forNarrator: bool) (turn: RoundTurns.Told option
             | None when resisted -> $"{name who} resists {caster}'s spell"
             | None -> $"{name who} does not resist {caster}'s spell"
         )
+    // A foe's own save on its turn is against the ward of Sanctuary (`Round.pastWard`).
+    | Checked(who, SavingThrow Wisdom, _, _, held) when taker = Some who && not (List.contains who world.Party) ->
+        Some(
+            if held then
+                $"{name who} strikes through the ward of Sanctuary"
+            else
+                $"{name who} is turned aside by the ward of Sanctuary"
+        )
     | Checked(who, SavingThrow ability, _, _, held) ->
         Some(
             match forNarrator, held with

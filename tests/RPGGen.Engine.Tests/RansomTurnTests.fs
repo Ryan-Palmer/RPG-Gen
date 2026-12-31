@@ -91,7 +91,7 @@ let private road =
         Exits = [] }
 
 /// The page on which Rask asked for 13 gold, before the turn.
-let private demanded =
+let demanded =
     [ { NotebookPromptTests.blank 0 with
           Events = setup
           Narration = "The rain falls." }
