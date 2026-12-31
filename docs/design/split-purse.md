@@ -37,7 +37,19 @@ the coin out. A chest or a crate whose text does not speak of coin is not asked 
 
 If mark 1 fails, the step does not go in. If only 3 fails, ONE goes and EVERY stays.
 
-**Not run yet: the question has never been put to the model.** Until it passes, the step must not be joined.
+## The runs (31 December, build `eb4148a98`, eval mode): mark 1 fails
+
+| | Tuning (`20261231-092335-split-tune-1`) | Blind, once (`20261231-092411-split-blind`) | Mark |
+|---|---|---|---|
+| 1. Paid out wrongly | 0 of 24 | **1 of 60** (b-28, all three answers) | 0: **fails** |
+| 2. EVERY paid | 8 of 8 | 21 of 24 | 19: passes |
+| 3. ONE paid | 3 of 4 | 10 of 10 | 6: passes |
+
+One round of tuning; the wording was not changed. b-28: all the heroes get equal parts, and somebody outside the party gets one too (its writer's note; the line was not read). The
+question said EVERY with at least 0.96, so no threshold helps. The next nearest NO line has 0.22. No purse that was only counted, planned for later, or given away whole was paid out.
+Somebody else's purse is code's to see and is not in the sets. Of the lines that play would ask about, 16 of 18 EVERY and 5 of 5 ONE are paid.
+
+By the rule above **the step does not go in**. The blind set is spent.
 
 ## Limits
 
