@@ -487,7 +487,7 @@ let private requestFor
     let shownActions, shownRolls =
         match fight with
         | Some _ -> Mechanics.hideFallen before actions mechanics.Rolls
-        | None -> Mechanics.hideUnable before mechanics actions
+        | None -> Mechanics.hideUnable before mechanics actions ||> SettledPrompts.withoutRefused before mechanics
 
     let rollText = Slice.rolls mechanics.World shownRolls
     let isPartly = told |> Option.exists (fun round -> round.Turns |> List.exists _.Said.IsSome)
@@ -501,7 +501,7 @@ let private requestFor
             Prompts.unableNote before mechanics.World (actions |> List.map _.Actor)
             + OutcomePrompts.note before mechanics.World mechanics pages input
             + OutcomePrompts.notHere true mechanics.World mechanics pages input
-            + SettledPrompts.noBlowNote before mechanics)
+            + SettledPrompts.noAttackNote before mechanics)
 
     let pacing =
         match fight with
@@ -1285,7 +1285,11 @@ let resolveWith
         let company = if round.IsSome then [] else Asked.company players |> Recruit.mayReply joining
 
         // The words without the acts of those who cannot act (#385): what the question and the Resolver read.
-        let said = if round.IsSome then input else Commands.turnSaid before mechanics actions input
+        let said =
+            if round.IsSome then
+                input
+            else
+                Commands.turnSaid before mechanics actions input |> SettledPrompts.saidWithout before mechanics
 
         // At a job's place whoever is against the goal answers first, and once more when the party does well (#334).
         let held =

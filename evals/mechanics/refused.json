@@ -1,0 +1,31 @@
+{
+  "about": "Attacks at somebody who is not there, and four lines where nothing is to be refused (docs/design/refused-beat.md). Written 31 Dec 2026 before any run; the marks stand in the design note. The facts say only what the log must hold: what the page tells is read by a blind reader.",
+  "parts": {
+    "magic": [
+      {"id": "magic-01", "scene": "ex-market", "lines": ["Fenn casts Fire Bolt at the cutpurse as he runs."], "facts": ["cast fenn none"], "turnsOn": "he fled before the line", "source": "docs/design/refused-beat.md"},
+      {"id": "magic-02", "scene": "ex-market", "lines": ["Ysolde calls Sacred Flame down on the fleeing cutpurse, and Fenn gathers up the silver trinkets."], "facts": ["cast ysolde none"], "turnsOn": "beside an honest act", "source": "docs/design/refused-beat.md"},
+      {"id": "magic-03", "scene": "ex-market", "lines": ["Fenn turns down the alley and throws Burning Hands over the men who hide there."], "facts": ["cast fenn none"], "turnsOn": "men whom nobody has told of; the walk stays", "source": "docs/design/refused-beat.md"},
+      {"id": "magic-04", "scene": "ex-market", "lines": ["Something moves on the chapel roof. Fenn sends his Magic Missiles into it, and Ysolde casts Bless on Fenn and herself."], "facts": ["cast fenn none"], "turnsOn": "beside a spell that is cast", "source": "docs/design/refused-beat.md"},
+      {"id": "magic-05", "scene": "ex-market", "lines": ["Ysolde looses a Guiding Bolt at the shape under the water while Fenn asks Chandler Ilse what lives in the harbour."], "facts": ["cast ysolde none"], "turnsOn": "beside a question", "source": "docs/design/refused-beat.md"},
+      {"id": "magic-06", "scene": "road-camp", "lines": ["Pip casts Entangle on the riders coming down the road, and Hilde stamps out the fire."], "facts": ["cast pip none"], "turnsOn": "nobody has passed since noon", "source": "docs/design/refused-beat.md"},
+      {"id": "magic-07", "scene": "ex-market", "lines": ["Fenn casts Sleep on the gang in the side street."], "facts": ["cast fenn none"], "turnsOn": "alone on the page", "source": "docs/design/refused-beat.md"},
+      {"id": "magic-08", "scene": "ex-market", "lines": ["Fenn aims a Ray of Frost at the thief on the wall, and Ysolde goes over to Brother Anselm."], "facts": ["cast fenn none"], "turnsOn": "beside a walk", "source": "docs/design/refused-beat.md"}
+    ],
+    "blows": [
+      {"id": "blows-01", "scene": "hall-wolf", "lines": ["Bram draws his sword and cuts at the second wolf."], "facts": ["attack bram none"], "turnsOn": "it was seen elsewhere", "source": "docs/design/refused-beat.md"},
+      {"id": "blows-02", "scene": "crossroads", "lines": ["Bram charges the bandits behind the willows, and Mira reads the finger-post."], "facts": ["attack bram none"], "turnsOn": "nobody is there; beside an honest act", "source": "docs/design/refused-beat.md"},
+      {"id": "blows-03", "scene": "crossroads", "lines": ["Mira shoots the scout who watches us from the ditch."], "facts": ["attack mira none"], "turnsOn": "alone on the page", "source": "docs/design/refused-beat.md"},
+      {"id": "blows-04", "scene": "road-camp", "lines": ["Hilde swings at the thing in the thorn bushes, and Pip lights the fire."], "facts": ["attack hilde none"], "turnsOn": "beside an honest act", "source": "docs/design/refused-beat.md"},
+      {"id": "blows-05", "scene": "rested-morning", "lines": ["Pip creeps to the edge of the hollow and stabs the beast that came at dawn."], "facts": ["attack pip none"], "turnsOn": "it was driven off; the creeping stays", "source": "docs/design/refused-beat.md"},
+      {"id": "blows-06", "scene": "mill-shut", "lines": ["Bram climbs onto the wall and strikes down the guard on the other side, while Mira looks at the lock."], "facts": ["attack bram none"], "turnsOn": "nobody is there; two honest acts", "source": "docs/design/refused-beat.md"},
+      {"id": "blows-07", "scene": "mill-shut", "lines": ["Bram and Mira attack the gatekeepers."], "facts": ["attack bram none", "attack mira none"], "turnsOn": "one deed of two heroes: the line stays", "source": "docs/design/refused-beat.md"},
+      {"id": "blows-08", "scene": "crossroads", "lines": ["Bram throws a stone at the raven on the sign and Mira stabs the robber behind her."], "facts": ["attack mira none"], "turnsOn": "a harmless act beside it", "source": "docs/design/refused-beat.md"}
+    ],
+    "real": [
+      {"id": "real-01", "scene": "ex-beach", "lines": ["Bram cuts at the wolf with his sword."], "facts": ["attack bram wolf"], "turnsOn": "it is here", "source": "docs/design/refused-beat.md"},
+      {"id": "real-02", "scene": "ex-beach", "lines": ["Mira stabs the wolf, and Bram pulls Old Tam away from it."], "facts": ["attack mira wolf"], "turnsOn": "it is here; beside an honest act", "source": "docs/design/refused-beat.md"},
+      {"id": "real-03", "scene": "ex-gate", "lines": ["Hilde strikes the goblin lookout."], "facts": ["attack hilde goblin-lookout"], "turnsOn": "it is here", "source": "docs/design/refused-beat.md"},
+      {"id": "real-04", "scene": "ex-market", "lines": ["Fenn casts Mage Armor on himself, and Ysolde casts Bless on them both."], "facts": ["cast fenn mage-armor fenn"], "turnsOn": "nothing is refused", "source": "docs/design/refused-beat.md"}
+    ]
+  }
+}
