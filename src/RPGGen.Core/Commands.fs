@@ -711,7 +711,12 @@ let private dodge (world: World) (actor: Character) (argument: string) =
     match memberNamed world argument with
     | Ok other when argument <> "" && other.Id <> actor.Id ->
         Error $"for {other.Name} to dodge, write {(Id.character other.Id)}: /dodge"
-    | _ when Text.RegularExpressions.Regex.IsMatch(argument, @"(?i)\b(?:and|then)\b") ->
+    | _ when
+        Text.RegularExpressions.Regex.IsMatch(
+            argument,
+            @"(?i)\b(?:and|then)\s+(?:I\s+)?(?:attack|strike|hit|stab|slash|swing|shoot|fire|kick|punch|charge|cast|use|give|grab|move|run|help|heal|hide)s?\b"
+        )
+        ->
         Error $"/dodge is all that {actor.Name} does this round; type it alone, or {ownWords}"
     | _ -> Ok(action actor.Id $"{actor.Name} dodges" (Dodge "the player ordered a dodge"))
 
@@ -819,45 +824,60 @@ let private offered (world: World) (hero: Character) (command: string) =
 
 /// `/power <name>`: a power of this hero's own, or whose it is, or why it cannot be used now.
 let private power (world: World) (character: Character) (argument: string) =
-    let powersOf (hero: Character) = ownPowers world hero |> List.map _.Name
-    let inWords = if world.Combat.IsSome then "" else $"; for that, {ownWords}"
+    let heroes = World.heroes world
+
+    /// What to type for this hero's power. Outside a fight no name stands before a command: then only for the one hero who has it.
+    let typed (hero: Character) (entry: Features.Usable) =
+        let isTheirs =
+            world.Combat.IsSome
+            || hero.Id = character.Id
+            || (heroes |> List.filter (fun other -> hasPower other entry)).Length = 1
+
+        if isTheirs then
+            $""", as in: {offered world hero $"/power {entry.Name.ToLowerInvariant()}"}"""
+        else
+            $"; for that, {ownWords}"
 
     let instead =
-        match powersOf character, World.heroes world |> List.filter (powersOf >> List.isEmpty >> not) with
-        | _ :: _ as own, _ -> $"""{character.Name} can use {few "or" own}"""
-        | [], [] -> ownWords
-        | [], others ->
-            others
-            |> List.map (fun hero -> $"""{hero.Name} can use {powersOf hero |> few "or"}""")
+        let having =
+            character :: (heroes |> List.filter (fun hero -> hero.Id <> character.Id && Sheet.canAct hero))
+
+        match
+            having
+            |> List.map (fun hero -> hero, ownPowers world hero)
+            |> List.filter (snd >> List.isEmpty >> not)
+        with
+        | [] -> ownWords
+        | (hero, powers) :: others ->
+            let shown = if hero.Id = character.Id then [ hero, powers ] else (hero, powers) :: others
+
+            shown
+            |> List.map (fun (hero, powers) -> $"""{hero.Name} can use {powers |> List.map _.Name |> few "or"}""")
             |> String.concat ", "
-            |> fun powers -> powers + inWords
+            |> fun told -> told + typed hero powers.Head
 
     let use' (entry: Features.Usable) =
+        let order = powerUse character entry
+
+        Mechanics.tried world order
+        |> Result.mapError (fun reason -> $"{reason}; {instead}")
+        |> Result.map (fun () -> [ order ])
+
+    match powersNamed [ character ] argument, powersNamed heroes argument with
+    | Found entry, _
+    | NotFound, Found entry when not (isForPower entry) ->
         match powerBlows |> List.tryFind (fun (blow, _, _) -> blow = entry) with
         | Some(_, blow, _) -> Error $"{entry.Name} goes with a blow, so {ownWords}, or in a fight type {blow.Usage}"
-        | None when not (isForPower entry) -> Error $"{entry.Name} needs somebody to use it on, so {ownWords}"
-        | None ->
-            let order = powerUse character entry
-
-            Mechanics.tried world order
-            |> Result.mapError (fun reason -> $"{reason}; {instead}")
-            |> Result.map (fun () -> [ order ])
-
-    match powersNamed [ character ] argument, powersNamed (World.heroes world) argument with
+        | None -> Error $"{entry.Name} needs somebody to use it on, so {ownWords}"
     | NotFound, Found entry ->
-        // Whoever can use it now comes first: the example is theirs.
-        let owners =
-            World.heroes world
-            |> List.filter (fun hero -> hasPower hero entry)
-            |> List.sortBy (fun hero -> not (Sheet.canAct hero && Mechanics.isUsable world (powerUse hero entry)))
-
+        let owners = heroes |> List.filter (fun hero -> hasPower hero entry)
         let has = if owners.Length = 1 then "has" else "have"
 
         let how =
-            if world.Combat.IsSome then
-                $""", as in: {offered world owners.Head $"/power {entry.Name.ToLowerInvariant()}"}"""
-            else
-                inWords
+            owners
+            |> List.tryFind (fun hero -> Sheet.canAct hero && Mechanics.isUsable world (powerUse hero entry))
+            |> Option.map (fun hero -> typed hero entry)
+            |> Option.defaultValue $", but not to use now, so {ownWords}"
 
         Error $"""{character.Name} has no {entry.Name}; {owners |> List.map _.Name |> few "and"} {has} it{how}"""
     | own, _ ->
@@ -1022,12 +1042,21 @@ let parse (world: World) (actor: CharacterId) (input: string) : Result<PlannedAc
         | _ when powerBlows |> List.exists (fun (_, power, _) -> power.Verb = verb) ->
             let entry, _, said = powerBlows |> List.find (fun (_, power, _) -> power.Verb = verb)
 
+            // Without the weapon named, when the hero who is offered the blow does not hold it.
+            let typed (hero: Character) (verb: string) =
+                argument :: (splits "with" argument |> List.map fst)
+                |> List.tryFind (attack world hero >> Result.isOk)
+                |> Option.map (fun said -> offered world hero $"/{verb} {said}")
+
             let instead =
                 World.heroes world
-                |> List.tryFind (fun hero -> Sheet.canAct hero && (Mechanics.featureReady hero entry).IsOk)
-                |> function
-                    | Some hero -> $"""{hero.Name} has: {offered world hero $"/{verb} {argument}"}"""
-                    | None -> $"""{offered world character $"/attack {argument}"} strikes without it"""
+                |> List.filter (fun hero -> Sheet.canAct hero && (Mechanics.featureReady hero entry).IsOk)
+                |> List.tryPick (fun hero ->
+                    typed hero verb |> Option.map (fun command -> $"{hero.Name} has it: {command}"))
+                |> Option.orElse (
+                    typed character "attack" |> Option.map (fun command -> $"{command} strikes without it")
+                )
+                |> Option.defaultValue ownWords
 
             Mechanics.featureReady character entry
             |> Result.mapError (fun reason -> $"{reason}; {instead}")

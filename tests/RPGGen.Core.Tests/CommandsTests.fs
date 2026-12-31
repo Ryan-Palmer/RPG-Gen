@@ -286,7 +286,8 @@ let fightTests =
               for words in [ "the wolf and attack it"; "then attack"; "behind the cart, then attack the wolf" ] do
                   line $"/dodge {words}" |> isRefusedFor "/dodge is all that Mira does" words
 
-              Expect.isOk (line "/dodge the wolf") "whom she dodges"
+              for words in [ "the wolf"; "the claws and teeth"; "the wolf and the bear"; "and weave" ] do
+                  Expect.isOk (line $"/dodge {words}") words
           }
 
           test "fight commands are refused outside a fight" {

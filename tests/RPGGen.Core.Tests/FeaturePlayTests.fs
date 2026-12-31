@@ -629,6 +629,61 @@ let named =
                   "it needs a target"
           }
 
+          test "every command that a refusal offers can be typed" {
+              let party = grownTo 5 brams
+
+              let down (current: World) =
+                  { current with
+                      Characters = current.Characters.Add(kai, { who kai current with Life = Down }) }
+
+              let states =
+                  [ party
+                    party |> spend Features.Pools.rage una
+                    party |> spend Features.Pools.rage una |> spend Features.Pools.rage uma
+                    party |> spend Features.Pools.focusPoints kai
+                    party |> spend Features.Pools.secondWind bramId
+                    down party
+                    without uma party ]
+
+              let lines =
+                  [ for name in [ ""; "bram: "; "una: "; "kai: "; "cora: " ] do
+                        for said in
+                            [ "power rage"
+                              "power second wind"
+                              "power patient defense"
+                              "power reckless attack"
+                              "power flight"
+                              "stun wolf"
+                              "stun wolf with greataxe"
+                              "reckless wolf with longsword"
+                              "surge wolf"
+                              "surge goblin" ] do
+                            $"{name}/{said}" ]
+
+              let offers (reason: string) =
+                  [ for found in
+                        System.Text.RegularExpressions.Regex.Matches(
+                            // What follows the reason.
+                            reason.Substring(reason.IndexOf ';' + 1),
+                            @"(?:\b(?!in:)[a-z]+: )?/[a-z]+(?: (?!strikes)[\w<>]+)*"
+                        ) do
+                        if not (found.Value.Contains '<') then
+                            found.Value ]
+
+              for current in states @ List.map atWar states do
+                  for line in lines do
+                      match Commands.ofInput current line with
+                      | Some(Error reason) ->
+                          for offer in offers reason do
+                              match Commands.ofInput current offer with
+                              | Some(Ok _) -> ()
+                              | other -> failtest $"{line} -> {reason} -> {offer}: {other}"
+                      | _ -> ()
+
+              Expect.stringContains (why (atWar party) "/power flight") "bram: /power second wind" "the words to type"
+              Expect.stringContains (why (atWar party) "cora: /power rage") "uma: /power rage" "somebody's"
+          }
+
           test "a spent power is said to be spent, and none is offered that does nothing here" {
               let current = grownTo 2 one |> spend Features.Pools.rage una
 
