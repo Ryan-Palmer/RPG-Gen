@@ -18,8 +18,8 @@ type private Says =
       Holds: string
       Word: string }
 
-/// Gives each side question its word, sure of it; one that the scene does not know gets no clear answer, and is kept in `unknown`.
-type private Server(says: Says list, unknown: ConcurrentQueue<string>) =
+/// Gives each side question its word, sure of it; one that the scene does not know gets no clear answer. `asked`: those of `says` that were asked.
+type private Server(says: Says list, asked: ConcurrentQueue<Says>) =
     inherit HttpMessageHandler()
 
     override _.SendAsync(request, ct) =
@@ -39,10 +39,10 @@ type private Server(says: Says list, unknown: ConcurrentQueue<string>) =
 
             let word =
                 match says |> List.tryFind (fun one -> one.Rule = rule && question.Contains one.Holds) with
-                | Some one -> one.Word
-                | None ->
-                    unknown.Enqueue question
-                    "UNCLEAR"
+                | Some one ->
+                    asked.Enqueue one
+                    one.Word
+                | None -> "UNCLEAR"
 
             let reply =
                 Json.serialize
@@ -196,8 +196,8 @@ type private Scene =
 let private playedAfter (pages: Page list) (says: Says list) (scene: Scene) =
     task {
         let world = Evolve.ofPages pages
-        let unknown = ConcurrentQueue()
-        use http = new HttpClient(new Server(says, unknown))
+        let asked = ConcurrentQueue()
+        use http = new HttpClient(new Server(says, asked))
 
         let answer =
             { ResolveTests.resolution with
@@ -218,6 +218,7 @@ let private playedAfter (pages: Page list) (says: Says list) (scene: Scene) =
                 None
                 None
                 None
+                []
                 None
                 None
                 true
@@ -235,7 +236,7 @@ let private playedAfter (pages: Page list) (says: Says list) (scene: Scene) =
                 ignore
                 CancellationToken.None
 
-        return Expect.wantOk result "resolved", List.ofSeq unknown
+        return Expect.wantOk result "resolved", List.ofSeq asked
     }
 
 let private played = playedAfter story
@@ -259,12 +260,9 @@ let private says rule holds word =
 
 let private isSold = says QuestionPrompts.saleRule "" "SELL"
 let private isTraded = says QuestionPrompts.tradeRule "" "TRADE"
-let private isWork = says QuestionPrompts.tradeRule "" "OTHER"
 let private isHandedOver = says QuestionPrompts.goodsRule "" "HAND"
-let private isKeptBack = says QuestionPrompts.goodsRule "" "KEEP"
 let private isMet = says QuestionPrompts.questRule "" "YES"
 let private pays = says QuestionPrompts.saleRule "" "PAY"
-let private staysOwn = says QuestionPrompts.gearRule "" "KEEP"
 let private isGone = says QuestionPrompts.coinRule "" "GONE"
 let private isCareWanted = says QuestionPrompts.careRule "" "YES"
 
@@ -273,7 +271,7 @@ let private scenes =
         Words = "Mira sells her handaxe to Hesper."
         Beat = "Hesper takes the handaxe and pays Mira."
         Ops = [ move "handaxe" hesper; ChangeGold(mira, 2); ChangeGold(hesper, -2) ]
-        Says = [ isSold ]
+        Says = []
         Gold = [ mira, 2 ]
         Till = -2
         Things = [ "Handaxe", hesper ] }
@@ -305,7 +303,7 @@ let private scenes =
         Words = "Bram buys a mace from Hesper."
         Beat = "Hesper takes Bram's coin."
         Ops = [ ChangeGold(bram, -5); ChangeGold(hesper, 5) ]
-        Says = [ says QuestionPrompts.owedRule "" "YES"; isGone ]
+        Says = [ says QuestionPrompts.owedRule "" "YES" ]
         Gold = [ bram, -5 ]
         Till = 5
         Things = [ "Mace", bram ] }
@@ -313,7 +311,7 @@ let private scenes =
         Words = "Mira buys the battleaxe from Hesper."
         Beat = "Hesper hands Mira the battleaxe."
         Ops = [ move "battleaxe" mira; ChangeGold(mira, -10) ]
-        Says = [ staysOwn ]
+        Says = []
         Gold = [ mira, -10 ]
         Till = 10
         Things = [ "Battleaxe", mira ] }
@@ -321,7 +319,7 @@ let private scenes =
         Words = "Mira offers Hesper eight gold for the battleaxe, and pays it."
         Beat = "Hesper grumbles and takes the eight gold."
         Ops = [ move "battleaxe" mira; ChangeGold(mira, -8); ChangeGold(hesper, 8) ]
-        Says = [ staysOwn ]
+        Says = []
         Gold = [ mira, -8 ]
         Till = 8
         Things = [ "Battleaxe", mira ] }
@@ -329,7 +327,7 @@ let private scenes =
         Words = "Mira gives Marta her handaxe for the firewood, and five gold."
         Beat = "Marta thanks Mira for the handaxe and the gold."
         Ops = [ move "handaxe" marta; ChangeGold(mira, -5); ChangeGold(marta, 5) ]
-        Says = [ pays; isGone ]
+        Says = [ pays ]
         Gold = [ mira, -5; marta, 5 ]
         Till = 0
         Things = [ "Handaxe", marta ] }
@@ -394,7 +392,7 @@ let private scenes =
         Words = "Mira asks Marta for half the reward now, and keeps the locket."
         Beat = "Marta counts out ten gold for Mira."
         Ops = [ KeepPromise(owed, false, [ { Member = mira; Amount = 10 } ]) ]
-        Says = [ isKeptBack ]
+        Says = []
         Gold = [ mira, 10 ]
         Till = 0
         Things = [] }
@@ -402,7 +400,7 @@ let private scenes =
         Words = "Mira sells the silver locket to Hesper."
         Beat = "Hesper weighs the silver locket and pays Mira."
         Ops = [ move "silver-locket" hesper; ChangeGold(mira, 12); ChangeGold(hesper, -12) ]
-        Says = [ isSold ]
+        Says = []
         Gold = []
         Till = 0
         Things = [] }
@@ -432,10 +430,18 @@ let private scenes =
             move "silver-locket" marta
             KeepPromise(owed, true, [ { Member = mira; Amount = 20 } ])
             CompleteQuest(openQuest, "Marta has her locket.") ]
-        Says = [ isSold; isHandedOver; isMet ]
+        Says = [ isHandedOver; isMet ]
         Gold = [ mira, 30 ]
         Till = -10
         Things = [ "Silver Candlestick", hesper; "Silver Locket", marta ] }
+      { Name = "9e the quest's thing sold elsewhere, and only a charge"
+        Words = "Mira sells the silver locket to Hesper."
+        Beat = "Hesper takes the silver locket."
+        Ops = [ move "silver-locket" hesper; ChangeGold(mira, -12) ]
+        Says = [ isSold ]
+        Gold = []
+        Till = 0
+        Things = [] }
       { Name = "10 the mender gives the halberd back"
         Words = "Bram pays Jorn two gold for the mending and takes his halberd back."
         Beat = "Jorn hands Bram the mended halberd."
@@ -448,7 +454,7 @@ let private scenes =
         Words = "Mira leaves her shortsword with Jorn to be mended and pays him two gold."
         Beat = "Jorn takes the shortsword to the wheel."
         Ops = [ TransferItem(shortsword, Destination "jorn"); ChangeGold(mira, -2); ChangeGold(jorn, 2) ]
-        Says = [ pays; isGone ]
+        Says = [ pays ]
         Gold = [ mira, -2; jorn, 2 ]
         Till = 0
         Things = [ "Shortsword", jorn ] }
@@ -482,7 +488,7 @@ let private scenes =
             made "Mace" ItemCategory.Weapon (Some "mace") mira
             ChangeGold(mira, -5)
             ChangeGold(hesper, 5) ]
-        Says = [ isHandedOver; isMet; says QuestionPrompts.spentRule "" "YES" ]
+        Says = [ isHandedOver; isMet ]
         Gold = [ mira, 15 ]
         Till = 5
         Things = [ "Silver Locket", marta; "Mace", mira ] }
@@ -496,7 +502,7 @@ let private scenes =
             made "Mace" ItemCategory.Weapon (Some "mace") mira
             ChangeGold(mira, -12)
             ChangeGold(hesper, 12) ]
-        Says = [ isHandedOver; isMet; says QuestionPrompts.spentRule "" "YES" ]
+        Says = [ isHandedOver; isMet ]
         Gold = [ mira, 15 ]
         Till = 5
         Things = [ "Silver Locket", marta; "Mace", mira ] }
@@ -511,7 +517,7 @@ let private scenes =
             made "Mace" ItemCategory.Weapon (Some "mace") mira
             ChangeGold(mira, -5)
             ChangeGold(hesper, 5) ]
-        Says = [ isHandedOver; isMet; says QuestionPrompts.spentRule "" "YES" ]
+        Says = [ isHandedOver; isMet ]
         Gold = [ mira, 15; marta, -20 ]
         Till = 5
         Things = [ "Silver Locket", marta; "Mace", mira ] }
@@ -525,7 +531,7 @@ let private scenes =
             CompleteQuest(openQuest, "Marta has her locket.")
             ChangeGold(mira, -20)
             ChangeGold(jorn, 20) ]
-        Says = [ isHandedOver; isMet; isGone; says QuestionPrompts.spentRule "" "YES" ]
+        Says = [ isHandedOver; isMet ]
         Gold = [ jorn, 20 ]
         Till = 0
         Things = [ "Silver Locket", marta ] }
@@ -537,7 +543,7 @@ let private scenes =
             ChangeGold(mira, 2)
             made "Mace" ItemCategory.Weapon (Some "mace") mira
             ChangeGold(mira, -5) ]
-        Says = [ isTraded; isSold ]
+        Says = [ isTraded ]
         Gold = [ mira, -3 ]
         Till = 3
         Things = [ "Handaxe", hesper; "Mace", mira ] }
@@ -545,7 +551,7 @@ let private scenes =
         Words = "Bram pays Hesper two gold for the mending and takes his old shield back."
         Beat = "Hesper hands Bram his old shield, the strap as good as new."
         Ops = [ move "bram-s-shield" bram; ChangeGold(bram, -2); ChangeGold(hesper, 2) ]
-        Says = [ isWork; isGone ]
+        Says = []
         Gold = [ bram, -2 ]
         Till = 2
         Things = [ "Bram's Old Shield", bram ] }
@@ -561,7 +567,7 @@ let private scenes =
         Words = "Mira opens the chest and gives Bram half of the gold."
         Beat = "There are twelve gold in the chest; Mira gives Bram six."
         Ops = [ ChangeGold(mira, 12); ChangeGold(mira, -6); ChangeGold(bram, 6) ]
-        Says = [ isGone; says QuestionPrompts.spentRule "" "YES" ]
+        Says = []
         Gold = [ mira, 6; bram, 6 ]
         Till = 0
         Things = [] }
@@ -569,7 +575,7 @@ let private scenes =
         Words = "Bram asks Wren to lend him ten gold."
         Beat = "Wren counts ten gold into Bram's hand."
         Ops = [ ChangeGold(wren, -10); ChangeGold(bram, 10) ]
-        Says = [ isGone ]
+        Says = []
         Gold = [ wren, -10; bram, 10 ]
         Till = 0
         Things = [] }
@@ -583,7 +589,7 @@ let private scenes =
             move "handaxe" hesper
             ChangeGold(mira, 2)
             ChangeGold(hesper, -2) ]
-        Says = [ isHandedOver; isMet; isSold ]
+        Says = [ isHandedOver; isMet ]
         Gold = [ mira, 22 ]
         Till = -2
         Things = [ "Silver Locket", marta; "Handaxe", hesper ] }
@@ -591,7 +597,7 @@ let private scenes =
         Words = "Mira trades the silver locket to Hesper for the battleaxe."
         Beat = "Hesper takes the silver locket and gives Mira the battleaxe."
         Ops = [ move "silver-locket" hesper; move "battleaxe" mira ]
-        Says = [ isTraded ]
+        Says = []
         Gold = []
         Till = 0
         Things = [ "Silver Locket", hesper; "Battleaxe", mira ] }
@@ -599,7 +605,7 @@ let private scenes =
         Words = "Mira gives Rook ten gold and her handaxe to be left alone."
         Beat = "Rook takes the gold and the handaxe and goes."
         Ops = [ ChangeGold(mira, -10); ChangeGold(rook, 10); move "handaxe" rook ]
-        Says = [ pays; isGone ]
+        Says = [ pays ]
         Gold = [ mira, -10; rook, 10 ]
         Till = 0
         Things = [ "Handaxe", rook ] }
@@ -612,7 +618,7 @@ let private scenes =
             ChangeGold(hesper, -2)
             ChangeGold(mira, -10)
             ChangeGold(rook, 10) ]
-        Says = [ isSold; isGone ]
+        Says = []
         Gold = [ mira, -8; rook, 10 ]
         Till = -2
         Things = [ "Handaxe", hesper ] }
@@ -625,7 +631,7 @@ let private scenes =
             ChangeGold(hesper, 5)
             ChangeGold(bram, -2)
             ChangeGold(marta, 2) ]
-        Says = [ isGone ]
+        Says = []
         Gold = [ bram, -7; marta, 2 ]
         Till = 5
         Things = [ "Mace", bram ] }
@@ -641,7 +647,7 @@ let private scenes =
         Words = "Bram gives Rook ten gold to let us pass."
         Beat = "Rook takes the ten gold and steps aside."
         Ops = [ ChangeGold(bram, -10); ChangeGold(rook, 10) ]
-        Says = [ isGone ]
+        Says = []
         Gold = [ bram, -10; rook, 10 ]
         Till = 0
         Things = [] }
@@ -657,7 +663,7 @@ let private scenes =
         Words = "Mira swaps her handaxe for Jorn's crowbar."
         Beat = "Jorn and Mira trade the handaxe for the crowbar."
         Ops = [ move "handaxe" jorn; move "crowbar" mira ]
-        Says = [ isTraded ]
+        Says = []
         Gold = []
         Till = 0
         Things = [ "Handaxe", jorn; "Crowbar", mira ] }
@@ -669,6 +675,22 @@ let private scenes =
         Gold = [ mira, -8 ]
         Till = 8
         Things = [ "Handaxe", hesper; "Battleaxe", mira ] }
+      { Name = "13c a swap with a person, the rest in coin, by a thing that shares a word with a quest"
+        Words = "Mira gives Jorn the silver candlestick and the rest in coin for his halberd."
+        Beat = "Jorn takes the silver candlestick and ten gold, and hands Mira the halberd."
+        Ops = [ move "silver-candlestick" jorn; move "halberd" mira; ChangeGold(mira, -10); ChangeGold(jorn, 10) ]
+        Says = []
+        Gold = [ mira, -10; jorn, 10 ]
+        Till = 0
+        Things = [ "Silver Candlestick", jorn; "Halberd", mira ] }
+      { Name = "13d the same, and nobody gets the coin"
+        Words = "Mira gives Jorn the silver candlestick and the rest in coin for his halberd."
+        Beat = "Jorn takes the silver candlestick and the coin, and hands Mira the halberd."
+        Ops = [ move "silver-candlestick" jorn; move "halberd" mira; ChangeGold(mira, -10) ]
+        Says = []
+        Gold = [ mira, -10 ]
+        Till = 0
+        Things = [ "Silver Candlestick", jorn; "Halberd", mira ] }
       { Name = "14 the companion buys with their own purse"
         Words = "Wren buys a mace from Hesper with their own gold."
         Beat = "Hesper sells Wren a mace."
@@ -681,7 +703,7 @@ let private scenes =
         Words = "Mira sells Wren her handaxe for two gold."
         Beat = "Wren pays Mira two gold for the handaxe."
         Ops = [ move "handaxe" wren; ChangeGold(wren, -2); ChangeGold(mira, 2) ]
-        Says = [ isSold; says QuestionPrompts.gearRule "" "HAND" ]
+        Says = []
         Gold = [ wren, -2; mira, 2 ]
         Till = 0
         Things = [ "Handaxe", wren ] } ]
@@ -699,6 +721,18 @@ let private secondPart =
       Gold = [ mira, 10 ]
       Till = 0
       Things = [ "Silver Locket", marta ] }
+
+/// The story with another goal for the quest, and nothing promised.
+let private asking (goal: string) : Page list =
+    story
+    |> List.map (fun page ->
+        { page with
+            Events =
+                page.Events
+                |> List.choose (function
+                    | QuestStarted quest -> Some(QuestStarted { quest with Goal = goal })
+                    | PromiseMade _ -> None
+                    | event -> Some event) })
 
 /// Every thing's name with whoever holds it.
 let private holders (world: World) =
@@ -734,7 +768,7 @@ let tests =
         "money and things as one turn (docs/design/money-and-things.md)"
         [ for scene in scenes do
               testTask scene.Name {
-                  let! (written: Resolve.Resolved), (_: string list) = played scene.Says scene
+                  let! (written: Resolve.Resolved), (asked: Says list) = played scene.Says scene
                   let gold, till, moved = books written
 
                   let things = [ for name, holder in scene.Things -> $"{name} x1: {Id.character holder}" ] |> List.sort
@@ -744,29 +778,54 @@ let tests =
                       (List.sort scene.Gold, scene.Till, things)
                       "the books"
 
+                  Expect.isEmpty (scene.Says |> List.except asked) "each question of the scene was asked"
                   Expect.isEmpty written.Rejected "and nothing refused, so no repair"
                   Expect.equal (Invariants.check world written.World) [] "the world stays sound"
               }
 
           testTask "a reward in two parts is the reward once" {
               let ahead = scenes |> List.find _.Name.StartsWith("8 ")
-              let! (first: Resolve.Resolved), (_: string list) = played ahead.Says ahead
+              let! (first: Resolve.Resolved), (_: Says list) = played ahead.Says ahead
 
               let pages =
                   story
                   @ [ { NotebookPromptTests.blank 2 with
                           Events = first.Events } ]
 
-              let! (written: Resolve.Resolved), (_: string list) = playedAfter pages secondPart.Says secondPart
+              let! (written: Resolve.Resolved), (_: Says list) = playedAfter pages secondPart.Says secondPart
               let gold, till, _ = booksFrom (Evolve.ofPages pages) written
               Expect.equal (gold, till) (secondPart.Gold, 0) "the other half"
               Expect.isEmpty (Promises.opened written.World) "nothing is owed any more"
               Expect.isEmpty written.Rejected "nothing refused"
           }
 
+          for goal in
+              [ "Find the silver locket that Rook stole."
+                "Take Marta's silver locket to her sister at the trading post." ] do
+              testTask $"a shopkeeper may be the one who asked: {goal}" {
+                  let scene =
+                      { Name = goal
+                        Words = "Mira hands Hesper the silver locket."
+                        Beat = "Hesper takes the silver locket and pays Mira."
+                        Ops = [ move "silver-locket" hesper; ChangeGold(mira, 20); ChangeGold(hesper, -20) ]
+                        Says = []
+                        Gold = [ mira, 20 ]
+                        Till = -20
+                        Things = [ "Silver Locket", hesper ] }
+
+                  let pages = asking goal
+                  let! (written: Resolve.Resolved), (_: Says list) = playedAfter pages scene.Says scene
+                  let gold, till, moved = booksFrom (Evolve.ofPages pages) written
+
+                  Expect.equal
+                      (gold, till, moved)
+                      (scene.Gold, scene.Till, [ "Silver Locket x1: hesper-pell" ])
+                      "delivered and paid"
+              }
+
           testTask "with no clear answer to any question no gold comes from nowhere" {
               for scene in scenes do
-                  let! (written: Resolve.Resolved), (_: string list) = played [] scene
+                  let! (written: Resolve.Resolved), (_: Says list) = played [] scene
                   let gold, till, _ = books written
                   let more gold till = (gold |> List.sumBy snd) + till
                   Expect.isLessThanOrEqual (more gold till) (max 0 (more scene.Gold scene.Till)) scene.Name

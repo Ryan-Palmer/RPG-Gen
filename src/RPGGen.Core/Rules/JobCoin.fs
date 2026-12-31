@@ -398,7 +398,14 @@ let price (item: Item) : int64 option =
     | worth -> Some(int64 worth)
 
 /// The moves of a page that is written, as the job `quest` of `asker` sees them. `older`: the asker's debts from before the job.
-let ofPage (quest: QuestId) (asker: CharacterId) (older: Set<PromiseId>) (page: Page) (after: World) : Moves =
+let ofPage
+    (quest: QuestId)
+    (asker: CharacterId)
+    (older: Set<PromiseId>)
+    (page: Page)
+    (before: World)
+    (after: World)
+    : Moves =
     let events = Evolve.pageEvents page
     let isMember who = List.contains who after.Party
 
@@ -435,7 +442,16 @@ let ofPage (quest: QuestId) (asker: CharacterId) (older: Set<PromiseId>) (page: 
                   | _ -> [])
           if gone isMember > 0L then
               Spent(gone isMember)
-          let purses = gone (fun who -> who <> asker && not (isMember who))
+          // A shopkeeper pays out of the till.
+          let tills =
+              after.Shops
+              |> Map.toList
+              |> List.sumBy (fun (who, shop) ->
+                  match before.Shops.TryFind who with
+                  | Some old when who <> asker -> max 0L (int64 old.Till - int64 shop.Till)
+                  | _ -> 0L)
+
+          let purses = gone (fun who -> who <> asker && not (isMember who)) + tills
 
           if purses > 0L then
               Purse purses

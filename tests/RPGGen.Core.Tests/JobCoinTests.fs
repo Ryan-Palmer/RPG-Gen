@@ -421,6 +421,30 @@ let tests =
               Expect.equal (coin given) sum "a job that nobody has told of holds nothing back"
           }
 
+          test "coin out of a shop's till near an open job is the shopkeeper's to give" {
+              let start = town [ hook "a" wend Fair (Some first) ]
+
+              let shop: Shop =
+                  { Stock = Map.empty
+                    Goods = []
+                    Till = 80
+                    Mood = Plain
+                    Haggled = None }
+
+              let keeps =
+                  { start with
+                      Events = start.Events @ [ ShopSet(pell, shop) ] }
+
+              let given =
+                  { ArcTests.blank with
+                      Number = 2
+                      Input = "Mira talks with them."
+                      Beat = "Wend looks on while the innkeeper gives Mira two gold."
+                      Events = [ ShopSet(pell, { shop with Till = 78 }); GoldChanged(miraId, 2) ] }
+
+              Expect.equal (JobPayment.terms [ keeps; given ]).Head.Given 0 "not Wend's"
+          }
+
           test "after a paid job, somebody named by their trade may give something" {
               let start = town [ jobOf "h1" wend Small first ]
               let sum = sumOf Small

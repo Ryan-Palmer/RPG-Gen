@@ -69,6 +69,8 @@ Core refuses anyone unless all of these hold:
   - **A thing sold or paid as a reward is the party's** (#324, 23 Dec): one that pays a promise, or one handed to a
     member who pays coin in the same answer, comes off `Brought` (`BroughtGiven`, `Companions.givenForGood`), with what
     is inside it. Anything else handed over is a loan and goes back.
+  - **What was the party's before they joined** is not theirs (30 Dec, `CompanionCheck.partysOwn`): the first holder in the log
+    says whose it is.
   - A thing they lend or give a member on the very page they part still goes with them.
 - **Refused:** the story's own characters never leave; nobody leaves in a fight, while Down, or if no other member can
   act (a story needs its party).
@@ -138,6 +140,8 @@ The class pick (one of the 12, one small JSON call, `CompanionStep.calling`) is 
   today; before it is shown, a betrayal that starts a fight on its own page needs a rule (Core refuses a member as a foe,
   and nobody is asked about on such a page).
 - Any failure, missing odds or a split changes nothing.
+- **Whom the party sends away (#604, 30 Dec)** is read from the player's words, before the page: the party's own choice is
+  evidence. `docs/design/companions-read.md` section 1. They take what anybody who leaves takes (§4).
 
 **Cost.** One one-word call for each companion a page names; a second order only when the first is a clear YES, and two
 more calls when someone leaves. Four companions, all named, cost about 0.4 s.

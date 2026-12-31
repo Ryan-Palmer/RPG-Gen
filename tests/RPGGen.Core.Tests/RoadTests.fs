@@ -761,6 +761,29 @@ let tests =
                         "two days later"
                 }
 
+                test "a friend told to wait at a roadside is there for as long as it takes (#604)" {
+                    let first = story []
+                    let events, after = travel (stopAt80 1) first mill
+                    let spot = (lastStop after).Place
+                    let friend = stranger "Tobin" Friendly None spot
+                    let here = Evolve.fold after [ friend; stranger "Tinker" Friendly None spot ]
+                    let told = Escorted.toldToWait here "Mira tells Tobin to wait here with the cart."
+                    Expect.equal told [ WaitSet(CharacterId "tobin", Some spot) ] "he alone"
+
+                    let pages =
+                        first
+                        @ [ page 1 events
+                            page 2 ([ friend; stranger "Tinker" Friendly None spot ] @ told @ [ went mill ])
+                            page 3 [ TimeAdvanced(9 * 1440) ] ]
+
+                    let _, later = travel [ 1; 1; 1; 1 ] pages foot
+                    Expect.equal later.Characters[CharacterId "tobin"].Location spot "nine days later"
+                    Expect.equal later.Characters[CharacterId "tinker"].Location mill "the tinker has gone on"
+
+                    let back = Evolve.fold (Evolve.ofPages pages) [ went spot ]
+                    Expect.isFalse (Escorted.isWaiting back back.Characters[CharacterId "tobin"]) "until they are back"
+                }
+
                 test "a place made beside the spot is joined to the rest of the map by it" {
                     let first = story []
                     let events, after = travel (stopAt80 1) first mill
@@ -1196,7 +1219,7 @@ let tests =
 
                   let pages = story [ [ went mill ]; [ stranger "The Weaver" attitude None mill; QuestStarted quest ] ]
 
-                  Evolve.ofPages pages |> Road.takenAlong |> List.map _.Name
+                  Evolve.ofPages pages |> Escorted.along |> List.map _.Name
 
               let open' title goal = along title goal Active Indifferent
 
@@ -1229,7 +1252,7 @@ let tests =
 
                   story [ went mill :: job :: [ for name in names -> stranger name Indifferent None mill ] ]
                   |> Evolve.ofPages
-                  |> Road.takenAlong
+                  |> Escorted.along
                   |> List.map _.Name
 
               Expect.equal (called [ "Cheerful Weaver"; "Old Potter" ]) [ "Cheerful Weaver" ] "by what they are"
@@ -1238,6 +1261,215 @@ let tests =
               let goal = "Escort the weaver to Kiln."
               Expect.equal (along "Done" goal (Completed "there") Indifferent) [] "the job is over"
               Expect.equal (along "Foe" goal Active Hostile) [] "a foe is not led"
+          }
+
+          test "whom the party escorts goes along on a walk and in a flight, unless held, down or told to wait (#604)" {
+              let job =
+                  QuestStarted
+                      { Id = QuestId "job"
+                        Title = "A Slow Walk"
+                        Goal = "Escort the weaver to Kiln."
+                        Notes = []
+                        Status = Active }
+
+              let weaver = CharacterId "weaver"
+
+              let start =
+                  Evolve.ofPages (
+                      story [ [ stranger "Weaver" Indifferent None foot; stranger "Potter" Friendly None foot; job ] ]
+                  )
+
+              let walked events =
+                  let after, _ = apply (Evolve.fold start events) [ MoveParty mill ]
+                  Expect.equal after.PartyLocation mill "the party walks"
+                  Expect.equal after.Characters[CharacterId "potter"].Location foot "the potter stays"
+                  after.Characters[weaver].Location
+
+              Expect.equal (walked []) mill "she walks with them"
+              Expect.equal (walked [ ConditionAdded(weaver, Restrained, None) ]) foot "held"
+              Expect.equal (walked [ ConditionAdded(weaver, Unconscious, None) ]) foot "senseless"
+              Expect.equal (walked [ LifeChanged(weaver, Down) ]) foot "down"
+              Expect.equal (walked (Escorted.toldToWait start "The weaver waits here.")) foot "told to wait"
+
+              let fled = Evolve.fold start (Road.gotAway start mill)
+              Expect.equal fled.Characters[weaver].Location mill "she runs with them"
+
+              // The answer may say itself where she goes.
+              let context =
+                  { Decide.unchecked (dice [ 1 ]) with
+                      Denials = Some(Denials.ofPage start []) }
+
+              let own =
+                  Decide.applyInOrder context start [ MoveParty mill; MoveCharacter(weaver, Place(Id.location foot)) ]
+
+              Expect.isEmpty own.Rejected "allowed"
+              Expect.equal own.World.Characters[weaver].Location foot "the answer leaves her"
+              Expect.isFalse (own.Events |> List.contains (CharacterMoved(weaver, mill))) "she never went"
+          }
+
+          test "who stays, who goes and who is only named is told apart (#604)" {
+              let start = Evolve.ofPages (story [ [ stranger "Tobin" Friendly None foot ] ])
+              let tobin = CharacterId "tobin"
+              let waiting = Evolve.fold start [ WaitSet(tobin, Some foot) ]
+              let wrong world expected = List.filter (fun words -> Escorted.toldToWait world words <> expected)
+
+              // The party waits, for him or with him.
+              Expect.equal
+                  (wrong
+                      start
+                      []
+                      [ "Wait until Tobin is ready, then go to Kiln."
+                        "Stay here with Tobin tonight."
+                        "Wait here until Tobin wakes."
+                        "Tobin, we stay here tonight."
+                        "We thank Tobin and stay here for the night."
+                        "I tell Tobin I'll wait here."
+                        "We leave the mill with Tobin close behind."
+                        "We leave with Tobin right behind us." ])
+                  []
+                  "nobody told to wait"
+
+              Expect.equal
+                  (wrong
+                      waiting
+                      []
+                      [ "We leave Tobin and follow the path into the woods."
+                        "We leave the horses with Tobin and go into the barn."
+                        "Let's leave Tobin to rest."
+                        "We nod to Tobin and follow the tracks."
+                        "Mira follows the river along to Tobin."
+                        "Let's ask Tobin about the mill." ])
+                  []
+                  "nobody fetched"
+
+              let still = "Tobin waits while we follow the tracks."
+
+              Expect.isFalse
+                  (Escorted.toldToWait waiting still |> List.contains (WaitSet(tobin, None)))
+                  "he waits, they go"
+
+              Expect.equal
+                  (wrong
+                      waiting
+                      [ WaitSet(tobin, None) ]
+                      [ "Come with us, Tobin."
+                        "We ask Tobin to come."
+                        "Tobin follows us."
+                        "We leave with Tobin."
+                        "We take Tobin to Kiln and tell him to rest there."
+                        "Let's go, Tobin!" ])
+                  []
+                  "fetched"
+          }
+
+          test "whom the player's words tell to wait, and whom they fetch (#604)" {
+              let start =
+                  Evolve.ofPages (
+                      story
+                          [ [ stranger "Cheerful Weaver" Indifferent None foot; stranger "Tobin" Friendly None foot ] ]
+                  )
+
+              let told words =
+                  Escorted.toldToWait start words
+                  |> List.map (function
+                      | WaitSet(who, Some _) -> Id.character who
+                      | other -> string other)
+
+              for words in
+                  [ "The weaver waits here."
+                    "Mira tells the weaver to stay here."
+                    "We leave the weaver here and go on."
+                    "We go to Kiln, and the weaver waits here."
+                    "They leave the cheerful weaver behind."
+                    "They leave behind the weaver."
+                    "Weaver, wait for us."
+                    "The weaver waits here until we come back."
+                    "We are off. Ready? The weaver waits here."
+                    "Wait here, weaver." ] do
+                  Expect.equal (told words) [ "cheerful-weaver" ] words
+
+              for words in
+                  [ "We go on with the weaver."
+                    "Mira waits for the weaver."
+                    "We stay close to the weaver."
+                    "Weaver, stay close."
+                    "Stay behind me, weaver!"
+                    "Tell the weaver to stay with us."
+                    "We won't leave the weaver here."
+                    "Don't leave the weaver behind."
+                    "The weaver cannot stay here."
+                    "We leave here with the weaver."
+                    "I tell the weaver we wait for nobody."
+                    "Wait, weaver, come with us!"
+                    "The weaver stays with us at the inn."
+                    "We take the weaver to Kiln and leave her there."
+                    "We take the weaver to Kiln and tell her to wait there."
+                    "We bring the weaver to Kiln and ask the weaver to wait for us."
+                    "Mira says she will stay here on watch."
+                    "We stay here for the night with the weaver."
+                    "They leave the mill with the weaver."
+                    "Wait here for the potter."
+                    "Should the weaver stay here?"
+                    "Mira asks Tobin: does the weaver wait here?"
+                    "The weaver should stay here, Mira thinks."
+                    "If the weaver stays here, the wolves will get her." ] do
+                  Expect.equal (told words) [] words
+
+              let waiting = Evolve.fold start [ WaitSet(CharacterId "tobin", Some foot) ]
+
+              Expect.equal
+                  (Escorted.toldToWait waiting "Tobin, come along!")
+                  [ WaitSet(CharacterId "tobin", None) ]
+                  "fetched"
+
+              for words in
+                  [ "We thank Tobin."
+                    "Mira talks with Tobin."
+                    "Mira sees Tobin and waves."
+                    "Mira takes Tobin's hand."
+                    "Mira brings Tobin a cup of water."
+                    "Shall we take Tobin along?"
+                    "If Tobin comes with us, we are slow."
+                    "We don't take Tobin with us." ] do
+                  Expect.isEmpty (Escorted.toldToWait waiting words) words
+
+              for words in
+                  [ "We escort Tobin to Kiln."
+                    "We take Tobin to Kiln."
+                    "Mira brings Tobin along."
+                    "Take Tobin and go on to Kiln."
+                    "Mira walks Tobin home."
+                    "Tobin, let's go!"
+                    "Mira tells Tobin to follow them." ] do
+                  Expect.equal (Escorted.toldToWait waiting words) [ WaitSet(CharacterId "tobin", None) ] words
+
+              Expect.hasLength (Escorted.toldToWait waiting "We set out with Tobin.") 1 "fetched too"
+
+              // Beside the party, it holds for the line after it: "wait here", then "we go into the barn". Then it is over, and
+              // what a member does "while" it lasts is over with its page. Elsewhere it holds until the party is back.
+              let ends said pages moved =
+                  let told =
+                      { page 1 [ WaitSet(CharacterId "tobin", Some foot) ] with
+                          Input = said }
+
+                  let later = [ for number in 2..pages -> page number [] ]
+
+                  Escorted.waitsOver (told :: later) (Evolve.fold waiting moved)
+                  |> List.contains (WaitSet(CharacterId "tobin", None))
+
+              Expect.isFalse (ends "Tobin, wait here." 1 []) "the next line may be the walk itself"
+              Expect.isTrue (ends "Tobin, wait here." 2 []) "a page later the party is still beside him"
+              Expect.isTrue (ends "Tobin waits here while Mira looks into the barn." 1 []) "she has looked"
+              Expect.isFalse (ends "Tobin waits here while we look into the barn." 1 []) "nobody has gone yet"
+              Expect.isFalse (ends "Tobin, wait here." 9 [ PartyMoved(mill, start.Party) ]) "they are away"
+
+              // By the first name of two.
+              let hilde = Evolve.fold start [ stranger "Hilde Marsh" Friendly None foot ]
+              Expect.hasLength (Escorted.toldToWait hilde "Hilde, wait here.") 1 "Hilde"
+
+              let person = hilde.Characters[CharacterId "hilde-marsh"]
+              Expect.isTrue (Escorted.partsThere person "We walk Hilde home and say goodbye.") "she comes along to it"
+              Expect.isFalse (Escorted.partsThere person "We leave Hilde here and walk to the mill.") "she is left here"
           }
 
           test "whom the party has the job of bringing is stopped with it, and arrives with it; others stay (#483)" {
@@ -1261,7 +1493,7 @@ let tests =
               let _, there = travel nothing (pages @ [ page 2 events ]) mill
               Expect.equal there.PartyLocation mill "they arrive"
               Expect.equal (at "weaver" there) mill "with her"
-              Expect.isEmpty (Road.takenAlong there) "and the walk is over"
+              Expect.isEmpty (Escorted.along there) "and the walk is over"
           }
           test "a land has its own weather when they come from another, by whatever way, and keeps what it gets (#592)" {
               let land name weather places =

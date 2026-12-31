@@ -821,6 +821,60 @@ let private slips =
               Expect.isNone (stray forHesper) "at a shop"
           }
 
+          test "whom a quest has a thing brought to, and who may be the one who asked (#586)" {
+              let wanting goal =
+                  Evolve.fold
+                      market
+                      [ QuestStarted
+                            { Id = QuestId "axe"
+                              Title = "The Axe"
+                              Goal = goal
+                              Notes = []
+                              Status = Active } ]
+
+              let axe world = world.Items[ItemId "handaxe"]
+
+              for goal, isForJorn, isHespers in
+                  [ "Bring Jorn the handaxe.", true, false
+                    "Find the handaxe and take it to Jorn.", true, false
+                    "Recover the stolen handaxe for Jorn.", true, false
+                    "Find the handaxe that Jorn stole.", false, true
+                    "Take Jorn's handaxe to his sister.", false, true
+                    "Go to Jorn and ask where the handaxe is.", false, true
+                    "Bring Jorn the handaxe that Hesper lost.", true, true
+                    "Find the handaxe.", false, true
+                    "Bring Jorn the spear.", false, false ] do
+                  let world = wanting goal
+                  Expect.equal (QuestPaid.isFor world jorn (axe world)) isForJorn $"for Jorn: {goal}"
+                  Expect.equal (QuestPaid.isAwaited world hesper (axe world)) isHespers $"Hesper may have asked: {goal}"
+          }
+
+          test
+              "a thing brought to the one whom the quest names is no part of a price, unless they sell something (#586)" {
+              let world =
+                  Evolve.fold
+                      market
+                      [ QuestStarted
+                            { Id = QuestId "axe"
+                              Title = "The Axe"
+                              Goal = "Bring Jorn or Hesper the handaxe. Give Hesper the handaxe."
+                              Notes = []
+                              Status = Active }
+                        ItemCreated
+                            { market.Items[ItemId "handaxe"] with
+                                Id = ItemId "jorn-s-hook"
+                                Name = "Hook"
+                                Holder = HeldBy jorn } ]
+
+              let toJorn = move "handaxe" jorn
+              let may = TypedDeal.mayBePrice world
+              Expect.isFalse (may [ toJorn; coin mira -10 ]) "a delivery"
+              Expect.isTrue (may [ toJorn; coin mira -10; coin jorn 10 ]) "Jorn is paid as well"
+              Expect.isTrue (may [ toJorn; coin mira -10; move "jorn-s-hook" mira ]) "Jorn hands something over"
+              Expect.isTrue (may [ move "handaxe" hesper; coin mira -10 ]) "a shopkeeper"
+              Expect.isTrue (may [ move "spear" jorn; coin mira -10 ]) "a thing that no quest asks for"
+          }
+
           test "a thing in use stays unless the question leans to HAND in both orders (#601)" {
               let odds hand keep = Some(Map [ "HAND", hand; "KEEP", keep; "UNCLEAR", 1.0 - hand - keep ])
               Expect.isTrue (PayerGear.isNotHanded [ odds 0.4 0.4; odds 0.6 0.4 ]) "not sure: it stays"

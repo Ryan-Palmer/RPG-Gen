@@ -206,19 +206,19 @@ let handedOut (world: World) (ops: Op list) =
         | _ -> None)
     |> List.distinct
 
-/// One of them may be part of a price that the answer charges: not what a quest has them bring to somebody who sells nothing here.
+/// One of them may be part of a price that the answer charges: not what a quest has them bring to the very person who gets it, if that
+/// person sells nothing here.
 let mayBePrice (world: World) (ops: Op list) =
-    let isPaid who =
-        ops
-        |> List.exists (function
-            | ChangeGold(payee, gold) -> payee = who && gold > 0
-            | _ -> false)
+    let sells who =
+        world.Shops.ContainsKey who
+        || ops
+           |> List.exists (function
+               | ChangeGold(payee, gold) -> payee = who && gold > 0
+               | TransferItem(id, _) -> world.Items.TryFind id |> Option.exists (fun item -> item.Holder = HeldBy who)
+               | _ -> false)
 
     handedOut world ops
-    |> List.exists (fun (id, taker) ->
-        world.Shops.ContainsKey taker
-        || isPaid taker
-        || not (QuestPaid.isAwaited world taker world.Items[id]))
+    |> List.exists (fun (id, taker) -> sells taker || not (QuestPaid.isFor world taker world.Items[id]))
 
 /// "For Bram": the words say who gets it. They do not say that he pays.
 let private isReceiver (world: World) (who: CharacterId) (input: string) =
@@ -430,7 +430,7 @@ let settle
                 Some []
             // The things traded in are worth more: the rest comes back.
             else
-                given |> List.tryHead |> Option.map (fun sale -> [ sale.Seller.Id, max -funds due ])
+                given |> List.tryHead |> Option.map (fun sale -> [ Sales.payee world sale.Seller, max -funds due ])
 
         paid
         |> Option.map (pooled world input)
