@@ -463,6 +463,17 @@ let private honest =
               Expect.equal (after.Shops[hesper].Till, after.Shops[hesper].Stock["mace"]) (45, 1) "paid, and one less"
               Expect.equal deal.Coin 5 "the list price"
 
+              // A better one, at its own price: not the plain mace.
+              for sum in [ 40; 4 ] do
+                  let ops = [ created "Ornate Mace" ItemCategory.Weapon (Some "mace") mira 1; ChangeGold(mira, -sum) ]
+
+                  Expect.isNone
+                      (settle [ "Hesper asks 40 gold for an ornate mace." ] false "I'll take it." ops)
+                      $"at {sum}"
+
+              let potion = [ gear "Stronger Potion of Healing" mira; ChangeGold(mira, -55) ]
+              Expect.isNone (settle [] false "I'll take it." potion) "a stronger potion"
+
               for input, name in [ "Mira buys the fine mace.", "Fine Mace"; "Mira buys three maces.", "Three Maces" ] do
                   let ops = [ created name ItemCategory.Weapon (Some "mace") mira 1; ChangeGold(mira, -5) ]
                   Expect.isNone (settle [] false input ops) $"{name}: another thing, or more than one"
