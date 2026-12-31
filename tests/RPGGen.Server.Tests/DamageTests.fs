@@ -499,6 +499,21 @@ let tests =
                       Expect.hasLength (Directory.GetFiles(folder, name + ".damaged-*")) 1 "the old one is beside it")
           }
 
+          test "two copies of a file in one millisecond have two names (#627)" {
+              withStory (fun stories ->
+                  let now = DateTime.UtcNow
+                  let path = pathOf stories "notebook.jsonl"
+
+                  let names =
+                      [ for _ in 1..3 do
+                            let name = Store.damagedName now path
+                            File.WriteAllText(name, "a copy")
+                            name ]
+
+                  Expect.hasLength (List.distinct names) 3 "none has the name of another"
+                  Expect.isTrue (names |> List.forall _.StartsWith(path + ".damaged-")) "each is known as a copy")
+          }
+
           test "a fight that ended on a lost page is over" {
               withStory (fun stories ->
                   let party = Fixture.story.World.Party
