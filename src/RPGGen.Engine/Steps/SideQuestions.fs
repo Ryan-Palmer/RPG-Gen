@@ -1162,9 +1162,15 @@ let askAttack (engine: Engine) (world: World) (input: string) (action: PlannedAc
                 return action, [ call ]
     }
 
+/// Whom the cast question finds the spell cast on.
+type private CastAim =
+    | OnThese of string list
+    /// The one person whom the words name and who is at another place.
+    | OnAway of CharacterId
+
 /// The cast question (#333, docs/design/plain-casts.md) for one spell: whether the act is the member casting it now, and
-/// on whom, asked again in the other order when the first says it is. Some people when both say so and name the same ones
-/// (none for a thing or a place); None otherwise: somebody who is not here, or a failed call, included.
+/// on whom, asked again in the other order when the first says it is. `OnThese` when both say so and name the same ones
+/// (none for a thing or a place), `OnAway` when both say that it is on somebody who is not here; None otherwise.
 let private askCast (engine: Engine) (world: World) (input: string) (action: PlannedAction) spell ct =
     task {
         use span = Telemetry.span "caster"
@@ -1186,8 +1192,13 @@ let private askCast (engine: Engine) (world: World) (input: string) (action: Pla
 
                 let targets =
                     match reply with
-                    | Ok { Answer = OnThing | OnPeople | OnAbsent } when isOnSelf -> Some []
-                    | Ok { Answer = OnThing } -> Some []
+                    | Ok { Answer = OnThing | OnPeople | OnAbsent } when isOnSelf -> Some(OnThese [])
+                    | Ok { Answer = OnThing } -> Some(OnThese [])
+                    // A light or a message may be meant for somebody far off.
+                    | Ok { Answer = OnAbsent } when not spell.Effect.IsNarrated ->
+                        match NotHere.named world input with
+                        | [ person ] -> Some(OnAway person.Id)
+                        | _ -> None
                     | Ok { Answer = OnPeople; People = ids } ->
                         ids
                         |> List.map (fun (AttackTargetId id) -> id)
@@ -1196,6 +1207,7 @@ let private askCast (engine: Engine) (world: World) (input: string) (action: Pla
                         |> List.sort
                         |> Some
                         |> Option.filter (List.isEmpty >> not)
+                        |> Option.map OnThese
                     | _ -> None
 
                 return targets, call
@@ -1209,7 +1221,7 @@ let private askCast (engine: Engine) (world: World) (input: string) (action: Pla
             | _ -> None
 
         span.Tag("rpggen.cast", $"{Id.character action.Actor} {spell.Key} %A{targets}")
-        return targets |> Option.map (List.map CharacterId), answers |> List.map snd
+        return targets, answers |> List.map snd
     }
 
 /// The power question (#588) for one act: which of the hero's spells and features it is, told by its look, and on whom. None
@@ -1340,8 +1352,16 @@ let askCasts
 
             let next =
                 match answers |> List.map fst |> List.filter (fun (_, _, targets) -> targets.IsSome) with
-                | [ index, action, Some targets ] ->
+                | [ index, action, Some(OnThese targets) ] ->
+                    let targets = targets |> List.map CharacterId
                     List.updateAt index (CastChoice.settle world story input spell targets action) current
+                // Core refuses it for that reason, keeps the slot, and the storyteller is told (#624).
+                | [ index, action, Some(OnAway person) ] ->
+                    List.updateAt
+                        index
+                        { action with
+                            Kind = Cast(SpellId spell.Key, [ person ]) }
+                        current
                 | _ -> current
 
             // Counted in the page timings (#259): asked, and the casts made.

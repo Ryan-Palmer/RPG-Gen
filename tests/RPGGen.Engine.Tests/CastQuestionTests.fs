@@ -77,7 +77,7 @@ let private says answer =
 
 let private no = says "OtherDeed"
 
-let private ask input (actions: PlannedAction list) replies =
+let private askIn world input (actions: PlannedAction list) replies =
     task {
         let server = new Server(replies)
         let engine = Shared.create (new HttpClient(server)) Llm.defaults
@@ -85,6 +85,8 @@ let private ask input (actions: PlannedAction list) replies =
         let count agent = calls |> List.filter (fun call -> call.Agent = agent) |> List.length
         return settled |> List.map _.Kind, (count "caster", count "spellasked", count "spellmade"), server.Bodies
     }
+
+let private ask = askIn world
 
 let private cure = Cast(SpellId "cure-wounds", [ CharacterId "mira" ])
 let private words = "Bram kneels and casts cure wounds on Mira."
@@ -111,6 +113,63 @@ let tests =
                       ask "Bram casts speak with animals and asks the gulls." [ does "Bram asks the gulls" ] replies
 
                   Expect.equal kinds [ expected ] $"%A{replies}"
+          }
+
+          testTask "on somebody who is at another place: a cast that the rules refuse, and the slot is kept (#624)" {
+              let elsewhere =
+                  { world.Locations[world.PartyLocation] with
+                      Id = LocationId "home"
+                      Name = "Home" }
+
+              let nan =
+                  { world.Characters[CharacterId "mira"] with
+                      Id = CharacterId "nan"
+                      Name = "Nan"
+                      Kind = NonPlayer
+                      Location = elsewhere.Id }
+
+              let apart = Evolve.fold world [ LocationCreated elsewhere; CharacterCreated nan ]
+              let far = "Bram casts cure wounds on Nan."
+              let atNan = Cast(SpellId "cure-wounds", [ nan.Id ])
+              let ask input replies = askIn apart input [ does "Bram prays" ] replies
+
+              let! (kinds: ActionKind list), counts, (_: string list) = ask far [ says "OnAbsent"; says "OnAbsent" ]
+              Expect.equal (kinds, counts) ([ atNan ], (2, 1, 1)) "asked in both orders"
+
+              // The same cast by one who has the spell and its slots.
+              let bell =
+                  Setup.opening Samples.drownedBell
+                  |> Result.defaultWith (failwithf "opening: %A")
+                  |> Evolve.fold Evolve.empty
+                  |> fun world -> Evolve.fold world [ LocationCreated elsewhere; CharacterCreated nan ]
+
+              let ysolde = CharacterId "ysolde"
+
+              let outcome =
+                  Mechanics.run
+                      (Rng.fixedRolls [ 5 ])
+                      bell
+                      [ { does "Ysolde prays" with
+                            Actor = ysolde
+                            Kind = atNan } ]
+
+              Expect.equal
+                  (outcome.Played |> List.collect snd)
+                  [ Refused(ysolde, "no Cure Wounds is cast: Nan is not here") ]
+                  "the reason"
+
+              Expect.equal
+                  outcome.World.Characters[ysolde].Resources
+                  bell.Characters[ysolde].Resources
+                  "the slot is kept"
+
+              for input, replies in
+                  [ far, [ says "OnAbsent"; no ]
+                    far, [ says "OnAbsent"; yes [ "mira" ] ]
+                    "Bram casts cure wounds on Orrin.", [ says "OnAbsent" ]
+                    "Bram casts light on Nan.", [ says "OnAbsent" ] ] do
+                  let! (kinds: ActionKind list), _, (_: string list) = ask input replies
+                  Expect.equal kinds [ NoRoll "easy" ] $"as it was: {input} %A{replies}"
           }
 
           testTask "either order says no, they name different people, or a call fails: the act stays" {
