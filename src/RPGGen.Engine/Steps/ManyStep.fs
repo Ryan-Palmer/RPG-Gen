@@ -32,17 +32,13 @@ let private judge (engine: Engine) (world: World) (input: string) (beat: string)
         return part, answers |> List.map snd
     }
 
-/// The parts of piles that an answer takes, and the calls and counts. Not on a page where coin moves: a deal counts its own things
-/// (`TypedDeal`).
+/// The parts of piles that an answer takes, and the calls and counts. A purchase counts its own things (`TypedDeal`) and leaves the parts out.
 let settle (engine: Engine) (world: World) (input: string) (resolution: Resolution) ct =
     task {
         let piles =
-            if resolution.Ops |> List.exists _.IsChangeGold then
-                []
-            else
-                resolution.Ops
-                |> List.distinct
-                |> List.choose (fun op -> OneOfMany.asked world op |> Option.map (fun pile -> op, pile))
+            resolution.Ops
+            |> List.distinct
+            |> List.choose (fun op -> OneOfMany.asked world op |> Option.map (fun pile -> op, pile))
 
         let! answers =
             piles

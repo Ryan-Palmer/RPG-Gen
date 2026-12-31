@@ -19,14 +19,13 @@ let private holderOf (world: World) (target: string) =
 let exchanges (op: Op) =
     op.IsTransferItem || op.IsCreateItem || op.IsChangeGold || op.IsPromiseReward || op.IsPayPromise
 
-/// The handover as a sale: a member's own thing, named by the words, to someone outside the party.
-let handedOver (world: World) (input: string) (op: Op) : Sale option =
-    let inParty (character: Character) = world.Party |> List.contains character.Id
+let private inParty (world: World) (character: Character) = world.Party |> List.contains character.Id
 
+let private handedTo mayBuy (world: World) (input: string) (op: Op) : Sale option =
     match op with
     | TransferItem(id, Destination target) ->
         match world.Items.TryFind id, holderOf world (Id.item id), holderOf world target with
-        | Some item, Some seller, Some buyer when inParty seller && not (inParty buyer) && Cues.namesThing input item ->
+        | Some item, Some seller, Some buyer when inParty world seller && mayBuy buyer && Cues.namesThing input item ->
             Some
                 { Item = item
                   Seller = seller
@@ -34,18 +33,38 @@ let handedOver (world: World) (input: string) (op: Op) : Sale option =
         | _ -> None
     | _ -> None
 
+/// The handover as a sale: a member's own thing, named by the words, to someone outside the party.
+let handedOver (world: World) (input: string) (op: Op) : Sale option = handedTo (inParty world >> not) world input op
+
+/// A thing goes from one of the party to another.
+let private isWithin (world: World) (op: Op) =
+    match op with
+    | TransferItem(id, Destination target) ->
+        [ holderOf world (Id.item id); holderOf world target ]
+        |> List.forall (Option.exists (inParty world))
+    | _ -> false
+
 /// The sale to ask about: the answer hands one thing the words name from the member who holds it to someone outside the
-/// party, charges that member, gives the buyer the same sum, and moves nothing else. With any other coin, goods, payment
+/// party, or to a companion, charges that member, gives the buyer the same sum, and moves nothing else but what the party passes among
+/// themselves (docs/design/sale-direction.md section 17). With any other coin, goods, payment
 /// or promise code cannot tell which sum is whose, so nothing is asked and the answer stands as written.
 let asked (world: World) (input: string) (ops: Op list) : Sale option =
     let goods, others = ops |> List.filter exchanges |> List.partition _.IsTransferItem
 
-    match goods, others with
-    | [ handover ], [ ChangeGold(one, oneGold); ChangeGold(other, otherGold) ] when oneGold = -otherGold && oneGold <> 0 ->
+    match others with
+    | [ ChangeGold(one, oneGold); ChangeGold(other, otherGold) ] when oneGold = -otherGold && oneGold <> 0 ->
         let payer, payee = if oneGold < 0 then one, other else other, one
 
-        handedOver world input handover
-        |> Option.filter (fun sale -> sale.Seller.Id = payer && sale.Buyer.Id = payee)
+        let isForPayee =
+            function
+            | TransferItem(_, Destination target) -> holderOf world target |> Option.exists (_.Id >> (=) payee)
+            | _ -> false
+
+        let mayBuy (buyer: Character) = buyer.Id = payee && (not (inParty world buyer) || buyer.Joined.IsSome)
+
+        match goods |> List.filter (fun op -> isForPayee op || not (isWithin world op)) with
+        | [ handover ] -> handedTo mayBuy world input handover |> Option.filter (fun sale -> sale.Seller.Id = payer)
+        | _ -> None
     | _ -> None
 
 /// TRADE (part exchange) and UNCLEAR leave the answer as written, as PAY does.
@@ -218,7 +237,7 @@ let unpaid (world: World) (input: string) (ops: Op list) : (Sale * int * Op list
 
 /// Listed gear sold in words brings at most its list price (#329, docs/design/gold-only.md section 5), so buying a thing
 /// and selling it again never makes a profit, whatever was said or rolled. A larger sum is brought down, never refused.
-/// Only a plain sale: every thing the party hands over is one the words name, empty, and listed under its own name (a
+/// Only a plain sale: every thing the party hands over (not to each other) is one the words name, empty, and listed under its own name (a
 /// special blade, a letter or a treasure has no list price), no coin leaves the party, and nothing is made, promised, paid
 /// as promised or finished beside it. A thing owed to somebody, or that a quest asks for, is a delivery, not a sale.
 ///
@@ -234,7 +253,7 @@ let capped (world: World) (won: bool) (input: string) (ops: Op list) : Capped op
 
     let coin, others =
         ops
-        |> List.filter (fun op -> exchanges op || op.IsKeepPromise || op.IsCompleteQuest)
+        |> List.filter (fun op -> (exchanges op || op.IsKeepPromise || op.IsCompleteQuest) && not (isWithin world op))
         |> List.partition _.IsChangeGold
 
     let gains, charges =
@@ -276,8 +295,10 @@ let capped (world: World) (won: bool) (input: string) (ops: Op list) : Capped op
             | _ -> false
 
         if taken.IsEmpty then
-            { Ops = ops |> List.filter (exchanges >> not)
-              Changed = ops |> List.filter exchanges
+            let stands op = isWithin world op || not (exchanges op)
+
+            { Ops = ops |> List.filter stands
+              Changed = ops |> List.filter (stands >> not)
               Told = $"{trader.Name} does not buy it: nothing is handed over, and no gold is paid."
               ToShop = None }
         else

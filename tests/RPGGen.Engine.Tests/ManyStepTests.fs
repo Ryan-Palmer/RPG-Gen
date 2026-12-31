@@ -24,8 +24,9 @@ type private Reader(chosen: string) =
                 | content -> content.ReadAsStringAsync ct
 
             let isCoin = body.Contains "Where is that coin at the end"
+            let isSale = body.Contains "What is the party doing?"
 
-            if not (isCoin || body.Contains "On this page, how many of the") then
+            if not (isCoin || isSale || body.Contains "On this page, how many of the") then
                 return raise (HttpRequestException "no other question is answered")
             else
                 asked.Enqueue body
@@ -33,6 +34,8 @@ type private Reader(chosen: string) =
                 let letter =
                     if isCoin then
                         chosen
+                    elif isSale then
+                        "SELL"
                     else
                         body.Split "\\n"
                         |> Array.pick (fun line ->
@@ -156,10 +159,10 @@ let tests =
               Expect.equal asked 1 "one order"
           }
 
-          testTask "nothing is asked when coin moves" {
+          testTask "a pile is asked about when coin moves too" {
               let! (piles: (Holder * int) list), (_: Page), asked = playing "1 of the 2" [ give; ChangeGold(giver, 1) ]
-              Expect.equal piles [ HeldBy taker, 2 ] "as the answer has it"
-              Expect.equal asked 0 "not asked"
+              Expect.equal piles (List.sort [ HeldBy giver, 1; HeldBy taker, 1 ]) "one each"
+              Expect.equal asked 2 "asked"
           }
 
           testTask "found coin shared out is not on the floor as well" {
@@ -316,6 +319,87 @@ let tests =
 
               Expect.equal paid [ giver, 14 ] "the pay is not taken back"
               Expect.stringContains told "keep the whole of their pay" "and the story knows"
+          }
+
+          testTask "a sale beside a gift is asked about, and one of a pile is sold, not the pile" {
+              let person id purse =
+                  { start.Characters[giver] with
+                      Id = CharacterId id
+                      Name = id.Substring(0, 1).ToUpper() + id.Substring 1
+                      Kind = NonPlayer
+                      Attitude = Friendly
+                      Purse = purse
+                      Joined = None }
+
+              let axe =
+                  { start.Items[pile] with
+                      Id = ItemId "axe"
+                      Name = "Handaxe"
+                      Quantity = 1 }
+
+              let shop =
+                  { Stock = Map.empty
+                    Goods = []
+                    Till = 30
+                    Mood = Plain
+                    Haggled = None }
+
+              let mine =
+                  { start.Items[pile] with
+                      Id = ItemId "mine"
+                      Name = "Light Hammer"
+                      Quantity = 4 }
+
+              let acts =
+                  [ { Actor = giver
+                      Intent = "offer it for sale"
+                      Kind = NoRoll "ordinary" } ]
+
+              let played events thing price =
+                  task {
+                      let told =
+                          { opening with
+                              Events = opening.Events @ [ ItemCreated axe; ItemCreated mine ] @ events }
+
+                      let ops =
+                          [ TransferItem(pile, Destination(Id.character taker))
+                            TransferItem(thing, Destination "jorn")
+                            ChangeGold(giver, -price)
+                            ChangeGold(CharacterId "jorn", price) ]
+
+                      let line =
+                          "She gives away the throwing daggers, then sells Jorn the handaxe, or one light hammer."
+
+                      let! _, (page: Page), _ = playingOn told acts line "1 of the" ops
+                      let after = Evolve.ofPages [ told; page ]
+                      let gained = after.Characters[giver].Purse - start.Characters[giver].Purse
+
+                      let left =
+                          after.Items.Values
+                          |> Seq.filter (fun item -> item.Name = "Light Hammer" && item.Holder = HeldBy giver)
+                          |> Seq.sumBy _.Quantity
+
+                      return gained, left, after
+                  }
+
+              let jorn = CharacterCreated(person "jorn" 9)
+              let! gained, left, after = played [ jorn ] axe.Id 5
+              Expect.equal (gained, left) (5, 4) "sold beside a gift"
+              Expect.equal after.Items[axe.Id].Holder (HeldBy(CharacterId "jorn")) "he has it"
+              Expect.equal after.Characters[CharacterId "jorn"].Purse 4 "and pays"
+
+              let! gained, left, _ = played [ jorn ] mine.Id 2
+              Expect.equal (gained, left) (2, 3) "one of four"
+              let! gained, left, _ = played [ jorn ] mine.Id 8
+              Expect.equal (gained, left) (2, 3) "for the price of one"
+
+              let keeps = [ CharacterCreated(person "jorn" 0); ShopSet(CharacterId "jorn", shop) ]
+              let! gained, left, after = played keeps axe.Id 2
+              Expect.equal (gained, left) (2, 4) "at a shop"
+              Expect.equal after.Shops[CharacterId "jorn"].Till 28 "out of the till"
+              let! gained, left, after = played keeps mine.Id 1
+              Expect.equal (gained, left) (1, 3) "one of four at a shop"
+              Expect.equal after.Shops[CharacterId "jorn"].Till 29 "for one"
           }
 
           testTask "the number written as gold too is no payment, and the pile is asked about (#611)" {

@@ -933,7 +933,11 @@ let saleQuestion (sale: Sales.Sale) (input: string) (order: string list) =
     String.Join(
         "\n",
         [ yield $"The player wrote: {input}"
-          yield $"The {item} belongs to {seller}, who is in the party. {buyer} is not in the party."
+          yield
+              if sale.Buyer.Joined.IsSome then
+                  $"The {item} belongs to {seller}, who is in the party. {buyer} travels with them and has a purse of their own."
+              else
+                  $"The {item} belongs to {seller}, who is in the party. {buyer} is not in the party."
           yield "What is the party doing?"
           yield! optionLines options order
           yield oneWord order ]
