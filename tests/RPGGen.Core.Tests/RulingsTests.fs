@@ -93,15 +93,14 @@ let tests =
                     Advantage = Normal }
 
               let heal why = Heal(miraId, why, Light)
-              let dying = Evolve.fold world [ ConditionAdded(miraId, Unconscious, None); LifeChanged(miraId, Down) ]
-              // By this page's check, or from an earlier page.
-              let stable = Evolve.fold dying [ DeathSaveRolled(miraId, DeathSaves.stable) ]
+              let stable = [ DeathSaveRolled(miraId, DeathSaves.stable) ]
               let care = act bramId "Bram tends Mira" (Check("", SkillCheck Medicine, Easy, Normal, None))
 
-              let isKept world others isWon input more why =
+              let isKept world events others isWon input more why =
                   let kept, _, patients =
                       Rulings.dropStable
                           world
+                          events
                           (care :: others |> List.map (fun action -> action, []))
                           [ Checked(bramId, SkillCheck Medicine, 10, roll, isWon) ]
                           input
@@ -115,24 +114,21 @@ let tests =
                   [ "Bram stabilized her wounds with a medicine check."
                     "Bram's medical attention"
                     "tending a wound" ] do
-                  Expect.isFalse (isKept stable [] true "I stop the blood" [] why) why
-                  Expect.isTrue (isKept world [] true "I stop the blood" [] why) "she was awake"
+                  Expect.isFalse (isKept world stable [] true "I stop the blood" [] why) why
+                  Expect.isTrue (isKept world [] [] true "I stop the blood" [] why) "she was not dying"
 
-                  Expect.isTrue (isKept stable [] false "I stop the blood" [] why) "something else made her stable"
+                  Expect.isTrue
+                      (isKept world stable [] false "I stop the blood" [] why)
+                      "something else made her stable"
 
               let watched attitude =
-                  isKept
-                      (Evolve.fold stable [ AttitudeChanged(CharacterId "old-tam", attitude) ])
-                      []
-                      true
-                      "I stop the blood while Old Tam watches"
-                      []
-                      "careful tending"
+                  let near = Evolve.fold world [ AttitudeChanged(CharacterId "old-tam", attitude) ]
+                  isKept near stable [] true "I stop the blood while Old Tam watches" [] "careful tending"
 
               Expect.isFalse (watched Hostile) "a foe in the words is no healer"
               Expect.isTrue (watched Indifferent) "somebody else may be"
 
-              let isLeft others input more why = isKept stable others true input more why
+              let isLeft others input more why = isKept world stable others true input more why
               Expect.isTrue (isLeft [] "" [] "Old Tam's balm") "somebody else's care"
               Expect.isTrue (isLeft [] "I bind her while Old Tam prays" [] "a prayer") "a healer in the words"
               Expect.isTrue (isLeft [] "" [] "Bram casts Cure Wounds") "a spell"
@@ -153,7 +149,7 @@ let tests =
               Expect.isTrue (isLeft [] "" [ salve ] "Bram rubs the salve in") "a thing that this answer makes"
 
               Expect.isTrue
-                  (isKept (fst (apply stable [ salve ])) [] true "" [] "Bram rubs the salve in")
+                  (isKept (fst (apply world [ salve ])) stable [] true "" [] "Bram rubs the salve in")
                   "a thing that may heal"
           }
 

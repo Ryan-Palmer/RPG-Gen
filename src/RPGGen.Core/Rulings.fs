@@ -694,11 +694,12 @@ let dropTended (refused: Set<CharacterId>) (ops: Op list) =
 
     keep, drop |> List.map (dropped "their wound is tended already")
 
-/// The ops without a Heal for the dying whom a won Medicine check of this page made stable, or who were stable before it (#582, docs/design/heal-and-goods-source.md):
+/// The ops without a Heal for the dying whom a won Medicine check of this page made stable (#582, docs/design/heal-and-goods-source.md):
 /// by the rules that gives no hit points. Those left out, and whom they were for. Where something else may heal them the Heal stays: an act
 /// of another kind on the page, a healer in the words, or a spell or a thing in the Heal's reason.
 let dropStable
     (world: World)
+    (mechanics: Event list)
     (played: (PlannedAction * RollResult list) list)
     (rolls: RollResult list)
     (input: string)
@@ -732,8 +733,7 @@ let dropStable
         match op with
         | Heal(who, why, _) ->
             not tenders.IsEmpty
-            && world.Characters.TryFind who
-               |> Option.exists (fun patient -> patient.Life = Down && patient.DeathSaves = Some DeathSaves.stable)
+            && mechanics |> List.contains (DeathSaveRolled(who, DeathSaves.stable))
             && isOnlyCare who
             && not (FirstAid.byHealer world [ input; why ] ops who)
             && not (isAnothers who why || Spellcasting.namesHealing why || isThings why)

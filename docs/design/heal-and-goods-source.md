@@ -78,13 +78,15 @@ own-s5 of run `20261231-013215-b16-587-own` ("Bram bandages Mira as best he can"
 
 | What today's code does with it | Heals |
 |---|---|
-| goes: first aid on the dying | 11 before this change, 14 now |
+| goes: first aid on the dying | 11 before this change, 13 now |
 | goes: a feature, a rest or paid care healed them | 9 |
 | #587's question decides, or #585's for a potion that the heroes hold | the rest but 4 |
 | somebody else in the words may be the healer: stays | 4 |
 
-**Mended: a foe in the words.** On 4 pages the only person named was an enemy ("while the leader watches", "ignores the crewman"), and that person counted as a possible healer. So the rule stood aside, and #587's question was not asked either. On 3 of the 4 a dying hero got full health from a Medicine check. Now a hostile person in the words is no healer (`FirstAid.byHealer`). One in the Heal's own reason still keeps it from the code rule, and the question decides.
+**Mended: a foe in the words.** On 4 pages the only person named was an enemy ("while the leader watches", "ignores the crewman"), and that person counted as a possible healer. So the rule stood aside, and #587's question was not asked either. On 3 of the 4 a hero at 0 hit points got full health from a Medicine check. Now a hostile person in the words is no healer (`FirstAid.byHealer`). One in the Heal's own reason still keeps it from the code rule, and the question decides. Of the 4 pages, 2 now lose the Heal by code and 2 go to the question.
 
-**Simpler:** the rule reads that the hero is stable from the state and not from this page's log, so one who was stable before the page counts too. No saved page needs this.
+**Tried and taken out:** the rule for a hero who was stable *before* the page too. No saved page needs it, and a fresh reader (code only) showed that it would refuse a true healing spring or a prayer beside the check. #587's question has those pages.
+
+**What the foe mend can refuse wrongly,** by the same reader: a captive who is still hostile and is made to pray over the hero, on the page on which first aid made the hero stable, when the Heal's reason does not name them. Rare.
 
 **Left.** barnot-12 of `20261231-035059-585-bar-plans`: "Bram holds her hand and tells her a story" gave a dying Mira hit points. #587's question was asked and was not sure. Code cannot know a story from a prayer or a healing spring.

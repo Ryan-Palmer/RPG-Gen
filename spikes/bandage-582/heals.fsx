@@ -61,7 +61,7 @@ let rows =
                           let played = page.Actions |> List.map (fun act -> act, [])
                           let _, applied = Rulings.dropApplied world mechanics played [ op ]
                           let _, tended = Rulings.dropTended Set.empty accepted
-                          let _, stable, _ = Rulings.dropStable world played page.Rolls page.Input accepted
+                          let _, stable, _ = Rulings.dropStable world mechanics played page.Rolls page.Input accepted
                           let gone = List.exists (fun (no: Rejection) -> no.Op = op)
                           let state =
                               if gone applied then "applied" elif gone tended then "tended" elif gone stable then "STABLE"

@@ -105,10 +105,10 @@ let refused (denials: Denials.Denials) (accepted: (int * Op * World) list) (afte
             || canOpen start after
             || isOpenedByOther start told
 
-        /// Somebody here outside the party whom the words or the page name, by name or trade: the potion may be theirs.
-        let isOthersToo =
+        /// Somebody here outside the party whom the words, the page or the reason of the Heal name, by name or trade: the potion may be theirs.
+        let isOthersToo (reason: string) =
             World.present start
-            |> List.exists (fun person -> not (party start person.Id) && JobCoin.isNamed told person)
+            |> List.exists (fun person -> not (party start person.Id) && JobCoin.isNamed $"{told} {reason}" person)
 
         accepted
         |> List.choose (fun (index, op, _) ->
@@ -124,7 +124,7 @@ let refused (denials: Denials.Denials) (accepted: (int * Op * World) list) (afte
                 party start who
                 && potionWord.IsMatch reason
                 && not isPotionHere
-                && not isOthersToo
+                && not (isOthersToo reason)
                 && not (FirstAid.byHealer start [ denials.Said; reason ] ops who)
                 ->
                 Some(index, $"nobody here has a potion, so none heals {name who}; leave the Heal out")
