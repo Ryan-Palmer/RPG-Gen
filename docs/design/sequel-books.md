@@ -17,7 +17,7 @@ A book may be followed when it has closed (`StoryArc.closed`) and someone in the
 | A dead member | Not in the new party. Buried where they fell, with what they held. |
 | People, places, things | Yes, with attitudes and ways. The tags that pages put on people, a hero too, were that moment's and stay behind (31 Dec), but for "hidden" and those of a foe. The dead stay dead and the destroyed stay destroyed. |
 | Facts, lore | Those the world was written with. What pages added, and the tags they put on places, stay behind (§9). |
-| Weather | Yes. |
+| Weather | No: code sets a plain one (§9). |
 | Quests | Open ones. Finished ones are in the first book's story. |
 | Promises | Those still owed, a side quest's reward too: it can be paid in the new book. Not one whose promiser is dead. |
 | Factions and links (#226) | Yes, with who takes each as true, unless an end is left out. A link from an arc's secret goes with the arc. |
@@ -57,7 +57,7 @@ Page 0's own events make the carried world from nothing: `StoryBegan`, `Location
 party first), `ItemCreated`, then quests, facts, lore, promises, judged places, the clock and the weather. These cases
 copy whole records, so `Evolve.fold Evolve.empty setup` is the carried world, exactly. A property test checks this on
 generated worlds. One new event, `SecretsCarried`, lists what page 0 makes that the players do not know; it changes
-nothing in the world, which has no new field. `PlayersView` treats what it lists as made by the arc. The DM screen shows
+nothing in the world, which has no new field. `PlayersView` treats what it lists as made by the arc. Since 31 Dec a second one, `StrangersCarried`, lists whose name no page has told (`three-books.md`). The DM screen shows
 the arc's neutral line for every page 0 event that names a secret, someone tagged hidden or a place with only hidden
 ways, unless its spoiler toggle is on. A snapshot event was turned down: the world is
 never stored, and a snapshot would make its shape a log format.

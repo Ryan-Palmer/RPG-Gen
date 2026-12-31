@@ -169,6 +169,11 @@ let private near (world: World) (attacker: Character) (target: Character) (range
            |> List.exists (fun combatant ->
                (combatant.Id = attacker.Id || combatant.Id = target.Id) && combatant.Zone = Some Close))
 
+let private hasEdge (combat: Combat) (who: Character) kind =
+    combat.Edges
+    |> Option.defaultValue []
+    |> List.exists (fun edge -> edge.On = who.Id && edge.Kind = kind)
+
 /// SRD 5.2.1 "Ranged Attacks in Close Combat": a ranged attack, a spell's too, has Disadvantage "within 5 feet of an
 /// enemy who can see you and doesn't have the Incapacitated condition". With zones: a Close enemy (#360).
 let private crowded (world: World) (attacker: Character) =
@@ -181,7 +186,7 @@ let private crowded (world: World) (attacker: Character) =
             && (combatant.Side = PartySide || enemy.Attitude = Hostile))
 
     match world.Combat with
-    | Some combat when not (has attacker Invisible) ->
+    | Some combat when not (has attacker Invisible || hasEdge combat attacker EdgeKind.Hidden) ->
         match combat.Order |> List.tryFind (fun combatant -> combatant.Id = attacker.Id) with
         | Some shooter when shooter.Side = PartySide ->
             combat.Order
@@ -197,37 +202,44 @@ let private edgeSources (world: World) (attacker: Character) (target: Character)
     match world.Combat with
     | None -> []
     | Some combat ->
-        let edges = combat.Edges |> Option.defaultValue []
-
-        let on (who: Character) kind = edges |> List.exists (fun edge -> edge.On = who.Id && edge.Kind = kind)
-
-        [ if on target EdgeKind.Open && List.contains attacker.Id world.Party then
-              Advantage
-          if on attacker EdgeKind.Hidden then
-              Advantage
-          if on attacker EdgeKind.Hindered || on attacker EdgeKind.Unbalanced || on target EdgeKind.Hidden then
-              Disadvantage ]
+        [ if hasEdge combat target EdgeKind.Open && List.contains attacker.Id world.Party then
+              Advantage, $"{target.Name} has an opening"
+          if hasEdge combat attacker EdgeKind.Hidden then
+              Advantage, "from hiding"
+          if hasEdge combat attacker EdgeKind.Hindered || hasEdge combat attacker EdgeKind.Unbalanced then
+              Disadvantage, $"{attacker.Name} is thrown off"
+          if hasEdge combat target EdgeKind.Hidden then
+              Disadvantage, $"{target.Name} is hidden" ]
 
 /// Advantage sources of an attack that come from the two sheets (conditions, armour) and from who stands close.
 /// `ranged` is whether the attack is a ranged one: a Prone target gives Advantage within 5 feet, Disadvantage beyond.
 let private attackSources (world: World) (attacker: Character) (target: Character) (ranged: bool) =
-    [ if [ Blinded; Poisoned; Prone; Restrained; Frightened ] |> List.exists (has attacker) then
-          Disadvantage
+    let state (who: Character) condition = $"{who.Name} is {(string condition).ToLowerInvariant()}"
+
+    [ match [ Blinded; Poisoned; Prone; Restrained; Frightened ] |> List.tryFind (has attacker) with
+      | Some condition -> Disadvantage, state attacker condition
+      | None -> ()
       // Weapon and unarmed attacks use Strength or Dexterity: untrained armour hampers them all (#85).
       if Sheet.wearsUntrainedArmor world attacker then
-          Disadvantage
+          Disadvantage, $"{attacker.Name} is not trained in that armour"
       if has attacker Invisible then
-          Advantage
+          Advantage, state attacker Invisible
       if has target Invisible then
-          Disadvantage
-      if [ Blinded; Paralyzed; Restrained; Stunned; Unconscious; Petrified ] |> List.exists (has target) then
-          Advantage
-      if Active.has Reckless target || Active.isUnder "faerie-fire" target then
-          Advantage
+          Disadvantage, state target Invisible
+      match [ Blinded; Paralyzed; Restrained; Stunned; Unconscious; Petrified ] |> List.tryFind (has target) with
+      | Some condition -> Advantage, state target condition
+      | None -> ()
+      if Active.has Reckless target then
+          Advantage, $"{target.Name} is reckless"
+      if Active.isUnder "faerie-fire" target then
+          Advantage, $"{target.Name} is lit by Faerie Fire"
       if has target Prone then
-          (if near world attacker target ranged then Advantage else Disadvantage)
+          if near world attacker target ranged then
+              Advantage, state target Prone
+          else
+              Disadvantage, $"{target.Name} lies flat, and it is a shot"
       if ranged && crowded world attacker then
-          Disadvantage ]
+          Disadvantage, "an enemy is too close for a clear shot" ]
 
 /// Armour Class with the spells at work on it (#610): Mage Armor makes the base "13 plus its Dexterity modifier" for one who
 /// wears no armour, Shield of Faith and Haste add 2 each, and with Barkskin it is 17 at least.
@@ -244,6 +256,18 @@ let armorClass (world: World) (character: Character) =
     let guarded = dressed + 2 * guards.Length
     if Active.isUnder "barkskin" character then max 17 guarded else guarded
 
+/// What sways an attack, each with its reason in plain words: `extra` comes from outside both sheets.
+let private swayed world attacker target (line: AttackProfile) (extra: (Advantage * string) list) =
+    attackSources world attacker target line.Ranged @ edgeSources world attacker target @ extra
+
+/// Why the attack is rolled with two dice; None when it is rolled with one.
+let whyTwoDice world attacker target line extra : string option =
+    let sources = swayed world attacker target line extra
+
+    match Rules.combine (List.map fst sources) with
+    | Normal -> None
+    | swayed -> sources |> List.filter (fst >> (=) swayed) |> List.map snd |> Names.joinAnd |> Some
+
 /// An attack roll and, on a hit, its damage. Natural 20 always hits and doubles the damage dice;
 /// natural 1 always misses. A hit from within 5 feet on a Paralyzed or Unconscious target is critical.
 /// An attack with a given line (a weapon's, a stat block's, or a spell attack's, #24), with extra advantage sources
@@ -254,10 +278,9 @@ let attackWithLine
     (attacker: Character)
     (target: Character)
     (line: AttackProfile)
-    (extra: Advantage list)
+    (extra: (Advantage * string) list)
     =
-    let sources =
-        attackSources world attacker target line.Ranged @ edgeSources world attacker target @ extra
+    let sources = swayed world attacker target line extra |> List.map fst
 
     let blessed = blessing rng "bless" attacker
     let roll = rollD20 rng (Rules.combine sources) (line.ToHit + exhaustionPenalty attacker + blessed)

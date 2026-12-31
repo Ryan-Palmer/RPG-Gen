@@ -49,7 +49,7 @@ let private isMissed (world: World) (actor: Character) (intent: string) (target:
     | Some other ->
         other.Kind = NonPlayer
         // A prisoner is an enemy, and no enemy who fights.
-        && (other.Attitude <> Hostile || World.isCaptive other)
+        && (other.Attitude <> Hostile || World.isCaptive other || World.isBound world other)
         && not (Cues.namesSomeone other.Name (Id.character other.Id) intent)
 
 /// A living enemy is with the heroes, seen or not: the page may show that one, so nobody else is looked for.
@@ -59,7 +59,7 @@ let private hasEnemyHere (world: World) =
         person.Kind = NonPlayer
         && person.Attitude = Hostile
         && person.Life = Alive
-        && not (isParty world person.Id || World.isCaptive person))
+        && not (isParty world person.Id || World.isCaptive person || World.isBound world person))
 
 /// The heroes' blows and harmful spells that find nobody, by their place among the acts, each as it was before a rule refused
 /// it. `answer`: the Interpreter's own acts, which still hold the weapon or the spell; a refusal keeps the act's words.
@@ -78,6 +78,13 @@ let missed (world: World) (answer: PlannedAction list) (actions: PlannedAction l
                     answer
                     |> List.tryFind (fun first ->
                         first.Actor = action.Actor && first.Intent = action.Intent && (targetsOf first).IsSome)
+                // The cast question was asked first, and found nobody for the spell.
+                | Impossible _, _ ->
+                    CastChoice.refusedForNobody action
+                    |> Option.filter (fun cast ->
+                        match cast.Kind with
+                        | Cast(spell, _) -> RightTarget.harms spell
+                        | _ -> false)
                 | _ -> None
                 |> Option.map (fun blow -> index, blow)
             | _ -> None)

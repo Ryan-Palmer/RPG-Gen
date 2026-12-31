@@ -89,7 +89,7 @@ let private attackWithLine
     (attacker: Combatant)
     (targetId: CharacterId)
     (line: AttackProfile)
-    (strikeWith: World -> Character -> Character -> Advantage list -> Result<RollResult * Event list, string>)
+    (strikeWith: World -> Character -> Character -> (Advantage * string) list -> Result<RollResult * Event list, string>)
     =
     let world = state.Outcome.World
     let combat = currentCombat state start
@@ -120,16 +120,15 @@ let private attackWithLine
 
     let sources =
         [ if dodging then
-              Disadvantage
+              Disadvantage, $"{target.Name} dodges"
           if line.Ranged && zone = Far then
-              Disadvantage
+              Disadvantage, "it is a long shot"
           if pack then
-              Advantage
-          if
-              state.WithBlow.Contains(attacker.Id, "reckless-attack")
-              || state.WithBlow.Contains(attacker.Id, "steady-aim")
-          then
-              Advantage ]
+              Advantage, "the pack attacks together"
+          if state.WithBlow.Contains(attacker.Id, "reckless-attack") then
+              Advantage, "Reckless Attack"
+          if state.WithBlow.Contains(attacker.Id, "steady-aim") then
+              Advantage, "Steady Aim" ]
 
     match line.Ranged, zone with
     | false, Far when inOrder -> add state (Closed(attacker.Id, targetId, Near)) [ ZoneChanged(foe, Near) ]
@@ -270,7 +269,7 @@ let private foeAttacks (rng: Rng) start (state: State) (attacker: Combatant) tar
             if goesOn then
                 let struck =
                     attackWithLine start state attacker targetId line (fun world actor target sources ->
-                        let heavy = if Sheet.heavyHampers world actor weapon then [ Disadvantage ] else []
+                        let heavy = Mechanics.tooHeavy world actor weapon |> Option.toList
                         Ok(Mechanics.strikeLine rng world actor target line (sources @ heavy)))
 
                 struck,
@@ -403,8 +402,8 @@ let private atNextFoe (plan: Plan) (state: State) (attacker: Combatant) act =
     | Some other -> act state other
     | None -> add state (Skipped(attacker.Id, "no foe left standing")) []
 
-/// The blow of a hero's Attack action, and at level 5 the second (Extra Attack, #600), which is made only after a blow that was
-/// rolled: at the same foe while it stands, else at one in reach (Close, or anywhere for a shot or a throw). A smite that the
+/// The blow of a hero's Attack action, and those after it (Extra Attack at level 5, #600; Haste), each made only after a blow that
+/// was rolled: at the same foe while it stands, else at one in reach (Close, or anywhere for a shot or a throw). A smite that the
 /// first blow did not spend goes with the second.
 let private heroBlows carried rng start (state: State) (attacker: Combatant) targetId (blow: Throws.Blow) =
     // An Action Surge's attack comes after another of the same turn.
@@ -415,35 +414,39 @@ let private heroBlows carried rng start (state: State) (attacker: Combatant) tar
             | _ -> false)
         |> not
 
-    let first = attackCarrying true carried rng start state attacker targetId blow
-    let world = first.Outcome.World
-    let actor = world.Characters[attacker.Id]
+    /// `before`: the state before the last blow, the `struck`th, which was at `targetId`.
+    let rec next struck (before: State) (after: State) targetId =
+        let world = after.Outcome.World
+        let actor = world.Characters[attacker.Id]
 
-    if
-        not (rollsSince state first |> List.exists _.IsAttacked)
-        || not (Mechanics.hasSecondBlow isFirst carried world actor blow)
-    then
-        first
-    else
-        let combat = currentCombat first start
-        let isShot = (Throws.lineOf world actor blow).Ranged
+        if
+            not (rollsSince before after |> List.exists _.IsAttacked)
+            || not (Mechanics.hasNextBlow struck isFirst carried world actor blow)
+        then
+            after
+        else
+            let combat = currentCombat after start
+            let isShot = (Throws.lineOf world actor blow).Ranged
 
-        let next =
-            if standing world targetId then
-                Some targetId
-            else
-                nearestFoes world combat
-                |> List.tryFind (fun foe ->
-                    not (isTurned world foe) && (isShot || zoneBetween combat attacker foe = Close))
+            let target =
+                if standing world targetId then
+                    Some targetId
+                else
+                    nearestFoes world combat
+                    |> List.tryFind (fun foe ->
+                        not (isTurned world foe) && (isShot || zoneBetween combat attacker foe = Close))
 
-        let done' = first.Outcome.Events |> List.skip state.Outcome.Events.Length
-        let isSpent = done' |> List.exists _.IsResourceSet
+            let done' = after.Outcome.Events |> List.skip state.Outcome.Events.Length
+            let isSpent = done' |> List.exists _.IsResourceSet
 
-        match next with
-        | Some foe ->
-            let maySneak = not (Mechanics.hasSneaked actor done')
-            attackCarrying maySneak (if isSpent then None else carried) rng start first attacker foe blow
-        | None -> first
+            match target with
+            | Some foe ->
+                let maySneak = not (Mechanics.hasSneaked actor done')
+                let carried = if isSpent then None else carried
+                next (struck + 1) after (attackCarrying maySneak carried rng start after attacker foe blow) foe
+            | None -> after
+
+    next 1 state (attackCarrying true carried rng start state attacker targetId blow) targetId
 
 let private attackTurn
     (rng: Rng)
@@ -609,6 +612,55 @@ let private edged (start: Combat) (attacker: Combatant) (order: PlannedAction) (
                     Demanded = after.Outcome.Demanded @ Option.toList demanded } }
     | _ -> state
 
+/// A contest on a turn: a shove or a hold moves in as a blow does. `opponentId` goes before the order's own.
+let private contestTurn
+    rng
+    (plan: Plan)
+    (state: State)
+    (attacker: Combatant)
+    (actor: Character)
+    (order: PlannedAction)
+    opponentId
+    check
+    opposing
+    =
+    let world = state.Outcome.World
+    let start = plan.Start
+    let answer = RulingAnswers.tryFind state.Answers order
+    let refuse reason = add state (Refused(actor.Id, reason)) []
+
+    match world.Characters.TryFind opponentId with
+    | Some opponent when opponent.Location = actor.Location && opponent.Life = Alive ->
+        // A dodger's Dexterity save has Advantage; every die of the turn comes from the actor's stream.
+        let asked = if opposing = SavingThrow Dexterity && dodges state opponent then Advantage else Normal
+
+        let contest moved =
+            let roll, spent = Mechanics.rollContest rng world actor check opponent opposing asked
+            add state roll (moved @ spent @ Rulings.contestWonWith answer world order.Intent check roll)
+
+        // A shove or a grapple is made within 5 feet, so it moves in as a melee attack does (#360).
+        let combat = currentCombat state start
+        let attacker = combatantOf combat attacker.Id |> Option.defaultValue attacker
+        let foe = foeOf attacker opponentId
+
+        let zone =
+            match check with
+            | OfStrength when (combatantOf combat foe).IsSome -> zoneBetween combat attacker opponentId
+            | _ -> Close
+
+        match zone with
+        | Far -> add state (Closed(actor.Id, opponentId, Near)) [ ZoneChanged(foe, Near) ]
+        | Near when state.Stood.Contains actor.Id ->
+            add state (Closed(actor.Id, opponentId, Close)) [ ZoneChanged(foe, Close) ]
+        | Near -> contest [ ZoneChanged(foe, Close) ]
+        | Close -> contest []
+    // Hiding needs no opponent who is here (#456): with the one they hid from gone, a DC 15 check (#479).
+    | _ when check = SkillCheck Stealth ->
+        let dc = StoryDifficulty.biasDc state.Difficulty Medium
+        let roll, inspired = Mechanics.rollCheck rng world actor check dc Normal
+        add state roll inspired
+    | _ -> refuse "the opponent is not here"
+
 let private takeTurn (plan: Plan) (state: State) (attacker: Combatant) (order: PlannedAction) =
     let world = state.Outcome.World
     let start = plan.Start
@@ -655,38 +707,13 @@ let private takeTurn (plan: Plan) (state: State) (attacker: Combatant) (order: P
             (inspired
              @ Harm.stabiliseWith answer world actor (order.Intent + " " + reason) roll
              @ Clock.breakFree actor roll)
-    | Contest(check, opponentId, opposing) ->
-        match world.Characters.TryFind opponentId with
-        | Some opponent when opponent.Location = actor.Location && opponent.Life = Alive ->
-            // A dodger's Dexterity save has Advantage; every die of the turn comes from the actor's stream.
-            let asked = if opposing = SavingThrow Dexterity && dodges state opponent then Advantage else Normal
-
-            let contest moved =
-                let roll, spent = Mechanics.rollContest rng world actor check opponent opposing asked
-                add state roll (moved @ spent @ Rulings.contestWonWith answer world order.Intent check roll)
-
-            // A shove or a grapple is made within 5 feet, so it moves in as a melee attack does (#360).
-            let combat = currentCombat state start
-            let attacker = combatantOf combat attacker.Id |> Option.defaultValue attacker
-            let foe = foeOf attacker opponentId
-
-            let zone =
-                match check with
-                | OfStrength when (combatantOf combat foe).IsSome -> zoneBetween combat attacker opponentId
-                | _ -> Close
-
-            match zone with
-            | Far -> add state (Closed(actor.Id, opponentId, Near)) [ ZoneChanged(foe, Near) ]
-            | Near when state.Stood.Contains actor.Id ->
-                add state (Closed(actor.Id, opponentId, Close)) [ ZoneChanged(foe, Close) ]
-            | Near -> contest [ ZoneChanged(foe, Close) ]
-            | Close -> contest []
-        // Hiding needs no opponent who is here (#456): with the one they hid from gone, a DC 15 check (#479).
-        | _ when check = SkillCheck Stealth ->
-            let dc = StoryDifficulty.biasDc state.Difficulty Medium
-            let roll, inspired = Mechanics.rollCheck rng world actor check dc Normal
-            add state roll inspired
-        | _ -> refuse "the opponent is not here"
+    // A shove at a foe who fell earlier this round goes to the next, as a blow and a spell do.
+    | Contest(OfStrength as check, opponentId, opposing) when
+        attacker.Side = PartySide && isFoeFelledThisRound plan state opponentId
+        ->
+        atNextFoe plan state attacker (fun state other ->
+            contestTurn rng plan state attacker actor order other check opposing)
+    | Contest(check, opponentId, opposing) -> contestTurn rng plan state attacker actor order opponentId check opposing
     | Attack(targetId, weapon) -> attackTurn rng plan state attacker actor order targetId weapon None
     // A class feature (#27): code's guards and `UseFeature.useFeature`, every die from the user's stream.
     | UseFeature(feature, target) ->

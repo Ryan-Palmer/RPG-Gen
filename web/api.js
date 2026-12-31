@@ -7,9 +7,10 @@ export const getNotebooks = (id) => getJson(`${storyAddress(id)}/screen/notebook
 export const getArc = (id) => getJson(`${storyAddress(id)}/screen/arc`);
 /** Where the server keeps a story: every request about it begins with this. */
 export const storyAddress = (id) => `/api/stories/${encodeURIComponent(id)}`;
+/** The server's refusal, with its `status`. */
 async function failure(response) {
     const body = (await response.json().catch(() => ({})));
-    return new Error(body.error ?? response.statusText);
+    return Object.assign(new Error(body.error ?? response.statusText), { status: response.status });
 }
 const unanswered = "The storybook's server is not answering. To start it, run pwsh -File scripts/dev.ps1 up, then reload this page.";
 /** What a lost connection says to the reader; the browser's own words are not for them. */

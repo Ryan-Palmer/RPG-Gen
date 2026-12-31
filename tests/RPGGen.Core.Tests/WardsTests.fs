@@ -219,6 +219,17 @@ let tests =
                   |> List.length
 
               Expect.equal (blows world, blows quick) (1, 2) "blows"
+
+              let seasoned (world: World) =
+                  { world with
+                      Characters =
+                          world.Characters.Add(
+                              bramId,
+                              { world.Characters[bramId] with
+                                  Level = 5 }
+                          ) }
+
+              Expect.equal (blows (seasoned world), blows (seasoned quick)) (2, 3) "one more beside Extra Attack"
           }
 
           test "Haste gives one blow more in a turn, also beside an Action Surge, and one Sneak Attack" {

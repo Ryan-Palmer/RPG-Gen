@@ -393,7 +393,8 @@ let tests =
                     Pronouns = None
                     Role = role
                     Look = None
-                    Talk = None }
+                    Talk = None
+                    Sheet = None }
 
               let line = "Only a retired lighthouse keeper who likes his quiet."
               Expect.equal (says written line) (Some(Error Replies.Copied)) "a stranger's secret"

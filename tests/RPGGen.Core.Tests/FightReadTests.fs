@@ -249,6 +249,33 @@ let tests =
                       $"%A{outcome.Rolls}"
           }
 
+          test "a spell at somebody told by their look is at them, once a question has said so" {
+              let world, _ = apply (knows "wizard" 1 [ "fire-bolt" ]) [ npc "Old Tam" None ]
+              let tam = world.Characters.Values |> Seq.find (fun one -> one.Name = "Old Tam")
+
+              let world =
+                  world
+                  |> update wolfId (fun one -> { one with Location = cave })
+                  |> update tam.Id (fun one -> { one with Attitude = Indifferent })
+
+              let order = act cass "Cass casts Fire Bolt at the grey shape" (Cast(SpellId "fire-bolt", [ tam.Id ]))
+              Expect.isFalse (Mechanics.isUsable world order) "in doubt nobody is struck"
+              Expect.isTrue (Mechanics.isUsable world (AttackChoice.atYielded order tam)) "marked"
+
+              let marked = AttackChoice.atYielded order tam
+
+              Expect.equal
+                  (SpellAim.aim
+                      world
+                      world.Characters[cass]
+                      (fun _ -> false)
+                      marked.Intent
+                      (Spells.tryFind "fire-bolt").Value
+                      [ tam.Id ])
+                  (Ok [ tam.Id ])
+                  "at him"
+          }
+
           test "a spell for one who is away is not turned on whoever is here" {
               let world =
                   twoOf "Bandit" (knows "wizard" 5 [ "hold-person" ])

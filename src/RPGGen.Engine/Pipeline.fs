@@ -620,6 +620,7 @@ let private withSpeaker (before: World) (pages: Page list) (mechanics: Mechanics
 
 /// A round page (#99): the fight runs, or a party attack that passes every guard starts one (round 1).
 let private playStage
+    walked
     (pays: Ransom.Payer option)
     (header: StoryHeader)
     (number: int)
@@ -641,7 +642,21 @@ let private playStage
             CombatOrders.toRepeat (Evolve.fold before (Throws.returned before)) rounds actions
         | _ -> []
 
-    Combat.playRoundAnswered pays wants answers header.Difficulty header.Seed number before arriving lastRound actions
+    // A walk that this page began with has left the hiding place behind.
+    let hidden = if walked then [] else Combat.hidBefore pages before
+
+    Combat.playRoundFrom
+        hidden
+        pays
+        wants
+        answers
+        header.Difficulty
+        header.Seed
+        number
+        before
+        arriving
+        lastRound
+        actions
 
 /// What a round's play did, as a page's mechanics. Public for the Resolver's labelled set.
 let roundMechanics (play: RoundPlay) : Mechanics.Outcome =
@@ -1115,7 +1130,17 @@ let private ruleStage (turn: Turn) (span: Telemetry.Span) ct =
             | Struck -> None
 
         let playWith answers =
-            playStage pays turn.Header turn.Number turn.Before turn.Pages answers wants arriving actions
+            playStage
+                turn.Walked.IsSome
+                pays
+                turn.Header
+                turn.Number
+                turn.Before
+                turn.Pages
+                answers
+                wants
+                arriving
+                actions
 
         let play = playWith answers
 
@@ -1322,9 +1347,12 @@ let private diceStage (turn: Turn) (ruled: Ruled) (talked: Talked) ct =
         let mechanics, rollText =
             mechanicsStage turn.Header ruled.Answers turn.Rng before talked.Actions ruled.Play turn.Fallen
 
+        let freed = Spellcasting.letGo before mechanics.World turn.Input
+
         let mechanics =
             { mechanics with
-                Events = turn.Opened @ mechanics.Events }
+                World = Evolve.fold mechanics.World freed
+                Events = turn.Opened @ mechanics.Events @ freed }
 
         // For the reader, while the page is written: without the Interpreter's reasons, which the Resolver reads.
         let played = ruled.Play |> Option.map _.Orders |> Option.defaultValue talked.Actions
@@ -1356,6 +1384,17 @@ let private diceStage (turn: Turn) (ruled: Ruled) (talked: Talked) ct =
             | None -> mechanics
 
         let played = play |> Option.map _.Orders |> Option.defaultValue talked.Actions
+
+        // What the acts use up of a hero's pack (docs/design/pack-counts.md).
+        let mechanics =
+            if turn.Fallen.IsSome then
+                mechanics
+            else
+                let spent = Packs.usedUp before turn.Heard.Said played mechanics.Rolls
+
+                { mechanics with
+                    Events = mechanics.Events @ spent
+                    World = Evolve.fold mechanics.World spent }
 
         return
             { Mechanics = mechanics

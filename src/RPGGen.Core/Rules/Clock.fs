@@ -206,6 +206,13 @@ let secondsOf (time: TimePassed) =
         let journey = Srd.travelMinutes (min 1000 miles) pace terrain
         max shortestPageSeconds (min longestPageMinutes journey * 60)
 
+/// The Resolver's time without the minutes that the page's own acts have passed already: it counts a ritual's ten too.
+let beside (passed: int) (time: TimePassed) =
+    match time with
+    | Minutes count when passed > 0 && count > passed -> Minutes(count - passed)
+    | Minutes _ when passed > 0 -> Moments shortestPageSeconds
+    | time -> time
+
 /// The time a page takes (#1, like a tabletop DM): the Resolver's pick, in seconds by `secondsOf`. Nothing on a page
 /// with a rest (the rest already moved the clock) or in a fight (rounds keep the time there, docs/combat-rounds.md
 /// §8.3).

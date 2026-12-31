@@ -200,32 +200,14 @@ let tests =
 
                   Expect.exists
                       reported
-                      (fun line -> line.Contains "notebook.jsonl line 2" && line.Contains "no new page")
+                      (fun line -> line.Contains "notebook.jsonl line 2" && line.Contains "goes on without it")
                       "told loudly, by file and line"
 
-                  match Store.append stories header.Id (page 3) with
-                  | Ok() -> failtest "no page is written on a world read without one of its lines"
-                  | Error error ->
-                      Expect.stringContains error "notebook.jsonl line 2" "the line is named"
-                      Expect.stringContains error "before page 1" "and the way on"
-
-                  // A line with no page number stays through every fork and tear-out: only mending the file helps (#341).
-                  let intact = File.ReadAllText path
-                  File.WriteAllText(path, "{}\n")
-
-                  Expect.stringContains
-                      (Expect.wantError (Store.append stories header.Id (page 3)) "refused")
-                      "mend or delete that line"
-                      "no fork is offered"
-
-                  File.WriteAllText(path, intact)
-
-                  // The way on: a fork from before the line's page leaves it behind, and plays on.
-                  let fork = Expect.wantOk (Store.fork stories header.Id 0 7UL DateTimeOffset.UnixEpoch) "forked"
-                  Expect.isOk (Store.append stories fork.Id (page 1)) "the fork goes on"
-
-                  // A tear-out keeps the line exactly as written.
-                  Expect.isOk (Store.tearOut stories header.Id) "torn out"
+                  // A story must always open and go on; the line stays as it was written.
+                  Expect.isOk (Store.append stories header.Id (page 3)) "the next page"
+                  Expect.equal (File.ReadAllLines path |> Array.item 1) unreadable "kept by an append"
+                  Expect.isOk (Store.tearOut stories header.Id) "page 3 torn out"
+                  Expect.isOk (Store.tearOut stories header.Id) "page 2 torn out"
                   let lines = File.ReadAllLines path
                   Expect.equal lines[1] unreadable "the unreadable line is kept as written"
                   Expect.equal lines.Length 2 "only page 2's line went")

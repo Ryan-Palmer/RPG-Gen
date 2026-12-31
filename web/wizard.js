@@ -298,7 +298,7 @@ export function createParty(offer, library, showReasons) {
         return el("li", {}, pick);
     });
     return {
-        root: el("fieldset", { class: "wizard-section" }, el("legend", { text: "The party" }), party, el("div", { class: "party-more" }, add, ...bring.parts)),
+        root: el("fieldset", { class: "wizard-section" }, el("legend", { text: "The party" }), el("div", { class: "party-more" }, ...bring.parts), party, el("div", { class: "party-more" }, add)),
         choices: () => characters.map((card) => card.choice()),
         fill: (choices) => {
             const cast = choices.slice(0, offer.MaxParty).map((choice) => {

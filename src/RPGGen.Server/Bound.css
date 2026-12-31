@@ -236,6 +236,11 @@ figure img { display: block; width: 100%; height: auto; }
 .colophon-text { font-style: italic; }
 .attribution { font-size: 0.85em; color: var(--ink-soft); max-width: 140mm; margin: 1em auto; overflow-wrap: anywhere; }
 
+@media screen and (max-width: 600px) {
+  .leaf { padding: 8mm 6mm; }
+  .book-title { font-size: 2em; overflow-wrap: anywhere; }
+}
+
 @media screen and (max-width: 900px) {
   .spread { grid-template-columns: 1fr; gap: 8mm; }
   .page-body.with-dice { grid-template-columns: 1fr; }

@@ -317,6 +317,7 @@ a:focus-visible, summary:focus-visible, input:not([type="text"]):focus-visible, 
 .text-page { padding: 5.2% 8.5% 4.2% 10%; }
 .running-head {
   text-align: center;
+  text-wrap: balance; /* a long title: two lines, not one with a last word under it */
   font-variant: small-caps;
   letter-spacing: 0.22em;
   font-size: 0.8em;
@@ -855,6 +856,7 @@ a:focus-visible, summary:focus-visible, input:not([type="text"]):focus-visible, 
 .power { margin: 0.22em 0; padding-left: 0.9em; text-indent: -0.9em; font-size: 0.9em; line-height: 1.35; }
 .power-name { font-weight: 600; margin-right: 0.45em; }
 .power-told { color: var(--ink-soft); }
+.spells-on { list-style: none; margin: 0 0 0.6em; padding: 0; font-size: 0.85em; font-style: italic; color: var(--woad); }
 .powers-note { margin: 0 0 0.3em; font-size: 0.85em; font-style: italic; color: var(--faded); }
 .uses { margin-right: 0.45em; white-space: nowrap; color: var(--woad); font-variant: normal; letter-spacing: 0; font-variant-numeric: lining-nums; }
 .uses.spent { color: var(--faded); }
@@ -1342,7 +1344,7 @@ textarea:disabled { opacity: 0.55; cursor: not-allowed; }
   background: rgba(255, 252, 240, 0.45);
   min-width: 0; width: 100%; box-sizing: border-box;
 }
-.wizard textarea { resize: vertical; } /* upright: only an example is in italics */
+.wizard textarea { resize: vertical; field-sizing: content; min-height: calc(2lh + 0.5rem + 1px); } /* as tall as its words, two lines at least; upright: only an example is in italics */
 .wizard input[type="text"]::placeholder, .wizard textarea::placeholder { color: var(--faded); font-style: italic; }
 .wizard select { width: auto; cursor: pointer; }
 
@@ -1509,19 +1511,20 @@ html[data-motion="reduce"] .stage::after { content: "\2026"; animation: none !im
   .page.left { min-height: 0; }
   .page.right { min-height: 40vh; }
   .page.left::after { content: ""; position: absolute; left: 8%; right: 8%; bottom: 0; height: 1px; background: rgba(43, 29, 20, 0.25); }
-  /* Turn buttons: plain round buttons, always in reach at the lower corners of the screen (no hover on a phone). They
-     stop at the book's foot, so they never lie on the quill. */
+  /* Turn buttons: plain buttons, always in reach at the lower corners of the screen (no hover on a phone), slim enough for
+     the page's margin and the cover beside it, so that they lie over no words. They stop at the book's foot, so they never
+     lie on the quill. */
   .corner {
-    display: block; position: sticky; bottom: 0.7rem; width: 3rem; height: 3rem;
-    border-radius: 50%; background: rgba(42, 28, 19, 0.82); color: #f0dfb6; border: 1px solid var(--gilt);
+    display: block; position: sticky; bottom: 0.7rem; width: 2.2rem; height: 3.4rem;
+    border-radius: 1.1rem; background: rgba(42, 28, 19, 0.82); color: #f0dfb6; border: 1px solid var(--gilt);
     transition: none;
   }
-  .corner.previous { margin: -3.7rem auto 0.7rem 0.4rem; border-bottom-left-radius: 50%; }
-  .corner.next { margin: -3.7rem 0.4rem 0.7rem auto; border-bottom-right-radius: 50%; }
+  .corner.previous { margin: -4.1rem auto 0.7rem -0.4rem; border-bottom-left-radius: 1.1rem; }
+  .corner.next { margin: -4.1rem -0.4rem 0.7rem auto; border-bottom-right-radius: 1.1rem; }
   .corner::before { background: none !important; filter: none; display: grid; place-items: center; font-size: 1.6rem; line-height: 1; }
   .corner.previous::before { content: "\2039"; }
   .corner.next::before { content: "\203A"; }
-  .corner:hover, .corner:focus-visible { width: 3rem; height: 3rem; }
+  .corner:hover, .corner:focus-visible { width: 2.2rem; height: 3.4rem; }
   .book .spread { margin-bottom: 0.5rem; }
   body { grid-template-columns: minmax(0, 1fr); }
   .masthead { grid-template-columns: auto minmax(0, 1fr) auto; gap: 0.5rem; padding: 0.5rem 0.6rem 0.3rem; }
@@ -1645,6 +1648,11 @@ html[data-motion="reduce"] .stage::after { content: "\2026"; animation: none !im
   transform: rotate(-0.6deg);
   font-size: calc(0.95rem * var(--text-scale)); color: var(--ink);
 }
+/* In the margin beside the book where there is room for it, so that it lies over no words and no button of the page. */
+@supports (left: anchor(--book right)) {
+  .book { anchor-name: --book; }
+  .table-talk { left: min(calc(anchor(--book right) + 1.4rem), calc(100% - 12rem)); width: auto; max-width: 19rem; margin-left: auto; }
+}
 .table-talk-title { margin: 0 1.6rem 0.4rem 0; font-family: var(--display); font-size: 1.05rem; font-weight: normal; color: var(--leather); }
 .table-talk-close, .previously-close {
   position: absolute; top: 0.3rem; right: 0.45rem;
@@ -1662,10 +1670,12 @@ html[data-motion="reduce"] .stage::after { content: "\2026"; animation: none !im
 .table-talk-check { margin-top: 0.35rem; }
 .table-talk-earlier { margin-top: 0.45rem; }
 .table-talk-earlier > summary { color: var(--faded); cursor: pointer; }
+/* They scroll in the card, which would grow over the ribbons. */
+.table-talk-earlier > .table-talk-list { max-height: 5rem; overflow-y: auto; }
 .table-talk-choices { display: flex; gap: 0.5rem; }
 
 @media (max-width: 800px), (max-aspect-ratio: 1/1), (max-height: 500px) {
-  .table-talk { position: relative; right: auto; bottom: auto; width: 100%; max-height: none; margin: 0.8rem 0 0; transform: none; }
+  .table-talk { position: relative; left: auto; right: auto; bottom: auto; width: 100%; max-width: none; max-height: none; margin: 0.8rem 0 0; transform: none; }
 }
 
 /* "Previously..." (#49): the recap laid over the top of the book when a story is reopened. It lets clicks through to
