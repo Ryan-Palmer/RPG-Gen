@@ -916,7 +916,8 @@ let private factsWith (own: Event -> string list option) (before: World) (after:
                      | _ -> false)
               ->
               ()
-          | PackUsed(pack, thing, count) -> Packs.toldUse after pack thing count
+          | PackUsed(pack, thing, count) -> Packs.toldUse "used up" after pack thing count
+          | PackTaken(pack, thing, count) -> Packs.toldUse "taken out" after pack thing count
           | QuantitySet(item, count) -> $"{itemName item}: one is used up, {count} left"
           | Damaged(who, 0, _, why, _) -> $"{characterName who} is not hurt by {why}"
           | Damaged(who, amount, damageType, why, hp) ->
@@ -1084,6 +1085,7 @@ let private shownEvent (seen: PlayersView.Seen) (event: Event) =
     | ItemTransferred(item, toward) -> thing item && holder toward
     | ItemDestroyed(item, _)
     | PackUsed(item, _, _)
+    | PackTaken(item, _, _)
     | QuantitySet(item, _) -> thing item
     | DescriptionUpdated(EntityRef.Character id, _) -> person id
     | DescriptionUpdated(EntityRef.Item id, _) -> thing id

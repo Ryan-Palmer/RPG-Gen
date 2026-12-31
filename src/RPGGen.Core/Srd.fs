@@ -1905,6 +1905,9 @@ let private packs =
         "parchment", Some 10
         "tinderbox", None ] ]
 
+/// Every thing that one of the packs holds.
+let packThings = packs |> List.collect (snd >> List.map fst) |> List.distinct
+
 /// What a thing of this name holds by the rules when it is new, if it is one of the packs: "Burglar's Pack", "Nim's Burglar's
 /// Pack". What is left in it is `Packs.contents`.
 let packContents (name: string) =

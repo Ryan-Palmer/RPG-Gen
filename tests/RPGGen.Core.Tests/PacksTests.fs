@@ -219,6 +219,160 @@ let tests =
                   Expect.equal (Packs.usedUp world line [ act who line ] []) [ PackUsed(theirs.Id, "torches", 1) ] line
           }
 
+          test "taken out of the pack first, then used as \"it\" or \"them\", it is used up" {
+              for name, input, thing, count in
+                  [ "Dungeoneer's Pack",
+                    "Bram takes both flasks of oil out of his pack, pours them into a ditch and lights them.",
+                    "oil",
+                    2
+                    "Dungeoneer's Pack",
+                    "Bram takes another flask of oil out of his pack and pours it on the fire.",
+                    "oil",
+                    1
+                    "Burglar's Pack", "Bram pulls out three flasks of oil and throws one at the wolf.", "oil", 1
+                    "Explorer's Pack", "Bram takes a torch from his pack and lights it.", "torches", 1
+                    "Explorer's Pack", "Bram gets two rations out of his pack. He shares them with Mira.", "rations", 2
+                    "Burglar's Pack", "Bram throws all his oil at the door.", "oil", 7 ] do
+                  Expect.equal (spent name input) [ PackUsed(pack, thing, count) ] input
+
+              for input in
+                  [ "Bram takes a flask of oil out of his pack and holds it."
+                    "Bram takes a torch from his pack and looks at the wall."
+                    "Bram takes a torch from the wall and lights it."
+                    "Bram takes out a flask of oil the smith gave him and throws it." ] do
+                  Expect.equal (spent "Dungeoneer's Pack" input) [] input
+          }
+
+          test "a thing out of the pack is given by itself, and the pack stays" {
+              for name, input, thing, count, made in
+                  [ "Dungeoneer's Pack",
+                    "Bram takes the caltrops out of his pack and hands them to Mira.",
+                    "caltrops",
+                    1,
+                    "Caltrops"
+                    "Dungeoneer's Pack", "Bram gives Mira two torches.", "torches", 2, "Torch"
+                    "Dungeoneer's Pack", "Bram hands a flask of oil from his pack to Mira.", "oil", 1, "Oil"
+                    "Explorer's Pack", "Bram gives his tinderbox to Mira.", "tinderbox", 1, "Tinderbox" ] do
+                  let start = kitted name
+                  let events = Packs.usedUp start input [ act bram input ] []
+                  Expect.contains events (PackTaken(pack, thing, count)) input
+                  let after = Evolve.fold start events
+                  Expect.equal after.Items[pack].Holder (HeldBy bram) "the pack"
+                  let theirs = World.itemsHeldBy mira after |> List.tryFind (fun item -> item.Name = made)
+                  Expect.equal (theirs |> Option.map _.Quantity) (Some count) $"{input}: Mira has it"
+
+              let start = kitted "Dungeoneer's Pack"
+              let gave (line: string) = Evolve.fold start (Packs.usedUp start line [ act bram line ] [])
+              let after = gave "Bram gives his rope to Mira."
+              Expect.isFalse (Packs.told after after.Items[pack] |> List.contains "rope") "the rope has left the pack"
+
+              let candle = "Bram takes a candle out of his pack, lights it and hands it to Mira."
+              let events = Packs.usedUp (kitted "Burglar's Pack") candle [ act bram candle ] []
+
+              Expect.equal
+                  (events |> List.filter (fun event -> event.IsPackTaken || event.IsPackUsed))
+                  [ PackTaken(pack, "candles", 1) ]
+                  "one candle"
+
+              let sold = gave "Bram sells his rope."
+              Expect.exists (World.itemsHeldBy bram sold) (fun item -> item.Name = "Rope") "to sell"
+
+              // Somebody else may say no, or pay for it: it is in his hand, for the answer to move.
+              let after = gave "Bram gives Old Tam a torch."
+              Expect.exists (World.itemsHeldBy bram after) (fun item -> item.Name = "Torch") "in his hand"
+
+              for input in
+                  [ "Bram gives his pack to Mira."
+                    "Bram gives the rope a tug."
+                    "Bram gives Mira the torch he found."
+                    "Bram hands Mira the end of the rope." ] do
+                  Expect.equal (spent "Dungeoneer's Pack" input) [] input
+          }
+
+          test "what the pack has no more is not given, though a comrade has one" {
+              let line = "Bram takes the caltrops out of his pack again and hands them to Mira."
+              let empty = without "Dungeoneer's Pack" "caltrops" 1
+
+              let hers =
+                  { empty.Items[pack] with
+                      Id = ItemId "hers"
+                      Holder = HeldBy mira }
+
+              for world in [ empty; Evolve.fold empty [ ItemCreated hers ] ] do
+                  let why = Objects.checkAction "" world world.Characters[bram] line (act bram line) None
+                  Expect.equal why (Some "Bram has no caltrops left") "refused"
+                  Expect.equal (Packs.usedUp world line [ act bram line ] []) [] "and nothing goes"
+
+              let gathered = "Bram gathers up the caltrops and hands them to Mira."
+              Expect.equal (Packs.refusal empty empty.Characters[bram] gathered (act bram gathered)) None "picked up"
+              let after = Evolve.fold empty (Packs.usedUp empty gathered [ act bram gathered ] [])
+              Expect.exists (World.itemsHeldBy mira after) (fun item -> item.Name = "Caltrops") "Mira has them"
+              Expect.isFalse (Packs.holds after after.Items[pack] |> List.contains "caltrops") "and the pack has not"
+          }
+
+          test "the hero's own goes before a comrade's loose one" {
+              let loose =
+                  { (kitted "Oil").Items[pack] with
+                      Id = ItemId "flask"
+                      Holder = HeldBy mira }
+
+              let world = Evolve.fold (kitted "Dungeoneer's Pack") [ ItemCreated loose ]
+              let line = "Bram throws a flask of oil at the wolf."
+              Expect.equal (Packs.usedUp world line [ act bram line ] []) [ PackUsed(pack, "oil", 1) ] "his"
+          }
+
+          test "the answer never moves the pack for a thing in it, and never writes over the pack" {
+              let start = kitted "Dungeoneer's Pack"
+              let line = "Bram gives Old Tam the caltrops from his pack."
+              let world = Evolve.fold start (Packs.usedUp start line [ act bram line ] [])
+              let made = World.itemsHeldBy bram world |> List.find (fun item -> item.Name = "Caltrops")
+              let toTam = Destination "old-tam"
+              let settle world line ops = Packs.keepPacks world [] line ops
+              let kept, left = settle world line [ TransferItem(pack, toTam) ]
+              Expect.equal kept [ TransferItem(made.Id, toTam) ] "the caltrops go"
+              Expect.isEmpty left "in the pack's place"
+
+              let kept, left = settle world line [ TransferItem(made.Id, toTam); TransferItem(pack, toTam) ]
+              Expect.equal kept [ TransferItem(made.Id, toTam) ] "once"
+              Expect.equal left.Length 1 "not the pack"
+
+              let kept, left = settle start "Bram gives Old Tam his pack." [ TransferItem(pack, toTam) ]
+              Expect.equal (kept.Length, left.Length) (1, 0) "the pack itself"
+
+              let kept, left =
+                  settle start "Bram gives Old Tam all he has, his rope too." [ TransferItem(pack, toTam) ]
+
+              Expect.equal (kept.Length, left.Length) (1, 0) "everything"
+              let written = UpdateDescription(EntityRef.Item pack, "contains 9 torches")
+              let kept, left = settle start line [ written ]
+              Expect.equal (kept.Length, left.Length) (0, 1) "the count is code's"
+              let after = Evolve.fold start [ DescriptionUpdated(EntityRef.Item pack, "contains 9 torches") ]
+              Expect.equal after.Items[pack].Description "" "an older story's too"
+          }
+
+          test "/use without a name is for the hero who acted last, if they have the thing" {
+              let hers =
+                  { (kitted "Dungeoneer's Pack").Items[pack] with
+                      Id = ItemId "hers"
+                      Holder = HeldBy mira }
+
+              let both = Evolve.fold (kitted "Dungeoneer's Pack") [ ItemCreated hers ]
+
+              let doer last world line =
+                  Commands.ofInputAfter last world line |> Option.map (Result.map (List.map _.Actor))
+
+              Expect.equal (doer (Some mira) both "/use oil") (Some(Ok [ mira ])) "her own"
+              Expect.equal (doer (Some mira) both "bram: /use oil") (Some(Ok [ bram ])) "the one named"
+              let usual = Commands.ofInput both "/use oil"
+              Expect.equal (Commands.ofInputAfter None both "/use oil") usual "nobody acted"
+              let only = kitted "Dungeoneer's Pack"
+
+              Expect.equal
+                  (doer (Some mira) only "/use oil")
+                  (Commands.ofInput only "/use oil" |> Option.map (Result.map (List.map _.Actor)))
+                  "she has none"
+          }
+
           test "an act that was not played, or is another's, uses nothing up" {
               let world = kitted "Dungeoneer's Pack"
               let line = "Bram throws a flask of oil at the wolf."
@@ -246,7 +400,11 @@ let tests =
               Expect.contains (told "Explorer's Pack" "oil" 1) "oil (1 flask)" "one left"
               Expect.isFalse (told "Dungeoneer's Pack" "caltrops" 1 |> List.contains "caltrops") "gone"
               let spent = without "Explorer's Pack" "oil" 2
-              Expect.stringContains (Packs.toldUse spent pack "oil" 1) "1 of the oil used up, 0 left" "the page"
+
+              Expect.stringContains
+                  (Packs.toldUse "used up" spent pack "oil" 1)
+                  "1 of the oil used up, 0 left"
+                  "the page"
           }
 
           test "what is used up cannot be used again, and the rest can" {

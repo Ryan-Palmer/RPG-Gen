@@ -40,9 +40,24 @@ A second reader tried 115 lines on a full and on an empty pack, and every saved 
 
 Right as it was, each run: a second pack bought (in one stack or beside the first), a companion's own pack, a pack lent and given back. Read only, for the count is folded from the pages: a page torn out, an old story.
 
+## A thing out of a pack goes by itself (31 December, from evening 7)
+
+Five typed turns of a played evening (76 to 80) used a pack up, and most of it was missed. Played again through that day's build by code, all four faults were still there; each is mended with a test.
+
+1. **"Takes both flasks of oil out of her pack, pours them out and lights them"** is counted: what is taken out first and then used as "it", "them", "both" or "one". "All her oil" is as many as she has.
+2. **The hero's own goes first**: a loose one, then their pack's, and only then somebody else's. "/use oil" with nobody named is for the hero who alone acted on the last page, if they have it (`Commands.ofInputAfter`); else for the first hero, as before.
+3. **What is given, lent or sold out of a pack goes by itself, never the pack** (`Packs.usedUp`, event `PackTaken`). It becomes a thing of its own: with the hero whom the words name, or in the giver's hand when it is for somebody else, who may say no or pay; then the page's answer moves it. None left in the giver's own pack: "Halda has no caltrops left", though a comrade has some. A rope or a crowbar goes too, and is then gone from the pack. "The book" or "his lantern" only when the words say it is out of the pack, for there may be another.
+4. **An answer that moves or destroys the pack** when the player's words name a thing in it, and not the pack, moves that thing instead, or nothing (`Packs.keepPacks`). "Gives him his pack" and "all he has" still move the pack.
+5. **No words are written over a pack.** Such an answer is left out with its reason and asks for no repair; the words that older pages wrote are not read any more.
+
+In 85,578 saved turns of our runs nothing is given by a line that gives nothing (`spikes/pack-counts-read/saved.fsx`).
+
 ## What this does not do
 
-- "Takes a torch from his pack and lights it" and "pulls out a flask of oil and throws it" take nothing: the thing stands before another verb.
+- A loose thing, given or bought, is not counted down by code when it is used: the page's answer has to destroy it, as before.
+- "Takes a torch from Mira's pack and lights it" takes none.
+- "Half his rations", "some rations" and "a couple of" are one.
+
 - With two like packs in one stack and more than one pack's worth used, giving one away takes a full one.
 - An emptied pack sells for the price of a full one, and one bought back is still empty at the full price. A shop that filled it would have to do so at the sale: Ryan's call.
 - With the pack empty, "throws the oil he found" and "lights a torch beside the pillar" are neither counted nor refused.
@@ -51,4 +66,3 @@ Right as it was, each run: a second pack bought (in one stack or beside the firs
 - "We keep fighting" repeats an order without naming the oil, so it takes none.
 - A line that does something and sets out over a road of days is told as the journey, and a torch lit in it costs nothing.
 - An answer of the Resolver's that makes "a flask of oil" as a thing of its own does not take it out of the pack.
-- Things in a pack still cannot be sold or handed over one by one.

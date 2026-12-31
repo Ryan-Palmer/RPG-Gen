@@ -708,6 +708,17 @@ let evolve (world: World) (event: Event) : World =
                 HitDice =
                     { character.HitDice with
                         Current = remaining } })
+    | PackTaken(pack, thing, count) ->
+        let before = world.PackUsed.TryFind(pack, thing)
+
+        { world with
+            PackUsed =
+                world.PackUsed.Add(
+                    (pack, thing),
+                    { Count = (before |> Option.map _.Count |> Option.defaultValue 0) + count
+                      // Taken out, it does not burn (`Packs.isBurning`).
+                      At = before |> Option.map _.At |> Option.defaultValue (GameTime -1440) }
+                ) }
     | PackUsed(pack, thing, count) ->
         let before = world.PackUsed.TryFind(pack, thing) |> Option.map _.Count |> Option.defaultValue 0
 
@@ -739,6 +750,9 @@ let evolve (world: World) (event: Event) : World =
     | DescriptionUpdated(target, text) ->
         match target with
         | Character id -> world |> updateCharacter id (fun character -> { character with Description = text })
+        // What a pack from a kit holds is counted (`Packs`): the answers of older pages wrote their own count over it.
+        | Item id when world.Items.TryFind id |> Option.exists (fun item -> not (Srd.packContents item.Name).IsEmpty) ->
+            world
         | Item id -> world |> updateItem id (fun item -> { item with Description = text })
         | Location id -> world |> updateLocation id (fun location -> { location with Description = text })
         | Quest id -> world |> updateQuest id (fun quest -> { quest with Goal = text })

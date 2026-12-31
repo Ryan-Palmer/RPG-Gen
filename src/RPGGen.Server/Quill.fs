@@ -34,7 +34,12 @@ let check (stories: Store.StoriesRoot) (id: string) : HttpHandler =
             | Error error, _ -> return! problem 404 error next ctx
             | Ok _, None -> return! problem 400 "say what the party does" next ctx
             | Ok story, Some input ->
-                match Commands.ofInput (Strangers.known story.Pages story.World) input with
+                match
+                    Commands.ofInputAfter
+                        (Commands.lastDoer story.Pages)
+                        (Strangers.known story.Pages story.World)
+                        input
+                with
                 | Some(Error reason) -> return! problem 400 reason next ctx
                 | _ -> return! json {| ok = true |} next ctx
         }

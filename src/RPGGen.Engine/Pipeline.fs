@@ -454,7 +454,9 @@ let private interpretStage
 
     // A command names only what the players can see (`players`: `Strangers.hide`), as the quill offers and checks. The
     // storyteller and the log get the names.
-    let command = Commands.ofInput players input |> Option.map (Result.map (Strangers.named players before))
+    let command =
+        Commands.ofInputAfter (Commands.lastDoer pages) players input
+        |> Option.map (Result.map (Strangers.named players before))
 
     match command, before.Combat with
     | None, None ->

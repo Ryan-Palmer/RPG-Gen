@@ -90,6 +90,8 @@ type Event =
     | QuantitySet of item: ItemId * count: int
     /// So many of a thing in a pack from a class's kit are used up (`Packs`): "torches", 1.
     | PackUsed of pack: ItemId * thing: string * count: int
+    /// So many of a thing are taken out of a pack from a kit, to be things of their own: `ItemCreated` or `QuantitySet` goes with it.
+    | PackTaken of pack: ItemId * thing: string * count: int
     /// A trader's shop as it is now (#328).
     | ShopSet of trader: CharacterId * shop: Shop
     /// This person sells nothing as their trade (#328).

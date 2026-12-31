@@ -27,7 +27,7 @@ let spent =
               | Some count -> PackUsed(idOf index, thing, count)
               | None -> () ]
 
-let words = [ "torch"; "candle"; "oil"; "ration"; "caltrop"; "ball bearing"; "holy water"; "parchment" ]
+let words = [ "torch"; "candle"; "oil"; "ration"; "caltrop"; "ball bearing"; "holy water"; "parchment"; "rope"; "crowbar"; "tinderbox"; "lantern"; "bell"; "book"; "blanket" ]
 
 let look (pages: Page list) =
     [ for before, page in List.pairwise pages do
@@ -43,7 +43,10 @@ let look (pages: Page list) =
 
                   let used =
                       Packs.usedUp full page.Input page.Actions []
-                      |> List.choose (function PackUsed(_, thing, count) -> Some $"{count} {thing}" | _ -> None)
+                      |> List.choose (function
+                          | PackUsed(_, thing, count) -> Some $"{count} {thing}"
+                          | PackTaken(_, thing, count) -> Some $"{count} {thing} taken out"
+                          | _ -> None)
                       |> String.concat ", "
 
                   let refused =
