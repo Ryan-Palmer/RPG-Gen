@@ -27,7 +27,7 @@ Not checked: a first page that Gemma writes for a third book. Code's sentence at
 | Things the heroes hold, worn or packed | Stay | Yes | Silent |
 | A thing that belongs to a job or was lent | Stays with who has it | Yes. Nothing in the world marks a thing as lent, so only the quest's words tell of it | Silent |
 | A promise, also half paid in book 1 and again in book 2 | The rest is owed, and the parts paid are known | Yes | Told when it is the thing that comes back |
-| **A job's pay that is still owed** | Is a debt, and no pay of the next book's jobs | **Mended.** It kept the number of its job, and the next book counts from one again | As above |
+| **A job's pay that is still owed** | Is a debt, and no pay of the next book's jobs | **Mended.** While it, or any older debt of theirs, was open, their next job made no promise of its pay | As above |
 | An open quest | Goes on | Yes | Told when it comes back |
 | An open job | Its quest goes on as an ordinary one | Yes; code no longer pays for it (list, 2) | As above |
 | Done and failed quests, jobs on offer | Stay behind | Yes | Silent |
@@ -35,7 +35,7 @@ Not checked: a first page that Gemma writes for a third book. Code's sentence at
 | **A companion who waits** | Waits on, two books long, and is who they were | **Mended.** In book 3 they were only "someone who joined the party" | Silent (list, 1) |
 | A dead hero or companion, and what they held | Lies where they fell, with their things | Yes, also in book 3 | Told once, by the book after the one they died in |
 | A prisoner | Free after a week | Yes | Told, by name or by look |
-| **Somebody whose name no page has told** | Is called by their look until a page tells it | **Mended.** Book 2 showed the name on the People page (97 of the saved stories have such a person) | Right |
+| **Somebody whose name no page has told** | Is called by their look until a page tells it | **Mended.** Book 2 showed the name on the People page (97 of the saved stories have such a person) | Right, unless they are the one who comes back with a debt (list, 6) |
 | Feelings, factions and who knows of what | Stay | Yes | Silent |
 | A no to joining, a paid robber, who sells nothing | Forgotten after a week | Yes (list, 4) | Silent |
 | Shops | Stay; the till has at least a new shop's coin, the stock is not refilled | Yes | Silent |
@@ -44,7 +44,7 @@ Not checked: a first page that Gemma writes for a third book. Code's sentence at
 | Places, ways, lands, the road back | Stay; two weeks' roads by book 3 | Yes | Silent |
 | Clock | About a week later, 08:00, last rest over at 04:00 | Yes | "A week had gone by" |
 | Weather | New and plain | Yes | Right |
-| The tale of the earlier books | Each book's, oldest first, under its own title | Yes. **Mended:** code's notes to the storyteller were left in a chronicle's part of it | Not told, by design |
+| The tale of the earlier books | Each book's, oldest first, under its own title | Yes. **Mended:** code's notes to the storyteller were left in a chronicle that the model wrote | Not told, by design |
 | "Previously" | This book's pages only | Yes | None on a first page |
 | Portraits and voices | Stay, also when book 2 drew none | Yes, in all saved stories | Shown |
 | Title, art style, difficulty, length | "book 2", "book 3"; the rest stays | Yes | Right |
@@ -58,8 +58,12 @@ Each has a test that failed first.
    sight in book 1 is on the list too. A next book begun before today has no such event and shows the names, as before.
 2. **Who a waiting companion is** goes on to book 3.
 3. **Somebody never met** keeps the title of their own book.
-4. **A job's pay still owed** gets the id of an ordinary promise.
-5. **Code's notes** are left out of the whole tale.
+4. **Whoever still owes for the last book pays for a job of this one.** Where they are not there as the job ends, code makes
+   their promise. It made none while they owed anything from the book before: the old pay had the new job's number, or the
+   debt was read as the new job's pay agreed in words.
+5. **Code's notes** are left out of the whole tale, sentence by sentence.
+6. **Who comes back is somebody the party knows.** With no debt and no open quest code picks a person "whom the party has met",
+   and in 92 stories that was one whose name no page had told, or who was made out of sight.
 
 One fault in the scan is not of the crossing: one story of 8 December has an item id that today's check refuses, in book 1 too.
 
@@ -74,3 +78,5 @@ One fault in the scan is not of the crossing: one story of 8 December has an ite
 4. **A no is forgotten after a week.** Somebody who refused to join may be asked again, and robbers who were paid may ask again.
    Proposed: leave it.
 5. **Shelves are not refilled** in a week, though the till is. Proposed: refill them when somebody misses it.
+6. **Somebody without a name who owes the party** may be the one who comes back. The storyteller of the first page is given the
+   name, so the page is likely to say it. Proposed: leave it; the page that names them is how the players learn it.

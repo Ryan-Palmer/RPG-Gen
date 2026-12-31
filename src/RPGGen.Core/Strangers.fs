@@ -358,6 +358,14 @@ let private unknown (pages: Page list) =
     else
         readings.GetValue(pages, ConditionalWeakTable<_, _>.CreateValueCallback read)
 
+/// Those of them whom the party has met, in this book or an earlier one.
+let private met (pages: Page list) : Unknown list =
+    match unknown pages with
+    | [] -> []
+    | all ->
+        let carried = carried pages
+        all |> List.filter (fun one -> one.Since.IsSome || carried.ContainsKey one.Person)
+
 // ---------- The world and the words as the players know them ----------
 
 /// One name of a stranger as a text writes it, and what stands for it. `Told`: the players have read it, but not who has
@@ -405,12 +413,9 @@ let private written (world: World) (called: Map<CharacterId, string>) (person: C
 
 /// The strangers after `pages`, in the world as it is then.
 let ofStory (pages: Page list) (world: World) : Strangers =
-    let carried = carried pages
-
     let strangers =
-        unknown pages
-        |> List.filter (fun one ->
-            (one.Since.IsSome || carried.ContainsKey one.Person) && not (List.contains one.Person world.Party))
+        met pages
+        |> List.filter (fun one -> not (List.contains one.Person world.Party))
         |> List.choose (fun one -> world.Characters.TryFind one.Person |> Option.map (fun person -> one, person))
 
     let called = strangers |> List.map snd |> apart
@@ -430,8 +435,7 @@ let unnamed (pages: Page list) : Map<CharacterId, bool> =
     unknown pages |> List.map (fun one -> one.Person, one.Named) |> Map.ofList
 
 /// `ofStory` in the world that the pages leave, which is made only when there is a stranger.
-let ofPages (pages: Page list) : Strangers =
-    if (unknown pages).IsEmpty then none else ofStory pages (Evolve.ofPages pages)
+let ofPages (pages: Page list) : Strangers = if (met pages).IsEmpty then none else ofStory pages (Evolve.ofPages pages)
 
 /// The strangers while a page is being written: its events so far (the page itself has no words yet), on a story's `pages`.
 let whileWriting (pages: Page list) (input: string) (events: Event list) : Strangers =

@@ -117,9 +117,7 @@ let private maxSummaries = 12
 let private tale (pages: Page list) =
     let chronicled =
         pages
-        |> List.choose (fun page ->
-            page.Chronicle
-            |> Option.map (fun chronicle -> page.Number, BookCaption.ofSummary chronicle.WholeStory))
+        |> List.choose (fun page -> page.Chronicle |> Option.map (fun chronicle -> page.Number, chronicle.WholeStory))
         |> List.tryLast
 
     let after = chronicled |> Option.map fst |> Option.defaultValue -1
@@ -132,6 +130,8 @@ let private tale (pages: Page list) =
     (chronicled
      |> Option.map (fun (_, story) -> Regex.Split(story.Trim(), @"(?<=[.!?]""?)\s+") |> Array.toList)
      |> Option.defaultValue []
+     // Sentence by sentence: a note may run to the end of the text that it is looked for in.
+     |> List.map BookCaption.ofSummary
      |> List.filter (fun sentence -> sentence <> ""))
     @ (summaries |> List.skip (max 0 (summaries.Length - maxSummaries)))
 
@@ -654,7 +654,9 @@ let private threadOf (sequel: Sequel) : Thread option =
             && who.Attitude <> Hostile
             && not (isOfParty who)
             && not (who.Tags.Contains "hidden")
-            && not (sequel.Secrets.Contains(Character who.Id)))
+            && not (sequel.Secrets.Contains(Character who.Id))
+            // Nobody they know, for no page has told the name; some were made out of sight.
+            && not (sequel.Unnamed.ContainsKey who.Id))
         |> Seq.sortBy (fun who -> who.Attitude <> Friendly)
         |> Seq.tryHead
         |> Option.map (fun who -> Person(who.Id, "whom the party has met"))

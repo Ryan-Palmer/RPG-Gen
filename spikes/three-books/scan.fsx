@@ -83,6 +83,9 @@ let look (id: string) (pages: Page list) =
           for KeyValue(id, _) in strangers do
               if second.Characters.ContainsKey id && not (two.Secrets.Contains(Character id)) then
                   if (Strangers.ofPages book).Called.ContainsKey id then "a stranger goes on as one" else "book 2: a stranger's name is told"
+          match (Sequel.pick 0UL [] two).Thread with
+          | Some(Sequel.Person(id, _)) when two.Unnamed.ContainsKey id -> "the one who comes back has no name yet"
+          | _ -> ()
           // The portraits and voices that book 2 has a copy of, and what book 3 has of those though book 2 drew none.
           let portraits (pages: Page list) (setup: Event list) =
               let looks = Portraits.looksOf pages

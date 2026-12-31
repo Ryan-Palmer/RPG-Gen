@@ -1106,6 +1106,15 @@ let tests =
               let pages = closedBook [ CharacterCreated away ] "Rain on the river." []
               Expect.isEmpty (Strangers.ofPages pages).Called "nobody has met them"
               let first = sequelOf pages
+
+              // They would come first of all whom the party knows, as a friend.
+              let friend =
+                  sequelOf (closedBook [ CharacterCreated { away with Attitude = Friendly } ] "Rain on the river." [])
+
+              match (Sequel.pick 1UL [] friend).Thread with
+              | Some(Sequel.Person(who, _)) -> Expect.notEqual who away.Id "nobody whom the party knows comes back"
+              | _ -> ()
+
               let inn = (Sequel.startingAt (Sequel.wayside first) first).World.PartyLocation
               let met = nextBook first [ CharacterMoved(away.Id, inn) ] "A tall woman comes in." []
               Expect.isTrue ((Strangers.ofPages met).Called.ContainsKey away.Id) "by their look"
@@ -1151,6 +1160,26 @@ let tests =
               let third = thirdOf (nextBook first [] "" [])
               Expect.equal third.World.Characters[tam].Concept joined.Concept "and the first page of the second kept it"
               Expect.isTrue (World.isAway third.World third.World.Characters[tam]) "waits on"
+
+              // Back over both long roads: the third inn, the second, the cave where the first book ended, and he.
+              let started = Sequel.startingAt (Sequel.wayside third) third
+              let second = third.World.PartyLocation
+
+              let back =
+                  [ second; LocationId "ledge-cave"; world.PartyLocation ]
+                  |> List.fold
+                      (fun (now: World) place ->
+                          Expect.isTrue (World.isAway now now.Characters[tam]) "not there yet"
+
+                          Expect.exists
+                              now.Locations[now.PartyLocation].Exits
+                              (fun way -> way.To = place)
+                              "a way there"
+
+                          Evolve.fold now (Escorted.moves [] now place))
+                      (Evolve.fold Evolve.empty started.Setup)
+
+              Expect.contains back.Party tam "together again"
           }
 
           test "a job's pay that is still owed is no pay of a job of the next book" {
@@ -1229,6 +1258,13 @@ let tests =
               let three = third.World.Characters[mira]
               Expect.equal (three.Purse, three.Level, three.Xp) (hero.Purse + 12, 2, hero.Xp + 300) "nothing twice"
               Expect.isEmpty three.Conditions "well again"
+              Expect.isNonEmpty (held world mira) "she has things"
+
+              Expect.equal
+                  (held third.World mira)
+                  (held world mira)
+                  "a thing that a job gave her too, which nothing marks"
+
               Expect.equal third.World.Characters[tam].Attitude Friendly "a feeling lasts"
               let left = List.exactlyOne third.World.Promises
               Expect.equal (left.Amount, third.World.PaidHere.TryFind left.Id) (7, Some 13) "both parts are paid"
@@ -1243,6 +1279,101 @@ let tests =
 
               Expect.equal (Evolve.fold Evolve.empty third.Setup) third.World "fold is state"
               Expect.isEmpty (Invariants.check Evolve.empty third.World) "invariants"
+          }
+
+          test "whoever still owes for the last book pays for a job of this one" {
+              let hook key taken : Hook =
+                  { Key = HookKey key
+                    Title = "The Old Mill"
+                    Goal = "mend the mill wheel"
+                    Holder = ContactPerson tam
+                    Pay = Fair
+                    Taken = taken
+                    Place =
+                      Some
+                          { At = world.PartyLocation
+                            Why = "They need it."
+                            Done = "it turns"
+                            Wants = []
+                            Really = "Nothing."
+                            Against = tam
+                            Stood = true
+                            Doubted = false
+                            Told = true
+                            Carried = None
+                            Fetch = None
+                            Thing = None
+                            Shown = ""
+                            InView = false } }
+
+              // The debt of the first book: the pay of its first job, or a promise in words.
+              for debt in [ "old-tam-job-h1"; "old-tam-1" ] do
+                  let owes =
+                      PromiseMade
+                          { Id = PromiseId debt
+                            From = tam
+                            Amount = 20
+                            Item = None
+                            For = "the ferry"
+                            Made = world.Clock
+                            Open = true }
+
+                  let first =
+                      sequelOf (closedBook [ HooksSeeded(world.PartyLocation, 1, [ hook "h1" None ]); owes ] "" [])
+
+                  for key in [ "h1"; "h2" ] do
+                      let quest = QuestId "the-old-mill"
+
+                      let taken =
+                          [ HooksSeeded(world.PartyLocation, 0, [ hook key None ])
+                            QuestStarted
+                                { Id = quest
+                                  Title = "The Old Mill"
+                                  Goal = "mend the mill wheel"
+                                  Notes = []
+                                  Status = Active }
+                            HookTaken(HookKey key, quest, 1) ]
+
+                      let pages =
+                          (nextBook first taken "" [] |> List.map (fun page -> { page with Arced = None }))
+                          @ [ { blank with
+                                  Number = 2
+                                  Events = [ QuestEnded(quest, Completed "it turns") ] } ]
+
+                      let sum = SideQuests.gold (Evolve.ofPages pages) Fair
+
+                      match JobPayment.after pages with
+                      | [ PromiseMade pay ] ->
+                          Expect.equal (pay.From, pay.Amount) (tam, sum) $"{debt}, {key}: the pay of the new job"
+                          let after = Evolve.fold (Evolve.ofPages pages) [ PromiseMade pay ]
+
+                          Expect.equal
+                              (Promises.opened after |> List.map _.Amount |> List.sort)
+                              [ sum; 20 ]
+                              "beside the old debt"
+                      | other -> failtest $"{debt}, {key}: {other}"
+          }
+
+          test "a note in the chronicle takes no more than its own sentence out of the tale" {
+              let account = "They came to the mill. Still in plain view: a broken wheel. Mira mended it. They slept."
+
+              let pages =
+                  closedBook [] "" []
+                  |> List.map (fun page ->
+                      if page.Number = 1 then
+                          { page with
+                              Chronicle =
+                                  Some
+                                      { From = 0
+                                        ThesePages = ""
+                                        WholeStory = account } }
+                      else
+                          page)
+
+              Expect.equal
+                  ((sequelOf pages).Tale |> List.map _.Replace("In the earlier book \"Mill Ford\": ", ""))
+                  [ "They came to the mill."; "Mira mended it."; "They slept." ]
+                  "what happened after it stays"
           }
 
           test "code's notes to the storyteller are no part of the tale, also where the chronicle has them" {
