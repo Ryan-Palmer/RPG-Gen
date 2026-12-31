@@ -231,6 +231,8 @@ No plays. The first failure stays in the record. The lines of before, and 14 fre
 | # | Mark | Needed |
 |---|---|---|
 | P1 | fresh lines for places that only the map shows, on which the check speaks: SAME | all but 1 |
-| P2 | the undiscovered by their own name (4): no question, "no such place", and nowhere is the place's name or description in a question (counted by code) | 4 of 4, 0 |
+| P2 | nowhere is an undiscovered place's name or description in a question that the player did not name (counted by code, 111 lines) | 0 |
 | P3 | M1, again: at least 8 of 9; M4, again: at most 2 worse | both |
 | P4 | M2 at least 12 of 14, M3 at least 7 of 9, M5 at most 1 | all |
+
+P2 was written otherwise at first, and changed before the run, when code (no model) showed the four lines: every word of "Saltmarsh" and "The Scavenger's Cache" has stood in those stories already, so the check does not speak at all there. No question, nothing given away, the page of today. The refusal "no such place" is for a name that no word was told of; a test holds it.
