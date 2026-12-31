@@ -24,7 +24,7 @@ The three questions of that evening each asked three things at once. Code answer
 - When a part that is left leans on an answered one ("and is she kind?"), a lone hero's name is put in. Otherwise, or when the part has lost its noun ("and how many does the wolf have?"), the question goes to the DM whole.
 - After a reload the page shows only the DM's part of a mixed answer, as it never kept code's answers.
 
-A question typed without `/ask` (branch `claude/ask-in-line`) comes through the same route.
+A question typed without `/ask` (branch `claude/ask-in-line`) comes through the same route. A call before it ("Hey DM, wait, ...") is no part of the question.
 
 ## 3. Numbers
 

@@ -226,6 +226,18 @@ let tests =
               Expect.stringContains two "Netta Crane" "and the people"
           }
 
+          test "a call to the DM before the question is no part of it" {
+              let jobs = said taken "what jobs do we have?"
+
+              for call in [ "DM, "; "Hey DM, "; "DM, wait, "; "Ok, quick question, " ] do
+                  Expect.equal (said taken $"{call}what jobs do we have?") jobs call
+
+              let both = ask taken "Hey DM, what jobs do we have, and is there an inn near here?"
+              Expect.equal both.Rest (Some "is there an inn near here?") "the DM hears no scrap"
+              isLeft taken "The roof, what jobs do we have?"
+              isLeft taken "Hey DM, wait!"
+          }
+
           test "no part is dropped when code knows another" {
               let slots = ask taken "how many hit dice has Mira left, and is there an inn near here?"
               Expect.equal slots.Parts.Length 1 "the dice"

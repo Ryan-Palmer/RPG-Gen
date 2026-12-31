@@ -55,10 +55,18 @@ let private seams =
         RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
     )
 
+/// Words that only call the DM: "hey DM, wait, ...".
+let private isCall (part: string) =
+    Regex.IsMatch(
+        part,
+        @"^(?:\W*\b(?:dm|gm|ok|okay|hey|hi|hello|oh|well|so|and|please|wait|sorry|a|one|quick|question)\b)*\W*$",
+        RegexOptions.IgnoreCase
+    )
+
 let private partsOf (question: string) =
     seams.Split question
     |> Array.map _.Trim(' ', '.', ',', '!')
-    |> Array.filter (fun part -> not (Regex.IsMatch(part, @"^(?:dm|gm|ok|please|and)?$", RegexOptions.IgnoreCase)))
+    |> Array.filter (isCall >> not)
     |> Array.toList
 
 let private wordsOf (text: string) =
@@ -451,7 +459,8 @@ let answer (pages: Page list) (met: Met list) (question: string) : Answered =
     let isTorn =
         answers
         |> List.skipWhile (snd >> Option.isNone)
-        |> List.exists (fun (part, answer) -> answer.IsNone && (leansBack part || (wordsOf part).Length < 3))
+        |> List.exists (fun (part, answer) -> answer.IsNone && leansBack part)
+        || answers |> List.exists (fun (part, answer) -> answer.IsNone && (wordsOf part).Length < 3)
 
     match answers |> List.filter (snd >> Option.isNone) |> List.map fst with
     | rest when isTorn || rest.Length = answers.Length ->
