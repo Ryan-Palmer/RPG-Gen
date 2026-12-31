@@ -1,7 +1,7 @@
 // One page of the story as a two-page spread: the plate (illustration) on the left, the text on the right.
 import type { ChapterView, CombatantView, DealView, Page, PersonView, RollView } from "./api.js";
 import { storyFile } from "./api.js";
-import { button, el, paragraphs, roman, signed, svg } from "./dom.js";
+import { button, curled, el, hasSpeech, paragraphs, roman, signed, svg } from "./dom.js";
 import { corner, d20, fleuron, vine } from "./icons.js";
 import { traderHere } from "./trade.js";
 
@@ -229,7 +229,7 @@ function orderOfBattle(round: number, order: CombatantView[]): HTMLElement {
 function heading(page: Page, title: string, words: string): HTMLElement {
   return isOpening(page)
     ? el("h2", { class: "action opening" }, el("span", { class: "chapter", text: "Here begins" }), el("span", { text: title }))
-    : el("h2", { class: "action", text: words });
+    : el("h2", { class: hasSpeech(words) ? "action speech-in" : "action", text: curled(words) });
 }
 
 /** A chapter's number and title, over its first page (#39). */

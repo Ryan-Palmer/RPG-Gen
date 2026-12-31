@@ -173,6 +173,7 @@
     <Compile Include="Commands.fs" />
     <Compile Include="SheetTalk.fs" />
     <Compile Include="Ask.fs" />
+    <Compile Include="AskKnown.fs" />
     <Compile Include="Powers.fs" />
     <Compile Include="MusicMoods.fs" />
     <Compile Include="Brief.fs" />
@@ -187,6 +188,7 @@
     <Compile Include="Combat/Initiative.fs" />
     <Compile Include="Combat/CombatOrders.fs" />
     <Compile Include="Combat/Leaving.fs" />
+    <Compile Include="Refusals.fs" />
     <Compile Include="Combat/OneAct.fs" />
     <Compile Include="Combat/Edges.fs" />
     <Compile Include="Combat/WonTries.fs" />

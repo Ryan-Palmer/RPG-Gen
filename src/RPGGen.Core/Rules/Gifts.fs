@@ -72,7 +72,8 @@ let short (world: World) (rejected: Rejection list) =
 /// - a thing or a promise from the person whose gift the player's words told (`Denials.Told`);
 /// - a thing of a person a party member just failed to rob or sway (`Denials.FailedAgainst`), in a member's hands or pack, unless that person agreed to it;
 /// - a thing handed to a member whose own payment in the answer was rejected: it was to be paid for;
-/// - a thing made for a member who does not have the coin that the answer has them pay ("Ilse's Bundle", #597).
+/// - a thing made for a member who does not have the coin that the answer has them pay ("Ilse's Bundle", #597), or a reward made for one whom the first answer
+///   charged, when the same sum comes in coin.
 /// A debt is never one, nor is anything when a member pays or hands goods over. The first two also yield to a roll won
 /// against that same person, and to a finished quest that was open before the page.
 /// `accepted`: as `Promises.duplicates` takes them; `rejected`: the answer's other ops.
@@ -95,13 +96,15 @@ let unearned (denials: Denials.Denials) (accepted: (int * Op * World) list) (rej
 
         let unpaid = denials.Short @ (rejected |> List.choose payer)
 
+        let gainedBy who =
+            accepted
+            |> List.sumBy (function
+                | _, ChangeGold(taker, gold), _ when taker = who && gold > 0 -> int64 gold
+                | _ -> 0L)
+
         /// More than the hero's purse holds, also with what the answer gives them.
         let isShort who =
-            let gained =
-                accepted
-                |> List.sumBy (function
-                    | _, ChangeGold(taker, gold), _ when taker = who && gold > 0 -> int64 gold
-                    | _ -> 0L)
+            let gained = gainedBy who
 
             List.contains who denials.Short
             || rejected
@@ -109,6 +112,24 @@ let unearned (denials: Denials.Denials) (accepted: (int * Op * World) list) (rej
                    | ChangeGold(payer, gold) ->
                        payer = who && int64 start.Characters[who].Purse + gained + int64 gold < 0L
                    | _ -> false)
+
+        let worthOf op =
+            match op with
+            | CreateItem { Category = ItemCategory.Treasure
+                           Worth = Some worth } -> int64 worth
+            | _ -> 0L
+
+        /// A quest ends on the page and this hero pays nothing, so the treasure made for them is its reward, though the first answer charged
+        /// them for it by mistake (quest-12).
+        let isReward who op = thanks && worthOf op > 0L && not (List.contains who (List.choose payer rejected))
+
+        /// The heroes' coin in the answer is as much as this treasure, or as all that it makes.
+        let isInCoin op =
+            let gains = start.Party |> List.map gainedBy |> List.filter (fun gold -> gold > 0L)
+            let made = accepted |> List.sumBy (fun (_, op, _) -> worthOf op)
+
+            List.contains (worthOf op) gains
+            || (not gains.IsEmpty && (List.sum gains = worthOf op || List.sum gains = made))
 
         /// The member the op puts something in the hands or pack of.
         let receiver (world: World) op =
@@ -154,7 +175,14 @@ let unearned (denials: Denials.Denials) (accepted: (int * Op * World) list) (rej
                     match from, receiver world op with
                     | Some who, _ -> reason world who op
                     | None, Some taker when op.IsCreateItem && party start taker && isShort taker ->
-                        Some $"{name taker} {tooDear}"
+                        if isReward taker op then
+                            // The coin is what stays: a thing handed over later would be paid again for a purse (`QuestTerms.paidOnce`).
+                            if isInCoin op then
+                                Some "the heroes get this sum in coin already: leave the CreateItem out"
+                            else
+                                None
+                        else
+                            Some $"{name taker} {tooDear}"
                     | _ -> None
 
                 why |> Option.map (fun why -> index, why))

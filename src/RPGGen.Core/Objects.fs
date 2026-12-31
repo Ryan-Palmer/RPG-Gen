@@ -276,12 +276,45 @@ let private actorsWords (world: World) (actor: Character) (input: string) (all: 
     let nobodys = all |> List.filter (fun word -> not (others.Contains word || word.StartsWith "it"))
     List.distinct (wordsOf actor.Pronouns @ nobodys)
 
+/// Nouns for somebody whom the words do not name.
+let private somebody =
+    "man|woman|men|women|one|ones|person|people|figures?|shapes?|creatures?|things?|beasts?|monsters?|fellows?|strangers?|guards?|boys?|girls?|lads?|robbers?|thief|thieves"
+
+/// Before "with the scimitar", what makes it no tool of the actor's: it tells which man is meant ("the tall man with"), it is
+/// somebody's to be helped with, or it is what an act deals with. A blow at the man with it may still be struck with it.
+let private notTheirTool =
+    let kinds =
+        Srd.offeredBlocks
+        |> List.map (fun block -> block.Name.ToLowerInvariant().Split(' ') |> Array.last)
+        |> List.distinct
+        |> List.map Regex.Escape
+        |> String.concat "|"
+
+    let strike =
+        "strik|stab|slash|hit|attack|cut|smash|bash|club|beat|smit|punch|chop|hack|shoot|spear|skewer|pierc"
+
+    Regex(
+        $@"(?<!\b(?:{strike})\w*\s+(?:at\s+)?)\b(?:the|a|an|that|this|those|these|another)\s+(?:[a-z'-]+\s+){{0,3}}?(?:{somebody}|{kinds})\s+$"
+        + @"|\b(?:help|helps|helping|assist|assists|assisting)\s+(?:[a-z'-]+\s+){1,3}$"
+        + @"|\b(?:do|does|did|doing|done|deal|deals|dealing)\s+$",
+        RegexOptions.CultureInvariant
+    )
+
+/// The sentence so far tells of "we" or "I" and has not named the actor: a "his" or "their" in it is somebody else's ("we take
+/// our prisoner down on his rope, Bram first"), since ours would be "our".
+let private isOthersInOurs (actor: Character) (before: string) =
+    let sentence = Regex.Split(before, @"[.!?;]\s") |> Array.last
+
+    Regex.IsMatch(sentence, @"\b(?:we|i)\b")
+    && not (Cues.namesSomeone actor.Name (Id.character actor.Id) sentence)
+
 /// The words that can say a thing is the actor's own.
 let private ownWords (world: World) (actor: Character) (input: string) =
     "my" :: actorsWords world actor input Pronouns.possessives Pronouns.possessivesOf
 
-/// The player marked the object at `at` in `text` (both lower case) as the actor's own.
-let private cuedAt (world: World) (actor: Character) (text: string) (thing: string) (at: int) =
+/// The player marked the object at `at` in `text` (both lower case) as the actor's own. `shown`: the page before, which may show
+/// the thing: "with the crate" is then that crate, whosever it is.
+let private cuedAt (shown: string) (world: World) (actor: Character) (text: string) (thing: string) (at: int) =
     let own = ownWords world actor text
     let whose = String.concat "|" own
     let who = String.concat "|" (actorsWords world actor text Pronouns.subjects Pronouns.subjectsOf)
@@ -290,12 +323,24 @@ let private cuedAt (world: World) (actor: Character) (text: string) (thing: stri
     let (|PossessiveBefore|_|) (before: string) =
         before.Split(' ', StringSplitOptions.RemoveEmptyEntries)
         |> Array.tryLast
-        |> Option.exists (fun word -> List.contains word own)
+        |> Option.exists (fun word -> List.contains word own && (word = "my" || not (isOthersInOurs actor before)))
         && not (othersPossessive.IsMatch before)
 
     // "with the key", "using her rope"; but not bare materials ("with soaked driftwood").
     let (|WithOrUsing|_|) (sentence: string) =
-        Regex.IsMatch(sentence, $@"\b(with|using)\s+(the|{whose}|[a-z]+'s)\s+([a-z'-]+\s+){{0,2}}" + Regex.Escape thing)
+        let isShown =
+            lazy
+                ((Set.intersect (headWords thing) (coins + ammunition)).IsEmpty
+                 && headWords thing |> Set.exists (fun word -> Cues.hasWord word (shown.ToLowerInvariant())))
+
+        Regex.Matches(sentence, $@"\b(with|using)\s+(the|{whose}|[a-z]+'s)\s+([a-z'-]+\s+){{0,2}}" + Regex.Escape thing)
+        |> Seq.exists (fun found ->
+            let before = sentence.Substring(0, found.Index)
+
+            match found.Groups[2].Value with
+            | "the" -> not (found.Groups[1].Value = "with" && notTheirTool.IsMatch before || isShown.Value)
+            | word when List.contains word own && word <> "my" -> not (isOthersInOurs actor before)
+            | _ -> true)
 
     // "the horn he carries", "the rope she has".
     let (|CarriedAfter|_|) (after: string) =
@@ -318,14 +363,14 @@ let private cuedAt (world: World) (actor: Character) (text: string) (thing: stri
 
 /// The player marked the object as the actor's own: "her potion", "with the key", "the horn he carries",
 /// "the antidote from his pouch". Objects named without such a cue are usually what the actor acts on.
-let private cued (world: World) (actor: Character) (input: string) (objectWords: string) =
+let private cued (shown: string) (world: World) (actor: Character) (input: string) (objectWords: string) =
     let text = input.ToLowerInvariant()
     let thing = (bare objectWords).ToLowerInvariant()
 
     match indexOfWord text thing with
     | -1 -> false // not copied from the player's words: never refuse on it
     | _ when thing.Length = 0 -> false
-    | at -> cuedAt world actor text thing at
+    | at -> cuedAt shown world actor text thing at
 
 /// Words that are ammunition only when something is shot: a door's bolt, a stone, a sewing needle (#147).
 let private ammunitionOrNot = set [ "bolt"; "stone"; "needle" ]
@@ -438,9 +483,13 @@ let private checkCued
 
         if wordsGiven.IsEmpty then None else lacked () |> Option.filter (fun _ -> isCued given)
 
-/// Some reason when the action should be refused because the actor lacks the object the player gave them.
-let check (world: World) (actor: Character) (input: string) (objectWords: string option) =
-    checkCued (cued world actor input) world actor input objectWords
+/// Some reason when the action should be refused because the actor lacks the object the player gave them. `shown`: the words
+/// of the page before.
+let checkShown (shown: string) (world: World) (actor: Character) (input: string) (objectWords: string option) =
+    checkCued (cued shown world actor input) world actor input objectWords
+
+/// `checkShown` with no page before.
+let check world actor input objectWords = checkShown "" world actor input objectWords
 
 /// SRD gear thrown as an attack (#125): "Pip throws a flask of alchemist's fire" names no possessive, but an attack
 /// with it can only use one the attacker holds, so it is checked without a cue. Not "acid" alone (Acid Splash).
@@ -524,7 +573,14 @@ let private weaponMatch (world: World) (actor: Character) (input: string) =
 /// words empty on attacks ("Bram fires his crossbow at the wolf"), so for an attack code
 /// looks for a weapon named in the player's text, cued as the attacker's at the place it is named. A check that throws
 /// SRD gear (gearThrown, #129) needs it held, as an attack with it does.
-let checkAction (world: World) (actor: Character) (input: string) (action: PlannedAction) (objectWords: string option) =
+let checkAction
+    (shown: string)
+    (world: World)
+    (actor: Character)
+    (input: string)
+    (action: PlannedAction)
+    (objectWords: string option)
+    =
     let mustHold (gear: string) = checkCued (fun _ -> true) world actor input (Some gear)
 
     // "My Hex", a spell the hero knows, is no thing to hold (#614).
@@ -550,11 +606,11 @@ let checkAction (world: World) (actor: Character) (input: string) (action: Plann
     | (None | Some ""), Attack _, None, _ ->
         weaponMatch world actor input
         |> Option.bind (fun weapon ->
-            let isCued _ = cuedAt world actor (input.ToLowerInvariant()) weapon.Value weapon.Index
+            let isCued _ = cuedAt shown world actor (input.ToLowerInvariant()) weapon.Value weapon.Index
             checkCued isCued world actor input (Some weapon.Value))
     | copied, Check _, _, Some(gear, before) when throwsIt world actor before ->
-        mustHold gear |> Option.orElse (check world actor input copied)
-    | copied, _, _, _ -> check world actor input copied
+        mustHold gear |> Option.orElse (checkShown shown world actor input copied)
+    | copied, _, _, _ -> checkShown shown world actor input copied
 
 /// What the missing thing is to the act (#456, docs/design/wrong-refusals.md): it is needed and nothing held is it; it is
 /// another name for something held; or it is no thing the hero must hold for this act.
@@ -649,8 +705,8 @@ let private phrases (input: string) =
 /// Some copy, or an empty one, would have `checkAction` refuse this action. It refuses only words that stand in the
 /// player's text, so every phrase of the text is tried. False: the object check cannot refuse, whatever the copy
 /// call answers, and the call is not made.
-let mayRefuse (world: World) (actor: Character) (input: string) (action: PlannedAction) =
-    let refuses copy = (checkAction world actor input action copy).IsSome
+let mayRefuse (shown: string) (world: World) (actor: Character) (input: string) (action: PlannedAction) =
+    let refuses copy = (checkAction shown world actor input action copy).IsSome
 
     let knownWords = known world
 

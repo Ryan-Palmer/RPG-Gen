@@ -977,14 +977,26 @@ let private besideTests =
           test "my Hex, a spell the hero knows, is no thing to hold" {
               let refused who =
                   let cast = order who (Cast(SpellId "hex", [ id "wolf" ]))
-                  Objects.checkAction armed armed.Characters[id who] "I curse the wolf with my Hex" cast (Some "my Hex")
+
+                  Objects.checkAction
+                      ""
+                      armed
+                      armed.Characters[id who]
+                      "I curse the wolf with my Hex"
+                      cast
+                      (Some "my Hex")
 
               Expect.isNone (refused "wren") "known"
               Expect.isSome (refused "mira") "not known"
               let shoots = order "rhea" (Attack(id "wolf", None))
 
               let aim =
-                  Objects.checkAction armed armed.Characters[id "rhea"] "I steady my aim and loose at the wolf" shoots
+                  Objects.checkAction
+                      ""
+                      armed
+                      armed.Characters[id "rhea"]
+                      "I steady my aim and loose at the wolf"
+                      shoots
 
               Expect.isNone (aim (Some "my aim")) "an aim is no thing"
           }
