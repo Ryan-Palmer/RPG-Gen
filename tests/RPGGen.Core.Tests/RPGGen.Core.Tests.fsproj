@@ -138,6 +138,7 @@
     <Compile Include="FallenTests.fs" />
     <Compile Include="GrowthTests.fs" />
     <Compile Include="ManyFightsTests.fs" />
+    <Compile Include="BandTests.fs" />
     <Compile Include="BoundTests.fs" />
     <Compile Include="FightReadTests.fs" />
     <Compile Include="Main.fs" />

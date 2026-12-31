@@ -6,6 +6,7 @@ module RPGGen.Core.CastMade
 /// and its look, is built from what is safe to show: its name, and for a person a plain look (PlayersView.publicLook),
 /// until the plot step writes its look (#243, LookStep). A creature's look is its name and is not asked for (#258): the
 /// writer, never told the role, gave a fog and a haunted armour the looks of party members.
+/// A band of fighters gets a stat block (docs/design/gangs.md): a gang was a commoner with 4 hit points.
 let creation (entry: CastEntry) : Op =
     let character look =
         CreateCharacter
@@ -14,7 +15,7 @@ let creation (entry: CastEntry) : Op =
               Concept = entry.Role
               Visual = look
               Description = look
-              StatBlock = None
+              StatBlock = BandWords.block entry.Name entry.Role
               Attitude = Indifferent
               Place = Place "here"
               Carrying = [] }

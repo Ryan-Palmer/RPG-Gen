@@ -16,11 +16,8 @@ module Combat =
 
     // ---------- round pages in play (#99, ticket 5a) ----------
 
-    /// At most this many combatants in a fight (§6): every role list stays well under the schema's 16-item cap.
-    let private maxCombatants = 8
-
     /// How many foes there is room for beside the party.
-    let private room (world: World) = max 0 (maxCombatants - (partyEntrants world).Length)
+    let private room (world: World) = max 0 (Bands.maxCombatants - (partyEntrants world).Length)
 
     /// Whether an attack is made from a distance (#360): a weapon that shoots or is thrown (#540), a spell with a range in feet or more
     /// (not Self or Touch: Burning Hands starts at the caster's hands), or Divine Spark (30 feet).
@@ -170,6 +167,16 @@ module Combat =
             []
         else
             attacked @ others |> List.truncate (room world)
+
+    /// A band that the party's blow brings into a fight is several from now on (`Bands.gather`).
+    let gathering difficulty (storySeed: uint64) (page: int) (pages: Page list) (world: World) actions =
+        if world.Combat.IsSome then
+            []
+        else
+            partyAttacks storySeed page world actions
+            |> startingFoes world
+            |> List.map fst
+            |> Bands.gather difficulty storySeed page pages "" world
 
     /// Who dodged last round (its orders), still protected until their own turn this round.
     let lastDodgers (lastRound: PlannedAction list) =
@@ -567,6 +574,28 @@ module Combat =
             @ freshBreaths world foes
             @ Arms.takeUp world foes,
             rolls
+
+    /// `ambushWith`, where a band is several from now on (`Bands.gather`), all of them in the fight. `beat`: the page that is
+    /// being written, which may have made it.
+    let ambushGathered difficulty storySeed page pages beat (world: World) (ops: Op list) =
+        let foes =
+            ops
+            |> List.collect (function
+                | StartFight(foes, _, _) -> foes
+                | _ -> [])
+            |> List.distinct
+            |> List.filter (fun id -> world.Characters.TryFind id |> Option.exists (fun foe -> foe.Attitude = Hostile))
+
+        let gathered = Bands.gather difficulty storySeed page pages beat world foes
+
+        let withOthers =
+            match Bands.joining gathered with
+            | [] -> ops
+            | others -> ops @ [ StartFight(others, false, "the rest of the band") ]
+
+        match ambushWith difficulty storySeed page (Evolve.fold world gathered) withOthers with
+        | [], _ -> [], []
+        | began, rolls -> gathered @ began, rolls
 
     /// `ambushWith` a story that has no difficulty.
     let ambush storySeed page world ops = ambushWith None storySeed page world ops
