@@ -547,17 +547,24 @@ let thrownGear =
                   { world.Characters[CharacterId "mira"] with
                       Spells = Some(Set [ "burning-hands"; "true-strike"; "light" ]) }
 
-              let cast spell =
+              let castAs line spell =
                   Objects.checkAction
+                      ""
                       world
                       mira
-                      "Mira throws it over the bandit with the crossbow."
+                      line
                       { Actor = mira.Id
                         Intent = "Mira casts a spell"
                         Kind = Cast(SpellId spell, [ CharacterId "wolf" ]) }
                       (Some "crossbow")
 
-              Expect.isNone (cast "burning-hands") "the crossbow is the bandit's"
+              let cast = castAs "Mira throws it over the bandit with her crossbow."
+
+              Expect.isNone
+                  (castAs "Mira throws it over the bandit with the crossbow." "burning-hands")
+                  "the crossbow is the bandit's"
+
+              Expect.isNone (cast "burning-hands") "a spell on the sheet, whatever she holds"
               Expect.isSome (cast "true-strike") "a blow with a weapon"
               Expect.isSome (cast "light") "a light on a thing she has not got"
               Expect.isSome (cast "fireball") "not on the sheet"
