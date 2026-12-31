@@ -37,7 +37,7 @@ let private sneakMark = ", a Sneak Attack"
 let private land rng (world: World) (actor: Character) (target: Character) (line: AttackProfile) sources extraOn =
     let roll, damageType = Checks.attackWithLine rng world actor target line sources
 
-    let angered = CastSpell.provoked world target
+    let after = CastSpell.provoked world target @ Spellcasting.unwarded world actor.Id
 
     match roll with
     | Attacked(attacker, struck, name, d20, armorClass, true, critical, amount) ->
@@ -57,13 +57,13 @@ let private land rng (world: World) (actor: Character) (target: Character) (line
 
         let hurt = moved @ reacted @ Harm.woundsRolled rng world critical target wounds reason
 
-        let after = (Evolve.fold world hurt).Characters[target.Id]
+        let struckDown = (Evolve.fold world hurt).Characters[target.Id]
 
         let knocked =
             if
                 actor.StatBlock |> Srd.hasTrait (Srd.KnocksProne name)
-                && after.Life = Alive
-                && not (after.Conditions.ContainsKey Prone)
+                && struckDown.Life = Alive
+                && not (struckDown.Conditions.ContainsKey Prone)
             then
                 [ ConditionAdded(target.Id, Prone, None) ]
             else
@@ -71,8 +71,8 @@ let private land rng (world: World) (actor: Character) (target: Character) (line
 
         // The roll tells the harm done, not the dice: they differ for a target that resists it (#582).
         Attacked(attacker, struck, name, d20, armorClass, true, critical, Harm.dealtTo target.Id hurt),
-        hurt @ knocked @ angered
-    | _ -> roll, angered
+        hurt @ knocked @ after
+    | _ -> roll, after
 
 /// A foe's attack with a line of its stat block (`Sheet.turnAttacks`).
 let strikeLine rng world actor target line sources = land rng world actor target line sources (fun _ -> 0)
@@ -122,7 +122,18 @@ let private strikeBy
                             Dex = score } }
             | None -> actor
 
-        land rng world actor target (Throws.lineOf world wielder blow) sources (fun roll ->
+        let line = Throws.lineOf world wielder blow
+
+        // Magic Weapon: "+1 bonus to attack rolls and damage rolls".
+        let line =
+            if blow.Weapon.IsSome && Active.isUnder "magic-weapon" actor then
+                { line with
+                    ToHit = line.ToHit + 1
+                    Damage = Dice.plus 1 line.Damage }
+            else
+                line
+
+        land rng world actor target line sources (fun roll ->
             if sneak then UseFeature.sneakAttack rng world actor blow.Weapon roll else 0))
 
 /// `strikeBy` with the weapon's own ability.
@@ -257,7 +268,9 @@ let useFeature
             |> Result.mapError (String.concat "; ")
             |> Result.map (fun outcome ->
                 { Rolls = (if outcome.Rolls.IsEmpty then [ Unrolled actor.Id ] else outcome.Rolls)
-                  Events = outcome.Events
+                  Events =
+                    outcome.Events
+                    @ (if outcome.Events |> List.exists _.IsDamaged then Spellcasting.unwarded world actor.Id else [])
                   Harmed = harmed })
 
         let left =
@@ -461,7 +474,7 @@ let strikeFor (carried: (Spells.SpellData * Spells.HitSpell) option) rng world (
 
 /// Extra Attack (SRD 5.2.1, level 5): "You can attack twice instead of once whenever you take the Attack action". The one
 /// weapon that a hero threw is gone after the first blow; of a stack there is another. A crossbow or a firearm (Loading) shoots
-/// once in an action. No spell but a smite, a Bonus Action
+/// once in an action. Haste gives the second blow to one who has none. No spell but a smite, a Bonus Action
 /// beside the attack, is part of that action.
 let hasSecondBlow carried (world: World) (actor: Character) (blow: Throws.Blow) =
     let isAttackAction =
@@ -475,7 +488,9 @@ let hasSecondBlow carried (world: World) (actor: Character) (blow: Throws.Blow) 
             not (Srd.tryWeapon key |> Option.exists (fun weapon -> weapon.Properties |> List.contains "loading"))
         | _ -> true
 
-    Sheet.hasFeature actor Features.ExtraAttack && isAttackAction && canRepeat
+    (Sheet.hasFeature actor Features.ExtraAttack || Active.isUnder "haste" actor)
+    && isAttackAction
+    && canRepeat
 
 /// The spell carried by a blow, once the blow is rolled (#405). A hit that left the target standing casts it: the slot
 /// goes and the spell lands. The attack's roll names both, with the damage of both; then the spell's own rolls. A miss, or

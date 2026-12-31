@@ -924,6 +924,7 @@ let private factsWith (own: Event -> string list option) (before: World) (after:
                   let name = Spells.tryFind spell |> Option.map _.Name |> Option.defaultValue spell
                   $"{characterName who} is under {characterName by}'s {name}"
               | Stunning foe -> $"{characterName who}'s blow leaves {characterName foe} stunned"
+          | FeatureEnded(who, Spelled("sanctuary", _), _) -> $"the ward on {characterName who} is gone"
           | FeatureEnded(who, Raging, why) -> $"{characterName who}'s rage ends ({why})"
           | FeatureEnded(who, Inspired _, "spent on a failed roll") ->
               $"{characterName who} draws on the inspiration and it is spent"

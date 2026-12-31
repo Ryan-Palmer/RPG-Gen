@@ -279,6 +279,30 @@ let private onGuard (state: State) (attacker: Combatant) =
     { add state (Unrolled attacker.Id) [] with
         Dodgers = state.Dodgers.Add attacker.Id }
 
+/// Sanctuary: "any creature who targets the warded creature with an attack roll ... must succeed on a Wisdom saving throw or
+/// either choose a new target or lose the attack". One save for the whole turn. Whom the foe strikes at: the target, else another
+/// who `counts` and has no ward, else nobody.
+let private pastWard (rng: Rng) start counts (attacker: Combatant) (state: State) (targetId: CharacterId) =
+    let world = state.Outcome.World
+    let isWarded id = Active.isUnder "sanctuary" world.Characters[id]
+
+    let ward =
+        Active.all world.Characters[targetId]
+        |> List.tryPick (fun held ->
+            match held.Feature with
+            | Spelled("sanctuary", by) -> world.Characters.TryFind by |> Option.bind Sheet.spellSaveDc
+            | _ -> None)
+
+    match ward with
+    | None -> state, Some targetId
+    | Some dc ->
+        match Checks.checkDc rng world world.Characters[attacker.Id] (SavingThrow Wisdom) dc Normal with
+        | Checked(_, _, _, _, true) as held -> add state held [], Some targetId
+        | falters ->
+            let other = foeTargetAmong (fun id -> counts id && not (isWarded id)) world (currentCombat state start)
+
+            add state falters [], other
+
 /// A foe's breath (#407, docs/design/dragon-breath.md): it catches every hero standing, or from Far off the turn is spent
 /// coming Near. The damage is rolled once, then a saving throw for each, half on a success; every die is the foe's.
 let private breatheTurn (rng: Rng) (start: Combat) (state: State) (attacker: Combatant) (actor: Character) =
@@ -419,12 +443,17 @@ let private attackTurn
                 || temperamentOf world attacker.Id = Srd.Cruel
                    && fallen world combat |> List.exists (fun partyMember -> partyMember.Id = targetId))
 
-        if valid then
-            foeAttacks rng start state attacker targetId weapon
-        else
-            match foeTarget world combat with
-            | Some other -> foeAttacks rng start (fallback state attacker.Id) attacker other weapon
-            | None -> onGuard state attacker
+        let aimed, turned =
+            if valid then Some targetId, state else foeTarget world combat, fallback state attacker.Id
+
+        match aimed with
+        | None -> onGuard state attacker
+        | Some aimed ->
+            match pastWard rng start (fun _ -> true) attacker turned aimed with
+            | state, Some target -> foeAttacks rng start state attacker target weapon
+            | state, None ->
+                let warded = World.characterName world aimed
+                add state (Skipped(attacker.Id, $"the ward on {warded} turns it aside")) []
     | PartySide ->
         let blow = Throws.blowOf world order weapon
 
@@ -747,7 +776,10 @@ let private leave (streamOf: CharacterId -> Rng) (start: Combat) orders (state: 
                     Sheet.canAct world.Characters[id] && not (disengages world orders state.Outcome.Turns id)
 
                 match foeTargetAmong exposed world (currentCombat state start) with
-                | Some target -> attackTarget (streamOf foe.Id) start state foe target None
+                | Some target ->
+                    match pastWard (streamOf foe.Id) start exposed foe state target with
+                    | state, Some target -> attackTarget (streamOf foe.Id) start state foe target None
+                    | state, None -> state
                 | None -> state)
             state
 
