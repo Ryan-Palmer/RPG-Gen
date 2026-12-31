@@ -1417,8 +1417,37 @@ let private kept =
             Expect.isNone (asked [ paid; other ]) name
     }
 
+let private offered =
+    test "an offer may have been turned down only where the payer lost a talk of their own (rob-07)" {
+        let die =
+            { Faces = [ 4 ]
+              Kept = 4
+              Modifier = 0
+              Total = 4
+              Advantage = Normal }
+
+        let against check =
+            [ { Actor = mira
+                Intent = "Mira speaks"
+                Kind = Contest(check, jorn, SkillCheck Insight) } ]
+
+        let persuasion = SkillCheck Persuasion
+        let isLost actions roll = CoinKept.isTalkLost actions [ roll ] mira
+        let contest = Contested(mira, die, jorn, die, false)
+
+        for name, actions, roll, expected in
+            [ "a lost talk", [], Checked(mira, persuasion, 12, die, false), true
+              "a won talk", [], Checked(mira, persuasion, 12, die, true), false
+              "a friend's lost talk", [], Checked(bram, persuasion, 12, die, false), false
+              "a lost search", [], Checked(mira, SkillCheck Perception, 12, die, false), false
+              "a lost contest of words", against persuasion, contest, true
+              "a won contest of words", against persuasion, Contested(mira, die, jorn, die, true), false
+              "a lost contest of hands", against (SkillCheck SleightOfHand), contest, false ] do
+            Expect.equal (isLost actions roll) expected name
+    }
+
 [<Tests>]
 let tests =
     testList
         "deals in words (#586)"
-        [ slips; bought; traded; refused; once; honest; pooled; shared; stands; unpaid; kept ]
+        [ slips; bought; traded; refused; once; honest; pooled; shared; stands; unpaid; kept; offered ]

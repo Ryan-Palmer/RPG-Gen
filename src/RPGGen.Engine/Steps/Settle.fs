@@ -387,16 +387,31 @@ let judgeSale (engine: Engine) (world: World) (input: string) (ops: Op list) ct 
                 answers |> List.collect snd
     }
 
-/// The kept-coin check (Core/CoinKept.fs, #586): a charge that nothing on the page was bought with.
-let private coinCheck (world: World) (input: string) (ops: Op list) (op: Op) =
+/// The kept-coin check (Core/CoinKept.fs, #586): a charge that nothing on the page was bought with. Where the payer lost a roll of talk, by
+/// what the page tells (`told`) too: an offer that is turned down stays in the purse.
+let private coinCheck
+    (world: World)
+    (actions: PlannedAction list)
+    (rolls: RollResult list)
+    (input: string)
+    (told: string)
+    (ops: Op list)
+    (op: Op)
+    =
     CoinKept.asked world ops op
     |> Option.map (fun (payer, gold) ->
+        let rule, wording =
+            if CoinKept.isTalkLost actions rolls payer.Id then
+                QuestionPrompts.coinOfferedRule, QuestionPrompts.coinOfferedQuestion payer gold input told
+            else
+                QuestionPrompts.coinRule, QuestionPrompts.coinQuestion payer gold input
+
         { Name = "coin"
           Changed = "coinkept"
-          Rule = QuestionPrompts.coinRule
+          Rule = rule
           Words = CoinKept.answers
           Orders = CoinKept.orders
-          Wording = QuestionPrompts.coinQuestion payer gold input
+          Wording = wording
           Changes = CoinKept.isKept
           AsksEach = false
           Becomes = None })
@@ -685,6 +700,7 @@ let settle
     (isAway: bool)
     (moved: QuestTerms.Held option)
     (actions: PlannedAction list)
+    (rolls: RollResult list)
     (input: string)
     (resolution: Resolution)
     ct
@@ -757,7 +773,9 @@ let settle
             else
                 resolution
 
-        let! afterCoin, _, coinCalls = settleOps engine (coinCheck world input afterGear) afterGear ct
+        let! afterCoin, _, coinCalls =
+            settleOps engine (coinCheck world actions rolls input beat afterGear) afterGear ct
+
         let! afterCoin, owedCalls = judgeOwed engine world pages input (strays @ idle) afterCoin ct
         let! afterCoin, takenCalls = judgeCoinTaken engine world input beat afterCoin ct
         // After the coin question: what a hero keeps goes to nobody.

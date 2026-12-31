@@ -34,6 +34,23 @@ let asked (world: World) (ops: Op list) (op: Op) : (Character * int) option =
         world.Characters.TryFind who |> Option.map (fun payer -> payer, -gold)
     | _ -> None
 
+/// This hero talked to somebody on the page and the roll was lost: an offer of theirs may have been turned down, which the player's words
+/// cannot tell (rob-07).
+let isTalkLost (actions: PlannedAction list) (rolls: RollResult list) (payer: CharacterId) =
+    let isContest =
+        actions
+        |> List.exists (fun action ->
+            action.Actor = payer
+            && match action.Kind with
+               | Contest(check, _, _) -> Menaces.isTalk check
+               | _ -> false)
+
+    rolls
+    |> List.exists (function
+        | Checked(who, check, _, _, false) -> who = payer && Menaces.isTalk check
+        | Contested(who, _, _, _, false) -> who = payer && isContest
+        | _ -> false)
+
 /// "Each pays 1 gold for the comforts of the road", at a camp: coin that heroes lose to nobody, for nothing, and that neither the player's
 /// words nor the page (`told`) speak of, stays with them. Coin that the words do speak of is for the questions. Not in front of an enemy: it may
 /// be what buys them off (`Dangers`).

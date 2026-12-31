@@ -1089,6 +1089,31 @@ let coinQuestion (payer: Character) (gold: int) (input: string) (order: string l
           yield oneWord order ]
     )
 
+/// The same where the payer lost a roll of talk on the page (`CoinKept.isTalkLost`, rob-07): the answer is in what came of it (`told`), for
+/// the one who is offered it may turn it down.
+let coinOfferedRule =
+    "You help run a D&D storybook game. You read what the player wrote and what came of it, and say whether somebody parts with coin of their own, or still has it at the end."
+
+let coinOfferedQuestion (payer: Character) (gold: int) (input: string) (told: string) (order: string list) =
+    let options =
+        Map
+            [ "GONE",
+              $"{payer.Name} parts with it: somebody takes it or is given it, even with bad grace; it pays for what they hire, buy or are let do, also at a higher price than they hoped; or it is lost, thrown or left behind"
+              "KEEP",
+              $"{payer.Name} still has it at the end: the one it is offered to does not want it, scorns it or refuses it, so that it buys nothing; or {payer.Name} never parts with it"
+              "UNCLEAR", "it does not say" ]
+
+    String.Join(
+        "\n",
+        [ yield $"The player wrote: {input}"
+          yield $"What happened: {told}"
+          yield
+              $"{payer.Name} is in the party and had {Gold.words payer.Purse}. The question is about {Gold.words gold} of it."
+          yield "Where is that coin at the end of what happened?"
+          yield! optionLines options order
+          yield oneWord order ]
+    )
+
 /// Coin paid, a thing on the shelf named, and nothing got (#586, Core/ShopSlip.fs): do the words buy it? YES and NO in this order.
 let owedRule =
     "You help run a D&D storybook game. You read what the player wrote and say whether somebody buys a thing at a shop."
