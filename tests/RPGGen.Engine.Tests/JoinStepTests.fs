@@ -472,6 +472,45 @@ let tests =
               Expect.isFalse outcome.Asking.IsAsks "his no still holds"
           }
 
+          testTask "words that only ask a price: he is not asked, and a deal in the answer goes (#490)" {
+              let price = "What do the heroes do in these words?"
+              let mira = (Evolve.ofPages pages).Party.Head
+              let sold = TransferItem(knife.Id, Destination(Id.character mira))
+              let deal = [ sold; ChangeGold(mira, -2); ChangeGold(tam, 2) ]
+              let paid = pagesWith [ PromiseKept(PromiseId "old-tam-1") ]
+
+              for kind in [ talk; sway ] do
+                  let! (asking: Played) =
+                      playAfter paid "What does Tam want for the knife?" kind Asked.Want.Reward [ price, "NOT" ] deal
+
+                  Expect.equal (count "priceonly" asking) 1.0 "only asking"
+                  Expect.equal (count "personasked" asking) 0.0 "no wish of the party's to grant"
+                  Expect.stringContains asking.Resolver.Head "THE PARTY ONLY ASKS ABOUT A PRICE" "the Resolver knows it"
+                  Expect.equal (count "askingdropped" asking) 3.0 "the deal"
+                  Expect.stringContains asking.Page.Beat "Nothing is bought yet" "the storyteller knows it"
+
+                  Expect.equal
+                      asking.After.Characters[mira].Purse
+                      (Evolve.ofPages pages).Characters[mira].Purse
+                      "no coin"
+
+                  Expect.equal (World.itemsHeldBy tam asking.After |> List.map _.Id) [ knife.Id ] "still his"
+
+              for word in [ "PAY"; "OTHER" ] do
+                  let! (dealing: Played) =
+                      playAfter paid "Two gold for the knife, Tam." talk Asked.Want.Thing [ price, word ] deal
+
+                  Expect.equal (count "personasked" dealing) 1.0 word
+                  Expect.isFalse (dealing.Resolver.Head.Contains "ONLY ASKS") "no note"
+                  Expect.equal (count "askingdropped" dealing) 0.0 "nothing of ours goes"
+
+              let! (plain: Played) = play "Mira watches the tide." talk Asked.Want.Nothing [] []
+              Expect.equal (count "priceasked" plain) 0.0 "nobody wants anything"
+
+              let! (owed: Played) = play "Would he go to thirty?" talk Asked.Want.Reward [ price, "NOT" ] []
+              Expect.equal (count "priceasked" owed) 0.0 "he owes them a reward"
+          }
+
           testTask "words that ask for something else play as before: he is asked for the deed" {
               let! (played: Played) = play "Tam, hold the lamp." talk Asked.Want.Deed [ invited, "NO" ] []
               Expect.equal (count "personasked" played) 1.0 "the deed"
