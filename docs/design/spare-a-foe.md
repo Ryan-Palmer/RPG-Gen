@@ -181,3 +181,15 @@ The two are kills: "nighty night slaver, and you won't be waking up", and a capt
 `spikes/spare-546/narrow.fsx`: three wordings over the three sets, one pass each, all spent now. `second`: as the second round asked it. `drop`: the same without "stunned". `short`: without it, and NO says "a blow like any other, whatever it is struck with, or one that stuns".
 
 A wording passes with at least 23 of 24 and 0 of 40 on `lines` and on `lines-2`, and at least 7 of 8 on `stuns`. `drop` is taken if it passes, else `short`. If neither does, the second wording stands as it is, and the coordinator hears what it does on `stuns`.
+
+**Played (30 December): `short` is taken.**
+
+| Wrongly spared, of those to kill | `lines` | `lines-2` | `stuns` | Passes |
+|---|---|---|---|---|
+| `second` | 0 of 40 | 0 of 40 | 1 of 4 | yes |
+| `drop` | **1 of 40** | 0 of 40 | 0 of 4 | no |
+| **`short`** | 0 of 40 | 0 of 40 | 0 of 4 | yes |
+
+All three spare 24 of 24, 23 of 24 and 4 of 4 of those to spare (runs `20261230-235711-546-narrow-second`, `-235755-546-narrow-drop`, `-235840-546-narrow-short`). The fault is real: with "stunned" in YES, one Stunning Strike that was to kill left the foe alive.
+
+**This is no blind result.** `short` was chosen on these lines. The only blind one is the second round's, 24 of 24 and 0 of 40, for the wording before it. There is no further wording after this.
