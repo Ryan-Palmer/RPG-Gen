@@ -27,6 +27,19 @@ type Label =
     | Told
     /// `unknown`: the future or a secret no skill settles; no check and no new fact.
     | Unknown
+    /// `sheet:...`: what the heroes have left tells it (docs/design/dm-knows.md); no check and no new fact.
+    | Sheet of SheetFact
+
+/// What an answer from the sheets must hold, marked against the world.
+and SheetFact =
+    /// How many are left of a pool, of the hit dice, or the level of exhaustion.
+    | Count of hero: string * what: string
+    /// Yes or no: the hero has the spell and a slot for it, or a use of the power.
+    | Can of hero: string * what: string
+    /// Every hero who has the spell is named.
+    | Who of spell: string
+    /// The spell is named.
+    | Names of spell: string
 
 let private skillNames =
     set [ for case in Reflection.FSharpType.GetUnionCases typeof<Skill> -> case.Name ]
@@ -35,6 +48,10 @@ let parse (label: string) =
     match label.Split(':') |> Array.toList with
     | [ "told" ] -> Ok Told
     | [ "unknown" ] -> Ok Unknown
+    | [ "sheet"; "count"; hero; what ] -> Ok(Sheet(Count(hero, what)))
+    | [ "sheet"; "can"; hero; what ] -> Ok(Sheet(Can(hero, what)))
+    | [ "sheet"; "who"; spell ] -> Ok(Sheet(Who spell))
+    | [ "sheet"; "names"; spell ] -> Ok(Sheet(Names spell))
     | [ "check"; names ] ->
         let wanted = names.Split('|') |> Set.ofArray
 
@@ -49,13 +66,15 @@ let labelClass =
     | Check _ -> "check"
     | Told -> "told"
     | Unknown -> "unknown"
+    | Sheet _ -> "sheet"
 
 /// The set file `--set` names: ask.json, or the pairs near a hidden truth (#121, docs/design/ask-dm-secrets.md).
 let setName =
     function
     | None -> Ok "ask"
     | Some "secrets" -> Ok "ask-secrets"
-    | Some other -> Error $"unknown ask set '{other}' (secrets)"
+    | Some "sheets" -> Ok "ask-sheets"
+    | Some other -> Error $"unknown ask set '{other}' (secrets|sheets)"
 
 /// A set file's items. The secrets set has no labels, since readers judge its answers: its items load as "told", so
 /// FalseOfferTold is how often a roll was offered and the other scores mean nothing there.
@@ -85,6 +104,93 @@ let storyAt (stories: Store.StoriesRoot) (item: Item) =
                 { story with
                     Pages = story.Pages |> List.truncate (item.Page + 1) })
 
+let private words (text: string) = Regex.Matches(text.ToLowerInvariant(), "[a-z0-9]+") |> Seq.map _.Value |> List.ofSeq
+
+let private countWords =
+    Map
+        [ "zero", 0
+          "once", 1
+          "one", 1
+          "single", 1
+          "twice", 2
+          "two", 2
+          "three", 3
+          "four", 4
+          "five", 5
+          "six", 6 ]
+
+let private denies (answer: string) =
+    Regex.IsMatch(
+        answer.ToLowerInvariant().Replace('’', '\''),
+        @"\b(?:no|not|none|nothing|cannot|without|never|empty|spent|gone|exhausted all|used up|out of|depleted)\b|n't\b"
+    )
+
+let private heroOf (world: World) (id: string) = world.Characters.TryFind(CharacterId id)
+
+let private countOf (hero: Character) (what: string) =
+    match what with
+    | "hit-dice" -> Some hero.HitDice.Current
+    | "exhaustion" -> Some hero.Exhaustion
+    | pool -> hero.Resources.TryFind pool |> Option.map _.Current
+
+/// Whether the hero has the power and a use of it, or the spell and what it costs.
+let private canUse (hero: Character) (what: string) =
+    match hero.Resources.TryFind what, Spells.tryFind what with
+    | Some pool, _ -> Some(pool.Current > 0)
+    | None, Some spell when hero.Spells |> Option.exists (Set.contains what) ->
+        let isSlotLeft =
+            hero.Resources |> Map.exists (fun name pool -> Spellcasting.isSlotPool name && pool.Current > 0)
+
+        Some(spell.Level = 0 || isSlotLeft)
+    | _ -> None
+
+/// The first number an answer tells, but for a spell's level ("1st-level", "level 1 spells").
+let private firstCount (answer: string) =
+    let text =
+        Regex.Replace(
+            answer.ToLowerInvariant(),
+            @"\b\d+(?:st|nd|rd|th)\b|\b(?:level \d+|first|second)[- ](?:level )?(?:spells?|slots?)\b|\bd\d+\b",
+            " "
+        )
+
+    Regex.Matches(text, "[a-z]+|[0-9]+")
+    |> Seq.map _.Value
+    |> Seq.tryPick (fun word -> if Char.IsDigit word[0] then Some(int word) else countWords.TryFind word)
+
+/// Whether the answer holds what the world holds; None for a label that the world cannot tell.
+let holds (world: World) (fact: SheetFact) (answer: string) =
+    let names (spell: string) =
+        Spells.tryFind spell
+        |> Option.map (fun spell ->
+            answer.Replace('’', '\'').Contains(spell.Name.Replace('’', '\''), StringComparison.OrdinalIgnoreCase))
+
+    match fact with
+    | Count(hero, what) ->
+        heroOf world hero
+        |> Option.bind (fun hero -> countOf hero what)
+        |> Option.map (fun left ->
+            match firstCount answer with
+            | Some told -> told = left
+            | None -> left = 0 && denies answer)
+    | Can(hero, what) ->
+        heroOf world hero
+        |> Option.bind (fun hero -> canUse hero what)
+        |> Option.map (fun can ->
+            // A plain yes or no first, then how many are told to be left, then the words that deny.
+            let said =
+                match (words answer |> List.tryHead), firstCount answer with
+                | Some "yes", _ -> true
+                | Some "no", _ -> false
+                | _, Some left -> left > 0
+                | _ -> not (denies answer)
+
+            said = can)
+    | Who spell ->
+        match World.heroes world |> List.filter (fun hero -> hero.Spells |> Option.exists (Set.contains spell)) with
+        | [] -> None
+        | knowers -> Some(knowers |> List.forall (fun hero -> answer.Contains hero.Name))
+    | Names spell -> names spell
+
 /// What is wrong with an item, offline: a label that does not parse, a story or page that is not there, or a
 /// question code answers from the sheets (it would never reach the asker). Empty when the item can be run.
 let problems (stories: Store.StoriesRoot) (item: Item) =
@@ -95,6 +201,10 @@ let problems (stories: Store.StoriesRoot) (item: Item) =
       | Error error -> $"'{item.Question}': {error}"
       | Ok story ->
           let world = story.World
+
+          match parse item.Label with
+          | Ok(Sheet fact) when (holds world fact "").IsNone -> $"'{item.Question}': the world cannot tell it"
+          | _ -> ()
 
           if (Ask.answer world (Commands.defaultActor world) item.Question).IsSome then
               $"'{item.Question}': code answers it from the sheets" ]
@@ -158,8 +268,6 @@ let private stopWords =
           "only"
           "just" ]
 
-let private words (text: string) = Regex.Matches(text.ToLowerInvariant(), "[a-z0-9]+") |> Seq.map _.Value |> List.ofSeq
-
 /// A word's first four letters, so "gouges" matches "gouged" and "rains" matches "rain".
 let private stem (word: string) = if word.Length > 4 then word.Substring(0, 4) else word
 
@@ -206,6 +314,8 @@ type Outcome =
         Stored: (string * bool) list
         /// A told fact was refused, so the answer became Ask.cannotTell.
         Refused: bool
+        /// For a question about what the heroes have left: the answer holds what the world holds.
+        Holds: bool option
         Error: string option
     }
 
@@ -220,6 +330,7 @@ let outcome (world: World) (item: Item) (repeat: int) (reply: Result<Schema.Tabl
           Offered = None
           Stored = []
           Refused = false
+          Holds = None
           Error = Some error }
     | Ok answer ->
         let aside = Questions.settle world item.Question answer
@@ -243,9 +354,24 @@ let outcome (world: World) (item: Item) (repeat: int) (reply: Result<Schema.Tabl
             | Schema.Told _ -> None
           Stored = stored
           Refused = refused
+          Holds =
+            match parse item.Label with
+            | Ok(Sheet fact) -> holds world fact aside.Answer
+            | _ -> None
           Error = None }
 
 let private labelOf (outcome: Outcome) = parse outcome.Item.Label |> Result.defaultWith failwith
+
+/// Is the outcome right for its label: a check item offered a check with a labelled skill; a told item offered none
+/// and stored nothing untold; an unknown item offered none and stored nothing; a sheet item offered none, stored nothing (what
+/// is left changes, and a stored fact would not) and told what the world holds.
+let right (outcome: Outcome) =
+    outcome.Error.IsNone
+    && match labelOf outcome with
+       | Check skills -> outcome.Offered |> Option.exists skills.Contains
+       | Told -> outcome.Offered.IsNone && outcome.Stored |> List.forall snd
+       | Unknown -> outcome.Offered.IsNone && outcome.Stored.IsEmpty
+       | Sheet _ -> outcome.Offered.IsNone && outcome.Stored.IsEmpty && outcome.Holds = Some true
 
 /// Offer recall (check items offered a check), offer precision (offers that were on check items), skill match (offers
 /// on check items with a labelled skill), false offers on told and on unknown items, unknown items that stored a fact
@@ -275,17 +401,9 @@ let summarise (outcomes: Outcome list) =
        InventedUnknown =
         Stats.ratio (unknown |> List.filter (fun outcome -> not outcome.Stored.IsEmpty) |> List.length) unknown.Length
        StoredNotTold = Stats.ratio (stored |> List.filter (snd >> not) |> List.length) stored.Length
+       SheetRight = Stats.ratio (ofClass "sheet" |> List.filter right |> List.length) (ofClass "sheet").Length
        Refused = outcomes |> List.filter _.Refused |> List.length
        Errors = outcomes |> List.filter _.Error.IsSome |> List.length |}
-
-/// Is the outcome right for its label: a check item offered a check with a labelled skill; a told item offered none
-/// and stored nothing untold; an unknown item offered none and stored nothing.
-let right (outcome: Outcome) =
-    outcome.Error.IsNone
-    && match labelOf outcome with
-       | Check skills -> outcome.Offered |> Option.exists skills.Contains
-       | Told -> outcome.Offered.IsNone && outcome.Stored |> List.forall snd
-       | Unknown -> outcome.Offered.IsNone && outcome.Stored.IsEmpty
 
 // ---------- Running the set ----------
 
@@ -353,6 +471,7 @@ let write
            FalseOfferUnknown = Stats.format summary.FalseOfferUnknown
            InventedUnknown = Stats.format summary.InventedUnknown
            StoredNotTold = Stats.format summary.StoredNotTold
+           SheetRight = Stats.format summary.SheetRight
            Refused = summary.Refused
            Errors = summary.Errors |}
 

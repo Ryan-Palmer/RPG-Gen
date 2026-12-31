@@ -59,7 +59,8 @@ export function createTalk(offer: CreationView, actions: TalkActions): Talk {
       if (!signal.aborted) next();
     } catch (error) {
       if (signal.aborted) return;
-      status.textContent = `${(error as Error).message} Try again, or go on without it.`;
+      const why = (error as Error).message.replace(/[.\s]+$/, "");
+      status.textContent = `${why.charAt(0).toUpperCase()}${why.slice(1)}. Try again, or go on without it.`;
       controls.forEach((control) => (control.disabled = false));
       if (held) focusUnlessMoved(held); // it lost the focus as it was greyed out
     }

@@ -105,3 +105,18 @@ If 6 misses again, there is no third wording: the coordinator decides whether th
 **After a fresh reader:** care that goes is always told ("But Maud does not tend Bram's wound..."), also beside a reward in coin. A ware held back by its price takes nothing else with it but what the answer makes new for a hero: a rope between heroes or a letter given back stands. A new job's thing is no ware. Care for one who is dying is never held back. And the job's step that reads a taking out of the beat (`JobEnd.recorded`) does not bring back what was just held.
 
 **Not covered:** a ware that the answer makes new (a smith's dagger that is no item yet) and gives with no coin. A seller who names a sum and then gives it for nothing ("Three silver? No, keep it, take the thing") gives it on the next page.
+
+## 6. gold-03 was never asked about (31 December)
+
+`gold-03` ("Would she take a bit less for the lantern than she's asking?") bought the lantern in all three passes of batch 16, and the question was put in none. The roll was against Ilse, who owes nothing. But the reader had found a wish for a reward, which on that scene can only be Marta's, who owes the party twenty gold; and nobody who owes a reward is asked about.
+
+- **Whom:** the one person here whom a roll tries to sway is the one asked for the price, before the reader's guess (`OnlyAsks.whom`). With no such roll, or with two people, all is as before.
+- **The seller's price is no gift:** on `hag-05` Ilse said "Two gold for the lantern" and the answer gave Fenn two gold. Coin for a hero, of just the sum that the one who answers names, now goes. Another sum, a gift with no sum, a quest's end and a promise paid stand.
+
+The question's words are the same, so nothing new can stop a line that takes the price.
+
+**Replayed** (`spikes/haggle-only/replay.fsx`, no model): the question is put on all three pages of `gold-03`, and a sure answer takes the whole sale out; of the 54 saved haggle pages only the two gold of `hag-05` go more than before.
+
+**Played on Gemma:** `gold-03` 4 of 4 right (`20261231-045506-490-gold03`), each won, a lower price named and nothing bought. Haggles 9 of 9 right (`20261231-045656-490-haggles-2`, `hag-01` to `hag-09`). The time ran out before `hag-10` to `hag-14` and the four "I'll take it" lines: on their 12 saved pages the question was never sure.
+
+**Seen, and left:** `hag-09` once, a haggle on which the question was not sure, bought the tools (`20261231-023841`).

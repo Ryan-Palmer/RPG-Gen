@@ -265,6 +265,25 @@ let private exchange (client: Client) (request: unit -> HttpRequestMessage) (ct:
         | error -> return Error $"ComfyUI request failed: {error.Message}"
     }
 
+/// How long a ComfyUI that is there may take to answer a small question: it answers while it draws, too.
+let private answerLimit = TimeSpan.FromSeconds 10.0
+
+/// Does ComfyUI answer at all? One that is still starting, or stuck, may take a request and never answer it: each exchange of a
+/// picture would then wait for HttpClient's own limit, minutes in all. Any answer will do; what is wrong with it is told later.
+let answers (client: Client) (ct: CancellationToken) =
+    task {
+        use limit = CancellationTokenSource.CreateLinkedTokenSource ct
+        limit.CancelAfter answerLimit
+
+        match!
+            exchange client (fun () -> new HttpRequestMessage(HttpMethod.Get, url client "/system_stats")) limit.Token
+        with
+        | Ok _ -> return Ok()
+        | Error _ when limit.IsCancellationRequested && not ct.IsCancellationRequested ->
+            return Error $"ComfyUI at {client.Settings.Address} did not answer within {answerLimit.TotalSeconds} s"
+        | Error error -> return Error error
+    }
+
 let private exchangeText client request ct =
     exchange client request ct
     |> TaskResult.map (fun (status, bytes) -> status, Encoding.UTF8.GetString bytes)

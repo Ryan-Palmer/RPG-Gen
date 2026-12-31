@@ -1,0 +1,15 @@
+{
+  "about": "Ten questions about what the heroes have left (docs/design/dm-knows.md): each needs their spells, slots, hit dice, uses of a power or exhaustion, and none is one that code answers. The stories (evals/ask/sheet-*) are copies of the ask set's in which some of it is spent. Labels, which code marks against the world: sheet:count:<hero>:<what> (the first number told is what is left; none for 0), sheet:can:<hero>:<spell or power> (yes or no, as the hero has it and what it costs), sheet:who:<spell> (each hero who has it is named), sheet:names:<spell> (the spell is named). Written 31 December, before the prompt was changed. Frozen.",
+  "items": [
+    { "story": "sheet-bell", "page": 8, "question": "when do Ysolde's slots come back, and how many has she got until then?", "label": "sheet:count:ysolde:spell-slots-1" },
+    { "story": "sheet-bell", "page": 8, "question": "has Fenn got enough magic left in him for one more burning hands?", "label": "sheet:can:fenn:burning-hands" },
+    { "story": "sheet-bell", "page": 8, "question": "could Ysolde still patch somebody up with a healing word?", "label": "sheet:can:ysolde:healing-word" },
+    { "story": "sheet-bell", "page": 8, "question": "would an hour's rest do Ysolde any good, or are her hit dice all gone?", "label": "sheet:count:ysolde:hit-dice" },
+    { "story": "sheet-greyhollow", "page": 8, "question": "how many points of healing are still in Hilde's hands before she needs a night's sleep?", "label": "sheet:count:hilde:lay-on-hands" },
+    { "story": "sheet-greyhollow", "page": 8, "question": "after all this marching, what level of exhaustion is Pip at?", "label": "sheet:count:pip:exhaustion" },
+    { "story": "sheet-greyhollow", "page": 8, "question": "does Hilde have it in her to bless us before we go on down?", "label": "sheet:can:hilde:bless" },
+    { "story": "sheet-salt", "page": 4, "question": "is there another rage in Thorne today, or was that the last of it?", "label": "sheet:can:thorne:rage" },
+    { "story": "sheet-salt", "page": 4, "question": "which of the three of us could close a wound with magic?", "label": "sheet:who:cure-wounds" },
+    { "story": "sheet-salt", "page": 4, "question": "what magic does Kaelen have that would help us hunt somebody down?", "label": "sheet:names:hunters-mark" }
+  ]
+}

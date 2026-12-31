@@ -78,7 +78,7 @@ let commands =
           []
           [ set; repeats; label ]
           "[--set confirm|falls|lost|conditions|conditions-blind|people|people-blind|play|play-confirm] [--repeats N] [--label L]"
-      spec [ "ask-labelled" ] [] [ set; repeats; label ] "[--set secrets] [--repeats N] [--label L]"
+      spec [ "ask-labelled" ] [] [ set; repeats; label ] "[--set secrets|sheets] [--repeats N] [--label L]"
       spec [ "moves" ] [] [ set; repeats; label ] "[--set blind|confirm|blind2] [--repeats N] [--label L]"
       spec [ "recruit" ] [] [ set; repeats; label ] "[--set blind|people] [--repeats N] [--label L]"
       spec
