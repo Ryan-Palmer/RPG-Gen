@@ -123,7 +123,15 @@ let tests =
                   "the page is told that she has too little"
 
               Expect.isEmpty (refused repaired [ ChangeGold(CharacterId "bram", -1) ]) "another hero's coin"
-              Expect.isEmpty (refused repaired [ rest; ChangeGold(tam, purse) ]) "somebody has it"
+
+              for ops in [ [ rest; ChangeGold(tam, purse) ]; [ ChangeGold(tam, purse); rest; note ] ] do
+                  Expect.isTrue
+                      (refused repaired ops |> List.filter _.IsChangeGold |> List.length = 2)
+                      "nor when the seller is written with it (gold-15): both sides go"
+
+              Expect.isEmpty (refused repaired [ rest; ChangeGold(CharacterId "bram", purse) ]) "another hero has it"
+              Expect.isEmpty (refused id [ rest; ChangeGold(tam, purse) ]) "a gift where no goods were refused"
+              Expect.isEmpty (refused repaired [ ChangeGold(mira, -1); ChangeGold(tam, 1) ]) "an ale, both sides"
               Expect.isEmpty (refused repaired [ rest; gear "Shell" "mira" ]) "a smaller thing for a smaller price"
               Expect.isEmpty (refused repaired [ rest; promise ]) "a promise may be what it buys"
 
