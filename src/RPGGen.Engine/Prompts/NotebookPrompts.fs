@@ -343,13 +343,26 @@ let answerQuestion (name: string) (input: string) (beat: string) (order: string 
 /// The danger's line in the Resolver's note (#286): the page the player answers on, and the page that ends with the
 /// attack (`strikes`, Dangers.strikes: code starts that fight as the page closes).
 let private dangerLines (world: World) (pages: Page list) (strikes: bool) =
+    let named (id: CharacterId) = $"{Slice.name world id} [{Id.character id}]"
+    let canSpeak (id: CharacterId) = world.Characters.TryFind id |> Option.exists (fun foe -> Srd.talks foe.StatBlock)
+
+    let asksOf speaks =
+        if speaks then
+            " In the beat they say aloud what they want from the party, and the reason: something the party can do or refuse."
+        else
+            ""
+
     match Dangers.live pages world with
-    | None -> []
+    | None ->
+        match Dangers.turned pages world with
+        | Some foe ->
+            [ $"DANGER: {named foe.Id} is here and has turned on the party. In the beat, after the party's action, it shows itself, close, and threatens them, so that nobody can miss it.{asksOf (canSpeak foe.Id)} No blow lands on this page. If the party leaves this place, it only shows itself behind them." ]
+        | None -> []
     | Some danger ->
-        let foe = $"{Slice.name world danger.Foe} [{Id.character danger.Foe}]"
+        let foe = named danger.Foe
 
         // Somebody who can speak says what they want (#492), so that the party can answer in words.
-        let speaks = world.Characters.TryFind danger.Foe |> Option.exists (fun foe -> Srd.talks foe.StatBlock)
+        let speaks = canSpeak danger.Foe
 
         if strikes then
             let ways, obeyed =
@@ -361,13 +374,7 @@ let private dangerLines (world: World) (pages: Page list) (strikes: bool) =
 
             [ $"DANGER: {foe} attacks as this page ends. First let the party's action happen, then end the beat with {foe} coming at them. No blow lands and nobody is hurt on this page: the fight is played from the next page. If what the party did truly stops {foe} ({ways}), say so instead, with the op that shows it.{obeyed}" ]
         else
-            let asks =
-                if speaks then
-                    " In the beat they say aloud what they want from the party, and the reason: something the party can do or refuse."
-                else
-                    ""
-
-            [ $"DANGER: {foe} is about to attack the party. Show it in the beat, close and ready.{asks} No blow lands on this page: this is the party's moment to answer. If what they do works against {foe}, let it work, and say so plainly." ]
+            [ $"DANGER: {foe} is about to attack the party. Show it in the beat, close and ready.{asksOf speaks} No blow lands on this page: this is the party's moment to answer. If what they do works against {foe}, let it work, and say so plainly." ]
 
 /// The Resolver's note from the DM's notebook, appended after its request on a turn page (never in a fight, never in
 /// the state slice, which the Interpreter and Narrator also read). `world` and `pages`: before the page being written.

@@ -1447,10 +1447,21 @@ let resolveWith
             |> Option.filter (fun person -> mayAnswer |> List.exists (fun other -> other.Id = person.Id))
             |> NotebookPrompts.closedNote
 
+        // What the heroes do about the great moment that waits for a deed (docs/design/deed-turns.md).
+        let! deeds, deedCalls =
+            if round.IsSome then
+                Threading.Tasks.Task.FromResult(None, [])
+            else
+                let refused = answer |> Option.exists (fun answer -> not answer.Yes)
+                DeedStep.settle engine before mechanics pages said refused ct
+
+        let settles = deeds |> Option.exists _.End.IsSome
+
         let! event =
             // A pressed button (#435) takes the party away: nothing is told at the place left, only at the one come to.
             match press with
-            | _ when round.IsSome -> Threading.Tasks.Task.FromResult None
+            // Nor on a page that ends an act by the heroes' own deed.
+            | _ when round.IsSome || settles -> Threading.Tasks.Task.FromResult None
             | Some press ->
                 // Words that go there may ask somebody something too: that is answered first. And nothing happens on the page that
                 // rests.
@@ -1513,14 +1524,28 @@ let resolveWith
                     Truth = StoryArc.withPlace before asked.Truth })
             |> NotebookPrompts.askedForNote
 
+        // A danger that the heroes' own deed settles neither shows itself nor attacks: the deed's note tells of it.
+        let asBefore =
+            match deeds with
+            | Some verdict ->
+                let faced = verdict.Met |> List.map (fun how -> MomentFaced(verdict.Act, pages.Length, how))
+
+                { Evolve.fold asBefore faced with
+                    Notebook.Danger =
+                        asBefore.Notebook.Danger |> Option.filter (fun danger -> not (Deeds.settles danger.Foe verdict)) }
+            | None -> asBefore
+
         let requestWith =
             requestFor fight told engine asBefore mechanics pages said actions answer joining repliers
 
         let request = requestWith won
 
+        let deedNote = deeds |> Option.map (DeedPrompts.endingNote mechanics.World) |> Option.defaultValue ""
+
         let prompt =
             request
             + beforeGoing
+            + deedNote
             + (speaker |> Option.map standsNote |> Option.defaultValue "")
             + AskedPrompts.onlyAsksNote mechanics.World price
             + askedForNote truth
@@ -1590,7 +1615,7 @@ let resolveWith
             let pass = passFrom turn settled judged answered
 
             { pass with
-                Calls = spokenCalls @ refusalCalls @ pass.Calls }
+                Calls = spokenCalls @ refusalCalls @ deedCalls @ pass.Calls }
 
         let rejected = first.Attempt.Rejected
         tagFirst span first
@@ -1622,17 +1647,31 @@ let resolveWith
 
             let told = given |> Option.map fst |> Option.defaultValue []
 
+            // What ends the act has been told as its end, whatever fight begins. A deed that failed is left to that fight.
+            let faced =
+                match before.Arc, deeds with
+                | Some arc, Some verdict when verdict.End.IsSome || written.World.Combat.IsNone ->
+                    Deeds.events arc pages.Length verdict
+                | Some arc, Some verdict ->
+                    Deeds.events
+                        arc
+                        pages.Length
+                        { verdict with
+                            Met = verdict.Met |> List.filter _.IsFought }
+                | _ -> []
+
             { written with
                 // Who came in with the event is there for the Narrator too (#560).
                 World =
                     Evolve.fold
                         written.World
                         (told |> List.filter (fun event -> event.IsCharacterMoved || event.IsTagRemoved))
-                Events = written.Events @ told
+                Events = written.Events @ told @ faced
                 SettleCalls =
                     written.SettleCalls
                     // "eventoffered": the Resolver had the note, whether or not its page took the event up.
                     @ (if event.IsSome then markers "eventoffered" 1 else [])
+                    @ (if settles then markers "deedends" 1 else [])
                     @ (given |> Option.map (fun (_, path) -> markers path 1) |> Option.defaultValue [])
                 InTheWay = speaker |> Option.map _.Id |> Option.orElse (stopped |> List.tryHead |> Option.map _.By)
                 // Their first page is not the stop, and a repair that failed has told of none.
@@ -1658,6 +1697,9 @@ let resolveWith
 
                 let tied = Evolve.fold written.World events
                 let events = events @ Rulings.tiedXp before tied mechanics.Rolls written.Events
+                // Last, so that it takes no other XP's place.
+                let after = Evolve.fold written.World events
+                let events = events @ Xp.turningPointXp after written.Events
 
                 return
                     { written with
@@ -1673,6 +1715,7 @@ let resolveWith
             | Some person when not stoodAtFirst ->
                 requestWith (won |> List.filter (fun other -> other.Id = person.Id))
                 + eventNote
+                + deedNote
                 + askedForNote (truth |> Option.bind (Truths.whoStillTells [ person ]))
                 + closedNote [ person ]
                 + standsNote person
@@ -1819,7 +1862,7 @@ let pageTimings
           "retried", structured |> List.filter _.Retried.IsSome |> List.length |> float
           "total", totalSeconds
           // Which path gave this page its event (#288); only the one that did.
-          for path in [ "eventoffered"; "eventdue"; "eventpress" ] do
+          for path in [ "eventoffered"; "eventdue"; "eventpress"; "deedcheck"; "deedends" ] do
               if resolved.SettleCalls |> List.exists (fun call -> call.Agent = path) then
                   path, 1.0
           yield! Nets.read counted ]

@@ -236,3 +236,21 @@ A blow is left at the leader when nobody is set apart ("we attack the raiders") 
 The first form of the rule took any difference between the two objects. On 279 saved pairs of blows at one foe it split some 62, nearly all of them one creature under two names ("the zombie", "the creature's head"). The form above splits 3: two bells, two sounds, and two blows at the log's "dockworkers", of whom the words may mean one man. Of the eight fights of section 8 it changes the two that it is for (`spikes/foes-read/apart.fsx`).
 
 **A band that has given up takes up the fight again** (`Bands.roused`). When a hero strikes one of them, the others who stand there turn hostile as the round ends, and act from the next round on. Those who are bound, a captive, unable to act, dead or gone do not. They keep their wounds and pay no second XP. Whoever is not in the fight rolls for a place in it; at most eight fight. The page is told: "A, B and C had given up, and now take up the fight again." Code does not end a won fight on that page. No saved run has such a blow, so only tests have seen this rule. A blow at one who is bound rouses nobody.
+
+## 11. The sizes, measured again with weapons (31 December)
+
+**The shares of sections 3 and 8 are too dark.** `fights.fsx` and `built.fsx` had the heroes strike with bare fists. Measured again with their weapons, spells and healing (`spikes/dangers-real/chance.fsx`, 60 or 100 fights a cell, no model, at full hit points):
+
+| Four heroes of level 1 (five parties, the worst) | Normal | Hard | Section 3 or 8 said |
+|---|---|---|---|
+| Three bandits | 0% | 0% | 17 to 21% |
+| Three guards | 2% | 2% | 63% |
+| Three goblins | 3% | 3% | 41 to 63% |
+| Three wolves | 4% | 5% | 84% at Hard |
+| Three skeletons | 12% | 12% | 41 to 54% |
+| Four bandits | 5% | 6% | 60 to 61% |
+| Four guards | 12% | 12% | 95% |
+
+**So four heroes on their feet meet more:** a gang may total three quarters of the Low budget at every difficulty (it was half, and three quarters at Hard alone), and for them a guard and a wolf weigh their XP. At level 1 that is three guards, goblins or wolves at Normal, where it was two. The most of each difficulty stands: 2, 3 and 4. In 119 cells of levels 1 to 5 no size that the rule gives loses more than 1 in 5 at Normal, 1 in 10 on Gentle or 1 in 3 at Hard.
+
+**Not changed:** three heroes (three skeletons beat them in 36 to 65%), and two. Two bandits beat a pair of casters in 4 to 21% while they have their slots, so their one is cautious; without slots they do worse. Two guards or wolves beat them in up to 42%.

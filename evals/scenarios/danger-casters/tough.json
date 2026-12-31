@@ -1,0 +1,27 @@
+{
+  "opening": "bell",
+  "setup": [
+    {
+      "CreateCharacter": {
+        "Name": "Harl Dace",
+        "Concept": "a thickset man with a scarred jaw and a heavy mace",
+        "Visual": "a thickset man with a scarred jaw and a heavy mace",
+        "Description": "",
+        "StatBlock": "tough",
+        "Attitude": "Hostile",
+        "Place": "here",
+        "Carrying": []
+      }
+    }
+  ],
+  "script": [
+    "Ysolde casts Guiding Bolt at Harl Dace. Fenn casts Magic Missile at him.",
+    "Fenn casts Magic Missile at him again. Ysolde casts Sacred Flame at him.",
+    "Fenn casts Fire Bolt at him. Ysolde casts Healing Word on whoever is hurt worst.",
+    "Fenn casts Fire Bolt at him. Ysolde casts Sacred Flame at him.",
+    "Fenn casts Fire Bolt at him. Ysolde casts Cure Wounds on whoever is hurt worst.",
+    "Fenn casts Fire Bolt at him. Ysolde casts Sacred Flame at him.",
+    "Fenn casts Fire Bolt at him. Ysolde casts Sacred Flame at him.",
+    "Fenn casts Fire Bolt at him. Ysolde casts Sacred Flame at him."
+  ]
+}

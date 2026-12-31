@@ -58,7 +58,8 @@ let private fake (answer: string -> string -> Map<string, float> option) (planne
           Looks = None
           Shops = None
           Ways = None
-          Beside = None } }
+          Beside = None
+          Menaces = None } }
 
 let private step (model: Fake) (story: Page list) =
     (PlotStep.plotStep model.Calls story CancellationToken.None).GetAwaiter().GetResult()
@@ -454,7 +455,8 @@ let tests =
                     Looks = None
                     Shops = None
                     Ways = None
-                    Beside = None }
+                    Beside = None
+                    Menaces = None }
 
               let quiet =
                   (PlotStep.plotStep throwing (story (Some notebook) [ "We wait.", "Nothing." ]) CancellationToken.None)

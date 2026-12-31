@@ -124,11 +124,7 @@ let private dayAfter (nights: int) =
 /// Foes seen ahead: that they are a danger, how far off, and that nothing has happened yet. `isKnown`: the party has met
 /// them on an earlier page.
 let private danger (way: int) (party: string) (isKnown: Character -> bool) (foes: Character list) =
-    // Foes of the road's own have a kind, by their look, and names that describe them ("Grey Wolf").
-    let kinds =
-        foes
-        |> List.map (fun foe ->
-            Road.foes |> List.tryPick (fun (kind, _, look, _) -> if foe.Concept = look then Some kind else None))
+    let kinds = foes |> List.map Road.kindOf
 
     let who =
         List.zip foes kinds

@@ -157,18 +157,4 @@ let tests =
                   let given = JobPayment.terms (pages @ [ paid ]) |> List.find (fun terms -> terms.Quest = first)
 
                   Expect.equal given.Given (coin pay) $"{name}: known as given"
-          }
-
-          test "does not make a skeleton fair to the casters who are left" {
-              let casters =
-                  { world with
-                      Characters =
-                          world.Characters
-                          |> Map.map (fun id one -> if id = bramId then { one with Class = Some "wizard" } else one) }
-
-              Expect.isTrue (Dangers.suits casters (Some "skeleton")) "with the rogue it is fair"
-
-              Expect.isFalse
-                  (Dangers.suits (Evolve.fold casters [ died miraId ]) (Some "skeleton"))
-                  "without her it is not"
           } ]

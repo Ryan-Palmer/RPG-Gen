@@ -154,6 +154,9 @@ let substantive (event: Event) =
     | ActDetailed _
     | ActBegan _
     | ActEnded _
+    | MenaceJudged _
+    | MenaceFitted _
+    | MenaceRisen _
     | PlaceJudged _
     | HubJudged _
     | KindJudged _
@@ -190,9 +193,12 @@ let substantive (event: Event) =
     | NightsWritten _
     | NightReady _
     | NightTold _
+    | CampRaided _
     | BeatDue _
     | WayFound _
     | BeatGiven _
+    | MomentFaced _
+    | MomentWeighed _
     // Nothing writes links in play yet (#226); the ticket that does decides whether one is news.
     | FactionFounded _
     | LinkChanged _

@@ -9,10 +9,10 @@ open System.Text.RegularExpressions
 let slotPool (level: int) = $"spell-slots-{level}"
 
 /// The Resource holding a Warlock's Pact Magic slots (all of one level, `pactSlotLevel`).
-let pactPool = "pact-slots"
+let pactPool = Sheet.pactPool
 
 /// Whether a Resource holds spell slots.
-let isSlotPool (name: string) = name = pactPool || name.StartsWith "spell-slots-"
+let isSlotPool = Sheet.isSlotPool
 
 let private atLevel (table: 'row list) (level: int) = table[max 1 (min 20 level) - 1]
 

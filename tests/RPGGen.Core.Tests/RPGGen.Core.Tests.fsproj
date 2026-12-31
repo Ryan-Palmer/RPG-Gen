@@ -82,6 +82,7 @@
     <Compile Include="MundaneTests.fs" />
     <Compile Include="ApostropheTests.fs" />
     <Compile Include="ArcTests.fs" />
+    <Compile Include="DeedsTests.fs" />
     <Compile Include="AlreadyThereTests.fs" />
     <Compile Include="NoThoughtsTests.fs" />
     <Compile Include="EveningSixTests.fs" />
@@ -127,6 +128,7 @@
     <Compile Include="MusicMoodsTests.fs" />
     <Compile Include="GraphTests.fs" />
     <Compile Include="NightTests.fs" />
+    <Compile Include="RaidTests.fs" />
     <Compile Include="RestBesideTests.fs" />
     <Compile Include="CampByDayTests.fs" />
     <Compile Include="TimeToldTests.fs" />
@@ -144,6 +146,7 @@
     <Compile Include="FallenTests.fs" />
     <Compile Include="GrowthTests.fs" />
     <Compile Include="ManyFightsTests.fs" />
+    <Compile Include="MenaceTests.fs" />
     <Compile Include="BandTests.fs" />
     <Compile Include="BoundTests.fs" />
     <Compile Include="FightReadTests.fs" />

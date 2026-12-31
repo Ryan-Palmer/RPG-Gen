@@ -18,6 +18,7 @@
     <Compile Include="Prompts\DangerPrompts.fs" />
     <Compile Include="Prompts\RansomPrompts.fs" />
     <Compile Include="Prompts\CreaturePrompts.fs" />
+    <Compile Include="Prompts\MenacePrompts.fs" />
     <Compile Include="Prompts\HandedPrompts.fs" />
     <Compile Include="Prompts\WhomPrompts.fs" />
     <Compile Include="Prompts\BoundPrompts.fs" />
@@ -25,6 +26,7 @@
     <Compile Include="Prompts\AskedPrompts.fs" />
     <Compile Include="Prompts\CompanionPrompts.fs" />
     <Compile Include="Prompts\SetPiecePrompts.fs" />
+    <Compile Include="Prompts\DeedPrompts.fs" />
     <Compile Include="Prompts\ArcPrompts.fs" />
     <Compile Include="Prompts\ArrivalPrompts.fs" />
     <Compile Include="Prompts\SoughtPrompts.fs" />
@@ -57,6 +59,7 @@
     <Compile Include="Illustrate.fs" />
     <Compile Include="Steps\Shared.fs" />
     <Compile Include="Steps\SideQuestions.fs" />
+    <Compile Include="Steps\DeedStep.fs" />
     <Compile Include="Steps\RoadStep.fs" />
     <Compile Include="Steps\JourneyStep.fs" />
     <Compile Include="Steps\Interpret.fs" />
@@ -92,6 +95,7 @@
     <Compile Include="Steps\ShopStep.fs" />
     <Compile Include="Steps\BesideStep.fs" />
     <Compile Include="Steps\NightStep.fs" />
+    <Compile Include="Steps\MenaceStep.fs" />
     <Compile Include="Steps\PlotStep.fs" />
     <Compile Include="Pipeline.fs" />
     <Compile Include="CampaignStore.fs" />

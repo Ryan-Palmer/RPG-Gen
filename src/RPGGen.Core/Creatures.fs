@@ -157,6 +157,21 @@ let creatureOf (orders: (Creature option list * Map<string, float> option) list)
     |> Option.bind leading
     |> Option.flatten
 
+/// The blocks of a creature of the plan that is to be fought (docs/design/real-dangers.md), the right one first, then weaker
+/// ones of its kind for a party that could not bear it. Something that is no creature of ours has the kind's own.
+let ladder (kind: Kind option) (creature: Creature option) : string list =
+    let ofKind =
+        match kind with
+        | Some Kind.Animal -> [ "dire-wolf"; "wolf"; "giant-rat" ]
+        | Some Kind.Dead -> [ "ghoul"; "shadow"; "zombie" ]
+        | Some Kind.Made -> [ "animated-armor"; "skeleton"; "zombie" ]
+        | Some Kind.Monster -> [ "ogre"; "ghoul"; "wolf" ]
+        | Some Kind.Person
+        | Some Kind.Unknown
+        | None -> [ "ghoul"; "zombie" ]
+
+    (creature |> Option.map _.Blocks |> Option.defaultValue []) @ ofKind |> List.distinct
+
 let private xpOf (statBlock: string option) =
     Srd.chosen statBlock |> Option.bind Srd.tryStatBlock |> Option.defaultValue Srd.commoner |> _.Xp
 

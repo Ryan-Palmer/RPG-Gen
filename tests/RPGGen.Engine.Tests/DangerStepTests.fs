@@ -39,7 +39,7 @@ let private foeId =
         | _ -> None)
 
 /// A notebook that lacks nothing, so the plotter is not asked.
-let private full =
+let full =
     { notebook with
         Clocks =
             [ { Name = "the-other"
@@ -84,7 +84,8 @@ let private fake (sayYes: string -> bool) =
           Looks = None
           Shops = None
           Ways = None
-          Beside = None } }
+          Beside = None
+          Menaces = None } }
 
 let private agents (model: Fake) =
     model.Asked
@@ -111,7 +112,7 @@ let private answering (asked: ConcurrentQueue<string>) (reply: string) =
         member _.Dispose() = () }
 
 /// A turn after these pages: the page, and all the Resolver was asked.
-let private turnAfter (pages: Page list) ops =
+let turnAfter (pages: Page list) ops =
     task {
         // Every side question fails (no server there), which keeps its default.
         use http = new HttpClient(new Cassette.Handler(Cassette.Replay "no-such-folder"))
@@ -136,7 +137,7 @@ let private turnAfter (pages: Page list) ops =
                             (ConcurrentQueue())
                             (Json.serialize
                                 { Actions =
-                                    [ { Actor = CharacterId "bram"
+                                    [ { Actor = (Evolve.ofPages pages).Party.Head
                                         Intent = "wait"
                                         Kind = NoRoll "waiting" } ] }))
                 Resolver = agent "resolver" (answering resolverAsked (Json.serialize resolution))
@@ -272,6 +273,51 @@ let tests =
               Expect.stringContains (noteFor "guard" true) "or did what it asked" "on the strike page"
               Expect.isFalse ((noteFor "wolf" false).Contains "say aloud") "a wolf"
               Expect.isFalse ((noteFor "wolf" true).Contains "asked") "nor there"
+          }
+
+          test "the page after the plan's danger has turned is told to show it, and not while a hero is down (#582)" {
+              let noteFor (change: World -> World) =
+                  let pages = pagesWith setup full @ [ turnPage 1 ]
+                  let world = Evolve.ofPages pages
+                  let wolf = CastKey "wolf"
+
+                  let entry: CastEntry =
+                      { Key = wolf
+                        Kind = CastCreature
+                        Name = "Grey Wolf"
+                        Role = "a hungry wolf"
+                        Wants = None
+                        Bound = Some(Character foeId, 0)
+                        Safe = false
+                        Hub = None
+                        Pronouns = None }
+
+                  let arc = Expect.wantOk (StoryArc.ofSpine world world.PartyLocation 0 ArcStepTests.spine) "an arc"
+
+                  let turned =
+                      { world with
+                          Arc = Some { arc with Cast = entry :: arc.Cast }
+                          Menaces =
+                              Map
+                                  [ wolf,
+                                    { Blocks = [ "wolf" ]
+                                      Attacks = true
+                                      Risen = Some 1 } ] }
+
+                  NotebookPrompts.notebookNote (change turned) pages false false false
+
+              Expect.stringContains (noteFor id) "has turned on the party" "told"
+
+              let hurt (world: World) =
+                  { world with
+                      Characters =
+                          world.Characters
+                          |> Map.map (fun who one -> if who = world.Party.Head then { one with Life = Down } else one) }
+
+              Expect.isFalse ((noteFor hurt).Contains "has turned") "a hero is down"
+
+              let calm (world: World) = { world with Menaces = Map.empty }
+              Expect.isFalse ((noteFor calm).Contains "has turned") "a wolf that is no danger of the plan"
           }
 
           testTask "a danger that ends: the page tells that the foe gives way, and it does (#570)" {

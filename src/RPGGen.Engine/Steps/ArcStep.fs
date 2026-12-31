@@ -28,6 +28,8 @@ type ArcWriter =
         /// An act's events in the night (#338): what each may wait for and who may come, in words.
         Nights:
             string list -> string list -> string -> CancellationToken -> Task<Result<Night.NightDraft.Nights, string>>
+        /// One event's sentence, written again.
+        Reword: string -> CancellationToken -> Task<Result<ArcDraft.Reworded, string>>
         /// "Where does this event happen?" (#469): the question and its answer words; the odds of each.
         Where: string -> string list -> CancellationToken -> Task<Result<Map<string, float>, string>>
         /// Which of several jobs did a page take: the words that may answer, and the question for an option order; the odds in
@@ -101,6 +103,7 @@ let writer (engine: Engine) : ArcWriter =
       Nights =
         fun afters people prompt ct ->
             run<Night.NightDraft.Nights> engine "nights" (Schema.nights afters people) prompt ct
+      Reword = fun prompt ct -> run<ArcDraft.Reworded> engine "reword" Schema.reworded prompt ct
       Where =
         fun question answers ct ->
             task {
@@ -982,7 +985,8 @@ let beginSequel (calls: ArcWriter) (seed: uint64) (sequel: Sequel.Sequel) (ct: C
         return picks, Sequel.startingAt (place |> Result.defaultWith (fun _ -> Sequel.wayside sequel)) sequel
     }
 
-/// `calls` with every draft held to a sequel's picks (Sequel.heldSpine, heldDetail).
+/// `calls` with every draft held to a sequel's picks (Sequel.heldSpine, heldDetail), and a plan whose dangers sound like the
+/// finished book's sent back once (Sequel.echoes).
 let holding (picks: Sequel.Picks) (sequel: Sequel.Sequel) (calls: ArcWriter) : ArcWriter =
     let held hold (drafted: Task<Result<'draft, string>>) =
         task {
@@ -991,7 +995,27 @@ let holding (picks: Sequel.Picks) (sequel: Sequel.Sequel) (calls: ArcWriter) : A
         }
 
     { calls with
-        Spine = fun prompt ct -> calls.Spine prompt ct |> held (Sequel.heldSpine picks sequel)
+        Spine =
+            fun prompt ct ->
+                let write prompt = calls.Spine prompt ct |> held (Sequel.heldSpine picks sequel)
+
+                task {
+                    let! first = write prompt
+
+                    match first |> Result.map (Sequel.echoes picks sequel) with
+                    | Error _
+                    | Ok [] -> return first
+                    | Ok echoes ->
+                        let! second = write (prompt + ArcPrompts.echoNote echoes)
+
+                        let isBetter =
+                            match second with
+                            | Ok spine -> (Sequel.echoes picks sequel spine).Length < echoes.Length
+                            | Error _ -> false
+
+                        calls.Noted(if isBetter then "echo fixed" else "echo kept")
+                        return if isBetter then second else first
+                }
         Detail = fun nodes prompt ct -> calls.Detail nodes prompt ct |> held (Sequel.heldDetail picks sequel) }
 
 /// The people of the arc's opening who are in the world already but somewhere else (a sequel's, #223), brought to where
@@ -1218,6 +1242,42 @@ let arrival (calls: Calls) (world: World) (pages: Page list) : Task<Event list> 
         | _ -> return []
     }
 
+/// The last act's moment, read once for whether it leaves the story's question open, and written again when it settles it
+/// (docs/design/deed-turns.md). A new sentence that settles it too is not kept: a deed ends the act either way.
+let weigh (calls: ArcWriter) (world: World) (page: int) (ct: CancellationToken) : Task<Event list> =
+    task {
+        match StoryArc.unweighed world page with
+        | None -> return []
+        | Some(arc, beat) ->
+            let settles (what: string) =
+                calls.Odds "opencheck" ArcPrompts.openRule (ArcPrompts.openQuestion arc.Ending what) ct
+
+            let! odds = settles beat.What
+
+            if odds.IsEmpty || odds |> List.contains None then
+                // Not asked, so not read.
+                return []
+            elif not (Odds.allAtLeast 0.8 [ "YES"; "NO" ] "YES" odds) then
+                return [ MomentWeighed(beat.Key, None, page) ]
+            else
+                let! drafted = calls.Reword (ArcPrompts.rewordUser arc.Ending beat.What) ct
+
+                match drafted |> Result.map (_.What.Trim()) with
+                | Ok what when
+                    (StoryArc.refusal world (Drift page) (RewordBeat(beat.Key, what))).IsNone
+                    && (StoryArc.lineProblems "the moment" StoryArc.maxLine what).IsEmpty
+                    ->
+                    let! again = settles what
+
+                    let isOpen = not (List.contains None again) && not (Odds.allAtLeast 0.8 [ "YES"; "NO" ] "YES" again)
+
+                    calls.Noted(if isOpen then "openEnd fixed" else "openEnd kept")
+                    return [ MomentWeighed(beat.Key, (if isOpen then Some what else None), page) ]
+                | _ ->
+                    calls.Noted "openEnd kept"
+                    return [ MomentWeighed(beat.Key, None, page) ]
+    }
+
 /// The arc's events after the last of `pages`, before the notebook moves (§7, steps 1 to 3): the arc drafted if
 /// there is none yet (after a turn page), cast bound, places judged, the beat question, the act's end, the book closed,
 /// lost beats, the current act detailed if it is not, and another turning point for one that is lost. The problems of failed calls are returned for the log.
@@ -1268,6 +1328,7 @@ let before (calls: Calls) (pages: Page list) (ct: CancellationToken) : Task<Even
 
             let judged = judged @ hubs
             let world = Evolve.fold world judged
+            let beforeEvents = world
 
             let! reached =
                 // A page that was given an event (#469) had that as the story's turn.
@@ -1318,6 +1379,16 @@ let before (calls: Calls) (pages: Page list) (ct: CancellationToken) : Task<Even
 
             let world = Evolve.fold world arrived
 
+            // The fight there whose end no page has read.
+            let fought = if turnPage then Deeds.unread pages else []
+            let world = Evolve.fold world fought
+
+            // An earlier act's great moment that the heroes have left, or one with nothing left to act on (docs/design/deed-turns.md).
+            let without = if turnPage then Deeds.without world last.Number else []
+            let world = Evolve.fold world without
+            let paid = Xp.turningPointXp beforeEvents (reached @ arrived @ fought @ without)
+            let world = Evolve.fold world paid
+
             // Never on a page that could not end the story (#569): a journey by itself, or one that leaves a fight on.
             let closed =
                 if turnPage && StoryArc.mayClose shown world && not (last.Events |> List.exists _.IsRoadTaken) then
@@ -1360,6 +1431,9 @@ let before (calls: Calls) (pages: Page list) (ct: CancellationToken) : Task<Even
             let turned = NewTurn.after world
             let world = Evolve.fold world turned
 
+            let! weighed = if turnPage then weigh calls.Writer world last.Number ct else Task.FromResult []
+            let world = Evolve.fold world weighed
+
             // A way that waited for one of these events (#567).
             let unshut = ShutWays.opened world
             let world = Evolve.fold world unshut
@@ -1397,12 +1471,16 @@ let before (calls: Calls) (pages: Page list) (ct: CancellationToken) : Task<Even
                 @ reached
                 @ parts
                 @ arrived
+                @ fought
+                @ without
+                @ paid
                 @ closed
                 @ lost
                 @ ended
                 @ regained
                 @ detailed
                 @ turned
+                @ weighed
                 @ unshut
                 @ settled
                 @ taken
@@ -1462,7 +1540,9 @@ let after (pages: Page list) (notebook: DmNotebook) : Event list * DmNotebook =
             // The push brings the aim to the party (§7), opened before or now: its line no longer waits for its cast. Also
             // an opened beat that has waited `openWait` pages for its cast (StoryArc.comesHome).
             // An event that waits at a place is never pushed at the party (#469).
-            let pushable (beat: Beat) = beat.Pushed.IsNone && not (StoryArc.waitsAtPlace world beat)
+            // Nor is one that has been told and waits for a deed.
+            let pushable (beat: Beat) =
+                StoryArc.waiting beat && beat.Pushed.IsNone && not (StoryArc.waitsAtPlace world beat)
 
             let pushedHome =
                 match home, StoryArc.aim world with
@@ -1489,13 +1569,15 @@ let after (pages: Page list) (notebook: DmNotebook) : Event list * DmNotebook =
                 | _ -> fed
 
             // An event at its place that has happened on this page (#469): the party has the way to the next one, whether or
-            // not the page showed it.
+            // not the page showed it. An act's great moment gives it as the act ends: it leads into the next one.
             let led =
                 Evolve.pageEvents last
                 |> List.tryPick (fun event ->
                     match world.Arc, event with
-                    | Some arc, BeatReached(key, _) ->
+                    | Some arc, BeatReached(key, _) when world.Moment.IsNone ->
                         StoryArc.tryBeat key arc |> Option.filter (StoryArc.placeOf arc >> Option.isSome)
+                    | Some arc, ActEnded(number, _) ->
+                        StoryArc.turnOf number arc |> Option.filter (StoryArc.placeOf arc >> Option.isSome)
                     | _ -> None)
                 |> Option.bind (StoryArc.nextFrom world)
                 |> Option.map (fun next -> Notebook.earn last.Number next.Lead pushed)

@@ -55,6 +55,7 @@ let private plotter: PlotStep.Plotter =
               Where = fun _ _ _ -> Task.FromResult(Error "no odds")
               Revise = fun _ _ _ -> refused ()
               Odds = fun _ _ _ _ -> Task.FromResult []
+              Reword = fun _ _ -> Task.FromResult(Error "no model")
               Nights = fun _ _ _ _ -> Task.FromResult(Ok { Nights = [] })
               Which = fun _ _ _ -> Task.FromResult []
               Noted = ignore
@@ -63,7 +64,8 @@ let private plotter: PlotStep.Plotter =
       Looks = None
       Shops = None
       Ways = None
-      Beside = None }
+      Beside = None
+      Menaces = None }
 
 let private plotted (pages: Page list) (next: Page) =
     let step =

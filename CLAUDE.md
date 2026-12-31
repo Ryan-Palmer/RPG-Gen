@@ -77,6 +77,7 @@ GPU: RTX 5090, 32.6 GB. Holly (`I:\Repos\Holly`) and RPGGen cannot run at the sa
     | `setpieces` | does an action meet a part, was it a try (#254) | docs/design/set-pieces.md |
     | `dangers` | does a foe threaten the party, was it answered (#286) | docs/design/dangers.md; gate set spent; `run dangers --seeds 1` plays 40 saved stand-offs on |
     | `roads` | how long is a new way, is its land rough (#348) | docs/design/travel.md section 13; `evals/roads/going-blind.json` is unread and waits for a new design of typed words: do not open it; `--set pages-4` (`pages`, `pages-3` and `pages-4` are spent; `pages-tune`, `pages-tune-2`, `pages-tune-3` for wording): the journey pages that the Narrator tells, written as play writes them, with `reader.md` for blind readers and their brief `evals/roads/pages-reader.md`; `--check` prints the pages that code tells (no model) |
+    | `menaces` | what is the danger of an act in a fight, and does it attack of itself (#582) | docs/design/real-dangers.md sections 10 to 13; `tune` is seen, `--set blind` is spent |
     | `creatures` | what is a new creature by its look, and so which stat block; a person never gets a creature's (#406) | docs/design/more-creatures.md section 7; blind set spent |
     | `sales` | is a charged member selling their own thing, or paying (#274, #282) | docs/design/sale-direction.md, item-pay.md; only the tuning set is unspent; prints ids and odds, never a line's text |
     | `blows` | the attack step alone: blows at things, absent people, ordinary attacks (#314) | docs/design/blow-at-thing.md; blind set spent |
@@ -88,6 +89,7 @@ GPU: RTX 5090, 32.6 GB. Holly (`I:\Repos\Holly`) and RPGGen cannot run at the sa
     | `deals` | the page after a deal at the counter, with and without the line that tells of it (#328) | docs/design/trade-1b.md; `after-deal` spent; `--check` needs no model |
     | `casts` | is this act a member casting the spell the words name (#333) | docs/design/plain-casts.md; all but the seen set spent |
     | `edges` | what a hero's won act gives in a fight (#398); `--set blind`, `--check` | docs/design/clever-acts.md; live fights: `run acts` |
+    | `deeds` | is a hero's act at an act's great moment a deed that ends it; the last act has a form of its own; `--set tune\|blind`, `--check` | docs/design/deed-turns.md; blind set spent |
     | `won-tries` | what a hero has from a won act in a fight that did nothing to a foe (#400); `--set blind`, `--check` | docs/design/won-tries.md; blind set spent |
     | `aims` | what a kind of foe wants as a fight begins (#399): by code, and one question about robbers; `--set robbers\|foes-2`, `--check` | docs/design/foe-aims.md sections 12 to 18; judged by readers; `foes` and `foes-2` spent; taking a hero's gold is not in: branch `claude/robbing-399` |
     | `stays` | does a companion whom the line names stay here or come along (#582); `--set blind`, `--check`: code alone | docs/design/companions-wait.md section 5; blind set spent. `moves --set staying\|staying-blind`: has the party gone, with somebody told to wait |

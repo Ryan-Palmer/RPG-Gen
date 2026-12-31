@@ -125,7 +125,7 @@ let private drafted () =
 
     arc, ActDetailed(1, routed, added)
 
-let private arcWorld () =
+let arcWorld () =
     let arc, detailed = drafted ()
     Evolve.fold world [ ArcDrafted arc; detailed ]
 
@@ -573,14 +573,25 @@ let private playTests =
               Expect.equal (StoryArc.aim twoReached |> Option.map _.Key) (Some(BeatKey "a1")) "the turn"
           }
 
-          test "the turning point ends the act and begins the next; a node beat does not" {
+          test "a turning point begins the act's great moment; a campaign file's ends the act" {
               let start = arcWorld ()
               Expect.equal (StoryArc.reached (arcOf start) 5 (beat "a2" start)) [ BeatReached(BeatKey "a2", 5) ] "node"
 
               Expect.equal
                   (StoryArc.reached (arcOf start) 9 (beat "a1" start))
+                  [ BeatReached(BeatKey "a1", 9) ]
+                  "it waits for a deed"
+
+              let arc = arcOf start
+
+              let written =
+                  { arc with
+                      Acts = arc.Acts |> List.map (fun act -> { act with Before = Some 1 }) }
+
+              Expect.equal
+                  (StoryArc.reached written 9 (beat "a1" start))
                   [ BeatReached(BeatKey "a1", 9); ActEnded(1, 9); ActBegan(2, 9) ]
-                  "turn"
+                  "the file's has waited already"
           }
 
           test "the next turn line: only once the beat is opened and its cast is here" {
@@ -717,7 +728,7 @@ let private playTests =
               for what, events in
                   [ "they walked in on it", [ BeatReached(BeatKey "a2", 2) ]
                     "it cannot happen", [ BeatGone(BeatKey "a2", 2) ]
-                    "its act is over", StoryArc.reached (arcOf fed) 2 (beat "a1" fed) ] do
+                    "its act is over", BeatReached(BeatKey "a1", 2) :: StoryArc.ended (arcOf fed) 2 1 ] do
                   let over = Evolve.fold fed events
                   Expect.equal (offers over, opens over) (0, []) what
                   Expect.equal over.Notebook fed.Notebook "it stays in the notebook"
@@ -746,7 +757,12 @@ let private playTests =
 
               let nextAct number (world: World) =
                   let turn = (StoryArc.turnOf number (arcOf world)).Value
-                  let world = Evolve.fold world (StoryArc.reached (arcOf world) (number * 10) turn)
+
+                  let world =
+                      Evolve.fold
+                          world
+                          (BeatReached(turn.Key, number * 10) :: StoryArc.ended (arcOf world) (number * 10) number)
+
                   Evolve.fold world [ NotebookUpdated(StoryArc.feed world false world.Notebook) ]
 
               let first = Evolve.fold start [ NotebookUpdated(StoryArc.feed start false start.Notebook) ]
@@ -1113,10 +1129,14 @@ let private editTests =
               let over = Evolve.fold turned [ BeatReached(BeatKey "a2", 6); BeatGone(BeatKey "a4", 7) ]
               Expect.equal (StoryArc.aim over |> Option.map _.Key) (Some(BeatKey "a3")) "the story leans on it"
 
+              Expect.equal (StoryArc.reached (arcOf over) 9 (beat "a3" over)) [ BeatReached(BeatKey "a3", 9) ] "told"
+
+              let told = Evolve.fold over [ BeatReached(BeatKey "a3", 9) ]
+
               Expect.equal
-                  (StoryArc.reached (arcOf over) 9 (beat "a3" over))
-                  [ BeatReached(BeatKey "a3", 9); ActEnded(1, 9); ActBegan(2, 9) ]
-                  "and it ends the act"
+                  (told.Moment |> Option.map _.Beat)
+                  (Some(BeatKey "a3"))
+                  "and it waits for a deed as the act's own would"
 
               let none = gone @ [ for key in [ "a2"; "a3"; "a4" ] -> BeatReached(BeatKey key, 4) ]
               Expect.isEmpty (next (Evolve.fold start none)) "nothing left to take its place"
@@ -1179,6 +1199,65 @@ let private editTests =
               let last = Evolve.fold last (lost [ "c1" ])
               Expect.equal (NewTurn.ended last 8) [ ActEnded(3, 8) ] "the last act has no next"
               Expect.isTrue (StoryArc.closing (Evolve.fold last (NewTurn.ended last 8))) "the book can close"
+          }
+
+          test "an act's turning point pays every hero once, as much as a job" {
+              let world = arcWorld ()
+              let turn = beat "a1" world
+              let hero = world.Party.Head
+              let faced how = [ MomentFaced(1, 9, how); ActEnded(1, 9) ]
+              let paid = Xp.turningPointXp world (faced (Faced.Deed(hero, "x", None, true)))
+              Expect.isTrue turn.Turn "act 1's own"
+              Expect.isNonEmpty paid "paid"
+              Expect.equal paid (Xp.questXp world) "as a job"
+
+              Expect.equal
+                  (paid
+                   |> List.choose (function
+                       | XpGained(who, _) -> Some who
+                       | _ -> None))
+                  (World.heroes world |> List.map _.Id)
+                  "each hero"
+
+              Expect.equal (Xp.turningPointXp world (faced (Faced.Fought(true, [])))) paid "a fight won there"
+              // It is told as they come there: nobody has done anything yet (docs/design/deed-turns.md).
+              Expect.isEmpty (Xp.turningPointXp world (StoryArc.reached (arcOf world) 9 turn)) "not for coming there"
+              let failed = Faced.Deed(hero, "x", None, false)
+
+              Expect.equal
+                  (Xp.turningPointXp world (faced failed))
+                  paid
+                  "at a price: they stood in it, and it cost them"
+
+              Expect.isEmpty (Xp.turningPointXp world [ MomentFaced(1, 9, failed) ]) "not for a try that leaves it open"
+
+              let lost = faced (Faced.Fought(false, []))
+              let tried pages = Evolve.fold world [ for page in pages -> MomentFaced(1, page, failed) ]
+              Expect.isEmpty (Xp.turningPointXp (tried [ 7 ]) lost) "nor for a fight lost to a foe who then goes"
+              Expect.equal (Xp.turningPointXp (tried [ 7; 8 ]) lost) paid "but for a third failed try"
+              Expect.isEmpty (Xp.turningPointXp (tried [ 8; 8 ]) lost) "two on one page are one"
+              Expect.equal (Xp.turningPointXp world (faced Faced.NothingLeft)) paid "nothing left to act on"
+              Expect.isEmpty (Xp.turningPointXp world (faced Faced.Left)) "not for leaving it"
+
+              Expect.isEmpty
+                  (Xp.turningPointXp world (MomentFaced(1, 9, failed) :: faced Faced.Left))
+                  "nor for a try and then leaving"
+
+              let arc = arcOf world
+
+              let file =
+                  { world with
+                      Arc =
+                          Some
+                              { arc with
+                                  Acts = arc.Acts |> List.map (fun act -> { act with Before = Some 1 }) } }
+
+              let happened = StoryArc.reached (arcOf file) 9 turn
+              Expect.contains happened (ActEnded(1, 9)) "a campaign file's act ends with its event"
+              Expect.equal (Xp.turningPointXp file happened) paid "so that pays"
+              Expect.isEmpty (Xp.turningPointXp (Evolve.fold file happened) happened) "once"
+              Expect.isEmpty (Xp.turningPointXp world [ BeatReached(BeatKey "a2", 9) ]) "not a smaller event"
+              Expect.isEmpty (Xp.turningPointXp world [ ActEnded(1, 9) ]) "nor an act that ends without it"
           }
 
           test "the reviser is asked once about a turning point that code replaced (#486)" {
@@ -1830,7 +1909,7 @@ let private wayTests =
           test "after a turning point the way is to the new act's events, not the old one's" {
               let world = placed ()
               let turn = (StoryArc.turnOf 1 (arcOf world)).Value
-              let after = Evolve.fold world (StoryArc.reached (arcOf world) 3 turn)
+              let after = Evolve.fold world (BeatReached(turn.Key, 3) :: StoryArc.ended (arcOf world) 3 1)
 
               Expect.isNone (StoryArc.nextFrom after turn) "the second act has no placed event yet"
           }

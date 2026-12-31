@@ -37,6 +37,9 @@ type Plotter =
         Ways: (CancellationToken -> RoadStep.Ask) option
         /// The question where somebody is whom the log has elsewhere (#573). None: nobody is asked about (fakes, older tests).
         Beside: BesideStep.Ask option
+        /// The questions what the plan's dangers are in a fight (docs/design/real-dangers.md). None: nobody is asked about, and
+        /// nobody turns on the heroes (fakes, older tests).
+        Menaces: (CancellationToken -> MenaceStep.Ask) option
     }
 
 /// The plot step's calls against the model. Never part of a turn: none is queued in `engine.Calls`.
@@ -65,7 +68,8 @@ let plotter (engine: Engine) : Plotter =
                 let! odds, _ = askSecretOdds engine agent rule question words ct
                 return odds
             })
-      Beside = Some(BesideStep.asker engine) }
+      Beside = Some(BesideStep.asker engine)
+      Menaces = Some(MenaceStep.asker engine) }
 
 /// What the plot step did after a page.
 type PlotStep =
@@ -315,6 +319,22 @@ let plotStepWithin (planDeadline: TimeSpan) (calls: Plotter) (pages: Page list) 
 
             let pages = withArc nights pages
 
+            // What the plan's dangers are, and those who turn on the heroes now that their part is told: before the danger's own
+            // question, which may be about one of them. A fault leaves them for the next page.
+            let! menaces, menaceProblem =
+                match calls.Menaces with
+                | Some ask when last.Round.IsNone && not outsidePlot ->
+                    task {
+                        try
+                            let! menaces = (MenaceStep.step (ask ct) pages).WaitAsync ct
+                            return menaces, None
+                        with error ->
+                            return [], Some $"the plan's dangers failed: {error.Message}"
+                    }
+                | _ -> Threading.Tasks.Task.FromResult([], None)
+
+            let pages = withArc menaces pages
+
             // The danger on its way to the party (#286), once the notebook and the arc have moved. A fault leaves it as it
             // was, and then it does not strike: nobody judged the page (Dangers.strikes).
             let! danger, dangerEvents, dangerProblem =
@@ -363,7 +383,7 @@ let plotStepWithin (planDeadline: TimeSpan) (calls: Plotter) (pages: Page list) 
             let pages = withArc (ways @ shops) pages
 
             let arcEvents =
-                beside @ arcBefore @ toldLore @ arcAfter @ revised @ nights @ dangerEvents @ ways @ shops
+                beside @ arcBefore @ toldLore @ arcAfter @ revised @ nights @ menaces @ dangerEvents @ ways @ shops
 
             let world = Evolve.ofPages pages
             let wanted = Notebook.needs (World.parked world) advanced
@@ -429,7 +449,14 @@ let plotStepWithin (planDeadline: TimeSpan) (calls: Plotter) (pages: Page list) 
                 arcProblems
                 @ List.choose
                     id
-                    [ besideProblem; reviseProblem; nightProblem; dangerProblem; wayProblem; shopProblem; problem ]
+                    [ besideProblem
+                      reviseProblem
+                      nightProblem
+                      menaceProblem
+                      dangerProblem
+                      wayProblem
+                      shopProblem
+                      problem ]
 
             // The looks (#243), last: after the plan, so they never take its time, with their own deadline inside the
             // caller's, and never after a round page (a fight's pages name no one new to the arc). Kept apart from the
@@ -485,13 +512,15 @@ let byCodeAlone (calls: Plotter) : Plotter =
                 Routes = fun _ _ _ _ -> away ()
                 Revise = fun _ _ _ -> away ()
                 Nights = fun _ _ _ _ -> away ()
+                Reword = fun _ _ -> away ()
                 Where = fun _ _ _ -> away ()
                 Which = fun _ _ _ -> Threading.Tasks.Task.FromResult []
                 Odds = fun _ _ _ _ -> Threading.Tasks.Task.FromResult [] })
       Looks = None
       Shops = None
       Ways = None
-      Beside = None }
+      Beside = None
+      Menaces = None }
 
 /// What code alone may keep of its step on a story whose danger stood at `danger`. Nobody was asked, and that is not a no: what is
 /// written down for good after a question or a draft is left out, so the next page's step asks again, and no foe backs off for it. Such a danger does

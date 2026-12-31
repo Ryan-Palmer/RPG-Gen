@@ -265,7 +265,8 @@ let tests =
                     Looks = None
                     Shops = None
                     Ways = None
-                    Beside = None }
+                    Beside = None
+                    Menaces = None }
 
               let pages = [ taken true; page 1 [ LifeChanged(wend, Dead) ] ]
 

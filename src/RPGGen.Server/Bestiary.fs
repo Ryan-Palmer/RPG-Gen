@@ -275,8 +275,29 @@ let private personView
               Animal = World.isAnimal person })
       Trades = Trade.shopOf now id |> Result.isOk }
 
+/// The plan's danger turns on the heroes once a page is written (`Menaces.rising`), and the next page is the first that can warn
+/// of it. So that is when they turn here too: the player never reads it first in this list.
+let private turnedWhenTold (pages: Page list) : Page list =
+    let isTurn (event: Event) =
+        match event with
+        | AttitudeChanged(_, Hostile) -> true
+        | _ -> false
+
+    pages
+    |> List.mapFold
+        (fun turned page ->
+            let now, rest = page.Arced |> Option.defaultValue [] |> List.partition isTurn
+
+            { page with
+                Events = turned @ page.Events
+                Arced = page.Arced |> Option.map (fun _ -> rest) },
+            now)
+        []
+    |> fst
+
 /// Everyone the party has met, in the order they were met.
 let people (portraitOf: CharacterId -> string option) (pages: Page list) : PersonView list =
+    let pages = turnedWhenTold pages
     let steps = steps pages
     let now = steps |> List.tryLast |> Option.map _.After |> Option.defaultValue Evolve.empty
 

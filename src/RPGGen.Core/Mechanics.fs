@@ -711,6 +711,7 @@ let private mayNotice (world: World) (actor: Character) (named: CharacterId) =
            && Sheet.canAct person)
 
 let private act
+    (raiders: Raid.Raiders)
     (story: StoryDifficulty option)
     (answers: RulingAnswers)
     (rng: Rng)
@@ -836,14 +837,14 @@ let private act
             // The sleep begins in the evening, so there is still one long rest in 24 hours.
             let waited = Clock.advanceTime world (World.untilEvening world.Clock)
 
-            { commit outcome (Unrolled actor.Id) (waited @ Night.rest rng (Evolve.fold world waited) kind) with
+            { commit outcome (Unrolled actor.Id) (waited @ Night.restRaided raiders rng (Evolve.fold world waited) kind) with
                 Rested = true }
         | Some reason ->
             // Said plainly: the page told a whole night that gave nothing. They may still wait for the evening.
             refuse outcome actor.Id $"{reason}: nobody falls asleep, and no rest is taken however long they lie there"
         | None ->
             // One rest per page covers the whole party, however many members asked for it.
-            let events = if outcome.Rested then [] else Night.rest rng world kind
+            let events = if outcome.Rested then [] else Night.restRaided raiders rng world kind
 
             { commit outcome (Unrolled actor.Id) events with
                 Rested = true }
@@ -857,6 +858,7 @@ let private refusedFor (actor: Character) (action: PlannedAction) =
     not (Sheet.canAct actor) && not (action.Kind.IsTakeRest && actor.Life <> Dead)
 
 let private step
+    (raiders: Raid.Raiders)
     (story: StoryDifficulty option)
     (answers: RulingAnswers)
     (rng: Rng)
@@ -867,7 +869,8 @@ let private step
     | None -> refuse outcome action.Actor $"no character '{Id.character action.Actor}'"
     // The page ends where the night's event comes (#338): what was ordered for after the sleep is not played.
     | Some actor when
-        outcome.Events |> List.exists _.IsNightTold && not (action.Kind.IsTakeRest || action.Kind.IsNoRoll)
+        outcome.Events |> List.exists (fun event -> event.IsNightTold || event.IsCampRaided)
+        && not (action.Kind.IsTakeRest || action.Kind.IsNoRoll)
         ->
         refuse outcome actor.Id "something comes before this can be done; it waits for the next page"
     // A rest covers the whole party and needs nobody to act: the downed or sleeping rest too (Rest.rest wakes
@@ -877,7 +880,7 @@ let private step
             Rolls = outcome.Rolls @ [ unableToAct actor ] }
     | Some actor ->
         match standUp actor action.Kind with
-        | [] -> act story answers rng outcome actor action
+        | [] -> act raiders story answers rng outcome actor action
         | standing ->
             // Up first, then the act. An act the guards refuse (no dice rolled yet) leaves them where they were.
             let stood =
@@ -885,7 +888,7 @@ let private step
                     World = Evolve.fold outcome.World standing
                     Events = outcome.Events @ standing }
 
-            let acted = act story answers rng stood stood.World.Characters[actor.Id] action
+            let acted = act raiders story answers rng stood stood.World.Characters[actor.Id] action
 
             match List.tryLast acted.Rolls with
             | Some(Refused(_, reason)) -> refuse outcome actor.Id reason
@@ -1445,8 +1448,9 @@ let fallDamage (ops: Op list) =
 
 /// Roll every planned action in order, each against the world the previous ones left, at the story's difficulty
 /// (#154: a check against something that holds a DC takes its bias here, `Obstacles.sticks`). `answers`: the
-/// rulings' focused questions (#181); with none, the words decide.
-let runAnswered
+/// rulings' focused questions (#181); with none, the words decide. `raiders`: who may come upon a camp at night.
+let runRaided
+    (raiders: Raid.Raiders)
     (story: StoryDifficulty option)
     (answers: RulingAnswers)
     (rng: Rng)
@@ -1456,7 +1460,7 @@ let runAnswered
     actions
     |> List.fold
         (fun (outcome: Outcome) action ->
-            let after = step story answers rng outcome action
+            let after = step raiders story answers rng outcome action
             // Rolls are only ever appended, so this action's are the ones after the earlier actions'.
             let own = after.Rolls |> List.skip (min outcome.Rolls.Length after.Rolls.Length)
 
@@ -1468,6 +1472,9 @@ let runAnswered
           Attacked = Set.empty
           Rested = false
           Played = [] }
+
+/// `runRaided` on a night when nobody comes.
+let runAnswered story answers rng world actions = runRaided Raid.nobody story answers rng world actions
 
 /// `runAnswered` with no ruling answers.
 let runWith (story: StoryDifficulty option) (rng: Rng) (world: World) (actions: PlannedAction list) =

@@ -321,7 +321,7 @@ let tests =
               let collected = "The party delivers the letter and collects the promised gold."
               let told = "Mira still has the Sealed Letter, so Tam pays nothing on this page."
 
-              let! page, narrating, gold, isOwed = playing "UNCLEAR" "NO" (NoRoll "warm hands") collected
+              let! (page: Page), narrating, gold, isOwed = playing "UNCLEAR" "NO" (NoRoll "warm hands") collected
               Expect.equal (gold, isOwed) (0, true) "no coin, and he still owes it"
               Expect.stringContains page.Beat told "the page is told"
               Expect.isTrue (narrating |> List.exists (fun (text: string) -> text.Contains told)) "and so is its writer"
@@ -334,7 +334,7 @@ let tests =
               Expect.stringContains next $"Mira warms her hands. {told}" "the next page reads it"
               Expect.isFalse (next.Contains "collects") "and of no pay"
 
-              let! page, _, _, _ = playing "UNCLEAR" "NO" (NoRoll "warm hands") "Mira warms her hands."
+              let! (page: Page), _, _, _ = playing "UNCLEAR" "NO" (NoRoll "warm hands") "Mira warms her hands."
               Expect.equal page.Summary $"Mira warms her hands. {told}" "a summary of no pay stands"
 
               for summary, left in
@@ -345,7 +345,7 @@ let tests =
                     "Mira greets Tam. She receives 60 gold as a reward.", "Mira warms her hands. Mira greets Tam."
                     "The party returns to the landing and learns of the Reeve.",
                     "The party returns to the landing and learns of the Reeve." ] do
-                  let! page, _, _, _ = playing "UNCLEAR" "NO" (NoRoll "warm hands") summary
+                  let! (page: Page), _, _, _ = playing "UNCLEAR" "NO" (NoRoll "warm hands") summary
                   Expect.equal page.Summary $"{left} {told}" summary
 
               // A look talks nobody round, whatever the dice say.

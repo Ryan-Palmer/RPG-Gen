@@ -168,6 +168,13 @@ type Event =
     | ActBegan of act: int * page: int
     /// Only when its turning point is reached.
     | ActEnded of act: int * page: int
+    /// What the plan's danger, or a creature of the plan, is in a fight (docs/design/real-dangers.md): its blocks, the right
+    /// one first, and whether it would attack.
+    | MenaceJudged of who: CastKey * blocks: string list * attacks: bool
+    /// Its sheet with the block that the party can bear, as somebody who was made before.
+    | MenaceFitted of Character
+    /// It turns on the heroes, once: the events that need it are over.
+    | MenaceRisen of who: CastKey * page: int
     /// The safe-place question's answer for a place, or the arc writer's choice for its own (§7).
     | PlaceJudged of place: LocationId * safe: bool
     /// Whether a place has work on offer (#272): the hub question's answer, or the arc writer's choice for its own.
@@ -253,8 +260,14 @@ type Event =
     | WayFound of beat: BeatKey * clue: string * page: int
     /// This page's writer was given the beat to tell.
     | BeatGiven of beat: BeatKey * page: int
+    /// What the heroes did on this page at the act's great moment (docs/design/deed-turns.md). An `ActEnded` beside it: that ended it.
+    | MomentFaced of act: int * page: int * how: Faced
+    /// The last act's moment was read for whether the story's question can still go either way in it; `what`: its new words, when it could not.
+    | MomentWeighed of beat: BeatKey * what: string option * page: int
     /// Told on this page, by the long rest that ends (or would) at `morning`.
     | NightTold of night: NightKey * morning: GameTime
+    /// Foes came upon the camp in the night (`Raid`): once in an act.
+    | CampRaided of act: int
     // The web of links (#226, docs/design/story-arc.md section 14). Made by Links.change.
     | FactionFounded of Faction
     /// A link's record after a change, and why it changed.

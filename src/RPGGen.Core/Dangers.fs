@@ -13,34 +13,43 @@ let maxWaits = 2
 /// The most XP the Hostile foes at the party's place may total: half the party's Low budget (coordinator, 22 Dec).
 let limit (world: World) = Encounter.budget Low world / 2
 
-/// The classes with a caster's armour and hit points.
-let private casterClasses = set [ "bard"; "cleric"; "druid"; "sorcerer"; "warlock"; "wizard" ]
-
-/// Has every living hero a caster's armour and hit points?
-let onlyCasters (world: World) =
-    World.heroes world
-    |> List.filter (fun hero -> hero.Life <> Dead)
-    |> List.forall (fun hero -> hero.Class |> Option.exists casterClasses.Contains)
-
-/// Whether a stat block is fair to this party beyond its XP: a skeleton is left out against casters alone, who fell
-/// to one in 29% of fights (spikes/dangers-286/onefoe.fsx).
-let suits (world: World) (statBlock: string option) = not (onlyCasters world && statBlock = Some "skeleton")
-
-/// The story's own people (the arc's and the side quests' cast): never a danger, their part is written.
+/// The story's own people (the arc's and the side quests' cast): no danger while their part is written.
 let isCast (world: World) (id: CharacterId) =
     (world.Arc |> Option.map _.Cast |> Option.defaultValue []) @ (world.Sides |> List.collect _.Cast)
     |> List.exists (fun entry -> StoryArc.entityOf entry = Some(Character id))
 
-/// The Hostile foes at the party's place, with `joining` counted there too, are few and weak enough, and none is the
-/// story's own.
+/// The story still has a part for them. Not the plan's danger once it has turned on the heroes (`Menaces.rising`).
+let private isNeeded (world: World) (id: CharacterId) = isCast world id && not (Menaces.hasRisen world id)
+
+/// The Hostile foes at the party's place, with `joining` counted there too, are few and weak enough, and the story needs none
+/// of them. The plan's own danger may be stronger than a stray foe.
 let private fair (world: World) (joining: Character list) =
     let foes = Encounter.foesAt world world.PartyLocation @ joining |> List.distinctBy _.Id
 
-    foes |> List.sumBy Encounter.xp <= limit world
-    && foes |> List.forall (fun foe -> suits world foe.StatBlock && not (isCast world foe.Id))
+    let isLight =
+        if foes |> List.exists (fun foe -> Menaces.hasRisen world foe.Id) then
+            Menaces.weighed foes <= Menaces.limit world
+        else
+            foes |> List.sumBy (_.StatBlock >> Menaces.weight) <= limit world
+
+    isLight && foes |> List.forall (fun foe -> not (isNeeded world foe.Id))
 
 let heroDown (world: World) =
     world.Party |> List.choose world.Characters.TryFind |> List.exists (fun hero -> hero.Life = Down)
+
+/// Half or more of the heroes who live have less than half their hit points (coordinator, 31 Dec), or they are casters alone
+/// with no slot left, who lose twice as often (docs/design/real-dangers.md section 18): no danger begins its attack on them.
+/// It waits, and the players may take as long as they like.
+let isWorn (world: World) =
+    let heroes = World.heroes world |> List.filter (fun hero -> hero.Life <> Dead)
+
+    let hurt = heroes |> List.filter (fun hero -> hero.Life = Down || 2 * hero.Hp.Current < hero.Hp.Max)
+
+    let hasSlot (hero: Character) =
+        hero.Resources |> Map.exists (fun pool left -> Sheet.isSlotPool pool && left.Current > 0)
+
+    not heroes.IsEmpty
+    && (2 * hurt.Length >= heroes.Length || Menaces.onlyCasters world && not (List.exists hasSlot heroes))
 
 let private isFoe (character: Character) =
     character.Kind = NonPlayer && character.Attitude = Hostile && character.Life = Alive
@@ -143,6 +152,16 @@ let private standing (pages: Page list) (page: Page) (world: World) =
     (here |> List.sortByDescending Encounter.xp) @ (named |> List.sortByDescending Encounter.xp)
     |> List.tryFind (fun foe -> fair world [ foe ] && belongs pages world foe.Id)
 
+/// The plan's danger that has turned on the heroes and is with them, while no page has shown it threaten them yet
+/// (docs/design/real-dangers.md): the next page is to show it. Without that the storyteller does not know that it has turned.
+let turned (pages: Page list) (world: World) : Character option =
+    if mayRise pages world then
+        Encounter.foesAt world world.PartyLocation
+        |> List.filter (fun foe -> mayThreaten foe && Menaces.hasRisen world foe.Id)
+        |> List.tryFind (fun foe -> fair world [ foe ] && belongs pages world foe.Id)
+    else
+        None
+
 /// What the plot step must ask about the last page.
 type Question =
     /// Did the page show this foe, an enemy, threatening or closing in on the party?
@@ -190,11 +209,7 @@ let private isAct (check: CheckKind) =
     | _ -> true
 
 /// Words, which a mindless foe does not heed.
-let private isTalk (check: CheckKind) =
-    match check with
-    | SkillCheck(Persuasion | Deception | Intimidation | Performance)
-    | AbilityCheck Charisma -> true
-    | _ -> false
+let private isTalk = Menaces.isTalk
 
 /// The check that this member's contest was rolled with.
 let private contested (actions: PlannedAction list) (actor: CharacterId) =
@@ -384,6 +399,8 @@ let after (pages: Page list) (asked: Question option) (sure: bool) : Danger opti
             // After a long rest that ended on the page it does not strike: the foe left them a whole night.
             match (live pages world).IsSome && not (page.Events |> List.exists _.IsLongRestEnded), danger.Stage with
             | _ when isAnswered danger -> over danger, []
+            // Not answered, and it would strike: it waits while they are badly hurt, and warns them again.
+            | true, _ when sure && isWorn world -> at (DangerStage.Warned page.Number) danger, []
             | true, DangerStage.Warned on when sure && not (List.contains true (blows world danger.Foe page.Rolls)) ->
                 at (DangerStage.Striking(on, 0)) danger, []
             | true, DangerStage.Striking(on, waits) when sure && waits + 1 < maxWaits ->
@@ -404,14 +421,14 @@ let private won (world: World) (actions: PlannedAction list) (rolls: RollResult 
         | _ -> false)
 
 /// Whether the page being written ends with the danger's attack: its player did not answer the warning, and on this
-/// page no hero is down, none has won an act (that too may be an answer; the page after the question decides), nobody did
+/// page no hero is down, the party is not `isWorn`, none has won an act (that too may be an answer; the page after the question decides), nobody did
 /// what the foe asked and no long rest ended. The last of `pages` must be the one whose answer was judged: if a plot step was lost, nothing
 /// strikes. `world`: the state after the page's dice, before the Resolver, so the Resolver can be told.
 let strikes (pages: Page list) (world: World) (actions: PlannedAction list) (rolls: RollResult list) =
     match live pages world |> Option.map _.Stage, List.tryLast pages with
     | Some(DangerStage.Striking(on, waits)), Some last ->
         last.Number = on + 1 + waits
-        && not (heroDown world)
+        && not (heroDown world || isWorn world)
         && not (won world actions rolls)
         && not (obeyed actions)
         && (let before = Evolve.ofPages pages
@@ -431,6 +448,8 @@ let private mayAnswer (world: World) (foe: CharacterId) (events: Event list) (ev
             | _ -> false)
 
     match event with
+    // Their own deed at an act's great moment has settled it (docs/design/deed-turns.md).
+    | MomentFaced(_, _, Faced.Deed(_, _, Some who, true)) -> who = foe
     | ConditionAdded(who, _, _)
     | TagSet(Character who, _)
     | ItemTransferred(_, HeldBy who) -> who = foe
@@ -445,7 +464,7 @@ let attack (world: World) (events: Event list) : Op list =
     match current world.Notebook with
     | Some danger when
         stands world danger
-        && not (heroDown world)
+        && not (heroDown world || isWorn world)
         && not (events |> List.exists (mayAnswer world danger.Foe events))
         ->
         let hasCome (foe: CharacterId) =
@@ -556,7 +575,7 @@ let yielding
         [ for foe in foes ->
               foe.Id,
               match wayOff world with
-              | _ when isCast world foe.Id -> Yields.HoldsBack
+              | _ when isNeeded world foe.Id -> Yields.HoldsBack
               | Some toward when reason.IsHidden -> Yields.LosesThem toward
               | None when Srd.talks foe.StatBlock -> Yields.StandsDown
               | _ when Srd.talks foe.StatBlock && isTalking pages actions -> Yields.StandsDown

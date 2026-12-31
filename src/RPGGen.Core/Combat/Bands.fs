@@ -18,12 +18,12 @@ let private mostAt (difficulty: StoryDifficulty option) =
     | Some StoryDifficulty.Normal
     | None -> 3
 
-/// What one more of these weighs. A guard has a bandit's XP and a goblin's armour: three of them won 63% of the fights with
-/// four heroes that three bandits won 17% of. Wolves fight as a pack at Hard: three of them won 84% there.
-let private weight (difficulty: StoryDifficulty option) (foe: Character) =
+/// What one more of these weighs. For fewer than four heroes a guard, in a goblin's armour, weighs more than its XP, and so does
+/// a wolf at Hard, where they fight as a pack. Four heroes beat three of either (docs/design/gangs.md, the last section).
+let private weight (isWhole: bool) (difficulty: StoryDifficulty option) (foe: Character) =
     match foe.StatBlock, difficulty with
-    | Some "guard", _ -> 50
-    | Some "wolf", Some StoryDifficulty.Hard -> 75
+    | Some "guard", _ when not isWhole -> 50
+    | Some "wolf", Some StoryDifficulty.Hard when not isWhole -> 75
     | _ -> max 1 (Encounter.xp foe)
 
 /// How many of this foe stand in the fight, itself among them: never more than were told of, than the difficulty has, than
@@ -39,18 +39,21 @@ let size
         World.heroes world
         |> List.filter (fun hero -> hero.Life = Alive && hero.Location = world.PartyLocation)
 
+    /// Four heroes on their feet.
+    let isWhole = heroes.Length >= 4
+
     let fair =
         let limit = Dangers.limit world
 
-        if difficulty = Some StoryDifficulty.Hard then 3 * limit / 2 else limit
+        if isWhole || difficulty = Some StoryDifficulty.Hard then 3 * limit / 2 else limit
 
-    let fitting = (fair - (others |> List.sumBy Encounter.xp)) / weight difficulty foe
+    let fitting = (fair - (others |> List.sumBy Encounter.xp)) / weight isWhole difficulty foe
     let room = maxCombatants - world.Party.Length - others.Length
 
     let most =
         [ Option.defaultValue maxCombatants told
           mostAt difficulty
-          (if heroes.Length <= 2 && Dangers.onlyCasters world then 1 else heroes.Length)
+          (if heroes.Length <= 2 && Menaces.onlyCasters world then 1 else heroes.Length)
           fitting
           room ]
         |> List.min

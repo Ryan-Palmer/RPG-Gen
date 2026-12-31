@@ -251,6 +251,12 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
         |> Result.map (fun set ->
             let label = text "--label" |> Option.defaultValue "dodges"
             fun () -> Context.wait (DodgesCommand.run set (has "--check") (count "--repeats" 3) label))
+    | [ "deeds" ], [] ->
+        // Whether an act is the deed that a story's great moment waits for: `--check` the set's own checks (no model).
+        DeedSet.setName (text "--set")
+        |> Result.map (fun set ->
+            let label = text "--label" |> Option.defaultValue "deeds"
+            fun () -> Context.wait (DeedsCommand.run set (has "--check") (count "--repeats" 3) label))
     | [ "edges" ], [] ->
         // What a won act in a fight gives (#398): `--check` the set's own checks (no model).
         match text "--set" with
@@ -269,6 +275,11 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
             let label = text "--label" |> Option.defaultValue "sheets"
             Ok(fun () -> Context.wait (SheetsCommand.run set (has "--check") (count "--repeats" 3) label))
         | Some other -> Error $"unknown sheets set '{other}' (use blind, or no --set for the tuning set)"
+    | [ "menaces" ], [] ->
+        // What the plan's dangers are in a fight (docs/design/real-dangers.md): the tuning set, or another file of evals/menaces.
+        let set = text "--set" |> Option.defaultValue "tune"
+        let label = text "--label" |> Option.defaultValue "menaces"
+        Ok(fun () -> Context.wait (MenacesCommand.run set (count "--repeats" 1) label))
     | [ "stays" ], [] ->
         // Who stays and who comes along by the player's words (#582): `--check`: by code alone (no model).
         match text "--set" with

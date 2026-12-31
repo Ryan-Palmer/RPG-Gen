@@ -147,6 +147,7 @@ let tests =
               let planned = Evolve.fold Evolve.empty campaigns.Head.Events
               let arc = planned.Arc.Value
               Expect.equal (Starts.worldFaults planned) [] "sound"
+              Expect.isTrue (StoryArc.fromFile arc) "it keeps the file's rule for the end of an act"
 
               finds
                   "an event of act 1 whose people are not made"

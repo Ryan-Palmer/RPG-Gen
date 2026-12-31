@@ -691,6 +691,10 @@ let private playTests =
               Expect.equal (line third) (Some "s1b3") "then the setback and the climax"
               Expect.equal (StoryArc.due third |> List.map _.Name) [ "Pell" ] "Pell is offered with it"
 
+              Expect.isEmpty
+                  (Xp.turningPointXp third (SideQuests.reached (sideIn third) 5 (climax withHandIn)))
+                  "a job's climax pays nothing beside the job"
+
               let settled = happens (climax withHandIn) third
               Expect.equal (sideIn settled).Stage (SideReturning 5) "the way back"
               Expect.isNone (line settled) "Tam is at the cliff foot"
@@ -805,7 +809,7 @@ let private playTests =
               let actOver =
                   story false mid
                   @ [ { page 3 [ BeatOpened((obstacle mid).Key, 3) ] with
-                          Arced = Some(StoryArc.reached arc 3 arc.Beats.Head) } ]
+                          Arced = Some(StoryArc.reached arc 3 arc.Beats.Head @ StoryArc.ended arc 3 1) } ]
 
               let world = worldOf actOver
               Expect.equal (StoryArc.current world.Arc.Value |> Option.map _.Number) (Some 2) "act 2"
