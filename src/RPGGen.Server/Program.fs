@@ -763,7 +763,8 @@ let fork (services: Services) (id: string) : HttpHandler =
                         match Store.fork services.Stories id page seed DateTimeOffset.UtcNow with
                         | Ok header -> return! (setStatusCode 201 >=> json (shelved services header)) next ctx
                         | Error error ->
-                            return! problem 400 (Failures.ofError "the story could not be forked" error) next ctx
+                            return!
+                                problem 400 (Failures.ofError "the other telling could not be written" error) next ctx
                     finally
                         Scribe.release scribe claim
         }

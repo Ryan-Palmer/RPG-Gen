@@ -163,7 +163,7 @@ export function rightPage(page, context) {
 /** The road stopped them on the way: the button goes on (#348). */
 const goingOn = (name, goOn) => el("div", { class: "trader-here going-on" }, el("p", {}, "On the road to ", el("b", { text: name })), button({ class: "seal-button", text: "Go on" }, goOn));
 /** A robber waits for the party's gold: the button pays it (#531). */
-const asksForGold = (demand, pay) => el("div", { class: "trader-here ransom" }, el("p", {}, el("b", { text: demand.By }), ` asks for ${demand.Sum}, and will leave with it.`), button({ class: "seal-button", text: "Pay" }, pay));
+const asksForGold = (demand, pay) => el("div", { class: "trader-here ransom" }, el("p", {}, el("b", { text: demand.By }), ` asks for ${demand.Sum}. Pay, and the robbers leave.`), button({ class: "seal-button", text: "Pay" }, pay));
 const stageWords = {
     interpreting: "The scribe reads your words…",
     rolling: "The dice are cast…",

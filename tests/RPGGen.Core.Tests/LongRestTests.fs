@@ -147,7 +147,7 @@ let tests =
 
               Expect.equal
                   (refusals outcome)
-                  [ "the party cannot take another long rest yet (11 hours 40 minutes left): nobody falls asleep, and no rest is taken however long they lie there" ]
+                  [ "the party cannot take another long rest yet (11 hours 40 minutes to go, or less if it is evening by then): nobody falls asleep, and no rest is taken however long they lie there" ]
                   "refused"
 
               Expect.equal outcome.World.Characters[mira].Hp.Current 2 "no healing"

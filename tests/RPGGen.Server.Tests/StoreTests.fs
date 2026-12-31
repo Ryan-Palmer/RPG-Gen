@@ -150,7 +150,7 @@ let tests =
                   Expect.equal
                       (Store.unlisted stories |> List.sortBy _.Folder)
                       [ { Folder = "damaged"
-                          Reason = "its story.json is damaged (its pages are still in its folder)" }
+                          Reason = "its title page is damaged (its pages are still in its folder)" }
                         { Folder = "missing"
                           Reason = "its story.json is missing or cannot be read (its pages are still in its folder)" } ]
                       "the two others, and why"
@@ -178,7 +178,7 @@ let tests =
                       (Store.unlisted stories |> List.sortBy _.Folder)
                       [ for folder in [ "emptied"; "nuls" ] ->
                             { Folder = folder
-                              Reason = "its pages.jsonl holds no whole page any more" } ]
+                              Reason = "none of its pages can be read any more" } ]
                       "the two that had pages")
           }
 

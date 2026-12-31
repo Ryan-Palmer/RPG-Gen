@@ -535,8 +535,8 @@ let named =
           test "the Party page says what to type" {
               let told name = (Powers.sheet (who name (atLevel 5))).Features |> List.map _.Told |> String.concat " "
 
-              Expect.stringContains (told kai) "In a fight, type /stun." "Stunning Strike"
-              Expect.stringContains (told una) "In a fight, type /reckless." "Reckless Attack"
+              Expect.stringContains (told kai) "In a fight, type /stun and a foe's name." "Stunning Strike"
+              Expect.stringContains (told una) "In a fight, type /reckless and a foe's name." "Reckless Attack"
               Expect.stringContains (told una) "Type /power rage." "Rage"
           }
 

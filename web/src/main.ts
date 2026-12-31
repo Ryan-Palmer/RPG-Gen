@@ -216,10 +216,11 @@ function updateControls(): void {
   endNext.hidden = !mayFollow;
   // What a dead hero holds goes into the grave with them (docs/design/growth-read.md).
   const buried = (state.view?.Party ?? []).filter((member) => member.Life === "dead" && (member.Purse > 0 || member.Items.length > 0)).map((member) => member.Name);
+  const fallen = (state.view?.Party ?? []).some((member) => member.Life === "dead");
   endNote.textContent = mayFollow
-    ? "The book has come to its end. Begin the next one with the same party, or go back to tell this one another way." +
+    ? `The book has come to its end. Begin the next one with ${fallen ? "the heroes who lived" : "the same party"}, or go back to tell this one another way.` +
       (buried.length ? ` What ${buried.join(" and ")} still held is buried with them, and the next book begins without it.` : "")
-    : "Every one of the party is dead, and the story ends here. Tear out the last page to play it again, or tell it another way from the page before.";
+    : "Every hero is dead, and the story ends here. Tear out the last page to play it again, or tell it another way from the page before.";
   quillRow.hidden = ended;
   endUndo.hidden = tearOutButton.hidden;
   byId("book").dataset.page = String(state.index);
@@ -618,7 +619,7 @@ function showPlate(storyId: string, number: number): void {
   if (page) redrawPlate(byId("book"), page, context(page));
 }
 
-const noPicture = (number: number) => `No picture came for page ${number}: ComfyUI is not running, or could not draw it. The story goes on without it; the button under its plate tries again.`;
+const noPicture = (number: number) => `No picture came for page ${number}: ComfyUI is not running, or could not draw it. The story goes on without it; Draw this picture, on the empty plate, tries again.`;
 const noReading = (number: number) => `Page ${number} could not be read aloud: see that the voice program is running, then press Read aloud.`;
 const makingReady = "The storyteller makes ready to read…";
 const pageWritten = "The page is written.";

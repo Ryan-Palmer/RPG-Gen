@@ -194,6 +194,6 @@ let restRefusal (world: World) (kind: RestKind) =
     let early = if isBedtime then earlyBed else 0
 
     if kind = LongRest && World.nightLeft world = 0 && left > early then
-        Some $"the party cannot take another long rest yet ({duration left} left)"
+        Some $"the party cannot take another long rest yet ({duration left} to go, or less if it is evening by then)"
     else
         None

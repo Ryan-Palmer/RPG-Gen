@@ -157,7 +157,7 @@ function powers({ Name, Powers: { Spells, Features } }: MemberView): HTMLElement
             "section",
             { class: "powers", "aria-label": `${Name}'s spells` },
             el("h4", { text: "Spells" }),
-            el("p", { class: "powers-note", text: `Where no dice or saving throw is named, the story tells what the spell does.${back ? ` A spell above a cantrip spends a slot. ${back}` : ""}` }),
+            el("p", { class: "powers-note", text: `The story tells the effect of most spells that name no dice, number or saving throw.${back ? ` A spell above a cantrip spends a slot, unless its line says otherwise. ${back}` : ""}` }),
             ...Spells.flatMap(({ Title, Slots, Spells }) => [
               el("h5", {}, el("span", { text: Title }), Slots?.Uses ? el("span", { class: "slots" }, `${Slots.Name} `, usesLeft(Slots.Uses)) : null),
               el("ul", {}, ...Spells.map(powerRow)),
@@ -464,10 +464,10 @@ const fates: Record<PersonView["Fate"], string> = {
   fallen: "Fallen",
   fled: "Fled",
   went: "Went away",
-  here: "With the party",
+  here: "Here",
   bound: "Bound",
   waiting: "Waiting for the party",
-  parted: "Parted",
+  parted: "Elsewhere",
 };
 
 /** A page reference that opens the page. */
@@ -483,7 +483,7 @@ function askToJoin(person: PersonView, view: StoryView, actions: PanelActions): 
     ? ["Win over", "tries with", ["Animal Handling", "Food"]] as const
     : ["Ask to join", "asks with", ["Persuasion", "Deception", "Intimidation", "Food"]] as const;
   const choice = (label: string, options: readonly string[]) =>
-    el("select", { "aria-label": label, disabled: barred !== undefined }, ...options.map((option) => el("option", { value: option, text: option })));
+    el("select", { "aria-label": label, disabled: barred !== undefined }, ...options.map((option) => el("option", { value: option, text: option === "Food" && !person.Ask?.Animal ? "Food (for an animal)" : option })));
   const how = choice("How to ask", ways);
   const by = choice(
     "Who asks",
@@ -635,7 +635,7 @@ function library({ stories, unlisted }: Shelves, tales: Tale[], currentId: strin
         beside
           ? el("span", {
               class: "volume-parent",
-              text: story.Parent ? `Another telling of ${beside.Title}, from page ${story.Parent.Page}` : `Goes on from ${beside.Title}`,
+              text: story.Parent ? `Another telling of ${beside.Title}, from ${story.Parent.Page ? `page ${story.Parent.Page}` : "the opening"}` : `Goes on from ${beside.Title}`,
             })
           : null,
         el("span", { class: "volume-date", text: new Date(story.Created).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" }) }),

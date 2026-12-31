@@ -470,7 +470,7 @@ let castLanding
             require
                 [ Sheet.canAct caster, $"{caster.Name} cannot act right now"
                   free.IsSome || caster.Spells |> Option.exists _.Contains(spell.Key),
-                  $"""{caster.Name} does not know {spell.Name} (knows: {caster.Spells |> Option.defaultValue Set.empty |> String.concat ", "})"""
+                  $"{caster.Name} does not know {spell.Name}"
                   // SRD 5.2.1 Armor Training: without training, "you can't cast spells" (#85).
                   not (Sheet.wearsUntrainedArmor world caster),
                   $"{caster.Name} cannot cast spells in armour they are not trained with"

@@ -284,7 +284,7 @@ function broken(name: string): string[] {
   }, []);
 }
 
-const known = { visited: "we have been here", sight: "in sight", heard: "we have heard of it" };
+const known = { visited: "we have been here", sight: "we have not been there", heard: "we have heard of it" };
 
 /** A place's name and the ground a click may fall on. */
 function spot(place: Placed): SVGElement {

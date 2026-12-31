@@ -58,7 +58,7 @@ test("somebody the party has tied up is Bound in the Bestiary, until the ropes a
 
   await turn(page, "We cut the ropes off Wren", 3);
   await ribbon(page, "Bestiary").click();
-  await expect(wren.locator(".tag.fate")).toHaveText("With the party");
+  await expect(wren.locator(".tag.fate")).toHaveText("Here");
   await expect(wren.getByRole("button", { name: "Ask to join" })).toBeEnabled();
 });
 

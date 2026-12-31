@@ -46,6 +46,21 @@ let tests =
                       $"{key} is a spell that the story tells"
           }
 
+          test "a ritual's line says that it costs no slot outside a fight" {
+              let lines =
+                  (Powers.sheet
+                      { heroOf "druid" 1 with
+                          Spells = Some(set [ "speak-with-animals"; "goodberry" ]) })
+                      .Spells
+                  |> List.collect _.Spells
+                  |> List.map _.Told
+
+              Expect.equal
+                  (lines |> List.filter _.EndsWith("Outside a fight it takes ten minutes and no slot.") |> List.length)
+                  1
+                  "one of the two"
+          }
+
           test "no hero is given a spell that nobody can cast, and an older one loses it (#610)" {
               Expect.isEmpty
                   (preparable |> List.map _.Key |> List.filter (fun key -> key = "revivify" || key = "counterspell"))

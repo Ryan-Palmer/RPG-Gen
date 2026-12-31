@@ -244,7 +244,7 @@ function broken(name) {
         return rows.length && longer.length <= size + 5 ? [...rows.slice(0, -1), longer] : [...rows, word];
     }, []);
 }
-const known = { visited: "we have been here", sight: "in sight", heard: "we have heard of it" };
+const known = { visited: "we have been here", sight: "we have not been there", heard: "we have heard of it" };
 /** A place's name and the ground a click may fall on. */
 function spot(place) {
     const group = svg(`<svg><g class="map-spot" role="button" tabindex="0" transform="translate(${place.At.X} ${place.At.Y})"><rect x="-76" y="-66" width="152" height="118"/><ellipse class="map-ring" cx="0" cy="-8" rx="84" ry="58"/><text class="map-label" y="42"></text></g></svg>`).firstElementChild;

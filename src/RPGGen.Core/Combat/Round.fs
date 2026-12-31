@@ -1071,7 +1071,7 @@ let private readied (plan: Plan) (combatant: Combatant) (action: PlannedAction o
         | Ok(), Features.StunningStrike, None when isWithFlurry -> None
         | Ok(), _, None -> Some "there is no blow for it"
         | Ok(), Features.StunningStrike, Some(_, blow) when not (Sheet.isMonkBlow world blow.Weapon) ->
-            Some "it needs a bare hand or a simple weapon"
+            Some "it needs a bare hand, or a simple or light melee weapon"
         | Ok(), Features.RecklessAttack, Some(_, blow) when
             blow.IsThrown || not (Sheet.strikesByStrength world actor blow.Weapon)
             ->

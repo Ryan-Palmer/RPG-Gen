@@ -110,7 +110,7 @@ test("robbers who ask for gold: the button under the page pays it (#531)", async
   // This story has no fight, so the server would refuse the command.
   await page.route(`**/api/stories/${story}/commands/check`, (route) => route.fulfill({ status: 204 }));
   await open(page, `/#/${story}`);
-  await expect(page.locator(".ransom")).toHaveText("Rask asks for 13 gold, and will leave with it.Pay");
+  await expect(page.locator(".ransom")).toHaveText("Rask asks for 13 gold. Pay, and the robbers leave.Pay");
   await shot(page, "ransom");
   await page.locator(".ransom").getByRole("button", { name: "Pay" }).click();
   await expect.poll(() => sent.length).toBe(1);
