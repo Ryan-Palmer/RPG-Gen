@@ -280,6 +280,24 @@ let private attemptWith
         | None, Some sale -> Sales.shopAfter won paid.World paid.Events sale
         | None, None -> []
 
+    // What the asker promised for a quest that ends here and that the page does not pay, code pays (#334 does so for jobs).
+    let owedEvents, owedTold =
+        match QuestTerms.due input mechanics.Played pages before paid.Events paid.World with
+        | Some(giver, ops) ->
+            let _, events, _ = Decide.applyOps { context with Denials = None } (Evolve.fold paid.World shop) ops
+
+            let gold =
+                events
+                |> List.sumBy (function
+                    | GoldChanged(_, gold) -> max 0 gold
+                    | _ -> 0)
+
+            events, (if gold > 0 then $"{giver.Name} pays the {gold} gold promised." else "")
+        | None -> [], ""
+
+    let beat, summary =
+        if owedTold = "" then beat, summary else $"{beat} {owedTold}".Trim(), $"{summary} {owedTold}".Trim()
+
     // A hero's potion that a `Heal` was poured from is used up (#530); the answer seldom says so itself.
     let poured =
         // One for one: of a Heal written twice, one stood.
@@ -362,8 +380,8 @@ let private attemptWith
                 resolution
         else
             resolution
-      World = Evolve.fold paid.World (poured @ shop @ unlocked @ followed @ healed)
-      Events = time @ paid.Events @ poured @ paid.OvercomeXp @ shop @ unlocked @ followed @ healed
+      World = Evolve.fold paid.World (poured @ shop @ unlocked @ followed @ healed @ owedEvents)
+      Events = time @ paid.Events @ poured @ paid.OvercomeXp @ shop @ unlocked @ followed @ healed @ owedEvents
       Rejected = paid.Rejected
       MustGo =
         isPaidAgain
