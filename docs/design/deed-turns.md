@@ -164,6 +164,18 @@ Two of the three wrong ones are the set's only lines about *helping another hero
 an act that helps another hero who acts on the same page is not asked about (`Deeds.isHelping`). And one hero's acts stand or fall together
 (`DeedStep.met`): on evening 5's page 94 a hero climbs up (won) to ring (lost), which is a failed try.
 
+**The rules on saved moments** (mark 2, `spikes/deed-turns/replay.fsx`, a reader's labels as the question's answers): 60 of the 63 found again; each ends as
+the table says; all 16 left open still lead back to the moment.
+
+**What an outside reader of the code found, and the rule now** (31 December, each with a test in `DeedsTests`):
+- The next room of the same place is not leaving (`StoryArc.isAtMoment`), and a new room is asked about while a moment is open.
+- The last act's moment goes with the people it is about, if they walk away, and with the party if it was told on the open road. One gap stays: an event that
+  needs only a place, with nothing left there that the question takes for a deed, keeps the last act open.
+- A fight at the moment is read from its first page on, so whoever fell in an early round was in it; a journey right after it loses nothing (`Deeds.unread`).
+- Robbers paid off end nothing, unless they are the ones that the story is about. Any other fight at the moment still counts, as in the table.
+- An owner to whom a deed was done in act 1 or 2 is done with, unless a later act's danger is theirs too.
+- What ends an act is written also when that page begins a new fight.
+
 ## 6. For the builder: where "told" and "over" are one thing today
 
 From a second reader of the code. I checked that each name exists, and read some of them; the builder reads them all first.

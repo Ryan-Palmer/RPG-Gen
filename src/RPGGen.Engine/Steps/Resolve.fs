@@ -1603,10 +1603,17 @@ let resolveWith
 
             let told = given |> Option.map fst |> Option.defaultValue []
 
-            // A fight that this page begins decides it instead.
+            // What ends the act has been told as its end, whatever fight begins. A deed that failed is left to that fight.
             let faced =
                 match before.Arc, deeds with
-                | Some arc, Some verdict when written.World.Combat.IsNone -> Deeds.events arc pages.Length verdict
+                | Some arc, Some verdict when verdict.End.IsSome || written.World.Combat.IsNone ->
+                    Deeds.events arc pages.Length verdict
+                | Some arc, Some verdict ->
+                    Deeds.events
+                        arc
+                        pages.Length
+                        { verdict with
+                            Met = verdict.Met |> List.filter _.IsFought }
                 | _ -> []
 
             { written with

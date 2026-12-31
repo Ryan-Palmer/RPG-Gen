@@ -710,6 +710,26 @@ let tests =
                     Opening = { Situation = ""; Present = [] }
                     Acts = acts }
 
+              let old: ArcDraft.Cast =
+                  { Name = "Old Tam"
+                    Kind = ArcDraft.Person
+                    Role = ""
+                    Wants = ""
+                    Safety = ArcDraft.Dangerous
+                    Hub = ArcDraft.NotHub
+                    Pronouns = None }
+
+              let held =
+                  Sequel.heldSpine
+                      picks
+                      beaten
+                      { spine [ act "The Toll" StoryArc.nobody ] with
+                          Cast = [ old ] }
+
+              Expect.isFalse
+                  (held.Cast |> List.exists (fun entry -> entry.Name = "Old Tam"))
+                  "nor comes back by his own name"
+
               Expect.equal
                   (Sequel.echoes
                       picks

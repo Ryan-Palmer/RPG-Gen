@@ -156,6 +156,60 @@ let private rulesTests =
               Expect.isTrue ((World.spentLeads ended).Contains lead) "an earlier act's is spent as it ends"
           }
 
+          test "the next room is not leaving: a part of the place, the whole of it, and another part" {
+              let cellar = LocationId "cellar"
+              let world = arcWorld ()
+              let partOf (part, whole) = PartJudged(part, whole, true)
+              let go place (world: World) = Evolve.fold world [ PartyMoved(place, world.Party) ]
+              let toPart = Evolve.fold (told world |> go away) [ partOf (away, here) ]
+              Expect.isEmpty (Deeds.without toPart 6) "into a part"
+              // Told in a part.
+              let inPart = Evolve.fold (go away world) [ partOf (away, here); partOf (cellar, here) ] |> told
+              Expect.isEmpty (Deeds.without (go here inPart) 6) "to the whole"
+              Expect.isEmpty (Deeds.without (go cellar inPart) 6) "to another part"
+              Expect.isSome (Deeds.facing (go here (asLast inPart))) "and deeds count there"
+          }
+
+          test "the last act's moment goes with the people it is about" {
+              let world = withOriel (arcWorld ())
+              let arc = arcOf world
+              let key = arc.Cast |> List.find (fun entry -> entry.Name = "Oriel") |> _.Key
+
+              let needing =
+                  asLast
+                      { world with
+                          Arc =
+                              Some
+                                  { arc with
+                                      Beats =
+                                          arc.Beats
+                                          |> List.map (fun beat ->
+                                              if beat.Turn then { beat with Needs = [ key ] } else beat) } }
+
+              let gone = Evolve.fold (told needing) [ PartyMoved(away, world.Party) ]
+              Expect.isNone ((Deeds.facing gone) |> Option.bind _.Told) "Oriel stayed there"
+              let met = Evolve.fold gone [ CharacterMoved(oriel, away) ]
+              Expect.isSome (Expect.wantSome (Deeds.facing met) "Oriel is here").Told "so is the moment"
+          }
+
+          test "an act that a deed has ended is not opened again by its event" {
+              let ended = Evolve.fold (asLast (arcWorld ())) [ ActEnded(1, 5); BeatReached(turn, 5) ]
+              Expect.isNone ended.Moment "over"
+          }
+
+          test
+              "an owner is known in an earlier act too, but is no way in there; one who owns a later danger is not done with" {
+              let world = withOriel (arcWorld ())
+              Expect.isNone (Deeds.facing world) "not without the moment"
+              let facing = Expect.wantSome (Deeds.facing (told world)) "told"
+              Expect.equal (facing.Owners |> List.map _.Id) [ oriel ] "whom a deed is done to"
+              let how = Faced.Deed(mira, "x", Some oriel, true)
+              let stopped = Evolve.fold world [ MomentFaced(1, 5, how) ]
+              Expect.isTrue ((Deeds.beaten stopped).Contains oriel) "beaten"
+              let earlier = Evolve.fold world [ MomentFaced(0, 5, how) ]
+              Expect.isFalse ((Deeds.beaten earlier).Contains oriel) "the danger of act 1 is still theirs"
+          }
+
           test "a moment whose people are all dead is over, but not on the page that tells it" {
               let world = withOriel (arcWorld ())
               let arc = arcOf world
@@ -210,7 +264,7 @@ let private ownerTests =
                           Bound = Map [ oriel, world.Clock ] })
                   "tied up"
 
-              let dealt = Evolve.fold world [ MomentFaced(0, 2, Faced.Deed(mira, "x", Some oriel, true)) ]
+              let dealt = Evolve.fold world [ MomentFaced(1, 2, Faced.Deed(mira, "x", Some oriel, true)) ]
 
               Expect.isNone (Deeds.facing dealt) "dealt with"
           }
@@ -295,6 +349,48 @@ let private fightTests =
                           Round = Some 1 } ]
 
               Expect.equal (Expect.wantSome (verdict gone) "read").End (Some Deeds.AtAPrice) "at a price"
+          }
+
+          test "an owner who fell in an earlier round was in the fight, without the told moment" {
+              let world = asLast (arcWorld ()) |> withOriel
+
+              let setup =
+                  [ ArcDrafted(arcOf (asLast (arcWorld () |> withOriel))); CharacterCreated world.Characters[oriel] ]
+
+              let over = [ for key in [ "a2"; "a3" ] -> BeatReached(BeatKey key, 3) ]
+
+              let pages =
+                  [ page 0 (setupEvents @ setup)
+                    page 1 over
+                    page 2 [ FightBegan { fight with StartedOnPage = 2 } ]
+                    { page 3 [ LifeChanged(oriel, Dead) ] with
+                        Round = Some 1 }
+                    { page 4 [ FightEnded FightEnd.Won ] with
+                        Round = Some 2 } ]
+
+              Expect.equal (Expect.wantSome (verdict pages) "read").End (Some Deeds.CameOff) "over"
+          }
+
+          test "a journey after the fight: the plot step reads it, once" {
+              let pages = ending FightEnd.Won @ [ page 8 [] ]
+              Expect.contains (Deeds.unread pages) (MomentFaced(1, 8, Faced.Fought(true, [ oriel ]))) "read"
+              let written = ending FightEnd.Won @ [ page 8 (Deeds.unread pages) ]
+              Expect.isEmpty (Deeds.unread written) "once"
+          }
+
+          test "robbers paid off are not the story's danger, unless they are" {
+              let other =
+                  { fight with
+                      Order = [ { fight.Order.Head with Id = tam } ] }
+
+              let paid (fight: Combat) =
+                  List.truncate 2 (start ())
+                  @ [ page 6 [ FightBegan fight ]
+                      { page 7 [ FightEnded FightEnd.BoughtOff ] with
+                          Round = Some 1 } ]
+
+              Expect.isNone (verdict (paid other)) "somebody else"
+              Expect.isSome (verdict (paid fight)) "Oriel"
           }
 
           test "read once: the page after an ordinary page says nothing of it" {

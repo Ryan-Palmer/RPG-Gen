@@ -20,7 +20,7 @@ type Facing =
         IsLast: bool
         /// The great moment, told at the place where they stand.
         Told: Beat option
-        /// In the last act: those here who own one of the story's dangers.
+        /// Those here who own one of the story's dangers. In the last act they are enough without the moment.
         Owners: Character list
     }
 
@@ -48,14 +48,29 @@ let failedPages (world: World) (act: int) : int list =
         hows |> List.exists isFailed && not (hows |> List.exists isOver))
     |> List.map fst
 
-/// Whom the heroes' deeds have dealt with already.
+let private characterOf (arc: Arc) (key: CastKey) : CharacterId option =
+    StoryArc.tryCast key arc
+    |> Option.bind StoryArc.entityOf
+    |> Option.bind (function
+        | EntityRef.Character id -> Some id
+        | _ -> None)
+
+/// Whom the heroes' deeds have dealt with already. Not one who owns the danger of a later act: they have come back.
 let private dealtWith (world: World) : Set<CharacterId> =
+    let ownsLater (act: int) (id: CharacterId) =
+        world.Arc
+        |> Option.exists (fun arc ->
+            arc.Acts
+            |> List.exists (fun other ->
+                other.Number > act && (other.Front.Owner |> Option.bind (characterOf arc)) = Some id))
+
     world.Faced
-    |> List.collect (fun (_, _, how) ->
+    |> List.collect (fun (act, _, how) ->
         match how with
         | Faced.Deed(_, _, Some owner, true) -> [ owner ]
         | Faced.Fought(true, foes) -> foes
-        | _ -> [])
+        | _ -> []
+        |> List.filter (ownsLater act >> not))
     |> Set.ofList
 
 /// The people who own one of the story's dangers, of any act, whom a deed can still be done to and who stand before the party.
@@ -65,10 +80,7 @@ let private ownersHere (world: World) (arc: Arc) : Character list =
     arc.Acts
     |> List.choose _.Front.Owner
     |> List.distinct
-    |> List.choose (fun key ->
-        match StoryArc.tryCast key arc |> Option.bind StoryArc.entityOf with
-        | Some(EntityRef.Character id) -> World.tryCharacter id world
-        | _ -> None)
+    |> List.choose (characterOf arc >> Option.bind (fun id -> World.tryCharacter id world))
     |> List.filter (fun person ->
         person.Life <> Dead
         && person.Location = world.PartyLocation
@@ -76,6 +88,25 @@ let private ownersHere (world: World) (arc: Arc) : Character list =
         && not (List.contains person.Id world.Party)
         && not (world.Bound.ContainsKey person.Id)
         && not (dealt.Contains person.Id))
+
+/// The people whom the moment is about, but for the heroes.
+let private neededPeople (world: World) (arc: Arc) (moment: OpenMoment) : CharacterId list =
+    StoryArc.tryBeat moment.Beat arc
+    |> Option.map (fun beat -> beat.Needs |> List.choose (characterOf arc))
+    |> Option.defaultValue []
+    |> List.filter (fun id -> not (List.contains id world.Party))
+
+/// The moment is before the heroes: they stand where it was told. The last act's also goes with the people it is about, as it waits
+/// however long that takes, and one told on the open road, to which nobody comes back, goes with the party.
+let private isBefore (world: World) (arc: Arc) (isLast: bool) (moment: OpenMoment) =
+    let isHere (id: CharacterId) =
+        World.tryCharacter id world
+        |> Option.exists (fun person ->
+            person.Life <> Dead && person.Location = world.PartyLocation && not (person.Tags.Contains "hidden"))
+
+    StoryArc.isAtMoment world moment
+    || isLast
+       && (World.isRoadside world moment.Place || neededPeople world arc moment |> List.exists isHere)
 
 /// What stands before the heroes that a deed may settle: the act's great moment where it was told, and in the last act, once
 /// all but one of its smaller events are over, whoever owns a danger, wherever they are. None in a campaign file's story.
@@ -88,7 +119,7 @@ let facing (world: World) : Facing option =
 
             let told =
                 world.Moment
-                |> Option.filter (fun moment -> moment.Act = act.Number && World.isAt world moment.Place)
+                |> Option.filter (fun moment -> moment.Act = act.Number && isBefore world arc isLast moment)
                 |> Option.bind (fun moment -> StoryArc.tryBeat moment.Beat arc)
 
             let smaller = StoryArc.beatsOf act.Number arc |> List.filter (fun beat -> not beat.Turn)
@@ -97,9 +128,9 @@ let facing (world: World) : Facing option =
             // Not by an opened turning point: an owner met early must not close a book whose smaller events still wait.
             let isInReach = world.Moment.IsSome || (act.Detailed && over >= StoryArc.nodesForTurn world act)
 
-            let owners = if isLast && isInReach then ownersHere world arc else []
+            let owners = ownersHere world arc
 
-            if told.IsNone && owners.IsEmpty then
+            if told.IsNone && (not isLast || not isInReach || owners.IsEmpty) then
                 None
             else
                 Some
@@ -231,24 +262,51 @@ let afterFight (world: World) (pages: Page list) : Verdict option =
                 | _ -> None)
         )
 
+    // After each page of the fight, from the one that began it: who fell or fled on the way was in it too.
+    let fightOf (played: Page list) =
+        let started =
+            Evolve.ofPages (List.truncate (played.Length - 1) played) |> _.Combat |> Option.map _.StartedOnPage
+
+        match started with
+        | None -> []
+        | Some started ->
+            let before, during =
+                List.truncate (played.Length - 1) played |> List.partition (fun page -> page.Number <= started)
+
+            during
+            |> List.scan (fun world page -> Evolve.fold world (Evolve.pageEvents page)) (Evolve.ofPages before)
+
     match world.Arc, ending with
     | Some _, Some ending ->
-        let during = Evolve.ofPages (List.truncate (played.Length - 1) played)
+        let fight = fightOf played
 
-        match facing during, during.Combat with
-        | Some facing, Some fight when
+        match
+            fight
+            |> List.tryHead
+            |> Option.bind (fun start -> facing start |> Option.map (fun facing -> start, facing))
+        with
+        | Some(during, facing) when
             StoryArc.current world.Arc.Value |> Option.exists (fun act -> act.Number = facing.Act.Number)
             ->
             let foes =
-                [ for combatant in fight.Order do
-                      if combatant.Side = FoeSide then
-                          combatant.Id
-                  yield! fight.Fled |> Option.defaultValue [] ]
+                [ for fight in fight |> List.choose _.Combat do
+                      for combatant in fight.Order do
+                          if combatant.Side = FoeSide then
+                              combatant.Id
+
+                      yield! fight.Fled |> Option.defaultValue [] ]
                 |> List.distinct
 
             let isAgainstOwner = facing.Owners |> List.exists (fun owner -> List.contains owner.Id foes)
 
-            if facing.Told.IsNone && not isAgainstOwner then
+            // Robbers paid off have nothing to do with the story, unless they are the ones it is about.
+            let isAboutIt =
+                isAgainstOwner
+                || during.Moment
+                   |> Option.exists (fun moment ->
+                       neededPeople during during.Arc.Value moment |> List.exists (fun id -> List.contains id foes))
+
+            if (facing.Told.IsNone && not isAgainstOwner) || (ending.IsBoughtOff && not isAboutIt) then
                 None
             else
                 let won = ending.IsWon || ending.IsRouted
@@ -261,6 +319,26 @@ let afterFight (world: World) (pages: Page list) : Verdict option =
                 verdict world pages.Length facing.Act.Number gone [ Faced.Fought(won, foes) ]
         | _ -> None
     | _ -> None
+
+/// The fight at the moment that no page has read (`pages`: up to the last): a journey asks nothing about deeds.
+let unread (pages: Page list) : Event list =
+    match List.tryLast pages with
+    | Some last when
+        last.Round.IsNone
+        && not (
+            Evolve.pageEvents last
+            |> List.exists (function
+                | MomentFaced(_, _, Faced.Fought _) -> true
+                | _ -> false)
+        )
+        ->
+        let earlier = List.truncate (pages.Length - 1) pages
+        let before = Evolve.ofPages earlier
+
+        match before.Arc, afterFight before earlier with
+        | Some arc, Some verdict -> events arc last.Number verdict
+        | _ -> []
+    | _ -> []
 
 /// The act's end after a page with no deed that ended it (`world`: after the page): the heroes have left an earlier act's moment, or nothing
 /// that it needed is left to act on. The last act's waits for them, wherever they go.
@@ -283,7 +361,7 @@ let without (world: World) (page: int) : Event list =
 
         if page > moment.Page && not needed.IsEmpty && needed |> List.forall (StoryArc.gone world) then
             ends Faced.NothingLeft
-        elif not isLast && not (World.isAt world moment.Place) then
+        elif not isLast && not (StoryArc.isAtMoment world moment) then
             ends Faced.Left
         else
             []
@@ -302,13 +380,7 @@ let beaten (world: World) : Set<CharacterId> =
             |> Option.filter (fun act ->
                 world.Faced |> List.exists (fun (number, _, how) -> number = act.Number && isOver how))
 
-        let owner (act: Act) =
-            act.Front.Owner
-            |> Option.bind (fun key -> StoryArc.tryCast key arc)
-            |> Option.bind StoryArc.entityOf
-            |> Option.bind (function
-                | EntityRef.Character id -> Some id
-                | _ -> None)
+        let owner (act: Act) = act.Front.Owner |> Option.bind (characterOf arc)
 
         let owners = arc.Acts |> List.choose owner |> Set.ofList
 

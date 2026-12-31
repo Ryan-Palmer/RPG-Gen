@@ -1501,6 +1501,16 @@ module StoryArc =
             comingBeats world arc |> List.filter (fun beat -> isMetHere world arc beat && brought beat)
         | _ -> []
 
+    /// The places that count as the open moment's: where the party stood when it was told, and what that is a part of.
+    let private momentPlaces (world: World) (moment: OpenMoment) : LocationId list =
+        moment.Place
+        :: [ for KeyValue((part, whole), isPart) in world.Parts do
+                 if isPart && part = moment.Place then
+                     whole ]
+
+    /// The party stands where the moment was told, or in the next room of the same place: that is not leaving.
+    let isAtMoment (world: World) (moment: OpenMoment) = momentPlaces world moment |> List.exists (World.isAt world)
+
     /// The places where an event waits and of which the party's place may be a part (#560), not asked about yet, with the
     /// page that made the party's place: made out of that place or out of a part of it, or with its name in its own.
     let mayHoldParty (world: World) (pages: Page list) : (LocationId list * Page) option =
@@ -1530,8 +1540,8 @@ module StoryArc =
                 || joint |> Option.exists (fun joint -> world.Parts.TryFind(joint, place) = Some true)
                 || repeats (bareName (World.placeName world place)) location.Name
 
-            comingBeats world arc
-            |> List.choose (placeOf arc)
+            (world.Moment |> Option.map (momentPlaces world) |> Option.defaultValue [])
+            @ (comingBeats world arc |> List.choose (placeOf arc))
             |> List.distinct
             |> List.filter (fun place ->
                 place <> here

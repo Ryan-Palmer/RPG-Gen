@@ -904,8 +904,7 @@ let lastPageNote (world: World) (pages: Page list) =
         let lines =
             arc.Acts
             |> List.choose (fun act ->
-                Deeds.told world act.Number
-                |> Option.map (fun line -> $"\n- Act {act.Number}, {act.Question} {line}"))
+                Deeds.told world act.Number |> Option.map (fun line -> $"\n- Act {act.Number}: {line}"))
 
         let deeds =
             if lines.IsEmpty then

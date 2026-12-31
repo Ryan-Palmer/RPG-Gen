@@ -1378,6 +1378,10 @@ let before (calls: Calls) (pages: Page list) (ct: CancellationToken) : Task<Even
 
             let world = Evolve.fold world arrived
 
+            // The fight there whose end no page has read.
+            let fought = if turnPage then Deeds.unread pages else []
+            let world = Evolve.fold world fought
+
             // An earlier act's great moment that the heroes have left, or one with nothing left to act on (docs/design/deed-turns.md).
             let without = if turnPage then Deeds.without world last.Number else []
             let world = Evolve.fold world without
@@ -1464,6 +1468,7 @@ let before (calls: Calls) (pages: Page list) (ct: CancellationToken) : Task<Even
                 @ reached
                 @ parts
                 @ arrived
+                @ fought
                 @ without
                 @ closed
                 @ lost

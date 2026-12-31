@@ -983,6 +983,14 @@ let evolve (world: World) (event: Event) : World =
         // The act's end, where the log has one, comes right after.
         let moment =
             world.Arc
+            |> Option.filter (fun arc ->
+                // An act that a deed has ended already is not opened again.
+                not (
+                    arc.Acts
+                    |> List.exists (fun act ->
+                        act.Ended.IsSome
+                        && arc.Beats |> List.exists (fun beat -> isTurn beat && beat.Act = act.Number))
+                ))
             |> Option.bind (_.Beats >> List.tryFind isTurn)
             |> Option.map (fun beat ->
                 { Act = beat.Act

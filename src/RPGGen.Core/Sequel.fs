@@ -674,12 +674,25 @@ let private stockWords = set [ "oakhaven" ]
 let private tellingWords (name: string) =
     StoryArc.nameWords name |> List.filter (fun word -> word.Length > 3) |> Set.ofList
 
+/// The dangers of a book and those who own them, by name.
+let private dangerNames (arc: Arc) : string list =
+    [ for act in arc.Acts do
+          act.Front.Name
+
+          yield!
+              act.Front.Owner
+              |> Option.bind (fun key -> StoryArc.tryCast key arc)
+              |> Option.map _.Name
+              |> Option.toList ]
+    |> List.distinct
+
 /// Whether a place's name shares no word with anybody or any place of the earlier books, nor with a place another book
 /// after the same one starts at, and is no stock one.
 let private unheard (sequel: Sequel) : ArcDraft.NewPlace -> bool =
     let heard =
         [ yield! sequel.World.Locations.Values |> Seq.map _.Name
           yield! sequel.World.Characters.Values |> Seq.map _.Name
+          yield! dangerNames sequel.Finished
           yield! sequel.Others |> List.map _.Place ]
         |> List.map tellingWords
         |> Set.unionMany
@@ -805,6 +818,8 @@ let private newCast (back: string option) (sequel: Sequel) (cast: ArcDraft.Cast 
     let old =
         [ yield! world.Characters.Values |> Seq.filter (fun who -> who.Kind = NonPlayer) |> Seq.map _.Name
           yield! world.Items.Values |> Seq.map _.Name
+          // Whoever was beaten is not in the world any more.
+          yield! dangerNames sequel.Finished
           yield!
               world.Locations.Values
               |> Seq.filter (fun place -> place.Id <> world.PartyLocation)
@@ -867,19 +882,9 @@ let private commonWords =
 /// The dangers of a new plan that sound like one of the finished book's (docs/design/deed-turns.md): each one's name, or its owner's,
 /// with the old name that it shares a telling word with. Never the one who comes back.
 let echoes (picks: Picks) (sequel: Sequel) (spine: ArcDraft.Spine) : (string * string) list =
-    let arc = sequel.Finished
     let back = returning picks sequel
 
-    let old =
-        [ for act in arc.Acts do
-              act.Front.Name
-
-              yield!
-                  act.Front.Owner
-                  |> Option.bind (fun key -> StoryArc.tryCast key arc)
-                  |> Option.map _.Name
-                  |> Option.toList ]
-        |> List.distinct
+    let old = dangerNames sequel.Finished
 
     let telling name = tellingWords name - commonWords
 
