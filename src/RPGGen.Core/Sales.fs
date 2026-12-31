@@ -136,7 +136,8 @@ let paidLately (world: World) (pages: Page list) =
 
 /// A thing of a member's own, named by the words, that goes to a shopkeeper, or to somebody who has the coin for it, while the
 /// party gets nothing for it (#586): the sale to ask about, the price, and the answer with the price paid. What the counter does
-/// not take (a quest's thing) has the price 0: then it is not handed over.
+/// not take (a quest's thing) has the price 0: then it is not handed over. The buyer's promise of no more than the price is the sale
+/// said another way ("1 gold, and a hot meal"), and goes with it (#582).
 let unpaid (world: World) (input: string) (ops: Op list) : (Sale * int * Op list) option =
     let inParty who = List.contains who world.Party
     let empty id = world.Items.Values |> Seq.forall (fun item -> item.Holder <> InContainer id)
@@ -158,7 +159,6 @@ let unpaid (world: World) (input: string) (ops: Op list) : (Sale * int * Op list
                | TransferItem(id, Destination target) ->
                    holderOf world target |> Option.exists (_.Id >> inParty)
                    && (holderOf world (Id.item id) |> Option.forall (_.Id >> inParty >> not))
-               | PromiseReward _
                | KeepPromise _
                | PayPromise _
                | CompleteQuest _ -> true
@@ -191,9 +191,17 @@ let unpaid (world: World) (input: string) (ops: Op list) : (Sale * int * Op list
             ops
             |> List.filter (function
                 | ChangeGold(who, _) -> not (List.contains who [ sale.Seller.Id; payee; sale.Buyer.Id ])
+                | PromiseReward _ -> false
                 | _ -> true)
 
-        match price with
+        let isOfSale price =
+            ops
+            |> List.forall (function
+                | PromiseReward(who, gold, thing, _) ->
+                    who = sale.Buyer.Id && gold <= price && thing |> Option.forall ((=) sale.Item.Id)
+                | _ -> true)
+
+        match price |> Option.filter isOfSale with
         | None -> None
         | Some 0 -> Some(sale, 0, others |> List.filter (handedOver world input >> Option.isNone))
         | Some price -> Some(sale, price, others @ [ ChangeGold(payee, price); ChangeGold(sale.Buyer.Id, -price) ])

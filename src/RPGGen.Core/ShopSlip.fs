@@ -190,6 +190,59 @@ let theirOwn (world: World) (told: string) (ops: Op list) =
         |> fst
     | _ -> ops
 
+/// Paid for, and the answer has the seller only put it down (#582): a thing of theirs that the words name goes to the hero who has a copy of
+/// it made, else to the first who pays, when the heroes pay its price or more and nobody else gets coin.
+let takenUp (world: World) (input: string) (ops: Op list) =
+    let payers =
+        ops
+        |> List.choose (function
+            | ChangeGold(who, gold) when gold < 0 && isMember world who -> Some(who, -gold)
+            | _ -> None)
+
+    let isPaid (seller: CharacterId) price =
+        price <= (payers |> List.sumBy snd)
+        && ops
+           |> List.forall (function
+               | ChangeGold(who, gold) when gold > 0 -> who = seller
+               | _ -> true)
+
+    let laid op =
+        match op with
+        | TransferItem(id, Destination target) when target = "here" || LocationId target = world.PartyLocation ->
+            match world.Items.TryFind id with
+            | Some({ Holder = HeldBy seller } as item) when
+                Asked.company world |> List.exists (fun one -> one.Id = seller)
+                && Cues.namesThing input item
+                && Trade.priceOf item |> Option.exists (isPaid seller)
+                ->
+                Some item
+            | _ -> None
+        | _ -> None
+
+    match payers, ops |> List.choose laid |> List.distinct with
+    | (payer, _) :: _, (_ :: _ as goods) when world.Combat.IsNone ->
+        let copies op =
+            match op with
+            | CreateItem spec ->
+                goods
+                |> List.tryFind (fun item -> TypedDeal.words world item.Name = TypedDeal.words world spec.Name)
+                |> Option.bind (fun item ->
+                    TypedDeal.memberAt world spec.Destination |> Option.map (fun who -> item.Id, who))
+            | _ -> None
+
+        let takers = ops |> List.choose copies |> Map.ofList
+
+        ops
+        |> List.filter (copies >> Option.isNone)
+        |> List.map (fun op ->
+            match laid op with
+            | Some item ->
+                let taker = takers.TryFind item.Id |> Option.defaultValue payer
+                TransferItem(item.Id, Destination(Id.character taker))
+            | None -> op)
+        |> List.fold (fun kept op -> if op.IsTransferItem && List.contains op kept then kept else kept @ [ op ]) []
+    | _ -> ops
+
 /// Did a thing come to the party on one of the last two pages? What is paid now may be for that.
 let private cameLately (world: World) (pages: Page list) =
     let isOurs holder =

@@ -712,6 +712,24 @@ let private unpaid =
                 "between heroes", [ move "handaxe" bram ] ] do
               test $"no question when it is {name}" { Expect.isNone (sale "Mira hands over the handaxe." ops) "" }
 
+          test "a promise of no more than the price is the price, said another way" {
+              let answer promise = [ move "handaxe" hesper; promise; ChangeGold(mira, -2); ChangeGold(hesper, 2) ]
+              let paid = [ move "handaxe" hesper; ChangeGold(mira, 2); ChangeGold(hesper, -2) ]
+
+              for promise in
+                  [ PromiseReward(hesper, 1, None, "a hot meal")
+                    PromiseReward(hesper, 2, None, "the axe")
+                    PromiseReward(hesper, 0, Some(ItemId "handaxe"), "she buys it") ] do
+                  let _, _, ops = Expect.wantSome (sale "Mira sells the handaxe." (answer promise)) "asked"
+                  Expect.equal ops paid "paid now, and nothing is owed"
+
+              for name, promise in
+                  [ "more than the price", PromiseReward(hesper, 5, None, "the axe")
+                    "another thing", PromiseReward(hesper, 0, Some(ItemId "battleaxe"), "the axe")
+                    "somebody else's", PromiseReward(jorn, 1, None, "news") ] do
+                  Expect.isNone (sale "Mira sells the handaxe." (answer promise)) name
+          }
+
           test "coin that came to the party on the last two pages may be the price" {
               let page events =
                   { ArcTests.blank with
@@ -1265,6 +1283,38 @@ let private slips =
 
               let _, after = played "Bram buys the crowbar." (own "Jorn hands it over.")
               Expect.equal (purse after jorn - 8, purse after bram - 4) (2, -2) "the coin is his"
+          }
+
+          test "what the seller only puts down is the payer's, once" {
+              let down = TransferItem(ItemId "crowbar", Destination "here")
+              let up = move "crowbar"
+              let after input ops = ShopSlip.takenUp market input ops
+              let input = "We share the cost of the crowbar, one from Mira and one from Bram."
+
+              for name, ops, wanted in
+                  [ "shared", [ coin mira -1; coin bram -1; down ], [ coin mira -1; coin bram -1; up mira ]
+                    "written twice", [ coin bram -2; down; down ], [ coin bram -2; up bram ]
+                    "made as well", [ coin mira -3; down; gear "Jorn's Crowbar" bram ], [ coin mira -3; up bram ]
+                    "the seller has the coin",
+                    [ coin mira -2; coin jorn 2; down ],
+                    [ coin mira -2; coin jorn 2; up mira ] ] do
+                  Expect.equal (after input ops) wanted name
+
+              let deal = settle [] false input (after input [ coin mira -1; coin bram -1; down ]) |> Option.get
+              Expect.equal (coinOf jorn deal) 2 "and Jorn has the price"
+
+              for name, words, ops in
+                  [ "nobody pays", input, [ down ]
+                    "less than its price", input, [ coin mira -1; down ]
+                    "somebody else is paid", input, [ coin mira -2; coin hesper 2; down ]
+                    "the words name no such thing", "Mira pays Jorn to put down what he holds.", [ coin mira -2; down ]
+                    "a hero's own thing",
+                    "Mira pays and lays down her handaxe.",
+                    [ coin mira -9; move "handaxe" hesper ]
+                    "into a chest",
+                    input,
+                    [ coin mira -2; TransferItem(ItemId "crowbar", Destination "the-iron-chest") ] ] do
+                  Expect.equal (after words ops) ops $"as written: {name}"
           }
 
           test "the price of another thing on the shelf is not agreed for this one" {
