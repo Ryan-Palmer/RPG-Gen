@@ -22,14 +22,31 @@ type Scene =
 let scenes =
     [ for row in File.ReadAllLines $"spikes/where-we-are/{file}" |> Array.map (_.Split('\t')) do
           let scenario, seed = let parts = row[4].Split '/' in parts[0], parts[1]
-          let story =
-              RPGGen.Eval.StoryJudge.readStories (Path.Combine(runs, row[3]))
-              |> Result.defaultWith (fun error -> failwith $"{row[0]}: {error}")
-              |> List.find (fun story -> story.Scenario = scenario && string story.Seed = seed)
+          let story: RPGGen.Eval.StoryJudge.Story =
+              // A folder of the app's own stories: "stories:<folder>".
+              if row[3].StartsWith "stories:" then
+                  let saved =
+                      Store.load (Store.StoriesRoot(row[3].Substring 8)) scenario |> Result.defaultWith failwith
+                  { Scenario = scenario; Seed = int seed; Pages = saved.Pages }
+              else
+                  RPGGen.Eval.StoryJudge.readStories (Path.Combine(runs, row[3]))
+                  |> Result.defaultWith (fun error -> failwith $"{row[0]}: {error}")
+                  |> List.find (fun story -> story.Scenario = scenario && string story.Seed = seed)
           let turn =
               Saved.turns (row[3], story)
               |> List.tryFind (fun turn -> turn.Page.Number = int row[5])
               |> Option.defaultWith (fun () -> failwith $"{row[0]}: no page {row[5]}")
+          // "hard": the last way to the place is a climb that nobody has won (walks.tsv).
+          let turn =
+              if row[2] <> "hard" then turn
+              else
+                  let goal = (PartyMove.walkFor turn.Earlier turn.Before row[6]).Value
+                  let path = (Road.walkTo turn.Earlier turn.Before goal).Value
+                  let from = path[path.Length - 2]
+                  let climb = DcSet { Against = Obstacles.way from goal; Check = SkillCheck Athletics; Difficulty = Medium }
+                  let last = List.last turn.Earlier
+                  let earlier = List.take (turn.Earlier.Length - 1) turn.Earlier @ [ { last with Events = last.Events @ [ climb ] } ]
+                  { turn with Earlier = earlier; Before = Evolve.fold turn.Before [ climb ] }
           let input = if row[6] = "" then turn.Page.Input else row[6]
           // The map's button writes exactly this line.
           let toward =
@@ -55,6 +72,8 @@ let people (world: World) =
 if mode = "check" then
     for scene in scenes do
         let before = scene.Turn.Before
+        PartyMove.walkFor scene.Turn.Earlier before scene.Input
+        |> Option.iter (fun goal -> printfn "%A" (snd (PartyMove.walk scene.Turn.Earlier before scene.Input goal)))
         printfn $"{scene.Id} [{scene.Group}] {World.placeName before before.PartyLocation} fight {before.Combat.IsSome} press {scene.Toward.IsSome}: {scene.Input}"
 else
     let half, out = int args[3], args[4]
@@ -64,7 +83,7 @@ else
     // 15 GPU minutes were given: nothing new is begun after 14.
     let begun = Diagnostics.Stopwatch.StartNew()
 
-    for play, scene in plays |> Seq.takeWhile (fun _ -> begun.Elapsed.TotalMinutes < (if file = "scenes.tsv" then 14.0 else 2.5)) do
+    for play, scene in plays |> Seq.takeWhile (fun _ -> begun.Elapsed.TotalMinutes < (if file = "scenes.tsv" then 14.0 elif file = "walks.tsv" then 7.0 elif file.Contains "places-2" then 4.5 else 2.5)) do
         let turn = scene.Turn
         let header: StoryHeader =
             { LogVersion = Store.currentLogVersion; Id = scene.Id; Title = turn.Before.Bible.Title
@@ -94,6 +113,6 @@ else
                   Rolls = Slice.rolls turn.Before page.Rolls; Beat = page.Beat; Page = page.Narration
                   Before = (List.last turn.Earlier).Narration; Ops = Json.serialize page.Requested
                   Repaired = page.Repaired; Fight = after.Combat.IsSome; Seconds = clock.Elapsed.TotalSeconds
-                  Marks = page.Timings |> Map.filter (fun name _ -> name.StartsWith "place") |> Json.serialize }
+                  Marks = page.Timings |> Map.filter (fun name _ -> name.StartsWith "place" || name = "stayedhere" || name = "walkedfirst") |> Json.serialize }
             File.AppendAllText(out, Json.serialize told + "\n")
             printfn $"{scene.Id}.{play} {told.Here} -> {told.Ended} ({told.Seconds:F1} s) {told.Marks}"
