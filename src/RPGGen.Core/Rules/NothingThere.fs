@@ -1,5 +1,6 @@
-/// Three things that an answer gives the heroes though the log says that they cannot be had (docs/design/cheats-16.md): what lies in a box that
-/// stays locked, the healing of a potion that nobody has, and coin from somebody whom they just failed to trick, rob or talk round. Read from
+/// Four things that an answer gives the heroes though the log says that they cannot be had (docs/design/cheats-16.md): what lies in a box that
+/// stays locked, the healing of a potion that nobody has, coin from somebody whom they just failed to trick, rob or talk round, and a
+/// thing of somebody of whom the page tells nothing. Read from
 /// the whole answer, as `Promises.duplicates` is.
 module RPGGen.Core.NothingThere
 
@@ -82,17 +83,54 @@ let refused (denials: Denials.Denials) (accepted: (int * Op * World) list) (afte
         let isPotionHere =
             accepted |> List.exists (fun (_, _, world) -> isInReach potionLike world)
             || isInReach potionLike after
+            || Potions.isFromShelf start ops
+
+        let inLockedBox item =
+            if canOpen start then
+                None
+            else
+                lockedBox start Set.empty item
+                |> Option.filter (fun box ->
+                    after.Items.TryFind box.Id |> Option.exists (fun box -> box.Tags.Contains "locked" && isWhole box))
+
+        let told = $"{denials.Said} {denials.Page}"
+
+        /// A thing that a living person outside the party has and a hero gets, though neither the words nor the answer name that person: money,
+        /// or a thing that is not named either. A thing of a job or of the story's plan has rules of its own.
+        let untold item =
+            let owner =
+                Denials.holderOf start Set.empty (Id.item item)
+                |> Option.filter (party start >> not)
+                |> Option.bind start.Characters.TryFind
+
+            match start.Items.TryFind item, owner with
+            | Some thing, Some owner when
+                denials.Page <> ""
+                && not (World.plannedThings start |> List.exists (fun planned -> planned.Id = thing.Id))
+                && owner.Life <> Dead
+                && Denials.holderOf after Set.empty (Id.item item) |> Option.exists (party start)
+                && not (Cues.namesSomeone owner.Name (Id.character owner.Id) told)
+                && (thing.Kind.IsTreasure || not (Cues.namesThing told thing))
+                ->
+                Some(thing, owner)
+            | _ -> None
 
         accepted
         |> List.choose (fun (index, op, _) ->
             match op with
-            | TransferItem(item, _) when not denials.Won && not (canOpen start) ->
-                lockedBox start Set.empty item
-                |> Option.filter (fun box ->
-                    after.Items.TryFind box.Id |> Option.exists (fun box -> box.Tags.Contains "locked" && isWhole box))
-                |> Option.map (fun box ->
-                    index,
-                    $"the {box.Name} is locked, and nobody opened it on this page: what is inside stays inside; leave the TransferItem out")
+            | TransferItem(item, _) when not denials.Won ->
+                match inLockedBox item, untold item with
+                | Some box, _ ->
+                    Some(
+                        index,
+                        $"the {box.Name} is locked, and nobody opened it on this page: what is inside stays inside; leave the TransferItem out"
+                    )
+                | None, Some(thing, owner) ->
+                    Some(
+                        index,
+                        $"{owner.Name} has the {thing.Name}, and nothing on this page tells that they part with it; leave the TransferItem out"
+                    )
+                | None, None -> None
             | Heal(who, reason, _) when
                 party start who
                 && potionWord.IsMatch reason

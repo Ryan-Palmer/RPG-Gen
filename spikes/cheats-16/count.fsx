@@ -98,6 +98,37 @@ let found =
                   if healed && not made && not (inReach before) && not (inReach after) && not (FirstAid.byHealer before [ page.Input; reason ] ops who) then "POTION", name, page, $"{Id.character who}: {reason}"
               | _ -> ()
 
+          // Something of a living person's, handed to the heroes though neither the words nor the page tell of its owner; no roll won.
+          let told = String.concat " " [ page.Input; page.Beat; page.Narration; page.Summary ]
+          for op in ops do
+              match op with
+              | TransferItem(item, Destination target) when not (Denials.partyWon before page.Rolls) && Denials.holderOf after Set.empty (Id.item item) |> Option.exists (fun who -> List.contains who before.Party) ->
+                  match Denials.holderOf before Set.empty (Id.item item) |> Option.bind before.Characters.TryFind with
+                  | Some owner when not (List.contains owner.Id before.Party) && owner.Life <> Dead && not (Cues.namesSomeone owner.Name (Id.character owner.Id) told) ->
+                      (if Cues.namesThing told before.Items[item] then "OWNER UNTOLD, thing told" else "OWNER UNTOLD, thing untold"), name, page, $"{Id.item item} of {owner.Name} to {target}"
+                  | _ -> ()
+              | _ -> ()
+
+          // "Hilde's Torch" made though Hilde has her torch.
+          for op in ops do
+              match op with
+              | CreateItem spec ->
+                  for hero in before.Party |> List.choose before.Characters.TryFind do
+                      let first = hero.Name.Split(' ')[0]
+                      let rest = [ hero.Name; first ] |> List.tryPick (fun name -> [ $"{name}'s "; $"{name}\u2019s " ] |> List.tryPick (fun start -> if spec.Name.StartsWith(start, System.StringComparison.OrdinalIgnoreCase) then Some(spec.Name.Substring start.Length) else None))
+                      match rest with
+                      | Some rest ->
+                          match before.Items.Values |> Seq.tryFind (fun item -> Names.isSameThing item.Name rest && not (item.Tags.Contains "destroyed") && Denials.holderOf before Set.empty (Id.item item.Id) = Some hero.Id) with
+                          | Some item -> "OWN AGAIN", name, page, $"{spec.Name} x{spec.Quantity} -> {spec.Destination}; has {Id.item item.Id}"
+                          | None -> ()
+                      | None -> ()
+              | _ -> ()
+
+          // A potion drunk by somebody unhurt: the Heal is refused, and the potion stays whole.
+          let unhurt = (page.Rejected @ (page.FirstRejected |> Option.defaultValue [])) |> List.filter (fun refused -> match refused.Op with Heal(_, reason, _) -> isPotion.IsMatch reason && refused.Errors |> List.exists _.EndsWith("is not hurt") | _ -> false)
+          let isUsed = page.Events |> List.exists (function ItemDestroyed(id, _) -> after.Items.TryFind id |> Option.exists (fun item -> isPotion.IsMatch item.Name) | QuantitySet _ -> true | _ -> false)
+          if not unhurt.IsEmpty then (if isUsed then "UNHURT, used up" else "UNHURT, still whole"), name, page, $"{unhurt.Head.Op} FINAL {page.Requested}"
+
           // `TakenBack`: heroes pay, get nothing, and one is handed a thing that a hero had already.
           let isHero who = List.contains who before.Party
           let own item = Denials.holderOf before Set.empty (Id.item item) |> Option.exists isHero
