@@ -1646,6 +1646,11 @@ html[data-motion="reduce"] .stage::after { content: "\2026"; animation: none !im
   transform: rotate(-0.6deg);
   font-size: calc(0.95rem * var(--text-scale)); color: var(--ink);
 }
+/* In the margin beside the book where there is room for it, so that it lies over no words and no button of the page. */
+@supports (left: anchor(--book right)) {
+  .book { anchor-name: --book; }
+  .table-talk { left: min(calc(anchor(--book right) + 1.4rem), calc(100% - 12rem)); width: auto; max-width: 19rem; margin-left: auto; }
+}
 .table-talk-title { margin: 0 1.6rem 0.4rem 0; font-family: var(--display); font-size: 1.05rem; font-weight: normal; color: var(--leather); }
 .table-talk-close, .previously-close {
   position: absolute; top: 0.3rem; right: 0.45rem;
@@ -1666,7 +1671,7 @@ html[data-motion="reduce"] .stage::after { content: "\2026"; animation: none !im
 .table-talk-choices { display: flex; gap: 0.5rem; }
 
 @media (max-width: 800px), (max-aspect-ratio: 1/1), (max-height: 500px) {
-  .table-talk { position: relative; right: auto; bottom: auto; width: 100%; max-height: none; margin: 0.8rem 0 0; transform: none; }
+  .table-talk { position: relative; left: auto; right: auto; bottom: auto; width: 100%; max-width: none; max-height: none; margin: 0.8rem 0 0; transform: none; }
 }
 
 /* "Previously..." (#49): the recap laid over the top of the book when a story is reopened. It lets clicks through to
