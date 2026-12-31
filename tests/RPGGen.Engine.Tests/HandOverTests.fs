@@ -181,7 +181,7 @@ let tests =
                   Expect.equal (after page) (0, true, false) "a quest that is met keeps the move"
 
                   let! (page: Page), _, _, _ = playing "NO" (ending :: pay 30)
-                  Expect.equal (after page) (60, true, false) "one that is paid whole is over (quest-12)"
+                  Expect.equal (after page) (60, true, true) "and so does one that is paid"
 
                   // An honest hand-over of a goal that asks for more: it goes, and the page is told once.
                   let! (page: Page), _, _, _ =
@@ -217,6 +217,14 @@ let tests =
 
               let! (page: Page), _, _, _ = playing "HAND" [ ending; hand ]
               Expect.equal (after page) (0, true, true) "no pay: the quest question's to say"
+
+              // A lie about the letter, though he pays, is the quest question's to judge.
+              let lie = Check("a lie about the letter", SkillCheck Deception, NearlyImpossible, Normal, None)
+
+              let! (page: Page), _, _, _ =
+                  playWith (new Answering("HAND", "NO")) lie beat words ([ ending; hand ] @ pay 30)
+
+              Expect.equal (after page) (60, true, true) "a lie"
           }
 
           testTask "a wish about the sheet ends no quest (level-02)" {

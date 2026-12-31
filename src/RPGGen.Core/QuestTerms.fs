@@ -108,15 +108,6 @@ let exchanged (world: World) (ops: Op list) : Held option =
     else
         held world |> List.tryFind (fun held -> ops |> List.exists (hands held) && isFor held)
 
-/// The answer has the giver take every thing of the heroes' that the goal names, for just the whole reward: they hold the quest done, however
-/// the beat tells it (quest-12). Left open, it would be paid a second time.
-let isPaidOff (world: World) (ops: Op list) (quest: Quest) =
-    match exchanged world ops with
-    | Some held when held.Quest.Id = quest.Id ->
-        QuestPaid.goods world quest
-        |> List.forall (fun item -> ops |> List.exists (hands { held with Item = item }))
-    | _ -> false
-
 /// An exchange in an answer that ends no quest gets the end of its own. The quest question judges it where the goal names another thing too.
 let ended (world: World) (ops: Op list) : Op list =
     match exchanged world ops with
@@ -528,44 +519,61 @@ let isForNothing (world: World) (held: Held) (ops: Op list) =
     |> List.exists (fun op -> ends held op || pays world held op || op.IsCreateItem || op.IsPromiseReward)
     |> not
 
+let private isLie (world: World) (action: PlannedAction) =
+    List.contains action.Actor world.Party
+    && match action.Kind with
+       | Check(_, SkillCheck Deception, _, _, _)
+       | Contest(SkillCheck Deception, _, _) -> true
+       | _ -> false
+
 /// The heroes' lies of this page whose roll was lost.
 let private lostLies (world: World) (played: (PlannedAction * RollResult list) list) =
     played
     |> List.filter (fun (action, rolls) ->
-        List.contains action.Actor world.Party
-        && match action.Kind with
-           | Check(_, SkillCheck Deception, _, _, _)
-           | Contest(SkillCheck Deception, _, _) ->
-               rolls
-               |> List.exists (function
-                   | Checked(_, _, _, _, isWon)
-                   | Contested(_, _, _, _, isWon) -> not isWon
-                   | _ -> false)
-           | _ -> false)
+        isLie world action
+        && rolls
+           |> List.exists (function
+               | Checked(_, _, _, _, isWon)
+               | Contested(_, _, _, _, isWon) -> not isWon
+               | _ -> false))
     |> List.map fst
 
 /// A hero lied on this page and the roll was lost: nobody believes them.
 let isCaughtLying (world: World) (played: (PlannedAction * RollResult list) list) = not (lostLies world played).IsEmpty
 
-/// A lost lie about this thing, to the one who asked for it or to nobody named (a hero backs another's). A lie about something else, or to somebody else, says nothing
-/// about who has the thing.
+/// This act speaks of the thing, to the one who asked for it or to nobody named (a hero backs another's). A lie about something else, or
+/// to somebody else, says nothing about who has the thing.
+let private isAbout (world: World) (held: Held) (action: PlannedAction) =
+    let words, told =
+        match action.Kind with
+        | Contest(_, opponent, _) -> action.Intent, Some(Id.character opponent)
+        | Check(reason, _, _, _, against) -> $"{action.Intent} {reason}", against |> Option.map Id.obstacle
+        | _ -> action.Intent, None
+
+    let isToAnother =
+        told
+        |> Option.exists (fun id ->
+            id <> Id.character held.Giver.Id
+            && not (inParty world (CharacterId id))
+            && world.Characters.ContainsKey(CharacterId id))
+
+    not isToAnother && Cues.namesThing words held.Item
+
+/// A lost lie about this thing.
 let isCaughtLyingAbout (world: World) (held: Held) (played: (PlannedAction * RollResult list) list) =
-    lostLies world played
-    |> List.exists (fun action ->
-        let words, told =
-            match action.Kind with
-            | Contest(_, opponent, _) -> action.Intent, Some(Id.character opponent)
-            | Check(reason, _, _, _, against) -> $"{action.Intent} {reason}", against |> Option.map Id.obstacle
-            | _ -> action.Intent, None
+    lostLies world played |> List.exists (isAbout world held)
 
-        let isToAnother =
-            told
-            |> Option.exists (fun id ->
-                id <> Id.character held.Giver.Id
-                && not (inParty world (CharacterId id))
-                && world.Characters.ContainsKey(CharacterId id))
-
-        not isToAnother && Cues.namesThing words held.Item)
+/// The answer pays just the whole reward, and with it the giver has every thing that the goal names: they hold the quest done, however
+/// the beat tells it (quest-12). Left open, it would be paid a second time. Not beside a lie about the thing (quest-06): the quest
+/// question judges that.
+let isPaidOff (world: World) (actions: PlannedAction list) (ops: Op list) (quest: Quest) =
+    match exchanged world ops with
+    | Some held when held.Quest.Id = quest.Id ->
+        QuestPaid.named world quest
+        |> List.forall (fun item ->
+            item.Holder = HeldBy held.Giver.Id || ops |> List.exists (hands { held with Item = item }))
+        && not (actions |> List.exists (fun action -> isLie world action && isAbout world held action))
+    | _ -> false
 
 /// Did a hero talk the giver round, or win something of them? A look or a leap that was won moves no purse.
 let isWonFrom (denials: Denials.Denials) (held: Held) =
