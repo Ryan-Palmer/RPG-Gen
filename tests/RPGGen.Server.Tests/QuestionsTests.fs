@@ -186,6 +186,47 @@ let tests =
               Expect.isEmpty (unchanged stories id) "a rules answer is not stored"
           }
 
+          testTask "a question of two parts: code's is said and not stored, the DM is asked only the rest" {
+              use folder = new Fixture.Stories()
+              let stories = folder.Root
+              let id = Fixture.storeCanned stories
+              let calls = ref 0
+              let question = "how many hit points do we have, and how far is the tower?"
+              let! status, text = post stories (asking calls) id question
+              Expect.equal status 200 "answered"
+              let reply = replyOf text
+              Expect.equal reply.Question question "the question whole"
+              Expect.stringContains reply.Answer "hit points" "code's part"
+              Expect.stringContains reply.Answer "north" "the DM's part"
+              Expect.equal calls.Value 1 "one model call"
+
+              match unchanged stories id with
+              | [ aside ] ->
+                  Expect.equal aside.Question "how far is the tower?" "only what the DM was asked"
+                  Expect.isFalse (aside.Answer.Contains "hit points") "code's words go stale: not kept"
+              | other -> failtestf "one aside expected: %A" other
+          }
+
+          testTask "the people met are the page's own list, answered with no model call" {
+              use folder = new Fixture.Stories()
+              let stories = folder.Root
+              let id = Fixture.storeCanned stories
+              let calls = ref 0
+              let! status, text = post stories (asking calls) id "who have we met?"
+              Expect.equal status 200 "answered"
+              Expect.equal calls.Value 0 "no model call"
+              let reply = replyOf text
+              let view = StoryView.ofStory Fixture.story
+              Expect.isNonEmpty view.People "the fixture has people"
+
+              for person in view.People do
+                  Expect.stringContains reply.Answer person.Name "on the page's list"
+
+              for person in Fixture.story.World.Characters.Values do
+                  if view.Names |> Map.containsKey (Id.character person.Id) |> not then
+                      Expect.isFalse (reply.Answer.Contains person.Name) "nobody the players do not know"
+          }
+
           testTask "no model call while a turn is being written" {
               use folder = new Fixture.Stories()
               let stories = folder.Root

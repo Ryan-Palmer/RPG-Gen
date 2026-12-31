@@ -172,6 +172,7 @@
     <Compile Include="Commands.fs" />
     <Compile Include="SheetTalk.fs" />
     <Compile Include="Ask.fs" />
+    <Compile Include="AskKnown.fs" />
     <Compile Include="Powers.fs" />
     <Compile Include="MusicMoods.fs" />
     <Compile Include="Brief.fs" />
