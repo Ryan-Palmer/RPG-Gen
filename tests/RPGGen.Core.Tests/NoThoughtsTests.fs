@@ -81,7 +81,8 @@ let tests =
                     Pronouns = None
                     Role = rower.Concept
                     Look = None
-                    Talk = None }
+                    Talk = None
+                    Sheet = None }
 
               let known = PlayersView.asKnown { world with Given = [ given ] } pages rower
               Expect.equal known.Concept rower.Concept "their own words"

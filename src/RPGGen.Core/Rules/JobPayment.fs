@@ -118,15 +118,33 @@ let isPayOf (who: CharacterId) (hook: Hook) (id: PromiseId) = id = promiseId who
 let isOwed (world: World) (who: CharacterId) (hook: Hook) =
     world.Promises |> List.exists (fun promise -> promise.Open && isPayOf who hook promise.Id)
 
+/// The debts that the next book took over from the last one (`Sequel`): none is about a job of this book.
+let private carriedDebts (pages: Page list) : Set<PromiseId> =
+    pages
+    |> List.truncate 1
+    |> List.map Evolve.pageEvents
+    |> List.filter (List.exists _.IsSecretsCarried)
+    |> List.concat
+    |> List.choose (function
+        | PromiseMade promise -> Some promise.Id
+        | _ -> None)
+    |> Set.ofList
+
 /// The story has settled this job's pay itself, so code adds none: `who` still owes the party coin they promised in
 /// words (the sum they agreed stands; a thing is no sum), or has paid such a promise since the job was taken; or the page that ended the quest
 /// did it in front of them: there code pays (`JobPaid`).
 let private settledInWords (pages: Page list) (world: World) (who: CharacterId) (quest: QuestId) (taken: int) =
     let jobs = world.Hooks |> List.map (fun hook -> promiseId who hook.Key)
 
+    let carried = carriedDebts pages
+
     let theirs =
         world.Promises
-        |> List.filter (fun promise -> promise.From = who && promise.Amount > 0 && not (List.contains promise.Id jobs))
+        |> List.filter (fun promise ->
+            promise.From = who
+            && promise.Amount > 0
+            && not (List.contains promise.Id jobs)
+            && not (carried.Contains promise.Id))
 
     let paidSince =
         pages

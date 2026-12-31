@@ -57,7 +57,7 @@ let private itemLine (shows: ItemId -> bool) (world: World) (owner: Character op
         | Gear -> ""
 
     let contents =
-        match inside shows world item @ Srd.packContents item.Name with
+        match inside shows world item @ Packs.told world item with
         | [] -> ""
         | things -> $"""; contains {String.Join(", ", things)}"""
 
@@ -888,6 +888,7 @@ let private factsWith (own: Event -> string list option) (before: World) (after:
                      | _ -> false)
               ->
               ()
+          | PackUsed(pack, thing, count) -> Packs.toldUse after pack thing count
           | QuantitySet(item, count) -> $"{itemName item}: one is used up, {count} left"
           | Damaged(who, 0, _, why, _) -> $"{characterName who} is not hurt by {why}"
           | Damaged(who, amount, damageType, why, hp) ->
@@ -1054,6 +1055,7 @@ let private shownEvent (seen: PlayersView.Seen) (event: Event) =
     | CharacterMoved(who, toward) -> person who && place toward
     | ItemTransferred(item, toward) -> thing item && holder toward
     | ItemDestroyed(item, _)
+    | PackUsed(item, _, _)
     | QuantitySet(item, _) -> thing item
     | DescriptionUpdated(EntityRef.Character id, _) -> person id
     | DescriptionUpdated(EntityRef.Item id, _) -> thing id
