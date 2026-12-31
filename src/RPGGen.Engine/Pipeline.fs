@@ -971,6 +971,7 @@ let private beginStage
         let actions =
             match sent.Toward with
             | Some toward -> PartyMove.withoutRolls pages before toward heard.Actions
+            | None when walked.IsNone -> PartyMove.withoutWalksRolls pages before sent.Input heard.Actions
             | None -> heard.Actions
 
         // A blow at a creature that only the encounter budget made Indifferent is one at an enemy (#529).
