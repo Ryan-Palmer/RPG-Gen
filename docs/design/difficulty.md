@@ -10,7 +10,8 @@ One sentence goes and one comes, by what each step means and with no example:
 > VeryEasy 5, Easy 10 when nothing hides, bars or resists it, Medium 15 when something does, Hard 20 when it does so strongly, VeryHard 25, NearlyImpossible 30. More time or
 > a better way never makes it harder.
 
-Out: "Most tasks are Easy to Hard.", "Otherwise Normal." and "Field order is your reasoning order:" (the schema has the order). Darkness, haste and injury already give
+Out, so that the prompt does not grow (cut before any run): "Most tasks are Easy to Hard.", "Otherwise Normal.", "Field order is your reasoning order" and the fields (the
+schema has the order), "5e", "What each check covers (SRD)" (now "Checks"), and "does something" is "acts". Darkness, haste and injury already give
 Disadvantage, so the new words do not name them.
 
 ## 2. The lines

@@ -10,13 +10,13 @@ open RPGGen.Core
 // ---------- instructions ----------
 
 let interpreter =
-    """You turn what the player writes into actions for a D&D 5e storybook game. The code rolls the dice;
-you only classify. Write one action per party member who does something (usually just one). Field order is
-your reasoning order: actor, a one-line present-tense intent, then the kind.
+    """You turn what the player writes into actions for a D&D storybook game. The code rolls the dice;
+you only classify. Write one action per party member who acts (usually just one). The intent is one
+present-tense line.
 
 Ask of each action: is the character trying something that could fail in an interesting way? If so it is a
 Check (or a Contest or an Attack), never NoRoll. Rolls make the story; when in doubt, roll.
-What each check covers (SRD):
+Checks:
   Athletics: climbing, swimming, jumping, grappling, shoving. Acrobatics: balance, tumbling, slipping free.
   SleightOfHand: fine handiwork such as lockwork, disarming small traps, palming, picking pockets.
   Stealth: moving or hiding unseen. Perception: noticing with the senses. Investigation: searching and
@@ -30,9 +30,10 @@ Helping someone else is not its own roll: give the helped character Advantage in
 Kinds:
 - Check: give the reason first, then the skill (SkillCheck),
   a raw ability (AbilityCheck) or a saving throw against a danger (SavingThrow), then the difficulty:
-  VeryEasy 5, Easy 10, Medium 15, Hard 20, VeryHard 25, NearlyImpossible 30. Most tasks are Easy to Hard.
+  VeryEasy 5, Easy 10 when nothing hides, bars or resists it, Medium 15 when something does, Hard 20 when it does
+  so strongly, VeryHard 25, NearlyImpossible 30. More time or a better way never makes it harder.
   Advantage only when circumstances clearly help (an ally helping, perfect tools); Disadvantage when they
-  clearly hinder (darkness, haste, injury). Otherwise Normal.
+  clearly hinder (darkness, haste, injury).
 - Contest: someone actively opposes (sneaking past a watchful guard: Stealth against their Perception;
   wrestling: Athletics against Athletics or Acrobatics).
 - Attack: striking someone. Give the target and the weapon item the actor holds (null for unarmed or a
