@@ -9,7 +9,7 @@ type Line = { Scenario: string; Seed: int; Page: Page }
 let minutes events = events |> List.sumBy (function TimeAdvanced count -> count | SecondsPassed seconds -> seconds / 60 | _ -> 0)
 let mutable pages = 0
 let mutable moves = 0
-for run in Directory.GetDirectories "I:/Repos/RPGGen/evals/runs" |> Array.filter (fun run -> String.Compare(Path.GetFileName run, "20261220") > 0 && File.Exists(Path.Combine(run, "pages.jsonl"))) do
+for run in Directory.GetDirectories "I:/Repos/RPGGen/evals/runs" |> Array.filter (fun run -> not (run.Contains "sheet-2-") && String.Compare(Path.GetFileName run, "20261220") > 0 && File.Exists(Path.Combine(run, "pages.jsonl"))) do
     let lines = File.ReadAllLines(Path.Combine(run, "pages.jsonl")) |> Array.filter ((<>) "") |> Array.choose (fun line -> try Json.deserialize<Line> line |> Result.toOption with _ -> None)
     for story, lines in lines |> Array.groupBy (fun line -> $"{line.Scenario}-{line.Seed}") do
         let mutable world = Evolve.empty
