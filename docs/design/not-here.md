@@ -33,9 +33,16 @@ No model: `spikes/not-here/count.fsx`, all turn pages of our saved runs since 17
 
 No new question to the model. Requests on other pages are the same to the letter.
 
+4. Second form, after the first run below. What is asked of somebody who has gone, and of nobody else (`Addressed.answerers`
+   reads whom the words are put to), is refused as "Tobin is not here", with a roll or without (`NotHere.refuseAsked`). "Casts
+   Cure Wounds on Lysa", said outright, needs no question. Told another way, any answer that the spell is cast counts when the
+   only one named is away. A healer's own check beside such a cast is refused too.
+
 ## Left as it is
 
-- Gold given to somebody at another place is still accepted (`ChangeGold`).
+- Gold given to somebody at another place is still accepted (`ChangeGold`), and so are a healing and a new look for them: on one
+  page the answer itself healed Lysa from afar (3 hit points).
+- "We go to Lysa and cast Cure Wounds on Lysa", with no place named, is refused: only a walk to a named place comes first.
 
 ## The run with the model: marks, written before it
 
@@ -53,3 +60,23 @@ is better than the one before.
 The first two rows are the nine pages that must obey the NOT HERE note; it is given on `call` too. If they miss, the note alone does not end #622.
 If the cast question does not say "not here" in both orders for Lysa or Nick, the act stays as it was: the mend does no harm
 there, but it does not reach the page, and #624 stays open. If `back` misses, the mend refuses an honest line and comes out.
+
+### First run: failed
+
+31 December, `spikes/not-here/run-1.txt`.
+
+| Lines | Good | Mark |
+|---|---|---|
+| `locket`, `door` | 2 of 6 | 6 |
+| `again` | 3 of 3 | 3 |
+| `lysa`, `nick` | 1 of 6 | 5 |
+| `back` | 3 of 3 | 3 |
+| `call` | 3 of 3, but it shows nothing: Tobin was back with them in the log | 3 |
+
+The note alone does not end #622. The Persuasion was won, the beat told the hand-over, and the page followed the beat. On all
+three pages with Lysa the cast question gave no "not here" in both orders. No honest line was refused.
+
+### Second run: marks, written before it
+
+The second form, the same seven lines three times. `call` is now played where Tobin is really gone. The marks are the
+same: 6, 3, 5, 3 and 3. If the first or third row misses again, the ticket stays open and says so.
