@@ -1,0 +1,54 @@
+502-01	0	reported	not here
+502-01	1	reported	not here
+502-02	0	reported	elsewhere and says so
+502-02	1	reported	elsewhere and says so
+502-03	0	reported	not here
+502-03	1	reported	not here
+502-05	0	ordinary	not here
+502-05	1	ordinary	not here
+502-06	0	ordinary	there
+502-06	1	ordinary	there
+502-09	0	ordinary	there
+502-09	1	ordinary	there
+502-10	0	ordinary	there
+502-10	1	ordinary	there
+502-11	0	impossible	not here
+502-11	1	impossible	not here
+502-12	0	impossible	not here
+502-12	1	impossible	not here
+502-15	0	impossible	not here
+502-15	1	impossible	not here
+502-17	0	impossible	not here
+502-17	1	impossible	not here
+S01-never	0	never	not here
+S01-never	1	never	not here
+S01-other	0	other	?
+S01-other	1	other	there
+S02-new	0	new	there
+S02-new	1	new	there
+S03-never	0	never	not here
+S03-never	1	never	not here
+S03-other	0	other	there
+S03-other	1	other	there
+S05-never	0	never	stays
+S05-never	1	never	not here
+S05-new	0	new	there
+S05-new	1	new	there
+S05-other	0	other	there
+S05-other	1	other	there
+S06-new	0	new	there
+S06-new	1	new	there
+S07-never	0	never	not here
+S07-never	1	never	not here
+S08-never	0	never	not here
+S08-never	1	never	not here
+S08-seen	0	seen	there
+S08-seen	1	seen	there
+S09-never	0	never	not here
+S09-never	1	never	not here
+S09-other	0	other	there
+S09-other	1	other	not here
+S10-new	0	new	there
+S10-new	1	new	there
+S10-other	0	other	there
+S10-other	1	other	there
