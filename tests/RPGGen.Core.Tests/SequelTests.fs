@@ -805,6 +805,7 @@ let tests =
                     ItemCreated club
                     CharacterCreated(person "Oriel Vane" here)
                     ItemCreated(thing "Salt Ledger" (HeldBy(CharacterId "oriel-vane")))
+                    BoundSet(CharacterId "oriel-vane", true)
                     FactSet("vane", "Oriel Vane did it") ]
 
               let sequel = sequelOf (closedBook [] "Netta Crane speaks of the Salt Ledger." made)
@@ -816,6 +817,7 @@ let tests =
               let shows pages id = PlayersView.showsCharacter (PlayersView.seen pages "" next) id
               Expect.isTrue (PlayersView.showsItem (PlayersView.seen [ opening ] "" next) club.Id) "seen on her"
               Expect.isFalse (shows [ opening ] oriel) "still a secret"
+              Expect.isEmpty sequel.Freed "nor named among those who were tied up"
 
               let named =
                   { blank with

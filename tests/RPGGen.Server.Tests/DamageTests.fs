@@ -692,6 +692,43 @@ let tests =
                           "and in another telling")
               }
 
+          for file, at in [ "notebook.jsonl", "Arc"; "asides.jsonl", "Events"; "counter.jsonl", "Events" ] do
+              test
+                  $"an event of another build in a line of {file} is stepped over: the others stay, the next page is written" {
+                  withStory (fun stories ->
+                      let path = pathOf stories file
+                      let known = Json.serialize [ TimeAdvanced 5 ]
+
+                      let strange (line: string) =
+                          let events = known.Replace("[", $"\"{at}\":[{{\"TideTurned\":{{\"by\":2}}}},")
+
+                          if line.Contains $"\"{at}\":[]" then
+                              line.Replace($"\"{at}\":[]", events)
+                          else
+                              line.TrimEnd('}')
+                              + String('}', line.Length - line.TrimEnd('}').Length - 1)
+                              + ","
+                              + events
+                              + "}"
+
+                      harm path (List.mapi (fun index line -> if index = 1 then strange line else line) >> ended)
+                      let before = File.ReadAllText path
+                      Expect.stringContains before "TideTurned" "an event of another build"
+
+                      let eventsOf (page: Page) =
+                          match file with
+                          | "notebook.jsonl" -> page.Arced |> Option.defaultValue []
+                          | "asides.jsonl" -> page.Asides |> Option.defaultValue [] |> List.collect _.Events
+                          | _ -> page.Counter |> Option.defaultValue [] |> List.collect _.Events
+
+                      let story, missing = opened stories
+                      Expect.equal (eventsOf story.Pages[2]) [ TimeAdvanced 5 ] "the event that is known"
+                      Expect.isEmpty missing "nothing is damaged"
+                      Expect.isTrue (Store.hasUnknown stories id) "known to hold more"
+                      Expect.isOk (Store.append stories id next) "the next page"
+                      Expect.equal (File.ReadAllText path) before "every line as it was")
+              }
+
           test
               "a last line of another build with no newline is no torn line: it is kept, and the next page comes after it" {
               withStory (fun stories ->

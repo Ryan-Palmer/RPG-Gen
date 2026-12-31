@@ -466,7 +466,11 @@ let ofBook (title: string) (pages: Page list) : Result<Sequel, string> =
                     who.Name, World.placeName finished who.Location)
               Freed =
                 [ for who in finished.Characters.Values do
-                      if World.isBound finished who && world.Characters.ContainsKey who.Id then
+                      if
+                          World.isBound finished who
+                          && world.Characters.ContainsKey who.Id
+                          && not (secrets.Contains(Character who.Id))
+                      then
                           who.Name ]
               Tale = tale
               Known = pages |> List.tryHead |> Option.bind pickedOn |> Option.map List.Cons |> Option.defaultValue []

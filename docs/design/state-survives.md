@@ -62,6 +62,8 @@ Counted on copies (`spikes/state-survives/old-stories.fsx`): each story is opene
 | Saved stories of eval runs with such a page | 0 of 97 | 97 |
 | Saved pages that did not read | 0 of 254 | 254, in part |
 
+Then a real turn on each through the server, with a stand-in for the model (`old-turns.mjs`): 38 of 38 and 97 of 97 gave a page, the old lines unchanged. A page that the reader tears out goes with all that was in it, as any page does.
+
 On the shelf nothing of the world was lost: only the record of orders and asked-for ops did not read, which the DM screen alone shows. In the eval runs events went too: a danger settled (47 pages), an alarm (23), a foe's aim (16), a purse taken or given back (18), a part met (7), and the plan's `TakenAsked` (88). So such a world is without them: a robber who left with a purse is still in the fight, and the purse is still the hero's. In 3 of the 97 a foe "fights from elsewhere" for this reason.
 
 ## To decide, worst for a player first
