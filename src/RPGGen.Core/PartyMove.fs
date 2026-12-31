@@ -786,6 +786,12 @@ let overRoad
         | Cast(spell, _) -> Spells.rituals.Contains(Id.spell spell)
         | _ -> false
 
+    // The walk that the page opened with (`walkFor`) is the road's first steps: the journey starts where the page did, and goes there.
+    let isOnTheWay (place: LocationId) =
+        toward
+        |> Option.bind (Road.alone pages (Evolve.ofPages pages))
+        |> Option.exists (fun journey -> List.contains place journey.Path)
+
     let isQuiet =
         not (List.exists isRitual actions)
         && ops |> List.forall isLight
@@ -798,7 +804,10 @@ let overRoad
                || event.IsDcSet
                || event.IsWaitSet
                || event.IsWayFound
-               || event.IsExitAdded)
+               || event.IsExitAdded
+               || (match event with
+                   | PartyMoved(place, _) -> isOnTheWay place
+                   | _ -> false))
 
     match
         toward

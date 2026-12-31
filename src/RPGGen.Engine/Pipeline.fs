@@ -1469,7 +1469,7 @@ let private endStage (turn: Turn) (talked: Talked) (diced: Diced) (resolverStep:
         [ yield! closed
           // The first page to walk a way as a journey gives it its length (#348).
           if isOrdinary then
-              yield! Road.measured (Evolve.ofPages turn.Pages) answered.Time (mechanics.Events @ resolverStep.Events)
+              yield! Road.measured turn.Pages answered.Time (mechanics.Events @ resolverStep.Events)
           // Whoever stopped the party from meeting a job's goal (#334) does so once.
           yield! resolverStep.Stopped |> List.map GoalRefused
           // A report is doubted once.
@@ -1631,6 +1631,10 @@ let private withCodeWords (turn: Turn) (diced: Diced) (resolverStep: Resolved) (
 
           if Rest.isNightRefused ended.Mechanics.Rolls then
               "But nobody gets a night's sleep: it is too soon after the last one."
+
+          // They lay down for the night before another long rest may begin.
+          if ended.Mechanics.Events |> List.exists _.IsLongRestEnded && Rest.waitUp turn.Before >= 60 then
+              "They do not sleep at once: they sit up for a good while first, and only then lie down."
 
           yield! words.Sights |> List.map _.Says
           yield! words.Undone

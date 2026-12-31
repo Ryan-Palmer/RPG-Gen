@@ -108,8 +108,11 @@ let private isJourney (world: World) (path: LocationId list) =
        |> List.exists (fun way -> World.isCutRoad world way || minutesOf world way > shortWalkMinutes)
 
 /// The length a page gives to the way it was the first to walk: its time is a journey (`TimePassed.Travel`, the
-/// Resolver's own pick), and the party made one move, along one way. `world`: before the page; `events`: the page's.
-let measured (world: World) (time: TimePassed) (events: Event list) : Event list =
+/// Resolver's own pick), and the party made one move, along one way. Not a way that they have walked before in less than half an
+/// hour: the page then tells of some other going. `pages`: before the page; `events`: the page's.
+let measured (pages: Page list) (time: TimePassed) (events: Event list) : Event list =
+    let world = Evolve.ofPages pages
+
     let moves =
         events
         |> List.choose (function
@@ -120,9 +123,22 @@ let measured (world: World) (time: TimePassed) (events: Event list) : Event list
         (Evolve.fold world events).Locations.TryFind world.PartyLocation
         |> Option.exists (_.Exits >> List.exists (fun exit -> exit.To = toward))
 
+    let isKnownShort (toward: LocationId) =
+        pages
+        |> List.scan (fun world page -> Evolve.fold world (Evolve.pageEvents page)) Evolve.empty
+        // The story begins where it does: nobody walked there.
+        |> List.skip 1
+        |> List.pairwise
+        |> List.exists (fun (was, after) ->
+            Set.ofList [ was.PartyLocation; after.PartyLocation ] = Set.ofList [ world.PartyLocation; toward ]
+            && World.minutes after.Clock - World.minutes was.Clock < stroll)
+
     match time, moves with
     | Travel(miles, _, terrain), [ toward ] when
-        miles > 0 && joined toward && (measure world world.PartyLocation toward).IsNone
+        miles > 0
+        && joined toward
+        && (measure world world.PartyLocation toward).IsNone
+        && not (isKnownShort toward)
         ->
         [ WayMeasured
               { One = world.PartyLocation

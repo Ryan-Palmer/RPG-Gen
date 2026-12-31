@@ -361,20 +361,18 @@ let private life =
     | Dead -> "dead"
 
 /// "Day 2, early morning"
-let clock (GameTime minutes) =
-    let day = minutes / 1440 + 1
-    let hour = (minutes % 1440) / 60
-
+let clock (time: GameTime) =
     let part =
-        if hour < 5 then "deep night"
-        elif hour < 8 then "early morning"
-        elif hour < 12 then "morning"
-        elif hour < 14 then "midday"
-        elif hour < 17 then "afternoon"
-        elif hour < 20 then "evening"
-        else "night"
+        match World.dayPart time with
+        | DayPart.DeepNight -> "deep night"
+        | DayPart.EarlyMorning -> "early morning"
+        | DayPart.Morning -> "morning"
+        | DayPart.Midday -> "midday"
+        | DayPart.Afternoon -> "afternoon"
+        | DayPart.Evening -> "evening"
+        | DayPart.Night -> "night"
 
-    $"Day {day}, {part}"
+    $"Day {World.minutes time / 1440 + 1}, {part}"
 
 let private animalView (world: World) (character: Character) : AnimalView option =
     if not (World.isAnimal character) then

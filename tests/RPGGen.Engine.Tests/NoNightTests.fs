@@ -54,7 +54,7 @@ let tests =
     testList
         "a night that the rules refuse"
         [ testTask "its page keeps for later pages that nobody slept" {
-              let! (page: Page) = turn 2
+              let! (page: Page) = turn 14
               Expect.isTrue (page.Rolls |> List.exists _.IsRefused) "refused"
               Expect.stringContains page.Summary "nobody gets a night's sleep" "in the summary"
               Expect.stringContains page.Beat "nobody gets a night's sleep" "and for the storyteller"
@@ -64,4 +64,11 @@ let tests =
               let! (page: Page) = turn 20
               Expect.isFalse (page.Rolls |> List.exists _.IsRefused) "had"
               Expect.equal page.Summary "The party takes a long rest." "nothing added"
+              Expect.isFalse (page.Beat.Contains "sit up") "they sleep at once"
+          }
+
+          testTask "one that begins later is told so" {
+              let! (page: Page) = turn 11
+              Expect.isTrue (page.Events |> List.exists _.IsLongRestEnded) "had"
+              Expect.stringContains page.Beat "they sit up for a good while first" "for the storyteller"
           } ]

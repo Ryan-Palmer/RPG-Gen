@@ -148,7 +148,7 @@ let private caveBeside (place: LocationId) (location: Location) =
             Tags = Set.empty }
       ) ]
 
-let private playedFrom (pages: Page list) (act: ActionKind) (words: string) toward (answers: Op list list) =
+let private playedTaking (time: TimePassed) (pages: Page list) (act: ActionKind) (words: string) toward answers =
     task {
         let climb: PlannedAction =
             { Actor = (Evolve.ofPages pages).Party.Head
@@ -158,7 +158,7 @@ let private playedFrom (pages: Page list) (act: ActionKind) (words: string) towa
         let answer ops () =
             Json.serialize
                 { Beat = "They climb."
-                  Time = Moments 6
+                  Time = time
                   Ops = ops
                   Reply = None
                   Illustration = { Shot = "shot"; Mood = "mood" }
@@ -193,6 +193,9 @@ let private playedFrom (pages: Page list) (act: ActionKind) (words: string) towa
             return page, (Evolve.ofPages (pages @ [ page ])).PartyLocation = cave, resolver.Requests, side.Asked
         | other -> return failtest $"no page: {other}"
     }
+
+let private playedFrom pages act words toward (answers: Op list list) =
+    playedTaking (Moments 6) pages act words toward answers
 
 let private playedWith (words: string) (isArcs: bool) (events: Event list) toward (answers: Op list list) =
     let made = caveBeside here world.Locations[here]
@@ -804,6 +807,30 @@ let tests =
               Expect.isFalse (stays.Events |> List.exists (fun event -> event.IsPartyMoved || event.IsRoadTaken)) "here"
               Expect.stringContains stays.Beat "They climb." "the page stands"
               Expect.stringContains stays.Beat "have not set out for Far Ford" "and says so"
+          }
+
+          testTask "words that walk to where a road of days begins, and set out on it, are the journey" {
+              let atCave =
+                  pagesWith (caveBeside here world.Locations[here] @ [ road 40; PartyMoved(cave, world.Party) ])
+
+              let words = $"We go down to {world.Locations[here].Name} and set out for Far Ford."
+              let day = Travel(24, Pace.Normal, Terrain.Open)
+              let look = NoRoll "walking"
+
+              let! (page: Page), _, _, _ = playedTaking day atCave look words false [ [ MoveParty ford ] ]
+              Expect.isTrue (page.Events |> List.exists _.IsRoadTaken) "a journey"
+              Expect.isFalse (page.Beat.Contains "have not set out") "they have set out"
+
+              // The page keeps what else it did: then the road's hours do not pass where they stand.
+              let spends = ChangeGold(world.Party.Head, -1)
+              let! (stays: Page), _, _, _ = playedTaking day atCave look words false [ [ MoveParty ford; spends ] ]
+              Expect.stringContains stays.Beat "have not set out for Far Ford" "still here"
+
+              let took =
+                  World.minutes (Evolve.ofPages (atCave @ [ stays ])).Clock
+                  - World.minutes (Evolve.ofPages atCave).Clock
+
+              Expect.isLessThan took 60 "no day on the road"
           }
 
           testTask

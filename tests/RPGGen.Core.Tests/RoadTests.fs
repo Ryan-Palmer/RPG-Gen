@@ -451,7 +451,7 @@ let tests =
                             marching - nights * 480)
 
                 test "the page that first walks a way measures it, once" {
-                    let before = Evolve.ofPages (story [])
+                    let before = story []
                     let cave = LocationId "ledge-cave"
                     let time = Travel(5, Pace.Fast, Terrain.Rough)
 
@@ -464,6 +464,13 @@ let tests =
                     Expect.isEmpty (Road.measured before (Hours 3) [ went cave ]) "no journey"
                     Expect.isEmpty (Road.measured before time [ went kiln ]) "more than one way"
                     Expect.isEmpty (Road.measured before time []) "they went nowhere"
+
+                    // Two pages before, they walked it there and back in minutes.
+                    let walked minutes =
+                        story [ [ TimeAdvanced minutes; went cave ]; [ TimeAdvanced minutes; went foot ] ]
+
+                    Expect.isEmpty (Road.measured (walked 5) time [ went cave ]) "a short walk stays one"
+                    Expect.isNonEmpty (Road.measured (walked 180) time [ went cave ]) "a long one gets its length"
                 } ]
 
           testList
