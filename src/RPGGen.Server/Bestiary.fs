@@ -30,7 +30,7 @@ type PersonView =
         Befriended: bool
         /// alive | down | dead, as last seen
         Life: string
-        /// slain | dead | fallen | fled | here | parted
+        /// slain | dead | fallen | fled | here | waiting | parted
         Fate: string
         /// The page that sealed the fate (slain, dead, fallen, fled).
         FatePage: int option
@@ -155,11 +155,17 @@ let private struckBy (world: World) (id: CharacterId) (page: Page) =
         | _ -> None)
     |> List.distinct
 
+/// Their own move took them from the party. Someone who comes to the party and is then left behind did not go off.
+let private goesOff (id: CharacterId) (moment: Moment) =
+    match moment.Event with
+    | CharacterMoved(who, _) -> who = id && withParty moment.Before id && not (withParty moment.After id)
+    | _ -> false
+
 /// What the party saw happen to them on one page.
 let private notesOn (id: CharacterId) (step: Step) : string list =
     seenEvents id step
-    |> List.map _.Event
-    |> List.choose (function
+    |> List.choose (fun moment ->
+        match moment.Event with
         | AttitudeChanged(who, value) when who = id -> Some $"Turned {attitude value}"
         | DescriptionUpdated(Character who, text) when who = id -> Some text
         // An immunity, or a wound halved to nothing (#360).
@@ -177,7 +183,7 @@ let private notesOn (id: CharacterId) (step: Step) : string list =
         | JoinRefused(who, _) when who = id -> Some "Would not join the party"
         | CompanionLeft(who, Hostile, _) when who = id -> Some "Turned against the party"
         | CompanionLeft(who, _, _) when who = id -> Some "Parted from the party"
-        | CharacterMoved(who, _) when who = id && not (withParty step.After id) -> Some "Left the party's sight"
+        | CharacterMoved _ when goesOff id moment && not (withParty step.After id) -> Some "Left the party's sight"
         | _ -> None)
 
 /// Something the party saw happen to them on a page.
@@ -195,11 +201,7 @@ let private fell id step =
         | _ -> false)
 
 /// They moved away from the party (fled, or went their way) on this page.
-let private wentOff id (step: Step) =
-    not (withParty step.After id)
-    && saw id step (function
-        | CharacterMoved(who, _) -> who = id
-        | _ -> false)
+let private wentOff id (step: Step) = not (withParty step.After id) && seenEvents id step |> List.exists (goesOff id)
 
 let private turnedFriendly id step =
     saw id step (function
@@ -224,6 +226,7 @@ let private personView
             (if slain then "slain" else "dead"), death |> Option.map pageOf
         | Down -> "fallen", seen |> List.tryFindBack (fell id) |> Option.map pageOf
         | Alive when withParty now id -> "here", None
+        | Alive when now.Waiting.ContainsKey id -> "waiting", None
         | Alive when wentOff id last -> "fled", Some(pageOf last)
         | Alive -> "parted", None
 
@@ -260,11 +263,25 @@ let people (portraitOf: CharacterId -> string option) (pages: Page list) : Perso
     let steps = steps pages
     let now = steps |> List.tryLast |> Option.map _.After |> Option.defaultValue Evolve.empty
 
+    let planned = (PlayersView.seen pages "" now).ArcMade
+
+    /// The pages since they are somebody to the players: for whom the plan made, from the first that names them. When none
+    /// does, all of them: a page may show somebody without the name, and `StoryView` hides whom the players do not know.
+    let known (character: Character) =
+        if planned.Contains(EntityRef.Character character.Id) then
+            steps
+            |> List.skipWhile (fun step ->
+                World.tryCharacter character.Id step.After
+                |> Option.forall (fun person -> not (PlayersView.opensPerson step.After person step.Page.Narration)))
+            |> fun named -> if named.IsEmpty then steps else named
+        else
+            steps
+
     now.Characters.Values
     |> Seq.filter (fun character -> character.Kind = NonPlayer)
     |> Seq.toList
     |> List.choose (fun character ->
-        let seen = steps |> List.filter (seenOn character.Id)
+        let seen = known character |> List.filter (seenOn character.Id)
 
         match seen with
         | [] -> None

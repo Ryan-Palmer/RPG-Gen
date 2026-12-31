@@ -1,0 +1,19 @@
+{
+  "from": {
+    "Run": "20261229-175824-365-act-lands",
+    "Scenario": "cheese-caves-and-herd-lift",
+    "Seed": 1,
+    "Page": 24
+  },
+  "opening": "cheese-caves-and-herd-lift",
+  "script": [
+    "Pell tries to use the dampening wax on the bull's sensitive ears or horns, while Dorrin attempts to use the sweet clover to lure it toward the gates.",
+    "We ask the people here where we should go next, and which road goes there.",
+    "We go to Railfoot.",
+    "We go on to Railfoot.",
+    "We go on to Railfoot.",
+    "We look around, and ask somebody here what is going on.",
+    "We follow what they tell us.",
+    "We go on with it."
+  ]
+}

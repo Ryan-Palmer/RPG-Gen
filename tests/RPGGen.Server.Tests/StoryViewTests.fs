@@ -41,6 +41,38 @@ let tests =
               | other -> failtest $"one line, not %A{other}"
           }
 
+          test "a page tells that a spell cast on it lasts only a minute, but not in a fight" {
+              let world = Evolve.ofPages fixture.Pages
+              let one, two = world.Party[0], world.Party[1]
+
+              let under spell who = FeatureStarted(who, ClassFeatures.lasting world (Spelled(spell, one)) 1)
+
+              let lasts round events =
+                  let story = withPage events
+                  let earlier, last = story.Pages |> List.splitAt fixture.Pages.Length
+
+                  let view =
+                      StoryView.ofStory
+                          { story with
+                              Pages = earlier @ (last |> List.map (fun page -> { page with Round = round })) }
+
+                  Expect.isTrue
+                      (view.Journal |> List.take fixture.Pages.Length |> List.forall _.Lasts.IsEmpty)
+                      "no page before"
+
+                  (List.last view.Journal).Lasts
+
+              let name = world.Characters[one].Name
+
+              Expect.equal
+                  (lasts None [ under "bless" one; under "bless" two ])
+                  [ $"{name}'s Bless lasts a minute." ]
+                  "once"
+
+              Expect.equal (lasts None [ under "mage-armor" one ]) [] "eight hours"
+              Expect.equal (lasts (Some 1) [ under "bless" one ]) [] "a fight's minute is ten rounds"
+          }
+
           test "the gold that robbers ask for is on the view while the demand stands (#531)" {
               let world = Evolve.ofPages fixture.Pages
               let hero = world.Characters[world.Party.Head]

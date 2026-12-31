@@ -102,6 +102,7 @@
     <Compile Include="Rules/PaidAgain.fs" />
     <Compile Include="Rules/PotionKept.fs" />
     <Compile Include="Rules/TakenBack.fs" />
+    <Compile Include="Rules/NothingThere.fs" />
     <Compile Include="Escorted.fs" />
     <Compile Include="Rules/Decide.fs" />
     <Compile Include="Rules/PartOf.fs" />
@@ -173,8 +174,8 @@
     <Compile Include="Combat/Types.fs" />
     <Compile Include="Combat/Initiative.fs" />
     <Compile Include="Combat/CombatOrders.fs" />
-    <Compile Include="Combat/OneAct.fs" />
     <Compile Include="Combat/Leaving.fs" />
+    <Compile Include="Combat/OneAct.fs" />
     <Compile Include="Combat/Edges.fs" />
     <Compile Include="Combat/WonTries.fs" />
     <Compile Include="Combat/Aims.fs" />

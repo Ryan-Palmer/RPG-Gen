@@ -44,7 +44,8 @@ const previously = new Previously(byId("previously"));
 // The trade screen (#328): it covers the book, which rests meanwhile. A deal leaves the story on show behind.
 const trade = new TradeScreen(() => state.view, (dealt, refusal) => {
     rest(false);
-    say(refusal ?? "", refusal !== undefined);
+    if (refusal !== undefined)
+        say(refusal, true);
     const id = state.view?.Header.Id;
     const back = () => (byId("book").querySelector(".trader-here button") ?? input).focus();
     if (dealt && id)
@@ -57,14 +58,18 @@ const rest = (resting) => document.querySelectorAll("body > :is(header, main, fo
 async function openTrade(trader) {
     if (state.writing)
         return say(wait, true);
+    const ask = asked;
+    // Not over a page asked for or torn out meanwhile, an earlier page, a panel or another story.
+    const wanted = () => !state.writing && !state.tearing && !state.panel && state.index === latest() && ask === asked;
     try {
-        await trade.open(trader);
-        if (state.writing)
-            return trade.close(); // a page was asked for meanwhile
+        await trade.open(trader, wanted);
         rest(trade.visible);
+        if (trade.visible)
+            say(""); // what is said from now on is still there when the counter is left
     }
     catch (error) {
-        sayError(error);
+        if (wanted())
+            sayError(error);
     }
 }
 /** Said to whoever asks for something that would cut into a turn. */
@@ -72,6 +77,7 @@ const wait = "Wait for the page being written to finish.";
 // The quill's slash commands (#89): completions, book commands done here, a command checked before its page.
 const quill = new Quill(form, input, {
     storyId: () => state.view?.Header.Id,
+    mayWrite: () => !state.writing && !state.tearing,
     tableCard: byId("table-talk"),
     answered: () => {
         const id = state.view?.Header.Id;
@@ -123,6 +129,7 @@ function context(page) {
         ended: view?.Ended === true && !state.writing && last,
         deals: entry?.Deals,
         gained: entry?.Gained,
+        lasts: entry?.Lasts,
         traders: open?.People.filter((person) => person.Trades),
         trade: (trader) => void openTrade(trader),
         going: open?.Going,
@@ -357,12 +364,12 @@ function showStory(view, index) {
 }
 /** What was last said to be missing from a story, because a file of it was damaged (#599). */
 let missing = "";
-/** Open a story. False if its answer came too late to be shown (another story was asked for, or a turn began).
- *  `recap`: a story being reopened, so the "Previously..." card is laid over it if it opens on its latest page. */
+/** Open a story. False if its answer came too late to be shown (another story was asked for, a turn began, or the
+ *  trade counter was opened). `recap`: a story being reopened, so the "Previously..." card is laid over it if it opens on its latest page. */
 async function openStory(id, page, recap = false) {
     const ask = ++asked;
     const view = await api.getStory(id);
-    if (ask !== asked || state.writing)
+    if (ask !== asked || state.writing || trade.visible)
         return false;
     // The server answers 404 for a story whose opening failed; a view with no pages would leave no page to show.
     if (!view.Pages.length)
@@ -842,7 +849,7 @@ async function pageDone(storyId, number, dropped, unread = false) {
 }
 /** A turn that left no page: `failed`, or the DM asked first (`question`). The book goes back to its last page, and the
  *  words stay in the quill. Still writing until the story is reloaded: no other story is opened under the refresh. */
-async function takeBack(before, number, typed, failed, question) {
+async function takeBack(before, number, typed, failed, question, toward) {
     const storyId = before.Header.Id;
     try {
         if (failed)
@@ -856,7 +863,8 @@ async function takeBack(before, number, typed, failed, question) {
                 return;
             }
             const sent = sentWords();
-            if (failed && !input.value && sent?.storyId === state.view?.Header.Id) {
+            // The DM asks for more of them, or they may be sent again.
+            if ((failed || question?.invites === undefined) && !input.value && sent?.storyId === state.view?.Header.Id) {
                 input.value = typed; // a button's words, which were never in the quill
                 givenBack = sent ?? undefined;
             }
@@ -868,8 +876,8 @@ async function takeBack(before, number, typed, failed, question) {
             const choices = invites === undefined
                 ? []
                 : [
-                    { label: "Ask", choose: () => void play(typed, { Invites: invites }) },
-                    { label: "Carry on", choose: () => void play(typed, {}) },
+                    { label: "Ask", choose: () => void play(typed, { Invites: invites }, toward) },
+                    { label: "Carry on", choose: () => void play(typed, {}, toward) },
                 ];
             quill.dmAsks(typed, question.question, choices);
             say("");
@@ -970,6 +978,8 @@ async function play(typed, answer, toward) {
     }
     quiet.stop();
     pageInHandDone();
+    if (!heard.shown && state.screen)
+        state.screen.live = undefined; // no page came: the log tells of the run
     if (watched || state.panel === "screen")
         void loadScreen();
     if (heard.shown) {
@@ -977,7 +987,7 @@ async function play(typed, answer, toward) {
         await pageDone(storyId, page.Number, dropped, unread);
     }
     else
-        await takeBack(view, page.Number, typed, heard.failure !== undefined, question);
+        await takeBack(view, page.Number, typed, heard.failure !== undefined, question, toward);
 }
 /** Begin a story from a tale or a written world. True once it has begun. */
 const beginStory = (beginning) => begin("World" in beginning ? beginning.World.Title.trim() || "A New Tale" : "A New Tale", (onEvent, onOpen) => api.newStory(beginning, onEvent, onOpen), "World" in beginning);

@@ -433,6 +433,20 @@ let private dueTests =
 
               Expect.isNone (Night.due joined) "one of the party does not come to it"
 
+              let behind =
+                  Evolve.fold
+                      visit
+                      [ CharacterMoved(tam, cave)
+                        WayShut
+                            { One = here
+                              Other = cave
+                              Seen = "A door."
+                              Open = "It is open."
+                              Until = Opener.Held(ItemId "key") } ]
+
+              Expect.isNone (Night.due behind) "nor through a shut way (#582)"
+              Expect.isSome (Night.due { behind with Shut = [] }) "it waits until that is open"
+
               let speaks = having [ night (Comes(keyOf "Old Tam")) (Joined(keyOf "Old Tam")) InTheNight ]
               Expect.isNone (Night.due speaks) "nor a companion speak who is none"
 

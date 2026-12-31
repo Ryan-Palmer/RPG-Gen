@@ -893,6 +893,10 @@ let private beginStage
         // Whom the words tell to wait here does not go along, whatever kind of page this is (#604).
         let returning = returning @ Escorted.waiting pages before sent.Input
         let before = Evolve.fold before returning
+        // Whoever waits a few steps away comes when they are called (#582).
+        let called = Road.calledBack pages before sent.Input
+        let returning = returning @ called
+        let before = Evolve.fold before called
         // Then the walk that the player's words begin with (#574): whatever else they do is judged where they come to.
         let walk = walkingTo |> Option.map (PartyMove.walk before sent.Input) |> Option.defaultValue []
 

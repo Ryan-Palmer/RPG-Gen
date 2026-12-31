@@ -291,6 +291,43 @@ let tests =
                       Directory.Delete(folder, true)
           }
 
+          testTask "a clip that cannot be saved still frees ComfyUI's memory" {
+              let folder = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName())
+              // A folder where the clip's file should go.
+              Directory.CreateDirectory(Path.Combine(folder, "calm-1.mp3")) |> ignore
+
+              try
+                  let comfy = new QuickComfy()
+                  let client = Comfy.client (new HttpClient(comfy)) Comfy.defaults
+                  let read _ = Task.FromResult(Ok 20600)
+
+                  let! (outcome: Outcome) =
+                      composer (speaker (Ok())) client read folder ignore Calm ignore CancellationToken.None
+
+                  Expect.isTrue outcome.IsFailed "not kept"
+                  Expect.contains comfy.Seen "/prompt" "it was made"
+                  Expect.equal (List.last comfy.Seen) "/free" "but freed"
+              finally
+                  Directory.Delete(folder, true)
+          }
+
+          testTask "a log that fails does not end the making of music" {
+              let studio = Studio()
+              let maker = maker studio.Compose (fun _ -> failwith "the log is shut")
+              want Calm maker
+              let! _, (ending: TaskCompletionSource<Outcome>) = studio.Next()
+              ending.SetResult Made
+
+              // The state settles a moment after the clip: press until one begins.
+              let limit = DateTime.UtcNow.AddSeconds 5.0
+
+              while studio.Begun = 0 && DateTime.UtcNow < limit do
+                  do! Task.Delay 5
+                  want Peril maker
+
+              Expect.equal studio.Begun 1 "the next press makes one"
+          }
+
           test "a turn, a question and suggestions stop a clip; reading, votes and the page's files do not" {
               let uses (method: string) (path: string) =
                   let context = DefaultHttpContext()
@@ -304,6 +341,7 @@ let tests =
                     "/api/stories/a/ask"
                     "/api/creation/roll"
                     "/api/creation/brief/answer"
+                    "/api/stories/counterfeit-crown/turns"
                     "/api/dictation" ] do
                   Expect.isTrue (uses "POST" path) path
 
@@ -312,7 +350,9 @@ let tests =
               for path in
                   [ "/api/music/calm-1.mp3/refreshed"
                     "/api/characters/a/copy"
+                    "/api/stories/a/counter"
                     "/api/stories/a/counter/terms"
+                    "/api/stories/a/counter/offer"
                     "/api/stories/a/commands/check"
                     "/api/stories/check" ] do
                   Expect.isFalse (uses "POST" path) path

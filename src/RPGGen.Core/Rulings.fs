@@ -694,6 +694,62 @@ let dropTended (refused: Set<CharacterId>) (ops: Op list) =
 
     keep, drop |> List.map (dropped "their wound is tended already")
 
+/// The ops without a Heal for the dying whom a won Medicine check of this page made stable (#582, docs/design/heal-and-goods-source.md):
+/// by the rules that gives no hit points. Those left out, and whom they were for. Where something else may heal them the Heal stays: an act
+/// of another kind on the page, a healer in the words, or a spell or a thing in the Heal's reason.
+let dropStable
+    (world: World)
+    (mechanics: Event list)
+    (played: (PlannedAction * RollResult list) list)
+    (rolls: RollResult list)
+    (input: string)
+    (ops: Op list)
+    =
+    let tenders =
+        rolls
+        |> List.choose (function
+            | Checked(actor, SkillCheck Medicine, _, _, true) -> Some actor
+            | _ -> None)
+
+    let isOnlyCare who =
+        played
+        |> List.forall (fun (action, _) -> action.Actor = who || action.Kind.IsCheck || action.Kind.IsAttack)
+
+    let isAnothers who (why: string) =
+        world.Characters.Values
+        |> Seq.exists (fun other ->
+            other.Id <> who
+            && not (List.contains other.Id tenders)
+            && Cues.namesSomeone other.Name (Id.character other.Id) why)
+
+    let isThings (why: string) =
+        world.Items.Values |> Seq.exists (Cues.namesThing why)
+        || ops
+           |> List.exists (function
+               | CreateItem spec -> Cues.namesSomeone spec.Name (Slug.ofName spec.Name) why
+               | _ -> false)
+
+    let isStable op =
+        match op with
+        | Heal(who, why, _) ->
+            not tenders.IsEmpty
+            && mechanics |> List.contains (DeathSaveRolled(who, DeathSaves.stable))
+            && isOnlyCare who
+            && not (FirstAid.byHealer world [ input; why ] ops who)
+            && not (isAnothers who why || Spellcasting.namesHealing why || isThings why)
+        | _ -> false
+
+    let drop, keep = ops |> List.partition isStable
+
+    let patients =
+        drop
+        |> List.choose (function
+            | Heal(who, _, _) -> Some who
+            | _ -> None)
+        |> List.distinct
+
+    keep, drop |> List.map (dropped "first aid makes them stable and gives no hit points"), patients
+
 /// The Resolver's conditions on heroes (#281, #293, docs/design/condition-sources.md): a hero's condition comes only from
 /// what code plays (a fall that hurts, 0 hp, a spell, a won shove or grapple). Asked for the state a failure leaves, the
 /// model names one whether or not anything on the page causes it. Anyone else keeps theirs: a foe tied up or knocked
