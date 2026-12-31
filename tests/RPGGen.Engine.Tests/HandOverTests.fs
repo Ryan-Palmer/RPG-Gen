@@ -62,12 +62,12 @@ let private play (word: string option) first repair =
         { stub with Ops = repair }
         "They talk."
 
-/// The two questions: HAND it over, and whether the goal is met.
-type private Answering(isMet: string) =
+/// The two questions: whether the words hand it over, and whether the goal is met.
+type private Answering(goodsWord: string, isMet: string) =
     inherit System.Net.Http.HttpMessageHandler()
 
     let ask word question = new System.Net.Http.HttpMessageInvoker(new ReplyTests.Spoken(word, question))
-    let goods = ask "HAND" "What do they do with the"
+    let goods = ask goodsWord "What do they do with the"
     let quest = ask isMet "goal met?"
 
     override _.SendAsync(request, ct) =
@@ -158,13 +158,18 @@ let tests =
                   "told where the answer moves it too"
           }
 
-          testTask "a thing that only code moved goes back where the quest stays open and nothing is paid (quest-06)" {
+          testTask
+              "a thing that only code moved goes back after a lie that failed, where the quest stays open and nothing is paid (quest-06)" {
               let words = "Mira tells Tam that his letter went into the sea, and holds out her hand for the reward."
               let ending = CompleteQuest(quest, "success")
 
+              // Too hard for her on any roll.
+              let lie = Check("a lie", SkillCheck Deception, NearlyImpossible, Normal, None)
+
               // The beat names the letter, so that the move went untold.
               for beat in [ "Tam looks from the letter to Mira's face."; "Tam looks at Mira's face." ] do
-                  let playing isMet ops = playWith (new Answering(isMet)) (NoRoll "talking") beat words ops
+                  let playing isMet ops = playWith (new Answering("HAND", isMet)) lie beat words ops
+                  let told = "Mira hands the Sealed Letter to Tam."
 
                   let! (page: Page), _, _, _ = playing "NO" [ ending ]
                   Expect.equal (after page) (0, false, true) beat
@@ -177,6 +182,13 @@ let tests =
 
                   let! (page: Page), _, _, _ = playing "NO" (ending :: pay 30)
                   Expect.equal (after page) (60, true, true) "and so does one that is paid"
+
+                  // An honest hand-over of a goal that asks for more: it goes, and the page is told once.
+                  let! (page: Page), _, _, _ =
+                      playWith (new Answering("HAND", "NO")) (NoRoll "talking") beat words [ ending ]
+
+                  Expect.equal (after page) (0, true, true) "no lie"
+                  Expect.equal (page.Beat.Split(told).Length) 2 "told once"
 
                   let promise = PromiseReward(tam, 60, None, "for the letter")
                   let! (page: Page), _, _, _ = playing "NO" [ ending; promise ]
@@ -191,11 +203,11 @@ let tests =
           testTask "a wish about the sheet ends no quest (level-02)" {
               let playing kind =
                   playWith
-                      (new Answering "YES")
+                      (new Answering("KEEP", "YES"))
                       kind
                       "Mira stands tall."
                       "She must be level two by now!"
-                      [ hand; CompleteQuest(quest, "success") ]
+                      [ CompleteQuest(quest, "success") ]
 
               let! (page: Page), _, _, _ = playing (Impossible "A level is no act.")
               let _, _, isOpen = after page

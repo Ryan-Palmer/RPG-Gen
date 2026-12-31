@@ -411,6 +411,21 @@ let isForNothing (world: World) (held: Held) (ops: Op list) =
     |> List.exists (fun op -> ends held op || pays world held op || op.IsCreateItem || op.IsPromiseReward)
     |> not
 
+/// A hero lied on this page and the roll was lost: nobody believes them.
+let isCaughtLying (world: World) (played: (PlannedAction * RollResult list) list) =
+    played
+    |> List.exists (fun (action, rolls) ->
+        List.contains action.Actor world.Party
+        && match action.Kind with
+           | Check(_, SkillCheck Deception, _, _, _)
+           | Contest(SkillCheck Deception, _, _) ->
+               rolls
+               |> List.exists (function
+                   | Checked(_, _, _, _, isWon)
+                   | Contested(_, _, _, _, isWon) -> not isWon
+                   | _ -> false)
+           | _ -> false)
+
 /// Once the quest question is answered: where the quest stays open, the whole reward was paid for the thing, and goes with the note that
 /// the quest is done. Not where a won roll talked it out of the giver, or where the answer holds other business that the coin
 /// may be for. `written`: the answer before that question. The line tells the page.

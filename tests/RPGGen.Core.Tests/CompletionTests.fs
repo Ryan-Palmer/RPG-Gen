@@ -43,6 +43,7 @@ let tests =
                           Actor = CharacterId "joss" } ],
                     [ ending ]
                     [ boast ], [ ending; ChangeGold(CharacterId "hilde", 50) ]
+                    [ boast ], [ ending; TransferItem(ItemId "bell", Destination "oda") ]
                     [ boast ], [ ending; PayPromise(PromiseId "reeve-1", CharacterId "hilde", 60, []) ] ] do
                   Expect.equal (without actions ops) ops $"%A{ops}"
           }

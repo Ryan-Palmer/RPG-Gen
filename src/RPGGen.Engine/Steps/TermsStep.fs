@@ -175,22 +175,35 @@ let settle
         return answer, kept, moved, onceCalls @ goodsCalls @ healCalls
     }
 
-/// After the quest question: a thing that code moved stays with its holder where the quest is still open and the giver pays nothing. The
-/// answer never said that they take it. The answer, and the thing if it stays.
-let untaken (world: World) (moved: QuestTerms.Held option) (answer: Resolution) =
+/// After the quest question, for a thing that only code moved, where the quest is still open and its giver gives nothing. After a lie that
+/// failed, its holder has it still: the words were no hand-over. Else the page is told that it goes: the goal may ask for more
+/// than that. The answer, and the thing if it stays.
+let untaken
+    (world: World)
+    (played: (PlannedAction * RollResult list) list)
+    (moved: QuestTerms.Held option)
+    (answer: Resolution)
+    =
     match moved |> Option.filter (fun held -> QuestTerms.isForNothing world held answer.Ops) with
     | None -> answer, None
     | Some held ->
-        let ops, line = QuestTerms.kept held answer.Ops
-        let without (text: string) = text.Replace($" {handedLine held}", "")
+        let line = handedLine held
 
-        Settle.telling
-            line
-            { answer with
-                Ops = ops
-                Beat = without answer.Beat
-                Summary = without answer.Summary },
-        Some held
+        if QuestTerms.isCaughtLying world played then
+            let ops, keeps = QuestTerms.kept held answer.Ops
+            let without (text: string) = text.Replace($" {line}", "")
+
+            Settle.telling
+                keeps
+                { answer with
+                    Ops = ops
+                    Beat = without answer.Beat
+                    Summary = without answer.Summary },
+            Some held
+        elif answer.Beat.Contains line then
+            answer, None
+        else
+            Settle.telling line answer, None
 
 /// After the quest question: what was paid for a thing that the words keep. `written`: the answer that the question was asked of.
 let unpaid (world: World) (won: bool) (kept: QuestTerms.Held option) (written: Op list) (answer: Resolution) =
