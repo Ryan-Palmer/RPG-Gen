@@ -1,0 +1,32 @@
+{
+  "Persona": "curious",
+  "Begin": {
+    "Difficulty": "Normal",
+    "World": {
+      "Title": "The Salt Ledger",
+      "Genre": "Low fantasy mystery",
+      "Tone": "Warm, dry and a little uneasy",
+      "Magic": "Rare, and every working leaves salt behind.",
+      "Limits": "No harm to children.",
+      "ArtStyle": "Ink and pale watercolour",
+      "Place": "The Weighing Hall",
+      "PlaceDescription": "A long stone hall beside the salt pans, where every sack is weighed and written down.",
+      "PlaceLooks": "A long grey hall with high windows, brass scales on oak tables and white dust on the floor.",
+      "Weather": "Bright and windy",
+      "StartHour": 9,
+      "Party": [
+        { "Name": "Isolde Fenwick", "Pronouns": "She", "Concept": "A clerk who learned the sword to collect what is owed.", "Looks": "A tall woman with cropped grey hair, a brown coat and ink on her fingers.", "Class": "fighter",
+          "Array": { "Str": 15, "Dex": 13, "Con": 14, "Int": 10, "Wis": 12, "Cha": 8 }, "Plus2": "Strength", "Plus1": "Constitution", "Skills": ["Perception", "Insight"], "Expertise": [] },
+        { "Name": "Teodor Marsh", "Pronouns": "They", "Concept": "A pan-worker's child who hears what the salt says.", "Looks": "A slight young person with sunburnt cheeks, a straw hat and a blue scarf.", "Class": "cleric",
+          "Array": { "Str": 10, "Dex": 12, "Con": 13, "Int": 8, "Wis": 15, "Cha": 14 }, "Plus2": "Wisdom", "Plus1": "Charisma", "Skills": ["Medicine", "Persuasion"], "Expertise": [] }
+      ]
+    },
+    "Brief": {
+      "Premise": "A salt town where every debt is kept in one great book, and pages of it have begun to turn blank.",
+      "MainQuest": "Find out who is emptying the ledger before the town forgets what it owes, and to whom.",
+      "People": [ { "Name": "Warden Halloran", "Nature": "Keeper of the ledger, exact, tired and frightened of the blank pages." }, { "Name": "Nessa Quick", "Nature": "A smuggler who is glad of the blank pages and does not know who makes them." } ],
+      "Places": [ { "Name": "The Drowned Pans", "About": "Old salt pans under a foot of still water, where nobody works any more.", "Safe": false }, { "Name": "The Lamp and Anchor", "About": "An inn of low rooms and good soup.", "Safe": true } ],
+      "Scale": "Campaign"
+    }
+  }
+}

@@ -292,3 +292,21 @@ Before the run, #502 as mended was merged in: the saved lines on which the check
 **Why it is held so often:** `Travel.maySetOut` lets the party set out for a place never visited only when a way leads there from where they stand. The pay office, the healing shrine, the ferryman's hut and others are two ways off. A plain name ("we go to the pay office") is held by the same rule (#574). `ask.fsx` prints "walks" without this rule, so count with both.
 
 Over all 72 scenes code walks 15 times, 14 of them to the place meant. By the marks written before (W1, W2, W6) it may come in.
+
+# A walk to a known place two ways off: counted, not built (31 December)
+
+The question: a player types a going to a place that they know, have not been to, and that no way from here leads to. Should the party walk there through the places between? Count first (`spikes/where-we-are/two-off.fsx`, no model), over all runs since 27 December: 17,571 turn pages outside a fight, 6,765 different lines.
+
+| | Pages | Different |
+|---|---|---|
+| The place's own name, and nothing stands against the walk (`walkFor`) | 29 (1 in 606) | 22 |
+| of these: the log goes there | 14 | |
+| the log stays, or goes to another place | 9 and 6 | |
+| No such reading of the words, but the log goes to such a place | 74 | 36 |
+
+- **Rare:** 29, and at most 103 (1 in 170) if every page of the last row were a typed going, which they are not ("We go on with it").
+- **Page and log do not part steadily.** Read by the author of the count: where the log stays, the page mostly tells that they set out, or look into something on the way, and does not bring them there. Where the log goes, the page does too.
+- In other words: the check of #502 speaks on 49 of these pages; none of the pages where the log went two ways off is among them.
+- Most of these lines are by scripts and AI players. In the stories played in the app: 0 of 158 pages.
+
+**Not built.** The model already takes the party through the place between on about half. The lines of #589 meet this more often because their author was asked for places from the whole map.
