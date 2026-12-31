@@ -165,8 +165,8 @@ let repeated (accepted: (int * Op * World) list) : (int * string) list =
     | _ -> []
 
 /// What the payer of a promise still owed has paid of it, in an answer that pays no promise by its own op: it comes off
-/// the debt, or the promise paid whole later pays it again. Only what leaves the payer's own hands counts, coin and
-/// treasure, less what they get on the page, and never more than came to the heroes from them: coin from nobody may be
+/// the debt, or the promise paid whole later pays it again. Only coin that leaves the payer's own purse counts, less
+/// what they or anybody else outside the party get on the page, and never more than came to the heroes: coin from nobody may be
 /// anything. Nothing where the payer gets a thing of the heroes that no quest asks for (the coin may be its price).
 /// `after`: the world the answer leaves.
 let private partPaid (accepted: (int * Op * World) list) (after: World) : Event list =
@@ -182,21 +182,10 @@ let private partPaid (accepted: (int * Op * World) list) (after: World) : Event 
 
         let spent who = coin |> List.sumBy (fun (other, gold) -> if gold < 0L && who other then -gold else 0L)
 
-        let received who = coin |> List.sumBy (fun (other, gold) -> if gold > 0L && who other then gold else 0L)
+        /// What their purses are lighter by, taken together.
+        let lost who = coin |> List.sumBy (fun (other, gold) -> if who other then -gold else 0L)
 
         let isHero = inParty start
-
-        /// What a payer hands a hero in kind.
-        let inKind from =
-            accepted
-            |> List.sumBy (fun (_, op, world) ->
-                match op with
-                | TransferItem(item, Destination target) when
-                    Denials.holderOf world Set.empty (Id.item item) = Some from
-                    && Denials.holderOf world Set.empty target |> Option.exists isHero
-                    ->
-                    world.Items.TryFind item |> Option.map (Promises.worth >> int64) |> Option.defaultValue 0L
-                | _ -> 0L)
 
         let isAsked (item: ItemId) =
             start.Items.TryFind item
@@ -213,7 +202,8 @@ let private partPaid (accepted: (int * Op * World) list) (after: World) : Event 
         |> List.collect (fun (from, debts) ->
             match debts with
             | [ debt ] when stillOpen.Contains debt.Id && not (buys from) ->
-                let own = spent ((=) from) + inKind from - received ((=) from)
+                // Coin that the payer handed to somebody else outside the party has not come to the heroes.
+                let own = min (lost ((=) from)) (lost (isHero >> not))
 
                 // What the heroes got, less what others outside the party paid.
                 let came = (payments accepted |> List.sumBy int64) - spent (fun who -> who <> from && not (isHero who))
