@@ -160,7 +160,7 @@ let tests =
           }
 
           test "what could not be done hurts nobody (#585)" {
-              let leap = impossible bramId "only magic could do that, and Bram has no spell for it"
+              let leap = impossible bramId "only magic could do that, and Bram casts no spell for it"
 
               for harm in [ Fall(bramId, 40, "failed jump"); Damage(bramId, "fall", Nuisance, Bludgeoning) ] do
                   let errors = rejected world [ leap ] harm

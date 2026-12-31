@@ -360,6 +360,10 @@ let words (world: World) (event: Event) : string =
     | ResourceGranted(who, resource, pool) -> $"{character who} gets {resource} {pool.Current}/{pool.Max}"
     | SpellsSet(who, spells) -> $"""{character who}'s spells: {String.Join(", ", spells)}"""
     | ConcentrationStarted(who, held) -> $"{character who} concentrates on {held.Spell}{until held.Until}"
+    | TwoDice(who, why) -> $"{character who} attacks with two dice: {why}"
+    | ConcentrationTried(who, spell, dc, roll, held) ->
+        let word = if held then "keeps" else "cannot keep"
+        $"{character who} {word} {spell} in mind (Constitution save {roll.Total} against DC {dc})"
     | ConcentrationEnded(who, spell, reason) -> $"{character who} stops concentrating on {spell} ({reason})"
     | FeatureStarted(who, held) -> $"{character who} starts {effect held.Feature}{until held.Ends}"
     | FeatureEnded(who, feature, reason) -> $"{character who}'s {effect feature} ends ({reason})"

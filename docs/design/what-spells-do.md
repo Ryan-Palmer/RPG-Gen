@@ -22,7 +22,7 @@
 | Lesser restoration (2) | Ends one ill effect: blinded, paralysed, poisoned or deafened. | ends one condition | the same | nothing |
 | Magic weapon (2) | For an hour, one friend's weapon adds 1 to its attacks and its damage. | **new**: +1 to attack and damage (`Mechanics.strikeBy`) | lasts an hour | nothing |
 | Pass without trace (2) | For an hour, adds 10 to the party's Stealth checks. | +10 Stealth | the same, an hour | nothing |
-| Haste (3) | For a minute, adds 2 to one friend's Armour Class, gives Advantage on Dexterity saving throws, and adds a second blow to the attack of one who has none. | **new**: +2 Armour Class, Dexterity saves, second blow | lasts a minute | speed |
+| Haste (3) | For a minute, adds 2 to one friend's Armour Class, gives Advantage on Dexterity saving throws, and adds a blow to their attack each turn. | **new**: +2 Armour Class, Dexterity saves, one blow more (beside Extra Attack too) | lasts a minute | speed |
 
 ## Spells of the story
 

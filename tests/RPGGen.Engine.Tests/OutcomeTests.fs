@@ -21,7 +21,7 @@ let private climb =
     act bramId "Bram climbs the cliff" (Check("the rock is slick with rain", SkillCheck Athletics, Hard, Normal, None))
 
 /// The no-magic question's refusal (`Mundane.settle`).
-let private noSpell = "only magic could do that, and Bram has no spell for it"
+let private noSpell = "only magic could do that, and Bram casts no spell for it"
 
 /// The player's line, which asks for magic.
 let private said = "Bram casts a spell while Mira searches."
@@ -72,7 +72,10 @@ let notes =
                     "Bram does not know a spell that warms a cave; he only knows Bless."
                     "Bram does not know any spells"
                     "Bram is a Fighter and does not have access to spells." ] do
-                  Expect.stringContains (casts reason) "Why: it would take magic, and Bram has no spell for it." reason
+                  Expect.stringContains
+                      (casts reason)
+                      "Why: it would take magic, and Bram casts no spell for it."
+                      reason
 
               for reason in
                   [ "Bram does not know the way"

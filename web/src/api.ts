@@ -107,6 +107,7 @@ export interface MemberView {
   /** Spells, slots, features and uses left, in plain words (#595). */
   Powers: { Spells: SpellLevelView[]; Features: PowerView[] };
   Conditions: string[];
+  Spells: string[];
   Exhaustion: number;
   Life: "alive" | "down" | "dead";
   Joined?: string; // when a companion joined the party (#224); absent for the story's own characters

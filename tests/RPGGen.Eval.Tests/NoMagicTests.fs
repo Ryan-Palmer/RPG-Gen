@@ -47,7 +47,7 @@ let tests =
 
               Expect.equal
                   (answered |> List.map (fst >> _.Kind))
-                  [ Impossible "only magic could do that, and Hilde has no spell for it" ]
+                  [ Impossible "only magic could do that, and Hilde casts no spell for it" ]
                   "refused"
 
               let sent = asked.ToArray() |> List.ofArray
