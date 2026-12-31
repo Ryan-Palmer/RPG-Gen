@@ -2260,6 +2260,31 @@ let typedGoingTests =
                     "We don't go to the Old Mill." ] do
                   Expect.isNone (walking words) words
 
+              // The meal's own hour has come: else a night or a day lies before the going.
+              for hour, meal, goes in
+                  [ 7, "breakfast", true
+                    23, "breakfast", false
+                    2, "breakfast", false
+                    7, "supper", false
+                    19, "supper", true
+                    8, "lunch", false
+                    13, "lunch", true
+                    12, "dinner", true
+                    23, "a quick meal", true ] do
+                  let at =
+                      { world with
+                          Clock = GameTime(hour * 60) }
+
+                  let words = $"After {meal} we go to the Old Mill and look around."
+                  Expect.equal (PartyMove.walkFor [] at words).IsSome goes $"{hour}:00 {words}"
+
+              Expect.isNone (walking $"{names.Head} needs some sleep, so we go to the Old Mill.") "they sleep first"
+
+              // Said at the hour of its meal.
+              let atMeal (words: string) (world: World) =
+                  { world with
+                      Clock = GameTime((if words.Contains "supper" then 19 else 8) * 60) }
+
               // A meal that is over, or how things stand, before the going (#587: the pay was asked for where the log had nobody).
               for words in
                   [ "After breakfast we go to the Old Mill. \"The job is done,\" we say."
@@ -2280,7 +2305,7 @@ let typedGoingTests =
                     "What a fine day! We walk to the Old Mill and look around."
                     "The rain has stopped. We walk to the Old Mill and look around."
                     "Thank you kindly. We walk to the Old Mill and look around." ] do
-                  Expect.equal (walking words) (Some(LocationId "old-mill")) words
+                  Expect.equal (PartyMove.walkFor [] (atMeal words world) words) (Some(LocationId "old-mill")) words
 
               for words in
                   [ "After breakfast tomorrow we go to the Old Mill."
@@ -2326,7 +2351,7 @@ let typedGoingTests =
                     "It is late for the children, so they go to the Old Mill."
                     "There is nothing here for the guards, so they go to the Old Mill."
                     "Once they have eaten, we go to the Old Mill." ] do
-                  Expect.isNone (walking words) words
+                  Expect.isNone (PartyMove.walkFor [] (atMeal words world) words) words
 
               // Whoever is here and named may be to come along: the page tells that.
               let corin =
@@ -2354,7 +2379,7 @@ let typedGoingTests =
                     $"{names.Head} wants to help Corin, so we go to the Old Mill and knock."
                     "After breakfast with Corin we go to the Old Mill and knock."
                     "Thank you, Corin. We go to the Old Mill and knock." ] do
-                  Expect.isNone (PartyMove.walkFor [] withCorin words) words
+                  Expect.isNone (PartyMove.walkFor [] (atMeal words withCorin) words) words
 
               // Page 12 of the evening of 31 December: "Veshey has signed" tells of them, and takes nobody along.
               for words in

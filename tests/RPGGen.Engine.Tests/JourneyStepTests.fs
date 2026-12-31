@@ -1350,7 +1350,7 @@ let tests =
                     [ far ]
                     "after a meal, and then they speak",
                     beenFar,
-                    "After breakfast we go to the Far Chapel. \"The job is done,\" says Mira.",
+                    "After a quick meal we go to the Far Chapel. \"The job is done,\" says Mira.",
                     [],
                     far,
                     [ middle; far ]
