@@ -38,7 +38,15 @@ let private toldHanded (held: QuestTerms.Held) (answer: Resolution) =
 /// The quest's own thing: a clear KEEP leaves it though the answer hands it over, and a clear HAND moves it though the answer ends or
 /// pays the quest without that (#602). Where somebody else has it, a goal that clearly wants it brought is not met. The thing if it is
 /// kept, and the thing if code moved it.
-let private goods (engine: Engine) (pages: Page list) (world: World) (input: string) (answer: Resolution) ct =
+let private goods
+    (engine: Engine)
+    (pages: Page list)
+    (world: World)
+    (isCalm: bool)
+    (input: string)
+    (answer: Resolution)
+    ct
+    =
     task {
         match
             QuestTerms.asked world answer.Ops, QuestTerms.unmoved world answer.Ops, QuestTerms.astray world answer.Ops
@@ -91,7 +99,24 @@ let private goods (engine: Engine) (pages: Page list) (world: World) (input: str
                 return Settle.telling line { answer with Ops = ops }, None, None, calls
             else
                 return answer, None, None, calls
-        | None, None, _ -> return answer, None, None, []
+        | None, None, _ ->
+            // The quest is over, or it is a job: a clear HAND moves the thing, and any other answer changes nothing.
+            match (if isCalm then QuestTerms.leftOver world input answer.Ops else None) with
+            | None -> return answer, None, None, []
+            | Some held ->
+                let! odds, calls = goodsAsked engine pages input held ct
+
+                if QuestTerms.isHanded odds then
+                    return
+                        toldHanded
+                            held
+                            { answer with
+                                Ops = QuestTerms.handed held answer.Ops },
+                        None,
+                        None,
+                        calls @ [ marker "goodshanded" ]
+                else
+                    return answer, None, None, calls
     }
 
 /// Each heal of a hero that nothing in the log explains; a clear NONE drops it.
@@ -157,7 +182,7 @@ let settle
             | Some(ops, line) -> Settle.telling line { answer with Ops = ops }, [ marker "paidonce" ]
             | None -> answer, []
 
-        let! answer, kept, moved, goodsCalls = goods engine pages world input answer ct
+        let! answer, kept, moved, goodsCalls = goods engine pages world isCalm input answer ct
 
         let! answer, healCalls =
             if isCalm then

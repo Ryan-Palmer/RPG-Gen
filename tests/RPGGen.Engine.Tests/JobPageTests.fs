@@ -967,53 +967,62 @@ let tests =
               Expect.isFalse (heads.Events |> List.exists _.IsQuestEnded) "on the way there nobody has shown it yet"
           }
 
-          testTask "a whole page: a doubt about something else hides nobody who takes the job's thing (evening 3)" {
+          testTask "a whole page: a thing left in the pack is asked about when its job ends, and after (evening 3)" {
               let back =
                   [ taken true
                     walkIn 1
                     page 2 [ ItemTransferred(stamp.Id, HeldBy miraId); wayBack ]
                     page 3 [ PartyMoved(town, opened.Party) ] ]
 
+              let over = back @ [ page 4 [ QuestEnded(quest, Completed "success") ] ]
               let stub = ReplyTests.resolutionWith None
+              let wend, mira = HeldBy(CharacterId "wend"), HeldBy miraId
+              let goods = "The heroes hold a thing that a quest asks for."
 
-              /// The question says YES: the job ends whatever the page says of the thing.
-              let holder ops (beat: string) =
+              let play pages (input: string) word ops =
                   task {
-                      let answer = { stub with Beat = beat; Ops = ops }
+                      let judge = new Judge([ goods, word; "The job is done when this is so:", "YES" ])
 
-                      let! (page: Page), _, _, _ =
-                          ReplyTests.playOn
-                              "Our pay, Wend, before it rains!"
-                              (new JobJudge("YES"))
-                              back
-                              talk
-                              answer
-                              stub
-                              "They talk."
+                      let answer =
+                          { stub with
+                              Beat = "Wend nods."
+                              Ops = ops }
 
-                      Expect.equal (page.Events |> List.exists _.IsQuestEnded) (not (List.isEmpty ops)) beat
-                      return (Evolve.ofPages (back @ [ page ])).Items[stamp.Id].Holder
+                      let! (page: Page), _, _, _ = ReplyTests.playOn input judge pages talk answer stub "They talk."
+                      return page, (Evolve.ofPages (pages @ [ page ])).Items[stamp.Id].Holder
                   }
 
               let ending = [ CompleteQuest(quest, "success") ]
+              let! ended, holder = play back "Our pay, Wend, before it rains!" "HAND" ending
+              Expect.isTrue (ended.Events |> List.exists _.IsQuestEnded) "done"
+              Expect.equal holder wend "handed over as the job ends"
+              Expect.stringContains ended.Beat "Mira hands" "the page is told"
 
-              let! paid =
-                  holder ending "Wend clutches the owl stamp to his chest, but he does not reach for his purse."
+              for word in [ "KEEP"; "MAYBE" ] do
+                  let! ended, holder = play back "Let me take the stamp back to the kiln, Wend." word ending
+                  Expect.isTrue (ended.Events |> List.exists _.IsQuestEnded) "done all the same"
+                  Expect.equal holder mira $"{word}: it stays"
 
-              Expect.equal paid (HeldBy(CharacterId "wend")) "Wend has it"
+              let gives = "Mira gives Wend the owl stamp."
+              let! _, holder = play over gives "HAND" []
+              Expect.equal holder wend "the job was over"
+              let! _, holder = play over gives "HAND" ending
+              Expect.equal holder wend "and the answer ends it again"
 
-              for beat in
-                  [ "Wend takes the owl stamp, but does not want it and leaves it with Mira."
-                    "Wend takes the owl stamp, but cannot keep the stamp."
-                    "Wend takes the owl stamp, but would sooner see Mira have it back."
-                    "Wend looks at the owl stamp, but does not reach for his purse."
-                    "Wend does not take the owl stamp, but he does not reach for his purse."
-                    "Wend nods, and Mira takes the owl stamp to the grave, but she does not look round." ] do
-                  let! kept = holder ending beat
-                  Expect.equal kept (HeldBy miraId) beat
+              for what, input, word, ops in
+                  [ "the words keep it", "Mira shows Wend the owl stamp.", "KEEP", []
+                    "no thing named", "Mira greets Wend.", "HAND", []
+                    "a sum is named", "Mira gives Wend the owl stamp for two gold.", "HAND", []
+                    "coin moves", gives, "HAND", [ ChangeGold(miraId, -1) ] ] do
+                  let! _, holder = play over input word ops
+                  Expect.equal holder mira what
 
-              let! still = holder [] "Wend clutches the owl stamp to his chest, but he does not reach for his purse."
-              Expect.equal still (HeldBy miraId) "no job ended"
+              let gone = over @ [ page 5 [ CharacterMoved(CharacterId "wend", kiln) ] ]
+              let! _, holder = play gone gives "HAND" []
+              Expect.equal holder mira "Wend is not here"
+              let failed = back @ [ page 4 [ QuestEnded(quest, Failed "no") ] ]
+              let! _, holder = play failed gives "HAND" []
+              Expect.equal holder mira "a job that failed"
           }
 
           testTask "a whole page: back in town and handed over at once" {
