@@ -173,10 +173,10 @@ sentences tell a threat that stands rather than something that happens.
 
 **Bot stories** (mark 3, nine of about 23 pages for each build): act 1 ended in 2 of 9 with head (`20261231-124831-deed-head`) and in 2 of 9 with the new
 rules (`20261231-140633-deed-new`). **Met, but it says little**: one story would have been enough. Each build told two great moments. With the new rules a
-deed ended both, one page after the telling, and none stood open at the end. No second act ended in either build, and no last act was reached.
+deed ended both, one page after the telling, and none stood open at the end. (The new build here is `f0eb4cb5c`, without the second reader's rule for fights.) No second act ended in either build, and no last act was reached.
 
-**Evening 5's last act, played twice from page 91 with the player's own words** (real server and model; before the last planned event was told, so what
-stood before the heroes was the danger itself):
+**Evening 5's last act, played twice from page 91 with the player's own words** (real server and model, build `23cdddfea`; the last planned
+event was not told yet, but two of the act's three smaller events were over, so the danger that was with them counted, as section 2 says):
 
 | Play | What ended the act | The last page |
 |---|---|---|
@@ -184,15 +184,17 @@ stood before the heroes was the danger itself):
 | 2 | A won deed on 92 | 93: tells the deed, the danger draws back |
 
 Both last pages say what the heroes did, and neither says "never learned". The heroes caused both ends; in the evening itself it was their arrival. Two things to know:
-- **The question called a deed what section 3 does not**: calming an animal that the danger holds, YES at 0.83 to 0.90. In play 2 that ended the book. It can be
-  read either way. The question is not reworded for one line: the blind set is spent, and 0 of its 15 lines beside the point ended an act.
+- **In play the question said YES to every act that it was asked about**, at 0.83 or more: calming an animal that the danger holds (section 3 calls that page
+  "no deed"), a line that puts questions to the danger while humming at it, and a climb to where the deed was to be done. So play 1 ended a page earlier than
+  section 3 says, and in play 2 the animal ended the book, as a win. That it can say NO in a last act rests on the blind set alone (0 of 15). The question is
+  not reworded here: that set is spent, so another wording needs a new one. **Open: keep it, or reword it against a new set.**
 - **A won roll on the last page after a lost act gives a mixed answer.** The note says that what failed is answered badly; the page gave the win its due all the same.
 
 **Not measured:** marks 4 to 6 as written (six last acts beside head with a blind reader, their last pages, six next books). Two plays of one evening are no
 rate. The next book's rules have tests only.
 
-**The question's time** (mark 7, at most 0.6 s at the median): 0.31, 0.36, 0.44, 0.47, 0.51 and 0.90 s on the six pages that asked, with a second run on the
-card. **Met** (median 0.46), on few pages.
+**The question's time** (mark 7 asks for the time to first words, which was not compared with head): the question alone took 0.31, 0.36, 0.44, 0.47, 0.51 and
+0.90 s on the six pages that asked, median 0.46, in eval mode beside another run.
 
 **What an outside reader of the code found, and the rule now** (31 December, each with a test in `DeedsTests`):
 - The next room of the same place is not leaving (`StoryArc.isAtMoment`), and a new room is asked about while a moment is open.
