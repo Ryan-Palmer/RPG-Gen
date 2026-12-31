@@ -94,24 +94,11 @@ let private slots (character: Character) =
               name, int (name.Substring(name.LastIndexOf '-' + 1)), pool ]
 
 let private features (character: Character) =
-    match character.Class with
-    | None -> []
-    | Some key ->
-        Features.gained
-        |> List.filter (fun (owner, from, _) -> owner = key && from <= character.Level)
-        |> List.map (fun (_, _, feature) ->
-            let name, told = Features.told key character.Level feature
-
-            let typed =
-                match Commands.typedFor character feature with
-                | "" -> ""
-                | commands -> $" {commands}"
-
-            let named = power name (told + typed)
-
-            match Features.poolName feature |> Option.bind character.Resources.TryFind with
-            | Some pool when not (Features.unplayed feature) -> counted pool named
-            | _ -> named)
+    Ask.powersOf character
+    |> List.map (fun (feature, name, told) ->
+        match Features.poolName feature |> Option.bind character.Resources.TryFind with
+        | Some pool when not (Features.unplayed feature) -> power name told |> counted pool
+        | _ -> power name told)
 
 let sheet (character: Character) : Sheet =
     let slots = slots character
