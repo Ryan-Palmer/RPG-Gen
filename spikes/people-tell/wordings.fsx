@@ -43,8 +43,7 @@ let wordings =
         Ask = fun name -> $"Would {name} tell it, or hold it back?"
         Options = openOr (fun name -> $"{name} would hold it back, for a reason of their own") }
       { Key = "b"
-        Rule = $"{helps}A hero asks somebody something. Say whether that person has a reason of their own to hold the answer back. {noReason} {reasons} {beyond} Judge by what {{the lines}} say of the person, not by what might be."
-               .Replace("{the lines}", "the lines below")
+        Rule = $"{helps}A hero asks somebody something. Say whether that person has a reason of their own to hold the answer back. {noReason} {reasons} {beyond} Judge by what the lines below say of the person, not by what might be."
         Ask = fun name -> $"Is this an open matter for {name}, or one that they keep to themself?"
         Options = openOr (fun name -> $"{name} keeps it to themself, for a reason that the lines above show") }
       { Key = "c"
