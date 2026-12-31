@@ -198,6 +198,8 @@ let words (world: World) (event: Event) : string =
     | BroughtGiven(who, things) ->
         $"""{character who} gives up {String.Join(", ", things |> List.map item)} for good: sold, or a promised reward"""
     | BroughtToo(who, thing) -> $"{item thing} is {character who}'s own"
+    | WaitSet(who, Some at) -> $"{character who} waits at {place at}"
+    | WaitSet(who, None) -> $"{character who} waits no longer"
     | JoinRefused(who, _) -> $"{character who} will not join the party"
     | ItemTransferred(thing, toward) -> $"{item thing} goes {holder toward}"
     | ItemDestroyed(thing, reason) -> $"{item thing} is destroyed ({reason})"

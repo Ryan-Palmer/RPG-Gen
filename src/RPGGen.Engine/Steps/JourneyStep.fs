@@ -174,7 +174,7 @@ let private calling (person: Character) =
 /// other place only somebody whom the last page or the players' lines since they came have named: a town is full of people.
 let private leftBehind (pages: Page list) (before: World) =
     let seen = PlayersView.seen pages "" before
-    let goes = Road.takenAlong before |> List.map _.Id |> Set.ofList
+    let goes = Escorted.along before |> List.map _.Id |> Set.ofList
 
     let sinceTheyCame =
         pages
@@ -202,13 +202,15 @@ let above (page: Page) = if page.Narration = "" then "" else page.Narration + "\
 
 /// The page as code makes it, and the note for the Narrator who is to tell it (under `above`); None: code has told it.
 let draft (header: StoryHeader) (pages: Page list) (input: string) (journey: Road.Journey) : Page * string option =
-    let before = Evolve.ofPages pages
+    let waiting = Escorted.waiting pages (Evolve.ofPages pages) input
+    let before = Evolve.fold (Evolve.ofPages pages) waiting
     let rng = Rng.forPageMixed header.Seed pages.Length
     let travelled = Road.travel rng header.Difficulty pages before journey
     let arrived = Evolve.fold before travelled
     // The DCs of what the page changed (#135), as every page forgets them.
     let events = travelled @ Obstacles.forgotten arrived travelled
     let after = Evolve.fold before events
+    let events = waiting @ events
     let nameOf place = after.Locations[place].Name
 
     // The spot of an earlier stop has a name of ours, which is not for the players nor the Narrator.
@@ -425,7 +427,7 @@ let draft (header: StoryHeader) (pages: Page list) (input: string) (journey: Roa
                       [ "party", party; slot, people |> List.map calling |> listed ]
                       (turn (nth header journeys) ways) ]
 
-        told "along" (Road.takenAlong before) Journeys.cameAlong
+        told "along" (Escorted.along before) Journeys.cameAlong
         @ told "stayed" (leftBehind pages before) Journeys.stayed
 
     let summary = summary :: company |> String.concat " "
