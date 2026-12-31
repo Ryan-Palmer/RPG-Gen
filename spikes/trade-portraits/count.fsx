@@ -69,7 +69,10 @@ let rows =
               let page = pages |> List.find (fun page -> page.Number = number)
               let before = pages |> List.filter (fun page -> page.Number < number) |> List.fold (fun world page -> Evolve.fold world (Evolve.pageEvents page)) Evolve.empty
               let early = (Evolve.fold before page.Events).Shops.ContainsKey id
-              source, kind, page.Cast.IsSome, early ]
+              source, kind, page.Cast.IsSome, early, (id, page.Input, page.Narration) ]
+    // A run that goes on from another holds its pages too.
+    |> List.distinctBy (fun (_, _, _, _, first) -> first)
+    |> List.map (fun (source, kind, asked, early, _) -> source, kind, asked, early)
 
 for source, kept in ("both", rows) :: (rows |> List.groupBy (fun (source, _, _, _) -> source)) do
     printfn $"{source}: {kept.Length} traders"

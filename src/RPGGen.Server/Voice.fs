@@ -116,8 +116,6 @@ type Voice =
             /// One GPU lane for the voice and the pictures: a sentence is spoken, or a picture drawn, never both at once
             /// (PLAN, VRAM: the voice unparked while FLUX.3 draws is over the ceiling).
             Lane: SemaphoreSlim
-            /// The most a park may take before the picture is drawn regardless.
-            ParkLimit: TimeSpan
             /// The players waiting to go on, and what ends the voice's work when one does (`givingWay`).
             /// Shared concurrent sinks (the CLAUDE.md exception), like the engraver's Drawing.
             Waiting: ConcurrentDictionary<Guid, unit>
@@ -137,7 +135,6 @@ let private newVoice (reader: Reader option) =
       Relay = relay ()
       Reading = new SemaphoreSlim(1, 1)
       Lane = new SemaphoreSlim(1, 1)
-      ParkLimit = TimeSpan.FromSeconds 30.0
       Waiting = ConcurrentDictionary()
       Stops = ConcurrentDictionary() }
 
@@ -654,23 +651,29 @@ let makeAhead (voice: Voice) (story: string) (pages: Page list) : Task<unit> =
             })
 
 /// Say one line of the DM's (#224) in the narrator's voice, whatever page is on view. Live only, never saved; a
-/// failure is logged and costs only the sound.
+/// failure is logged and costs only the sound. A player who goes on (`hurried`) ends it: the picture of their page would wait for
+/// a voice that never answers (#594).
 let sayLine (voice: Voice) (story: string) (text: string) : Task<unit> =
     match voice.Reader with
     | Some reader when isWanted voice ->
-        alone voice.Reading (fun () ->
-            task {
-                match! speak voice reader story None CancellationToken.None fresh text None with
-                | Ok _ -> ()
-                | Error error -> reader.Log(Log.because $"story {story}: the DM's question was not read aloud" error)
+        givingWay voice (fun stop ->
+            alone voice.Reading (fun () ->
+                task {
+                    match! speak voice reader story None stop fresh text None with
+                    | Ok _ -> ()
+                    | Error _ when stop.IsCancellationRequested -> ()
+                    | Error error ->
+                        reader.Log(Log.because $"story {story}: the DM's question was not read aloud" error)
 
-                // The line is over: the browsers' player goes idle.
-                said voice.Relay {| kind = "silent"; story = story |}
-            })
+                    // The line is over: the browsers' player goes idle.
+                    said voice.Relay {| kind = "silent"; story = story |}
+                }))
     | _ -> Task.FromResult()
 
-/// The voice with another limit on each park (30 s unless set; a park takes about half a second).
-let withParkLimit (limit: TimeSpan) (voice: Voice) = { voice with ParkLimit = limit }
+/// The most a park may take before the picture is drawn regardless: the player's next turn waits for both. A park takes half a
+/// second, and a sentence being said stops at its next sound. The card's ceiling does not rest on the park: a picture is
+/// drawn only where there is room (`Illustrate.roomForFlux`).
+let private parkLimit = TimeSpan.FromSeconds 5.0
 
 /// Run `work` with the GPU to itself: after any sentence being spoken, and with the voice parked, or why it is not. `ct`
 /// ends the wait for both. /speak brings the voice back on demand.
@@ -690,7 +693,7 @@ let parkedWhile (voice: Voice) (ct: CancellationToken) (work: Result<unit, strin
                     | None -> return Ok()
                     | Some reader ->
                         use limit = CancellationTokenSource.CreateLinkedTokenSource ct
-                        limit.CancelAfter voice.ParkLimit
+                        limit.CancelAfter parkLimit
                         return! (reader.Speaker.Park limit.Token).WaitAsync limit.Token
                 with error ->
                     return Error error.Message
@@ -702,13 +705,18 @@ let parkedWhile (voice: Voice) (ct: CancellationToken) (work: Result<unit, strin
             voice.Lane.Release() |> ignore
     }
 
-/// `parkedWhile` for a picture: a park that fails is logged, and the picture is drawn all the same.
-let quietWhile (voice: Voice) (log: Log.Note -> unit) (draw: unit -> Task<'result>) : Task<'result> =
-    parkedWhile voice CancellationToken.None (fun parked ->
+/// `parkedWhile` for a picture: a park that fails is logged, and the picture is drawn all the same. `ct` ends the wait, not the drawing.
+let quietUnless (ct: CancellationToken) (voice: Voice) (log: Log.Note -> unit) (draw: unit -> Task<'result>) =
+    parkedWhile voice ct (fun parked ->
         parked
-        |> Result.defaultWith (fun error -> log (Log.because "the voice could not be parked before a picture" error))
+        |> Result.defaultWith (fun error ->
+            if not ct.IsCancellationRequested then
+                log (Log.because "the voice could not be parked before a picture" error))
 
         draw ())
+
+/// `quietUnless` with nobody to call it off.
+let quietWhile voice log draw = quietUnless CancellationToken.None voice log draw
 
 // ---------- The fake speaker ----------
 

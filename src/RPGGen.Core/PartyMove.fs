@@ -379,7 +379,7 @@ let private goingWhere (world: World) (input: string) (words: string) (there: st
             @"on|over|up|down|back|out|off|away|straight|right|across|along|around|again|together|at once|on foot|\w+ly|as \w+ as (?:we|they) can"
 
         let ground =
-            "roads?|paths?|tracks?|trails?|steps|stairs?|staircase|stairway|streets?|lanes?|alleys?|way|route|passage|tunnel|corridor|bank|shore|coast|river|stream|slope|hill|bridge|footprints|prints|marks|mud|fog|mist|rain|snow|woods|trees|beach|ditch|canal|dark|darkness|crowd"
+            "roads?|paths?|tracks?|trails?|steps|stairs?|staircase|stairway|streets?|lanes?|alleys?|way|route|passage|tunnel|corridor|bank|shore|coast|river|stream|slope|hill|bridge|footprints|prints|marks|mud|fog|mist|rain|snow|woods|trees|beach|ditch|canal|dark|darkness|crowd|gates?|gateway"
 
         let small = "on|of|by|in|at|to|for|from|with|past|and|or|near|beside|behind"
 
@@ -442,6 +442,15 @@ let private goingWhere (world: World) (input: string) (words: string) (there: st
     // What comes before the name must be the plain going; after it, only what puts the going off or leaves somebody here.
     let after = words.Substring found.Length + input.Substring first.Length
 
+    // "We go to the sheds and wait politely until they stop": all who go wait there (#589). "And Fenn waits" leaves one here.
+    let afterWaiting =
+        Regex.Replace(
+            after,
+            @"^\s*,?\s+(?:and then|and|then) (?:(?:we|they) (?:both |all )?)?(?:\w+ly )?waits?\b",
+            " and",
+            RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
+        )
+
     let isPlain =
         found.Success
         && not (found.Groups["climb"].Success && leadsOn after)
@@ -450,7 +459,7 @@ let private goingWhere (world: World) (input: string) (words: string) (there: st
         && not (
             has
                 @"\b(tomorrow|tonight|later|soon|but|stays?|staying|waits?|waiting|remains?|leaves?|leaving|alone|here|keeps (?:\w+ )?(?:watch|guard))\b"
-                after
+                afterWaiting
             || has $@"\bwhile (?:{any})\b" after
         )
         && not (isPutOff after)
@@ -556,7 +565,7 @@ let private leadsToSomebody
     (place: LocationId)
     : bool =
     let first = firstWords input
-    let hasBeen = (pages |> Seq.collect _.Events |> Evolve.visited).Contains place
+    let hasBeen = (pages |> Seq.collect Evolve.pageEvents |> Evolve.visited).Contains place
 
     // Not one whom no page has shown, nor one who has moved since unseen: the walk would tell where they are.
     let players = lazy (PlayersView.world pages world)
@@ -790,8 +799,8 @@ let heldByEvent = "what waits there holds them"
 
 /// Where the walk over this path stops before its end, and why: at a way that asks for a roll, a foe, or an event that waits at a place
 /// where they have not been. Only a hard way stops them on the way back to a place where they have been.
-let private walkStop (pages: Page list) (world: World) (path: LocationId list) : (LocationId * string) option =
-    let been = pages |> Seq.collect _.Events |> Evolve.visited
+let walkStop (pages: Page list) (world: World) (path: LocationId list) : (LocationId * string) option =
+    let been = pages |> Seq.collect Evolve.pageEvents |> Evolve.visited
     let goal = List.last path
 
     let awaits place =
@@ -1195,6 +1204,7 @@ let overRoad
                || event.IsSecondsPassed
                || event.IsDcSet
                || event.IsWaitSet
+               || event.IsPackUsed
                || event.IsWayFound
                || event.IsExitAdded
                || (match event with

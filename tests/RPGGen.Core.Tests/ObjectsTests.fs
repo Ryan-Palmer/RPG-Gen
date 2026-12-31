@@ -706,3 +706,14 @@ let wholeWordTests =
                   (check "mira" "Mira wipes the soil and pours her oil on the rope." (Some "oil"))
                   "her oil is Mira's, and she has none"
           } ]
+
+/// "His things" names nothing that anybody could lack (docs/design/honest-noes.md).
+[<Tests>]
+let placeholderTests =
+    testList
+        "a thing that is no thing"
+        [ for words in [ "his things"; "his belongings"; "his stuff"; "all his things"; "his own things" ] do
+              test words { Expect.isNone (check "bram" $"Bram takes {words} from the saddlebags." (Some words)) words }
+          test "stuff of a kind is still a thing" {
+              refused "bram" "Bram picks the lock with his lockpicking things." "his lockpicking things"
+          } ]

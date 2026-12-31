@@ -124,6 +124,8 @@ type MapPlace =
         Pages: int list
         /// Whether the party may set out for it now (Travel.maySetOut).
         SetOut: bool
+        /// So near that the player may say that they are there already (Chart.Place).
+        Near: bool
         /// How far it is from the party (Chart.Place).
         FarOff: string option
         /// Something may stop the party on the way (Chart.Place).
@@ -327,16 +329,18 @@ let category (item: Item) =
         | Gear -> "gear"
         | Treasure _ -> "treasure"
 
-let private itemView (owner: Character) (inside: string option) (item: Item) =
+let private itemView (world: World) (owner: Character) (inside: string option) (item: Item) =
     { Id = Id.item item.Id
       Name = item.Name
       Category = category item
       Quantity = item.Quantity
       Equipped = owner.Equipped.Contains item.Id
       Description =
-        match item.Description, Srd.packContents item.Name with
+        match item.Description, Packs.told world item with
         | "", (_ :: _ as things) -> $"""holds {String.concat ", " things}"""
-        | description, _ -> description
+        // Its own words first: `playersSheet` reads from "holds " on.
+        | description, (_ :: _ as things) -> $"""{description}; holds {String.concat ", " things}"""
+        | description, [] -> description
       Worth =
         match item.Kind with
         | Treasure worth -> Some worth
@@ -348,7 +352,7 @@ let rec private packed (world: World) (owner: Character) (container: Item) : Ite
     world.Items.Values
     |> Seq.filter (fun item -> item.Holder = InContainer container.Id && alive item)
     |> Seq.toList
-    |> List.collect (fun item -> itemView owner (Some container.Name) item :: packed world owner item)
+    |> List.collect (fun item -> itemView world owner (Some container.Name) item :: packed world owner item)
 
 /// Everything a character carries: equipped first, then the rest by name, then what is packed inside.
 let private carried (world: World) (character: Character) =
@@ -357,7 +361,7 @@ let private carried (world: World) (character: Character) =
         |> List.filter alive
         |> List.sortBy (fun item -> not (character.Equipped.Contains item.Id), item.Name)
 
-    (held |> List.map (itemView character None)) @ (held |> List.collect (packed world character))
+    (held |> List.map (itemView world character None)) @ (held |> List.collect (packed world character))
 
 let private life =
     function
@@ -399,7 +403,8 @@ let memberView (portraitsOf: CharacterId -> string list) (world: World) (charact
 
     { Id = Id.character character.Id
       Name = character.Name
-      Concept = character.Concept
+      // Of a companion whom no page has told of, the card says already that they joined.
+      Concept = if character.Concept = PlayersView.joined then "" else character.Concept
       Description = character.Description
       Visual = character.Visual
       Pronouns = character.Pronouns |> Option.map Pronouns.written
@@ -506,6 +511,7 @@ let private mapView (pages: Page list) (world: World) : MapView =
                           Shut = shutAs world place.Id way.To } ]
                 Pages = place.Pages
                 SetOut = place.MaySetOut
+                Near = place.IsNear
                 FarOff = place.FarOff
                 MayBeStopped = place.MayBeStopped } ]
       Roads =
@@ -694,7 +700,10 @@ let private rollViewsIn
                   "DC 10"
                   (if DeathSaves.succeeds roll.Kept roll.Total then "success" else "failure")
                   None ]
-        | Skipped(who, reason) -> [ unrolled (name who) "loses the turn" "skipped" reason ]
+        | Skipped(who, reason) ->
+            // The last foe fell before their blow: they lose nothing by it.
+            let what = if reason = "no foe left standing" then "holds back" else "loses the turn"
+            [ unrolled (name who) what "skipped" reason ]
         | Closed(who, toward, _) ->
             [ unrolled (name who) $"closes on {name toward}" "closed" "the turn spent closing the distance" ]
         |> List.map (onRound result turn))
@@ -755,33 +764,9 @@ let private withSureCasts (before: World) (page: Page) (rolls: RollResult list) 
             List.insertAt at (Unrolled caster) others)
         rolls
 
-/// The page's rolls as the players see them. That somebody outside the party cannot act on the player's word is told only when the
-/// words name them: the Interpreter had them act by itself, and nobody asked it to. "Up to the Mill" goes to a place
-/// and does not name the Mill-Warden. The DM screen lists every refusal.
+/// The page's rolls as the players see them (`Refusals.told`), with names for ids.
 let private toldRolls (rename: string -> string) (before: World) (page: Page) =
-    let words (text: string) =
-        Text.RegularExpressions.Regex.Matches(text.ToLowerInvariant(), @"\p{L}{2,}")
-        |> Seq.map (fun found -> found.Value.TrimEnd 's')
-        |> Seq.except [ "the"; "of" ]
-        |> Seq.toList
-
-    let typed = lazy (Set.ofList (words page.Input))
-
-    // What a place is called for short: the last word of its name.
-    let places = lazy (before.Locations.Values |> Seq.choose (_.Name >> words >> List.tryLast) |> Set.ofSeq)
-
-    let isAsked who =
-        match before.Characters.TryFind who with
-        | None -> true
-        | Some person ->
-            let all = words person.Name
-            let own = all |> List.filter (places.Value.Contains >> not)
-            (if own.IsEmpty then all else own) |> List.exists typed.Value.Contains
-
     page.Rolls
-    |> List.filter (function
-        | Refused(who, reason) when reason = Commands.onlyTheParty -> isAsked who
-        | _ -> true)
     |> Refusals.told before page.Input page.Actions
     |> List.map (function
         | Refused(who, reason) -> Refused(who, rename reason)
@@ -1098,9 +1083,10 @@ let playersSheet
                     item.Inside |> Option.map (fun container -> $" (in {container})") |> Option.defaultValue ""
 
                 let holds =
-                    match Srd.packContents item.Name with
-                    | [] -> ""
-                    | things -> $""" (holds {String.concat ", " things})"""
+                    // What is left of a pack from a kit (`Packs.told`): only its note begins so.
+                    match item.Description.LastIndexOf "holds " with
+                    | at when at >= 0 && not (Srd.packContents item.Name).IsEmpty -> $" ({item.Description[at..]})"
+                    | _ -> ""
 
                 $"{item.Name}{count}{worn}{inside}{holds}")
             |> String.concat ", "
@@ -1148,7 +1134,7 @@ let ofStoryWithPortraits (portraitsOf: CharacterId -> string list) (story: Store
     let strangers = Strangers.ofStory story.Pages story.World
     let world = Strangers.hide strangers story.World
     let shown = story.Pages |> List.map (forPlayers strangers)
-    let visited = story.Pages |> Seq.collect _.Events |> Evolve.visited
+    let visited = story.Pages |> Seq.collect Evolve.pageEvents |> Evolve.visited
     let unnamed = unnamedArcMade story.Pages story.World
     let hiddenPlaces = PlayersView.unfound world visited
 
@@ -1171,11 +1157,16 @@ let ofStoryWithPortraits (portraitsOf: CharacterId -> string list) (story: Store
                 let after = Evolve.fold before (Evolve.pageEvents page)
 
                 let gained =
-                    before.Party
-                    |> List.choose (fun id ->
-                        match before.Characters.TryFind id, after.Characters.TryFind id with
-                        | Some was, Some now -> Powers.brought was now
-                        | _ -> None)
+                    [ for id in before.Party do
+                          match before.Characters.TryFind id, after.Characters.TryFind id with
+                          | Some was, Some now -> yield! Powers.brought was now |> Option.toList
+                          | _ -> ()
+                      for event in page.Events do
+                          match event with
+                          | CompanionJoined who ->
+                              let name = Strangers.rename strangers who.Name
+                              yield! Powers.tookUp name (before.Characters.TryFind who.Id) who |> Option.toList
+                          | _ -> () ]
 
                 (pageDice (Strangers.rename strangers) world before page, gained, headingOf story.Pages before page),
                 after)

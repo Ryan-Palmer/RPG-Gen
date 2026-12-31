@@ -183,6 +183,20 @@ let tests =
               Expect.isTrue (tam'.Resources.Values |> Seq.forall (fun pool -> pool.Current = pool.Max)) "and fresh"
           }
 
+          test "a wait begun in the small hours of the first day has its night too (#582)" {
+              let spent =
+                  { start with Clock = GameTime 120 }
+                  |> change tam (fun tam' ->
+                      { tam' with
+                          Hp = { tam'.Hp with Current = 2 } })
+
+              let away = said [] "Tam, wait here." spent |> goes cave
+              let back minutes = tamIn (goes foot (Evolve.fold away [ TimeAdvanced minutes ]))
+              let morning = back (10 * 60)
+              Expect.equal morning.Hp.Current morning.Hp.Max "ten hours, and the morning of that day"
+              Expect.equal (back 120).Hp.Current 2 "two hours are no night"
+          }
+
           test "what tells him to wait, and what only tells of him" {
               let stays words = said [] words start |> goes cave |> isWith |> not
 

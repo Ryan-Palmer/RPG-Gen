@@ -359,6 +359,16 @@ let tests =
                     | Error reason -> Expect.stringContains reason "cannot talk" "nor talks"
                     | other -> failtestf "%A" other
 
+                    // Its bite is no thing that it holds (#582). Nobody else here has one.
+                    let hostile = Evolve.fold joinedWolf [ AttitudeChanged(CharacterId "old-tam", Hostile) ]
+
+                    match Commands.parse hostile wolfId "/attack Old Tam with its bite" with
+                    | Ok [ { Kind = Attack(target, None) } ] -> Expect.equal target (CharacterId "old-tam") "it bites"
+                    | other -> failtestf "%A" other
+
+                    Expect.isError (Commands.parse hostile wolfId "/attack Old Tam with a sword") "it holds no sword"
+                    Expect.isError (Commands.parse hostile bram "/attack Old Tam with a bite") "a hero has none"
+
                     match Commands.ofInput joinedWolf "/recruit Old Tam by wolf" with
                     | Some(Error reason) -> Expect.stringContains reason "cannot ask" "a wolf asks nobody"
                     | other -> failtestf "%A" other

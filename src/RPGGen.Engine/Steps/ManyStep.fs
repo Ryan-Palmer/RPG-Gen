@@ -32,23 +32,81 @@ let private judge (engine: Engine) (world: World) (input: string) (beat: string)
         return part, answers |> List.map snd
     }
 
-/// The parts of piles that an answer takes, and the calls and counts. Not on a page where coin moves: a deal counts its own things
-/// (`TypedDeal`).
-let settle (engine: Engine) (world: World) (input: string) (resolution: Resolution) ct =
+/// The parts of piles that an answer takes, and the calls and counts. A purchase counts its own things (`TypedDeal`) and leaves the parts out.
+/// Where coin moves, a pile goes whole if a part could not be priced: treasure has one worth for the stack, and a pile may go to two people. A
+/// price that code counted (not in `written`, the Resolver's own ops) is the whole pile's: of an unpaid sale (`Sales.unpaid`) it is counted again
+/// for the part, and any other leaves the pile whole. The answer, with that price, comes first.
+let settle (engine: Engine) (world: World) (input: string) (written: Op list) (resolution: Resolution) ct =
     task {
-        let piles =
-            if resolution.Ops |> List.exists _.IsChangeGold then
-                []
+        let sums ops =
+            ops
+            |> List.choose (function
+                | ChangeGold(_, gold) -> Some(abs gold)
+                | _ -> None)
+
+        let coin = sums resolution.Ops
+        let isCounted = coin |> List.exists (fun sum -> not (List.contains sum (sums written)))
+
+        /// The unpaid sale of a pile as code has it for so many of the pile.
+        let priced pieces =
+            let bare = resolution.Ops |> List.filter (_.IsChangeGold >> not)
+
+            match bare |> List.filter (OneOfMany.asked world >> Option.isSome) with
+            | [ op ] ->
+                let part count : OneOfMany.Part = { Op = op; Pieces = count }
+                let parts = pieces |> Option.map part |> Option.toList
+
+                Sales.unpaid (OneOfMany.pricedIn parts world) input bare
+                |> Option.filter (fun (_, price, _) -> price > 0)
+            | _ -> None
+
+        let whole =
+            if isCounted then
+                priced None
+                |> Option.filter (fun (_, _, ops) -> List.sort (sums ops) = List.sort coin)
+                |> Option.map (fun (sale, price, _) -> Sales.soldFor world sale price)
             else
-                resolution.Ops
-                |> List.distinct
-                |> List.choose (fun op -> OneOfMany.asked world op |> Option.map (fun pile -> op, pile))
+                None
+
+        let mayPart (piles: (Op * Item) list) (_, pile: Item) =
+            coin.IsEmpty
+            || (not isCounted || whole.IsSome)
+               && not pile.Kind.IsTreasure
+               && (piles |> List.filter (fun (_, other) -> other.Id = pile.Id)).Length = 1
+
+        let piles =
+            resolution.Ops
+            |> List.distinct
+            |> List.choose (fun op -> OneOfMany.asked world op |> Option.map (fun pile -> op, pile))
+            |> fun piles -> piles |> List.filter (mayPart piles)
 
         let! answers =
             piles
-            |> inOrder (fun (op, pile) -> judge engine world input (Replies.heard world resolution) op pile ct)
+            |> inOrder (fun (op, pile) ->
+                // Code's own words for the price speak of the pile.
+                let heard = Replies.heard world resolution
+                let beat = whole |> Option.fold (fun (beat: string) told -> beat.Replace(told, "")) heard
+                judge engine world input beat op pile ct)
 
         let parts = answers |> List.choose fst
 
-        return parts, (answers |> List.collect snd) @ markers "manyasked" piles.Length @ markers "manyset" parts.Length
+        let resolution, parts =
+            match whole, parts with
+            | Some told, [ part ] ->
+                match priced (Some part.Pieces) with
+                | Some(sale, price, ops) ->
+                    let forPart (text: string) = text.Replace(told, Sales.soldFor world sale price)
+
+                    { resolution with
+                        Ops = ops
+                        Beat = forPart resolution.Beat
+                        Summary = forPart resolution.Summary },
+                    parts
+                | None -> resolution, []
+            | _ -> resolution, parts
+
+        return
+            resolution,
+            parts,
+            (answers |> List.collect snd) @ markers "manyasked" piles.Length @ markers "manyset" parts.Length
     }

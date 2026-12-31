@@ -88,6 +88,8 @@ type Event =
     | GoldChanged of who: CharacterId * gold: int
     /// Part of a stack changed hands (#328): how many are left in it, or are in it now.
     | QuantitySet of item: ItemId * count: int
+    /// So many of a thing in a pack from a class's kit are used up (`Packs`): "torches", 1.
+    | PackUsed of pack: ItemId * thing: string * count: int
     /// A trader's shop as it is now (#328).
     | ShopSet of trader: CharacterId * shop: Shop
     /// This person sells nothing as their trade (#328).
@@ -205,10 +207,16 @@ type Event =
     /// On a sequel's page 0 (#223): of what its events make, what the earlier book's arc made and no page named. A secret
     /// until a page of this book names it (PlayersView).
     | SecretsCarried of secrets: EntityRef list
+    /// On a sequel's page 0: the people whose name no page of the earlier books told. They go by their look (Strangers) until a
+    /// page of this book tells it.
+    | StrangersCarried of people: UnnamedPerson list
     /// On a sequel's page 0 (#223): the kind of threat code picked and the kinds the books before it had, newest first, so
     /// that no later book repeats them; and the words about the last book that code wrote at the top of the page, which
     /// are never read as naming anything of this one (PlayersView).
     | SequelBegan of threat: string * earlier: string list * recall: string
+    /// On a sequel's page 0: who or which quest of the earlier books came back so far, this book's first. Each comes back once, while
+    /// there is another.
+    | CameBack of matters: EntityRef list
     /// On page 0 of a later story begun in a world (#482): the kind of trouble code picked for it, and the kinds the stories
     /// told there before had, newest first, so that nobody is asked about those stories again.
     | TroublePicked of trouble: string * earlier: string list

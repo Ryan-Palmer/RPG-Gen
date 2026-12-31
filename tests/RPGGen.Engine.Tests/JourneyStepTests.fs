@@ -1348,6 +1348,18 @@ let tests =
                     [],
                     far,
                     [ far ]
+                    "after a meal, and then they speak",
+                    beenFar,
+                    "After a quick meal we go to the Far Chapel. \"The job is done,\" says Mira.",
+                    [],
+                    far,
+                    [ middle; far ]
+                    "for a hero's reason",
+                    beenFar,
+                    "Mira wants to pray for better luck, so they visit the Far Chapel and see who tends it.",
+                    [],
+                    far,
+                    [ middle; far ]
                     "a river that rose since they came",
                     beenFar @ [ hard here middle ],
                     "We go back to the Far Chapel.",

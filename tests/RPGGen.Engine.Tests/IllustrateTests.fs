@@ -1403,6 +1403,33 @@ let tests =
                   Expect.stringContains uploads[0].Body "filename=test-story-mira.png" "story-unique upload name"
                   Expect.equal (fake.Seen |> List.last |> _.Path) "/free" "freed at the end"
 
+                  // One portrait alone (#328): as the page's drawing made it, so the page below draws none again.
+                  let bram = Path.Combine(root, storyId, "portraits", "bram.png")
+                  File.Delete bram
+                  let alone = new FakeComfy(comfy)
+
+                  let! painted, steps =
+                      workOf (fun () ->
+                          Illustrate.portrait
+                              (clientOf alone)
+                              idleGpu
+                              (Store.StoriesRoot root)
+                              story
+                              (CharacterId "bram")
+                              CancellationToken.None)
+
+                  Expect.equal (Expect.wantOk painted "painted").Image "portraits/bram.png" "at its place"
+                  Expect.equal steps [ "words", []; "room", []; "draw", [ "portrait" ]; "free", [] ] "and nothing else"
+                  Expect.isTrue (File.Exists bram) "written"
+
+                  // The words are of one picture here, so their file has another name, as every request has its own ids; the rest is the same.
+                  let nameless (prompt: string) = Regex.Replace(prompt, "[0-9a-f-]{32,}", "id")
+
+                  Expect.equal
+                      (promptsOf alone |> List.last |> nameless)
+                      (nameless prompts[2])
+                      "the page's own drawing of him"
+
                   // Again: the portraits are on disk now, so only the page is made.
                   let again = new FakeComfy(comfy)
 
@@ -1603,6 +1630,31 @@ let tests =
                   Expect.isFalse
                       (fake.Seen |> List.exists (fun request -> request.Path = "/interrupt"))
                       "nothing interrupted"
+              finally
+                  if Directory.Exists root then
+                      Directory.Delete(root, true)
+          }
+
+          testTask "page: what is no whole picture is not given as one (#594)" {
+              let garbled (request: Seen) earlier =
+                  match request.Path with
+                  // The page's own: the portraits are uploaded for it by then.
+                  | "/view" when count "/upload/image" earlier > 0 -> 200, utf8 "<html>busy</html>"
+                  | _ -> willing request earlier
+
+              let root = Path.Combine(Path.GetTempPath(), $"rpggen-illustrate-{Guid.NewGuid():N}")
+
+              try
+                  let! made =
+                      Illustrate.page
+                          (clientOf (new FakeComfy(garbled)))
+                          (unreadGpu)
+                          (Store.StoriesRoot root)
+                          opening
+                          0
+                          CancellationToken.None
+
+                  Expect.stringContains (Expect.wantError made "no picture") "not a whole PNG" "why"
               finally
                   if Directory.Exists root then
                       Directory.Delete(root, true)

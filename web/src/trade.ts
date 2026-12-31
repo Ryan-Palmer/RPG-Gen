@@ -128,6 +128,8 @@ export class TradeScreen {
   private dealt = false;
   /** An offer or an undo is with the server: leaving takes it back. */
   private sent?: AbortController;
+  /** The trader is being painted, or waits for it. */
+  private sitting?: AbortController;
   /** What a screen reader is told of each change: it stays on the page while the rest is drawn anew. */
   private readonly teller = el("p", { class: "visually-hidden", role: "status" });
   /** The button that lost the focus when it was greyed out. */
@@ -138,10 +140,11 @@ export class TradeScreen {
   private asked = 0;
 
   /** `story`: the one on show. `closed`: the screen went; `dealt` when an offer was made (the story on show is behind),
-   *  `refusal` when the trader cannot be traded with any more. */
+   *  `refusal` when the trader cannot be traded with any more. `painted`: this story has a new portrait. */
   constructor(
     private readonly story: () => StoryView | undefined,
     private readonly closed: (dealt: boolean, refusal?: string) => void,
+    private readonly painted: (storyId: string) => void,
   ) {}
 
   get visible(): boolean {
@@ -165,6 +168,18 @@ export class TradeScreen {
     this.draw();
     this.root.scrollTop = 0;
     this.root.focus();
+    void this.paintKeeper();
+  }
+
+  /** A trader without a portrait is painted while the reader looks round, once nothing else is drawn or written. Their drawing
+   *  stays when that cannot be. */
+  private async paintKeeper(): Promise<void> {
+    const story = this.story();
+    const trader = this.counter?.Trader;
+    if (!story?.Draws || !trader || story.People.find((person) => person.Id === trader)?.Portrait) return;
+    const sitting = (this.sitting = new AbortController());
+    const { Drawn } = await api.counterPortrait(story.Header.Id, trader, sitting.signal).catch(() => ({ Drawn: false }));
+    if (Drawn) this.painted(story.Header.Id);
   }
 
   close(refusal?: string): void {
@@ -173,6 +188,7 @@ export class TradeScreen {
       this.sent = undefined;
       this.dealt = true; // it may have been struck as the reader left: look again
     }
+    this.sitting?.abort();
     this.asked++;
     this.root.hidden = true;
     this.root.replaceChildren();
@@ -327,9 +343,10 @@ export class TradeScreen {
   // ---------- Drawing ----------
 
   /** Put somebody's newest portrait in their frame, as the Party and People pages show it. Until it is here, or when they
-   *  have none, their drawing; an earlier portrait stays until the newer one is here. */
+   *  have none, their drawing. */
   private sit(frame: HTMLElement, sitter: Sitter | undefined, drawing: () => SVGSVGElement): void {
     const url = sitter?.Portrait && api.storyFile(this.id, sitter.Portrait, `${sitter.Name}: ${sitter.Visual}`);
+    frame.dataset.portrait = url ?? "";
     if (!url) return void frame.replaceChildren(drawing());
     const image = this.portraits.get(url) ?? el("img", { class: "portrait-image", src: url, alt: "" });
     this.portraits.set(url, image);
@@ -338,7 +355,7 @@ export class TradeScreen {
       return;
     }
     if (!(frame.firstChild instanceof HTMLImageElement)) frame.replaceChildren(drawing());
-    image.onload = () => frame.replaceChildren(image);
+    image.onload = () => frame.dataset.portrait === url && frame.replaceChildren(image); // not once a newer one is wanted
     image.onerror = () => this.portraits.delete(url); // the drawing stays, and it is asked for again
   }
 

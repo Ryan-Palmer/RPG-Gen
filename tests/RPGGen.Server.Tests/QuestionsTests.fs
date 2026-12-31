@@ -101,6 +101,53 @@ let tests =
               | other -> failtestf "two asides expected: %A" other
           }
 
+          testTask
+              "we are already there: code sets the place, stores it as an aside, and a tear-out takes it back (#589)" {
+              use folder = new Fixture.Stories()
+              let stories = folder.Root
+              let foot, landing = LocationId "cliff-foot", LocationId "old-ferry-landing"
+              let placeOf id = (Expect.wantOk (Store.load stories id) "loads").World.PartyLocation
+
+              let press id (at: LocationId) =
+                  Http.send
+                      (Questions.ask stories (asking (ref 0)) (Pictures.none ()) id)
+                      "POST"
+                      (Json.serialize
+                          {| Question = "We are already at Cliff Foot."
+                             At = Id.location at |})
+
+              let id = Fixture.storeCanned stories
+              Expect.equal (placeOf id) landing "where the log has them"
+              let calls = ref 0
+              let! status, text = post stories (asking calls) id "GM, we are already at the Cliff Foot."
+              Expect.equal (status, calls.Value) (200, 0) "answered with no model call"
+              Expect.stringContains (replyOf text).Answer "Cliff Foot" "told"
+              Expect.equal (placeOf id) foot "there"
+
+              match unchanged stories id with
+              | [ aside ] ->
+                  Expect.equal aside.Question "GM, we are already at the Cliff Foot." "the player's words"
+                  Expect.exists aside.Events _.IsPartyMoved "the move, in the log"
+              | other -> failtestf "one aside expected: %A" other
+
+              // Said again: true already, and nothing more is stored.
+              let! status, _ = post stories (asking calls) id "GM, we are already at the Cliff Foot."
+              Expect.equal status 200 "answered"
+              Expect.hasLength (unchanged stories id) 1 "one aside still"
+
+              // The page goes, and what was said on it.
+              let torn = Store.tearOut stories id
+              Expect.isOk torn "torn out"
+              Expect.equal (placeOf id) landing "as before"
+
+              // The map's button sends the place itself; one that the map does not show is refused.
+              let pressed = Fixture.storeCanned stories
+              let! status, _ = press pressed foot
+              Expect.equal (status, placeOf pressed) (200, foot) "by the map"
+              let! status, _ = press (Fixture.storeCanned stories) (LocationId "nowhere")
+              Expect.equal status 409 "no such place"
+          }
+
           testTask "an answer whose fact the world contradicts is refused: you can't tell from here" {
               use folder = new Fixture.Stories()
               let stories = folder.Root

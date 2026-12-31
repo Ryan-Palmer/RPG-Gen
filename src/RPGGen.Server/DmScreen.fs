@@ -302,6 +302,7 @@ let words (world: World) (event: Event) : string =
     | BeatGiven _ -> "the DM's plans for the story change"
     // It may hold the spots of places that no page has shown yet (#327).
     | MapDrawn _ -> "the map is drawn further"
+    | CameBack _ -> "the DM settles who or what of the earlier books comes back"
     | SequelBegan _ -> "the DM settles what the new book is about"
     | TroublePicked _ -> "the DM settles what kind of trouble the story is about"
     | ArcRevised _ -> "the DM looks over the arc"
@@ -311,6 +312,7 @@ let words (world: World) (event: Event) : string =
         $"""From the library, met in an earlier book: {people |> List.map _.Name |> String.concat ", "}"""
     | ScaleKept _ -> "The tale is as long as the earlier book was asked to be"
     | SecretsCarried _ -> "the DM keeps some secrets of the earlier book"
+    | StrangersCarried _ -> "somebody of the earlier book has not told their name yet"
     // A link may be one the players do not know, or a lie they believe (#226): one neutral line, as for the arc.
     | FactionFounded _
     | LinkChanged _ -> "the DM's web of links changes"
@@ -369,6 +371,8 @@ let words (world: World) (event: Event) : string =
     | FeatureEnded(who, feature, reason) -> $"{character who}'s {effect feature} ends ({reason})"
     | TemporaryHpGained(who, amount, after) -> $"{character who} gains {amount} temporary HP: {hp after}"
     | DcSet set -> $"the DC for {plain set.Check} against {obstacle set.Against} is now {plain set.Difficulty}"
+    | PackUsed(pack, thing, count) when count < 0 -> $"the {thing} are in {item pack} again"
+    | PackUsed(pack, thing, count) -> $"{count} of the {thing} in {item pack} used up"
     | QuantitySet(what, count) -> $"there are now {count} of {item what}"
     | ShopSet(trader, shop) -> $"{character trader}'s shop: {shop.Till} gold in the till, {plain shop.Mood}"
     | SellsNothing who -> $"{character who} keeps no shop"

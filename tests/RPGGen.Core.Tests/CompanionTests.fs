@@ -170,6 +170,83 @@ let tests =
                     Expect.equal (Invariants.check world after) [] "invariants"
                 }
 
+                test "somebody from the library joins with the scores and skills of their file (#582)" {
+                    let sheet: GivenSheet =
+                        { Class = "fighter"
+                          Abilities =
+                            { Str = 8
+                              Dex = 17
+                              Con = 13
+                              Int = 10
+                              Wis = 14
+                              Cha = 13 }
+                          Skills = [ Survival; Perception ]
+                          Expertise = [] }
+
+                    let given: GivenPerson =
+                        { Name = "Old Tam"
+                          Pronouns = Some Pronouns.He
+                          Role = "a ferryman (a fighter)"
+                          Look = None
+                          Talk = None
+                          Sheet = Some sheet }
+
+                    let after, _ = { world with Given = [ given ] } |> joinTam "fighter"
+                    let tam' = tamIn after
+                    Expect.equal tam'.Abilities sheet.Abilities "their own scores"
+                    Expect.equal tam'.SkillProficiencies (Set.ofList sheet.Skills) "their own skills"
+                    Expect.equal tam'.Hp.Max 11 "10 + Con 1"
+
+                    Expect.equal
+                        (Companions.classOf { world with Given = [ given ] } (tamIn world))
+                        (Some "fighter")
+                        "nobody picks it"
+
+                    Expect.isNone (Companions.classOf world (tamIn world)) "of anybody else it is asked"
+
+                    let after, _ = { world with Given = [ given ] } |> joinTam "wizard"
+                    Expect.isFalse ((tamIn after).Abilities = sheet.Abilities) "another class is another sheet"
+                }
+
+                test "what they hold already is not made a second time, and is what they wear and wield (#582)" {
+                    let holding name kind =
+                        ItemCreated
+                            { Id = ItemId(Slug.ofName name)
+                              Name = name
+                              Kind = kind
+                              Description = "worn with use"
+                              Holder = HeldBy tam
+                              Quantity = 1
+                              Tags = Set.empty }
+
+                    let own =
+                        Evolve.fold
+                            world
+                            [ holding "Old Mace" (Weapon "mace")
+                              holding "Chain Shirt" (Armor "chain-shirt")
+                              holding "Holy Symbol" Gear ]
+
+                    let after, _ = joinTam "cleric" own
+                    let tam' = tamIn after
+
+                    let names = World.itemsHeldBy tam after |> List.map _.Name |> List.sort
+
+                    Expect.equal
+                        names
+                        [ "Chain Shirt"; "Holy Symbol"; "Old Mace"; "Priest's Pack"; "Shield" ]
+                        "one of each"
+
+                    Expect.isTrue (tam'.Equipped.Contains(ItemId "old-mace")) "their own mace in hand"
+                    Expect.isTrue (tam'.Equipped.Contains(ItemId "chain-shirt")) "their own shirt on"
+                    let alone, _ = joinTam "cleric" world
+                    Expect.equal tam'.ArmorClass (tamIn alone).ArmorClass "as good as the kit's"
+                    Expect.equal (Invariants.check own after) [] "invariants"
+
+                    let broken = Evolve.fold own [ TagSet(Item(ItemId "old-mace"), "broken") ]
+                    let after, _ = joinTam "cleric" broken
+                    Expect.isFalse ((tamIn after).Equipped.Contains(ItemId "old-mace")) "a broken one takes no place"
+                }
+
                 test "what they held stays theirs, and what they promised the party is still owed" {
                     let promised, _ =
                         apply

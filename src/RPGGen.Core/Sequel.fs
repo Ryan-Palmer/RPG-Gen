@@ -5,8 +5,8 @@ module RPGGen.Core.Sequel
 open System.Text.RegularExpressions
 open FsToolkit.ErrorHandling
 
-/// The events that make `world` from nothing. `secrets`: what the players do not know.
-let private making (secrets: Set<EntityRef>) (world: World) : Event list =
+/// The events that make `world` from nothing. `secrets`: what the players do not know. `unnamed`: whose name they do not know.
+let private making (secrets: Set<EntityRef>) (unnamed: UnnamedPerson list) (world: World) : Event list =
     let party, others =
         world.Characters.Values
         |> Seq.toList
@@ -14,6 +14,8 @@ let private making (secrets: Set<EntityRef>) (world: World) : Event list =
 
     [ yield StoryBegan(world.Bible, world.PartyLocation)
       yield SecretsCarried(Set.toList secrets)
+      if not unnamed.IsEmpty then
+          yield StrangersCarried unnamed
       yield! world.Scale |> Option.map ScaleKept |> Option.toList
       if not world.KeptPeople.IsEmpty then
           yield PeopleKept world.KeptPeople
@@ -29,6 +31,10 @@ let private making (secrets: Set<EntityRef>) (world: World) : Event list =
       yield! world.Bands |> List.map BandGathered
       yield! world.Waiting |> Map.toList |> List.map (fun (who, place) -> WaitSet(who, Some place))
       yield! world.Items.Values |> Seq.map ItemCreated
+      yield!
+          world.PackUsed
+          |> Map.toList
+          |> List.map (fun ((pack, thing), used) -> PackUsed(pack, thing, used.Count))
       yield! world.Quests.Values |> Seq.map QuestStarted
       yield! world.Facts |> Map.toList |> List.map FactSet
       yield! world.Lore |> List.map LoreAdded
@@ -76,6 +82,8 @@ type Sequel =
         World: World
         /// What of it the players do not know.
         Secrets: Set<EntityRef>
+        /// Who else of it goes by a look: no page has told whose name it is.
+        Unnamed: UnnamedPerson list
         /// The finished book's arc: for the question that names its kinds of threat, and nothing else.
         Finished: Arc
         /// The party members who died in it: each one's name, and that of the place they lie.
@@ -88,12 +96,14 @@ type Sequel =
         Tale: string list
         /// The kinds of threat code knows the books so far had, newest first: the finished one's own, then those before it.
         Known: string list
+        /// Who or which quest of the earlier books has come back in one already, the latest first.
+        Back: EntityRef list
         /// The other books already begun after this one: the new one is told apart from them too.
         Others: Begun list
     }
 
     /// Page 0's events that make the world: `Evolve.fold Evolve.empty Setup` is `World`.
-    member sequel.Setup = making sequel.Secrets sequel.World
+    member sequel.Setup = making sequel.Secrets sequel.Unnamed sequel.World
 
 /// Whether another book may follow: this one has closed, and someone in the party is alive.
 let mayFollow (world: World) = StoryArc.closed world && not (World.partyDead world) && not world.Party.IsEmpty
@@ -120,6 +130,8 @@ let private tale (pages: Page list) =
     (chronicled
      |> Option.map (fun (_, story) -> Regex.Split(story.Trim(), @"(?<=[.!?]""?)\s+") |> Array.toList)
      |> Option.defaultValue []
+     // Sentence by sentence: a note may run to the end of the text that it is looked for in.
+     |> List.map BookCaption.ofSummary
      |> List.filter (fun sentence -> sentence <> ""))
     @ (summaries |> List.skip (max 0 (summaries.Length - maxSummaries)))
 
@@ -219,6 +231,34 @@ let taleOf = "In the earlier book \""
 /// Is this line of lore from an earlier book's tale?
 let isTale (lore: string) = lore.StartsWith(taleOf, System.StringComparison.Ordinal)
 
+/// How the Concept ends of somebody whom the players do not know of.
+let private neverMet = " the party never met"
+
+/// The promises that go on, one of a job's pay as any other debt: its id is that of the job's number, and the next book counts
+/// its jobs from one again (`JobPayment.isPayOf`). Each with the id it had.
+let private debts (world: World) (promises: Promise list) : (PromiseId * Promise) list =
+    let isPay (promise: Promise) =
+        world.Hooks |> List.exists (fun hook -> JobPayment.isPayOf promise.From hook promise.Id)
+
+    let folder (made: World) (promise: Promise) =
+        let kept =
+            if isPay promise then
+                { promise with
+                    Id = Promises.nextId made promise.From }
+            else
+                promise
+
+        (promise.Id, kept),
+        { made with
+            Promises = made.Promises @ [ kept ] }
+
+    // Those with an id of their own first, so that no new one takes it.
+    let pay, others = promises |> List.partition isPay
+
+    let renamed = List.mapFold folder { world with Promises = [] } (others @ pay) |> fst |> Map.ofList
+
+    promises |> List.map (fun promise -> promise.Id, renamed[promise.Id])
+
 /// The world the next book finds after `pages`, the pages of the book `title`; of it, what the finished arc made and no
 /// page named, kept because something known needs it; and the book's tale, in lines of lore.
 let private carried (title: string) (pages: Page list) : World * Set<EntityRef> * string list =
@@ -284,11 +324,23 @@ let private carried (title: string) (pages: Page list) : World * Set<EntityRef> 
                 // A companion's holds nothing secret: joining took the arc's role out (#224).
                 // Someone given to the arc is who the player says (#331).
                 // Else what they are may be what no page told: the next book shows it as the players know it.
-                if character.Joined.IsSome then asKnown(character).Concept
-                elif unmet.Contains(Character character.Id) then $"someone from \"{title}\" the party never met"
-                elif (StoryArc.given world character.Name).IsSome then character.Concept
-                elif seen.ArcMade.Contains(Character character.Id) then $"someone the party knows from \"{title}\""
-                else character.Concept }
+                if character.Joined.IsSome then
+                    asKnown(character).Concept
+                // Kept from the book before, whose title it has.
+                elif
+                    unmet.Contains(Character character.Id)
+                    && World.tryCharacter character.Id written
+                       |> Option.exists (fun first -> first.Concept.EndsWith neverMet)
+                then
+                    written.Characters[character.Id].Concept
+                elif unmet.Contains(Character character.Id) then
+                    $"someone from \"{title}\"{neverMet}"
+                elif (StoryArc.given world character.Name).IsSome then
+                    character.Concept
+                elif seen.ArcMade.Contains(Character character.Id) then
+                    $"someone the party knows from \"{title}\""
+                else
+                    character.Concept }
 
     let place (location: Location) =
         { location with
@@ -326,6 +378,7 @@ let private carried (title: string) (pages: Page list) : World * Set<EntityRef> 
             not (unmet.Contains(Character promise.From))
             && promise.Item |> Option.forall (fun item -> not (unmet.Contains(Item item)))
             && tells promise.For)
+        |> debts world
 
     let next =
         { Evolve.empty with
@@ -375,9 +428,12 @@ let private carried (title: string) (pages: Page list) : World * Set<EntityRef> 
                 |> List.filter (_.Places.IsEmpty >> not)
             // Not those of the first book, for the dead of it are not carried over.
             Residents = Residents.unmet world
-            Promises = promises
+            Promises = promises |> List.map snd
             PaidHere =
-                world.PaidHere |> Map.filter (fun id _ -> promises |> List.exists (fun promise -> promise.Id = id))
+                promises
+                |> List.choose (fun (was, promise) ->
+                    world.PaidHere.TryFind was |> Option.map (fun paid -> promise.Id, paid))
+                |> Map.ofList
             Factions = world.Factions
             // As they were left, but a week's trade has put a new shop's least in the till. Nobody who was not met tells of one.
             Shops =
@@ -394,6 +450,11 @@ let private carried (title: string) (pages: Page list) : World * Set<EntityRef> 
                 |> List.map (fun band ->
                     { band with
                         Others = band.Others |> List.filter (Character >> kept.Contains) })
+            // What has gone from a pack is gone, and what burnt then is out.
+            PackUsed =
+                world.PackUsed
+                |> Map.filter (fun (pack, _) used -> used.Count > 0 && kept.Contains(Item pack))
+                |> Map.map (fun _ used -> { used with At = Evolve.empty.Clock })
             // Each foe pays XP once (#360), in the next book too.
             PaidFoes = world.PaidFoes |> Set.filter (fun id -> kept.Contains(Character id))
             KeptPeople =
@@ -468,6 +529,10 @@ let ofBook (title: string) (pages: Page list) : Result<Sequel, string> =
             { Title = title
               World = world
               Secrets = secrets
+              Unnamed =
+                Strangers.unnamed pages
+                |> List.filter (fun one ->
+                    world.Characters.ContainsKey one.Who && not (secrets.Contains(Character one.Who)))
               Finished = arc
               Fallen =
                 finished.Party
@@ -485,6 +550,15 @@ let ofBook (title: string) (pages: Page list) : Result<Sequel, string> =
                           strangers.Called.TryFind who.Id |> Option.defaultValue who.Name ]
               Tale = tale
               Known = pages |> List.tryHead |> Option.bind pickedOn |> Option.map List.Cons |> Option.defaultValue []
+              Back =
+                pages
+                |> List.tryHead
+                |> Option.map _.Events
+                |> Option.defaultValue []
+                |> List.collect (fun event ->
+                    match event with
+                    | CameBack matters -> matters
+                    | _ -> [])
               Others = [] }
     }
 
@@ -567,7 +641,14 @@ type Picks =
         Earlier: string list
     }
 
-/// An owed promise, else an open quest, else a living person the party knows who is no foe, a friend first. Never someone
+/// What a thread is about, as page 0 keeps it. A promise is its maker's: its own id may be another in the next book.
+let private matterOf (thread: Thread) =
+    match thread with
+    | Person(id, _) -> Character id
+    | Errand quest -> Quest quest.Id
+
+/// An owed promise, else an open quest, else a living person the party knows who is no foe, a friend first: one that has not come back
+/// yet, and when all have, the one that did so longest ago. Never someone
 /// of the party: a companion who owes is no one from the past (#324), nor is one who waits for it: the plan would
 /// have them on the first page, and they stay where they were told to (`ArcStep.openingArrivals`).
 let private threadOf (sequel: Sequel) : Thread option =
@@ -576,7 +657,7 @@ let private threadOf (sequel: Sequel) : Thread option =
 
     let promised () =
         world.Promises
-        |> List.tryPick (fun promise ->
+        |> List.choose (fun promise ->
             World.tryCharacter promise.From world
             |> Option.filter (isOfParty >> not)
             |> Option.map (fun who ->
@@ -595,14 +676,26 @@ let private threadOf (sequel: Sequel) : Thread option =
             && who.Attitude <> Hostile
             && not (isOfParty who)
             && not (who.Tags.Contains "hidden")
-            && not (sequel.Secrets.Contains(Character who.Id)))
+            && not (sequel.Secrets.Contains(Character who.Id))
+            // Nobody they know, for no page has told the name; some were made out of sight.
+            && not (sequel.Unnamed |> List.exists (fun one -> one.Who = who.Id)))
         |> Seq.sortBy (fun who -> who.Attitude <> Friendly)
-        |> Seq.tryHead
-        |> Option.map (fun who -> Person(who.Id, "whom the party has met"))
+        |> Seq.map (fun who -> Person(who.Id, "whom the party has met"))
+        |> Seq.toList
 
-    promised ()
-    |> Option.orElseWith (fun () -> world.Quests.Values |> Seq.tryHead |> Option.map Errand)
-    |> Option.orElseWith known
+    // The first way that each matter is known by: a debtor is one before they are a friend.
+    let all =
+        promised () @ (world.Quests.Values |> Seq.map Errand |> Seq.toList) @ known ()
+        |> List.distinctBy matterOf
+
+    let lastBack thread = sequel.Back |> List.tryFindIndex ((=) (matterOf thread))
+
+    all
+    |> List.tryFind (lastBack >> Option.isNone)
+    |> Option.orElseWith (fun () ->
+        match all with
+        | [] -> None
+        | all -> Some(all |> List.maxBy lastBack))
 
 /// Kinds that make much the same story: after a curse, a rite to raise the dead is no new one.
 let private alike = [ set [ "a curse or the restless dead"; "a forbidden rite" ] ]
@@ -679,6 +772,17 @@ let pick (seed: uint64) (old: string list) (sequel: Sequel) : Picks =
       Stake = stakes[int (seed / count % uint64 stakes.Length)]
       Thread = threadOf sequel
       Earlier = List.distinct (List.truncate 1 sequel.Known @ old @ sequel.Known) }
+
+/// What page 0 of the new book keeps of how it began, after the events that make its world (`Setup`).
+let began (picks: Picks) (recall: string) (sequel: Sequel) : Event list =
+    [ match picks.Thread with
+      | Some thread ->
+          let now = matterOf thread
+          CameBack(now :: List.except [ now ] sequel.Back)
+      | None when not sequel.Back.IsEmpty -> CameBack sequel.Back
+      | None -> ()
+      SequelBegan(picks.Threat, picks.Earlier, recall)
+      yield! sequel.Tale |> List.map LoreAdded ]
 
 /// Names the model gives a place in every world (step 1: 8 of 24 stories began in an "Oakhaven").
 let private stockWords = set [ "oakhaven" ]

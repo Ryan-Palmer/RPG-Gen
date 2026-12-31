@@ -785,9 +785,22 @@ let private draw
             | Error _ when ct.IsCancellationRequested -> TaskResult.error "cancelled"
             | Error _ -> Comfy.run client (graph None picture) ct
 
-        do! writeFile (absolute folder relative) made.Bytes
+        let path = absolute folder relative
+        do! writeFile path made.Bytes
+        // Else the page would show a broken picture for good; without one the reader can ask for it again (#594).
+        do! Store.isWholePng path |> Result.requireTrue "ComfyUI's picture is not a whole PNG"
         return Math.Round(started.Elapsed.TotalSeconds, 2), (fromFile |> Result.bind (fun _ -> words))
     }
+
+/// The portrait of a character as they look now (`Portraits.drawn`).
+let private portraitOf (style: string) (storyId: string) (character: Character) : Picture =
+    let width, height = portraitSize
+
+    { Prompt = portraitPrompt style character
+      Seed = portraitSeed storyId character.Id
+      Width = width
+      Height = height
+      References = [] }
 
 /// Draw a picture of `people` as they look on page `number` (#44) into `relative`: the words read first (`readWords`),
 /// then their missing portraits made, then the picture with their portraits as references, in cast order. `compose` gives
@@ -818,20 +831,13 @@ let private paint
                 | None -> portraitPath character.Id, character)
 
         let picture = compose (List.map snd sitters)
-        let width, height = portraitSize
 
         let missing =
             sitters
             // A 0-byte or cut-short portrait (a crash mid-write) is missing, and drawn again (#240).
             |> List.filter (fun (path, _) -> not (Store.isWholePng (absolute folder path)))
             |> List.map (fun (path, character) ->
-                path,
-                $"portrait-{idText character.Id}",
-                { Prompt = portraitPrompt style character
-                  Seed = portraitSeed storyId character.Id
-                  Width = width
-                  Height = height
-                  References = [] })
+                path, $"portrait-{idText character.Id}", portraitOf style storyId character)
 
         let reading = Diagnostics.Stopwatch.StartNew()
         let prompts = (missing |> List.map (fun (_, _, portrait) -> portrait.Prompt)) @ [ picture.Prompt ]
@@ -934,11 +940,30 @@ let private drawCover client gpuUsed (folder: string) (story: Store.Story) befor
         return! paint client gpuUsed folder story style opening (coverCast world) coverPath "cover" compose before ct
     }
 
+/// Somebody's portrait alone, as they look on the last page and as the players know them: the same picture that a page's drawing makes of
+/// them first, so none is drawn again there.
+let private drawPortrait client gpuUsed (folder: string) (story: Store.Story) (who: CharacterId) before ct =
+    taskResult {
+        let last = story.Pages |> List.map _.Number |> List.max
+        let world = PlayersView.world story.Pages (worldAt story.Pages last)
+        let! character = world.Characters.TryFind who |> Result.requireSome $"nobody is {idText who}"
+
+        let! path, look =
+            Portraits.at story.Pages last |> Map.tryFind who |> Result.requireSome "they have no look"
+
+        let style = styleFor story.Header.Style world.Bible
+        let compose _ = portraitOf style story.Header.Id (Portraits.drawn look character)
+        return! paint client gpuUsed folder story style last [] path "portrait" compose before ct
+    }
+
+/// The longest one picture may take: `longestDrawing` for a portrait alone.
+let longestOf (images: int) (settings: Comfy.Settings) =
+    settings.ImageTimeout * float images + settings.FreeTimeout + TimeSpan.FromMinutes 5.0
+
 /// The longest a page's pictures may take before the server gives up on them (#68): every image at its own
 /// ImageTimeout (the page and up to `maxCast` new portraits), the eviction, and room for the GPU readings, the text encoder and uploads.
 /// Bounds a drawing whose GPU reading or HTTP call hangs, so the picture lock and the story's pen come back.
-let longestDrawing (settings: Comfy.Settings) =
-    settings.ImageTimeout * float (maxCast + 1) + settings.FreeTimeout + TimeSpan.FromMinutes 5.0
+let longestDrawing (settings: Comfy.Settings) = longestOf (maxCast + 1) settings
 
 /// Draw with FLUX.3, then evict it (/free, then wait until `gpuUsed` is back near where it was), whether or not the
 /// picture was made. A made picture is returned even when the memory did not come back or could not be read (`Freed`
@@ -1001,4 +1026,20 @@ let cover
         client
         gpuUsed
         (fun before -> drawCover client gpuUsed (Store.folder root story.Header.Id) story before ct)
+        ct
+
+/// Draw somebody's portrait with no page's picture (#328), at the path of their newest look (`Portraits.at`), then evict FLUX.3
+/// (`evicting`). The caller decides when: a trader whose counter is opened.
+let portrait
+    (client: Client)
+    (gpuUsed: GpuReading)
+    (root: Store.StoriesRoot)
+    (story: Store.Story)
+    (who: CharacterId)
+    (ct: CancellationToken)
+    =
+    evicting
+        client
+        gpuUsed
+        (fun before -> drawPortrait client gpuUsed (Store.folder root story.Header.Id) story who before ct)
         ct

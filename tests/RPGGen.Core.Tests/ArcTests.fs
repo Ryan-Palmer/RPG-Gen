@@ -1336,7 +1336,7 @@ let private keyTests =
 
 /// Act 1 with the party at Cliff Foot: the foundry is bound there and the inn elsewhere. The first two smaller beats
 /// wait at the foundry and at the inn; the turning point needs the foundry.
-let private placed () =
+let placed () =
     let world = arcWorld ()
     let foundry, inn = keyOf "Tallow Foundry" world, keyOf "The Gull Inn" world
 
@@ -2205,6 +2205,10 @@ let typedGoingTests =
                     "We go back up the Old Mill and look around."
                     "We walk down the Old Mill, looking for tracks."
                     "We go back up the Old Mill to the broken cart."
+                    // Two lines of saved stories, in other words (#589, docs/design/log-behind-2.md section 5).
+                    "We go to the Old Mill and wait politely until the miller puts his sack down."
+                    "We go to the Old Mill, and we quietly wait for the miller."
+                    "We go out through the gates to the Old Mill and look for where the marks lead."
                     "Let's head back to the old mill together." ] do
                   Expect.equal (walking words) (Some(LocationId "old-mill")) words
 
@@ -2235,6 +2239,11 @@ let typedGoingTests =
                     "We run back and bar the road to the Old Mill."
                     "We go over and listen at the door to the Old Mill."
                     "We run back and bar the door to the Old Mill."
+                    $"We go to the Old Mill and {names.Head} waits."
+                    "We go to the Old Mill and wait here for the rain to stop."
+                    "We go to the Old Mill and knock, and the boy waits outside."
+                    "We run back and bar the gate to the Old Mill."
+                    "We go past the gates to the Old Mill."
                     "We go past the path to the Old Mill."
                     "We go up and block the road to the Old Mill."
                     "We follow the man on the road to the Old Mill."
@@ -2259,6 +2268,16 @@ let typedGoingTests =
                     "We look up the Old Mill."
                     "We don't go to the Old Mill." ] do
                   Expect.isNone (walking words) words
+
+              // After something else, the walk ends the page there.
+              let ending words = PartyMove.endsAt [] world words
+
+              for words in
+                  [ $"{names.Head} picks up the rope. We go out through the gates to the Old Mill and look for tracks."
+                    "We thank the smith. Then we go to the Old Mill and wait quietly for the miller." ] do
+                  Expect.equal (ending words) (Some(LocationId "old-mill")) words
+
+              Expect.isNone (ending "We thank the smith. We bar the gate to the Old Mill.") "the gate is barred"
 
               // The meal's own hour has come: else a night or a day lies before the going.
               for hour, meal, goes in
