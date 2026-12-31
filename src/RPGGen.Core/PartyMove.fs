@@ -968,7 +968,7 @@ let private taking =
 /// What is taken and is no thing to have: a way, what they travel with, a look or a breath, or their company.
 let private noThing =
     has
-        @"\b(?:road|path|way|track|trail|streets?|lane|bridge|stairs?|steps?|ferry|boat|leave|river|coast|route|cart|wagon|train|horses?|mules?|pony|ponies|donkeys?|packs?|bags?|gear|things|belongings|supplies|look|glance|breath|breather|moment|minute|while|rest|break|nap|seat|bow|lead|point|pace|scent|hand|arm|drink|sip|swig|bite|others|party|group|companions?|friends?|turn|chance|risk|time|air|to)\b"
+        @"\b(?:road|path|way|track|trail|streets?|lane|bridge|pass|passage|gates?|fork|tunnel|door|turning|crossing|short ?cut|corner|left|right|stairs?|steps?|ferry|boat|leave|river|coast|route|cart|wagon|train|horses?|mules?|pony|ponies|donkeys?|packs?|bags?|gear|things|belongings|supplies|look|glance|breath|breather|moment|minute|while|rest|break|nap|seat|bow|lead|point|pace|scent|hand|arm|drink|sip|swig|bite|others|party|group|companions?|friends?|turn|chance|risk|time|air|to|have|need)\b"
 
 /// Someone is asked for something, and the answer is worth waiting for: not "asks the others to hurry".
 let private asking =
@@ -996,7 +996,8 @@ let private doesMoreFirst (world: World) (input: string) : bool =
         let before = unspoken[.. last.Index - 1]
 
         let isCallToGo =
-            has @"\b(?:go|going|come on|come along|let['’]?s|off|move|onward|onwards|on our way|the road|ready|time)\b"
+            has
+                @"\b(?:go|going|come on|come along|let['’]?s|shall we|off|move|onward|onwards|on our way|the road|ready|time)\b"
 
         let held =
             world.Party

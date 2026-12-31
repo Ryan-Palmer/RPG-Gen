@@ -51,7 +51,7 @@ played on this page, which ends with "They have not set out for X yet". The next
 Nothing else holds them back, for a taking that is missed is cheaper than a party that does not set out. The first rule had more verbs, and held back
 "Pell takes her staff", "Mira says goodbye", "We pick up our packs" and "Hobb gives a nod" (found by the coordinator the same day). So a gift, a payment or a thank-you before a road of days is lost, as before.
 
-- Of 112 different typed lines that became a journey in saved stories, this one is of the kind.
+- Of 113 different typed lines that became a journey in saved stories, the rule as it now is holds back this one alone.
 - What the words do at the other end ("We go to X. Mira looks for the ferryman") is still not played on the journey's page: the road may be stopped. None
   of the 112 has it.
 

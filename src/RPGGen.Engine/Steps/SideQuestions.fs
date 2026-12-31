@@ -668,10 +668,7 @@ let checkObjects
 
                     match refusal, words with
                     | Some reason, Some words when Objects.asksLack actor words reason ->
-                        let carries =
-                            World.itemsHeldBy actor.Id world
-                            |> List.collect (fun item -> item.Name :: Srd.packContents item.Name)
-
+                        let carries = World.itemsHeldBy actor.Id world |> List.map _.Name
                         let! answers = askLack engine actor.Name carries action.Intent words input ct
                         let kept = if Objects.notLacking (answers |> List.map fst) then None else refusal
                         return kept, Some answers
