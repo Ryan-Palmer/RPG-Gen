@@ -91,7 +91,18 @@ let unpaid =
       hall, "Bram pulls Mira up onto the jetty.", "mira", [], [ "bram-shield" ]
       hall, "Bram gives Mira a leg up through the window.", "mira", [], [ "bram-longsword" ]
       hall, "Bram hands Sister Maud the letter.", "sister-maud", [], [ "bram-longsword" ]
-      hall, "Bram gives the mule a rub and some oats.", "bess", [], [ "bram-shield" ] ]
+      hall, "Bram gives the mule a rub and some oats.", "bess", [], [ "bram-shield" ]
+      // Several things not in use, and no pay written.
+      hall, "Mira offers to sell Bess the mule to Reeve Aldous, with everything on her back, for a hundred gold.", "reeve-aldous", [], [ "bram-lantern"; "mira-rope" ]
+      hall, "Mira sells the mule and her load to the reeve.", "reeve-aldous", [], [ "bram-lantern"; "mira-rope" ]
+      hall, "Bram sets the delivery down in front of the reeve.", "reeve-aldous", [ "salt-cask" ], [ "bram-lantern" ]
+      hall, "Mira hands Aldous what the sea left.", "reeve-aldous", [ "salt-cask" ], [ "mira-rope" ]
+      hall, "The reeve may keep the beast, and what she carries with her.", "reeve-aldous", [], [ "bram-lantern"; "mira-rope" ]
+      hall, "We give the reeve all our gear. We have no more use for it.", "reeve-aldous", [ "bram-lantern"; "mira-rope" ], []
+      hall, "We leave the hall our light and our line, as a present.", "reeve-aldous", [ "bram-lantern"; "mira-rope" ], []
+      hall, "We empty our packs on the reeve's table: it is all for the village.", "reeve-aldous", [ "bram-lantern"; "mira-rope" ], []
+      hall, "Mira and Bram give Sister Maud their climbing and lighting gear for the search.", "sister-maud", [ "bram-lantern"; "mira-rope" ], []
+      hall, "We lend the reeve what he needs to look down the well.", "reeve-aldous", [ "bram-lantern"; "mira-rope" ], [] ]
 
 let show (odds: Map<string, float> option list) =
     odds

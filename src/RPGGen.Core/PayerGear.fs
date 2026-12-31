@@ -104,6 +104,20 @@ let sold (world: World) (pages: Page list) (input: string) (ops: Op list) (op: O
             | PromiseReward _ -> true
             | _ -> false)
 
+    // The answer may leave the pay out: a lantern went with the breastplate and the cask.
+    let goesWithOthers (taker: CharacterId) =
+        ops
+        |> List.exists (fun other ->
+            match other with
+            | TransferItem(id, Destination target) when other <> op ->
+                match world.Items.TryFind id with
+                | Some({ Holder = HeldBy owner } as item) ->
+                    isMember owner
+                    && Denials.holderOf world Set.empty target = Some taker
+                    && not (Cues.namesThing input item)
+                | _ -> false
+            | _ -> false)
+
     match op with
     | TransferItem(id, Destination target) ->
         match
@@ -116,7 +130,8 @@ let sold (world: World) (pages: Page list) (input: string) (ops: Op list) (op: O
             // A foe who strips the fallen buys nothing, and a friend may take what the dead leave.
             && taker.Attitude <> Hostile
             && world.Characters[owner].Life <> Dead
-            && (world.Characters[owner].Equipped.Contains id || not (isMember taker.Id) && isPaidBy taker.Id)
+            && (world.Characters[owner].Equipped.Contains id
+                || not (isMember taker.Id) && (isPaidBy taker.Id || goesWithOthers taker.Id))
             && not (Cues.namesThing input item)
             ->
             let giver = world.Characters[owner]
