@@ -144,6 +144,13 @@ let tests =
                       (isKept world stable [] false "I stop the blood" [] why)
                       "something else made her stable"
 
+              let watched attitude =
+                  let near = Evolve.fold world [ AttitudeChanged(CharacterId "old-tam", attitude) ]
+                  isKept near stable [] true "I stop the blood while Old Tam watches" [] "careful tending"
+
+              Expect.isFalse (watched Hostile) "a foe in the words is no healer"
+              Expect.isTrue (watched Indifferent) "somebody else may be"
+
               let isLeft others input more why = isKept world stable others true input more why
               Expect.isTrue (isLeft [] "" [] "Old Tam's balm") "somebody else's care"
               Expect.isTrue (isLeft [] "I bind her while Old Tam prays" [] "a prayer") "a healer in the words"

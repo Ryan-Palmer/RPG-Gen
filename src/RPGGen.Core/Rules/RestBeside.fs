@@ -3,14 +3,22 @@ module RPGGen.Core.RestBeside
 
 open System.Text.RegularExpressions
 
-/// A foe here who can attack and whom the last page shows; else the danger in play, whatever the page calls it (#582). One
+/// A foe here who can attack and whom the last page shows or brings; else the danger in play, whatever the page calls it (#582). One
 /// that only the state still holds here stops nobody: play has
 /// often left it behind (29 of 61 saved rests beside a foe; `spikes/mend-587/count.fsx`).
 let private standing (pages: Page list) (last: Page) (world: World) =
+    /// It came on that page, which may call it only "the great beast".
+    let hasCome (foe: Character) =
+        last.Events
+        |> List.exists (function
+            | CharacterCreated created -> created.Id = foe.Id
+            | _ -> false)
+
     let isShown (foe: Character) =
-        Cues.namingWords foe.Name
-        |> List.exists (fun word ->
-            Regex.IsMatch(last.Narration, Cues.boundedPattern "A-Za-z0-9" word, RegexOptions.IgnoreCase))
+        hasCome foe
+        || Cues.namingWords foe.Name
+           |> List.exists (fun word ->
+               Regex.IsMatch(last.Narration, Cues.boundedPattern "A-Za-z0-9" word, RegexOptions.IgnoreCase))
 
     let foes = Encounter.foesAt world world.PartyLocation |> List.filter Dangers.mayThreaten
 

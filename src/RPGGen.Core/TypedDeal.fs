@@ -72,8 +72,9 @@ let private keyOf (item: Item) =
     | _ -> None
 
 /// Of the things on offer, the one that a made thing is: by its name, or by a shorter one ("potion") that no price list knows,
-/// when just one thing fits it. A longer name ("Silvered Dagger") is another thing.
-let private pick (world: World) (spec: NewItem) (itemOf: 'a -> Item) (things: 'a list) =
+/// when just one thing fits it. A longer name ("Fine Dagger" for "dagger") is that thing where the shop has only one of the kind and the player's
+/// words say nothing of what is added; "the silvered dagger" in the words is another thing, and "Three Daggers" is more than one.
+let private pick (world: World) (input: string) (spec: NewItem) (itemOf: 'a -> Item) (things: 'a list) =
     let name = words world spec.Name
     let key = Srd.chosen spec.SrdKey
     let nameOf thing = words world (itemOf thing).Name
@@ -83,10 +84,37 @@ let private pick (world: World) (spec: NewItem) (itemOf: 'a -> Item) (things: 'a
         | [ one ] when (Srd.listed spec.Name).IsNone && (key.IsNone || keyOf (itemOf one) = key) -> Some one
         | _ -> None
 
+    let byLongName () =
+        let added thing = Set.difference name (nameOf thing)
+        let said = Text.words input |> Set.ofSeq
+
+        let isCounted word =
+            (Text.numberOf word).IsSome
+            || List.contains word [ "pair"; "set"; "case"; "crate"; "box"; "bag"; "dozen" ]
+
+        let last (name: string) =
+            Regex.Matches(name.ToLowerInvariant(), "[a-z]+")
+            |> Seq.map (fun word -> word.Value.TrimEnd 's')
+            |> Seq.tryLast
+
+        match things |> List.filter (fun thing -> last (itemOf thing).Name = last spec.Name) with
+        | [ one ] when
+            (Srd.listed spec.Name).IsNone
+            && not (nameOf one).IsEmpty
+            && Set.isProperSubset (nameOf one) name
+            && (key.IsNone || keyOf (itemOf one) = key)
+            && added one |> Set.forall (fun word -> not (isCounted word || said.Contains word))
+            ->
+            Some one
+        | _ -> None
+
     if name.IsEmpty then
         None
     else
-        things |> List.tryFind (fun thing -> nameOf thing = name) |> Option.orElseWith byShortName
+        things
+        |> List.tryFind (fun thing -> nameOf thing = name)
+        |> Option.orElseWith byShortName
+        |> Option.orElseWith byLongName
 
 let private inParty (world: World) who = List.contains who world.Party
 
@@ -127,7 +155,7 @@ let asMade (count: int) (toward: Destination) (item: Item) =
           Quantity = count }
 
 /// A made thing as the seller's own, from the stock, or (in a shop) as plain gear with a list price.
-let private made (world: World) (seller: Character) (taker: CharacterId) (spec: NewItem) =
+let private made (world: World) (input: string) (seller: Character) (taker: CharacterId) (spec: NewItem) =
     let count = max 1 spec.Quantity
     let shop = world.Shops.TryFind seller.Id
     // "10 Torches", one of it: how many there are is in doubt (#360).
@@ -154,7 +182,7 @@ let private made (world: World) (seller: Character) (taker: CharacterId) (spec: 
     if isUncounted then
         None
     else
-        match owned @ stocked |> pick world spec fst with
+        match owned @ stocked |> pick world input spec fst with
         | Some(item, stock) ->
             Trade.priceOf { item with Quantity = count }
             |> Option.map (fun price ->
@@ -283,7 +311,7 @@ let settle
         let comes op =
             match op with
             | CreateItem spec ->
-                memberAt world spec.Destination |> Option.map (fun taker -> made world seller taker spec)
+                memberAt world spec.Destination |> Option.map (fun taker -> made world input seller taker spec)
             | TransferItem(id, toward) ->
                 match memberAt world toward, world.Items.TryFind id with
                 | Some taker, Some item when not (Rulings.isHeldByParty world item) ->
