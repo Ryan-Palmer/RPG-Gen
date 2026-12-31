@@ -26,6 +26,7 @@ A walk or a journey through the place where they wait takes them along, and past
 - What they carry stays with them.
 - "Magnus, go home" is heard only where he is.
 - "We go back to Magnus" is a walk to the place where he waits, by the same rules as one to a place by its name.
+- A wait that the question sets on a companion lasts until a word fetches them or the party is back, as any other does.
 - A companion whom the line does not name ("our two companions stay with the packs") is not asked about.
 - When the DM asks something back, the player's second send asks the question again.
 - A question ("would you mind waiting for us somewhere?") can be taken for an order: the one wrong line of 30 in the blind set.
@@ -99,4 +100,6 @@ Naming the others in the first question alone gave 2 of 6 (`-moves-staying-2`): 
 
 ### The fresh reader
 
-Nine faults, proved with scripts before the model run, all mended with a test: STAY for a task done while the party is there too (now OTHER by the question's own words); a wait over with the page before still taken for one; "To Magnus!" as a walk, and a place whose name a companion shares; the map's button past a foe or a lock for a companion near by; a second act lost on a far journey that ends in his name; a wait told on the page of joining wiped; whoever waits on the way to a place made on that page passed by; a walk by a hidden way, or by one of two as short, taken for the way they went (now nobody is taken along whom code does not know they passed); "they went on without Magnus" on the way back to him.
+Nine faults, proved with scripts before the model run. Eight are mended with a test. The first, STAY for a task done while the party is there too, is mended by the question's own words alone (it is OTHER), and its line was not put to the model. The others: a wait over with the page before still taken for one; "To Magnus!" as a walk, and a place whose name a companion shares; the map's button past a foe or a lock for a companion near by; a second act lost on a far journey that ends in his name; a wait told on the page of joining wiped; whoever waits on the way to a place made on that page passed by; a walk by a hidden way, or by one of two as short, taken for the way they went (now nobody is taken along whom code does not know they passed); "they went on without Magnus" on the way back to him.
+
+After the reader, the last check found one more: "they leave Old Tam here for good" is a wait to code's own rule too, and it kept him waiting for ever, for whoever is away cannot part. Before a companion's wait is set, by code or by STAY, the parting question of #604 is asked now, and a yes sets none. The tuning lines of #604 that are about people (`spikes/stays-582/partings.fsx`): 3 of the 4 farewells are read as STAY, and all 4 part. The question took 0.16 to 0.43 seconds a line.

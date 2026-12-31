@@ -409,6 +409,17 @@ let tests =
               Expect.isFalse (isIn parted) "he is sent home"
               Expect.equal parted.After.Characters[tam].Location onward "and parts where they came to"
 
+              // A farewell may be read as "he stays here" too (#582): he parts all the same, and waits for nobody.
+              for story, words, ops in
+                  [ withTam, "They leave Old Tam here for good and walk on.", [ toTheMill ]
+                    besideMill, "They walk to the Old Mill and let Old Tam go home to his wife.", [] ] do
+                  let answers = [ "What do these words say of", "STAY"; sentAway, "YES" ]
+                  let! (gone: Played) = playAfter story words talk Asked.Want.Nothing answers ops
+                  let tam' = gone.After.Characters[tam]
+                  Expect.equal gone.After.PartyLocation onward "the party went"
+                  Expect.isFalse (isIn gone || World.isAway gone.After tam') $"parted: {words}"
+                  Expect.isFalse (Escorted.isWaiting gone.After tam') $"and waits for nobody: {words}"
+
               let! (joins: Played) = play "/recruit Old Tam" talk Asked.Want.Nothing ((sentAway, "YES") :: eager) []
 
               Expect.isTrue (isIn joins) "nobody who joins on the page is sent away by it"

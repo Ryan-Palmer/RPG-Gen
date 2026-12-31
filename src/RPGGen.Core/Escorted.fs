@@ -575,15 +575,19 @@ let waitsOver (pages: Page list) (world: World) : Event list =
 /// Who waits from this line on, and who no longer: every page begins with these. `asked`: what `answered` made of the answers
 /// about those of whom the words are not plain.
 let waiting (pages: Page list) (world: World) (input: string) (asked: Event list) : Event list =
-    let told = toldToWait world input @ asked
-
-    let isTold =
+    let isIn (events: Event list) =
         function
         | WaitSet(who, _) ->
-            told
+            events
             |> List.exists (function
                 | WaitSet(other, _) -> other = who
                 | _ -> false)
         | _ -> false
 
-    told @ (waitsOver pages world |> List.filter (isTold >> not))
+    // An answer goes before what code reads.
+    let told = asked @ (toldToWait world input |> List.filter (isIn asked >> not))
+
+    told @ (waitsOver pages world |> List.filter (isIn told >> not))
+    |> List.filter (function
+        | WaitSet(who, None) -> world.Waiting.ContainsKey who
+        | _ -> true)

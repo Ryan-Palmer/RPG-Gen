@@ -2054,20 +2054,50 @@ let turnOrAsk
             else
                 Threading.Tasks.Task.FromResult([], [])
 
+        // Whom the words send away for good does not wait here (#604), whoever read them so: they part on this page.
+        let isWait =
+            function
+            | WaitSet(who, Some _) -> List.contains who world.Party
+            | _ -> false
+
+        let! parting, partingCalls =
+            if
+                Result.isOk journey
+                && not (Commands.isCommand sent.Input)
+                && (stays @ Escorted.toldToWait world sent.Input |> List.exists isWait)
+            then
+                CompanionStep.sentAway engine world sent.Input ct
+            else
+                Threading.Tasks.Task.FromResult([], [])
+
+        let stays =
+            (stays
+             |> List.filter (function
+                 | WaitSet(who, _) -> not (List.contains who parting)
+                 | _ -> true))
+            @ (parting |> List.map (fun who -> WaitSet(who, None)))
+
+        // Under the name of the question that led to it: the page counts its own partings.
+        let staysCalls =
+            List.map snd staysCalls
+            @ (partingCalls
+               |> List.filter (fun call -> call.Seconds > 0.0)
+               |> List.map (fun call -> { call with Agent = "stayscheck" }))
+
         match journey with
         | Error reason -> return Error reason
         | Ok(Some journey) ->
             return!
-                journeyPage engine header pages sent.Input journey (stays, staysCalls |> List.map snd) emit ct
+                journeyPage engine header pages sent.Input journey (stays, staysCalls) emit ct
                 |> TaskResult.map Written
         | Ok None ->
-            match! writeTurn engine header pages sent walkingTo (stays, staysCalls |> List.map snd) emit ct with
+            match! writeTurn engine header pages sent walkingTo (stays, staysCalls) emit ct with
             | Ok page -> return Ok(Written page)
             | Error(Asks(question, invites)) -> return Ok(DmAsks(question, invites))
             | Error(Broke error) -> return Error error
             | Error(SetsOut journey) ->
                 return!
-                    journeyPage engine header pages sent.Input journey (stays, staysCalls |> List.map snd) emit ct
+                    journeyPage engine header pages sent.Input journey (stays, staysCalls) emit ct
                     |> TaskResult.map Written
     }
 

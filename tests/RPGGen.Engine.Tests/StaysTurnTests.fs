@@ -11,6 +11,9 @@ open Expecto
 open RPGGen.Core
 open RPGGen.Engine
 
+let private stills = ConcurrentQueue<string>()
+let private stillAsked () = List.ofSeq stills
+
 /// Answers the question about a companion with this word, and no other question.
 type private Server(word: string) =
     inherit HttpMessageHandler()
@@ -23,6 +26,9 @@ type private Server(word: string) =
                 match request.Content with
                 | null -> Task.FromResult ""
                 | content -> content.ReadAsStringAsync ct
+
+            if body.Contains " still at " then
+                stills.Enqueue body
 
             if body.Contains "What do these words say of" then
                 asked.Enqueue body
@@ -77,7 +83,7 @@ let private pages events =
           Events = events
           Narration = "Magnus nods." } ]
 
-let private turn word (pages: Page list) (input: string) =
+let private turnWith ops word (pages: Page list) (input: string) =
     task {
         let server = new Server(word)
         use http = new HttpClient(server)
@@ -93,7 +99,7 @@ let private turn word (pages: Page list) (input: string) =
             { Beat = "They look around."
               Reply = None
               Time = Moments 1
-              Ops = []
+              Ops = ops
               Illustration = { Shot = "the mill"; Mood = "calm" }
               Summary = "They looked around." }
 
@@ -116,6 +122,8 @@ let private turn word (pages: Page list) (input: string) =
         let after: World = Evolve.ofPages (pages @ [ page ])
         return page, after, server.Asked
     }
+
+let private turn word pages input = turnWith [] word pages input
 
 [<Tests>]
 let tests =
@@ -167,6 +175,25 @@ let tests =
 
               Expect.stringContains (List.head asked) "and Magnus is one of them" "he waits no longer"
               Expect.isTrue (World.isAway world world.Characters[magnus]) "but he stays"
+          }
+
+          testTask "with him told to wait, the question whether the party has gone names the others (#582)" {
+              let! (_: Page), (_: World), (_: string list) =
+                  turnWith
+                      [ CreateLocation
+                            { Name = "Old Well"
+                              Description = "a well"
+                              Visual = "a well"
+                              ConnectTo = Some(Place "cliff-foot")
+                              WayThere = "down"
+                              WayBack = "up"
+                              PartyEntersNow = false } ]
+                      "STAY"
+                      (pages [])
+                      "Magnus, wait here; we go down to the old well."
+
+              let still = stillAsked () |> List.filter _.Contains("is Mira or Bram still at Cliff Foot?")
+              Expect.isNonEmpty still "by name"
           }
 
           testTask "called into a fight, he stays where he is and the page says so" {
