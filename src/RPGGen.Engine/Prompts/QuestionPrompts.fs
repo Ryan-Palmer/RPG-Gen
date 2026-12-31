@@ -668,6 +668,22 @@ let noMagicQuestion (action: string) (order: string list) =
           yield oneWord order ]
     )
 
+/// The second no-magic question, about the player's own line (docs/design/only-magic.md): only after a no on one act of
+/// several, where the first question read the Interpreter's wording.
+let ownWordsMagicQuestion (line: string) (actor: string) (order: string list) =
+    let options =
+        Map
+            [ "YES", "only what a person does with body, wits and gear, however hard or unlikely"
+              "NO", $"{actor} uses or tries magic or a power, or does what no person can" ]
+
+    String.Join(
+        "\n",
+        [ yield $"The player wrote: {line}"
+          yield $"Is all that {actor} does there possible without magic?"
+          yield! optionLines options order
+          yield oneWord order ]
+    )
+
 // ---------- The blow question (#314, docs/design/blow-at-thing.md) ----------
 // Asked only when the attack question answered NOBODY: is the blow meant for a thing, or for somebody who is not listed?
 // Asked in both orders; odds from the first word; verdict in Core (AttackChoice.settleBlow). Worded after the sets were
