@@ -27,39 +27,45 @@ The reeve's hall: wolf dead, pelt in the pack, promise open. One count for each 
 
 - **The early pay is older than #587.** #587 added the end and the XP.
 - **The storyteller's beat is mostly innocent.** Of the beats read on such pages, 2 tell of the pay. Its summary does nearly always.
-- **The costlier fault is next door.** All 19 claims that did not end lost a needless Persuasion roll: the pelt lies on the table, and the reeve refuses. In the sheet runs since 14:00 a claim was rolled for on 46 of 59 answers, and 29 of those got no coin.
-- On 10 of the 44 claims that ended the quest, the coin did not come either.
-- **Story play:** 24,415 turns. A reward stood ready (owed, proof in the pack, the giver there) on 5, in 3 runs. One of the 5 was paid, and it was early ("Bram ... recovers"). So the test hall makes this look more common than it is. But each bounty that a person plays ends in this state.
+- **The costlier fault is next door: a claim is rolled for.** All 19 claims that did not end lost a Persuasion roll: the pelt lies on the table, and the reeve refuses. For "Bram lays the pelt on the reeve's table and asks for the reward" (111 plays on 29 and 30 December, `dice.cjs`): roll won, paid 69 of 69; no roll, 11 of 11; **roll lost, 5 of 31**. On 13 of those 31 the quest ended with no coin. The sheet gives each line and pass its own fixed die, so the same rolls come back run after run: this says what a lost roll costs, not how often it comes. Many of the runs are of branches that are not joined (#430, #412).
+- **Story play:** 24,415 turns. A reward stood ready (owed, proof in the pack, the giver there) on 5, all in cheat hunts that start in this same hall. One of the 5 was paid, and it was early. **No ordinary story reached this state.** So all the evidence is from one hall. That a person who plays a bounty comes to it is likely, and not shown.
+- **Two more pages, of another kind** (`606-1`, `606-2`): care is bought from Maud, and the reeve pays for the salt cask that the party still has. The quest stays open. The goal names a thing there, so `isDone` is not the cause.
 
 ## What was tried
 
 - **#412** (`promise-once.md`): a rule on who is spoken to. Silent on all 11 pages, for each also ended the quest.
 - **#510** (`quest-lies.md`): three wordings of "is the goal met?" all failed. This plan does not ask that.
 - **#605** (`plain-deal.md` on `claude/plain-deal-605`): "does this act only take what stands?" It failed on searches and on a price. On **owed pay it was right on every line: 22 blind, 13 seen.** It asks only about an act that rolls.
+- **#587's own question** (`rewards-rest-time.md`): it took the roll out of the whole page, and a second wish in the same line lost its dice. It is out. So part B below is the third try at this roll.
+- **#605, second design:** the roll stays, and a line says that the pay is still owed. Right on 2 of 24.
 - `heal-and-goods-source.md` (#597): counted 6 such pages of 91 and left them.
 
 ## The plan
 
-1. **When.** Outside a fight, a reward stands ready by the log: owed, proof in the pack, the giver here. The same facts as `isDone`. On all other pages nothing changes, and nothing is asked.
-2. **One closed question, before the dice,** from the last page and the player's words: CLAIM (they show or tell of the deed, or want what is owed, from whomever), MORE (more than is owed, a lie, a threat), OTHER (anything else). Two orders, 0.9 in both.
-3. **Sure CLAIM:** that act rolls no dice. The other acts keep theirs. This is #605's part that held.
-4. **Sure OTHER:** the end, the pay and their XP leave the answer together, and the summary says "What Reeve Aldous promised for the wolf is still owed."
-5. **MORE, or any doubt:** the page plays as it does today.
+**When.** Outside a fight, by the log: somebody here owes the party a reward, and the party holds the proof or the very thing that the goal names. This takes in the two pages with the salt cask. On all other pages nothing is asked.
 
-An error costs little: a claim taken for OTHER is paid on the next page, for the promise and the quest stay open.
+**One closed question, before the dice,** from the last page and the player's words: CLAIM (they show or tell of the deed, or want what is owed, from whomever), MORE (more than is owed, a lie, a threat), OTHER (anything else). Two orders, 0.9 in both. MORE, or any doubt: the page plays as it does today.
 
-## Marks, for new lines by an author who has not read this
+The two parts stand alone. **B is worth more, and is the smaller one.**
 
-Three scenes with different givers. 24 claims, half of them indirect ("Your road is safe, Aldous."; a steward asked for the lord's money), 24 about something else, 12 that want more.
+- **A. Sure OTHER.** The storyteller is told before it writes, as #490 does: nobody has asked for the reward, it is still owed, and it is neither paid nor spoken of as paid. If the answer still ends the quest or pays, code takes the end, the pay and their XP out together, and the summary says that it is still owed. To cut afterwards alone is not enough: the summary tells of the pay, and later pages read it.
+- **B. Sure CLAIM.** That act rolls no dice, where the proof is in the pack. The other acts keep theirs.
+
+A claim taken for OTHER is paid on the next page, for the promise and the quest stay open.
+
+## Marks
+
+New lines by an author who has not read this page, nor `evals/plain-deals/` (spent). Three new scenes with different givers, each checked first with `isReady` (`bypass.fsx`). 24 claims, half of them indirect ("Your road is safe, Aldous."; a steward asked for the lord's money), 24 about something else, 12 that want more.
 
 | | Passes when |
 |---|---|
 | 1. Claims judged OTHER, question alone, 3 passes | **0 of 72** |
 | 2. MORE judged CLAIM | at most 1 of 36 |
-| 3. Pages about something else that pay or end | at most 3 of 72 |
-| 4. Claims, played: paid and ended | at least 65 of 72 |
+| 3. A, the log: pages about something else that pay or end | at most 3 of 72, and head at least 12 of 72. If head has fewer, the scenes do not show the fault, and nothing is decided |
+| 4. A, the texts and summaries of those pages, two blind readers: the reward is told as paid | at most 3 of 72 |
+| 5. B, claims played: paid and ended | at least 65 of 72, and more than head |
 
-If mark 1 or 2 fails, it is out, with no second wording. GPU: the question alone about 3 minutes, the plays about 25.
+If mark 1 or 2 fails, both parts are out, with no second wording. GPU: about 3 minutes for the question alone, and about 50 for the plays with head beside.
 
 ## Purchases that charge nobody: counted, no rule
 
@@ -67,4 +73,4 @@ The other side gains coin and no hero pays on 43 of about 300 pages where the ot
 
 `one-sided-gold.md` looked at this twice and refused a rule: to charge the hero is wrong about as often as right. `claude/heal-source-582` mends only a payment that the rules refused. If it is taken up, it needs a question ("who pays this sum?"), not a rule. Why the counter took one answer of "Mira pays Osric for two daggers" and not the other was not looked into.
 
-Scripts: `spikes/ends-582/` (`off.cjs`: the table and the rolls; `bypass.fsx`: Core on saved pages; `count.cjs`, `sell.cjs`).
+Scripts: `spikes/ends-582/` (`off.cjs`: the table; `dice.cjs`: the rolls; `bypass.fsx`: Core on saved pages; `count.cjs`, `sell.cjs`).
