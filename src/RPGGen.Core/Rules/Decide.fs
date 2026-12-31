@@ -1231,14 +1231,15 @@ let private decideSpendResource (world: World) (who, name, amount) : Checked<Eve
         return [ ResourceSet(character.Id, name, resource.Current - amount) ]
     }
 
-/// A shopkeeper pays and is paid out of the till, as at the counter: their purse is their own.
+/// A shopkeeper pays and is paid out of the till, as at the counter. What the till does not hold comes out of their own purse: half a
+/// payment refused would leave a hero with gold that nobody paid.
 let private decideChangeGold (world: World) (who, gold) : Checked<Event list> =
     result {
         let! character = findCharacter world who
 
         let shop = if List.contains who world.Party then None else world.Shops.TryFind who
 
-        let has = shop |> Option.map _.Till |> Option.defaultValue character.Purse
+        let has = character.Purse + (shop |> Option.map _.Till |> Option.defaultValue 0)
 
         do!
             require
@@ -1249,7 +1250,14 @@ let private decideChangeGold (world: World) (who, gold) : Checked<Event list> =
 
         return
             [ match shop with
-              | Some shop -> ShopSet(who, { shop with Till = has + gold })
+              | Some shop ->
+                  let till = max 0 (shop.Till + gold)
+
+                  if till <> shop.Till then
+                      ShopSet(who, { shop with Till = till })
+
+                  if shop.Till + gold < 0 then
+                      GoldChanged(who, shop.Till + gold)
               | None -> GoldChanged(who, gold) ]
     }
 

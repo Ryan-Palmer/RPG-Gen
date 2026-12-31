@@ -57,8 +57,8 @@ let private world =
     |> Result.defaultWith (failwithf "opening: %A")
     |> Evolve.fold Evolve.empty
 
-/// The act after the object check, and how many lack questions were asked.
-let private judged copied word input =
+/// The acts after the object check, and its calls.
+let private checkedWith copied word input =
     let act: PlannedAction =
         { Actor = CharacterId "bram"
           Intent = "Bram looks toward the stairs"
@@ -67,8 +67,11 @@ let private judged copied word input =
     let engine = Shared.create (new HttpClient(new Server(copied, word))) Llm.defaults
     let ids = Schema.Ids.ofWorld world
 
-    let actions, calls =
-        (SideQuestions.checkObjects engine world ids input [ act ] CancellationToken.None).Result
+    (SideQuestions.checkObjects engine world ids input [ act ] CancellationToken.None).Result
+
+/// The act after the object check, and how many lack questions were asked.
+let private judged copied word input =
+    let actions, calls = checkedWith copied word input
 
     actions.Head.Kind, calls |> List.filter (fun call -> call.Agent = "lackcheck") |> List.length
 
@@ -89,6 +92,12 @@ let tests =
               for word in [ "NONE"; "perhaps" ] do
                   let kind, _ = judged "his sketch" word line
                   Expect.equal kind (Impossible "Bram has no sketch") word
+          }
+
+          test "no copy is made where none could refuse" {
+              let _, calls = checkedWith "his longsword" "NONE" "Bram scratches his head."
+
+              Expect.equal (calls |> List.filter (fun call -> call.Agent = "objects")) [] "not called"
           }
 
           test "nothing is asked when the check would not refuse, or of a legendary thing" {

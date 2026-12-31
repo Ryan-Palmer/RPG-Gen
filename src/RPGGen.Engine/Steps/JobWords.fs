@@ -93,7 +93,7 @@ let ended (world: World) (refusing: Refusing list) (ops: Op list) : Op list =
         ops
 
 /// The place of an open job where the answer takes the party though the words only speak of it, and the calls. Asked only on
-/// the first way there, and not when the map's button was pressed.
+/// the first way there since the party took the job, and not when the map's button was pressed.
 let onlyTold (engine: Engine) (world: World) (pages: Page list) (isPressed: bool) (input: string) (ops: Op list) ct =
     task {
         let isMemberTo place =
@@ -110,7 +110,7 @@ let onlyTold (engine: Engine) (world: World) (pages: Page list) (isPressed: bool
                     not isPressed
                     && place.At <> world.PartyLocation
                     && ops |> List.exists (isMemberTo place.At)
-                    && JobStory.since world pages quest |> Option.exists (_.HasBeen >> not)
+                    && JobStory.since world pages quest |> Option.exists (_.HasGone >> not)
                     ->
                     Some place.At
                 | _ -> None)
