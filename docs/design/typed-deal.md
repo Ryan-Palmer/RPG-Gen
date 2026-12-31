@@ -92,7 +92,7 @@ deal's orders came after the others), that "for Bram" was read as Bram paying, a
 - A sum above the price is read as a slip, also when it pays for something else too ("a room and a rope", 3 gold): the page says what was
   paid. Naming the sum keeps it.
 - Goods that cost more than a purse holds go for less when the Resolver writes a sum that the purse can pay (sheet gold-06).
-- Coin paid for a thing that never comes ("that red bottle"). Next, with one closed question.
+- Coin paid for a thing that never comes ("that red bottle"). Mended, section 8.
 - A sale of the buyer's own thing (fault 40), and coin alone for a thing too dear (fault 8, second line).
 - "One of everything she has": the Resolver reads a theft, or people who sell nothing.
 - An asked price that becomes a promise or a sale (faults 27 and 12, #490), and a debt on the slate that becomes a quest (trade-08).
@@ -165,5 +165,18 @@ of 48. trade-05, gold-07 and gold-16 3 of 3; trade-14 2 of 3 (the third is a wro
   table" keeps the lantern (0.71 and 0.75). The rope still goes with "the mule and her load" (0.81).
 - A friend who pays for a thing that a clear KEEP holds back has paid for nothing.
 - "Her old handaxe and three gold for a new one", when the answer leaves the new one out: nothing comes, and nothing is asked.
-- A thing bought "for Bram" may end with the one who pays. "That red bottle" is the next job.
+- A thing bought "for Bram" may end with the one who pays.
 - The words name the thing and two heroes have one like it: the Resolver's choice stands unless the shop has one too.
+
+## 8. Coin that buys nothing (#586, #619, 31 December)
+
+- **"Mira takes that red bottle and pays his price"**: she is charged, and nothing comes. `ShopSlip.forNothing` finds it, and one closed question
+  asks what the coin is for. On a clear THING (0.9, two orders) nobody pays, and the page says that the goods are not handed over. It stands as
+  written when a thing came in the last two pages, a hero holds what the words name, or a thing of theirs goes with the coin. Of the saved story
+  pages it is asked on 80, and none of them buys a thing to keep: tolls, bribes, gifts.
+- **A reward taken back** ("sends the mule home", 60 gold gone) has its own step already (`TakenBack`, #603). It was not asked because Bram
+  took his sword off the mule, which counted as goods bought. What a member already holds is not bought. One hero alone who is charged the whole
+  reward is still not asked about (one saved page): two tests hold that rule.
+- **The salt cask was used up as the giver's purse** (#619): it is worth one hero's share. Only the coin that settles a promise uses up a purse, one
+  worth the whole of it, and never the thing that the promise was made for. On the saved pages all 36 purses go as before, and the cask stays on
+  all 4.
