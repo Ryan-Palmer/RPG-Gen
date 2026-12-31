@@ -8,7 +8,7 @@
 - **The party goes.** They stay, and are out of the party: no fight, no experience, no share, no place on the sheets. The page says who stays. The people's page has "Waiting for the party".
 - **However long.** Their wait does not run out after a line, as an escorted person's does. It ends when the party is back where they wait, or when the player's words take them along ("Magnus, come along") or call them from a few steps away ("Magnus, come up to us!"). Only "wait here while Mira looks" is over with its page.
 - **Together again.** They are of the party at once, last in the order, raised to its level as on joining, and with the nights they slept (eight hours apart and a morning).
-- **Nothing takes them away meanwhile.** The answer's ops cannot move them or turn them, no parting question is asked about somebody who waits, no event or night visit brings them, and the question about people whom a page has with the heroes (#573) passes over them. Their place among the five is kept. The turn of an act changes nothing, and the next book finds them waiting.
+- **Nothing takes them away meanwhile.** The answer's ops cannot move them or turn them, no parting question is asked about somebody who waits while the party is away (beside the party it is: section 3), no event or night visit brings them, and the question about people whom a page has with the heroes (#573) passes over them. Their place among the five is kept. The turn of an act changes nothing, and the next book finds them waiting.
 
 Nobody stays who is down, or with a foe who is up, or when no other hero could go on: then the companion goes along as before.
 
@@ -32,6 +32,17 @@ A walk or a journey through the place where they wait takes them along, and past
 - A question ("would you mind waiting for us somewhere?") can be taken for an order: the one wrong line of 30 in the blind set.
 - Called into a fight from next door, they do not come: the page says that they are too far off.
 - Told to wait, and then forgotten by the player five lines later: they stay, and the page says so.
+
+### Half a name, and a goodbye (evening 3, 31 December)
+
+A rehearsal could not send "The Silent Ferryman" home. "Go home and rest", said to "the ferryman", was read as STAY, and the question whether they part (`companions-read.md`) was never asked: it took only the whole name.
+
+- **Any part of a name** that nobody else here has will do, for both questions (`Escorted.isMeant`): their own names, the last word, a title ("Captain"). Two ferrymen here: only the whole name. A word that only describes ("silent") is no name.
+- **A goodbye goes first.** The parting question is asked also about one who waits here already. YES parts them and ends the wait, whatever the stay question said. No prompt was changed.
+- **Called in two sentences:** "Ferryman, on your feet! Come here, come to us!" brings one who waits next door. The first must begin or end with the name, the second must hold only the call.
+- **"We go back to the ferryman"** walks to where he waits, if no other in the story ends in that word.
+
+The saved pages 43, 44, 47 and 55 were read again by the code only; on page 44 he comes to the party, still Prone. The `stays` sets ask about the same people as before. What Gemma answers to the parting question on pages 47 and 55 is not measured.
 
 ## 4. Played
 
