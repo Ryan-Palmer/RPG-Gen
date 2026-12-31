@@ -19,7 +19,10 @@ table, had only the pages, not the question behind them.
 
 Asked apart from that: 64 of the 67 events left something plain for the heroes to do.
 
-By the log: 28 were told on the page on which the heroes arrived. In 31 the heroes had won no roll, struck no blow and cast nothing at the place.
+In the 18 stories of 40 pages or more (all runs, 23 moments) it is the same: 13 came by the map's button, 5 were found due on arrival, 5 were read off a
+page; 13 were told on the page on which the heroes arrived.
+
+By the log, of the 67: 28 were told on the page on which the heroes arrived. In 31 the heroes had won no roll, struck no blow and cast nothing at the place.
 
 | What the heroes did next, in up to three pages at the place | of the 63 with a page after |
 |---|---|
@@ -39,6 +42,7 @@ What follows from this:
 
 **Limits.** One reader for each table, on shortened text. Mostly first acts, few worlds, and a bot plays more timidly than Ryan. Only
 2 turning points of a last act and 2 played-out books are among them, so the last act must be tried live.
+Reaching it is hard too: of four real stories whose last moment was in reach, two were never told it, in 15 and 19 pages. This design does not mend that.
 
 ## 2. The design
 
@@ -46,16 +50,17 @@ What follows from this:
 
 | What happens | Any act but the last | The last act |
 |---|---|---|
-| A deed comes off: at least one hero's roll is won, or it needed no roll | ends | ends |
-| Every deed on the page fails | a failed try; the third ends it, at a price | the same |
+| A deed comes off: that very action's roll is won, or it needed none | ends | ends |
+| There were deeds on the page, and each failed | a failed try; the third ends it, at a price | the same |
 | A foe is beaten in a fight there | ends | ends |
 | The heroes lose a fight there | a failed try; it ends at a price if the foe has gone | the same |
 | They look, ask, wait, prepare | stays open | stays open |
 | They leave | **ends**, as "left as it was" | stays open, and stays the story's aim, so that clues still lead there |
 | Nothing is left to act on (dead, destroyed, gone) | ends, with no deed | ends, with no deed |
 
-Whether something is a deed is a closed question for each hero who acts, after the dice and before the page is told: does this act on what
-stands here, by any means? Fights need no question: code knows. When the heroes leave, no page tells that anything ended, and nothing is
+Whether something is a deed is a closed question for each action of a hero, after the dice and before the page is told: does this act on what
+stands here, by any means? Only the deed's own roll counts, never another roll on the page. By hand, that agrees with the reader on all 24
+deeds above. "Any roll won" does not: in evening 5 it would call three failed attempts on the danger a success. Fights need no question: code knows. When the heroes leave, no page tells that anything ended, and nothing is
 taken away: what stood there still stands. Big things may be missed if they are not critical.
 
 *One more way, in the last act only.* A moment is in reach when all but one of the act's smaller events are over. From then on a deed
@@ -66,10 +71,13 @@ with a last moment in reach, evening 5 is the only one where such an owner was e
 
 **(b) Their deed is the cause.** The page that ends the act gets code's line: who did what, and whether it came off.
 What comes of the moment comes from that act and from nothing else. After a fight it is the first page after the last round.
-The next land's name comes on this page too, no longer with the event; when they left, on the next page. So the way on opens after the deed.
+The event itself goes on naming the next land, as today. The heroes may set out at once: that is leaving, and ends the act.
 
 **(c) Nobody gets stuck.** Every row of the table has an end, but for one: a last act whose heroes only look, or stay away. That is theirs to
 choose, and any deed that comes off ends it. Three counts tries, never pages: whoever looks round for an hour loses nothing.
+
+**What this means for the end of a book.** In the last act one deed that comes off answers the story's question well. Three pages of failed
+deeds, or a lost fight whose foe has gone, answer it badly. The book ends either way, and the last page says which.
 
 **(d) The last page answers from the log.** Today it gets one page's summary and may say that they never learned it. Instead code
 gives it a line for each act: what the heroes did at its great moment and whether it came off, failed at a price, or was left. The answer to
@@ -84,7 +92,7 @@ also carried over alive, as somebody the party knows. Two rules by code:
 
 This catches names. The same danger in quite other words can still come; I do not promise that.
 
-**The plan's words.** The next land's name is left out when the event is told (`NextLand.withoutOnward` does this already), so the plan keeps it. One change: the last act's moment is the point at which the story's question can still go either way, and
+**The plan's words.** One change: the last act's moment is the point at which the story's question can still go either way, and
 its sentence does not say how it goes. One new closed question checks it, as the last act begins, and sends it back once. The rule that
 the plan never writes a deed of the party stays: *how* they do it is the player's.
 
@@ -97,9 +105,9 @@ On paper, from its log; the question's answers are my guess.
 | 34 | Arrival ends act 1 | Told on 34. On 35 a hero tends the one who fell: a deed. Act 1 ends on 35 |
 | 77 | Arrival ends act 2 | Told on 77. They leave at once: act 2 ends on 78 as left |
 | 91 | The last moment comes in reach, at another place | The danger is here: deeds count from 92 |
-| 92 to 96 | Five pages of struggle that count for nothing | They act on it; 92 or 95 comes off and ends the act, by their own means |
+| 92 to 96 | Five pages of struggle that count for nothing | 92 is about an animal and a workman: no deed. 93 and 94 fail. On 95 the helper's roll is won and the ringer's is lost. If helping counts as a deed, it comes off; if not, it is the third failed try. The act ends on 95 either way, by their own means |
 | 97 | They walk away, and it is solved behind their backs | Not told |
-| Last | Two lost rolls: "never learned" | Answers from the line of the deed that came off |
+| Last | Two lost rolls: "never learned" | Answers from the line of what they did on 95 |
 
 Without the way for a danger's owner, evening 5 would still end on 97 or later, and the five pages on the beach would still count for nothing.
 
@@ -107,7 +115,7 @@ Without the way for a danger's owner, evening 5 would still end on 97 or later, 
 
 | | |
 |---|---|
-| Questions on a page | Only while a moment is open, or a danger's owner is with the party late in the last act. For each hero who acts: one question in both orders, about 0.3 s. Two heroes: at most 0.6 s. None on any other page |
+| Questions on a page | Only while a moment is open, or a danger's owner is with the party late in the last act. For each action of a hero: one question in both orders, about 0.3 s. Two actions: about 0.6 s. None on any other page |
 | Questions for a plan | One for each story, and at most one redraft |
 | Prompt words | The page that ends an act: about 60, in place of the event's note. The last page: about 50 more. The plan: about 25 more. Every other page: none |
 | In the log | One new event: act, page, who did what, came off or not, or left. (b), (d) and (e) all read it |
@@ -115,7 +123,7 @@ Without the way for a danger's owner, evening 5 would still end on 97 or later, 
 
 All words name the function only: no devices and no examples.
 
-**Old stories.** Acts that have ended stay ended. In the saved logs all 247 moments told ended their act on that same page. So an open
+**Old stories.** Acts that have ended stay ended. In the saved logs all 253 moments told ended their act on that same page. So an open
 moment can only come from the new rules, and no switch or version is needed. The open acts of an old story follow the new rules from the next turn, and
 its last moment gets the plan's check then. Acts with no line in the log give the last page their page's summary, as today.
 
@@ -131,7 +139,7 @@ number of pages to reach. "It might not trigger until conditions are met": the c
 | 1 | The deed question, on a new blind set of at least 80 lines (deeds, looks, talk, leaving, claims that it worked) | deeds YES at least 90 in 100; the others YES at most 10 in 100 |
 | 2 | Rules alone over the 63 saved moments with a page after, no model, with the reader's labels as the question's answers | each ends as the table says; the 12 still looking stay open and still lead somewhere; no old story reads differently |
 | 3 | Bot stories, 3 seeds, head beside new | acts 1 and 2 end in at least as many stories as head, less one |
-| 4 | Six last acts, played on from saved pages before the moment, head beside new | all six can end; a blind reader says that the heroes caused the end in at least 5 of 6, and in more than head |
+| 4 | Six last acts, played on from saved pages before the moment, head beside new | at least as many end as in head, within the same pages; a blind reader says that the heroes caused the end in at least 5 of 6, and in more than head |
 | 5 | The last pages of mark 4 | at least 5 of 6 say what the heroes did; none says "never learned" after a deed that came off |
 | 6 | Six next books from those | no danger or owner with an old one's name; at most 1 of 6 is the old danger to a blind reader |
 | 7 | Time to first words on a page with an open moment | at most 0.6 s more at the median |
@@ -143,6 +151,8 @@ last, as it stands alone. Marks 3 to 6 need the GPU for some hours: I ask each t
 
 ## 6. For the builder: where "told" and "over" are one thing today
 
+From a second reader of the code. I checked that each name exists, and read some of them; the builder reads them all first.
+
 An open moment needs no new state: its event is `Reached` and its act has no `Ended`. But these read `Reached` as finished, and each needs its rule and a test:
 
 | Code | Rule for an open moment |
@@ -153,7 +163,7 @@ An open moment needs no new state: its event is `Reached` and its act has no `En
 | `nextFrom` | runs when the act ends, so that its lead goes into the next act |
 | `trigger`, `MakeTurn` | an act with an open moment asks for no second turning point |
 | `StoryArc.lost`, `NewTurn.turnLost` | see waiting events only; "nothing is left to act on" is a new rule |
-| `newLandNote` | says what the heroes did, not that the event brought them |
+| `newLandNote` | says what the heroes did, beside what the event said |
 | leaving | by `World.isAt` against the place where they stood when it was told: some events have no place, and the next room is not leaving |
 | rounds | the deed is written on the round; the act ends on the next ordinary page, as acts never end on a round |
 

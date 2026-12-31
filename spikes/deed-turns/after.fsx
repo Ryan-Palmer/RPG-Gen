@@ -58,6 +58,20 @@ let after (pages: Page array) (worlds: World array) at =
       LeftFirst = acted.IsNone && there.Length < later.Length
       Fight = there |> List.exists (fun index -> pages[index].Round.IsSome) }
 
+/// The dice of checks and blows on a page, with what each was for.
+let rolls (page: Page) =
+    page.Rolls
+    |> List.choose (function
+        | Checked(who, _, _, _, won)
+        | Contested(who, _, _, _, won) -> Some(who, won)
+        | Attacked(who, _, _, _, _, hit, _, _) -> Some(who, hit)
+        | _ -> None)
+    |> List.map (fun (who, won) ->
+        let intents = page.Actions |> List.filter (fun action -> action.Actor = who) |> List.map _.Intent |> String.concat " + "
+        let mark = if won then "WON" else "LOST"
+        $"[{mark}: {intents}]")
+    |> String.concat " "
+
 let found =
     [ for _, pages in stories do
           let pages = Array.ofList pages
@@ -78,7 +92,7 @@ let found =
                                   [ index + 1 .. min (index + 3) (pages.Length - 1) ]
                                   |> List.map (fun at ->
                                       let stays = worlds[at - 1].PartyLocation = worlds[index].PartyLocation
-                                      $"  p{pages[at].Number} here:{stays} TYPED: {pages[at].Input} || {pages[at].Summary}")
+                                      $"  p{pages[at].Number} here:{stays} TYPED: {pages[at].Input} || {pages[at].Summary} || ROLLS {rolls pages[at]}")
 
                               if not (File.Exists args[1]) || not (File.ReadAllText(args[1]).Contains beat.What) then
                                   File.AppendAllLines(args[1], $"\nEVENT: {beat.What}" :: next)
