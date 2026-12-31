@@ -30,6 +30,8 @@ type Denials =
         Won: bool
         /// The party members whose own roll succeeded.
         WonBy: Set<CharacterId>
+        /// A member talked somebody round: a won check or contest that sways. A won look does not change a mind.
+        Swayed: bool
         /// A member got something by a won look or by skill of hand or body, not by talk: what they gain may be found or taken.
         WonByHand: bool
         /// The people a party member won something of: a contest or check that takes or sways (`takesOrSways`), a hit. To
@@ -116,6 +118,13 @@ let takesOrSways (check: CheckKind) =
     match check with
     | SkillCheck(SleightOfHand | Stealth | Athletics | Acrobatics | Persuasion | Deception | Intimidation | Performance)
     | AbilityCheck(Strength | Dexterity | Charisma) -> true
+    | _ -> false
+
+/// A check that changes somebody's mind.
+let private sways (check: CheckKind) =
+    match check with
+    | SkillCheck(Persuasion | Deception | Intimidation | Performance)
+    | AbilityCheck Charisma -> true
     | _ -> false
 
 /// Whom each party action rolled against, with its check (None: an attack) and whether the roll succeeded.
@@ -208,6 +217,13 @@ let ofPage (before: World) (played: (PlannedAction * RollResult list) list) : De
         |> Set.ofList
       Won = partyWon before rolls
       WonBy = partyWinners before rolls
+      Swayed =
+        played
+        |> List.exists (fun (action, rolls) ->
+            match action.Kind with
+            | Contest(check, _, _)
+            | Check(_, check, _, _, _) -> sways check && partyWon before rolls
+            | _ -> false)
       WonByHand = JobCoin.isWonByHand before.Party rolls
       WonAgainst =
         against
@@ -428,10 +444,11 @@ let private pageContradiction (denials: Denials) (world: World) (op: Op) =
 
 /// The reason the rules reject `op` because the person asked said no to it (#263, docs/design/npc-question.md section
 /// 6), or None. Narrow: only what was asked for. A refused thing, or one of its name made on the page, does not come to
-/// rest with the party, alone or inside something else (section 14). Yields to a won party roll, as every denial does.
+/// rest with the party, alone or inside something else (section 14). A won party roll may have taken the thing. No to a deed
+/// or a reward gives way only when somebody was talked round (`Swayed`, #582).
 let private refusedByPerson (denials: Denials) (world: World) (op: Op) =
     match denials.Answer with
-    | Some { Ask = ask; Yes = false } when not denials.Won ->
+    | Some { Ask = ask; Yes = false } when not (if ask.Favour.IsThing then denials.Won else denials.Swayed) ->
         let refused what opName = Some $"{nameOf world ask.Person} said no on this page: {what}; leave the {opName} out"
 
         let itemName item = world.Items.TryFind item |> Option.map _.Name |> Option.defaultValue (Id.item item)

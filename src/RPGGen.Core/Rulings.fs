@@ -532,9 +532,20 @@ let fixPrices
 
 // ---------- foes overcome without a fight ----------
 
-/// Did a member of the party win a roll: a check, a contest or a hit?
+/// Did a member of the party win a roll: a check, a contest or a hit? Where a try to take or sway was lost, a won look is
+/// not what overcame a foe (#582): Bram's plea failed, and Mira saw something in the bushes.
 let private succeeded (party: CharacterId list) (rolls: RollResult list) =
+    let lostTry =
+        rolls
+        |> List.exists (function
+            | Checked(actor, check, _, _, false) -> List.contains actor party && Denials.takesOrSways check
+            | Contested(actor, _, _, _, false) -> List.contains actor party
+            | _ -> false)
+
     rolls
+    |> List.filter (function
+        | Checked(_, (SkillCheck Perception | SkillCheck Investigation), _, _, _) -> not lostTry
+        | _ -> true)
     |> List.exists (function
         | Checked(actor, _, _, _, true)
         | Contested(actor, _, _, _, true)
