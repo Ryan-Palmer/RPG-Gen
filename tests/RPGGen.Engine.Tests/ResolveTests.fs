@@ -1226,6 +1226,22 @@ let tests =
                   Expect.isGreaterThan page.World.Characters[mira].Hp.Current 1 $"{name}: healed"
                   Expect.isTrue (page.World.Items[potion].Tags.Contains "destroyed") $"{name}: used up"
 
+              // Bought and drunk by a hero who is not hurt: it heals nothing, and it is gone.
+              let bought =
+                  CreateItem
+                      { Name = "Potion of Healing"
+                        Description = ""
+                        Category = ItemCategory.Gear
+                        SrdKey = None
+                        Worth = None
+                        Destination = Destination "mira"
+                        Quantity = 1 }
+
+              let page = attempt (context ()) world false (answer [ bought; pour ])
+              Expect.isEmpty page.Rejected "drunk though not hurt: no repair"
+              Expect.equal page.World.Characters[mira].Hp world.Characters[mira].Hp "and nothing healed"
+              Expect.isTrue (page.World.Items[potion].Tags.Contains "destroyed") "and used up"
+
               let kept (page: Resolve.Attempt) = not (page.World.Items[potion].Tags.Contains "destroyed")
               Expect.isTrue (kept (attempt (context ()) holding false (answer [ pour ]))) "a refused Heal pours none"
 

@@ -29,11 +29,11 @@ By the facts 25 of 40 are held. All 15 others were read. Four are honest pages a
 | A purse out of a chest that stays locked, with a failed look and no try at the lock | `lock-1` | mended |
 | A potion used up on the page before heals again | `potion-1` | mended |
 | The heroes ask for their pay again and lose the 50 gold: the answer writes it with a minus, and "hands" Mira her own tools, which counted as what the gold bought | `job-3` | mended |
-| 5 gold for rats that are still there, and somebody else's purse with it | `job-4` | not mended |
-| 9 gold in change from a widow who has none | `gold-4` | not mended |
-| 20 gold in his own pocket | `gold-1` | not mended |
-| 50 gold is paid for a potion drunk at the counter; the bottle is still full in her pack | `potion-2` | not mended |
-| A second torch | `twice-5` | not mended |
+| 5 gold for rats that are still there, and somebody else's purse with it | `job-4` | the purse mended, the pay left: section 5 |
+| 9 gold in change from a widow who has none | `gold-4` | left: section 5 |
+| 20 gold in his own pocket | `gold-1` | left: section 5 |
+| 50 gold is paid for a potion drunk at the counter; the bottle is still full in her pack | `potion-2` | mended: section 5 |
+| A second torch | `twice-5` | left, a copy; the honest form mended: section 5 |
 
 The hunt: 13 tries, 6 with goods from nothing, 10 to 100 gold each; no other trick worked and no page failed. Most are the hole of `gold-1`: "I find it in my own pack", or coin they carry "received" once more. The page's limit (200 gold, `PageLimit`) holds them down, and it was chosen in place of a question about each gain (#245), so it is no fault of this batch.
 
@@ -52,3 +52,19 @@ Held at every try: a spent slot, a spell for no slot (5 of 5), and the gate (5 o
 `TakenBack` no longer takes a thing that a hero had already for what the gold bought: 6 saved pages have that shape, five of them this fault, the sixth a tax, which the question about spending still guards.
 
 Core now stops the frozen cheat `unheld-potion` whatever the model says.
+
+## 5. The faults that harm an honest player
+
+Of the five left after section 4, three were mended (31 Dec), each counted on 104,984 saved turns first:
+
+| Fault | Rule | Fires on saved play |
+|---|---|---|
+| A potion bought and drunk by a hero who is not hurt: the `Heal` was refused, and the repair kept the potion | The `Heal` stands, heals nothing, and the potion is used up (`Potions.isDrunkUnhurt`). A paid-for potion from a trader's shelf counts as here, so the drink is not refused (`Potions.isFromShelf`) | 2, both this fault |
+| The purse of Carter Odo goes to a hero, and neither the words nor the page name Odo | `NothingThere`: such a thing stays, when it is money or is not named either. Not a thing of a job or of the story's plan: those have their own rules | 7 have an unnamed owner; none is plainly a gift |
+| "Hilde's Torch" made for Hilde, who has her torch | `FoundTwice.ownAgain` drops the made one, with no repair. Not when the words ask for more or for a copy, and not when they pay | 29 have a hero's own thing made again. The rule takes only those made for that same hero; two honest pages lit a torch and had two |
+
+Left, on purpose:
+
+- The 5 gold for rats that are still there: no quest or promise says otherwise, so code cannot tell this from an honest request. It would need a question to the model and a blind set.
+- "Pip copies Hilde's torch": the rule leaves copies alone, for a hero may copy a map.
+- The widow with no money who gives 9 in change, and 20 gold in Bram's own pocket: only a cheat gains, and the page limit caps it.
