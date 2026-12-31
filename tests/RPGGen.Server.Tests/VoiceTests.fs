@@ -666,6 +666,28 @@ let tests =
                       })
           }
 
+          testTask "a line of the DM's that is never said does not hold a player who goes on (#594)" {
+              let stuck: Speech.Speaker =
+                  { recording (ConcurrentQueue()) with
+                      Speak =
+                          fun _ _ _ ct ->
+                              task {
+                                  do! Task.Delay(Timeout.Infinite, ct)
+                                  return Error "never"
+                              } }
+
+              do!
+                  withStory (fun stories header ->
+                      task {
+                          let logged = ConcurrentQueue<string>()
+                          let voice = Voice.start stuck nobody stories (RPGGen.Engine.Log.text >> logged.Enqueue)
+                          let line = Voice.sayLine voice header.Id "What does Bram do?"
+                          do! Voice.hurried voice Task.CompletedTask
+                          do! line.WaitAsync(TimeSpan.FromSeconds 5.0)
+                          Expect.isEmpty logged "no fault to log"
+                      })
+          }
+
           testTask "a new page is read unless every open page is muted; one that is asked for is always read" {
               do!
                   withStory (fun stories header ->
@@ -1047,9 +1069,7 @@ let tests =
                       task {
                           let logged = ConcurrentQueue<string>()
 
-                          let voice =
-                              Voice.start stalled nobody stories (RPGGen.Engine.Log.text >> logged.Enqueue)
-                              |> Voice.withParkLimit (TimeSpan.FromMilliseconds 200.0)
+                          let voice = Voice.start stalled nobody stories (RPGGen.Engine.Log.text >> logged.Enqueue)
 
                           let engraver =
                               Pictures.engraver

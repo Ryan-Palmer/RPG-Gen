@@ -269,7 +269,8 @@ let private exchange (client: Client) (request: unit -> HttpRequestMessage) (ct:
 let private answerLimit = TimeSpan.FromSeconds 10.0
 
 /// Does ComfyUI answer at all? One that is still starting, or stuck, may take a request and never answer it: each exchange of a
-/// picture would then wait for HttpClient's own limit, minutes in all. Any answer will do; what is wrong with it is told later.
+/// picture would then wait for HttpClient's own limit, minutes in all. One that answers
+/// with an error is not well either: it would be asked for half a minute, twice, to give memory back that it does not hold (#594).
 let answers (client: Client) (ct: CancellationToken) =
     task {
         use limit = CancellationTokenSource.CreateLinkedTokenSource ct
@@ -278,7 +279,8 @@ let answers (client: Client) (ct: CancellationToken) =
         match!
             exchange client (fun () -> new HttpRequestMessage(HttpMethod.Get, url client "/system_stats")) limit.Token
         with
-        | Ok _ -> return Ok()
+        | Ok(200, _) -> return Ok()
+        | Ok(status, _) -> return Error $"ComfyUI at {client.Settings.Address} answered with {status}"
         | Error _ when limit.IsCancellationRequested && not ct.IsCancellationRequested ->
             return Error $"ComfyUI at {client.Settings.Address} did not answer within {answerLimit.TotalSeconds} s"
         | Error error -> return Error error
@@ -394,6 +396,7 @@ type private Waiting =
 /// Wait for a queued prompt to finish, at most `ImageTimeout`. Ok with its images, or Error: ComfyUI's own report
 /// that the prompt failed, or (after dropping and interrupting the prompt, so it cannot run on unseen) a timeout or
 /// the caller's cancellation. A failed /history read does not end the wait: ComfyUI may only be busy.
+/// Nothing listening does: it has stopped, and the prompt is gone with it (#594).
 let wait (client: Client) (promptId: string) (ct: CancellationToken) =
     task {
         use limit = CancellationTokenSource.CreateLinkedTokenSource ct
@@ -407,6 +410,9 @@ let wait (client: Client) (promptId: string) (ct: CancellationToken) =
                     | Ok Pending -> waiting
                     // A read cut short by the limit itself says nothing about ComfyUI.
                     | Error _ when limit.IsCancellationRequested -> waiting
+                    | Error error when error.StartsWith notRunning ->
+                        { waiting with
+                            Finished = Some(Error error) }
                     | Error error -> { waiting with LastError = Some error }
                     | Ok(Succeeded images) ->
                         { waiting with

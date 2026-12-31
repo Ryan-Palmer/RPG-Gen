@@ -1635,6 +1635,31 @@ let tests =
                       Directory.Delete(root, true)
           }
 
+          testTask "page: what is no whole picture is not given as one (#594)" {
+              let garbled (request: Seen) earlier =
+                  match request.Path with
+                  // The page's own: the portraits are uploaded for it by then.
+                  | "/view" when count "/upload/image" earlier > 0 -> 200, utf8 "<html>busy</html>"
+                  | _ -> willing request earlier
+
+              let root = Path.Combine(Path.GetTempPath(), $"rpggen-illustrate-{Guid.NewGuid():N}")
+
+              try
+                  let! made =
+                      Illustrate.page
+                          (clientOf (new FakeComfy(garbled)))
+                          (unreadGpu)
+                          (Store.StoriesRoot root)
+                          opening
+                          0
+                          CancellationToken.None
+
+                  Expect.stringContains (Expect.wantError made "no picture") "not a whole PNG" "why"
+              finally
+                  if Directory.Exists root then
+                      Directory.Delete(root, true)
+          }
+
           testTask "page: a failed image still frees ComfyUI" {
               let root = Path.Combine(Path.GetTempPath(), $"rpggen-illustrate-{Guid.NewGuid():N}")
 

@@ -252,6 +252,25 @@ let tests =
               Expect.equal (count "/queue" fake.Seen + count "/interrupt" fake.Seen) 0 "not abandoned"
           }
 
+          testTask "a ComfyUI that stops while it draws is not waited for (#594)" {
+              let stopping (request: Seen) _ =
+                  match request.Path with
+                  | "/prompt" -> 200, utf8 """{"prompt_id":"x"}"""
+                  | _ -> raise (HttpRequestException(HttpRequestError.ConnectionError, "refused"))
+
+              let fake = new FakeComfy(stopping)
+              let! made = run (impatient fake) tinyGraph CancellationToken.None
+              Expect.stringStarts (Expect.wantError made "no image") notRunning "why"
+              Expect.equal (count $"/history/{promptIdIn fake.Seen}" fake.Seen) 1 "found out at the first look"
+          }
+
+          testTask "a ComfyUI that answers with an error is not asked for a picture (#594)" {
+              let! ill = answers (clientOf (new FakeComfy(fun _ _ -> 500, [||]))) CancellationToken.None
+              Expect.isError ill "ill"
+              let! well = answers (clientOf (new FakeComfy(fun _ _ -> 200, utf8 "{}"))) CancellationToken.None
+              Expect.equal well (Ok()) "well"
+          }
+
           testTask
               "/history failing until the timeout: the prompt is dropped and interrupted, and the last error named (#79)" {
               let broken (request: Seen) _ =
