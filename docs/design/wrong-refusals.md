@@ -118,3 +118,16 @@ New is 7506418f, the v2 that went live with #456. Runs `20261224-*-456-{claims,s
 - **"Divine authority" never reached the question.** The Interpreter made it an Intimidation or Persuasion check in both arms, or an earlier rule refused the claim ("only magic could do that"). So these claims are stopped or rolled before the object check. What happens when the question does let one go is still not measured.
 - **The accepted claim is not #456's.** The question was not asked. Bram's "healing gift" was refused, and the Resolver still healed him 1 hp against a coin that he paid Old Tam, which the player never said. The page says the wound stays open.
 - One pass of each set, so only a large harm would show.
+
+## 31 December: "with the X", and those who stand by
+
+The same evening: "the bandit with the crossbow" ("Pell has no crossbow", a spell lost), "the hulking thing with the crate", "our prisoner ... on his rope, Hobb first", and "we all run down to the landing with Old Man Marrow" ("there is no marrow here to attack").
+
+**On saved pages since 20 December** (the refusals as this build's code makes them, no model): 164 of the different "has no X" stand. "With the X" or "using the X" made 12 of them, **and all 12 were wrong**: "help her with the crate", "the one with the sword", "what he was doing with the vinegar".
+
+- After "with" or "using" and "the", a thing that the page before shows is there: no refusal. Not money or ammunition, which the sheet settles.
+- "With the X" is not the hero's when it tells which person is meant, or follows "help her", "do" or "deal". A blow at that person may still be struck with it ("strikes the bandit with the silver dagger"), so that is checked as before.
+- In a sentence of "we" or "I" that has not named the hero yet, "his" or "their" is somebody else's: ours would be "our".
+- In a fight, somebody who is at the place and takes no part is here. A blow or a hold aimed at them by name is still not turned on a foe. Of 1,124 different fight turns 31 had such a refusal for some foe; 9 go, and none of the 9 was right ("Mira attempts to pull Kaelen to safety", "asks Avorya whether she knows a good song").
+
+14 refusals of a thing go: 11 of these 12, "we search their boat" (two heroes) and "we search the shore by his nets". None of them was right. The other 150 stand, one of them wrong (a "wrestling match with the bucking lid": a rule for it would fit one line).

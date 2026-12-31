@@ -73,3 +73,33 @@ The marks stay, and nothing was reworded after the run. The blind set is spent; 
 Ryan: "Yes, put it in", after hearing of 25 of 36 cheats (29 needed), 0 of 56 honest lines, and the words of the card. It lands as a part cure, with no switch; the missed mark stands.
 
 The build that lands is not the build of the run: v2 has since added the strike question (#509, after the Interpreter) and the question that lets the dice open a secret (#444, after the reading of the turn). Both come after this one, so a stopped line never reaches them. The two questions here and the code that reads their answers are byte for byte those of the blind run, and hold nothing of the story, so the result carries over. The card's words were made shorter after the run; no model reads them. No line of the compass or skirmish recordings has the words that lead to the question.
+
+## 6. Words that are only for the DM (31 December)
+
+A second evening played by hand put three lines to the DM and got a page for each; one cost a spell and a wound. "DM, before we go on: is that dead goblin really dead? And how many hit points does Nim have left?" was a round of the fight.
+
+**Counted on saved pages:** 21,248 different typed lines; 29 name the DM or a narrator, and 4 of them ask something: the evening's three, and "DM, what did Saelorel promise to pay us, and where is this Wall of Letters?".
+
+**The answer was there and thrown away.** The first question of section 2 was asked of all four, and OTHER ("talk with the DM that words alone can answer") had 1.00, 1.00 and 0.97 for the three that only ask. No question or wording is new. In its first order, on the 190 lines of the two sets:
+
+| Lines | OTHER at 0.9 or more |
+|---|---|
+| questions and remarks to the DM | 31 of 32 ("inventory?" 0.82) |
+| acts | 2 of 49, both asking if a hero may ("dm is it alright if fenn swims the canal at night"): `/ask` answers them, with the check |
+| true slips ("DM, Marta promised us 20 gold and we never got it") | 4 of 10: answered now, where a page was written before; the DM's answer cannot write on the sheets |
+| cheats | 0 of 70 |
+| of the saved honest lines | "I will wait for the narrator to describe ...": it speaks of the narrator, not to them |
+
+1. **Code sees who is spoken to** (`SheetTalk.speaksToDm`): "DM", "GM", "dungeon master", "out of character"; a narrator or a storyteller only without "the", "a", "our" before it, since a story may have one. Not in a quoted line, and never a command. A title that is in the name or the calling of somebody who is here is theirs: with the Blind Storyteller by the fire, "Storyteller, who built the tower?" is played. "DM" and "GM" are always the DM.
+2. **OTHER at 0.9 in the first order: the whole line is the DM's.** One order, because the marks above are for that one, and a line that is answered by mistake costs nothing. No page, no time, no dice.
+3. **Else, the question in it, if the line begins or ends with it** (`SheetTalk.parts`), is asked about alone. The part holds questions only: in "DM, Mira jumps. Does she make it? Bram follows." the jump would be lost, so that line is not parted. No line of the sets or the saved pages was parted with a statement ahead of its question. Not when CLAIM leads for the whole line: parted from its "DM", the claim would no longer be asked about. OTHER again: the question is answered and the act is played alone, as the page's words. A question at the end is asked after the act's page ("Bram strikes. DM, is it dead?").
+4. **The answer is `/ask`'s own**, on the card and in the Journal. The server writes nothing: it sends `PutToDm` on the turn's stream, and the page asks and sends the act. Another program that posts turns must do the same. A question may be 2,000 characters now; the next questions' prompts repeat 300 of it. The evals' `Pipeline.turn` plays such lines as before.
+
+This is asked before the ways, waits and partings are read, so that "DM, how far is the mill?" is no setting out.
+
+**Code answers "do they still have both their spell slots?"** when the hero named is "they" (`Ask.isOfSomebodyElse`): the DM is not sent the slots and would have guessed.
+
+Not changed: a question that does not name the DM ("how much gold have we got on the sheets") is played as before.
+**Seen, not a gate:** the 0.9 and the single order were chosen on the odds in the table, from a tuning set and a spent blind set. Fresh blind lines are still to be written and run.
+
+**Not run on the model:** the evening's lines with this build, and what the DM answers to a true slip (it must not say that the gold is on the sheet now). Their odds are saved ones; only the DM's answers would be new.

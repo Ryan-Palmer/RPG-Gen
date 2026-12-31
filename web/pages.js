@@ -1,5 +1,5 @@
 import { storyFile } from "./api.js";
-import { button, el, paragraphs, roman, signed, svg } from "./dom.js";
+import { button, curled, el, hasSpeech, paragraphs, roman, signed, svg } from "./dom.js";
 import { corner, d20, fleuron, vine } from "./icons.js";
 import { traderHere } from "./trade.js";
 const isOpening = (page) => page.Number === 0;
@@ -100,7 +100,7 @@ function orderOfBattle(round, order) {
 function heading(page, title, words) {
     return isOpening(page)
         ? el("h2", { class: "action opening" }, el("span", { class: "chapter", text: "Here begins" }), el("span", { text: title }))
-        : el("h2", { class: "action", text: words });
+        : el("h2", { class: hasSpeech(words) ? "action speech-in" : "action", text: curled(words) });
 }
 /** A chapter's number and title, over its first page (#39). */
 function chapterHead(chapter) {

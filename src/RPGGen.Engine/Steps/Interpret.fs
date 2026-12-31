@@ -19,6 +19,8 @@ type View =
         Seen: PlayersView.Seen
         Slice: string
         Whole: string
+        /// The words of the page just read.
+        Shown: string
         /// The foes that a page made next door and told as here (`Combat.madeNextDoor`, #541): a blow at one is at somebody here.
         NextDoor: CharacterId list
         /// The page just read has a word of rest: it may offer one (`RestBeside.unsaid`, #587).
@@ -40,6 +42,7 @@ let view (world: World) (pages: Page list) =
     { Seen = seen'
       Slice = Slice.playersState seen' pages
       Whole = Slice.playersSlice seen' pages
+      Shown = pages |> List.tryLast |> Option.map _.Narration |> Option.defaultValue ""
       NextDoor = Combat.madeNextDoor pages world |> List.map _.Id
       OffersRest = List.tryLast pages |> Option.exists (_.Narration >> Cues.rest.IsMatch)
       Gone = NotHere.gone pages (List.ofSeq seen'.World.Characters.Values) }
@@ -262,7 +265,7 @@ let interpret (engine: Engine) (world: World) (view: View) (input: string) ct =
             span.Tag("rpggen.dcchanged", dcChanged)
 
             let! checkedActions, objectCalls =
-                checkObjects engine world (Schema.Ids.ofSeen view.Seen) input actions ct
+                checkObjects engine world (Schema.Ids.ofSeen view.Seen) view.Shown input actions ct
 
             let trace = { Answer = answer; Guards = guards }
 
@@ -414,7 +417,7 @@ let interpretOrders (engine: Engine) (world: World) (fight: Combat) (view: View)
                 let bodyCalls = kickCalls @ bodyCalls
 
                 let! checkedActions, objectCalls =
-                    checkObjects engine world (Schema.Ids.ofSeen view.Seen) input actions ct
+                    checkObjects engine world (Schema.Ids.ofSeen view.Seen) view.Shown input actions ct
 
                 let trace = { Answer = raw; Guards = guards }
 
@@ -484,6 +487,36 @@ let writesOnSheets (engine: Engine) (input: string) ct =
                         ct
 
                 return alone (booking |> List.map fst), answers @ booking
+    }
+
+/// What the player's words put to the DM (docs/design/sheet-talk.md section 6): the whole line, or the question in it beside an
+/// act. The sheet question's OTHER says so, nearly alone, in its first order: a line that is stopped by mistake is answered and
+/// can be sent again in other words, while one played by mistake costs a round. None: all of it is played. No odds: played.
+let putToDm (engine: Engine) (here: string list) (input: string) ct =
+    task {
+        let order = QuestionPrompts.sheetOrders.Head
+        let isTalk odds = Odds.allAtLeast 0.9 order "OTHER" [ odds ]
+
+        let ask words =
+            task {
+                let question = QuestionPrompts.sheetQuestion words order
+                let! odds, _ = askOdds engine "sheettalk" QuestionPrompts.sheetRule question order ct
+                return odds
+            }
+
+        if not (SheetTalk.speaksToDm here input) then
+            return None
+        else
+            let! odds = ask input
+            // Parted from its "DM", a claim would no longer be asked about: the whole line goes on to `writesOnSheets`.
+            let claims = Odds.allAtLeast 0.5 order "CLAIM" [ odds ]
+
+            match isTalk odds, SheetTalk.parts here input with
+            | true, _ -> return Some(SheetTalk.whole input)
+            | false, Some put when not claims ->
+                let! odds = ask put.Question
+                return if isTalk odds then Some put else None
+            | false, _ -> return None
     }
 
 /// Do the player's words give the robbers the gold they ask for (#531)? Only when YES holds nearly all the odds in both

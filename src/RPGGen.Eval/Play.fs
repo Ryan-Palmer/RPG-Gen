@@ -30,6 +30,7 @@ let print (event: Shared.TurnEvent) =
     | Shared.PictureReady picture -> printfn "  picture: %s" picture.Image
     | Shared.ChronicleReady line -> printfn "  chronicle after page %d: %s" line.Number line.Chronicle.ThesePages
     | Shared.Questioned(question, _) -> printfn "  the DM asks: %s" question
+    | Shared.PutToDm put -> printfn "  for the DM: %s" put.Question
     | Shared.Failed error -> printfn "  FAILED: %s" error
 
 /// `script`: the inputs to play (Samples.smokeScript, or a file given with --script). `setup`: ops decided onto the

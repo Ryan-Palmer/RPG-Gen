@@ -399,3 +399,6 @@ let askUser
 
 /// An answer as the page shows it.
 let tidyAnswer (answer: string) = tidy maxAnswer answer
+
+/// A question as later prompts repeat it: words that a turn found to be for the DM may be a page long.
+let tidyQuestion (question: string) = tidy 300 question
