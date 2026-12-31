@@ -14,17 +14,25 @@ the wolf bit Bram.
 
 ## When
 
-All of these, else the blow is played as before:
+Only when it is sure: a wrong refusal of an honest line is worse than a miss. All of these, else the blow is played as before:
 
-- The words outside quotes have a weapon of the SRD's tables in use: "with a sling", "draws her bow". A chair, a bottle or a stone is none.
-- The order's own sentence names it too, or it is "her bow" and the line names no other hero.
-- Nobody here has one of its sort, by kind, by name or by a stat block's attack. "My longsword" is no lie with a Shortsword in hand.
-- None lies here, was thrown or laid down, or is for sale here, and neither the place's description nor the last page tells of one.
-- The line has no word for coming by a weapon ("snatches", "borrows", "takes a spear") and no "not", "without" or "instead".
+- The player's words outside quotes and the order's own sentence both have the hero use a weapon of the SRD's tables: "Mira draws her bow", "shoots it
+  with a sling". "The man with a whip" and "before he can draw his dagger" are not hers. A chair, a bottle or a stone is none.
+- The line names no weapon that she has, no word for coming by one ("snatches", "disarms", "found"), none for the body ("kicks") and no "not", "like" or
+  "wish".
+- Nobody here has one of its sort, by kind, by name or by a stat block's attack. The sorts are wide: bow and crossbow, sword and dagger ("my sword"),
+  mace, club and hammer.
+- None lies here, was thrown or laid down, or is for sale here, and neither the place's description nor the last three pages tell of one.
 
 ## Checked
 
-Over the saved pages (`spikes/no-such-weapon/recount.fsx`, no model): of 2,807 pages with a hero's blow, 2 are
-refused, both right (Pip has no dagger and throws one). The first build refused 6, two of them wrong: Hilde's blow, for "his dagger" of Pip's.
+A fresh reader typed 95 lines at the first build, and about 40 honest ones were refused. It read any "his dagger" as the hero's. The rule was then turned
+round, to what is sure. The reader's lines are in the tests in part, so they are no longer blind, and no second reader has read the new rule.
 
-Not played on Gemma.
+Over the saved pages (`spikes/no-such-weapon/recount.fsx`, no model): of 2,807 pages with a hero's blow, 1 is refused, rightly (Pip throws a dagger that he
+has not).
+
+It misses much, on purpose: "with sling", "my rifle", "pulls out my bow", a misspelt name. Those are played as before.
+
+The three orders that Gemma wrote for fight-11 and fight-16 in the two plays of the sheet are refused in the sheet's own scenes. No whole turn was
+played on Gemma. The player may send the same words again and gets the same answer; other words, or a command, go on.

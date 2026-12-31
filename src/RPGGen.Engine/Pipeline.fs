@@ -940,13 +940,19 @@ let private beginStage
             match Commands.ofInput players sent.Input with
             | Some _ -> Ok heard
             | None ->
-                let page = pages |> List.tryLast |> Option.map _.Narration |> Option.defaultValue ""
-                let orders, told = NoSuchWeapon.refuse players page sent.Input heard.Actions
+                let told = pages |> List.rev |> List.truncate 3 |> List.map _.Narration |> String.concat "\n"
 
-                let isAll = List.zip heard.Actions orders |> List.forall (fun (was, now) -> was.Kind <> now.Kind)
+                let orders, refused = NoSuchWeapon.refuse players told sent.Input heard.Actions
 
-                if walked.IsNone && isAll && not told.IsEmpty then
-                    Error(Asks(NoSuchWeapon.reply players told (orders |> List.map _.Actor), None))
+                let isAlone =
+                    orders
+                    |> List.forall (fun order ->
+                        order.Kind.IsImpossible
+                        || not (List.contains order.Actor players.Party)
+                        || refused |> List.exists (fun (who, _) -> who = order.Actor))
+
+                if walked.IsNone && isAlone && not refused.IsEmpty then
+                    Error(Asks(NoSuchWeapon.reply players refused + RansomPrompts.reminder before, None))
                 else
                     Ok { heard with Actions = orders }
 

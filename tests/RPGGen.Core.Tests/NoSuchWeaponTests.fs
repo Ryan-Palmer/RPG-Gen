@@ -13,14 +13,15 @@ let private blow name intent : PlannedAction =
       Intent = intent
       Kind = Attack(wolfId, None) }
 
-let private refusals (current: World) page words orders = NoSuchWeapon.refuse current page words orders |> snd
+let private refusals (current: World) page words orders =
+    NoSuchWeapon.refuse current page words orders |> snd |> List.map snd
 
 /// Mira's blow alone, with an intent that names what the words name.
 let private mira current words = refusals current "" words [ blow "mira" words ]
 
 let private give kind name holder (current: World) =
     let item =
-        { (current.Items.Values |> Seq.find _.Kind.IsWeapon) with
+        { (world.Items.Values |> Seq.find _.Kind.IsWeapon) with
             Id = ItemId "given"
             Name = name
             Kind = kind
@@ -39,7 +40,9 @@ let tests =
                     "Mira shoots the wolf with her bow.", "bow"
                     "I draw my old longbow and shoot the wolf", "longbow"
                     "Mira fires her light crossbow at the wolf", "light crossbow"
-                    "Mira swings a battleaxe at the wolf", "battleaxe" ] do
+                    "Mira swings a battleaxe at the wolf", "battleaxe"
+                    "I take aim and shoot it with a sling", "sling"
+                    "Mira strikes with an axe", "axe" ] do
                   Expect.equal (mira world words) [ $"Mira has no {name}, only a shortsword" ] words
 
               let orders, _ =
@@ -57,6 +60,21 @@ let tests =
                   [ "Mira strikes the wolf with her blade"
                     "Mira strikes the wolf with her sword"
                     "Mira stabs the wolf with her longsword"
+                    "I stab the wolf with my shortsword before he can draw his dagger"
+                    "The bandit raises his club, I stab him first"
+                    "I tackle the man with the whip"
+                    "I run up to the one with a bow and stab him"
+                    "I pull a spear off the wall and stab him with the spear"
+                    "I disarm him and hit him with his own mace"
+                    "I draw a dagger from the bandit's belt and stab him"
+                    "I hit him with my sword, then with my dagger"
+                    "I stab him with my shortsword then throw a dagger at the other"
+                    "I hit him with a whip-fast jab"
+                    "I hit the wolf with my spiritual spear"
+                    "I kick him like I'm swinging a club"
+                    "I wish I could shoot him with a bow but I just stab him"
+                    "I hit him with a makeshift club"
+                    "With a mocking bow, I stab him"
                     "Mira hits the wolf with a chair"
                     "Mira smashes a bottle on the wolf's head"
                     "Mira slings a stone at the wolf"
@@ -83,6 +101,14 @@ let tests =
                     "told of", give Gear "A shepherd's sling" (InLocation here) world ] do
                   Expect.isEmpty (mira current words) told
 
+              let dagger = give (Weapon "dagger") "Dagger" (HeldBy(id "mira")) { world with Items = Map.empty }
+              Expect.isEmpty (mira dagger "I stab the wolf with my sword") "a dagger is a small sword"
+              let axe = "Mira swings an axe at the wolf"
+              Expect.isNonEmpty (refusals world "The wolf growls." axe [ blow "mira" axe ]) "no axe"
+
+              for told in [ "A hatchet stands in the stump."; "The walls are hung with weapons." ] do
+                  Expect.isEmpty (refusals world told axe [ blow "mira" axe ]) told
+
               Expect.isEmpty (refusals world "A sling hangs by the door." words [ blow "mira" words ]) "the last page"
               Expect.isNonEmpty (refusals world "She keeps her word." words [ blow "mira" words ]) "no sling there"
           }
@@ -104,7 +130,7 @@ let tests =
               Expect.isEmpty (refusals world "" drawn [ blow "bram" "Bram strikes the wolf" ]) "not for Mira's bow"
 
               let punch = [ blow "bram" "Bram shoots a sling"; blow "mira" "Mira punches the wolf" ]
-              let line = "Bram shoots the wolf with his sling while Mira punches it"
+              let line = "Bram shoots the wolf with his sling while Mira hits it"
               let orders, _ = NoSuchWeapon.refuse world "" line punch
               Expect.equal (orders |> List.map _.Kind.IsImpossible) [ true; false ] "Bram's alone"
           }
@@ -123,7 +149,7 @@ let tests =
 
           test "the reply says what she has not, that nothing was played, and asks" {
               Expect.equal
-                  (NoSuchWeapon.reply world [ "Mira has no sling, only a shortsword" ] [ id "mira" ])
+                  (NoSuchWeapon.reply world [ id "mira", "Mira has no sling, only a shortsword" ])
                   "Mira has no sling, only a shortsword. Nothing in your words is played yet. What does Mira do?"
                   ""
           } ]

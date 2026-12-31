@@ -10,8 +10,10 @@ let turns = [ for story in Saved.stories runs do yield! Seq.pairwise (Saved.turn
 let blows = turns |> List.filter (fun (_, turn) -> turn.Page.Actions |> List.exists (fun act -> act.Kind.IsAttack && List.contains act.Actor turn.Before.Party))
 
 let refused =
-    [ for last, turn in blows do
-          for why in NoSuchWeapon.refuse turn.Before last.Page.Narration turn.Page.Input turn.Page.Actions |> snd do
+    [ for _, turn in blows do
+          let told = turn.Earlier |> List.rev |> List.truncate 3 |> List.map _.Narration |> String.concat "\n"
+
+          for _, why in NoSuchWeapon.refuse turn.Before told turn.Page.Input turn.Page.Actions |> snd do
               $"{why} | {turn.Page.Input}" ]
 
 File.WriteAllLines(out, List.distinct refused)
