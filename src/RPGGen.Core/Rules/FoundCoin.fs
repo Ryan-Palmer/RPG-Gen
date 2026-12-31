@@ -3,13 +3,21 @@
 /// `TreasureCoin` judges a treasure that the answer puts in a hero's hands.
 module RPGGen.Core.FoundCoin
 
+open System.Text.RegularExpressions
+
 /// Why a purse is gone when its coin was taken out. Nobody is told of it: the page tells of the coin.
 let takenOut = "its coin was taken out"
 
 let private isLive (item: Item) = not (item.Tags.Contains "destroyed")
 
-/// Purse, coins, gold: a ring of that worth is no coin.
-let private isCoin (item: Item) = Promises.payWords.IsMatch $"{item.Name} {item.Description}"
+/// What a thing of coin is called: a purse, a stash, "Silver Coins", "Cob's Gold". Not a silver locket.
+let private coinName =
+    Regex(
+        @"\b(?:purses?|pouch(?:es)?|coins?|stash|hoard)\b|\b(?:golds?|silvers?|coppers?)(?:\s+pieces?)?$",
+        RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
+    )
+
+let private isCoin (item: Item) = coinName.IsMatch item.Name
 
 /// The coin that heroes got, when nothing in the answer pays for it and none of it was refused: no payer, no reward, no sale.
 let private unpaid (start: World) (refused: Op list) (events: Event list) : (CharacterId * int) list =
@@ -50,10 +58,14 @@ let private isAllOf (worth: int) (coin: (CharacterId * int) list) =
     coin |> List.sumBy (snd >> int64) = int64 worth
     || coin.Length > 1 && coin |> List.forall (fun (_, gold) -> gold = worth / coin.Length)
 
-/// Those here who are not of the party and could have given it.
-let private givers (world: World) =
-    World.present world
-    |> List.filter (fun person -> not (List.contains person.Id world.Party) && Sheet.canAct person)
+/// Those here who are not of the party and could have given it, also one who comes on this page.
+let private givers (start: World) (after: World) =
+    World.present start @ World.present after
+    |> List.filter (fun person -> not (List.contains person.Id start.Party) && Sheet.canAct person)
+
+let private isGiverNamed (start: World) (after: World) (input: string) =
+    givers start after
+    |> List.exists (fun person -> Cues.namesSomeone person.Name (Id.character person.Id) input)
 
 let private isBodyHere (world: World) (person: Character) = person.Life = Dead && person.Location = world.PartyLocation
 
@@ -67,7 +79,7 @@ let private sources (start: World) (after: World) (input: string) (coin: (Charac
 
     let isShared (item: Item) =
         coin.Length > 1
-        && (givers start).IsEmpty
+        && (givers start after).IsEmpty
         && World.keeperOf after item |> Option.exists (fun who -> List.contains who start.Party)
 
     after.Items.Values
@@ -80,7 +92,6 @@ let private sources (start: World) (after: World) (input: string) (coin: (Charac
 
         isLeft
         && isLive item
-        && isCoin item
         && Worth.treasure item > 1
         && isAllOf (Worth.treasure item) coin
         && after.Items.Values |> Seq.forall (fun other -> other.Holder <> InContainer item.Id))
@@ -109,7 +120,9 @@ let settle (start: World) (input: string) (refused: Op list) (events: Event list
     if coin.IsEmpty || isOwed then
         events
     else
-        match sources start (Evolve.fold start events) input coin with
+        let after = Evolve.fold start events
+
+        match sources start after input coin with
         | [ source ] ->
             let front = start.Party |> List.find (fun who -> coin |> List.exists (fst >> (=) who))
             let rest = Worth.treasure source - int total
@@ -127,11 +140,7 @@ let settle (start: World) (input: string) (refused: Op list) (events: Event list
                     | event -> event)
 
             if given.Length < events.Length then given else given @ [ ItemDestroyed(source.Id, takenOut) ]
-        | [] when
-            givers start
-            |> List.exists (fun person -> Cues.namesSomeone person.Name (Id.character person.Id) input)
-            |> not
-            ->
+        | [] when not (isGiverNamed start after input) ->
             match bodies start input coin with
             | [ body ] -> events @ [ GoldChanged(body.Id, -(int total)) ]
             | _ -> events

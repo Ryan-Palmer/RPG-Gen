@@ -154,7 +154,7 @@ let worth = Worth.treasure
 let paidOut = "its coin paid the promise"
 
 /// What a promise calls its own pay ("The bounty for the wolf's death"): that names no thing the promise was made for.
-let payWords =
+let private payWords =
     Regex(
         @"\b(?:rewards?|bount(?:y|ies)|purses?|pay|payments?|fees?|gold|silver|copper|coins?)\b",
         RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant

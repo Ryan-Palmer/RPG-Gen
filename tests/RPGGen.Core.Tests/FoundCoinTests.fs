@@ -173,6 +173,26 @@ let tests =
               stays locket "We share the find." [ up miraId 5; up bramId 5 ]
           }
 
+          test "a hero's jewellery is no coin, though nobody else is here" {
+              let locket = alone [ treasure "old-locket" "Silver Locket" 10 (HeldBy bramId) ]
+              stays locket "We search the desk and share the silver coins we find." [ up miraId 5; up bramId 5 ]
+              let ring = alone [ treasure "old-ring" "Gold Ring" 11 (HeldBy bramId) ]
+              stays ring "We split the gold in the drawer." [ up miraId 5; up bramId 5 ]
+          }
+
+          test "a purse on the floor does not pay for somebody whom the words name, nor for one who comes on this page" {
+              let floor = withThe [ person Alive; treasure "old-purse" "Leather Purse" 9 here ]
+              stays floor "Mira leaves the purse where it lies and asks Jorn for her wage." [ up miraId 9 ]
+
+              let held = alone [ treasure "old-purse" "Leather Purse" 10 (HeldBy bramId) ]
+              let paid = [ GoldChanged(miraId, 5); GoldChanged(bramId, 5) ]
+
+              Expect.equal
+                  (FoundCoin.settle held "Bram ties up his purse. We ask at the gate." [] (person Alive :: paid))
+                  (person Alive :: paid)
+                  "Jorn has just come"
+          }
+
           test "what the answer makes for another reason stands" {
               stays world "We are paid." [ making' "Golden Idol" "A squat little god." 10 "here"; up miraId 10 ]
 

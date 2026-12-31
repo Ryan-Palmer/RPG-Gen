@@ -18,7 +18,8 @@ reward or promise, no sale, no purse used up; and nobody owes them such a sum.
 
 - **A purse or heap goes when the coin is its worth**: one sum, shares that add up to it, or an equal share each (15 between four is 3). What is over goes to
   the first of those who share. It is one that the answer makes and leaves with nobody, or one that the player's words name and that lies here or on a dead
-  body. One that a hero carries goes only when the coin is shared and nobody else is here who could have given it. Its name or description must tell of coin.
+  body, when they name nobody living here. One that a hero carries goes only when the coin is shared and nobody else is here who could have given it. Its
+  name must be of coin (a purse, a stash, silver coins; not a silver locket), or, of one just made, its description.
 - **A dead body pays** when the words name the dead, the purse holds that much, and the words name nobody living here.
 - Any doubt (another sum, two such purses, a box with something in it) leaves the answer as it is.
 
@@ -37,7 +38,7 @@ Read: 9,794 pages of play by the player-bot, 4,490 lines of sets (27 to 31 Decem
 Not played on the model.
 
 A fresh reader broke the first form, which changed the answer before the rules judged it: a hero's ring was destroyed when their pay was shared, and a stash was
-lost when its coin was refused. Both are tests now.
+lost when its coin was refused. On the second form they found a silver locket taken for coin when nobody else was there. All are tests now.
 
 ## Not mended
 
@@ -50,4 +51,5 @@ lost when its coin was refused. Both are tests now.
 - A part of a stash taken as coin ("a few coins from the chest") leaves the stash whole.
 - Coin from a living giver whom neither the answer nor the words name is taken from a named dead hero or person with that much, or from a purse
   of just that worth.
-- A find worth more than the page's limit (200 at the first levels), taken as coin, is refused as before.
+- The page's limit (200 at the first levels) still counts a new stash and its coin together, so a stash of more than 100 written both ways is refused as before.
+- A stash at a place that the party only comes to in the same answer is left as it is.
