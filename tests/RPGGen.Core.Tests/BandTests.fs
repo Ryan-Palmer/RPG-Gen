@@ -648,13 +648,14 @@ let tests =
                         ConditionAdded(takers, Restrained, None) ]
 
               let after input kind =
-                  (Bands.standIn
+                  (RightTarget.settle
                       world
+                      []
                       input
-                      { Actor = world.Party.Head
-                        Intent = input
-                        Kind = kind })
-                      .Kind
+                      [ { Actor = world.Party.Head
+                          Intent = input
+                          Kind = kind } ])
+                      .Head.Kind
 
               let bolt = Cast(SpellId "fire-bolt", [ takers ])
 
@@ -889,7 +890,7 @@ let tests =
                     Kind = Attack(takers, None) }
 
               let struck input =
-                  match (Bands.standIn world input blow).Kind with
+                  match (RightTarget.settle world [] input [ blow ]).Head.Kind with
                   | Attack(target, _) -> target
                   | _ -> failtest "a blow"
 
