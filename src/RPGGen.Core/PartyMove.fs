@@ -661,6 +661,29 @@ let private withoutRemark (world: World) (input: string) =
     else
         input
 
+/// The words without what they only report of somebody: "ask for our pay: Veshey has signed." takes nobody along. Nothing
+/// is left out of words that also speak of going together.
+let private withoutReports (world: World) (input: string) =
+    let people =
+        World.present world
+        |> List.collect (fun person -> List.ofArray (person.Name.Split ' '))
+        |> List.filter (fun name -> name.Length > 2 && name.ToLowerInvariant() <> "the")
+        |> List.map Regex.Escape
+        |> String.concat "|"
+
+    if
+        people = ""
+        || has @"\b(?:come|comes|coming|join\w*|follow\w*|with|along|carr\w+|bring\w*|take\w*|lead\w*)\b" input
+    then
+        input
+    else
+        Regex.Replace(
+            input,
+            $@"(?<=[:;,.!]\s*|\b(?:that|because|since)\s+)(?:{people}) has (?:signed|sworn|agreed|confessed|testified|paid|spoken|written|promised|decided)\b",
+            "",
+            RegexOptions.IgnoreCase
+        )
+
 /// Do the player's words say plainly that the party stays where it is: "We stay here at the Sluice."? Then no answer moves them,
 /// unless the words themselves go on from here: "We wait here until dawn, then go to the mill."
 let staysHere (world: World) (input: string) : bool =
@@ -777,7 +800,7 @@ let walkFor (pages: Page list) (world: World) (input: string) : LocationId optio
     let takesAlong (place: LocationId) =
         let words =
             Regex.Replace(
-                input,
+                withoutReports world input,
                 Regex.Escape(StoryArc.bareName (World.placeName world place)),
                 "",
                 RegexOptions.IgnoreCase

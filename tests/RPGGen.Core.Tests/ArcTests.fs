@@ -2235,6 +2235,18 @@ let typedGoingTests =
 
               Expect.isSome (PartyMove.walkFor [] withCorin "We walk to the Old Mill and knock.") "without"
 
+              // Page 12 of the evening of 31 December: "Veshey has signed" tells of them, and takes nobody along.
+              for words in
+                  [ "We go to the Old Mill and ask for our pay: Corin has signed."
+                    "We go to the Old Mill to say that Corin has agreed." ] do
+                  Expect.isSome (PartyMove.walkFor [] withCorin words) words
+
+              for words in
+                  [ "We go to the Old Mill: Corin has agreed to come."
+                    "We go to the Old Mill: Corin has fallen and we carry them."
+                    "We go to the Old Mill and Corin has signed up to walk with us." ] do
+                  Expect.isNone (PartyMove.walkFor [] withCorin words) words
+
               // Only the going: the map's button. Anything more is planned where they come to.
               let isOnly words = walking words |> Option.map (PartyMove.isOnlyGoing world words)
 

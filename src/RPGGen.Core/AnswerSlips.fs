@@ -1,5 +1,6 @@
 /// Small slips in the Resolver's answer that code mends before the rules judge it (the dress rehearsal of 31 December,
-/// docs/design/rehearsal-small.md): an id where a name belongs, and somebody new left in the place that the party goes out of.
+/// docs/design/rehearsal-small.md): an id where a name belongs, somebody new left in the place that the party goes out of,
+/// and a new foe put somewhere else than the page has them (`facing`).
 module RPGGen.Core.AnswerSlips
 
 open System.Text.RegularExpressions
@@ -70,6 +71,38 @@ let private withParty (world: World) (ops: Op list) =
         |> List.filter (fun (index, op) -> (brought index op).IsNone)
         |> List.collect (fun (index, op) -> if index = entering then op :: late else [ op ])
     | _ -> ops
+
+let private placeWords (text: string) =
+    Regex.Matches(text.ToLowerInvariant(), @"\p{L}{4,}")
+    |> Seq.map _.Value
+    |> Seq.except [ "saint"; "from"; "with" ]
+    |> Set.ofSeq
+
+/// A new foe put at a known place elsewhere, whose name neither the player's words nor the beat (`told`) have any word of:
+/// the page has them here (the evening of 31 December: cultists "surged into the room" and were made 45 minutes away). One
+/// who waits in a yard or an alley has it named. Not in a fight, not on a page that moves the party, and not somebody
+/// the story already knows by that name, whom the rules bring (#356).
+let facing (world: World) (told: string) (ops: Op list) : Op list =
+    let said = placeWords told
+
+    let isKnown (spec: NewCharacter) =
+        (Decide.castNamesake world spec).IsSome
+        || world.Characters.Values |> Seq.exists (fun one -> Names.nameKey one.Name = Names.nameKey spec.Name)
+
+    let isUnsaid (place: string) =
+        LocationId place <> world.PartyLocation
+        && world.Locations.TryFind(LocationId place)
+           |> Option.exists (fun known -> Set.intersect said (placeWords known.Name) |> Set.isEmpty)
+
+    if world.Combat.IsSome || ops |> List.exists _.IsMoveParty then
+        ops
+    else
+        ops
+        |> List.map (function
+            | CreateCharacter({ Attitude = Hostile
+                                Place = Place place } as spec) when isUnsaid place && not (isKnown spec) ->
+                CreateCharacter { spec with Place = Place "here" }
+            | op -> op)
 
 /// The answer as the rules judge it.
 let mend (world: World) (ops: Op list) : Op list = ops |> List.map named |> withParty world
