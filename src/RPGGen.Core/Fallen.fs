@@ -10,13 +10,13 @@ let private options = RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
 /// Plain words of going through somebody's things. Not "look at", nor "check on".
 let private searches =
     Regex(
-        @"\b(?:search|(?<!\b(?:the|their|our|of|any|some|for|more|as)\s)loot|rifle|frisk|strip|ransack|rummage)(?:s|es|d|ed|ing|ping|ped)?\b|\bpat(?:s|ting)?\s+\w+(?:\s+\w+)?\s+down\b|\bgo(?:es)?\s+through\b|\bturns?\s+out\b|\b(?:check|inspect|examine)(?:s|ing)?\b(?=.*\b(?:pockets?|belongings|valuables|weapons?|gear|useful|worth)\b)",
+        @"\b(?:search|(?<!\b(?:the|their|our|of|any|some|for|more|as)\s)loot|rifle|frisk|strip|ransack|rummage)(?:s|es|d|ed|ing|ping|ped)?\b|\bpat(?:s|ting)?\s+\w+(?:\s+\w+)?\s+down\b|\b(?:go(?:es)?\s+through|turns?\s+out)\b(?=.*\b(?:pockets?|belongings|body|bodies)\b)|\b(?:check|inspect|examine)(?:s|ing)?\b(?=.*\b(?:pockets?|belongings|valuables|weapons?|gear|useful|worth)\b)",
         options
     )
 
 let private bodies =
     Regex(
-        @"\b(?:bod(?:y|ies)|corpses?|carcass(?:es)?|remains|fallen|dead|pockets?|belongings)\b|^\w+\s+(?:him|them)\b",
+        @"\b(?:bod(?:y|ies)|corpses?|carcass(?:es)?|fallen|dead)\b|(?<!\b(?:her|his|my|our|their|own)\s)\b(?:pockets?|belongings)\b|^\w+\s+(?:him|them)\b",
         options
     )
 
@@ -27,7 +27,7 @@ let private purpose = Regex(@"^(\S+\s+\S+.*?)\s+for\b.*$", options ||| RegexOpti
 
 /// What the words search, clause by clause: the text from the search on, without what for.
 let private searched (input: string) =
-    Regex.Split(input, @"[.!?;]|,?\s+\bwhile\b")
+    Regex.Split(input, @"[.!?;]|,?\s+\b(?:while|but|leav(?:e|es|ing))\b")
     |> List.ofArray
     |> List.choose (fun clause ->
         let found = searches.Match clause
@@ -39,25 +39,26 @@ let private searched (input: string) =
 
 /// The weapons and armour of one who is dead or beaten and knocked out. Nothing hidden, and nothing that the story's plan or a job waits for: how that
 /// is found is the page's to tell.
-let private arms (world: World) (person: Character) =
+let private arms (players: World) (world: World) (person: Character) =
     let planned = World.plannedThings world |> List.map _.Id
 
     World.itemsHeldBy person.Id world
     |> List.filter (fun item ->
         (item.Kind.IsWeapon || item.Kind.IsArmor)
+        && players.Items.TryFind item.Id |> Option.exists (fun item -> not (item.Tags.Contains "hidden"))
         && not (item.Tags.Contains "destroyed" || item.Tags.Contains "hidden" || List.contains item.Id planned))
 
 /// Beaten, and lying there unconscious (#546).
 let private isOut (world: World) (person: Character) =
     Asked.isBeaten world person.Id && person.Conditions.ContainsKey Unconscious
 
-/// What the party's search leaves out, a sentence for each body: the arms that are on it still, when `beat` names none of them. `seen`: the people here
-/// whom the players see; `world`: as the page ends.
-let left (seen: Character list) (world: World) (input: string) (beat: string) : string list =
+/// What the party's search leaves out, a sentence for each body: the arms that are on it still, when `beat` names none of them. `players`: the page's
+/// start as the players see it; `world`: as the page ends.
+let left (players: World) (world: World) (input: string) (beat: string) : string list =
     let words = searched input
 
     let lying =
-        seen
+        PlayersView.present players
         |> List.choose (fun person -> world.Characters.TryFind person.Id)
         |> List.filter (fun person ->
             not (List.contains person.Id world.Party)
@@ -85,10 +86,14 @@ let left (seen: Character list) (world: World) (input: string) (beat: string) : 
         |> String.concat " "
         |> _.ToLowerInvariant()
 
+    // By the last word: "the fading light" is no light crossbow.
+    let isTold (item: Item) =
+        plainName item |> _.Split(' ') |> Array.last |> fun word -> Cues.namesSomeone word word beat
+
     [ for person in meant do
-          match arms world person with
+          match arms players world person with
           | [] -> ()
-          | arms when arms |> List.exists (Cues.namesThing beat) -> ()
+          | arms when arms |> List.exists isTold -> ()
           | arms ->
               let names = arms |> List.map plainName
               let verb = if names.Length = 1 then "is" else "are"

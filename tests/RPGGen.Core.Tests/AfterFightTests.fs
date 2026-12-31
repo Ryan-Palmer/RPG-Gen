@@ -125,8 +125,28 @@ let tests =
               Expect.equal (mine after) 2 "no third one"
           }
 
+          test
+              "a crossbow that may be another one stays as the answer wrote it, and whom the words name gives up theirs" {
+              let count (current: World) = (crossbows current).Length
+
+              let up = MoveParty(LocationId "ledge-cave")
+
+              Expect.equal
+                  (count (settledOn fallen "We climb up and open the chest there." [ up; crossbow "mira" ]))
+                  3
+                  "found in the cave"
+
+              for said in [ "Mira finds another crossbow in a rack."; "Old Tam gives Mira a crossbow." ] do
+                  Expect.equal (count (settledOn fallen said [ crossbow "mira" ])) 3 said
+
+              Expect.equal
+                  (crossbows (settledOn fallen "Mira takes Marl's crossbow." [ crossbow "mira" ]))
+                  (List.sort [ HeldBy firstId; HeldBy miraId ])
+                  "Marl's, not Corbin's"
+          }
+
           test "a search is told what the body still has, and nothing else is" {
-              let told said beat = Fallen.left (PlayersView.present fallen) fallen said beat
+              let told said beat = Fallen.left fallen fallen said beat
 
               let all =
                   [ "Corbin's leather armor, light crossbow and scimitar are still there to be taken."
@@ -139,8 +159,18 @@ let tests =
               Expect.isEmpty (told "Mira searches the cave." "It is dry.") "somewhere else"
               Expect.isEmpty (told "Mira searches the cave for signs of Marl." "It is dry.") "that is what for"
               Expect.equal (told "Mira searches for coins on Marl." "None.") [ all[1] ] "on him"
+
+              Expect.equal (told "Mira searches the bodies." "Nothing, in the fading light.") all "no crossbow"
+
+              for said in
+                  [ "We go through the door and leave the dead behind."
+                    "Mira searches her own pockets."
+                    "We search the remains of the camp."
+                    "We search the hut, but leave the dead in peace." ] do
+                  Expect.isEmpty (told said "It rains.") said
+
               Expect.isEmpty (told "Mira shares out the loot." "Each has some.") "no search"
-              Expect.isEmpty (Fallen.left (PlayersView.present met) met "Mira searches Marl." "He scowls.") "he lives"
+              Expect.isEmpty (Fallen.left met met "Mira searches Marl." "He scowls.") "he lives"
 
               let hidden =
                   { fallen with
@@ -153,9 +183,7 @@ let tests =
                               else
                                   item) }
 
-              Expect.isEmpty
-                  (Fallen.left (PlayersView.present hidden) hidden "Mira searches Marl." "Nothing.")
-                  "never a hidden thing"
+              Expect.isEmpty (Fallen.left hidden hidden "Mira searches Marl." "Nothing.") "never a hidden thing"
           }
 
           test "one spared is paid for once, and one killed after it is not paid again" {
@@ -195,6 +223,13 @@ let tests =
                         Kind = Contest(SkillCheck SleightOfHand, firstId, SkillCheck Perception) }
 
                   Expect.isTrue (Mechanics.settleTrivial out order).Kind.IsNoRoll intent
+
+              let locked: PlannedAction =
+                  { Actor = miraId
+                    Intent = "takes her picks and opens the locked box chained to his belt"
+                    Kind = Contest(SkillCheck SleightOfHand, firstId, SkillCheck Perception) }
+
+              Expect.isFalse (Mechanics.settleTrivial out locked).Kind.IsNoRoll "a lock is a lock"
           }
 
           test "a prisoner goes where the answer takes them, whichever op is first" {

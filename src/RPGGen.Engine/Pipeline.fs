@@ -1523,11 +1523,7 @@ let private codeWords (turn: Turn) (ruled: Ruled) (diced: Diced) (resolverStep: 
             ShutWays.told pages ended.Events after @ ShutWays.notThrough after resolverStep.Rejected
         else
             []
-      Bodies =
-        if isOrdinary then
-            Fallen.left (PlayersView.present turn.Players) after diced.Said (writing ended.Answered)
-        else
-            []
+      Bodies = if isOrdinary then Fallen.left turn.Players after diced.Said (writing ended.Answered) else []
       Sights = if isOrdinary then JobVisit.told before pages after diced.Mechanics.Rolls else []
       Undone =
         ended.Doubts
@@ -1559,7 +1555,6 @@ let private withCodeWords (turn: Turn) (diced: Diced) (resolverStep: Resolved) (
     let atJob =
         [ yield! Option.toList words.Way
           yield! words.ShutWays
-          yield! words.Bodies
 
           match resolverStep.InTheWay |> Option.bind (fun who -> World.tryCharacter who after) with
           | Some person when line |> Option.forall (fun (line: Replies.Line) -> line.Speaker.Id <> person.Id) ->
@@ -1588,7 +1583,9 @@ let private withCodeWords (turn: Turn) (diced: Diced) (resolverStep: Resolved) (
             (if words.Wanting = "" then answered.Beat else $"{words.Wanting} {answered.Beat}")
             |> Replies.toldAfter line
             |> withJob
-            |> fun beat -> String.concat " " (beat :: lost @ Option.toList ransomNews @ Option.toList ended.GaveWay)
+            // Not in the summary: it is stale once they are taken, and the Resolver reads what a body carries.
+            |> fun beat ->
+                String.concat " " (beat :: words.Bodies @ lost @ Option.toList ransomNews @ Option.toList ended.GaveWay)
             |> Deaths.toldAfter ended.Died
         Summary =
             String.concat

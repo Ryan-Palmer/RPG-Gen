@@ -24,7 +24,7 @@ let told =
     |> List.choose (fun turn ->
         let players = PlayersView.world turn.Earlier turn.Before
         let beat = turn.Page.Beat + "\n" + turn.Page.Summary
-        match Fallen.left (PlayersView.present players) turn.After turn.Page.Input beat with
+        match Fallen.left players turn.After turn.Page.Input beat with
         | [] -> None
         | said -> Some(turn, said))
 

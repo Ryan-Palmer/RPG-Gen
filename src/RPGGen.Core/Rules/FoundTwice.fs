@@ -41,6 +41,10 @@ let private wantsMore (said: string) (name: string) =
             RegexOptions.IgnoreCase
         )
 
+/// One beside those that are there: "another crossbow".
+let private wantsOther =
+    Regex(@"\b(?:another|second|extra|more|spare)\b", RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant)
+
 let private live (item: Item) = not (item.Tags.Contains "destroyed")
 
 /// The item lies where the party is, or is with somebody there.
@@ -336,8 +340,22 @@ let instead (said: string) (failedAgainst: Set<CharacterId>) (accepted: (int * O
                 |> Seq.toList
 
             let couldBe = couldBeIn world
-            // Not those that the answer has just made.
-            let alike = couldBeIn start
+
+            /// Not those that the answer has just made. First what is on one whom the words name.
+            let alike =
+                couldBeIn start
+                |> List.sortBy (fun item ->
+                    match item.Holder with
+                    | HeldBy who -> not (JobCoin.isNamed said start.Characters[who])
+                    | _ -> true)
+
+            /// It may be found somewhere else, be one more, or be a gift of somebody whom the words name.
+            let mayBeOther =
+                world.PartyLocation <> start.PartyLocation
+                || wantsOther.IsMatch said
+                || World.present start
+                   |> List.exists (fun person ->
+                       not (party person.Id) && person.Life = Alive && JobCoin.isNamed said person)
 
             let isFree (item: Item) =
                 // Told as a copy, unless the thing itself is one ("the counterfeit seal").
@@ -362,7 +380,7 @@ let instead (said: string) (failedAgainst: Set<CharacterId>) (accepted: (int * O
                 && (item.Kind, item.Tags) = (alike.Head.Kind, alike.Head.Tags)
 
             match planned, couldBe with
-            | [], _ when alike.Length > 1 && not pays && List.forall isAlike alike ->
+            | [], _ when alike.Length > 1 && not pays && not mayBeOther && List.forall isAlike alike ->
                 copies spec.Name
                 |> List.tryFindIndex ((=) index)
                 |> Option.bind (fun which -> List.tryItem which alike)

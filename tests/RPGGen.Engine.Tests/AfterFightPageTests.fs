@@ -39,7 +39,7 @@ let private setup =
 let tests =
     testList
         "a body is searched"
-        [ testTask "the storyteller and the summary have what is on it still; a page with no search has not" {
+        [ testTask "the storyteller hears what is on it still; a page with no search has not" {
               let pages =
                   [ { NotebookPromptTests.blank 0 with
                         Events = setup
@@ -56,8 +56,8 @@ let tests =
               let left = "Corbin's leather armor, light crossbow and scimitar are still there to be taken."
               let! (page: Page), _, (narrate: string), _ = play "Mira searches Corbin's body."
               Expect.stringContains narrate left "told"
-              Expect.stringContains page.Summary left "kept for later pages"
+              Expect.isFalse (page.Summary.Contains left) "later it may be taken"
 
-              let! (page: Page), _, (narrate: string), _ = play "Mira looks out to sea."
-              Expect.isFalse (narrate.Contains left || page.Summary.Contains left) "nobody searches"
+              let! _, _, (narrate: string), _ = play "Mira looks out to sea."
+              Expect.isFalse (narrate.Contains left) "nobody searches"
           } ]
