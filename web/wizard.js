@@ -400,9 +400,9 @@ export function createWizard(offer, actions, kept) {
         surpriseStatus.textContent = "Rolling a world…";
         surpriseStatus.scrollIntoView({ block: "center" }); // the news of it, and the title it fills, are in view
         try {
-            const asked = talk.brief();
+            const before = talk.brief();
             // The names that no rolled hero may have.
-            const taken = [...(asked ? [...asked.People, ...asked.Places] : []).map((one) => one.Name), ...boxes().map((box) => box.dataset.name ?? "")];
+            const taken = [...(before ? [...before.People, ...before.Places] : []).map((one) => one.Name), ...boxes().map((box) => box.dataset.name ?? "")];
             const rolled = await actions.roll(from, taken);
             const there = currentWorld();
             if (![asMade, asRolled].includes(JSON.stringify(there)))
@@ -410,6 +410,7 @@ export function createWizard(offer, actions, kept) {
             fill(rolled.World);
             asRolled = JSON.stringify(currentWorld());
             bringBack.hidden = aside.length === 0;
+            const asked = talk.brief(); // it may have come while the world was rolled
             surpriseStatus.textContent =
                 asked && asked.Premise !== from
                     ? "Here is a world. The tale you asked for above still goes with it: leave it out if it no longer fits."
