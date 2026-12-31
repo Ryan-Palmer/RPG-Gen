@@ -66,7 +66,15 @@ let private opening =
         Decide.applyOps
             (Decide.unchecked (Rng.seeded 1UL))
             world
-            [ CreateCharacter
+            [ CreateLocation
+                  { Name = "Toll House"
+                    Description = "a stone house on the coast road"
+                    Visual = "low stone house"
+                    ConnectTo = Some(Place "here")
+                    WayThere = "a short walk up the shore path"
+                    WayBack = "down to the beach"
+                    PartyEntersNow = false }
+              CreateCharacter
                   { Name = "Rook"
                     Pronouns = Some Pronouns.He
                     Concept = "a bandit"
@@ -122,7 +130,7 @@ let tests =
         "somebody tied up in a turn"
         [ testTask "tied up, then freed" {
               let! (tied: Page list), (asked: string list) =
-                  turn [ opening ] "tied up" "We tie Rook's hands." "They tie Rook's hands behind his back." []
+                  turn [ opening ] "tied up:" "We tie Rook's hands." "They tie Rook's hands behind his back." []
 
               Expect.isTrue (isBound tied) "tied up"
               Expect.equal asked.Length 2 "both orders"
@@ -133,6 +141,31 @@ let tests =
 
               let! (freed: Page list), _ = turn tied "loose" "We cut Rook loose." "They cut the ropes off Rook." []
               Expect.isFalse (isBound freed) "free"
+          }
+
+          testTask "a typed walk with a hand-over in it, and a move of one let go" {
+              let! (tied: Page list), _ =
+                  turn [ opening ] "tied up:" "We tie Rook's hands." "They tie Rook's hands." []
+
+              let place = (Evolve.ofPages tied).Locations[(Evolve.ofPages tied).PartyLocation]
+              let away = Place(Id.location place.Exits.Head.To)
+
+              let! (freed: Page list), _ =
+                  turn
+                      tied
+                      "loose"
+                      "We cut Rook loose."
+                      "They cut Rook loose and he runs."
+                      [ MoveCharacter(rook, away) ]
+
+              let world = Evolve.ofPages freed
+              Expect.isFalse (isBound freed) "free"
+              Expect.equal world.Characters[rook].Location place.Exits.Head.To "and off"
+
+              let input = $"We walk to {World.placeName world place.Exits.Head.To} and let Rook go there."
+              let! (walked: Page list), (asked: string list) = turn tied "loose" input "They let Rook go." []
+              Expect.isNonEmpty asked "asked, though the walk came first"
+              Expect.isFalse (isBound walked) "free"
           }
 
           testTask "said and not done, and not sure: nothing changes" {
@@ -153,6 +186,6 @@ let tests =
                       Events = opening.Events @ [ AttitudeChanged(rook, Hostile) ] }
 
               let name = World.characterName world world.Party.Head
-              let! (_: Page list), (asked: string list) = turn [ away ] "tied up" $"{name} sings." $"{name} sings." []
+              let! (_: Page list), (asked: string list) = turn [ away ] "tied up:" $"{name} sings." $"{name} sings." []
               Expect.isEmpty asked "not asked"
           } ]

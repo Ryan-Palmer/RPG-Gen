@@ -18,7 +18,10 @@ type State =
 
 /// The answers asked about: of one who is not tied up yet, and of one who is.
 let states (isBound: bool) =
-    if isBound then [ State.With; State.Left; State.Free; State.Handed ] else [ State.With; State.Free ]
+    if isBound then
+        [ State.With; State.Left; State.Free; State.Handed ]
+    else
+        [ State.With; State.Left; State.Free ]
 
 /// The answers' letters, as each order lists them.
 let letters (count: int) = [ "A"; "B"; "C"; "D" ] |> List.truncate count
@@ -117,59 +120,61 @@ let verdict (orders: (State list * Map<string, float> option) list) : State opti
         | [ state ] -> Some state
         | _ -> None)
 
-/// What the answer to the question makes of one person. A prisoner of whom nothing is sure stays one, and with the party.
-/// `before`: the world as the Resolver's answer found it; `after`: as it leaves it.
-let events (before: World) (after: World) (who: CharacterId) (state: State option) : Event list =
-    match before.Characters.TryFind who, after.Characters.TryFind who with
-    | Some was, Some person when person.Life = Alive ->
-        let isBound = World.isBound after person
-        let isWaiting = after.Waiting.ContainsKey who
-        let waitsNoMore = if isWaiting then [ WaitSet(who, None) ] else []
-        let hasLeft = before.PartyLocation <> after.PartyLocation
+/// What a sure answer makes of one person; not sure, the Resolver's answer stands. `before`: the world as the Resolver's answer
+/// found it; `after`: as it leaves it. `told`: the line, the acts and the beat, which may name who takes them over.
+let events (before: World) (after: World) (told: string) (who: CharacterId) (state: State option) : Event list =
+    match before.Characters.TryFind who, after.Characters.TryFind who, state with
+    | Some was, Some person, Some state when
+        person.Life = Alive && (World.isBound before was || state = State.With || state = State.Left)
+        ->
+        let here, there = was.Location, after.PartyLocation
 
-        // The party's move led them along; they were not.
-        let staysBehind =
-            if hasLeft && person.Location = after.PartyLocation then
-                [ CharacterMoved(who, was.Location) ]
-            else
-                []
-
-        // Who takes them over: somebody where the party has come to, or else somebody where it was.
-        let isKeeperThere =
+        let isKeeperAt place =
             after.Characters.Values
             |> Seq.exists (fun other ->
                 other.Id <> who
                 && other.Kind = NonPlayer
-                && other.Location = after.PartyLocation
-                && World.canWalk other)
+                && other.Location = place
+                && World.canWalk other
+                && Cues.namesSomeone other.Name (Id.character other.Id) told)
 
-        match World.isBound before was, state with
-        | false, Some State.With when not isBound ->
-            [ if person.Attitude = Hostile then
-                  AttitudeChanged(who, Indifferent)
-              if person.Location <> after.PartyLocation then
-                  CharacterMoved(who, after.PartyLocation)
-              BoundSet(who, true)
-              yield! waitsNoMore ]
-        | true, Some State.With when isBound -> waitsNoMore
-        | true, Some State.Left when isBound ->
-            [ yield! staysBehind
-              if not isWaiting then
-                  WaitSet(who, Some was.Location) ]
-        | true, Some State.Free ->
-            [ if isBound then
-                  BoundSet(who, false)
-              yield! staysBehind
-              yield! waitsNoMore ]
-        | true, Some State.Handed ->
-            [ if isBound then
-                  BoundSet(who, false)
+        // The party's move led them along. Where the answer has moved them itself, they are.
+        let isLed = person.Location = there
+
+        let isBound, place =
+            match state with
+            | State.With -> true, there
+            | State.Left -> true, here
+            | State.Handed when isLed && isKeeperAt there && not (isKeeperAt here) -> false, there
+            | State.Free
+            | State.Handed -> false, (if isLed then here else person.Location)
+
+        [ if isBound && person.Attitude = Hostile then
+              AttitudeChanged(who, Indifferent)
+          if place <> person.Location then
+              CharacterMoved(who, place)
+          if isBound <> World.isBound after person then
+              BoundSet(who, isBound)
+          if not isBound then
+              for tag in Dangers.heldTags person do
+                  TagRemoved(EntityRef.Character who, tag)
+          if state = State.Handed then
               TagSet(EntityRef.Character who, "prisoner")
-              if not isKeeperThere then
-                  yield! staysBehind
-              yield! waitsNoMore ]
-        | _ -> []
+          match state, after.Waiting.TryFind who with
+          | State.Left, waits when waits <> Some place -> WaitSet(who, Some place)
+          | State.Left, _
+          | _, None -> ()
+          | _, Some _ -> WaitSet(who, None) ]
     | _ -> []
+
+/// What a journey over a road, whose page takes the place of this one, keeps of the prisoners. `events`: the answer's.
+let beforeRoad (events: Event list) : Event list =
+    events
+    |> List.filter (function
+        | BoundSet _
+        | WaitSet _
+        | TagSet(_, "prisoner") -> true
+        | _ -> false)
 
 // ---------- Left alone ----------
 
@@ -216,14 +221,15 @@ let gone (world: World) (place: LocationId) : Event list =
               TagSet(EntityRef.Character who, "fled")
           | _ -> () ]
 
+/// Has this prisoner gone on the page? Nobody saw where to.
+let hasGone (events: Event list) (who: CharacterId) =
+    List.contains (BoundSet(who, false)) events
+    && List.contains (TagSet(EntityRef.Character who, "fled")) events
+
 /// What a page says of the prisoners who are gone from where they were left. `before`: the world before the page.
 let goneTold (before: World) (events: Event list) : string list =
     [ for KeyValue(who, _) in before.Bound do
           let person = before.Characters[who]
 
-          if
-              person.Location <> before.PartyLocation
-              && List.contains (BoundSet(who, false)) events
-              && List.contains (TagSet(EntityRef.Character who, "fled")) events
-          then
+          if person.Location <> before.PartyLocation && hasGone events who then
               $"{person.Name} is gone from {World.placeName before person.Location}, where the party left them tied up: only the cut ropes lie there." ]

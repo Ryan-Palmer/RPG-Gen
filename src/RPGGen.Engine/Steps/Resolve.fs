@@ -1569,8 +1569,15 @@ let resolveWith
         // Who is tied up as the page ends (docs/design/bound.md): asked once, of the answer that stands.
         let withPrisoners (written: Resolved) =
             task {
-                let! events, calls =
-                    BoundStep.settle engine players mechanics written.World press.IsSome said written.Resolution ct
+                // With what the ropes kept from happening.
+                let refused =
+                    written.Dropped |> List.choose (fun (net, op) -> if net = "idledropped" then Some op else None)
+
+                let answer =
+                    { written.Resolution with
+                        Ops = written.Resolution.Ops @ refused }
+
+                let! events, calls = BoundStep.settle engine turn.Context players mechanics written.World said answer ct
 
                 return
                     { written with

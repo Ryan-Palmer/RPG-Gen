@@ -36,6 +36,8 @@ let documented =
       "exploits --set hand-in --repeats 3 --label 350-turns"
       "exploits --set handed --repeats 3 --label 449-turns"
       "handed --set blind --repeats 3 --label 449-blind"
+      "bound --set blind --repeats 3 --label x"
+      "bound --scenes --label x"
       "handed --check"
       "exploits --set paid-again --repeats 3 --label 430-head"
       "labelled --repeats 3 --label base"

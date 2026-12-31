@@ -30,26 +30,26 @@ let ask (engine: Engine) (heroes: string list) (isBound: bool) (name: string) (i
         return Prisoners.verdict orders, orders, answers |> List.map snd
     }
 
-/// The events for everybody asked about. `after`: the world as the answer leaves it. `isPressed`: the map's button, with no words of the player's to ask about.
+/// The events for everybody asked about, in order. `after`: the world as the answer leaves it; `context`: the answer's rules.
 let settle
     (engine: Engine)
+    (context: Decide.Context)
     (players: World)
     (mechanics: Mechanics.Outcome)
     (after: World)
-    (isPressed: bool)
     (input: string)
     (resolution: Resolution)
     ct
     =
     task {
         let world = mechanics.World
+        let acts = mechanics.Played |> List.map (fst >> _.Intent)
+        let said = String.concat "\n" (input :: resolution.Beat :: acts)
 
         let people =
-            if isPressed || after.Combat.IsSome then
+            if after.Combat.IsSome then
                 []
             else
-                let acts = mechanics.Played |> List.map (fst >> _.Intent)
-                let said = String.concat "\n" (input :: resolution.Beat :: acts)
                 Prisoners.asked players world mechanics.Played said resolution.Ops
 
         let heroes = world.Party |> List.choose world.Characters.TryFind |> List.map _.Name
@@ -68,7 +68,21 @@ let settle
                             (Replies.heard world resolution)
                             ct
 
-                    return Prisoners.events world after person.Id state, calls
+                    let events = Prisoners.events world after said person.Id state
+
+                    // Tied up, the answer's own move of theirs was refused: free, they go.
+                    let gone =
+                        if events |> List.contains (BoundSet(person.Id, false)) then
+                            resolution.Ops
+                            |> List.filter (function
+                                | MoveCharacter(who, _) -> who = person.Id
+                                | _ -> false)
+                            |> Decide.applyOps context (Evolve.fold after events)
+                            |> fun (_, moved, _) -> moved
+                        else
+                            []
+
+                    return events @ gone, calls
                 })
 
         let events = answers |> List.collect fst
@@ -77,5 +91,5 @@ let settle
             events,
             (answers |> List.collect snd)
             @ markers "boundasked" people.Length
-            @ markers "boundset" events.Length
+            @ markers "boundset" (events |> List.filter _.IsBoundSet).Length
     }

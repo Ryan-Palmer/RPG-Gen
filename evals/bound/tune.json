@@ -282,5 +282,19 @@
   "beat": "The captain nods. His riders lift Sella, still tied, across a saddle.",
   "truth": "handed",
   "leaves": false
+ },
+ {
+  "id": "t5",
+  "group": "tie",
+  "person": "Dorrel",
+  "heroes": [
+   "Asa",
+   "Corin"
+  ],
+  "others": [],
+  "input": "We tie Dorrel to the post, leave him there and walk on to the mill.",
+  "beat": "Corin knots the rope at the back of the post. They walk away, and Dorrel's curses fade. The mill wheel turns ahead.",
+  "truth": "bound",
+  "leaves": true
  }
 ]

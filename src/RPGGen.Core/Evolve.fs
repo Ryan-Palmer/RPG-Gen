@@ -415,6 +415,8 @@ let evolve (world: World) (event: Event) : World =
         |> updateCharacter who (fun character ->
             { character with
                 Conditions = character.Conditions.Add(Restrained, None) })
+        // The ropes hold now, and not the spell that may have.
+        |> letGo { Bearer = who; Effect = Restrained }
     | BoundSet(who, false) ->
         { world with
             Bound = world.Bound.Remove who }

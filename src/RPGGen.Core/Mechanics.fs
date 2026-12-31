@@ -886,13 +886,13 @@ let private belongings =
           "coins?"
           "gold" ]
 
-/// A member's nimble hands take a thing that a beaten foe holds (#584, `Asked.isBeaten`): the foe is whom the act is against. The dice had Cob, on his
-/// knees with 2 hit points, keep his scimitar from Hilde's open hand. An act by strength may be a hold or a shove, so it rolls.
 /// Beaten, or tied up by the party.
 let private keepsNothing (world: World) (person: CharacterId) =
     Asked.isBeaten world person
     || World.tryCharacter person world |> Option.exists (World.isBound world)
 
+/// A member's nimble hands take a thing that a beaten foe holds (#584, `Asked.isBeaten`): the foe is whom the act is against. The dice had Cob, on his
+/// knees with 2 hit points, keep his scimitar from Hilde's open hand. An act by strength may be a hold or a shove, so it rolls.
 let isDisarming (world: World) (action: PlannedAction) =
     let foe =
         match action.Kind with

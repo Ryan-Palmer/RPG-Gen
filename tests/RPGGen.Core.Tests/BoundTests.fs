@@ -65,6 +65,28 @@ let tests =
                   Expect.isTrue (World.isBound applied.World (person applied.World)) "still tied up"
           }
 
+          test "the end of the spell that held them first leaves the ropes on" {
+              let hold = { Bearer = rook; Effect = Restrained }
+
+              let spell =
+                  { Spell = "entangle"
+                    Until = None
+                    EndsAfterRound = None
+                    Holds = [ hold ] }
+
+              let held =
+                  { beaten with
+                      Characters =
+                          beaten.Characters.Add(
+                              heroes.Head,
+                              { mira' beaten with
+                                  Concentration = Some spell }
+                          ) }
+
+              let after = Evolve.fold held [ BoundSet(rook, true) ]
+              Expect.isEmpty (mira' after).Concentration.Value.Holds "the spell holds nobody"
+          }
+
           test "told to wait they stay" {
               let waiting = Evolve.fold bound [ WaitSet(rook, Some foot) ]
               let after, _ = apply waiting [ MoveParty cave ]
@@ -171,7 +193,7 @@ let tests =
           testList
               "what an answer makes"
               [ let made before after state =
-                    let events = Prisoners.events before after rook state
+                    let events = Prisoners.events before after "We give him to Old Tam." rook state
                     Evolve.fold after events
 
                 let gone, _ = apply bound [ MoveParty cave ]
@@ -179,8 +201,8 @@ let tests =
                 test "tied up, or not sure" {
                     let after = made beaten beaten (Some Prisoners.State.With)
                     Expect.isTrue (World.isBound after (person after)) "bound"
-                    Expect.isEmpty (Prisoners.events beaten beaten rook None) "not sure: nothing"
-                    Expect.isEmpty (Prisoners.events bound bound rook None) "not sure of a prisoner: one still"
+                    Expect.isEmpty (Prisoners.events beaten beaten "" rook None) "not sure: nothing"
+                    Expect.isEmpty (Prisoners.events bound bound "" rook None) "not sure of a prisoner: one still"
                 }
 
                 test "one tied up on a page that then leaves comes along" {
@@ -196,6 +218,34 @@ let tests =
                     Expect.equal (after.Waiting.TryFind rook) (Some foot) "until the party is back"
                 }
 
+                test "tied up and left on one page" {
+                    let left, _ = apply beaten [ MoveParty cave ]
+                    let after = made beaten left (Some Prisoners.State.Left)
+                    Expect.equal (person after).Location foot "where they were tied"
+                    Expect.isTrue (World.isBound after (person after)) "tied up"
+                    Expect.equal (after.Waiting.TryFind rook) (Some foot) "waits"
+                }
+
+                test "taken along after waiting" {
+                    let waiting = Evolve.fold bound [ WaitSet(rook, Some foot) ]
+                    let left, _ = apply waiting [ MoveParty cave ]
+                    let after = made waiting left (Some Prisoners.State.With)
+                    Expect.equal (person after).Location cave "with the party"
+                    Expect.isFalse (after.Waiting.ContainsKey rook) "waits no more"
+                }
+
+                test "the feet loosed only: still a prisoner" {
+                    let loosed, _ = apply bound [ RemoveCondition(rook, Restrained) ]
+                    let after = made bound loosed (Some Prisoners.State.With)
+                    Expect.isTrue (World.isBound after (person after)) "bound again"
+                }
+
+                test "no tag holds one who is free" {
+                    let tagged = Evolve.fold bound [ TagSet(EntityRef.Character rook, "tied-up") ]
+                    let after = made tagged tagged (Some Prisoners.State.Free)
+                    Expect.isFalse (Dangers.isHeld (person after)) "free"
+                }
+
                 test "freed on the page that leaves" {
                     let after = made bound gone (Some Prisoners.State.Free)
                     Expect.equal (person after).Location foot "where they were let go"
@@ -204,7 +254,7 @@ let tests =
 
                 test "freed by the answer's own op already" {
                     let freed, _ = apply bound [ RemoveCondition(rook, Restrained) ]
-                    Expect.isEmpty (Prisoners.events bound freed rook (Some Prisoners.State.Free)) "nothing more"
+                    Expect.isEmpty (Prisoners.events bound freed "" rook (Some Prisoners.State.Free)) "nothing more"
                 }
 
                 test "handed over where the party has come to, if somebody is there" {
@@ -220,8 +270,8 @@ let tests =
           test "both orders must agree and be sure" {
               let odds pairs = Some(Map pairs)
               let listed = Prisoners.states false
-              let order first = [ listed, odds [ "A", first; "B", 1.0 - first ] ]
-              let turned first = [ List.rev listed, odds [ "B", first; "A", 1.0 - first ] ]
+              let order first = [ listed, odds [ "A", first; "C", 1.0 - first ] ]
+              let turned first = [ List.rev listed, odds [ "C", first; "A", 1.0 - first ] ]
               Expect.equal (Prisoners.verdict (order 0.95 @ turned 0.95)) (Some Prisoners.State.With) "sure"
               Expect.isNone (Prisoners.verdict (order 0.95 @ turned 0.8)) "one is not"
               Expect.isNone (Prisoners.verdict (order 0.95 @ turned 0.02)) "they differ"

@@ -45,12 +45,13 @@ let heroDown (world: World) =
 let private isFoe (character: Character) =
     character.Kind = NonPlayer && character.Attitude = Hostile && character.Life = Alive
 
-/// Tied, or somebody's prisoner. A rope outlives the condition, which has a clock; the tag stays.
-let isHeld (character: Character) =
+/// The tags that say somebody is tied, or a prisoner.
+let heldTags (character: Character) =
     let words = set [ "captured"; "captive"; "prisoner"; "bound"; "tied"; "restrained" ]
+    character.Tags |> Set.filter (_.Split('-', ' ') >> Array.exists words.Contains)
 
-    character.Conditions.ContainsKey Restrained
-    || character.Tags |> Seq.collect (_.Split('-', ' ')) |> Seq.exists words.Contains
+/// Tied, or somebody's prisoner. A rope outlives the condition, which has a clock; the tag stays.
+let isHeld (character: Character) = character.Conditions.ContainsKey Restrained || not (heldTags character).IsEmpty
 
 /// A foe a danger may be about, and that may join its fight: able to attack, and not hidden, since the players could
 /// not answer that one.

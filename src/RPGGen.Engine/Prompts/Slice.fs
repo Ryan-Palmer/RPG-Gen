@@ -793,6 +793,7 @@ let private factsWith (own: Event -> string list option) (before: World) (after:
           | ItemCreated item -> $"there is {item.Name}: {item.Description}"
           | LocationCreated location -> $"a place: {location.Name}, {location.Description}"
           | ExitAdded(from, way) -> $"from {locationName from}, {way.Label} leads to {locationName way.To}"
+          | CharacterMoved(who, _) when Prisoners.hasGone events who -> ()
           | CharacterMoved(who, toward) -> $"{characterName who} goes to {locationName toward}{companyAt index}"
           | PartyMoved(toward, _) -> $"the party goes to {locationName toward}{companyAt index}"
           | CompanionJoined joined -> $"{joined.Name} joins the party and goes with them from now on"

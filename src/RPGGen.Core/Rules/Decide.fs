@@ -750,6 +750,7 @@ let private walksOff (ctx: Context) (world: World) (person: Character) (destinat
     && destination <> person.Location
     && destination <> world.PartyLocation
     && not (List.contains (MoveParty destination) (answersOps ctx))
+    && not (List.contains (RemoveCondition(person.Id, Restrained)) (answersOps ctx))
 
 let private decideMoveCharacter (ctx: Context) (world: World) (who, toward) : Checked<Event list> =
     validation {

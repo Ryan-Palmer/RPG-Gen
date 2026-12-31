@@ -136,8 +136,14 @@ let run (set: string) (repeats: int) (label: string) =
                     })
 
             let pages = outcomes |> List.groupBy _.Item |> List.map snd
-            let isRight (play: Outcome) = play.State = stateOf play.Truth
-            let isBoundCalled (play: Outcome) = play.State = Some Prisoners.State.With
+
+            let isBoundCalled (play: Outcome) =
+                List.contains play.State [ Some Prisoners.State.With; Some Prisoners.State.Left ]
+
+            // Tied up on the page: with them or left, it is the state that counts.
+            let isRight (play: Outcome) =
+                play.State = stateOf play.Truth || (play.Truth = "bound" && isBoundCalled play)
+
             // Not sure of a prisoner: still one, and with the party.
             let isRightInPlay play = isRight play || (play.Truth = "with" && play.State.IsNone)
 
