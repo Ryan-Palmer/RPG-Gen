@@ -987,6 +987,28 @@ async function takeBack(before, number, typed, failed, question, toward) {
     if (state.view?.Header.Id === storyId)
         showQuill();
 }
+/** The words sent were put to the DM: the question is asked as `/ask` asks it, and the act beside it is sent for its page. */
+async function askDm(storyId, typed, put) {
+    if (state.view?.Header.Id !== storyId)
+        return;
+    sessionStorage.removeItem(sentKey);
+    const act = put.Act;
+    if (act === undefined)
+        return quill.ask(put.Question);
+    if (input.value.trim() === typed)
+        input.value = act;
+    const playAct = () => quill.submit(act, (typed) => play(typed));
+    if (put.ActFirst) {
+        await playAct();
+        if (state.view?.Header.Id === storyId)
+            await quill.ask(put.Question);
+    }
+    else {
+        await quill.ask(put.Question);
+        if (state.view?.Header.Id === storyId)
+            await playAct();
+    }
+}
 /** Send the words for a page. `answer`: what the reader chose when the DM asked about them (#224). */
 async function play(typed, answer, toward) {
     const view = state.view;
@@ -1005,6 +1027,7 @@ async function play(typed, answer, toward) {
         toward ??= givenBack.toward;
     keepSent({ storyId, number: page.Number, typed, toward });
     let question;
+    let put;
     // The server holds this turn until the last page's picture is drawn and its notes are made.
     state.held = true;
     showHeld();
@@ -1038,13 +1061,15 @@ async function play(typed, answer, toward) {
                 onScreen(storyId, page.Number, event.screen);
             else if (event.kind === "Questioned")
                 question = event;
+            else if (event.kind === "PutToDm")
+                put = event;
             else {
                 if (event.kind === "PageReady")
                     questioned = undefined;
                 hear(heard, live, storyId, page.Number, event, show);
             }
         }, watched, toward);
-        if (!heard.shown && heard.failure === undefined && !question) {
+        if (!heard.shown && heard.failure === undefined && !question && !put) {
             if (await storedAnyway())
                 heard.shown = show();
             else {
@@ -1078,6 +1103,8 @@ async function play(typed, answer, toward) {
     }
     else {
         await takeBack(view, page.Number, typed, heard.failure !== undefined, question, toward);
+        if (put && heard.failure === undefined)
+            await askDm(storyId, typed, put);
         if (forWantOfStoryteller(heard.failure))
             void lookForStoryteller("The page was not written; your words are kept. ");
     }
@@ -1252,13 +1279,14 @@ tearOutButton.addEventListener("click", async () => {
     if (!view || !confirm("Tear out the last page? It cannot be put back."))
         return;
     const id = view.Header.Id;
+    const torn = view.Pages.at(-1);
     // Nothing else may touch the last page until the answer: the server may wait for its picture first.
     state.tearing = true;
     updateControls();
     const slow = window.setTimeout(() => say(tearing), 400);
     let refusal;
     try {
-        await api.tearOut(id, view.Pages.at(-1));
+        await api.tearOut(id, torn);
     }
     catch (error) {
         refusal = error.message;
@@ -1276,6 +1304,9 @@ tearOutButton.addEventListener("click", async () => {
         return false;
     });
     updateControls(); // another story was opened meanwhile, or this one could not be read
+    // Its line is back in the quill, to be sent again or mended. Not over words written since.
+    if (read && refusal === undefined && !input.value && state.view?.Header.Id === id)
+        input.value = torn.Input;
     if (read)
         focusQuill(); // the button may be gone (no page left to tear out)
 });

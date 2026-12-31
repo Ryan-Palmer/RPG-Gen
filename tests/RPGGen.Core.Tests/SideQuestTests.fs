@@ -360,7 +360,8 @@ let private hookTests =
 
               Expect.equal
                   (JobOffer.heard after)
-                  [ { Asker = name
+                  [ { Who = tam
+                      Asker = name
                       Goal = hook.Goal
                       Pay = SideQuests.payWords (worldOf after) Small } ]
                   "heard, wherever they go"

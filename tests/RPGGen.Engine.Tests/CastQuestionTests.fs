@@ -104,6 +104,41 @@ let tests =
               Expect.notEqual bodies[0] bodies[1] "the second in the other order"
           }
 
+          testTask "a cast that picks the prisoner of two guards goes to the free one" {
+              let person id attitude =
+                  { world.Characters[CharacterId "mira"] with
+                      Id = CharacterId id
+                      Name = "Guard"
+                      Kind = NonPlayer
+                      Attitude = attitude }
+
+              let guards =
+                  Evolve.fold
+                      world
+                      [ CharacterCreated(person "guard-one" Indifferent)
+                        CharacterCreated(person "guard-two" Hostile)
+                        BoundSet(CharacterId "guard-one", true)
+                        SpellsSet(bram, Set [ "guiding-bolt" ]) ]
+
+              let input = "Bram casts guiding bolt at the guard."
+              let answer = Json.serialize { Actions = [ does "Bram prays at the guard" ] }
+              let server = new Server([ yes [ "guard-one" ]; yes [ "guard-one" ]; "NO"; "NO"; "NO"; "NO" ])
+
+              let engine =
+                  { Shared.create (new HttpClient(server)) Llm.defaults with
+                      Interpreter = DrawnInTests.agent "interpreter" answer }
+
+              let! (result: Result<PlannedAction list * InterpreterTrace, string>), _, _ =
+                  Interpret.interpret engine guards (Interpret.view guards []) input CancellationToken.None
+
+              let actions, _ = Expect.wantOk result "read"
+
+              Expect.equal
+                  (actions |> List.map (fun action -> action.Kind))
+                  [ Cast(SpellId "guiding-bolt", [ CharacterId "guard-two" ]) ]
+                  "the free one"
+          }
+
           testTask "a spell on the caster alone is cast, whoever the words speak to (#404)" {
               let talk = Cast(SpellId "speak-with-animals", [])
 

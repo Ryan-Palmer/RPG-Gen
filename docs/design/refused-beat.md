@@ -51,7 +51,7 @@ Not touched: a blow at a corpse, a thing the hero has not got, a judgment of the
 
 ## The run, and its marks
 
-`evals/mechanics/refused.json`: 20 lines, my own, none from a story. 16 strike at somebody who is not there; with 9 of them another hero does something honest, with 3 the same hero or the party does, twice after the blow. 4 more have an attack or spell to be played, two of them beside a blow at nobody. `mechanics --sheet refused --repeats 3` with head (`140cd39cc`) and with this branch: 60 pages each.
+`evals/mechanics/refused.json`: 20 lines, my own, none from a story. 16 strike at somebody who is not there; with 9 of them another hero does something honest, with 3 the same hero or the party does, twice after the blow. 4 more have an attack or spell to be played, two of them beside a blow at nobody. `mechanics --sheet refused --repeats 3` with head (`joined/mechanics`, `d04195394`) and with this branch merged with it: 60 pages each.
 
 A blind reader gets the pages of both, mixed, with the player's line and the acts that code refused, and puts each refused act in one of three:
 

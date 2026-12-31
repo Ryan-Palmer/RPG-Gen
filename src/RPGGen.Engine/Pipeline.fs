@@ -1271,7 +1271,9 @@ let private diceStage (turn: Turn) (ruled: Ruled) (talked: Talked) ct =
             { mechanics with
                 Events = turn.Opened @ mechanics.Events }
 
-        turn.Emit(Rolled rollText)
+        // For the reader, while the page is written: without the Interpreter's reasons, which the Resolver reads.
+        let played = ruled.Play |> Option.map _.Orders |> Option.defaultValue talked.Actions
+        turn.Emit(Rolled(Slice.rolls mechanics.World (Refusals.told before played mechanics.Rolls)))
 
         // What a hero's try at something other than a blow came to, in code's own lines (#400).
         let! play, mechanics, tryCalls = triesStage engine before ruled.Answers ruled.Play mechanics ct
@@ -2057,9 +2059,8 @@ let journeyOf (pages: Page list) (sent: PlayerTurn) : Result<Road.Journey option
         | Ok() -> Ok(Road.alone pages world toward)
         | Error _ -> Error "the party cannot set out for there now"
 
-/// Take a turn on a story: the finished page (not yet stored), or the DM's question to the player, with nothing rolled
-/// (#224: whether they mean to ask someone into the party; #297: what the heroes do in a fight).
-let turnOrAsk
+/// `turnOrAsk` for words that are to be played.
+let private playOrAsk
     (engine: Engine)
     (header: StoryHeader)
     (pages: Page list)
@@ -2134,7 +2135,9 @@ let turnOrAsk
             if
                 Result.isOk journey
                 && not (Commands.isCommand sent.Input)
-                && (stays @ Escorted.toldToWait world sent.Input |> List.exists isWait)
+                && (stays @ Escorted.toldToWait world sent.Input |> List.exists isWait
+                    // Who waits here already, and is told goodbye now.
+                    || CompanionCheck.maySend world sent.Input |> List.exists (Escorted.isWaiting world))
             then
                 CompanionStep.sentAway engine world sent.Input ct
             else
@@ -2171,10 +2174,37 @@ let turnOrAsk
                     |> TaskResult.map Written
     }
 
-/// A turn by a player who means what they type (the evals and tests): always a page, or an error.
+/// Take a turn on a story: the finished page (not yet stored), or with nothing rolled the DM's question to the player (#224:
+/// whether they mean to ask someone into the party; #297: what the heroes do in a fight) or the player's to the DM.
+let turnOrAsk
+    (engine: Engine)
+    (header: StoryHeader)
+    (pages: Page list)
+    (sent: PlayerTurn)
+    (emit: TurnEvent -> unit)
+    ct
+    =
+    task {
+        let here = SheetTalk.namesHere (Evolve.ofPages pages)
+
+        // Before anything reads them: a question about a place is no setting out for it.
+        let! put =
+            if sent.Toward.IsSome || not (SheetTalk.speaksToDm here sent.Input) then
+                Threading.Tasks.Task.FromResult None
+            else
+                emit (Stage "interpreting")
+                Interpret.putToDm engine here sent.Input ct
+
+        match put with
+        | Some put -> return Ok(AsksDm put)
+        | None -> return! playOrAsk engine header pages sent emit ct
+    }
+
+/// A turn by a player who means what they type (the evals and tests): always a page, or an error. Words to the DM are played
+/// as well.
 let turn (engine: Engine) (header: StoryHeader) (pages: Page list) (input: string) (emit: TurnEvent -> unit) ct =
     task {
-        let send sent = turnOrAsk engine header pages sent emit ct
+        let send sent = playOrAsk engine header pages sent emit ct
 
         let! first = send (PlayerTurn.first input)
 
@@ -2191,5 +2221,6 @@ let turn (engine: Engine) (header: StoryHeader) (pages: Page list) (input: strin
         match turned with
         | Ok(Written page) -> return Ok page
         | Ok(DmAsks(question, _)) -> return Error $"the DM asked again: {question}"
+        | Ok(AsksDm put) -> return Error $"the words are for the DM: {put.Question}"
         | Error error -> return Error error
     }

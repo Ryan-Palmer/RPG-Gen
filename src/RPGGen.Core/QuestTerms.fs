@@ -174,6 +174,75 @@ let unmoved (world: World) (ops: Op list) : Held option =
         | _, [ held ] when (ops |> List.exists (ends held) || isWhole world held ops) && not (isMoved held) -> Some held
         | _ -> None)
 
+/// The thing of a quest or a job that a hero still has, with the one who asked for it here, where no other rule asks (evening 3,
+/// docs/design/jobs-in-play.md): the answer ends a job to bring it, or ends again what is over and the player names the thing. Only a clear HAND moves it.
+/// Over, nothing is asked where the words name a sum or the answer moves coin or a thing: that may be a deal.
+let leftOver (world: World) (input: string) (ops: Op list) : Held option =
+    let moves =
+        ops
+        |> List.exists (function
+            | ChangeGold _
+            | PayPromise _
+            | KeepPromise _
+            | TransferItem _ -> true
+            | _ -> false)
+
+    let ofJob (quest: Quest) =
+        world.Hooks
+        |> List.tryPick (fun hook ->
+            match hook.Taken, hook.Holder, hook.Place with
+            | Some(taken, _),
+              ContactPerson asker,
+              Some { Thing = Some thing
+                     Fetch = Some JustBring } when taken = quest.Id ->
+                world.Items.TryFind thing |> Option.map (fun item -> item, asker)
+            | _ -> None)
+
+    // By a word that says something: "his hand" does not name "a bundle of letters in his name".
+    let isNamed (item: Item) =
+        Set.intersect (Objects.words (Cues.ownName item)) (Objects.words input) |> Set.isEmpty |> not
+
+    let isAsked (quest: Quest) (item: Item) =
+        ops
+        |> List.exists (function
+            | CompleteQuest(id, _) -> id = quest.Id
+            | _ -> false)
+        && if quest.Status.IsCompleted then
+               not moves && (Text.sums input).IsEmpty && isNamed item
+           else
+               quest.Status = Active && World.isJob world quest.Id
+
+    let pairs (quest: Quest) =
+        if World.isJob world quest.Id then
+            ofJob quest |> Option.toList
+        else
+            [ for item in QuestPaid.goods world quest do
+                  for giver in others world do
+                      if QuestPaid.names quest giver then
+                          item, giver.Id ]
+
+    [ for quest in world.Quests.Values do
+          for item, asker in pairs quest do
+              let isTouched =
+                  ops
+                  |> List.exists (function
+                      | TransferItem(id, _)
+                      | DestroyItem(id, _) -> id = item.Id
+                      | _ -> false)
+
+              if isAsked quest item && not isTouched && not (item.Tags.Contains "destroyed") then
+                  match holderOf world item, others world |> List.tryFind (fun person -> person.Id = asker) with
+                  | Some holder, Some giver when Sheet.canAct giver ->
+                      { Quest = quest
+                        Holder = holder
+                        Item = item
+                        Giver = giver
+                        Promise = owedBy world giver }
+                  | _ -> () ]
+    |> function
+        | [ held ] -> Some held
+        | _ -> None
+
 /// HAND in both orders: the thing goes to the giver, before the party may leave, and after a hero gets it.
 let handed (held: Held) (ops: Op list) : Op list =
     let at = ops |> List.tryFindIndexBack (moves held.Item) |> Option.map ((+) 1) |> Option.defaultValue 0

@@ -224,8 +224,6 @@ let private attemptWith
             judged.Events
             // A thing a new person carries that the answer also makes by itself is one thing (#545).
             |> OneThing.settle timed raw.Beat ops refused
-            // What a job was paid for goes to the one who asked for it.
-            |> JobEnd.brought timed
             |> fun events ->
                 if deal.IsSome || sale.IsSome then
                     events
@@ -233,7 +231,10 @@ let private attemptWith
                     events
                     |> OneOfMany.divide timed parts
                     |> OneOfMany.join timed
-                    |> if context.RoundPage || traded.IsSome then id else FoundCoin.settle timed input refused
+                    |> if context.RoundPage || traded.IsSome then
+                           id
+                       else
+                           FoundCoin.settle timed input refused >> CoinOnce.strayReward timed
             // A weapon thrown with no fight on is in hand again as the next page begins (#554).
             |> Throws.marked timed actions
 
@@ -829,7 +830,9 @@ let private settleAll (turn: Turn) (press: PartyMove.Press option) known (raw: R
                     $"{undropped.Beat}\n{says}\n{undropped.Summary}"
 
                 let ops, counted = CountAsGold.drop world earlier input page undropped.Ops
-                { undropped with Ops = ops }, ownDropped @ under "countdropped" counted
+                let ops, again = CoinOnce.repeated world input page ops
+
+                { undropped with Ops = ops }, ownDropped @ under "countdropped" counted @ under "moneydropped" again
 
         let! owed, whoCalls = PricedPromiseStep.judgePromises engine world input undropped ct
 

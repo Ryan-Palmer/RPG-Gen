@@ -240,6 +240,34 @@ let tests =
                   Expect.isFalse (File.Exists(Path.Combine(folder, id + ".png"))) "with the portrait")
           }
 
+          test "a companion is kept as the players know them, without what no page told" {
+              within (fun _ root stories ->
+                  let story, _ = begun stories "first" "woodcut" Samples.compass.Party
+                  let hero = story.World.Characters[story.World.Party.Head]
+
+                  let spy =
+                      { hero with
+                          Id = CharacterId "spy"
+                          Name = "The Quiet Rower"
+                          Concept = "a spy of the Reed Hand" }
+
+                  let joined =
+                      CompanionJoined
+                          { spy with
+                              Joined = Some story.World.Clock }
+
+                  let pages =
+                      story.Pages
+                      @ [ { story.Pages.Head with
+                              Number = 1
+                              Events = [ CharacterCreated { spy with Kind = NonPlayer }; joined ] } ]
+
+                  let id = Expect.wantOk (CharacterStore.keep root stories { story with Pages = pages } spy.Id) "kept"
+
+                  let one = Expect.wantOk (CharacterStore.load root id) "there"
+                  Expect.equal one.Character.Hero.Concept PlayersView.joined "not the secret")
+          }
+
           test "a hero kept twice, and the same both times, is in the library once" {
               within (fun folder root stories ->
                   let story, _ = begun stories "first" "woodcut" Samples.compass.Party

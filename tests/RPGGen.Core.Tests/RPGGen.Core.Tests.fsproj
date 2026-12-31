@@ -41,6 +41,7 @@
     <Compile Include="CommandsTests.fs" />
     <Compile Include="SheetTalkTests.fs" />
     <Compile Include="AskTests.fs" />
+    <Compile Include="AskKnownTests.fs" />
     <Compile Include="DiceTests.fs" />
     <Compile Include="CreationTests.fs" />
     <Compile Include="EvolveTests.fs" />
@@ -80,6 +81,7 @@
     <Compile Include="MundaneTests.fs" />
     <Compile Include="ApostropheTests.fs" />
     <Compile Include="ArcTests.fs" />
+    <Compile Include="NoThoughtsTests.fs" />
     <Compile Include="SoughtTests.fs" />
     <Compile Include="TradeTests.fs" />
     <Compile Include="TypedDealTests.fs" />
@@ -92,6 +94,7 @@
     <Compile Include="OneOfManyTests.fs" />
     <Compile Include="CountAsGoldTests.fs" />
     <Compile Include="FoundCoinTests.fs" />
+    <Compile Include="CoinOnceTests.fs" />
     <Compile Include="AnimalTests.fs" />
     <Compile Include="CompanionCheckTests.fs" />
     <Compile Include="RecruitTests.fs" />
@@ -136,6 +139,7 @@
     <Compile Include="GrowthTests.fs" />
     <Compile Include="ManyFightsTests.fs" />
     <Compile Include="BoundTests.fs" />
+    <Compile Include="FightReadTests.fs" />
     <Compile Include="Main.fs" />
   </ItemGroup>
 

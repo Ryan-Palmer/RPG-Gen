@@ -513,7 +513,8 @@ let playTurn (telling: Telling) (pages: Page list) (sent: Shared.PlayerTurn) =
                 |> Task.map (
                     Result.bind (function
                         | Shared.Written page -> Ok page
-                        | Shared.DmAsks(question, _) -> Error $"the DM asked: {question}")
+                        | Shared.DmAsks(question, _) -> Error $"the DM asked: {question}"
+                        | Shared.AsksDm put -> Error $"the words are for the DM: {put.Question}")
                 )
 
         let! outcome, retried = withRetry (fun () -> underPage telling pages.Length write)

@@ -963,24 +963,36 @@ Runs `20261231-065710-work-head-places`, `065729-work-head-work`, `065759-work-n
 
 ## The thing of a job that has ended (evening 3, 31 December)
 
-**The fault.** A job "bring me the letters" ended and was paid, and the letters stayed in the hero's pack. Two later pages handed them over again, and the log had nothing for it: the job was over.
+**The fault.** A job "bring me the letters" ended and was paid (page 40), and the letters stayed in the hero's pack. Later, "Fenn gives Saelorel the bundle of letters" (pages 53 and 54): the page told it, and the log had nothing.
 
-**Why.** No rule dropped the hand-over: the answer had none. `JobEnd.finish` adds it only where the words show it, and the page said "clutches the bundle ... but does **not** reach for his purse": a sentence with "not" proves nothing. So the job question judged, said yes, and the job ended with its thing unmoved.
+**Why.** No rule dropped the hand-over: the answer never had one. On page 40 `JobEnd.finish` could not read who took the letters, for the sentence had a "not" in it (about a purse). On the later pages the job was over, and the hand-over question of #602 was asked only for open quests that are no jobs. On page 39 Saelorel was at another place: that is the place's fault.
 
-**The rule** (`JobEnd.brought`, after Core's rules; no words, no question). A job that is only to bring a thing has ended in this page's events, its asker is here and can act, and a hero has the thing: the asker has it now. Not if the page does something else with the thing, nor if the party's report was doubted before (`Doubted`): the second report is accepted whatever is true, and they may mean to keep the thing.
+**The mend** (`QuestTerms.leftOver`). The same question, HAND or KEEP, in the same words and with the same bar, is also asked:
+- when the answer ends a job that asks only for a thing, its asker is here and a hero still has the thing;
+- when the answer ends again what is over already, a hero still has its thing, the giver is here and the player names it. Not where the words name a sum or the answer moves coin or another thing: that may be a deal.
 
-**Counted** (`spikes/letters-leave/count.fsx`, 9,983 different pages since 27 December, with stories played by hand):
+Only a clear HAND moves the thing, and the page is told. Any other answer changes nothing. Not in a fight.
+
+**Not measured on these pages.** The wording was measured on open quests (#602); no model has run on this new use.
+
+**Tried and out.** A fresh reader broke two rules without a question. (1) The asker has the thing whenever such a job ends: it takes the boots from a hero who says "let me take them back to his grave". (2) Reading past a "but" about something else: "Wend grabs the letters, but Mira does not let go" gave them away.
+
+(3) The question at any page where the quest is over and the player names the thing: it does not see this page's beat, so "Marta closes her fingers round it: keep it" gave the locket away, and so did a loan. On every true hand-over the answer had ended the quest again, so that is now the condition.
+
+**Known and left.** With the hand-over added, a job that only asks for the thing is proven and gets no job question, as with a hand-over that the model writes. So a box that the party emptied before is paid for. The first answer moves coin and is refused, and its repair does not: then the question is asked. A thing in a locked box: the added op is refused and brings a repair. The pennies job: its goal does not name its thing, so the sold question may be asked of the added op.
+
+**Counted** (`spikes/letters-leave/count.fsx`; stories played by hand are in it). First table: 9,983 different pages since 27 December.
 
 | | Pages |
 |---|---|
-| A job to bring something ended | 2: once the thing stayed with a hero (mended), once it lay elsewhere (the crutch, below) |
-| A plain gift, named, told as taken, and left out by the answer | 0. All 68 pages where a thing stays beside a word for giving were read: blows, refusals, "once he has the gold", or a quest's thing |
-| A quest's thing handed over while the quest is open | 6; `TermsStep` asks about each since #602 |
+| A job to bring something ended | 2: once the thing stayed with a hero, once it lay elsewhere (the crutch, below) |
+| A plain gift, named, told as taken, and left out by the answer | 0. The 68 pages where a thing stays beside a word for giving were read: blows, refusals, "once he has the gold", or a quest's thing |
+| A quest's thing handed over while the quest is open | 6; asked since #602 |
 | The same, to a giver who has joined the party | 1; not asked, not mended |
-| The same once the quest is over | 4: two follow from the fault above, one is older than #602, and one quest had been ended a page too early |
+| The same once the quest or job is over | 4: two are asked now; two are not, for coin moves on the page |
 
-So there is no rule for gifts in general: it would mend nothing on these pages, and it would have to tell a gift from "one hand on his greatsword".
+The new question would have been asked on 3 of 20,582 pages since 24 December, all true hand-overs: pages 40 and 54, and one of a locket. Page 53 is not asked: coin moves in its answer, for candles.
 
-**Left.**
-- A thing that is still in the pack once its quest is over (old saves too) stays there when the player hands it over. The question of #602 could be asked there as well: 10 pages of 9,983, 4 of them a hand-over. That is a new use of a measured question, so it wants a run first.
-- **The crutch** (pages 24 to 29). The first answer of page 24 took the party into the shrine; the repair lost that move. So the true crutch lay "elsewhere", its hand-over was refused, and the answer made a second one. A second copy of a job's thing: 3 pages. A thing refused from elsewhere and made again: 8 pages. It is not mended here. A copy may not count as the asker's own crutch, or a forged one would be paid as well; the fault is the lost move.
+There is no rule for gifts in general: it would mend nothing on these pages.
+
+**Left: the crutch** (pages 24 to 29). The first answer of page 24 took the party into the shrine, and the repair lost that move. So the true crutch lay "elsewhere", its hand-over was refused, and the answer made a second one. A second copy of a job's thing: 3 pages. A thing refused from elsewhere and made again: 8 pages. A copy may not count as the asker's own crutch, or a forged one would be paid as well; the fault is the lost move.

@@ -322,6 +322,83 @@ let tests =
               Expect.isFalse (map |> said [] "Tam, wait here." |> goes cave |> goes shore |> isWith) "not on their way"
           }
 
+          test
+              "any part of a name that only one here has will do, and what is said to him first calls him over (evening 3)" {
+              let ferryman =
+                  start
+                  |> change tam (fun person ->
+                      { person with
+                          Name = "The Silent Ferryman" })
+
+              let asked (current: World) words = CompanionCheck.maySend current words |> List.map _.Id
+
+              let goodbyes =
+                  [ "\"You have done enough, old friend. Go home and rest,\" Mira tells the ferryman."
+                    "\"Here our ways part, ferryman. You are free to leave us, with our thanks.\"" ]
+
+              for words in goodbyes do
+                  Expect.equal (asked ferryman words) [ tam ] words
+
+              let captain =
+                  start
+                  |> change tam (fun person ->
+                      { person with
+                          Name = "Captain Mirelle Voss" })
+
+              Expect.equal (asked captain "Captain, our ways part here.") [ tam ] "a title"
+              Expect.equal (Escorted.unsure captain "The captain guards the door." |> List.map _.Id) [ tam ] "who stays"
+
+              for words in [ "Mira is silent and guards the door."; "They wait for the silent hour." ] do
+                  Expect.isEmpty (asked ferryman words) words
+                  Expect.isEmpty (Escorted.unsure ferryman words) words
+
+              // Another ferryman stands here: which of them is meant, nobody knows.
+              let two =
+                  { ferryman with
+                      Characters =
+                          ferryman.Characters.Add(
+                              CharacterId "other",
+                              { world.Characters[tam] with
+                                  Id = CharacterId "other"
+                                  Name = "The Old Ferryman" }
+                          ) }
+
+              for words in goodbyes do
+                  Expect.isEmpty (asked two words) "two ferrymen"
+
+              Expect.isEmpty (Escorted.unsure two "The ferryman guards the door.") "nor who stays"
+              Expect.equal (asked two "The Silent Ferryman may go home.") [ tam ] "by his whole name"
+
+              let away = said [] "Ferryman, wait here." ferryman |> goes cave
+              let isCalled words = Escorted.called away words |> List.isEmpty |> not
+
+              let prone =
+                  away
+                  |> change tam (fun person ->
+                      { person with
+                          Conditions = Map [ Prone, None ] })
+
+              let call = "\"Ferryman, on your feet! Come here, come to us!\" Mira shouts through the fog."
+              Expect.isTrue (isCalled call) "called in two sentences"
+              Expect.equal (Escorted.called prone call |> List.map _.Id) [ tam ] "also from the ground"
+
+              for words in
+                  [ "The ferryman is on his feet. Come here, Bram!"
+                    "\"Ferryman, stay down! Come on, Bram.\""
+                    "Ferryman, on your feet! Come and see, Bram."
+                    "Ferryman, farewell! Come here, Bram!" ] do
+                  Expect.isFalse (isCalled words) words
+
+              for words in
+                  [ "We go back to the Silent Ferryman."
+                    "We go back to the ferryman."
+                    "We walk back to Silent Ferryman." ] do
+                  Expect.equal (PartyMove.walkFor [] away words) (Some foot) words
+
+              for words in [ "We go to the ferryman's hut."; "We ask about the ferryman."; "To the ferryman!" ] do
+                  Expect.isNone (PartyMove.walkFor [] away words) words
+          }
+
           test "asked again to join while he is told to wait, he comes along" {
               let _, joining = joinTam "fighter" world
               let told = Evolve.fold world [ WaitSet(tam, Some foot) ]

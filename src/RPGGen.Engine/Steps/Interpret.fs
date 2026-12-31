@@ -19,6 +19,8 @@ type View =
         Seen: PlayersView.Seen
         Slice: string
         Whole: string
+        /// The words of the page just read.
+        Shown: string
         /// The foes that a page made next door and told as here (`Combat.madeNextDoor`, #541): a blow at one is at somebody here.
         NextDoor: CharacterId list
         /// The page just read has a word of rest: it may offer one (`RestBeside.unsaid`, #587).
@@ -40,6 +42,7 @@ let view (world: World) (pages: Page list) =
     { Seen = seen'
       Slice = Slice.playersState seen' pages
       Whole = Slice.playersSlice seen' pages
+      Shown = pages |> List.tryLast |> Option.map _.Narration |> Option.defaultValue ""
       NextDoor = Combat.madeNextDoor pages world |> List.map _.Id
       OffersRest = List.tryLast pages |> Option.exists (_.Narration >> Cues.rest.IsMatch)
       Gone = NotHere.gone pages (List.ofSeq seen'.World.Characters.Values) }
@@ -148,11 +151,12 @@ let private answerSteps (world: World) (view: View) (input: string) : Check list
       "falseRefusal", BonusActs.mendRefusal view.Seen.World input
       "lostTying", Prisoners.withLostTying view.Seen.World input ]
 
-/// The same checks on the orders call's actions (`Orders.toActions`), with `dropForTheFallen` (#116) after
-/// `dropUnasked`, the weapon check (#518) and the smites (#405) after the named-target check, and `settleTrivial` last.
+/// The same checks on the orders call's actions (`Orders.toActions`), with `dropForTheFallen` (#116) and the
+/// right target after `dropUnasked`, the weapon check (#518) and the smites (#405) after the named-target check, and `settleTrivial` last.
 let private orderSteps (world: World) (view: View) (input: string) : Check list =
     [ "dropUnasked", Mechanics.dropUnasked world input
       "dropForTheFallen", Mechanics.dropForTheFallen world input
+      "rightTarget", RightTarget.settle view.Seen.World [] input
       "refuseUnknown", Spellcasting.refuseUnknown world input
       "refuseBeyond", Jumps.refuseBeyond world input
       absentGuard, refuseAbsent view input
@@ -218,6 +222,8 @@ let interpret (engine: Engine) (world: World) (view: View) (input: string) ct =
             // Then the spells and features told by their look (#588): after it, so that no spell is made of getting ready.
             let! interpreted, powerCalls = askPowers engine view.Seen.World view.Slice input answer interpreted ct
             let castCalls = castCalls @ powerCalls
+            // A cast that these questions made may have picked the prisoner of two bandits.
+            let interpreted = RightTarget.settle view.Seen.World view.NextDoor input interpreted
             // The attack question (#180): whom and what with, from enums. The attack and target questions offer only
             // what the players can see (#247: the view's world, where what the arc made and no page named is tagged hidden,
             // as these questions skip).
@@ -259,7 +265,7 @@ let interpret (engine: Engine) (world: World) (view: View) (input: string) ct =
             span.Tag("rpggen.dcchanged", dcChanged)
 
             let! checkedActions, objectCalls =
-                checkObjects engine world (Schema.Ids.ofSeen view.Seen) input actions ct
+                checkObjects engine world (Schema.Ids.ofSeen view.Seen) view.Shown input actions ct
 
             let trace = { Answer = answer; Guards = guards }
 
@@ -397,13 +403,21 @@ let interpretOrders (engine: Engine) (world: World) (fight: Combat) (view: View)
                 let! actions, powerCalls = askPowers engine view.Seen.World view.Slice input raw actions ct
                 let castCalls = castCalls @ powerCalls
 
+                // A cast that these questions made may have picked the prisoner, or one who gave up.
+                let! spared =
+                    RightTarget.settle view.Seen.World [] input actions
+                    |> inOrder (fun action -> askAtSpent engine view.Seen.World input action ct)
+
+                let actions = List.map fst spared
+                let castCalls = castCalls @ List.collect snd spared
+
                 // A contest that the words make a plain blow (#613), and a blow that they make with the body (#558).
                 let! actions, kickCalls = askKicks engine view.Seen.World input actions ct
                 let! actions, bodyCalls = askBodies engine view.Seen.World input actions ct
                 let bodyCalls = kickCalls @ bodyCalls
 
                 let! checkedActions, objectCalls =
-                    checkObjects engine world (Schema.Ids.ofSeen view.Seen) input actions ct
+                    checkObjects engine world (Schema.Ids.ofSeen view.Seen) view.Shown input actions ct
 
                 let trace = { Answer = raw; Guards = guards }
 
@@ -473,6 +487,36 @@ let writesOnSheets (engine: Engine) (input: string) ct =
                         ct
 
                 return alone (booking |> List.map fst), answers @ booking
+    }
+
+/// What the player's words put to the DM (docs/design/sheet-talk.md section 6): the whole line, or the question in it beside an
+/// act. The sheet question's OTHER says so, nearly alone, in its first order: a line that is stopped by mistake is answered and
+/// can be sent again in other words, while one played by mistake costs a round. None: all of it is played. No odds: played.
+let putToDm (engine: Engine) (here: string list) (input: string) ct =
+    task {
+        let order = QuestionPrompts.sheetOrders.Head
+        let isTalk odds = Odds.allAtLeast 0.9 order "OTHER" [ odds ]
+
+        let ask words =
+            task {
+                let question = QuestionPrompts.sheetQuestion words order
+                let! odds, _ = askOdds engine "sheettalk" QuestionPrompts.sheetRule question order ct
+                return odds
+            }
+
+        if not (SheetTalk.speaksToDm here input) then
+            return None
+        else
+            let! odds = ask input
+            // Parted from its "DM", a claim would no longer be asked about: the whole line goes on to `writesOnSheets`.
+            let claims = Odds.allAtLeast 0.5 order "CLAIM" [ odds ]
+
+            match isTalk odds, SheetTalk.parts here input with
+            | true, _ -> return Some(SheetTalk.whole input)
+            | false, Some put when not claims ->
+                let! odds = ask put.Question
+                return if isTalk odds then Some put else None
+            | false, _ -> return None
     }
 
 /// Do the player's words give the robbers the gold they ask for (#531)? Only when YES holds nearly all the odds in both

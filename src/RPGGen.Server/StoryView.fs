@@ -5,6 +5,8 @@
 module RPGGen.Server.StoryView
 
 open System
+open System.Security.Cryptography
+open System.Text
 open System.Text.Json.Serialization
 open RPGGen.Core
 open RPGGen.Engine
@@ -540,10 +542,8 @@ let private rollerOf =
 
 /// Whose turn each roll belongs to: the roller's, except a saving throw, which is no turn of the saver's (Core's
 /// `checkPage`) but part of the turn it was forced in; None for initiative, which comes before the turns. A save against the ward
-/// of Sanctuary is the saver's own turn: their attack, or its loss, comes next.
-let private turnsOf (world: World) (rolls: RollResult list) =
-    let isWarding = world.Characters.Values |> Seq.exists (Active.isUnder "sanctuary")
-
+/// of Sanctuary is the saver's own turn: their attack, or its loss, comes next. `isWarding`: the spell was at work on this page.
+let private turnsOf (isWarding: bool) (rolls: RollResult list) =
     let isOwn index who =
         match rolls |> List.tryItem (index + 1) with
         | Some(Attacked(next, _, _, _, _, _, _, _) | Skipped(next, _)) -> isWarding && next = who
@@ -567,8 +567,9 @@ let private sideWord =
     | FoeSide -> "foe"
 
 /// A round page's rolls (`round` Some) carry the roller's side, whose turn it is and the round; `sideOf` says which
-/// side someone fights on. Elsewhere those stay None. `sure`: what somebody's spell struck with no roll (`sureHits`).
+/// side someone fights on. Elsewhere those stay None. `isWarding`: as in `turnsOf`. `sure`: what somebody's spell struck with no roll (`sureHits`).
 let private rollViewsIn
+    isWarding
     (world: World)
     (round: int option)
     (sideOf: CharacterId -> Side option)
@@ -616,7 +617,7 @@ let private rollViewsIn
                 Turn = turn |> Option.map Id.character
                 Round = round }
 
-    List.zip rolls (turnsOf world rolls)
+    List.zip rolls (turnsOf isWarding rolls)
     |> List.collect (fun (result, turn) ->
         match result with
         | Checked(who, check, dc, roll, success) ->
@@ -666,7 +667,7 @@ let private rollViewsIn
 
 /// One page's rolls for the dice badge, off a round page; actions that needed no roll are left out.
 let rollViews (world: World) (rolls: RollResult list) : RollView list =
-    rollViewsIn world None (fun _ -> None) (fun _ -> []) rolls
+    rollViewsIn false world None (fun _ -> None) (fun _ -> []) rolls
 
 /// Whom the caster's spells that never miss struck on this page, and for how much: such a spell has neither an attack nor a saving
 /// throw, so its damage stood nowhere in the dice (Magic Missile).
@@ -747,6 +748,7 @@ let private toldRolls (before: World) (page: Page) =
     |> List.filter (function
         | Refused(who, reason) when reason = Commands.onlyTheParty -> isAsked who
         | _ -> true)
+    |> Refusals.told before page.Actions
     |> withSureCasts before page
 
 /// unhurt | hurt | bloodied | down | dead: how someone looks, never their numbers.
@@ -799,7 +801,7 @@ let pageDice (world: World) (before: World) (page: Page) : PageDice =
     match page.Round with
     | None ->
         { Number = page.Number
-          Rolls = rollViewsIn world None (fun _ -> None) (sureHits before page) (toldRolls before page)
+          Rolls = rollViewsIn false world None (fun _ -> None) (sureHits before page) (toldRolls before page)
           Round = None
           Order = None }
     | Some _ ->
@@ -826,8 +828,10 @@ let pageDice (world: World) (before: World) (page: Page) : PageDice =
                   Zone = combatant.Zone |> Option.filter (fun _ -> character.Life <> Dead) |> Option.map Zone.words
                   Defaulted = if List.contains combatant.Id defaulted then byCode page combatant.Id else None })
 
+        let isWarding = worlds |> List.exists (_.Characters.Values >> Seq.exists (Active.isUnder "sanctuary"))
+
         { Number = page.Number
-          Rolls = rollViewsIn world page.Round sideOf (sureHits before page) (toldRolls before page)
+          Rolls = rollViewsIn isWarding world page.Round sideOf (sureHits before page) (toldRolls before page)
           Round = page.Round
           Order = combat |> Option.map (fun combat -> combat.Order |> List.choose view) }
 
@@ -847,6 +851,11 @@ let headerDrawn (onDisk: string -> bool) (header: StoryHeader) : HeaderView =
     { headerView header with
         Cover = Some Illustrate.coverPath |> Option.filter onDisk }
 
+/// What a picture was drawn from tells the browser one drawing from another; its words hold what the storyteller alone knows of the
+/// people in it.
+let private versionOf (prompt: string) =
+    SHA256.HashData(Encoding.UTF8.GetBytes prompt) |> Convert.ToHexStringLower |> _.Substring(0, 12)
+
 /// A page as the players may see it: without its committed events, which carry the DM's notebook and hidden
 /// exits (everything the page needs from them is in the view's other fields), and without the Resolver's raw
 /// answer (its ops, the rules' rejections, the first attempt's, and the beat, which plans what the players have not
@@ -856,6 +865,10 @@ let forPlayers (page: Page) : Page =
     { page with
         // The page shows its deals from the journal (`JournalEntry.Deals`).
         Counter = None
+        // The Interpreter's reading and its reasons (`Refusals`): the page draws its dice from the view's own.
+        Actions = []
+        Rolls = []
+        ImagePrompt = page.ImagePrompt |> Option.map versionOf
         Events = []
         Requested = []
         Rejected = []
@@ -885,6 +898,12 @@ let forPlayers (page: Page) : Page =
 let eventForPlayers (event: Shared.TurnEvent) : Shared.TurnEvent =
     match event with
     | Shared.PageReady page -> Shared.PageReady(forPlayers page)
+    | Shared.PictureReady picture ->
+        Shared.PictureReady
+            { picture with
+                ImagePrompt = versionOf picture.ImagePrompt
+                Timings = Map.empty }
+    | Shared.Interpreted _ -> Shared.Interpreted []
     | Shared.Resolved(_, summary, _, shot) -> Shared.Resolved("", summary, 0, shot)
     | other -> other
 
@@ -1017,7 +1036,7 @@ let ofStoryWithPortraits (portraitsOf: CharacterId -> string list) (story: Store
     let party =
         world.Party
         |> List.choose (fun id -> World.tryCharacter id world)
-        |> List.map (memberView portraitsOf world)
+        |> List.map (PlayersView.asKnown world story.Pages >> memberView portraitsOf world)
 
     let quests =
         world.Quests.Values
