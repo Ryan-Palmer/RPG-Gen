@@ -34,11 +34,11 @@ Each failed in a test first, but for the two marked *.
 | Fault | Now |
 |---|---|
 | **A prisoner once struck in his bonds was an ordinary enemy** (Hostile). Any blow of a later page could fall on him, he came into the next fight's order as a foe, "the next foe" could be he, and the fight went on when he alone was left | He is a prisoner for as long as he is tied: struck only when the words mean him, in no order that he was not in, and no foe left to fight |
-| "I step past the prisoner and hit the nearest raider", aimed at the prisoner by the reading: refused in a later round, or he was struck | To a raider. "The body" does not count when the hero only passes it; "the prisoner" not when the hero passes, leaves, guards or stands over him **and** strikes at somebody else. "I stand over the prisoner and cut his throat" is at him |
+| "I step past the prisoner and hit the nearest raider", aimed at the prisoner by the reading: refused in a later round, or he was struck | To a raider. "The body" does not count when the hero only passes it. "The prisoner" does not when the hero passes, leaves, guards or stands over him **and** the line says "nearest", "next" or "other", or names another target with no "him", "her" or "his" in it. "I stand over the prisoner and cut his throat" is at him |
 | "Fenn guards the prisoner while Mira stabs the nearest raider": Fenn's prisoner kept Mira's blow on him | Each hero's own part of the line counts, unless it is short or says "him" |
 | **A monster beside a struck prisoner was never made** *: he counted as the enemy who is here | It is made, and he is not in the fight |
 | A blow moved from the dead leader of a band kept his name in its words, from which the page is told | The words name the one it goes to |
-| A fight that ended with a foe tied up in it and struck again paid nothing for him | It pays, once |
+| A fight that ended with a foe tied up in it and struck again would have paid nothing for him, had he not been paid for as he was tied * | It pays, once |
 | A spell at a creature that the budget had made Indifferent was refused, and step 9 could then make the same creature a second time * | It lands, as a blow does |
 | A name that code or a question adds to the words, "(at Old Tam)", was not read by the spell rule: a spell told by looks ("at the grey shape") was refused after a yes | It is read |
 | A fire bolt whose answer held the foe and a companion was refused | The companion, at whom it is not cast, is left out |
@@ -60,7 +60,9 @@ Each failed in a test first, but for the two marked *.
 - A line that says "him" of another hero's prisoner keeps to the prisoner.
 
 - **"I ignore the prisoner and strike", with nobody else named,** goes to a free foe; "I step over the prisoner and strike" asks about the prisoner.
-- "The fight is over" with a struck prisoner left is tested on the order, not by playing the last blow.
+- **Lines that still go to the question, and in doubt to a refusal** (played, in a later round): "steps over the bound man and throws her dagger **at** the raider", "past the prisoner and stabs the raider with **her** dagger", "hit the raider behind **him**". The words
+  cannot tell "her dagger" from "his throat"; what the hero holds could. A third list of words was not tried.
+- The end of a fight with only a struck prisoner left is tested on the round's close, not by playing the last blow.
 
 ## 5. On the saved turns
 

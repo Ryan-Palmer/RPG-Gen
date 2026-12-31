@@ -244,6 +244,8 @@ let tests =
                             act mira "Mira cuts Toll-Taker Leader's throat" (Attack(takers, None))
                             "I kneel beside the bound man and stab him.",
                             act mira "Mira stabs Toll-Taker Leader" (Attack(takers, None))
+                            "I stand over the prisoner and finish him before the others come.",
+                            act mira "Mira finishes Toll-Taker Leader" (Attack(takers, None))
                             "I step behind the captive and strike.",
                             act mira "Mira strikes Toll-Taker Leader" (Attack(takers, None))
                             "I walk around the prisoner and stab him in the back.",
@@ -338,6 +340,7 @@ let tests =
               let pages = alone @ [ { fought with Number = 5 }; { last with Number = 6 } ]
               let world = Evolve.ofPages pages
               Expect.isEmpty (CombatOrders.standingOn world world.Combat.Value FoeSide) "nobody left to fight"
+              Expect.isTrue (Combat.close world |> List.exists _.IsFightEnded) "so the round ends the fight"
 
               let paid =
                   Xp.endOfFight world world.Combat.Value

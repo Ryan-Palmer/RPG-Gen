@@ -83,7 +83,7 @@ let private leftAlone =
 
 /// "The nearest raider", "the other one": somebody apart from the prisoner.
 let private another =
-    Cues.wholeWords [ $@"(?:nearest|closest|next|others?|another|rest|remaining)(?!\s+(?:\w+\s+)?(?:{prisonerWords}))" ]
+    Cues.wholeWords [ $@"(?:nearest|closest|next|other|another|rest|remaining)(?!\s+(?:\w+\s+)?(?:{prisonerWords}))" ]
 
 /// After the prisoner: "and stabs the raider", not "and strikes with the pommel".
 let private aThird =

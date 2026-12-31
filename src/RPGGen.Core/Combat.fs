@@ -291,7 +291,7 @@ module Combat =
 
         kept, prone
 
-    /// How the fight has ended, if it has (§3.2). While a foe in the order is alive, Hostile and here, the fight goes
+    /// How the fight has ended, if it has (§3.2). While a foe in the order is alive, Hostile, not tied up and here, the fight goes
     /// on unless no party member is alive and here (PartyFell: D3, Ryan's call). Every foe gone from the order (they
     /// fled, #100): Routed. With none here: Routed if a
     /// foe is still alive and Hostile somewhere else, else Won (every foe Down, Dead or yielded: a truce counts). A
@@ -300,7 +300,7 @@ module Combat =
         let fighting =
             allOn fight FoeSide
             |> List.choose (fun combatant -> world.Characters.TryFind combatant.Id)
-            |> List.filter (fun foe -> foe.Life = Alive && foe.Attitude = Hostile)
+            |> List.filter (fun foe -> foe.Life = Alive && foe.Attitude = Hostile && not (World.isBound world foe))
 
         if (allOn fight FoeSide).IsEmpty then
             // Every foe left the fight alive (#100: they fled): Routed (XP for those that fled, #136).
