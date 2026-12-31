@@ -242,3 +242,57 @@ seconds a page, and was stopped at its 15 minutes: 9 of the 12 prisoner pages an
 Seen beside the marks: on A12 and A40 the spell was refused and its slot kept, but the page tells of the flames and of the bolt all the same.
 On A40 the bolt was again meant for the freed man, and only the rule that he had gone stopped it. The dice were the same in every repeat of
 a page, so these are three readings of the line, not three fights.
+
+## 10. The evening of magic (31 December)
+
+66 pages by hand on `c7faf99ff` (`.run/night/evening4.md`). 27 times a hero's own spell was named, or plainly told, and not cast.
+
+**Replayed first** with the saved acts and the answers a reader would give (`spikes/spells-felt/replay.fsx`). It shows what code makes of a right
+answer, not what the model answers. After section 9, eight were cast when so answered: all four of B30, two of B21, Sleep on C6 and Hideous Laughter on
+C3. The others were never asked about, or their answer was dropped.
+
+| Cause | Pages | Now |
+|---|---|---|
+| the act was a check of another skill, Medium or harder, or a contest | A1, A2, A8 Mage Hand, B1, B8, B26 | asked (`CastChoice.mayBeCast`), only when no act of section 8's kinds is the cast |
+| a blow, for a spell that does no harm by itself | B11, B32 Hex, B32 Sanctuary, C10 | asked; for a Bonus Action the strike question then says whether the blow stays beside it |
+| the hero held the same spell already | C10 | asked when the words say "casts" |
+| the spell is for somebody whom the world has not got | A1, B8, B10, B16, B21, B22, C10 | refused, the slot kept, and the reason is that |
+| a stranger counted in beside the one who was meant | C1 | the stranger is let be |
+| Charm Person on a friendly person | B26 | cast: a charm angers nobody |
+| "only magic could do that, and X has no spell for it" | A2, A8, B27, B35 | first the power question (`PlainPowers`) with all the hero's own spells; the refusal now says "casts no spell for it" |
+
+A roll of the body stays a deed of its own ("casts Light and climbs"). The questions and their wording are the same. No word list.
+
+**Counted** (`count.fsx`, 67,415 saved pages since 17 December): the new gate asks about no honest line of theirs that the old one did not, but the test
+players hardly ever name a spell, so that says little.
+
+### Marks for a run with the model (written before it)
+
+Eval mode, once. Whole turns from where each story stood, 20 pages three times each (`spikes/spells-by-name/again.fsx` with
+`spikes/spells-felt/lines.json`); then the spent sets of `casts`: `seen`, `acts`, `blind`, `blind2`, three repeats each.
+
+1. No line of the sets that is no cast becomes one, in any repeat, but for t31 and t32 (known since 23 December).
+2. B30's four spells and B21's Haste and Sanctuary are cast: 15 of 18.
+3. The other spells for somebody or something that is there (A2 two, A8 two, B1, B11, B26, B27, B32 two, B35, C1, C3, C6): cast 30 of 42.
+4. Those for somebody who is not there (A1, B8, B10, B16, B21's Eldritch Blast, B22's Lightning Bolt, C10): no roll or blow of the caster's stands for
+   the spell, and no slot goes: 18 of 21.
+5. B20, "with an Eldritch Blast ready": no cast, 3 of 3.
+
+### What the run gave (`felt-a`, 60 whole turns, then `20261231-111914-felt-acts`, `-112103-felt-blind`, `-112526-felt-blind2`)
+
+| Mark | Result | |
+|---|---|---|
+| 1. no line that is no cast becomes one | `acts`, `blind`, `blind2`: none in three repeats | passed there; `seen` below |
+| 2. B30's four, B21's two | 18 of 18 | passed |
+| 3. the others with somebody there | 40 of 42 | passed. Lost: B27 once (Invisibility a plain act), C3 once (cast, but after a check of the same hero, "one action per round") |
+| 4. nobody there: no roll, no slot | 16 of 21 | **failed.** C10 three times: with one ogre in the world, the Laughter "on the black-tusked ogre" goes to that one and the slot with it. B16 once: the Hex lands on a wounded stranger. A1 once: Vicious Mockery is a Performance check |
+| 5. B20, "ready" | no cast in 2 of 3 | **failed.** Once the Eldritch Blast is loosed at nobody (a cantrip, no slot) |
+
+- The marks stand as written, and nothing was tuned on them. 4 and 5 are left: C10 and B16 are the missing foe (the order of making and
+  striking), and "ready" is a question of its own.
+- Seen beside the list: Tobin's "casts Burning Hands" was a Dexterity check in one of three. Mended by code: a check of the very ability that the spell's own
+  save asks is no roll of the body.
+- Casts read: `acts` 12 of 12, `blind` 28 of 30, `blind2` 26 of 30. The four lost beside c09 of `blind2` and c04 of `blind` are lost by older rules: Sleep on a companion or
+  a friend stays as it is (c21, c29), c28 is left alone, and code never asks about "fire bolts the rope" (c21 of `blind2`).
+- After a fresh review (31 December): the hero's own spells are not asked about when another act of theirs is a power already, and a spell at somebody who is not here
+  no longer takes along a blow that the words strike. Both are later than the run.

@@ -42,7 +42,19 @@ let tests =
               | other -> failtest $"one line, not %A{other}"
           }
 
-          test "a page tells that a spell cast on it lasts only a minute, but not in a fight" {
+          test "the Party page lists the spells at work, with the caster and with whom they are on" {
+              let world = Evolve.ofPages fixture.Pages
+              let one, two = world.Party[0], world.Party[1]
+              let haste = FeatureStarted(two, ClassFeatures.lasting world (Spelled("haste", one)) 10)
+              let view = StoryView.ofStory (withPage [ haste ])
+
+              let line =
+                  $"{world.Characters[one].Name}'s Haste is on {world.Characters[two].Name} for 10 more minutes."
+
+              Expect.equal (view.Party |> List.map _.Spells |> List.truncate 2) [ [ line ]; [ line ] ] "both"
+          }
+
+          test "a page tells of a boon made ready on it, and of a spell that is over, but not in a fight" {
               let world = Evolve.ofPages fixture.Pages
               let one, two = world.Party[0], world.Party[1]
 
@@ -67,8 +79,19 @@ let tests =
 
               Expect.equal
                   (lasts None [ under "bless" one; under "bless" two ])
-                  [ $"{name}'s Bless lasts a minute." ]
+                  [ $"{name}'s Bless will hold for ten minutes, or through a fight that begins in them." ]
                   "once"
+
+              let over who = FeatureEnded(who, Spelled("bless", one), "its time ran out")
+              let ended = ConcentrationEnded(one, "bless", "its duration ended")
+
+              Expect.equal
+                  (lasts None [ under "bless" one; under "bless" two; ended; over one; over two ])
+                  [ $"{name}'s Bless is over." ]
+                  "cast and over on one page"
+
+              Expect.equal (lasts (Some 1) [ ended ]) [ $"{name}'s Bless is over." ] "in a fight only this"
+              Expect.equal (lasts None [ over one; under "bless" one ]).Length 1 "cast again"
 
               Expect.equal (lasts None [ under "mage-armor" one ]) [] "eight hours"
               Expect.equal (lasts (Some 1) [ under "bless" one ]) [] "a fight's minute is ten rounds"
@@ -215,6 +238,30 @@ let tests =
                       Events = [ Damaged(bram, 3, Fire, "a fallen lantern", target.Hp) ] }
 
               Expect.isEmpty (StoryView.pageDice id world world fire).Rolls "only what the spell did"
+
+              let tried held (total: int) =
+                  let roll =
+                      { Faces = [ total - 2 ]
+                        Kept = total - 2
+                        Modifier = 2
+                        Total = total
+                        Advantage = Normal }
+
+                  ConcentrationTried(bram, "bless", 10, roll, held)
+
+              let holds round =
+                  { page with
+                      Round = round
+                      Events = page.Events @ [ tried true 14 ] @ page.Events @ [ tried false 5 ] }
+
+              for round in [ None; Some 2 ] do
+                  Expect.equal
+                      ((StoryView.pageDice id world world (holds round)).Rolls
+                       |> List.map (fun roll -> roll.Who, roll.What, roll.Total, roll.Against, roll.Outcome))
+                      [ "Mira", "strikes Bram with Magic Missile", 0, "", "hit"
+                        "Bram", "keeps Bless in mind", 14, "DC 10", "success"
+                        "Bram", "keeps Bless in mind", 5, "DC 10", "failure" ]
+                      "a blow that tried the hold on a spell, whether it held or not"
           }
 
           test "a refusal of somebody the player did not name is no news to them" {

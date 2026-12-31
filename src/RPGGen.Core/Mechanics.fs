@@ -490,23 +490,23 @@ let strikeFor
 
 /// Extra Attack (SRD 5.2.1, level 5): "You can attack twice instead of once whenever you take the Attack action". The one
 /// weapon that a hero threw is gone after the first blow; of a stack there is another. A crossbow or a firearm (Loading) shoots
-/// once in an action. Haste gives the second blow to one who has none, once in a turn (`isFirst`). No spell but a smite, a Bonus Action
+/// once in an action. Haste gives one blow more, once in a turn (`isFirst`). `struck`: the blows of this action so far. No spell but a smite, a Bonus Action
 /// beside the attack, is part of that action.
-let hasSecondBlow isFirst carried (world: World) (actor: Character) (blow: Throws.Blow) =
+let hasNextBlow struck isFirst carried (world: World) (actor: Character) (blow: Throws.Blow) =
     let isAttackAction =
         carried
         |> Option.forall (fun (spell: Spells.SpellData, _: Spells.HitSpell) -> spell.CastingTime = Spells.BonusAction)
 
     let canRepeat =
         match blow.Weapon |> Option.bind world.Items.TryFind with
-        | Some item when blow.IsThrown -> item.Quantity > 1
+        | Some item when blow.IsThrown -> item.Quantity > struck
         | Some { Kind = Weapon key } ->
             not (Srd.tryWeapon key |> Option.exists (fun weapon -> weapon.Properties |> List.contains "loading"))
         | _ -> true
 
-    (Sheet.hasFeature actor Features.ExtraAttack || isFirst && Active.isUnder "haste" actor)
-    && isAttackAction
-    && canRepeat
+    let more = [ Sheet.hasFeature actor Features.ExtraAttack; isFirst && Active.isUnder "haste" actor ]
+
+    struck <= (more |> List.filter id |> List.length) && isAttackAction && canRepeat
 
 /// The spell carried by a blow, once the blow is rolled (#405). A hit that left the target standing casts it: the slot
 /// goes and the spell lands. The attack's roll names both, with the damage of both; then the spell's own rolls. A miss, or
@@ -612,6 +612,18 @@ let castSpell
                 with
                 | Some _ -> Error(Cues.nobodyMeant order.Intent)
                 | None -> Ok()
+
+    // A spell aimed at nobody it could strike, by one with no slot left: that is the reason told.
+    let guarded =
+        guarded
+        |> Result.mapError (fun reason ->
+            match Spells.tryFind (Id.spell spell) with
+            | Some spell when
+                (freeUse actor spell.Key).IsNone
+                && not (actor.Concentration |> Option.exists (fun held -> held.Spell = spell.Key))
+                ->
+                CastSpell.slotRefusal actor spell |> Option.defaultValue reason
+            | _ -> reason)
 
     let request: CastSpell.Cast =
         { Caster = actor.Id
@@ -987,6 +999,19 @@ let settleTrivial (world: World) (action: PlannedAction) =
     | AbilityOrSkillCheck(reason, _, VeryEasy) ->
         { action with
             Kind = NoRoll $"very easy, no roll needed ({reason})" }
+    | _ -> action
+
+let noScrolls = "this game has no rule for spell scrolls, so it is not read and not used up"
+
+/// A spell scroll is no weapon, and the game has no rule that casts from one (evening4, find 8): the players are told so.
+let settleScroll (world: World) (action: PlannedAction) =
+    match action.Kind with
+    | Attack(_, Some weapon) when
+        world.Items.TryFind weapon
+        |> Option.exists (fun item -> not item.Kind.IsWeapon && Cues.hasWord "scroll" (item.Name.ToLowerInvariant()))
+        ->
+        { action with
+            Kind = Impossible noScrolls }
     | _ -> action
 
 /// The acts that pour a potion lose their roll (`isPouring`). Not beside an attack, a spell or a feature: that may begin a fight,

@@ -174,7 +174,7 @@ let private orderSteps (world: World) (view: View) (input: string) : Check list 
       "falseRefusal", BonusActs.mendRefusal view.Seen.World input
       "againstSelf", List.map Mechanics.notAgainstSelf
       "partyOnly", List.map (partyOnly world)
-      "settleTrivial", List.map (Mechanics.settleTrivial world) ]
+      "settleTrivial", List.map (Mechanics.settleTrivial world >> Mechanics.settleScroll world) ]
 
 /// The verdicts of checks that ran as steps.
 let private verdicts (steps: (string * PlannedAction list * PlannedAction list) list) =
@@ -266,7 +266,10 @@ let interpret (engine: Engine) (world: World) (view: View) (input: string) ct =
             let settledDcs, dcKept, dcChanged = Obstacles.settle world (List.map fst skilled)
             let targetCalls = targetCalls @ (skilled |> List.collect snd)
 
-            let actions = settledDcs |> Mechanics.settlePouring world |> List.map (Mechanics.settleTrivial world)
+            let actions =
+                settledDcs
+                |> Mechanics.settlePouring world
+                |> List.map (Mechanics.settleTrivial world >> Mechanics.settleScroll world)
 
             span.Tag("rpggen.actions.interpreted", Json.serialize actions)
             span.Tag("rpggen.dckept", dcKept)
@@ -367,7 +370,12 @@ let interpret (engine: Engine) (world: World) (view: View) (input: string) ct =
                 @ markers "magicasked" magicAsked.Length
                 @ markers "magicrefused" (changedBy final (answered |> List.map fst))
 
-            let final = answered |> List.map fst
+            let! owned =
+                List.zip final (List.map fst answered)
+                |> inOrder (fun acts -> askOwnMagic engine view.Seen.World view.Slice input final acts ct)
+
+            let final = List.map fst owned
+            let magicCalls = magicCalls @ List.collect snd owned
 
             span.Tag("rpggen.actions", Json.serialize final)
 

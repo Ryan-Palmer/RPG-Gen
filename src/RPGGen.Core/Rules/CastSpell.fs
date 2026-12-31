@@ -87,6 +87,18 @@ let private slotFor (character: Character) (entry: Spells.ClassCasting) (spell: 
               left >= 1, $"{character.Name} has no level {level} spell slot left" ]
         |> Result.map (fun () -> level, Some pool)
 
+/// Why the caster has no slot for a spell of their own; None when they have one, or the spell is not theirs.
+let slotRefusal (character: Character) (spell: Spells.SpellData) =
+    if (Spellcasting.unknownReason character spell).IsSome then
+        None
+    else
+        character.Class
+        |> Option.bind (fun key -> Spells.casting |> List.tryFind (fun entry -> entry.Class = key))
+        |> Option.bind (fun entry ->
+            match slotFor character entry spell None with
+            | Error reasons -> List.tryLast reasons
+            | Ok _ -> None)
+
 /// Conditions a spell imposes on one creature, and those its Concentration holds. A Concentration spell holds its
 /// conditions, also those that are there already for a time: another spell's, or one with a clock (#344). One that is
 /// there with no end (a downed character's Prone) needs no holder. Other spells give theirs a clock: the spell's
@@ -369,6 +381,11 @@ let braced (character: Character) (amount: int) =
     else
         []
 
+/// How long a boon holds (`Spellcasting.readied`). A spell against somebody holds its own minute.
+let private boonMinutes (world: World) (spell: Spells.SpellData) (span: Spells.Span) =
+    let minutes = Spellcasting.minutesOf span
+    if Spells.isBoon spell then Spellcasting.readied world minutes else minutes
+
 /// What a spell that only changes numbers does (#610, docs/rules-cuts.md): it stays at work on whoever it is cast on, for
 /// `Checks`, `Spellcasting.marked` and the round to read, or it does its one thing now. With nobody named, a boon is
 /// for the caster first and then for the party.
@@ -377,7 +394,7 @@ let private laid (cast: Casting) (state: Resolving) =
 
     let minutes =
         match Spells.durationAt spell (spell.Level + cast.Steps) with
-        | Spells.For span -> Spellcasting.minutesOf span
+        | Spells.For span -> boonMinutes state.World spell span
         | _ -> 1
 
     let under (character: Character) =
@@ -650,12 +667,17 @@ let castLanding
 
         let started =
             [ if spell.Concentration && not isHeld && not isOver then
-                  let duration = Spells.durationAt spell slotLevel
+                  let duration =
+                      match Spells.durationAt spell slotLevel with
+                      | Spells.For span when world.Combat.IsNone ->
+                          Spells.For(Spells.Minutes(boonMinutes world spell span))
+                      | duration -> duration
 
                   ConcentrationStarted(
                       caster.Id,
                       { Spell = spell.Key
-                        Until = Spellcasting.until world duration
+                        // From the end of a ritual's ten minutes.
+                        Until = Spellcasting.until start.World duration
                         EndsAfterRound = lastRound duration
                         Holds = resolvedState.Holds }
                   ) ]

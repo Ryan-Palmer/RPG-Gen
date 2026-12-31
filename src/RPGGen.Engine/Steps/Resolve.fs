@@ -181,7 +181,9 @@ let private attemptWith
     let unapplied, appliedDropped = Rulings.dropApplied world mechanics.Events mechanics.Played sourced
     let earned, xpDropped = Rulings.dropXp before world mechanics.Rolls unapplied
 
-    let timeFor ops = TimeTold.pageTime world input rested ops raw.Time
+    // Not the walk that the page began with, which the Resolver leaves out itself: `before` is after it.
+    let passed = World.minutes world.Clock - World.minutes before.Clock
+    let timeFor ops = TimeTold.pageTime world input rested ops (Clock.beside passed raw.Time)
 
     let judgedWith ops time =
         let timed = Evolve.fold world time

@@ -1319,14 +1319,38 @@ let spells: SpellData list =
 
 let tryFind (key: string) = spells |> List.tryFind (fun spell -> spell.Key = key)
 
-/// The SRD's Ritual spells that a hero is given: cast with no slot, in ten minutes more (`CastSpell.castLanding`).
-let rituals = set [ "speak-with-animals" ]
+/// The SRD's Ritual spells of levels 1 to 3 ("Action or Ritual" in SRD 5.2.1): cast with no slot, in ten minutes more
+/// (`CastSpell.castLanding`).
+let rituals =
+    set
+        [ "alarm"
+          "comprehend-languages"
+          "detect-magic"
+          "detect-poison-and-disease"
+          "find-familiar"
+          "floating-disk"
+          "identify"
+          "illusory-script"
+          "purify-food-and-drink"
+          "speak-with-animals"
+          "unseen-servant"
+          "animal-messenger"
+          "augury"
+          "gentle-repose"
+          "locate-animals-or-plants"
+          "magic-mouth"
+          "silence"
+          "meld-into-stone"
+          "phantom-steed"
+          "tiny-hut"
+          "water-breathing"
+          "water-walk" ]
 
 /// Without the one spell that code refuses, so that no hero is offered it (#360, #610).
 let castable (known: Set<string>) = known.Remove "revivify"
 
 /// What a `Narrated` spell does, in one plain line for the hero's sheet (#595): each that code can prepare. Numbers only
-/// where code plays them (`CastSpell.laid`, #610). The Resolver and the power question are not sent these.
+/// where code plays them (`CastSpell.laid`, #610). The Resolver is not sent these.
 let told: Map<string, string> =
     // What a fight's dice know nothing of.
     let story text = text + " The story tells the rest: it changes no dice."
@@ -1378,8 +1402,28 @@ let told: Map<string, string> =
           "dispel-magic", story "Ends a spell that is at work on a creature or a thing."
           "fly", story "Gives a creature flight."
           "haste",
-          "For a minute, adds 2 to one friend's Armour Class, gives Advantage on Dexterity saving throws, and adds a second blow to the attack of one who has none."
+          "For a minute, adds 2 to one friend's Armour Class, gives Advantage on Dexterity saving throws, and adds a blow to their attack each turn."
           "tiny-hut", "A dome of force that shelters the party for the night." ]
+
+/// Told spells whose work code does (`CastSpell.laid`): a boon, a curse, a mending.
+let played =
+    set
+        [ "aid"
+          "barkskin"
+          "bless"
+          "guidance"
+          "haste"
+          "heroism"
+          "hex"
+          "hunters-mark"
+          "invisibility"
+          "lesser-restoration"
+          "mage-armor"
+          "magic-weapon"
+          "pass-without-trace"
+          "sanctuary"
+          "shield-of-faith"
+          "spare-the-dying" ]
 
 /// The spell is aimed against its targets (#119): a spell attack, a forced save, darts or a blow. Healing and narrated spells
 /// are not (a narrated spell's harm, if any, is the story's).
@@ -1391,6 +1435,21 @@ let harms (spell: SpellData) =
     | AutoHit _ -> true
     | Healing _
     | Narrated -> false
+
+/// Told spells that are cast against somebody.
+let private toldHarms =
+    set
+        [ "bane"
+          "bestow-curse"
+          "calm-emotions"
+          "enthrall"
+          "heat-metal"
+          "phantasmal-force"
+          "ray-of-enfeeblement"
+          "slow" ]
+
+/// Cast for the party, and not against somebody.
+let isBoon (spell: SpellData) = not (harms spell || toldHarms.Contains spell.Key)
 
 /// The spell of this key, when it lands with a weapon's hit (#405).
 let (|Carried|_|) (key: string) =

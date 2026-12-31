@@ -42,7 +42,12 @@ type private Server(replies: string list) =
                              finish_reason = "stop"
                              message =
                               {| role = "assistant"
-                                 content = content |} |} ] |}
+                                 content = content |}
+                             logprobs =
+                              {| content =
+                                  [ {| token = content
+                                       logprob = 0.0
+                                       top_logprobs = [ {| token = content; logprob = 0.0 |} ] |} ] |} |} ] |}
 
             return
                 new HttpResponseMessage(
@@ -288,6 +293,60 @@ let tests =
                   let! (kinds: ActionKind list), counts, (_: string list) = ask words [ does "Bram kneels" ] replies
                   Expect.equal kinds [ NoRoll "easy" ] $"as it was: %A{replies}"
                   Expect.equal counts (replies.Length, 1, 0) $"asked, nothing changed: %A{replies}"
+          }
+
+          testTask "a roll of any kind is asked about when no better act is the cast" {
+              let wins =
+                  { does "Bram wins her over" with
+                      Kind = Check("sweet words", SkillCheck Deception, Hard, Normal, None) }
+
+              let! (kinds: ActionKind list), _, (_: string list) =
+                  ask words [ wins ] [ yes [ "mira" ]; yes [ "mira" ] ]
+
+              Expect.equal kinds [ cure ] "the only act is the cast"
+
+              let! (kinds: ActionKind list), counts, (_: string list) =
+                  ask words [ wins; does "Bram kneels" ] [ yes [ "mira" ]; yes [ "mira" ] ]
+
+              Expect.equal kinds [ wins.Kind; cure ] "the roll is a deed of its own"
+              Expect.equal counts (2, 1, 1) "and is not asked about"
+          }
+
+          testTask "a curse written as a blow is laid, and the blow stays only when the words strike too" {
+              let hexing = Evolve.fold world [ SpellsSet(bram, Set [ "hex" ]) ]
+
+              let blow =
+                  { does "Bram curses the goblin" with
+                      Kind = Attack(CharacterId "mira", None) }
+
+              let laid = Cast(SpellId "hex", [ CharacterId "mira" ])
+              let both = [ yes [ "mira" ]; yes [ "mira" ] ]
+              let no = AttackChoice.NoStrike
+
+              for input, strikes, expected in
+                  [ "Bram puts a Hex on Mira.", [ no; no ], [ laid ]
+                    "Bram puts a Hex on Mira and stabs her.", [ AttackChoice.Strike ], [ laid; blow.Kind ] ] do
+                  let! (kinds: ActionKind list), _, (_: string list) = askIn hexing input [ blow ] (both @ strikes)
+                  Expect.equal kinds expected input
+          }
+
+          testTask "a curse on somebody who is not here takes no blow that the words strike" {
+              let hexing = Evolve.fold world [ SpellsSet(bram, Set [ "hex" ]) ]
+
+              let blow =
+                  { does "Bram stabs Mira" with
+                      Kind = Attack(CharacterId "mira", None) }
+
+              let absent = [ says "OnAbsent"; says "OnAbsent" ]
+              let input = "Bram puts a Hex on the shaman and stabs Mira."
+
+              let! (kinds: ActionKind list), _, (_: string list) =
+                  askIn hexing input [ blow ] (absent @ [ AttackChoice.Strike ])
+
+              Expect.equal kinds [ blow.Kind ] "the blow"
+              let no = AttackChoice.NoStrike
+              let! (kinds: ActionKind list), _, (_: string list) = askIn hexing input [ blow ] (absent @ [ no; no ])
+              Expect.isTrue (kinds |> List.forall _.IsImpossible) "the curse alone"
           }
 
           testTask "a thing or a place is a cast on nobody; of two acts, the one that says yes is the cast" {

@@ -575,10 +575,27 @@ let casting =
                   (who "cora" after).Concentration
                   (Some
                       { Spell = "bless"
-                        Until = Some(GameTime(World.minutes casters.Clock + 1))
+                        Until = Some(GameTime(World.minutes casters.Clock + 10))
                         EndsAfterRound = None
                         Holds = [] })
-                  "one minute of Concentration"
+                  "ten minutes: it is made ready for what comes next"
+
+              let ends current spell =
+                  let _, after = castOk [ 1; 1 ] current "cora" spell None [ "bram" ]
+
+                  after,
+                  ((who "cora" after).Concentration.Value.Until, (who "bram" after |> Active.all |> List.head).Ends)
+
+              let now = World.minutes casters.Clock
+              let after, held = ends casters "bless"
+              Expect.equal held (Some(GameTime(now + 10)), Some(GameTime(now + 10))) "the boon too"
+
+              let isOn minutes =
+                  Active.isUnder "bless" (who "bram" (Evolve.fold after (Clock.advanceTime after minutes)))
+
+              Expect.equal ([ 1; 9; 10; 120 ] |> List.map isOn) [ true; true; false; false ] "it ends in time"
+
+              Expect.equal (Spellcasting.readied casters 60) 60 "an hour is an hour"
           }
 
           test "Hex and Hunter's Mark hold longer from a higher slot (#360)" {
@@ -771,16 +788,25 @@ let concentration =
               let kept = Harm.damageRolled (Rng.fixedRolls [ 9 ]) slept false wren 4 Piercing "an arrow"
               Expect.isFalse (kept |> List.exists _.IsConcentrationEnded) "kept"
 
+              let tried events =
+                  events
+                  |> List.choose (function
+                      | ConcentrationTried(who, spell, dc, roll, held) -> Some(who, spell, dc, roll.Total, held)
+                      | _ -> None)
+
+              Expect.equal (tried kept) [ wren.Id, "sleep", 10, 10, true ] "the save that held is in the log"
+              Expect.equal (tried failed) [ wren.Id, "sleep", 10, 2, false ] "and the one that did not"
+
               let save amount =
                   match Spellcasting.concentrationSave (Rng.fixedRolls [ 1 ]) slept wren.Id amount with
-                  | Some(Checked(_, SavingThrow Constitution, dc, _, _)), _ -> dc
+                  | ConcentrationTried(_, _, dc, _, _) :: _ -> dc
                   | other -> failtestf "%A" other
 
               Expect.equal ([ 1; 21; 22; 45; 80 ] |> List.map save) [ 10; 10; 11; 22; 30 ] "the DC"
 
               Expect.equal
                   (Spellcasting.concentrationSave (Rng.fixedRolls []) casters wren.Id 5)
-                  (None, [])
+                  []
                   "no roll without Concentration"
           }
 
@@ -2099,23 +2125,40 @@ let missedCasts =
               for input, kind, expected in
                   [ light, check Arcana Easy, [ "light" ]
                     light, check Religion VeryEasy, [ "light" ]
-                    light, check Medicine Easy, []
+                    light, check Medicine Easy, [ "light" ]
+                    light, check SleightOfHand Easy, [ "light" ]
+                    light, check SleightOfHand Medium, []
                     cure, check Medicine Easy, [ "cure-wounds" ]
                     light, check Perception Easy, [ "light" ]
                     light, Impossible "no", [ "light" ]
                     "Cora works her light.", Impossible "no", []
                     light, Dodge "on guard", []
                     light, Check("ordinary", AbilityCheck Wisdom, Easy, Normal, None), [ "light" ]
-                    light, Check("ordinary", SavingThrow Wisdom, Easy, Normal, None), []
-                    light, check Perception Medium, []
+                    light, Check("ordinary", SavingThrow Wisdom, Easy, Normal, None), [ "light" ]
+                    light, check Perception Medium, [ "light" ]
+                    light, check Athletics Medium, []
                     "I cast my light over the door.", check Perception Easy, [ "light" ]
                     "Bram waits. Cora casts light.", check Perception Easy, [ "light" ]
                     "Wren casts light, and Cora listens.", check Perception Easy, []
                     "After casting light, Cora listens.", check Perception Easy, []
                     "Cora searches by the light of a lantern.", check Perception Easy, []
-                    light, check Religion Medium, []
+                    light, check Religion Medium, [ "light" ]
+                    "Cora reads by the light.", check Religion Medium, []
                     "Cora casts sacred flame at him.", blow, [ "sacred-flame" ]
-                    light, blow, [] ] do
+                    "Cora casts sacred flame at him.",
+                    Check("the flame", AbilityCheck Dexterity, Medium, Normal, None),
+                    [ "sacred-flame" ]
+                    "Cora casts sacred flame at him.",
+                    Check("the door", AbilityCheck Strength, Medium, Normal, None),
+                    []
+                    light, blow, [ "light" ]
+                    "Cora lays a bless on Bram.", blow, [ "bless" ]
+                    "Cora lays a bless on Bram.", check Persuasion Hard, [ "bless" ]
+                    "Cora lays a bless on Bram.", check Acrobatics Hard, []
+                    "Bram fights on with the bless on him, and Cora waits.", check Persuasion Hard, []
+                    "Cora casts bless on Bram.",
+                    Contest(SkillCheck Deception, CharacterId "bandit", SkillCheck Insight),
+                    [ "bless" ] ] do
                   Expect.equal (asked input kind) expected $"{input} %A{kind}"
           }
 
@@ -2130,13 +2173,10 @@ let missedCasts =
                           Kind = Check("ordinary", SkillCheck skill, difficulty, Normal, None) }
 
               for skill, difficulty in [ Nature, Medium; AnimalHandling, Easy ] do
-                  Expect.equal
-                      (asked skill difficulty)
-                      [ "entangle" ]
-                      $"%A{skill}: not bless, whose name alone is offered"
+                  Expect.equal (asked skill difficulty) [ "bless"; "entangle" ] $"%A{skill}"
 
-              Expect.isEmpty (asked Nature Hard) "a hard check is a deed of its own"
-              Expect.isEmpty (asked Survival Easy) "another skill only when the words say 'casts'"
+              Expect.equal (asked Nature Hard) [ "bless" ] "a hard check is no Entangle"
+              Expect.equal (asked Survival Easy) [ "bless" ] "another skill only when the words say 'casts'"
           }
 
           test "not asked about an act that drinks a potion, unless the spell heals; nor about stabilising" {
@@ -2182,6 +2222,10 @@ let missedCasts =
 
               Expect.isNonEmpty (asked casters) "not held"
               Expect.isEmpty (asked holding) "held"
+
+              Expect.isNonEmpty
+                  (askedFor holding "Cora casts bless on Bram again." (easy "cora" "prays"))
+                  "held, and cast anew"
           }
 
           test "settled: in doubt the act stays as it was" {
