@@ -244,15 +244,23 @@ let tests =
                   "else it is asked"
           }
 
-          testTask "a hero who sells to the other is paid by them" {
+          testTask "a hero who sells to the other is paid by them, when the answer has both sides of the coin" {
               let line = "Mira sells Bram the handaxe for 2 gold."
               let has = [ "Handaxe", Id.character bram, 1 ]
 
-              for ops in [ [ m -2; b 2 ]; [ m 2; b -2 ]; [ m 2 ]; [ m -2 ]; [ b 2 ]; [ b -2 ] ] do
+              for ops in [ [ m -2; b 2 ]; [ m 2; b -2 ] ] do
                   let! (after: After) =
                       playing [ axe; stranger 0 ] [ sale "SELL" ] [ act mira ] line (toWhom bram "axe" :: ops)
 
                   check $"%A{ops}" after (2, -2, 0, 0) has
+
+              // With one side nobody is asked: it may be coin for somebody else (section 21).
+              for ops, coin in
+                  [ [ m 2 ], (2, 0, 0, 0); [ m -2 ], (-2, 0, 0, 0); [ b 2 ], (0, 2, 0, 0); [ b -2 ], (0, -2, 0, 0) ] do
+                  let! (after: After) =
+                      playing [ axe; stranger 0 ] [ sale "SELL" ] [ act mira ] line (toWhom bram "axe" :: ops)
+
+                  check $"%A{ops}: as written" after coin has
 
               let! after =
                   playing
