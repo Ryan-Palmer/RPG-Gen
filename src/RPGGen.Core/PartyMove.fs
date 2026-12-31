@@ -530,8 +530,8 @@ let private lastSeen (pages: Page list) (person: CharacterId) : LocationId optio
     seen
 
 /// Do they say first that the party goes to somebody at this place: a companion who waits there (#582), or anybody but a foe when they
-/// have been there: "we go back to Magnus", "to the Silent Ferryman"? The name has its capital letters, with "the" only where it is part
-/// of the name, and a verb of going: "To Magnus!" is a toast. With `isLast`, the name is the end of the words.
+/// have been there: "we go back to Magnus", "to the Silent Ferryman"? The name has its capital letter and no "the", unless
+/// it begins with it ("to the ferryman"), and a verb of going: "To Magnus!" is a toast. With `isLast`, the name is the end of the words.
 let private leadsToSomebody
     (pages: Page list)
     (world: World)
@@ -550,7 +550,7 @@ let private leadsToSomebody
         |> Option.exists (fun seen -> not (seen.Tags.Contains "hidden"))
         && lastSeen pages person.Id = Some person.Location
 
-    let isGoing (name: string) =
+    let isGoing (name: string, isTitle: bool) =
         // "Magnus Hall" is a place.
         let words =
             world.Locations.Values
@@ -561,11 +561,9 @@ let private leadsToSomebody
                     Regex.Replace(text, Regex.Escape other, "elsewhere", RegexOptions.IgnoreCase))
                 first
 
-        let isNamedWithThe = world.Characters.Values |> Seq.exists (fun person -> person.Name = $"The {name}")
+        let pattern = if isTitle then $"(?:the )?{Regex.Escape name}" else $"(?-i:{Regex.Escape name})"
 
-        let the = if isNamedWithThe then "(?:the )?" else ""
-
-        goingWhere world input words $@"{the}(?-i:{Regex.Escape name})\b(?!['’]){endOfName}"
+        goingWhere world input words $@"{pattern}\b(?!['’]){endOfName}"
         |> Option.exists (fun found ->
             not (has @"^\W*(?:(?:off|back|on|over|up|down|straight|out) )*to\b|\btakes?\b" found.Value))
         && (not isLast || Regex.IsMatch(input, $@"\b{Regex.Escape name}[\s.!]*$"))
@@ -573,15 +571,31 @@ let private leadsToSomebody
     let namesOf (person: Character) =
         let own = PlayersView.ownNames person.Name
 
-        StoryArc.bareName person.Name
-        :: (person.Name.Split ' '
-            |> Array.filter (fun word -> own.Contains(word.ToLowerInvariant()))
-            |> Array.toList)
+        let bare = StoryArc.bareName person.Name
+        let last (name: string) = name.Split ' ' |> Array.last
+
+        // Another ferryman may be the one they go to, wherever he is.
+        let isShared =
+            world.Characters.Values
+            |> Seq.exists (fun other ->
+                other.Id <> person.Id
+                && String.Equals(last other.Name, last bare, StringComparison.OrdinalIgnoreCase))
+
+        if bare <> person.Name then
+            [ bare, true
+              if not isShared then
+                  last bare, true ]
+        else
+            (person.Name, false)
+            :: (person.Name.Split ' '
+                |> Array.filter (fun word -> own.Contains(word.ToLowerInvariant()))
+                |> Array.map (fun word -> word, false)
+                |> Array.toList)
 
     let living = world.Characters.Values |> Seq.filter (fun person -> person.Life <> Dead) |> List.ofSeq
 
     // Two Magnuses in two places: which one is meant is not said.
-    let isOne (name: string) =
+    let isOne name =
         living
         |> List.filter (namesOf >> List.contains name)
         |> List.forall (fun person -> person.Location = place)

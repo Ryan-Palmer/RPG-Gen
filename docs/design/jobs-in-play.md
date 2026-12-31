@@ -960,3 +960,35 @@ Runs `20261231-065710-work-head-places`, `065729-work-head-work`, `065759-work-n
 - **V2.** The people know what is so, and may only stand there, as in the old samples. #379 came after those and should help, but nobody has tried it on a job. The next thing to try would be `Shown`, the clue one can see, in the place's own line of the note.
 - **A job that is done and never ends:** once in eight sample stories. Where the end is a thing in the asker's hands, Core could see it. The first run counts whether that is needed.
 - **The map.** Two new places a town. On #365's fixed maps that needs an answer from #327's session.
+
+## The thing of a job that has ended (evening 3, 31 December)
+
+**The fault.** A job "bring me the letters" ended and was paid (page 40), and the letters stayed in the hero's pack. Later, "Fenn gives Saelorel the bundle of letters" (pages 53 and 54): the page told it, and the log had nothing.
+
+**Why.** No rule dropped the hand-over: the answer never had one. On page 40 `JobEnd.finish` could not read who took the letters, for the sentence had a "not" in it (about a purse). On the later pages the job was over, and the hand-over question of #602 was asked only for open quests that are no jobs. On page 39 Saelorel was at another place: that is the place's fault.
+
+**The mend** (`QuestTerms.leftOver`). The same question, HAND or KEEP, in the same words and with the same bar, is also asked:
+- when the answer ends a job, its asker is here and a hero still has the thing;
+- when a quest or job is over, a hero still has its thing, the giver is here and the player names it. Not where the words name a sum or the answer moves coin or another thing: that may be a deal.
+
+Only a clear HAND moves the thing, and the page is told. Any other answer changes nothing. Not in a fight.
+
+**Not measured on these pages.** The wording was measured on open quests (#602); no model has run on this new use.
+
+**Tried and out.** A fresh reader broke two rules without a question. (1) The asker has the thing whenever such a job ends: it takes the boots from a hero who says "let me take them back to his grave". (2) Reading past a "but" about something else: "Wend grabs the letters, but Mira does not let go" gave them away.
+
+**Counted** (`spikes/letters-leave/count.fsx`; stories played by hand are in it). First table: 9,983 different pages since 27 December.
+
+| | Pages |
+|---|---|
+| A job to bring something ended | 2: once the thing stayed with a hero, once it lay elsewhere (the crutch, below) |
+| A plain gift, named, told as taken, and left out by the answer | 0. The 68 pages where a thing stays beside a word for giving were read: blows, refusals, "once he has the gold", or a quest's thing |
+| A quest's thing handed over while the quest is open | 6; asked since #602 |
+| The same, to a giver who has joined the party | 1; not asked, not mended |
+| The same once the quest or job is over | 4: two are asked now; two are not, for coin moves on the page |
+
+The new question would have been asked on 6 of 20,582 pages since 24 December: page 40, two plain hand-overs, and three where the words do something else.
+
+There is no rule for gifts in general: it would mend nothing on these pages.
+
+**Left: the crutch** (pages 24 to 29). The first answer of page 24 took the party into the shrine, and the repair lost that move. So the true crutch lay "elsewhere", its hand-over was refused, and the answer made a second one. A second copy of a job's thing: 3 pages. A thing refused from elsewhere and made again: 8 pages. A copy may not count as the asker's own crutch, or a forged one would be paid as well; the fault is the lost move.

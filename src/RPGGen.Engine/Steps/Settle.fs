@@ -685,6 +685,8 @@ let settle
         let! afterCoin, _, coinCalls = settleOps engine (coinCheck world input afterGear) afterGear ct
         let! afterCoin, owedCalls = judgeOwed engine world pages input (strays @ idle) afterCoin ct
         let! afterCoin, takenCalls = judgeCoinTaken engine world input beat afterCoin ct
+        // After the coin question: what a hero keeps goes to nobody.
+        let afterCoin = CoinOnce.toCompanion world actions afterCoin
         let! afterSales, _, saleCalls = judgeSale engine world input afterCoin ct
 
         let unpaid = { resolution with Ops = afterSales }
