@@ -26,7 +26,8 @@ let private titledWith (titler: ChapterTitles.Titler) (earlier: Page list) (page
 let private titleOf (turned: Shared.Turned) =
     match turned with
     | Shared.Written page -> page.ChapterTitle
-    | Shared.DmAsks _ -> None
+    | Shared.DmAsks _
+    | Shared.AsksDm _ -> None
 
 [<Tests>]
 let tests =

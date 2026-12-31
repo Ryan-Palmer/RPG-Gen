@@ -302,7 +302,7 @@ export class Quill {
             if (answer.Source === "dm")
                 this.hooks.answered();
             // The reader may have written something else meanwhile: clear only the question they sent.
-            if (askOf(this.input.value) === question)
+            if (askOf(this.input.value) === question || this.input.value.trim() === question)
                 this.input.value = "";
         }
         catch (error) {

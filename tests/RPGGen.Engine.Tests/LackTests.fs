@@ -67,7 +67,7 @@ let private checkedWith copied word input =
     let engine = Shared.create (new HttpClient(new Server(copied, word))) Llm.defaults
     let ids = Schema.Ids.ofWorld world
 
-    (SideQuestions.checkObjects engine world ids input [ act ] CancellationToken.None).Result
+    (SideQuestions.checkObjects engine world ids "" input [ act ] CancellationToken.None).Result
 
 /// The act after the object check, and how many lack questions were asked.
 let private judged copied word input =
