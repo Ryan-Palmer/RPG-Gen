@@ -849,11 +849,11 @@ let private settleAll (turn: Turn) (press: PartyMove.Press option) known (raw: R
         let! settled, slipDropped, moveCheck, calls =
             settle engine world turn.Pages press isAway turn.Actions input owed ct
 
-        // What was paid for a quest's thing that the words keep, now that the quest question is answered (#587).
+        // What was paid for a quest's thing that no words hand over, now that the quest question is answered (#587).
         let settled =
-            let won = (Denials.ofPage turn.Before turn.Mechanics.Played).Won
+            let denials = Denials.ofPage turn.Before turn.Mechanics.Played
             let settled, stays = TermsStep.untaken world turn.Mechanics.Played moved settled
-            TermsStep.unpaid world won (Option.orElse stays kept) owed.Ops settled
+            TermsStep.unpaid world input denials (Option.orElse stays kept) owed.Ops settled
 
         // After the move question, which would ask about a place the party is kept out of (#334).
         let ops, stayed = JobVisit.stay world turn.Pages input settled.Ops

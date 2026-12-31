@@ -116,7 +116,8 @@ let tests =
               Expect.equal ops (AddLore "It rains." :: finish quay :: coin) "the quest question comes next"
               Expect.stringContains line "keeps the" "told"
 
-              let ops, line = QuestTerms.unpaid quay false held ops ops
+              let ops, line =
+                  QuestTerms.unpaid quay "" false ({ Held = held; IsSure = true }: QuestTerms.Stay) ops ops
 
               Expect.equal
                   ops
@@ -131,7 +132,10 @@ let tests =
               let written = finish quay :: coin
               let held = QuestTerms.asked quay (letter :: written) |> Option.get
               let still = Completion.keepOpen (finish quay) :: coin
-              let after won ops = QuestTerms.unpaid quay won held written ops
+
+              let after won ops =
+                  QuestTerms.unpaid quay "" won ({ Held = held; IsSure = true }: QuestTerms.Stay) written ops
+
               let ops, line = after false still
               Expect.isEmpty ops "neither the pay nor the note that it is done"
               Expect.stringContains (Option.get line) "pays nothing" "told"
@@ -141,6 +145,92 @@ let tests =
               Expect.equal (after false (gem :: still)) (gem :: coin, None) "the coin may be for the other thing"
               let part = [ ChangeGold(bram, 15) ]
               Expect.equal (after false part) (part, None) "a part ahead"
+          }
+
+          test
+              "a promise is not paid for the thing they still have, though the words were not clear or buy something else" {
+              let owed = Promises.opened landing |> List.exactlyOne
+              let pay = [ PayPromise(owed.Id, mira, 12, []); PayPromise(owed.Id, bram, 13, []) ]
+              let written = CompleteQuest((questOf landing).Id, "success") :: pay
+              let held = QuestTerms.unmoved landing written |> Option.get
+              let unsure: QuestTerms.Stay = { Held = held; IsSure = false }
+              let sure = { unsure with IsSure = true }
+              let after said stay ops = QuestTerms.unpaid landing said false stay written ops
+
+              let ops, line = after "" unsure pay
+              Expect.isEmpty ops "no clear word, and the quest is open"
+
+              Expect.stringContains
+                  (Option.get line)
+                  "still has the Brass Lantern, so Ferryman Joss pays nothing"
+                  "told"
+
+              Expect.equal (after "" unsure written) (written, None) "the quest ends"
+              Expect.equal (after "" unsure (lantern :: pay)) (lantern :: pay, None) "it goes"
+              let coin = [ ChangeGold(mira, 25) ]
+              Expect.equal (after "" unsure coin) (coin, None) "coin that may be for something else"
+              Expect.equal (QuestTerms.unpaid landing "" true unsure written pay) (pay, None) "talked out of him"
+
+              let rats =
+                  { owed with
+                      Id = PromiseId "joss-rats"
+                      For = "clearing the rats out of his shed" }
+
+              let other =
+                  { unsure with
+                      Held = { held with Promise = Some rats } }
+
+              let paid = [ PayPromise(rats.Id, mira, 25, []) ]
+              Expect.equal (after "" other paid) (paid, None) "owed for something else"
+
+              // "Mira pays Joss two gold now to row them across."
+              let fare = [ ChangeGold(mira, -2); ChangeGold(held.Giver.Id, 2) ]
+              let two = "Mira pays Joss two gold now to row them across in the morning."
+              Expect.equal (fst (after two sure (fare @ pay))) fare "the fare stands"
+              Expect.equal (fst (after two unsure (fare @ pay))) fare "and so without a clear word"
+              Expect.equal (fst (after two sure (fare @ coin))) (fare @ coin) "plain coin"
+
+              // The answer took it back in charges that no words name: without the pay the heroes would lose by it.
+              let back = [ ChangeGold(mira, -15); ChangeGold(bram, -15) ]
+
+              Expect.equal
+                  (after "One gold for the dressing." sure (pay @ back))
+                  (pay @ back, None)
+                  "charges of its own"
+          }
+
+          test "only a talk or a theft wins the pay from its giver" {
+              let owed = Promises.opened landing |> List.exactlyOne
+
+              let held = QuestTerms.unmoved landing [ PayPromise(owed.Id, mira, 25, []) ] |> Option.get
+
+              let d20 =
+                  { Faces = [ 18 ]
+                    Kept = 18
+                    Modifier = 0
+                    Total = 18
+                    Advantage = Normal }
+
+              let isWon kind roll =
+                  let action =
+                      { Actor = mira
+                        Intent = ""
+                        Kind = kind }
+
+                  QuestTerms.isWonFrom (Denials.ofPage landing [ action, [ roll ] ]) held
+
+              let check skill =
+                  Check("", SkillCheck skill, Easy, Normal, None), Checked(mira, SkillCheck skill, 10, d20, true)
+
+              Expect.isFalse (check Perception ||> isWon) "a look at the trees"
+              Expect.isFalse (check Athletics ||> isWon) "a climb"
+              Expect.isTrue (check Persuasion ||> isWon) "a talk"
+
+              let against who =
+                  Contest(SkillCheck SleightOfHand, who, SkillCheck Perception), Contested(mira, d20, who, d20, true)
+
+              Expect.isTrue (against held.Giver.Id ||> isWon) "his purse"
+              Expect.isFalse (against bram ||> isWon) "another's"
           }
 
           test "a plain exchange ends the quest, for the quest question to judge" {

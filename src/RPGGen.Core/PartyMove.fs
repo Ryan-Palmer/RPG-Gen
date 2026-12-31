@@ -677,6 +677,46 @@ let private withoutRemark (world: World) (input: string) =
     else
         input
 
+/// The words without a beginning that nobody does anything in (#587): a meal that is over ("After breakfast we go to the mill"), or how
+/// things stand with the party or the day ("Ysolde wants to pray, so we visit the shrine"; "It is late, so we go to the mill").
+/// Another's reason stays, for they may be the ones who go, and so does an act: it happens here first.
+let private withoutBeginning (world: World) (input: string) =
+    let heroes =
+        Harm.livingHeroes world
+        |> List.map (fun hero -> Regex.Escape(hero.Name.Split(' ')[0]))
+        |> String.concat "|"
+
+    let who = $"(?:we|they|the party|{heroes})"
+
+    // Not "the evening meal": that one may be still to come.
+    let meal =
+        @"(?:after|once|when) (?:(?:(?:a|an|the|our|their|this|that) )?(?:(?:quick|short|long|late|light|hot|good|hearty|simple) )?(?:breakfast|lunch|dinner|supper|meal|stew|soup)|we(?: have|['’]ve) eaten)"
+
+    let day = "weather|rain|snow|storm|wind|fog|mist|sun|night|day|light|tide"
+    let later = "tomorrow|tonight|next|dawn|dusk|noon|midnight|morning|evening|daybreak"
+    let rest = $@"(?:(?!\b(?:and|then|so|for the|{later})\b)[^.!?;:,""“”])+"
+
+    let wish = $@"(?:(?!\b(?:and|then|so|here|this|stay|wait|rest|{later})\b)[^.!?;:,""“”])"
+
+    // Of the heroes only what cannot be an act here or a wish to stay: "wants to rest here", "is still picking the lock" and "is too tired to
+    // come" are left to the page.
+    let theirs =
+        $@"{who}(?: both| all)? (?:(?:wants?|needs?) (?:(?:a|an|some|more|new) |to (?:pray|buy|sell|ask|learn|know|hear|speak|talk|thank|eat|drink)\b){wish}*?|(?:is|are) (?:very |all |both )?(?:tired|weary|hungry|thirsty|cold|wet|bored|curious|(?:out|short) of [\w ]+?))"
+
+    let state =
+        $@"(?:{theirs}|(?:it|the (?:{day}))(?: is| has|['’]s) {rest}|there(?: is|['’]s) (?:nothing|nobody|no) {rest})"
+
+    let found =
+        Regex.Match(
+            input,
+            $@"^\s*(?:{meal},? |{state},? so )(?=(?:{who}|let us|let's|both of us|all of us)\b)",
+            RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
+        )
+
+    let isHeld = holding.IsMatch(Regex.Replace(found.Value, @"^\W*after\b", "", RegexOptions.IgnoreCase))
+
+    if found.Success && not isHeld then input.Substring found.Length else input
+
 /// The words without what they only report of somebody: "ask for our pay: Veshey has signed." takes nobody along. Nothing
 /// is left out of words that also speak of going together.
 let private withoutReports (world: World) (input: string) =
@@ -812,13 +852,14 @@ let byStairs (world: World) (input: string) : string option =
 /// fight, a foe, captors, a danger, somebody who stands in the way of a job, a hero who cannot walk, or a way from here that has asked
 /// for a roll. Then the page tells the going, as it did.
 let walkFor (pages: Page list) (world: World) (input: string) : LocationId option =
-    let input = Escorted.afterOrders world input |> plain |> withoutRemark world
+    let whole = Escorted.afterOrders world input |> plain |> withoutRemark world
+    let input = withoutBeginning world whole
 
     // Somebody or something here that the words name may be to come along: the page tells that.
     let takesAlong (place: LocationId) =
         let words =
             Regex.Replace(
-                withoutReports world input,
+                withoutReports world whole,
                 Regex.Escape(StoryArc.bareName (World.placeName world place)),
                 "",
                 RegexOptions.IgnoreCase

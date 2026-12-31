@@ -225,4 +225,87 @@ let tests =
               let! (page: Page), _, _, _ = play (Some "KEEP") ops ops
               Expect.equal (after page) (0, false, true) "she keeps it, and he his gold"
               Expect.stringContains page.Beat "Tam pays nothing on this page." "told"
+          }
+
+          testTask "a promise is not paid for a letter that no words clearly hand over, and the later pages know it" {
+              let debt =
+                  { Id = PromiseId "tam-1"
+                    From = tam
+                    Amount = 60
+                    Item = None
+                    For = "bringing him the letter"
+                    Made = GameTime 0
+                    Open = true }
+
+              let owing =
+                  [ { pages.Head with
+                        Events = pages.Head.Events @ [ PromiseMade debt ] } ]
+
+              let playing goods isMet kind summary =
+                  task {
+                      let answer =
+                          { ReplyTests.resolutionWith None with
+                              Ops =
+                                  [ CompleteQuest(quest, "success")
+                                    PayPromise(debt.Id, mira, 30, [])
+                                    PayPromise(debt.Id, bram, 30, []) ]
+                              Beat = "Mira warms her hands. Tam looks from the letter to the purse."
+                              Summary = summary }
+
+                      let words = "Mira warms her hands at the fire."
+
+                      let action =
+                          { Actor = mira
+                            Intent = words
+                            Kind = kind }
+
+                      let! (page: Page), _, _, (narrating: string list) =
+                          ReplyTests.playOn words (new Answering(goods, isMet)) owing action answer answer "They talk."
+
+                      let world = Evolve.ofPages (owing @ [ page ])
+                      let purse (world: World) = world.Characters[mira].Purse + world.Characters[bram].Purse
+                      let isOwed = Promises.opened world |> List.exists (fun (promise: Promise) -> promise.Id = debt.Id)
+                      return page, narrating, purse world - purse before, isOwed
+                  }
+
+              let collected = "The party delivers the letter and collects the promised gold."
+              let told = "Mira still has the Sealed Letter, so Tam pays nothing on this page."
+
+              let! page, narrating, gold, isOwed = playing "UNCLEAR" "NO" (NoRoll "warm hands") collected
+              Expect.equal (gold, isOwed) (0, true) "no coin, and he still owes it"
+              Expect.stringContains page.Beat told "the page is told"
+              Expect.isTrue (narrating |> List.exists (fun (text: string) -> text.Contains told)) "and so is its writer"
+
+              Expect.isFalse
+                  (narrating |> List.exists (fun (text: string) -> text.Contains collected))
+                  "who is told of no pay"
+
+              let next = Slice.storySoFar (owing @ [ page ]) |> String.concat "\n"
+              Expect.stringContains next $"Mira warms her hands. {told}" "the next page reads it"
+              Expect.isFalse (next.Contains "collects") "and of no pay"
+
+              let! page, _, _, _ = playing "UNCLEAR" "NO" (NoRoll "warm hands") "Mira warms her hands."
+              Expect.equal page.Summary $"Mira warms her hands. {told}" "a summary of no pay stands"
+
+              for summary, left in
+                  [ "Tam pays the party 60 gold. The Reeve is a smuggler.",
+                    "Mira warms her hands. The Reeve is a smuggler."
+                    "Mira greets Tam. She receives 60 gold as a reward.", "Mira warms her hands. Mira greets Tam."
+                    "The party returns to the landing and learns of the Reeve.",
+                    "The party returns to the landing and learns of the Reeve." ] do
+                  let! page, _, _, _ = playing "UNCLEAR" "NO" (NoRoll "warm hands") summary
+                  Expect.equal page.Summary $"{left} {told}" summary
+
+              // A look talks nobody round, whatever the dice say.
+              let look = Check("a look", SkillCheck Perception, Easy, Normal, None)
+
+              for _ in 1..6 do
+                  let! (page: Page), _, gold, _ = playing "KEEP" "NO" look collected
+                  Expect.isTrue (page.Rolls |> List.exists _.IsChecked) "rolled"
+                  Expect.equal gold 0 $"%A{page.Rolls}"
+
+              for goods, isMet in [ "HAND", "NO"; "UNCLEAR", "YES" ] do
+                  let! page, _, gold, isOwed = playing goods isMet (NoRoll "warm hands") collected
+                  Expect.equal (gold, isOwed) (60, false) $"{goods} {isMet}: paid"
+                  Expect.stringContains page.Summary collected "its own summary"
           } ]

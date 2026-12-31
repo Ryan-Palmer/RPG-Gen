@@ -18,6 +18,9 @@ type Held =
         Promise: Promise option
     }
 
+/// A quest's thing that no words clearly hand over, as the question left it. `IsSure`: they clearly keep it.
+type Stay = { Held: Held; IsSure: bool }
+
 let private owedBy (world: World) (person: Character) =
     Promises.opened world
     |> List.tryFind (fun promise -> promise.From = person.Id && promise.Item.IsNone)
@@ -549,13 +552,57 @@ let isCaughtLyingAbout (world: World) (held: Held) (played: (PlannedAction * Rol
 
         not isToAnother && Cues.namesThing words held.Item)
 
+/// Did a hero talk the giver round, or win something of them? A look or a leap that was won moves no purse.
+let isWonFrom (denials: Denials.Denials) (held: Held) =
+    denials.Swayed.Contains None
+    || denials.Swayed.Contains(Some held.Giver.Id)
+    || denials.WonAgainst.Contains held.Giver.Id
+
 /// Once the quest question is answered: where the quest stays open, the whole reward was paid for the thing, and goes with the note that
-/// the quest is done. Not where a won roll talked it out of the giver, or where the answer holds other business that the coin
-/// may be for. `written`: the answer before that question. The line tells the page.
-let unpaid (world: World) (won: bool) (held: Held) (written: Op list) (ops: Op list) : (Op list * string option) =
-    if ops |> List.exists (ends held) then
+/// the quest is done. Not where a won roll talked it out of the giver (`won`), or where the answer holds other business that the coin
+/// may be for. The giver's own promise of the reward is for nothing else: it goes where the words were not clear, and beside coin that the
+/// heroes spend, as far as the player's words (`said`) name that sum. `written`: the answer before that question. The line tells the page.
+let unpaid
+    (world: World)
+    (said: string)
+    (won: bool)
+    (stay: Stay)
+    (written: Op list)
+    (ops: Op list)
+    : (Op list * string option) =
+    let held = stay.Held
+
+    if ops |> List.exists (fun op -> ends held op || hands held op) then
         ops, None
     else
+        let isSpent op =
+            match op with
+            | ChangeGold(who, gold) -> inParty world who && gold < 0
+            | _ -> false
+
+        let spent =
+            ops
+            |> List.filter isSpent
+            |> List.sumBy (function
+                | ChangeGold(_, gold) -> -gold
+                | _ -> 0)
+
+        // Only the promise itself is judged where something else may be going on.
+        let isNarrow = not stay.IsSure || spent > 0
+
+        // They may owe the party for something else too.
+        let isForIt = held.Promise |> Option.exists (fun promise -> Cues.namesThing promise.For held.Item)
+
+        let isPay (op: Op) = pays world held op && (not isNarrow || ((op.IsPayPromise || op.IsKeepPromise) && isForIt))
+
+        /// Another's coin for the heroes' own, in the words' sum.
+        let isTheirDeal op =
+            spent > 0
+            && (Text.sums said).Contains spent
+            && match op with
+               | ChangeGold(who, gold) -> isSpent op || (not (inParty world who) && gold > 0)
+               | _ -> false
+
         let isOther op =
             match op with
             | CompleteQuest _ -> true
@@ -565,6 +612,8 @@ let unpaid (world: World) (won: bool) (held: Held) (written: Op list) (ops: Op l
             | PayPromise _ -> not (pays world held op)
             | _ -> false
 
+        let isOther op = isOther op && not (isTheirDeal op)
+
         let isEndNote op =
             match op with
             | UpdateQuest(id, note) -> List.contains (CompleteQuest(id, note)) written && id = held.Quest.Id
@@ -572,7 +621,13 @@ let unpaid (world: World) (won: bool) (held: Held) (written: Op list) (ops: Op l
 
         let ops = ops |> List.filter (isEndNote >> not)
 
-        if not won && not (ops |> List.exists isOther) && isWhole world held ops then
-            ops |> List.filter (pays world held >> not), Some $"{held.Giver.Name} pays nothing on this page."
+        if not won && not (ops |> List.exists isOther) && isWhole world held (List.filter isPay ops) then
+            let line =
+                if stay.IsSure then
+                    $"{held.Giver.Name} pays nothing on this page."
+                else
+                    $"{held.Holder.Name} still has {the held.Item}, so {held.Giver.Name} pays nothing on this page."
+
+            ops |> List.filter (isPay >> not), Some line
         else
             ops, None
