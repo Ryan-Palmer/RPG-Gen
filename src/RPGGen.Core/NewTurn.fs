@@ -38,3 +38,40 @@ let ended (world: World) (page: int) : Event list =
     match turnLost world with
     | Some(arc, act, _, []) when act.Detailed && world.Serving.IsNone -> StoryArc.ended arc page act.Number
     | _ -> []
+
+/// The turn pages the reviser has to give a campaign file's lost big event to somebody else, before code does it.
+let patience = 3
+
+/// Code's own way out of a campaign file's act whose big event has stayed lost through `patience` turn pages: the act could
+/// not end otherwise. Whoever or whatever it needed and is gone gives way to the event's own place, so that it happens
+/// there without them, in the file's words. `turnPages`: the numbers of the story's turn pages (a fight's rounds are not
+/// among them: the reviser is not asked after those).
+let takenOver (world: World) (turnPages: int list) : Event list =
+    match world.Arc with
+    | Some arc when arc.Closed.IsNone && StoryArc.fromFile arc ->
+        StoryArc.current arc
+        |> Option.bind (fun act ->
+            let turns = StoryArc.beatsOf act.Number arc |> List.filter _.Turn
+
+            turns
+            |> List.tryLast
+            |> Option.filter (fun beat ->
+                turns |> List.forall _.Lost.IsSome
+                && beat.Lost
+                   |> Option.exists (fun lost ->
+                       turnPages |> List.filter (fun page -> page > lost) |> List.length >= patience)))
+        |> Option.map (fun beat ->
+            let cause = BeatLost beat.Key
+
+            match StoryArc.placeNeed arc.Cast beat with
+            | Some place ->
+                beat.Needs
+                |> List.distinct
+                |> List.filter (fun need -> StoryArc.tryCast need arc |> Option.exists (StoryArc.gone world))
+                |> List.map (fun need -> RecastBeat(beat.Key, need, place.Key))
+                // The reviser's own edits are held to the same check.
+                |> List.filter (fun edit -> (StoryArc.refusal world cause edit).IsNone)
+                |> List.map (fun edit -> ArcEdited(edit, cause))
+            | None -> [])
+        |> Option.defaultValue []
+    | _ -> []

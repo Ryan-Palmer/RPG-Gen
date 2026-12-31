@@ -69,3 +69,31 @@ Runs `20261231-023225-597-batch16-sheet` and `20261231-023303-597-batch16-own`, 
 **The mend.** The repair of an answer in which a thing was refused for want of coin still knows who was short (`Denials.Short`, `Gifts.short`). While nobody pays, that hero gets nothing made and nothing of the seller's. A lower price that is paid stands, and so does what another hero pays for. The reason no longer says to keep what costs nothing. Tested, not played. Known cost: a stick that the same hero whittles on that page is lost too.
 
 **Left for #586's session:** on 2 of the 15 the repair has Fenn pay his 5 gold and get nothing.
+
+## The potion bar (31 December)
+
+"Bram stops the blood before it is too late." used the potion. A lower bar for a line whose plan holds a Medicine check was tried on 41 seen lines
+(run `20261231-035059-585-bar-plans`), and is not taken: the plan is a Medicine check for 14 of 17 lines that want the potion, and the odds do not part the rest.
+The line above has NO at 0.44 and 0.81; "Bram won't let her die.", which wants it, has 0.03 and 0.68 on the same page and 0.61 in one order on another. A bar
+between them would refuse a dying hero. Known miss.
+
+## A bandage and full health (31 December)
+
+own-s5 of run `20261231-013215-b16-587-own` ("Bram bandages Mira as best he can"): first aid gave a dying Mira all her hit points. The run was played at 01:32, and the rule above was joined at 02:06. The saved answer, put through today's code: the Heal goes.
+
+**Count** (`spikes/bandage-582/heals.fsx`, no model): 35,676 different saved pages since 15 December. A hero's Heal stood on 178.
+
+| What today's code does with it | Heals |
+|---|---|
+| goes: first aid on the dying | 11 before this change, 13 now |
+| goes: a feature, a rest or paid care healed them | 9 |
+| #587's question decides, or #585's for a potion that the heroes hold | the rest but 4 |
+| somebody else in the words may be the healer: stays | 4 |
+
+**Mended: a foe in the words.** On 4 pages the only person named was an enemy ("while the leader watches", "ignores the crewman"), and that person counted as a possible healer. So the rule stood aside, and #587's question was not asked either. On 3 of the 4 a hero at 0 hit points got full health from a Medicine check. Now a hostile person in the words is no healer (`FirstAid.byHealer`). One in the Heal's own reason still keeps it from the code rule, and the question decides. Of the 4 pages, 2 now lose the Heal by code and 2 go to the question.
+
+**Tried and taken out:** the rule for a hero who was stable *before* the page too. No saved page needs it, and a fresh reader (code only) showed that it would refuse a true healing spring or a prayer beside the check. #587's question has those pages.
+
+**What the foe mend can refuse wrongly,** by the same reader: a captive who is still hostile and is made to pray over the hero, on the page on which first aid made the hero stable, when the Heal's reason does not name them. Rare.
+
+**Left.** barnot-12 of `20261231-035059-585-bar-plans`: "Bram holds her hand and tells her a story" gave a dying Mira hit points. #587's question was asked and was not sure. Code cannot know a story from a prayer or a healing spring.

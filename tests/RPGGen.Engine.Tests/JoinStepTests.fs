@@ -544,6 +544,26 @@ let tests =
               Expect.equal (count "priceasked" owed) 0.0 "he owes them a reward"
           }
 
+          testTask "a place that the player names and nobody has told of: made, or said not to be there (#502)" {
+              let line = "Mira and Bram walk to the airship dock."
+              let ask word = play line talk Asked.Want.Nothing [ "airship dock", word ] []
+
+              let! (near: Played) = ask "NEW"
+              Expect.equal (count "placenew" near) 1.0 "it may well be near"
+              Expect.stringContains near.Resolver.Head "the party sets out for" "the Resolver makes it"
+
+              let! (nowhere: Played) = ask "NO"
+              Expect.equal (count "placenowhere" nowhere) 1.0 "it cannot be here"
+              Expect.stringContains nowhere.Resolver.Head "there is no such place here" "the Resolver says so"
+
+              let! (known: Played) = ask "SAME"
+              Expect.equal (count "placeasked" known, count "placenew" known) (1.0, 0.0) "asked"
+              Expect.isFalse (known.Resolver.Head.Contains "WHERE THEY GO") "and played as it was"
+
+              let! (plain: Played) = play "Mira watches the tide." talk Asked.Want.Nothing [] []
+              Expect.equal (count "placeasked" plain) 0.0 "nothing asked"
+          }
+
           testTask "words that ask for something else play as before: he is asked for the deed" {
               let! (played: Played) = play "Tam, hold the lamp." talk Asked.Want.Deed [ invited, "NO" ] []
               Expect.equal (count "personasked" played) 1.0 "the deed"

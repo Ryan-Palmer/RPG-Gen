@@ -1329,6 +1329,10 @@ let before (calls: Calls) (pages: Page list) (ct: CancellationToken) : Task<Even
             let world = Evolve.fold world lost
             let ended = if turnPage then NewTurn.ended world last.Number else []
             let world = Evolve.fold world ended
+            // A campaign file's big event that nobody has taken over (#515), before its act is stuck for good.
+            let turnPages = pages |> List.filter _.Round.IsNone |> List.map _.Number
+            let regained = if turnPage then NewTurn.takenOver world turnPages else []
+            let world = Evolve.fold world regained
 
             let! detailed, detailProblems =
                 match world.Arc |> Option.bind StoryArc.current with
@@ -1394,6 +1398,7 @@ let before (calls: Calls) (pages: Page list) (ct: CancellationToken) : Task<Even
                 @ closed
                 @ lost
                 @ ended
+                @ regained
                 @ detailed
                 @ turned
                 @ unshut
