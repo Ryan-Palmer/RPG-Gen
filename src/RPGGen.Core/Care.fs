@@ -38,12 +38,40 @@ let isRecent (pages: Page list) (healer: CharacterId) (patient: CharacterId) =
             | _ -> false))
 
 /// The answer without coin that writes the care's price a second time, exactly: the payer's charge and the healer's gain.
-/// The op moves the coin, or moves none when the care is refused.
+/// The op moves the coin, or moves none when the care is refused. A charge that pays somebody else the same sum stays.
 let once (ops: Op list) : Op list =
-    let prices =
+    let tends =
         ops
-        |> List.collect (function
-            | TendWound(healer, _, payer, price) -> [ ChangeGold(payer, -price); ChangeGold(Id.ofHealer healer, price) ]
-            | _ -> [])
+        |> List.choose (function
+            | TendWound(healer, patient, payer, price) ->
+                Some
+                    {| Healer = Id.ofHealer healer
+                       Patient = patient
+                       Payer = payer
+                       Price = price |}
+            | _ -> None)
 
-    ops |> List.filter (fun op -> not (List.contains op prices))
+    let isTheirs who = tends |> List.exists (fun tend -> List.contains who [ tend.Healer; tend.Patient; tend.Payer ])
+
+    /// How many of the payer's charges of this sum are somebody else's: the gains that no other charge pays.
+    let kept payer price =
+        let count test = ops |> List.filter test |> List.length
+
+        count (function
+            | ChangeGold(who, gold) -> gold = price && not (isTheirs who)
+            | _ -> false)
+        - count (function
+            | ChangeGold(who, gold) -> gold = -price && who <> payer
+            | _ -> false)
+
+    ops
+    |> List.indexed
+    |> List.filter (fun (index, op) ->
+        match op with
+        | ChangeGold(who, gold) ->
+            let isPaid = tends |> List.exists (fun tend -> tend.Healer = who && tend.Price = gold)
+            let isCharged = tends |> List.exists (fun tend -> tend.Payer = who && tend.Price = -gold)
+            let after = ops |> List.skip (index + 1) |> List.filter ((=) op) |> List.length
+            not isPaid && (not isCharged || after < kept who -gold)
+        | _ -> true)
+    |> List.map snd

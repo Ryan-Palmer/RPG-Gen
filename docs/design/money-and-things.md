@@ -60,11 +60,17 @@ answer as a deal**, because one stray line makes a plain deal unreadable.
 
 | Fault | Which rule did it to which | Mend |
 |---|---|---|
-| A purchase or a sale beside anything else (a reward, a tip, a robber): the shopkeeper's gold went to or came from their own purse, and the till stood still. A sale for more than that purse holds was half refused: the hero had the gold, nobody paid it, and the page was written again | Rows 25 and 26 leave a mixed page alone, and only row 33 knew the till | A shopkeeper's `ChangeGold` is always the till's (`Decide`) |
+| A purchase or a sale beside anything else (a reward, a tip, a robber): the shopkeeper's gold went to or came from their own purse, and the till stood still. A sale for more than that purse holds was half refused: the hero had the gold, nobody paid it, and the page was written again | Rows 25 and 26 leave a mixed page alone, and only row 33 knew the till | A shopkeeper's `ChangeGold` is always the till's (`Decide`), and what the till does not hold comes out of their purse |
 | "Mira sells the silver candlestick": no gold, for a quest asks for a silver *locket* | The quest's "delivery, not a sale" let any thing through that shares a word with a goal, whoever took it | `QuestPaid.isAwaited`: words of the goal that mean another thing do not count |
 | The quest's locket sold at the shop: gold from nowhere, or the locket gone for nothing | The same | As at the counter: they do not buy it, and the page says so. Only when the goal has it *brought* to somebody else ("Bring Marta the locket"): "the locket that Rook stole" may be the shopkeeper's own quest |
 | The locket handed to Marta and a mace bought on one page: a mace of 5 gold cost 12 | Any thing that leaves a hero may be part of the price, so row 26 stood still | `TypedDeal.mayBePrice`: not what a quest has them bring to that very person, who sells nothing |
 | A shopkeeper's gold beside a job's open pay would count as that pay, now that it comes from the till | The first mend, and `JobCoin`, which knew purses only | `JobCoin.ofPage` counts a till that went down as a purse |
+
+| A sale that the quest itself orders was refused: "Sell the silver locket and bring Marta the money" | The mend above: any thing in such a goal counted as brought to Marta | What the goal has them *bring* must be the thing, or "it". Else the shop buys: a false refusal costs more than a miss |
+| Care for a gold, and a torch for a gold: the torch was free, and the till had a gold from nowhere | `Care.once` took the second charge for the first one written twice | It stays if somebody else gains that sum and no other charge pays it |
+| A mace and a toll in one charge of 15: the hero paid 5, and the robber still had 10 | Row 26 put the whole charge right as the mace's price | It leaves a charge that also pays somebody else (`fixPrices`) |
+
+The last three came from an outside reader of the first mends (31 December).
 
 Each failed as a test first. In all the other scenes every purse, the till and every thing came out right.
 
@@ -91,4 +97,6 @@ If one is taken up, take the fourth: it also closes the first two gaps below, an
 - On a mixed page the shop's stock does not go down, and a thing sold does not go on the shelf.
 - On a mixed page the price is put right only for a hero who pays once, and when the player's words name no sum.
 - The quest's thing traded in for goods at a shop, or sold on a page that also buys something, still goes. Only a plain sale of it is refused.
+- One charge that pays for goods and for something else keeps the Resolver's price for the goods.
+- A goal that names the thing after somebody's bringing verb in another way ("Marta wants her locket back") is not read as brought to her, so the shop buys it.
 - With no clear answer to the sale question, a sale written backwards charges the hero, and one with no coin pays nothing (`sale-direction.md`).

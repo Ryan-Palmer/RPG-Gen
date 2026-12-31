@@ -6,7 +6,16 @@ open RPGGen.Core.Tests.Fixture
 
 let private check who input words = Objects.check world (world.Characters[CharacterId who]) input words
 
-let private refused who input words = Expect.isSome (check who input (Some words)) $"should refuse: {input} [{words}]"
+/// A refusal, which also says that the copy call is made for this text: `mayRefuse` may not miss it.
+let private refused who input words =
+    Expect.isSome (check who input (Some words)) $"should refuse: {input} [{words}]"
+
+    let act: PlannedAction =
+        { Actor = CharacterId who
+          Intent = input
+          Kind = Check("", SkillCheck Perception, Medium, Normal, None) }
+
+    Expect.isTrue (Objects.mayRefuse world world.Characters[act.Actor] input act) $"should copy: {input}"
 
 let private allowed who input words = Expect.isNone (check who input (Some words)) $"should allow: {input} [{words}]"
 
@@ -20,6 +29,21 @@ let objects =
               refused "mira" "Mira opens the chest with the master key." "the master key"
               refused "bram" "Bram blows the horn he carries." "the horn he carries"
               refused "bram" "Bram drinks the antidote from his belt pouch." "antidote"
+          }
+
+          test "the copy call is skipped only where no copy could refuse" {
+              let may input =
+                  let act: PlannedAction =
+                      { Actor = CharacterId "mira"
+                        Intent = input
+                        Kind = Check("", SkillCheck Perception, Medium, Normal, None) }
+
+                  Objects.mayRefuse world world.Characters[act.Actor] input act
+
+              Expect.isTrue (may "Mira uses her healing potion on Bram.") "nobody has a potion"
+              Expect.isTrue (may "Mira opens the chest with the master key.") "nobody has a key"
+              Expect.isFalse (may "Mira ties her rope to a rock.") "her rope, and nothing else is hers"
+              Expect.isFalse (may "Mira scratches her head.") "the body is assumed"
           }
 
           test "held things, things here and people here pass" {

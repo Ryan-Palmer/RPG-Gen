@@ -2,6 +2,9 @@
 /// is paid as any other (`PayPromise`, #251). The model never writes the sum.
 module RPGGen.Core.JobPayment
 
+/// Can they pay now? An enemy pays nothing, and owes it while they are one: peace brings their promise (`after`).
+let mayPay (person: Character) = Sheet.canAct person && person.Attitude <> Hostile
+
 /// The pay of an open job, as agreed when the party took it.
 type Terms =
     {
@@ -22,7 +25,8 @@ let onOffer (world: World) : (CharacterId * int) list =
         match hook.Holder, hook.Taken with
         | ContactPerson who, None when
             hook.Place |> Option.exists _.Told
-            && World.present world |> List.exists (fun person -> person.Id = who)
+            && World.present world
+               |> List.exists (fun person -> person.Id = who && person.Life <> Dead && person.Attitude <> Hostile)
             ->
             Some(who, SideQuests.gold world hook.Pay)
         | _ -> None)
@@ -151,7 +155,14 @@ let private settledInWords (pages: Page list) (world: World) (who: CharacterId) 
                            | PartyMoved(toward, _) -> toward = person.Location
                            | _ -> false)
 
-                World.tryCharacter who before |> Option.exists (fun person -> Sheet.canAct person && isMet person)
+                // An enemy who yielded on the page has paid on it.
+                let isCalm =
+                    [ before; Evolve.fold before (Evolve.pageEvents page) ]
+                    |> List.choose (World.tryCharacter who)
+                    |> List.exists (fun person -> person.Attitude <> Hostile)
+
+                World.tryCharacter who before
+                |> Option.exists (fun person -> Sheet.canAct person && isCalm && isMet person)
                 && page.Events
                    |> List.exists (function
                        | GoldChanged(member', gold) -> gold > 0 && List.contains member' before.Party
@@ -182,7 +193,8 @@ let after (pages: Page list) : Event list =
 
             let canOwe =
                 not (List.contains who world.Party)
-                && World.tryCharacter who world |> Option.exists (fun person -> person.Life <> Dead)
+                && World.tryCharacter who world
+                   |> Option.exists (fun person -> person.Life <> Dead && person.Attitude <> Hostile)
 
             if
                 sum = 0
