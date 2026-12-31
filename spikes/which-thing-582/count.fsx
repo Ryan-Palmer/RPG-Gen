@@ -82,8 +82,6 @@ let found =
               | _ -> ()
 
           // What the rules themselves change now.
-          let meant = WhichThing.settle before page.Input ops
-          if meant.Ops <> ops then (if meant.Told = "" then "RULE, instead" else "RULE, stays"), name, page, $"{List.except meant.Ops ops} -> {List.except ops meant.Ops} {meant.Told}"
           let isUnlisted = function CreateItem spec -> (Srd.listed spec.Name).IsNone | _ -> false
           if ops |> List.exists isUnlisted && pays before ops then
               match TypedDeal.settle before [] false None page.Input ops with
