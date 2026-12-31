@@ -7,13 +7,13 @@ open System.Text.RegularExpressions
 
 /// What code may put after a sight that is told a second time: news, which stays.
 let private news =
-    @"[^.]* does not take the job for done yet\.|The job is not done yet\.|[^.]* waits at [^.]* and is too far off to come into this fight\.|[^.]* told the party of a job:|[^.]* is dead\.|$"
+    @"[^.]* does not take the job for done yet\.|The job is not done yet\.|[^.]* waits at [^.]* and is too far off to come into this fight\.|[^.]* told the party of a job:|[^.]* is dead\.|(?:In plain view there|The look finds this): |$"
 
 /// Each note, and what the book has for it. A new sentence of code's that is a note belongs here, and in `BookCaptionTests`.
 let private notes =
-    [ // `JobVisit.told`: the sight itself is the book's; a second time it is no news.
-      @"\b(In plain view there|The look finds this): ", ""
+    [ // `JobVisit.told`: a second time a sight is no news; the first time the sight itself is the book's.
       $@"\bStill in plain view: .*?(?= (?:{news})|$)", ""
+      @"\b(In plain view there|The look finds this): ", ""
       // `JobStory.missing`
       @"\bIt is not plain that [^.]*\.", ""
       // `OnlyAsks.nothingYet`, `HandIn.told`
@@ -37,7 +37,9 @@ let private notes =
       @"\bNothing is sold, and no gold changes hands\.", "Nothing is sold."
       // `PageLimit`, `TypedDeal`, `Sales`: the ends that hold the storyteller to a sum
       @"\bThe party is left with no more coin and treasure than before\.", ""
-      @", and no (?:more|(?:larger|other) sum(?: is paid)?)\.", "."
+      @"(\b(?:gold|treasure|coin|silver|copper)\b[^.]*?), and no (?:more|(?:larger|other) sum(?: is paid)?)\.", "$1."
+      // `ShutWays.turnedBack`
+      @" All of them are still at [^.]* when the page ends\.", ""
       // `QuestTerms`, `PartyMove`, `TermsStep`
       @"( pays nothing(?: for it)?| do not get there) on this page\.", "$1."
       @"(\bNothing here heals [^:.]*): the wounds are as they were\.", "$1." ]

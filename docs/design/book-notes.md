@@ -26,6 +26,7 @@ On 153,670 saved pages (many are copies): the sight's three labels 118 times, "n
 caption that says something was bought, so that one can go.
 
 - A new sentence of code's that is a note must be added to `BookCaption` and its test. Nothing finds it by itself.
+- An open demand of robbers is told on every page ("Nothing has been paid: ... still asks for ..."). It stays: it is how things stand.
 - After "Still in plain view" only the news that `BookCaption.news` names is kept. A foe who gives way on the same page would be lost
   from the caption; no saved page has it.
 - The Journal feeds `/ask` and the suggestions, so they no longer get the notes. Not measured.
@@ -43,9 +44,9 @@ ask what is to be had ("is there a bed", "is there any trouble") and hold no wor
 ## 3. What is done before a road of days
 
 "Pell takes one pair of the slippers along. Then we go on to Upturned Street." The journey's own page takes the place of the answer, so the
-taking was lost. `PartyMove.overRoad` now looks at the player's words: when somebody does something before the going, that is
+taking was lost. `PartyMove.overRoad` now looks at the player's words: when somebody takes, gives, asks or says something before the going, that is
 played on this page, which ends with "They have not set out for X yet". The next line or the map's button sets out.
-Leaving, "we are done here" and a word to somebody to wait are no such act.
+The verbs are a short list on purpose: a line that only sets out must never be held back. An act of another kind ("Mira sharpens her sword, then we go") is still lost, as before.
 
 - Of 112 different typed lines that became a journey in saved stories, this one is of the kind.
 - What the words do at the other end ("We go to X. Mira looks for the ferryman") is still not played on the journey's page: the road may be stopped. None
@@ -57,7 +58,12 @@ Of 7,423 different names of things and places in saved stories:
 
 | Kind | Different pages | Mended |
 |---|---|---|
-| Somebody made with a person among what they carry: a hero, themselves, or another by id ("dorrik stane" on a steed) | 14 | yes (`AnswerSlips.withoutNoThings`) |
-| A living person's throat, gasp or gaze as a thing | 4, in 2 stories | yes, the same |
+| Somebody made with a person among what they carry: a hero, themselves, or another by id ("dorrik stane" on a steed) | 14 | yes (`AnswerSlips.withoutNoThings`), but not a hero of one name: Wren and Pike are things too |
+| A living person's throat, gasp or gaze as a thing | 4, in 2 stories | the throat and the gasp, not eyes: they may be gems |
 | A person as a thing that lies here ("Bloated Corpse", "Suspicious Official") or as a place | 10 | no: a corpse is a thing, and a gondola may be a place |
 | A meal as a place ("The Copper Kettle Breakfast") | 1 | no: code would need a list of what is no place |
+
+## 5. Checked
+
+Each mend was switched off by itself or with the others, and its tests failed. A fresh reader found the first journey rule wrong both ways, a note of a shut way that was missed,
+a new sight lost behind an old one, and honest things dropped (a pike, a bird); those are mended. Not played with the model.

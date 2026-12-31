@@ -13,7 +13,7 @@ let words (name: string) = if isId.IsMatch(name.Trim()) then name.Trim().Replace
 /// What a living person has and nobody can hold.
 let private ofBody =
     Regex(
-        @"^(-s)?-(gasp|throat|voice|breath|breathing|gaze|eyes|face|scream|cry|laugh|laughter|smile|sigh|whisper|heartbeat)$",
+        @"^(-s)?-(gasp|throat|voice|gaze|scream|laugh|laughter|smile|sigh|whisper|heartbeat)$",
         RegexOptions.CultureInvariant
     )
 
@@ -46,7 +46,8 @@ let private withoutNoThings (world: World) (ops: Op list) =
                | _ -> None))
 
     let ids = world.Characters.Keys |> Seq.map (Id.character >> slug) |> Set.ofSeq
-    let heroes = World.heroes world |> List.map (_.Name >> slug)
+    // A name of one word may be a bird's or a weapon's: Wren, Pike.
+    let heroes = World.heroes world |> List.map (_.Name >> slug) |> List.filter _.Contains('-')
 
     let isNobodys (spec: NewCharacter) (carried: string) =
         let name = slug carried
@@ -56,9 +57,16 @@ let private withoutNoThings (world: World) (ops: Op list) =
         || (isId.IsMatch(carried.Trim()) && (ids.Contains name || List.contains name people))
         || isPartOf [ slug spec.Name ] carried
 
+    let gone =
+        ops
+        |> List.choose (function
+            | CreateItem spec when isPartOf people spec.Name -> Some(Slug.ofName spec.Name)
+            | _ -> None)
+
     ops
     |> List.choose (function
         | CreateItem spec when isPartOf people spec.Name -> None
+        | TransferItem(id, _) when List.contains (Id.item id) gone -> None
         | CreateCharacter spec when spec.Carrying |> List.exists (isNobodys spec) ->
             Some(
                 CreateCharacter

@@ -31,7 +31,8 @@ let tests =
                     "Mira still has the lantern."
                     "Fresh tracks led back toward the mill."
                     "Old Tam is there, a fisherman."
-                    "The party has not paid, and no more was said." ] do
+                    "The party has not paid, and no more was said."
+                    "Old Tam promises them one night, and no more." ] do
                   keeps sentence
           }
 
@@ -45,6 +46,11 @@ let tests =
                   (withCode [ $"Still in plain view: {sight}"; "Old Tam told the party of a job: The nets are mended" ])
                   $"{own} Old Tam told the party of a job: The nets are mended"
                   "the job after it is news"
+
+              Expect.equal
+                  (withCode [ $"Still in plain view: {sight}"; "In plain view there: A net hangs by the door." ])
+                  $"{own} A net hangs by the door."
+                  "a second sight is news too"
           }
 
           test "what the storyteller is told not to write is no news" {
@@ -94,5 +100,14 @@ let tests =
               says "Old Tam does not buy it: nothing is handed over, and no gold is paid." "Old Tam does not buy it."
               says "The sale brings 4 gold in all, and no more." "The sale brings 4 gold in all."
               says "In all, Mira pays 25 gold, and no other sum." "In all, Mira pays 25 gold."
+
+              says
+                  "The party tries to get on from The Mill, and cannot. A gate bars the bridge. All of them are still at The Mill when the page ends."
+                  "The party tries to get on from The Mill, and cannot. A gate bars the bridge."
+
+              says
+                  "The party is promised 10 gold in coin, still to be paid, and no larger sum."
+                  "The party is promised 10 gold in coin, still to be paid."
+
               says "Old Tam pays nothing on this page." "Old Tam pays nothing."
           } ]

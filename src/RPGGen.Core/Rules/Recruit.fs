@@ -171,7 +171,7 @@ let invitedOrders = [ invitedWords; List.rev invitedWords ]
 /// Words that an ask to join may hold.
 let private joining =
     System.Text.RegularExpressions.Regex(
-        @"\b(join\w*|come|comes|coming|along|beside|with (us|me|them|him|her|the party|our)|(one|member|part|place|third|fourth|fifth) (of|in|among) (us|the party|our|them)|compan\w*|party|follow\w*|travel|travels|accompan\w*|recruit\w*|hire\w*|together|ours?|band|crew|team|partner\w*|from now on|sign on|throw in)\b",
+        @"\b(join\w*|come|comes|coming|along|beside|with (us|me|them|him|her|the party|our)|(one|member|part|place|third|fourth|fifth) (of|in|among) (us|the party|our|them)|compan\w*|party|follow\w*|travel|travels|accompan\w*|recruit\w*|hire\w*|together|ours?|band|crew|team|partner\w*|from now on|sign on|throw in|for us|guide|fight|chance)\b",
         System.Text.RegularExpressions.RegexOptions.IgnoreCase
         ||| System.Text.RegularExpressions.RegexOptions.CultureInvariant
     )

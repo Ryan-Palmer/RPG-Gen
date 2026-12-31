@@ -283,6 +283,7 @@ let tests =
               for line in
                   [ "\"There is a place for you beside us, Tam.\""
                     "\"Is there any way we can get you to join us, Tam?\""
+                    "Tam, is there any reason why you will not fight for us?"
                     "\"Is there a chance that you would come with us?\""
                     "\"Two of us won't be enough. Will you be the third, Holt?\""
                     "\"Is there a price for your sword? We would sign on a fourth.\"" ] do

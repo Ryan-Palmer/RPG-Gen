@@ -739,7 +739,12 @@ let tests =
                   [ "Mira takes one pair of the slippers along, in case we meet him. Then we go on to the ford."
                     "\"Goodbye!\" says Mira. We set out for the ford."
                     "Mira picks up the lantern and then we walk to the ford."
-                    "We fill our waterskins, and we go to the ford." ] do
+                    "We fill our waterskins, and we go to the ford."
+                    "We take one pair of the slippers and go on to the ford."
+                    "They thank Tam. Then they go to the ford."
+                    "Mira returns the ring to Tam. Then we go to the ford."
+                    "Mira says, \"Goodbye, Tam.\" We set out for the ford."
+                    "Is there a boat, Tam? We go to the ford." ] do
                   Expect.isFalse (goes line) line
 
               for line in
@@ -750,6 +755,14 @@ let tests =
                     "We have seen enough! Mira sets out for the ford."
                     "Enough of this place. We walk to the ford."
                     "We go to the ford. Mira looks for the ferryman there."
+                    "We'll go to the ford. We follow the river road."
+                    "We need a boat. We go to the ford."
+                    "We can't stay here. We set out for the ford."
+                    "We take the river road to the ford and we walk until dusk."
+                    "Mira does not take the lantern. We go to the ford."
+                    "\"Come on, let's go!\" says Mira. We set out for the ford."
+                    "We return to the ford and Mira asks for the ferryman."
+                    "Enough of this old place. We walk to the ford."
                     "" ] do
                   Expect.isTrue (goes line) line
           }

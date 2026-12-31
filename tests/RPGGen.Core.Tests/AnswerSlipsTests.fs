@@ -116,17 +116,24 @@ let tests =
                   | other -> failtest $"{other}"
 
               Expect.equal
-                  (carried [ "rope"; "the-frantic-man-throat"; "mira"; "Mira"; "The Frantic Man"; "old-tam" ])
+                  (carried [ "rope"; "the-frantic-man-throat"; "The Frantic Man"; "old-tam" ])
                   [ "rope" ]
-                  "a hero, themselves, somebody by id, and their own throat"
+                  "themselves, somebody by id, and their own throat"
 
               Expect.equal
-                  (carried [ "Old Tam"; "a man's voice in a jar"; "the frantic man's hat" ])
-                  [ "Old Tam"; "a man's voice in a jar"; "the frantic man's hat" ]
+                  (carried [ "Old Tam"; "mira"; "a man's voice in a jar"; "the frantic man's hat" ])
+                  [ "Old Tam"; "mira"; "a man's voice in a jar"; "the frantic man's hat" ]
                   "a name in words may be a thing's too"
 
               let made ops = AnswerSlips.mend world ops |> List.filter _.IsCreateItem |> List.length
               Expect.equal (made [ item "Old Tam's Gasp" "here" ]) 0 "of somebody here"
+
+              Expect.isEmpty
+                  (AnswerSlips.mend
+                      world
+                      [ item "Old Tam's Gasp" "here"; TransferItem(ItemId "old-tam-s-gasp", Destination "mira") ])
+                  "nor does it change hands"
+
 
               Expect.equal
                   (made [ person "The Frantic Man" "here" []; item "The Frantic Man's Gasp" "here" ])

@@ -1388,7 +1388,7 @@ let private answerStage (turn: Turn) (talked: Talked) (diced: Diced) ct =
                 PartyMove.overRoad
                     pages
                     mechanics.World
-                    turn.Sent.Input
+                    diced.Said
                     diced.Played
                     mechanics.Rolls
                     (mechanics.Events @ CompanionCheck.leaving diced.Leaving)

@@ -957,39 +957,44 @@ let goingFor (pages: Page list) (world: World) (input: string) : LocationId opti
             && mayPress world input place
             && leadsToSomebody pages world input true place))
 
-/// Do the words have somebody do something before the going: "Pell takes the slippers along. Then we go on to the mill"? Not what only
-/// leaves, says how things stand, or tells somebody to wait. The journey's own page would lose it.
-let private doesMoreFirst (world: World) (input: string) : bool =
-    let heroes =
-        world.Party
-        |> List.choose world.Characters.TryFind
-        |> List.map (fun hero -> Regex.Escape(hero.Name.Split(' ')[0]))
+/// What somebody does with their hands or says to another, which a journey's own page would lose. Few verbs, so that a line which only
+/// sets out is never held back: an act that is missed here is lost, as it was. Not tying somebody up, which the journey keeps (`Prisoners.beforeRoad`).
+let private act =
+    let road =
+        "(?:road|path|way|track|trail|streets?|lane|bridge|stairs?|steps|ferry|boat|leave|river|coast|route|cart|train)"
 
-    let who = "we" :: "I" :: heroes |> String.concat "|"
+    Regex(
+        $@"(?<!\b(?:not|never|to|can|could|will|would) )\b(?:takes? (?!(?:the|our|a|an|that|this) (?:[\w-]+ )?{road}\b|(?:heart|care|turns?|off|us|them)\b|[\w' -]+? to )|picks? up|grabs?|collects?|gathers?|pockets?|packs? (?!up\b)|buys?|sells?|pays?|gives? (?!up\b)|hands? |puts? |lays? |bur(?:y|ies) |fills? |lights? |bandages? |unties? |frees? |kiss(?:es)? |hugs? |thanks? |asks? |tells? |promises? |shows? |drinks? |eats? |returns? (?:the|his|her|their|its|our) [\w' -]+? to |leaves? (?:the|his|her|their|its|our|a|an|some) [\w' -]+? (?:with|behind)\b)",
+        RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
+    )
+
+/// Do the words have somebody do something before the going: "Pell takes the slippers along. Then we go on to the mill"? So does what
+/// they say aloud, unless it is only the call to go.
+let private doesMoreFirst (world: World) (input: string) : bool =
+    let words = Escorted.afterOrders world input
 
     let going =
-        @"(?:go|walk|head|travel|return|journey|ride|march|press|set|leave|depart|start|continue|move|follow|hurry|make for|make our way)(?:e?s)?"
-
-    let isGoing =
-        has
-            $@"^\W*(?:then |so |and )*(?:(?:{who})(?:(?:,| and|, and) (?:{who}))* )?(?:(?:decide|begin|want|agree)s? to )?(?:\w+ly )?{going}\b"
-
-    let isState =
-        has $@"^\W*(?:{who})(?:(?:,| and|, and) (?:{who}))*(?: (?:are|am|is|have|has)|['’](?:re|ve|m|s))\b"
-
-    let parts =
-        Regex.Split(
-            Escorted.afterOrders world input,
-            @"(?<=[.!;])\s+|,?\s+(?:and )?then\s+|,?\s+and (?=(?:we|I)\b)",
-            RegexOptions.IgnoreCase
+        Regex(
+            @"\b(?:go|goes|walk|walks|head|heads|travel|travels|return|returns|journey|journeys|ride|rides|march|marches|press on|presses on|set out|sets out|set off|sets off|leave for|leaves for|start for|make for|follow|follows|hike|hikes|move on|moves on)\b",
+            RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
         )
-        |> List.ofArray
 
-    match parts |> List.tryFindIndexBack isGoing with
-    | Some last ->
-        List.take last parts
-        |> List.exists (fun part -> has $@"\b(?:{who})\b" part && not (isGoing part) && not (isState part))
+    // Of the same length, so that a place in the one is that place in the other.
+    let unspoken =
+        Regex.Replace(words, "\"[^\"]*\"|“[^”]*”", fun (quote: Match) -> String('_', quote.Length))
+
+    match going.Matches unspoken |> Seq.tryLast with
     | None -> false
+    | Some last ->
+        let before = unspoken[.. last.Index - 1]
+
+        let isCallToGo =
+            has @"\b(?:go|going|come on|come along|let['’]?s|off|move|onward|onwards|on our way|the road|ready|time)\b"
+
+        act.IsMatch before
+        || before.Contains '?'
+        || (Cues.insideQuotes words[.. last.Index - 1] <> ""
+            && not (isCallToGo (Cues.insideQuotes words[.. last.Index - 1])))
 
 /// An answer that takes the party over a road of days (#365).
 type Far =
