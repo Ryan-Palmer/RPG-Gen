@@ -632,13 +632,14 @@ let letGo (said: string) (accepted: (int * Op * World) list) : (int * Op option)
                 && isNamedAfter keeper spec.Name
                 && not (Cues.namesThing said item || isLikeness.IsMatch spec.Description))
 
-        /// The words name nothing that the made one's name adds: "the iron key".
-        let isLeft keeper (item: Item) (spec: NewItem) isHandedOver =
-            let added = words spec.Name |> List.except (words item.Name)
+        /// Before they leave it, the words name nothing that the made one's name adds: "the iron key".
+        let isLeft (keeper: Character) (item: Item) (spec: NewItem) isHandedOver =
+            let added = words spec.Name |> List.except ("s" :: words keeper.Name @ words item.Name)
+            let before = Regex.Split(said, @"\s+and\s+leaves?\s+", RegexOptions.IgnoreCase) |> Array.head
 
             not isHandedOver
             && letsGo said keeper item LeftThere
-            && not (words said |> List.exists (fun word -> List.contains word added))
+            && not (words before |> List.exists (fun word -> List.contains word added))
 
         /// The made one's name says more of the same thing.
         let isLonger own made =
