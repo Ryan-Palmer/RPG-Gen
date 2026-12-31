@@ -108,7 +108,7 @@ let private tied =
         @"\b(?:ties|tie|binds|bind|trusses|shackles|manacles|handcuffs|hogties)\s+(?:up\s+)?"
         + @"(?:(?<him>him|her|them)(?=\s*[.,;!]|\s+(?:up|hand|fast|tight|to|with|and|again)\b|\s*$)"
         + @"|(?<one>(?:the )?(?:one|man|woman|fellow) (?:who|that) (?:has |had )?(?:gave|given|yielded|surrendered)(?: up| in)?)"
-        + @"|(?:the|our|this|that) (?<name>[^.,;!?]{1,40}))",
+        + @"|(?:the|our|this|that) (?<name>[^.,;!?'’]{1,40})(?!['’\w]))",
         System.Text.RegularExpressions.RegexOptions.IgnoreCase
     )
 
@@ -209,9 +209,10 @@ let asked
 
         let bound, others = here |> List.partition (World.isBound world)
 
-        // The answer itself puts an enemy in bonds, by a line that ties somebody.
+        // The answer itself puts a beaten one who is an enemy again in bonds, by a line that ties somebody.
         let isRoped (person: Character) =
             ropes.IsMatch input
+            && world.PaidFoes.Contains person.Id
             && ops
                |> List.exists (function
                    | AddCondition(who, Restrained, _) -> who = person.Id

@@ -4,12 +4,12 @@
 
 ## The rules
 
-1. **A free foe goes first.** A hero's blow or harmful spell aimed at somebody dead, away, beaten or tied up goes to an enemy who is here, alive and free, if that enemy has the same name, or the player's words name that enemy and not the other. Not when the words speak of a prisoner. A foe whom a page made next door keeps the blow: he comes to it (`next-door.md`). In `RightTarget.settle`, a check of the Interpreter's answer.
+1. **A free foe goes first.** A hero's blow or harmful spell aimed at somebody dead, away, beaten or tied up goes to an enemy who is here, alive and free, if that enemy has the same name, or shares a word of it ("bandit") and the player's words name that enemy and not the other. Not when the words speak of a prisoner. A foe whom a page made next door keeps the blow: he comes to it (`next-door.md`). In `RightTarget.settle`, a check of the Interpreter's answer.
 2. **Somebody beaten or tied up is struck only when the player means them.** The Interpreter's rewording does not count: it names whoever is here. If the player's words give the name, the blow falls. If not, the question of `plain-powers.md` section 3 is asked, with its words and its bar as they were; now for harmful spells too. In doubt nobody is struck.
-3. **The attack question cannot turn a blow onto the prisoner.** It offers only those who are here. If the blow was at somebody away, it stays at them and is refused.
-4. **No blow, no hit told.** When every blow of the page is refused because its target is away or nobody, the Resolver is told so too, not only the storyteller: the hits were already in its beat. A cut at a corpse here is done, and is not such a blow.
+3. **The attack question cannot turn a blow onto the prisoner.** It offers only those who are here. If the blow was at somebody away, it stays at them: refused, or drawing in one who stands next door.
+4. **No blow, no hit told.** When every blow of the page is refused because its target is away or nobody, the Resolver is told that this blow finds nobody, not only the storyteller: the hits were already in its beat. A cut at a corpse here is done, and is not such a blow.
 5. **A stamp that also grapples stays a contest.** The kick question had made it a blow, and it killed a man with 1 hit point.
-6. **Roped by the answer:** an enemy whom the answer makes Restrained is asked about as a prisoner, when the player's line ties somebody.
+6. **Roped by the answer:** a beaten foe, an enemy again, whom the answer makes Restrained is asked about as a prisoner, when the player's line ties somebody.
 7. **A tying that the plan lost** is an act again: the line has a hero tie up the one beaten person here ("ties him up", "ties the one who gave up", "ties the bandit"), and no act speaks of it. Not with "if" or "not", nor of a wound or a horse.
 
 ## What it changes
@@ -27,7 +27,8 @@ The saved stories hold few prisoners, so these numbers say that the rules do lit
 | Page | Now |
 |---|---|
 | 1st story, 12 | the prisoner is asked about, for the blow and for the spell; not struck without a yes |
-| 16, 17 | the blow stays at the one who is away; the prisoner is not struck |
+| 16 | the free bandit next door takes the blow; the prisoner is not struck |
+| 17 | the blow stays at the one who is away; the prisoner is not struck |
 | 31, 45, 47; 2nd story, 13 | still refused; the Resolver is told that no blow lands |
 | 40 | the first line is gone from the log; its case (a spell at a man just let go) is a test |
 | 42 | the kick question is not asked; the contest stands |

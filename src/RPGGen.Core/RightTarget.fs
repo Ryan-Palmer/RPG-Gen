@@ -44,8 +44,8 @@ let isUnsaid (world: World) (input: string) (intent: string) (person: Character)
 let private ofPrisoners =
     Cues.wholeWords [ "prisoners?|captives?|tied|bound|roped|surrendered|yielded|gave up|given up" ]
 
-/// The free foe here who is meant when the act aims at somebody dead, absent or spent: of the same name, or named by the
-/// player's words when those do not give the other's name.
+/// The free foe here who is meant when the act aims at somebody dead, absent or spent: of the same name, or of a name
+/// that shares a word with it ("bandit") and that the player's words name, when those do not give the other's name.
 let private instead (world: World) (input: string) (actor: Character) (target: Character) =
     let isOut =
         target.Location <> actor.Location
@@ -67,12 +67,18 @@ let private instead (world: World) (input: string) (actor: Character) (target: C
             |> Seq.sortBy (fun foe -> Id.character foe.Id)
             |> List.ofSeq
 
+    // Not anybody whom the line speaks of: another hero may be busy with them.
+    let sharesWord (foe: Character) =
+        let words (person: Character) = Cues.ownNamingWords (person.Name.ToLowerInvariant()) |> Set.ofList
+        not (Set.intersect (words foe) (words target)).IsEmpty
+
     foes
     |> List.tryFind (fun foe -> foe.Name = target.Name)
     |> Option.orElseWith (fun () ->
         foes
         |> List.tryFind (fun foe ->
-            not (givesName input target)
+            sharesWord foe
+            && not (givesName input target)
             && Cues.namesSomeone foe.Name (Id.character foe.Id) (Cues.outsideQuotes input)))
 
 /// Is this a spell that harms whom it is cast on?

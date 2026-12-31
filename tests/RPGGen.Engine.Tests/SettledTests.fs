@@ -253,6 +253,19 @@ let tests =
               let refused = act bramId "goes" (Impossible unmeant), [ Refused(bramId, unmeant) ]
               Expect.stringContains (noteOf world [] [] [ refused ] "") "Bram strikes nobody" "not the prisoner"
 
+              let told =
+                  SettledPrompts.noBlowNote
+                      world
+                      { World = world
+                        Rolls = snd refused
+                        Events = []
+                        Attacked = Set.empty
+                        Rested = false
+                        Played = [ refused ] }
+
+              Expect.stringContains told "the blow of Bram finds nobody" "the Resolver is told"
+              Expect.isFalse (told.Contains "nobody is hurt") "a foe may still hurt a hero"
+
               let corpse =
                   { world with
                       Characters =
