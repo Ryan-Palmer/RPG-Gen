@@ -1153,7 +1153,7 @@ let tests =
                     here,
                     []
                     "somebody met there",
-                    beenFar @ [ person "The Silent Reeve" far Friendly ],
+                    person "The Silent Reeve" far Friendly :: beenFar,
                     "We go back to the Silent Reeve.",
                     [],
                     far,
@@ -1192,6 +1192,42 @@ let tests =
                     [],
                     middle,
                     [ middle ]
+                    "a foe here",
+                    beenFar @ [ person "Pale Ghoul" here Hostile ],
+                    "We search here and then go to the Far Chapel.",
+                    [],
+                    here,
+                    []
+                    "somebody who has moved unseen",
+                    beenFar
+                    @ [ person "Old Reeve" middle Friendly
+                        PartyMoved(middle, world.Party)
+                        PartyMoved(here, world.Party)
+                        CharacterMoved(CharacterId "old-reeve", far) ],
+                    "We go back to Old Reeve.",
+                    [],
+                    here,
+                    []
+                    "somebody whom they saw go there",
+                    beenFar @ [ person "Old Reeve" here Friendly; CharacterMoved(CharacterId "old-reeve", far) ],
+                    "We go to Old Reeve.",
+                    [],
+                    far,
+                    [ middle; far ]
+                    "put off", beenFar, "We go to the Far Chapel once we have rested.", [], here, []
+                    "once they are there",
+                    beenFar,
+                    "We go to the Far Chapel and once we are there we knock.",
+                    [],
+                    far,
+                    [ middle; far ]
+                    "others whom they watch",
+                    beenFar,
+                    "We watch the monks as they rise and go to the Far Chapel.",
+                    [],
+                    here,
+                    []
+                    "there and back", beenFar, "We go to the Far Chapel and back.", [], here, []
                     "one is sent", beenFar, "We ask him to pack and go to the Far Chapel.", [], here, [] ] do
                   let! (page: Page), _, _, _ = playedFrom (pages events) look words false [ ops ]
 

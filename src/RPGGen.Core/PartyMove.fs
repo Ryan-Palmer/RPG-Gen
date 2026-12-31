@@ -437,9 +437,11 @@ let private goingWhere (world: World) (input: string) (words: string) (there: st
         )
         && not (
             has
-                @"^\W*(after|before|first|if|when|unless|until|next|at (dawn|dusk|noon|midnight|night|nightfall|sun\w+|first light)|in the (morning|afternoon|evening)|(as soon as|once) (?!there|inside|we|they))\b"
+                @"^\W*(after|before|first|if|when|unless|until|next|at (dawn|dusk|noon|midnight|night|nightfall|sun\w+|first light)|in the (morning|afternoon|evening)|(as soon as|once) (?!(?:(?:we|they)(?: are|['’]re| get| come)? )?(?:there|inside|in|arriv\w*|reach\w*)\b))\b"
                 after
         )
+        // There and back again: where that ends is the storyteller's.
+        && not (has @"^\W*(?:and|then|and then) (?:straight |right )?back\b" after)
         // An order to one hero: "Go to the mill, Fenn."
         && not (others > 0 && has $@"^\W*(?:{any})\W*$" after)
         && not (not found.Groups["who"].Success && isCalled after)
@@ -505,6 +507,28 @@ let unknownNamed (world: World) (input: string) : string option =
     else
         goes false input |> Option.orElseWith (fun () -> laterWords input |> List.tryPick (goes true))
 
+/// Where the players last had this person with them, or saw them go to.
+let private lastSeen (pages: Page list) (person: CharacterId) : LocationId option =
+    let _, _, seen =
+        pages
+        |> List.collect Evolve.pageEvents
+        |> List.fold
+            (fun (party, at, seen) event ->
+                let nextParty, next =
+                    match event with
+                    | StoryBegan(_, start) -> Some start, at
+                    | PartyMoved(toward, members) ->
+                        Some toward, (if List.contains person members then Some toward else at)
+                    | CharacterCreated created when created.Id = person -> party, Some created.Location
+                    | CharacterMoved(who, toward) when who = person -> party, Some toward
+                    | _ -> party, at
+
+                let isSeen = next.IsSome && (next = nextParty || (at.IsSome && at = party && next <> at))
+                nextParty, next, (if isSeen then next else seen))
+            (None, None, None)
+
+    seen
+
 /// Do they say first that the party goes to somebody at this place: a companion who waits there (#582), or anybody but a foe when they
 /// have been there: "we go back to Magnus", "to the Silent Ferryman"? The name has its capital letters, with "the" only where it is part
 /// of the name, and a verb of going: "To Magnus!" is a toast. With `isLast`, the name is the end of the words.
@@ -518,12 +542,13 @@ let private leadsToSomebody
     let first = firstWords input
     let hasBeen = (pages |> Seq.collect _.Events |> Evolve.visited).Contains place
 
-    // Not one whom no page has shown: the walk would tell where they are.
+    // Not one whom no page has shown, nor one who has moved since unseen: the walk would tell where they are.
     let players = lazy (PlayersView.world pages world)
 
     let isShown (person: Character) =
         players.Value.Characters.TryFind person.Id
         |> Option.exists (fun seen -> not (seen.Tags.Contains "hidden"))
+        && lastSeen pages person.Id = Some person.Location
 
     let isGoing (name: string) =
         // "Magnus Hall" is a place.
@@ -643,6 +668,16 @@ let staysHere (world: World) (input: string) : bool =
 
     has stays input && not (has goesOn input)
 
+/// Does something here stand against a walk: a fight, a foe, captors, a danger, somebody who stands in the way of a job, a hero who
+/// cannot walk?
+let private isOpposed (pages: Page list) (world: World) =
+    world.Combat.IsSome
+    || not (Road.enemiesAt world world.PartyLocation).IsEmpty
+    || not (Road.captors pages).IsEmpty
+    || Dangers.holds pages world
+    || (JobVisit.speaker world pages []).IsSome
+    || world.Party |> List.choose world.Characters.TryFind |> List.exists isStuck
+
 /// Where the walk over this path stops before its end, and why: at a way that asks for a roll, a foe, or an event that waits at a place
 /// where they have not been. Only a hard way stops them on the way back to a place where they have been.
 let private walkStop (pages: Page list) (world: World) (path: LocationId list) : (LocationId * string) option =
@@ -718,14 +753,6 @@ let byStairs (world: World) (input: string) : string option =
 let walkFor (pages: Page list) (world: World) (input: string) : LocationId option =
     let input = Escorted.afterOrders world input |> plain |> withoutRemark world
 
-    let isOpposed =
-        world.Combat.IsSome
-        || not (Road.enemiesAt world world.PartyLocation).IsEmpty
-        || not (Road.captors pages).IsEmpty
-        || Dangers.holds pages world
-        || (JobVisit.speaker world pages []).IsSome
-        || world.Party |> List.choose world.Characters.TryFind |> List.exists isStuck
-
     // Somebody or something here that the words name may be to come along: the page tells that.
     let takesAlong (place: LocationId) =
         let words =
@@ -745,7 +772,7 @@ let walkFor (pages: Page list) (world: World) (input: string) : LocationId optio
         || world.Items.Values
            |> Seq.exists (fun item -> item.Holder = InLocation world.PartyLocation && Cues.namesThing words item)
 
-    if isOpposed then
+    if isOpposed pages world then
         None
     else
         world.Locations.Values
@@ -800,10 +827,12 @@ let endsAt (pages: Page list) (world: World) (input: string) : LocationId option
                       isParty head
                       && not (has @"\b(?:to|him|her|them|you|who|that|let|how)\b" head)
                       && not (namesAnother head)
+                      // "We watch the monks as they rise and go to the mill."
+                      && not (has @"^\W*\w+ .*\b(?:we|they|as|while)\b" (Regex.Replace(head, @"^\W*then ", "")))
                   then
                       "they " + clause ]
 
-    if world.Combat.IsSome then
+    if isOpposed pages world then
         None
     else
         world.Locations.Values

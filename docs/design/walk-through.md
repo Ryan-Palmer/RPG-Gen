@@ -19,21 +19,22 @@ The other guess, that the page before had told them there already, may be why th
 - **The walk (`PartyMove.walk`):** way by way, one move for each place, before anything else on the line is read. A walk past other places counts every way: its measured march, or ten minutes.
 - **What stops it (`walkStop`):** a foe; an event that waits at a place where they have not been; a way whose difficulty (a climb, a swim, a push; not a look or a search) nobody has won since it was set. The party then stands there, the page is told why, and the answer cannot take them on (`Stopped`). On the way to a place where they have been only such a hard way stops them, as when the river has risen since.
 - **The first way from here is hard:** as before, the page tells the try.
-- **Somebody by name:** anybody but a foe whom a page has shown, at a place where the party has been. Two people of one name in two places: no walk.
-- **A going after something else (`endsAt`):** "We thank him. Then we go to the mill." What comes first happens here, and code makes the move at the end, as for the button. The party must be named; beside "we", "they" are others; after an "if" nobody goes. The event at that place waits for the next page when this one rests or answers somebody.
+- **Somebody by name:** anybody but a foe whom a page has shown, at a place where the party has been, and where they last had them near or saw them go to. Somebody who has moved since unseen starts no walk: it would tell where they are. Two people of one name in two places: no walk.
+- **A going after something else (`endsAt`):** "We thank him. Then we go to the mill." What comes first happens here, and code makes the move at the end, as for the button. The party must be named; beside "we", "they" are others; after an "if" nobody goes. What stands against a walk that begins the page (a foe, captors, a danger, ...) stands against this one too. The event at that place waits for the next page when this one rests or answers somebody.
 - **The map** still offers only the next places and those visited.
 
 ## Counted, for harm only
 
-11,121 different pages outside a fight since 27 December: 985 goings are read. On 915 the log ended there too. The other 70 (55 stayed, 15 elsewhere) were read by the author: each line is a going to the place that is read.
+11,121 different pages outside a fight since 27 December: 981 goings are read (on `claude/walks-joined`). On 911 the log ended there too. The other 70 (55 stayed, 15 elsewhere) were read by the author: each line is a going to the place that is read.
 
 One fresh reader read the change and found eight faults by the code; seven are mended, and most of those have a line in the whole-turn test.
+
+A second reader played lines through `turnOrAsk` and found five that walked and should not: a foe here with "we search and then go"; somebody moved unseen; "once we have rested"; "we watch the monks as they rise and go"; "and back". All five are mended and have a line in the test.
 
 ## Not covered
 
 - A march of hours to a new place, with an act added ("and knock"): the time counts, but nothing happens on the road. It was so for the way back already. Without the act it is a journey's page.
 - "Ysolde tells the smugglers to leave. They go to the docks.": where the player writes no "we", "they" are read as the party.
-- Somebody whom the log moved unseen to another place where the party has been is found there.
 
 - An inn that somebody told of and no map has ("the Weeping Willow"): `claude/places-2`.
 - "They go on through the Fish Market", "The three of them walk back by the wall and down to ...": the storyteller's, as before.
