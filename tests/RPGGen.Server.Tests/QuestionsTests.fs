@@ -207,6 +207,22 @@ let tests =
               | other -> failtestf "one aside expected: %A" other
           }
 
+          test "what an answer described comes back to the DM as it was said, not as the whole description" {
+              let page = List.last Fixture.story.Pages
+              let someone = Fixture.story.World.Characters.Keys |> Seq.head
+
+              let aside: Aside =
+                  { Question = "what is he wearing?"
+                    Answer = "A grey coat."
+                    Events = [ DescriptionUpdated(Character someone, "a paid informer. wears a grey coat") ]
+                    Requested = []
+                    Rejected = [] }
+
+              let told = Questions.told [ { page with Asides = Some [ aside ] } ] |> String.concat "\n"
+              Expect.stringContains told "A grey coat." "the answer"
+              Expect.isFalse (told.Contains "informer") "nothing from before it"
+          }
+
           testTask "the people met are the page's own list, answered with no model call" {
               use folder = new Fixture.Stories()
               let stories = folder.Root

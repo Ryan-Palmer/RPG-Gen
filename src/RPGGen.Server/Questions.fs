@@ -35,7 +35,8 @@ type Reply =
     }
 
 /// What was told at the table before (the latest `TablePrompts.tableHistory` answers): each question and answer, and the
-/// facts and lore it set. Told to the players, so theirs to know.
+/// facts and lore it set. Told to the players, so theirs to know. Not a description: its event holds all that was written of the
+/// person before, which the players may not know, and the answer says the new detail.
 let told (pages: Page list) =
     pages
     |> List.collect (fun page -> page.Asides |> Option.defaultValue [])
@@ -46,7 +47,6 @@ let told (pages: Page list) =
               match event with
               | FactSet(key, value) -> $"  Fact: {key} = {value}"
               | LoreAdded text -> $"  Lore: {text}"
-              | DescriptionUpdated(_, text) -> $"  Described: {text}"
               | _ -> () ])
 
 /// What a table answer may describe, as "id: name": the visible people, items and quests (Ask.visible), the same ids
@@ -68,7 +68,22 @@ let describable (world: World) =
           | None -> () ]
 
 /// The jobs the players heard of and have not taken, each with its pay as it was told: the page that told it may be long past.
-let jobs (pages: Page list) = JobOffer.heard pages |> List.map (fun job -> $"- {job.Asker}: {job.Goal} {job.Pay}")
+let jobs (isKnown: CharacterId -> bool) (pages: Page list) =
+    JobOffer.heard pages
+    |> List.map (fun job ->
+        let asker = if isKnown job.Who then job.Asker else "Somebody whose name they do not know"
+        $"- {asker}: {job.Goal} {job.Pay}")
+
+/// Whom the party has met, companions apart: the page's own list, so nobody is named whom the players do not know.
+let private metIn (story: Store.Story) (view: StoryView.StoryView) : AskKnown.Met list =
+    view.People
+    |> List.filter (fun person -> not (story.World.Party |> List.contains (CharacterId person.Id)))
+    |> List.map (fun person ->
+        { Id = CharacterId person.Id
+          Name = person.Name
+          Place = person.LastSeenAt
+          IsHere = person.Fate = "here" || (person.Fate = "bound" && person.Ask.IsSome)
+          IsDead = person.Life = "dead" })
 
 /// The asker's prompt, built only from the players' view (StoryView): the players' sheet, the people with the party,
 /// the journal's summaries, the latest page's words, what was told at the table, what may be described, and the
@@ -83,25 +98,14 @@ let prompt (story: Store.Story) (question: string) =
         (Suggest.present view)
         (view.Journal |> List.map _.Summary)
         latestPage
-        (jobs story.Pages)
+        (jobs (AskKnown.isKnown story.World (metIn story view)) story.Pages)
         (told story.Pages)
         (describable (PlayersView.world story.Pages story.World))
         question
 
-/// What code answers of the question, and what is left for the DM (Core's AskKnown). The people are the page's own list, so
-/// nobody is named whom the players do not know.
+/// What code answers of the question, and what is left for the DM (Core's AskKnown).
 let known (story: Store.Story) (question: string) : AskKnown.Answered =
-    let met: AskKnown.Met list =
-        (StoryView.ofStory story).People
-        |> List.filter (fun person -> not (story.World.Party |> List.contains (CharacterId person.Id)))
-        |> List.map (fun person ->
-            { Id = CharacterId person.Id
-              Name = person.Name
-              Place = person.LastSeenAt
-              IsHere = person.Fate = "here" || (person.Fate = "bound" && person.Ask.IsSome)
-              IsDead = person.Life = "dead" })
-
-    AskKnown.answer story.Pages met question
+    AskKnown.answer story.Pages (metIn story (StoryView.ofStory story)) question
 
 /// The question from a request body (any leading `/ask` dropped), or why it is refused.
 let questionOf (body: string) : Result<string, string> =

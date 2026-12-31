@@ -166,8 +166,10 @@ let private paidFor (pages: Page list) (hook: Hook) (asker: Character) (taken: i
 
     paid, owed
 
-let private jobsOf (pages: Page list) : Job list =
+/// `isKnown`: the players have this person's name.
+let private jobsOf (isKnown: CharacterId -> bool) (pages: Page list) : Job list =
     let world = Evolve.ofPages pages
+    let known (person: Character) = if isKnown person.Id then Some person else None
 
     let taken (quest: Quest) =
         world.Hooks
@@ -184,14 +186,26 @@ let private jobsOf (pages: Page list) : Job list =
 
               let settled =
                   match paid with
-                  | Some(asker, (paid, owed)) when paid > 0 && owed > 0 ->
-                      $"{asker.Name} paid {Gold.words paid} and still owes {Gold.words owed}."
-                  | Some(asker, (paid, _)) when paid > 0 -> $"{asker.Name} paid {Gold.words paid}."
-                  | Some(asker, (_, owed)) when owed > 0 -> $"{asker.Name} still owes {Gold.words owed}."
+                  | Some(asker, (paid, owed)) when paid > 0 || owed > 0 ->
+                      match known asker with
+                      | Some asker ->
+                          [ if paid > 0 then
+                                $"paid {Gold.words paid}"
+                            if owed > 0 then
+                                $"still owes {Gold.words owed}" ]
+                          |> String.concat " and "
+                          |> fun deeds -> $"{asker.Name} {deeds}."
+                      | None ->
+                          [ if paid > 0 then
+                                $"were paid {Gold.words paid}"
+                            if owed > 0 then
+                                $"are still owed {Gold.words owed}" ]
+                          |> String.concat " and "
+                          |> fun deeds -> $"You {deeds}."
                   | _ -> ""
 
               { Title = quest.Title
-                Asker = hook |> Option.map (fun (_, _, asker) -> asker)
+                Asker = hook |> Option.bind (fun (_, _, asker) -> known asker)
                 Goal = quest.Goal
                 State =
                   match quest.Status with
@@ -209,7 +223,7 @@ let private jobsOf (pages: Page list) : Job list =
         JobOffer.heard pages
         |> List.map (fun job ->
             { Title = ""
-              Asker = world.Characters.Values |> Seq.tryFind (fun person -> person.Name = job.Asker)
+              Asker = World.tryCharacter job.Who world |> Option.bind known
               Goal = job.Goal
               Pay = job.Pay
               State = Offered })
@@ -241,12 +255,12 @@ let private isOther (part: string) =
     |> List.exists (fun pattern -> Regex.IsMatch(part, pattern, RegexOptions.IgnoreCase))
 
 /// Of the jobs in general, or of those that the part names by their asker or title.
-let private askedOfJobs (pages: Page list) (part: string) : string option =
+let private askedOfJobs (isKnown: CharacterId -> bool) (pages: Page list) (part: string) : string option =
     // Most questions speak of neither: the pages are not folded for them.
     if isOther part || not (hasAny (jobWords + payWords) part) then
         None
     else
-        let jobs = jobsOf pages
+        let jobs = jobsOf isKnown pages
 
         let titleWords (job: Job) =
             wordsOf job.Title
@@ -434,6 +448,10 @@ let private leansBack (part: string) =
         RegexOptions.IgnoreCase
     )
 
+/// The players have this person's name: the page lists them, or they are of the party.
+let isKnown (world: World) (met: Met list) (id: CharacterId) =
+    List.contains id world.Party || met |> List.exists (fun person -> person.Id = id)
+
 /// What code can say of the question. `met`: whom the party has met, companions apart.
 let answer (pages: Page list) (met: Met list) (question: string) : Answered =
     let world = Evolve.ofPages pages
@@ -444,7 +462,7 @@ let answer (pages: Page list) (met: Met list) (question: string) : Answered =
     let known (part: string) =
         let part = Text.straighten part
 
-        askedOfJobs pages part
+        askedOfJobs (isKnown world met) pages part
         |> Option.orElseWith (fun () -> askedOfPeople met part)
         |> Option.orElseWith (fun () -> askedOfSkills party (speaker |> Option.bind world.Characters.TryFind) part)
         |> Option.orElseWith (fun () -> Ask.answer world speaker part)
