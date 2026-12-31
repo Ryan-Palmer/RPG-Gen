@@ -480,6 +480,30 @@ let tests =
               Expect.equal (dropped |> List.map _.Op) onHero "the heroes'"
           }
 
+          test "what a spell would do is dropped when it was not cast: its caster fell first, or was refused" {
+              let order: PlannedAction =
+                  { Actor = miraId
+                    Intent = "Mira casts Sleep on the wolf"
+                    Kind = Cast(SpellId "sleep", [ wolfId ]) }
+
+              let asleep = AddCondition(wolfId, Unconscious, Some 1)
+              let slowed = AddCondition(wolfId, Incapacitated, Some 1)
+              let others = [ AddCondition(wolfId, Restrained, Some 60); AddCondition(bramId, Unconscious, None) ]
+              let fell = [ LifeChanged(miraId, Down); ResourceSet(bramId, "second-wind", 0) ]
+              let kept, dropped = Rulings.dropUncast fell [ order ] (asleep :: slowed :: others)
+              Expect.equal kept others "a rope, and somebody else"
+              Expect.equal (dropped |> List.map _.Op) [ asleep; slowed ] "Sleep's"
+
+              let paid = [ ResourceSet(miraId, "spell-slots-1", 1) ]
+              Expect.equal (Rulings.dropUncast paid [ order ] [ asleep ]) ([ asleep ], []) "it was cast"
+
+              let struck =
+                  { order with
+                      Kind = Attack(wolfId, None) }
+
+              Expect.equal (Rulings.dropUncast fell [ struck ] [ asleep ]) ([ asleep ], []) "no spell"
+          }
+
           test "a completed quest pays High XP; a failed one pays nothing; AwardXp pays Low" {
               let questing, _ = apply world [ StartQuest("Find the compass", "find it") ]
               let quest = QuestId "find-the-compass"
