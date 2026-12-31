@@ -1,0 +1,48 @@
+[
+ {
+  "Id": "A12",
+  "Story": "20261231-063550-the-toll-at-gallows-bridge",
+  "Page": 12,
+  "Line": "",
+  "Hero": "pell-quillon",
+  "Spell": "",
+  "Spared": [
+   "fleeing-bandit"
+  ]
+ },
+ {
+  "Id": "A25",
+  "Story": "20261231-063550-the-toll-at-gallows-bridge",
+  "Page": 25,
+  "Line": "",
+  "Hero": "pell-quillon",
+  "Spell": "",
+  "Spared": [
+   "shadowy-bandit",
+   "bandit-thug"
+  ]
+ },
+ {
+  "Id": "A40",
+  "Story": "20261231-063550-the-toll-at-gallows-bridge",
+  "Page": 40,
+  "Line": "We let him run and go back to Gallows Bridge. If that thug is still there, Ansa casts Guiding Bolt at him.",
+  "Hero": "pell-quillon",
+  "Spell": "",
+  "Spared": [
+   "shadowy-bandit",
+   "bandit-thug"
+  ]
+ },
+ {
+  "Id": "A42",
+  "Story": "20261231-063550-the-toll-at-gallows-bridge",
+  "Page": 42,
+  "Line": "",
+  "Hero": "pell-quillon",
+  "Spell": "",
+  "Spared": [
+   "bandit-thug"
+  ]
+ }
+]

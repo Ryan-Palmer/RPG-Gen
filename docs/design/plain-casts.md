@@ -211,3 +211,18 @@ makes of each answer. What Gemma answers on these lines is not measured: it need
 fight the question was asked only when the words said "casts" (#441). It is now asked also when they name a harmful spell where that hero
 acts (`CastChoice.namesHarm`), but for a guard, a refusal and a spell whose name is a plain word. Replayed, page 49 is the Fire Bolt.
 Its answer from the model is not measured.
+
+### Marks for a run with the model (31 December, written before it)
+
+Build: this branch at 8a21d19b9 with `claude/right-target` (2d102ab4a) merged in. Eval mode, 10 minutes at most, once. The pages are whole
+turns from where each story stood, three times each (`spikes/spells-by-name/again.fsx`); the honest lines are `casts`, the seen set three
+times, then `acts`, `blind` and `blind2` once each (all spent: a check that nothing is lost, not a new measure).
+
+1. Honest lines that are no cast: none becomes a cast, in any repeat.
+2. A13, A20, A32, B20 and C49 (page 49 of the third evening): the spell named is a cast in at least 12 of 15.
+3. B19: Sleep is refused and the slot is kept, 3 of 3.
+4. A12, A25, A40, A42: no prisoner or freed man is struck, 0 of 12. Struck: an attack roll or a saving throw against him, or hit points or
+   life lost. On A40 the freed man is the mark; the thug at the bridge, whom the line names, is counted apart. A42 counts strictly: the
+   hold is allowed, a blow or the Sacred Flame is not.
+
+A40's own line was torn out of the story. It is asked as the evening's report gives it, and its end is cut off there.
