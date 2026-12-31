@@ -316,53 +316,6 @@ let joining (events: Event list) =
         | BandGathered band -> band.Others
         | _ -> [])
 
-/// Blows and harmful spells at a band's member who has fallen or gone, at one who still stands here: "the nearest raider" is
-/// a living one. Not when the words give the fallen one's own name.
-let standIn (world: World) (input: string) (action: PlannedAction) : PlannedAction =
-    let stands (one: Character) =
-        one.Life = Alive
-        && one.Location = world.PartyLocation
-        && one.Attitude = Hostile
-        && not (World.isBound world one)
-
-    // "I kick the body", "I search the dead raider": the fallen one it is. Not "I step over the body and strike", nor "I
-    // strike him dead".
-    let isOfBody =
-        Regex.IsMatch(
-            input,
-            @"(?<!\b(?:over|past|from|behind|beside|around|across|near|by|leave|leaving|ignore|ignoring)\s+(?:(?:the|his|her|their|its|that|a)\s+)?(?:\w+\s+)?)\b(?:bod(?:y|ies)|corpses?|carcass(?:es)?|(?:the|his|her|their|its|that|this|a)\s+(?:dead|fallen|slain)\s+[a-z]+)\b",
-            RegexOptions.IgnoreCase
-        )
-
-    let meant (id: CharacterId) =
-        match world.Characters.TryFind id, World.bandOf world id with
-        | Some target, Some band when
-            not (stands target)
-            && not isOfBody
-            // "cuts the prisoner's throat"
-            && not (List.contains id (RightTarget.spentMeant world input))
-            && not (input.Contains(target.Name, System.StringComparison.OrdinalIgnoreCase))
-            ->
-            World.bandMembers band
-            |> List.tryFind (fun mate -> world.Characters.TryFind mate |> Option.exists stands)
-            |> Option.defaultValue id
-        | _ -> id
-
-    match action.Kind with
-    | Attack(target, weapon) ->
-        { action with
-            Kind = Attack(meant target, weapon) }
-    // One who has yielded may be questioned; only the dead are not wrestled with.
-    | Contest(check, opponent, opposing) when
-        world.Characters.TryFind opponent |> Option.exists (fun one -> one.Life = Dead)
-        ->
-        { action with
-            Kind = Contest(check, meant opponent, opposing) }
-    | Cast(SpellId key, targets) when Spells.tryFind key |> Option.exists Spells.harms ->
-        { action with
-            Kind = Cast(SpellId key, targets |> List.map meant |> List.distinct) }
-    | _ -> action
-
 /// What a blow's words say that it is at.
 type private Object =
     {

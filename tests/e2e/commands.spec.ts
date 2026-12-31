@@ -83,7 +83,7 @@ test.describe("slash commands in the quill", () => {
   test("a refused command keeps its words, with the reason by the quill, and turns no page", async ({ page, request }) => {
     const count = await openLatest(page, request);
     await write(page, "/go nowhere-at-all");
-    await expect(page.locator("#quill-note")).toHaveText(/there is no way nowhere-at-all from here/);
+    await expect(page.locator("#quill-note")).toHaveText(/no way from here is called "nowhere-at-all"; you can go to [A-Z]/);
     await expect(quill(page)).toHaveValue("/go nowhere-at-all");
     await expect(quill(page)).toBeFocused();
     await expect(page.locator("#book")).toHaveAttribute("data-page", String(count - 1));
