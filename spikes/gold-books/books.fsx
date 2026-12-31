@@ -95,6 +95,16 @@ let moves (before: World) (events: Event list) =
 
 /// What is left when each payer is set against a taker: like sums first, then whatever remains.
 let unmatched (moves: Move list) =
+    // One person's own sum, less and more, is no payment.
+    let moves =
+        moves
+        |> List.fold
+            (fun left move ->
+                match left |> List.tryFind (fun other -> other.Who = move.Who && other.Gold = -move.Gold) with
+                | Some other -> List.except [ other ] left
+                | None -> left @ [ move ])
+            []
+
     let like =
         moves
         |> List.fold
@@ -119,6 +129,12 @@ let unmatched (moves: Move list) =
 
     less rest 1 ups, less rest -1 downs
 
+/// What one person has less and more on the same page.
+let ownSums (moves: Move list) =
+    moves
+    |> List.filter (fun move -> move.Gold > 0 && moves |> List.exists (fun other -> other.Who = move.Who && other.Gold = -move.Gold))
+    |> List.sumBy _.Gold
+
 let rows =
     all
     |> List.toArray
@@ -130,6 +146,7 @@ let rows =
             after.Characters.Values
             |> Seq.filter (fun one -> one.Purse < 0 && one.Purse < (turn.Before.Characters.TryFind one.Id |> Option.map _.Purse |> Option.defaultValue 0))
             |> Seq.map (fun one -> $"below {one.Purse}")
+            |> Seq.append (after.Shops.Values |> Seq.filter (fun shop -> shop.Till < 0) |> Seq.map (fun shop -> $"till {shop.Till}"))
             |> Seq.toList
 
         if moved.IsEmpty && below.IsEmpty then
@@ -191,7 +208,7 @@ let rows =
                     [ kind; label; string gold; who; turn.Run; turn.Story; $"p{turn.Page.Number}"
                       turn.Page.Input.Replace("\t", " ").Replace("\r", " ").Replace("\n", " ") ]
 
-            let both = moved |> List.filter (fun move -> move.Gold > 0) |> List.sumBy _.Gold |> fun all -> all - (ups |> List.sumBy _.Gold)
+            let both = moved |> List.filter (fun move -> move.Gold > 0) |> List.sumBy _.Gold |> fun all -> all - (ups |> List.sumBy _.Gold) - ownSums moved
 
             [| if both > 0 then line "both sides" both ""
                for move in ups do line (source move) move.Gold (Id.character move.Who)

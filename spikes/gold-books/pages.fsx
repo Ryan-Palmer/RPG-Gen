@@ -9,6 +9,9 @@ open RPGGen.Core
 open RPGGen.Engine
 open RPGGen.Eval
 
+// The scenes and fixtures are read from the checkout, wherever the script is started.
+System.Environment.CurrentDirectory <- Path.Combine(__SOURCE_DIRECTORY__, "..", "..")
+
 let runs = "I:/Repos/RPGGen/evals/runs"
 
 type Turn =
