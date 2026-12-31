@@ -332,13 +332,15 @@ test("a shut way is the reason only when no other way leads there, and is named 
   let hasOther = true;
   await changeStory(page, (view) => {
     const here = view.Map.Places.find((place) => place.Here)!;
-    const [near, far] = view.Map.Places.filter((place) => !place.Here && place.At);
+    const near = view.Map.Places.find((place) => !place.Here && place.At)!;
+    const far = { ...near, Id: "far-place", Name: "The Far Place", At: { ...near.At, X: 640, Y: 470 } };
+    view.Map.Places.push(far);
     here.Ways = [
-      { Label: "down", To: near!.Id, ToName: near!.Name, Shut: "Black water stands on the steps." },
-      ...(hasOther ? [{ Label: "round", To: near!.Id, ToName: near!.Name }] : []),
+      { Label: "down", To: near.Id, ToName: near.Name, Shut: "Black water stands on the steps." },
+      ...(hasOther ? [{ Label: "round", To: near.Id, ToName: near.Name }] : []),
     ];
-    Object.assign(near!, { SetOut: false, Ways: [{ Label: "on", To: far!.Id, ToName: far!.Name }] });
-    Object.assign(far!, { State: "visited", SetOut: false, Ways: [] });
+    Object.assign(near, { SetOut: false, Ways: [{ Label: "on", To: far.Id, ToName: far.Name }] });
+    Object.assign(far, { State: "visited", SetOut: false, Ways: [] });
   });
   await openMap(page, story);
   const spots = panel(page).locator(".map-spot:not(.here)");
