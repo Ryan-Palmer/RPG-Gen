@@ -6,6 +6,9 @@ import type { Counter, CounterGood, Deal, PersonView, StoryView, Terms } from ".
 import { button, byId, el, signed, svg } from "./dom.js";
 import { d20, itemIcon } from "./icons.js";
 
+/** Whose face it is: a hero, or the trader. */
+type Sitter = Pick<PersonView, "Name" | "Visual" | "Portrait">;
+
 type Look = "plain" | "glad" | "cross" | "wry";
 
 /** Which list a thing is on: the shop's plain goods, the trader's own things, or a pack. */
@@ -129,6 +132,8 @@ export class TradeScreen {
   private readonly teller = el("p", { class: "visually-hidden", role: "status" });
   /** The button that lost the focus when it was greyed out. */
   private held?: string;
+  /** The story's portraits by their address: kept while the rest is drawn anew, so that no face flickers. */
+  private readonly portraits = new Map<string, HTMLImageElement>();
   /** Counts the questions asked, so an answer to an older one is dropped. */
   private asked = 0;
 
@@ -321,6 +326,38 @@ export class TradeScreen {
 
   // ---------- Drawing ----------
 
+  /** Put somebody's newest portrait in their frame, as the Party and People pages show it. Until it is here, or when they
+   *  have none, their drawing; an earlier portrait stays until the newer one is here. */
+  private sit(frame: HTMLElement, sitter: Sitter | undefined, drawing: () => SVGSVGElement): void {
+    const url = sitter?.Portrait && api.storyFile(this.id, sitter.Portrait, `${sitter.Name}: ${sitter.Visual}`);
+    if (!url) return void frame.replaceChildren(drawing());
+    const image = this.portraits.get(url) ?? el("img", { class: "portrait-image", src: url, alt: "" });
+    this.portraits.set(url, image);
+    if (image.complete && image.naturalWidth) {
+      if (frame.firstChild !== image) frame.replaceChildren(image);
+      return;
+    }
+    if (!(frame.firstChild instanceof HTMLImageElement)) frame.replaceChildren(drawing());
+    image.onload = () => frame.replaceChildren(image);
+    image.onerror = () => this.portraits.delete(url); // the drawing stays, and it is asked for again
+  }
+
+  /** The faces at the counter; again when the story has new portraits (a picture was drawn while the screen was open). */
+  faces(): void {
+    const { counter } = this;
+    const story = this.story();
+    if (!this.visible || !counter || !story) return;
+    const frames = this.root.querySelectorAll<HTMLElement>(".hero .cameo");
+    counter.Packs.forEach((pack, index) => this.sit(frames[index], story.Party.find((member) => member.Id === pack.Id), () => bust(index)));
+    this.keeper();
+  }
+
+  /** The trader's own face. A drawn one follows the offer. */
+  private keeper(): void {
+    const frame = this.root.querySelector<HTMLElement>('[data-part="cameo"]');
+    if (frame) this.sit(frame, this.story()?.People.find((person) => person.Id === this.counter?.Trader), () => face(this.look));
+  }
+
   private card(list: List, good: CounterGood): HTMLElement {
     const laid = this.lotsLaid(list, good);
     const left = good.Quantity - laid * good.Lot;
@@ -443,7 +480,7 @@ export class TradeScreen {
     part("bar").textContent = terms?.Firm ?? "the till holds no more";
 
     this.root.dataset.look = this.look;
-    part("cameo").replaceChildren(face(this.look));
+    this.keeper();
     part("mood").textContent =
       this.look === "wry"
         ? "listening"
@@ -541,14 +578,14 @@ export class TradeScreen {
         el(
           "div",
           { class: counter.Packs.length > 3 ? "heroes many" : "heroes", role: "group", "aria-label": "Whose pack" },
-          ...counter.Packs.map((pack, index) =>
+          ...counter.Packs.map((pack) =>
             button(
               { class: "hero", title: pack.Name, "aria-pressed": String(pack === shown), "data-focus": `hero/${pack.Id}` },
               () => {
                 this.hero = pack.Id;
                 this.draw();
               },
-              el("div", { class: "cameo" }, bust(index)),
+              el("div", { class: "cameo" }),
               el("span", { text: pack.Name }),
             ),
           ),
@@ -650,6 +687,7 @@ export class TradeScreen {
     // Laid out as they were, so that they swing from there.
     this.scales.getBoundingClientRect();
     this.paint();
+    this.faces();
     if (!held) return;
     // The control that had the focus; one that is gone or greyed out hands it to the screen.
     const again = this.root.querySelector<HTMLButtonElement>(`[data-focus="${CSS.escape(held)}"]`);

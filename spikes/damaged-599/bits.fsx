@@ -68,7 +68,14 @@ let outcomes =
                   let clock = Diagnostics.Stopwatch.StartNew()
 
                   let what =
-                      match TurnedBit.mend (fun text -> (Json.deserialize<Page> text).IsOk) why others bad with
+                      match
+                          TurnedBit.mend
+                              (OtherBuilds.names<Page>()).Contains
+                              (fun text -> (Json.deserialize<Page> text).IsOk)
+                              why
+                              others
+                              bad
+                      with
                       | Some one when one = lines[at] -> "MENDED to the letter"
                       | Some _ -> "MENDED OTHERWISE"
                       | None -> "not mended"
