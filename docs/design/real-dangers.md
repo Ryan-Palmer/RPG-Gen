@@ -218,6 +218,18 @@ On the set of 120, one pass each. Runs `20261231-112920-menaces-1` and `20261231
 
 The mark on fighters is missed and stays missed. The seven are a gondolier with a taste for relics, a scholar with a stolen spell, a thief, a scavenger: between a schemer and a fighter, and the two orders of the question do not agree. They stay commoners, as today. The wording is frozen here.
 
+**Sixty unseen dangers**, one pass with the frozen wording (`20261231-120933-menaces-blind`), labelled by a fresh reader who saw no answer. The set is spent.
+
+| | Mark | |
+|---|---|---|
+| At a desk, with a block | 0 | **1 of 15**: "a group of scholars practicing prohibited canal-tide magic", as a cult's leader, who does not attack |
+| Creatures with a creature's block | 8 in 10 | 15 of 18; the three are goblins, taken for people who do not fight |
+| Fighters and magic, with a person's block | 8 in 10 | **3 of 11** |
+| Said to attack, of those who do | 8 in 10 | 6 of 7 |
+| Said to attack, of those who do not | 2 in 10 | 0 of 22 |
+
+So nobody is made an enemy wrongly, and creatures are found. The miss is one-sided: debt collectors, smugglers and scavengers whom the reader would let fight stay commoners. All eight are open or peaceful, so none would have turned.
+
 ## 14. The seven told dangers, first run: a mark missed
 
 Run `20261231-113549-danger-told-new`. Two of the seven attack by the answers (the hound, the Syndicate). Both had their last event told, and **neither turned: 0 of 2**. They had never been made. A person whom an event needs is made only if the page's own answer makes them. Without that the event counts as told, and its danger does not exist. In saved stories it is so for 18 of 90 owners whose events are over.
