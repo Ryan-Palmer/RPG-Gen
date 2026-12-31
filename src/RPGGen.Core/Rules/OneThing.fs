@@ -41,21 +41,8 @@ let private toHero (start: World) (spec: NewItem) =
     not holdsNothing
     && Denials.holderOf start Set.empty target |> Option.exists (fun who -> List.contains who start.Party)
 
-/// A name that is an id: "barnaby-rope". The Resolver writes so of what a new person carries (docs/design/one-thing.md).
-let private idName = Regex(@"^[a-z0-9]+(-[a-z0-9]+)+$", RegexOptions.CultureInvariant)
-
-let private small = set [ "of"; "the"; "a"; "an"; "and"; "in"; "with"; "to"; "for"; "on" ]
-
-/// An id as a reader has it: "barnaby-rope" -> "Barnaby Rope", "healer-s-kit" -> "Healer's Kit". It gives the same id, so each rule that
-/// looks a thing up by its name finds it as before.
-let readable (name: string) =
-    name.Split '-'
-    |> Array.mapi (fun index word ->
-        if index = 0 then $"{word[..0].ToUpperInvariant()}{word[1..]}"
-        elif word = "s" then "'s"
-        elif small.Contains word then $" {word}"
-        else $" {word[..0].ToUpperInvariant()}{word[1..]}")
-    |> String.concat ""
+/// Is it an id where a name belongs: "barnaby-rope"? The Resolver writes so of what a new person carries.
+let private isId (name: string) = Slug.toWords name <> name
 
 /// The words of a name without an article and the "s" of an owner.
 let private wordsOf (name: string) =
@@ -157,7 +144,11 @@ let settle (start: World) (beat: string) (ops: Op list) (refused: Op list) (even
     let specs =
         ops
         |> List.choose (function
-            | CreateItem spec when spec.Description.Trim() <> "" -> Some spec
+            // The name that `Decide` gave the thing.
+            | CreateItem spec when spec.Description.Trim() <> "" ->
+                Some
+                    { spec with
+                        Name = Slug.toWords spec.Name }
             | _ -> None)
 
     let carrying =
@@ -170,7 +161,7 @@ let settle (start: World) (beat: string) (ops: Op list) (refused: Op list) (even
     // one than are made: two guards with a "guard-lantern" have one each. A thing made with the very name of the id comes first.
     let nameOf =
         [ for name, carriers in List.countBy id carrying do
-              if idName.IsMatch name && not (specs |> List.exists (fun spec -> Names.isSameThing spec.Name name)) then
+              if isId name && not (specs |> List.exists (fun spec -> Names.isSameThing spec.Name name)) then
                   match specs |> List.filter (fun spec -> tellsOf spec.Name name) with
                   | spec :: _ as made when carriers <= List.sumBy _.Quantity made -> name, spec.Name
                   | _ -> () ]
@@ -189,7 +180,7 @@ let settle (start: World) (beat: string) (ops: Op list) (refused: Op list) (even
     let events =
         events
         |> List.filter (function
-            | ItemCreated({ Holder = HeldBy who } as item) when idName.IsMatch item.Name && item.Description = "" ->
+            | ItemCreated({ Holder = HeldBy who } as item) when isId item.Name && item.Description = "" ->
                 spokenOf.Contains item.Id
                 || not (World.itemsHeldBy who start |> List.exists (fun had -> tellsOf had.Name item.Name))
             | _ -> true)
@@ -251,5 +242,8 @@ let settle (start: World) (beat: string) (ops: Op list) (refused: Op list) (even
         | Some change -> change |> Option.map ItemCreated
         | None -> Some event)
     |> List.map (function
-        | ItemCreated item when idName.IsMatch item.Name -> ItemCreated { item with Name = readable item.Name }
+        | ItemCreated item ->
+            ItemCreated
+                { item with
+                    Name = Slug.toWords item.Name }
         | event -> event)

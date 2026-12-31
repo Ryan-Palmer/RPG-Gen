@@ -83,7 +83,7 @@ The Resolver also writes an id where a name belongs: `Carrying: ["barnaby-rope"]
 **The rule**, in the same place, on the events. The thing's id stays, so no op of the answer loses what it names.
 
 1. What a new person carries under an id takes the name of a thing that the answer makes by itself, when all their words are equal but for an article and the "s" of an owner, and no more people carry one than are made. In another order only when the made name has an owner. A thing made with the very name comes first. The rule above then makes them one.
-2. Every name that is still an id is written to be read: "Barnaby Rope", "Healer's Kit". It gives the same id as before, so every rule that looks a thing up by its name finds it as before.
+2. Every name that is still an id is written in words (`Slug.toWords`, as `Decide` does for a made thing): "barnaby rope", "healer's kit". It gives the same id as before, so the rules that look a thing up by its id's words find it as before.
 3. Somebody of the story who comes again does not get a thing a second time that they have: "ferryman-s-bundle" is the Ferryman's Bundle in their hands. (`Decide.comesInstead` compares by `Names.nameKey`, for which "'s" and "-s-" differ.)
 
 **The count** (`spikes/rehearsal-things/count.fsx`, 9,738 different pages of the runs since 27 December, old rule and new on the same events): names that are ids 169 -> 0; 141 pages change; 35 doubles on 33 pages go. No hero has a thing more or fewer, and no invariant is newly broken.

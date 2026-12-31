@@ -298,10 +298,10 @@ let tests =
 
           test "a thing named by an id has a name to read, and the name gives the same id (the rehearsal)" {
               for carried, name in
-                  [ "barnaby-rope", "Barnaby Rope"
-                    "healer-s-kit", "Healer's Kit"
-                    "the-ledger-of-tides", "The Ledger of Tides"
-                    "lantern-1", "Lantern 1"
+                  [ "barnaby-rope", "barnaby rope"
+                    "healer-s-kit", "healer's kit"
+                    "the-ledger-of-tides", "the ledger of tides"
+                    "lantern-1", "lantern 1"
                     "Red-dyed Cloak", "Red-dyed Cloak" ] do
                   let _, world = after world "" [ person "Barnaby" None "a trader" "a wet apron" [ carried ] ]
                   let had = world.Items.Values |> Seq.find (fun item -> item.Id = ItemId(Slug.ofName carried))
@@ -309,7 +309,7 @@ let tests =
                   Expect.equal (Slug.ofName had.Name) (Slug.ofName carried) "the same id"
 
               let _, made = after world "" [ gear "crooked-slates" "Loose." "here" ]
-              Expect.equal made.Items[ItemId "crooked-slates"].Name "Crooked Slates" "a thing that lies there"
+              Expect.equal made.Items[ItemId "crooked-slates"].Name "crooked slates" "a thing that lies there"
           }
 
           test "a thing named by an id and made by itself too is one thing" {
