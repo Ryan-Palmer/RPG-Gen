@@ -26,7 +26,8 @@ const bonus = (score) => {
     const value = Math.floor((score - 10) / 2);
     return value >= 0 ? `+${value}` : `${value}`;
 };
-const hourName = (hour) => `${String(hour).padStart(2, "0")}:00 (${hour < 5 ? "night" : hour < 12 ? "morning" : hour < 18 ? "afternoon" : hour < 22 ? "evening" : "night"})`;
+/** The parts of the day are the book's own (`clock` in StoryView.fs). */
+const hourName = (hour) => `${String(hour).padStart(2, "0")}:00 (${hour < 5 ? "deep night" : hour < 8 ? "early morning" : hour < 12 ? "morning" : hour < 14 ? "midday" : hour < 17 ? "afternoon" : hour < 20 ? "evening" : "night"})`;
 /** Enter sends the form only from its last text field (Ryan, 10 Dec, #153); elsewhere it moves to the next one. `apart` has its own Enter. */
 export function enterMovesOn(form, apart) {
     form.addEventListener("keydown", (event) => {
@@ -438,7 +439,7 @@ export function createWizard(offer, actions, kept) {
     const submit = el("button", { type: "submit", class: "begin" }, quill(), "Begin this tale");
     const form = el("form", { class: "wizard", novalidate: true }, el("h2", { class: "panel-title" }, svg(icons.quill, "panel-icon"), el("span", { text: "A Tale of Your Own" })), el("p", {
         class: "wizard-intro",
-        text: "Choose a world and who travels in it. The words in italics are only examples: write your own, or let “Surprise me” fill everything in.",
+        text: "Choose a world and who travels in it. The words in italics are only examples: write your own, or let “Surprise me” fill in the world and the party.",
     }), talk.root, el("fieldset", { class: "wizard-section surprise-section" }, el("legend", { text: "Surprise me" }), field("One line", surpriseLine, "A world and party from a line; leave it empty for anything. You can change it all after."), surpriseButton, surpriseStatus, bringBack), el("fieldset", { class: "wizard-section" }, el("legend", { text: "The world" }), field("Title", world.Title), field("Genre", world.Genre), field("Tone", world.Tone), field("Magic", world.Magic, "How it works and what it costs."), field("Limits", world.Limits, "What never happens in this world."), field("Art style", style, "Every picture of the tale is drawn in this style: portraits, pages and cover."), difficultyField), el("fieldset", { class: "wizard-section" }, el("legend", { text: "Where it begins" }), field("Place", world.Place), field("Description", world.PlaceDescription, "What the party finds there."), field("Looks", world.PlaceLooks, "For the pictures."), field("Weather", world.Weather), field("Hour", hour)), party.root, el("fieldset", { class: "wizard-section" }, el("legend", { text: "Who may turn up" }), el("p", { class: "wizard-hint", text: "Up to three people from your library get a part in the tale, as their page there describes them." }), ...meet.parts), errors, el("div", { class: "wizard-actions" }, button({ class: "wizard-back", text: "Back to the library" }, actions.back), submit));
     enterMovesOn(form, surpriseLine);
     form.addEventListener("submit", (event) => {

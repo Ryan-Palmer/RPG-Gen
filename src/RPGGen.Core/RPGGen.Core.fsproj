@@ -61,6 +61,7 @@
     <Compile Include="Sheet.fs" />
     <Compile Include="Dangers.fs" />
     <Compile Include="Throws.fs" />
+    <Compile Include="RightTarget.fs" />
     <Compile Include="AttackChoice.fs" />
     <Compile Include="Checks.fs" />
     <Compile Include="Spellcasting.fs" />
@@ -101,6 +102,7 @@
     <Compile Include="Rules/JobClosed.fs" />
     <Compile Include="Rules/PaidAgain.fs" />
     <Compile Include="Rules/BothSides.fs" />
+    <Compile Include="Rules/FoundCoin.fs" />
     <Compile Include="Rules/PotionKept.fs" />
     <Compile Include="Rules/TakenBack.fs" />
     <Compile Include="Rules/NothingThere.fs" />
@@ -160,6 +162,7 @@
     <Compile Include="BonusActs.fs" />
     <Compile Include="CountAsGold.fs" />
     <Compile Include="BetweenHeroes.fs" />
+    <Compile Include="Looks.fs" />
     <Compile Include="PartyMove.fs" />
     <Compile Include="Sought.fs" />
     <Compile Include="CompanionCheck.fs" />

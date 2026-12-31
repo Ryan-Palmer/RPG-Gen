@@ -958,3 +958,72 @@ let tests =
                   Expect.isLessThanOrEqual (more gold till) (max 0 (more scene.Gold scene.Till)) scene.Name
                   Expect.equal (Invariants.check world written.World) [] scene.Name
           } ]
+
+/// What Marta still owes of her twenty gold after a page with these ops.
+let private owedAfter (words: string) (ops: Op list) =
+    task {
+        let scene =
+            { Name = "owed"
+              Words = words
+              Beat = "Marta takes the silver locket."
+              Ops = ops
+              Says = []
+              Gold = []
+              Till = 0
+              Things = [] }
+
+        let cat =
+            { world.Quests[openQuest] with
+                Id = QuestId "the-cat"
+                Title = "The Cat"
+                Goal = "Find Marta's cat" }
+
+        let pages =
+            story
+            @ [ { NotebookPromptTests.blank 2 with
+                    Events = [ thing marta "garnet" "Garnet" (Treasure 12) 1; QuestStarted cat ] } ]
+
+        let! (written: Resolve.Resolved), _ = playedAfter pages [ isHandedOver; isMet ] scene
+
+        return
+            Promises.opened written.World
+            |> List.filter (fun promise -> promise.From = marta)
+            |> List.sumBy _.Amount
+    }
+
+[<Tests>]
+let partPaidTests =
+    let locket = move "silver-locket" marta
+    let done' = CompleteQuest(openQuest, "Marta has her locket.")
+    let pays (gold: int) = [ ChangeGold(mira, gold); ChangeGold(marta, -gold) ]
+
+    testList
+        "a plain payment of another sum comes off what is owed"
+        [ for name, ops, left in
+              [ "half ahead, the quest still open", pays 10, 10
+                "less than promised at the end", [ locket; done' ] @ pays 5, 15
+                "more than promised at the end", [ locket; done' ] @ pays 25, 0
+                "coin that no purse gave", [ locket; done'; ChangeGold(mira, 5) ], 20
+                "she buys something of theirs", move "handaxe" marta :: pays 12, 20
+                "coin that somebody else pays", [ ChangeGold(mira, 12); ChangeGold(rook, -12) ], 20
+                "their coin goes to a third, and a hero has coin from nobody",
+                [ ChangeGold(marta, -10); ChangeGold(hesper, 10); ChangeGold(mira, 10) ],
+                20
+                "a thing of theirs put in a hero's hands", [ move "garnet" mira ], 20
+                "her coin goes to somebody else, and a hero's sale brings coin",
+                [ move "handaxe" hesper
+                  ChangeGold(mira, 5)
+                  ChangeGold(hesper, -5)
+                  ChangeGold(marta, -5)
+                  ChangeGold(hesper, 5) ],
+                20 ] do
+              testTask name {
+                  let words =
+                      if name.StartsWith "she buys" then "Mira sells Marta her handaxe."
+                      elif name.StartsWith "paid in part" then "Marta gives Mira her garnet."
+                      elif name.StartsWith "her coin" then "Mira sells Hesper her handaxe."
+                      else "Mira hands Marta the silver locket."
+
+                  let! owed = owedAfter words ops
+                  Expect.equal owed left name
+              } ]

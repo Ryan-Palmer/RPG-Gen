@@ -527,8 +527,8 @@ let private startingFoes (header: StoryHeader) (number: int) (before: World) (ac
     else
         Combat.partyAttacks header.Seed number before actions |> Combat.startingFoes before
 
-/// The rulings' focused questions (#181), and on a round page what each clever act gives (#398), on the model's actions
-/// only: a command's are code's own words. `arriving`: the foes of a fight that starts on this page.
+/// The rulings' focused questions (#181), on the model's actions only: a command's are code's own words. On a round page, what
+/// each clever act gives (#398), a typed `/check` too. `arriving`: the foes of a fight that starts on this page.
 let private rulingsStage
     (engine: Engine)
     (arriving: (CharacterId * Zone) list)
@@ -539,18 +539,29 @@ let private rulingsStage
     ct
     =
     task {
-        if (Commands.ofInput players input).IsSome then
-            return RulingAnswers.none, []
-        else
-            let! answers, calls = askRulings engine before actions ct
+        let isTyped = (Commands.ofInput players input).IsSome
 
-            let foes =
-                match before.Combat with
-                | Some fight -> Edges.foes before fight
-                | None -> arriving |> List.sortBy (fun (_, zone) -> if zone = Close then 0 else 1) |> List.map fst
+        let! answers, calls =
+            if isTyped then
+                Threading.Tasks.Task.FromResult(RulingAnswers.none, [])
+            else
+                askRulings engine before actions ct
 
-            let! answers, edgeCalls = askEdges engine before foes answers actions ct
-            return answers, calls @ edgeCalls
+        let foes =
+            match before.Combat with
+            | Some fight -> Edges.foes before fight
+            | None -> arriving |> List.sortBy (fun (_, zone) -> if zone = Close then 0 else 1) |> List.map fst
+
+        // A typed check says no more than its skill: one of the eyes or the mind does nothing to a foe.
+        let isOfTheMind (action: PlannedAction) =
+            match action.Kind with
+            | Check(_, SkillCheck skill, _, _, _) ->
+                List.contains skill [ Perception; Insight; Investigation; History; Arcana; Nature; Religion; Survival ]
+            | _ -> false
+
+        let acts = if isTyped then actions |> List.filter (isOfTheMind >> not) else actions
+        let! answers, edgeCalls = askEdges engine before foes answers acts ct
+        return answers, calls @ edgeCalls
     }
 
 /// What the foes want (#399), chosen on the first round page of a fight that has no aims yet: every foe with its kind's aim,
