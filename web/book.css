@@ -317,6 +317,7 @@ a:focus-visible, summary:focus-visible, input:not([type="text"]):focus-visible, 
 .text-page { padding: 5.2% 8.5% 4.2% 10%; }
 .running-head {
   text-align: center;
+  text-wrap: balance; /* a long title: two lines, not one with a last word under it */
   font-variant: small-caps;
   letter-spacing: 0.22em;
   font-size: 0.8em;
@@ -1523,6 +1524,9 @@ html[data-motion="reduce"] .stage::after { content: "\2026"; animation: none !im
   .corner.previous::before { content: "\2039"; }
   .corner.next::before { content: "\203A"; }
   .corner:hover, .corner:focus-visible { width: 3rem; height: 3rem; }
+  /* Off the words while the page is read down (swipe.ts); at its foot they have room of their own. */
+  .book.read-down .corner:not(:focus-visible) { opacity: 0; pointer-events: none; }
+  .page.right { padding-bottom: 4rem; }
   .book .spread { margin-bottom: 0.5rem; }
   body { grid-template-columns: minmax(0, 1fr); }
   .masthead { grid-template-columns: auto minmax(0, 1fr) auto; gap: 0.5rem; padding: 0.5rem 0.6rem 0.3rem; }
@@ -1668,6 +1672,8 @@ html[data-motion="reduce"] .stage::after { content: "\2026"; animation: none !im
 .table-talk-check { margin-top: 0.35rem; }
 .table-talk-earlier { margin-top: 0.45rem; }
 .table-talk-earlier > summary { color: var(--faded); cursor: pointer; }
+/* They scroll in the card, which would grow over the ribbons. */
+.table-talk-earlier > .table-talk-list { max-height: 5rem; overflow-y: auto; }
 .table-talk-choices { display: flex; gap: 0.5rem; }
 
 @media (max-width: 800px), (max-aspect-ratio: 1/1), (max-height: 500px) {
