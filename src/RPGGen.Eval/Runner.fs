@@ -534,6 +534,83 @@ let playTurn (telling: Telling) (pages: Page list) (sent: Shared.PlayerTurn) =
 /// The player's own words, played.
 let playInput telling pages input = playTurn telling pages (Shared.PlayerTurn.first input)
 
+/// The player-bot at the table: its next move on the pages so far, as the page would send it, or why it gave none.
+/// `log` gets the page's number and what the follower's map offered.
+let botMove
+    (engine: Shared.Engine)
+    (persona: EvalPrompts.Persona)
+    (log: int -> string -> unit)
+    : Page list -> Threading.Tasks.Task<Result<Shared.PlayerTurn, string>> =
+    match persona with
+    | EvalPrompts.Follower ->
+        let bot =
+            Llm.agent
+                (Llm.chatClient engine.Http engine.Settings)
+                "playerbot"
+                (EvalPrompts.playerBot EvalPrompts.Follower)
+                0.9f
+
+        fun pages ->
+            task {
+                let places = mapPlaces pages
+                let names = places |> List.map _.Name
+
+                try
+                    let! result, _, _ =
+                        Llm.runJson<Schema.FollowerMove>
+                            bot
+                            "followermove"
+                            (Schema.followerMove names)
+                            (followerPrompt pages)
+                            CancellationToken.None
+
+                    return
+                        result
+                        |> Result.bind (fun move ->
+                            let offered = String.concat ", " names
+
+                            let also =
+                                mapOthers pages
+                                |> List.map (fun (name, what) -> $"{name}: {what}")
+                                |> String.concat "; "
+
+                            log
+                                pages.Length
+                                $"MAP offers [{offered}], shows [{also}]; the follower chose {move.Go}; typed: {move.Input}"
+
+                            match followerTurn places move with
+                            | Some sent -> Ok sent
+                            | None -> Error "the player-bot wrote nothing")
+                with error ->
+                    return Error $"transport: {error.Message}"
+            }
+    | persona ->
+        let bot =
+            Llm.agent (Llm.chatClient engine.Http engine.Settings) "playerbot" (EvalPrompts.playerBot persona) 0.9f
+
+        fun pages ->
+            task {
+                try
+                    let! result, _, _ =
+                        Llm.runJson<Schema.PlayerMove>
+                            bot
+                            "playermove"
+                            Schema.playerMove
+                            (botPrompt pages)
+                            CancellationToken.None
+
+                    return
+                        result
+                        |> Result.map (fun move -> move.Input.Trim())
+                        |> Result.bind (fun input ->
+                            if input = "" then
+                                Error "the player-bot wrote nothing"
+                            else
+                                Ok(Shared.PlayerTurn.first input))
+                with error ->
+                    return Error $"transport: {error.Message}"
+            }
+
 /// Play one scenario with one seed: its pages, failed turns and transport retries. A story whose opening fails
 /// (after the retry) has no pages, and counts the opening and every turn as failed turns; the run goes on. A
 /// player-bot that gives no input (after runJson's one resample) costs that turn, counted as a failed turn. After each
@@ -581,78 +658,9 @@ let playOneFrom
                             Shared.PlayerTurn.first otherwise
                     |> Ok
                     |> Threading.Tasks.Task.FromResult
-            | Bot(EvalPrompts.Follower, _) ->
-                let bot =
-                    Llm.agent
-                        (Llm.chatClient engine.Http engine.Settings)
-                        "playerbot"
-                        (EvalPrompts.playerBot EvalPrompts.Follower)
-                        0.9f
-
-                fun pages _ ->
-                    task {
-                        let places = mapPlaces pages
-                        let names = places |> List.map _.Name
-
-                        try
-                            let! result, _, _ =
-                                Llm.runJson<Schema.FollowerMove>
-                                    bot
-                                    "followermove"
-                                    (Schema.followerMove names)
-                                    (followerPrompt pages)
-                                    CancellationToken.None
-
-                            return
-                                result
-                                |> Result.bind (fun move ->
-                                    let offered = String.concat ", " names
-
-                                    let also =
-                                        mapOthers pages
-                                        |> List.map (fun (name, what) -> $"{name}: {what}")
-                                        |> String.concat "; "
-
-                                    telling.Log
-                                        pages.Length
-                                        $"MAP offers [{offered}], shows [{also}]; the follower chose {move.Go}; typed: {move.Input}"
-
-                                    match followerTurn places move with
-                                    | Some sent -> Ok sent
-                                    | None -> Error "the player-bot wrote nothing")
-                        with error ->
-                            return Error $"transport: {error.Message}"
-                    }
             | Bot(persona, _) ->
-                let bot =
-                    Llm.agent
-                        (Llm.chatClient engine.Http engine.Settings)
-                        "playerbot"
-                        (EvalPrompts.playerBot persona)
-                        0.9f
-
-                fun pages _ ->
-                    task {
-                        try
-                            let! result, _, _ =
-                                Llm.runJson<Schema.PlayerMove>
-                                    bot
-                                    "playermove"
-                                    Schema.playerMove
-                                    (botPrompt pages)
-                                    CancellationToken.None
-
-                            return
-                                result
-                                |> Result.map (fun move -> move.Input.Trim())
-                                |> Result.bind (fun input ->
-                                    if input = "" then
-                                        Error "the player-bot wrote nothing"
-                                    else
-                                        Ok(Shared.PlayerTurn.first input))
-                        with error ->
-                            return Error $"transport: {error.Message}"
-                    }
+                let move = botMove engine persona telling.Log
+                fun pages _ -> move pages
 
         let! begun, openingRetried =
             task {
