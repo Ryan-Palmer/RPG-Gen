@@ -103,7 +103,7 @@ let tests =
               Expect.isEmpty (refused repaired [ gear "Shell" "bram" ]) "what another hero gets"
 
               Expect.equal
-                  (refused id [ dear; kit; ChangeGold(mira, 20); ChangeGold(tam, -20) ] |> List.filter _.IsCreateItem)
+                  (refused id [ dear; kit; ChangeGold(mira, 20) ] |> List.filter _.IsCreateItem)
                   []
                   "the coin comes later in the answer"
           }

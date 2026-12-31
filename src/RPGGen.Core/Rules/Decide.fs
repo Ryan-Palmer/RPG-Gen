@@ -1785,7 +1785,8 @@ let rec private settled
                       index, (if reason = Rewards.paidHere then Repeats reason else Refused [ reason ]))
           fun () -> refuse (PageLimit.over accepted applied.World)
           fun () ->
-              onPage (fun denials -> refuse (Gifts.paidForNothing denials accepted (applied.Rejected |> List.map _.Op))) ]
+              onPage (fun denials -> refuse (Gifts.paidForNothing denials accepted (applied.Rejected |> List.map _.Op)))
+          fun () -> onPage (fun _ -> refuse (BothSides.refused accepted (applied.Rejected |> List.map _.Op))) ]
         |> List.tryPick (fun find ->
             match find () with
             | [] -> None

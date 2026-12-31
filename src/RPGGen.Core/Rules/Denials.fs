@@ -310,6 +310,21 @@ let private buys (denials: Denials) (who: CharacterId) =
         | ChangeGold(payer, gold) -> payer = who && gold < 0
         | _ -> false)
 
+/// The member's sale on the page: a thing that somebody had before it goes to a person outside the party who pays coin in the same ops.
+let private sells (denials: Denials) (world: World) (who: CharacterId) =
+    denials.Ops
+    |> List.exists (function
+        | TransferItem(item, Destination target) when denials.Known.Contains item ->
+            match holderOf world Set.empty target with
+            | Some taker when not (party world taker) ->
+                // Before the hand-over it is the member's, after it the buyer's.
+                (match holderOf world Set.empty (Id.item item) with
+                 | Some holder -> holder = who || holder = taker
+                 | None -> false)
+                && buys denials taker
+            | _ -> false
+        | _ -> false)
+
 /// What the members gain on the page is the very sum the others pay, `who`'s own payments aside (Mira gives Bram 5 gold,
 /// #465), but for what goes to anybody else.
 let private shared (denials: Denials) (world: World) (who: CharacterId) =
@@ -349,6 +364,7 @@ let private unearnedCoin (denials: Denials) (world: World) (who: CharacterId) =
         None
     else
         match refusedClaim denials who with
+        | Some _ when sells denials world who -> None
         | Some claim -> Some $"{nameOf world who}'s act was refused on this page ({claim.Reason}) and they won no roll"
         | None when not denials.Puppeted.IsEmpty ->
             Some $"{noAct denials world (Set.toList denials.Puppeted)} and no roll of theirs was won"

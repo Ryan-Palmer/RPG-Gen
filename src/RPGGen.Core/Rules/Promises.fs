@@ -63,8 +63,8 @@ let sells (world: World) (promisers: CharacterId list) (op: Op) =
 /// The ops of an answer that pay a promise again (#251, docs/design/exploit-hunter.md section 30), by position, each
 /// with its reason. `accepted`: the ops the rules accepted, each with its position in the answer and the world it was
 /// decided against. Beside an accepted `PayPromise`, a gain to a party member needs a payer in the answer, or it is a
-/// duplicate: coin up is paid for while the members' payouts in the answer (`ChangeGold` below 0) still cover it, the
-/// ups taken in answer order, or by a sale (`sells`); an item a paying
+/// duplicate: coin up is paid for while the payouts of the members and of others than the promiser (`ChangeGold` below 0) still cover it, the
+/// ups taken in answer order, or by a sale (`sells`); a treasure a paying
 /// promiser holds handed to a member is paid for when a member pays coin that has not already covered a coin up (a
 /// purchase; #264: a payout spent on another member's share does not also buy the purse); treasure made in a member's
 /// hands or pack has no payer, unless it is worth nothing: a letter or keepsake is not the reward again (#257, section
@@ -94,7 +94,8 @@ let duplicates (accepted: (int * Op * World) list) =
         accepted
         |> List.sumBy (fun (_, op, world) ->
             match op with
-            | ChangeGold(who, gold) when gold < 0 && party world who -> -gold
+            // A member's, or a debt that somebody else pays: only the promiser's own coin is the reward again.
+            | ChangeGold(who, gold) when gold < 0 && not (List.contains who promisers) -> -gold
             | _ -> 0)
 
     let sale = accepted |> List.exists (fun (_, op, world) -> sells world promisers op)
@@ -122,6 +123,8 @@ let duplicates (accepted: (int * Op * World) list) =
         | ChangeGold _ -> List.contains index uncovered
         | TransferItem(item, destination) ->
             toMember world destination
+            // His thanks held twice is a treasure; a mended halberd is not.
+            && world.Items.TryFind item |> Option.exists _.Kind.IsTreasure
             && promisers
                |> List.exists (fun promiser -> Denials.holderOf world Set.empty (Id.item item) = Some promiser)
             && unspent = 0
