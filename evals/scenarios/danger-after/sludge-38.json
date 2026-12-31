@@ -1,0 +1,6 @@
+{
+  "from": { "Run": "20261231-122029-danger-told-new-2", "Scenario": "syndicate-24", "Seed": 1, "Page": 38 },
+  "opening": "compass",
+  "persona": "follower",
+  "turns": 10
+}

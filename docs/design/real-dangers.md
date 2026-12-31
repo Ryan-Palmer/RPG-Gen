@@ -202,6 +202,8 @@ The eight long stories: `evals/scenarios/danger-long` (Bell and Compass, 40 page
 
 `spikes/dangers-real/strength.fsx`, 60 fights a cell, no model. **The first mark was missed.** With the block that code picked, pairs of fighters lost more than half to a giant spider (55 to 86%), a giant octopus (31 to 71%), a dryad (33 to 81%) and, at level 1, a venomous snake (26 to 60%); four heroes of level 1 lost 41, 43 and 35% to the first three. Their XP hides that a held, charmed or poisoned hero does not strike back. They now weigh two and three times their XP, as the specter does.
 
+**After that both marks hold.** The worst for a pair of fighters is 50% (a dire wolf at level 2, a gray ooze at level 1); four heroes lose no more than 25% to anything. A cleric and a wizard who only hit lose 38 to 93% at level 1, with half the budget: their spells are not in it (section 15).
+
 ## 13. The questions, measured
 
 On the set of 120, one pass each. Runs `20261231-112920-menaces-1` and `20261231-113224-menaces-2` (a new wording of one answer of the second question: guards and those who silence witnesses had not been taken for attackers).
@@ -221,3 +223,9 @@ The mark on fighters is missed and stays missed. The seven are a gondolier with 
 Run `20261231-113549-danger-told-new`. Two of the seven attack by the answers (the hound, the Syndicate). Both had their last event told, and **neither turned: 0 of 2**. They had never been made. A person whom an event needs is made only if the page's own answer makes them. Without that the event counts as told, and its danger does not exist. In saved stories it is so for 18 of 90 owners whose events are over.
 
 **The mend** (`Menaces.unmade`): one who would attack and was part of the event that the page has just told, but whom nobody made, is made there. Not where a foe stands already, and not on a later page. The warning still comes first.
+
+**The second run, with the mend:** `20261231-122029-danger-told-new-2`. Three who attack had their last event told. One was made and turned on that same page (the Black Sludge, an ooze; the last page of its story). Beside the other two a foe that a page had made stood already: a beast in the hound's place, which was fought, and two of the Syndicate's own people. So by the letter the mark is **missed again: 1 of 3**. The gondolier attacks nobody, and no strike came unshown.
+
+**Found there:** the Syndicate's scout and guard stood Hostile beside the party for over twenty pages and never struck. Together they are 125 XP, and an ordinary danger may weigh half the Low budget, 50 for two heroes of level 1 (`Dangers.limit`). A page may make a foe of any strength, and one over the limit is a threat for ever. Not changed here.
+
+**Played on**, set before the run: `evals/scenarios/danger-after`, from the page on which the Sludge turned, ten pages, three seeds. Marks: it is warned of before it strikes in 3 of 3; it is fought, driven off or left behind by the heroes in 3 of 3; no hero dead in more than 1.
