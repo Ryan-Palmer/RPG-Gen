@@ -619,7 +619,7 @@ let private useItem (world: World) (actor: Character) (phrase: string) =
     let item (said: string) =
         let fromPack =
             held world actor.Id
-            |> List.tryFind (fun pack -> Objects.packHolds pack said)
+            |> List.tryFind (fun pack -> Objects.packHolds world pack said)
             |> Option.map (fun pack -> $"the {bare said} from the {pack.Name}")
 
         match findOrPacked world actor near itemCandidate said, fromPack with

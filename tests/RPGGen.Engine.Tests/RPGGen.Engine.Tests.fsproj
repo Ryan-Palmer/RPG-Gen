@@ -114,6 +114,7 @@
     <Compile Include="PitchTests.fs" />
     <Compile Include="ManyStepTests.fs" />
     <Compile Include="BoundStepTests.fs" />
+    <Compile Include="PacksTests.fs" />
     <Compile Include="MoneyAsOneTests.fs" />
     <Compile Include="JobsReadTests.fs" />
     <Compile Include="AfterFightPageTests.fs" />

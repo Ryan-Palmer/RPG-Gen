@@ -836,6 +836,9 @@ type LeftWeapon =
         IsThrown: bool
     }
 
+/// What has left a pack, and when the last of it did.
+type UsedUp = { Count: int; At: GameTime }
+
 /// A fight in progress.
 type Combat =
     {
@@ -1128,6 +1131,8 @@ type World =
         /// The heroes' weapons that lie on the ground since somebody let go of them in this fight (#535), each with who held
         /// it. Folded from `ItemTransferred` and `WeaponThrown`. Outside a fight only what was thrown on the last page (#554).
         Lying: Map<ItemId, LeftWeapon>
+        /// What the heroes have used up of the packs from their kits, by the thing (`Packs`). Empty in every older log.
+        PackUsed: Map<ItemId * string, UsedUp>
         /// The DCs set so far (#135): at most one for an obstacle and a kind of check.
         Dcs: SetDc list
         /// The story arc (#211). None: no arc yet, and every log written before it.

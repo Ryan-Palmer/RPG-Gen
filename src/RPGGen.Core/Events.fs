@@ -88,6 +88,8 @@ type Event =
     | GoldChanged of who: CharacterId * gold: int
     /// Part of a stack changed hands (#328): how many are left in it, or are in it now.
     | QuantitySet of item: ItemId * count: int
+    /// So many of a thing in a pack from a class's kit are used up (`Packs`): "torches", 1.
+    | PackUsed of pack: ItemId * thing: string * count: int
     /// A trader's shop as it is now (#328).
     | ShopSet of trader: CharacterId * shop: Shop
     /// This person sells nothing as their trade (#328).

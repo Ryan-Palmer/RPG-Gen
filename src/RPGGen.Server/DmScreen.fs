@@ -365,6 +365,7 @@ let words (world: World) (event: Event) : string =
     | FeatureEnded(who, feature, reason) -> $"{character who}'s {effect feature} ends ({reason})"
     | TemporaryHpGained(who, amount, after) -> $"{character who} gains {amount} temporary HP: {hp after}"
     | DcSet set -> $"the DC for {plain set.Check} against {obstacle set.Against} is now {plain set.Difficulty}"
+    | PackUsed(pack, thing, count) -> $"{count} of the {thing} in {item pack} used up"
     | QuantitySet(what, count) -> $"there are now {count} of {item what}"
     | ShopSet(trader, shop) -> $"{character trader}'s shop: {shop.Till} gold in the till, {plain shop.Mood}"
     | SellsNothing who -> $"{character who} keeps no shop"

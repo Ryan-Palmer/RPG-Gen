@@ -1357,6 +1357,17 @@ let private diceStage (turn: Turn) (ruled: Ruled) (talked: Talked) ct =
 
         let played = play |> Option.map _.Orders |> Option.defaultValue talked.Actions
 
+        // What the acts use up of a hero's pack (docs/design/pack-counts.md).
+        let mechanics =
+            if turn.Fallen.IsSome then
+                mechanics
+            else
+                let spent = Packs.usedUp before turn.Heard.Said played mechanics.Rolls
+
+                { mechanics with
+                    Events = mechanics.Events @ spent
+                    World = Evolve.fold mechanics.World spent }
+
         return
             { Mechanics = mechanics
               Play = play

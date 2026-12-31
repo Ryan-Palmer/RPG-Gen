@@ -61,7 +61,7 @@ let tests =
               let after = Evolve.fold world [ ItemCreated pack ]
 
               let line =
-                  "Scholar's Pack [scholars-pack]; contains book, ink, ink pen, lamp, oil, parchment, tinderbox"
+                  "Scholar's Pack [scholars-pack]; contains book, ink, ink pen, lamp, oil (10 flasks), parchment (10 sheets), tinderbox"
 
               Expect.stringContains (Slice.stateSlice after []) line "the outcome's request"
               let seen = PlayersView.seen [] "" after
