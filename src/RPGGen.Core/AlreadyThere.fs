@@ -26,7 +26,7 @@ let private said =
         $@"{soft}(?:have\s+|has\s+)?{soft}(?:(?:arrived|come|got|gotten)\s+{soft}(?:at|in|on|to|into)|reached|entered)"
 
     Regex(
-        $@"^\W*{opening}(?:{dm}\b[\s,:;.!–—-]*)?{opening}(?:we|the party|all of us|both of us)\s+(?:{is}|{came})\s+(?<place>[^?]+?)(?:,?\s+(?:already|now|again))?(?:,?\s+(?:and\s+)?not\s+(?:at|in|on|inside|by)\s[^.!]+)?(?:,?\s+{dm})?[\s.!]*$",
+        $@"^\W*{opening}(?:{dm}\b[\s,:;.!–—-]*)?{opening}(?:we|the party|all of us|both of us)\s+(?:{is}|{came})\s+(?<place>[^?]+?)(?:,?\s+(?:already|now|again))?(?<tail>,?\s+(?:together\s+|along\s+)?with\s+[^?.!]+?)?(?:,?\s+(?:and\s+)?not\s+(?:at|in|on|inside|by)\s[^.!]+)?(?:,?\s+{dm})?[\s.!]*$",
         options
     )
 
@@ -67,7 +67,27 @@ let read (pages: Page list) (world: World) (input: string) : Said option =
     if not found.Success then
         None
     else
-        match named pages world found.Groups["place"].Value with
+        let place, tail = found.Groups["place"].Value, found.Groups["tail"].Value
+
+        // A place may have "with" in its name. "We are at the mill with Tam" is at the mill; an act after it is not (`said`).
+        let places =
+            match named pages world (place + tail) with
+            | [] when
+                tail <> ""
+                && not (
+                    Regex.IsMatch(
+                        tail,
+                        @",|\band\s+(?:we|I|they|he|she|\w+\s+\w+s\s+(?:the|an?|his|her|their|to|at)|\w+(?:s|es))\b",
+                        options
+                    )
+                )
+                ->
+                named pages world place
+            | [] when Regex.IsMatch(tail, @"^,\s+(?:together\s+|along\s+)?with\s+[^,]+$", options) ->
+                named pages world place
+            | places -> places
+
+        match places with
         | [] -> None
         | [ place ] -> Some(At place)
         | places -> Some(OneOf places)
@@ -84,13 +104,14 @@ type Bar =
 
 /// May the player say that the party is at this place? Only near by, by ways that ask for nothing, with nobody and nothing to pass:
 /// what waits at a place is met by going there. A foe left where the log still has the party bars it only as a danger that must be
-/// answered: the page has often gone from the others.
+/// answered: the page has often gone from the others. Nor does one on the way to a place where they have been, as one who fled: the map's
+/// button walks by them too.
 let may (pages: Page list) (world: World) (place: LocationId) : Result<unit, Bar> =
     let waiting (world: World) = StoryArc.atParty world |> List.map _.Key |> Set.ofList
 
     let isReached path =
         (PartyMove.walkStop pages world path).IsNone
-        && path |> List.forall (Road.enemiesAt world >> List.isEmpty)
+        && (Road.enemiesAt world place).IsEmpty
         // What waits here too, as in two parts of one place, is no news of the other.
         && Set.isSubset (waiting (Evolve.fold world (Escorted.moves [] world place))) (waiting world)
 
@@ -140,3 +161,40 @@ let which (world: World) (places: LocationId list) : string =
     | names ->
         let all = String.concat ", " (List.take (names.Length - 1) names)
         $"Which do you mean: {all} or {List.last names}? Tell me its whole name, or press it on the map, then \"We are already there\"."
+
+/// The DM's answer, unless it has the party at a place where the log has not: "You are standing on Upturned Street" to somebody who says or
+/// asks so. Then what is told is where the log has them, and how the player puts it right.
+let corrected (pages: Page list) (world: World) (aside: Aside) : Aside =
+    let isIn (text: string) (name: string) = Regex.IsMatch(text, $@"\b{Regex.Escape name}\b", options)
+
+    let here = World.placeName world world.PartyLocation
+
+    let asksWhere =
+        Regex.IsMatch(aside.Question, @"\bwhere (?:are|exactly are) (?:we|the party)\b", options)
+
+    let saysWhere =
+        Regex.IsMatch(aside.Question, @"\b(?:we|the party)(?: \w+)? (?:are|is|have)\b|\bwe['’](?:re|ve)\b", options)
+
+    let unknown = lazy (Road.known pages world).Unknown
+
+    let isTold (place: Location) =
+        let name = StoryArc.bareName place.Name
+
+        place.Id <> world.PartyLocation
+        && not (isIn here name)
+        && (asksWhere || (saysWhere && isIn aside.Question name))
+        && Regex.IsMatch(
+            aside.Answer,
+            $@"\b(?:you|the party)(?: are|['’]re| stand| is| have (?:arrived|come|reached))(?: \w+ly| already| now| still| both| all)*(?: standing| back| gathered| sitting| waiting)?(?: right| just)? (?:at|in|on|inside|to|by)? ?(?:the )?{Regex.Escape name}\b",
+            options
+        )
+        && not (unknown.Value.Contains place.Id)
+
+    match world.Locations.Values |> Seq.tryFind isTold with
+    | None -> aside
+    | Some place ->
+        { aside with
+            Answer =
+                $"The story has you at {here}. If you are at {place.Name} already, say just that, \"We are already at {place.Name}\", or press it on the map."
+            Requested = []
+            Events = [] }

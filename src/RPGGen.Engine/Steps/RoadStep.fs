@@ -57,7 +57,20 @@ let measureNew (ask: Ask) (pages: Page list) : Task<Event list> =
             let name, description = described place
             description.Trim() = "" || Names.isSameThing name description
 
+        // The places of the jobs dealt on this page: near those who ask, whatever road the page tells of. Only a job's own words
+        // make its place a far one, and then they are what the question reads.
+        let jobs =
+            Evolve.pageEvents last
+            |> List.collect (function
+                | HooksSeeded(_, _, hooks) -> hooks
+                | _ -> [])
+            |> List.choose (fun hook -> hook.Place |> Option.map (fun place -> place.At, $"{hook.Goal} {place.Why}"))
+
+        let jobOf (from, exit: Exit) =
+            jobs |> List.tryFind (fun (place, _) -> place = from || place = exit.To) |> Option.map snd
+
         Road.newWays before world
+        |> List.filter (jobOf >> Option.forall Road.tellsFar)
         |> List.filter (fun (from, exit) -> not (isNameOnly from || isNameOnly exit.To))
         |> TaskSeq.ofList
         |> TaskSeq.mapAsync (fun (from, exit) ->
@@ -66,7 +79,7 @@ let measureNew (ask: Ask) (pages: Page list) : Task<Event list> =
                     { From = described from
                       Toward = described exit.To
                       Label = exit.Label
-                      Beat = beat }
+                      Beat = jobOf (from, exit) |> Option.defaultValue beat }
 
                 let! stretch = stretch ask way
 
