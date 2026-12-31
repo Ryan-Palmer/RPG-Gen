@@ -291,6 +291,24 @@ let tests =
               let prompt = Questions.prompt Fixture.story "  how far is the tower? "
               Expect.stringContains prompt "THE PLAYER ASKS: how far is the tower?" "the question, trimmed"
               Expect.stringEnds prompt "Your answer as the DM." "the ask last"
+              Expect.isFalse (prompt.Contains "JOBS THE PARTY WAS TOLD OF") "no job was told"
+
+              let told =
+                  TablePrompts.askUser
+                      "sheet"
+                      []
+                      []
+                      "the page"
+                      [ "- Tam: Mend the roof. The pay is 5 gold." ]
+                      []
+                      []
+                      "what does it pay?"
+
+              Expect.stringContains
+                  told
+                  "NOT TAKEN YET:\n- Tam: Mend the roof. The pay is 5 gold."
+                  "a job, with its pay"
+
               Expect.stringContains TablePrompts.asker "Never decide secrets" "the asker keeps secrets undecided"
           }
 

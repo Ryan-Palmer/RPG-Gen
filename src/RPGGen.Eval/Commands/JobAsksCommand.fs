@@ -31,8 +31,8 @@ let landsCheck (set: string) () =
         2
 
 /// `jobs work --check`: the set's checks, no model.
-let workCheck () =
-    match JobWork.load (file "work") |> JobWork.problems with
+let workCheck (set: string) () =
+    match JobWork.load (file set) |> JobWork.problems (JobWork.each set) with
     | [] ->
         printfn "the set is sound"
         0
@@ -41,12 +41,12 @@ let workCheck () =
         2
 
 /// `jobs work`: does each line look for work, asked and decided as play does.
-let work (repeats: int) (label: string) =
-    let lines = JobWork.load (file "work")
+let work (set: string) (repeats: int) (label: string) =
+    let lines = JobWork.load (file set)
 
-    SetRun.whenSound (JobWork.problems lines) (fun () ->
+    SetRun.whenSound (JobWork.problems (JobWork.each set) lines) (fun () ->
         task {
-            let! run = SetRun.start "work" "work" $"{lines.Length} lines" repeats label
+            let! run = SetRun.start "work" set $"{lines.Length} lines" repeats label
 
             let! outcomes =
                 lines

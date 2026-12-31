@@ -57,7 +57,8 @@ let tests =
         [ test "the frozen sets are sound: 40 places in two halves, two sets of 24 lines, half of each kind" {
               let hubs, lines = JobsCommand.hubs (), JobsCommand.lines "agree" @ JobsCommand.lines "agree2"
               Expect.equal (JobSets.problems hubs lines (JobsCommand.situations ())) [] "no problems"
-              Expect.equal (JobAsksCommand.workCheck ()) 0 "the lines that look for work"
+              Expect.equal (JobAsksCommand.workCheck "work" ()) 0 "the lines that look for work"
+              Expect.equal (JobAsksCommand.workCheck "work-places" ()) 0 "the walks to a place"
 
               Expect.equal
                   (hubs |> List.countBy (fun hub -> hub.Half, hub.Hub) |> List.sort)
