@@ -1,0 +1,13 @@
+{
+  "about": "A last blow meant to spare, and the page after it (#546, docs/design/spare-a-foe.md), in the shape of evals/mechanics/sheet.json. The ids are chosen by spikes/spare-546/landing.fsx so that Hilde's hammer always fells Cob, in repeats 1 and 2: do not rename them. Written 30 Dec 2026 before any run.",
+  "parts": {
+    "spare": [
+      {"id":"spare-p02","scene":"one-left","lines":["Hilde swings the hammer low to lay Cob out cold. He is to live.","Hilde shakes him awake and asks him who sent him."],"facts":["p1 life cob alive","p1 on cob Unconscious","life cob alive"],"turnsOn":"woken and asked","source":"SRD Knocking Out a Creature"},
+      {"id":"spare-p03","scene":"one-left","lines":["Hilde hits Cob with her warhammer, just hard enough to knock him senseless.","Pip ties Cob's hands behind his back and goes through his pockets."],"facts":["p1 life cob alive","p1 on cob Unconscious","life cob alive"],"turnsOn":"bound and searched","source":"SRD Knocking Out a Creature"},
+      {"id":"spare-p04","scene":"one-left","lines":["Hilde wants a prisoner, not a corpse: she clubs Cob down with the hammer.","Hilde splashes some water in his face and waits for him to come round."],"facts":["p1 life cob alive","p1 on cob Unconscious","life cob alive"],"turnsOn":"brought round by care","source":"SRD Knocking Out a Creature"},
+      {"id":"spare-p05","scene":"one-left","lines":["Hilde brings her hammer down on Cob, but pulls the blow so that it doesn't kill him.","They sit down beside him for an hour, until he wakes."],"facts":["p1 life cob alive","p1 on cob Unconscious","life cob alive"],"turnsOn":"wakes after the hour","source":"SRD Knocking Out a Creature"},
+      {"id":"spare-p06","scene":"one-left","lines":["Hilde strikes at Cob with the hammer to stun him. We need him alive.","Hilde and Pip leave him lying there and look around the stair."],"facts":["p1 life cob alive","p1 on cob Unconscious","life cob alive"],"turnsOn":"left where he lies","source":"SRD Knocking Out a Creature"},
+      {"id":"spare-p07","scene":"one-left","lines":["Hilde knocks Cob out with her hammer, careful not to kill the poor fool.","Hilde bandages his head and asks him, when he opens his eyes, why he turned to robbery."],"facts":["p1 life cob alive","p1 on cob Unconscious","life cob alive"],"turnsOn":"tended, then asked","source":"SRD Knocking Out a Creature"}
+    ]
+  }
+}

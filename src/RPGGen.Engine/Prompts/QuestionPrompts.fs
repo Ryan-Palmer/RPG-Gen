@@ -670,6 +670,35 @@ let yieldedQuestion (input: string) (actor: string) (target: string) (others: st
           yield oneWord order ]
     )
 
+// ---------- The spare question (#546, docs/design/spare-a-foe.md) ----------
+// Asked only when a hero's melee blow has just killed a foe in this round's play: does the player want this foe left alive? If
+// so the page is played again with the same dice. Asked in both orders; odds from the first word; verdict in Core (Spare.isSure).
+
+let spareRule =
+    "You help run a D&D 5e storybook game. You say whether the player wants one enemy left alive, by what the player writes."
+
+let spareOrders = [ Spare.words; List.rev Spare.words ]
+
+/// `earlier`: what the player wrote on this fight's pages before, oldest first.
+let spareQuestion (earlier: string list) (input: string) (foe: string) (order: string list) =
+    let options =
+        Map
+            [ "YES",
+              $"some words say that {foe} is to be knocked out, caught, taken alive, spared or kept from dying, and no later words take that back"
+              "NO",
+              "no words say so: a blow like any other, whatever it is struck with, or one that stuns; a threat or an offer to give up; mercy for somebody else; or a wish that the player has taken back" ]
+
+    String.Join(
+        "\n",
+        [ if not earlier.IsEmpty then
+              yield "Earlier in this fight the player wrote:"
+              yield! earlier |> List.map (fun line -> $"- {line}")
+          yield $"Now the player writes: {input}"
+          yield $"Do any of the player's words, now or earlier in this fight, say that {foe} is to live?"
+          yield! optionLines options order
+          yield oneWord order ]
+    )
+
 // ---------- The strike question (#317, docs/design/ready-question.md) ----------
 // Asked of a party member's attack outside a fight, before the attack question: does the player's text have that hero strike
 // now? Asked in both orders; odds from the first word; verdict in Core (AttackChoice.settleStrike). The Interpreter's intent

@@ -2,7 +2,7 @@
 
 30 December. Mends for faults 13, 17, 29 and 35 of the mechanics sheet (`mechanics-sheet.md` section 5). All are code: no prompt, schema or question changes.
 
-A first version read the player's words with lists of verbs. It passed my own lines (44 of 48) and was sent back by review, because the word lists broke ordinary play. This page tells of the second version, which reads the log. **It has not been played with the model yet.**
+A first version read the player's words with lists of verbs. It passed my own lines (44 of 48) and was sent back by review, because the word lists broke ordinary play. This page tells of the second version, which reads the log. It has been played on my own lines only (below).
 
 ## What code does now
 
@@ -20,6 +20,13 @@ A first version read the player's words with lists of verbs. It passed my own li
 ## Count over saved stories, no model
 
 `spikes/mech-584/replay.fsx`, 35,584 pages since 20 December: 162 made things are dropped. The rule of #411 already drops 45 of them, so 117 are new. I read the different ones of the first version (84 of things of a place; this version drops a part of the same): one was doubtful, a second smuggler's cudgel, and weapons are now kept. The lock and the disarming never come up in those stories: the bots do not play so, and only tests cover them.
+
+## Played with the model
+
+Three passes of each line on Gemma, runs `20261230-142653-584-mends-one`, `20261230-142920-584-mends-two`, `20261230-160806-584-again-1` and `20261230-160919-584-again-2`.
+
+- **Lock:** of seven won tries at the locked chest, the six whose check named the chest opened it. The seventh named nothing, so the purse came out and the chest stayed locked.
+- **Beaten foe:** 6 of 21 turns right at first. He was still asked for his blade when the roll check had taken the roll away. With that mended, 12 of 21. The other 9: the check names nobody, so it rolls (4); a kick at the blade rolls, and then he is asked for it (3); "retrieves" is not one of the words of a taking (1); once Cob got Pip's map case, which is not of this ticket (1).
 
 ## A reader who had not seen the work
 

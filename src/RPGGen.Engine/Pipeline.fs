@@ -554,16 +554,17 @@ let private aimsStage (engine: Engine) (arriving: (CharacterId * Zone) list) (be
         return List.collect fst asked, List.collect snd asked
     }
 
-/// The lines that foes have said in the fight that runs (#399), from its pages: each told line is counted in their timings.
-let private linesSaid (pages: Page list) =
+/// The pages of the fight that still runs, the newest first.
+let private fightPages (pages: Page list) =
     let rounds = pages |> List.rev |> List.takeWhile _.Round.IsSome
 
-    let own =
-        match rounds |> List.tryFindIndex (fun page -> page.Round = Some 1) with
-        | Some first -> List.truncate (first + 1) rounds
-        | None -> rounds
+    match rounds |> List.tryFindIndex (fun page -> page.Round = Some 1) with
+    | Some first -> List.truncate (first + 1) rounds
+    | None -> rounds
 
-    own
+/// The lines that foes have said in the fight that runs (#399), from its pages: each told line is counted in their timings.
+let private linesSaid (pages: Page list) =
+    fightPages pages
     |> List.filter (fun page -> page.Timings.TryFind "replied" |> Option.exists (fun told -> told > 0.0))
     |> List.length
 
@@ -983,6 +984,13 @@ let private ruleStage (turn: Turn) (span: Telemetry.Span) ct =
         let! answers, rulingCalls =
             rulingsStage turn.Engine arriving turn.Ready turn.Players turn.Input actions ct
 
+        // A typed `/spare` is an answer already (#546).
+        let answers =
+            if (Commands.ofInput turn.Players turn.Input).IsSome then
+                Spare.withTyped actions answers
+            else
+                answers
+
         span.Tag("rpggen.rulings", Json.serialize (Map.toList answers))
 
         let! wants, aimCalls =
@@ -997,11 +1005,32 @@ let private ruleStage (turn: Turn) (span: Telemetry.Span) ct =
             | NotPaid
             | Struck -> None
 
+        let playWith answers =
+            playStage pays turn.Header turn.Number turn.Before turn.Pages answers wants arriving actions
+
+        let play = playWith answers
+
+        // A melee blow that kills a foe whom the player wants alive (#546): the round is played again with the same dice.
+        let! spared, spareCalls =
+            let felled =
+                play
+                |> Option.map _.Outcome.Felled
+                |> Option.defaultValue []
+                |> List.filter (fun (_, foe) -> not (Set.contains foe (Spare.wanted answers)))
+
+            match play with
+            | Some played when not felled.IsEmpty ->
+                let earlier =
+                    if turn.Before.Combat.IsSome then fightPages turn.Pages |> List.rev |> List.map _.Input else []
+
+                askSpared turn.Engine played.Outcome.World earlier turn.Input answers felled ct
+            | _ -> Threading.Tasks.Task.FromResult(answers, [])
+
         return
-            { Answers = answers
+            { Answers = spared
               Wants = wants
-              Play = playStage pays turn.Header turn.Number turn.Before turn.Pages answers wants arriving actions
-              Calls = rulingCalls @ aimCalls }
+              Play = if spared = answers then play else playWith spared
+              Calls = rulingCalls @ aimCalls @ spareCalls }
     }
 
 /// What the people here do about the player's words before any dice, and the acts that are left to play.

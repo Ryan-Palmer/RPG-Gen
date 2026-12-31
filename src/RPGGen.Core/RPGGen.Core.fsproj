@@ -156,6 +156,7 @@
     <Compile Include="CompanionCheck.fs" />
     <Compile Include="Pay.fs" />
     <Compile Include="Ransom.fs" />
+    <Compile Include="Combat/Spare.fs" />
     <Compile Include="Commands.fs" />
     <Compile Include="SheetTalk.fs" />
     <Compile Include="Ask.fs" />

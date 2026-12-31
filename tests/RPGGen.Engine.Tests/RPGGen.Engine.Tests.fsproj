@@ -69,6 +69,7 @@
     <Compile Include="SheetTalkTests.fs" />
     <Compile Include="EdgeStepTests.fs" />
     <Compile Include="TryLinesTests.fs" />
+    <Compile Include="SpareStepTests.fs" />
     <Compile Include="FallenWordsTests.fs" />
     <Compile Include="LastPageTests.fs" />
     <Compile Include="OutcomeTests.fs" />
