@@ -58,7 +58,8 @@ let withoutDeed (world: World) (input: string) (actor: CharacterId) =
         |> Option.map (fun person -> Cues.namingWords person.Name |> Seq.map Regex.Escape |> String.concat "|")
         |> Option.filter ((<>) "")
 
-    let isMatch (pattern: string) (text: string) = Regex.IsMatch(text, pattern, RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant)
+    let isMatch (pattern: string) (text: string) =
+        Regex.IsMatch(text, pattern, RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant)
 
     let lead = @"[\s,]*(?:(?:and|then|but|while|as)\s+)?"
     let parts = told world input
