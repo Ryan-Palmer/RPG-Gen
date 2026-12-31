@@ -301,6 +301,28 @@ let told (classKey: string) (level: int) (feature: Feature) : string * string =
         "Stunning Strike", "Spends Focus on a hit: a foe that fails its save is stunned until the monk's next turn."
     | ArcaneRecovery -> "Arcane Recovery", "The first short rest after a slot is spent brings some slots back."
 
+/// Features of the SRD's levels 1 to 5 that nobody has here (docs/rules-cuts.md), by the names a player may ask about.
+/// Not those whose words are the story's too (Scholar, Druidic, Thieves' Cant, Faithful Steed, Wild Companion, the two Orders).
+let notInGame =
+    [ "Fighting Style"
+      "Weapon Mastery"
+      "Primal Knowledge"
+      "Fast Movement"
+      "Wild Resurgence"
+      "Tactical Shift"
+      "Unarmored Movement"
+      "Slow Fall"
+      "Deft Explorer"
+      "Cunning Strike"
+      "Font of Magic"
+      "Sorcery Points"
+      "Metamagic"
+      "Sorcerous Restoration"
+      "Eldritch Invocations"
+      "Memorize Spell"
+      "Subclass"
+      "Feats" ]
+
 /// Every feature-use pool a class has at a level, full.
 let pools (classKey: string) (level: int) (abilities: AbilityScores) : Map<string, Resource> =
     gained
