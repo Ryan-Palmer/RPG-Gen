@@ -45,15 +45,18 @@ let answers (world: World) (input: string) (actions: PlannedAction list) (answer
     else
         answers
 
-/// What the page is told of a night that began by day. `before`: the world as they settle down.
-let sitsUp (before: World) (played: PlannedAction list) : string option =
+/// What the page is told of a night that began by day. `before`: the world as they settle down; `after`: as the page ends, perhaps in the
+/// middle of the night.
+let sitsUp (before: World) (after: World) (played: PlannedAction list) : string option =
     if
         World.untilEvening before.Clock > 0
         && played |> List.exists (fun action -> action.Kind = TakeRest LongRest)
         && (Rest.restRefusal before LongRest).IsSome
     then
+        let sleep = if World.nightLeft after > 0 then "" else ", the whole night"
+
         Some
-            "It is still day when they settle down: they sit and wait until night comes, and only then do they sleep, the whole night."
+            $"It is still day when they settle down: they sit and wait until night comes, and only then do they sleep{sleep}."
     else
         None
 

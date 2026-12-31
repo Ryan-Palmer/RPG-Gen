@@ -52,9 +52,39 @@ let private roofed =
     Cues.wholeWords
         [ "inns?"
           "taverns?"
-          "houses?"
+          @"\w*houses?"
           "homes?"
-          "farmhouse"
+          "farms?"
+          "farmstead"
+          "manors?"
+          "palace"
+          "forts?"
+          "fortress"
+          "citadel"
+          "stronghold"
+          "barracks"
+          "prison"
+          "gaol"
+          "jail"
+          "hotel"
+          "hostel"
+          "hospital"
+          "library"
+          "school"
+          "smithy"
+          "forge"
+          "foundry"
+          "workshops?"
+          "priory"
+          "convent"
+          "hermitage"
+          "sanctuary"
+          "refuge"
+          "shelters?"
+          "shacks?"
+          "hovels?"
+          "ships?"
+          "boats?"
           "cottages?"
           "cabins?"
           "huts?"
@@ -73,7 +103,6 @@ let private roofed =
           "church(?:es)?"
           "abbey"
           "monastery"
-          "warehouses?"
           "cellars?"
           "shops?"
           "rooms?"
@@ -96,6 +125,22 @@ let private roofed =
 let private below =
     Cues.wholeWords [ "caves?"; "caverns?"; "grotto"; "tunnels?"; "mines?"; "crypt"; "tomb" ]
 
+/// What the map knows of the place (`PlaceKind`) does not speak against a camp under the open sky.
+let private isOpen (world: World) (place: LocationId) =
+    match world.Kinds.TryFind place with
+    | Some PlaceKind.Building
+    | Some PlaceKind.Town
+    | Some PlaceKind.Under
+    | Some PlaceKind.Ruin
+    | Some PlaceKind.Water -> false
+    | Some PlaceKind.Wood
+    | Some PlaceKind.Road
+    | Some PlaceKind.Camp
+    | Some PlaceKind.Height
+    | Some PlaceKind.Open
+    | Some PlaceKind.Other
+    | None -> true
+
 /// Whether the party that lies down here camps in the wild: by a road, or at a place whose name says so and which has no word of a roof.
 /// Not a safe place, nor one where work is offered.
 let isWild (world: World) =
@@ -104,6 +149,7 @@ let isWild (world: World) =
     | Some place ->
         world.Judged.TryFind place.Id <> Some true
         && world.Hubs.TryFind place.Id <> Some true
+        && isOpen world place.Id
         && not (roofed.IsMatch place.Name || below.IsMatch place.Name)
         && (World.isRoadside world place.Id
             || (wild.IsMatch place.Name && not (roofed.IsMatch place.Description)))

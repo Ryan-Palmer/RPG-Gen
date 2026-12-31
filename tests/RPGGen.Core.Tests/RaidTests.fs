@@ -91,7 +91,15 @@ let tests =
               let named name = place (fun place -> { place with Name = name }) evening
               let told text = place (fun place -> { place with Description = text }) evening
 
-              for name in [ "The Gull Inn"; "Forest Chapel"; "Harbour Street"; "Old Mill"; "Ledge Cave"; "Market" ] do
+              for name in
+                  [ "Lighthouse Ledge"
+                    "Cliff Farm"
+                    "The Gull Inn"
+                    "Forest Chapel"
+                    "Harbour Street"
+                    "Old Mill"
+                    "Ledge Cave"
+                    "Market" ] do
                   Expect.isFalse (isRaided (sleeps camp (named name))) name
 
               for name in [ "Pine Woods"; "The Long Moor"; "Cliff Ledge" ] do
@@ -107,6 +115,17 @@ let tests =
                               Judged = Map [ here, true ] }
                   ))
                   "a place judged safe"
+
+              let kind kind =
+                  isRaided (
+                      sleeps
+                          camp
+                          { evening with
+                              Kinds = Map [ here, kind ] }
+                  )
+
+              Expect.isFalse (kind PlaceKind.Building) "the map has it as a building, whatever its name"
+              Expect.isTrue (kind PlaceKind.Height) "or as a height"
 
               let offering isHub =
                   { evening with
@@ -165,6 +184,60 @@ let tests =
               let raided = (sleeps camp evening).World
               let again = { raided with Raided = Set.empty }
               Expect.isFalse (isRaided (sleeps camp (at 22 again))) "a foe is here already"
+          }
+
+          test "a camp made in the afternoon goes on through the night, and foes may come upon it too" {
+              // Up at six in the morning, and it is two in the afternoon.
+              let morning = at 6 (Evolve.fold world [ ArcDrafted arc ])
+              let afternoon = Evolve.fold morning [ LongRestEnded morning.Clock ] |> at 14
+
+              let hurt =
+                  Evolve.fold
+                      afternoon
+                      [ for id in afternoon.Party ->
+                            Damaged(
+                                id,
+                                1,
+                                Piercing,
+                                "a test",
+                                { afternoon.Characters[id].Hp with
+                                    Current = 1 }
+                            ) ]
+
+              let input = "We make camp here for the night."
+
+              let rest =
+                  { Actor = mira
+                    Intent = "the party makes camp"
+                    Kind = TakeRest LongRest }
+
+              let slept dice =
+                  Mechanics.runRaided
+                      (Raid.raiders (Some StoryDifficulty.Normal) pages input)
+                      (Some StoryDifficulty.Normal)
+                      (CampByDay.answers hurt input [ rest ] RulingAnswers.none)
+                      (Rng.fixedRolls dice)
+                      hurt
+                      [ rest ]
+
+              let raided = slept [ 1; 1; 5; 5; 5; 5 ]
+              Expect.isTrue (isRaided raided) "they come"
+              let hour = World.minutes raided.World.Clock % 1440 / 60
+              Expect.isTrue (hour >= 20 || hour < 5) "in the dark"
+              Expect.isNone raided.World.Combat "only seen"
+              Expect.isTrue (Dangers.isWorn hurt) "badly hurt as they made camp"
+              Expect.isFalse (Dangers.isWorn raided.World) "the rest came first, in full"
+              let told = CampByDay.sitsUp hurt raided.World [ rest ] |> Option.defaultValue ""
+              Expect.stringContains told "still day" "how the night began"
+              Expect.isFalse (told.Contains "whole night") "they did not sleep it through"
+
+              let quiet = slept [ 2; 1; 5; 5; 5; 5 ]
+              Expect.isFalse (isRaided quiet) "most nights are quiet"
+
+              Expect.stringContains
+                  (CampByDay.sitsUp hurt quiet.World [ rest ] |> Option.defaultValue "")
+                  "the whole night"
+                  "slept through"
           }
 
           test "what they meant to do after the sleep waits for the next page" {

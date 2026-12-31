@@ -1772,7 +1772,7 @@ let private withCodeWords (turn: Turn) (diced: Diced) (resolverStep: Resolved) (
               // They lay down for the night before another long rest may begin.
               if ended.Mechanics.Events |> List.exists _.IsLongRestEnded then
                   yield!
-                      CampByDay.sitsUp turn.Before (ended.Mechanics.Played |> List.map fst)
+                      CampByDay.sitsUp turn.Before after (ended.Mechanics.Played |> List.map fst)
                       |> Option.orElse (Rest.sitsUp turn.Before)
                       |> Option.toList
               answered.Beat ]

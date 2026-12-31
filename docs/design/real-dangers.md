@@ -465,7 +465,7 @@ Ryan, 31 December, to "May enemies attack a camp in the wild at night?": "Yes, i
 
 | Bound | Kept by |
 |---|---|
-| Only a camp in the wild; a bed under a roof is always safe | `Raid.isWild`: a roadside, or a place whose own name says wood, moor, cliff, beach and so on, with no word of a roof or a street in its name or description, not judged safe, with no work on offer. Any other name counts as a roof. Nobody comes either when the player's line has a word of a roof or names another place |
+| Only a camp in the wild; a bed under a roof is always safe | `Raid.isWild`: a roadside, or a place whose own name says wood, moor, cliff, beach and so on, with no word of a roof or a street in its name or description, not judged safe, with no work on offer, and not a building, a town, a ruin or underground on the map. Any other name counts as a roof. Nobody comes either when the player's line has a word of a roof or names another place |
 | At most once in an act | the event `CampRaided`; no attack in a story without an act |
 | A warning on the page | they wake the party and are seen some way off. No fight begins and no blow lands. From there the old rule holds: a page that shows the threat, the player's answer, then the blow |
 | The rest counts in full | `Rest.restFor`: all that a long rest gives is given before they are seen. What is left of the night may be slept afterwards |
@@ -473,6 +473,8 @@ Ryan, 31 December, to "May enemies attack a camp in the wild at night?": "Yes, i
 | No stronger than on the road | `Road.threatOn`, the act's own danger first |
 | Dice, no certainty | one night in 6 on Gentle, 4 on Normal, 3 on Hard. No clock and nothing that grows |
 | Never with a hero at 0 hit points | checked as they lie down |
+
+A camp made in the afternoon (`camp-by-day.md`) goes on through the night, and foes may come upon it too.
 
 An event of the night (`night-events.md`) that is due comes first, and then nobody attacks. Nor does anybody while something else has the party's attention. **Not in it:** the nights of a march over the road, which has its own threats; those nights stay quiet. Nor does anybody come to a cave or anywhere under the ground.
 

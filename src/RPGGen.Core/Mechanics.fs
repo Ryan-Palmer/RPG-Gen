@@ -837,7 +837,7 @@ let private act
             // The sleep begins in the evening, so there is still one long rest in 24 hours.
             let waited = Clock.advanceTime world (World.untilEvening world.Clock)
 
-            { commit outcome (Unrolled actor.Id) (waited @ Night.rest rng (Evolve.fold world waited) kind) with
+            { commit outcome (Unrolled actor.Id) (waited @ Night.restRaided raiders rng (Evolve.fold world waited) kind) with
                 Rested = true }
         | Some reason ->
             // Said plainly: the page told a whole night that gave nothing. They may still wait for the evening.
