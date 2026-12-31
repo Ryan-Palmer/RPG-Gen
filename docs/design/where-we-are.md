@@ -166,3 +166,19 @@ Asked: the 48 saved lines, the 27 of the first round and the 39 fresh. Played on
 | R7 | failed turns | 0 |
 
 A page on which the check said SAME is the page of today, right or wrong: it is reported, and not counted in R6. (N6 did count it; this is said before the run.)
+
+## Second round: result (31 December, 04:02 to 04:07)
+
+| # | Mark | Result |
+|---|---|---|
+| R1 | fresh lines for known places: SAME, at least 18 of 20 | **20**, met |
+| R2 | the same called NO: at most 1 | **0**, met |
+| R3 | fresh places that cannot be there: NO, at least 8 of 9 | **9**, met |
+| R4 | fresh ordinary places: NEW, at least 8 of 10 | **10**, met |
+| R5 | saved lines: NO at most 1; NEW when known or in view, at most 5 | **0 and 4**, met. The four: the Left Gate twice, "the alleyway", "the bottom of the staircase" |
+| R6 | the 18 pages: a twin, a new place in place of the known one, or refused: at most 1 | **0**, met |
+| R7 | failed turns: 0 | **0**, met |
+
+The run took 4 minutes 53 seconds, 53 over the time given. The shovel shed is the store now, and there is one store. The goatherd's hut is still called NO.
+
+**Not mended, seen on these pages:** when the player calls a known place by another name, the page goes there more often than the log does. In 4 of the 12 fresh plays (the fish market, the loading dock, the shuttered chapel, the ferryman's hut) the page is at that place, or tells of it, and the log stays. That is the page of today, not of this check, and it belongs to #589. A second closed question after SAME ("which of the known places?") would let code make the walk as it does for a name (#574).
