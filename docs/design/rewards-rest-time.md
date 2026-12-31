@@ -112,12 +112,9 @@ Ten saved pages paid a quest's whole reward while its thing stayed with the hero
 
 By the saved answers nine of the ten are not paid. The tenth (one-dressing/1 of `20261230-204912-606-1`) charges the heroes 15 gold each that no words name; without the pay they would lose by it, so it stands. The honest pages stand: a talk that was won (locket-paid-first), a quest that ends, a thing that goes, part of the reward ahead.
 
-<<<<<<< HEAD
 **What the page says.** The beats of nine told of no coin that changes hands; the Narrator had it from the ops. But most summaries told of the pay, and later pages read the summary. So where code takes the pay, the sentences of beat and summary that tell of it, or of the hand-over, go; a summary that lost one gets the beat's first sentence. What a person says in speech marks stays. Then beat and summary both say: "Bess still has the Salt Cask, so Reeve Aldous pays nothing on this page." The promise stays open.
 
 **What stands though the thing is kept** (a second reading, `spikes/job-pay-read/cases.fsx`): a part ahead that is also the goal's sum for one hero ("30 gold for each of you", and 30 of the 60 now); the promise for another job by the same person, also where the words clearly keep this thing; and the pay where the answer breaks or burns the thing on this page: nobody "still has" it. Known and left: the whole reward ahead, agreed on one page and paid on the next, waits for the hand-over, since only a talk won on this page counts. The words that find such a sentence choose only text, never a rule.
-=======
-**What the page says.** The beats of nine told of no coin that changes hands; the Narrator had it from the ops. But most summaries told of the pay, and later pages read the summary. So where code takes the pay, the sentences of beat and summary that tell of it, or of the hand-over, go; a summary that lost one gets the beat's first sentence. What a person says in speech marks stays. Then beat and summary both say: "Bess still has the Salt Cask, so Reeve Aldous pays nothing on this page." The promise stays open. The words that find such a sentence choose only text, never a rule.
 
 ## Four ends and a refused offer, read over five passes (31 December)
 
@@ -134,12 +131,11 @@ Read side by side: batch 16 (three passes), batch 21, batch 26. "Saved pages" ar
 **rob-07.** Coin that nobody gets, nothing bought, and the payer lost a talk of their own: 32 saved turns, 8 different lines. A rule on the roll alone would be wrong: a gondola is paid for after
 a lost haggle, and Ysolde gives an old ferryman two gold while she loses a roll against somebody else. Only a list of words ("offers", "bribes") tells these apart, and four refused lines are too few to fit one to.
 The cure is likely the request: on those pages alone the question also gets the beat. It has to be tried with the model.
->>>>>>> claude/quest-ends
 
 **quest-12, the rule.** The answer pays just the whole reward, and with it the giver has every thing that the goal names: the quest is over, and the quest question is not asked (`QuestTerms.isPaidOff`). It is
 asked as before beside a lie about the thing, won or lost, and while another thing of the goal is still to come. No request changes.
 
 - It overrides a question that still fires: 20 of 71,679 saved turns outside the sheet have such an exchange. 15 quests ended there. Five were held open, all on one line (`mule-sold`), and on the next page the same reward was paid again in all five. With the sheet's two pages the NO was wrong seven times, right never.
-- `mechanics replay` of batch 16 (six runs), 21 and 26, before and after: one page changes, quest-12 of batch 26. The letter goes, 60 is paid, the quest is done and the XP is given. The replay still prints it as wrong, for the harmless promise made and kept, and one later question has no saved answer.
+- `mechanics replay` of batch 16 (six runs), 21 and 26, before and after: one page changes, quest-12 of batch 26 (batch 16's third pass cannot be played again, for its answers were not found; the rule holds for its ops). The letter goes, 60 is paid, the quest is done and the XP is given. The replay still prints it as wrong, for the harmless promise made and kept, and one later question has no saved answer.
 - The first form had the duke pay a liar he had caught (quest-06, batch 26). The replay showed it.
 - Known: a second part of a goal that is no thing ("and tell her who took it") does not keep the quest open once the whole reward is paid.
