@@ -1583,7 +1583,8 @@ let resolveWith
                                     let first = judged.Context.Denials
 
                                     { denials with
-                                        Finished = first |> Option.bind _.Finished }) } }
+                                        Finished = first |> Option.bind _.Finished
+                                        Short = Gifts.short mechanics.World rejected }) } }
 
             let! repair =
                 repairStage

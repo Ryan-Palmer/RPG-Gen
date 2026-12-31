@@ -59,3 +59,13 @@ Runs `20261230-235926-582-heal-sheet-1` and `20261231-000049-582-heal-own-1`, 46
 **Found by reading the pages, and mended after the plays.** On those 4 plays under C the page still said that the goods were handed over. Now code adds that the gold is not enough and the deal is not made, as it does for a potion that is not used. Tested, not played.
 
 **Left.** In short-01 and short-05, once each, the repair had Fenn pay his 5 gold and get nothing. That is older than this change (`20261230-104940-sheet-584`, gold-15), and 2 of 13 cannot say whether the new reason makes it more common.
+
+## The coin lines again, and a hole (31 December)
+
+Runs `20261231-023225-597-batch16-sheet` and `20261231-023303-597-batch16-own`, 18 plays of `6d1faf025`: gold-15 right on 3 of 3, the own lines on 6 of 15.
+
+**The hole, in 3 of the 15:** the first answer is refused, and the repair leaves out the coin and keeps the bundle. Nothing in that answer is refused, so Fenn has the goods for nothing. Mark C did not see it, for it asks only about goods beside a refused payment.
+
+**The mend.** The repair of an answer in which a thing was refused for want of coin still knows who was short (`Denials.Short`, `Gifts.short`). While nobody pays, that hero gets nothing made and nothing of the seller's. A lower price that is paid stands, and so does what another hero pays for. The reason no longer says to keep what costs nothing. Tested, not played. Known cost: a stick that the same hero whittles on that page is lost too.
+
+**Left for #586's session:** on 2 of the 15 the repair has Fenn pay his 5 gold and get nothing.
