@@ -310,6 +310,7 @@ let words (world: World) (event: Event) : string =
     | BeatGiven _ -> "the DM's plans for the story change"
     // It may hold the spots of places that no page has shown yet (#327).
     | MapDrawn _ -> "the map is drawn further"
+    | CameBack _ -> "the DM settles who or what of the earlier books comes back"
     | SequelBegan _ -> "the DM settles what the new book is about"
     | TroublePicked _ -> "the DM settles what kind of trouble the story is about"
     | ArcRevised _ -> "the DM looks over the arc"

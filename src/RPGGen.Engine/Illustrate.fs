@@ -785,7 +785,10 @@ let private draw
             | Error _ when ct.IsCancellationRequested -> TaskResult.error "cancelled"
             | Error _ -> Comfy.run client (graph None picture) ct
 
-        do! writeFile (absolute folder relative) made.Bytes
+        let path = absolute folder relative
+        do! writeFile path made.Bytes
+        // Else the page would show a broken picture for good; without one the reader can ask for it again (#594).
+        do! Store.isWholePng path |> Result.requireTrue "ComfyUI's picture is not a whole PNG"
         return Math.Round(started.Elapsed.TotalSeconds, 2), (fromFile |> Result.bind (fun _ -> words))
     }
 

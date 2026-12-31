@@ -1,11 +1,11 @@
 // #594: the server's answers as a page gets them. import { ... } from "./drive.mjs"
-export const app = process.env.APP ?? "http://127.0.0.1:5594", stub = "http://127.0.0.1:5595";
+export const app = process.env.APP ?? "http://127.0.0.1:5594", stub = process.env.STUB ?? "http://127.0.0.1:5595";
 export const mode = (set) => fetch(stub + "/mode", { method: "POST", body: JSON.stringify(set) }).then((r) => r.json());
 export const calls = () => fetch(stub + "/calls").then((r) => r.json());
 const post = (path, body) => fetch(app + path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
 /** Every event of a stream, with the seconds it came at. */
 export async function events(response, until = () => false, limit = 700) {
-  const started = Date.now(), got = [];
+  const started = Date.now(), got = Object.assign([], { from: started });
   if (!response.ok) return [["HTTP " + response.status, 0, (await response.text()).slice(0, 200)]];
   const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
   let text = "";

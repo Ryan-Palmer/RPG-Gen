@@ -221,6 +221,9 @@ type Event =
     /// that no later book repeats them; and the words about the last book that code wrote at the top of the page, which
     /// are never read as naming anything of this one (PlayersView).
     | SequelBegan of threat: string * earlier: string list * recall: string
+    /// On a sequel's page 0: who or which quest of the earlier books came back so far, this book's first. Each comes back once, while
+    /// there is another.
+    | CameBack of matters: EntityRef list
     /// On page 0 of a later story begun in a world (#482): the kind of trouble code picked for it, and the kinds the stories
     /// told there before had, newest first, so that nobody is asked about those stories again.
     | TroublePicked of trouble: string * earlier: string list

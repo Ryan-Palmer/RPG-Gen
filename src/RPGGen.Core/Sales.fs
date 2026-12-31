@@ -152,7 +152,7 @@ let private coinOf (ops: Op list) =
 
 /// The sales that `asked` does not know (docs/design/sale-direction.md section 20), each to be asked about, and the answer when all of them
 /// are sales. Several things go from one member to one buyer, and only that member pays; or a member sells to another member, and
-/// the answer charges the seller, or has only one of the two sides. A stranger's own side is not filled in: nobody sees that purse.
+/// the answer charges the seller, or, when a companion buys, has only one of the two sides. A stranger's own side is not filled in: nobody sees that purse.
 let askedWider (world: World) (input: string) (ops: Op list) : (Sale list * Op list) option =
     let isBuyer (buyer: Character) = not (World.isAnimal buyer)
 
@@ -208,7 +208,7 @@ let askedWider (world: World) (input: string) (ops: Op list) : (Sale list * Op l
                 | [ sale ] when
                     goods |> List.forall (isWithin world)
                     && sale.Seller.Id <> sale.Buyer.Id
-                    && inParty world sale.Buyer
+                    && sale.Buyer.Joined.IsSome
                     && List.contains who [ sale.Seller.Id; sale.Buyer.Id ]
                     ->
                     let price = int (sum (charges @ gains))

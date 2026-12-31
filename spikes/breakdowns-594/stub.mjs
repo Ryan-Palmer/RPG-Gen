@@ -1,10 +1,10 @@
 // #594: a stand-in for LM Studio that answers every call with the smallest answer its schema allows, and breaks on demand.
-// node stub.mjs <port>. POST /mode {"mode": ..., "after": n, "agent": "..."}: from the n-th call on (default at once).
+// node stub.mjs <port>. POST /mode {"mode": ..., "after": n, "count": m}: m calls from the n-th on (default: at once, all).
 // modes: ok | drop (the socket is closed) | hang (never answers) | slow (3 s a call) | garbage (not JSON) | empty | 500 |
 //        400 (as while unloading; the model list says not-loaded) | cut (a stream stops half way, its socket closed) | stall (a stream stops half way, open)
 import http from "node:http";
 const port = Number(process.argv[2]);
-let mode = "ok", after = 0, only = "", calls = 0, state = "loaded", choose = {};
+let mode = "ok", after = 0, until = Infinity, calls = 0, state = "loaded", choose = {};
 const log = [];
 const least = (schema, root, name = "") => {
   if (schema.$ref) return least(schema.$ref.split("/").slice(1).reduce((at, key) => at[decodeURIComponent(key)], root), root, name);
@@ -26,13 +26,13 @@ http.createServer((request, response) => {
   let body = "";
   request.on("data", (part) => (body += part)).on("end", async () => {
     const reply = (status, value) => (response.writeHead(status, { "content-type": "application/json" }), response.end(typeof value === "string" ? value : JSON.stringify(value)));
-    if (request.url === "/mode") { const set = JSON.parse(body); mode = set.mode ?? "ok"; after = calls + (set.after ?? 0); state = mode === "400" ? "not-loaded" : "loaded"; choose = set.choose ?? {}; return reply(200, { mode, calls }); }
+    if (request.url === "/mode") { const set = JSON.parse(body); mode = set.mode ?? "ok"; after = calls + (set.after ?? 0); until = after + (set.count ?? Infinity); state = mode === "400" ? "not-loaded" : "loaded"; choose = set.choose ?? {}; return reply(200, { mode, calls }); }
     if (request.url === "/calls") return reply(200, log.splice(0));
     if (request.url.startsWith("/api/v0/models")) return mode === "drop" && calls >= after ? request.socket.destroy() : reply(200, { data: [{ id: "google/gemma-4-26b-a4b-qat", state }] });
     const asked = JSON.parse(body);
     const kind = asked.stream ? "stream" : asked.response_format?.json_schema ? asked.response_format.json_schema.name : "odds";
-    const bad = calls++ >= after ? mode : "ok";
-    log.push({ at: Date.now(), kind, bad, system: String(asked.messages[0].content).slice(0, 60) });
+    const bad = calls >= after && calls < until ? mode : "ok"; calls++;
+    log.push({ at: Date.now(), kind, bad, asked: String(asked.messages.at(-1).content).slice(-300), system: String(asked.messages[0].content).slice(0, 60) });
     if (bad === "drop") return request.socket.destroy();
     if (bad === "hang") return;
     if (bad === "slow") await new Promise((done) => setTimeout(done, 3000));
@@ -51,7 +51,8 @@ http.createServer((request, response) => {
       response.write(`data: ${JSON.stringify({ id: "x", object: "chat.completion.chunk", created: 1, model: asked.model, choices: [{ index: 0, delta: {}, finish_reason: "stop" }] })}\n\n`);
       return response.end("data: [DONE]\n\n");
     }
-    if (kind === "odds") return reply(200, bad === "garbage" ? "<html>busy" : done("NO", { logprobs: { content: [{ token: "NO", logprob: 0, top_logprobs: [{ token: "NO", logprob: -0.001 }] }] } }));
+    const said = Object.entries(choose.odds ?? {}).find(([part]) => body.includes(part))?.[1] ?? "NO"; // a question that holds these words
+    if (kind === "odds") return reply(200, bad === "garbage" ? "<html>busy" : done(said, { logprobs: { content: [{ token: said, logprob: 0, top_logprobs: [{ token: said, logprob: -0.001 }] }] } }));
     if (bad === "garbage" || bad === "empty") return reply(200, done(bad === "empty" ? "" : "{ \"beat\": \"They look ro"));
     const schema = asked.response_format.json_schema.schema;
     return reply(200, done(JSON.stringify(least(schema, schema))));

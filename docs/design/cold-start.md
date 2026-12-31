@@ -36,7 +36,7 @@ Sound before this: the server starts in a second with everything off, and saved 
 
 ## Left
 
-1. A voice that listens and never answers holds the next turn for about 45 s, and speaking for 60 s. The page itself comes first.
+1. A voice that listens and never answers holds the next turn for 5 s a page (since 31 December, `breakdowns.md`; it was some 30 to 45 s), and speaking into the quill for 60 s. The page itself comes first.
 2. A game started after the model was loaded is not noticed: pages and pictures become slow.
 3. The memory check is made only when `up` has to load the model, and looks at what is in use, not at who uses it.
 4. Whether ComfyUI answers a small question within 10 s while it loads FLUX.3 was not tried: if not, a page would lose its picture (the button draws it).

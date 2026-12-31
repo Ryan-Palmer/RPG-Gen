@@ -341,7 +341,7 @@ Whole turns with answers written by hand (`SaleReadTests`), and 15,056 saved pag
 | A thing is bought, and only the seller's coin is written: it is free | 2 (a potion of 50 gold each time) | the coin question of section 17, also where the thing comes to the party (`CoinKept.oneSided`); of two who act, the one who gets it is asked about. At a shop `TypedDeal` then sets the price |
 | Two things sold in one line, coin the wrong way: the hero loses both things and the price | 0 | the sale question for each thing; all must be sales (`Sales.askedWider`) |
 | A sale to a companion with one side of the coin only: gold is made or lost, in a purse that the player sees | 0 | the same question; the other side is written |
-| A sale from hero to hero, coin the wrong way or on one side | 0 | the same question, with one line that says that the buyer is in the party too |
+| A sale from hero to hero, coin the wrong way | 0 | the same question, with one line that says that the buyer is in the party too. With one side of the coin only: as written (section 21) |
 | One of a pile sold with no coin written: code sold and priced the whole pile | 0 | the number is asked, and the price is for that number |
 
 **Tried, and it held:** a present with a coin of thanks, a buyer without the coin (both sides are refused), a till that is empty or short, more gold than a hero has, a price for one of a pile in a shop or by a stranger.
@@ -376,8 +376,8 @@ Of a pile without a price only the number and the price for it are asked here; t
 
 - **The two misses stand as the Resolver wrote them.** f-02: a hero "swaps" two things for a buyer's coin (SELL 0.69, TRADE 0.31). f-07: one hero "buys" from the other (SELL 0.16, UNCLEAR 0.45): the question asks whether the owner sells,
   and the words tell it from the buyer's side.
-- **One hero buys from the other, and the answer has only one side of the coin: nothing here speaks for it.** Its one sale line is f-07. Its one saved place was wrong: a hero bought a smith's sword, the Resolver moved the other hero's sword
-  to her instead, and the question said SELL (0.99). So her 12 gold goes to the other hero and not to the smith. That answer was wrong before it was asked, and no gold is made. It harmed no honest line, so by the marks it stays; whether it is worth keeping is open.
+- **One hero buys from the other, and the answer has only one side of the coin: taken out after this run.** Its one sale line is f-07. Its one saved place was wrong: a hero bought a smith's sword, the Resolver moved the other hero's sword
+  to her instead, and the question said SELL (0.99). So her 12 gold goes to the other hero and not to the smith. That answer was wrong before it was asked, and no gold is made. The answer now stands as written, whoever sells to a hero. A companion who buys is still asked about (2 of 2 lines).
 - **The 18 saved places** are 7 sale, 9 coin and 2 pile questions. But for the sword, nobody was charged or paid who should not have been. Honest sales still missed: three (SELL 0.75, 0.80 and 0.87 in the weaker order, against 0.9), and one coin
   given to a notary (GONE 0.76). They stand as written.
 - **What it does not show.** The author of the code wrote the lines, one to three for each shape, and they were played once with the wrong answer supplied. Many are easy. A true rate of 10% wrong turns would still give none in 12 more than one time in

@@ -178,6 +178,7 @@ let substantive (event: Event) =
     | SecretsCarried _
     | StrangersCarried _
     | SequelBegan _
+    | CameBack _
     | TroublePicked _
     | HooksSeeded _
     | HookTaken _
