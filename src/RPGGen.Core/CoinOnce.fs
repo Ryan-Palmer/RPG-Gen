@@ -143,8 +143,7 @@ let strayReward (world: World) (events: Event list) : Event list =
 
 /// The only coin of a page goes to somebody who is not here, before the page or after it, and nothing says who pays it: the price of the beds,
 /// written for somebody whom the page only speaks of. It goes to nobody. Where anybody pays, a thing leaves its holder or a quest
-/// ends, it may be sent; where others get coin too, it may be a share. Nor does somebody outside the party lose coin that nobody gets: "we pay you a
-/// gold piece a day" cost the one who was hired.
+/// ends, it may be sent; where others get coin too, it may be a share.
 let toNobody (world: World) (events: Event list) : Event list =
     let after = Evolve.fold world events
 
@@ -159,7 +158,6 @@ let toNobody (world: World) (events: Event list) : Event list =
         function
         | GoldChanged _
         | ShopSet _
-        | ItemCreated _
         | ItemTransferred _
         | ItemDestroyed _
         | QuantitySet _
@@ -168,11 +166,21 @@ let toNobody (world: World) (events: Event list) : Event list =
         | _ -> false
 
     match List.filter mayPay events with
-    | [ GoldChanged(who, gold) as stray ] when
-        (gold > 0 && isAway who) || (gold < 0 && not (List.contains who world.Party))
-        ->
-        events |> List.filter ((<>) stray)
+    | [ GoldChanged(who, gold) as stray ] when gold > 0 && isAway who -> events |> List.filter ((<>) stray)
     | _ -> events
+
+/// Somebody who joined the party on this page (`mechanics`: its events) pays nobody for it: "we pay you a gold piece a day" cost the one who
+/// was hired. The answer without their coin when it is the only coin and brings nothing, and that coin.
+let ofHired (mechanics: Event list) (ops: Op list) : Op list * Op list =
+    let joined who =
+        mechanics
+        |> List.exists (function
+            | CompanionJoined person -> person.Id = who
+            | _ -> false)
+
+    match ops |> List.filter Sales.exchanges with
+    | [ ChangeGold(who, gold) as wage ] when gold < 0 && joined who -> ops |> List.filter ((<>) wage), [ wage ]
+    | _ -> ops, []
 
 /// A hero hands somebody what they promised to pay for, is paid, and is charged the very same sum, which nobody gets: the giver's side,
 /// written for the hero. The answer without that charge; with anything else in the answer that coin can be for, it stands.

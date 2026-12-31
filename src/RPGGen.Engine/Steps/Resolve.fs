@@ -833,8 +833,10 @@ let private settleAll (turn: Turn) (press: PartyMove.Press option) known (raw: R
 
                 let ops, counted = CountAsGold.drop world earlier input page undropped.Ops
                 let ops, again = CoinOnce.repeated world input page ops
+                let ops, wage = CoinOnce.ofHired turn.Mechanics.Events ops
 
-                { undropped with Ops = ops }, ownDropped @ under "countdropped" counted @ under "moneydropped" again
+                { undropped with Ops = ops },
+                ownDropped @ under "countdropped" counted @ under "moneydropped" (again @ wage)
 
         let! owed, whoCalls = PricedPromiseStep.judgePromises engine world input undropped ct
 

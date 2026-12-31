@@ -393,6 +393,18 @@ let tests =
               let! gained, left, _ = played [ jorn ] mine.Id 8
               Expect.equal (gained, left) (2, 3) "for the price of one"
 
+              // He travels with them.
+              let friend purse =
+                  CompanionJoined
+                      { person "jorn" purse with
+                          Joined = Some start.Clock }
+
+              let! gained, left, after = played [ friend 9 ] mine.Id 2
+              Expect.equal (gained, left) (2, 3) "a companion buys one"
+              Expect.equal after.Characters[CharacterId "jorn"].Purse 7 "and pays"
+              let! gained, _, _ = played [ friend 0 ] mine.Id 2
+              Expect.equal gained 0 "a companion with no coin pays none"
+
               let keeps = [ CharacterCreated(person "jorn" 0); ShopSet(CharacterId "jorn", shop) ]
               let! gained, left, after = played keeps axe.Id 2
               Expect.equal (gained, left) (2, 4) "at a shop"
@@ -493,7 +505,7 @@ let tests =
               Expect.equal promised [ jorn.Id, 2 ] "beside a promise"
               // He pays: a wager that she wins.
               let! won = played [ act giver ] "GONE" [ ChangeGold(jorn.Id, -2) ]
-              Expect.isEmpty won "and nobody gets it"
+              Expect.equal won [ jorn.Id, -2 ] "it does not cost her"
 
               let world = Evolve.ofPages [ told ]
               let ops = [ ChangeGold(jorn.Id, 2) ]

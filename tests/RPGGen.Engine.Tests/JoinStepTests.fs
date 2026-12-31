@@ -247,6 +247,16 @@ let tests =
               Expect.isEmpty (Invariants.check (Evolve.ofPages pages) played.After) "invariants"
           }
 
+          testTask "who is hired pays nobody for it" {
+              let story = pagesWith [ GoldChanged(tam, 3) ]
+
+              let! (played: Played) =
+                  playAfter story "/recruit Old Tam" talk Asked.Want.Nothing eager [ ChangeGold(tam, -1) ]
+
+              Expect.isTrue (isIn played) "one of them"
+              Expect.isFalse (Evolve.pageEvents played.Page |> List.exists _.IsGoldChanged) "no coin moves"
+          }
+
           testTask "a wait told on the page of joining holds, and an older one does not (#582)" {
               let foot = (Evolve.ofPages pages).PartyLocation
               let older = pagesWith [ WaitSet(tam, Some foot) ]

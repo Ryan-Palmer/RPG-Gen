@@ -209,6 +209,21 @@ let tests =
                   Expect.equal (settle world events) events why
           }
 
+          test "who is hired on the page does not pay for it" {
+              let hired = [ CompanionJoined before.Characters[tobias] ]
+              let wage = coin tobias -1
+              let note = SetFact("hired", "Tobias walks with them.")
+              Expect.equal (CoinOnce.ofHired hired [ wage; note ]) ([ note ], [ wage ]) "nobody gets it"
+
+              for why, mechanics, ops in
+                  [ "he was with them", [], [ wage ]
+                    "somebody gets it", hired, [ wage; coin miraId 1 ]
+                    "he is paid", hired, [ coin tobias 1 ]
+                    "another pays", hired, [ coin bramId -1 ]
+                    "he hands something over", hired, [ wage; TransferItem(ItemId "rope", Destination "mira") ] ] do
+                  Expect.equal (CoinOnce.ofHired mechanics ops) (ops, []) why
+          }
+
           test "the pay that somebody promised is not charged to the heroes" {
               let cask =
                   { Id = ItemId "cask"

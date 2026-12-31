@@ -152,24 +152,34 @@ match args with
         printfn "%s/%s: asked about %d of %d; not asked: %A" kind label (lines.Length - missed.Length) lines.Length missed
 | [ "saved"; out ] ->
     Directory.CreateDirectory out |> ignore
-    let evening = "I:/Repos/RPGGen/.run/night/evening-stories/evening6/stories"
 
-    let evening6 =
-        [ for story in Directory.GetDirectories evening do
+    // Played by hand: the evening, and the rehearsals where their folders are still there. The player's own stories stay shut.
+    let ryans = Directory.GetDirectories "I:/Repos/RPGGen/stories" |> Array.map Path.GetFileName |> Set.ofArray
+
+    let roots =
+        "I:/Repos/RPGGen/.run/night/evening-stories/evening6/stories"
+        :: ([ "options-298-bc0c09/.run/rehearsal-long"; "options-298-bc0c09/.run/rehearsal-fights"; "objective-leakey-f142b1/.run/rehearsal-evening"
+              "festive-gould-b79049/.run/rehearsal-people"; "affectionate-goldwasser-486196/.run/reh" ]
+            |> List.map (fun folder -> $"I:/Repos/RPGGen/.claude/worktrees/{folder}/stories"))
+        |> List.filter Directory.Exists
+
+    let byHand =
+        [ for evening in roots do
+            for story in Directory.GetDirectories evening |> Array.filter (fun story -> not (ryans.Contains(Path.GetFileName story)) && File.Exists(Path.Combine(story, "pages.jsonl"))) do
               match Store.load (Store.StoriesRoot evening) (Path.GetFileName story) with
               | Ok told ->
                   let pages = told.Pages |> List.sortBy (fun (page: Page) -> page.Number)
                   let worlds = pages |> List.scan (fun world page -> Evolve.fold world (Evolve.pageEvents page)) Evolve.empty
 
                   for index, (page, before) in List.zip pages (List.truncate pages.Length worlds) |> List.indexed |> List.skip 1 do
-                      { Run = "evening6"; Story = Path.GetFileName story; IsPlay = true; Page = page; Before = before; Earlier = List.truncate index pages }
+                      { Run = "hand"; Story = Path.GetFileName story; IsPlay = true; Page = page; Before = before; Earlier = List.truncate index pages }
               | Error why -> failwith why ]
 
     let isShut (turn: Turn) =
         [ "blind"; "paid-again"; "sheet-2" ] |> List.exists turn.Run.Contains
 
     let rows =
-        [ for turn in evening6 @ all |> List.filter (fun turn -> turn.Page.Round.IsNone && not (isShut turn)) do
+        [ for turn in byHand @ all |> List.filter (fun turn -> turn.Page.Round.IsNone && not (isShut turn)) do
               for ops in turn.Page.Requested :: Option.toList turn.Page.FirstOps |> List.distinct do
                   let world, input = turn.Before, turn.Page.Input
                   let one (text: string) = text.ReplaceLineEndings " "

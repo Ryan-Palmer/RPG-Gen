@@ -278,7 +278,7 @@ Runs `274-sale-plain-1` to `-5` (v2 at `59876b75`, eval mode, played by #263's s
 
 ## 17. Asked more often (31 Dec, evening 6)
 
-A sale in words still cost the seller on 2 pages of 3: "gives the crossbow to Niskel, then sells the scimitar", and "offers Niskel one of her two daggers", where he travels with them.
+A sale in words still cost the seller on 2 pages of 3: on one a hero gave a thing away and then sold another, on the other a companion was offered one of two daggers.
 
 - **A gift beside the sale.** What the party passes among themselves is left out of the count of things handed over (`Sales.asked`; also `Sales.capped`, so that a shop pays from its till). The sums must still be
   one charge on the seller and the same sum for the buyer, for turning flips every sum. A second thing for the same buyer leaves the answer as written, as before.
@@ -289,16 +289,16 @@ A sale in words still cost the seller on 2 pages of 3: "gives the crossbow to Ni
 
 **The count:** some 13,000 saved turns, 9,700 of them play. The wider sale question is asked on 2 more pages, the pile question on 2: one of the evening and one with a dead man's things. Both new sale pages are sales.
 
-**Coin written for the taker alone** (`CoinKept.oneSided`). "He lays the coin on the bar" gave the innkeeper 1 and cost the hero nothing. When the only coin of the answer comes to somebody who is no hero, and one hero alone
+**Coin written for the taker alone** (`CoinKept.oneSided`). A coin laid down for a meal gave the innkeeper 1 and cost the hero nothing. When the only coin of the answer comes to somebody who is no hero, and one hero alone
 acts on the page, the coin question that is in play is asked of that hero, word for word. A clear GONE (0.9 in both orders) has them pay it. Anything else leaves the answer as written.
 one-sided-gold.md advised against a rule without a question: it would have been wrong on 8 pages of 14.
 
-**Coin that somebody else pays and nobody gets** goes nowhere (`CoinOnce.toNobody`): "we pay you a gold piece a day" cost the one who was hired 1. No question: on some pages the hero gives that coin, on others they ask for it or win it.
-So the wage itself is still not paid.
+**Who is hired pays nobody for it** (`CoinOnce.ofHired`): a daily wage was offered, and the one who joined paid 1. When somebody joins on this very page, their coin goes if it is the only coin of the answer and brings nothing. The wage itself
+is still not paid.
 
 **What a fresh reader broke, before any run.** The first form asked about both signs, and a hero who won a wager would have paid it. Now it also stays silent when a companion acts too, when a hero paid that sum on the
 last two pages, and for a mule. Where coin moves, a pile still goes whole if it is treasure (one worth for the stack: five rubies could be sold five times for the price of all), if it goes to two people, or if code priced it whole
-(an unpaid sale). **Left:** a companion may pay any price they have the coin for; a treasure stack given away in parts copies its worth, as it did before.
+(an unpaid sale). **Left:** a buyer who is a stranger with too little coin may leave the seller paid, as on any sale before; a companion may pay any price they have the coin for; a treasure stack given away in parts copies its worth, as it did before.
 
 ## 18. Marks (committed before any run)
 
@@ -327,6 +327,6 @@ A part whose honest mark (0) fails is taken out, by itself. A part that misses o
 | Coin that the hero gives | at least 11 of 16 | **15** |
 
 - **The missed parts** (p-02, p-09, p-19): the pile goes whole, as it did before this change. By section 18's rule the part stays, for it does no harm. The lines are unread.
-- **Saved pages** (seen): both sales of evening 6 are turned (SELL 1.00) and one dagger of the two goes; the coin for the stew is charged (GONE 1.00). Of 8 pages with coin for the taker alone, 3 are charged and 5 are not. All 3 are
-  right. One of the 5 is a miss: a gold piece offered to a notary has 0.72 in the first order. The other 4 are right.
+- **Saved pages** (seen): both sales of evening 6 are turned (SELL 1.00) and one dagger of the two goes; the coin for the stew is charged (GONE 1.00). Of 7 pages with coin for the taker alone, 3 are charged and 4 are not. All 3 are
+  right. One of the 4 is a miss: a gold piece offered to a notary has 0.72 in the first order. The other 3 are right.
 - The set is one author's and is spent. Each line got an answer that code wrote in the known shape; whole pages were not played again.
