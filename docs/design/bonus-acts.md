@@ -151,6 +151,9 @@ of sections 2 and 4 that read the sentence are gone. What stands now:
 The first practice run (`20261231-002105-614-named`): 10 of 15 mentions spent nothing in any run; four of the five others were Gemma's own orders, for
 point 5. Orders right 12 of 15. Mended by code, the wording untouched: "looses at it" is a shot, and "my aim" is no thing to hold.
 
+A second reader found six faults of code before the blind run, all mended: a Hex or a blow at the foe of other words, a Guiding Bolt that became a blow with
+the mace, and honest lines that never opened the question ("while she rages", "at his throat"). Where the words lead to two foes, nothing is added.
+
 Over 54,163 saved pages it would have asked 0 times.
 
 **Marks**, for `fight-orders-named-blind.json` (84 lines by a fresh writer, 42 orders and 42 mentions; one wording, run once, three times a line):

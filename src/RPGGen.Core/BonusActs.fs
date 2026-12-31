@@ -46,7 +46,11 @@ let private someone = pattern @"^\s*(?:the|an?|that|this)\b"
 
 let private pronoun =
     pattern
-        @"^\s*(?:(?:him|her|it|them)\b(?=\s*(?:[,.]|and\b|then\b|but\b|with\b|as\b|for\b|$))|(?:his|her|their|my|its)\s+(?:target|quarry|prey|foe)\b)"
+        @"^\s*(?:(?:him|her|it|them)\b(?=\s*(?:[,.]|and\b|then\b|but\b|with\b|as\b|for\b|$))|(?:his|her|their|my|its)\s+(?:\w+\s+)?(?:target|quarry|prey|foe|back|side|flank|throat|neck|head|face|eyes?|chest|heart|ribs?|belly|gut|legs?|knees?|arms?|shoulders?|hands?|soul|mind|armou?r)\b)"
+
+let private passive = pattern @"^\s+by\b"
+let private pair = pattern @"^\s*while\s+(?:s?he|they)\b"
+let private casts = pattern @"\bcast(?:s|ing)?\b"
 
 let private self = pattern @"\b(?:my|him|her|them)sel(?:f|ves)\b|\b(?:on|to|for)\s+me\b"
 
@@ -73,6 +77,14 @@ let private segment (words: string) =
 
 let private after (found: Match) (words: string) = words.Substring(found.Index + found.Length)
 
+/// The words just before, in the same segment: "curses the robber with a hex".
+let private before (found: Match) (words: string) =
+    let words = words.Substring(0, found.Index)
+
+    match Seq.tryLast (turns.Matches words) with
+    | Some turn -> after turn words
+    | None -> words
+
 let private knows (spell: Spells.SpellData) (hero: Character) =
     hero.Spells |> Option.exists (fun known -> known.Contains spell.Key)
 
@@ -92,20 +104,27 @@ let private foesIn (world: World) (words: string) =
            |> Option.exists (fun block -> Cues.hasWord (block.Replace('-', ' ')) (words.ToLowerInvariant())))
     |> List.map _.Id
 
-/// Of several foes named, the one named first; of two alike ("the wolf"), the one whose whole name is said.
-let private firstNamed (world: World) (words: string) =
+/// The words up to the first foe that they name, with the foes who may be meant ("the wolf", with two here).
+let private upToFoe (world: World) (words: string) =
+    Regex.Matches(words, @"\S+")
+    |> Seq.map (fun word -> words.Substring(0, word.Index + word.Length))
+    |> Seq.map (fun words -> words, foesIn world words)
+    |> Seq.tryFind (snd >> _.IsEmpty >> not)
+
+/// Of several foes named, the one named first; of two alike, `otherwise`, or the one whose whole name is said.
+let private firstNamed (world: World) (otherwise: CharacterId option) (words: string) =
     let spoken = words.ToLowerInvariant()
     let name id = (World.characterName world id).ToLowerInvariant()
+    let nearest = upToFoe world words |> Option.map snd |> Option.defaultValue []
 
-    let nearest =
-        [ for word in Regex.Matches(words, @"\S+") -> foesIn world (words.Substring(0, word.Index + word.Length)) ]
-        |> List.tryFind (_.IsEmpty >> not)
-        |> Option.defaultValue []
-
-    nearest
-    |> List.filter (fun id -> Cues.hasWord (name id) spoken)
-    |> List.sortByDescending (fun id -> (name id).Length)
-    |> List.tryHead
+    otherwise
+    |> Option.filter (fun foe -> List.contains foe nearest)
+    |> Option.orElse (
+        nearest
+        |> List.filter (fun id -> Cues.hasWord (name id) spoken)
+        |> List.sortByDescending (fun id -> (name id).Length)
+        |> List.tryHead
+    )
     |> Option.orElse (List.tryHead nearest)
 
 /// These words, just after a spell or a blow, aim it at somebody or something that is not one of those meant ("on the
@@ -114,12 +133,12 @@ let private isElsewhere (words: string) =
     let aimed = towards.Replace(words, "")
     not (pronoun.IsMatch aimed) && (aimed <> words || someone.IsMatch aimed)
 
-/// The foe that the words after a spell or a blow mean: the one they name, else `otherwise` when they name nobody.
-let private aimed (world: World) (otherwise: CharacterId option) (words: string) =
-    match foesIn world words, otherwise with
-    | named, Some foe when List.contains foe named -> otherwise
-    | [], _ -> if isElsewhere words then None else otherwise
-    | _ -> firstNamed world words
+/// The foe that the words after a spell or a blow mean: the one they name, else the one named just `before` it, else
+/// `otherwise`.
+let private aimed (world: World) (otherwise: CharacterId option) (before: string) (words: string) =
+    firstNamed world otherwise words
+    |> Option.orElseWith (fun () ->
+        if isElsewhere words then None else firstNamed world otherwise before |> Option.orElse otherwise)
 
 /// The hero's own part of the player's words, clause by clause. Empty when somebody else in the party could be meant.
 let private ownWords (world: World) (input: string) (hero: Character) (isAble: Character -> bool) =
@@ -128,22 +147,34 @@ let private ownWords (world: World) (input: string) (hero: Character) (isAble: C
     if not isNamed && World.heroes world |> List.exists (fun other -> other.Id <> hero.Id && isAble other) then
         []
     else
-        CastChoice.told world input
+        // "Odo strikes while he speaks a healing word": he is still Odo, or the question says no.
+        (CastChoice.Speaker, CastChoice.told world input)
+        ||> List.mapFold (fun last (who, words) ->
+            let who = if who = CastChoice.Other && pair.IsMatch words then last else who
+            (who, words), who)
+        |> fst
         |> List.choose (fun (who, words) ->
             if who = CastChoice.Speaker || who = CastChoice.Member hero.Id then Some words else None)
 
-/// The clause that names this spell, and what follows the name.
+/// Each clause that names this spell, with the name.
 let private named (world: World) (input: string) (hero: Character) (spell: Spells.SpellData) =
     ownWords world input hero (knows spell)
-    |> List.tryPick (fun words ->
+    |> List.collect (fun words ->
         nameOf spell :: Option.toList (verbs.TryFind spell.Key)
-        |> List.tryPick (fun name ->
-            let found = name.Match words
-            if found.Success then Some(words, after found words) else None))
+        |> List.map (fun name -> name.Matches words |> List.ofSeq)
+        |> List.tryFind (_.IsEmpty >> not)
+        |> Option.defaultValue []
+        |> List.map (fun found -> words, found))
 
 /// Whom the spell is cast on. None: the words leave it in doubt, or mean somebody who is not here.
-let private targetsOf (world: World) (hero: Character) (foe: CharacterId option) (spell: Spells.SpellData) words rest =
-    let rest = segment rest
+let private targetsOf
+    (world: World)
+    (hero: Character)
+    (foe: CharacterId option)
+    (spell: Spells.SpellData)
+    (words, found)
+    =
+    let rest = segment (after found words)
 
     let friends (text: string) =
         World.present world
@@ -171,12 +202,15 @@ let private targetsOf (world: World) (hero: Character) (foe: CharacterId option)
             | hurt -> Some(hurt |> List.map _.Id)
     | "hunters-mark"
     | "hex"
-    | "spiritual-weapon" when not (friends rest).IsEmpty -> None
+    | "spiritual-weapon" when
+        // "Marks the robber beside Korga" is for the robber.
+        not (friends (upToFoe world rest |> Option.map fst |> Option.defaultValue rest)).IsEmpty
+        ->
+        None
     | "hunters-mark"
     | "hex"
     | "spiritual-weapon" ->
-        // "Curses the robber with a hex": the foe stands before the spell.
-        aimed world (foe |> Option.orElse (foesIn world words |> List.tryExactlyOne)) rest
+        aimed world (foe |> Option.orElse (foesIn world words |> List.tryExactlyOne)) (before found words) rest
         |> Option.map List.singleton
     | _ when spell.Effect.IsHealing -> friend |> Option.map List.singleton
     | _ when spell.Targets = Spells.SelfOnly -> Some [ hero.Id ]
@@ -207,7 +241,10 @@ let private bonusSpells (world: World) (input: string) (hero: Character) foe (ac
     |> List.filter (fun spell -> isBonusCast (Cast(SpellId spell.Key, [])) && not (isHeld spell))
     |> List.choose (fun spell ->
         named world input hero spell
-        |> Option.bind (fun (words, rest) -> targetsOf world hero foe spell words rest)
+        |> List.choose (targetsOf world hero foe spell)
+        |> List.distinct
+        // Two mentions for two people leave it in doubt.
+        |> List.tryExactlyOne
         |> Option.map (fun targets ->
             let on =
                 match targets with
@@ -231,7 +268,13 @@ let private actBeside
     =
     let foes = foesHere world |> List.map _.Id
     let marked = targets |> List.tryFind (fun id -> List.contains id foes)
-    let atFoe rest = aimed world (marked |> Option.orElse (List.tryExactlyOne foes)) (segment rest)
+
+    let atFoe (found: Match) words =
+        aimed
+            world
+            (marked |> Option.orElse (List.tryExactlyOne foes))
+            (before found words)
+            (segment (after found words))
 
     let act asked told kind =
         let made =
@@ -271,7 +314,7 @@ let private actBeside
             let found = name.Match words
 
             if found.Success then
-                atFoe (after found words)
+                atFoe found words
                 |> Option.bind (fun foe ->
                     act
                         (Uses spell.Name)
@@ -280,17 +323,34 @@ let private actBeside
             else
                 None)
 
+    let others =
+        knownSpells hero
+        |> List.filter (fun spell -> order.Kind <> Cast(SpellId spell.Key, targets))
+        |> List.map nameOf
+
     let blow () =
-        List.allPairs [ LetGo.strikes; shots; going ] clauses
-        |> List.tryPick (fun (kind, words) ->
-            kind.Matches words
-            |> Seq.tryPick (fun found -> atFoe (after found words))
-            |> Option.bind (fun foe ->
-                // The player's words with it: they tell a throw from a blow.
-                act
-                    Strikes
-                    $"{hero.Name} attacks {World.characterName world foe}: {words.Trim()}"
-                    (Attack(foe, weaponFor world hero words))))
+        let blows =
+            [ for kind, words in List.allPairs [ LetGo.strikes; shots; going ] clauses do
+                  for found in kind.Matches words do
+                      let near = before found words + found.Value + segment (after found words)
+
+                      // "Hurls a guiding bolt" is a spell, "struck by the zombie" somebody else's blow.
+                      if not (passive.IsMatch(after found words)) && not (others |> List.exists _.IsMatch(near)) then
+                          match atFoe found words with
+                          | Some foe -> foe, words, not (foesIn world near).IsEmpty
+                          | None -> () ]
+
+        // Blows at two foes, one perhaps somebody else's, leave it in doubt.
+        match blows |> List.filter (fun (_, _, isNamed) -> isNamed), blows with
+        | (foe, words, _) :: more, _
+        | [], (foe, words, _) :: more when more |> List.forall (fun (other, _, _) -> other = foe) -> Some(foe, words)
+        | _ -> None
+        |> Option.bind (fun (foe, words) ->
+            // The player's words with it: they tell a throw from a blow.
+            act
+                Strikes
+                $"{hero.Name} attacks {World.characterName world foe}: {words.Trim()}"
+                (Attack(foe, weaponFor world hero words)))
 
     cantrip |> Option.orElseWith blow
 
@@ -303,11 +363,26 @@ let private ofLacking =
     pattern
         @"\b(?:not|n['’]t|cannot|no)\b.{0,30}\b(?:have|has|know|known|list|possess)\b|\bhas\s+no\b|\bis\s+an?\s+\w+\s+spell\b"
 
+/// The hero's words cast another levelled spell too, so a refusal for the count of spells may be true.
+let private hasOtherSpell (world: World) (input: string) (hero: Character) (spell: Spells.SpellData) =
+    let clauses = ownWords world input hero (knows spell)
+
+    knownSpells hero
+    |> List.exists (fun other ->
+        other.Level > 0
+        && other.Key <> spell.Key
+        && clauses
+           |> List.exists (fun words ->
+               // "Keeps his shield up" is no spell.
+               (nameOf other).IsMatch words && (other.Name.Contains ' ' || casts.IsMatch words)))
+
 /// An order that may stand where the hero's words cast this spell: a refusal for the count of acts, one that says they lack the
 /// spell they know, or in a fight an easy check that a missed cast is written as.
-let private stoodFor (world: World) (spell: Spells.SpellData) (action: PlannedAction) =
+let private stoodFor (world: World) input hero (spell: Spells.SpellData) (action: PlannedAction) =
     match action.Kind with
-    | Impossible reason -> ofCount.IsMatch reason || (ofLacking.IsMatch reason && (nameOf spell).IsMatch reason)
+    | Impossible reason ->
+        (ofCount.IsMatch reason && not (hasOtherSpell world input hero spell))
+        || (ofLacking.IsMatch reason && (nameOf spell).IsMatch reason)
     | Check(_, SkillCheck(Religion | Arcana), (VeryEasy | Easy), _, _) -> world.Combat.IsSome
     | Check(_, (SkillCheck Medicine | AbilityCheck Wisdom), (VeryEasy | Easy), _, _) ->
         world.Combat.IsSome && spell.Effect.IsHealing
@@ -369,7 +444,7 @@ let private openingsOf (world: World) (input: string) (actions: PlannedAction li
                 bonusSpells world input hero foe first
                 |> List.choose (fun (spell, order) ->
                     acts
-                    |> List.tryFind (stoodFor world spell)
+                    |> List.tryFind (stoodFor world input hero spell)
                     |> Option.map (fun one ->
                         opening
                             (Uses spell.Name)
@@ -378,7 +453,7 @@ let private openingsOf (world: World) (input: string) (actions: PlannedAction li
                                  not (
                                      action.Actor = hero.Id
                                      && action.Kind.IsImpossible
-                                     && stoodFor world spell action
+                                     && stoodFor world input hero spell action
                                  )))))
 
     let act =
@@ -386,7 +461,7 @@ let private openingsOf (world: World) (input: string) (actions: PlannedAction li
         | [ { Kind = Cast(SpellId key, targets) } as order ] when isBonusCast order.Kind ->
             // Only when the words name the spell too: else nothing says that there are two acts.
             Spells.tryFind key
-            |> Option.bind (named world input hero)
+            |> Option.filter (named world input hero >> _.IsEmpty >> not)
             |> Option.bind (fun _ -> actBeside world input hero order targets)
             |> Option.map (fun (asked, act) -> opening asked (instead order [ order; act ]))
             |> Option.toList

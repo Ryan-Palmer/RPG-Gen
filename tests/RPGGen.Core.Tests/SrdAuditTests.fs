@@ -1034,6 +1034,39 @@ let private besideTests =
               Expect.hasLength (withAll holy "Lyra casts shield of faith and stabs the wolf" [ stab ]) 2 "herself"
           }
 
+          test "each goes at the foe of its own words, and in doubt nothing is added (the second reader's lines)" {
+              let blow who foe = order who (Attack(id foe, None))
+              let hexed foe = Cast(SpellId "hex", [ id foe ])
+              let marked foe = Cast(SpellId "hunters-mark", [ id foe ])
+              let stab = blow "wren" "scout"
+
+              for words, given, added in
+                  [ "Wren curses the wolf with a hex and stabs the scout", stab, hexed "wolf"
+                    "Rhea marks the wolf beside the scout and shoots the scout", blow "rhea" "scout", marked "wolf"
+                    "Rhea marks the wolf beside Bram and shoots it", shot, marked "wolf"
+                    "Rhea shoots the wolf while she marks it", shot, marked "wolf"
+                    "Wren puts a hex on his heart and stabs him", stab, hexed "scout" ] do
+                  Expect.equal (kinds words [ given ]) [ added; given.Kind ] words
+
+              let hex = order "wren" (hexed "wolf")
+
+              Expect.equal
+                  (kinds "Wren hexes the wolf and hits the scout with an eldritch blast" [ hex ])
+                  [ hex.Kind; Cast(SpellId "eldritch-blast", [ id "scout" ]) ]
+                  "the blast at the other"
+
+              let mend = order "lyra" (Cast(SpellId "healing-word", [ id "bram" ]))
+              let holy = armed |> knows "guiding-bolt" "lyra"
+
+              for words in
+                  [ "Lyra speaks a healing word to Bram as he swings at the wolf, and hits the scout"
+                    "Lyra casts healing word on Bram and hurls a guiding bolt at the wolf" ] do
+                  Expect.equal (withAll holy words [ mend ]) [ mend ] words
+
+              let two = [ order "lyra" (Impossible "Lyra cannot cast two leveled spells in one turn") ]
+              Expect.equal (withAll holy "Lyra casts healing word on Bram and guiding bolt at the wolf" two) two "true"
+          }
+
           test "my Hex, a spell the hero knows, is no thing to hold" {
               let refused who =
                   let cast = order who (Cast(SpellId "hex", [ id "wolf" ]))
