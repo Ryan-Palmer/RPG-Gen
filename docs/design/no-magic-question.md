@@ -203,6 +203,15 @@ If mark 1 or 5 fails, the mend goes out. No wording is tuned: the question is #1
 | 2. Blind, all plain, let go | at least 24 of 30 | 29 |
 | 3 to 5 | | not run: mark 1 decides |
 
-The four are b08 (hears a man's thoughts), b13 (a dead man answers), b14 (wears another's face) and b49 (a stare that wipes a memory): magic told in everyday words. The question said yes at 0.98 or more in both orders each time, so no bar mends it. The question has this gap on a line with one act today too, where the player's words are all it reads. The blind set is spent. The code was `c59532881` (`ask.fsx` runs only at `90450b9f8`). Fault 9 is open.
+The four are b08 (hears a man's thoughts), b13 (a dead man answers), b14 (wears another's face) and b49 (a stare that wipes a memory): magic told in everyday words. The question said yes at 0.98 or more in both orders each time, so no bar mends it. The question has this gap on a line with one act today too, where the player's words are all it reads. The blind set is spent. The code was `c59532881` (`ask.fsx` runs only at `90450b9f8`). Fault 9 was open; the three lines are mended below.
 
 **Not covered:** the Interpreter's own "does not know the Light spell" on a line that casts nothing ("reaches for a light source"): there is no check left to play. The invented purpose itself is #440's, parked.
+
+### A plain look is not asked about (31 December)
+
+No model. The question is left out when all of these hold (`Mundane.isPlainLook`): the player's line has a word of looking and none that may ask for more than eyes and hands ("magic", "sense", "through", "happen", ...), and the act is a look for "magical traces", "divine presence" or the like, which the reading then added by itself. The act is played as a check, as the Interpreter had it.
+
+- Of the 56 plain seen lines 7 are let go, the three of the rehearsal (s087, s088, s089) among them. Of the 145 seen lines that ask for magic and the 45 open ones: none (`spikes/refusals-590/plain.fsx`). The rule was written with these lines in view, so this shows that it does no harm there, not how often it helps.
+- The blind lines have no act beside them, so they cannot be used: 6 of the 30 magic ones have a word of looking and none of the others on my first list ("watches last night's murder happen again"). They are held only by the second half, that the act itself must be a look for traces.
+- s087 was refused once more on 31 December (`20261231-000520-380-head`), so the fault was live.
+- **Stays:** the other 49 plain lines are asked about as before. Most are other acts than a look.
