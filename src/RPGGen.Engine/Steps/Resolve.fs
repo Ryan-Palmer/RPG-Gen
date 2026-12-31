@@ -492,7 +492,8 @@ let private requestFor
         |> Option.defaultWith (fun () ->
             Prompts.unableNote before mechanics.World (actions |> List.map _.Actor)
             + OutcomePrompts.note before mechanics.World mechanics pages input
-            + OutcomePrompts.notHere true mechanics.World mechanics pages input)
+            + OutcomePrompts.notHere true mechanics.World mechanics pages input
+            + SettledPrompts.noBlowNote before mechanics)
 
     let pacing =
         match fight with

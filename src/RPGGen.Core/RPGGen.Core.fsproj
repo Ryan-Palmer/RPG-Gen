@@ -61,6 +61,7 @@
     <Compile Include="Sheet.fs" />
     <Compile Include="Dangers.fs" />
     <Compile Include="Throws.fs" />
+    <Compile Include="RightTarget.fs" />
     <Compile Include="AttackChoice.fs" />
     <Compile Include="Checks.fs" />
     <Compile Include="Spellcasting.fs" />

@@ -137,6 +137,7 @@ let refuseAbsent (view: View) (input: string) (actions: PlannedAction list) =
 /// (#542), the party only, and a false refusal of one plain spell (#614).
 let private answerSteps (world: World) (view: View) (input: string) : Check list =
     [ "dropUnasked", Mechanics.dropUnasked world input
+      "rightTarget", RightTarget.settle view.Seen.World view.NextDoor input
       "refuseUnknown", Spellcasting.refuseUnknown world input
       "refuseBeyond", Jumps.refuseBeyond world input
       absentGuard, refuseAbsent view input
@@ -144,7 +145,8 @@ let private answerSteps (world: World) (view: View) (input: string) : Check list
       "partyOnly", List.map (partyOnly world)
       "unheard", NotHere.unheard view.Seen.World view.Gone input
       "withBlow", Mechanics.withBlow world
-      "falseRefusal", BonusActs.mendRefusal view.Seen.World input ]
+      "falseRefusal", BonusActs.mendRefusal view.Seen.World input
+      "lostTying", Prisoners.withLostTying view.Seen.World input ]
 
 /// The same checks on the orders call's actions (`Orders.toActions`), with `dropForTheFallen` (#116) after
 /// `dropUnasked`, the weapon check (#518) and the smites (#405) after the named-target check, and `settleTrivial` last.
@@ -239,6 +241,11 @@ let interpret (engine: Engine) (world: World) (view: View) (input: string) ct =
             // The smites first (#405), once each attack has its target and weapon.
             let! targeted, targetCalls =
                 askTargets engine view.Seen.World input (CastChoice.smites world input answeredAttacks) ct
+
+            // A spell at somebody beaten or tied up, last, once each cast has its targets.
+            let! spared = targeted |> inOrder (fun action -> askAtSpent engine view.Seen.World input action ct)
+            let targeted = List.map fst spared
+            let targetCalls = targetCalls @ List.collect snd spared
 
             // The skill question (#351) first: a DC that stands is one for this kind of check.
             let! skilled = targeted |> inOrder (fun action -> askLostSkill engine view.Seen.World action ct)
