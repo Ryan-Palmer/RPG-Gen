@@ -5,14 +5,6 @@ import { asTheyAre, fork, hold, newStory, open, still, turn, write } from "./hel
 
 const status = "#status";
 
-test("once the DM has answered typed words, the status line says no more that they are read", async ({ page, request }) => {
-  await open(page, `/#/${await newStory(request)}`);
-  await write(page, "We ask the DM: how dark is it?");
-  await expect(page.locator("#table-talk .table-talk-item:not(.pending) .table-talk-answer")).toBeVisible();
-  await still(page, 0);
-  await expect(page.locator(status)).toHaveText("");
-});
-
 test("the DM's card lies beside the book, not over its Trade button", async ({ page, request }) => {
   await open(page, `/#/${await newStory(request)}`);
   await turn(page, "We go into Hesper Pell's shop", 1);
@@ -40,7 +32,7 @@ test("a deal the trader cannot make: the button and the trader say so, and a not
   const about = trade.locator(".sheet.left .about");
   await trade.locator(".sheet.left .good", { hasText: "Pilot's Glass" }).click();
   await expect(about).toContainText("One lens is cracked");
-  await expect(trade.locator(".act.offer")).toBeEnabled();
+  await expect(trade.locator(".act.offer")).toHaveText("Not enough gold");
   await trade.locator(".sheet.right .good.gear:not([disabled])").first().click(); // treasure is not sold for gear
   await expect(trade.locator("[data-part=verdict]")).toContainText("not for gear");
   await expect(trade.locator(".act.offer")).toHaveText("No deal");

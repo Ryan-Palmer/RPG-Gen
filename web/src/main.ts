@@ -984,7 +984,6 @@ async function takeBack(before: StoryView, number: number, typed: string, failed
           input.value = typed; // a button's words, which were never in the quill
           givenBack = sent ?? undefined;
         }
-        if (!failed) say(""); // no page is being written: the last stage told is over
         if (!question) return;
         const { invites } = question;
         // Only once the reader is shown it, and only in a fight (what do the heroes do?). Outside one the DM has only said that
@@ -998,6 +997,7 @@ async function takeBack(before: StoryView, number: number, typed: string, failed
                 { label: "Carry on", choose: () => void play(typed, {}, toward) },
               ];
         quill.dmAsks(typed, question.question, choices);
+        say("");
       },
       (error: Error) => {
         // The story cannot be read again: back to its last page, without the one that was not written.
