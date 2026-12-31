@@ -21,6 +21,7 @@ let private withPage (events: Event list) : Store.Story =
             fixture.Pages
             @ [ { last with
                     Number = last.Number + 1
+                    Narration = Fixture.naming events
                     Events = events } ] }
 
 [<Tests>]
@@ -165,6 +166,126 @@ let tests =
               Expect.stringContains lines "- Bram: loses the turn (down)" "a skipped turn"
           }
 
+          test "a spell that never misses stands in the dice with its damage" {
+              let world = Evolve.ofPages Fixture.story.Pages
+              let mira, bram = CharacterId "mira", CharacterId "bram"
+              let target = world.Characters[bram]
+
+              let page =
+                  { List.last Fixture.story.Pages with
+                      Round = None
+                      Actions =
+                          [ { Actor = mira
+                              Intent = "Mira casts Magic Missile"
+                              Kind = Cast(SpellId "magic-missile", [ bram ]) } ]
+                      Rolls = [ Unrolled mira ]
+                      Events = [ Damaged(bram, 10, Force, "Mira's Magic Missile", target.Hp) ] }
+
+              let rolls = (StoryView.pageDice id world world page).Rolls
+
+              Expect.equal
+                  (rolls |> List.map (fun roll -> roll.Who, roll.What, roll.Outcome, roll.Damage))
+                  [ "Mira", "strikes Bram with Magic Missile", "hit", Some 10 ]
+                  "who, whom, what and how much"
+
+              let shown rolls =
+                  (StoryView.pageDice id world world { page with Rolls = rolls }).Rolls
+                  |> List.map (fun roll -> roll.What, roll.Damage)
+
+              let dart = "strikes Bram with Magic Missile", Some 10
+              Expect.equal (shown [ Unrolled mira; Unrolled mira ]) [ dart ] "once, whatever else the caster did"
+
+              let save =
+                  Checked(
+                      bram,
+                      SavingThrow Constitution,
+                      10,
+                      { Faces = [ 12 ]
+                        Kept = 12
+                        Modifier = 2
+                        Total = 14
+                        Advantage = Normal },
+                      true
+                  )
+
+              Expect.equal (shown [ save ] |> List.head) dart "before the save of one who holds on to a spell"
+
+              let fire =
+                  { page with
+                      Events = [ Damaged(bram, 3, Fire, "a fallen lantern", target.Hp) ] }
+
+              Expect.isEmpty (StoryView.pageDice id world world fire).Rolls "only what the spell did"
+          }
+
+          test "a refusal of somebody the player did not name is no news to them" {
+              let world = Evolve.ofPages Fixture.story.Pages
+              let mira = CharacterId "mira"
+
+              let other =
+                  { world.Characters[mira] with
+                      Id = CharacterId "mill-warden"
+                      Name = "The Mill-Warden" }
+
+              let place =
+                  { world.Locations[world.PartyLocation] with
+                      Id = LocationId "mill"
+                      Name = "Hollow Mill" }
+
+              let world =
+                  { world with
+                      Characters = world.Characters.Add(other.Id, other)
+                      Locations = world.Locations.Add(place.Id, place) }
+
+              let told (world: World) input who =
+                  let page =
+                      { List.last Fixture.story.Pages with
+                          Round = None
+                          Input = input
+                          Actions = []
+                          Events = []
+                          Rolls = [ Refused(who, Commands.onlyTheParty) ] }
+
+                  (StoryView.pageDice id world world page).Rolls.Length
+
+              Expect.equal (told world "We go through the archway into the market." other.Id) 0 "nobody spoke of them"
+              Expect.equal (told world "We haul the chest up to the Mill." other.Id) 0 "a place's name is not theirs"
+              Expect.equal (told world "The warden hands us his purse." other.Id) 1 "what the player had them do"
+
+              let marta =
+                  { other with
+                      Id = CharacterId "marta"
+                      Name = "Marta Vell" }
+
+              let bo =
+                  { other with
+                      Id = CharacterId "bo"
+                      Name = "Bo" }
+
+              let world =
+                  { world with
+                      Characters = world.Characters.Add(marta.Id, marta).Add(bo.Id, bo)
+                      Locations =
+                          world.Locations.Add(
+                              LocationId "stall",
+                              { place with
+                                  Id = LocationId "stall"
+                                  Name = "Marta's Stall" }
+                          ) }
+
+              Expect.equal (told world "Marta unlocks the door for us." marta.Id) 1 "whose stall it is"
+              Expect.equal (told world "Bo opens the gate." bo.Id) 1 "a short name"
+
+              let breath =
+                  { List.last Fixture.story.Pages with
+                      Round = None
+                      Input = "We wait."
+                      Actions = []
+                      Events = []
+                      Rolls = [ Refused(other.Id, "it has no such breath") ] }
+
+              Expect.equal (StoryView.pageDice id world world breath).Rolls.Length 1 "another refusal stays"
+          }
+
           test "the party in sheet order, with class, level, HP, AC and coin" {
               Expect.equal (view.Party |> List.map _.Name) [ "Mira"; "Bram" ] "party members in sheet order"
               let mira = memberNamed "Mira" view
@@ -209,6 +330,22 @@ let tests =
               Expect.isTrue
                   (mira.Items |> List.takeWhile _.Equipped |> List.length = 2)
                   "both equipped items come first"
+          }
+
+          test "a pack from a kit says what it holds, to the player and to the DM" {
+              let pack =
+                  { Id = ItemId "mira-pack"
+                    Name = "Burglar's Pack"
+                    Kind = Gear
+                    Description = ""
+                    Holder = HeldBy(CharacterId "mira")
+                    Quantity = 1
+                    Tags = Set.empty }
+
+              let story = StoryView.ofStory (withPage [ ItemCreated pack ])
+              let shown = (memberNamed "Mira" story).Items |> List.find (fun item -> item.Name = pack.Name)
+              Expect.stringContains shown.Description "rope" "the note on it"
+              Expect.stringContains story.TableSheet "Burglar's Pack (holds" "the DM's sheet"
           }
 
           test "a destroyed item leaves the pack" {

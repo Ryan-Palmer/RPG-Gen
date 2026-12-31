@@ -115,19 +115,19 @@ let withTam (promised: bool) =
     Expect.isEmpty rejected "Old Tam is here"
     after
 
+let private quest =
+    { Id = QuestId "the-nets"
+      Title = "The Nets"
+      Goal = "carry Old Tam's nets"
+      Status = Active
+      Notes = [] }
+
 [<Tests>]
 let tests =
     testList
         "resolve bookkeeping"
         [ test
               "a reward brought down is told in the beat, code writes the summary, and the kept ops are what was paid (#312)" {
-              let quest =
-                  { Id = QuestId "the-nets"
-                    Title = "The Nets"
-                    Goal = "carry Old Tam's nets"
-                    Status = Active
-                    Notes = [] }
-
               let started = Evolve.evolve (withTam false) (QuestStarted quest)
               let mira = CharacterId "mira"
               let finished = CompleteQuest(quest.Id, "the nets are home")
@@ -195,6 +195,31 @@ let tests =
               Expect.equal dear.Resolution.Summary $"summary {words}" "and what later pages read"
               Expect.equal dear.World.Items world.Items "nothing is made"
               Expect.equal (sold purse).Resolution.Beat "beat" "a deal that is paid"
+
+              // The first answer charged her the reward; the repair pays it, and makes a purse of it too (quest-12).
+              let started = Evolve.evolve world (QuestStarted quest)
+
+              let repair =
+                  { onPage with
+                      Denials =
+                          Some
+                              { Denials.ofPage started [] with
+                                  Short = [ mira ] } }
+
+              let share =
+                  CreateItem
+                      { Name = "Mira's Share"
+                        Description = "a pouch"
+                        Category = ItemCategory.Treasure
+                        SrdKey = None
+                        Worth = Some 30
+                        Destination = Destination "mira"
+                        Quantity = 1 }
+
+              let ends = CompleteQuest(quest.Id, "the nets are home")
+              let paid = attempt repair started false (answer [ ends; ChangeGold(mira, 30); share ])
+              Expect.equal paid.Resolution.Beat "beat" "she was paid, so no deal failed"
+              Expect.equal paid.World.Characters[mira].Purse (purse + 30) "and once"
           }
 
           test "resampled counts the repair call too" {
@@ -941,6 +966,15 @@ let tests =
               // Any other refusal: an empty repair still replaces nothing.
               let badFact = attempt (context ()) scene false (answer [ SetFact("!!!", "x"); wound ])
               Expect.isTrue (obj.ReferenceEquals(Resolve.better badFact obeyed, badFact)) "a bad fact key"
+          }
+
+          test "a hero's new look is left out with its reason, and asks for no repair" {
+              let look = UpdateDescription(EntityRef.Character(CharacterId "mira"), "awake again, and pale")
+              let fact = SetFact("fog", "unnatural")
+              let made = attempt (context ()) (withTam false) false (answer [ look; fact ])
+              Expect.equal (made.Untold |> List.map _.Op) [ look ] "for the DM screen"
+              Expect.isEmpty made.Rejected "no repair"
+              Expect.equal made.Resolution.Ops [ fact ] "the rest stands"
           }
 
           test

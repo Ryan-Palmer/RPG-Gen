@@ -76,6 +76,26 @@ let private partyOf (rng: Rng) =
             (fun world one -> Evolve.fold world (Xp.gained world one (Srd.xpForLevel[level - 1] - one.Xp)))
             (Evolve.fold built [ AttitudeChanged(bound, Hostile); TagSet(Character bound, "tied-up") ])
 
+    // Spells that guard are late in the lists of `Spells.picks`: some casters know them already.
+    let taught =
+        World.heroes raised
+        |> List.fold
+            (fun world one ->
+                let more =
+                    [ "invisibility"; "sanctuary"; "haste"; "magic-weapon" ]
+                    |> List.choose Spells.tryFind
+                    |> List.filter (fun spell ->
+                        List.contains one.Class.Value spell.Classes
+                        && one.Resources.ContainsKey(Spellcasting.slotPool (max 1 spell.Level))
+                        && chance rng 60)
+                    |> List.map _.Key
+
+                match one.Spells with
+                | Some known when not more.IsEmpty ->
+                    Evolve.fold world [ SpellsSet(one.Id, Set.union known (Set.ofList more)) ]
+                | _ -> world)
+            raised
+
     let joining =
         [ if chance rng 60 then
               JoinParty(odo, (oneOf rng Srd.classes).Key)
@@ -83,7 +103,7 @@ let private partyOf (rng: Rng) =
           if count < 4 && chance rng 60 then
               JoinParty(rusk, "mastiff") ]
 
-    let joined, _ = apply raised joining
+    let joined, _ = apply taught joining
 
     joined.Party
     |> List.filter (fun id -> id <> rusk && chance rng 50)
@@ -357,7 +377,8 @@ let private turnFaults (given: PlannedAction list) (play: RoundPlay) =
           let casts = own |> List.exists (fun order -> order.Kind.IsCast)
 
           if who.Class.IsSome && not casts then
-              let each = if Sheet.hasFeature who Features.ExtraAttack then 2 else 1
+              let isQuick = Active.isUnder "haste" who
+              let each = if isQuick || Sheet.hasFeature who Features.ExtraAttack then 2 else 1
               let actions = if has "action-surge" then 2 else 1
 
               let hands =
@@ -367,6 +388,17 @@ let private turnFaults (given: PlannedAction list) (play: RoundPlay) =
 
               if blows > each * actions + hands then
                   $"{name} strikes {blows} times"
+
+          // Whoever strikes or casts is seen, and has no ward.
+          let ends = (Evolve.fold taken.Began taken.Events).Characters[id]
+          let laid key = own |> List.exists (fun order -> order.Kind = Cast(SpellId key, [ id ]))
+
+          if blows > 0 || taken.Events |> List.exists _.IsConcentrationStarted then
+              if Active.isUnder "sanctuary" ends && not (laid "sanctuary") then
+                  $"{name} acts and is still warded"
+
+              if ends.Conditions.ContainsKey Invisible && not (own |> List.exists (fun order -> order.Kind.IsCast)) then
+                  $"{name} acts and is still unseen"
 
           let spent =
               taken.Events
@@ -417,6 +449,13 @@ let private worldFaults (world: World) =
       for one in world.Characters.Values do
           let name = Id.character one.Id
 
+          if
+              one.Life = Down
+              && one.Kind = NonPlayer
+              && not (List.contains one.Id world.Party || Spare.isKnockedOut world one.Id)
+          then
+              $"{name}, a foe, is down and not dead"
+
           if one.Concentration |> Option.bind _.EndsAfterRound |> isPast then
               $"{name}'s spell is past its time"
 
@@ -444,6 +483,20 @@ let private worldFaults (world: World) =
 
               if not hasEnd then
                   $"{name} is {condition} with no end"
+
+      // A band goes one way: none of it fights on here while another has gone or given up.
+      for band in world.Bands do
+          let members = World.bandMembers band |> List.map (fun id -> world.Characters[id])
+
+          let fights (one: Character) = one.Life = Alive && one.Attitude = Hostile && one.Location = world.PartyLocation
+
+          let hasLeft (one: Character) =
+              one.Life = Alive
+              && (one.Attitude <> Hostile || one.Location <> world.PartyLocation)
+              && not (Spare.isKnockedOut world one.Id)
+
+          if world.Combat.IsSome && List.exists fights members && List.exists hasLeft members then
+              $"{band.Called} are not as one: {members |> List.map (fun one -> one.Name, one.Life, one.Attitude, one.Location)}"
 
       match world.Combat with
       | Some fight ->
@@ -681,6 +734,62 @@ let private evening (seed: int) =
     let _, _, told = (partyOf rng, 1, nothing) |> fight 1 |> rested |> fight 2
     told
 
+/// The bands that fight: a name, a look and a stat block.
+let private bands =
+    [ "The Toll-Takers", "Rough-looking men in leather aprons", "bandit"
+      "The Canal Watch", "A squad of men in blue coats", "guard"
+      "Pack of Wolves", "lean grey shapes", "wolf"
+      "Goblins", "small, quick and many", "goblin-warrior"
+      "The Rattle-Bones", "A group of dry bones on their feet", "skeleton"
+      "Hooded Smuggler", "two hooded figures with a cart", "bandit" ]
+
+/// A party against a band, struck at or striking first; at times with a lone foe beside it.
+let private bandFight (seed: int) =
+    let rng = Rng.scenarioSeed "a band" seed |> Rng.seeded
+    let difficulty = [ StoryDifficulty.Gentle; StoryDifficulty.Normal; StoryDifficulty.Hard ][seed % 3]
+    let name, look, block = bands[seed / 3 % bands.Length]
+    let seed = uint64 seed
+
+    let world, _ =
+        apply
+            (partyOf rng)
+            [ CreateCharacter
+                  { Name = name
+                    Pronouns = None
+                    Concept = look
+                    Visual = look
+                    Description = look
+                    StatBlock = Some block
+                    Attitude = Hostile
+                    Place = Place "here"
+                    Carrying = [] }
+              if chance rng 30 then
+                  npc "Grash" (Some "bandit-captain") ]
+
+    let captain = world.Characters.Values |> Seq.filter (fun one -> one.Name = "Grash") |> Seq.toList
+
+    let world = Evolve.fold world (captain |> List.map (fun one -> AttitudeChanged(one.Id, Hostile)))
+
+    let leader = CharacterId(Slug.ofName name)
+    let strike = [ act world.Party.Head "strikes" (Attack(leader, None)) ]
+    let gathered = Combat.gathering (Some difficulty) seed 1 [] false world strike
+
+    let _, _, told =
+        match gathered with
+        | _ :: _ when chance rng 50 ->
+            let there = Evolve.fold world gathered
+            let foes = Combat.startingFoes there [ leader, Close ]
+            fightOn difficulty seed rng 1 there foes [] nothing
+        | _ ->
+            let foes = leader :: (captain |> List.map _.Id)
+
+            let events, _ =
+                Combat.ambushGathered (Some difficulty) seed 1 [] "" world [ StartFight(foes, false, "they come") ]
+
+            fightOn difficulty seed rng 2 (Evolve.fold world events) [] [] nothing
+
+    told, (Bands.joining gathered).Length
+
 /// More of them for a search by hand: `RPGGEN_EVENINGS=2000`.
 let private evenings =
     System.Environment.GetEnvironmentVariable "RPGGEN_EVENINGS"
@@ -701,4 +810,14 @@ let tests =
               let ends = told |> List.collect _.Ends |> List.distinct |> List.sort
               Expect.equal ends [ "Fled"; "PartyFell"; "Routed"; "Surrendered"; "Won" ] "the ways a fight ends"
               Expect.isEmpty (told |> List.collect _.Unread) "typed lines"
+          }
+
+          test "and it holds in the fights with a band, which goes one way" {
+              let fights = [| 1 .. 2 * evenings |] |> Array.Parallel.map bandFight |> List.ofArray
+              let faults = fights |> List.collect (fst >> _.Faults)
+              Expect.isEmpty faults (faults |> List.truncate 20 |> String.concat "\n")
+
+              // Some bands come as several, and some alone.
+              let sizes = fights |> List.map snd |> List.distinct |> List.sort
+              Expect.equal sizes [ 0; 1; 2; 3 ] "how many come beside the leader"
           } ]

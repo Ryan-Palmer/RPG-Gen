@@ -998,6 +998,43 @@ let tests =
               Expect.isFalse ((Sequel.recall freed).Contains "ropes") "nothing of somebody set free before"
           }
 
+          test "a prisoner whose name no page has told is called by their look at the top of the next book" {
+              let prisoner =
+                  { person "Oriel Vane" world.PartyLocation with
+                      Kind = NonPlayer
+                      Visual = "a tall woman with a grey braid" }
+
+              let events = [ CharacterCreated prisoner; BoundSet(prisoner.Id, true) ]
+              let pages = closedBook events "She sits against the wall, her hands tied." []
+              let called = (Strangers.ofPages pages).Called[prisoner.Id]
+              Expect.isFalse (called.Contains "Oriel") "a stranger to the players"
+              let told = Sequel.recall (sequelOf pages)
+              Expect.stringContains told $"The ropes on {called} had not held" "by their look"
+              Expect.isFalse (told.Contains "Oriel" || told.Contains "Vane") "and not by the name"
+          }
+
+          test "a band stays a band in the next book, once its first page is written" {
+              let one name =
+                  { person name world.PartyLocation with
+                      Kind = NonPlayer
+                      Attitude = Hostile }
+
+              let first, second = one "Marsh Reavers", one "Second Reaver"
+
+              let band =
+                  { Called = first.Name
+                    Leader = first.Id
+                    LeaderCalled = "Reaver Captain"
+                    Others = [ second.Id ]
+                    HungBack = false }
+
+              let events = [ CharacterCreated first; CharacterCreated second; BandGathered band ]
+              let words = "The Reaver Captain and the Second Reaver of the Marsh Reavers ran."
+              let sequel = sequelOf (closedBook events words [])
+              Expect.equal sequel.World.Bands [ band ] "carried"
+              Expect.equal (Evolve.fold Evolve.empty sequel.Setup) sequel.World "and page 0's events make it"
+          }
+
           test
               "a promise half paid keeps the part paid, so the rest takes the purse of the whole sum in the next book too (#354)" {
               let promise =
@@ -1198,7 +1235,7 @@ let tests =
               let carried = sequel.World.Characters[netta.Id]
               Expect.contains sequel.World.Party netta.Id "in the party"
               Expect.equal (carried.Joined, carried.Brought) (joined.Joined, joined.Brought) "as a companion"
-              Expect.equal carried.Concept joined.Concept "known by the class, as before"
+              Expect.equal carried.Concept PlayersView.joined "no page told what they are (no-thoughts.md)"
               Expect.isEmpty (Companions.leaveProblems sequel.World carried) "free to leave"
               Expect.equal (Evolve.fold Evolve.empty sequel.Setup) sequel.World "fold is state"
               Expect.isEmpty (Invariants.check Evolve.empty sequel.World) "invariants"

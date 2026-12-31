@@ -228,8 +228,8 @@ let engraver (illustrator: Illustrator) (log: Log.Note -> unit) =
 /// picture is made, when the story has no cover.png. Share one lock between the two (`comfy` does).
 let withCovers (artist: CoverArtist) (engraver: Engraver) = { engraver with Covers = Some artist }
 
-/// The engraver, with each new page also read aloud by `voice` (#14), after its picture. Turns wait for the reading as
-/// they wait for pictures (settled).
+/// The engraver, with each new page also read aloud by `voice` (#14), after its picture. No turn waits for the reading
+/// (Voice.hurried).
 let withVoice (voice: Voice.Voice) (engraver: Engraver) = { engraver with Voice = voice }
 
 /// No pictures (`--comfy off`): pages are stored and shown, and nothing is drawn.
@@ -249,8 +249,8 @@ let none () =
 /// own (suggested moves); a player waits on `settled`.
 let idle (engraver: Engraver) : Task = Task.WhenAll engraver.Drawing.Values
 
-/// `idle` for a player who wants to go on: the extra takes of a child's voice and the voices made ahead give way
-/// (Voice.hurried, #345, #445). A turn, an opening or a tear-out waits on this before it begins. Within a story that
+/// `idle` for a player who wants to go on: the reading of the last page and the voices being made give way
+/// (Voice.hurried, #445). A turn, an opening or a tear-out waits on this before it begins. Within a story that
 /// keeps model calls and pictures apart (the picture's turn holds the pen); across stories a picture does not wait for another story's turn already running.
 /// A wait there is, is a span (#463): `rpggen.waited_from` is the step the page was at, and it waits for that one and those after it.
 let settled (engraver: Engraver) : Task =
@@ -374,11 +374,15 @@ let private lastSteps
                     // draw pages costs no second wait). Still under this drawing, so turns wait for it too.
                     match engraver.Covers with
                     | Some artist when not (hasCover root header.Id) ->
+                        emit (Shared.Stage "covering")
+
                         match! drawn "cover" (artist story) with
                         | Ok cover ->
                             for doubt in doubts cover do
                                 engraver.Log(Log.because $"story {header.Id}: cover made, with a doubt" doubt)
                         | Error error -> engraver.Log(Log.because $"story {header.Id}: no cover" error)
+
+                        emit (Shared.Stage "noting")
                     | _ -> ()
                 | Error error ->
                     if error.StartsWith Illustrate.noRoom then
@@ -415,12 +419,12 @@ let private lastSteps
 
         if readAloud then
             at "reading"
-            do! after "the reading" (fun () -> Voice.readPage engraver.Voice header.Id pages)
+            do! after "the reading" (fun () -> Voice.readNew engraver.Voice header.Id pages)
 
         at "chronicle"
 
         // The chronicle entry, when one is due (#29): after the picture and the reading, so the chronicler never runs
-        // beside FLUX.3 or the voice.
+        // beside FLUX.3, nor beside the voice but for the end of a sentence when the player goes on.
         let! entry =
             afterStored engraver header page.Number None "the chronicle" (fun () ->
                 task {
@@ -449,13 +453,13 @@ let private lastSteps
             after "the plot step" (fun () ->
                 task {
                     match engraver.Plotter with
-                    | Some plotter -> do! plotter header chronicled
+                    | Some plotter -> do! plotter header chronicled (fun () -> emit (Shared.Stage "planning"))
                     | None -> ()
                 })
 
         // The voices of new people (#445), last: the plot step may have written the look a voice is made from, so the pages
-        // are read as they are stored now. A player who goes on ends this at once.
-        if readAloud && Voice.isOn engraver.Voice then
+        // are read as they are stored now. A player who goes on ends this at once. None while nobody wants to hear them.
+        if readAloud && Voice.isWanted engraver.Voice then
             at newVoices
 
             // What the plot step found out (a shop, the book's end) is shown now, not after the voices (#479).
@@ -547,9 +551,10 @@ let finishLastPage
     task {
         let finish (page: Page) (engraver: Engraver) =
             task {
-                // The reader waits for their new page, and is told so once: the old one's own stages are not told.
+                // The reader waits for their new page, and is told so once: the old one's own stages are not told, but that an
+                // act is being written, which is long.
                 let quietly (event: Shared.TurnEvent) =
-                    if not event.IsStage then
+                    if not event.IsStage || event = Shared.Stage "planning" then
                         emit event
 
                 let undrawn =
@@ -558,8 +563,7 @@ let finishLastPage
                         // Once only.
                         NoRoom = ConcurrentDictionary() }
 
-                if undrawn.Illustrator.IsSome then
-                    emit (Shared.Stage "waiting")
+                emit (Shared.Stage(if undrawn.Illustrator.IsSome then "waiting" else "noting"))
 
                 use _span = Telemetry.workSpan "lastpage"
                 do! drawing engraver (fun () -> lastSteps undrawn root header pages page false quietly)
@@ -576,7 +580,7 @@ let finishLastPage
             | Some plotter, Ok story when isLeft story ->
                 do!
                     afterStored engraver header page.Number () "the plot step by code alone" (fun () ->
-                        plotter header story.Pages)
+                        plotter header story.Pages ignore)
             | _ -> ()
 
             return true
@@ -655,7 +659,7 @@ let pageThenPicture engraver root header before write letGo (emit: Emit) (ct: Ca
         | Error error -> return Error error
     }
 
-/// Take a turn, then `storeThenPicture` for its page. When the DM asks instead (#224) nothing is stored or drawn: the
+/// Take a turn, then `storeThenPicture` for its page. When the DM asks instead (#224), or the words are for the DM, nothing is stored or drawn: the DM's
 /// question is sent and read aloud, and the reader need not wait for the voice.
 let turnThenPicture
     engraver
@@ -676,5 +680,8 @@ let turnThenPicture
             emit (Shared.Questioned(question, invites))
             Voice.sayLine engraver.Voice header.Id question |> ignore
             return Ok(Shared.DmAsks(question, invites))
+        | Ok(Shared.AsksDm put) ->
+            emit (Shared.PutToDm put)
+            return Ok(Shared.AsksDm put)
         | Error error -> return Error error
     }

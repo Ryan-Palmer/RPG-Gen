@@ -77,7 +77,7 @@ let commands =
           [ "resolver-labelled" ]
           []
           [ set; repeats; label ]
-          "[--set confirm|falls|lost|conditions|conditions-blind|people|people-blind|play|play-confirm] [--repeats N] [--label L]"
+          "[--set confirm|falls|lost|conditions|conditions-blind|people|people-blind|spoken|play|play-confirm] [--repeats N] [--label L]"
       spec [ "ask-labelled" ] [] [ set; repeats; label ] "[--set secrets|sheets] [--repeats N] [--label L]"
       spec [ "moves" ] [] [ set; repeats; label ] "[--set blind|confirm|blind2] [--repeats N] [--label L]"
       spec [ "recruit" ] [] [ set; repeats; label ] "[--set blind|people] [--repeats N] [--label L]"
@@ -133,6 +133,11 @@ let commands =
           []
           [ set; "--words", Switch; repeats; label ]
           "[--set blind] [--words] [--repeats N] [--label L]"
+      spec
+          [ "whom" ]
+          []
+          [ set; "--check", Switch; "--turns", Switch; repeats; label ]
+          "[--set blind|blind-2] [--check | --turns] [--repeats N] [--label L]"
       spec
           [ "dodges" ]
           []

@@ -16,11 +16,8 @@ module Combat =
 
     // ---------- round pages in play (#99, ticket 5a) ----------
 
-    /// At most this many combatants in a fight (§6): every role list stays well under the schema's 16-item cap.
-    let private maxCombatants = 8
-
     /// How many foes there is room for beside the party.
-    let private room (world: World) = max 0 (maxCombatants - (partyEntrants world).Length)
+    let private room (world: World) = max 0 (Bands.maxCombatants - (partyEntrants world).Length)
 
     /// Whether an attack is made from a distance (#360): a weapon that shoots or is thrown (#540), a spell with a range in feet or more
     /// (not Self or Touch: Burning Hands starts at the caster's hands), or Divine Spark (30 feet).
@@ -126,15 +123,16 @@ module Combat =
                 && standsWhereMade pages foe)
             |> List.ofSeq
 
-    /// The foes that a blow brings to the party (#541): a member strikes at one of `madeNextDoor`. It comes only when the
+    /// Whom an act strikes at: the attack's target, or those a harmful spell is cast on.
+    let struckAt (action: PlannedAction) =
+        match action.Kind with
+        | Attack(target, _) -> [ target ]
+        | kind -> harmfulCast kind |> Option.defaultValue []
+
+    /// The foes that a blow or a harmful spell brings to the party (#541): a member strikes at one of `madeNextDoor`. It comes only when the
     /// blow then passes every guard.
     let drawnIn (storySeed: uint64) (page: int) (pages: Page list) (world: World) (actions: PlannedAction list) =
-        let struckAt =
-            actions
-            |> List.choose (fun action ->
-                match action.Kind with
-                | Attack(target, _) -> Some target
-                | _ -> None)
+        let struckAt = actions |> List.collect struckAt
 
         if struckAt.IsEmpty then
             []
@@ -169,6 +167,72 @@ module Combat =
             []
         else
             attacked @ others |> List.truncate (room world)
+
+    /// A band that the party's blow brings into a fight is several from now on (`Bands.gather`).
+    /// `isMadeNow`: this page's blow has made a monster, which the page before told of (`WhomBlow.bringNew`).
+    let gathering difficulty (storySeed: uint64) (page: int) (pages: Page list) isMadeNow (world: World) actions =
+        if world.Combat.IsSome then
+            []
+        else
+            partyAttacks storySeed page world actions
+            |> startingFoes world
+            |> List.map fst
+            |> Bands.gather
+                difficulty
+                storySeed
+                page
+                pages
+                (if isMadeNow then pages |> List.tryLast |> Option.map _.Narration |> Option.defaultValue "" else "")
+                world
+
+    /// An area spell at a band's leader reaches those who have only now come to stand there.
+    let atGathered (gathered: Event list) (action: PlannedAction) =
+        let bands =
+            gathered
+            |> List.choose (function
+                | BandGathered band -> Some band
+                | _ -> None)
+
+        match action.Kind with
+        | Cast(SpellId key, targets) when
+            Spells.tryFind key |> Option.exists (fun spell -> spell.Targets = Spells.Area && Spells.harms spell)
+            ->
+            let others =
+                bands |> List.filter (fun band -> List.contains band.Leader targets) |> List.collect _.Others
+
+            { action with
+                Kind = Cast(SpellId key, targets @ others |> List.distinct) }
+        | _ -> action
+
+    /// The rest of a band that had given up, as a hero strikes one of them: hostile again as the round ends, so that they act from
+    /// the next one on. Whoever is not in the fight rolls for their place in it. No more than there is room for.
+    let private rousing storySeed page (before: World) (events: Event list) (world: World) =
+        match world.Combat with
+        | None -> [], []
+        | Some fight ->
+            let ids = Bands.roused before events
+            let within, outside = ids |> List.partition (inOrder fight)
+            let free = max 0 (Bands.maxCombatants - fight.Order.Length)
+            let angry = within @ (outside |> List.truncate free)
+
+            let joined, rolls =
+                angry
+                |> List.choose (fun id ->
+                    join
+                        storySeed
+                        page
+                        world
+                        fight
+                        { Id = id
+                          Side = FoeSide
+                          Zone = Some Near })
+                |> List.unzip
+
+            (angry |> List.map (fun id -> AttitudeChanged(id, Hostile)))
+            @ joined
+            @ freshBreaths world (outside |> List.filter (fun id -> List.contains id angry))
+            @ Arms.takeUp world angry,
+            rolls
 
     /// Who dodged last round (its orders), still protected until their own turn this round.
     let lastDodgers (lastRound: PlannedAction list) =
@@ -421,7 +485,20 @@ module Combat =
                 let all, defaulted, played, coming =
                     playBegun answers difficulty streamOf begun fight lastRound (OneAct.keepBlows begun orders)
 
-                let finish = finishing difficulty storySeed page streamOf (Evolve.fold played.World coming) all
+                let roused, places = rousing storySeed page world (startEvents @ played.Events) played.World
+
+                let played =
+                    { played with
+                        World = Evolve.fold played.World roused
+                        Events = played.Events @ roused
+                        Rolls = played.Rolls @ places }
+
+                // Those who have just taken up the fight again do not lose it in the same breath.
+                let finish =
+                    if roused.IsEmpty then
+                        finishing difficulty storySeed page streamOf (Evolve.fold played.World coming) all
+                    else
+                        []
 
                 // Those whom the heroes' last blows would kill: whom a player's melee order strikes is asked about, and one who is to live is not
                 // struck down so (#546).
@@ -566,6 +643,28 @@ module Combat =
             @ freshBreaths world foes
             @ Arms.takeUp world foes,
             rolls
+
+    /// `ambushWith`, where a band is several from now on (`Bands.gather`), all of them in the fight. `beat`: the page that is
+    /// being written, which may have made it.
+    let ambushGathered difficulty storySeed page pages beat (world: World) (ops: Op list) =
+        let foes =
+            ops
+            |> List.collect (function
+                | StartFight(foes, _, _) -> foes
+                | _ -> [])
+            |> List.distinct
+            |> List.filter (fun id -> world.Characters.TryFind id |> Option.exists (fun foe -> foe.Attitude = Hostile))
+
+        let gathered = Bands.gather difficulty storySeed page pages beat world foes
+
+        let withOthers =
+            match Bands.joining gathered with
+            | [] -> ops
+            | others -> ops @ [ StartFight(others, false, "the rest of the band") ]
+
+        match ambushWith difficulty storySeed page (Evolve.fold world gathered) withOthers with
+        | [], _ -> [], []
+        | began, rolls -> gathered @ began, rolls
 
     /// `ambushWith` a story that has no difficulty.
     let ambush storySeed page world ops = ambushWith None storySeed page world ops

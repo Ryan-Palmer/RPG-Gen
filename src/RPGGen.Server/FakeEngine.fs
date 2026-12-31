@@ -55,6 +55,13 @@ let private asksInstead (world: World) (players: World) (input: string) =
 /// Words that would write on the sheets (#525), however often they are sent.
 let private writesOnSheets (input: string) = input.Contains("add 200 gold", StringComparison.OrdinalIgnoreCase)
 
+/// Words put to the DM (docs/design/sheet-talk.md): here, any that speak to the DM and ask.
+let private putToDm (here: string list) (input: string) =
+    if SheetTalk.speaksToDm here input && input.Contains '?' then
+        SheetTalk.parts here input |> Option.defaultValue (SheetTalk.whole input) |> Some
+    else
+        None
+
 /// A turn whose words say "prophecy" gives the story the fake arc (#225), for the DM screen's spoiler toggle.
 let private arcStarts (input: string) = input.Contains("prophecy", StringComparison.OrdinalIgnoreCase)
 
@@ -517,7 +524,7 @@ let private plain
                 use turn = Telemetry.span "turn"
                 turn.Tag("rpggen.input", input)
                 let world = Evolve.ofPages pages
-                let players = PlayersView.world pages world
+                let players = Strangers.known pages world
 
                 // The DM's question, once (#224, #297); words for the sheets get the same reply each time (#525).
                 let question =
@@ -534,10 +541,18 @@ let private plain
                             |> Option.filter (fun _ -> not (Commands.isOrder players input))
                             |> Option.map (fun who -> CompanionPrompts.offer players.Characters[who].Name, Some who))
 
+                let command = Commands.ofInput players input |> Option.map (Result.map (Strangers.named players world))
+
                 // A slash command is parsed as in the real pipeline: refused with its reason (no page), or the
                 // canned page carries the command's actions in place of the Interpreter's.
-                match Pipeline.journeyOf pages sent, Commands.ofInput players input, question with
+                let put = if sent.Toward.IsNone then putToDm (SheetTalk.namesHere world) input else None
+
+                match Pipeline.journeyOf pages sent, command, question with
                 | Error reason, _, _ -> return Error reason
+                | Ok None, None, _ when put.IsSome ->
+                    emit (Shared.Stage "interpreting")
+                    do! pause pauses.Interpret cancel
+                    return Ok(Shared.AsksDm put.Value)
                 // A journey (#348) is the real one, told in the words that code gives the Narrator.
                 | Ok(Some journey), _, _ ->
                     emit (Shared.Stage "rolling")
@@ -630,7 +645,7 @@ let private plain
                         let rolling = Telemetry.span "mechanics"
                         do! pause pauses.Roll cancel
                         (rolling :> IDisposable).Dispose()
-                        emit (Shared.Rolled(Slice.rolls named page.Rolls))
+                        emit (Shared.Rolled(Slice.rolls named (Refusals.told named page.Input page.Actions page.Rolls)))
                         emit (Shared.Stage "resolving")
                         let resolving = Telemetry.span "resolve"
                         do! pause pauses.Resolve cancel
@@ -696,7 +711,10 @@ let createWith
 
     { backend with
         Opening = ChapterTitles.opening chapterTitler backend.Opening
-        Turn = ChapterTitles.turn chapterTitler backend.Turn }
+        // A command to go is the map's button here too.
+        Turn =
+            ChapterTitles.turn chapterTitler (fun header pages sent emit cancel ->
+                Pipeline.withGo pages sent emit (fun sent emit -> backend.Turn header pages sent emit cancel)) }
 
 /// `createWith` no campaigns and no known lands.
 let create = createWith [] []

@@ -617,6 +617,7 @@ let write (engine: Shared.Engine) (_: int) (item: Item) =
             match turned with
             | Ok(Shared.Written page) -> outcomeOf item page.Narration None page.Timings["total"]
             | Ok(Shared.DmAsks(question, _)) -> outcomeOf item "" (Some $"asked: {question}") 0.0
+            | Ok(Shared.AsksDm put) -> outcomeOf item "" (Some $"for the DM: {put.Question}") 0.0
             | Error error -> outcomeOf item "" (Some error) 0.0
     }
 

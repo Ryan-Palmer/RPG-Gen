@@ -420,6 +420,28 @@ let tests =
                   Expect.isFalse (isIn gone || World.isAway gone.After tam') $"parted: {words}"
                   Expect.isFalse (Escorted.isWaiting gone.After tam') $"and waits for nobody: {words}"
 
+              // He waits here already (evening 3): a goodbye parts with him all the same, and his wait is over.
+              let waits = pagesWith []
+
+              let waiting =
+                  withTam
+                  @ [ { waits[waits.Length - 1] with
+                          Number = withTam.Length
+                          Events = [ WaitSet(tam, Some start.PartyLocation) ] } ]
+
+              let! (goodbye: Played) =
+                  playAfter
+                      waiting
+                      "Mira tells Tam that their ways part here."
+                      talk
+                      Asked.Want.Nothing
+                      [ "What do these words say of", "STAY"; sentAway, "YES" ]
+                      []
+
+              Expect.isFalse (isIn goodbye) "gone"
+              Expect.equal (count "sentaway" goodbye) 1.0 "asked once"
+              Expect.isFalse (Escorted.isWaiting goodbye.After goodbye.After.Characters[tam]) "and waits no longer"
+
               let! (joins: Played) = play "/recruit Old Tam" talk Asked.Want.Nothing ((sentAway, "YES") :: eager) []
 
               Expect.isTrue (isIn joins) "nobody who joins on the page is sent away by it"
@@ -448,6 +470,16 @@ let tests =
                   Expect.equal (count "joinoutside" played) 1.0 $"{answer}: counted"
                   Expect.equal (count "personasked" played) 0.0 $"{answer}: nor asked for the deed"
                   Expect.isFalse (played.After.Refusals.ContainsKey tam) $"{answer}: he said no to nobody"
+          }
+
+          testTask "a question about what is to be had here gets no card, whatever the odds say" {
+              let line = "Tam, is there a bed here for two tired travellers tonight?"
+              let! (played: Played) = play line talk Asked.Want.Deed ((invited, "YES") :: eager) []
+              let! (plain: Played) = play line talk Asked.Want.Deed ((invited, "NO") :: eager) []
+              Expect.isTrue played.Offered.IsNone "no card"
+              Expect.equal (count "joinoutside" played) 0.0 "and no doubt"
+              Expect.isFalse (played.Resolver.Head.Contains "has not joined the party") "nothing about joining"
+              Expect.equal played.Asked plain.Asked "it plays as a line read as no ask"
           }
 
           testTask "words that are probably no ask play as any other line: every later question is asked (#559)" {

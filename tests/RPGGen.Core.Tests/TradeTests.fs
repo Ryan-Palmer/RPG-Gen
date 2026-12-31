@@ -116,7 +116,7 @@ let private offers =
               let talker = Expect.wantSome (Trade.talker packed) "a hero talks"
               Expect.isFalse (World.isAnimal talker) "not the wolf"
 
-              let _, _, after =
+              let _, entry, after =
                   taken
                       []
                       packed
@@ -128,6 +128,11 @@ let private offers =
 
               Expect.equal after.Characters[wolf].Purse 0 "no purse"
               Expect.equal (gold after talker.Id) (gold packed talker.Id + 10) "the talker's"
+
+              Expect.stringEnds
+                  (entry.Line |> Option.defaultValue "")
+                  $"and {talker.Name} came away with 10 gold."
+                  "and the ledger says so"
           }
 
           test "a new ranger's arrows are sold as their lot of 20; a few arrows are not" {
@@ -169,7 +174,7 @@ let private offers =
               // A few left of them, and the single "Arrows" of a story from before #419.
               for left in [ 5; 1 ] do
                   let few = arrows (Evolve.fold armed [ QuantitySet(quiver.Item.Id, left) ])
-                  Expect.equal (few.Lots, few.Barred) (0, Some "sells by 20") $"{left} left"
+                  Expect.equal (few.Lots, few.Barred) (0, Some "sold only 20 at a time") $"{left} left"
           }
 
           test "a stack is sold in part, joins the shelf, and can be bought back" {
@@ -390,7 +395,7 @@ let private barred =
               Expect.equal (why "Harbour Letter") (Some "a quest needs it") "a quest's thing"
               Expect.equal (why "Old Hesper's Harbour Letter") (Some "a quest needs it") "whose it is may be left out"
               Expect.equal (why "Osric's Dagger") None "a plain thing is nobody's quest, whoever had it"
-              Expect.equal (why "Torches") (Some "sells by 10") "less than a lot"
+              Expect.equal (why "Torches") (Some "sold only 10 at a time") "less than a lot"
               Expect.equal (why "Chest") (Some "empty it first") "a full chest"
               Expect.equal (why "Coin Mould") None "and what is in it"
               Expect.equal (why "Ring") None "a word inside another is no quest's thing"
@@ -402,7 +407,7 @@ let private barred =
                         ShopSet(hesper, { shop with Goods = [ ItemId "chest" ] }) ]
 
               let onShelf = Trade.shelf chest hesper chest.Shops[hesper] |> List.head
-              Expect.equal onShelf.Barred (Some "empty it first") "nor does hers go with what is in it"
+              Expect.equal onShelf.Barred (Some "not empty, so not for sale") "nor does hers go with what is in it"
 
               Expect.isError
                   (offerWith
@@ -731,6 +736,84 @@ let private newShops =
               Expect.isError (Trade.shopOf known jorn) "he does not"
               let angry = Evolve.fold world [ AttitudeChanged(jorn, Hostile) ]
               Expect.equal (asked angry) [ hesper; tam ] "nobody buys from an enemy"
+          }
+
+          test "no person, no shop: a thing called it, an animal, and the danger that the plan names" {
+              let world, _ = Fixture.apply Fixture.world [ Fixture.npc "Hesper Pell" None; Fixture.npc "Jorn" None ]
+
+              let with' who change (world: World) =
+                  { world with
+                      Characters = world.Characters.Add(who, change world.Characters[who]) }
+
+              let keeps world =
+                  let opened =
+                      Evolve.fold world [ Trade.answered (Rng.seeded 1UL) world world.Characters[jorn] (Some General) ]
+
+                  let isAsked = Trade.unasked [] world |> List.exists (fun person -> person.Id = jorn)
+                  isAsked, opened.Shops.ContainsKey jorn, Result.isOk (Trade.shopOf opened jorn)
+
+              Expect.equal (keeps world) (true, true, true) "a man"
+              let none = false, false, false
+
+              Expect.equal
+                  (keeps (world |> with' jorn (fun one -> { one with Pronouns = Some Pronouns.It })))
+                  none
+                  "a fog"
+
+              Expect.equal (keeps (world |> with' jorn (fun one -> { one with StatBlock = Some "goat" }))) none "a goat"
+
+              let arc = Expect.wantOk (StoryArc.ofSpine world world.PartyLocation 0 ArcTests.spine) "an arc"
+              let owner = Expect.wantSome arc.Acts.Head.Front.Owner "somebody is behind the first act"
+
+              let boundTo who =
+                  { arc with
+                      Cast =
+                          arc.Cast
+                          |> List.map (fun entry ->
+                              if entry.Key = owner then
+                                  { entry with
+                                      Bound = Some(EntityRef.Character who, 0) }
+                              else
+                                  entry) }
+
+              Expect.equal (keeps { world with Arc = Some(boundTo jorn) }) none "the danger of the tale"
+
+              Expect.equal
+                  (keeps
+                      { world with
+                          Arc = Some(boundTo hesper) })
+                  (true, true, true)
+                  "somebody else is the danger"
+
+              // The plan may name them after they have opened.
+              let opened =
+                  Evolve.fold world [ Trade.answered (Rng.seeded 1UL) world world.Characters[jorn] (Some General) ]
+
+              let shut = { opened with Arc = Some(boundTo jorn) }
+              Expect.isError (Trade.shopOf shut jorn) "their shop is shut"
+              let paid = { opened.Shops[jorn] with Till = 99 }
+              Expect.equal (Evolve.fold shut [ ShopSet(jorn, paid) ]).Shops[jorn] paid "coin paid to them is not lost"
+
+              let over =
+                  { boundTo jorn with
+                      Acts = arc.Acts |> List.map (fun act -> { act with Ended = Some 9 }) }
+
+              Expect.equal (keeps { world with Arc = Some over }) none "a danger of an act that is over"
+
+              let beast =
+                  { arc with
+                      Cast =
+                          arc.Cast
+                          |> List.map (fun entry ->
+                              if entry.Key = owner then
+                                  { entry with
+                                      Key = CastKey "c99"
+                                      Kind = CastCreature
+                                      Bound = Some(EntityRef.Character jorn, 0) }
+                              else
+                                  entry) }
+
+              Expect.equal (keeps { world with Arc = Some beast }) none "a creature of the plan"
           }
 
           test "one piece of a kit's stack is named in the singular" {

@@ -72,7 +72,7 @@ let private good (item: Item) =
           Asked = Srd.buyPrice price.Lot price
           Given = Srd.salePrice price.Lot price
           Dear = price.Gold > 1
-          Barred = if item.Quantity < price.Lot then Some $"sells by {price.Lot}" else None }
+          Barred = if item.Quantity < price.Lot then Some $"sold only {price.Lot} at a time" else None }
     // Nobody knows what it is worth: 1 gold for all of it.
     | _, None -> whole 1
 
@@ -106,23 +106,19 @@ let private stocked (name: string) (lots: int) =
 /// The plain goods on the shelf, each with its name in the stock.
 let stock (shop: Shop) = shop.Stock |> Map.toList |> List.map (fun (name, lots) -> name, good (stocked name lots))
 
-let private emptyFirst (world: World) (good: Good) =
+let private emptyFirst (why: string) (world: World) (good: Good) =
     let full =
         world.Items.Values
         |> Seq.exists (fun inside -> inside.Holder = InContainer good.Item.Id && Lookup.inSight inside)
 
-    if full then
-        { good with
-            Barred = Some "empty it first" }
-    else
-        good
+    if full then { good with Barred = Some why } else good
 
 /// The things of the trader's own that are for sale. What has left their hands in the story is not.
 let shelf (world: World) (trader: CharacterId) (shop: Shop) =
     shop.Goods
     |> List.choose world.Items.TryFind
     |> List.filter (fun item -> item.Holder = HeldBy trader && Lookup.inSight item)
-    |> List.map (good >> emptyFirst world)
+    |> List.map (good >> emptyFirst "not empty, so not for sale" world)
 
 /// The companion whose own thing it is, also when they have lent it to somebody else of the party. The dead never leave, so
 /// nothing is kept for them.
@@ -159,7 +155,7 @@ let pack (world: World) (member': Character) =
     world.Items.Values
     |> Seq.filter (fun item -> Lookup.inSight item && World.keeperOf world item = Some member'.Id)
     |> Seq.map (fun item ->
-        let good = good item |> emptyFirst world
+        let good = good item |> emptyFirst "empty it first" world
 
         { good with
             Barred =
@@ -235,7 +231,7 @@ let shopOf (world: World) (trader: CharacterId) : Result<Character * Shop, strin
     | Some person, Some shop when
         world.Combat.IsNone
         && person.Attitude <> Hostile
-        && not (World.isBound world person)
+        && not (World.isBound world person || World.isNoKeeper world person)
         && List.contains person (Asked.company world)
         && (talker world).IsSome
         ->
@@ -281,7 +277,7 @@ let private termsOf (world: World) (shop: Shop) (stock, goods, sold) =
     let firm =
         if (mood world shop).IsCool then Some "marked prices only today"
         elif shop.Haggled = Some(day world) then Some "no more bargaining today"
-        elif gear < worthTalk then Some "too little here to bargain over"
+        elif gear < worthTalk then Some "too little gear here to bargain over"
         else None
 
     let much = max 5 ((max got given + 4) / 5)
@@ -386,7 +382,14 @@ let private counted (item: Item) (count: int) =
         | [| head; rest |] -> $"{count} {plural head} of {rest}"
         | _ -> $"{count} {plural name}"
 
-let private ledger (receiver: Character) (deal: Deal) got given =
+/// Who takes the trader's gold: an animal that carries the goods has no purse (#319), so the talker is paid.
+let private payee (world: World) (receiver: CharacterId) =
+    talker world
+    |> Option.filter (fun _ -> World.isAnimal world.Characters[receiver])
+    |> Option.map _.Id
+    |> Option.defaultValue receiver
+
+let private ledger (world: World) (receiver: Character) (deal: Deal) got given =
     let words goods = goods |> List.map (fun (good: Good, lots) -> counted good.Item (lots * good.Lot))
 
     let gave =
@@ -396,16 +399,17 @@ let private ledger (receiver: Character) (deal: Deal) got given =
               $"paid {deal.Coin} gold" ]
 
     let took =
-        [ yield! words got
+        [ if not (List.isEmpty got) then
+              receiver.Id, words got
           if deal.Coin < 0 then
-              $"{-deal.Coin} gold" ]
+              payee world receiver.Id, [ $"{-deal.Coin} gold" ] ]
+        |> List.groupBy fst
+        |> List.map (fun (who, things) ->
+            $"{world.Characters[who].Name} came away with {things |> List.collect snd |> Names.joinAnd}")
 
     let first = if gave.IsEmpty then "You gave nothing" else "You " + Names.joinAnd gave
 
-    if took.IsEmpty then
-        $"{first}."
-    else
-        $"{first}, and {receiver.Name} came away with {Names.joinAnd took}."
+    if took.IsEmpty then $"{first}." else $"{first}, and {Names.joinAnd took}."
 
 /// `pieces` of a thing for `toward`: more of the same thing there (one that it `joins`), or a stack of its own.
 let private add (world: World) (toward: CharacterId) (joins: ItemId -> bool) (item: Item) (pieces: int) =
@@ -435,16 +439,10 @@ let private hand (pieces: int) (toward: CharacterId) (joins: ItemId -> bool) (wo
     else
         [ QuantitySet(id, item.Quantity - pieces); add world toward joins item pieces ]
 
-/// The receiver's purse first, then the others'. An animal that carries the goods has no purse (#319): the talker is paid.
+/// The receiver's purse first, then the others'.
 let private pay (world: World) (receiver: CharacterId) (coin: int) =
     if coin < 0 then
-        let paid =
-            talker world
-            |> Option.filter (fun _ -> World.isAnimal world.Characters[receiver])
-            |> Option.map _.Id
-            |> Option.defaultValue receiver
-
-        [ GoldChanged(paid, -coin) ]
+        [ GoldChanged(payee world receiver, -coin) ]
     else
         party world
         |> List.sortBy (fun member' -> member'.Id <> receiver)
@@ -541,7 +539,7 @@ let offer (rng: Rng) (world: World) (trader: CharacterId) (deal: Deal) : Result<
         let closed roll change =
             let events, after = close world trader shop deal goods sold
 
-            let line = ledger receiver deal (goodsOf stock @ goodsOf goods) (goodsOf sold)
+            let line = ledger world receiver deal (goodsOf stock @ goodsOf goods) (goodsOf sold)
 
             entry (Some line) roll events (change after)
 
@@ -811,7 +809,7 @@ let unasked (pages: Page list) (world: World) =
     |> List.map (fun person -> known.Characters[person.Id])
     |> List.filter (fun person ->
         person.Attitude <> Hostile
-        && not (World.isBound world person)
+        && not (World.isBound world person || World.isNoKeeper world world.Characters[person.Id])
         && not (List.contains (EntityRef.Character person.Id) plain)
         && not (world.Shops.ContainsKey person.Id || world.Shopless.Contains person.Id))
     |> List.truncate askedAtOnce

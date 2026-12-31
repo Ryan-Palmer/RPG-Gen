@@ -9,7 +9,8 @@ open Expecto
 open RPGGen.Core
 open RPGGen.Engine
 
-/// Answers the question about a pile with the letter of the option that holds `chosen`, and no other question at all.
+/// Answers the question about a pile with the letter of the option that holds `chosen`, the question where a hero's coin is with `chosen` itself, and no
+/// other question at all.
 type private Reader(chosen: string) =
     inherit HttpMessageHandler()
     let asked = ConcurrentQueue<string>()
@@ -22,14 +23,20 @@ type private Reader(chosen: string) =
                 | null -> Task.FromResult ""
                 | content -> content.ReadAsStringAsync ct
 
-            if not (body.Contains "On this page, how many of the") then
+            let isCoin = body.Contains "Where is that coin at the end"
+
+            if not (isCoin || body.Contains "On this page, how many of the") then
                 return raise (HttpRequestException "no other question is answered")
             else
                 asked.Enqueue body
 
                 let letter =
-                    body.Split "\\n"
-                    |> Array.pick (fun line -> if line.Contains $": {chosen}" then Some(line.Substring(0, 1)) else None)
+                    if isCoin then
+                        chosen
+                    else
+                        body.Split "\\n"
+                        |> Array.pick (fun line ->
+                            if line.Contains $": {chosen}" then Some(line.Substring(0, 1)) else None)
 
                 let reply =
                     Json.serialize
@@ -78,19 +85,16 @@ let private opening, giver, taker =
 let private start = Evolve.ofPages [ opening ]
 let private nameOf = World.characterName start
 
-let private playing chosen ops =
+/// A turn played on this opening with these acts and words.
+let private playingOn (opening: Page) (acts: PlannedAction list) (input: string) chosen ops =
     task {
         let reader = new Reader(chosen)
 
-        let planned: Interpretation =
-            { Actions =
-                [ { Actor = giver
-                    Intent = "give one of the throwing daggers away"
-                    Kind = NoRoll "giving" } ] }
+        let planned: Interpretation = { Actions = acts }
 
         let resolution =
             { ResolveTests.resolution with
-                Beat = $"{nameOf giver} gives {nameOf taker} one of the throwing daggers."
+                Beat = input
                 Ops = ops }
 
         let agent client name = Llm.agent client name "" 0.0f
@@ -102,14 +106,7 @@ let private playing chosen ops =
                 Resolver = agent (answering (Json.serialize resolution)) "resolver"
                 Narrator = agent (new NarrationTests.StubChat([ "The dagger changes hands." ])) "narrator" }
 
-        let! outcome =
-            Pipeline.turn
-                engine
-                PipelineTests.header
-                [ opening ]
-                $"{nameOf giver} gives {nameOf taker} one of the throwing daggers."
-                ignore
-                CancellationToken.None
+        let! outcome = Pipeline.turn engine PipelineTests.header [ opening ] input ignore CancellationToken.None
 
         let page: Page = Expect.wantOk outcome "played"
 
@@ -120,6 +117,23 @@ let private playing chosen ops =
 
         return List.sort piles, page, reader.Asked.Length
     }
+
+let private playing chosen ops =
+    playingOn
+        opening
+        [ { Actor = giver
+            Intent = "give one of the throwing daggers away"
+            Kind = NoRoll "giving" } ]
+        $"{nameOf giver} gives {nameOf taker} one of the throwing daggers."
+        chosen
+        ops
+
+/// The coin that moved on a page.
+let private coinOf page =
+    Evolve.pageEvents page
+    |> List.choose (function
+        | GoldChanged(who, gold) -> Some(who, gold)
+        | _ -> None)
 
 let private give = TransferItem(pile, Destination(Id.character taker))
 
@@ -146,6 +160,162 @@ let tests =
               let! (piles: (Holder * int) list), (_: Page), asked = playing "1 of the 2" [ give; ChangeGold(giver, 1) ]
               Expect.equal piles [ HeldBy taker, 2 ] "as the answer has it"
               Expect.equal asked 0 "not asked"
+          }
+
+          testTask "found coin shared out is not on the floor as well" {
+              let stash =
+                  CreateItem
+                      { Name = "Smuggler's Stash"
+                        Description = "Coins in a pouch."
+                        Category = ItemCategory.Treasure
+                        SrdKey = None
+                        Worth = Some 15
+                        Destination = Destination "here"
+                        Quantity = 1 }
+
+              let! _, (page: Page), _ = playing "1 of the 2" [ stash; ChangeGold(giver, 7); ChangeGold(taker, 7) ]
+
+              let coin =
+                  Evolve.pageEvents page
+                  |> List.choose (function
+                      | GoldChanged(who, gold) -> Some(who, gold)
+                      | _ -> None)
+
+              Expect.equal coin [ giver, 8; taker, 7 ] "all 15"
+              Expect.isFalse (Evolve.pageEvents page |> List.exists _.IsItemCreated) "nothing on the floor"
+              Expect.isEmpty page.Rejected "nothing refused"
+          }
+
+          testTask "a payment written twice is taken once" {
+              let acts =
+                  [ { Actor = giver
+                      Intent = "pay for the room"
+                      Kind = NoRoll "ordinary" } ]
+
+              let paid = ChangeGold(giver, -1)
+
+              let! _, (page: Page), _ =
+                  playingOn opening acts $"{nameOf giver} pays one gold for the room." "GONE" [ paid; paid ]
+
+              Expect.equal (coinOf page) [ giver, -1 ] "once"
+              Expect.isFalse page.Repaired "no repair"
+          }
+
+          testTask "coin that a companion takes is theirs, and coin that the hero keeps is not" {
+              let jorn = CharacterId "jorn"
+
+              let joined =
+                  { opening with
+                      Events =
+                          opening.Events
+                          @ [ CompanionJoined
+                                  { start.Characters[giver] with
+                                      Id = jorn
+                                      Name = "Jorn"
+                                      Kind = NonPlayer
+                                      Joined = Some start.Clock } ] }
+
+              let acts =
+                  [ { Actor = jorn
+                      Intent = "Jorn accepts the gold"
+                      Kind = NoRoll "ordinary" } ]
+
+              let said = $"{nameOf giver} counts out one gold for Jorn."
+
+              for answer, moved in [ "GONE", [ giver, -1; jorn, 1 ]; "KEEP", [] ] do
+                  let! _, (page: Page), _ = playingOn joined acts said answer [ ChangeGold(giver, -1) ]
+                  Expect.equal (coinOf page) moved answer
+          }
+
+          testTask "a reward goes to the heroes, and not to a stranger as well" {
+              let person id name =
+                  { start.Characters[giver] with
+                      Id = CharacterId id
+                      Name = name
+                      Kind = NonPlayer
+                      Attitude = Friendly }
+
+              let owed =
+                  { Id = PromiseId "tobias-1"
+                    From = CharacterId "tobias"
+                    Amount = 14
+                    Item = None
+                    For = "the crutch"
+                    Made = start.Clock
+                    Open = true }
+
+              let owing =
+                  { opening with
+                      Events =
+                          opening.Events
+                          @ [ CharacterCreated(person "tobias" "Tobias")
+                              CharacterCreated(person "jorn" "Jorn")
+                              PromiseMade owed ] }
+
+              let acts =
+                  [ { Actor = giver
+                      Intent = "ask Tobias for the reward"
+                      Kind = NoRoll "ordinary" } ]
+
+              let ops = [ KeepPromise(owed.Id, true, []); ChangeGold(CharacterId "jorn", 14) ]
+              let! _, (page: Page), _ = playingOn owing acts "They ask Tobias for the fourteen gold." "GONE" ops
+              let toHeroes, toOthers = coinOf page |> List.partition (fun (who, _) -> List.contains who start.Party)
+              Expect.equal (List.sumBy snd toHeroes) 14 "the whole reward"
+              Expect.isEmpty toOthers "and no more"
+          }
+
+          testTask "coin that nobody pays goes to nobody far off, and a hero keeps the pay for what they bring" {
+              let jorn =
+                  { start.Characters[giver] with
+                      Id = CharacterId "jorn"
+                      Name = "Jorn"
+                      Kind = NonPlayer
+                      Attitude = Friendly }
+
+              let owed =
+                  { Id = PromiseId "jorn-1"
+                    From = jorn.Id
+                    Amount = 14
+                    Item = None
+                    For = "the daggers"
+                    Made = start.Clock
+                    Open = true }
+
+              let played events ops =
+                  task {
+                      let told =
+                          { opening with
+                              Events = opening.Events @ events }
+
+                      let acts =
+                          [ { Actor = giver
+                              Intent = "speak with Jorn"
+                              Kind = NoRoll "ordinary" } ]
+
+                      let! _, (page: Page), _ = playingOn told acts "They speak of the price." "GONE" ops
+                      return coinOf page, page.Summary
+                  }
+
+              let price = ChangeGold(jorn.Id, 2)
+              let! here, _ = played [ CharacterCreated jorn ] [ price ]
+              Expect.equal here [ jorn.Id, 2 ] "he is here"
+
+              let away =
+                  { jorn with
+                      Location = LocationId "far-away" }
+
+              let! gone, _ = played [ CharacterCreated away ] [ price ]
+              Expect.isEmpty gone "he is not"
+
+              let! paid, told =
+                  played
+                      [ CharacterCreated jorn; PromiseMade owed ]
+                      [ TransferItem(pile, Destination "jorn")
+                        PayPromise(owed.Id, giver, 14, [])
+                        ChangeGold(giver, -14) ]
+
+              Expect.equal paid [ giver, 14 ] "the pay is not taken back"
+              Expect.stringContains told "keep the whole of their pay" "and the story knows"
           }
 
           testTask "the number written as gold too is no payment, and the pile is asked about (#611)" {

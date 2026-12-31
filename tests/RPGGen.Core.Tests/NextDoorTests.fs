@@ -57,6 +57,22 @@ let tests =
                   "the blow is rolled"
           }
 
+          test "a spell at it brings it in too" {
+              let warlock =
+                  { world.Characters[CharacterId "mira"] with
+                      Class = Some "warlock"
+                      Spells = Some(Set [ "fire-bolt" ]) }
+
+              let caster = setupEvents @ [ CharacterCreated warlock ]
+
+              let bolt: PlannedAction =
+                  { Actor = CharacterId "mira"
+                    Intent = "Mira throws a fire bolt at the skeleton"
+                    Kind = Cast(SpellId "fire-bolt", [ guardId ]) }
+
+              Expect.equal (drawnBy bolt [ page 0 caster; made ]) [ CharacterMoved(guardId, beach) ] "it comes in"
+          }
+
           test "one that was moved, or that the party went away from, stays where it is" {
               Expect.isEmpty (drawn [ opening; made; page 2 [ CharacterMoved(guardId, cave) ] ]) "the foe was moved"
 

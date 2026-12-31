@@ -319,11 +319,27 @@ let nobodyActed = "Nobody in the party could act."
 /// 16 of 20 live pages.
 let undone = "Whatever they had meant to do, nobody was left standing to do it."
 
+/// The first line of a page whose walk an event stopped, written by code: the storyteller told the event, and on two of three pages
+/// never that it is what kept them from the place they named. None on any other page.
+let stoppedLine (world: World) (walked: PartyMove.Press option) =
+    let inSentence = World.placeName world >> WayClue.inSentence
+
+    match walked with
+    | Some(PartyMove.Stopped(_, stop, goal, PartyMove.heldByEvent, _)) ->
+        Some $"On the way to {inSentence goal}, at {inSentence stop}, something stopped them."
+    | _ -> None
+
 /// For the Interpreter, on a page that begins with the walk that the words ask for (#574).
 let cameNote (world: World) (from: LocationId) (toward: LocationId) =
     let name = World.placeName world toward
 
     $"\n\nJUST NOW: the party has walked from {World.placeName world from} to {name}, as the player's words say, and stands at {name}. The going is done and needs no roll. Plan what else the words have them do, at {name}."
+
+/// The same when something stopped them on the way.
+let stoppedNote (world: World) (from: LocationId) (stop: LocationId) (goal: LocationId) (why: string) =
+    let at = World.placeName world stop
+
+    $"\n\nJUST NOW: the party has set out from {World.placeName world from} for {World.placeName world goal}, as the player's words say, and has come as far as {at}, because {why}. They stand at {at}. That going is done and needs no roll. Plan only what else the words have them do at {at}."
 
 /// The map's button sends the party to a place near by (#435): told to the Resolver, which writes the move and the arrival, or
 /// what keeps them.
@@ -336,6 +352,11 @@ let goingNote (world: World) (press: PartyMove.Press option) =
         let time = if isTimed then " Time is only for what they do there: the walk is counted already." else ""
 
         $"\n\nWHERE THEY ARE (settled): as this page begins the whole party walks from {World.placeName world from} to {name}, as the player wrote, and they are at {name} now. No MoveParty for that. In the beat, first a few words of the way, then what they do at {name}.{time}"
+    | Some(PartyMove.Stopped(from, stop, goal, why, isTimed)) ->
+        let at = World.placeName world stop
+        let time = if isTimed then " Time is only for what they do there: the walk is counted already." else ""
+
+        $"\n\nWHERE THEY ARE (settled): as this page begins the whole party sets out from {World.placeName world from} for {World.placeName world goal} and comes as far as {at}, because {why}. They are at {at} when the page ends, and not at {World.placeName world goal}. No MoveParty. In the beat, first a few words of the way, then what stops them at {at}.{time}"
     | Some(PartyMove.Kept(toward, why)) ->
         $"\n\nWHERE THEY GO (settled): the party wants to go to {World.placeName world toward} and stays here on this page, because {why}. Tell in the beat that this is what keeps them. No MoveParty."
     | Some PartyMove.Remains ->
@@ -527,6 +548,14 @@ let private act (world: World) (forNarrator: bool) (turn: RoundTurns.Told option
                 $"{name who} takes {share} of {caster}'s {breath}"
             | None when resisted -> $"{name who} resists {caster}'s spell"
             | None -> $"{name who} does not resist {caster}'s spell"
+        )
+    // A foe's own save on its turn is against the ward of Sanctuary (`Round.pastWard`).
+    | Checked(who, SavingThrow Wisdom, _, _, held) when taker = Some who && not (List.contains who world.Party) ->
+        Some(
+            if held then
+                $"{name who} strikes through the ward of Sanctuary"
+            else
+                $"{name who} is turned aside by the ward of Sanctuary"
         )
     | Checked(who, SavingThrow ability, _, _, held) ->
         Some(

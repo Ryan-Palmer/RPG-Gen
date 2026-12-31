@@ -345,8 +345,9 @@ a:focus-visible, summary:focus-visible, input:not([type="text"]):focus-visible, 
   color: var(--ink);
   text-wrap: balance;
 }
-.action:not(.opening)::before { content: "\201C"; color: var(--vermilion); }
-.action:not(.opening)::after { content: "\201D"; color: var(--vermilion); }
+/* A line with somebody's speech in it has quotation marks of its own. */
+.action:not(.opening, .speech-in)::before { content: "\201C"; color: var(--vermilion); }
+.action:not(.opening, .speech-in)::after { content: "\201D"; color: var(--vermilion); }
 .action.opening { font-style: normal; font-variant: small-caps; letter-spacing: 0.1em; font-size: 1.55em; }
 .action .chapter { display: block; font-size: 0.55em; letter-spacing: 0.3em; color: var(--vermilion); font-style: italic; font-variant: normal; text-transform: lowercase; }
 
@@ -460,6 +461,9 @@ a:focus-visible, summary:focus-visible, input:not([type="text"]):focus-visible, 
 .badge-who { font-variant: small-caps; letter-spacing: 0.06em; font-weight: 600; }
 .badge-what { font-style: italic; color: var(--ink-soft); }
 .badge-sum { font-variant-numeric: lining-nums tabular-nums; color: var(--ink-soft); }
+.badge-faces { all: unset; cursor: help; }
+.badge-faces:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.badge-dice { max-width: 16em; color: var(--ink-soft); }
 .badge-faces .kept { font-weight: 700; }
 .badge-faces .dropped { text-decoration: line-through; color: var(--faded); }
 .badge-faces span + span::before { content: "/"; color: var(--faded); text-decoration: none; display: inline-block; }
@@ -1656,6 +1660,8 @@ html[data-motion="reduce"] .stage::after { content: "\2026"; animation: none !im
 .table-talk-item[data-source="rules"] .table-talk-answer::before { content: "From your sheet: "; color: var(--faded); }
 .table-talk-item.pending .table-talk-answer { color: var(--faded); }
 .table-talk-check { margin-top: 0.35rem; }
+.table-talk-earlier { margin-top: 0.45rem; }
+.table-talk-earlier > summary { color: var(--faded); cursor: pointer; }
 .table-talk-choices { display: flex; gap: 0.5rem; }
 
 @media (max-width: 800px), (max-aspect-ratio: 1/1), (max-height: 500px) {
@@ -1766,7 +1772,7 @@ dl.screen-tree dt { font-variant: small-caps; color: var(--faded); }
 dl.screen-tree dd { margin: 0 0 0.2em 0.8em; }
 
 /* Put away: these set a `display` of their own, which would show them. */
-:is(.dice-tray, .panel, .quill-note, .quill-suggestions, .settings-panel, .another-tune, .table-talk, .previously, .tale-end, .quill-row)[hidden] { display: none; }
+:is(.dice-tray, .panel, .quill-note, .quill-suggestions, .settings-panel, .another-tune, .table-talk, .table-talk-earlier, .previously, .tale-end, .quill-row)[hidden] { display: none; }
 
 /* Push-to-talk (#45): the Speak button under the seal. */
 .dictate { touch-action: none; user-select: none; }

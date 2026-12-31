@@ -567,6 +567,15 @@ let private settleMove (engine: Engine) (world: World) press isAway (input: stri
                     Ops = PartyMove.stay world resolution.Ops },
                 None,
                 []
+        | Some(PartyMove.Stopped(_, stop, goal, _, _)), _ ->
+            let kept =
+                $"They get no further than {World.placeName world stop} on the way to {World.placeName world goal}."
+
+            return
+                { telling kept resolution with
+                    Ops = PartyMove.stay world resolution.Ops },
+                None,
+                []
         | Some(PartyMove.Goes toward), _ ->
             match PartyMove.goTo world toward resolution.Ops with
             | None -> return resolution, None, []
@@ -624,7 +633,14 @@ let settle
     =
     task {
         let! undealt, _, dealCalls = judgeDeal engine world (Trade.settledSince pages) input resolution.Ops ct
-        let written = Payments.fill world undealt
+        let filled = Payments.fill world undealt
+        let written = CoinOnce.payCharged world filled
+
+        let resolution =
+            if written.Length < filled.Length then
+                telling "The heroes keep the whole of their pay." resolution
+            else
+                resolution
 
         let parts =
             resolution.Ops
@@ -637,7 +653,11 @@ let settle
         // The words of the person spoken to (#379) may hold what these checks look for.
         let beat = Replies.heard world resolution
         let once = Care.once written
-        let repeated = markers "caredropped" (written.Length - once.Length)
+
+        let repeated =
+            markers "caredropped" (written.Length - once.Length)
+            @ markers "moneydropped" (filled.Length - written.Length)
+
         let! afterHostile, _, hostileCalls = settleOps engine (hostileCheck actions beat) once ct
 
         let deeds = Completion.withoutDeed world actions afterHostile
@@ -676,6 +696,8 @@ let settle
         let! afterCoin, _, coinCalls = settleOps engine (coinCheck world input afterGear) afterGear ct
         let! afterCoin, owedCalls = judgeOwed engine world pages input (strays @ idle) afterCoin ct
         let! afterCoin, takenCalls = judgeCoinTaken engine world input beat afterCoin ct
+        // After the coin question: what a hero keeps goes to nobody.
+        let afterCoin = CoinOnce.toCompanion world actions afterCoin
         let! afterSales, _, saleCalls = judgeSale engine world input afterCoin ct
 
         let unpaid = { resolution with Ops = afterSales }

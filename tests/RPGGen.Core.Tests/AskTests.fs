@@ -74,6 +74,28 @@ let tests =
                   "none"
           }
 
+          test "Wild Shape has no rules here, so no uses are told, as on the Party page" {
+              let druid =
+                  { world.Characters[mira] with
+                      Class = Some "druid"
+                      Level = 2
+                      Resources =
+                          Map
+                              [ "wild-shape",
+                                { Current = 2
+                                  Max = 2
+                                  Recharge = OneOnShortRest } ] }
+
+              Expect.equal
+                  (Ask.answer
+                      ({ world with
+                          Characters = world.Characters.Add(mira, druid) })
+                      (Some mira)
+                      "how many uses of wild shape are left?")
+                  (Some "This game has no rules for Wild Shape, so Mira has no use of it to spend.")
+                  "no count"
+          }
+
           test "spell slots on a level-1 caster, from Setup" {
               let text = Expect.wantSome (Ask.answer casters None "how many spell slots are left?") "answered"
               Expect.equal text "Wren has 2 of 2 1st-level slots left." "only the caster answers"
@@ -148,6 +170,41 @@ let tests =
                     "How bad is my exhaustion?"
                     "How's my health?" ] do
                   Expect.isSome (Ask.answer casters (Some(CharacterId "wren")) question) question
+          }
+
+          test "a pronoun of the hero whom the question names is that hero's" {
+              let withPronouns pronouns =
+                  { casters with
+                      Characters =
+                          casters.Characters
+                          |> Map.map (fun id one ->
+                              if id = CharacterId "wren" then { one with Pronouns = Some pronouns } else one) }
+
+              let asked =
+                  "Hey DM, Wren cast Burning Hands and you had them swing a book. Do they still have both their spell slots?"
+
+              let text = Ask.answer (withPronouns Pronouns.They) None asked
+              Expect.equal text (Some "Wren has 2 of 2 1st-level slots left.") "Wren is they"
+              Expect.isNone (Ask.answer (withPronouns Pronouns.She) None asked) "they are not Wren"
+
+              // A he, a she and a they named together leave no pronoun for anybody else.
+              let three =
+                  { casters with
+                      Party = casters.Party @ [ CharacterId "nim" ]
+                      Characters =
+                          casters.Characters
+                          |> Map.map (fun id one ->
+                              { one with
+                                  Pronouns = Some(if id = CharacterId "wren" then Pronouns.They else Pronouns.He) })
+                          |> Map.add
+                              (CharacterId "nim")
+                              { casters.Characters[CharacterId "bram"] with
+                                  Id = CharacterId "nim"
+                                  Name = "Nim"
+                                  Pronouns = Some Pronouns.She } }
+
+              let text = Ask.answer three None "How many hit points do Bram, Nim and Wren have?"
+              Expect.stringContains (Option.defaultValue "nothing" text) "Nim has" "all three are named"
           }
 
           test "a question about somebody else is never answered from the heroes' sheets" {
@@ -432,7 +489,7 @@ let tests =
                     Survival ]
 
               for skill in skills do
-                  let offer = Ask.checkOffer skill
+                  let offer = Ask.checkOffer world "is he lying?" skill
 
                   match Commands.parse world mira offer with
                   | Ok [ action ] ->
@@ -440,6 +497,10 @@ let tests =
                       | Check(_, SkillCheck checkedSkill, _, _, _) -> Expect.equal checkedSkill skill offer
                       | other -> failtestf "%s: %A" offer other
                   | other -> failtestf "%s: %A" offer other
+
+              let offer question = Ask.checkOffer world question Perception
+              Expect.equal (offer "can Bram spot any tracks?") "/check perception for Bram" "the one it names"
+              Expect.equal (offer "can Mira or Bram spot any tracks?") "/check perception" "two: whoever acts"
           }
 
           test "/ask is not a story command: a turn would refuse it" {

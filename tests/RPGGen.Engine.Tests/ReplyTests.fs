@@ -114,9 +114,9 @@ type Spoken(word: string, question: string) =
                     new HttpResponseMessage(System.Net.HttpStatusCode.NotFound, Content = new StringContent "no odds")
         }
 
-/// A turn that the player sends, on `pages`: the page, the text as it streamed, and what the Resolver and the Narrator were asked. `odds`
+/// A turn that the player sends, on `pages`: the page, the events as the turn sent them, and what the Resolver and the Narrator were asked. `odds`
 /// answers the closed questions; `action` is what Mira does, `writes` what the Resolver sends back to its first call, its second, and so on.
-let playWritten
+let playHeard
     (sent: Shared.PlayerTurn)
     (odds: HttpMessageHandler)
     (pages: Page list)
@@ -148,6 +148,14 @@ let playWritten
             | Shared.Written page -> page
             | other -> failtest $"%A{other}"
 
+        return page, List.ofSeq events, List.ofSeq resolving, List.ofSeq narrating
+    }
+
+/// The same with the text as it streamed in place of the events.
+let playWritten sent odds pages action writes narration =
+    task {
+        let! page, events, resolving, narrating = playHeard sent odds pages action writes narration
+
         let streamed =
             events
             |> Seq.choose (function
@@ -155,7 +163,7 @@ let playWritten
                 | _ -> None)
             |> String.concat ""
 
-        return page, streamed, List.ofSeq resolving, List.ofSeq narrating
+        return page, streamed, resolving, narrating
     }
 
 /// The same, where the Resolver writes `resolution`, and `repair` to every later call.
@@ -206,7 +214,33 @@ let private turn pages answer narration =
 let tests =
     testList
         "the person spoken to answers in words (#379)"
-        [ testTask "a whole page: what a lost roll closed today gets no new roll, and the page is told why (#444)" {
+        [ testTask
+              "the dice lines of a page being written hold no thought of the Interpreter's; the storyteller reads it" {
+              let thought = "The player is attempting to manifest an item; magic is absent in this scene."
+
+              let! (page: Page), (events: Shared.TurnEvent list), (resolving: string list), _ =
+                  playHeard
+                      (Shared.PlayerTurn.first "Mira asks the tide for a crown.")
+                      (new Cassette.Handler(Cassette.Replay "no-such-folder"))
+                      met
+                      { Actor = miraId
+                        Intent = "ask the tide for a crown"
+                        Kind = Impossible thought }
+                      (fun _ -> Json.serialize (resolutionWith None))
+                      "Mira asked the tide, and the tide went out."
+
+              let lines =
+                  events
+                  |> List.choose (function
+                      | Shared.Rolled text -> Some text
+                      | _ -> None)
+
+              Expect.equal lines [ $"- Mira: cannot do this ({Refusals.unclear})" ] "code's sentence"
+              Expect.isTrue (page.Rolls |> List.contains (Refused(miraId, thought))) "the page keeps it"
+              Expect.stringContains resolving.Head thought "and the storyteller reads it"
+          }
+
+          testTask "a whole page: what a lost roll closed today gets no new roll, and the page is told why (#444)" {
               let press: PlannedAction =
                   { Actor = miraId
                     Intent = "press Tam"

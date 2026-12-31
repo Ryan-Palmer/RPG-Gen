@@ -186,6 +186,83 @@ let tests =
               Expect.isEmpty (unchanged stories id) "a rules answer is not stored"
           }
 
+          testTask "a question of two parts: code's is said and not stored, the DM is asked only the rest" {
+              use folder = new Fixture.Stories()
+              let stories = folder.Root
+              let id = Fixture.storeCanned stories
+              let calls = ref 0
+              let question = "how many hit points do we have, and how far is the tower?"
+              let! status, text = post stories (asking calls) id question
+              Expect.equal status 200 "answered"
+              let reply = replyOf text
+              Expect.equal reply.Question question "the question whole"
+              Expect.stringContains reply.Answer "hit points" "code's part"
+              Expect.stringContains reply.Answer "north" "the DM's part"
+              Expect.equal calls.Value 1 "one model call"
+
+              match unchanged stories id with
+              | [ aside ] ->
+                  Expect.equal aside.Question "how far is the tower?" "only what the DM was asked"
+                  Expect.isFalse (aside.Answer.Contains "hit points") "code's words go stale: not kept"
+              | other -> failtestf "one aside expected: %A" other
+          }
+
+          test "a long question is cut when it is repeated to the DM, a short one never" {
+              let page = List.last Fixture.story.Pages
+
+              let toldOf question =
+                  let aside: Aside =
+                      { Question = question
+                        Answer = "Half a day."
+                        Events = []
+                        Requested = []
+                        Rejected = [] }
+
+                  Questions.told [ { page with Asides = Some [ aside ] } ] |> String.concat "\n"
+
+              let short = String.replicate 60 "far? "
+              Expect.stringContains (toldOf short) $"Asked: {short.Trim()} Answered" "whole, to the letter"
+              let long = toldOf (String.replicate 400 "far? ")
+              Expect.isLessThan long.Length 360 "300 characters of it"
+              Expect.stringContains long "Answered: Half a day." "and the answer"
+          }
+
+          test "what an answer described comes back to the DM as it was said, not as the whole description" {
+              let page = List.last Fixture.story.Pages
+              let someone = Fixture.story.World.Characters.Keys |> Seq.head
+
+              let aside: Aside =
+                  { Question = "what is he wearing?"
+                    Answer = "A grey coat."
+                    Events = [ DescriptionUpdated(Character someone, "a paid informer. wears a grey coat") ]
+                    Requested = []
+                    Rejected = [] }
+
+              let told = Questions.told [ { page with Asides = Some [ aside ] } ] |> String.concat "\n"
+              Expect.stringContains told "A grey coat." "the answer"
+              Expect.isFalse (told.Contains "informer") "nothing from before it"
+          }
+
+          testTask "the people met are the page's own list, answered with no model call" {
+              use folder = new Fixture.Stories()
+              let stories = folder.Root
+              let id = Fixture.storeCanned stories
+              let calls = ref 0
+              let! status, text = post stories (asking calls) id "who have we met?"
+              Expect.equal status 200 "answered"
+              Expect.equal calls.Value 0 "no model call"
+              let reply = replyOf text
+              let view = StoryView.ofStory Fixture.story
+              Expect.isNonEmpty view.People "the fixture has people"
+
+              for person in view.People do
+                  Expect.stringContains reply.Answer person.Name "on the page's list"
+
+              for person in Fixture.story.World.Characters.Values do
+                  if view.Names |> Map.containsKey (Id.character person.Id) |> not then
+                      Expect.isFalse (reply.Answer.Contains person.Name) "nobody the players do not know"
+          }
+
           testTask "no model call while a turn is being written" {
               use folder = new Fixture.Stories()
               let stories = folder.Root
@@ -310,6 +387,106 @@ let tests =
                   "a job, with its pay"
 
               Expect.stringContains TablePrompts.asker "Never decide secrets" "the asker keeps secrets undecided"
+          }
+
+          test "the asker is told the story, and no old answer that set nothing (#582)" {
+              let aside question answer events =
+                  { Question = question
+                    Answer = answer
+                    Requested = []
+                    Rejected = []
+                    Events = events }
+
+              let page number =
+                  { Fixture.story.Pages.Head with
+                      Number = number
+                      Events = (if number = 0 then Fixture.story.Pages.Head.Events else [])
+                      Summary = $"summary {number}."
+                      Asides = None
+                      Chronicle = None }
+
+              let pages =
+                  [ for number in 0..20 ->
+                        match number with
+                        | 2 ->
+                            { page number with
+                                Asides =
+                                    Some
+                                        [ aside "What is open?" "You have not followed the trail to the mill." []
+                                          aside
+                                              "How deep is the ford?"
+                                              "Knee-deep."
+                                              [ FactSet("ford-depth", "knee-deep") ]
+                                          aside
+                                              "What does the miller look like?"
+                                              "He has a red beard."
+                                              [ DescriptionUpdated(
+                                                    Character Fixture.story.World.Party.Head,
+                                                    "A red beard."
+                                                ) ] ] }
+                        | 15 ->
+                            { page number with
+                                Chronicle =
+                                    Some
+                                        { From = 0
+                                          ThesePages = "They went to the mill."
+                                          WholeStory = "They went to the mill and found it burnt." } }
+                        | 20 ->
+                            { page number with
+                                Asides = Some [ aside "Is it dark?" "It is noon." [] ] }
+                        | _ -> page number ]
+
+              let story = { Fixture.story with Pages = pages }
+
+              let prompt = Questions.prompt story "Where are we, and what is still open?"
+              Expect.stringContains prompt "found it burnt" "the story so far"
+              Expect.stringContains prompt "16. summary 16." "and every page since"
+              Expect.isFalse (prompt.Contains "not followed the trail") "an answer of long ago says nothing of now"
+              Expect.stringContains prompt "Fact (page 2): ford-depth = knee-deep" "what it set still holds"
+              Expect.stringContains prompt "It is noon." "an answer of this page"
+              Expect.stringContains prompt "He has a red beard." "how somebody looks was told for good"
+          }
+
+          test "the asker's story so far has the captions without code's notes (#582)" {
+              let page number summary =
+                  { Fixture.story.Pages.Head with
+                      Number = number
+                      Events = (if number = 0 then Fixture.story.Pages.Head.Events else [])
+                      Summary = summary
+                      Asides = None
+                      Chronicle = None }
+
+              let story =
+                  { Fixture.story with
+                      Pages =
+                          [ page 0 "They reach the yard."
+                            page
+                                1
+                                "They look round. Still in plain view: A goat stands on the roof. It eats the thatch."
+                            page 2 "They ask the price. Nothing is bought yet."
+                            page 3 "They walk on." ] }
+
+              let prompt = Questions.prompt story "What is open?"
+
+              Expect.stringContains
+                  prompt
+                  "1. They look round.\n2. They ask the price.\n3. They walk on."
+                  "every page, no notes"
+          }
+
+          test "a long question is short where the next ones are asked" {
+              let last = List.last Fixture.story.Pages
+
+              let aside: Aside =
+                  { Question = "DM, " + String.replicate 300 "word " + "?"
+                    Answer = "Yes."
+                    Events = []
+                    Requested = []
+                    Rejected = [] }
+
+              let told = Questions.told [ { last with Asides = Some [ aside ] } ]
+              Expect.isLessThan told.Head.Length 350 "cut"
+              Expect.stringEnds told.Head "… Answered: Yes." "marked, its answer whole"
           }
 
           test "a long answer is cut on a word" {

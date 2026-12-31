@@ -67,7 +67,67 @@ let private promise = PromiseReward(tam, 5, None, "a job")
 let tests =
     testList
         "gifts with nothing behind them (#261)"
-        [ test "goods that a hero cannot pay for are not made for them (#597)" {
+        [ test "a quest's reward that the first answer charged by mistake is paid by the repair, once (quest-12)" {
+              let bram = CharacterId "bram"
+              let quest = QuestId "the-letter"
+
+              let started =
+                  Evolve.evolve
+                      beach
+                      (QuestStarted
+                          { Id = quest
+                            Title = "The Letter"
+                            Goal = "Bring the letter to Old Tam"
+                            Notes = []
+                            Status = Active })
+
+              let ends = CompleteQuest(quest, "Tam has it")
+
+              let share worth who = made "Share" ItemCategory.Treasure (Some worth) (Id.character who)
+
+              let applied short ops =
+                  Decide.applyInOrder
+                      { ctx [ 4 ] with
+                          Denials =
+                              Some
+                                  { Denials.ofPage started [] with
+                                      Short = short } }
+                      started
+                      ops
+
+              let wrongWay =
+                  applied [] [ ends; ChangeGold(mira, -30); ChangeGold(bram, -30); share 30 mira; share 30 bram ]
+
+              let short = Gifts.short started wrongWay.Rejected
+              Expect.equal short [ mira; bram ] "each hero pays 30 that they do not have"
+
+              let isTooDear (applied: Decide.Applied) = applied.Rejected |> List.exists (_.Errors >> Gifts.isTooDear)
+
+              let gains (applied: Decide.Applied) =
+                  [ mira; bram ]
+                  |> List.map (fun who -> applied.World.Characters[who].Purse - started.Characters[who].Purse)
+
+              for coin, purses, expected in
+                  [ [ mira, 30; bram, 30 ], [ share 30 mira; share 30 bram ], [ 30; 30 ]
+                    [ mira, 30; bram, 30 ], [ share 60 mira ], [ 30; 30 ]
+                    [ mira, 60 ], [ share 30 mira; share 30 bram ], [ 60; 0 ] ] do
+                  let paid = applied short ([ ends ] @ List.map ChangeGold coin @ purses)
+                  Expect.equal (gains paid) expected "the coin is the pay"
+                  Expect.equal (paid.Rejected |> List.map _.Op) purses "and only once"
+                  Expect.isFalse (isTooDear paid) "nobody bought anything"
+
+              let inPurses = applied short [ ends; share 30 mira; share 30 bram ]
+              Expect.isEmpty inPurses.Rejected "a reward in purses alone is a reward"
+              Expect.equal inPurses.World.Items.Count (started.Items.Count + 2) "and each has theirs"
+
+              for ops, why in
+                  [ [ ChangeGold(mira, 30); share 30 mira ], "no quest ends: it may be a gem that she wanted to buy"
+                    [ ends; ChangeGold(mira, 5); gear "Kit" "mira" ], "goods are no reward"
+                    [ ends; ChangeGold(mira, -90); share 30 mira ], "she pays more than she has" ] do
+                  Expect.isTrue (isTooDear (applied short ops)) why
+          }
+
+          test "goods that a hero cannot pay for are not made for them (#597)" {
               let kit = gear "Tam's Bundle" "mira"
               let purse = beach.Characters[mira].Purse
               let dear = ChangeGold(mira, -(purse + 15))

@@ -38,6 +38,7 @@ const seconds = {
   "walk.spec.ts": 20,
   "ready.spec.ts": 4,
   "surprise.spec.ts": 4,
+  "no-thoughts.spec.ts": 12,
   "famous.spec.ts": 4,
   "campaign.spec.ts": 4,
   "breakdowns.spec.ts": 8,

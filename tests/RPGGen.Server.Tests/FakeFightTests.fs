@@ -235,6 +235,59 @@ let tests =
                   "no extra turn"
           }
 
+          test "a foe's save against the ward of Sanctuary stands in its own turn" {
+              let save =
+                  Checked(
+                      CharacterId "grey-wolf",
+                      SavingThrow Wisdom,
+                      13,
+                      { Faces = [ 9 ]
+                        Kept = 9
+                        Modifier = 1
+                        Total = 10
+                        Advantage = Normal },
+                      true
+                  )
+
+              let ward =
+                  FeatureStarted(
+                      bram,
+                      { Feature = Spelled("sanctuary", CharacterId "mira")
+                        Ends = None
+                        EndsAfterRound = None }
+                  )
+
+              let withSave =
+                  { fight with
+                      Pages =
+                          fight.Pages
+                          |> List.map (fun page ->
+                              if page.Number = 1 then
+                                  let greyBite =
+                                      page.Rolls
+                                      |> List.findIndex (function
+                                          | Attacked(who, _, _, _, _, _, _, _) -> who = CharacterId "grey-wolf"
+                                          | _ -> false)
+
+                                  { page with
+                                      Rolls = List.insertAt greyBite save page.Rolls
+                                      // Gone when the page ends: the badges of old pages stay where they were.
+                                      Events =
+                                          page.Events
+                                          @ [ ward
+                                              FeatureEnded(
+                                                  bram,
+                                                  Spelled("sanctuary", CharacterId "mira"),
+                                                  "it is over"
+                                              ) ] }
+                              else
+                                  page) }
+
+              let rolls = (StoryView.ofStory withSave).Dice[1].Rolls
+              let saveView = rolls |> List.find (fun roll -> roll.What = "Wisdom saving throw")
+              Expect.equal saveView.Turn (Some "grey-wolf") "the wolf's own turn"
+          }
+
           test "a hero with no order is marked with what code had them do (#301)" {
               let marks (story: Store.Story) (number: int) =
                   (StoryView.ofStory story).Dice
@@ -308,7 +361,7 @@ let tests =
                           Events = play.Outcome.Events }
 
                   let shown (page: Page) =
-                      (StoryView.pageDice (Evolve.fold start page.Events) start page).Order
+                      (StoryView.pageDice id (Evolve.fold start page.Events) start page).Order
                       |> Option.defaultValue []
                       |> List.tryPick (fun combatant -> if combatant.Name = "Mira" then combatant.Defaulted else None)
 
@@ -388,7 +441,7 @@ let tests =
                       | event -> Some event)
 
               let before = Evolve.ofPages (fight.Pages |> List.take 1)
-              let order = (StoryView.pageDice before before { page 1 with Events = unzoned }).Order
+              let order = (StoryView.pageDice id before before { page 1 with Events = unzoned }).Order
 
               Expect.equal
                   (order |> Option.defaultValue [] |> List.map _.Zone |> List.distinct)

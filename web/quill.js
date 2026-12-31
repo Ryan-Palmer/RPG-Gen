@@ -46,8 +46,18 @@ function after(rest, keyword) {
 }
 /** A command, or one that begins with the member it is for ("bram: /dodge"): checked before it is sent. */
 const isOrder = (typed) => /^([^:/]+:\s*)?\//.test(typed);
-/** The choices for the text typed so far (the caret at its end): verbs, then each argument's choices. */
-export function optionsFor(text, verbs) {
+/** What only this hero's name brings: "Bram: /surge <target>". */
+const powersOf = ({ Name, Verbs }) => Verbs.filter((verb) => verb.Power).map((verb) => ({ label: `${Name}: ${verb.Usage}`, note: verb.Help, text: `${Name}: /${verb.Verb} `, verb: verb.Verb }));
+/** The choices for the text typed so far (the caret at its end): verbs, then each argument's choices. `others`: the heroes a
+ *  bare command is not for; their powers are offered with the hero's name before the colon ("Bram: /surge"). */
+function optionsFor(text, verbs, others) {
+    const other = others.find(({ Name }) => text.toLowerCase().startsWith(`${Name.toLowerCase()}: /`));
+    if (other) {
+        const name = text.slice(0, other.Name.length + 2);
+        const command = text.slice(name.length);
+        const choices = command.includes(" ") ? optionsFor(command, other.Verbs, []) : powersOf(other).filter((option) => option.verb.startsWith(command.slice(1).toLowerCase()));
+        return choices.map((option) => (command.includes(" ") ? { ...option, text: name + option.text } : option));
+    }
     if (!text.startsWith("/"))
         return [];
     const space = text.indexOf(" ");
@@ -56,7 +66,7 @@ export function optionsFor(text, verbs) {
         const story = verbs.map((verb) => ({ label: verb.Usage, note: verb.Help, text: `/${verb.Verb} `, verb: verb.Verb }));
         const asking = [{ label: askVerb.Usage, note: askVerb.Help, text: "/ask ", verb: askVerb.Verb }];
         const book = bookVerbs.map((verb) => ({ label: `/${verb.Verb}`, note: verb.Help, text: `/${verb.Verb}`, verb: verb.Verb }));
-        return [...story, ...asking, ...book]
+        return [...story, ...others.flatMap(powersOf), ...asking, ...book]
             .filter((option) => option.verb.startsWith(typed))
             .map(({ label, note, text: accepted }) => ({ label, note, text: accepted }));
     }
@@ -108,6 +118,8 @@ export class Quill {
     input;
     hooks;
     verbs = [];
+    /** The rest of the party, whose powers are offered by name. */
+    others = [];
     options = [];
     active = -1;
     /** Esc closed the popup: it stays closed until the text changes. */
@@ -139,7 +151,7 @@ export class Quill {
         form.querySelector(".quill-row")?.after(this.note);
         form.append(this.list);
         this.moves = new SuggestedMoves(form, input);
-        this.table = new TableTalk(hooks.tableCard, input);
+        this.table = new TableTalk(hooks.tableCard, hooks.send);
         input.setAttribute("role", "combobox");
         input.setAttribute("aria-autocomplete", "list");
         input.setAttribute("aria-controls", this.list.id);
@@ -179,7 +191,7 @@ export class Quill {
         this.storyShown = id;
         this.pagesShown = pages;
         if (!id) {
-            this.verbs = [];
+            this.verbs = this.others = [];
             return;
         }
         api
@@ -189,12 +201,13 @@ export class Quill {
                 return;
             const actor = completions.Actors.find((candidate) => candidate.Actor === completions.Default) ?? completions.Actors[0];
             this.verbs = actor?.Verbs ?? [];
+            this.others = completions.Actors.filter((candidate) => candidate !== actor);
             if (document.activeElement === this.input)
                 this.update();
         })
             .catch(() => {
             if (ticket === this.loading)
-                this.verbs = [];
+                this.verbs = this.others = [];
         });
     }
     /** The page has finished opening. Words sent meanwhile are sent now if `send` says the story they were meant for is
@@ -289,7 +302,7 @@ export class Quill {
             if (answer.Source === "dm")
                 this.hooks.answered();
             // The reader may have written something else meanwhile: clear only the question they sent.
-            if (askOf(this.input.value) === question)
+            if (askOf(this.input.value) === question || this.input.value.trim() === question)
                 this.input.value = "";
         }
         catch (error) {
@@ -339,7 +352,7 @@ export class Quill {
     update() {
         const text = this.input.value;
         const atEnd = this.input.selectionStart === text.length;
-        this.options = this.dismissed || !atEnd || this.input.disabled ? [] : optionsFor(text, this.verbs);
+        this.options = this.dismissed || !atEnd || this.input.disabled ? [] : optionsFor(text, this.verbs, this.others);
         this.active = this.options.length && !this.options[0]?.keyword ? 0 : -1;
         this.render();
     }
@@ -387,7 +400,7 @@ export class Quill {
             case "ArrowDown":
             case "ArrowUp": {
                 if (!open) {
-                    if (!this.input.value.startsWith("/"))
+                    if (!isOrder(this.input.value))
                         return;
                     this.dismissed = false;
                     this.update();

@@ -215,6 +215,7 @@ export interface ChronicleView {
 
 export interface JournalEntry {
   Number: number;
+  /** What the player wrote for the page, a command in words. */
   Input: string;
   Summary: string;
   /** Questions asked at the table while this was the latest page (#120), oldest first. */
@@ -352,6 +353,14 @@ export interface Picture {
   Timings?: Record<string, number>;
 }
 
+/** What a line puts to the DM beside an act of the heroes, if any (Core SheetTalk.PutToDm). `ActFirst`: the question is about
+ *  how things stand after the act. */
+export interface PutToDm {
+  Question: string;
+  Act?: string;
+  ActFirst: boolean;
+}
+
 /** Server-sent events from a turn or an opening (Pipeline.TurnEvent). */
 export type TurnEvent =
   | { kind: "Stage"; name: string }
@@ -365,6 +374,8 @@ export type TurnEvent =
   /** The DM asks about the words, and no page was written: do they ask `invites` to join the party (#224), or, with
    *  nobody named, what do the heroes do (#297)? */
   | { kind: "Questioned"; question: string; invites?: string }
+  /** The words are put to the DM, and no page was written: ask `Question`, and send `Act`, if there is one, for a page. */
+  | ({ kind: "PutToDm" } & PutToDm)
   | { kind: "Failed"; error: string }
   /** The DM screen's events (#212), only on a stream that asked for them. */
   | { kind: "Screen"; screen: ScreenEvent };
@@ -859,12 +870,20 @@ export interface CommandVerb {
   Verb: string;
   Usage: string;
   Help: string;
+  /** A class power: offered for every hero who has it, by name. */
+  Power?: boolean;
   Arguments: CommandArgument[];
+}
+
+export interface ActorCommands {
+  Actor: string;
+  Name: string;
+  Verbs: CommandVerb[];
 }
 
 export interface Completions {
   Default?: string;
-  Actors: { Actor: string; Name: string; Verbs: CommandVerb[] }[];
+  Actors: ActorCommands[];
 }
 
 export const getCommands = (id: string) => getJson<Completions>(`${storyAddress(id)}/commands`);

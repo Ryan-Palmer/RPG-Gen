@@ -293,71 +293,6 @@ let private here (world: World) =
 /// Space-separated lower-case words, padded, for phrase search.
 let private flat (text: string) = " " + Regex.Replace(text.ToLowerInvariant(), "[^a-z0-9]+", " ").Trim() + " "
 
-/// The mentions that name nobody here. One that no known character answers to and that the story text (`story`,
-/// the state slice the call saw) already uses is a title from an earlier page, not clearly absent.
-let absent (world: World) (story: string) (input: string) =
-    let present = here world
-    let known = world.Characters.Values |> List.ofSeq
-    let told = flat story
-
-    mentions world input
-    |> List.filter (fun mention ->
-        not (present |> List.exists (fun character -> answers character mention))
-        && (known |> List.exists (fun character -> answers character mention)
-            || not (told.Contains(" " + mention.Phrase + " "))))
-
-let private nobodyHere = "here to attack"
-
-/// A refusal of this module's: the words strike at somebody who is not here.
-let isNobodyHere (reason: string) = reason.EndsWith nobodyHere
-
-/// Why an attack or contest on `target` is Impossible, if it is: the words name a creature who is not here and do
-/// not name the target (outside that creature's words: "the goblin chief" does not name the Goblin Lookout).
-let refusal (world: World) (story: string) (input: string) (target: CharacterId) =
-    match absent world story input, world.Characters.TryFind target with
-    | [], _
-    | _, None -> None
-    | missing, Some chosen ->
-        let voice = Cues.outsideQuotes input
-
-        let blanked =
-            missing
-            |> List.fold
-                (fun (text: string) mention ->
-                    text.Substring(0, mention.Start)
-                    + System.String(' ', mention.Length)
-                    + text.Substring(mention.Start + mention.Length))
-                voice
-
-        // Read with the absent mentions blanked: "Vale" inside an absent "Orrin Vale" does not name Mara Vale (#247).
-        let named =
-            mentions world blanked |> List.exists (answers chosen)
-            || Cues.namesSomeone chosen.Name (Id.character chosen.Id) blanked
-
-        if named then None else Some $"there is no {missing.Head.Phrase} {nobodyHere}"
-
-/// The acts the check reads: an attack, or a shove or grapple (a contest of strength). Not a talking contest: "bribe
-/// the guard" (Deception against a Hooded Watchman) loosely names the one it is aimed at.
-let aimedAt (kind: ActionKind) =
-    match kind with
-    | Attack(target, _)
-    | Contest(OfStrength, target, _) -> Some target
-    // A feature that strikes a foe (#27: Flurry of Blows).
-    | UseFeature(_, Some target) when usableOf kind |> Option.exists (fun entry -> entry.Aim = Features.Foe) ->
-        Some target
-    // A spell aimed against someone (#119): its first target.
-    | Cast _ ->
-        match harmfulCast kind with
-        | Some(target :: _) -> Some target
-        | _ -> None
-    | _ -> None
-
-/// The checks a hostile act with no target is written as: strength and agility (a shove, grapple or trip).
-let private physical (kind: ActionKind) =
-    match kind with
-    | Check(_, (SkillCheck(Athletics | Acrobatics) | AbilityCheck(Strength | Dexterity)), _, _, _) -> true
-    | _ -> false
-
 /// The verbs of a hostile act (#256): a shove, grapple, trip or throw the Interpreter may write as a check with no
 /// target, when the one it is aimed at is not among the ids it can pick. Only the forms an actor uses (base, -s,
 /// -ing): "attacked" and "attacker" tell of someone else's act.
@@ -396,6 +331,99 @@ let private hostile =
           "bowl|bowls|bowling"
           "choke|chokes|choking"
           "throttle|throttles|throttling" ]
+
+/// In a fight, one who stands by and takes no part (a companion or a villager) is here as well, and is not named as
+/// absent unless the words aim a blow or a hold at them: "we all run down to the landing with Old Tam".
+let private standsBy (world: World) (voice: string) (mention: Mention) =
+    let before = Regex.Match(voice.Substring(0, mention.Start), @"(\S+)\s*$").Value
+
+    world.Combat.IsSome
+    && not (aimed.IsMatch before || hostile.IsMatch before)
+    && World.present world
+       |> List.exists (fun character ->
+           character.Life <> Dead && not (character.Tags.Contains "hidden") && answers character mention)
+
+/// The mentions that name nobody here. One that no known character answers to and that the story text (`story`,
+/// the state slice the call saw) already uses is a title from an earlier page, not clearly absent.
+let absent (world: World) (story: string) (input: string) =
+    let present = here world
+    let known = world.Characters.Values |> List.ofSeq
+    let told = flat story
+
+    mentions world input
+    |> List.filter (fun mention ->
+        not (present |> List.exists (fun character -> answers character mention))
+        && not (standsBy world (Cues.outsideQuotes input) mention)
+        && (known |> List.exists (fun character -> answers character mention)
+            || not (told.Contains(" " + mention.Phrase + " "))))
+
+let private nobodyHere = "here to attack"
+
+let private noBlowAt = "no blow is made at them"
+
+/// A refusal of this module's: the words strike at somebody who is not here, or who takes no part in the fight.
+let isNobodyHere (reason: string) = reason.EndsWith nobodyHere || reason.EndsWith noBlowAt
+
+/// Why an attack or contest on `target` is Impossible, if it is: the words name a creature who is not here and do
+/// not name the target (outside that creature's words: "the goblin chief" does not name the Goblin Lookout).
+let refusal (world: World) (story: string) (input: string) (target: CharacterId) =
+    match absent world story input, world.Characters.TryFind target with
+    | [], _
+    | _, None -> None
+    | missing, Some chosen ->
+        let voice = Cues.outsideQuotes input
+
+        let blanked =
+            missing
+            |> List.fold
+                (fun (text: string) mention ->
+                    text.Substring(0, mention.Start)
+                    + System.String(' ', mention.Length)
+                    + text.Substring(mention.Start + mention.Length))
+                voice
+
+        // Read with the absent mentions blanked: "Vale" inside an absent "Orrin Vale" does not name Mara Vale (#247).
+        let named =
+            mentions world blanked |> List.exists (answers chosen)
+            || Cues.namesSomeone chosen.Name (Id.character chosen.Id) blanked
+
+        // In a fight `absent` counts only who fights: a prisoner and one who looks on are here all the same.
+        let standsHere =
+            World.present world
+            |> List.filter (fun person ->
+                world.Combat.IsSome
+                && person.Life <> Dead
+                && not (person.Tags.Contains "hidden")
+                && answers person missing.Head)
+
+        if named || List.contains chosen standsHere then
+            None
+        else
+            match standsHere with
+            | person :: _ -> Some $"{person.Name} takes no part in the fight, and {noBlowAt}"
+            | [] -> Some $"there is no {missing.Head.Phrase} {nobodyHere}"
+
+/// The acts the check reads: an attack, or a shove or grapple (a contest of strength). Not a talking contest: "bribe
+/// the guard" (Deception against a Hooded Watchman) loosely names the one it is aimed at.
+let aimedAt (kind: ActionKind) =
+    match kind with
+    | Attack(target, _)
+    | Contest(OfStrength, target, _) -> Some target
+    // A feature that strikes a foe (#27: Flurry of Blows).
+    | UseFeature(_, Some target) when usableOf kind |> Option.exists (fun entry -> entry.Aim = Features.Foe) ->
+        Some target
+    // A spell aimed against someone (#119): its first target.
+    | Cast _ ->
+        match harmfulCast kind with
+        | Some(target :: _) -> Some target
+        | _ -> None
+    | _ -> None
+
+/// The checks a hostile act with no target is written as: strength and agility (a shove, grapple or trip).
+let private physical (kind: ActionKind) =
+    match kind with
+    | Check(_, (SkillCheck(Athletics | Acrobatics) | AbilityCheck(Strength | Dexterity)), _, _, _) -> true
+    | _ -> false
 
 /// What follows a hostile verb when the name after it is its object: nothing or an article ("trips Orrin", "slams the
 /// Goblin Skulker"), or one thing driven into, onto or against them ("smashes her shield into Pell Ashdown").

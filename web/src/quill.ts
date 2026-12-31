@@ -2,7 +2,7 @@
 // first: arrows move, Tab or Enter accept, Esc closes), the book commands done in the page without a turn, and a
 // command checked before its page is turned, so a refused one keeps its words with the reason beside them.
 import * as api from "./api.js";
-import type { CommandVerb } from "./api.js";
+import type { ActorCommands, CommandVerb } from "./api.js";
 import { el, focusUnlessMoved } from "./dom.js";
 import { SuggestedMoves } from "./suggest.js";
 import { type Choice, TableTalk } from "./table.js";
@@ -49,6 +49,8 @@ export interface QuillHooks {
   storyId: () => string | undefined;
   /** The card beside the book where the DM's answers go (#120). */
   tableCard: HTMLElement;
+  /** Send a button's command, past the words in the quill. */
+  send: (command: string) => void;
   /** A page can be written now: none is being written, and the last one is not being torn out. */
   mayWrite: () => boolean;
   /** The DM answered (not code): the answer is stored as an aside on the latest page. */
@@ -80,8 +82,20 @@ function after(rest: string, keyword: string): number {
 /** A command, or one that begins with the member it is for ("bram: /dodge"): checked before it is sent. */
 const isOrder = (typed: string) => /^([^:/]+:\s*)?\//.test(typed);
 
-/** The choices for the text typed so far (the caret at its end): verbs, then each argument's choices. */
-export function optionsFor(text: string, verbs: CommandVerb[]): Option[] {
+/** What only this hero's name brings: "Bram: /surge <target>". */
+const powersOf = ({ Name, Verbs }: ActorCommands) =>
+  Verbs.filter((verb) => verb.Power).map((verb) => ({ label: `${Name}: ${verb.Usage}`, note: verb.Help, text: `${Name}: /${verb.Verb} `, verb: verb.Verb }));
+
+/** The choices for the text typed so far (the caret at its end): verbs, then each argument's choices. `others`: the heroes a
+ *  bare command is not for; their powers are offered with the hero's name before the colon ("Bram: /surge"). */
+function optionsFor(text: string, verbs: CommandVerb[], others: ActorCommands[]): Option[] {
+  const other = others.find(({ Name }) => text.toLowerCase().startsWith(`${Name.toLowerCase()}: /`));
+  if (other) {
+    const name = text.slice(0, other.Name.length + 2);
+    const command = text.slice(name.length);
+    const choices = command.includes(" ") ? optionsFor(command, other.Verbs, []) : powersOf(other).filter((option) => option.verb.startsWith(command.slice(1).toLowerCase()));
+    return choices.map((option) => (command.includes(" ") ? { ...option, text: name + option.text } : option));
+  }
   if (!text.startsWith("/")) return [];
   const space = text.indexOf(" ");
   if (space < 0) {
@@ -89,7 +103,7 @@ export function optionsFor(text: string, verbs: CommandVerb[]): Option[] {
     const story = verbs.map((verb) => ({ label: verb.Usage, note: verb.Help, text: `/${verb.Verb} ` , verb: verb.Verb }));
     const asking = [{ label: askVerb.Usage, note: askVerb.Help, text: "/ask ", verb: askVerb.Verb as string }];
     const book = bookVerbs.map((verb) => ({ label: `/${verb.Verb}`, note: verb.Help, text: `/${verb.Verb}`, verb: verb.Verb as string }));
-    return [...story, ...asking, ...book]
+    return [...story, ...others.flatMap(powersOf), ...asking, ...book]
       .filter((option) => option.verb.startsWith(typed))
       .map(({ label, note, text: accepted }) => ({ label, note, text: accepted }));
   }
@@ -137,6 +151,8 @@ export function optionsFor(text: string, verbs: CommandVerb[]): Option[] {
 
 export class Quill {
   private verbs: CommandVerb[] = [];
+  /** The rest of the party, whose powers are offered by name. */
+  private others: ActorCommands[] = [];
   private options: Option[] = [];
   private active = -1;
   /** Esc closed the popup: it stays closed until the text changes. */
@@ -172,7 +188,7 @@ export class Quill {
     form.querySelector(".quill-row")?.after(this.note);
     form.append(this.list);
     this.moves = new SuggestedMoves(form, input);
-    this.table = new TableTalk(hooks.tableCard, input);
+    this.table = new TableTalk(hooks.tableCard, hooks.send);
     input.setAttribute("role", "combobox");
     input.setAttribute("aria-autocomplete", "list");
     input.setAttribute("aria-controls", this.list.id);
@@ -210,7 +226,7 @@ export class Quill {
     this.storyShown = id;
     this.pagesShown = pages;
     if (!id) {
-      this.verbs = [];
+      this.verbs = this.others = [];
       return;
     }
     api
@@ -220,10 +236,11 @@ export class Quill {
         const actor =
           completions.Actors.find((candidate) => candidate.Actor === completions.Default) ?? completions.Actors[0];
         this.verbs = actor?.Verbs ?? [];
+        this.others = completions.Actors.filter((candidate) => candidate !== actor);
         if (document.activeElement === this.input) this.update();
       })
       .catch(() => {
-        if (ticket === this.loading) this.verbs = [];
+        if (ticket === this.loading) this.verbs = this.others = [];
       });
   }
 
@@ -292,7 +309,7 @@ export class Quill {
   }
 
   /** Ask the DM: the answer goes on the card beside the book, the quill is cleared, and no page is turned. */
-  private async ask(question: string): Promise<void> {
+  async ask(question: string): Promise<void> {
     const id = this.hooks.storyId();
     if (!id || this.checking || this.asking.has(id)) return;
     if (!question) {
@@ -309,7 +326,7 @@ export class Quill {
       this.table.show(answer);
       if (answer.Source === "dm") this.hooks.answered();
       // The reader may have written something else meanwhile: clear only the question they sent.
-      if (askOf(this.input.value) === question) this.input.value = "";
+      if (askOf(this.input.value) === question || this.input.value.trim() === question) this.input.value = "";
     } catch (error) {
       if (this.hooks.storyId() !== id) return;
       this.table.failed();
@@ -351,7 +368,7 @@ export class Quill {
   private update(): void {
     const text = this.input.value;
     const atEnd = this.input.selectionStart === text.length;
-    this.options = this.dismissed || !atEnd || this.input.disabled ? [] : optionsFor(text, this.verbs);
+    this.options = this.dismissed || !atEnd || this.input.disabled ? [] : optionsFor(text, this.verbs, this.others);
     this.active = this.options.length && !this.options[0]?.keyword ? 0 : -1;
     this.render();
   }
@@ -408,7 +425,7 @@ export class Quill {
       case "ArrowDown":
       case "ArrowUp": {
         if (!open) {
-          if (!this.input.value.startsWith("/")) return;
+          if (!isOrder(this.input.value)) return;
           this.dismissed = false;
           this.update();
           if (!this.options.length) return;

@@ -14,6 +14,9 @@ let private wordToken = Regex(@"[a-z']*[a-z][a-z']*", RegexOptions.CultureInvari
 /// The lower-cased words of a text: letters and apostrophes, either kind ("mira's", "don't"). A quote mark alone is no word.
 let words (text: string) = wordToken.Matches(straighten (text.ToLowerInvariant())) |> Seq.map _.Value |> Seq.toArray
 
+/// The words with a capital first letter, as a sentence begins.
+let capital (words: string) = if words = "" then "" else words.Substring(0, 1).ToUpperInvariant() + words.Substring 1
+
 /// "SleightOfHand" -> "Sleight of Hand": a case's name as words.
 let spaced (caseName: string) =
     let words =
@@ -79,8 +82,8 @@ let private sum =
         System.Text.RegularExpressions.RegexOptions.IgnoreCase
     )
 
-/// Every sum the text names, in gold: smaller coin counts as gold, rounded up (#329).
-let sums (text: string) =
+/// Every sum the text names, in gold, in the order of the text: smaller coin counts as gold, rounded up (#329).
+let sumsInOrder (text: string) : int list =
     sum.Matches text
     |> Seq.choose (fun found ->
         let count = if found.Groups["count"].Success then numberOf found.Groups["count"].Value else Some 1
@@ -94,7 +97,10 @@ let sums (text: string) =
             | _ -> (count + 99) / 100
 
         count |> Option.map gold)
-    |> Set.ofSeq
+    |> Seq.toList
+
+/// The different sums of `sumsInOrder`.
+let sums (text: string) = sumsInOrder text |> Set.ofList
 
 /// Some words on one line: every run of white space (line breaks of any kind too) is one space, so a field cannot add
 /// lines of its own to a request.

@@ -1,7 +1,7 @@
 // Ask the DM (#120) against the fake engine: `/ask` answers beside the book without turning a page or passing time,
 // and the DM's answer is kept in the Journal under the latest page; a rules question is answered from the sheet; an
 // answer the world contradicts becomes "you can't tell from here"; a question a roll would settle offers the check,
-// which fills the quill and turns a page only when the reader sends it.
+// which turns a page at a press. The answers of the pages before are folded away.
 import { expect, test } from "@playwright/test";
 import type { APIRequestContext, Page as BrowserPage } from "@playwright/test";
 import { fork, open, quill, shot, still, story, viewOf, write } from "./helpers.js";
@@ -70,6 +70,33 @@ test("words that write on the sheets: the DM's card, no page, and the quill keep
   await expect(quill(page)).toBeEnabled({ timeout: 20_000 });
   await write(page, "Wren, will you join us?");
   await expect(says.locator(".table-talk-answer")).toHaveText("Ask Wren to join the party?", { timeout: 20_000 });
+});
+
+// A line put to the DM is answered as `/ask` answers it, without the command; an act beside it is played alone.
+test("words put to the DM are answered and turn no page; an act beside them turns its page", async ({ page, request }) => {
+  const id = await fork(request, 0);
+  await page.goto(`/#/${id}`);
+  await still(page, 0);
+  await write(page, "DM, how far is the tower?");
+  await expect(answers(page).first()).toContainText("half a day's walk north", { timeout: 20_000 });
+  await expect(quill(page)).toHaveValue("");
+  await expect(quill(page)).toBeEnabled();
+  await expect(page.locator("#status")).toHaveText(""); // not "The scribe reads your words…" still
+  await expect(page.locator("#book")).toHaveAttribute("data-page", "0");
+  expect((await viewOf<{ Pages: unknown[] }>(request, id)).Pages).toHaveLength(1);
+
+  await write(page, "DM, wait, how far is the tower? Mira climbs the cliff path.");
+  await expect(page.locator("#book")).toHaveAttribute("data-page", "1", { timeout: 20_000 });
+  await still(page, 1);
+  await expect(answers(page)).toHaveCount(2);
+  await expect(quill(page)).toHaveValue("");
+  const pages = (await viewOf<{ Pages: { Input: string }[] }>(request, id)).Pages;
+  expect(pages.map((one) => one.Input)).toEqual(["", "Mira climbs the cliff path."]);
+
+  await write(page, "Bram follows her. DM, how far is the tower now?");
+  await expect(page.locator("#book")).toHaveAttribute("data-page", "2", { timeout: 20_000 });
+  await expect(answers(page)).toHaveCount(3, { timeout: 30_000 });
+  await expect(answers(page).first()).toContainText("how far is the tower now?");
 });
 
 test.describe("ask the DM", () => {
@@ -153,22 +180,28 @@ test.describe("ask the DM", () => {
     await expect(card(page)).toBeHidden();
   });
 
-  test("a question a roll would settle offers the check, which turns a page when sent", async ({ page, request }) => {
+  test("a question a roll would settle offers the check, which turns a page", async ({ page, request }) => {
     const before = await openLatest(page, request);
     await ask(page, "is he lying?");
     const offer = answers(page).first().locator(".table-talk-check");
     await expect(offer).toHaveText("Make an Insight check");
     expect(await stored(request)).toEqual(before);
 
+    await quill(page).fill("Bram looks");
     await offer.click();
-    await expect(quill(page)).toHaveValue("/check insight");
-    await expect(quill(page)).toBeFocused();
-    expect((await stored(request)).pages).toBe(before.pages);
-
-    await quill(page).press("Enter");
     await expect(page.locator("#book")).toHaveAttribute("data-page", String(before.pages));
     await expect.poll(async () => (await stored(request)).pages).toBe(before.pages + 1);
     await expect(offer).toHaveCount(0); // it was for the page before (#582)
+
+    // The answer was for the page before too: folded, and a press shows it.
+    const fold = card(page).locator("details");
+    await expect(fold).toBeVisible();
+    await expect(answers(page).first()).toBeHidden();
+    await shot(page, "answers-folded", 600);
+    await fold.locator("summary").click();
+    await expect(answers(page).first()).toContainText("is he lying?");
+    await expect(quill(page)).toHaveValue("Bram looks");
+    await quill(page).fill("");
 
     // Tear the page out again, so later specs open the story as it was (once its plate is drawn: the tear-out
     // waits for the engraver).

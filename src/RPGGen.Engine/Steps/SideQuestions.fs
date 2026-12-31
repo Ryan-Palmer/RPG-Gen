@@ -560,11 +560,13 @@ let askLack (engine: Engine) (hero: string) (carries: string list) (intent: stri
 
 /// The object check (Core/Objects.fs): the player gave the actor something nobody has. The words are copied by their
 /// own call; inside the Interpreter the extra field shifted roll choices (DECISIONS 8 Dec). Returns the checked
-/// actions and the calls (the copier, then the owner questions). `ids`: what the copier's schema may name.
+/// actions and the calls (the copier, then the owner questions). `ids`: what the copier's schema may name. `shown`: the words of
+/// the page before.
 let checkObjects
     (engine: Engine)
     (world: World)
     (ids: Schema.Ids)
+    (shown: string)
     (input: string)
     (actions: PlannedAction list)
     (ct: CancellationToken)
@@ -576,7 +578,7 @@ let checkObjects
         let mayRefuse =
             Objects.mayCue input
             && open'
-               |> List.exists (fun action -> Objects.mayRefuse world world.Characters[action.Actor] input action)
+               |> List.exists (fun action -> Objects.mayRefuse shown world world.Characters[action.Actor] input action)
 
         let! copied, objectsCall =
             if not mayRefuse then
@@ -659,7 +661,10 @@ let checkObjects
                     let words = copied.TryFind action.Actor
 
                     let refusal =
-                        if action.Kind.IsImpossible then None else Objects.checkAction world actor input action words
+                        if action.Kind.IsImpossible then
+                            None
+                        else
+                            Objects.checkAction shown world actor input action words
 
                     match refusal, words with
                     | Some reason, Some words when Objects.asksLack actor words reason ->
@@ -748,7 +753,7 @@ let askTargets (engine: Engine) (world: World) (input: string) (actions: Planned
 let partyOnly (world: World) (action: PlannedAction) =
     if not (world.Party |> List.contains action.Actor) then
         { action with
-            Kind = Impossible "only the party acts on the player's word" }
+            Kind = Impossible Commands.onlyTheParty }
     else
         action
 
@@ -913,6 +918,86 @@ let private aimAtYielded engine (world: World) (input: string) (action: PlannedA
                 (answers |> List.map snd)
                 @ [ marker "yieldedasked" ]
                 @ markers "yieldedstruck" (if isAtThem then 1 else 0)
+    }
+
+/// A blow, a striking feature or a harmful spell without the beaten or tied up people whom the player's words do not name, each kept only
+/// when the yielded question says that it is at them. With nobody left it is not done. Those whom only the player's words name are
+/// named in the intent too, which every later guard reads.
+let askAtSpent (engine: Engine) (world: World) (input: string) (action: PlannedAction) (ct: CancellationToken) =
+    task {
+        let actor =
+            world.Characters.TryFind action.Actor
+            |> Option.filter (fun actor -> List.contains actor.Id world.Party)
+
+        let targets =
+            match action.Kind, actor with
+            | Cast(spell, targets), Some _ when RightTarget.harms spell -> targets
+            | Attack(target, _), Some _ -> [ target ]
+            | UseFeature(feature, Some target), Some actor ->
+                let isSpark =
+                    feature = FeatureId "divine-spark"
+                    && world.Characters.TryFind target
+                       |> Option.exists (fun person -> Mechanics.isSearing actor person action.Intent)
+
+                if RightTarget.isStrike action.Kind || isSpark then [ target ] else []
+            | _ -> []
+
+        let spent =
+            targets
+            |> List.choose world.Characters.TryFind
+            |> List.filter (fun person -> person.Location = world.PartyLocation && RightTarget.isSpent world person)
+
+        match actor with
+        | Some actor when not spent.IsEmpty ->
+            let unsaid = spent |> List.filter (RightTarget.isUnsaid world input action.Intent)
+
+            let action =
+                spent
+                |> List.filter (fun person ->
+                    RightTarget.givesName input person
+                    && not (Cues.namesSomeone person.Name (Id.character person.Id) action.Intent))
+                |> List.fold AttackChoice.atYielded action
+
+            let! asked =
+                unsaid
+                |> inOrder (fun person ->
+                    task {
+                        let others =
+                            AttackChoice.offeredTargets world actor
+                            |> List.filter (fun other -> other.Id <> person.Id)
+                            |> List.map _.Name
+
+                        let! answers =
+                            askClosed
+                                engine
+                                "yieldedcheck"
+                                QuestionPrompts.yieldedRule
+                                AttackChoice.yieldedWords
+                                AttackChoice.isAtYielded
+                                (QuestionPrompts.yieldedQuestion input actor.Name person.Name others)
+                                QuestionPrompts.yieldedOrders
+                                ct
+
+                        return
+                            (person, AttackChoice.isAtYielded (List.map fst answers)),
+                            List.map snd answers @ [ marker "yieldedasked" ]
+                    })
+
+            let calls = List.collect snd asked
+            let meant, spared = asked |> List.map fst |> List.partition snd
+            let named = (action, meant) ||> List.fold (fun act (person, _) -> AttackChoice.atYielded act person)
+            let left = targets |> List.filter (fun id -> spared |> List.forall (fun (person, _) -> person.Id <> id))
+
+            let kind =
+                if spared.IsEmpty then
+                    action.Kind
+                else
+                    match action.Kind with
+                    | Cast(spell, _) when not left.IsEmpty -> Cast(spell, left)
+                    | _ -> Impossible(AttackChoice.nobodyReason action.Intent)
+
+            return { named with Kind = kind }, calls
+        | _ -> return action, []
     }
 
 /// The answers with the foes left alive whom the player wants spared, of those that a hero's melee blow killed in this round's
@@ -1175,10 +1260,13 @@ type private CastAim =
     | OnThese of string list
     /// Somebody at another place: the act as the cast on them.
     | OnAway of PlannedAction
+    /// Somebody who is not here, and whom code does not know, by an act that is a roll of the caster's own (`CastChoice.isRolledCast`).
+    | OnUnseen
 
 /// The cast question (#333, docs/design/plain-casts.md) for one spell: whether the act is the member casting it now, and
-/// on whom, asked again in the other order when the first says it is. `OnThese` when both say so and name the same ones
-/// (none for a thing or a place), `OnAway` when both say that it is cast and one that it is on somebody who is not here; None otherwise.
+/// on whom, asked again in the other order when the first says it is. `OnThese` when both say so, and name the same ones
+/// (none for a thing or a place; for a spell that harms, those both name, or those one names when the other names none, the act is a
+/// blow or the spell takes an area, and the player's words say the cast outright or name it as theirs), `OnAway` when both say that it is cast and one that it is on somebody who is not here; None otherwise.
 let private askCast (engine: Engine) (world: World) (input: string) (action: PlannedAction) spell ct =
     task {
         use span = Telemetry.span "caster"
@@ -1202,7 +1290,15 @@ let private askCast (engine: Engine) (world: World) (input: string) (action: Pla
                     match reply with
                     | Ok { Answer = OnThing | OnPeople | OnAbsent } when isOnSelf -> Some(OnThese [])
                     | Ok { Answer = OnThing } -> Some(OnThese [])
-                    | Ok { Answer = OnAbsent } -> CastChoice.onAway world input spell action |> Option.map OnAway
+                    | Ok { Answer = OnAbsent } ->
+                        CastChoice.onAway world input spell action
+                        |> Option.map OnAway
+                        |> Option.orElse (
+                            if Spells.harms spell && CastChoice.isRolledCast world input spell action then
+                                Some OnUnseen
+                            else
+                                None
+                        )
                     | Ok { Answer = OnPeople; People = ids } ->
                         ids
                         |> List.map (fun (AttackTargetId id) -> id)
@@ -1222,9 +1318,23 @@ let private askCast (engine: Engine) (world: World) (input: string) (action: Pla
         let targets =
             match answers |> List.map fst with
             | [ Some first; Some second ] when first = second -> Some first
+            // "At the brigands": the orders may count differently who they are.
+            | [ Some(OnThese first); Some(OnThese second) ] when Spells.harms spell ->
+                match first |> List.filter (fun one -> List.contains one second) with
+                | [] when
+                    (first.IsEmpty || second.IsEmpty)
+                    && (action.Kind.IsAttack || spell.Targets = Spells.Area)
+                    && (CastChoice.saysCast world input spell action.Actor
+                        || CastChoice.namesHarm world input spell action.Actor)
+                    ->
+                    Some(OnThese(first @ second))
+                | [] -> None
+                | both -> Some(OnThese both)
             // Cast, by both, and one says that it is on nobody here: the other picked from a list that has not got them.
             | [ Some(OnAway _ as away); Some _ ]
             | [ Some _; Some(OnAway _ as away) ] -> Some away
+            | [ Some OnUnseen; Some(OnThese _ as these) ]
+            | [ Some(OnThese _ as these); Some OnUnseen ] -> Some these
             | _ -> None
 
         span.Tag("rpggen.cast", $"{Id.character action.Actor} {spell.Key} %A{targets}")
@@ -1378,11 +1488,23 @@ let askCasts
                     answers
                     |> List.choose (function
                         | index, _, Some(OnAway cast) -> Some(index, cast)
+                        // Never a roll that casts it for nothing.
+                        | index, action, Some OnUnseen -> Some(index, CastChoice.onNobody spell action)
                         | _ -> None)
                 with
                 | [ index, action, targets ], _ ->
                     let targets = targets |> List.map CharacterId
                     List.updateAt index (CastChoice.settle world story input spell targets action) current
+                | several, _ when not several.IsEmpty ->
+                    // Two say yes, and one of them is a roll that only names the spell ("sneaks past under her Sleep").
+                    match
+                        several
+                        |> List.filter (fun (_, action, _) -> not (CastChoice.isRolledCast world input spell action))
+                    with
+                    | [ index, action, targets ] ->
+                        let targets = targets |> List.map CharacterId
+                        List.updateAt index (CastChoice.settle world story input spell targets action) current
+                    | _ -> current
                 | [], (index, cast) :: _ -> List.updateAt index cast current
                 | _ -> current
 

@@ -145,7 +145,8 @@ let private attemptWith
         else
             told, [], []
 
-    let untold = taken @ handedOver @ held
+    let told, looks = Looks.dropRewritten world mechanics.Events told
+    let untold = taken @ handedOver @ held @ looks
     let unstarted, startsDropped = SideQuests.dropStarts world told
     let signs, unsigned = unstarted |> List.partition (WayClue.isSignMade mechanics.Events)
     let afterFall, fallDropped = Mechanics.fallDamage unsigned
@@ -176,6 +177,7 @@ let private attemptWith
         deal |> Option.map _.Told |> Option.orElse (sale |> Option.map _.Told) |> Option.defaultValue ""
 
     let sourced, conditionsDropped = Rulings.dropHeroConditions world sold
+    let sourced, uncastDropped = Rulings.dropUncast mechanics.Events actions sourced
     let unapplied, appliedDropped = Rulings.dropApplied world mechanics.Events mechanics.Played sourced
     let earned, xpDropped = Rulings.dropXp before world mechanics.Rolls unapplied
 
@@ -226,7 +228,13 @@ let private attemptWith
                 if deal.IsSome || sale.IsSome then
                     events
                 else
-                    events |> OneOfMany.divide timed parts |> OneOfMany.join timed
+                    events
+                    |> OneOfMany.divide timed parts
+                    |> OneOfMany.join timed
+                    |> if context.RoundPage || traded.IsSome then
+                           id
+                       else
+                           FoundCoin.settle timed input refused >> CoinOnce.strayReward timed >> CoinOnce.toNobody timed
             // A weapon thrown with no fight on is in hand again as the next page begins (#554).
             |> Throws.marked timed actions
 
@@ -384,7 +392,8 @@ let private attemptWith
             "ruledropped"
             (startsDropped
              @ doneAlready
-             @ (careless @ conditionsDropped @ appliedDropped @ careDropped @ xpDropped |> List.map _.Op))
+             @ (careless @ conditionsDropped @ uncastDropped @ appliedDropped @ careDropped @ xpDropped
+                |> List.map _.Op))
         @ under "pricefixed" (priceFixed @ resold)
         @ under "idledropped" idle
         @ under "moneydropped" twice
@@ -406,7 +415,10 @@ let attempt context before mechanics pages actions input raw =
 /// valid answer); on a tie in accepted ops, fewer rejections wins. A repair that no longer has a refused blow, a reward paid again (#430) or a potion nobody asked for (#585) is
 /// kept whatever its length: it is asked to drop the ops that tell of the wound too, and the first answer's beat tells it (#578).
 let better (first: Attempt) (repair: Attempt) =
-    let accepted (attempt: Attempt) = attempt.Resolution.Ops.Length - attempt.Rejected.Length
+    // A look that code left out (`Looks`) is no fault of the answer, so it weighs as if it stood.
+    let accepted (attempt: Attempt) =
+        let looks = attempt.Untold |> List.filter _.Op.IsUpdateDescription
+        attempt.Resolution.Ops.Length + looks.Length - attempt.Rejected.Length
 
     if
         (first.MustGo && not repair.MustGo)
@@ -489,7 +501,8 @@ let private requestFor
         |> Option.defaultWith (fun () ->
             Prompts.unableNote before mechanics.World (actions |> List.map _.Actor)
             + OutcomePrompts.note before mechanics.World mechanics pages input
-            + OutcomePrompts.notHere true mechanics.World mechanics pages input)
+            + OutcomePrompts.notHere true mechanics.World mechanics pages input
+            + SettledPrompts.noBlowNote before mechanics)
 
     let pacing =
         match fight with
@@ -769,6 +782,13 @@ let private settleAll (turn: Turn) (press: PartyMove.Press option) known (raw: R
     task {
         let engine, world, input = turn.Engine, turn.Mechanics.World, turn.Input
 
+        // First of all, so that every step and the rules read the same ops.
+        let said = raw.Reply |> Option.fold (fun _ reply -> reply.Says) ""
+
+        let raw =
+            { raw with
+                Ops = raw.Ops |> AnswerSlips.facing world $"{input} {raw.Beat} {said}" |> AnswerSlips.mend world }
+
         // Before anything reads a purchase in it (#490, #586).
         let ops, undealt =
             if turn.Price.IsSome then OnlyAsks.withoutDeal world raw.Reply raw.Ops else raw.Ops, []
@@ -812,7 +832,9 @@ let private settleAll (turn: Turn) (press: PartyMove.Press option) known (raw: R
                     $"{undropped.Beat}\n{says}\n{undropped.Summary}"
 
                 let ops, counted = CountAsGold.drop world earlier input page undropped.Ops
-                { undropped with Ops = ops }, ownDropped @ under "countdropped" counted
+                let ops, again = CoinOnce.repeated world input page ops
+
+                { undropped with Ops = ops }, ownDropped @ under "countdropped" counted @ under "moneydropped" again
 
         let! owed, whoCalls = PricedPromiseStep.judgePromises engine world input undropped ct
 
@@ -841,14 +863,18 @@ let private settleAll (turn: Turn) (press: PartyMove.Press option) known (raw: R
                 PartyMove.overRoad
                     turn.Pages
                     world
+                    input
                     turn.Actions
                     turn.Mechanics.Rolls
                     (turn.Mechanics.Events @ CompanionCheck.leaving turn.Leaving)
+                    settled.Reply
                     ops
             with
             | Some(PartyMove.Stays told) ->
                 { telling told settled with
-                    Ops = PartyMove.stay world ops }
+                    Ops = PartyMove.stay world ops
+                    // The hours of a journey that nobody makes do not pass.
+                    Time = (if settled.Time.IsTravel then Minutes 10 else settled.Time) }
             | _ -> settled
 
         let! settled, creatures, creatureCalls = CreatureStep.settle engine turn.Tier world known settled ct
@@ -1198,7 +1224,8 @@ let coming (world: World) (pages: Page list) (press: PartyMove.Press) (inTheWay:
     | PartyMove.Remains -> None
     | _ when inTheWay || Arrival.busy pages world -> None
     | PartyMove.Goes toward
-    | PartyMove.Came(_, toward, _) ->
+    | PartyMove.Came(_, toward, _)
+    | PartyMove.Stopped(_, toward, _, _, _) ->
         let there = Evolve.fold world (Escorted.moves [] world toward)
 
         StoryArc.atParty there
@@ -1394,16 +1421,15 @@ let resolveWith
             match press with
             | _ when round.IsSome -> Threading.Tasks.Task.FromResult None
             | Some press ->
-                // Words that walked there first may ask somebody something there: that is answered first. And nothing happens
-                // on the page that rests.
+                // Words that go there may ask somebody something too: that is answered first. And nothing happens on the page that
+                // rests.
                 let isTaken =
-                    press.IsCame
-                    && (answer.IsSome
-                        || joining.IsSome
-                        || truth.IsSome
-                        || telling.IsSome
-                        || not won.IsEmpty
-                        || actions |> List.exists _.Kind.IsTakeRest)
+                    answer.IsSome
+                    || joining.IsSome
+                    || truth.IsSome
+                    || telling.IsSome
+                    || not won.IsEmpty
+                    || actions |> List.exists _.Kind.IsTakeRest
 
                 Threading.Tasks.Task.FromResult(coming mechanics.World pages press (standing.IsSome || isTaken))
             | None ->

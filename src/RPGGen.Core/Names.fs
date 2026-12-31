@@ -32,6 +32,13 @@ let isSameThing (first: string) (second: string) = thingKey first <> "" && thing
 /// A name's words ignoring case, numbers, "the"/"a"/"an" and order: "The Chapel Keeper 2" -> "chapel keeper".
 let nameKey (name: string) = Text.words name |> withoutArticles |> Seq.sort |> String.concat " "
 
+/// Is this person's name the same as `name`, or the one their band had together ("The Toll-Takers" is its leader now,
+/// docs/design/gangs.md)?
+let answersTo (world: World) (person: Character) (name: string) =
+    nameKey person.Name = nameKey name
+    || world.Bands
+       |> List.exists (fun band -> band.Leader = person.Id && nameKey band.Called = nameKey name)
+
 let private deathWords =
     set [ "dead"; "slain"; "fallen"; "lifeless"; "body"; "corpse"; "carcass"; "remains"; "of" ]
 
@@ -43,6 +50,69 @@ let bodyKey (name: string) =
     match Text.words whole |> Seq.filter (deathWords.Contains >> not) |> String.concat " " |> nameKey with
     | "" -> nameKey name
     | key -> key
+
+/// The name of a body, and not of somebody: it ends with such a word or begins with one ("Waterlogged Corpse", "Dead Sailor").
+/// Not "Body" alone, which may live ("Unconscious Body"), nor "The Fallen Guard", who walks, nor a "Whispering Corpse"; nor
+/// Dead-Eye Jack.
+let isBody (name: string) =
+    let words = Text.words name |> withoutArticles |> List.ofSeq
+    let isOneOf (told: string list) = Option.exists (fun word -> List.contains word told)
+
+    (List.tryLast words |> isOneOf [ "corpse"; "carcass"; "remains" ]
+     || List.tryHead words |> isOneOf [ "dead"; "slain"; "lifeless" ])
+    && not (name.Contains '-' || words |> List.exists _.EndsWith("ing"))
+
+/// Whether `name` is that of the body of the dead `earlier`: the same name with or without the words of death, or, under a
+/// name that begins with such a word, some of its words ("Dead Wolf", of a Lean Wolf). "Drowned Corpse" is no
+/// "Drowned Hand": there the word is a kind of monster.
+let isBodyOf (earlier: string) (name: string) =
+    let words key = Text.words key |> Set.ofSeq
+    let body = bodyKey name
+
+    body = bodyKey earlier
+    || (Text.words name |> withoutArticles |> Seq.tryHead |> Option.exists deathWords.Contains
+        && body <> nameKey name
+        && Set.isSubset (words body) (words (nameKey earlier)))
+
+/// Words that tell how somebody looks, or where they are from, and not who they are.
+let private looks =
+    set
+        [ "old"
+          "young"
+          "dread"
+          "dreadful"
+          "shadowy"
+          "shadowed"
+          "shadows"
+          "wet"
+          "pale"
+          "grey"
+          "gray"
+          "black"
+          "hooded"
+          "veiled"
+          "black-veiled"
+          "watchful"
+          "scraping"
+          "scavenging"
+          "drowned"
+          "cave"
+          "woods"
+          "salt"
+          "silent"
+          "weary"
+          "grizzled"
+          "large"
+          "small"
+          "lean"
+          "hungry"
+          "quiet"
+          "weathered"
+          "lone"
+          "lost" ]
+
+/// Is this word (lower case) only about a look or a place?
+let isLook (word: string) = looks.Contains word
 
 /// Words that describe a kind, a role or a look, not a person (docs/evals.md, Recreations, 9 Dec, #58): the keys and
 /// names of the stat blocks on offer, plus the creature, role and descriptor words the saved dev runs use in names.
@@ -117,43 +187,9 @@ let private genericWords =
           "villager"
           "merchant"
           "sailor"
-          "dockworker"
-          // looks and places
-          "old"
-          "young"
-          "dread"
-          "dreadful"
-          "shadowy"
-          "shadowed"
-          "shadows"
-          "wet"
-          "pale"
-          "grey"
-          "gray"
-          "black"
-          "hooded"
-          "veiled"
-          "black-veiled"
-          "watchful"
-          "scraping"
-          "scavenging"
-          "drowned"
-          "cave"
-          "woods"
-          "salt"
-          "silent"
-          "weary"
-          "grizzled"
-          "large"
-          "small"
-          "lean"
-          "hungry"
-          "quiet"
-          "weathered"
-          "lone"
-          "lost" ]
+          "dockworker" ]
 
-    set (statBlockWords @ listed)
+    set (statBlockWords @ listed) + looks
 
 /// Is this word (lower case, singular) a kind, a role or a look, and no name?
 let isGeneric (word: string) = genericWords.Contains word

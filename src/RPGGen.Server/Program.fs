@@ -152,7 +152,7 @@ let bookFolder (services: Services) (id: string) : HttpHandler =
         | Error error -> problem 404 error next ctx
 
 /// Events as players see them (StoryView.eventForPlayers: no committed events, raw ops or beat).
-let private forPlayers (emit: Shared.TurnEvent -> unit) = StoryView.eventForPlayers >> emit
+let private forPlayers (before: Page list) (emit: Shared.TurnEvent -> unit) = StoryView.eventForPlayers before >> emit
 
 /// The request asks for the DM screen's events on its stream (#212: `?screen=1`, sent while the tab is open).
 let private screenWanted (ctx: HttpContext) = ctx.Request.Query["screen"].ToString() = "1"
@@ -166,7 +166,7 @@ let private forPlayersAndScreen
     (show: DmScreen.Screen -> unit)
     (event: Shared.TurnEvent)
     =
-    forPlayers emit event
+    forPlayers before emit event
 
     match event with
     | Shared.PageReady page when watched ->
@@ -658,7 +658,7 @@ let takeTurn (services: Services) (id: string) : HttpHandler =
                                                     services.Stories
                                                     story.Header
                                                     story.Pages
-                                                    (forPlayers emit)
+                                                    (forPlayers story.Pages emit)
 
                                             // Its plot step may have moved the world, or closed the book.
                                             let! story =
@@ -768,7 +768,8 @@ let fork (services: Services) (id: string) : HttpHandler =
                         match Store.fork services.Stories id page seed DateTimeOffset.UtcNow with
                         | Ok header -> return! (setStatusCode 201 >=> json (shelved services header)) next ctx
                         | Error error ->
-                            return! problem 400 (Failures.ofError "the story could not be forked" error) next ctx
+                            return!
+                                problem 400 (Failures.ofError "the other telling could not be written" error) next ctx
                     finally
                         Scribe.release scribe claim
         }
@@ -801,7 +802,7 @@ let makeMissed (services: Services) (id: string) : HttpHandler =
                                         number
                                         missed
                                         (fun () -> Scribe.release scribe claim)
-                                        (forPlayers emit))
+                                        (forPlayers story.Pages emit))
 
                             return Some ctx
                     finally
@@ -1038,7 +1039,13 @@ let main args =
                 Log.started $"Fake engine: canned pages from {folder} (pace {settings.FakePace}); no model calls."
 
                 FakeEngine.createWith campaigns known canned.Header.Title canned.Pages settings.FakePace,
-                FakeEngine.closing stories (plots FakeEngine.plotter),
+                // The real notes take some seconds: a moment here too, so that a turn sent meanwhile is seen to wait.
+                (fun header pages writing ->
+                    task {
+                        do! Task.Delay(TimeSpan.FromSeconds settings.FakePace)
+                        let notes header pages = plots FakeEngine.plotter header pages writing
+                        return! FakeEngine.closing stories notes header pages
+                    }),
                 FakeEngine.plotter,
                 Voice.fakeWho
             | Error error -> failwith $"fake engine: {error}"

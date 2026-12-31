@@ -1623,14 +1623,28 @@ let castKind =
                   Mechanics.run
                       (Rng.fixedRolls [ 15; 7 ])
                       wolfHostile
-                      [ cast "wren" "Wren hurls fire" "fire-bolt" [ "bram" ] ]
+                      [ cast "wren" "Wren hurls fire at Bram" "fire-bolt" [ "bram" ] ]
 
               Expect.equal
                   (refusal outcome)
                   (Some "no Fire Bolt is cast: Wren will not turn a spell on Bram, a companion")
-                  ""
+                  "named"
 
               Expect.isEmpty outcome.Events "nothing spent"
+
+              // Not named, he was only the one whom the answer had to pick (docs/design/nobody-here.md).
+              let forced =
+                  Mechanics.run
+                      (Rng.fixedRolls [ 15; 7 ])
+                      wolfHostile
+                      [ cast "wren" "Wren hurls fire" "fire-bolt" [ "bram" ] ]
+
+              Expect.equal
+                  (refusal forced)
+                  (Some "no Fire Bolt is cast: nobody here is its target (Wren hurls fire)")
+                  "not named"
+
+              Expect.isEmpty forced.Events "nothing spent"
           }
 
           test "someone not hostile must be named to be harmed; named, they turn hostile" {
@@ -1642,7 +1656,7 @@ let castKind =
 
               Expect.equal
                   (refusal unnamed)
-                  (Some "no Fire Bolt is cast: there is no such foe here (Wolf is not hostile)")
+                  (Some "no Fire Bolt is cast: nobody here is its target (Wren hurls fire)")
                   "unnamed"
 
               let named =
@@ -1825,7 +1839,7 @@ let castInARound =
               let outcome =
                   roundWith
                       [ wrenId, [ 15; 7 ]; CharacterId "cora", [ 1 ]; wolfId, [ 1 ] ]
-                      [ cast "wren" "Wren hurls fire" "fire-bolt" [ "cora" ]
+                      [ cast "wren" "Wren hurls fire at Cora" "fire-bolt" [ "cora" ]
                         { Actor = wolfId
                           Intent = "the wolf waits"
                           Kind = Dodge "waits" } ]

@@ -9,6 +9,8 @@
     <Compile Include="World.fs" />
     <Compile Include="Srd.fs" />
     <Compile Include="Names.fs" />
+    <Compile Include="BookCaption.fs" />
+    <Compile Include="BandWords.fs" />
     <Compile Include="data/Tables/Rows.fs" />
     <Compile Include="data/Tables/Threats.fs" />
     <Compile Include="data/Tables/Wants.fs" />
@@ -61,6 +63,7 @@
     <Compile Include="Sheet.fs" />
     <Compile Include="Dangers.fs" />
     <Compile Include="Throws.fs" />
+    <Compile Include="RightTarget.fs" />
     <Compile Include="AttackChoice.fs" />
     <Compile Include="Checks.fs" />
     <Compile Include="Spellcasting.fs" />
@@ -101,6 +104,7 @@
     <Compile Include="Rules/JobClosed.fs" />
     <Compile Include="Rules/PaidAgain.fs" />
     <Compile Include="Rules/BothSides.fs" />
+    <Compile Include="Rules/FoundCoin.fs" />
     <Compile Include="Rules/PotionKept.fs" />
     <Compile Include="Rules/TakenBack.fs" />
     <Compile Include="Rules/NothingThere.fs" />
@@ -112,6 +116,7 @@
     <Compile Include="Rules/OneThing.fs" />
     <Compile Include="Rules/Arrival.fs" />
     <Compile Include="Creatures.fs" />
+    <Compile Include="Strangers.fs" />
     <Compile Include="Rules/Handed.fs" />
     <Compile Include="Rules/OneOfMany.fs" />
     <Compile Include="Rules/Trade.fs" />
@@ -145,6 +150,7 @@
     <Compile Include="JobPaid.fs" />
     <Compile Include="JobDeal.fs" />
     <Compile Include="Slips.fs" />
+    <Compile Include="AnswerSlips.fs" />
     <Compile Include="Sales.fs" />
     <Compile Include="TypedDeal.fs" />
     <Compile Include="CoinKept.fs" />
@@ -158,7 +164,9 @@
     <Compile Include="LetGo.fs" />
     <Compile Include="BonusActs.fs" />
     <Compile Include="CountAsGold.fs" />
+    <Compile Include="CoinOnce.fs" />
     <Compile Include="BetweenHeroes.fs" />
+    <Compile Include="Looks.fs" />
     <Compile Include="PartyMove.fs" />
     <Compile Include="Sought.fs" />
     <Compile Include="CompanionCheck.fs" />
@@ -168,6 +176,7 @@
     <Compile Include="Commands.fs" />
     <Compile Include="SheetTalk.fs" />
     <Compile Include="Ask.fs" />
+    <Compile Include="AskKnown.fs" />
     <Compile Include="Powers.fs" />
     <Compile Include="MusicMoods.fs" />
     <Compile Include="Brief.fs" />
@@ -182,13 +191,16 @@
     <Compile Include="Combat/Initiative.fs" />
     <Compile Include="Combat/CombatOrders.fs" />
     <Compile Include="Combat/Leaving.fs" />
+    <Compile Include="Refusals.fs" />
     <Compile Include="Combat/OneAct.fs" />
     <Compile Include="Combat/Edges.fs" />
     <Compile Include="Combat/WonTries.fs" />
+    <Compile Include="Combat/Bands.fs" />
     <Compile Include="Combat/Aims.fs" />
     <Compile Include="Combat/FoeAi.fs" />
     <Compile Include="Combat/Round.fs" />
     <Compile Include="Combat.fs" />
+    <Compile Include="WhomBlow.fs" />
     <Compile Include="Combat/RoundTurns.fs" />
   </ItemGroup>
 

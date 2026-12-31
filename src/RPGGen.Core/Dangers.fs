@@ -16,15 +16,15 @@ let limit (world: World) = Encounter.budget Low world / 2
 /// The classes with a caster's armour and hit points.
 let private casterClasses = set [ "bard"; "cleric"; "druid"; "sorcerer"; "warlock"; "wizard" ]
 
+/// Has every living hero a caster's armour and hit points?
+let onlyCasters (world: World) =
+    World.heroes world
+    |> List.filter (fun hero -> hero.Life <> Dead)
+    |> List.forall (fun hero -> hero.Class |> Option.exists casterClasses.Contains)
+
 /// Whether a stat block is fair to this party beyond its XP: a skeleton is left out against casters alone, who fell
 /// to one in 29% of fights (spikes/dangers-286/onefoe.fsx).
-let suits (world: World) (statBlock: string option) =
-    let casters =
-        World.heroes world
-        |> List.filter (fun hero -> hero.Life <> Dead)
-        |> List.forall (fun hero -> hero.Class |> Option.exists casterClasses.Contains)
-
-    not (casters && statBlock = Some "skeleton")
+let suits (world: World) (statBlock: string option) = not (onlyCasters world && statBlock = Some "skeleton")
 
 /// The story's own people (the arc's and the side quests' cast): never a danger, their part is written.
 let isCast (world: World) (id: CharacterId) =
@@ -175,7 +175,9 @@ let unanswered (odds: Map<string, float> option list) = Odds.allAtLeast threshol
 /// The foe brought to the party's place, if it is not there.
 let private bring (world: World) (foe: CharacterId) =
     match world.Characters.TryFind foe with
-    | Some character when character.Location <> world.PartyLocation -> [ CharacterMoved(foe, world.PartyLocation) ]
+    | Some character when character.Location <> world.PartyLocation ->
+        character :: World.followers world character
+        |> List.map (fun one -> CharacterMoved(one.Id, world.PartyLocation))
     | _ -> []
 
 /// A check that does something: not a look, and not what a hero knows or bears. Those answer no foe, whoever they are set

@@ -20,8 +20,18 @@ type Topic =
     | Uses of string
 
 /// The `/check` command the quill offers when a question needs a roll ("is he lying?" -> `/check insight`). Code
-/// writes it, never the model, so it always parses (Commands.parse).
-let checkOffer (skill: Skill) = $"/check {(Commands.skillName skill).ToLowerInvariant()}"
+/// writes it, never the model, so it always parses (Commands.parse). For the one hero whom the question names, else for whoever acts:
+/// a press makes it at once.
+let checkOffer (world: World) (question: string) (skill: Skill) =
+    let who =
+        match
+            World.heroes world
+            |> List.filter (fun hero -> Cues.namesSomeone hero.Name (Id.character hero.Id) question)
+        with
+        | [ one ] -> $" for {one.Name}"
+        | _ -> ""
+
+    $"/check {(Commands.skillName skill).ToLowerInvariant()}{who}"
 
 let private lower (text: string) = text.ToLowerInvariant()
 
@@ -157,9 +167,14 @@ let private isOnlySheets (party: Character list) (text: string) =
     |> Seq.forall (fun word -> sheetWords.Contains word.Value)
     && not (Regex.IsMatch(text, $@"\b(?:have|has|had|did) \S+ (?:{deeds})\b"))
 
-/// The question asks about somebody else, whom it does not name: "how many hit dice does the old wizard have?"
-let private isOfSomebodyElse (text: string) =
-    [ @"\b(?:he|she|they)\b"
+/// The question asks about somebody else, whom it does not name: "how many hit dice does the old wizard have?" A "they" is nobody
+/// else when it can be a hero whom the question names.
+let private isOfSomebodyElse (party: Character list) (text: string) =
+    let heroes = party |> List.filter (named text) |> List.choose _.Pronouns |> List.map Pronouns.subject
+    let others = [ "he"; "she"; "they" ] |> List.except heroes |> String.concat "|"
+
+    [ if others <> "" then
+          $@"\b(?:{others})\b"
       @"\bon (?:us|me)\b"
       @"\b(?:is|are|was|were|do|does|did|can|could|will|would) (?:the|that|this|these|those|a|an|his|her|their) (?!party|group|hero|spell|cantrip|slot|hit|other|names? of|rest of)" ]
     |> List.exists (fun pattern -> Regex.IsMatch(text, pattern))
@@ -176,7 +191,7 @@ let private isOfOurSpells (text: string) =
 /// (#145). Phrases only a sheet has ("spell slots", "hit dice") need no one named.
 let private topicOf (party: Character list) (aboutParty: bool) (text: string) =
     let has (words: string list) = words |> List.exists (mentions text)
-    let isOurs = not (isOfSomebodyElse text)
+    let isOurs = not (isOfSomebodyElse party text)
     let isAboutSheets = aboutParty && isOurs && isOnlySheets party text
     let hasAboutParty (words: string list) = isAboutSheets && has words
     let isAboutSpells = isAboutSheets || aboutParty && isOurs && isOfOurSpells text
@@ -192,7 +207,7 @@ let private topicOf (party: Character list) (aboutParty: bool) (text: string) =
 
         let asks (words: string list) = words |> List.exists (mentions around)
 
-        not (isOfSomebodyElse around)
+        not (isOfSomebodyElse party around)
         && (asks [ "left"; "remaining"; "uses"; "how many" ]
             || aboutParty && asks [ "use"; "used"; "have"; "has"; "got"; "can"; "ready"; "again"; "back" ]
             || isOnlySheets
@@ -440,6 +455,8 @@ let comeBack (recharge: Recharge) =
 
 let private poolText (name: string) (character: Character) =
     match character.Resources.TryFind name with
+    | Some _ when Features.poolName Features.WildShape = Some name ->
+        Some $"This game has no rules for Wild Shape, so {character.Name} has no use of it to spend."
     | Some pool ->
         Some(
             $"{character.Name} has {pool.Current} of {pool.Max} uses of {poolWords name} left. {comeBack pool.Recharge}"

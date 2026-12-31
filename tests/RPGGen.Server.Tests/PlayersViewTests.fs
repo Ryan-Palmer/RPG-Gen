@@ -219,13 +219,72 @@ let tests =
 
               for sent in
                   [ RPGGen.Engine.Json.serialize view
-                    RPGGen.Engine.Json.serialize (StoryView.eventForPlayers (Shared.PageReady page)) ] do
+                    RPGGen.Engine.Json.serialize (StoryView.eventForPlayers [] (Shared.PageReady page)) ] do
                   Expect.isFalse (sent.Contains "companionasked") "no timing of a question"
 
               Expect.equal
-                  (StoryView.eventForPlayers (Shared.Resolved("beat", "summary", 2, None)))
+                  (StoryView.eventForPlayers [] (Shared.Resolved("beat", "summary", 2, None)))
                   (Shared.Resolved("", "summary", 0, None))
                   "no beat and no count"
+          }
+
+          test "the Interpreter's words for an act that cannot be are in nothing that is sent (no-thoughts.md)" {
+              let thought = "The player is attempting to manifest an item."
+              let mira = CharacterId "mira"
+
+              let act =
+                  { Actor = mira
+                    Intent = thought
+                    Kind = Impossible thought }
+
+              let page =
+                  { List.last story.Pages with
+                      Number = story.Pages.Length
+                      Actions = [ act ]
+                      Rolls = [ Refused(mira, thought) ] }
+
+              let view =
+                  StoryView.ofStory
+                      { story with
+                          Pages = story.Pages @ [ page ] }
+
+              for sent in
+                  [ Json.serialize view
+                    Json.serialize (StoryView.eventForPlayers [] (Shared.PageReady page))
+                    Json.serialize (StoryView.eventForPlayers [] (Shared.Interpreted [ act ])) ] do
+                  Expect.isFalse (sent.Contains "attempting") "not a word"
+
+              let last = List.last view.Dice
+              Expect.equal (last.Rolls |> List.map _.Reason) [ Some Refusals.unclear ] "code's sentence"
+          }
+
+          test "what a picture was drawn from is told by a version, not by its words (no-thoughts.md)" {
+              let picture: Store.Picture =
+                  { Number = 1
+                    Image = "pages/1.png"
+                    ImagePrompt = "A quay. Now: a paid informer."
+                    Timings = Map [ "portrait-hidden-one", 1.0 ] }
+
+              let page = Store.withPicture picture (List.last story.Pages)
+              let ready = StoryView.eventForPlayers [] (Shared.PictureReady picture)
+
+              for sent in
+                  [ Json.serialize ready
+                    Json.serialize (StoryView.eventForPlayers [] (Shared.PageReady page))
+                    Json.serialize (
+                        StoryView.ofStory
+                            { story with
+                                Pages = story.Pages @ [ page ] }
+                    ) ] do
+                  Expect.isFalse (sent.Contains "informer" || sent.Contains "hidden-one") "no words of it"
+
+              match ready with
+              | Shared.PictureReady sent ->
+                  Expect.equal
+                      (Some sent.ImagePrompt)
+                      (StoryView.forPlayers Strangers.none page).ImagePrompt
+                      "one version for both"
+              | other -> failtestf "%A" other
           }
 
           test "the story view's JSON holds nothing hidden and no seed" {
@@ -318,7 +377,7 @@ let tests =
               let page number events arced =
                   { last with
                       Number = last.Number + number
-                      Narration = "Wenna Saltgrave looks up."
+                      Narration = "Wenna Saltgrave looks up, afraid."
                       Events = events
                       Arced = arced }
 
@@ -426,6 +485,31 @@ let tests =
               Expect.stringContains commands "Wenna Saltgrave" "offered once named"
               Expect.stringContains commands "the way to Tallow Foundry" "the way, once named"
               Expect.equal check 200 "and the quill takes it"
+          }
+
+          test "a page's heading puts a command in words, and names nobody whom no page had named" {
+              let made = arcMade [ wennaMade "a smuggler" "a smuggler" ]
+
+              let headed narration =
+                  let story = withArcPage narration made
+                  let last = List.last story.Pages
+
+                  let next =
+                      { last with
+                          Number = last.Number + 1
+                          Events = []
+                          Input = "/say wenna \"Good day\""
+                          Narration = "Nothing more is said." }
+
+                  (List.last
+                      (StoryView.ofStory
+                          { story with
+                              Pages = story.Pages @ [ next ] })
+                          .Journal)
+                      .Input
+
+              Expect.equal (headed "Two strangers argue.") "/say wenna \"Good day\"" "not known: as it was typed"
+              Expect.stringContains (headed "Wenna Saltgrave waves.") "says to Wenna Saltgrave" "known: in words"
           }
 
           test "the opening's people, made on page 0 after the arc is drafted, stay hidden until named (#238)" {
@@ -801,7 +885,7 @@ let tests =
 
                   StoryView.ofStory story,
                   [ Json.serialize (StoryView.ofStory story)
-                    Json.serialize (StoryView.eventForPlayers (Shared.PageReady page)) ]
+                    Json.serialize (StoryView.eventForPlayers [] (Shared.PageReady page)) ]
 
               let few, _ = after [ place "zsight" []; way "zsight" [] ]
 

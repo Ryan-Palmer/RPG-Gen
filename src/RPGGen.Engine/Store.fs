@@ -747,7 +747,7 @@ let recordedCalls root (id: string) = readSide<CallLine>(callsPath root id) |> r
 // What a reader is told of a file that does not read: the first line. The parser's words after it are for the log.
 
 let private unreadHeader (error: string) =
-    $"the story cannot be opened: its story.json is damaged. Its pages are still in its folder.\nstory.json: {error}"
+    $"the story cannot be opened: its title page is damaged. Its pages are still in its folder.\nstory.json: {error}"
 
 /// What the DM reads of a page that is lost, as what happened on it.
 let private lostBeat = "(This page is damaged. What happened on it is not known.)"
@@ -817,7 +817,7 @@ let private hasDamage (file: Result<SideFile<'a>, string>) =
 /// What the reader is told of the side files with a damaged line. The story goes on without it.
 let private lostRecords pictures voices asides deals chronicles notebooks =
     [ pictures,
-      "The record of a picture was damaged: its page has an empty plate, and the button under it draws one again."
+      "The record of a picture was damaged: its page has an empty plate, and Draw this picture, on the plate, draws one again."
       voices, "The record of a page read aloud was damaged: Read aloud makes it again."
       asides, "An answer that the DM gave at the table was damaged and is lost."
       deals, "A deal at a trader's counter was damaged and is lost: gold and goods are as they were before it."
@@ -978,21 +978,21 @@ let private hasPages (folder: string) : Result<bool, string> =
 
     match tryReadText (inFolder "pages.jsonl") with
     | Some text when fst (splitLines text) |> List.exists isJson -> Ok true
-    | None when File.Exists(inFolder "pages.jsonl") -> Error "its pages.jsonl cannot be read"
+    | None when File.Exists(inFolder "pages.jsonl") -> Error "its pages cannot be read"
     // NULs are what a crash of the machine leaves; a picture or a reading is of a page that was there.
     | text when
         text |> Option.exists _.Contains('\000')
         || [ "pictures.jsonl"; "voice.jsonl" ] |> List.exists (inFolder >> File.Exists)
         ->
-        Error "its pages.jsonl holds no whole page any more"
+        Error "none of its pages can be read any more"
     | _ -> Ok false
 
 let private headerIn (folder: string) =
     tryReadText (Path.Combine(folder, "story.json"))
-    |> Result.requireSome "its story.json is missing or cannot be read (its pages are still in its folder)"
+    |> Result.requireSome "its title page is missing or cannot be read (its pages are still in its folder)"
     |> Result.bind (
         readHeader
-        >> Result.mapError (fun _ -> "its story.json is damaged (its pages are still in its folder)")
+        >> Result.mapError (fun _ -> "its title page is damaged (its pages are still in its folder)")
     )
 
 /// The stories that `list` must leave out because their header or their pages do not read (#594): said on the library page,
@@ -1212,7 +1212,7 @@ let fork root (parentId: string) (page: int) (seed: uint64) (now: DateTimeOffset
         | None ->
             // A fork has no page until its pages.jsonl is moved in last, so discard never refuses it.
             discard root header.Id |> ignore
-            return! Error "the story could not be forked"
+            return! Error "the other telling could not be written"
     }
 
 /// Whether another book may follow the story (#223). The library asks this of every story, so only one whose log holds

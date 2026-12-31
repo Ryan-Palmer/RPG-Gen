@@ -1,7 +1,7 @@
 // One page of the story as a two-page spread: the plate (illustration) on the left, the text on the right.
 import type { ChapterView, CombatantView, DealView, Page, PersonView, RollView } from "./api.js";
 import { storyFile } from "./api.js";
-import { button, el, paragraphs, roman, signed, svg } from "./dom.js";
+import { button, curled, el, hasSpeech, paragraphs, roman, signed, svg } from "./dom.js";
 import { corner, d20, fleuron, vine } from "./icons.js";
 import { traderHere } from "./trade.js";
 
@@ -25,6 +25,8 @@ export interface PageContext {
   ended?: boolean;
   /** What was bought and sold on this page (#328); and who the party can trade with now, on the latest page. */
   deals?: DealView[];
+  /** What the player wrote, a command in words; unset while the page is written. */
+  words?: string;
   gained?: string[]; // a line for each hero who gained a level on the page (#595)
   lasts?: string[]; // a line for each spell cast on the page that lasts only a minute
   traders?: PersonView[];
@@ -90,10 +92,11 @@ const outcomeWords: Record<string, string> = {
 /** The mark in the seal of a turn with no die: never a number, so never a "0". */
 const noDieMarks: Record<string, string> = { refused: "✕", skipped: "–", closed: "→" };
 
-/** A badge with no die: a refused action, or a round's lost (skipped) or spent (closed) turn. */
+/** A badge with no die: a refused action, a spell that never misses, or a round's lost (skipped) or spent (closed) turn. */
 function markBadge(roll: RollView, side: string): HTMLElement {
   const refused = roll.Outcome === "refused";
-  const verdict = outcomeWords[roll.Outcome] ?? roll.Outcome;
+  const damage = roll.Damage !== undefined ? `, ${roll.Damage} damage` : "";
+  const verdict = (outcomeWords[roll.Outcome] ?? roll.Outcome) + damage;
   const title = refused
     ? `${roll.Who} cannot: ${roll.Reason ?? ""}`
     : `${roll.Who} ${roll.What}${roll.Reason ? ` (${roll.Reason})` : ""}. ${verdict}.`;
@@ -112,17 +115,27 @@ function markBadge(roll: RollView, side: string): HTMLElement {
   );
 }
 
+/** Why two dice were rolled, for the reader who points at them or taps them. Two alike do not say which it was. */
+const twoDice = ({ Faces, Kept }: RollView) =>
+  [
+    Kept === Math.max(...Faces) ? "With Advantage, two dice are rolled and the higher counts." : "",
+    Kept === Math.min(...Faces) ? "With Disadvantage, two dice are rolled and the lower counts." : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
+
 /** A dice badge: a wax seal holding the die that counted, and the sum beside it. */
 export function diceBadge(roll: RollView): HTMLElement {
   const side = roll.Side ? ` side-${roll.Side}` : "";
   if (roll.Faces.length === 0) return markBadge(roll, side);
 
   const natural = roll.Kept === 20 ? "natural-20" : roll.Kept === 1 ? "natural-1" : "";
+  const why = el("span", { class: "badge-dice", role: "status", hidden: true, text: twoDice(roll) });
   const faces =
     roll.Faces.length > 1
-      ? el(
-          "span",
-          { class: "badge-faces" },
+      ? button(
+          { class: "badge-faces", title: twoDice(roll) },
+          () => (why.hidden = !why.hidden),
           ...roll.Faces.map((face, index) =>
             el("span", { class: face === roll.Kept && roll.Faces.indexOf(roll.Kept) === index ? "kept" : "dropped", text: String(face) }),
           ),
@@ -148,6 +161,7 @@ export function diceBadge(roll: RollView): HTMLElement {
       el("span", { class: "badge-who", text: roll.Who }),
       el("span", { class: "badge-what", text: roll.What }),
       el("span", { class: "badge-sum" }, faces, faces ? " " : null, roll.Against ? `${sum} · ${roll.Against}` : sum),
+      faces ? why : null,
       el("span", { class: "badge-verdict", text: verdict + damage }),
     ),
   );
@@ -212,10 +226,10 @@ function orderOfBattle(round: number, order: CombatantView[]): HTMLElement {
   );
 }
 
-function heading(page: Page, title: string): HTMLElement {
+function heading(page: Page, title: string, words: string): HTMLElement {
   return isOpening(page)
     ? el("h2", { class: "action opening" }, el("span", { class: "chapter", text: "Here begins" }), el("span", { text: title }))
-    : el("h2", { class: "action", text: page.Input });
+    : el("h2", { class: hasSpeech(words) ? "action speech-in" : "action", text: curled(words) });
 }
 
 /** A chapter's number and title, over its first page (#39). */
@@ -306,7 +320,7 @@ export function rightPage(page: Page, context: PageContext): HTMLElement {
       "div",
       { class: "text-scroll" },
       chapter && !isOpening(page) ? chapterHead(chapter) : null,
-      heading(page, context.title),
+      heading(page, context.title, context.words ?? page.Input),
       chapter && isOpening(page) ? chapterHead(chapter) : null,
       diceRow,
       svg(fleuron, "rule"),
@@ -332,7 +346,7 @@ const goingOn = (name: string, goOn: () => void) =>
 
 /** A robber waits for the party's gold: the button pays it (#531). */
 const asksForGold = (demand: { By: string; Sum: string }, pay: () => void) =>
-  el("div", { class: "trader-here ransom" }, el("p", {}, el("b", { text: demand.By }), ` asks for ${demand.Sum}, and will leave with it.`), button({ class: "seal-button", text: "Pay" }, pay));
+  el("div", { class: "trader-here ransom" }, el("p", {}, el("b", { text: demand.By }), ` asks for ${demand.Sum}. Pay, and the robbers leave.`), button({ class: "seal-button", text: "Pay" }, pay));
 
 const stageWords: Record<string, string> = {
   interpreting: "The scribe reads your words…",
@@ -344,6 +358,11 @@ const stageWords: Record<string, string> = {
   illustrating: "The illustrator draws the plate…",
   // A turn sent while the last page's picture is still drawn: the server waits for it.
   waiting: "The illustrator finishes the last plate…",
+  // The same, once that picture is done: what the server still does for the last page.
+  covering: "The illustrator draws the book's cover…",
+  noting: "The storyteller notes down the last page…",
+  // That takes long when the next part of the tale is written there (now and then).
+  planning: "The storyteller plans the next part of the tale. This can take a minute…",
 };
 
 /** The words for a turn's stage. */

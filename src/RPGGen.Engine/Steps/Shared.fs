@@ -23,6 +23,9 @@ type TurnEvent =
     /// The DM asks the player first (#224): do they mean to ask `invites` to join the party? No page was written, and the
     /// turn is still theirs.
     | Questioned of question: string * invites: CharacterId option
+    /// The words are put to the DM (docs/design/sheet-talk.md): no page was written. The reader's page asks the question
+    /// (`/ask`) and sends the act, if any.
+    | PutToDm of SheetTalk.PutToDm
     | Failed of error: string
 
 /// What the player sent for a turn. `Answering`: the DM has asked about these words already (#224), so their page is
@@ -42,10 +45,11 @@ module PlayerTurn =
           Invites = None
           Toward = None }
 
-/// What a turn came to (#224): its page, or the DM's question, with nothing rolled and nothing to store.
+/// What a turn came to (#224): its page, or with nothing rolled and nothing to store the DM's question, or the player's own.
 type Turned =
     | Written of Page
     | DmAsks of question: string * invites: CharacterId option
+    | AsksDm of SheetTalk.PutToDm
 
 /// The object copier's reply: for each actor, the object words copied from the player's text ("" for none).
 type CopiedObject = { Actor: CharacterId; Words: string }
@@ -92,6 +96,8 @@ type Engine =
         Caster: Llm.Agent
         /// The power question (#588): which of a hero's spells and features an act is, told by its look, and on whom.
         Powers: Llm.Agent
+        /// The name of a creature that a page tells of and nobody made (`WhomStep`).
+        WhomNamer: Llm.Agent
         /// The target question (#135): what a check is made against, among the things and exits here.
         Targeter: Llm.Agent
         /// The reader (#263): whom the party asks for what, and whether the player's words tell the answer.
@@ -143,6 +149,7 @@ let create (http: HttpClient) (settings: Llm.Settings) =
       Attacker = Llm.agent client "attacker" Prompts.attacker 0.0f
       Caster = Llm.agent client "caster" Prompts.caster 0.0f
       Powers = Llm.agent client "powers" Prompts.powers 0.0f
+      WhomNamer = Llm.agent client "whomnamer" WhomPrompts.namer 0.0f
       Targeter = Llm.agent client "targets" Prompts.targeter 0.0f
       Asked = Llm.agent client "asked" AskedPrompts.reader 0.0f
       Resolver = Llm.agent client "resolver" Prompts.resolver 0.4f

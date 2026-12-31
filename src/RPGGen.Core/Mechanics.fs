@@ -32,12 +32,19 @@ let names (character: Character) (text: string) = Cues.namesSomeone character.Na
 /// How a hit that carried Sneak Attack is named in its damage's reason (the Resolver and Narrator read it).
 let private sneakMark = ", a Sneak Attack"
 
+/// Whether these events hold a Sneak Attack of theirs: "once per turn".
+let hasSneaked (actor: Character) (events: Event list) =
+    events
+    |> List.exists (function
+        | Damaged(_, _, _, reason, _) -> reason.StartsWith $"{actor.Name}'s " && reason.Contains sneakMark
+        | _ -> false)
+
 /// The roll with `line`, the damage on a hit with the attacker's trait that knocks the target down (#346), and an NPC
 /// target turned Hostile. `extraOn`: more damage for a roll that hit (Sneak Attack).
 let private land rng (world: World) (actor: Character) (target: Character) (line: AttackProfile) sources extraOn =
     let roll, damageType = Checks.attackWithLine rng world actor target line sources
 
-    let angered = CastSpell.provoked world target
+    let after = CastSpell.provoked world target @ Spellcasting.unwarded world actor.Id
 
     match roll with
     | Attacked(attacker, struck, name, d20, armorClass, true, critical, amount) ->
@@ -57,13 +64,13 @@ let private land rng (world: World) (actor: Character) (target: Character) (line
 
         let hurt = moved @ reacted @ Harm.woundsRolled rng world critical target wounds reason
 
-        let after = (Evolve.fold world hurt).Characters[target.Id]
+        let struckDown = (Evolve.fold world hurt).Characters[target.Id]
 
         let knocked =
             if
                 actor.StatBlock |> Srd.hasTrait (Srd.KnocksProne name)
-                && after.Life = Alive
-                && not (after.Conditions.ContainsKey Prone)
+                && struckDown.Life = Alive
+                && not (struckDown.Conditions.ContainsKey Prone)
             then
                 [ ConditionAdded(target.Id, Prone, None) ]
             else
@@ -71,8 +78,8 @@ let private land rng (world: World) (actor: Character) (target: Character) (line
 
         // The roll tells the harm done, not the dice: they differ for a target that resists it (#582).
         Attacked(attacker, struck, name, d20, armorClass, true, critical, Harm.dealtTo target.Id hurt),
-        hurt @ knocked @ angered
-    | _ -> roll, angered
+        hurt @ knocked @ after
+    | _ -> roll, after
 
 /// A foe's attack with a line of its stat block (`Sheet.turnAttacks`).
 let strikeLine rng world actor target line sources = land rng world actor target line sources (fun _ -> 0)
@@ -122,7 +129,18 @@ let private strikeBy
                             Dex = score } }
             | None -> actor
 
-        land rng world actor target (Throws.lineOf world wielder blow) sources (fun roll ->
+        let line = Throws.lineOf world wielder blow
+
+        // Magic Weapon: "+1 bonus to attack rolls and damage rolls".
+        let line =
+            if blow.Weapon.IsSome && Active.isUnder "magic-weapon" actor then
+                { line with
+                    ToHit = line.ToHit + 1
+                    Damage = Dice.plus 1 line.Damage }
+            else
+                line
+
+        land rng world actor target line sources (fun roll ->
             if sneak then UseFeature.sneakAttack rng world actor blow.Weapon roll else 0))
 
 /// `strikeBy` with the weapon's own ability.
@@ -200,13 +218,13 @@ let featureReady (actor: Character) (entry: Features.Usable) =
 /// hostile must be named, since the id enum forces some target even when the words name nobody here.
 let private harmGuard (actor: Character) (intent: string) (ally: Character -> bool) (target: Character) =
     if target.Location <> actor.Location then
-        Error $"{target.Name} is not here"
+        Error(if names target intent then $"{target.Name} is not here" else Cues.nobodyMeant intent)
     elif target.Life = Dead then
-        Error $"{target.Name} is already dead"
+        Error(if names target intent then $"{target.Name} is already dead" else Cues.nobodyMeant intent)
     elif ally target then
         Error $"{actor.Name} will not attack {target.Name}, a companion"
     elif target.Attitude <> Hostile && not (names target intent) then
-        Error $"there is no such foe here ({target.Name} is not hostile)"
+        Error(Cues.nobodyMeant intent)
     else
         Ok()
 
@@ -215,7 +233,7 @@ let private mending =
 
 /// The words say that this hero burns this one with holy light: "Cass burns the guard", "Divine Spark to sear Nan". Not "the
 /// fever burns Nan" and not "on the hurt guard": in doubt it heals.
-let private isSearing (actor: Character) (target: Character) (intent: string) =
+let isSearing (actor: Character) (target: Character) (intent: string) =
     let nameOf (person: Character) =
         System.Text.RegularExpressions.Regex.Escape person.Name :: List.ofSeq (Cues.namingWords person.Name)
         |> String.concat "|"
@@ -257,7 +275,9 @@ let useFeature
             |> Result.mapError (String.concat "; ")
             |> Result.map (fun outcome ->
                 { Rolls = (if outcome.Rolls.IsEmpty then [ Unrolled actor.Id ] else outcome.Rolls)
-                  Events = outcome.Events
+                  Events =
+                    outcome.Events
+                    @ (if outcome.Events |> List.exists _.IsDamaged then Spellcasting.unwarded world actor.Id else [])
                   Harmed = harmed })
 
         let left =
@@ -451,19 +471,28 @@ let plainBlow (world: World) (order: PlannedAction) =
     | _ -> None
 
 /// `strike` for the blow that carries a spell, or for a plain attack with none.
-let strikeFor (carried: (Spells.SpellData * Spells.HitSpell) option) rng world (actor: Character) target blow sources =
+let strikeFor
+    sneak
+    (carried: (Spells.SpellData * Spells.HitSpell) option)
+    rng
+    world
+    (actor: Character)
+    target
+    blow
+    sources
+    =
     let ability =
         match carried with
         | Some(_, { Swing = Spells.GuidedWeapon }) -> Sheet.casting actor |> Option.map _.Ability
         | _ -> None
 
-    strikeBy ability true rng world actor target blow sources
+    strikeBy ability sneak rng world actor target blow sources
 
 /// Extra Attack (SRD 5.2.1, level 5): "You can attack twice instead of once whenever you take the Attack action". The one
 /// weapon that a hero threw is gone after the first blow; of a stack there is another. A crossbow or a firearm (Loading) shoots
-/// once in an action. No spell but a smite, a Bonus Action
+/// once in an action. Haste gives the second blow to one who has none, once in a turn (`isFirst`). No spell but a smite, a Bonus Action
 /// beside the attack, is part of that action.
-let hasSecondBlow carried (world: World) (actor: Character) (blow: Throws.Blow) =
+let hasSecondBlow isFirst carried (world: World) (actor: Character) (blow: Throws.Blow) =
     let isAttackAction =
         carried
         |> Option.forall (fun (spell: Spells.SpellData, _: Spells.HitSpell) -> spell.CastingTime = Spells.BonusAction)
@@ -475,7 +504,9 @@ let hasSecondBlow carried (world: World) (actor: Character) (blow: Throws.Blow) 
             not (Srd.tryWeapon key |> Option.exists (fun weapon -> weapon.Properties |> List.contains "loading"))
         | _ -> true
 
-    Sheet.hasFeature actor Features.ExtraAttack && isAttackAction && canRepeat
+    (Sheet.hasFeature actor Features.ExtraAttack || isFirst && Active.isUnder "haste" actor)
+    && isAttackAction
+    && canRepeat
 
 /// The spell carried by a blow, once the blow is rolled (#405). A hit that left the target standing casts it: the slot
 /// goes and the spell lands. The attack's roll names both, with the damage of both; then the spell's own rolls. A miss, or
@@ -515,7 +546,15 @@ let private swing rng world (actor: Character) (order: PlannedAction) (spell: Sp
         let! weapon = readySwing world actor order.Intent (spell, hit) targets (Some target)
 
         let! roll, events =
-            strikeFor (Some(spell, hit)) rng world actor world.Characters[target] (Throws.blowOf world order weapon) []
+            strikeFor
+                true
+                (Some(spell, hit))
+                rng
+                world
+                actor
+                world.Characters[target]
+                (Throws.blowOf world order weapon)
+                []
             |> Result.mapError (notCast spell)
 
         let rolls, landed = landSpell rng (Evolve.fold world events) spell roll
@@ -556,6 +595,12 @@ let castSpell
         match aimed with
         | Error reason -> Error reason
         | Ok _ when not harmful -> Ok()
+        | Ok _ when
+            found
+            |> List.exists (fun target ->
+                (target.Location <> actor.Location || target.Life = Dead) && not (names target order.Intent))
+            ->
+            Error(Cues.nobodyMeant order.Intent)
         | Ok _ ->
             match found |> List.tryFind ally with
             | Some companion -> Error $"{actor.Name} will not turn a spell on {companion.Name}, a companion"
@@ -565,7 +610,7 @@ let castSpell
                     |> List.tryFind (fun target ->
                         target.Attitude <> Hostile && target.Life <> Dead && not (names target order.Intent))
                 with
-                | Some target -> Error $"there is no such foe here ({target.Name} is not hostile)"
+                | Some _ -> Error(Cues.nobodyMeant order.Intent)
                 | None -> Ok()
 
     let request: CastSpell.Cast =
@@ -720,6 +765,8 @@ let private act
     | Attack(targetId, weapon) ->
         match world.Characters.TryFind targetId with
         | None -> refuse outcome actor.Id "no such target"
+        | Some target when (target.Location <> actor.Location || target.Life = Dead) && not (names target action.Intent) ->
+            refuse outcome actor.Id (AttackChoice.nobodyReason action.Intent)
         | Some target when target.Location <> actor.Location -> refuse outcome actor.Id $"{target.Name} is not here"
         | Some target when target.Life = Dead -> refuse outcome actor.Id $"{target.Name} is already dead"
         // Nobody attacks themself (#180): the attack question never offers the actor, so this is the Interpreter's
@@ -732,14 +779,10 @@ let private act
         // Same cause, other victim: "attack the wolf" with no wolf present lands on whoever is here. Attacking
         // someone who is not hostile must name them.
         | Some target when target.Attitude <> Hostile && not (names target action.Intent) ->
-            refuse outcome actor.Id $"there is no such foe here ({target.Name} is not hostile)"
+            refuse outcome actor.Id (AttackChoice.nobodyReason action.Intent)
         | Some target ->
             // Outside a fight a page may hold two attacks by one member: Sneak Attack is for the first that earns it.
-            let sneaked =
-                outcome.Events
-                |> List.exists (function
-                    | Damaged(_, _, _, reason, _) -> reason.StartsWith $"{actor.Name}'s " && reason.Contains sneakMark
-                    | _ -> false)
+            let sneaked = hasSneaked actor outcome.Events
 
             let blow = Throws.blowOf world action weapon
 

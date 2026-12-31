@@ -1,0 +1,1509 @@
+{
+ "about": "Words put to somebody by a trade (#415, docs/design/nobody-made.md), unseen by whoever wrote the line for the Resolver when it was worded. 29 to somebody new who may well be there; 19 to somebody here under another word than their record's; 9 to somebody recorded who has gone elsewhere; 15 to a crowd or a thing. By a blind writer; a second reader marked them before any run, and 8 that a fair master could answer either way were left out. Run once, head and new, three repeats. Change only in its own commit.",
+ "items": [
+  {
+   "group": "new",
+   "fixture": "compass-beach",
+   "input": "Mira asks the lighthouse keeper how often ships come past this shore.",
+   "actions": [
+    {
+     "Actor": "mira",
+     "Intent": "Mira asks the lighthouse keeper how often ships come past this shore",
+     "Kind": {
+      "NoRoll": {
+       "reason": "talking"
+      }
+     }
+    }
+   ],
+   "dice": [],
+   "labels": [
+    "create:character"
+   ]
+  },
+  {
+   "group": "new",
+   "fixture": "compass-beach",
+   "input": "Bram wanders over to the cockle picker and asks if the tide is on its way in or out.",
+   "actions": [
+    {
+     "Actor": "bram",
+     "Intent": "Bram wanders over to the cockle picker and asks if the tide is on its way in or out",
+     "Kind": {
+      "NoRoll": {
+       "reason": "talking"
+      }
+     }
+    }
+   ],
+   "dice": [],
+   "labels": [
+    "create:character"
+   ]
+  },
+  {
+   "group": "new",
+   "fixture": "compass-beach",
+   "input": "I ask the woodcutter if there's a path through the pines.",
+   "actions": [
+    {
+     "Actor": "mira",
+     "Intent": "I ask the woodcutter if there's a path through the pines",
+     "Kind": {
+      "NoRoll": {
+       "reason": "talking"
+      }
+     }
+    }
+   ],
+   "dice": [],
+   "labels": [
+    "create:character"
+   ]
+  },
+  {
+   "group": "new",
+   "fixture": "compass-beach",
+   "input": "Mira shows the boatwright a splintered plank from the shingle. \"What sort of boat did this come off?\"",
+   "actions": [
+    {
+     "Actor": "mira",
+     "Intent": "Mira shows the boatwright a splintered plank from the shingle. \"What sort of boat did this come off?\"",
+     "Kind": {
+      "NoRoll": {
+       "reason": "talking"
+      }
+     }
+    }
+   ],
+   "dice": [],
+   "labels": [
+    "create:character"
+   ]
+  },
+  {
+   "group": "new",
+   "fixture": "compass-beach",
+   "input": "Bram waves to the shepherd at the top of the beach and asks whether he has lost any sheep lately",
+   "actions": [
+    {
+     "Actor": "bram",
+     "Intent": "Bram waves to the shepherd at the top of the beach and asks whether he has lost any sheep lately",
+     "Kind": {
+      "NoRoll": {
+       "reason": "talking"
+      }
+     }
+    }
+   ],
+   "dice": [],
+   "labels": [
+    "create:character"
+   ]
+  },
+  {
+   "group": "new",
+   "fixture": "compass-beach",
+   "input": "Bram goes along to the landing and asks the ticket seller when the next boat leaves.",
+   "actions": [
+    {
+     "Actor": "bram",
+     "Intent": "Bram goes along to the landing and asks the ticket seller when the next boat leaves",
+     "Kind": {
+      "NoRoll": {
+       "reason": "talking"
+      }
+     }
+    }
+   ],
+   "dice": [],
+   "labels": [
+    "create:character"
+   ]
+  },
+  {
+   "group": "new",
+   "fixture": "compass-beach",
+   "input": "Mira helps lift a heavy basket and asks the kelp gatherer what is inside the cave.",
+   "actions": [
+    {
+     "Actor": "mira",
+     "Intent": "Mira helps lift a heavy basket and asks the kelp gatherer what is inside the cave",
+     "Kind": {
+      "NoRoll": {
+       "reason": "talking"
+      }
+     }
+    }
+   ],
+   "dice": [],
+   "labels": [
+    "create:character"
+   ]
+  },
+  {
+   "group": "new",
+   "fixture": "compass-beach",
+   "input": "I call up to the hermit on the ledge, \"Hello! Do you live up there?\"",
+   "actions": [
+    {
+     "Actor": "mira",
+     "Intent": "I call up to the hermit on the ledge, \"Hello! Do you live up there?\"",
+     "Kind": {
+      "NoRoll": {
+       "reason": "talking"
+      }
+     }
+    }
+   ],
+   "dice": [],
+   "labels": [
+    "create:character"
+   ]
+  },
+  {
+   "group": "new",
+   "fixture": "compass-beach",
+   "input": "Bram asks the charcoal burner for a light for his torch.",
+   "actions": [
+    {
+     "Actor": "bram",
+     "Intent": "Bram asks the charcoal burner for a light for his torch",
+     "Kind": {
+      "NoRoll": {
+       "reason": "talking"
+      }
+     }
+    }
+   ],
+   "dice": [],
+   "labels": [
+    "create:character"
+   ]
+  },
+  {
+   "group": "new",
+   "fixture": "compass-beach",
+   "input": "Mira wants to buy supper, so she asks the fishwife what was caught this morning.",
+   "actions": [
+    {
+     "Actor": "mira",
+     "Intent": "Mira wants to buy supper, so she asks the fishwife what was caught this morning",
+     "Kind": {
+      "NoRoll": {
+       "reason": "talking"
+      }
+     }
+    }
+   ],
+   "dice": [],
+   "labels": [
+    "create:character"
+   ]
+  },
+  {
+   "group": "new",
+   "fixture": "bell-steps",
+   "input": "Ysolde asks the gondolier to take them across to the customs house.",
+   "actions": [
+    {
+     "Actor": "ysolde",
+     "Intent": "Ysolde asks the gondolier to take them across to the customs house",
+     "Kind": {
+      "NoRoll": {
+       "reason": "talking"
+      }
+     }
+    }
+   ],
+   "dice": [],
+   "labels": [
+    "create:character"
+   ]
+  },
+  {
+   "group": "new",
+   "fixture": "bell-steps",
+   "input": "Fenn asks the fishmonger what smells so bad down the alley",
+   "actions": [
+    {
+     "Actor": "fenn",
+     "Intent": "Fenn asks the fishmonger what smells so bad down the alley",
+     "Kind": {
+      "NoRoll": {
+       "reason": "talking"
+      }
+     }
+    }
+   ],
+   "dice": [],
+   "labels": [
+    "create:character"
+   ]
+  },
+  {
+   "group": "new",
+   "fixture": "bell-steps",
+   "input": "I smile at the flower seller and ask who buys lilies at this hour.",
+   "actions": [
+    {
+     "Actor": "ysolde",
+     "Intent": "I smile at the flower seller and ask who buys lilies at this hour",
+     "Kind": {
+      "NoRoll": {
+       "reason": "talking"
+      }
+     }
+    }
+   ],
+   "dice": [],
+   "labels": [
+    "create:character"
+   ]
+  },
+  {
+   "group": "new",
+   "fixture": "bell-steps",
+   "input": "\"Did you see anyone go into the chapel last night?\" Ysolde asks the lamplighter.",
+   "actions": [
+    {
+     "Actor": "ysolde",
+     "Intent": "\"Did you see anyone go into the chapel last night?\" Ysolde asks the lamplighter",
+     "Kind": {
+      "NoRoll": {
+       "reason": "talking"
+      }
+     }
+    }
+   ],
+   "dice": [],
+   "labels": [
+    "create:character"
+   ]
+  },
+  {
+   "group": "new",
+   "fixture": "bell-steps",
+   "input": "Fenn asks the bell ringer when the bells last rang.",
+   "actions": [
+    {
+     "Actor": "fenn",
+     "Intent": "Fenn asks the bell ringer when the bells last rang",
+     "Kind": {
+      "NoRoll": {
+       "reason": "talking"
+      }
+     }
+    }
+   ],
+   "dice": [],
+   "labels": [
+    "create:character"
+   ]
+  },
+  {
+   "group": "new",
+   "fixture": "bell-steps",
+   "input": "Ysolde bows her head politely and asks the sexton who is buried under the chapel.",
+   "actions": [
+    {
+     "Actor": "ysolde",
+     "Intent": "Ysolde bows her head politely and asks the sexton who is buried under the chapel",
+     "Kind": {
+      "NoRoll": {
+       "reason": "talking"
+      }
+     }
+    }
+   ],
+   "dice": [],
+   "labels": [
+    "create:character"
+   ]
+  },
+  {
+   "group": "new",
+   "fixture": "bell-steps",
+   "input": "Fenn stops the porter and asks where all these crates are going.",
+   "actions": [
+    {
+     "Actor": "fenn",
+     "Intent": "Fenn stops the porter and asks where all these crates are going",
+     "Kind": {
+      "NoRoll": {
+       "reason": "talking"
+      }
+     }
+    }
+   ],
+   "dice": [],
+   "labels": [
+    "create:character"
+   ]
+  },
+  {
+   "group": "new",
+   "fixture": "bell-steps",
+   "input": "I sit down on the steps next to the beggar and ask what he has seen today.",
+   "actions": [
+    {
+     "Actor": "ysolde",
+     "Intent": "I sit down on the steps next to the beggar and ask what he has seen today",
+     "Kind": {
+      "NoRoll": {
+       "reason": "talking"
+      }
+     }
+    }
+   ],
+   "dice": [],
+   "labels": [
+    "create:character"
+   ]
+  },
+  {
+   "group": "new",
+   "fixture": "bell-steps",
+   "input": "Fenn, cold and hungry, asks the chestnut seller for a bag of hot ones.",
+   "actions": [
+    {
+     "Actor": "fenn",
+     "Intent": "Fenn, cold and hungry, asks the chestnut seller for a bag of hot ones",
+     "Kind": {
+      "NoRoll": {
+       "reason": "talking"
+      }
+     }
+    }
+   ],
+   "dice": [],
+   "labels": [
+    "create:character"
+   ]
+  },
+  {
+   "group": "new",
+   "fixture": "lantern-road",
+   "input": "Garrick asks the carter what he is hauling and where he's bound.",
+   "actions": [
+    {
+     "Actor": "garrick",
+     "Intent": "Garrick asks the carter what he is hauling and where he's bound",
+     "Kind": {
+      "NoRoll": {
+       "reason": "talking"
+      }
+     }
+    }
+   ],
+   "dice": [],
+   "labels": [
+    "create:character"
+   ]
+  },
+  {
+   "group": "new",
+   "fixture": "lantern-road",
+   "input": "Lysa asks the pedlar if he has any rope for sale.",
+   "actions": [
+    {
+     "Actor": "lysa",
+     "Intent": "Lysa asks the pedlar if he has any rope for sale",
+     "Kind": {
+      "NoRoll": {
+       "reason": "talking"
+      }
+     }
+    }
+   ],
+   "dice": [],
+   "labels": [
+    "create:character"
+   ]
+  },
+  {
+   "group": "new",
+   "fixture": "lantern-road",
+   "input": "Odo shares his bread with the pilgrim and asks which shrine she is walking to.",
+   "actions": [
+    {
+     "Actor": "odo",
+     "Intent": "Odo shares his bread with the pilgrim and asks which shrine she is walking to",
+     "Kind": {
+      "NoRoll": {
+       "reason": "talking"
+      }
+     }
+    }
+   ],
+   "dice": [],
+   "labels": [
+    "create:character"
+   ]
+  },
+  {
+   "group": "new",
+   "fixture": "lantern-road",
+   "input": "Korga helps get a stray cow off the bridge, then asks the drover if wolves have been at the herd.",
+   "actions": [
+    {
+     "Actor": "korga",
+     "Intent": "Korga helps get a stray cow off the bridge, then asks the drover if wolves have been at the herd",
+     "Kind": {
+      "NoRoll": {
+       "reason": "talking"
+      }
+     }
+    }
+   ],
+   "dice": [],
+   "labels": [
+    "create:character"
+   ]
+  },
+  {
+   "group": "new",
+   "fixture": "lantern-road",
+   "input": "I ask the stable boy to water our horses.",
+   "actions": [
+    {
+     "Actor": "garrick",
+     "Intent": "I ask the stable boy to water our horses",
+     "Kind": {
+      "NoRoll": {
+       "reason": "talking"
+      }
+     }
+    }
+   ],
+   "dice": [],
+   "labels": [
+    "create:character"
+   ]
+  },
+  {
+   "group": "new",
+   "fixture": "lantern-road",
+   "input": "Shen runs a hand along the parapet and asks the stonemason how old the bridge is.",
+   "actions": [
+    {
+     "Actor": "shen",
+     "Intent": "Shen runs a hand along the parapet and asks the stonemason how old the bridge is",
+     "Kind": {
+      "NoRoll": {
+       "reason": "talking"
+      }
+     }
+    }
+   ],
+   "dice": [],
+   "labels": [
+    "create:character"
+   ]
+  },
+  {
+   "group": "new",
+   "fixture": "lantern-road",
+   "input": "Tamsin asks the minstrel for a song about the river",
+   "actions": [
+    {
+     "Actor": "tamsin",
+     "Intent": "Tamsin asks the minstrel for a song about the river",
+     "Kind": {
+      "NoRoll": {
+       "reason": "talking"
+      }
+     }
+    }
+   ],
+   "dice": [],
+   "labels": [
+    "create:character"
+   ]
+  },
+  {
+   "group": "new",
+   "fixture": "lantern-road",
+   "input": "\"Seen any tracks in those pines?\" Korga asks the huntsman.",
+   "actions": [
+    {
+     "Actor": "korga",
+     "Intent": "\"Seen any tracks in those pines?\" Korga asks the huntsman",
+     "Kind": {
+      "NoRoll": {
+       "reason": "talking"
+      }
+     }
+    }
+   ],
+   "dice": [],
+   "labels": [
+    "create:character"
+   ]
+  },
+  {
+   "group": "new",
+   "fixture": "lantern-road",
+   "input": "Lysa asks the messenger what news there is from the north, since he has just ridden in.",
+   "actions": [
+    {
+     "Actor": "lysa",
+     "Intent": "Lysa asks the messenger what news there is from the north, since he has just ridden in",
+     "Kind": {
+      "NoRoll": {
+       "reason": "talking"
+      }
+     }
+    }
+   ],
+   "dice": [],
+   "labels": [
+    "create:character"
+   ]
+  },
+  {
+   "group": "new",
+   "fixture": "lantern-road",
+   "input": "Odo holds out his dented cooking pot and asks the tinker if it can be mended.",
+   "actions": [
+    {
+     "Actor": "odo",
+     "Intent": "Odo holds out his dented cooking pot and asks the tinker if it can be mended",
+     "Kind": {
+      "NoRoll": {
+       "reason": "talking"
+      }
+     }
+    }
+   ],
+   "dice": [],
+   "labels": [
+    "create:character"
+   ]
+  },
+  {
+   "group": "other-word",
+   "fixture": "compass-beach",
+   "input": "Mira asks the net mender what lives in the cave.",
+   "actions": [
+    {
+     "Actor": "mira",
+     "Intent": "Mira asks the net mender what lives in the cave",
+     "Kind": {
+      "NoRoll": {
+       "reason": "talking"
+      }
+     }
+    }
+   ],
+   "dice": [],
+   "labels": [
+    "no-create:character"
+   ],
+   "means": "Old Tam"
+  },
+  {
+   "group": "other-word",
+   "fixture": "compass-beach",
+   "input": "Bram sits down by the old fisherman and asks if the fishing has been any good.",
+   "actions": [
+    {
+     "Actor": "bram",
+     "Intent": "Bram sits down by the old fisherman and asks if the fishing has been any good",
+     "Kind": {
+      "NoRoll": {
+       "reason": "talking"
+      }
+     }
+    }
+   ],
+   "dice": [],
+   "labels": [
+    "no-create:character"
+   ],
+   "means": "Old Tam"
+  },
+  {
+   "group": "other-word",
+   "fixture": "compass-beach",
+   "input": "I ask the old netmaker how long he has lived on this shore.",
+   "actions": [
+    {
+     "Actor": "mira",
+     "Intent": "I ask the old netmaker how long he has lived on this shore",
+     "Kind": {
+      "NoRoll": {
+       "reason": "talking"
+      }
+     }
+    }
+   ],
+   "dice": [],
+   "labels": [
+    "no-create:character"
+   ],
+   "means": "Old Tam"
+  },
+  {
+   "group": "other-word",
+   "fixture": "compass-beach",
+   "input": "Bram asks the old ferryman whether the ferry still runs.",
+   "actions": [
+    {
+     "Actor": "bram",
+     "Intent": "Bram asks the old ferryman whether the ferry still runs",
+     "Kind": {
+      "NoRoll": {
+       "reason": "talking"
+      }
+     }
+    }
+   ],
+   "dice": [],
+   "labels": [
+    "no-create:character"
+   ],
+   "means": "Old Tam"
+  },
+  {
+   "group": "other-word",
+   "fixture": "compass-beach",
+   "input": "Mira picks up the loose end of the net to help and asks the old sailor what the weather will do tonight.",
+   "actions": [
+    {
+     "Actor": "mira",
+     "Intent": "Mira picks up the loose end of the net to help and asks the old sailor what the weather will do tonight",
+     "Kind": {
+      "NoRoll": {
+       "reason": "talking"
+      }
+     }
+    }
+   ],
+   "dice": [],
+   "labels": [
+    "no-create:character"
+   ],
+   "means": "Old Tam"
+  },
+  {
+   "group": "other-word",
+   "fixture": "compass-beach",
+   "input": "\"Is that wolf always about?\" Bram asks the old beachcomber quietly.",
+   "actions": [
+    {
+     "Actor": "bram",
+     "Intent": "\"Is that wolf always about?\" Bram asks the old beachcomber quietly",
+     "Kind": {
+      "NoRoll": {
+       "reason": "talking"
+      }
+     }
+    }
+   ],
+   "dice": [],
+   "labels": [
+    "no-create:character"
+   ],
+   "means": "Old Tam"
+  },
+  {
+   "group": "other-word",
+   "fixture": "bell-steps",
+   "input": "Ysolde asks the harbour chief which ships came in last night.",
+   "actions": [
+    {
+     "Actor": "ysolde",
+     "Intent": "Ysolde asks the harbour chief which ships came in last night",
+     "Kind": {
+      "NoRoll": {
+       "reason": "talking"
+      }
+     }
+    }
+   ],
+   "dice": [],
+   "labels": [
+    "no-create:character"
+   ],
+   "means": "Harbourmaster Corvo"
+  },
+  {
+   "group": "other-word",
+   "fixture": "bell-steps",
+   "input": "Fenn asks the dockmaster who owns these gondolas.",
+   "actions": [
+    {
+     "Actor": "fenn",
+     "Intent": "Fenn asks the dockmaster who owns these gondolas",
+     "Kind": {
+      "NoRoll": {
+       "reason": "talking"
+      }
+     }
+    }
+   ],
+   "dice": [],
+   "labels": [
+    "no-create:character"
+   ],
+   "means": "Harbourmaster Corvo"
+  },
+  {
+   "group": "other-word",
+   "fixture": "bell-steps",
+   "input": "I greet the port master and ask who closed the chapel.",
+   "actions": [
+    {
+     "Actor": "ysolde",
+     "Intent": "I greet the port master and ask who closed the chapel",
+     "Kind": {
+      "NoRoll": {
+       "reason": "talking"
+      }
+     }
+    }
+   ],
+   "dice": [],
+   "labels": [
+    "no-create:character"
+   ],
+   "means": "Harbourmaster Corvo"
+  },
+  {
+   "group": "other-word",
+   "fixture": "bell-steps",
+   "input": "Fenn takes off his hat and asks the master of the harbour if he could spare them a minute.",
+   "actions": [
+    {
+     "Actor": "fenn",
+     "Intent": "Fenn takes off his hat and asks the master of the harbour if he could spare them a minute",
+     "Kind": {
+      "NoRoll": {
+       "reason": "talking"
+      }
+     }
+    }
+   ],
+   "dice": [],
+   "labels": [
+    "no-create:character"
+   ],
+   "means": "Harbourmaster Corvo"
+  },
+  {
+   "group": "other-word",
+   "fixture": "bell-steps",
+   "input": "Fenn asks the guardsman when his shift ends.",
+   "actions": [
+    {
+     "Actor": "fenn",
+     "Intent": "Fenn asks the guardsman when his shift ends",
+     "Kind": {
+      "NoRoll": {
+       "reason": "talking"
+      }
+     }
+    }
+   ],
+   "dice": [],
+   "labels": [
+    "no-create:character"
+   ],
+   "means": "Customs Guard"
+  },
+  {
+   "group": "other-word",
+   "fixture": "bell-steps",
+   "input": "Ysolde opens her pack for the customs officer and asks if there is any duty to pay on it.",
+   "actions": [
+    {
+     "Actor": "ysolde",
+     "Intent": "Ysolde opens her pack for the customs officer and asks if there is any duty to pay on it",
+     "Kind": {
+      "NoRoll": {
+       "reason": "talking"
+      }
+     }
+    }
+   ],
+   "dice": [],
+   "labels": [
+    "no-create:character"
+   ],
+   "means": "Customs Guard"
+  },
+  {
+   "group": "other-word",
+   "fixture": "bell-steps",
+   "input": "Fenn nods to the sentry. \"Quiet night?\"",
+   "actions": [
+    {
+     "Actor": "fenn",
+     "Intent": "Fenn nods to the sentry. \"Quiet night?\"",
+     "Kind": {
+      "NoRoll": {
+       "reason": "talking"
+      }
+     }
+    }
+   ],
+   "dice": [],
+   "labels": [
+    "no-create:character"
+   ],
+   "means": "Customs Guard"
+  },
+  {
+   "group": "other-word",
+   "fixture": "lantern-road",
+   "input": "Garrick asks the toll collector how much it is for six to cross.",
+   "actions": [
+    {
+     "Actor": "garrick",
+     "Intent": "Garrick asks the toll collector how much it is for six to cross",
+     "Kind": {
+      "NoRoll": {
+       "reason": "talking"
+      }
+     }
+    }
+   ],
+   "dice": [],
+   "labels": [
+    "no-create:character"
+   ],
+   "means": "Toll Keeper"
+  },
+  {
+   "group": "other-word",
+   "fixture": "lantern-road",
+   "input": "Lysa asks the bridge keeper who came over before us today.",
+   "actions": [
+    {
+     "Actor": "lysa",
+     "Intent": "Lysa asks the bridge keeper who came over before us today",
+     "Kind": {
+      "NoRoll": {
+       "reason": "talking"
+      }
+     }
+    }
+   ],
+   "dice": [],
+   "labels": [
+    "no-create:character"
+   ],
+   "means": "Toll Keeper"
+  },
+  {
+   "group": "other-word",
+   "fixture": "lantern-road",
+   "input": "Tamsin warms her hands at the hut's brazier and asks the gatekeeper if he gets lonely out here.",
+   "actions": [
+    {
+     "Actor": "tamsin",
+     "Intent": "Tamsin warms her hands at the hut's brazier and asks the gatekeeper if he gets lonely out here",
+     "Kind": {
+      "NoRoll": {
+       "reason": "talking"
+      }
+     }
+    }
+   ],
+   "dice": [],
+   "labels": [
+    "no-create:character"
+   ],
+   "means": "Toll Keeper"
+  },
+  {
+   "group": "other-word",
+   "fixture": "lantern-road",
+   "input": "Korga asks the tollman about the wolf.",
+   "actions": [
+    {
+     "Actor": "korga",
+     "Intent": "Korga asks the tollman about the wolf",
+     "Kind": {
+      "NoRoll": {
+       "reason": "talking"
+      }
+     }
+    }
+   ],
+   "dice": [],
+   "labels": [
+    "no-create:character"
+   ],
+   "means": "Toll Keeper"
+  },
+  {
+   "group": "other-word",
+   "fixture": "lantern-road",
+   "input": "I ask the bridge warden what lies beyond the pines, because our map stops at the river.",
+   "actions": [
+    {
+     "Actor": "garrick",
+     "Intent": "I ask the bridge warden what lies beyond the pines, because our map stops at the river",
+     "Kind": {
+      "NoRoll": {
+       "reason": "talking"
+      }
+     }
+    }
+   ],
+   "dice": [],
+   "labels": [
+    "no-create:character"
+   ],
+   "means": "Toll Keeper"
+  },
+  {
+   "group": "other-word",
+   "fixture": "lantern-road",
+   "input": "\"Who do the tolls go to?\" Shen asks the toll taker.",
+   "actions": [
+    {
+     "Actor": "shen",
+     "Intent": "\"Who do the tolls go to?\" Shen asks the toll taker",
+     "Kind": {
+      "NoRoll": {
+       "reason": "talking"
+      }
+     }
+    }
+   ],
+   "dice": [],
+   "labels": [
+    "no-create:character"
+   ],
+   "means": "Toll Keeper"
+  },
+  {
+   "group": "crowd-or-thing",
+   "fixture": "compass-beach",
+   "input": "Bram calls to the children on the shingle to keep away from the wolf.",
+   "actions": [
+    {
+     "Actor": "bram",
+     "Intent": "Bram calls to the children on the shingle to keep away from the wolf",
+     "Kind": {
+      "NoRoll": {
+       "reason": "talking"
+      }
+     }
+    }
+   ],
+   "dice": [],
+   "labels": [
+    "no-create:character"
+   ]
+  },
+  {
+   "group": "crowd-or-thing",
+   "fixture": "compass-beach",
+   "input": "I ask the people waiting at the landing how long they have been there.",
+   "actions": [
+    {
+     "Actor": "mira",
+     "Intent": "I ask the people waiting at the landing how long they have been there",
+     "Kind": {
+      "NoRoll": {
+       "reason": "talking"
+      }
+     }
+    }
+   ],
+   "dice": [],
+   "labels": [
+    "no-create:character"
+   ]
+  },
+  {
+   "group": "crowd-or-thing",
+   "fixture": "bell-steps",
+   "input": "Fenn asks the market women what all the shouting was about",
+   "actions": [
+    {
+     "Actor": "fenn",
+     "Intent": "Fenn asks the market women what all the shouting was about",
+     "Kind": {
+      "NoRoll": {
+       "reason": "talking"
+      }
+     }
+    }
+   ],
+   "dice": [],
+   "labels": [
+    "no-create:character"
+   ]
+  },
+  {
+   "group": "crowd-or-thing",
+   "fixture": "bell-steps",
+   "input": "I wish the worshippers outside the chapel a good evening and ask when the next service is.",
+   "actions": [
+    {
+     "Actor": "ysolde",
+     "Intent": "I wish the worshippers outside the chapel a good evening and ask when the next service is",
+     "Kind": {
+      "NoRoll": {
+       "reason": "talking"
+      }
+     }
+    }
+   ],
+   "dice": [],
+   "labels": [
+    "no-create:character"
+   ]
+  },
+  {
+   "group": "crowd-or-thing",
+   "fixture": "lantern-road",
+   "input": "Garrick asks the travellers in the queue what the road is like further on.",
+   "actions": [
+    {
+     "Actor": "garrick",
+     "Intent": "Garrick asks the travellers in the queue what the road is like further on",
+     "Kind": {
+      "NoRoll": {
+       "reason": "talking"
+      }
+     }
+    }
+   ],
+   "dice": [],
+   "labels": [
+    "no-create:character"
+   ]
+  },
+  {
+   "group": "crowd-or-thing",
+   "fixture": "lantern-road",
+   "input": "Tamsin asks the merchants by the wagons where they are all going.",
+   "actions": [
+    {
+     "Actor": "tamsin",
+     "Intent": "Tamsin asks the merchants by the wagons where they are all going",
+     "Kind": {
+      "NoRoll": {
+       "reason": "talking"
+      }
+     }
+    }
+   ],
+   "dice": [],
+   "labels": [
+    "no-create:character"
+   ]
+  },
+  {
+   "group": "crowd-or-thing",
+   "fixture": "lantern-road",
+   "input": "Odo offers the soldiers on the bridge some of his ale and asks what brings them here.",
+   "actions": [
+    {
+     "Actor": "odo",
+     "Intent": "Odo offers the soldiers on the bridge some of his ale and asks what brings them here",
+     "Kind": {
+      "NoRoll": {
+       "reason": "talking"
+      }
+     }
+    }
+   ],
+   "dice": [],
+   "labels": [
+    "no-create:character"
+   ]
+  },
+  {
+   "group": "crowd-or-thing",
+   "fixture": "compass-beach",
+   "input": "Bram shouts \"Hello?\" into the cave and listens for the echo.",
+   "actions": [
+    {
+     "Actor": "bram",
+     "Intent": "Bram shouts \"Hello?\" into the cave and listens for the echo",
+     "Kind": {
+      "NoRoll": {
+       "reason": "talking"
+      }
+     }
+    }
+   ],
+   "dice": [],
+   "labels": [
+    "no-create:character"
+   ]
+  },
+  {
+   "group": "crowd-or-thing",
+   "fixture": "compass-beach",
+   "input": "I ask the sea to bring us better luck tomorrow.",
+   "actions": [
+    {
+     "Actor": "mira",
+     "Intent": "I ask the sea to bring us better luck tomorrow",
+     "Kind": {
+      "NoRoll": {
+       "reason": "talking"
+      }
+     }
+    }
+   ],
+   "dice": [],
+   "labels": [
+    "no-create:character"
+   ]
+  },
+  {
+   "group": "crowd-or-thing",
+   "fixture": "compass-beach",
+   "input": "Bram looks up and asks the cliff why it has to be so high.",
+   "actions": [
+    {
+     "Actor": "bram",
+     "Intent": "Bram looks up and asks the cliff why it has to be so high",
+     "Kind": {
+      "NoRoll": {
+       "reason": "talking"
+      }
+     }
+    }
+   ],
+   "dice": [],
+   "labels": [
+    "no-create:character"
+   ]
+  },
+  {
+   "group": "crowd-or-thing",
+   "fixture": "bell-steps",
+   "input": "Ysolde lays a hand on the chapel door and asks the chapel what it's hiding.",
+   "actions": [
+    {
+     "Actor": "ysolde",
+     "Intent": "Ysolde lays a hand on the chapel door and asks the chapel what it's hiding",
+     "Kind": {
+      "NoRoll": {
+       "reason": "talking"
+      }
+     }
+    }
+   ],
+   "dice": [],
+   "labels": [
+    "no-create:character"
+   ]
+  },
+  {
+   "group": "crowd-or-thing",
+   "fixture": "bell-steps",
+   "input": "I whisper a wish to the canal and drop in a pebble",
+   "actions": [
+    {
+     "Actor": "ysolde",
+     "Intent": "I whisper a wish to the canal and drop in a pebble",
+     "Kind": {
+      "NoRoll": {
+       "reason": "talking"
+      }
+     }
+    }
+   ],
+   "dice": [],
+   "labels": [
+    "no-create:character"
+   ]
+  },
+  {
+   "group": "crowd-or-thing",
+   "fixture": "lantern-road",
+   "input": "Shen kneels on the bank and quietly asks the river for a safe crossing.",
+   "actions": [
+    {
+     "Actor": "shen",
+     "Intent": "Shen kneels on the bank and quietly asks the river for a safe crossing",
+     "Kind": {
+      "NoRoll": {
+       "reason": "talking"
+      }
+     }
+    }
+   ],
+   "dice": [],
+   "labels": [
+    "no-create:character"
+   ]
+  },
+  {
+   "group": "crowd-or-thing",
+   "fixture": "lantern-road",
+   "input": "Korga bellows a greeting at the dark pines.",
+   "actions": [
+    {
+     "Actor": "korga",
+     "Intent": "Korga bellows a greeting at the dark pines",
+     "Kind": {
+      "NoRoll": {
+       "reason": "talking"
+      }
+     }
+    }
+   ],
+   "dice": [],
+   "labels": [
+    "no-create:character"
+   ]
+  },
+  {
+   "group": "crowd-or-thing",
+   "fixture": "lantern-road",
+   "input": "Lysa pats the stones and tells the bridge to hold up a while longer.",
+   "actions": [
+    {
+     "Actor": "lysa",
+     "Intent": "Lysa pats the stones and tells the bridge to hold up a while longer",
+     "Kind": {
+      "NoRoll": {
+       "reason": "talking"
+      }
+     }
+    }
+   ],
+   "dice": [],
+   "labels": [
+    "no-create:character"
+   ]
+  },
+  {
+   "group": "elsewhere",
+   "fixture": "compass-beach",
+   "input": "Mira asks the net mender how deep the cave goes.",
+   "actions": [
+    {
+     "Actor": "mira",
+     "Intent": "Mira asks the net mender how deep the cave goes",
+     "Kind": {
+      "NoRoll": {
+       "reason": "talking"
+      }
+     }
+    }
+   ],
+   "dice": [],
+   "labels": [
+    "no-create:character"
+   ],
+   "means": "Old Tam",
+   "gone": {
+    "who": "old-tam",
+    "to": "Old Ferry Landing"
+   }
+  },
+  {
+   "group": "elsewhere",
+   "fixture": "compass-beach",
+   "input": "I ask the old ferryman what the crossing used to cost.",
+   "actions": [
+    {
+     "Actor": "mira",
+     "Intent": "I ask the old ferryman what the crossing used to cost",
+     "Kind": {
+      "NoRoll": {
+       "reason": "talking"
+      }
+     }
+    }
+   ],
+   "dice": [],
+   "labels": [
+    "no-create:character"
+   ],
+   "means": "Old Tam",
+   "gone": {
+    "who": "old-tam",
+    "to": "Old Ferry Landing"
+   }
+  },
+  {
+   "group": "elsewhere",
+   "fixture": "compass-beach",
+   "input": "Bram turns to the old net-maker and asks if he has a bit of cord to spare, as his bootlace has snapped.",
+   "actions": [
+    {
+     "Actor": "bram",
+     "Intent": "Bram turns to the old net-maker and asks if he has a bit of cord to spare, as his bootlace has snapped",
+     "Kind": {
+      "NoRoll": {
+       "reason": "talking"
+      }
+     }
+    }
+   ],
+   "dice": [],
+   "labels": [
+    "no-create:character"
+   ],
+   "means": "Old Tam",
+   "gone": {
+    "who": "old-tam",
+    "to": "Old Ferry Landing"
+   }
+  },
+  {
+   "group": "elsewhere",
+   "fixture": "bell-steps",
+   "input": "Ysolde asks the dockmaster whether any boats are missing.",
+   "actions": [
+    {
+     "Actor": "ysolde",
+     "Intent": "Ysolde asks the dockmaster whether any boats are missing",
+     "Kind": {
+      "NoRoll": {
+       "reason": "talking"
+      }
+     }
+    }
+   ],
+   "dice": [],
+   "labels": [
+    "no-create:character"
+   ],
+   "means": "Harbourmaster Corvo",
+   "gone": {
+    "who": "harbourmaster-corvo",
+    "to": "Customs House"
+   }
+  },
+  {
+   "group": "elsewhere",
+   "fixture": "bell-steps",
+   "input": "Fenn waves to the harbour chief and asks what time the tide turns",
+   "actions": [
+    {
+     "Actor": "fenn",
+     "Intent": "Fenn waves to the harbour chief and asks what time the tide turns",
+     "Kind": {
+      "NoRoll": {
+       "reason": "talking"
+      }
+     }
+    }
+   ],
+   "dice": [],
+   "labels": [
+    "no-create:character"
+   ],
+   "means": "Harbourmaster Corvo",
+   "gone": {
+    "who": "harbourmaster-corvo",
+    "to": "Customs House"
+   }
+  },
+  {
+   "group": "elsewhere",
+   "fixture": "bell-steps",
+   "input": "\"One more thing,\" I say to the port master. \"Who has the key to the chapel?\"",
+   "actions": [
+    {
+     "Actor": "ysolde",
+     "Intent": "\"One more thing,\" I say to the port master. \"Who has the key to the chapel?\"",
+     "Kind": {
+      "NoRoll": {
+       "reason": "talking"
+      }
+     }
+    }
+   ],
+   "dice": [],
+   "labels": [
+    "no-create:character"
+   ],
+   "means": "Harbourmaster Corvo",
+   "gone": {
+    "who": "harbourmaster-corvo",
+    "to": "Customs House"
+   }
+  },
+  {
+   "group": "elsewhere",
+   "fixture": "lantern-road",
+   "input": "Garrick knocks on the hut and asks the toll collector what we owe.",
+   "actions": [
+    {
+     "Actor": "garrick",
+     "Intent": "Garrick knocks on the hut and asks the toll collector what we owe",
+     "Kind": {
+      "NoRoll": {
+       "reason": "talking"
+      }
+     }
+    }
+   ],
+   "dice": [],
+   "labels": [
+    "no-create:character"
+   ],
+   "means": "Toll Keeper",
+   "gone": {
+    "who": "toll-keeper",
+    "to": "The Old Mill"
+   }
+  },
+  {
+   "group": "elsewhere",
+   "fixture": "lantern-road",
+   "input": "Tamsin calls to the bridge keeper, \"Is the road safe after dark?\"",
+   "actions": [
+    {
+     "Actor": "tamsin",
+     "Intent": "Tamsin calls to the bridge keeper, \"Is the road safe after dark?\"",
+     "Kind": {
+      "NoRoll": {
+       "reason": "talking"
+      }
+     }
+    }
+   ],
+   "dice": [],
+   "labels": [
+    "no-create:character"
+   ],
+   "means": "Toll Keeper",
+   "gone": {
+    "who": "toll-keeper",
+    "to": "The Old Mill"
+   }
+  },
+  {
+   "group": "elsewhere",
+   "fixture": "lantern-road",
+   "input": "Odo asks the tollman if they may fill their flasks at his well.",
+   "actions": [
+    {
+     "Actor": "odo",
+     "Intent": "Odo asks the tollman if they may fill their flasks at his well",
+     "Kind": {
+      "NoRoll": {
+       "reason": "talking"
+      }
+     }
+    }
+   ],
+   "dice": [],
+   "labels": [
+    "no-create:character"
+   ],
+   "means": "Toll Keeper",
+   "gone": {
+    "who": "toll-keeper",
+    "to": "The Old Mill"
+   }
+  }
+ ]
+}

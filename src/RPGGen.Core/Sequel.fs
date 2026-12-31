@@ -26,6 +26,7 @@ let private making (secrets: Set<EntityRef>) (world: World) : Event list =
           |> List.sortBy (fun character -> world.Party |> List.findIndex ((=) character.Id))
           |> List.map CharacterCreated
       yield! others |> List.map CharacterCreated
+      yield! world.Bands |> List.map BandGathered
       yield! world.Waiting |> Map.toList |> List.map (fun (who, place) -> WaitSet(who, Some place))
       yield! world.Items.Values |> Seq.map ItemCreated
       yield! world.Quests.Values |> Seq.map QuestStarted
@@ -79,7 +80,8 @@ type Sequel =
         Finished: Arc
         /// The party members who died in it: each one's name, and that of the place they lie.
         Fallen: (string * string) list
-        /// Whom the party had left tied up as it ended, by name. They are free by now (the ropes hold a night).
+        /// Whom the party had left tied up as it ended, by name, or by their look while no page has told the name. They are free by
+        /// now (the ropes hold a night).
         Freed: string list
         /// The finished book in short, a line of lore each. Page 0 adds them after its words are written, so the later
         /// pages know them and nothing that shapes the new story does (§9).
@@ -112,8 +114,8 @@ let private tale (pages: Page list) =
 
     let summaries =
         pages
-        |> List.filter (fun page -> page.Number > after && page.Summary.Trim() <> "")
-        |> List.map _.Summary.Trim()
+        |> List.filter (fun page -> page.Number > after && (BookCaption.ofSummary page.Summary).Trim() <> "")
+        |> List.map (_.Summary >> BookCaption.ofSummary)
 
     (chronicled
      |> Option.map (fun (_, story) -> Regex.Split(story.Trim(), @"(?<=[.!?]""?)\s+") |> Array.toList)
@@ -259,6 +261,7 @@ let private carried (title: string) (pages: Page list) : World * Set<EntityRef> 
     let tells (text: string) = not (secrets |> List.exists (fun secret -> PlayersView.mayTell secret text))
 
     let looks = firstLooks pages
+    let asKnown = PlayersView.asKnown world pages
 
     /// In the party, or a companion who waits for it (#582): of it as much.
     let isOurs (character: Character) = character.Kind = PlayerCharacter || World.isAway world character
@@ -280,7 +283,8 @@ let private carried (title: string) (pages: Page list) : World * Set<EntityRef> 
             Concept =
                 // A companion's holds nothing secret: joining took the arc's role out (#224).
                 // Someone given to the arc is who the player says (#331).
-                if character.Joined.IsSome then character.Concept
+                // Else what they are may be what no page told: the next book shows it as the players know it.
+                if character.Joined.IsSome then asKnown(character).Concept
                 elif unmet.Contains(Character character.Id) then $"someone from \"{title}\" the party never met"
                 elif (StoryArc.given world character.Name).IsSome then character.Concept
                 elif seen.ArcMade.Contains(Character character.Id) then $"someone the party knows from \"{title}\""
@@ -384,6 +388,12 @@ let private carried (title: string) (pages: Page list) : World * Set<EntityRef> 
                     { shop with
                         Till = max shop.Till (fst (Trade.tills world))
                         Goods = shop.Goods |> List.filter (fun id -> kept.Contains(Item id)) })
+            Bands =
+                world.Bands
+                |> List.filter (fun band -> kept.Contains(Character band.Leader))
+                |> List.map (fun band ->
+                    { band with
+                        Others = band.Others |> List.filter (Character >> kept.Contains) })
             // Each foe pays XP once (#360), in the next book too.
             PaidFoes = world.PaidFoes |> Set.filter (fun id -> kept.Contains(Character id))
             KeptPeople =
@@ -452,6 +462,7 @@ let ofBook (title: string) (pages: Page list) : Result<Sequel, string> =
         let! arc = finished.Arc |> Result.requireSome "the book has no arc"
 
         let world, secrets, tale = carried title pages
+        let strangers = Strangers.ofPages pages
 
         return
             { Title = title
@@ -471,7 +482,7 @@ let ofBook (title: string) (pages: Page list) : Result<Sequel, string> =
                           && world.Characters.ContainsKey who.Id
                           && not (secrets.Contains(Character who.Id))
                       then
-                          who.Name ]
+                          strangers.Called.TryFind who.Id |> Option.defaultValue who.Name ]
               Tale = tale
               Known = pages |> List.tryHead |> Option.bind pickedOn |> Option.map List.Cons |> Option.defaultValue []
               Others = [] }

@@ -32,20 +32,20 @@ let titleChapter (engine: Engine) (prompt: string) (ct: CancellationToken) =
         return reply.Title
     }
 
-/// The chronicler's answer to `prompt` (TablePrompts.chronicleUser, #29), as written; the caller tidies it
-/// (TablePrompts.tidyChronicle). Never part of a turn.
+/// The chronicler's answer to `prompt` (TablePrompts.chronicleUser, #29), as written, or what is left of one that was cut off
+/// (TablePrompts.cutOffChronicle); the caller tidies it (TablePrompts.tidyChronicle). Never part of a turn.
 let chronicle (engine: Engine) (prompt: string) (ct: CancellationToken) =
     task {
         use span = Telemetry.span "chronicle"
 
-        let! result, _, _ =
+        let! result, text, _ =
             Llm.runJson<Schema.ChronicleReply> engine.Chronicler "chronicle" Schema.chronicle prompt ct
 
         match result with
-        | Error error -> span.Fail error
-        | Ok _ -> ()
-
-        return result |> Result.mapError firstLine
+        | Ok reply -> return Ok reply
+        | Error error ->
+            span.Fail error
+            return TablePrompts.cutOffChronicle text |> Option.map Ok |> Option.defaultValue (Error(firstLine error))
     }
 
 /// The chronicle entry for the story told on `pages` (#29), written by `write` (`chronicle` or a fake): None when none

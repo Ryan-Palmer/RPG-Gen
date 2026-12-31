@@ -334,7 +334,15 @@ let recheck (pages: Page list) (world: World) (input: string) (actions: PlannedA
         else
             match world.Characters.TryFind action.Actor with
             | Some actor ->
-                match Objects.checkAction world actor input action None with
+                match
+                    Objects.checkAction
+                        (pages |> List.tryLast |> Option.map _.Narration |> Option.defaultValue "")
+                        world
+                        actor
+                        input
+                        action
+                        None
+                with
                 | Some reason -> { action with Kind = Impossible reason }
                 | None -> action
             | None -> action)

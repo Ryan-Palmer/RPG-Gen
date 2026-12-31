@@ -206,6 +206,22 @@ let acAfter (world: World) (character: Character) (events: Event list) =
 
 // ---------- the encounter budget (#134) ----------
 
+/// The XP left for a Hostile arrival that is over the encounter budget; None: it fits, or may come as the chapter's one foe
+/// over the budget.
+let private overBudget (ctx: Context) (world: World) (arrival: Character) : (bool * Encounter.Over) option =
+    let checkedAt, oneOver =
+        match ctx.Budget with
+        | Budget.Unchecked -> None, false
+        | Budget.OneOver tier -> Some tier, true
+        | Budget.Strict tier -> Some tier, false
+        | Budget.StrictUntilNewPlace(tier, _) -> Some tier, false
+
+    checkedAt
+    |> Option.bind (fun tier -> Encounter.over tier world arrival)
+    // The chapter's one foe over the budget, if the foes already there fit it and with it they fit the ceiling.
+    |> Option.filter (fun over -> not (oneOver && over.WithinCeiling))
+    |> Option.map (fun over -> oneOver, over)
+
 /// Whether a Hostile arrival (`arrival` as it would stand, Hostile, at its place) fits the encounter budget. A refusal
 /// is `Encounter.refusal`: its first line's wording stays fixed (Eval's rejection kinds), the rest names what fits (#169).
 let private withinBudget
@@ -214,18 +230,9 @@ let private withinBudget
     (arrival: Character)
     (refused: Encounter.Refused)
     : Checked<unit> =
-    let checkedAt, oneOver =
-        match ctx.Budget with
-        | Budget.Unchecked -> None, false
-        | Budget.OneOver tier -> Some tier, true
-        | Budget.Strict tier -> Some tier, false
-        | Budget.StrictUntilNewPlace(tier, _) -> Some tier, false
-
-    match checkedAt |> Option.bind (fun tier -> Encounter.over tier world arrival) with
+    match overBudget ctx world arrival with
     | None -> Ok()
-    // The chapter's one foe over the budget, if the foes already there fit it and with it they fit the ceiling.
-    | Some over when oneOver && over.WithinCeiling -> Ok()
-    | Some over -> Error(Encounter.refusal oneOver refused over)
+    | Some(oneOver, over) -> Error(Encounter.refusal oneOver refused over)
 
 // ---------- new things ----------
 
@@ -256,14 +263,39 @@ let private madeFor (world: World) (owner: CharacterId) (wanted: (string * ItemK
           if equip then
               Equipped(owner, item.Id) ])
 
+/// The answer made a body as a person (docs/design/nobody-here.md): the name says so, and the concept or the look says it again;
+/// it is no foe and has no creature's numbers. A corpse that walks has both.
+let private isMadeDead (spec: NewCharacter) =
+    let told =
+        Cues.wholeWords [ @"(?:corpse|carcass|dead body|lifeless (?:body|form)|remains of)(?! (?:that|who|which)\b)" ]
+
+    spec.Attitude <> Hostile
+    && Srd.chosen spec.StatBlock |> Option.forall ((=) Srd.commoner.Key)
+    && Names.isBody spec.Name
+    && (told.IsMatch spec.Concept || told.IsMatch spec.Visual)
+
+let private asBody (body: Character) =
+    { body with
+        Life = Dead
+        Hp = { body.Hp with Current = 0 } }
+
 /// A new NPC from an SRD stat block (or a commoner), with the stat block's gear equipped, what a commoner's look says
 /// that they have (#442), and their own extras. Someone the
 /// player asked for looks as the player said (#222), someone given to the arc is who they were given as (#331), and
 /// someone the arc cast has the arc's pronouns (#311) and a look that does not say their secret role (#505), whoever makes
 /// them: the arc, or a page's own op.
 let newNpc (world: World) (spec: NewCharacter) (home: LocationId) (id: CharacterId) =
+    // Someone planned as a band is no commoner (docs/design/gangs.md).
+    let ofBand =
+        StoryArc.castNamed world spec.Name
+        |> Option.bind (fun entry -> BandWords.block entry.Name entry.Role)
+
     let statBlock =
-        Srd.chosen spec.StatBlock |> Option.bind Srd.tryStatBlock |> Option.defaultValue Srd.commoner
+        Srd.chosen spec.StatBlock
+        |> Option.filter (fun key -> key <> Srd.commoner.Key || ofBand.IsNone)
+        |> Option.orElse ofBand
+        |> Option.bind Srd.tryStatBlock
+        |> Option.defaultValue Srd.commoner
 
     let hp = Srd.average statBlock.Hp
     let asked = StoryArc.askedLook world spec.Name
@@ -366,9 +398,7 @@ let castNamesake (world: World) (spec: NewCharacter) : Character option =
         bound @ ofJobs
         |> List.choose world.Characters.TryFind
         |> List.tryFind (fun person ->
-            person.Kind = NonPlayer
-            && person.Life <> Dead
-            && Names.nameKey person.Name = Names.nameKey spec.Name)
+            person.Kind = NonPlayer && person.Life <> Dead && Names.answersTo world person spec.Name)
     else
         None
 
@@ -431,9 +461,12 @@ let private comesInstead
         return
             [ if person.Tags.Contains "hidden" then
                   TagRemoved(EntityRef.Character person.Id, "hidden")
-              CharacterMoved(person.Id, toward)
-              if attitude <> person.Attitude then
-                  AttitudeChanged(person.Id, attitude)
+              // A band's leader does not come without the band (docs/design/gangs.md).
+              for one in person :: World.followers world person do
+                  CharacterMoved(one.Id, toward)
+
+                  if attitude <> one.Attitude then
+                      AttitudeChanged(one.Id, attitude)
               yield!
                   spec.Carrying
                   |> List.filter (fun name -> not (held.Contains(Names.nameKey name)))
@@ -458,13 +491,14 @@ let private decideCreateCharacter (ctx: Context) (world: World) (spec: NewCharac
 
         // On a round page, code has just settled who is dead: a body here is not a new character (#220), whatever
         // its name (a wolf the party just killed is not "Grey Wolf" again, nor "Dead Grey Wolf", which got up and bit:
-        // #524). Off a round page a name may be reused.
+        // #524; nor is a dead Lean Wolf a "Dead Wolf": one such body was a zombie with a second set of gear). Off a round
+        // page a name may be reused.
         do!
             world.Characters.Values
             |> Seq.tryFind (fun earlier ->
                 ctx.RoundPage
                 && earlier.Life = Dead
-                && Names.bodyKey earlier.Name = Names.bodyKey spec.Name
+                && Names.isBodyOf earlier.Name spec.Name
                 && (earlier.Location = world.PartyLocation || earlier.Location = locationId))
             |> function
                 | Some body ->
@@ -479,13 +513,38 @@ let private decideCreateCharacter (ctx: Context) (world: World) (spec: NewCharac
             world.Characters.Values
             |> Seq.tryFind (fun earlier ->
                 Names.isNamedPerson spec.Name
-                && Names.nameKey earlier.Name = Names.nameKey spec.Name
+                && Names.answersTo world earlier spec.Name
                 && earlier.Life <> Dead
                 && (earlier.Location = world.PartyLocation || earlier.Location = locationId))
             |> function
                 | Some existing ->
                     Error
                         [ $"{existing.Name} is already here, with the id '{Id.character existing.Id}': refer to that id, do not create them again" ]
+                | None -> Ok()
+
+        // Nor is a band whose leader the story has seen die (docs/design/gangs.md): else a new gang would come each time.
+        do!
+            world.Bands
+            |> List.tryFind (fun band ->
+                Names.isNamedPerson band.Called
+                && Names.nameKey band.Called = Names.nameKey spec.Name
+                && world.Characters.TryFind band.Leader |> Option.exists (fun leader -> leader.Life = Dead))
+            |> function
+                | Some band ->
+                    let left =
+                        band.Others
+                        |> List.choose world.Characters.TryFind
+                        |> List.filter (fun one -> one.Life <> Dead)
+                        |> List.map (fun one -> $"{one.Name} ('{Id.character one.Id}')")
+
+                    let fate =
+                        if left.IsEmpty then
+                            "are dead, all of them"
+                        else
+                            $"""are beaten; of them {left |> String.concat ", "} still lives"""
+
+                    Error
+                        [ $"{band.Called} {fate}, and {band.LeaderCalled} ('{Id.character band.Leader}'), who led them, is dead: do not create them again; others need another name" ]
                 | None -> Ok()
 
         // Nor is the body of a named person who is here alive (#588): "Dead Cob", after a page that told a death the rules
@@ -504,17 +563,48 @@ let private decideCreateCharacter (ctx: Context) (world: World) (spec: NewCharac
                         [ $"{living.Name} is here and alive, with the id '{Id.character living.Id}': there is no body to create" ]
                 | None -> Ok()
 
-        match castNamesake world spec with
+        // The leader of a band that the story has met, who stands somewhere else, comes too: no second band of the name.
+        let bandLeader =
+            world.Bands
+            |> List.tryPick (fun band ->
+                world.Characters.TryFind band.Leader
+                |> Option.filter (fun leader ->
+                    leader.Life <> Dead
+                    && Names.isNamedPerson band.Called
+                    && Names.nameKey band.Called = Names.nameKey spec.Name))
+
+        match castNamesake world spec |> Option.orElse bandLeader with
         | Some person -> return! comesInstead ctx world spec locationId person
         | None ->
-            let events = newNpc world spec locationId (CharacterId id)
+            let made spec =
+                let events =
+                    newNpc world spec locationId (CharacterId id)
+                    |> List.map (function
+                        | CharacterCreated body when isMadeDead spec -> CharacterCreated(asBody body)
+                        | event -> event)
 
-            do!
+                events,
                 events
-                |> List.tryPick (fun event ->
-                    match event with
+                |> List.tryPick (function
                     | CharacterCreated character when character.Attitude = Hostile -> Some character
                     | _ -> None)
+
+            // One too strong for the party comes all the same, as the page tells it, with a weaker stat block. Refused, it was
+            // told on the page and was nobody in the log (docs/design/real-monsters.md).
+            let weaker =
+                option {
+                    let! foe = snd (made spec)
+                    let! oneOver, over = overBudget ctx world foe
+                    let! refused = foe.StatBlock
+                    let isIt = foe.Pronouns |> Option.forall _.IsIt
+                    let! key = Encounter.standIn oneOver over isIt refused
+                    return { spec with StatBlock = Some key }
+                }
+
+            let events, foe = weaker |> Option.defaultValue spec |> made
+
+            do!
+                foe
                 |> Option.map (fun character ->
                     withinBudget
                         ctx
@@ -821,7 +911,13 @@ let private decideMoveCharacter (ctx: Context) (world: World) (who, toward) : Ch
                 Ok()
 
         // Somebody who is already there goes nowhere: told as news, they arrive a second time (#492).
-        return if character.Location = destination then [] else [ CharacterMoved(character.Id, destination) ]
+        // A band's leader does not go without the band.
+        return
+            if character.Location = destination then
+                []
+            else
+                character :: World.followers world character
+                |> List.map (fun one -> CharacterMoved(one.Id, destination))
     }
 
 let private decideMoveParty (ctx: Context) (world: World) toward : Checked<Event list> =
@@ -1138,7 +1234,10 @@ let private decideSetAttitude (ctx: Context) (world: World) (who, attitude) : Ch
             else
                 Ok()
 
-        return [ AttitudeChanged(character.Id, attitude) ]
+        // A band turns, gives way or is won over as one.
+        return
+            character :: World.bandMates world character
+            |> List.map (fun one -> AttitudeChanged(one.Id, attitude))
     }
 
 // Tags and fact keys are normalised to slugs ("climb_path" -> "climb-path") rather than rejected.
