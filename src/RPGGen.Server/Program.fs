@@ -1112,10 +1112,19 @@ let main args =
             Music.Library folder, Some(NewMusic.maker (NewMusic.comfy voice address folder log) log)
         | None, _ -> Music.Library folder, None
 
+    // Is the storyteller's model there? The page asks before a word is typed.
+    let look: Storyteller.Look =
+        match settings.Fake with
+        | Some _ -> fun _ -> Task.FromResult Llm.Ready
+        | None ->
+            let http = new Net.Http.HttpClient()
+            fun ct -> Llm.readiness http settings.Model ct
+
     let app = builder.Build()
     app.UseWebSockets() |> ignore
     // Ahead of everything another site could start, change or read (#305, #460).
     CrossSite.guard app |> ignore
+    Storyteller.guard look app |> ignore
     maker |> Option.iter (fun maker -> NewMusic.giveWay maker app |> ignore)
     let web = Path.Combine(repoRoot, "web")
     let files = new PhysicalFileProvider(web)
@@ -1156,6 +1165,7 @@ let main args =
         .UseRouting()
         .UseGiraffe(
             endpoints services
+            @ Storyteller.endpoints look
             @ Characters.endpoints characters stories
             @ Dictation.endpoints ears (Log.write "Dictation")
             @ Music.endpoints music maker

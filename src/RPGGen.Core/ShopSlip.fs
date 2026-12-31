@@ -190,63 +190,6 @@ let theirOwn (world: World) (told: string) (ops: Op list) =
         |> fst
     | _ -> ops
 
-/// Paid for, and the answer has the seller only put it down (#582): the one thing of theirs that the words name goes to the hero who has a
-/// copy of it made, else to the first who pays. Only at its price, in all or from one hero, when nobody else gets coin and nothing else
-/// comes to the party: else the coin may be for that, or for the putting down.
-let takenUp (world: World) (input: string) (ops: Op list) =
-    let payers =
-        ops
-        |> List.choose (function
-            | ChangeGold(who, gold) when gold < 0 && isMember world who -> Some(who, -gold)
-            | _ -> None)
-
-    let isPaid (seller: CharacterId) price =
-        List.contains price (List.sumBy snd payers :: List.map snd payers)
-        && ops
-           |> List.forall (function
-               | ChangeGold(who, gold) when gold > 0 -> who = seller
-               | _ -> true)
-
-    let laid op =
-        match op with
-        | TransferItem(id, Destination target) when target = "here" || LocationId target = world.PartyLocation ->
-            match world.Items.TryFind id with
-            | Some({ Holder = HeldBy seller } as item) when
-                Asked.company world |> List.exists (fun one -> one.Id = seller)
-                && Cues.namesThing input item
-                && world.Items.Values |> Seq.forall (fun inside -> inside.Holder <> InContainer id)
-                && Trade.priceOf item |> Option.exists (isPaid seller)
-                ->
-                Some item
-            | _ -> None
-        | _ -> None
-
-    /// What comes to a hero, and to whom.
-    let comes op =
-        match op with
-        | CreateItem { Destination = toward }
-        | TransferItem(_, toward) -> TypedDeal.memberAt world toward |> Option.map (fun who -> op, who)
-        | _ -> None
-
-    match payers, ops |> List.choose laid |> List.distinct with
-    | (payer, _) :: _, [ item ] when world.Combat.IsNone ->
-        let taker =
-            match ops |> List.choose comes with
-            | [] -> Some payer
-            | [ CreateItem spec, who ] when
-                TypedDeal.words world item.Name = TypedDeal.words world spec.Name
-                && max 1 spec.Quantity = item.Quantity
-                ->
-                Some who
-            | _ -> None
-
-        match taker with
-        | Some taker ->
-            (ops |> List.filter (fun op -> (laid op).IsNone && (comes op).IsNone))
-            @ [ TransferItem(item.Id, Destination(Id.character taker)) ]
-        | None -> ops
-    | _ -> ops
-
 /// Did a thing come to the party on one of the last two pages? What is paid now may be for that.
 let private cameLately (world: World) (pages: Page list) =
     let isOurs holder =
