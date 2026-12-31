@@ -1220,6 +1220,8 @@ let private actOnTurn (plan: Plan) (combatant: Combatant) (state: State) =
         add state (Skipped(combatant.Id, "stable")) [] |> refuseFallen plan combatant
     | Some character when not (Sheet.canAct character) ->
         add state (Skipped(combatant.Id, lostTurn character)) [] |> refuseFallen plan combatant
+    // The party's prisoner strikes nobody (docs/design/bound.md).
+    | Some character when World.isBound state.Outcome.World character -> add state (Skipped(combatant.Id, "tied up")) []
     | Some _ ->
         match outOfFight state.Outcome.World combatant with
         | Some reason -> add state (Skipped(combatant.Id, reason)) []

@@ -1484,7 +1484,8 @@ type private CodeWords =
         /// The way to an event (#469), unless the person who says it has named the place in their reply: once is enough.
         Way: string option
         WayPlace: CastEntry option
-        /// What is seen at a shut way (#567), and that nobody got through it if the answer still has them go.
+        /// What is seen at a shut way (#567), and that nobody got through it if the answer still has them go; and which
+        /// prisoners are gone from where the party left them.
         ShutWays: string list
         /// The arms still on the bodies that the player searches.
         Bodies: string list
@@ -1524,7 +1525,9 @@ let private codeWords (turn: Turn) (ruled: Ruled) (diced: Diced) (resolverStep: 
       WayPlace = wayPlace
       ShutWays =
         if isOrdinary then
-            ShutWays.told pages ended.Events after @ ShutWays.notThrough after resolverStep.Rejected
+            ShutWays.told pages ended.Events after
+            @ ShutWays.notThrough after resolverStep.Rejected
+            @ Prisoners.goneTold before ended.Events
         else
             []
       Bodies = if isOrdinary then Fallen.left turn.Players after diced.Said (writing ended.Answered) else []
@@ -1871,7 +1874,8 @@ let private journeyPage
                 Events = page.Events @ ShutWays.opened arrived }
 
         let after = Evolve.fold before page.Events
-        let shutWays = ShutWays.told pages page.Events after
+
+        let shutWays = ShutWays.told pages page.Events after @ Prisoners.goneTold before page.Events
 
         let page =
             { page with

@@ -484,7 +484,9 @@ let private outsider (denials: Denials) (world: World) (op: Op) =
             || List.contains (MoveParty(LocationId place)) denials.Ops
 
         person who
-        |> Option.filter (fun person -> withParty && place <> Id.location person.Location)
+        // A prisoner is led, and is asked nothing.
+        |> Option.filter (fun person ->
+            not (World.isBound world person) && withParty && place <> Id.location person.Location)
         |> Option.map (fun person ->
             $"{person.Name} did not join the party on this page: they do not come along; leave the MoveCharacter out")
     | SetAttitude(who, attitude) ->

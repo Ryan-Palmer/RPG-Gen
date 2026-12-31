@@ -464,6 +464,7 @@ const fates: Record<PersonView["Fate"], string> = {
   fallen: "Fallen",
   fled: "Fled",
   here: "With the party",
+  bound: "Bound",
   waiting: "Waiting for the party",
   parted: "Parted",
 };

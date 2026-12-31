@@ -744,6 +744,13 @@ let private decideAddExit (world: World) (from, toward, label) : Checked<Event l
               ) ]
     }
 
+/// The party's prisoner goes nowhere alone (docs/design/bound.md): the ops may come in any order.
+let private walksOff (ctx: Context) (world: World) (person: Character) (destination: LocationId) =
+    World.isBound world person
+    && destination <> person.Location
+    && destination <> world.PartyLocation
+    && not (List.contains (MoveParty destination) (answersOps ctx))
+
 let private decideMoveCharacter (ctx: Context) (world: World) (who, toward) : Checked<Event list> =
     validation {
         let! character = findCharacter world who
@@ -756,6 +763,8 @@ let private decideMoveCharacter (ctx: Context) (world: World) (who, toward) : Ch
                   not (World.isAway world character),
                   $"{character.Name} waits where the party told them to; leave them there"
                   not (inFight world character.Id), $"{character.Name} is in the fight; code moves combatants (#99)"
+                  not (walksOff ctx world character destination),
+                  $"{character.Name} is tied up, and goes only where the party leads them"
                   (shutOff world character.Location destination).IsNone,
                   shutOff world character.Location destination |> Option.defaultValue "" ]
 
@@ -1065,6 +1074,8 @@ let private decideSetAttitude (ctx: Context) (world: World) (who, attitude) : Ch
                 [ alive character
                   character.Kind = NonPlayer, "attitude is for NPCs"
                   character.Attitude <> attitude, $"{character.Name} is already {attitude}"
+                  not (attitude = Hostile && World.isBound world character),
+                  $"{character.Name} is tied up, and can turn on nobody"
                   // A foe stops fighting only with a cause this round (§3.2), not because the fight is dull.
                   not (
                       foeInFight world character.Id
@@ -1520,6 +1531,9 @@ let private changesNothing (world: World) (accepted: Op list) (op: Op) =
     | Fall(who, _, _)
     | Damage(who, _, _, _) -> who |> holds (fun person -> person.Life = Dead)
     | AddLore text -> world.Lore |> List.contains text
+    // Tied up, they turn on nobody and walk nowhere: the page's words may stand (docs/design/bound.md).
+    | SetAttitude(who, Hostile) -> who |> holds (World.isBound world)
+    | MoveCharacter(who, _) -> who |> holds (World.isBound world)
     | CreateCharacter spec -> Names.isNamedPerson spec.Name && List.contains op accepted
     | TransferItem(item, _) ->
         accepted |> List.exists _.IsPayPromise

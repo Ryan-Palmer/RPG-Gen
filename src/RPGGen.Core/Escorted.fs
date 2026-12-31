@@ -49,7 +49,7 @@ let isWaiting (world: World) (person: Character) = world.Waiting.TryFind person.
 /// Those outside the party who travel with it (#483): somebody here whom an open quest gives it to bring, by name, until it
 /// is at the place that the quest leads to. A companion is of the party and moves as a member. Anybody else stays: words
 /// alone ("we will walk you to the ford") are no mark that code can trust, and a wrong one drags a stranger along. So does
-/// whoever is held or cannot act, and whoever was told to wait.
+/// whoever is held or cannot act, and whoever was told to wait. The party's own prisoner is led along (docs/design/bound.md).
 let along (world: World) : Character list =
     let jobs =
         world.Quests.Values
@@ -71,10 +71,9 @@ let along (world: World) : Character list =
     |> List.filter (fun person ->
         let others = here |> List.filter (fun other -> other.Id <> person.Id)
 
-        Sheet.canAct person
-        && not (Sheet.held person)
-        && not (isWaiting world person)
-        && jobs |> List.exists (isToBring person others))
+        not (isWaiting world person)
+        && (World.isBound world person
+            || (Sheet.canAct person && not (Sheet.held person) && jobs |> List.exists (isToBring person others))))
 
 /// Can they be left alone here: no foe who is up stands by?
 let private isQuiet (world: World) =
@@ -125,6 +124,7 @@ let moves (ops: Op list) (world: World) (place: LocationId) : Event list =
     :: [ for person in along world do
              if person.Location <> place && not (isMovedBy person.Id) then
                  CharacterMoved(person.Id, place) ]
+    @ Prisoners.gone world place
     |> reunited world
 
 // ---------- Told to wait ----------

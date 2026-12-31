@@ -124,7 +124,10 @@ let private npcLine (shows: ItemId -> bool) (concept: bool) (world: World) (char
     let carrying = if held.IsEmpty then "" else $"""; carrying {String.Join(", ", held)}"""
     let concept = if concept then $"{character.Concept}; " else ""
 
-    $"- {character.Name} [{Id.character character.Id}]{bracket character.Pronouns}: {concept}{character.Attitude}; HP {character.Hp.Current}/{character.Hp.Max}; AC {character.ArmorClass}; conditions: {conditions character}{tags character.Tags}{carrying}. {character.Description}{talk world character}"
+    // Restrained alone does not say who holds them (docs/design/bound.md).
+    let ropes = if World.isBound world character then "; tied up, the party's prisoner" else ""
+
+    $"- {character.Name} [{Id.character character.Id}]{bracket character.Pronouns}: {concept}{character.Attitude}; HP {character.Hp.Current}/{character.Hp.Max}; AC {character.ArmorClass}; conditions: {conditions character}{ropes}{tags character.Tags}{carrying}. {character.Description}{talk world character}"
 
 /// The latest page with a chronicle entry (#29), and the entry.
 let latestChronicle (pages: Page list) : (Page * Chronicle) option =
@@ -320,7 +323,9 @@ let private slice (seen: PlayersView.Seen option) (world: World) (pages: Page li
                             else
                                 "stays there until the party is back"
 
-                        $"- {person.Name} [{Id.character who}] waits at {at.Name} and {until}"
+                        let how = if World.isBound world person then "tied up by the party, " else ""
+
+                        $"- {person.Name} [{Id.character who}] {how}waits at {at.Name} and {until}"
                     | _ -> () ]
       yield!
           section

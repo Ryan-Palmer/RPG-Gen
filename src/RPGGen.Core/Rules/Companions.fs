@@ -38,6 +38,8 @@ let askProblems (world: World) (person: Character) : string list =
           $"{person.Name} is not here and able to join"
       if person.Tags.Contains "hidden" then
           $"{person.Name} is hidden"
+      if World.isBound world person then
+          $"{person.Name} is tied up"
       if not (Asked.canTalk person || World.isAnimal person) then
           $"{person.Name} cannot be asked"
       if (living world).Length >= maxLiving then

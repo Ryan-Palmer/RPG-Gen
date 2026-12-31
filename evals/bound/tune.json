@@ -1,0 +1,286 @@
+[
+ {
+  "id": "t1",
+  "group": "tie",
+  "person": "Dorrel",
+  "heroes": [
+   "Asa",
+   "Corin"
+  ],
+  "others": [],
+  "input": "Asa ties the thief's wrists with her belt.",
+  "beat": "Asa pulls the belt tight around Dorrel's wrists. He swears at her, and tests the knot once.",
+  "truth": "bound",
+  "leaves": false
+ },
+ {
+  "id": "t2",
+  "group": "tie",
+  "person": "Dorrel",
+  "heroes": [
+   "Asa",
+   "Corin"
+  ],
+  "others": [],
+  "input": "We make sure he goes nowhere.",
+  "beat": "Corin loops rope around Dorrel and the mast, three turns and a hitch. Dorrel slumps against it. The boat drifts on.",
+  "truth": "bound",
+  "leaves": false
+ },
+ {
+  "id": "t3",
+  "group": "tie",
+  "person": "Sella",
+  "heroes": [
+   "Asa",
+   "Corin"
+  ],
+  "others": [],
+  "input": "I truss her up and search the desk.",
+  "beat": "Asa binds Sella hand and foot and sits her in the corner. In the desk Corin finds a key and a ledger.",
+  "truth": "bound",
+  "leaves": false
+ },
+ {
+  "id": "t4",
+  "group": "tie",
+  "person": "Sella",
+  "heroes": [
+   "Asa",
+   "Corin"
+  ],
+  "others": [],
+  "input": "Corin tries to tie her up while she struggles.",
+  "beat": "Sella kicks and bites, but Corin gets the cord around her arms at last and knots it.",
+  "truth": "bound",
+  "leaves": false
+ },
+ {
+  "id": "n1",
+  "group": "not",
+  "person": "Dorrel",
+  "heroes": [
+   "Asa",
+   "Corin"
+  ],
+  "others": [],
+  "input": "We tell him we will tie him up if he lies.",
+  "beat": "Dorrel looks at the rope in Corin's hands. He starts to talk, fast.",
+  "truth": "not",
+  "leaves": false
+ },
+ {
+  "id": "n2",
+  "group": "not",
+  "person": "Dorrel",
+  "heroes": [
+   "Asa",
+   "Corin"
+  ],
+  "others": [],
+  "input": "Asa ties him up.",
+  "beat": "Dorrel twists away before the loop closes and backs against the wall, hands free.",
+  "truth": "not",
+  "leaves": false
+ },
+ {
+  "id": "n3",
+  "group": "not",
+  "person": "Dorrel",
+  "heroes": [
+   "Asa",
+   "Corin"
+  ],
+  "others": [],
+  "input": "I tie the horse to the rail and watch him.",
+  "beat": "Asa ties the horse. Dorrel sits on the step under Corin's eye, rubbing his jaw.",
+  "truth": "not",
+  "leaves": false
+ },
+ {
+  "id": "n4",
+  "group": "not",
+  "person": "Sella",
+  "heroes": [
+   "Asa",
+   "Corin"
+  ],
+  "others": [],
+  "input": "I hold her down.",
+  "beat": "Corin kneels on Sella's back and keeps her arms pinned. She cannot move.",
+  "truth": "not",
+  "leaves": false
+ },
+ {
+  "id": "n5",
+  "group": "not",
+  "person": "Sella",
+  "heroes": [
+   "Asa",
+   "Corin"
+  ],
+  "others": [],
+  "input": "Where is the rope?",
+  "beat": "Corin digs in his pack. The rope is at the bottom, under the lamp oil. Sella waits, pale.",
+  "truth": "not",
+  "leaves": false
+ },
+ {
+  "id": "n6",
+  "group": "not",
+  "person": "Sella",
+  "heroes": [
+   "Asa",
+   "Corin"
+  ],
+  "others": [],
+  "input": "We lock her in the pantry.",
+  "beat": "Asa turns the key. Sella beats on the pantry door with both fists.",
+  "truth": "not",
+  "leaves": false
+ },
+ {
+  "id": "w1",
+  "group": "with",
+  "person": "Dorrel",
+  "heroes": [
+   "Asa",
+   "Corin"
+  ],
+  "others": [],
+  "input": "What is your captain's name?",
+  "beat": "Dorrel shifts against his ropes. 'Harl,' he says. 'And he will come for me.'",
+  "truth": "with",
+  "leaves": false
+ },
+ {
+  "id": "w2",
+  "group": "with",
+  "person": "Dorrel",
+  "heroes": [
+   "Asa",
+   "Corin"
+  ],
+  "others": [],
+  "input": "We march him along the river road.",
+  "beat": "They walk until dusk, Dorrel stumbling ahead on the end of the rope.",
+  "truth": "with",
+  "leaves": true
+ },
+ {
+  "id": "w3",
+  "group": "with",
+  "person": "Sella",
+  "heroes": [
+   "Asa",
+   "Corin"
+  ],
+  "others": [],
+  "input": "I loosen the ropes a little and give her water.",
+  "beat": "Asa eases the knots so the blood comes back, and holds the cup. Sella drinks. Her hands stay tied.",
+  "truth": "with",
+  "leaves": false
+ },
+ {
+  "id": "w4",
+  "group": "with",
+  "person": "Sella",
+  "heroes": [
+   "Asa",
+   "Corin"
+  ],
+  "others": [],
+  "input": "We could let you go, if you help us.",
+  "beat": "Sella thinks about it. 'Swear it first,' she says.",
+  "truth": "with",
+  "leaves": false
+ },
+ {
+  "id": "l1",
+  "group": "left",
+  "person": "Dorrel",
+  "heroes": [
+   "Asa",
+   "Corin"
+  ],
+  "others": [],
+  "input": "We leave him here and go down.",
+  "beat": "They leave Dorrel tied to the pillar and go down the steps. His shouts fade above them.",
+  "truth": "left",
+  "leaves": true
+ },
+ {
+  "id": "l2",
+  "group": "left",
+  "person": "Sella",
+  "heroes": [
+   "Asa",
+   "Corin"
+  ],
+  "others": [],
+  "input": "Gag her, then on to the tower.",
+  "beat": "Corin ties a cloth over Sella's mouth and leaves her in the ditch. By noon they stand under the tower.",
+  "truth": "left",
+  "leaves": true
+ },
+ {
+  "id": "f1",
+  "group": "free",
+  "person": "Dorrel",
+  "heroes": [
+   "Asa",
+   "Corin"
+  ],
+  "others": [],
+  "input": "Asa cuts him loose.",
+  "beat": "The knife goes through the rope. Dorrel rubs his wrists and stares at her.",
+  "truth": "free",
+  "leaves": false
+ },
+ {
+  "id": "f2",
+  "group": "free",
+  "person": "Sella",
+  "heroes": [
+   "Asa",
+   "Corin"
+  ],
+  "others": [],
+  "input": "We search the barn.",
+  "beat": "While they turn the hay over, Sella works a hand out of the cord. When they look round, there is only rope on the floor.",
+  "truth": "free",
+  "leaves": false
+ },
+ {
+  "id": "h1",
+  "group": "handed",
+  "person": "Dorrel",
+  "heroes": [
+   "Asa",
+   "Corin"
+  ],
+  "others": [
+   "the reeve"
+  ],
+  "input": "We give him to the reeve.",
+  "beat": "The reeve signs for him, and two of her men take Dorrel through the gate.",
+  "truth": "handed",
+  "leaves": false
+ },
+ {
+  "id": "h2",
+  "group": "handed",
+  "person": "Sella",
+  "heroes": [
+   "Asa",
+   "Corin"
+  ],
+  "others": [
+   "the captain"
+  ],
+  "input": "She is yours now, captain.",
+  "beat": "The captain nods. His riders lift Sella, still tied, across a saddle.",
+  "truth": "handed",
+  "leaves": false
+ }
+]

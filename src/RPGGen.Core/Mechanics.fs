@@ -888,6 +888,11 @@ let private belongings =
 
 /// A member's nimble hands take a thing that a beaten foe holds (#584, `Asked.isBeaten`): the foe is whom the act is against. The dice had Cob, on his
 /// knees with 2 hit points, keep his scimitar from Hilde's open hand. An act by strength may be a hold or a shove, so it rolls.
+/// Beaten, or tied up by the party.
+let private keepsNothing (world: World) (person: CharacterId) =
+    Asked.isBeaten world person
+    || World.tryCharacter person world |> Option.exists (World.isBound world)
+
 let isDisarming (world: World) (action: PlannedAction) =
     let foe =
         match action.Kind with
@@ -900,15 +905,17 @@ let isDisarming (world: World) (action: PlannedAction) =
     && takes.IsMatch action.Intent
     && foe
        |> Option.exists (fun foe ->
-           Asked.isBeaten world foe
+           keepsNothing world foe
            // One who lies knocked out keeps nothing, whatever plain word is used: "his blade and his purse".
-           && (world.Characters[foe].Conditions.ContainsKey Unconscious && belongings.IsMatch action.Intent
+           && ((world.Characters[foe].Conditions.ContainsKey Unconscious
+                || World.isBound world world.Characters[foe])
+               && belongings.IsMatch action.Intent
                || Asked.holdings world foe |> List.exists (namesHeld action)))
 
 /// A member takes something off this beaten foe with no roll, whichever step took the roll away (`settleTrivial`, `settleByOdds`, the Interpreter).
 /// Then nobody asks them for it, as nobody asks one whom a roll is against (`Asked.offered`). "Cob hands Pip his scimitar" is no taking.
 let isDisarmed (world: World) (actions: PlannedAction list) (person: CharacterId) =
-    Asked.isBeaten world person
+    keepsNothing world person
     && actions
        |> List.exists (fun action ->
            action.Kind.IsNoRoll
