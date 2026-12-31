@@ -1,0 +1,102 @@
+# Several foes where the page tells of several (#582)
+
+"The Toll-Takers" and "The Black Silt Raiders" were each one person with 4 hit points (second evening by hand, find 6). **State: counted and planned, nothing built.**
+
+## 1. The counts, no model
+
+`spikes/gangs-582/count.fsx` on 223 runs since 27 December and seven stories played by hand (one still going on): about 10,400 different pages. A page told in two runs counts once.
+
+**New foes after the opening: 388.** 308 came alone, 36 with one more of their kind on the page, 3 as one of three.
+
+| One foe made, and it stands for a group | |
+|---|---|
+| Marked by words: its name, its look or the page | 46 |
+| Of these, by the name ("The Toll-Takers", "Guard Patrol") | 10 marked by name in all |
+| Not marked, read by hand: every ninth of 336 | 5 of 38 |
+| So, in all | about 90 of 388, a quarter (roughly 60 to 135) |
+
+- The name alone finds one in nine. The rest say it in the look or on the page: "a group of three men in leather aprons steps out", and one Debt Collector is made.
+- I read the 46, most with the page cut at 330 letters. One is plainly no group ("The Fallen Guard"), and one is a group of children ("The Gutter-Snakes").
+- The number, where one is told: two or a pair 11, three 7, several 2, five 1. No number 25. **Told groups are small.**
+- Their blocks: bandit 17, guard 15, commoner 7, goblin-warrior 4, others 3.
+- The 7 commoners are the worst case, and it has its own cause: `CastMade.creation` makes everyone in the plan with no stat block, so a planned band is a commoner with 4 hit points. Both openings of the evening are this.
+
+**How many foes a fight begins with** (fights in test sets included, where the scene has its own foes):
+
+| Difficulty | Fights | One foe | Two | Three or more | XP against the budget, median |
+|---|---|---|---|---|---|
+| Hard | 5 | 5 | 0 | 0 | 12% |
+| Normal | 58 | 52 | 6 | 0 | 33% |
+| None (test runs) | 218 | 167 | 45 | 6 | 12% |
+
+No story at Gentle. In no fight did a foe join later. Hard is five fights of one story: it says little.
+
+## 2. Filling the budget would lose nearly every fight
+
+`spikes/gangs-582/fights.fsx`: 200 fights for each cell, by the rules alone. Every hero swings their weapon each round: no spells, no healing, no flight. So it is too dark, but the steps between the numbers are real. Share of fights lost, level 1:
+
+| | Budget Normal / Hard | 1 bandit | 2 | 3 | 4 | 5 |
+|---|---|---|---|---|---|---|
+| Cleric and wizard | 150 / 200 XP | 33% | 98% | 100% | 100% | 100% |
+| Fighter and rogue | 150 / 200 | 1% | 29% | 86% | 99% | 100% |
+| Paladin and ranger | 150 / 200 | 0% | 12% | 62% | 94% | 99% |
+| Four heroes | 300 / 400 | 0% | 0% | 17% | 61% | 68% |
+
+Goblins, wolves, skeletons and zombies, four heroes: two 4 to 9%, three 41 to 54%, four 88 to 92%. Guards cost 25 XP like bandits but wear better armour: two 8%, three 63%, four 95%.
+
+Five bandits are 125 XP: inside every one of these budgets at Normal. The budget adds up XP and does not see that five foes strike five times.
+
+**In real play it is milder, and goes the same way.** Pairs who fought one foe fell in 14 of 142 fights that ended (10%); two foes, 4 of 22 (18%); four or five foes, 2 of 2. Four heroes have never met more than two.
+
+## 3. The plan
+
+**How many.** Not the budget. The roadside already has a kinder rule for robbers (`Road.threat`), and this widens it. The smallest of:
+
+1. the number that the page tells, if it tells one; else the difficulty's number: Gentle 2, Normal 3, Hard 4 (none: as Normal);
+2. the heroes who stand;
+3. what fits, with the foes already there, in half the party's Low budget (`Dangers.limit`); at Hard one and a half times that. A guard counts as 50 XP here;
+4. the room in a fight (8 in all).
+
+Never fewer than the one asked for. A pair of casters alone gets one, as `Dangers.suits` has it for skeletons.
+
+| Level 1 | Gentle | Normal | Hard |
+|---|---|---|---|
+| Two heroes, bandits | 2 | 2 | 2 |
+| Two heroes, guards, goblins or wolves | 1 | 1 | 1 |
+| Four heroes, bandits | 2 | 3 | 4 |
+| Four heroes, guards, goblins or wolves | 2 | 2 | 3 |
+
+**When.** Code, after the Resolver's answer and the creature question, before the rules judge it. A new Hostile creature stands for a group when its name is plural or a band's, its look begins with several, or the page counts several of its kind; and it is the only one of its block on the page. No new prompt words and no new question. A swarm stays one; children never become a gang.
+
+**Names.** "Tall Raider", "Scarred Raider", "Young Raider", "Grey Raider", as on the road. Not numbers: the rules read "Raider 1" and "Raider 2" as the same person and refuse the second. A word that is taken at that place is left out. "Silent Crew" has no single form, so its people take the block's name.
+
+**A planned band.** Two changes, and the first is worth having alone: a band in the plan is made as bandits, not as a commoner; and when it turns Hostile or a fight with it begins, the others come beside it. The one that was there keeps its id, because the plan is tied to it. It needs a new event for a new name ("Toll-Taker Leader"), or the orders list "The Toll-Takers" beside "Tall Toll-Taker".
+
+**The page.** If fewer stand than it told, code adds one sentence: the others hang back and are gone. Otherwise the page and the log part again.
+
+**One band.** Read in the code, not tested:
+- Aims go by stat block, so all of one block want the same thing after one question.
+- The robbers' demand is one sum for all, and all go when it is paid.
+- Morale: each saves alone, and also when the leader falls or it is the last one left. Before now a lone foe never had either.
+- One initiative roll for all of a block: they all strike together. That makes the first round swing.
+
+**What else moves.** Each foe pays its own XP and has its own gear: three bandits give three times the XP and three scimitars to sell. I would leave both as the rules have them, and count.
+
+## 4. What it costs, and what I would not do yet
+
+- Every number in section 3 makes fights harder than today, on purpose. For pairs the step is one foe to two bandits: 0 to 1% lost becomes 12 to 29% in the dark count, 10% to 18% in play.
+- It reaches about half of the groups. The other half say it only as "two hooded figures" beside a "Hooded Smuggler", and need a wider rule or a closed question. After the first half has been played.
+- Goblin and guard groups against a pair stay one. Weaker followers would fill the page: four commoners beat a fighter and rogue in 5%, a paladin and ranger in 1%. A second step, if Ryan wants bigger groups for pairs.
+
+## 5. Marks, before a line is built
+
+1. On the saved pages: of the 46, at least 40 become several; of the 38 read as unmarked, none of the 33 single foes does. A reader who has not seen the rule labels both lists first.
+2. Never above the table, never over 8 in a fight, never two with the same name: a test over every block and party of one to six, levels 1 to 5.
+3. Fights by the rules alone: four heroes lose at most 25% at Normal and 65% at Hard (the dark count above).
+4. On the GPU, once: 12 saved pages with a group, played on to the fight's end, new build and head, two heroes and four. Pairs fall in at most 3 of 12; every page names foes that are in the log; blows land on the foe that the line names in at least 9 of 10.
+5. Both cassettes replay unchanged.
+
+## 6. For Ryan or the coordinator
+
+- Hard at four heroes loses up to 61% in the dark count. Is Hard meant to be that hard? With three at most it is 17% for bandits, and 50 to 63% for goblins and guards; two of those lose 6 to 8%.
+- Is the rule for pairs (never more foes than heroes) right, or should the page's own "three men" win?
