@@ -69,3 +69,10 @@ Runs `20261231-023225-597-batch16-sheet` and `20261231-023303-597-batch16-own`, 
 **The mend.** The repair of an answer in which a thing was refused for want of coin still knows who was short (`Denials.Short`, `Gifts.short`). While nobody pays, that hero gets nothing made and nothing of the seller's. A lower price that is paid stands, and so does what another hero pays for. The reason no longer says to keep what costs nothing. Tested, not played. Known cost: a stick that the same hero whittles on that page is lost too.
 
 **Left for #586's session:** on 2 of the 15 the repair has Fenn pay his 5 gold and get nothing.
+
+## The potion bar (31 December)
+
+"Bram stops the blood before it is too late." used the potion. A lower bar for a line whose plan holds a Medicine check was tried on 41 seen lines
+(run `20261231-035059-585-bar-plans`), and is not taken: the plan is a Medicine check for 14 of 17 lines that want the potion, and the odds do not part the rest.
+The line above has NO at 0.44 and 0.81; "Bram won't let her die.", which wants it, has 0.03 and 0.68 on the same page and 0.61 in one order on another. A bar
+between them would refuse a dying hero. Known miss.
