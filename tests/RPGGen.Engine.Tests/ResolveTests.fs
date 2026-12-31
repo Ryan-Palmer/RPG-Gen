@@ -1207,7 +1207,7 @@ let tests =
                       world
                       mechanics
                       []
-                      "Mira coils the rope"
+                      "Mira pays for the rope and coils it"
                       [ { Actor = world.Party.Head
                           Intent = "coils the rope"
                           Kind = NoRoll "easy" } ]

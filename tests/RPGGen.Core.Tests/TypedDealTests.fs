@@ -1358,6 +1358,9 @@ let private kept =
         let paid = each @ [ ChangeGold(jorn, 2) ]
         Expect.equal (left camp "Jorn nods." paid) paid "somebody gets it"
 
+        let robbed = Evolve.fold market [ AttitudeChanged(jorn, Hostile) ]
+        Expect.equal (CoinKept.withoutUntold robbed camp "Jorn nods." each) each "it may buy an enemy off"
+
         let asked ops = CoinKept.asked market ops (ChangeGold(mira, -5))
         let paid = ChangeGold(mira, -5)
         Expect.equal (asked [ paid ] |> Option.map snd) (Some 5) "a charge alone"

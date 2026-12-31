@@ -35,7 +35,8 @@ let asked (world: World) (ops: Op list) (op: Op) : (Character * int) option =
     | _ -> None
 
 /// "Each pays 1 gold for the comforts of the road", at a camp: coin that heroes lose to nobody, for nothing, and that neither the player's
-/// words nor the page (`told`) speak of, stays with them. Coin that the words do speak of is for the questions.
+/// words nor the page (`told`) speak of, stays with them. Coin that the words do speak of is for the questions. Not in front of an enemy: it may
+/// be what buys them off (`Dangers`).
 let withoutUntold (world: World) (said: string) (told: string) (ops: Op list) =
     let isLost op =
         match op with
@@ -52,7 +53,20 @@ let withoutUntold (world: World) (said: string) (told: string) (ops: Op list) =
             || op.IsCompleteQuest
             || op.IsStartQuest)
 
-    if ops |> List.exists isLost && not (ops |> List.exists isFor) && not (JobCoin.isTold $"{said} {told}") then
+    let isEnemyHere =
+        world.Characters.Values
+        |> Seq.exists (fun person ->
+            person.Location = world.PartyLocation
+            && person.Attitude = Hostile
+            && person.Life = Alive
+            && not (List.contains person.Id world.Party))
+
+    if
+        ops |> List.exists isLost
+        && not isEnemyHere
+        && not (ops |> List.exists isFor)
+        && not (JobCoin.isTold $"{said} {told}")
+    then
         ops |> List.filter (isLost >> not)
     else
         ops

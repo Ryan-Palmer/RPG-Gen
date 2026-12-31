@@ -399,7 +399,7 @@ let price (item: Item) : int64 option =
 
 let private coinWords =
     Regex(
-        @"\b(?:gold|silver|coppers?|coins?|money|pennies|penny|purses?|pouch(?:es)?|pay|pays|paid|paying|payments?|pric(?:e|es|ed)|costs?|fees?|tolls?|fares?|tips?|alms|donat\w*|offerings?|bribes?|bets?|wagers?|stakes?|buy|buys|buying|bought|purchas\w*|sell|sells|sold|spend|spends|spent|hir(?:e|es|ed|ing)|rent(?:s|ed)?|lodgings?|inns?|taverns?|beds?|rewards?|wages?|earn\w*|shares?|treasure|loot\w*)\b",
+        @"\b(?:gold|silver|coppers?|coins?|money|pennies|penny|purses?|pouch(?:es)?|pay|pays|paid|paying|payments?|pric(?:e|es|ed)|costs?|fees?|tolls?|fares?|tips?|alms|donat\w*|offer\w*|bribes?|bets?|wagers?|stakes?|buy|buys|buying|bought|purchas\w*|sell|sells|sold|spend|spends|spent|hir(?:e|es|ed|ing)|rent(?:s|ed)?|lodgings?|inns?|taverns?|beds?|rewards?|wages?|earn\w*|shares?|treasure|loot\w*)\b",
         RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
     )
 
