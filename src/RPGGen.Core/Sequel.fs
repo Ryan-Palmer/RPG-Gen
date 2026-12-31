@@ -248,18 +248,21 @@ let private carried (title: string) (pages: Page list) : World * Set<EntityRef> 
 
     let looks = firstLooks pages
 
+    /// In the party, or a companion who waits for it (#582): of it as much.
+    let isOurs (character: Character) = character.Kind = PlayerCharacter || World.isAway world character
+
     let person (character: Character) =
         let character =
             rested
                 { character with
-                    Description = if character.Kind = PlayerCharacter then looks[character.Id] else described character }
+                    Description = if isOurs character then looks[character.Id] else described character }
 
         { character with
             Kind = if character.Life = Dead then NonPlayer else character.Kind
             Tags =
                 // Only pages tag people ("soaked", "fled"): that was the moment's, as their description was. A foe who ran or is
                 // held stays no danger.
-                if List.contains character.Id world.Party then Set.empty
+                if isOurs character then Set.empty
                 elif character.Attitude = Hostile then character.Tags
                 else Set.intersect character.Tags (set [ "hidden" ])
             Concept =
@@ -407,7 +410,7 @@ let private carried (title: string) (pages: Page list) : World * Set<EntityRef> 
         Characters =
             next.Characters
             |> Map.map (fun _ character ->
-                if character.Kind = PlayerCharacter then
+                if character.Kind = PlayerCharacter || World.isAway next character then
                     { character with
                         ArmorClass = Sheet.armorClass next character }
                 else
@@ -530,15 +533,17 @@ type Picks =
     }
 
 /// An owed promise, else an open quest, else a living person the party knows who is no foe, a friend first. Never someone
-/// in the party: a companion who owes is no one from the past (#324).
+/// of the party: a companion who owes is no one from the past (#324), nor is one who waits for it: the plan would
+/// have them on the first page, and they stay where they were told to (`ArcStep.openingArrivals`).
 let private threadOf (sequel: Sequel) : Thread option =
     let world = sequel.World
+    let isOfParty (who: Character) = List.contains who.Id world.Party || World.isAway world who
 
     let promised () =
         world.Promises
-        |> List.filter (fun promise -> not (List.contains promise.From world.Party))
         |> List.tryPick (fun promise ->
             World.tryCharacter promise.From world
+            |> Option.filter (isOfParty >> not)
             |> Option.map (fun who ->
                 let owed =
                     promise.Item
@@ -553,7 +558,7 @@ let private threadOf (sequel: Sequel) : Thread option =
         |> Seq.filter (fun who ->
             who.Life = Alive
             && who.Attitude <> Hostile
-            && not (List.contains who.Id world.Party)
+            && not (isOfParty who)
             && not (who.Tags.Contains "hidden")
             && not (sequel.Secrets.Contains(Character who.Id)))
         |> Seq.sortBy (fun who -> who.Attitude <> Friendly)
