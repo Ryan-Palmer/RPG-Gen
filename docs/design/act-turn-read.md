@@ -47,7 +47,7 @@ Not read to the end: chapter titles and the picture of a page that arrives, as l
 
 ## Played: the marks, written before the run
 
-Six saved stories, each from the page before an act ends (`evals/scenarios/act-turn`; four ends of act 1, two of act 2), the same eight inputs, one seed, on two builds: `base` is `ebf11881e`, `new` is this branch with `origin/joined/mechanics` in it. The new build differs by more than these mends. The marks are for `new`; `base` is told beside it. By code: `spikes/act-turn/play.fsx`. By a reader who does not know which build is which: the pages.
+Six saved stories, each from the page before an act ends (`evals/scenarios/act-turn-1` and `-2`; four ends of act 1, two of act 2), the same eight inputs, one seed, on two builds: `base` is `ebf11881e`, `new` is this branch with `origin/joined/mechanics` in it. The new build differs by more than these mends. The marks are for `new`; `base` is told beside it. By code: `spikes/act-turn/play.fsx`. By a reader who does not know which build is which: the pages.
 
 - **P0, enough to judge:** the act ends and the party reaches the next land in at least 4 of the 6. Fewer: the run shows nothing of the land, and says so.
 - **P1, the event can come:** in every story that arrives, an event of the new act has come there, or its way is next to be told, or it waits where the party is. None is lost by the crossing.
