@@ -1,9 +1,12 @@
 # We split the purse
 
+**Parked, 31 December: not joined.** The question failed its mark of harm on two blind sets: it pays the heroes when somebody outside the party should have a part. The code is on
+branch `claude/coin-split` only.
+
 31 December. "Pell counts what is in the pouch and we split it four ways": the answer laid the purse on the ground and paid nobody (`found-coin.md`). The player-bot never writes such a line;
 a party of people does it after every fight.
 
-## What happens now
+## What the branch does
 
 1. **Code finds the case** (`Core/Rules/SplitPurse.fs`, `asked`): no fight, the answer moves no coin, pays no promise, ends no quest and gives the purse to nobody outside the party. There is
    one purse that is told to be of coin (its name or description), is worth more than 1 gold and has nothing in it. A hero has it; or it lies here or on a dead body, and nobody is here but the party, enemies,
@@ -62,6 +65,22 @@ The question has a fourth answer, OTHER: somebody who is not one of the heroes g
 
 **Marks on `blind-2`, three answers each:** 1. paid out wrongly, in any answer: 0. 2. EVERY lines paid: at least 19 of 24. 3. ONE lines paid: at least 6 of 10. At most two rounds of
 tuning first. If mark 1 fails, the step is parked.
+
+### The runs: mark 1 fails again
+
+| | Tuning, round 1 (`20261231-092908-split-tune-2`) | Tuning, round 2 (`split-tune-3`) | Blind, once (`20261231-093053-split-blind-2`) | Mark |
+|---|---|---|---|---|
+| 1. Paid out wrongly | 2 of 30 | 0 of 30 | **2 of 70** (c-35, c-61, all three answers) | 0: **fails** |
+| 2. EVERY paid | 10 of 10 | 10 of 10 | 23 of 24 | 19: passes |
+| 3. ONE paid | 3 of 4 | 3 of 4 | 9 of 10 | 6: passes |
+
+Round 2 put the heroes' names and their number into the answers EVERY and OTHER. The two last runs say `2edfe02-dirty`: the build was made just before the commit of the same files, `cde80145d`.
+
+Both wrong lines give an outsider a part; 16 of the 18 such lines pay nothing, and so do all 18 other NO lines. c-61 has 0.998 for EVERY in both orders, so no threshold helps.
+The model reads "shared equally" and does not look at who shares. Both blind sets are spent.
+
+If it is taken up again: not a third wording of this question. Ask by itself who gets coin (each person of the page, and "somebody else"), and measure that first; or let the player split a purse
+with a button, where no words have to be read.
 
 ## Limits
 
