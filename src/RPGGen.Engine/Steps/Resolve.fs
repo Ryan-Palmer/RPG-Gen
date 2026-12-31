@@ -783,7 +783,7 @@ let private settleAll (turn: Turn) (press: PartyMove.Press option) known (raw: R
             |> List.fold (fun answer care -> CareStep.tellUntended world turn.Pages care answer) raw
 
         // A quest's own thing that the words may keep, and a hero healed by nothing (#587).
-        let! raw, kept, termCalls =
+        let! raw, kept, moved, termCalls =
             TermsStep.settle engine turn.Pages world turn.Fight.IsNone turn.Mechanics.Events input raw ct
 
         let undropped, ownDropped = dropOwn turn.Fight turn.Before turn.Actions turn.Mechanics raw
@@ -824,7 +824,8 @@ let private settleAll (turn: Turn) (press: PartyMove.Press option) known (raw: R
         // What was paid for a quest's thing that the words keep, now that the quest question is answered (#587).
         let settled =
             let won = (Denials.ofPage turn.Before turn.Mechanics.Played).Won
-            TermsStep.unpaid world won kept owed.Ops settled
+            let settled, stays = TermsStep.untaken world turn.Mechanics.Played moved settled
+            TermsStep.unpaid world won (Option.orElse stays kept) owed.Ops settled
 
         // After the move question, which would ask about a place the party is kept out of (#334).
         let ops, stayed = JobVisit.stay world turn.Pages input settled.Ops

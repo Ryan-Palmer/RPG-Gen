@@ -622,8 +622,10 @@ let settle
         let repeated = markers "caredropped" (written.Length - once.Length)
         let! afterHostile, _, hostileCalls = settleOps engine (hostileCheck actions beat) once ct
 
-        let! afterQuests, _, questCalls =
-            settleOps engine (questCheck world input beat afterHostile) afterHostile ct
+        let deeds = Completion.withoutDeed world actions afterHostile
+        let undone = markers "questidle" (afterHostile.Length - deeds.Length)
+
+        let! afterQuests, _, questCalls = settleOps engine (questCheck world input beat deeds) deeds ct
 
         // One reward written whole for every member (#350): shared by code.
         let oneSum = HandIn.oneSum world input beat afterQuests
@@ -688,6 +690,7 @@ let settle
             @ parts
             @ repeated
             @ hostileCalls
+            @ undone
             @ questCalls
             @ markers "rewardshared" (if oneSum.IsSome then 1 else 0)
             @ slipCalls
