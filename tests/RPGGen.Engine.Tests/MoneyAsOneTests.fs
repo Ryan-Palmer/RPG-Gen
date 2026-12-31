@@ -1124,8 +1124,25 @@ let owedTests =
               let toMarta = Some(ObstacleId(Id.character marta))
               Expect.isTrue (staysAfter toMarta "says that the locket is at the bottom of the sea") "about it, to her"
               Expect.isTrue (staysAfter None "says that the locket is at the bottom of the sea") "to nobody named"
+
+              Expect.isTrue
+                  (staysAfter (Some(ObstacleId "bram")) "backs the lie about the locket")
+                  "a hero backs another's"
+
               Expect.isFalse (staysAfter toMarta "says that they come from the north") "about something else"
-              Expect.isFalse (staysAfter (Some(ObstacleId "bram")) "swears that the locket is brass") "to somebody else"
+
+              let against who =
+                  let action, rolls = lost Skill.Deception |> List.head
+
+                  let act =
+                      { action with
+                          Intent = "says that the locket is at the bottom of the sea"
+                          Kind = Contest(SkillCheck Skill.Deception, who, SkillCheck Skill.Insight) }
+
+                  QuestTerms.isCaughtLyingAbout world held [ act, rolls ]
+
+              Expect.equal (against marta, against bram, against jorn) (true, true, false) "a contest"
+              Expect.isFalse (staysAfter (Some(ObstacleId "jorn")) "swears that the locket is brass") "to somebody else"
           }
 
           test "a lie that is caught earns nothing, and a lost plea costs nothing" {

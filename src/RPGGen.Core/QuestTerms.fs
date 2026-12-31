@@ -460,7 +460,7 @@ let private lostLies (world: World) (played: (PlannedAction * RollResult list) l
 /// A hero lied on this page and the roll was lost: nobody believes them.
 let isCaughtLying (world: World) (played: (PlannedAction * RollResult list) list) = not (lostLies world played).IsEmpty
 
-/// A lost lie about this thing, to the one who asked for it or to nobody named. A lie about something else, or to somebody else, says nothing
+/// A lost lie about this thing, to the one who asked for it or to nobody named (a hero backs another's). A lie about something else, or to somebody else, says nothing
 /// about who has the thing.
 let isCaughtLyingAbout (world: World) (held: Held) (played: (PlannedAction * RollResult list) list) =
     lostLies world played
@@ -474,7 +474,9 @@ let isCaughtLyingAbout (world: World) (held: Held) (played: (PlannedAction * Rol
         let isToAnother =
             told
             |> Option.exists (fun id ->
-                id <> Id.character held.Giver.Id && world.Characters.ContainsKey(CharacterId id))
+                id <> Id.character held.Giver.Id
+                && not (inParty world (CharacterId id))
+                && world.Characters.ContainsKey(CharacterId id))
 
         not isToAnother && Cues.namesThing words held.Item)
 
