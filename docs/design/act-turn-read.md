@@ -8,7 +8,7 @@ The counts are over the saved stories of #365, #516 and #560 in which a second l
 
 | What a player met | Cause | Mend | In saved stories |
 |---|---|---|---|
-| They reach the new land, and nobody there ever says where the act's event is | the road to the land was told in the event's name, and the way to an event is told once. So its own way was spent before they set out | the road to another land does not count as the way to the event (`Evolve`, `WayFound`) | 59 tellings of a road that was then taken. In 5 stories that event never came, though they went on for 16 to 40 pages after they arrived. In 3 of the 5 the act ended by its turning point without it. Whether the spent telling was the only reason in each was not checked |
+| They reach the new land, and nobody there ever says where the act's event is | the road to the land was told in the event's name, and the way to an event is told once. So its own way was spent before they set out | the road to another land does not count as the way to the event (`Evolve`, `WayFound`) | 59 tellings of a road that was then taken. In 5 stories that event never came, though they went on for 16 to 40 pages after they arrived. In 3 of the 5 the act ended by its turning point without it. With the mend none of the 59 spends it, and in each of the 5 the way is the next to be told, on 4 to 41 of the pages there |
 | No road to the next land, so no way on | the player gave the first place of a land another name in its file. The road starts from the place with that name | then it starts from where the party stands in that land, or any place there (`NextLand.gateOf`) | not seen |
 | Whoever knows of the next act's event stands in the land they leave, days from it | the people of its clues were made where the party was when the act began | nobody is made while the act is in another land; they are made once the party is there (`StoryArc.unsited`) | 38 of 244 people and things, in 38 of 56 stories |
 | In the new land the pages still turn on the scene of the old one | a scene ends only when its question is answered, and here it cannot be | a scene from another land is over, and the next page is told so (`Notebook.advance`) | 327 of 387 pages in a new land |
@@ -28,9 +28,10 @@ What the plotter and the Resolver read changes in a new land, and nowhere else. 
 
 - **The act's end:** by its event told, lost, or read off a page. A lost turning point gets a new one as the act is written. An act that fails to be written is asked for again after each page, and its road waits for it.
 - **The road:** told once without a won roll, and laid on the map; told again if a page only named it. Refused, it stays on the map. Walked back, the old land is as they left it. Act 3's road starts from act 1's land if they never went to act 2's.
-- **The land:** no page names it before it is told. It is made once, though the act's text fails. A land whose file is gone falls out of the plan. Its events always have a place in it.
+- **The land:** no page names it before it is told. It is made once, though the act's text fails. A land whose file is gone, or the file of the land before it, falls out of the plan: the act then happens where they are. Its events always have a place in it.
 - **Who comes along:** companions do. A captor, a fight or a dying hero bars the road and says so. Somebody they escort comes by the quest's own words; the rest are told as staying.
-- **Side jobs:** one left open in the old land stays open there, takes nothing from the new land, and does not stop its towns from having their own.
+- **Side jobs:** one left open in the old land stays open there, and does not stop the new land's towns from having their own. That holds for jobs with a place, which are all that code deals now. A job without one, from an older story, does stop them while it is open; none of these stories has one.
+- **Promises:** one left in the old land stays owed, and only whoever made it pays it. It ends if they die, and it can begin the next book.
 - **The end of the book:** never on a march or in a fight. A sequel's plan that fails fails its opening, which may be begun again.
 - **The plan is not shown:** the map has a land only once a place of it is seen or its road is told; the DM screen has the arc behind its spoiler switch only.
 

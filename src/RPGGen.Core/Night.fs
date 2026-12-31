@@ -47,7 +47,10 @@ let private free (world: World) (arc: Arc) (act: Act) =
 
     let isElsewhere (entry: CastEntry) =
         match act.Land, StoryArc.entityOf entry |> Option.bind (World.whereIs world) with
-        | Some land, Some place when not (inParty world entry) ->
+        // A land whose file is gone was never made: the act is where they are (`NextLand.settled`).
+        | Some land, Some place when
+            not (inParty world entry) && world.Regions |> List.exists (fun region -> region.Name = land)
+            ->
             World.regionOf place world |> Option.exists (fun region -> region.Name <> land)
         | _ -> false
 

@@ -1243,6 +1243,9 @@ module World =
     /// The region a place is in.
     let regionOf (place: LocationId) (world: World) = world.Regions |> List.tryFind _.Places.Contains(place)
 
+    /// How code's words for the road to another land begin (`WayClue.tell`): `WayFound` knows it by them.
+    let farRoad = "the long road from"
+
     /// Are both places in one land (#365)? In a story with no lands every place is.
     let isSameLand (world: World) (one: LocationId) (other: LocationId) =
         (regionOf one world |> Option.map _.Name) = (regionOf other world |> Option.map _.Name)
@@ -1513,8 +1516,8 @@ module World =
     /// The leads that will never be offered again.
     let overLeads (world: World) = spentLeads world + endedLeads world
 
-    /// The plotter's own secrets of a land that the party has left: every clue still to be found is with somebody or something
-    /// there. They keep until the party comes back.
+    /// The plotter's own secrets of a land that the party has left: each clue still to be found that has a place is with
+    /// somebody or something there. They keep until the party comes back. One whose clues can all turn up anywhere comes along.
     let private leftBehind (world: World) =
         let isThere (site: ClueSite) =
             match site with
@@ -1529,7 +1532,7 @@ module World =
             |> Option.exists (isSameLand world world.PartyLocation >> not)
 
         [ for secret in world.Notebook.Secrets do
-              let toFind = secret.Clues |> List.filter _.FoundOn.IsNone
+              let toFind = secret.Clues |> List.filter (fun clue -> clue.FoundOn.IsNone && not clue.Site.IsAnywhere)
 
               if
                   secret.EarnedOn.IsNone

@@ -921,27 +921,11 @@ let evolve (world: World) (event: Event) : World =
         { world with
             Sides = world.Sides @ [ side ] }
     | QuestServed(side, _) -> { world with Serving = side }
+    // The road to another land is not yet the way to the event there (#365).
+    | WayFound(_, words, _) when words.Contains World.farRoad -> world
     | WayFound(key, _, _) ->
-        // The road to another land is not yet the way to the event there (#365).
-        let isRoad =
-            world.Arc
-            |> Option.bind (fun arc ->
-                arc.Beats
-                |> List.tryFind (fun beat -> beat.Key = key)
-                |> Option.map (fun beat -> arc.Cast |> List.filter (fun entry -> List.contains entry.Key beat.Needs)))
-            |> Option.defaultValue []
-            |> List.tryPick (fun entry ->
-                match entry.Bound with
-                | Some(Location place, _) -> Some place
-                | _ -> None)
-            |> Option.bind (fun place -> World.regionOf place world)
-            |> Option.exists (fun land -> not (land.Places.Contains world.PartyLocation))
-
-        if isRoad then
-            world
-        else
-            { world with
-                WaysFound = world.WaysFound.Add key }
+        { world with
+            WaysFound = world.WaysFound.Add key }
     | BeatDue(key, page) -> { world with Due = Some(key, page) }
     | BeatGiven(key, page) ->
         { world with

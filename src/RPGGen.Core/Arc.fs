@@ -1199,12 +1199,24 @@ module StoryArc =
     /// The cast entries the aim's clue routes are at that are not in the world yet (Ryan, 17 Dec: "Site clues at
     /// once"): code makes or picks them now, so the clues can be found as soon as the party looks. Only before the
     /// aim is opened (its routes lead to it); the cast it needs is offered by the note (`due`).
-    /// None while the act is in another land (#365): whoever knows of it is made there, once the party is.
+    /// None while the act is in another land (#365): whoever knows of it is made there, once the party is. An event opened on
+    /// the way there has had nobody made for it, so then its own are among them too.
     let unsited (world: World) : CastEntry list =
+        let openedAway =
+            match world.Arc |> Option.map (fun arc -> arc, current arc) with
+            | Some(arc, Some act) when act.Number > 1 && act.Land.IsSome && world.Serving.IsNone ->
+                beatsOf act.Number arc
+                |> List.filter (fun beat -> waiting beat && beat.Opened.IsSome)
+                |> List.collect _.Routes
+                |> List.choose _.Via
+                |> entriesOf arc.Cast
+                |> List.filter _.Bound.IsNone
+            | _ -> []
+
         match aim world with
         | _ when World.isAbroad world && world.Serving.IsNone -> []
-        | Some beat when beat.Opened.IsNone -> due world
-        | _ -> []
+        | Some beat when beat.Opened.IsNone -> due world @ openedAway |> List.distinctBy _.Key
+        | _ -> openedAway
 
     /// An entry's namesake already in the world, of its kind (picked, not made).
     let namesake (world: World) (entry: CastEntry) = inWorld world entry.Kind entry.Name
