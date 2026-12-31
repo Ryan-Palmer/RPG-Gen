@@ -963,8 +963,6 @@ async function takeBack(before, number, typed, failed, question, toward) {
                 input.value = typed; // a button's words, which were never in the quill
                 givenBack = sent ?? undefined;
             }
-            if (!failed)
-                say(""); // no page is being written: the last stage told is over
             if (!question)
                 return;
             const { invites } = question;
@@ -979,6 +977,7 @@ async function takeBack(before, number, typed, failed, question, toward) {
                     { label: "Carry on", choose: () => void play(typed, {}, toward) },
                 ];
             quill.dmAsks(typed, question.question, choices);
+            say("");
         }, (error) => {
             // The story cannot be read again: back to its last page, without the one that was not written.
             dropLive();
