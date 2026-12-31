@@ -2,7 +2,7 @@
 /// rest gives them by itself. The Resolver still writes a `Heal` for either, and for a hero who only says that they are well.
 module RPGGen.Core.FirstAid
 
-/// Somebody outside the party who is here is named in one of these texts, or the answer has them tend this member.
+/// Somebody outside the party who is here, and no foe, is named in one of these texts, or the answer has them tend this member.
 let byHealer (world: World) (texts: string list) (ops: Op list) (who: CharacterId) =
     ops
     |> List.exists (function
@@ -10,7 +10,7 @@ let byHealer (world: World) (texts: string list) (ops: Op list) (who: CharacterI
         | _ -> false)
     || World.present world
        |> List.exists (fun person ->
-           not (List.contains person.Id world.Party)
+           not (List.contains person.Id world.Party || person.Attitude = Hostile)
            && texts |> List.exists (Cues.namesSomeone person.Name (Id.character person.Id)))
 
 /// A hero's `Heal` in which nobody outside the party has a part (paid care, #250): the words are asked whether anything heals them.

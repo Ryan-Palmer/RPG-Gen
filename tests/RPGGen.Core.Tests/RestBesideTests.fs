@@ -77,6 +77,17 @@ let tests =
               Expect.equal (asked near) (Some wolfId) "the one on the page"
           }
 
+          test "a foe that came on the page just read is on it by whatever name (the second seam hunt)" {
+              let page = List.exactlyOne (read "A massive shape of matted fur lunges out of the rain.")
+
+              let come =
+                  [ { page with
+                        Events = [ CharacterCreated withWolf.Characters[wolfId] ] } ]
+
+              Expect.isFalse (stands come withWolf) "it has only now come"
+              Expect.isTrue (stands (come @ read "Rain falls on the empty beach.") withWolf) "a page ago"
+          }
+
           test "nothing is asked: no foe, one not on the page, one who cannot attack, and a roll that may deal with it" {
               Expect.isTrue (stands near world) "no foe"
               Expect.isTrue (stands (read "Rain falls on the empty beach.") withWolf) "left behind by play"
