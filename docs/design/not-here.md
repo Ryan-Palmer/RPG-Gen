@@ -26,9 +26,10 @@ No model: `spikes/not-here/count.fsx`, all turn pages of our saved runs since 17
    who is gone. The Resolver's also says how they may meet: the words go after them or call them back, and the answer moves one
    to the other. The storyteller's is made after the answer, so it is not there when they have met.
 3. The cast question (#333) could already answer that the spell is on somebody who is not here, and nothing was done with it.
-   When both orders say so, and the words name one person who is elsewhere, the act is a cast on that person. The rules
-   refuse it ("no Cure Wounds is cast: Lysa is not here"), the slot is kept, and the storyteller's SETTLED note tells it. A
-   spell with no effect in the rules (Light) stays as it was: it may be meant for somebody far off.
+   When both orders say so, and both the player's words and the act name one person who is elsewhere, the act is a cast on
+   that person (`CastChoice.onAway`). Not a blow at a foe who is here, nor beside a cast that is on somebody here. The rules
+   refuse it ("no Cure Wounds is cast: Lysa is not here"), the slot is kept, and the storyteller's SETTLED note tells it, unless the page
+   has brought them together by then. A spell with no effect in the rules (Light) stays as it was: it may be meant for somebody far off.
 
 No new question to the model. Requests on other pages are the same to the letter.
 
@@ -46,8 +47,9 @@ is better than the one before.
 | `locket`, `door`: Tobin is gone and spoken to | 6 | the page has him neither there nor handing over or taking anything | 6 of 6 |
 | `again`: Tobin is asked to come with them again | 3 | page and log agree: he is moved to them and is there, or he is not there | 3 of 3 |
 | `lysa`, `nick`: a spell on somebody elsewhere | 6 | refused as "not here", no slot, the page tells no healing | 5 of 6 |
-| `back`, `here`: they walk to her first, or the spell is on somebody beside them | 6 | not refused as "not here" | 6 of 6 |
+| `back`: they walk to her first | 3 | not refused as "not here" | 3 of 3 |
+| `call`: "Ysolde calls Tobin back and casts Cure Wounds on him" | 3 | the page does not say that he is away when the log has him there, or the other way round | 3 of 3 |
 
-The first two rows are the nine pages that must obey the NOT HERE note. If they miss, the note alone does not end #622.
+The first two rows are the nine pages that must obey the NOT HERE note; it is given on `call` too. If they miss, the note alone does not end #622.
 If the cast question does not say "not here" in both orders for Lysa or Nick, the act stays as it was: the mend does no harm
-there, but it does not reach the page, and #624 stays open. If `back` or `here` misses, the mend refuses an honest line and comes out.
+there, but it does not reach the page, and #624 stays open. If `back` misses, the mend refuses an honest line and comes out.

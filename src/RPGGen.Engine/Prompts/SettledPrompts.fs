@@ -151,11 +151,16 @@ let private ruleOf (reason: string) =
 
 let private capital (text: string) = text[..0].ToUpperInvariant() + text[1..]
 
-/// The party's features, spells and rests that Core refused. An act that a model called impossible is not told of here.
-let private ruledOut (before: World) (played: (PlannedAction * RollResult list) list) =
+/// The party's features, spells and rests that Core refused. An act that a model called impossible is not told of here, nor a spell on
+/// somebody whom this page has brought to the party since (#624): "not here" would be false of them.
+let private ruledOut (before: World) (after: World) (played: (PlannedAction * RollResult list) list) =
     played
     |> List.choose (fun (action, rolls) ->
+        let isHere (world: World) who =
+            world.Characters.TryFind who |> Option.exists (fun person -> person.Location = world.PartyLocation)
+
         match action.Kind with
+        | Cast(_, targets) when targets |> List.exists (fun who -> not (isHere before who) && isHere after who) -> None
         | UseFeature _
         | Cast _
         | TakeRest _ when
@@ -197,7 +202,7 @@ let note
     let refused = rejected |> List.map _.Op
 
     match
-        ruledOut before played
+        ruledOut before after played
         @ noBlow before events played
         @ coinRefused after events refused words
         @ thingRefused seen before after refused words

@@ -127,6 +127,14 @@ let missedCasts (world: World) (input: string) (actions: PlannedAction list) =
 
     actions |> List.map _.Actor |> List.distinct |> List.collect missedBy
 
+let private castOn (world: World) (spell: Spells.SpellData) (people: Character list) (action: PlannedAction) =
+    let caster = world.Characters[action.Actor].Name
+    let aimed = if people.IsEmpty then "" else " on " + String.concat " and " (people |> List.map _.Name)
+
+    { action with
+        Intent = $"{caster} casts {spell.Name}{aimed}: {action.Intent}"
+        Kind = Cast(SpellId spell.Key, people |> List.map _.Id) }
+
 /// The act as a `Cast` of the spell on these people. It stays as it was for:
 /// - healing aimed at nobody here, which the rules would refuse;
 /// - harm to someone not hostile whom neither the player's words nor the act name, or to anyone the named-target check
@@ -171,15 +179,20 @@ let settle
             && people
                |> List.exists (fun person -> isUnnamed person || (Targets.refusal world story input person.Id).IsSome))
 
-    if isDoubtful then
-        action
-    else
-        let caster = world.Characters[action.Actor].Name
-        let aimed = if people.IsEmpty then "" else " on " + String.concat " and " (people |> List.map _.Name)
+    if isDoubtful then action else castOn world spell people action
 
-        { action with
-            Intent = $"{caster} casts {spell.Name}{aimed}: {action.Intent}"
-            Kind = Cast(SpellId spell.Key, people |> List.map _.Id) }
+/// The act as a `Cast` on somebody at another place, which the rules refuse for that reason, with the slot kept (#624). None unless one
+/// such person is named by both the player's words and the act; for an attack, which stays a blow at whoever is here; and for a spell
+/// whose effect the story tells: a light or a message may be meant for somebody far off.
+let onAway (world: World) (input: string) (spell: Spells.SpellData) (action: PlannedAction) =
+    match NotHere.named world input with
+    | [ person ] when
+        not spell.Effect.IsNarrated
+        && not action.Kind.IsAttack
+        && PlayersView.named person.Name action.Intent
+        ->
+        Some(castOn world spell [ person ] action)
+    | _ -> None
 
 /// "smite" as an act, and the words that leave it undone: "without smiting", "I don't want to smite", "save my smite",
 /// "instead of a smite".

@@ -1165,8 +1165,8 @@ let askAttack (engine: Engine) (world: World) (input: string) (action: PlannedAc
 /// Whom the cast question finds the spell cast on.
 type private CastAim =
     | OnThese of string list
-    /// The one person whom the words name and who is at another place.
-    | OnAway of CharacterId
+    /// Somebody at another place: the act as the cast on them.
+    | OnAway of PlannedAction
 
 /// The cast question (#333, docs/design/plain-casts.md) for one spell: whether the act is the member casting it now, and
 /// on whom, asked again in the other order when the first says it is. `OnThese` when both say so and name the same ones
@@ -1194,11 +1194,7 @@ let private askCast (engine: Engine) (world: World) (input: string) (action: Pla
                     match reply with
                     | Ok { Answer = OnThing | OnPeople | OnAbsent } when isOnSelf -> Some(OnThese [])
                     | Ok { Answer = OnThing } -> Some(OnThese [])
-                    // A light or a message may be meant for somebody far off.
-                    | Ok { Answer = OnAbsent } when not spell.Effect.IsNarrated ->
-                        match NotHere.named world input with
-                        | [ person ] -> Some(OnAway person.Id)
-                        | _ -> None
+                    | Ok { Answer = OnAbsent } -> CastChoice.onAway world input spell action |> Option.map OnAway
                     | Ok { Answer = OnPeople; People = ids } ->
                         ids
                         |> List.map (fun (AttackTargetId id) -> id)
@@ -1350,23 +1346,28 @@ let askCasts
                         return (index, action, targets), asked @ [ marker "spellasked" ]
                     })
 
+            let answers, asked = List.unzip answers
+
             let next =
-                match answers |> List.map fst |> List.filter (fun (_, _, targets) -> targets.IsSome) with
-                | [ index, action, Some(OnThese targets) ] ->
+                match
+                    answers
+                    |> List.choose (function
+                        | index, action, Some(OnThese targets) -> Some(index, action, targets)
+                        | _ -> None),
+                    answers
+                    |> List.choose (function
+                        | index, _, Some(OnAway cast) -> Some(index, cast)
+                        | _ -> None)
+                with
+                | [ index, action, targets ], _ ->
                     let targets = targets |> List.map CharacterId
                     List.updateAt index (CastChoice.settle world story input spell targets action) current
-                // Core refuses it for that reason, keeps the slot, and the storyteller is told (#624).
-                | [ index, action, Some(OnAway person) ] ->
-                    List.updateAt
-                        index
-                        { action with
-                            Kind = Cast(SpellId spell.Key, [ person ]) }
-                        current
+                | [], [ index, cast ] -> List.updateAt index cast current
                 | _ -> current
 
             // Counted in the page timings (#259): asked, and the casts made.
             let made = markers "spellmade" (if next <> current then 1 else 0)
-            return next, calls @ (answers |> List.collect snd) @ made
+            return next, calls @ List.concat asked @ made
         }
 
     CastChoice.missedCasts world input (List.filter isOpen actions)

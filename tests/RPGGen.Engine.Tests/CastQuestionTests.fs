@@ -131,7 +131,7 @@ let tests =
               let apart = Evolve.fold world [ LocationCreated elsewhere; CharacterCreated nan ]
               let far = "Bram casts cure wounds on Nan."
               let atNan = Cast(SpellId "cure-wounds", [ nan.Id ])
-              let ask input replies = askIn apart input [ does "Bram prays" ] replies
+              let ask input replies = askIn apart input [ does "Bram prays over Nan" ] replies
 
               let! (kinds: ActionKind list), counts, (_: string list) = ask far [ says "OnAbsent"; says "OnAbsent" ]
               Expect.equal (kinds, counts) ([ atNan ], (2, 1, 1)) "asked in both orders"
@@ -170,6 +170,36 @@ let tests =
                     "Bram casts light on Nan.", [ says "OnAbsent" ] ] do
                   let! (kinds: ActionKind list), _, (_: string list) = ask input replies
                   Expect.equal kinds [ NoRoll "easy" ] $"as it was: {input} %A{replies}"
+
+              // An act whose own words are of somebody else, and one that is a blow at a foe who is here.
+              let! (kinds: ActionKind list), _, (_: string list) =
+                  askIn
+                      apart
+                      "Bram casts cure wounds on the ferryman, as Nan taught him."
+                      [ does "Bram prays over the ferryman" ]
+                      [ says "OnAbsent" ]
+
+              Expect.equal kinds [ NoRoll "easy" ] "not the one the act is on"
+
+              // The cast on somebody here is made, whatever a second act of the same hero is on.
+              let! (kinds: ActionKind list), _, (_: string list) =
+                  askIn
+                      apart
+                      "Bram casts cure wounds on Mira and then on Nan."
+                      [ does "Bram kneels by Mira"; does "Bram prays over Nan" ]
+                      [ yes [ "mira" ]; yes [ "mira" ]; says "OnAbsent"; says "OnAbsent" ]
+
+              Expect.equal kinds [ cure; NoRoll "easy" ] "one act on somebody here, one on Nan"
+
+              let blow =
+                  { does "Bram strikes at the goblin and at Nan" with
+                      Kind = Attack(CharacterId "goblin", None) }
+
+              let bolt = Spells.tryFind "fire-bolt" |> Option.get
+
+              Expect.isNone
+                  (CastChoice.onAway apart "Bram strikes and casts fire bolt at Nan." bolt blow)
+                  "a blow stays"
           }
 
           testTask "either order says no, they name different people, or a call fails: the act stays" {
