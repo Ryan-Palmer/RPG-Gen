@@ -53,6 +53,7 @@ written in the scene. Add a scene there for a new rule.
 | 32 | `OneThing`, `OneOfMany.divide` (#545, #582) | One thing made twice; the part of a pile (this second not on a page with a deal) |
 | 33 | `TypedDeal.after`, `Sales.shopAfter`, `Potions.poured` (#328, #530) | Stock, shelf and till; the potion used up |
 | 34 | `Rewards.kept` | A plain payment of another sum than a debt comes off it (all of it where the payer's own coin covers it): the payer's coin, or, where they take the goods of a finished quest, gains up to the debt that nobody else paid for. Treasure handed over counts as coin. Not where they get a thing of the heroes that no quest names, nor on the end of another quest than the one the debt's words are about |
+| 35 | `JobPayment.after` | A job that ends with its asker away leaves no debt where the page brought the heroes more than the job pays in all, with no other quest ended, no other person's coin lost and nothing sold: a sum haggled up |
 
 One order is not Core's but the reason most rows are where they are: **a question about one stray thing or coin comes before any rule that reads the whole
 answer as a deal**, because one stray line makes a plain deal unreadable.
