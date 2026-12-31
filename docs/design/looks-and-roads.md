@@ -31,7 +31,7 @@ The stair was measured: seven miles of rough land, before the first page. The pl
 
 - **Now** (`RoadStep.measureNew`): a way is not asked about when all that is known of one end is its name. It is a short walk of ten minutes.
 - **Count:** 768 different ways had a length. Of those, 92 had 3 miles or more and an end known by its name only. Among them are a landing, a crevice, an alley and a scrap heap.
-- **Lost:** a village known by name only is then ten minutes off too (Saltmarsh, Oakhaven: about seven such names). Its road was a guess as well.
+- **Lost:** a village known by name only is then ten minutes off too (about seven of the names sound like villages). Its road was a guess as well.
 - **Not mended:** a story that is saved already keeps its miles. A place with a description can still be guessed too far: one of the evening stays seven miles off.
 
 ## 5. The recorded fight
