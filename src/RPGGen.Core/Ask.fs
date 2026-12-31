@@ -204,7 +204,7 @@ let private topicOf (party: Character list) (aboutParty: bool) (text: string) =
         |> List.collect (fun character -> character.Resources |> Map.toList |> List.map fst)
         |> List.filter (fun name -> not (Spellcasting.isSlotPool name) && name <> "hit-dice")
         |> List.distinct
-        |> List.tryFind (fun name -> mentions text (poolWords name))
+        |> List.tryFind (fun name -> mentions text (poolWords name) || mentions text $"{poolWords name}s")
 
     match spellAsked text with
     | Some key -> Some(SpellRules key)
@@ -480,11 +480,17 @@ let answer (world: World) (speaker: CharacterId option) (question: string) : str
         let say (lines: string list) = if lines.IsEmpty then None else Some(String.concat " " lines)
         let each (line: Character -> string) = speakers |> List.map line |> say
 
-        // Asked of the whole party, only the casters answer (unless nobody casts).
-        let eachCaster (casts: Character -> bool) (line: Character -> string) =
-            match List.filter casts speakers with
-            | _ :: _ as casters when speakers = party -> casters |> List.map line |> say
-            | _ -> each line
+        // Of what only some have, those who have it answer: asked of the whole party, or by an "I" who has none (it is the first
+        // hero who can act, and the player may mean another).
+        let having (has: Character -> bool) =
+            let isAnybody = namedMembers.IsEmpty && not speakers.IsEmpty
+
+            match List.filter has speakers, List.filter has party with
+            | _ :: _ as some, _ when isAnybody -> some
+            | [], (_ :: _ as others) when isAnybody -> others
+            | _ -> speakers
+
+        let eachCaster (casts: Character -> bool) (line: Character -> string) = having casts |> List.map line |> say
 
         match topicOf party aboutParty text with
         | None -> None
@@ -494,7 +500,7 @@ let answer (world: World) (speaker: CharacterId option) (question: string) : str
         | Some HitDice -> each hitDiceText
         | Some Slots -> slotsText |> eachCaster (_.Resources >> Map.exists (fun name _ -> Spellcasting.isSlotPool name))
         | Some KnownSpells -> spellsText |> eachCaster _.Spells.IsSome
-        | Some(Uses name) -> speakers |> List.choose (poolText name) |> say
+        | Some(Uses name) -> having _.Resources.ContainsKey(name) |> List.choose (poolText name) |> say
 
 // ---------- Facts told at the table (#120) ----------
 

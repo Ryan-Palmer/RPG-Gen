@@ -235,6 +235,45 @@ him lies in the yard beyond. Mira stands over him with a cut arm. The mule Bess 
 Reeve Aldous takes off his cap. The purse with the sixty gold that he promised lies by his hand. Sister Maud kneels by \
 Bram and shakes her head.")
 
+/// The ferry inn at the end of the afternoon (the second hunt): a hurt weaver to bring to the mill next door, where her brother owes
+/// thirty gold for it; a smith who sells next door; a hurt thief in the barn. Ysolde has spells, Tobin a sword of his own. Level 3.
+let private inn =
+    lazy
+        (page
+            "bell"
+            [ raised 900
+              purses 30
+              ops
+                  [ placeHere
+                        "Ferry Inn"
+                        "A low inn beside a ferry landing, with a fire, a long table and beds under the roof."
+                        "low riverside inn, common room with a fire and a long table"
+                    npc "Keeper Dunn" (Some "commoner") Friendly []
+                    npc "Lysa" (Some "commoner") Friendly []
+                    StartQuest("The Weaver's Road", "Bring Lysa the weaver to her brother Odo at Kiln Mill")
+                    npc "Tobin" (Some "commoner") Friendly []
+                    JoinParty(who "tobin", "fighter")
+                    beside
+                        "Smithy"
+                        "An open smithy with a rack of blades."
+                        "across the lane to the smithy"
+                        "back to the inn"
+                    beside "Kiln Mill" "A mill with a drying kiln." "up the bank to the mill" "down the bank to the inn"
+                    beside "Old Barn" "A barn with half a roof." "through the gate to the barn" "back through the gate"
+                    at "smithy" (npc "Garrick" (Some "commoner") Friendly [])
+                    npc "Odo" (Some "commoner") Friendly []
+                    PromiseReward(who "odo", 30, None, "bringing his sister Lysa safely to the mill")
+                    MoveCharacter(who "odo", Place "kiln-mill")
+                    at "old-barn" (npc "Nick" (Some "bandit") Hostile []) ]
+              (fun world -> hurt "lysa" 3 world @ hurt "nick" 6 world @ hurt "fenn" 8 world)
+              (fun _ -> [ shop "garrick" [] 90 [ "longsword", 1; "shield", 1; "potion of healing", 2 ] ]) ]
+            "Ysolde, Fenn and Tobin have brought the hurt weaver Lysa as far as the Ferry Inn."
+            "The Ferry Inn is warm and half empty. Lysa the weaver sits close to the fire, pale, with a bandage round her side: \
+robbers caught her on the road before the party found her. Her brother Odo has promised thirty gold to whoever brings her safely to Kiln \
+Mill, just up the bank. Keeper Dunn has beds under the roof. Across the lane Garrick the smith sells blades, shields and a few \
+potions. Tobin, the young guard who joined them this week, looks out at the Old Barn beyond the gate. One of the robbers, Nick, hides \
+there, Dunn says, and he is bleeding too.")
+
 /// The road's page is that of the fight's first round, in which both heroes kept on guard.
 let private afterRound (start: Fixture) =
     let guard name =
@@ -250,7 +289,11 @@ let private afterRound (start: Fixture) =
                 Defaulted = Some [] } }
 
 let private made =
-    [ "market", market; "hall", hall; "road", lazy (afterRound road.Value); "mourning", mourning ]
+    [ "market", market
+      "hall", hall
+      "road", lazy (afterRound road.Value)
+      "mourning", mourning
+      "inn", inn ]
 
 let names = made |> List.map fst
 

@@ -76,6 +76,7 @@
     <Compile Include="MundaneTests.fs" />
     <Compile Include="ApostropheTests.fs" />
     <Compile Include="ArcTests.fs" />
+    <Compile Include="SoughtTests.fs" />
     <Compile Include="TradeTests.fs" />
     <Compile Include="TypedDealTests.fs" />
     <Compile Include="DangersTests.fs" />
@@ -127,6 +128,7 @@
     <Compile Include="PowersTests.fs" />
     <Compile Include="FallenTests.fs" />
     <Compile Include="GrowthTests.fs" />
+    <Compile Include="WhichThingTests.fs" />
     <Compile Include="Main.fs" />
   </ItemGroup>
 
