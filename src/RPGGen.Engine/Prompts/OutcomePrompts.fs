@@ -158,6 +158,8 @@ let private lookLines (before: World) (now: World) (mechanics: Mechanics.Outcome
         [ yield! looks |> List.map (fun look -> $"FOUND NOTHING: {look}.")
           $"In plain sight here: {sight}."
           $"Tell something of what is in plain sight. {noClue}"
+          if not (ThereToFind.unseen pages before).IsEmpty then
+              "Say only that they found nothing, never that there is nothing to find."
           // What a job's place shows (#334) is no find: the players have been told of it.
           for shown in JobVisit.inSight before pages do
               $"FOUND NOTHING means nothing more than this, which the party has seen already and still sees: {shown} Never write that it is gone, blank or empty of meaning; only that they cannot tell yet what it means." ]
@@ -167,12 +169,14 @@ let private lookLines (before: World) (now: World) (mechanics: Mechanics.Outcome
 /// ops too), which says what is in plain sight. `said`: the player's line.
 let note (before: World) (now: World) (mechanics: Mechanics.Outcome) (pages: Page list) (said: string) =
     let refused = notDone before mechanics said
+    let thing = ThereToFind.found pages before mechanics.Rolls said
 
     let outcome =
         [ yield! refused
           if not refused.IsEmpty then
               "Let the page say once, in the story's own words, why it cannot be done, so that the reader knows the true cause. It is neither done nor a hard try that fades. No talk of levels, classes or rules."
-          yield! lookLines before now mechanics pages ]
+          if thing.IsNone then
+              yield! lookLines before now mechanics pages ]
         |> function
             | [] -> ""
             | lines ->
@@ -195,4 +199,10 @@ let note (before: World) (now: World) (mechanics: Mechanics.Outcome) (pages: Pag
             $"\nWhy it matters to them, which the page says beside it in a few words, with the name of the land: {turn.What}")
         |> Option.defaultValue ""
 
-    outcome + found + reason
+    let lying =
+        thing
+        |> Option.map (fun item ->
+            $"\n\nTHE PARTY FINDS THIS ON THIS PAGE. Tell it as it stands, with its name: {ThereToFind.told item}")
+        |> Option.defaultValue ""
+
+    outcome + lying + found + reason

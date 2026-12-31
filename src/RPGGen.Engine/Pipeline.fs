@@ -1544,6 +1544,8 @@ type private CodeWords =
         ShutWays: string list
         /// The arms still on the bodies that the player searches.
         Bodies: string list
+        /// The thing of the plan that the party's search finds where it lies (evening 5).
+        Found: Item option
         /// What gives the trouble away at a job's place (#334), and who stood in the way if the page has no words of theirs.
         Sights: JobVisit.Told list
         /// What a job that is not done still wants.
@@ -1588,6 +1590,11 @@ let private codeWords (turn: Turn) (ruled: Ruled) (diced: Diced) (resolverStep: 
         else
             []
       Bodies = if isOrdinary then Fallen.left turn.Players after diced.Said (writing ended.Answered) else []
+      Found =
+        if isOrdinary && after.PartyLocation = before.PartyLocation then
+            ThereToFind.found pages before diced.Mechanics.Rolls diced.Said
+        else
+            None
       Sights = if isOrdinary then JobVisit.told before pages after diced.Mechanics.Rolls else []
       Undone =
         ended.Doubts
@@ -1634,8 +1641,13 @@ let private withCodeWords (turn: Turn) (diced: Diced) (resolverStep: Resolved) (
           yield! words.Undone
           yield! words.NotComing ]
 
+    let withFound text =
+        match words.Found with
+        | Some item when not (ThereToFind.isTold item text) -> $"{text} {ThereToFind.told item}"
+        | _ -> text
+
     let withJob text =
-        let text = String.concat " " (text :: atJob)
+        let text = String.concat " " (withFound text :: atJob)
         String.concat " " (text :: Option.toList (untold ended text))
 
     // Whoever fell, died, gave up or ran in the round, one sentence each (#400).
@@ -1660,7 +1672,7 @@ let private withCodeWords (turn: Turn) (diced: Diced) (resolverStep: Resolved) (
         Summary =
             String.concat
                 " "
-                [ yield answered.Summary
+                [ yield withFound answered.Summary
                   yield! atJob
                   yield! Option.toList ransomTold
                   yield! Option.toList ended.GaveWay

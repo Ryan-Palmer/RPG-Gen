@@ -74,6 +74,7 @@
     <Compile Include="SettledTests.fs" />
     <Compile Include="DeathsTests.fs" />
     <Compile Include="ReplyTests.fs" />
+    <Compile Include="ThereToFindTests.fs" />
     <Compile Include="HandOverTests.fs" />
     <Compile Include="NotHereStepTests.fs" />
     <Compile Include="CareStepTests.fs" />
