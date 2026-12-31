@@ -60,7 +60,7 @@ coordinator is asked before a field is built.
 
 Sets: `fight-orders-beside.json` (24 lines, `--set fight-orders-beside`) was written blind, but its lines were read as the rule was built: it is for tuning.
 `fight-orders-beside-blind.json` (24 lines by a second writer, `--set fight-orders-beside-blind`) carries the marks and is run once; its lines were not
-opened. Its totals from `spikes/bonus-acts-610/rule.fsx` (no model) were seen once, on an unfinished build.
+opened. Its totals from a script (no model) were seen once, on an unfinished build.
 
 ## 3. The first runs on Gemma (30 December, build 72a8194e, 3 runs a line)
 
@@ -191,3 +191,6 @@ question errs is not known. `fight-orders-named-blind.json` is spent.
    words that only speak of a spell cast nothing.
 3. **Left as they are:** Gemma often leaves out the power or the second half ("marks the wolf and shoots it" may be one order), refuses a spell
    and a blast in one line, makes an easy Medicine check of a healing word, and gives a power itself for words that only sound like one.
+4. **Seen, not tried:** the reasons Gemma gives point at the fight prompt (`Prompts.orders`). It says "One order per member" and that "a second action in
+   the same round" is Impossible, and its Kinds never name Cast: several refusals say that the list has no such kind. A change there needs its own
+   marks and both cassettes. In the runs of 31 December nearly every refusal was of a line with two acts, which the mend of point 2 leaves alone.

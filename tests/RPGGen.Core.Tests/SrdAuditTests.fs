@@ -887,7 +887,7 @@ let private besideTests =
                   [ Cast(SpellId "hex", [ id "wolf" ]) ]
                   "he has it"
 
-              let two = [ refused "wren" count; refused "wren" "Wren has no action left in one turn" ]
+              let two = [ refused "wren" count; refused "wren" "Wren has already used his action" ]
               Expect.hasLength (BonusActs.mendRefusal armed "Wren hexes the wolf" two) 1 "two refusals make one cast"
           }
 
@@ -909,12 +909,52 @@ let private besideTests =
                     "wren", "Wren hexes Bram"
                     "wren", "\"Hex the wolf\""
                     "wren", "Rhea hexes the wolf"
+                    "wren", "Wren hexes it"
+                    "wren", "The hex."
+                    "rhea", "My mark"
                     "lyra", "Lyra casts healing word"
                     "lyra", "Lyra's healing word saved Bram"
                     "mira", "Mira hexes the wolf" ] do
                   stands armed who count words
 
-              stands armed "wren" "his mouth is gagged" "Wren hexes the wolf"
+              for why in
+                  [ "his mouth is gagged"
+                    "Wren has no line of sight to the wolf, so Hex fails"
+                    "Wren is gagged and has no voice for Hex"
+                    "Hex cannot be cast: Wren does not have the wolf in view"
+                    "the wolf cannot be reached in one round" ] do
+                  stands armed "wren" why "Wren hexes the wolf"
+
+              let both = [ order "wren" (Impossible count); order "wren" (Impossible "his mouth is gagged") ]
+              Expect.equal (BonusActs.mendRefusal armed "Wren hexes the wolf" both) both "one of them is true"
+
+              let change name with' (current: World) =
+                  { current with
+                      Characters = current.Characters.Change(id name, Option.map with') }
+
+              let hidden =
+                  armed
+                  |> change "scout" (fun wolf ->
+                      { wolf with
+                          Tags = wolf.Tags.Add "hidden" })
+
+              stands hidden "wren" count "Wren hexes the scout"
+              let tame = armed |> change "wolf" (fun wolf -> { wolf with Attitude = Friendly })
+              stands tame "wren" count "Wren hexes the wolf"
+
+              let held =
+                  armed
+                  |> change "wren" (fun wren ->
+                      { wren with
+                          Concentration =
+                              Some
+                                  { Spell = "hex"
+                                    Holds = []
+                                    Until = None
+                                    EndsAfterRound = None } })
+
+              stands held "wren" count "Wren hexes the wolf"
+              stands (armed |> knows "hex" "rhea") "wren" count "I hex the wolf"
 
               let spent =
                   armed |> set [ for pool in (who "wren" armed).Resources.Keys -> ResourceSet(id "wren", pool, 0) ]

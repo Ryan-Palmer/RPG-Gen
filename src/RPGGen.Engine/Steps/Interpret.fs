@@ -129,7 +129,7 @@ let refuseAbsent (view: View) (input: string) (actions: PlannedAction list) =
 /// The code checks on the Interpreter's actions that read only the words and the state, in order: `dropUnasked`, the
 /// spell check (#125), the jump check (#129), the
 /// named-target check (#132, on the view: whom the players can see and the slice the call read), nobody against themself
-/// (#542), and the party only.
+/// (#542), the party only, and a false refusal of one plain spell (#614).
 let private answerSteps (world: World) (view: View) (input: string) : Check list =
     [ "dropUnasked", Mechanics.dropUnasked world input
       "refuseUnknown", Spellcasting.refuseUnknown world input
@@ -138,7 +138,7 @@ let private answerSteps (world: World) (view: View) (input: string) : Check list
       "againstSelf", List.map Mechanics.notAgainstSelf
       "partyOnly", List.map (partyOnly world)
       "withBlow", Mechanics.withBlow world
-      "falseRefusal", BonusActs.mendRefusal world input ]
+      "falseRefusal", BonusActs.mendRefusal view.Seen.World input ]
 
 /// The same checks on the orders call's actions (`Orders.toActions`), with `dropForTheFallen` (#116) after
 /// `dropUnasked`, the weapon check (#518) and the smites (#405) after the named-target check, and `settleTrivial` last.
@@ -151,7 +151,7 @@ let private orderSteps (world: World) (view: View) (input: string) : Check list 
       "withBlow", Mechanics.withBlow world
       "ownWeapon", List.map (AttackChoice.ownWeapon world input)
       "smites", CastChoice.smites world input
-      "falseRefusal", BonusActs.mendRefusal world input
+      "falseRefusal", BonusActs.mendRefusal view.Seen.World input
       "againstSelf", List.map Mechanics.notAgainstSelf
       "partyOnly", List.map (partyOnly world)
       "settleTrivial", List.map (Mechanics.settleTrivial world) ]

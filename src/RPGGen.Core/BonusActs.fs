@@ -11,11 +11,7 @@ let private pattern text = Regex(text, RegexOptions.IgnoreCase ||| RegexOptions.
 /// A refusal for the count of acts in a turn: false for a spell alone.
 let private ofCount =
     pattern
-        @"\b(?:in|during|per|within)\s+(?:one|an?|the\s+same|a\s+single)\s+(?:combat\s+)?(?:action|round|turn)\b|\bper\s+(?:round|turn)\b|\balready\b.{0,20}\baction\b|\b(?:one|two|second)\s+(?:actions?|orders?|spells?)\b"
-
-let private ofLacking =
-    pattern
-        @"\b(?:not|n['’]t|cannot|no)\b.{0,30}\b(?:have|has|know|known|list|possess)\b|\bhas\s+no\b|\bis\s+an?\s+\w+\s+spell\b"
+        @"\b(?:one|two|second|single)\s+(?:actions?|orders?|spells?)\b|\balready\s+(?:used|taken)\b.{0,12}\baction\b|\bin\s+the\s+same\s+(?:action|round|turn)\b"
 
 /// Words that say a spell without its name.
 let private verbs = Map [ "hunters-mark", "marks?"; "hex", "hexes" ]
@@ -40,68 +36,87 @@ let private plainly (hero: Character) (spell: Spells.SpellData) (input: string) 
     let found = line.Match input
     if found.Success then Some(found.Groups["whom"].Value.Trim()) else None
 
-/// Whom those words mean. None: nobody here, or more than one.
+/// Whom those words mean, of the people the players can see. None: nobody, more than one, or somebody the spell is not for.
 let private targetOf (world: World) (hero: Character) (spell: Spells.SpellData) (whom: string) =
-    let isFoe (person: Character) = person.Kind = NonPlayer && person.Attitude = Hostile && person.Life = Alive
-    let isAtFoe = List.contains spell.Key [ "hunters-mark"; "hex"; "spiritual-weapon" ]
+    let isFoe (person: Character) = person.Kind = NonPlayer && person.Attitude = Hostile
 
-    let able =
-        World.present world
-        |> List.filter (fun person -> if isAtFoe then isFoe person else person.Life <> Dead && not (isFoe person))
+    let isMeant (person: Character) =
+        person.Life <> Dead
+        && isFoe person = List.contains spell.Key [ "hunters-mark"; "hex"; "spiritual-weapon" ]
 
     match wordsOf whom with
-    | [||]
-    | [| "him" | "her" | "it" | "them" |] when isAtFoe -> List.tryExactlyOne able
-    | [||] when not spell.Effect.IsHealing -> Some hero
+    | [||] when spell.Targets = Spells.SelfOnly -> Some hero
     | [||] -> None
-    | [| "me" | "myself" | "himself" | "herself" | "themself" |] when not isAtFoe -> Some hero
+    | [| "me" | "myself" | "himself" | "herself" | "themself" |] -> Some hero
     | said ->
+        let here = World.present world |> List.filter (fun person -> not (person.Tags.Contains "hidden"))
         let holds (own: string array) = said |> Array.forall (fun word -> Array.contains word own)
-        let named isNamed = able |> List.filter isNamed |> List.tryExactlyOne
 
         // By the whole name, by part of it, else by what they are ("the skeleton").
-        named (fun person -> wordsOf person.Name = said)
-        |> Option.orElse (named (fun person -> holds (wordsOf person.Name)))
-        |> Option.orElse (named (_.StatBlock >> Option.exists (wordsOf >> holds)))
+        [ fun (person: Character) -> wordsOf person.Name = said
+          fun person -> holds (wordsOf person.Name)
+          fun person -> person.StatBlock |> Option.exists (wordsOf >> holds) ]
+        |> List.map (fun isNamed -> List.filter isNamed here)
+        |> List.tryFind (_.IsEmpty >> not)
+        |> Option.bind List.tryExactlyOne
+    |> Option.filter isMeant
 
-/// The spell in place of a refusal for the count of acts, or for the lack of a spell that the hero knows. Only when Core would play
-/// it now, and only for a hero whose every order is refused.
+/// The refusal is for the count of acts, or for the lack of this spell, which the hero knows.
+let private isFalse (spell: Spells.SpellData) (reason: string) =
+    let name = nameOf spell
+
+    ofCount.IsMatch reason
+    || (pattern
+            $@"(?:\bnot|n['’]t)\s+(?:have|know|possess|list)\s+(?:the\s+|an?\s+)?{name}\b|\bcannot\s+cast\s+{name}\s*[;,:]\s+it\s+is\s+an?\s+\w+\s+spell\b|\bnot\s+a\s+spellcaster\b")
+        .IsMatch
+        reason
+
+/// The spell in place of a hero's false refusals. Only when Core would play it now and the hero does not hold it already.
 let mendRefusal (world: World) (input: string) (actions: PlannedAction list) =
-    let mended (order: PlannedAction) (reason: string) =
+    let mended (hero: Character) (own: PlannedAction list) =
+        let knows (spell: Spells.SpellData) (other: Character) = other.Spells |> Option.exists (Set.contains spell.Key)
+
+        let refusals =
+            own
+            |> List.choose (fun order ->
+                match order.Kind with
+                | Impossible reason -> Some reason
+                | _ -> None)
+
+        hero.Spells
+        |> Option.defaultValue Set.empty
+        |> Set.toList
+        |> List.choose Spells.tryFind
+        |> List.filter (fun spell ->
+            isBonusCast (Cast(SpellId spell.Key, []))
+            && refusals.Length = own.Length
+            && refusals |> List.forall (isFalse spell)
+            && not (hero.Concentration |> Option.exists (fun held -> held.Spell = spell.Key))
+            // "I hex the wolf", with two who know it: whose?
+            && (Cues.namesSomeone hero.Name (Id.character hero.Id) input
+                || World.heroes world |> List.filter (knows spell) |> List.length = 1))
+        |> List.tryPick (fun spell ->
+            plainly hero spell input
+            |> Option.bind (targetOf world hero spell)
+            |> Option.map (fun target ->
+                { own.Head with
+                    Intent = $"{hero.Name} casts {spell.Name} on {target.Name}"
+                    Kind = Cast(SpellId spell.Key, [ target.Id ]) })
+            |> Option.filter (Mechanics.isUsable world))
+
+    let casts =
         World.heroes world
-        |> List.tryFind (fun hero -> hero.Id = order.Actor)
-        |> Option.bind (fun hero ->
-            hero.Spells
-            |> Option.defaultValue Set.empty
-            |> Set.toList
-            |> List.choose Spells.tryFind
-            |> List.tryPick (fun spell ->
-                let isFalse =
-                    ofCount.IsMatch reason || (ofLacking.IsMatch reason && (pattern (nameOf spell)).IsMatch reason)
+        |> List.choose (fun hero ->
+            match actions |> List.filter (fun action -> action.Actor = hero.Id) with
+            | [] -> None
+            | own -> mended hero own |> Option.map (fun cast -> hero.Id, cast))
+        |> Map.ofList
 
-                if isFalse && isBonusCast (Cast(SpellId spell.Key, [])) then
-                    plainly hero spell input
-                    |> Option.bind (targetOf world hero spell)
-                    |> Option.map (fun target ->
-                        { order with
-                            Intent = $"{hero.Name} casts {spell.Name} on {target.Name}"
-                            Kind = Cast(SpellId spell.Key, [ target.Id ]) })
-                    |> Option.filter (Mechanics.isUsable world)
-                else
-                    None))
-
-    (actions, actions |> List.distinctBy _.Actor)
-    ||> List.fold (fun actions first ->
-        let own = actions |> List.filter (fun action -> action.Actor = first.Actor)
-
-        match first.Kind with
-        | Impossible reason when own |> List.forall _.Kind.IsImpossible ->
-            match mended first reason with
-            | Some cast ->
-                actions
-                |> List.choose (fun action ->
-                    if obj.ReferenceEquals(action, first) then Some cast
-                    elif action.Actor = first.Actor then None
-                    else Some action)
-            | None -> actions
-        | _ -> actions)
+    // Each cast where that hero's first order stood.
+    (Set.empty, actions)
+    ||> List.mapFold (fun placed action ->
+        match casts.TryFind action.Actor with
+        | None -> [ action ], placed
+        | Some cast -> (if placed.Contains action.Actor then [] else [ cast ]), placed.Add action.Actor)
+    |> fst
+    |> List.concat
