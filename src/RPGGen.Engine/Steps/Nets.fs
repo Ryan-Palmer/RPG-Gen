@@ -101,6 +101,8 @@ let all: Net list =
       // A place that the words name and nobody has told of (#502): it is made, or it cannot be here.
       acts "placeNew" (count "placeasked") (seconds "placecheck") (count "placenew")
       acts "placeNowhere" None None (count "placenowhere")
+      // It is a known place in other words (#589): `walkFirst` says whether they walked there.
+      acts "placeKnown" None (seconds "whichplace") (count "placeknown")
       // A blow at a creature that only the encounter budget made Indifferent, which lands (#529, `Combat.atCalmed`).
       acts "calmed" None None (count "calmedstruck")
       // A held weapon that the attack question took with no word of a hand or foot (#543).

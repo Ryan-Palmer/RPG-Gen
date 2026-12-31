@@ -1,0 +1,60 @@
+S01	other	Customs House	We go to the building where they collect duty on imports.
+S01	other	Fish Market	ysolde and fenn head for the herring stalls to buy some supper
+S01	other	The pay office	We walk to where the dockhands collect their wages, and ask who got paid last night.
+S01	here	the pit in the floor	We go to the hole and lower a rope.
+S01	here	the iron ring	Fenn and Ysolde go over to that metal hoop and give it a good tug
+S01	vague	-	we go somewhere quieter
+S02	other	Loading Dock	we head to the wharf where the barges get unloaded
+S02	other	The healing shrine	Ysolde and Fenn go to the infirmary to ask about anyone hurt last night.
+S02	other	The pay office	We go to the wages desk.
+S02	here	the altar of the chapel	We walk to the altar and look behind it.
+S02	here	the benches in the nave	Fenn and Ysolde creep toward the pews
+S02	vague	-	we go to the building over there
+S03	other	The digging out store	We go to the shed with all the spades and borrow two.
+S03	other	The notice wall	ysolde and fenn walk to the place with the posters, to read the latest decrees
+S03	other	Shuttered Chapel	We head for the little church that's been nailed up.
+S03	here	the dark patch where the gouges lead	We go toward the murky corner, weapons drawn.
+S03	here	the rotting crates	Fenn and Ysolde go back to the broken boxes and rummage through them
+S03	vague	-	We go to that place the old man mentioned
+S04	other	The Silver Anchor	we go to the pub where the smugglers drink
+S04	other	The healing shrine	Fenn and Ysolde head to the infirmary to get his ankle looked at.
+S04	other	Customs House	We walk to the excise building and ask to see the import records.
+S04	here	the Gilded Scale, at his seat	Ysolde and Fenn walk right up to the rich fellow's chair and lean over him.
+S04	here	the far wall of the room	we go to the far wall and tap it for secret doors
+S04	vague	-	We head for somewhere safer.
+S05	other	Old Ferry Landing	We go to the pier.
+S05	other	Saltmarsh	mira and bram set off for the bog to look for herbs
+S05	other	Driftwood	We walk over to that glowing puddle and poke it with a stick.
+S05	here	the Wet Scavenger	Bram and Mira go to the soaked beggar and ask what he's found
+S05	here	the edge of the surf	We walk down to the breakers to wash the slime off our hands.
+S05	vague	-	we go somewhere dry
+S06	other	Cliff Foot	We climb back down to the pebbles.
+S06	other	Old Ferry Landing	Mira and Bram head for the pier to see if there's a boat
+S06	other	Pine Woods	we go to the forest and gather some firewood
+S06	here	the cave	We go into the tunnel, torches up.
+S06	here	the sodden crates	Bram and Mira go to those smashed boxes again.
+S06	vague	-	We move to a better spot
+S07	other	Ferryman's Hut	we head for the boatman's cabin
+S07	other	Pine Woods	Bram and Mira go to the forest to cut a long branch.
+S07	other	Cliff Foot	We climb down to the pebbles at the bottom and catch our breath.
+S07	here	the edge of the ledge	Mira and Bram crawl to the brink and look over.
+S07	here	the cave	we go into the grotto
+S07	vague	-	We go to the place he told us about.
+S08	other	Saltmarsh	We flee to the swamp!
+S08	other	Cliff Foot	mira and bram retreat to the pebbly bay beneath the bluff
+S08	other	Cliff Ledge	We run for the high perch by the grotto, where he can't flank us.
+S08	here	the Leader of The Black Sledge	Bram and Mira charge toward the gang boss and tell him to drop his weapon.
+S08	here	Silas the Ferryman, in the water	We go to the drowned boatman and drag him out
+S08	vague	-	we run for the nearest shelter
+S09	other	The Broken Gate	We go back up to the entrance for some sunshine.
+S09	other	The Echoing Hall	Pip and Hilde head into the big chamber.
+S09	other	The Scavenger's Cache	we go to the looter's stash and see what's worth taking
+S09	here	the rubble with the map	Hilde and Pip go to the heap of stones and pull out the chart
+S09	here	the foot of the stair	We tiptoe to the lowest tread and listen.
+S09	vague	-	We go somewhere with more room to swing an axe.
+S10	other	The Broken Gate	hilde and pip go back to the entrance, to get some daylight
+S10	other	The Echoing Pit	We go into the room with the sculptures.
+S10	other	The Echoing Pit	we walk to the big hole and drop a torch in to see how far it goes
+S10	here	the Low Guard	Pip and Hilde walk up to the watchman and ask his name.
+S10	here	the wall of the stair	We go to the left-hand wall and feel along it for carvings.
+S10	vague	-	We head toward the other place

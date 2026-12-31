@@ -54,4 +54,36 @@ let tests =
               Expect.isNone (read [ odds 0.0 0.1 0.9; odds 0.7 0.1 0.2 ]) "one order knows it"
               Expect.isNone (read [ None; odds 0.0 0.0 1.0 ]) "no answer"
               Expect.isNone (read []) "not asked"
+          }
+          test
+              "a known place in other words is walked to by the rules for its name, and a doubt leaves things as they are (#589)" {
+              let places = Sought.places world
+              let letter, place = places.Head
+
+              let sure word share = Some(Map [ word, share; Sought.none, 1.0 - share ])
+
+              Expect.isFalse (places |> List.exists (fun (_, place) -> place.Id = world.PartyLocation)) "not here"
+
+              let which = Sought.which "the shed" places
+
+              Expect.equal
+                  (which [ sure letter 0.95; sure letter 0.9 ])
+                  (Some(Sought.KnownAs("the shed", place.Id)))
+                  "sure"
+
+              Expect.isNone (which [ sure letter 0.95; sure letter 0.6 ]) "one order in doubt"
+              Expect.isNone (which [ sure Sought.none 0.9; sure Sought.none 0.9 ]) "none of these"
+              Expect.isNone (which [ None; sure letter 0.95 ]) "no answer"
+
+              let named line =
+                  let words = Sought.inItsName world line "the shed" place.Id
+                  words, PartyMove.walkFor [] world words
+
+              let words, walk = named "We go to the shed and look for a rope."
+              Expect.stringContains words $"to {StoryArc.bareName place.Name} and look" "its own name stands there"
+
+              Expect.equal
+                  walk
+                  (PartyMove.walkFor [] world $"We go to {place.Name} and look for a rope.")
+                  "the rules of a named going"
           } ]

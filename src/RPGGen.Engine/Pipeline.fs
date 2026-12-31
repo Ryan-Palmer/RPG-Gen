@@ -880,6 +880,7 @@ let private beginStage
     (pages: Page list)
     (sent: PlayerTurn)
     (walkingTo: LocationId option)
+    (asked: Sought.Sought option * Llm.CallRecord list)
     (span: Telemetry.Span)
     (emit: TurnEvent -> unit)
     ct
@@ -924,11 +925,7 @@ let private beginStage
         let fallen =
             Aftermath.after (PlayersView.showsExit view.Seen before.PartyLocation) header.Seed number before
 
-        let! sought, placeCalls =
-            if walked.IsSome || sent.Toward.IsSome || fallen.IsSome then
-                Threading.Tasks.Task.FromResult(None, [])
-            else
-                SoughtStep.judge engine pages players sent.Input ct
+        let sought = if fallen.IsSome then None else fst asked
 
         let view =
             { view with
@@ -976,7 +973,7 @@ let private beginStage
                 { heard with
                     Actions = struck
                     Extra =
-                        placeCalls
+                        snd asked
                         @ heard.Extra
                         @ markers "calmedstruck" calmed.Length
                         @ markers "nextdoor" drawnIn.Length
@@ -1741,6 +1738,7 @@ let private writeTurn
     (pages: Page list)
     (sent: PlayerTurn)
     (walkingTo: LocationId option)
+    (asked: Sought.Sought option * Llm.CallRecord list)
     (emit: TurnEvent -> unit)
     (ct: CancellationToken)
     : Tasks.Task<Result<Page, Unwritten>> =
@@ -1751,7 +1749,7 @@ let private writeTurn
         span.Tag("rpggen.page", pages.Length)
         span.Tag("rpggen.input", sent.Input)
 
-        let! turn = beginStage engine header pages sent walkingTo span emit ct
+        let! turn = beginStage engine header pages sent walkingTo asked span emit ct
         let! ruled = ruleStage turn span ct
         let! talked = talkStage turn ruled.Play ct
         let! diced = diceStage turn ruled talked ct
@@ -2015,14 +2013,28 @@ let turnOrAsk
         // A typed going to a known place near by, which nothing stands against: the page begins there (#574), when the words have
         // more to do there. Words that are only the going are the button too, and so is a going to a place that a way was told to
         // (#288), where the button would take them.
-        let walkingTo, going =
-            let near = if isTyped then PartyMove.walkFor pages world sent.Input |> Option.filter mayGo else None
+        let near words =
+            match PartyMove.walkFor pages world words |> Option.filter mayGo with
+            | Some toward when PartyMove.isOnlyGoing world words toward -> None, Some toward
+            | walkingTo -> walkingTo, None
 
-            match near with
-            | Some toward when PartyMove.isOnlyGoing world sent.Input toward -> None, near
-            | Some _ -> near, None
-            | None when isTyped -> None, PartyMove.goingFor pages world sent.Input |> Option.filter mayGo
-            | None -> None, None
+        let byName =
+            match near sent.Input with
+            | _ when not isTyped -> None, None
+            | None, None -> None, PartyMove.goingFor pages world sent.Input |> Option.filter mayGo
+            | found -> found
+
+        // A place in words that nobody has used for it is asked about (#502); a known one is walked to like a named one (#589).
+        let! asked =
+            if isTyped && byName = (None, None) then
+                SoughtStep.judge engine pages (PlayersView.world pages world) sent.Input ct
+            else
+                Threading.Tasks.Task.FromResult(None, [])
+
+        let walkingTo, going =
+            match fst asked with
+            | Some(Sought.KnownAs(name, place)) -> near (Sought.inItsName world sent.Input name place)
+            | _ -> byName
 
         let sent =
             { sent with
@@ -2039,7 +2051,7 @@ let turnOrAsk
         | Ok(Some journey) ->
             return! journeyPage engine header pages sent.Input journey emit ct |> TaskResult.map Written
         | Ok None ->
-            match! writeTurn engine header pages sent walkingTo emit ct with
+            match! writeTurn engine header pages sent walkingTo asked emit ct with
             | Ok page -> return Ok(Written page)
             | Error(Asks(question, invites)) -> return Ok(DmAsks(question, invites))
             | Error(Broke error) -> return Error error

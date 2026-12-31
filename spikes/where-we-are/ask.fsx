@@ -24,7 +24,7 @@ let cases =
 
 /// The scenes of `scenes-502-ask.tsv`, with their group before the answer.
 let scenes =
-    File.ReadAllLines "spikes/where-we-are/scenes-502-ask.tsv"
+    File.ReadAllLines (if fsi.CommandLineArgs.Length > 3 then fsi.CommandLineArgs[3] else "spikes/where-we-are/scenes-502-ask.tsv")
     |> Array.map (_.Split('\t'))
     |> List.ofArray
     |> List.choose (fun cells ->
@@ -36,12 +36,21 @@ let scenes =
         let players = PlayersView.world turn.Earlier turn.Before
         Sought.find turn.Earlier players cells[6] |> Option.map (fun name -> cells[0], cells[6], turn, players, name))
 
-if fsi.CommandLineArgs.Length > 3 then
+if fsi.CommandLineArgs.Length > 4 then
     printfn $"{cases.Length} saved, {scenes.Length} scenes: no question asked"
     exit 0
 
 for id, line, turn, players, name in [ for turn, players, name in cases -> "saved", turn.Page.Input, turn, players, name ] @ scenes do
     let sought, _ = (SoughtStep.judge engine turn.Earlier players line CancellationToken.None).Result
-    let said = match sought with None -> "SAME" | Some(Sought.MayBeNear _) -> "NEW" | Some(Sought.NotHere _) -> "NO"
+    let said =
+        match sought with
+        | None -> "SAME\t-\t-"
+        | Some(Sought.MayBeNear _) -> "NEW\t-\t-"
+        | Some(Sought.NotHere _) -> "NO\t-\t-"
+        | Some(Sought.KnownAs(_, place)) ->
+            // #589: which place, and whether the rules for its name let them walk there.
+            let walk = PartyMove.walkFor turn.Earlier turn.Before (Sought.inItsName turn.Before line name place)
+            let held = if walk = Some place then "walks" else "held"
+            $"SAME\t{World.placeName players place}\t{held}"
     File.AppendAllText(out, $"{id}\t{said}\t{name}\t{World.placeName players players.PartyLocation}\t{line}\n")
 printfn $"{cases.Length + scenes.Length} asked"

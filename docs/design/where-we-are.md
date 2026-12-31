@@ -182,3 +182,27 @@ A page on which the check said SAME is the page of today, right or wrong: it is 
 The run took 4 minutes 53 seconds, 53 over the time given. The shovel shed is the store now, and there is one store. The goatherd's hut is still called NO.
 
 **Not mended, seen on these pages:** when the player calls a known place by another name, the page goes there more often than the log does. In 4 of the 12 fresh plays (the fish market, the loading dock, the shuttered chapel, the ferryman's hut) the page is at that place, or tells of it, and the log stays. That is the page of today, not of this check, and it belongs to #589. A second closed question after SAME ("which of the known places?") would let code make the walk as it does for a name (#574).
+
+# #589: which of the known places (31 December)
+
+After "it is known" (SAME) the page went to the place more often than the log did. Now a second closed question asks which one:
+
+1. Each known place has a letter, with its name and description; NONE is "a part of where they stand, or somebody or something there; or none of these; or the words do not say". Both orders.
+2. Code takes a place only at 0.8 of the odds or more in **both** orders. Anything else is the page of today.
+3. Then code puts the place's own name where the player's words for it stood, and reads that line with the rules for a named going (`walkFor`, `isOnlyGoing`), unchanged. So a fight, a foe, captors, a danger, a shut way, a way that asks for a roll, a hero who cannot walk and somebody told to wait all keep their rules. Only the going: the map's button. More to do there: the walk first.
+4. The first question moved to before the turn takes its way; it is asked when no named going was found.
+
+## Marks, written before the run
+
+One run tonight, about 5 minutes. Fresh lines (`lines-3.tsv`, a new author who saw only the ten starts): the check speaks on 23 for a known place, 17 for something where they stand, 6 that nobody could tell. Asked as well: the 26 known-place lines of #502 and the 48 saved lines. Played once: 12 of the fresh known-place lines that the rules let walk, 2 `here`, 2 `vague` (`scenes-589.tsv`, drawn by a hash).
+
+| # | Mark | Needed |
+|---|---|---|
+| W1 | **The harm.** Fresh lines of all kinds (46): code walks to a place that was not meant (for `here` and `vague`: walks at all) | at most 1 |
+| W2 | The 48 saved lines: walks to a place that the words do not mean, by the fresh reader | at most 1 |
+| W3 | Fresh known-place lines that the rules let walk: they walk to the place meant | at least 3 in 4 |
+| W4 | The 12 played known-place pages: page and log are both at the place meant | at least 10 (before: page and log parted on 4 of 12) |
+| W5 | The 4 played `here` and `vague` pages: the log stays | 4 |
+| W6 | Failed turns | 0 |
+
+If W1, W2 or W6 fails, it does not come in.
