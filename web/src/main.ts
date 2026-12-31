@@ -96,7 +96,7 @@ const quill = new Quill(form, input, {
   send: (command) => send(command),
   answered: () => {
     const id = state.view?.Header.Id;
-    if (id) void refreshJournal(id);
+    if (id) void refreshAnswered(id);
   },
   book: (verb) => {
     const id = state.view?.Header.Id;
@@ -754,6 +754,16 @@ const refreshPortraits = (storyId: string) => reread(storyId, ({ Party, People }
  *  may have changed the party or the people met. */
 const refreshJournal = (storyId: string) => reread(storyId, ({ Journal, Party, People, Map }) => ({ Journal, Party, People, Map }));
 
+const placeOf = (view: StoryView | undefined) => view?.Map.Places.find((place) => place.Here)?.Id;
+
+/** The DM answered: an answer that set the party's place (#589) also changes who trades under the page, the way on and the
+ *  quill's choices. */
+async function refreshAnswered(storyId: string): Promise<void> {
+  const before = placeOf(state.view);
+  await refreshJournal(storyId);
+  if (state.view?.Header.Id === storyId && placeOf(state.view) !== before && !state.writing) await refresh(storyId).catch(sayError);
+}
+
 /** What the last steps after a page may have changed: the book has closed, and the page offers the next one (#223), or
  *  somebody here turns out to keep a shop (#328), and the page offers to trade; or a job was taken, a way was measured or
  *  a thing was handed over, and a ribbon tells of it (#582). */
@@ -927,6 +937,18 @@ function send(typed: string, toward?: string): void {
 
 /** Set out for a place by its id, so nobody has to read it out of the words (#348). */
 const travel = (to: string, typed: string) => send(typed, to);
+
+/** Tell the DM that the party is at a place already (#589): answered on the card, with no page. */
+function alreadyAt(at: string, name: string): void {
+  if (state.writing) return say(wait, true);
+  leavePanel();
+  if (state.tearing) return say(tearing, true);
+  void goToNamed(latest()).then(() => {
+    focusQuill();
+    if (input.disabled) return say("Go to the latest page to do that.", true);
+    void quill.ask(`We are already at ${name}.`, at).then(() => state.view && showQuill()); // on a phone the card is under the page
+  });
+}
 
 /** What a page's stream has told: a turn's or an opening's. */
 interface Heard {
@@ -1565,6 +1587,7 @@ const storyPanel = (name: Parameters<typeof panelContent>[0]) =>
     },
     fork: (page) => void forkHere(page),
     command: (typed) => send(typed),
+    already: (at, name) => alreadyAt(at, name),
     travel: (to, name, back) => travel(to, `We go ${back ? "back " : ""}to ${name}.`),
   });
 
