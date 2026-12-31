@@ -1403,7 +1403,17 @@ let private decidePayPromise
             @ [ settled ]
     }
 
-/// How somebody looks never says their secret role (#505); no event when it says nothing else.
+/// Words of a look that say somebody is out or dead ("unconscious and battered", "is now dead").
+let private outOrDead =
+    System.Text.RegularExpressions.Regex(
+        @"\b(?:unconscious|lifeless|comatose|out cold|knocked out|passed out)\b|(?:^\W*|\b(?:is|lies|lying|remains|now)\s+(?:now\s+)?)dead\b(?!\s+\w*(?:tired|weary|calm|still|silent|set))",
+        System.Text.RegularExpressions.RegexOptions.IgnoreCase
+        ||| System.Text.RegularExpressions.RegexOptions.CultureInvariant
+    )
+
+/// How somebody looks never says their secret role (#505); no event when it says nothing else. Of a party member it never says
+/// that they are out or dead (#591): their hit points and life say so, and the look would stay on every later page and on
+/// their portrait after they wake.
 let private decideUpdateDescription (world: World) (target, text) : Checked<Event list> =
     validation {
         let! () = entityExists world target
@@ -1421,8 +1431,13 @@ let private decideUpdateDescription (world: World) (target, text) : Checked<Even
             | Character id -> StoryArc.withoutRole world world.Characters[id].Name text
             | _ -> text
 
+        let isStateOfHero =
+            match target with
+            | Character id -> List.contains id world.Party && outOrDead.IsMatch text
+            | _ -> false
+
         return
-            [ if text <> "" then
+            [ if text <> "" && not isStateOfHero then
                   DescriptionUpdated(target, text) ]
     }
 
