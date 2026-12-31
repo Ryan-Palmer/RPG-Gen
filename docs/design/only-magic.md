@@ -41,7 +41,7 @@ Mark 2 is looser than section 6's (2 missed of 30, which failed at 4): the quest
 | 2. Magic acts refused | at least 22 of 30 | **24** (today's alone: 26) |
 | 3. Evening 7's four refused acts, with that story's Magic line | all let go | **4 of 4** (today's alone: none) |
 
-The set's own plain lines drew few refusals from today's question, so they say little about how often the fault happens: evening 7 and the seen lines show that. The six magic acts let go are walking through a door, throwing fire from the hands, floating up, a ward-like sense through a wall, turning stones to bread and sending a spirit ahead, each told in everyday words.
+The set's own plain lines drew few refusals from today's question, so they say little about how often the fault happens: evening 7 and the seen lines show that. The six magic acts let go are walking through a locked door, going unseen, floating up, seeing through a wall, taking another face and stepping from shadow to shadow, each told in everyday words.
 
 ## A refused act and the other act's result
 
