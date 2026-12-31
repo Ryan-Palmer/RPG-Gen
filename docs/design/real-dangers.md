@@ -1,0 +1,132 @@
+# The plan's dangers can be fought (#582)
+
+31 December. **Counts and a plan; nothing is built.** Scripts: `spikes/foes-582/count.fsx` (no model), `spikes/gangs-582/fights.fsx`.
+
+**In short.** Whoever a story's plan means as its danger is made as a commoner with 4 hit points who bears nobody ill will. So the rule that lets a foe attack never sees them. Roads rarely bring a foe, and nights never do. The end of an act pays no experience.
+
+## 1. The count
+
+528 different stories of 20 pages or more, 18,729 pages: every saved run since 24 December but the blind sets, the mechanics sheet and the known adventures, and eight stories played by hand. Many runs play the same few openings again, and some sets were written to have a fight. So the shares say more than the totals.
+
+| The danger of an act (the owner of its front) | |
+|---|---|
+| Planned | 1,025 |
+| Made in the world | 328 |
+| With the party on at least one page | 269 |
+| Ever hostile | 33 |
+| Ever in a fight | 24 |
+
+**Their stat blocks.** Code made 300 of the 328 from the plan: 297 commoners, 2 goblins, 1 ogre. Pages made the other 28: 6 commoners and 22 with a real block (13 bandits, 3 bandit captains, 2 zombies and four others).
+
+| Also in the plan | Made | Commoners | Ever in a fight |
+|---|---|---|---|
+| Other creatures | 124 | 113 | 1 |
+| Other groups | 35 | 35 | 4 |
+| Other people | 639 | 593 | 39 |
+
+Bands are bandits since `c403c056c`; these stories are older.
+
+**150 acts ended.** The party had met the danger of 70 of them. It was ever hostile in 5 and fought in 4.
+
+**What the dangers are.** Of the 1,025, 431 are different. One blind reader (Sonnet) sorted 120 of those by what a fair game master would do if it came to blows:
+
+| | Of 120 |
+|---|---|
+| A creature with a body | 37 |
+| A band | 19 |
+| One fighter | 14 |
+| One with magic | 5 |
+| A person dangerous by office, money or schemes | 39 |
+| Workers or scholars | 2 |
+| Nothing to fight (a fog, a sickness) | 4 |
+
+So 75 of 120 should have a real block, and 41 are rightly commoners. The reader took them by their words, not by the plan's own label: some wights are "persons" there.
+
+## 2. How often a foe reaches the party
+
+| | All | By hand (8) | The player-bot's long runs (45) |
+|---|---|---|---|
+| Pages | 18,729 | 409 | 1,296 |
+| Pages with a hostile where the party is | 20% | 14% | 14% |
+| Fights | 315, one in 59 pages | 19, one in 21 | 32, one in 40 |
+| Stories with no fight | 281 of 528 | 2 of 8 | 20 of 45 |
+
+**Whose fights the 315 were:** 236 with somebody whom a page or the opening made, 44 with others of the plan, 28 with an act's danger, 7 with a threat on the road.
+
+**Roads:** 111 stops on the way, 16 of them a threat (one in seven).
+**Nights:** 681 long rests. A rest has no way to bring a foe: `Night.fs` tells events, and none of them is an attack.
+**The long evening story:** 98 pages, 13 nights, 2 stops on the road, no threat, no fight.
+
+## 3. Where it is decided
+
+1. **The block:** `CastMade.creation` gives a block only when the name or role says it (`BandWords.block`). Everyone else has none, and none is a commoner. The creature question (#406) is asked only of those whom a page makes.
+2. **The attitude:** the same function makes everybody Indifferent.
+3. **The attack:** `Dangers` asks its question only of a Hostile foe (warning, the player's answer, strike). An Indifferent danger is never asked about, so it never strikes. The party has to begin.
+4. **The road:** a threat weighs 4 at Normal and 6 at Hard, among about 40 for the other stops. It draws bandits and beasts from a list, never the act's own.
+
+Points 1 to 3 are one fault. **A better block alone would bring no more fights**, and a hostile commoner would die of one blow.
+
+## 4. Experience without a fight
+
+| What | Today | In the 528 stories |
+|---|---|---|
+| A job done (`CompleteQuest`) | High: 100 each at level 1 | 8 times (39 jobs taken) |
+| The storyteller's award (`AwardXp`) | always Low: 50 each | 158 times; asked for on 170 pages, refused on 4 |
+| Foes beaten, driven off or won over | their XP, shared | 171 times, 21 each on average |
+| An event of the plan | **nothing** | 957 happened |
+| An act's turning point | **nothing** | 150 acts ended |
+| A side job past its climax | nothing of its own; its quest pays | none taken |
+
+- **They did not fail in the evening's story; there is no rule.** Three acts ended there and ten events happened: 0 XP each. Its one job was never closed. No award was asked for, so none was refused.
+- 271 of 528 stories gave no experience at all. One of 528 reached level 2 by its own deeds, after eight fights in 54 pages. (One other began at level 5.)
+- Level 2 needs 300.
+
+## 5. How strong may a danger be
+
+60 fights for each cell at Normal, by the rules alone: weapons only, no spells, healing or flight, so too dark, most of all for the cleric and the wizard. Share lost against **one** foe:
+
+| | Cleric, wizard | Rogue, fighter | Paladin, ranger | Four heroes |
+|---|---|---|---|---|
+| Level 1: tough (100 XP) | 96% | 41% | 23% | 1% |
+| scout (100) | 96% | 25% | 10% | 0% |
+| ghoul (200) | 100% | 70% | 48% | 6% |
+| dire wolf (200) | 98% | 65% | 46% | 6% |
+| bandit captain (450) | 100% | 93% | 80% | 46% |
+| Level 2: ghoul (200) | 98% | 36% | 16% | 0% |
+| goblin boss (200) | 91% | 30% | 3% | 0% |
+| bandit captain (450) | 98% | 85% | 63% | 1% |
+
+For a pair at level 1, 100 XP is already hard and 200 is too much. For four, 200 is fair and 450 is not. That is the SRD's **Low budget** of the party: 50 for each hero at level 1, 100 at level 2, 150 at level 3. A stray foe may weigh half of it today (`Dangers.limit`).
+
+The cleric and the wizard lose to everything here. A real fight with their spells must be played before their number means anything.
+
+## 6. The plan
+
+**Slice 1. The danger is somebody.** One change, in three parts that need each other.
+
+- **What it is**, asked when the act is written, in the plot step, so no turn waits. For the owner of a front, and for each creature of the plan. A closed question in both orders, from name, role and wants: CREATURE, FIGHTER, MAGIC, NO FIGHTER, NO BODY. A creature gets #406's two questions next. Bands stay with the word rule. Unsure: today's commoner.
+- **How strong**, by code, when it is made and not when it is planned: the strongest block of its kind that weighs no more than the party's Low budget. Ladders: a fighter is a bandit, scout or tough, bandit captain; magic is a cultist, priest acolyte, cultist fanatic; a creature has its own list with weaker stand-ins already. When the party has gained a level since, and nobody has fought it yet, it is fitted again. The encounter budget holds as it does now.
+- **What it wants of the heroes**, a second closed question: ATTACKS THEM, ONLY IF CROSSED, NEVER. A sure ATTACKS makes it Hostile. Then the rule that exists does the rest: a page shows the threat, the player answers, and only then does it strike. The other two stay Indifferent.
+
+The 41 of 120 who are no fighters stay commoners, and that is right: a clerk is beaten by finding him out.
+
+**Slice 2. A turning point pays.** The end of an act pays each hero a High award, once, as a job does. Three acts are then 300, which is level 2. By code, no model. Events before the turning point pay nothing, so that there is one rule to know.
+
+**Slice 3. The road.** When the act's danger is a band or a beast that attacks, a threat on the road is one or two of theirs, by the same limit as today. And a threat weighs more after each long stretch with no fight: twice at 20 pages, three times at 40. It is still a throw of the dice on a march that the player chose, with a warning first.
+
+**Slice 4. Nights: ask Ryan first.** Our rule is that resting is never punished (`night-events.md` section 7), and an attack in the night breaks it. My advice: only in a camp on the march or in the wild, once an act at most, with a warning on the page, and the long rest still counts once the foe is dealt with. In a bed under a roof, never.
+
+**Order:** 1, 2, 3; 4 waits. Slice 2 is small and can go in at once.
+
+## 7. Marks to set before slice 1 runs
+
+- **The question:** a new labelled set from the plans of our own openings, by two blind readers. No clerk, artist or scholar gets a fighter's block (0). At least 8 in 10 of what both readers call a creature or fighter gets a block of that kind.
+- **The strength:** in fights by the rules alone, no pair other than the cleric and wizard loses more than half at Normal, and four heroes lose no more than a quarter.
+- **Whole stories:** 8 stories of 40 pages by the player-bot, head and new. The party meets the danger of an act that ended as often as today (70 of 150), and fights it, drives it off or deals with it in words in at least half of those. No hero falls to a danger that no page had shown first.
+- **Too many fights** counts as a failure too: no more than one in 12 pages.
+
+## 8. What I did not check
+
+- One reader sorted the dangers, not two, and nobody has checked the labels.
+- I did not read the 197 dangers that never fought page by page, so I cannot say how often the page told of a blow that the log did not have.
+- No model was used, and neither question has been asked of Gemma.
