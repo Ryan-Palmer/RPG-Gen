@@ -235,6 +235,8 @@ let all: Net list =
           (seconds "companioncheck")
           (drops "companionheld")
           (count "companionstayed")
+      // The player's words send a companion away (#604).
+      acts "sent" (count "sendasked") (seconds "sendcheck") (count "sentaway")
       // The cast step's seconds are above 0 with nobody to ask, so they count no asked pages.
       net "cast" (elsewhere "castasked") None None None
       net "tiebreak" (elsewhere "tiebreakasked") None None (elsewhere "tiebreakoverturned")

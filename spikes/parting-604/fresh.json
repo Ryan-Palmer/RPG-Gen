@@ -1,0 +1,98 @@
+[
+  {
+    "Id": "f01",
+    "Kind": "sent",
+    "Name": "Brannoc the fighter",
+    "IsAnimal": false,
+    "Party": ["Ysolde the wizard", "Pim the rogue"],
+    "Input": "We tell Brannoc that he has done all we asked of him and more, and that his own clan has waited for him long enough."
+  },
+  {
+    "Id": "f02",
+    "Kind": "sent",
+    "Name": "Sister Avelune the cleric",
+    "IsAnimal": false,
+    "Party": ["Corvin the ranger"],
+    "Input": "\"Thank you, Avelune, truly. We can manage the road without you from here, so go back to your temple with our blessing.\""
+  },
+  {
+    "Id": "f03",
+    "Kind": "sent",
+    "Name": "Bramble the mule",
+    "IsAnimal": true,
+    "Party": ["Tamsin the bard", "Orrek the barbarian"],
+    "Input": "I slip off Bramble's halter, rub her nose one last time and let her know she's free to wander home to the meadows now; we won't be coming back for her."
+  },
+  {
+    "Id": "f04",
+    "Kind": "sent",
+    "Name": "Quillan the warlock",
+    "IsAnimal": false,
+    "Party": ["Hedda the paladin", "Sorrel the druid", "Nib the rogue"],
+    "Input": "Hedda explains to Quillan, as kindly as she can, that this is where our ways divide and that the company will be going on without him."
+  },
+  {
+    "Id": "f05",
+    "Kind": "sent",
+    "Name": "Maelis the sorcerer",
+    "IsAnimal": false,
+    "Party": ["Dunstan the fighter", "Feyra the monk"],
+    "Input": "Let Maelis know we're grateful for everything, but we've no further need of her spells and she's welcome to return to her own people for good."
+  },
+  {
+    "Id": "f06",
+    "Kind": "sent",
+    "Name": "Torvald the ranger",
+    "IsAnimal": false,
+    "Party": ["Lisbet the cleric"],
+    "Input": "Over the last of the stew I tell Torvald it's time he went back to his forest folk, and that we shan't ask him to follow us any further."
+  },
+  {
+    "Id": "f07",
+    "Kind": "stays",
+    "Name": "Garrick the fighter",
+    "IsAnimal": false,
+    "Party": ["Elowen the druid", "Fitch the rogue"],
+    "Input": "We tell Garrick he looks dead on his feet and really should get some sleep while the rest of us keep watch."
+  },
+  {
+    "Id": "f08",
+    "Kind": "stays",
+    "Name": "Ilsabet the paladin",
+    "IsAnimal": false,
+    "Party": ["Wren the bard"],
+    "Input": "\"You ought to go home one day, Ilsabet, and make peace with your mother. She won't be there forever.\""
+  },
+  {
+    "Id": "f09",
+    "Kind": "stays",
+    "Name": "Joren the monk",
+    "IsAnimal": false,
+    "Party": ["Amara the wizard", "Hobb the cleric"],
+    "Input": "I suggest to Joren that when we pass through his village he takes an evening to see his family."
+  },
+  {
+    "Id": "f10",
+    "Kind": "stays",
+    "Name": "Sable the rogue",
+    "IsAnimal": false,
+    "Party": ["Oswin the fighter", "Liriel the sorcerer"],
+    "Input": "Oswin asks Sable to run back to the ferryman, find out what he saw last night, and meet us at the inn by sundown."
+  },
+  {
+    "Id": "f11",
+    "Kind": "stays",
+    "Name": "Cinder the hound",
+    "IsAnimal": true,
+    "Party": ["Rhoswen the ranger", "Gudrun the barbarian"],
+    "Input": "We tell Cinder to lie down by the packs and stay there, good dog, until we come back out of the cave."
+  },
+  {
+    "Id": "f12",
+    "Kind": "stays",
+    "Name": "Perrin the wizard",
+    "IsAnimal": false,
+    "Party": ["Isolde the cleric"],
+    "Input": "I tell Perrin that someone has to wait with the wounded carter, so he's to remain here and we'll collect him on our way back."
+  }
+]
