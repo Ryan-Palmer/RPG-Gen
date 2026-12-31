@@ -172,6 +172,7 @@ let substantive (event: Event) =
     | PeopleKept _
     | ScaleKept _
     | SecretsCarried _
+    | StrangersCarried _
     | SequelBegan _
     | TroublePicked _
     | HooksSeeded _

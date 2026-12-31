@@ -253,9 +253,20 @@ let private joined (pages: Page list) =
         | _ -> None)
     |> Set.ofSeq
 
+/// Whom an earlier book left without a name for the players: strangers from the first page on, met again or not.
+let private carried (pages: Page list) =
+    pages
+    |> List.truncate 1
+    |> List.collect _.Events
+    |> List.collect (function
+        | StrangersCarried people -> people
+        | _ -> [])
+    |> Set.ofList
+
 let private read (pages: Page list) : Unknown list =
-    // Everybody on the first page is the players' own, or an earlier book's, but for whom the plan made.
+    // Everybody else on the first page is the players' own, or an earlier book's, but for whom the plan made.
     let plans = PlayersView.ofArc pages
+    let carried = carried pages
     let companions = joined pages
     let secretWords = secretWords (PlayersView.knownPart pages)
 
@@ -263,7 +274,7 @@ let private read (pages: Page list) : Unknown list =
         pages
         |> List.collect madeOn
         |> List.filter (fun (number, person, _) ->
-            (number > 0 || plans.Contains(EntityRef.Character person.Id))
+            (number > 0 || carried.Contains person.Id || plans.Contains(EntityRef.Character person.Id))
             && not (companions.Contains person.Id)
             && not (secretWords person).IsEmpty)
 
@@ -315,6 +326,14 @@ let private read (pages: Page list) : Unknown list =
                 && opens (PlayersView.ownWords >> Cues.outsideQuotes >> List.singleton) (page, worlds)
 
             match shown |> List.tryFind (snd >> List.exists (isThere person.Id)) with
+            | _ when carried.Contains person.Id ->
+                if all |> List.exists isTold then
+                    None
+                else
+                    Some
+                        { Person = person.Id
+                          Since = 0
+                          Named = false }
             | Some(first, worlds) when
                 not (all |> List.skipWhile (fun (page, _) -> page.Number < first.Number) |> List.exists isTold)
                 && not (all |> List.exists (isSeenBefore first (List.last worlds).PartyLocation))

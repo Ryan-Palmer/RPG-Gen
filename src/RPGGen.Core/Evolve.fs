@@ -999,6 +999,7 @@ let evolve (world: World) (event: Event) : World =
     | ArcRevised _
     | MapDrawn _
     | SecretsCarried _
+    | StrangersCarried _
     | SequelBegan _ -> world
     | HooksSeeded(place, page, hooks) ->
         { world with
