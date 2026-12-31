@@ -175,7 +175,9 @@ let unanswered (odds: Map<string, float> option list) = Odds.allAtLeast threshol
 /// The foe brought to the party's place, if it is not there.
 let private bring (world: World) (foe: CharacterId) =
     match world.Characters.TryFind foe with
-    | Some character when character.Location <> world.PartyLocation -> [ CharacterMoved(foe, world.PartyLocation) ]
+    | Some character when character.Location <> world.PartyLocation ->
+        character :: World.followers world character
+        |> List.map (fun one -> CharacterMoved(one.Id, world.PartyLocation))
     | _ -> []
 
 /// A check that does something: not a look, and not what a hero knows or bears. Those answer no foe, whoever they are set

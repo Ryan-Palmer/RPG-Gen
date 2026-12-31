@@ -438,9 +438,12 @@ let private comesInstead
         return
             [ if person.Tags.Contains "hidden" then
                   TagRemoved(EntityRef.Character person.Id, "hidden")
-              CharacterMoved(person.Id, toward)
-              if attitude <> person.Attitude then
-                  AttitudeChanged(person.Id, attitude)
+              // A band's leader does not come without the band (docs/design/gangs.md).
+              for one in person :: World.followers world person do
+                  CharacterMoved(one.Id, toward)
+
+                  if attitude <> one.Attitude then
+                      AttitudeChanged(one.Id, attitude)
               yield!
                   spec.Carrying
                   |> List.filter (fun name -> not (held.Contains(Names.nameKey name)))
@@ -495,19 +498,29 @@ let private decideCreateCharacter (ctx: Context) (world: World) (spec: NewCharac
                         [ $"{existing.Name} is already here, with the id '{Id.character existing.Id}': refer to that id, do not create them again" ]
                 | None -> Ok()
 
-        // Nor is a band that the story has met and beaten (docs/design/gangs.md): else a new gang would come each time.
+        // Nor is a band whose leader the story has seen die (docs/design/gangs.md): else a new gang would come each time.
         do!
             world.Bands
             |> List.tryFind (fun band ->
                 Names.isNamedPerson band.Called
                 && Names.nameKey band.Called = Names.nameKey spec.Name
-                && World.bandMembers band
-                   |> List.choose world.Characters.TryFind
-                   |> List.forall (fun one -> one.Life = Dead))
+                && world.Characters.TryFind band.Leader |> Option.exists (fun leader -> leader.Life = Dead))
             |> function
                 | Some band ->
+                    let left =
+                        band.Others
+                        |> List.choose world.Characters.TryFind
+                        |> List.filter (fun one -> one.Life <> Dead)
+                        |> List.map (fun one -> $"{one.Name} ('{Id.character one.Id}')")
+
+                    let fate =
+                        if left.IsEmpty then
+                            "are dead, all of them"
+                        else
+                            $"""are beaten; of them {left |> String.concat ", "} still lives"""
+
                     Error
-                        [ $"{band.Called} are dead, all of them, and {band.LeaderCalled} ('{Id.character band.Leader}') led them: do not create them again; others need another name" ]
+                        [ $"{band.Called} {fate}, and {band.LeaderCalled} ('{Id.character band.Leader}'), who led them, is dead: do not create them again; others need another name" ]
                 | None -> Ok()
 
         // Nor is the body of a named person who is here alive (#588): "Dead Cob", after a page that told a death the rules
@@ -844,16 +857,12 @@ let private decideMoveCharacter (ctx: Context) (world: World) (who, toward) : Ch
 
         // Somebody who is already there goes nowhere: told as news, they arrive a second time (#492).
         // A band's leader does not go without the band.
-        let mates =
-            match World.bandOf world character.Id with
-            | Some band when band.Leader = character.Id -> World.bandMates world character |> List.filter Sheet.canAct
-            | _ -> []
-
         return
             if character.Location = destination then
                 []
             else
-                character :: mates |> List.map (fun one -> CharacterMoved(one.Id, destination))
+                character :: World.followers world character
+                |> List.map (fun one -> CharacterMoved(one.Id, destination))
     }
 
 let private decideMoveParty (ctx: Context) (world: World) toward : Checked<Event list> =

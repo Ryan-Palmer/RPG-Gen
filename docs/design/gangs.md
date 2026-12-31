@@ -112,11 +112,15 @@ Never fewer than the one asked for. A pair of casters alone gets one, as `Danger
 
 | Mark | Result |
 |---|---|
-| 1. At least 40 of the marked become several, no single foe does | **Fails.** A reader labelled 78 without seeing the rule. Of 43 groups the rule knows 38; 5 are missed, three or four of them because the page made more than one itself. Of 34 single foes it takes one for a group ("Skittering Shadow": its look begins "a collection of bones"), which then stays one. But of the 39 that it knows **only 10 become several**: 37 of the 39 meet a pair or three heroes, and for them the table of section 3 gives guards, goblins and casters one foe. The mark did not go with the table |
+| 1. At least 40 of the marked become several, no single foe does | **Fails.** A reader labelled 78 without seeing the rule. Of 43 groups the rule knows 38; 5 are missed, three or four of them because the page made more than one itself. Of 34 single foes it now takes none for a group; the first build took one ("a collection of bones"). But of the 38 that it knows **only 10 become several**: 36 of the 38 meet a pair or three heroes, and for them the table of section 3 gives guards, goblins and casters one foe. The mark did not go with the table |
 | 2. Never above the table, over 8, or two of one name | Holds: every block, one to six heroes, levels 1 to 5, each difficulty |
 | 3. Four heroes lose at most 25% at Normal, 65% at Hard | Normal holds (21% at worst). **Hard fails for wolves: 84%** |
 | 4. On the GPU | Not played |
 | 5. Both cassettes unchanged | Holds |
+
+**A fresh reader of the code** looked at 7,410 different saved characters and found single creatures read as several: "a pair of glowing eyes", "a rattling collection of bones" (about 35 of 195). Mended: after such a word people or creatures must follow. On the same characters no true group was lost, and none of 4,397 planned cast entries changed its block. Also mended: a band that fled comes back whole when the page calls it, the plan gives it an event or a danger follows; a band whose leader died is not made anew while others of it live; a plan written after the fight still finds the leader by the band's name; the next book keeps the band.
+
+**Known, left as it is:** a leader with a frozen voice gets a new one with the new name. A follower who is moved alone goes alone. Foes who come along are not weighed against the budget again. A band next door that is struck at, met on the road or brought by a quiet scene comes as its leader alone.
 
 **Fights by the built rule** (`spikes/gangs-582/built.fsx`, 200 for each cell, swings only, so too dark). Number of foes and share lost; in brackets the share with one foe, as before.
 

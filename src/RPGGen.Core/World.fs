@@ -1390,6 +1390,16 @@ module World =
         |> Option.map (bandMembers >> List.choose world.Characters.TryFind >> List.filter isWith)
         |> Option.defaultValue []
 
+    /// Those who go where this leader of a band goes; nobody for anybody else. Not one who lies helpless or is held.
+    let followers (world: World) (person: Character) =
+        let isHeld (one: Character) =
+            [ Unconscious; Incapacitated; Paralyzed; Petrified; Stunned; Grappled; Restrained ]
+            |> List.exists one.Conditions.ContainsKey
+
+        match bandOf world person.Id with
+        | Some band when band.Leader = person.Id -> bandMates world person |> List.filter (isHeld >> not)
+        | _ -> []
+
     /// Tied up by the party (docs/design/bound.md): Restrained until somebody frees them.
     let isBound (world: World) (person: Character) =
         world.Bound.ContainsKey person.Id && person.Life = Alive && person.Conditions.ContainsKey Restrained

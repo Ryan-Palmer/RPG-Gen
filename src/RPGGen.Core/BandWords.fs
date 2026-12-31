@@ -48,7 +48,7 @@ let one (word: string) : string option =
     match irregular.TryFind(word.ToLowerInvariant()) with
     | Some single ->
         Some(if Char.IsUpper word[0] then string (Char.ToUpperInvariant single[0]) + single[1..] else single)
-    | None when word.Length > 3 && word.EndsWith 's' && not (isMatch "(ss|us|is|as|os)$" word) ->
+    | None when word.Length > 3 && word.EndsWith 's' && not (isMatch "(ss|us|is|as|os|ops|^bones|^hermes)$" word) ->
         Some(if word.EndsWith "ies" then word[.. word.Length - 4] + "y" else word[.. word.Length - 2])
     | None -> None
 
@@ -124,14 +124,26 @@ let noun (name: string) : string option =
     else
         None
 
+/// Words that end the part of a phrase that says who: after one of these come other people ("captain of the guards", "taller
+/// than most men").
+let private turning = "of|with|in|from|for|by|to|at|on|who|that|than|as|like|among|between|after|before"
+
+/// Words for many people or creatures together, and for many of anything: a pair of eyes, a collection of bones.
+let private ofAnything = "pair|line|cluster|knot|collection|wave|handful|dozen"
+
+let private manyBeings =
+    "men|women|people|folk|figures|creatures|beasts|goblins|bandits|raiders|guards|watchmen|guardsmen|wolves|thugs|warriors|soldiers|cultists|skeletons|zombies|rats|enforcers|smugglers|scavengers|sailors|thieves|robbers|brigands|hounds|dogs|spiders|spirits|kobolds|orcs|workers|dockworkers|merchants|urchins|children|collectors|brokers|lords|locals|scholars|criminals|outlaws|pirates|mercenaries"
+
 let private startsTogether =
-    $@"^\W*(?:an? |the )?(?:(?!(?:of|with|in|from|for|by|to|at|on|who|that)\b)[\w-]+,? ){{0,4}}(?:{together}) (?:of|that|who|which|working|operating|living)\b"
+    let start = $@"^\W*(?:an? |the )?(?:(?!(?:{turning})\b)[\w-]+,? ){{0,4}}"
+
+    $@"{start}(?:(?!(?:{ofAnything})\b)(?:{together}) (?:of|that|who|which|working|operating|living)\b|(?:{ofAnything}) of (?:(?!(?:{turning})\b)[\w-]+,? ){{0,4}}(?:{manyBeings})\b)"
 
 /// Do these words, a look or a part in the story, begin with several: "a group of three men", "Rough-looking men with ..."?
 let isLook (text: string) =
     isMatch startsTogether text
     || isMatch
-        $@"^\W*(?:(?:{counting})\s+)?(?:[\w-]+,?\s+(?:and\s+)?){{0,3}}(?:men|women|people|figures|creatures|goblins|bandits|raiders|guards|wolves|thugs|warriors|soldiers|cultists|skeletons|zombies|rats)\b"
+        $@"^\W*(?:(?:{counting})\s+)?(?:(?!(?:{turning}|one)\b)[\w-]+,?\s+(?:and\s+)?){{0,3}}(?:men|women|people|figures|creatures|goblins|bandits|raiders|guards|wolves|thugs|warriors|soldiers|cultists|skeletons|zombies|rats)\b"
         text
 
 /// Many of one: "man" gives "men", "wolf" gives "wolves".
@@ -163,7 +175,7 @@ let private counted (nouns: string list) (text: string) =
         let found =
             Regex.Match(
                 text,
-                $@"\b(?<count>{counting}|(?:{together}) of)\s+(?:[\w-]+,?\s+){{0,3}}(?:{words})\b",
+                $@"(?<!\b(?:the|other|these|those) )\b(?<count>{counting}|(?:{together}) of)\s+(?:(?!(?:{turning}|the)\b)[\w-]+,?\s+){{0,3}}(?:{words})\b",
                 RegexOptions.IgnoreCase
             )
 
@@ -205,7 +217,7 @@ let told (name: string) (looks: string list) (statBlock: string option) (page: s
 
 /// They fight nobody, whatever they are called.
 let private harmless =
-    @"\b(?:workers?|labou?rers?|dockworkers|merchants|scribes?|clerks?|registrars?|survivors?|refugees?|villagers?|families|pilgrims?|informants?|miners?|farmers?|monks?|nuns?|fishermen)\b"
+    @"\b(?:workers?|labou?rers?|dockworkers|merchants|scribes?|clerks?|registrars?|survivors?|refugees?|villagers?|families|pilgrims?|informants?|miners?|farmers?|monks?|nuns?|fishermen|healers?|actors?|weavers?|musicians?|performers?|craftsmen|art collectors?)\b"
 
 /// Nor do these, though they steal.
 let private children = @"\b(?:urchins?|child(?:ren)?|orphans?|boys|girls|kids)\b"
@@ -223,6 +235,13 @@ let private outlaws =
 let private lawful =
     @"\b(?:watch|watchmen|guards?|guardsmen|constables?|soldiers?|patrol\w*|police|law(?:men|-\S+| enforcement)|sentries|garrison|militia)\b|'s laws?\b"
 
+/// Those whom they hunt, fear or suffer from are other people.
+let private others =
+    Regex(
+        @"\b(?:robbed|attacked|chased|driven out|ruined|threatened|hunts?|hunting|fears?|fearing|hides?|hiding|tends?|tending|fights?|fighting|against|flee(?:s|ing)?)\b.*$",
+        RegexOptions.IgnoreCase ||| RegexOptions.Singleline
+    )
+
 /// They may be the law's or their own.
 let private rough =
     @"(?:\b|-)(?:extort\w*|muscle|gangs?|ruthless|enforcers?|enforcement|collectors?|scavengers?|contraband)\b|\btoll-?takers?\b"
@@ -238,10 +257,16 @@ let isPlanned (name: string) (role: string) =
 
 /// The stat block of somebody planned as a band: outlaws are bandits, a watch is guards. None: they are one person, or no
 /// fighters, or not people.
-let block (name: string) (role: string) : string option =
-    if not (isPlanned name role) || isMatch children role then None
+let block (name: string) (whole: string) : string option =
+    let role = others.Replace(whole, "")
+
+    // "A band of healers who tend raiders": who they are comes first.
+    let theirPart = Regex.Split(role, @"\b(?:who|that|which)\b") |> Array.head
+
+    if not (isPlanned name whole) || isMatch children role then None
     elif isMatch @"\bgoblins?\b" role then Some "goblin-warrior"
     elif isMatch uncanny role then None
+    elif isMatch harmless theirPart && not (isMatch outlaws theirPart) then None
     elif isMatch outlaws role then Some "bandit"
     elif isMatch harmless role then None
     elif isMatch lawful role then Some "guard"

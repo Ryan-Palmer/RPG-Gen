@@ -689,7 +689,12 @@ module StoryArc =
         | CastCreature ->
             world.Characters.Values
             |> Seq.tryFind (fun character ->
-                character.Kind = NonPlayer && not (World.isAway world character) && isSameEntity character.Name name)
+                character.Kind = NonPlayer
+                && not (World.isAway world character)
+                && (isSameEntity character.Name name
+                    // The band they led went by it (docs/design/gangs.md).
+                    || world.Bands
+                       |> List.exists (fun band -> band.Leader = character.Id && isSameEntity band.Called name)))
             |> Option.map (fun character -> Character character.Id)
         | CastPlace ->
             world.Locations.Values
@@ -1579,7 +1584,8 @@ module StoryArc =
               let now = world.Characters[person.Id]
 
               if now.Location = person.Location then
-                  CharacterMoved(person.Id, world.PartyLocation)
+                  for one in now :: World.followers world now do
+                      CharacterMoved(one.Id, world.PartyLocation)
 
               if now.Tags.Contains "hidden" then
                   TagRemoved(EntityRef.Character person.Id, "hidden") ]

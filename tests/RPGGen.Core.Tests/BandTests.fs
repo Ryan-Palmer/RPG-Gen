@@ -226,6 +226,92 @@ let tests =
                   "the rest"
           }
 
+          test "one creature that is a pair of something, or is told beside others, is one" {
+              for look in
+                  [ "a pair of glowing eyes in the dark brush"
+                    "a pair of worn leather boots under the curtain"
+                    "a rattling collection of bones"
+                    "a line of shadow along the wall"
+                    "Taller than most men, with a broken nose"
+                    "One of the guards, half asleep"
+                    "Captain of the guards"
+                    "Leader of the raiders"
+                    "Broad as two men, bald" ] do
+                  Expect.isFalse (BandWords.isLook look) look
+
+              for look in
+                  [ "a pair of hooded men"
+                    "a cluster of small, ragged goblins"
+                    "A group of three men in leather aprons"
+                    "a pack of lean wolves"
+                    "two broad-shouldered men with clubs"
+                    "Rough-looking men with notched blades" ] do
+                  Expect.isTrue (BandWords.isLook look) look
+
+              let told name block page = (BandWords.told name [ "a thin man" ] (Some block) page).IsMany
+
+              for name, block, page in
+                  [ "Hooded Man", "bandit", "Two of the men at the bar look up."
+                    "Scarred Man", "bandit", "He blocks the way of the two men."
+                    "Hooded Bandit", "bandit", "Two days after the bandits came, one is back."
+                    "Wounded Guard", "guard", "He is alone. The other five guards are dead."
+                    "Grey Wolf", "wolf", "Four hours of wolves howling, and one steps out." ] do
+                  Expect.isFalse (told name block page) page
+
+              Expect.isTrue (told "Hooded Bandit" "bandit" "Three hooded bandits step out.") "three"
+
+              for name, look in
+                  [ "Sour Pike", "taller than most men, with a broken nose"; "Harl Voss", "captain of the guards" ] do
+                  let met, _ = apply (partyOf "fighter" 4 1) [ hostile name look "bandit" ]
+                  Expect.isEmpty (gather None met) $"{name} is one"
+          }
+
+          test "whom a planned group fears or serves does not make it a gang" {
+              for role in
+                  [ "A group of merchants robbed by bandits"
+                    "A band of healers who tend raiders and soldiers alike"
+                    "A crew who hide from the bandits"
+                    "A group of art collectors who fund the museum"
+                    "A group of weavers who fear the city guard" ] do
+                  Expect.isNone (BandWords.block "The Lantern Company" role) role
+
+              Expect.equal (BandWords.block "The Wardens" "A patrol that hunts smugglers") (Some "guard") "a patrol"
+          }
+
+          test "a band that fled comes back whole, and is still found by its name" {
+              let before = fighting ()
+
+              let cave: Op =
+                  CreateLocation
+                      { Name = "Ledge Cave"
+                        Description = "a dry cave"
+                        Visual = "dark cave mouth"
+                        ConnectTo = Some(Place "here")
+                        WayThere = "up"
+                        WayBack = "down"
+                        PartyEntersNow = false }
+
+              let world, _ = apply { before with Combat = None } [ cave ]
+              let foes = World.bandMembers world.Bands.Head
+
+              let fled = Evolve.fold world (foes |> List.map (fun id -> CharacterMoved(id, LocationId "ledge-cave")))
+
+              let back, _ = apply fled [ MoveCharacter(takers, Place "here") ]
+              Expect.equal (List.sort (foesIn back)) (List.sort foes) "all of them"
+              Expect.isTrue (Names.answersTo back back.Characters[takers] "The Toll-Takers") "by the old name"
+          }
+
+          test "when the leader is dead and others live, the band is not made anew" {
+              let world = Evolve.fold { fighting () with Combat = None } [ felled takers ]
+
+              let _, _, rejected = Decide.applyOps (ctx [ 4 ]) world [ npc "The Toll-Takers" (Some "bandit") ]
+
+              Expect.stringContains
+                  (rejected |> List.collect _.Errors |> String.concat " ")
+                  "still live"
+                  "the page is told who is left"
+          }
+
           test "the number that the page tells is the most there are" {
               let met, _ = apply (partyOf "fighter" 4 1) [ hostile "The Toll-Takers" "a gang" "bandit" ]
 
@@ -430,4 +516,5 @@ let tests =
 
               Expect.contains world.Bands.Head.Others (struck "I hit the nearest raider") "one who stands"
               Expect.equal (struck "I kick the Toll-Taker Leader's body") takers "as the words have it"
+              Expect.equal (struck "I kick their dead leader") takers "a body is a body"
           } ]

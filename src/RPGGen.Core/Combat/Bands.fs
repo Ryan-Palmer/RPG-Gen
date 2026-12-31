@@ -100,7 +100,12 @@ let private noThe (name: string) = Regex.Replace(name, "^(?:the|an?) ", "", Rege
 let private leaderName (foe: Character) =
     let talks = Srd.talks foe.StatBlock
 
-    if not (BandWords.isName foe.Name || BandWords.isLook foe.Concept) || foe.Name.Contains "Leader" then
+    let isGroupsName = foe.Name.StartsWith "The " || (BandWords.one (BandWords.head foe.Name)).IsSome
+
+    if
+        not (BandWords.isName foe.Name || isGroupsName && BandWords.isLook foe.Concept)
+        || foe.Name.Contains "Leader"
+    then
         foe.Name
     elif not talks then
         $"Largest {BandWords.noun foe.Name |> Option.defaultValue (blockNoun foe)}"
@@ -188,7 +193,10 @@ let private mayStand (world: World) (foe: Character) =
     && foe.Life = Alive
     && foe.Location = world.PartyLocation
     && foe.Hp.Current >= foe.Hp.Max
-    && not (foe.StatBlock |> Option.exists _.StartsWith("swarm"))
+    && not (
+        foe.StatBlock |> Option.exists _.StartsWith("swarm")
+        || foe.Name.Contains("swarm", System.StringComparison.OrdinalIgnoreCase)
+    )
     && not (World.isBound world foe || World.isCaptive foe)
     && (World.bandOf world foe.Id).IsNone
     && not (world.Characters.Values |> Seq.exists isLikeIt)
@@ -291,10 +299,16 @@ let standIn (world: World) (input: string) (action: PlannedAction) : PlannedActi
         && one.Attitude = Hostile
         && not (World.isBound world one)
 
+    // "I kick the body": the fallen one it is.
+    let isOfBody =
+        Regex.IsMatch(input, @"\b(?:dead|bod(?:y|ies)|corpses?|fallen|slain|carcass(?:es)?)\b", RegexOptions.IgnoreCase)
+
     let meant (id: CharacterId) =
         match world.Characters.TryFind id, World.bandOf world id with
         | Some target, Some band when
-            not (stands target) && not (input.Contains(target.Name, System.StringComparison.OrdinalIgnoreCase))
+            not (stands target)
+            && not isOfBody
+            && not (input.Contains(target.Name, System.StringComparison.OrdinalIgnoreCase))
             ->
             World.bandMembers band
             |> List.tryFind (fun mate -> world.Characters.TryFind mate |> Option.exists stands)
@@ -305,6 +319,12 @@ let standIn (world: World) (input: string) (action: PlannedAction) : PlannedActi
     | Attack(target, weapon) ->
         { action with
             Kind = Attack(meant target, weapon) }
+    // One who has yielded may be questioned; only the dead are not wrestled with.
+    | Contest(check, opponent, opposing) when
+        world.Characters.TryFind opponent |> Option.exists (fun one -> one.Life = Dead)
+        ->
+        { action with
+            Kind = Contest(check, meant opponent, opposing) }
     | Cast(SpellId key, targets) when Spells.tryFind key |> Option.exists Spells.harms ->
         { action with
             Kind = Cast(SpellId key, targets |> List.map meant |> List.distinct) }
