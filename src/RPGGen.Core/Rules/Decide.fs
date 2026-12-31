@@ -262,8 +262,17 @@ let private madeFor (world: World) (owner: CharacterId) (wanted: (string * ItemK
 /// someone the arc cast has the arc's pronouns (#311) and a look that does not say their secret role (#505), whoever makes
 /// them: the arc, or a page's own op.
 let newNpc (world: World) (spec: NewCharacter) (home: LocationId) (id: CharacterId) =
+    // Someone planned as a band is no commoner (docs/design/gangs.md).
+    let ofBand =
+        StoryArc.castNamed world spec.Name
+        |> Option.bind (fun entry -> BandWords.block entry.Name entry.Role)
+
     let statBlock =
-        Srd.chosen spec.StatBlock |> Option.bind Srd.tryStatBlock |> Option.defaultValue Srd.commoner
+        Srd.chosen spec.StatBlock
+        |> Option.filter (fun key -> key <> Srd.commoner.Key || ofBand.IsNone)
+        |> Option.orElse ofBand
+        |> Option.bind Srd.tryStatBlock
+        |> Option.defaultValue Srd.commoner
 
     let hp = Srd.average statBlock.Hp
     let asked = StoryArc.askedLook world spec.Name
