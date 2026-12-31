@@ -49,7 +49,7 @@ let private isMissed (world: World) (actor: Character) (intent: string) (target:
     | Some other ->
         other.Kind = NonPlayer
         // A prisoner is an enemy, and no enemy who fights.
-        && (other.Attitude <> Hostile || World.isCaptive other)
+        && (other.Attitude <> Hostile || World.isCaptive other || World.isBound world other)
         && not (Cues.namesSomeone other.Name (Id.character other.Id) intent)
 
 /// A living enemy is with the heroes, seen or not: the page may show that one, so nobody else is looked for.
@@ -59,7 +59,7 @@ let private hasEnemyHere (world: World) =
         person.Kind = NonPlayer
         && person.Attitude = Hostile
         && person.Life = Alive
-        && not (isParty world person.Id || World.isCaptive person))
+        && not (isParty world person.Id || World.isCaptive person || World.isBound world person))
 
 /// A harmful spell that the model put on its own caster, or on a companion whom the act does not name, for want of an enemy to pick. Not
 /// one that the words do cast on the hero or a friend.

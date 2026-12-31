@@ -114,7 +114,8 @@ let private isAimedAt (actor: Character) (spell: Spells.SpellData) (intent: stri
         |> List.filter (own.Contains >> not)
         |> List.collect (fun word -> [ word; word + "s"; word + "es" ])
 
-    isOn actor spell intent person
+    RightTarget.isMarked intent person
+    || isOn actor spell intent person
     || aimedAt spell intent |> List.exists (fun aim -> List.contains (List.last aim) names)
 
 /// The caster is in the list of whom it is cast on: "on Bram and herself".
@@ -256,7 +257,7 @@ let private foes (world: World) (actor: Character) =
         && person.Location = actor.Location
         && person.Life = Alive
         && person.Attitude = Hostile
-        && not (person.Tags.Contains "hidden"))
+        && not (person.Tags.Contains "hidden" || World.isBound world person))
     |> List.ofSeq
 
 /// The words of a spell that is thrown at whoever threatens the party: "to drive them back". Not "to push them open".
@@ -331,7 +332,18 @@ let private aimAt
         | left when harms && spell.Targets = Spells.Area && left |> List.exists ((<>) actor.Id) -> left
         | _ -> targets
 
-    let others = targets |> List.filter ((<>) actor.Id)
+    let others =
+        let all = targets |> List.filter ((<>) actor.Id)
+
+        let isFoe id =
+            world.Characters.TryFind id |> Option.exists (fun one -> one.Attitude = Hostile && not (ally one))
+
+        // A companion whom the answer lists beside the foe, and at whom it is not cast, only stands there.
+        let isBeside id =
+            world.Characters.TryFind id
+            |> Option.exists (fun one -> ally one && not (isAimedAt actor spell intent one))
+
+        if harms && onOne spell && List.exists isFoe all then all |> List.filter (isBeside >> not) else all
 
     // A foe in the answer only stands by, when the boon is not cast on them.
     let boon () =
