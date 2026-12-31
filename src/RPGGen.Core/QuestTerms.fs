@@ -191,7 +191,14 @@ type Astray =
     }
 
 let private forQuest (world: World) (astray: Astray) (ops: Op list) op =
-    let isSum = isSumOf world astray.Quest.Goal
+    /// What the giver owes the party for it: the goal may name no sum.
+    let isOwed gold =
+        gold > 0
+        && Promises.opened world
+           |> List.exists (fun promise ->
+               promise.From = astray.Giver.Id && promise.Amount = gold && Cues.namesThing promise.For astray.Item)
+
+    let isSum gold = isSumOf world astray.Quest.Goal gold || isOwed gold
 
     let gained =
         ops
