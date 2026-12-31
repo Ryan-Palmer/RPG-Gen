@@ -13,7 +13,9 @@ function endsInside(target) {
 if (book) {
     book.addEventListener("touchstart", (event) => {
         const touch = event.touches[0];
-        start = event.touches.length === 1 && touch && !endsInside(event.target) ? { x: touch.clientX, y: touch.clientY, time: Date.now() } : undefined;
+        // On a page drawn larger with two fingers, one finger moves about it.
+        const larger = (window.visualViewport?.scale ?? 1) > 1.05;
+        start = event.touches.length === 1 && touch && !larger && !endsInside(event.target) ? { x: touch.clientX, y: touch.clientY, time: Date.now() } : undefined;
     }, { passive: true });
     book.addEventListener("touchend", (event) => {
         const touch = event.changedTouches[0];

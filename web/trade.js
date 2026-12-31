@@ -114,10 +114,11 @@ export class TradeScreen {
     get visible() {
         return !this.root.hidden;
     }
-    async open(trader) {
+    /** `wanted`: the reader still waits for it, once the counter is here. */
+    async open(trader, wanted) {
         const ask = ++this.asked;
         const counter = await api.counterLook(this.id, trader);
-        if (ask !== this.asked || this.visible)
+        if (ask !== this.asked || this.visible || !wanted())
             return;
         this.dealt = false;
         this.about = "";
