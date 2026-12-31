@@ -1053,6 +1053,38 @@ let askBodies (engine: Engine) (world: World) (input: string) (actions: PlannedA
             return List.map fst asked, lineCalls @ List.collect snd asked @ [ marker "bodyasked" ]
     }
 
+/// The orders without those of a hero who is only spoken to (`SpokenTo`): code's default then plays that hero's turn, as for one whom the
+/// words do not name.
+let dropSpokenTo (engine: Engine) (world: World) (input: string) (orders: PlannedAction list) (ct: CancellationToken) =
+    task {
+        let! judged =
+            SpokenTo.asks world input orders
+            |> inOrder (fun hero ->
+                task {
+                    let! answers =
+                        askClosed
+                            engine
+                            "spokencheck"
+                            QuestionPrompts.spokenRule
+                            SpokenTo.answers
+                            SpokenTo.isOnlySpokenTo
+                            (QuestionPrompts.spokenQuestion hero.Name input)
+                            QuestionPrompts.spokenOrders
+                            ct
+
+                    let isOnly = SpokenTo.isOnlySpokenTo (List.map fst answers)
+
+                    return
+                        (if isOnly then Some hero.Id else None),
+                        List.map snd answers
+                        @ [ marker "spokenasked" ]
+                        @ markers "spokenonly" (if isOnly then 1 else 0)
+                })
+
+        let only = judged |> List.choose fst
+        return orders |> List.filter (fun order -> not (List.contains order.Actor only)), judged |> List.collect snd
+    }
+
 /// Contests that the player's words make a plain blow with the body, made so (#613, docs/design/fight-lines.md): one question
 /// for each, then the strike question (#317), so that one who only gets ready to kick strikes nobody. In any doubt the contest
 /// stands.

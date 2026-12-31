@@ -726,6 +726,28 @@ let strikeQuestion (input: string) (hero: string) (order: string list) =
           yield oneWord order ]
     )
 
+/// The spoken-to question (docs/design/spoken-to.md): whether a hero to whom another speaks has something to do.
+let spokenRule =
+    "You help run a D&D 5e storybook game. A fight is on. You read what the player writes and say whether it gives one hero something to do, or only has somebody speak to them."
+
+let spokenOrders = [ SpokenTo.answers; List.rev SpokenTo.answers ]
+
+let spokenQuestion (hero: string) (input: string) (order: string list) =
+    let options =
+        Map
+            [ "ACT",
+              $"{hero} does or says something in these words, or is told to do a certain thing now: to duck, hide, run, guard, help, look for something, take hold of something, strike"
+              "NONE",
+              $"{hero} does nothing in these words and is told nothing to do now: somebody only speaks to {hero} or of {hero}, with a warning to take care, a comfort, praise, a joke, thanks, a complaint, a fact, or a plan for later" ]
+
+    String.Join(
+        "\n",
+        [ yield $"The player writes: {input}"
+          yield $"What do these words give {hero} to do?"
+          yield! optionLines options order
+          yield oneWord order ]
+    )
+
 // ---------- The answer question (#492, docs/design/dangers.md section 18) ----------
 
 /// Whether the player's line does what a threatening foe asked, or answers it plainly.

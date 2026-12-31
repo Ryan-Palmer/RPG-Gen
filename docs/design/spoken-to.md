@@ -1,0 +1,25 @@
+# A hero who is only spoken to has not acted
+
+"Hilde swings at Cob and calls, Pip, mind your footing!" The orders call writes Hilde's blow and also a check for Pip. The check takes Pip's turn, so Pip does not strike. In the runs for `docs/design/shout-and-strike.md` this was 12 of 36 plays: four lines, three plays each.
+
+`Mechanics.dropUnasked` keeps an order of any hero whom the words name, and a name in somebody's speech counts. That is right for "Pip, get down!".
+
+## The count (31 December, no model)
+
+3,374 different saved rounds since 15 December. In 1,427 two heroes have orders and one of them only a check, words or a dodge. In 53 of these the line holds any word of speech or an address. In most of them the hero with the check does the act or the talking, and the order is right. The bots seldom talk to each other, so this understates a real player. The clear cases are from the sheet runs of #588 ("Lisk calls to Torva to watch her left").
+
+## The rule
+
+Code finds a hero who is named, whose own orders are all a check, words or a dodge, beside another hero's order, in a line with speech in it (`SpokenTo.asks`). An attack or a cast is never asked about, so "Pip, shoot him!" stays Pip's act.
+
+Code cannot say more: "Hilde, duck!" and "Pip, mind your footing!" look the same in the orders. So one closed question, ACT or NONE, in two orders. Only NONE of 0.9 in both drops the order. Code's default then plays the hero's turn, as for a hero whom nobody names: usually the last blow again.
+
+## Marks (31 December, before any run)
+
+48 new lines by a blind author (`evals/mechanics/spoken.jsonl`), 24 `words` and 24 `act`, two plays of each; the four seen lines three times. Orders only.
+
+| Mark | Passes when |
+|---|---|
+| A. `act`: the friend is told to do something, or does it | no play loses the friend's order to the question |
+| B. `words`: the friend is only spoken to | of the plays where the orders call gave the friend a check, words or a dodge, at least 3 in 4 lose it |
+| C. The four seen lines | at least 9 of 12 plays leave the friend no check, words or dodge |

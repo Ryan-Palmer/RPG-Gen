@@ -94,6 +94,8 @@ let all: Net list =
       acts "missedCast" (count "spellasked") (seconds "caster") (count "spellmade")
       // An attack with no blow in the player's words (#317).
       acts "strike" (count "strikeasked") (seconds "strikecheck") (count "strikenone")
+      // A hero in a fight who is only spoken to (docs/design/spoken-to.md).
+      acts "spokenTo" (count "spokenasked") (seconds "spokencheck") (count "spokenonly")
       // A blow at a foe that a page made next door, which comes in (#541, `Combat.drawnIn`).
       acts "nextDoor" None None (count "nextdoor")
       // The walk that the player's words begin with, made as the page begins (#574, `PartyMove.walkFor`).

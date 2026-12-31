@@ -1,0 +1,48 @@
+{"Id":"spoken-w1","Kind":"words","Scene":"stair-fight","Friend":"pip","Line":"I swing my hammer at Cob's knees and shout \"Pip, these two smell worse than your boots!\""}
+{"Id":"spoken-w2","Kind":"words","Scene":"stair-fight","Friend":"hilde","Line":"i loose an arrow at reed. nice hit earlier hilde, didnt know you had it in you"}
+{"Id":"spoken-w3","Kind":"words","Scene":"stair-fight","Friend":"pip","Line":"Bringing the warhammer down on Reed, I tell Pip that I'm right here with him and nothing is getting past me."}
+{"Id":"spoken-w4","Kind":"words","Scene":"stair-fight","Friend":"hilde","Line":"\"Careful, Hilde, that Cob fellow is left-handed,\" I say as I put a shaft into him."}
+{"Id":"spoken-w5","Kind":"words","Scene":"stair-fight","Friend":"pip","Line":"smash cob in the ribs. when this is over pip you're buying the first round"}
+{"Id":"spoken-w6","Kind":"words","Scene":"stair-fight","Friend":"hilde","Line":"I fire down the stair at the one called Reed, grumbling to Hilde that nobody ever mentioned robbers when we took this job and that my feet hurt and I'm honestly sick of stairs."}
+{"Id":"spoken-w7","Kind":"words","Scene":"stair-fight","Friend":"pip","Line":"I shove my shield arm forward and hammer at Cob. \"Breathe, Pip. We've had worse than this.\""}
+{"Id":"spoken-w8","Kind":"words","Scene":"stair-fight","Friend":"hilde","Line":"Shoot Cob. Thanks for taking that blow for me Hilde."}
+{"Id":"spoken-a1","Kind":"act","Scene":"stair-fight","Friend":"pip","Line":"I strike at Cob with the hammer and yell \"Pip, get up to the top of the stair, now!\""}
+{"Id":"spoken-a2","Kind":"act","Scene":"stair-fight","Friend":"hilde","Line":"i shoot reed and tell hilde to duck under the next swing"}
+{"Id":"spoken-a3","Kind":"act","Scene":"stair-fight","Friend":"pip","Line":"While I batter Reed back a step I tell Pip to look for another way out of this stairwell."}
+{"Id":"spoken-a4","Kind":"act","Scene":"stair-fight","Friend":"hilde","Line":"\"Hilde! Grab that loose banister before he does!\" I let an arrow go at Cob."}
+{"Id":"spoken-a5","Kind":"act","Scene":"stair-fight","Friend":"pip","Line":"crack cob with my warhammer, pip climb over the rail and get under the stairs!!"}
+{"Id":"spoken-a6","Kind":"act","Scene":"stair-fight","Friend":"pip","Line":"I drive my hammer into Reed's gut as Pip ducks behind the newel post. \"Good lad,\" I mutter."}
+{"Id":"spoken-a7","Kind":"act","Scene":"stair-fight","Friend":"hilde","Line":"I put an arrow in Cob and call a joke down to Hilde, who is already backing up to the landing to bind her arm."}
+{"Id":"spoken-a8","Kind":"act","Scene":"stair-fight","Friend":"pip","Line":"I swing at Cob. \"Pip, shoot the other one, put one in Reed!\""}
+{"Id":"spoken-w9","Kind":"words","Scene":"ferry-fight-dry","Friend":"fenn","Line":"I bring my mace round at Dirk and tell Fenn the Lady is watching over him, he'll be alright."}
+{"Id":"spoken-w10","Kind":"words","Scene":"ferry-fight-dry","Friend":"ysolde","Line":"stab at nan with my dagger. ysolde i think im bleeding on my best robe, this is a disaster"}
+{"Id":"spoken-w11","Kind":"words","Scene":"ferry-fight-dry","Friend":"fenn","Line":"\"That one's Nan, she favours her left leg,\" I tell Fenn, and crack my mace into her."}
+{"Id":"spoken-w12","Kind":"words","Scene":"ferry-fight-dry","Friend":"ysolde","Line":"I jab my knife at Dirk, laughing weakly. \"If I die, Ysolde, you can't have my books.\""}
+{"Id":"spoken-w13","Kind":"words","Scene":"ferry-fight-dry","Friend":"fenn","Line":"Mace to Nan's shoulder. You did well back there Fenn, I mean it."}
+{"Id":"spoken-w14","Kind":"words","Scene":"ferry-fight-dry","Friend":"ysolde","Line":"i slash at dirk and say to ysolde after this we are never taking a ferry again"}
+{"Id":"spoken-w15","Kind":"words","Scene":"ferry-fight-dry","Friend":"fenn","Line":"I strike Dirk hard across the jaw, warning Fenn over my shoulder that these two fight dirty."}
+{"Id":"spoken-w16","Kind":"words","Scene":"ferry-fight-dry","Friend":"ysolde","Line":"Thank you, Ysolde, truly - I say it through gritted teeth as I drive the dagger toward Nan."}
+{"Id":"spoken-a9","Kind":"act","Scene":"ferry-fight-dry","Friend":"fenn","Line":"I swing at Dirk and shout \"Fenn, get behind the barrels, you're hurt!\""}
+{"Id":"spoken-a10","Kind":"act","Scene":"ferry-fight-dry","Friend":"ysolde","Line":"i poke dirk with the dagger and beg ysolde to see to my side before i pass out"}
+{"Id":"spoken-a11","Kind":"act","Scene":"ferry-fight-dry","Friend":"fenn","Line":"Laying into Nan with my mace, I tell Fenn to run for the ferry and get the rope untied."}
+{"Id":"spoken-a12","Kind":"act","Scene":"ferry-fight-dry","Friend":"ysolde","Line":"\"Ysolde, grab that lantern off the post!\" I cry, stabbing at Nan."}
+{"Id":"spoken-a13","Kind":"act","Scene":"ferry-fight-dry","Friend":"fenn","Line":"whack nan. fenn hide under that upturned boat and stay there"}
+{"Id":"spoken-a14","Kind":"act","Scene":"ferry-fight-dry","Friend":"fenn","Line":"I catch Dirk in the chest with my mace while Fenn crawls in behind the crates, and I tell him he's doing fine."}
+{"Id":"spoken-a15","Kind":"act","Scene":"ferry-fight-dry","Friend":"fenn","Line":"I smash at Nan's knife hand. \"Fenn, burn Dirk! Use your fire, quickly!\""}
+{"Id":"spoken-a16","Kind":"act","Scene":"ferry-fight-dry","Friend":"ysolde","Line":"I lunge at Dirk with my little knife and tell Ysolde to call down her sacred flame on Nan."}
+{"Id":"spoken-w17","Kind":"words","Scene":"yard-fight","Friend":"lisk","Line":"I ROAR and bring the greataxe down on Dirk. \"Sing about THAT one, Lisk!\" I mean later, at the tavern."}
+{"Id":"spoken-w18","Kind":"words","Scene":"yard-fight","Friend":"torva","Line":"I flick my rapier at Dirk and tell Torva she looks magnificent when she's angry."}
+{"Id":"spoken-w19","Kind":"words","Scene":"yard-fight","Friend":"lisk","Line":"chop at dirk. he's the one who sold us out at the docks, lisk, i knew i knew that face"}
+{"Id":"spoken-w20","Kind":"words","Scene":"yard-fight","Friend":"torva","Line":"\"He's tiring, Torva, look at him puffing,\" I say, pricking Dirk in the arm."}
+{"Id":"spoken-w21","Kind":"words","Scene":"yard-fight","Friend":"lisk","Line":"Lisk, don't fret, I've got plenty of fight left in me. I hack at the smuggler."}
+{"Id":"spoken-w22","Kind":"words","Scene":"yard-fight","Friend":"torva","Line":"thrust at dirks leg and complain to torva that this is the third shirt ive ruined this week"}
+{"Id":"spoken-w23","Kind":"words","Scene":"yard-fight","Friend":"lisk","Line":"As I swing for Dirk's neck I tell Lisk that once we're done here we ought to go and have a word with his boss tomorrow."}
+{"Id":"spoken-w24","Kind":"words","Scene":"yard-fight","Friend":"torva","Line":"My blade darts at Dirk. \"Lovely swing just then, by the way. Truly. Gave me chills.\""}
+{"Id":"spoken-a17","Kind":"act","Scene":"yard-fight","Friend":"lisk","Line":"I cleave at Dirk and bellow \"LISK! Get that gate shut and hold it!\""}
+{"Id":"spoken-a18","Kind":"act","Scene":"yard-fight","Friend":"torva","Line":"i stab at dirk and tell torva to get down behind the cart, hes got something in his other hand"}
+{"Id":"spoken-a19","Kind":"act","Scene":"yard-fight","Friend":"lisk","Line":"Axe swinging at Dirk, I tell Lisk to nip round and search the gatehouse for a key while I keep him busy."}
+{"Id":"spoken-a20","Kind":"act","Scene":"yard-fight","Friend":"torva","Line":"\"Torva, the chain on the wall, grab it!\" I lunge at Dirk."}
+{"Id":"spoken-a21","Kind":"act","Scene":"yard-fight","Friend":"lisk","Line":"I slam my axe at Dirk, and Lisk scrambles up onto the wall to get out of reach. \"Coward,\" I grin."}
+{"Id":"spoken-a22","Kind":"act","Scene":"yard-fight","Friend":"torva","Line":"I skewer at Dirk's side while Torva puts her shoulder to the gate to keep it closed, and I tell her she's a marvel."}
+{"Id":"spoken-a23","Kind":"act","Scene":"yard-fight","Friend":"torva","Line":"quick jab at dirk then \"now torva!! hit him now while hes looking at me\""}
+{"Id":"spoken-a24","Kind":"act","Scene":"yard-fight","Friend":"lisk","Line":"I swing the greataxe at Dirk's legs and growl at Lisk to stick him with that skewer of yours, right now."}

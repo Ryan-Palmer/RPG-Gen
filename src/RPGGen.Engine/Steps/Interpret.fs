@@ -374,6 +374,8 @@ let interpretOrders (engine: Engine) (world: World) (fight: Combat) (view: View)
                 // party leaves (#397).
                 let raw = Leaving.actions world input members stay answer
                 let ordered, guards = tracedOrderChecks world view input raw
+                // A hero who is only spoken to has no order (docs/design/spoken-to.md).
+                let! ordered, spokenCalls = dropSpokenTo engine view.Seen.World input ordered ct
                 // The cast question, as outside a fight (#441).
                 let! actions, castCalls = askCasts engine view.Seen.World view.Slice input raw ordered ct
                 // Then the spells and features told by their look (#588).
@@ -391,7 +393,11 @@ let interpretOrders (engine: Engine) (world: World) (fight: Combat) (view: View)
                 let trace = { Answer = raw; Guards = guards }
 
                 span.Tag("rpggen.actions", Json.serialize checkedActions)
-                return Ok(checkedActions, Some trace), Some call, leaveCalls @ castCalls @ bodyCalls @ objectCalls
+
+                return
+                    Ok(checkedActions, Some trace),
+                    Some call,
+                    leaveCalls @ spokenCalls @ castCalls @ bodyCalls @ objectCalls
     }
 
 /// Do the player's words in a fight give anybody something to do (#297)? The act question, on the words and the names alone.

@@ -175,6 +175,7 @@
     <Compile Include="Combat/CombatOrders.fs" />
     <Compile Include="Combat/Leaving.fs" />
     <Compile Include="Combat/OneAct.fs" />
+    <Compile Include="Combat/SpokenTo.fs" />
     <Compile Include="Combat/Edges.fs" />
     <Compile Include="Combat/WonTries.fs" />
     <Compile Include="Combat/Aims.fs" />
