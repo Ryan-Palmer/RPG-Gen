@@ -591,9 +591,11 @@ let overRoad
     let toward =
         shaped
         |> List.tryFindBack (fun op -> op.IsMoveParty || enters op)
-        |> Option.bind (function
-            | MoveParty toward -> Some toward
-            | CreateLocation { ConnectTo = Some(Place beside) } -> Some(LocationId(beside.Trim().ToLowerInvariant()))
+        |> Option.bind (fun op ->
+            match Decide.goesTo world op, op with
+            | Some toward, _ -> Some toward
+            | None, CreateLocation { ConnectTo = Some(Place beside) } ->
+                Some(LocationId(beside.Trim().ToLowerInvariant()))
             | _ -> None)
         |> Option.filter world.Locations.ContainsKey
 

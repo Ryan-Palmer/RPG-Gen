@@ -167,6 +167,29 @@ let tests =
               | other -> failtest $"the illustrator should be asked once, was asked {other.Length} times"
           }
 
+          testTask "a ComfyUI that listens and never answers is given up in seconds, not minutes (cold start)" {
+              let listener = new Net.Sockets.TcpListener(Net.IPAddress.Loopback, 0)
+              listener.Start()
+
+              try
+                  let port = (listener.LocalEndpoint :?> Net.IPEndPoint).Port
+
+                  let! drawn =
+                      withStory before (fun stories header ->
+                          task {
+                              let page, _ = Pictures.comfy stories (Uri $"http://127.0.0.1:{port}")
+                              let story = Store.load stories header.Id |> Result.defaultWith failwith
+                              return! (page story 0 CancellationToken.None).WaitAsync(TimeSpan.FromSeconds 30.0)
+                          })
+
+                  Expect.equal
+                      (drawn |> Result.map ignore)
+                      (Error $"ComfyUI at http://127.0.0.1:{port}/ did not answer within 10 s")
+                      "why"
+              finally
+                  listener.Stop()
+          }
+
           testTask "PageReady comes only once the page is stored" {
               do!
                   withStory before (fun stories header ->

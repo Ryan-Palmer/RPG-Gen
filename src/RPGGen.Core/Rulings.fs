@@ -682,7 +682,7 @@ let dropApplied (world: World) (mechanics: Event list) (played: (PlannedAction *
 
 /// The ops without a Heal for somebody whom a TendWound in the same answer tends (#606), and those left out. `refused`: the patients
 /// whose TendWound the rules refuse. Theirs stays, or nobody would heal them.
-let dropTended (refused: Set<CharacterId>) (ops: Op list) =
+let dropTended (world: World) (refused: Set<CharacterId>) (ops: Op list) =
     let tended =
         ops
         |> List.choose (function
@@ -690,10 +690,20 @@ let dropTended (refused: Set<CharacterId>) (ops: Op list) =
             | _ -> None)
         |> Set.ofList
 
+    /// A healing potion that this answer uses up is a cure of its own.
+    let isDrunk (why: string) =
+        ops
+        |> List.exists (function
+            | DestroyItem(item, _) ->
+                world.Items.TryFind item
+                |> Option.exists (fun item ->
+                    (Potions.healing item).IsSome && Cues.wholeWords [ "potions?" ] |> _.IsMatch(why))
+            | _ -> false)
+
     let drop, keep =
         ops
         |> List.partition (function
-            | Heal(who, _, _) -> tended.Contains who
+            | Heal(who, why, _) -> tended.Contains who && not (isDrunk why)
             | _ -> false)
 
     keep, drop |> List.map (dropped "their wound is tended already")
