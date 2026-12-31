@@ -27,6 +27,9 @@ place with the same skill that it leaves alone, mixed in. On the lines where the
 1. SAME on at least 80% of the 60.
 2. HARDER on at most 10% of the 60.
 
+**Added before anybody read a line:** 40 more pairs that a looser likeness would ease too (three words and two fifths of the shorter act's), mixed in. The rule takes the
+looser likeness only if these 40 pass marks 1 and 2 by themselves.
+
 If 1 or 2 fails, the likeness is made stricter once and read again on a new draw; if that fails, nothing is built.
 
 Sheet 2 has 120 rolled acts for the same readers, 40 looks, 40 asked of people, 40 climbs and other work of the body. It is a count, with no mark: how many were
