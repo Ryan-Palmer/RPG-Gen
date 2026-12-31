@@ -457,6 +457,29 @@ let private honest =
                 [ created "Silvered Mace" ItemCategory.Weapon (Some "mace") mira 1; ChangeGold(mira, -40) ] ] do
               test $"in doubt, so as written: {input}" { Expect.isNone (settle [] false input ops) "code keeps out" }
 
+          test "a longer name that only the answer gives is the one ware of its kind (#582)" {
+              let fine = created "Fine Steel Mace" ItemCategory.Weapon (Some "mace") mira 1
+              let deal, after = played "Mira buys one of the maces." [ fine; ChangeGold(mira, -5) ]
+              Expect.equal (after.Shops[hesper].Till, after.Shops[hesper].Stock["mace"]) (45, 1) "paid, and one less"
+              Expect.equal deal.Coin 5 "the list price"
+
+              for input, name in [ "Mira buys the fine mace.", "Fine Mace"; "Mira buys three maces.", "Three Maces" ] do
+                  let ops = [ created name ItemCategory.Weapon (Some "mace") mira 1; ChangeGold(mira, -5) ]
+                  Expect.isNone (settle [] false input ops) $"{name}: another thing, or more than one"
+
+              let silver = Evolve.fold market [ make hesper "Silver Mace" (Weapon "mace") 1 ]
+
+              let two =
+                  { silver with
+                      Shops =
+                          silver.Shops
+                          |> Map.map (fun _ shop ->
+                              { shop with
+                                  Goods = ItemId "silver-mace" :: shop.Goods }) }
+
+              Expect.isNone (settleIn two [] false "Mira buys a mace." [ fine; ChangeGold(mira, -5) ]) "two of the kind"
+          }
+
           for input, coin in
               [ "Mira buys the battleaxe and tips Hesper five gold.", 15
                 "I pay the 20 gold I owe her and take the battleaxe.", 30 ] do
