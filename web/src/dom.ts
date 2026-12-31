@@ -111,3 +111,9 @@ export const paragraphs = (text: string) =>
     .split(/\n\s*\n/)
     .map((paragraph) => paragraph.trim())
     .filter((paragraph) => paragraph !== "");
+
+/** The player's straight quotation marks as a book prints them: opening before a word, closing after it. */
+export const curled = (words: string): string => words.replace(/(^|[\s(\[:'‘—–-])"/g, "$1“").replace(/"/g, "”");
+
+/** Whether the player's line has somebody's speech in it, and so quotation marks of its own (6" is a length). */
+export const hasSpeech = (words: string): boolean => /(?<!\d)["“”]/.test(words);

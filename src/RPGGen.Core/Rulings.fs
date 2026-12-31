@@ -793,6 +793,53 @@ let dropHeroConditions (world: World) (ops: Op list) =
 
     keep, drop |> List.map (dropped "a hero's conditions come from what code plays")
 
+/// Words of a blow that puts somebody out.
+let private knocksOut =
+    Cues.wholeWords [ @"knock\w*\b.*\b(?:out|cold|senseless|unconscious)"; "pommel" ]
+
+/// The Resolver's conditions that a spell of this page would have given, had it been cast: its caster fell before their turn, or the rules
+/// refused it, so no slot was spent (`events`: the mechanics'). Sleep's is told as Unconscious too. Returns the ops to apply and the
+/// dropped ones, each with the reason. Not Unconscious, when another hero knocks that one out on this page.
+let dropUncast (events: Event list) (actions: PlannedAction list) (ops: Op list) =
+    let hasPaid who =
+        events
+        |> List.exists (function
+            | ResourceSet(one, _, _) -> one = who
+            | _ -> false)
+
+    let uncast =
+        actions
+        |> List.collect (fun action ->
+            match action.Kind with
+            | Cast(SpellId key, targets) when not (hasPaid action.Actor) ->
+                match Spells.tryFind key with
+                | Some({ Effect = Spells.ForcedSave { OnFail = gives } } as spell) when spell.Level > 0 ->
+                    let isKnockedOut who =
+                        let id = Id.character who
+
+                        actions
+                        |> List.exists (fun other ->
+                            other.Actor <> action.Actor
+                            && knocksOut.IsMatch other.Intent
+                            && Cues.namesSomeone (id.Replace('-', ' ')) id other.Intent)
+
+                    [ for who in targets do
+                          for condition in gives do
+                              who, condition
+
+                          if List.contains Incapacitated gives && not (isKnockedOut who) then
+                              who, Unconscious ]
+                | _ -> []
+            | _ -> [])
+
+    let drop, keep =
+        ops
+        |> List.partition (function
+            | AddCondition(who, condition, _) -> List.contains (who, condition) uncast
+            | _ -> false)
+
+    keep, drop |> List.map (dropped "the spell that would do this was not cast")
+
 /// The Resolver's AwardXp on a page where code pays XP by rule (#133): a foe overcome without a fight (by the dice
 /// already, or by a SetAttitude in these ops after a party success). The award would pay twice, so it is dropped. A
 /// completed quest is seen only after the ops (`applyPaying`, #193): the rules may refuse its CompleteQuest.

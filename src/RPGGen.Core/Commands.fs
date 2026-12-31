@@ -224,7 +224,7 @@ let verbs =
 let fightVerbs =
     [ { Verb = "dodge"
         Usage = "/dodge"
-        Help = "take the Dodge action: attacks against you have Disadvantage this round" }
+        Help = "take the Dodge action: attacks against you have Disadvantage until your next turn" }
       { Verb = "flee"
         Usage = "/flee <exit>"
         Help = "the whole party breaks off and leaves by an exit" }
@@ -242,7 +242,10 @@ let private payVerb =
 /// the words for what the hero does.
 let private powerBlows =
     [ for key, verb, help, said in
-          [ "action-surge", "surge", "attack twice in one turn, once until the next rest", "surges and strikes again"
+          [ "action-surge",
+            "surge",
+            "attack again in the same turn, once until the next rest",
+            "surges and strikes again"
             "stunning-strike", "stun", "a blow that may stun, for a Focus Point", "strikes to stun"
             "reckless-attack",
             "reckless",
@@ -311,7 +314,7 @@ let typedFor (character: Character) (feature: Features.Feature) =
     | [], [] -> ""
     | [], own when feature = Features.MonksFocus -> $"""In a fight, type {String.concat " or " own}."""
     | [], own -> $"""Type {String.concat " or " own}."""
-    | blows, _ -> $"""In a fight, type {String.concat " or " blows}."""
+    | blows, _ -> $"""In a fight, type {String.concat " or " blows} and a foe's name."""
 
 /// Whether this hero has what the command uses.
 let private canGive (world: World) (character: Character) (verb: Verb) =
@@ -948,6 +951,7 @@ let parse (world: World) (actor: CharacterId) (input: string) : Result<PlannedAc
     let verb, argument = verbAndArgument input
     let available = verbsFor world
     let known = available |> List.map (fun verb -> $"/{verb.Verb}") |> String.concat ", "
+    let forBook = bookVerbs |> List.map (fun verb -> $"/{verb}") |> String.concat ", "
 
     let usage verb =
         payVerb :: (powerBlows |> List.map (fun (_, verb, _) -> verb)) @ powerVerb :: fightVerbs @ verbs
@@ -999,7 +1003,7 @@ let parse (world: World) (actor: CharacterId) (input: string) : Result<PlannedAc
                 Error $"nobody in the party has a power for /power to use now; {ownWords}"
             | None, None ->
                 Error
-                    $"there is no /{verb} command; the commands are {known}, and /ask for a question to the DM; or {ownWords}, with no slash"
+                    $"there is no /{verb} command; the commands are {known}, and /ask for a question to the DM; for the book, {forBook}; or {ownWords}, with no slash"
         | _ when verb <> "say" && verb <> "yield" && runsOn argument ->
             Error(
                 if world.Combat.IsSome then
@@ -1196,7 +1200,8 @@ let ofInput (world: World) (input: string) : Result<PlannedAction list, string> 
                 | _ -> order world actor input
 
         match defaultActor world, world.Party with
-        | _ when World.partyDead world -> Some(Error "the whole party is dead; tear out a page or fork to go back")
+        | _ when World.partyDead world ->
+            Some(Error "the whole party is dead; tear out the last page, or tell it another way from an earlier one")
         | Some actor, _ -> Some(run actor)
         // Nobody can act, but a rest needs nobody to act (Mechanics.settleRest picks who); the rest is refused.
         | None, first :: _ -> Some(run first)
@@ -1298,10 +1303,14 @@ type Argument =
       Choices: Choice list }
 
 type VerbChoices =
-    { Verb: string
-      Usage: string
-      Help: string
-      Arguments: Argument list }
+    {
+        Verb: string
+        Usage: string
+        Help: string
+        /// Some true for a class power, which the quill offers for every hero who has it, by name.
+        Power: bool option
+        Arguments: Argument list
+    }
 
 /// For one party member: each verb and its arguments' current choices.
 type ActorChoices =
@@ -1442,6 +1451,14 @@ let private forActor (world: World) (actor: Character) =
             { Verb = verb.Verb
               Usage = verb.Usage
               Help = verb.Help
+              Power =
+                if
+                    verb.Verb = powerVerb.Verb
+                    || powerBlows |> List.exists (fun (_, power, _) -> power.Verb = verb.Verb)
+                then
+                    Some true
+                else
+                    None
               Arguments = arguments verb.Verb }) }
 
 let completions (world: World) : Completions =

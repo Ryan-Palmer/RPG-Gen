@@ -1,5 +1,5 @@
 import { storyFile } from "./api.js";
-import { button, el, paragraphs, roman, signed, svg } from "./dom.js";
+import { button, curled, el, hasSpeech, paragraphs, roman, signed, svg } from "./dom.js";
 import { corner, d20, fleuron, vine } from "./icons.js";
 import { traderHere } from "./trade.js";
 const isOpening = (page) => page.Number === 0;
@@ -38,14 +38,22 @@ function markBadge(roll, side) {
         : `${roll.Who} ${roll.What}${roll.Reason ? ` (${roll.Reason})` : ""}. ${verdict}.`;
     return el("div", { class: `badge outcome-${roll.Outcome}${side}`, title }, el("div", { class: "seal" }, el("span", { class: "seal-mark", text: noDieMarks[roll.Outcome] ?? "•" })), el("div", { class: "badge-text" }, el("span", { class: "badge-who", text: roll.Who }), el("span", { class: "badge-what", text: refused ? (roll.Reason ?? "cannot do this") : roll.What }), !refused && roll.Reason ? el("span", { class: "badge-sum", text: roll.Reason }) : null, el("span", { class: "badge-verdict", text: verdict })));
 }
+/** Why two dice were rolled, for the reader who points at them or taps them. Two alike do not say which it was. */
+const twoDice = ({ Faces, Kept }) => [
+    Kept === Math.max(...Faces) ? "With Advantage, two dice are rolled and the higher counts." : "",
+    Kept === Math.min(...Faces) ? "With Disadvantage, two dice are rolled and the lower counts." : "",
+]
+    .filter(Boolean)
+    .join(" ");
 /** A dice badge: a wax seal holding the die that counted, and the sum beside it. */
 export function diceBadge(roll) {
     const side = roll.Side ? ` side-${roll.Side}` : "";
     if (roll.Faces.length === 0)
         return markBadge(roll, side);
     const natural = roll.Kept === 20 ? "natural-20" : roll.Kept === 1 ? "natural-1" : "";
+    const why = el("span", { class: "badge-dice", role: "status", hidden: true, text: twoDice(roll) });
     const faces = roll.Faces.length > 1
-        ? el("span", { class: "badge-faces" }, ...roll.Faces.map((face, index) => el("span", { class: face === roll.Kept && roll.Faces.indexOf(roll.Kept) === index ? "kept" : "dropped", text: String(face) })))
+        ? button({ class: "badge-faces", title: twoDice(roll) }, () => (why.hidden = !why.hidden), ...roll.Faces.map((face, index) => el("span", { class: face === roll.Kept && roll.Faces.indexOf(roll.Kept) === index ? "kept" : "dropped", text: String(face) })))
         : null;
     const sum = `${roll.Kept} ${signed(roll.Modifier).replace(/^([+−])/, "$1 ")} = ${roll.Total}`;
     // Initiative is the total itself; anything else is weighed against something (a DC, an AC, a contest).
@@ -56,7 +64,7 @@ export function diceBadge(roll) {
     return el("div", {
         class: `badge outcome-${roll.Outcome} ${natural}${side}`,
         title: `${roll.Who}: ${roll.What}. Rolled ${sum}${against}. ${verdict}${damage}.`,
-    }, el("div", { class: "seal" }, el("span", { class: "seal-number", text: String(roll.Kept) })), el("div", { class: "badge-text" }, el("span", { class: "badge-who", text: roll.Who }), el("span", { class: "badge-what", text: roll.What }), el("span", { class: "badge-sum" }, faces, faces ? " " : null, roll.Against ? `${sum} · ${roll.Against}` : sum), el("span", { class: "badge-verdict", text: verdict + damage })));
+    }, el("div", { class: "seal" }, el("span", { class: "seal-number", text: String(roll.Kept) })), el("div", { class: "badge-text" }, el("span", { class: "badge-who", text: roll.Who }), el("span", { class: "badge-what", text: roll.What }), el("span", { class: "badge-sum" }, faces, faces ? " " : null, roll.Against ? `${sum} · ${roll.Against}` : sum), faces ? why : null, el("span", { class: "badge-verdict", text: verdict + damage })));
 }
 /** A round's rolls in runs of one turn each, in the order rolled (initiative order); initiative is its own run. */
 function turnRuns(rolls) {
@@ -92,7 +100,7 @@ function orderOfBattle(round, order) {
 function heading(page, title, words) {
     return isOpening(page)
         ? el("h2", { class: "action opening" }, el("span", { class: "chapter", text: "Here begins" }), el("span", { text: title }))
-        : el("h2", { class: "action", text: words });
+        : el("h2", { class: hasSpeech(words) ? "action speech-in" : "action", text: curled(words) });
 }
 /** A chapter's number and title, over its first page (#39). */
 function chapterHead(chapter) {
@@ -164,7 +172,7 @@ export function rightPage(page, context) {
 /** The road stopped them on the way: the button goes on (#348). */
 const goingOn = (name, goOn) => el("div", { class: "trader-here going-on" }, el("p", {}, "On the road to ", el("b", { text: name })), button({ class: "seal-button", text: "Go on" }, goOn));
 /** A robber waits for the party's gold: the button pays it (#531). */
-const asksForGold = (demand, pay) => el("div", { class: "trader-here ransom" }, el("p", {}, el("b", { text: demand.By }), ` asks for ${demand.Sum}, and will leave with it.`), button({ class: "seal-button", text: "Pay" }, pay));
+const asksForGold = (demand, pay) => el("div", { class: "trader-here ransom" }, el("p", {}, el("b", { text: demand.By }), ` asks for ${demand.Sum}. Pay, and the robbers leave.`), button({ class: "seal-button", text: "Pay" }, pay));
 const stageWords = {
     interpreting: "The scribe reads your words…",
     rolling: "The dice are cast…",

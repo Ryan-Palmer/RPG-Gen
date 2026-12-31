@@ -157,7 +157,11 @@ let useFeature (rng: Rng) (world: World) (request: UseFeature) : Checked<Feature
             require
                 [ asked > 0, "the amount must be positive"
                   cost > 0, $"""{targetCharacter |> Option.map _.Name |> Option.defaultValue user.Name} is not hurt"""
-                  left >= cost, $"{user.Name} has only {left} {pool} left"
+                  left >= cost,
+                  (match request.Use with
+                   | FeatureUse.LayOnHandsCure _ ->
+                       $"{user.Name} has only {left} hit points of Lay on Hands left, and a cure takes {cost}"
+                   | _ -> $"{user.Name} has only {left} {pool} left")
                   match request.Use, targetCharacter with
                   | FeatureUse.BardicInspiration _, Some found ->
                       found.Id <> user.Id, "it must be given to another creature"

@@ -30,6 +30,7 @@ let private shape (event: Shared.TurnEvent) =
     | Shared.PageReady _ -> "PageReady"
     | Shared.PictureReady _ -> "PictureReady"
     | Shared.ChronicleReady _ -> "ChronicleReady"
+    | Shared.PutToDm put -> $"PutToDm {put.Question}"
     | Shared.Questioned _ -> "Questioned"
     | Shared.Failed _ -> "Failed"
 
@@ -204,6 +205,13 @@ let tests =
                   let! asked, events = record (instant.Turn Fixture.story.Header [ canned.Head ] sent)
                   Expect.equal asked (Ok(Shared.DmAsks(SheetTalk.reply [ "Mira"; "Bram" ], None))) "the reply"
                   Expect.equal (events |> List.map shape) [ "Stage interpreting" ] "nothing rolled, no page"
+          }
+
+          testTask "words put to the DM are no page" {
+              let sent = Shared.PlayerTurn.first "DM, how far is the tower?"
+              let! asked, events = record (instant.Turn Fixture.story.Header [ canned.Head ] sent)
+              Expect.equal asked (Ok(Shared.AsksDm(SheetTalk.whole sent.Input))) "the DM's"
+              Expect.equal (events |> List.map shape) [ "Stage interpreting" ] "nothing rolled, no page"
           }
 
           testTask "an opening streams narration then the canned opening page" {

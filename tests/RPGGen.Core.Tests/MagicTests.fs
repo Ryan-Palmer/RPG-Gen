@@ -22,7 +22,7 @@ let private caster name key : Setup.PcSpec =
         Gear = [] }
 
 /// A caster of each class at a level, with Bram (in chain mail), Mira (in none), a guard, a friend and a wolf.
-let private worldOf key level =
+let worldOf key level =
     let opened =
         Expect.wantOk
             (Setup.opening
@@ -53,7 +53,7 @@ let private worldOf key level =
             built
             [ AttitudeChanged(CharacterId "wolf", Hostile); AttitudeChanged(CharacterId "nan", Friendly) ])
 
-let private cass = CharacterId "cass"
+let cass = CharacterId "cass"
 let private ids = List.map CharacterId
 
 let private cast intent spell targets =

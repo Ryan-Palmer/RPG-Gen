@@ -108,13 +108,18 @@ let private tied =
         @"\b(?:ties|tie|binds|bind|trusses|shackles|manacles|handcuffs|hogties)\s+(?:up\s+)?"
         + @"(?:(?<him>him|her|them)(?=\s*[.,;!]|\s+(?:up|hand|fast|tight|to|with|and|again)\b|\s*$)"
         + @"|(?<one>(?:the )?(?:one|man|woman|fellow) (?:who|that) (?:has |had )?(?:gave|given|yielded|surrendered)(?: up| in)?)"
-        + @"|(?:the|our|this|that) (?<name>[^.,;!?]{1,40}))",
+        + @"|(?:the|our|this|that) (?<name>[^.,;!?'’]{1,40})(?!['’\w]))",
         System.Text.RegularExpressions.RegexOptions.IgnoreCase
     )
 
 /// Words that make it no tying: of a wound, of a thing, not now.
 let private noTying =
     Cues.wholeWords [ "wounds?|cuts?|bandag\\w*|boots?|horses?|pony|if|unless|not|never|before|until|pretends?" ]
+
+/// The tying is only spoken of: "threatens to tie him up", "asks Old Tam to tie him up".
+let private isOnlySaid =
+    Cues.wholeWords
+        [ @"(?:threat\w*|offers?|offering|asks?|asking|tells?|telling|orders?|begs?|wants?|refuses?|swears?|promises?|says?)\b(?:(?!\band\b|,).)*\bto$" ]
 
 /// The tying that the plan lost (docs/design/right-target.md): the line has one hero tie up the only helpless person here, and
 /// no act does. The page would tell nothing of it, and the person would stay free.
@@ -151,7 +156,14 @@ let withLostTying (world: World) (input: string) (actions: PlannedAction list) :
                 |> List.sortByDescending fst
                 |> List.tryHead
 
-            if found.Success && isThem && not (noTying.IsMatch sentence) then hero |> Option.map snd else None)
+            if
+                found.Success
+                && isThem
+                && not (noTying.IsMatch sentence || isOnlySaid.IsMatch(sentence[.. found.Index - 1].TrimEnd()))
+            then
+                hero |> Option.map snd
+            else
+                None)
 
     match world.Combat, helpless with
     | None, [ person ] when not isDone ->
@@ -209,9 +221,10 @@ let asked
 
         let bound, others = here |> List.partition (World.isBound world)
 
-        // The answer itself puts an enemy in bonds, by a line that ties somebody.
+        // The answer itself puts a beaten one who is an enemy again in bonds, by a line that ties somebody.
         let isRoped (person: Character) =
             ropes.IsMatch input
+            && world.PaidFoes.Contains person.Id
             && ops
                |> List.exists (function
                    | AddCondition(who, Restrained, _) -> who = person.Id

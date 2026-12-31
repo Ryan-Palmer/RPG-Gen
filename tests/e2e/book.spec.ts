@@ -94,6 +94,27 @@ test.describe("the book", () => {
     await expect(page.locator("#left-page .plate-caption")).toContainText("Frontispiece");
   });
 
+  test("two dice say on a tap what Advantage and Disadvantage are", async ({ page }) => {
+    await changeStory(page, (view) => {
+      const rolls = view.Dice.find((dice: { Rolls: unknown[] }) => dice.Rolls.length > 1).Rolls;
+      Object.assign(rolls[0], { Faces: [4, 17], Kept: 17 });
+      Object.assign(rolls[1], { Faces: [4, 17], Kept: 4 });
+    });
+    const dice: { Number?: number; Page?: number; Rolls: unknown[] }[] = (await (await page.request.get(`/api/stories/${story}`)).json()).Dice;
+    const spread = dice.find((one) => one.Rolls.length > 1)!;
+    await open(page, `/#/${story}/${spread.Number ?? spread.Page}`);
+    const badges = page.locator("#right-page .badge");
+    const words = ["With Advantage, two dice are rolled and the higher counts.", "With Disadvantage, two dice are rolled and the lower counts."];
+    for (const [index, text] of words.entries()) {
+      const faces = badges.nth(index).locator(".badge-faces");
+      await expect(faces).toHaveAttribute("title", text);
+      await expect(badges.nth(index).locator(".badge-dice")).toBeHidden();
+      await faces.click();
+      await expect(badges.nth(index).locator(".badge-dice")).toHaveText(text);
+    }
+    await shot(page, "two-dice");
+  });
+
   test("a spread with dice shows wax-seal badges", async ({ page }) => {
     await page.goto(`/#/${story}/6`);
     await settledOn(page, 6);
@@ -325,9 +346,9 @@ test.describe("the book", () => {
     await expect(tam.locator(".person-name")).toHaveText("Old Tam");
     await expect(tam.locator(".tag.attitude")).toHaveText("Hostile");
     await expect(tam.locator(".tag.fate")).toHaveText("Slain · p. 6");
-    await expect(tam.locator(".person-description")).toHaveText("a lifeless fisherman lying on the pier");
+    await expect(tam.locator(".person-description")).toHaveText("a weathered man with skin like cured leather and a heavy woollen shawl"); // no page told that he was a fisherman
     await expect(tam.locator(".person-met")).toContainText("Met on page 2 at Old Ferry Landing");
-    await expect(tam.locator(".person-notes li")).toContainText(["Took 7 damage (Bram's Longsword)", "Slain by Bram", "a lifeless fisherman"]);
+    await expect(tam.locator(".person-notes li")).toContainText(["Took 7 damage (Bram's Longsword)", "Slain by Bram"]);
     const cameo = tam.locator("img.portrait-image");
     await expect(cameo).toHaveAttribute("src", new RegExp(`^/story-files/${story}/portraits/old-tam\\.png\\?v=`));
     await expect.poll(() => cameo.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);

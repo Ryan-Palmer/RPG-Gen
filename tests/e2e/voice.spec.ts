@@ -94,11 +94,19 @@ test("a muted page is not read; it is once the sound is turned on", async ({ pag
   await expect(voice).toHaveAttribute("data-state", "saved");
 });
 
-test("a reader who writes on hears the sentence to its end and no other", async ({ page, request }) => {
+test("a reader who writes on hears a sentence that has come to its end, and one that has not fades out", async ({ page, request }) => {
   const id = await fork(request, 0);
   // The test is the storyteller: its sentences come when it says so, faster than they are heard, as the real ones do.
   let say: (said: object | Buffer) => void = () => {};
   const told: string[] = [];
+  await page.addInitScript(() => {
+    const ramp = AudioParam.prototype.linearRampToValueAtTime;
+    AudioParam.prototype.linearRampToValueAtTime = function (value, at) {
+      document.documentElement.dataset.fades = String(Number(document.documentElement.dataset.fades ?? 0) + 1);
+      return ramp.call(this, value, at);
+    };
+  });
+  const fades = () => page.evaluate(() => Number(document.documentElement.dataset.fades ?? 0));
   await page.routeWebSocket(/\/api\/voice$/, (socket) => {
     say = (said) => socket.send(Buffer.isBuffer(said) ? said : JSON.stringify(said));
     socket.onMessage((message) => void told.push(String(message)));
@@ -127,21 +135,34 @@ test("a reader who writes on hears the sentence to its end and no other", async 
   say(sound(30)); // more of the second, which was on its way
   await expect(voice).toHaveAttribute("data-state", "idle", { timeout: 6_000 });
 
-  // A sentence that is still coming when the reader writes on is heard whole, and then it is over.
+  expect(await fades()).toBe(0);
+
+  // One that is still coming ends where its sound has come to: more of it is not played.
   await expect(page.locator("#right-page .live")).toHaveCount(0);
   await settledOn(page, 2);
-  const next = (index: number) => say({ kind: "sentence", story: id, page: 2, index, text: "", rate });
-  next(0);
-  say(sound(2));
+  say({ kind: "sentence", story: id, page: 2, index: 0, text: "", rate });
+  say(sound(4));
   await expect(voice).toHaveAttribute("data-page", "2");
   await write(page, "We look about");
   await expect(book(page)).toHaveAttribute("data-page", "3");
-  const heard = Number(await voice.getAttribute("data-heard"));
-  say(sound(1));
-  await expect(voice).toHaveAttribute("data-heard", String(heard + 1));
-  await expect(voice).toHaveAttribute("data-page", "2");
+  await expect(voice).toHaveAttribute("data-state", "live");
+  expect(await fades()).toBe(1);
+  const heard = await voice.getAttribute("data-heard");
+  say(sound(30));
   say({ kind: "unread", story: id, page: 2 });
   await expect(voice).toHaveAttribute("data-state", "idle", { timeout: 6_000 });
+  await expect(voice).toHaveAttribute("data-heard", heard!);
+  expect(await fades()).toBe(1);
+
+  // Left off with the page still on view (a question to the DM): it fades out too.
+  await expect(page.locator("#right-page .live")).toHaveCount(0);
+  await settledOn(page, 3);
+  say({ kind: "sentence", story: id, page: 3, index: 0, text: "", rate });
+  say(sound(2));
+  await expect(voice).toHaveAttribute("data-page", "3");
+  say({ kind: "unread", story: id, page: 3 });
+  await expect(voice).toHaveAttribute("data-state", "idle", { timeout: 6_000 });
+  expect(await fades()).toBe(2);
 });
 
 test("the DM's question is heard after a saved reading that is ending", async ({ page, request }) => {

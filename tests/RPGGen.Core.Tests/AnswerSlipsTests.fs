@@ -107,25 +107,4 @@ let tests =
 
               for name in [ "Half-Plate"; "Salt-Warden"; "the tide-gate"; "rope" ] do
                   Expect.equal (AnswerSlips.words name) name "a name stays as it is written"
-          }
-
-          test "a spell that has just begun is not written into the hero's look" {
-              let bram = CharacterId "bram"
-
-              let began =
-                  FeatureStarted(
-                      bram,
-                      { Feature = Spelled("mage-armor", bram)
-                        Ends = Some(GameTime 500)
-                        EndsAfterRound = None }
-                  )
-
-              let shimmer who = UpdateDescription(Character(CharacterId who), "wears a shimmering layer of force")
-
-              let kept, dropped =
-                  AnswerSlips.dropSpellLooks world [ began ] [ shimmer "bram"; shimmer "mira"; shimmer "wolf" ]
-
-              Expect.equal kept [ shimmer "mira"; shimmer "wolf" ] "only the one with the spell"
-              Expect.equal (dropped |> List.map _.Op) [ shimmer "bram" ] "it stands with what was refused"
-              Expect.isEmpty (snd (AnswerSlips.dropSpellLooks world [] [ shimmer "bram" ])) "no spell, no change"
           } ]

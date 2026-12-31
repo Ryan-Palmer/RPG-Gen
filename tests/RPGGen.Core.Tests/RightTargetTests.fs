@@ -95,6 +95,11 @@ let tests =
               let line = "Bram shoots the wolf."
               let wolf = Attack(CharacterId "wolf", None)
               Expect.equal (settled scene line wolf) wolf "no wolf here: it is refused"
+
+              Expect.equal
+                  (settled scene "Bram charges the hulking shape while Mira keeps the thug busy." wolf)
+                  wolf
+                  "the thug is for Mira"
           }
 
           test "a prisoner is struck only when the player's words or the question mean him" {
@@ -139,6 +144,10 @@ let tests =
               let asked line ops = Prisoners.asked scene scene scene [] line line ops |> List.map _.Id
               Expect.contains (asked line ties) thug "roped"
               Expect.isFalse (List.contains thug (asked line [])) "no bonds in the answer"
+
+              let goblin = "Bram ties the raider's hands."
+              let bonds = [ AddCondition(raider, Restrained, None) ]
+              Expect.isFalse (List.contains raider (asked goblin bonds)) "an enemy whom nobody has beaten"
               Expect.isFalse (List.contains thug (asked "Bram throws a net on the thug." ties)) "no words of tying"
           }
 
@@ -156,7 +165,8 @@ let tests =
                     "Bram ties up his horse.", [ mira ]
                     "If he moves, Bram ties him up.", [ mira ]
                     "Bram says: \"Mira ties him up.\"", [ mira ]
-                    "Bram ties the rope to the beam.", [ mira ] ] do
+                    "Bram ties the rope to the beam.", [ mira ]
+                    "Bram ties the bandit's boat to the pier.", [ mira ] ] do
                   Expect.equal (lost input) who input
 
               let done' = [ act bram "Bram binds the bandit" (NoRoll "") ]

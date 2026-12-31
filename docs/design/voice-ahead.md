@@ -65,6 +65,8 @@ played in the order it comes, and a late piece starts when it arrives. The page 
 - **Another page, in the pause:** the reading goes on unheard and is saved. Back on the page, it goes on from the next sentence, as after any page turn.
 - **Tear-out, in the pause:** it waits for the reading, then the voice goes with the person if the page brought them in.
 
+(Changed 31 December, see DECISIONS: a turn or a tear-out in the pause ends the reading, and the voice being made is thrown away. A page that comes while the storyteller is muted is not read at all.)
+
 ## 5. Marks, set before anything is built
 
 **Tests (no model):** the sentences before the line are said before the voice is made; one voice for a person with two lines; a voice that fails is asked for once, and the narrator

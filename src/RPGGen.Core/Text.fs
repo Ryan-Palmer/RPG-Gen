@@ -79,8 +79,8 @@ let private sum =
         System.Text.RegularExpressions.RegexOptions.IgnoreCase
     )
 
-/// Every sum the text names, in gold: smaller coin counts as gold, rounded up (#329).
-let sums (text: string) =
+/// Every sum the text names, in gold, in the order of the text: smaller coin counts as gold, rounded up (#329).
+let sumsInOrder (text: string) : int list =
     sum.Matches text
     |> Seq.choose (fun found ->
         let count = if found.Groups["count"].Success then numberOf found.Groups["count"].Value else Some 1
@@ -94,7 +94,10 @@ let sums (text: string) =
             | _ -> (count + 99) / 100
 
         count |> Option.map gold)
-    |> Set.ofSeq
+    |> Seq.toList
+
+/// The different sums of `sumsInOrder`.
+let sums (text: string) = sumsInOrder text |> Set.ofList
 
 /// Some words on one line: every run of white space (line breaks of any kind too) is one space, so a field cannot add
 /// lines of its own to a request.

@@ -170,6 +170,30 @@ let private settledInWords (pages: Page list) (world: World) (who: CharacterId) 
 
     theirs |> List.exists _.Open || paidSince || paidInFront
 
+/// The asker paid more than the job pays in all out of their own purse, on the page that ended it and no other quest: a
+/// sum haggled up, and no debt is left. Coin from anybody else, or from nobody, settles nothing.
+let private paidOver (steps: (Page * World * World) list) (who: CharacterId) (quest: QuestId) (sum: int) =
+    steps
+    |> List.exists (fun (page, before, _) ->
+        let events = Evolve.pageEvents page
+
+        let ended =
+            events
+            |> List.choose (function
+                | QuestEnded(id, _) -> Some id
+                | _ -> None)
+
+        let gold isTheirs =
+            events
+            |> List.sumBy (function
+                | GoldChanged(id, gold) when isTheirs id -> gold
+                | _ -> 0)
+
+        ended = [ quest ]
+        && -(gold ((=) who)) > sum
+        && -(gold (fun id -> not (List.contains id before.Party))) > sum
+        && gold (fun id -> List.contains id before.Party) > sum)
+
 /// The promises of pay that the jobs call for after the last of `pages`. Read from the whole story, so one that a lost step
 /// left out is made after the next page. Somebody in the party pays as the job ends (`JobPaid`); if they were elsewhere, they owe it once they have left.
 let after (pages: Page list) : Event list =
@@ -184,11 +208,10 @@ let after (pages: Page list) : Event list =
         | ContactPerson who, Some(quest, taken) when hook.Place.IsSome ->
             let id = promiseId who hook.Key
 
+            let terms = termsOf steps hook
+
             let sum =
-                Option.map2
-                    (fun terms (quest: Quest) -> owed terms quest.Status)
-                    (termsOf steps hook)
-                    (World.tryQuest quest world)
+                Option.map2 (fun terms (quest: Quest) -> owed terms quest.Status) terms (World.tryQuest quest world)
                 |> Option.defaultValue 0
 
             let canOwe =
@@ -201,6 +224,7 @@ let after (pages: Page list) : Event list =
                 || not canOwe
                 || world.Promises |> List.exists (fun promise -> promise.Id = id)
                 || settledInWords pages world who quest taken
+                || terms |> Option.exists (fun terms -> paidOver steps who quest terms.Sum)
             then
                 None
             else

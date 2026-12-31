@@ -52,6 +52,8 @@ written in the scene. Add a scene there for a new rule.
 | 31b | `PageLimit.lowered` (#312), `takingThings` (#424), `Rewards.kept` (#350), `Companions.givenForGood` (#324) | A reward brought down to the limit; a thing only made is taken instead; the reward kept as a promise paid; what a companion sold is no loan |
 | 32 | `OneThing`, `OneOfMany.divide` (#545, #582) | One thing made twice; the part of a pile (this second not on a page with a deal) |
 | 33 | `TypedDeal.after`, `Sales.shopAfter`, `Potions.poured` (#328, #530) | Stock, shelf and till; the potion used up |
+| 34 | `Rewards.kept` | A plain payment of another sum than a debt comes off it, as far as it left the payer's own purse and reached the heroes. Not where they get a thing of the heroes that no quest names |
+| 35 | `JobPayment.after` | A job that ends with its asker away leaves no debt where the asker's own purse paid more than the job pays in all: a sum haggled up |
 
 One order is not Core's but the reason most rows are where they are: **a question about one stray thing or coin comes before any rule that reads the whole
 answer as a deal**, because one stray line makes a plain deal unreadable.
