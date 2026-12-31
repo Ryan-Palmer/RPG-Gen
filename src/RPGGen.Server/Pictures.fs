@@ -196,8 +196,8 @@ type Engraver =
             /// concurrent sink (the CLAUDE.md exception to "no mutable state"), like the scribes.
             Drawing: ConcurrentDictionary<Guid, Task>
             /// The step that each stored page is at (its picture, then its reading, chronicle and notes), and its run, for the
-            /// span of whoever waits (#463). A shared concurrent sink, like Drawing.
-            Doing: ConcurrentDictionary<Guid, string * ActivityContext>
+            /// span of whoever waits (#463), with its story's id. A shared concurrent sink, like Drawing.
+            Doing: ConcurrentDictionary<Guid, string * string * ActivityContext>
             /// Pages with no picture because FLUX.3 had no room (#34): finishLastPage tries each once more.
             NoRoom: ConcurrentDictionary<string * int, unit>
         }
@@ -250,12 +250,12 @@ let settled (engraver: Engraver) : Task =
     else
         task {
             let doing = List.ofSeq engraver.Doing.Values
-            use span = Telemetry.linkedSpan "waiting" (List.map snd doing)
+            use span = Telemetry.linkedSpan "waiting" (doing |> List.map (fun (_, _, run) -> run))
 
             let steps =
                 match doing with
                 | [] -> [ "an answer" ]
-                | doing -> doing |> List.map fst |> List.distinct
+                | doing -> doing |> List.map (fun (_, step, _) -> step) |> List.distinct
 
             span.Tag("rpggen.waited_from", String.concat ", " steps)
             do! Voice.hurried engraver.Voice (idle engraver)
@@ -299,6 +299,14 @@ let private afterStored
 
             return missing
     }
+
+/// The step that comes after all that a page shows: voices for later pages.
+let private newVoices = "new voices"
+
+/// A page of this story is still drawn, read or noted: the page has not been told all that its last steps find. Not once
+/// only the voices for later pages are made.
+let isUnfinished (engraver: Engraver) (story: string) =
+    engraver.Doing.Values |> Seq.exists (fun (id, step, _) -> id = story && step <> newVoices)
 
 /// The last steps of a stored page (`page`, the last of `pages`): its picture, its reading if it is `readAloud`, the
 /// chronicle entry when one is due (#29), the plot step (#30), then the voices of new people (#445).
@@ -377,7 +385,7 @@ let private lastSteps
         let run =
             Activity.Current |> Option.ofObj |> Option.map _.Context |> Option.defaultValue (ActivityContext())
 
-        let at (step: string) = engraver.Doing[key] <- (step, run)
+        let at (step: string) = engraver.Doing[key] <- (header.Id, step, run)
         let after step work = afterStored engraver header page.Number () step work
 
         use _done =
@@ -439,7 +447,7 @@ let private lastSteps
         // The voices of new people (#445), last: the plot step may have written the look a voice is made from, so the pages
         // are read as they are stored now. A player who goes on ends this at once.
         if readAloud && Voice.isOn engraver.Voice then
-            at "new voices"
+            at newVoices
 
             // What the plot step found out (a shop, the book's end) is shown now, not after the voices (#479).
             do! after "telling of the notes" (fun () -> task { emit (Shared.Stage "noted") })
@@ -594,6 +602,8 @@ let makeMissed
             try
                 match story.Pages |> List.tryFind (fun page -> page.Number = number), missed with
                 | None, _ -> return Error $"the story has no page {number}"
+                | Some page, _ when Store.isLost page ->
+                    return Error $"page {number} was damaged, and its words are lost"
                 | Some _, Picture when engraver.Illustrator.IsNone -> return Error "pictures are turned off"
                 | Some _, Reading when not (Voice.isOn engraver.Voice) -> return Error "the voice is turned off"
                 | Some page, Picture ->

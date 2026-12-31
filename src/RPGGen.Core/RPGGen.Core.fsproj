@@ -163,6 +163,7 @@
     <Compile Include="MusicMoods.fs" />
     <Compile Include="Brief.fs" />
     <Compile Include="CharacterLibrary.fs" />
+    <Compile Include="LostPages.fs" />
     <Compile Include="Sequel.fs" />
     <Compile Include="Invariants.fs" />
     <Compile Include="Campaign.fs" />

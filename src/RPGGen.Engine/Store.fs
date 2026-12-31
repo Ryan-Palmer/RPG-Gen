@@ -8,6 +8,7 @@ module RPGGen.Engine.Store
 
 open System
 open System.IO
+open System.Text.Json
 open System.Text.RegularExpressions
 open FsToolkit.ErrorHandling
 open RPGGen.Core
@@ -56,6 +57,9 @@ type Voice =
 
 /// Where page `number`'s audio is kept, relative to the story folder.
 let voicePath (number: int) = $"voice/{number}.wav"
+
+/// The page's picture, relative to the story folder.
+let picturePath (number: int) = $"pages/{number}.png"
 
 /// The page with its audio, and the voice's timings beside the page's own.
 let private withVoice (voice: Voice) (page: Page) =
@@ -163,8 +167,9 @@ let private writeNew (path: string) (text: string) =
     tryRead
         (fun (newPath: string) ->
             use stream = new FileStream(newPath, FileMode.CreateNew, FileAccess.Write)
-            use writer = new StreamWriter(stream)
-            writer.Write text)
+            stream.Write(Text.UTF8Encoding(false).GetBytes text)
+            // A crash of the machine soon after must not leave NULs in story.json, which is never written again (#599).
+            stream.Flush true)
         path
 
 /// A new story's folder, header and empty pages. An Error, touching nothing, if the id is taken: an existing
@@ -210,9 +215,25 @@ let private requireStory root (id: string) =
 /// True if `id` is a story id with a story.json.
 let exists root (id: string) = (requireStory root id).IsOk
 
+/// A line without the "\r" of older builds and the NULs that a crash of the machine may leave round it. A line of nothing but
+/// NULs stays as it is: something was there.
+let private bare (line: string) =
+    match line.Trim('\r', '\000') with
+    | "" when line.Contains '\000' -> line
+    | bare -> bare
+
+/// Whether a line is JSON at all. One that is not was damaged (#599); one that is, and still does not read, is of an older or a
+/// newer build, which may read it.
+let private isJson (line: string) =
+    try
+        use _json = JsonDocument.Parse line
+        true
+    with :? JsonException ->
+        false
+
 /// A last line of a side file (or of pages.jsonl) with no newline after it is kept if it is a whole `'T` (or blank);
 /// otherwise it is torn (a write cut short) and the next append cuts it off.
-let private wholeLine<'T> (line: string) = line.Trim() = "" || (Json.deserialize<'T> line).IsOk
+let private wholeLine<'T> (line: string) = line.Trim() = "" || (Json.deserialize<'T>(bare line)).IsOk
 
 let private wholeOrBlank = wholeLine<Page>
 
@@ -220,7 +241,7 @@ let private wholeOrBlank = wholeLine<Page>
 /// line: one with no newline after it that `whole` refuses, half a line from a write cut short. An unended last line
 /// that `whole` accepts is a line. A bad line that ends in a newline is a line (its reader decides what it means).
 let private splitLines (whole: string -> bool) (text: string) =
-    let parts = text.Split '\n' |> Array.map _.TrimEnd('\r') |> Array.toList
+    let parts = text.Split '\n' |> Array.map bare |> Array.toList
     // Split ends with "" exactly when the text ends in "\n" (or is empty); every other part ended in a newline.
     let ended = parts |> List.take (parts.Length - 1) |> List.filter (fun line -> line.Trim() <> "")
 
@@ -230,15 +251,19 @@ let private splitLines (whole: string -> bool) (text: string) =
     | torn -> ended, Some torn
 
 /// pages.jsonl's text as its page lines and, apart, a torn last line (splitLines). A bad line that ends in a newline is
-/// a page line (load fails on it).
+/// a page line.
 let private pageLines = splitLines wholeOrBlank
 
 /// A line of a side file that does not read (an older or newer shape): where it is, the page it is recorded against when
 /// that much reads, and why.
 type private UnreadLine =
-    { Place: string
-      Number: int option
-      Why: string }
+    {
+        Place: string
+        Number: int option
+        /// Not JSON at all (isJson): no build will read it.
+        Damaged: bool
+        Why: string
+    }
 
 /// A side file as read: its lines that read as 'a, in order, those that do not, and what to say of a torn last line
 /// (splitLines), if it has one.
@@ -275,6 +300,7 @@ let private readSide<'a> (path: string) : Result<SideFile<'a>, string> =
                         Choice2Of2
                             { Place = $"{name} line {index + 1}"
                               Number = numberOf line
+                              Damaged = not (isJson line)
                               Why = why })
 
             { Read = read
@@ -300,8 +326,7 @@ let private unread (file: Result<SideFile<'a>, string>) = file |> Result.map _.U
 /// A side file that only adds to its pages (pictures, audio, chronicle): the lines that read as 'a. Everything left out is
 /// told to `report`; a line that does not read stays on disk (a tear-out keeps it, forgetFrom). A picture or a chronicle
 /// entry never costs the story.
-let private recordedReporting<'a> (report: Log.Note -> unit) (path: string) =
-    let file = readSide<'a> path
+let private recordedReporting (report: Log.Note -> unit) (file: Result<SideFile<'a>, string>) =
     let lines = readable report file
 
     unread file
@@ -341,6 +366,24 @@ let discard root (id: string) : Result<unit, string> =
 
 let private newline = byte '\n'
 
+/// The name that what a damaged story had at `path` is kept under (#599).
+let private damagedName (path: string) =
+    let stamp = DateTime.UtcNow.ToString "yyyyMMdd-HHmmss-fff"
+    $"{path}.damaged-{stamp}"
+
+/// Keep a copy of the damaged file at `path` beside it, flushed to disk, before what does not read is cut off it (#599).
+/// `source`: the file, open. Throws on failure, so that nothing is cut off without one.
+let private keepDamaged (path: string) (source: FileStream) =
+    source.Seek(0L, SeekOrigin.Begin) |> ignore
+
+    use copy = new FileStream(damagedName path, FileMode.CreateNew, FileAccess.Write)
+
+    source.CopyTo copy
+    copy.Flush true
+
+/// Whether a file of the story was damaged once and mended since: a copy of it is kept (keepDamaged).
+let hasCopies root (id: string) = Directory.EnumerateFiles(folder root id, "*.damaged-*") |> Seq.isEmpty |> not
+
 /// The log's last line when the log does not end in a newline: where it starts (in bytes) and its text.
 let private unendedLine (stream: FileStream) =
     let endsInNewline () =
@@ -357,7 +400,7 @@ let private unendedLine (stream: FileStream) =
         Some(int64 start, Text.Encoding.UTF8.GetString(bytes, start, bytes.Length - start))
 
 /// Write `line` and its newline at the end of a JSON-lines file in one write, flushed to disk. A torn last line (an
-/// unended one that `whole` refuses) is cut off first, and an unended last line that is whole gets its newline, so
+/// unended one that `whole` refuses) is cut off first (a copy of the file is kept, keepDamaged), and an unended last line that is whole gets its newline, so
 /// the file holds exactly the lines its reader read, then this one. While another handle shuts the open out (a reader
 /// that shares only reading, #141), it is tried again for about a second before the line is given up. Throws on
 /// failure (callers wrap it in tryRead).
@@ -370,6 +413,7 @@ let private appendLine (whole: string -> bool) (line: string) (path: string) =
             | None -> ""
             | Some(_, last) when whole last -> "\n"
             | Some(start, _) ->
+                keepDamaged path stream
                 stream.SetLength start
                 ""
 
@@ -441,6 +485,16 @@ let private replaceText (text: string) (path: string) =
 let private replaceLines (lines: string seq) (path: string) =
     replaceText (lines |> Seq.map (fun line -> line + "\n") |> String.concat "") path
 
+/// replaceLines, with a copy of the file kept first if something in it that does not read goes with the rewrite.
+let private replaceDamaged (isLosing: bool) (lines: string seq) (path: string) =
+    if isLosing then
+        use source =
+            new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite ||| FileShare.Delete)
+
+        keepDamaged path source
+
+    replaceLines lines path
+
 /// The side files whose lines are recorded against a page, each with its test of a whole line (wholeLine).
 let private sideFiles root id : (string * (string -> bool)) list =
     [ picturesPath root id, wholeLine<Picture>
@@ -464,8 +518,9 @@ type private Unforgotten =
 /// Forget every side file's lines recorded against page `first` or later (pages that are not, or no longer, stored):
 /// each file that has one is rewritten in one move (replaceLines) with its other lines exactly as written. A line with
 /// no number that reads is kept: nothing is deleted that cannot be read (#240). A torn last line is dropped, as the
-/// next append would cut it off. Why each file was not done (no path), or none.
-let private forgetFrom root id (first: int) : Unforgotten list =
+/// next append would cut it off. `torn`: the page the reader tore out. A copy of the file is kept before the lines of any other
+/// go: that page was damaged (#599). Why each file was not done (no path), or none.
+let private forgetFrom root id (first: int) (torn: int option) : Unforgotten list =
     sideFiles root id
     |> List.choose (fun (path, whole) ->
         let name = Path.GetFileName path
@@ -476,21 +531,27 @@ let private forgetFrom root id (first: int) : Unforgotten list =
             match tryReadText path with
             | None -> Some(Unread $"{name} cannot be read")
             | Some text ->
-                let lines, _ = splitLines whole text
+                let lines, cut = splitLines whole text
 
                 let kept =
                     lines |> List.filter (fun line -> numberOf line |> Option.forall (fun number -> number < first))
 
+                let isOfAnother (line: string) =
+                    numberOf line |> Option.exists (fun number -> number >= first && Some number <> torn)
+
+                let isLosing = cut.IsSome || lines |> List.exists isOfAnother
+
                 if kept.Length = lines.Length then
                     None
                 else
-                    match tryRead (replaceLines kept) path with
+                    match tryRead (replaceDamaged isLosing kept) path with
                     | Some() -> None
                     | None -> Some(NotRewritten $"{name} could not be rewritten"))
 
 /// The lines that do not read in the side files that hold events of the world: asides (#120), the plot step's (#30, #211)
 /// and deals (#328). Leaving one out changes the world, so `load` reports each loudly and `append` writes no page after
-/// one (#240); the story still opens, to read, tear out or fork from before it.
+/// one of another build's (#240); the story still opens, to read, tear out or fork from before it. After a damaged one the
+/// story goes on without it, and the reader is told (#599).
 let private unreadWorldLines
     (asides: Result<SideFile<AsideLine>, string>)
     (notebooks: Result<SideFile<NotebookLine>, string>)
@@ -539,12 +600,12 @@ let private appendPage (page: Page) (path: string) = appendLine wholeOrBlank (Js
 /// that crashed or failed after rewriting pages.jsonl): they are forgotten first, so the page never takes them, and it
 /// is not stored while one is known and cannot be (#240). A side file that cannot be read just now (a lock, a scan) is
 /// told to `log` and does not cost the turn. No page is written after a line of the world that does not read
-/// (unreadWorldLines): the error names it. Errors name no path (they reach the browser in the turn's Failed event).
+/// and is no damage (unreadWorldLines): the error names it. Errors name no path (they reach the browser in the turn's Failed event).
 let appendWith (log: Log.Note -> unit) root (id: string) (page: Page) =
     result {
         do! requireStory root id
 
-        let unforgotten = forgetFrom root id page.Number
+        let unforgotten = forgetFrom root id page.Number None
 
         unforgotten
         |> List.iter (fun reason -> log (Log.fault $"story '{id}': before page {page.Number}, {reason.Text}"))
@@ -560,13 +621,21 @@ let appendWith (log: Log.Note -> unit) root (id: string) (page: Page) =
                 (readSide (asidesPath root id))
                 (readSide (notebookPath root id))
                 (readSide (counterPath root id))
-            |> List.filter (fun line -> line.Number |> Option.forall (fun number -> number < page.Number))
+            |> List.filter (fun line ->
+                not line.Damaged && line.Number |> Option.forall (fun number -> number < page.Number))
         with
         | line :: _ ->
             return! Error $"no new page is written while {line.Place} (the story's world) cannot be read; {wayOut line}"
         | [] -> ()
 
-        return! tryRead (appendPage page) (pagesPath root id) |> Result.requireSome "the page could not be stored"
+        do! tryRead (appendPage page) (pagesPath root id) |> Result.requireSome "the page could not be stored"
+
+        // A picture or a reading that has the number already is a lost page's (#599): its own would be written over it.
+        for relative in [ picturePath page.Number; voicePath page.Number ] do
+            let path = Path.Combine(folder root id, relative)
+
+            if File.Exists path && (tryRead (fun path -> File.Move(path, damagedName path)) path).IsNone then
+                log (Log.fault $"story '{id}': the lost page's {relative} could not be kept")
     }
 
 /// Add a page to a story (`appendWith`), logging to stderr.
@@ -649,11 +718,89 @@ let private unreadHeader (error: string) =
     $"the story cannot be opened: its story.json is damaged. Its pages are still in its folder.\nstory.json: {error}"
 
 let private unreadPage (line: int) (error: string) =
-    $"the story cannot be opened: line {line} of its pages.jsonl is damaged, or from a much older build. Nothing was deleted.\npage line {line}: {error}"
+    $"the story cannot be opened: line {line} of its pages.jsonl is from a much older build, or a newer one. Nothing was deleted.\npage line {line}: {error}"
 
-/// The story. A torn last line of pages.jsonl (half a page from a write cut short; see pageLines) is left out and
-/// told to `report`; the next append or tear-out cuts it off. Any other line that is not a page is an Error.
-let loadWith (report: Log.Note -> unit) root (id: string) : Result<Story, string> =
+/// What the DM reads of a page that is lost, as what happened on it.
+let private lostBeat = "(This page is damaged. What happened on it is not known.)"
+
+/// Stands where a page was that no longer reads (#599), so that the pages after it stay the pages they are.
+let private lostPage (number: int) : Page =
+    { Number = number
+      Input = ""
+      Actions = []
+      Rolls = []
+      Round = None
+      Defaulted = None
+      Requested = []
+      Rejected = []
+      Repaired = false
+      FirstOps = None
+      FirstRejected = None
+      Events = []
+      Beat = lostBeat
+      Summary = ""
+      Narration = ""
+      Shot = None
+      ImagePrompt = None
+      Image = None
+      Audio = None
+      Timings = Map.empty
+      Asides = None
+      ChapterTitle = None
+      Chronicle = None
+      Plotted = None
+      Arced = None
+      Cast = None
+      Setting = None
+      Interpreted = None
+      Counter = None }
+
+let isLost (page: Page) = page.Beat = lostBeat
+
+/// The pages by their own numbers, with a lost page wherever one is missing.
+let private placed (pages: Page list) =
+    pages
+    |> List.mapFold
+        (fun next page ->
+            [ for number in next .. page.Number - 1 do
+                  lostPage number
+              page ],
+            max next (page.Number + 1))
+        0
+    |> fst
+    |> List.concat
+
+/// What the reader is told of damage to the pages. `isCut`: something that does not read comes after the last whole page.
+let private lostWords (pages: Page list) (isCut: bool) =
+    [ for page in pages |> List.filter isLost do
+          if page.Number = 0 then
+              "The opening page was damaged on the disk, and the heroes and their world went with it. The book can be read, but not played on."
+          else
+              $"Page {page.Number} was damaged on the disk and is lost. The pages after it are here and the story goes on, but what the heroes gained, lost or met on it may be missing."
+      if isCut then
+          let last = (List.last pages).Number
+          $"What came after page {last} was cut short or damaged, and is lost. The story goes on from page {last}." ]
+
+/// A side file with a damaged line, the last one cut short or not.
+let private hasDamage (file: Result<SideFile<'a>, string>) =
+    file |> Result.exists (fun file -> file.Torn.IsSome || file.Unread |> List.exists _.Damaged)
+
+/// What the reader is told of the side files with a damaged line. The story goes on without it.
+let private lostRecords pictures voices asides deals chronicles notebooks =
+    [ pictures,
+      "The record of a picture was damaged: its page has an empty plate, and the button under it draws one again."
+      voices, "The record of a page read aloud was damaged: Read aloud makes it again."
+      asides, "An answer that the DM gave at the table was damaged and is lost."
+      deals, "A deal at a trader's counter was damaged and is lost: gold and goods are as they were before it."
+      chronicles, "An entry of the Journal's account was damaged and is lost."
+      notebooks, "The storyteller's notes after a page were damaged and are lost. The story goes on without them." ]
+    |> List.filter fst
+    |> List.map snd
+
+/// The story, and what the reader is told of what is missing from it (#599). A torn last line of pages.jsonl (half a page from a
+/// write cut short; see pageLines) is left out and told to `report`; the next append or tear-out cuts it off. A damaged line
+/// (isJson) among the pages costs its own page only; a line of another build's is an Error.
+let loadTold (report: Log.Note -> unit) root (id: string) : Result<Story * string list, string> =
     result {
         do! requireStory root id
         let! headerText = tryReadText (headerPath root id) |> Result.requireSome "story.json cannot be read"
@@ -672,10 +819,24 @@ let loadWith (report: Log.Note -> unit) root (id: string) : Result<Story, string
                     $"story '{id}': left out a torn last line of pages.jsonl ({line.Length} characters; a page write was cut short)"
             ))
 
-        let! pages =
+        let! read =
             lines
-            |> List.mapi (fun index line -> Json.deserialize<Page> line |> Result.mapError (unreadPage (index + 1)))
+            |> List.mapi (fun index line ->
+                match Json.deserialize<Page> line with
+                | Ok page -> Ok(Some page)
+                | Error error when isJson line -> Error(unreadPage (index + 1) error)
+                | Error _ -> Ok None)
             |> List.sequenceResultM
+
+        let pages = read |> List.choose (fun page -> page) |> placed
+
+        do!
+            (read.IsEmpty || not pages.IsEmpty)
+            |> Result.requireTrue
+                "the story cannot be opened: none of its pages can be read any more. Nothing was deleted."
+
+        let isCut = torn.IsSome || (List.tryLast read = Some None)
+        let lost = if pages.IsEmpty then [] else lostWords pages isCut
 
         let side (note: Log.Note) =
             report
@@ -690,18 +851,37 @@ let loadWith (report: Log.Note -> unit) root (id: string) : Result<Story, string
         // the world read without it, and no new page is written (append).
         unreadWorldLines asides notebooks deals
         |> List.iter (fun line ->
-            side (
-                Log.because
-                    $"{line.Place} does not read; the world is read without it and no new page is written until it is fixed; {wayOut line}"
-                    line.Why
-            ))
+            let after =
+                if line.Damaged then
+                    "it is damaged and the story goes on without it"
+                else
+                    $"no new page is written until it is fixed; {wayOut line}"
+
+            side (Log.because $"{line.Place} does not read; the world is read without it; {after}" line.Why))
+
+        let pictures = readSide<Picture>(picturesPath root id)
+        let voices = readSide<Voice>(voicesPath root id)
+        let chronicles = readSide<ChronicleLine>(chroniclePath root id)
+
+        // A page drawn or read again has a new line: the damaged one is told of only while a page is without.
+        let lostSides (told: Page list) =
+            let isWithout (part: Page -> string option) =
+                told |> List.exists (fun page -> not (isLost page) && (part page).IsNone)
+
+            lostRecords
+                (hasDamage pictures && isWithout _.Image)
+                (hasDamage voices && isWithout _.Audio)
+                (hasDamage asides)
+                (hasDamage deals)
+                (hasDamage chronicles)
+                (hasDamage notebooks)
 
         let asides = readable side asides
         let deals = readable side deals
         let notebooks = readable side notebooks
-        let pictures = recordedReporting<Picture> side (picturesPath root id)
-        let voices = recordedReporting<Voice> side (voicesPath root id)
-        let chronicles = recordedReporting<ChronicleLine> side (chroniclePath root id)
+        let pictures = recordedReporting side pictures
+        let voices = recordedReporting side voices
+        let chronicles = recordedReporting side chronicles
 
         let chronicled (lines: ChronicleLine list) (page: Page) =
             { page with
@@ -714,21 +894,26 @@ let loadWith (report: Log.Note -> unit) root (id: string) : Result<Story, string
                 Plotted = Some latest.Notebook
                 Arced = latest.Arc }
 
-        return
-            { Header = header
-              Pages =
-                pages
-                |> putOn pictures _.Number (List.last >> withPicture)
-                |> putOn voices _.Number (List.last >> withVoice)
-                |> putOn asides _.Number (fun lines page ->
-                    { page with
-                        Asides = Some(lines |> List.map _.Aside) })
-                |> putOn deals _.Number (fun lines page ->
-                    { page with
-                        Counter = Some(lines |> List.map _.Entry) })
-                |> putOn chronicles _.Number chronicled
-                |> putOn notebooks _.Number plotted }
+        let told =
+            pages
+            |> putOn pictures _.Number (List.last >> withPicture)
+            |> putOn voices _.Number (List.last >> withVoice)
+            |> putOn asides _.Number (fun lines page ->
+                { page with
+                    Asides = Some(lines |> List.map _.Aside) })
+            |> putOn deals _.Number (fun lines page ->
+                { page with
+                    Counter = Some(lines |> List.map _.Entry) })
+            |> putOn chronicles _.Number chronicled
+            |> putOn notebooks _.Number plotted
+            |> LostPages.fill isLost
+
+        return { Header = header; Pages = told }, lost @ lostSides told
     }
+
+/// The story (loadTold).
+let loadWith (report: Log.Note -> unit) root (id: string) : Result<Story, string> =
+    loadTold report root id |> Result.map fst
 
 /// The story (loadWith), a torn last line reported on stderr.
 let load root (id: string) = loadWith (Log.write "Store") root id
@@ -744,7 +929,7 @@ let private hasPages (folder: string) : Result<bool, string> =
     let inFolder (name: string) = Path.Combine(folder, name)
 
     match tryReadText (inFolder "pages.jsonl") with
-    | Some text when not (fst (pageLines text)).IsEmpty -> Ok true
+    | Some text when fst (pageLines text) |> List.exists isJson -> Ok true
     | None when File.Exists(inFolder "pages.jsonl") -> Error "its pages.jsonl cannot be read"
     // NULs are what a crash of the machine leaves; a picture or a reading is of a page that was there.
     | text when
@@ -796,15 +981,24 @@ let tearOutWith (log: Log.Note -> unit) root (id: string) =
     result {
         do! requireStory root id
         // A torn last line is not a page: it is never what is torn out, and the rewrite drops it.
-        let! lines, _ = readPageLines root id
-        do! lines.Length > 1 |> Result.requireTrue "the opening page cannot be torn out"
-        let torn = lines.Length - 1
+        let! lines, cut = readPageLines root id
+        // A damaged line has no number (#599). It stays where it is, unless it comes after the page.
+        let whole =
+            lines
+            |> List.indexed
+            |> List.choose (fun (index, line) -> numberOf line |> Option.map (fun _ -> index))
+
+        do! whole.Length > 1 |> Result.requireTrue "the opening page cannot be torn out"
+        let last = List.last whole
+        let kept = List.take last lines
+        let torn = 1 + (kept |> List.choose numberOf |> List.last)
+        let isLosing = cut.IsSome || last < lines.Length - 1
 
         do!
-            tryRead (replaceLines (List.take torn lines)) (pagesPath root id)
+            tryRead (replaceDamaged isLosing kept) (pagesPath root id)
             |> Result.requireSome "the page could not be torn out"
 
-        forgetFrom root id torn
+        forgetFrom root id torn (numberOf lines[last])
         |> List.iter (fun failure ->
             log (
                 Log.fault
@@ -904,7 +1098,12 @@ let fork root (parentId: string) (page: int) (seed: uint64) (now: DateTimeOffset
         let! parent = load root parentId
         let! lines, _ = readPageLines root parentId
 
-        do! (page >= 0 && page < parent.Pages.Length) |> Result.requireTrue $"the story has no page {page}"
+        // The lines up to the page's own: a page that is lost has none, and the telling goes on from the one before it (#599).
+        let! last =
+            lines
+            |> List.tryFindIndexBack (fun line -> numberOf line |> Option.exists (fun number -> number <= page))
+            |> Option.filter (fun _ -> page >= 0 && page < parent.Pages.Length)
+            |> Result.requireSome $"the story has no page {page}"
 
         let kept = parent.Pages |> List.filter (fun storyPage -> storyPage.Number <= page)
         // Every look's portrait up to the page (#44).
@@ -957,7 +1156,7 @@ let fork root (parentId: string) (page: int) (seed: uint64) (now: DateTimeOffset
 
                         replaceLines lines childPath)
 
-                    replaceLines (List.take (page + 1) lines) (pagesPath root header.Id))
+                    replaceLines (List.take (last + 1) lines) (pagesPath root header.Id))
                 ""
 
         match written with
