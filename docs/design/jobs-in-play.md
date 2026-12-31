@@ -939,6 +939,16 @@ If J2 is missed, the job goes first.
 
 **Marks, written before any run.** It goes in when **P1** no line that looks for work and gets a yes today gets a no, on these 12 and on the 20 of `work.json`; **P2** fewer of the 12 walks get a yes than today, and at most 1; **P3** no more of the other 20 of `work.json` get a yes than today. If P1 fails, the question stays as it is.
 
+**Result: it stays out** (31 Dec, both sets asked three times by each build).
+
+| | today | with the words |
+|---|---|---|
+| P1: asks for work that get a no | 0 of 12, 0 of 20 | 0 of 12, 0 of 20: passes |
+| P2: walks that get a yes | 3 of 12 | 2 of 12: **fails** |
+| P3: other lines that get a yes | 1 of 20 | 3 of 20: **fails** |
+
+Runs `20261231-065710-work-head-places`, `065729-work-head-work`, `065759-work-new-places`, `065821-work-new-work`. "We go to the notice board." and "We go to the hiring hall." stay at 0.99 yes and more. The words also turned two right answers of `work.json` into a yes: "I ask the old woman whether she needs help to get up." and "Ysolde asks the clerk who has been out of work since the mill closed." `work-places.json` is spent.
+
 ## 5. Order
 
 1. **No GPU:** everything in the "new" column but the land question, with tests, one of them a job from offer to pay. 
