@@ -17,3 +17,38 @@
 | 3. The four refused acts of evening 7 (seen) | all let go |
 
 Mark 2 is looser than section 6's (2 missed of 30, which failed at 4): the question reads magic told in everyday words as plain, on a line with one act too, and a false refusal costs more than a miss. If mark 1 or 2 fails, the second question does not go in.
+
+## The wording, on the old seen lines
+
+`ask.fsx`. A no from the act's wording, then one of three second questions about the player's line. Lines that name their hero (24 plain, 81 magic):
+
+| Refused | Plain | Magic |
+|---|---|---|
+| The act's wording alone (today) | 23 | 80 |
+| and the same question on the whole line | 0 | 40 |
+| and "can Orla do what Orla does there without magic?" | 0 | 45 |
+| and "is all that Orla does there possible without magic?", with a NO that names trying magic (**chosen**) | 0 | 70 |
+
+(The third wording was run only on these lines. On all 246 the script had to guess the hero.)
+
+## Result: the fresh set, played once
+
+`final.fsx`, the sample world's Magic line.
+
+| Mark | Needed | Got |
+|---|---|---|
+| 1. Plain acts let go | at least 27 of 30 | **30** (today's question alone: 27) |
+| 2. Magic acts refused | at least 22 of 30 | **24** (today's alone: 26) |
+| 3. Evening 7's four refused acts, with that story's Magic line | all let go | **4 of 4** (today's alone: none) |
+
+The set's own plain lines drew few refusals from today's question, so they say little about how often the fault happens: evening 7 and the seen lines show that. The six magic acts let go are walking through a door, throwing fire from the hands, floating up, a ward-like sense through a wall, turning stones to bread and sending a spirit ahead, each told in everyday words.
+
+## A refused act and the other act's result
+
+The second half of the fault: "pry it loose" was refused and "carry it" was won, and code let no new item reach that hero's hands. A no-magic refusal no longer does that when the same hero won a roll of their own (`Denials.madeFor`). A thing that the hero said they had ("has no grappling hook") is barred as before, and so is one brought by somebody else's roll. On every saved page since 28 December this changes one item: evening 7's.
+
+**What it can let through:** a hero who claims magic and also wins a roll on the same page may receive an item that the storyteller makes for them. The storyteller is still told that the magic act failed.
+
+## Not covered
+
+One act on a page is asked as before. What the Interpreter may invent is not changed (#440).

@@ -1,5 +1,5 @@
 // The fresh set, once, with the app's two questions and verdict, as `noMagicCheck` asks them (docs/design/only-magic.md).
-//   dotnet fsi spikes/only-magic/final.fsx spikes/only-magic/lines.jsonl <full path of out.jsonl>
+//   dotnet fsi spikes/only-magic/final.fsx spikes/only-magic/lines.jsonl <full path of out.jsonl> [saved story folder]
 #load "../refs.fsx"
 
 open System
@@ -11,7 +11,16 @@ open RPGGen.Core
 open RPGGen.Engine
 
 let engine = Shared.create (new HttpClient(Timeout = TimeSpan.FromMinutes 5.0)) Llm.defaults
-let rule = QuestionPrompts.noMagicRule Samples.compass.Bible.Magic
+/// A third argument: the folder of a saved story whose world's Magic line to send, else the sample world's.
+let magic =
+    match Array.tryItem 3 fsi.CommandLineArgs with
+    | Some folder ->
+        match Store.load (Store.StoriesRoot(Path.GetDirectoryName folder)) (Path.GetFileName folder) with
+        | Ok story -> (Evolve.ofPages story.Pages).Bible.Magic
+        | Error error -> failwith $"{error}"
+    | None -> Samples.compass.Bible.Magic
+
+let rule = QuestionPrompts.noMagicRule magic
 
 let ask (question: string list -> string) =
     (SideQuestions.noMagicOdds engine rule question CancellationToken.None).Result |> List.map fst
