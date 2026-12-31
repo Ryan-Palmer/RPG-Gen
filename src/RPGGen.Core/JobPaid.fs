@@ -121,6 +121,14 @@ let settle
 
     let written = written |> List.sumBy JobCoin.total
 
-    { Ops = (ops |> List.indexed |> List.filter (fun op -> not (isPay op)) |> List.map snd) @ shares
+    // Before the first coin that a hero parts with, for it may be of this pay.
+    let earlier, later =
+        let left = ops |> List.indexed |> List.filter (isPay >> not) |> List.map snd
+
+        match left |> List.tryFindIndex (Op.payer >> Option.exists (fun who -> List.contains who world.Party)) with
+        | Some first -> List.splitAt first left
+        | None -> left, []
+
+    { Ops = earlier @ shares @ later
       Paid = (if isWithin then [] else payable |> List.map _.Quest), shares
       IsChanged = written <> 0L && written <> int64 owed }

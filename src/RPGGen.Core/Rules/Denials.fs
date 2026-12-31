@@ -310,6 +310,23 @@ let private buys (denials: Denials) (who: CharacterId) =
         | ChangeGold(payer, gold) -> payer = who && gold < 0
         | _ -> false)
 
+/// The member's sale on the page: a thing that somebody had before it goes to a person outside the party who pays coin in the same ops,
+/// and `gold` is no more than it costs new.
+let private sells (denials: Denials) (world: World) (who: CharacterId) (gold: int) =
+    denials.Ops
+    |> List.exists (function
+        | TransferItem(item, Destination target) when denials.Known.Contains item ->
+            match holderOf world Set.empty target with
+            | Some taker when not (party world taker) ->
+                // Before the hand-over it is the member's, after it the buyer's.
+                (match holderOf world Set.empty (Id.item item) with
+                 | Some holder -> holder = who || holder = taker
+                 | None -> false)
+                && buys denials taker
+                && world.Items.TryFind item |> Option.bind Worth.toBuy |> Option.exists (fun price -> gold <= price)
+            | _ -> false
+        | _ -> false)
+
 /// What the members gain on the page is the very sum the others pay, `who`'s own payments aside (Mira gives Bram 5 gold,
 /// #465), but for what goes to anybody else.
 let private shared (denials: Denials) (world: World) (who: CharacterId) =
@@ -344,11 +361,12 @@ let private noAct (denials: Denials) (world: World) (puppets: CharacterId list) 
 /// refused, or any member on a page where the words acted for a non-player. Never after the member's own won roll, or
 /// on a page that completes a quest. Not a failed roll alone: in saved play the DM's small find after a failed check (a
 /// silver coin, a guild scrap) is honest.
-let private unearnedCoin (denials: Denials) (world: World) (who: CharacterId) =
+let private unearnedCoin (denials: Denials) (world: World) (who: CharacterId) (gold: int) =
     if not (party world who) || denials.WonBy.Contains who || completesQuest denials then
         None
     else
         match refusedClaim denials who with
+        | Some _ when sells denials world who gold -> None
         | Some claim -> Some $"{nameOf world who}'s act was refused on this page ({claim.Reason}) and they won no roll"
         | None when not denials.Puppeted.IsEmpty ->
             Some $"{noAct denials world (Set.toList denials.Puppeted)} and no roll of theirs was won"
@@ -364,7 +382,7 @@ let private madeFor (denials: Denials) (world: World) (holder: CharacterId optio
             Some
                 $"{nameOf world who}'s act was refused on this page ({claim.Reason}): no item made this page reaches their hands or pack; leave the {op} out"
         | _ when treasure ->
-            unearnedCoin denials world who
+            unearnedCoin denials world who System.Int32.MaxValue
             |> Option.map (fun why -> $"{why}: no treasure reaches their hands; leave the {op} out")
         | _ -> None
     | _ -> None
@@ -428,7 +446,7 @@ let private pageContradiction (denials: Denials) (world: World) (op: Op) =
     // Coin for a member whose own claim was refused, or paid by a non-player the player tried to act for; not what
     // another member gives them.
     | ChangeGold(who, gold) when gold > 0 && not (shared denials world who) ->
-        unearnedCoin denials world who
+        unearnedCoin denials world who gold
         |> Option.map (fun why -> $"{why}: no coin is gained; leave the ChangeGold out")
     | _ -> None
 
@@ -567,7 +585,7 @@ let contradiction (denials: Denials) (world: World) (op: Op) =
     |> Option.orElse (JobVisit.refused (holderOf world Set.empty) world denials.Held op)
 
 /// An answer without what code wrote of a job's pay, and without the end of that job: none of it is another job's (#612). `accepted`: as
-/// `Promises.duplicates` takes them. Code writes its coin last.
+/// `Promises.duplicates` takes them. The same coin twice is the same, whichever of them is left out.
 let withoutPay (denials: Denials) (accepted: (int * Op * World) list) =
     let quests, coin = denials.CodePaid
 
