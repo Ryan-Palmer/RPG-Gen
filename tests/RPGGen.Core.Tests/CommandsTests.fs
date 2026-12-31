@@ -790,10 +790,8 @@ let sightTests =
                   { withDead with
                       Characters = withDead.Characters.Remove(CharacterId "guard-2") }
 
-              Expect.equal
-                  (Commands.parse alone mira $"/give {item.Name} to guard")
-                  (Error "Guard is dead")
-                  "and the reason when there is no other"
+              Commands.parse alone mira $"/give {item.Name} to guard"
+              |> isRefusedFor "Guard is dead" "and the reason when there is no other"
 
               let tamsin =
                   { world with
@@ -806,10 +804,8 @@ let sightTests =
                                   Id = CharacterId "tamsin"
                                   Name = "Tamsin" } }
 
-              Expect.equal
-                  (Commands.parse tamsin mira $"/give {item.Name} to tam")
-                  (Error "Old Tam is dead")
-                  "nobody else is meant"
+              Commands.parse tamsin mira $"/give {item.Name} to tam"
+              |> isRefusedFor "Old Tam is dead" "nobody else is meant"
           } ]
 
 /// Every command, with right, wrong and missing words, in peace and in a fight, with the heroes up, down and dead.
@@ -869,7 +865,6 @@ let waysOnTests =
               let waysOn =
                   [ "/"
                     " can "
-                    "you can "
                     "in your own words"
                     "the party is "
                     "the skills are "
@@ -884,7 +879,14 @@ let waysOnTests =
 
               let bare =
                   refusals
-                  |> List.filter (fun (_, reason) -> not (waysOn |> List.exists reason.Contains))
+                  |> List.filter (fun (_, reason) ->
+                      // What follows the reason: "there is no /dance command" is no way on by itself.
+                      let rest = reason.Substring(1 + reason.IndexOfAny [| ';'; ':' |])
+
+                      let isWhole =
+                          rest = reason && not (reason.StartsWith "there is no") && not (reason.Contains " has no ")
+
+                      not ((rest <> reason || isWhole) && waysOn |> List.exists rest.Contains))
                   |> List.distinctBy snd
 
               Expect.isGreaterThan refusals.Length 1000 "refusals enough to judge by"
@@ -934,7 +936,7 @@ let waysOnTests =
                   Expect.stringContains reason "/yield" input
 
               Expect.stringContains (refusal fight "/sleep") "once the fight is over" "no sleep in a fight"
-              Expect.stringContains (refusal fight "/trade") "until the fight is over" "nor trade"
+              Expect.stringContains (refusal fight "/trade") "once the fight is over" "nor trade"
           }
 
           test "what lies on the ground is not the hero's" {

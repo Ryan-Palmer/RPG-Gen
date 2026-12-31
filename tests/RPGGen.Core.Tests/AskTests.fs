@@ -173,6 +173,7 @@ let tests =
                   [ "Are they frightened of us?"
                     "Is she frightened of us?"
                     "Who poisoned us?"
+                    "Is it poisoned for us?"
                     "Who poisoned Bram?"
                     "Have we poisoned anyone?"
                     "Are there any spells on us?"
@@ -190,6 +191,14 @@ let tests =
                   [ "How many uses of rage are left?"
                     "Can Bram rage?"
                     "Do we have a second wind?"
+                    "What does second wind do?"
+                    "Is second wind ready?"
+                    "Is second wind back yet?"
+                    "Second wind?"
+                    "Is the second wind used up?"
+                    "When does second wind come back?"
+                    "What are the names of my spells?"
+                    "How exhausted am I after the march?"
                     "Does Bram have second wind left?" ] do
                   Expect.isSome (asked question) question
           }

@@ -360,7 +360,7 @@ let private presentOr (instead: string) (world: World) (actor: CharacterId) (phr
 let private present (world: World) (actor: CharacterId) (phrase: string) =
     let instead =
         match others world actor with
-        | [] -> "nobody else is here"
+        | [] -> $"nobody else is here, so {ownWords}"
         | people -> $"""you can name {people |> List.map _.Name |> few "or"}"""
 
     presentOr instead world actor phrase
@@ -738,7 +738,8 @@ let private recruiting (world: World) (actor: Character) (phrase: string) =
         presentAlive instead world by.Id said
         |> Result.bind (fun who ->
             match Recruit.problems world world.Characters[who] with
-            | problem :: _ -> Error problem
+            | problem :: _ when problem.Contains ';' -> Error problem
+            | problem :: _ -> Error $"{problem}; {instead}"
             | [] when World.isAnimal by ->
                 Error $"{by.Name} is an animal and cannot ask anyone; add who asks, as in: by <party member>"
             | [] ->
@@ -791,7 +792,8 @@ let private insteadOf (world: World) (verb: string) =
     | "buy"
     | "sell"
     | "shop"
-    | "barter" when world.Combat.IsSome -> Some "trade waits until the fight is over"
+    | "barter" when world.Combat.IsSome ->
+        Some "once the fight is over, a trader here can be asked with Trade under the page"
     | "sleep"
     | "camp" when world.Combat.IsSome -> Some "once the fight is over, the party sleeps with /rest long"
     | "ask" -> Some "a question to the DM goes alone, with no other order: /ask <question>"
@@ -863,7 +865,9 @@ let parse (world: World) (actor: CharacterId) (input: string) : Result<PlannedAc
         | "pay" when (Ransom.stands world).IsNone ->
             Error $"nobody asks the party for gold now, so /pay has no use; to pay somebody, {ownWords}"
         | "pay" when argument <> "" -> Error "/pay gives the robbers the whole sum they ask for; type it alone"
-        | "pay" -> Ransom.paying world Ransom.anybody [] |> Result.requireSome "nobody can pay now"
+        | "pay" ->
+            Ransom.paying world Ransom.anybody []
+            |> Result.requireSome $"nobody can hand the gold over now; {ownWords}"
         | _ when fightVerbs |> List.exists (fun candidate -> candidate.Verb = verb) && world.Combat.IsNone ->
             let instead = if verb = "flee" then "/go <exit> leaves" else ownWords
             Error $"there is no fight, so /{verb} has no use now; {instead}"

@@ -134,7 +134,7 @@ let private partyWords =
 let private sheetWords =
     set (
         "how how's hows many much what what's whats which bad is are am was were do does did has have had any are there tell show list say
-i i'm i've me my mine myself we we're we've us our ours it its the a an of on for in and or to with
+i i'm i've me my mine myself we we're we've us our ours the a an of on for in and or to with
 party anyone anybody everyone everybody each every both all one hero heroes member members
 left got now right still currently remaining total max maximum current today far so really please dm gm ok
 hp hit point points health dice die condition conditions exhaustion exhausted level slot slots
@@ -161,7 +161,7 @@ let private isOnlySheets (party: Character list) (text: string) =
 let private isOfSomebodyElse (text: string) =
     [ @"\b(?:he|she|they)\b"
       @"\bon (?:us|me)\b"
-      @"\b(?:is|are|was|were|do|does|did|can|could|will|would) (?:the|that|this|these|those|a|an|his|her|their) (?!party|group|hero|spell|cantrip|slot|hit|other|rest of)" ]
+      @"\b(?:is|are|was|were|do|does|did|can|could|will|would) (?:the|that|this|these|those|a|an|his|her|their) (?!party|group|hero|spell|cantrip|slot|hit|other|names? of|rest of)" ]
     |> List.exists (fun pattern -> Regex.IsMatch(text, pattern))
 
 /// The question asks for a list or a count of the party's spells or slots, whatever else it says of them. The DM is not sent
@@ -181,11 +181,23 @@ let private topicOf (party: Character list) (aboutParty: bool) (text: string) =
     let hasAboutParty (words: string list) = isAboutSheets && has words
     let isAboutSpells = isAboutSheets || aboutParty && isOurs && isOfOurSpells text
 
-    // A power's name is often a plain word: "what put the king in such a rage?"
-    let asksForUses =
+    let isAboutExhaustion =
         isOurs
-        && (has [ "left"; "remaining"; "uses"; "how many" ]
-            || aboutParty && has [ "use"; "used"; "have"; "has"; "got"; "can"; "ready"; "again"; "back" ])
+        && aboutParty
+        && Regex.IsMatch(text, @"\b(?:my|our|'s) exhaustion\b|\bhow exhausted (?:am|are|is)\b")
+
+    // A power's name is often a plain word: "what put the king in such a rage?" So the rest of the question must be about its use.
+    let asksForUses (pool: string) =
+        let around = Regex.Replace(text, $@"\b{Regex.Escape(poolWords pool)}s?\b", "spell")
+
+        let asks (words: string list) = words |> List.exists (mentions around)
+
+        not (isOfSomebodyElse around)
+        && (asks [ "left"; "remaining"; "uses"; "how many" ]
+            || aboutParty && asks [ "use"; "used"; "have"; "has"; "got"; "can"; "ready"; "again"; "back" ]
+            || isOnlySheets
+                party
+                (Regex.Replace(around, @"\b(?:when|used up|uses?|used|works?|comes?|back|yet|again|recharged?)\b", " ")))
 
     let pool =
         party
@@ -206,12 +218,15 @@ let private topicOf (party: Character list) (aboutParty: bool) (text: string) =
             Some HitDice
         elif hasAboutParty [ "hp"; "hit points"; "hit point"; "health" ] then
             Some HitPoints
-        elif hasAboutParty ("condition" :: "conditions" :: "exhaustion" :: "exhausted" :: conditionWords) then
+        elif
+            isAboutExhaustion
+            || hasAboutParty ("condition" :: "conditions" :: "exhaustion" :: "exhausted" :: conditionWords)
+        then
             Some Conditions
         elif isAboutSpells && has [ "spells"; "cantrips" ] then
             Some KnownSpells
         else
-            pool |> Option.filter (fun _ -> asksForUses) |> Option.map Uses
+            pool |> Option.filter asksForUses |> Option.map Uses
 
 let private plural (count: int) (one: string) (many: string) = if count = 1 then $"{count} {one}" else $"{count} {many}"
 
