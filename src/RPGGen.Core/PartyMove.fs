@@ -673,13 +673,15 @@ let private withoutReports (world: World) (input: string) =
 
     if
         people = ""
-        || has @"\b(?:come|comes|coming|join\w*|follow\w*|with|along|carr\w+|bring\w*|take\w*|lead\w*)\b" input
+        || has
+            @"\b(?:come|comes|coming|join\w*|follow\w*|with|along|carr\w+|bring\w*|take\w*|lead\w*|beside|guid\w*|show\w*)\b"
+            input
     then
         input
     else
         Regex.Replace(
             input,
-            $@"(?<=[:;,.!]\s*|\b(?:that|because|since)\s+)(?:{people}) has (?:signed|sworn|agreed|confessed|testified|paid|spoken|written|promised|decided)\b",
+            $@"(?<=[:;,.!]\s*|\b(?:that|because|since)\s+)(?:(?:{people}) )+has (?:signed|sworn|confessed|testified|paid|spoken|written)(?=\s*(?:[.!;,]|$))",
             "",
             RegexOptions.IgnoreCase
         )

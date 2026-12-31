@@ -153,16 +153,27 @@ let tests =
               stays away "" [ foe "Shadowy Wolf" "here" Hostile ] "here already"
               stays away "" [ foe "Shadowy Wolf" "nowhere-yet" Hostile ] "a place that this answer makes"
 
-              // Somebody the story knows by that name is brought by the rules, to where the answer says (#356).
+              stays away "He says they were seen on the lanes." lurks "a plural, in what somebody says"
+
+              // A named person whom the story knows stays where the answer says (#356).
               let known =
                   Evolve.fold
                       away
                       [ CharacterCreated
                             { away.Characters[CharacterId "wolf"] with
-                                Id = CharacterId "shadowy-wolf"
-                                Name = "Shadowy Wolf" } ]
+                                Id = CharacterId "grimjaw"
+                                Name = "Grimjaw" }
+                        CharacterCreated
+                            { away.Characters[CharacterId "wolf"] with
+                                Id = CharacterId "cultist"
+                                Name = "Cultist" } ]
 
-              stays known "" lurks "known by that name"
+              stays known "" [ foe "Grimjaw" place Hostile ] "known by that name"
+
+              Expect.notEqual
+                  (AnswerSlips.facing known "" [ foe "Cultist" place Hostile ])
+                  [ foe "Cultist" place Hostile ]
+                  "a kind of foe seen before comes in like a new one"
           }
 
           test "a name is no id, and neither is what somebody is hurt by" {

@@ -137,27 +137,42 @@ let private withParty (world: World) (ops: Op list) =
         |> List.collect (fun (index, op) -> if index = entering then op :: late else [ op ])
     | _ -> ops
 
+/// The words of four letters or more, without a plural's "s".
 let private placeWords (text: string) =
     Regex.Matches(text.ToLowerInvariant(), @"\p{L}{4,}")
-    |> Seq.map _.Value
+    |> Seq.map (_.Value >> fun word -> word.TrimEnd 's')
     |> Seq.except [ "saint"; "from"; "with" ]
     |> Set.ofSeq
 
-/// A new foe put at a known place elsewhere, whose name neither the player's words nor the beat (`told`) have any word of:
-/// the page has them here (the evening of 31 December: cultists "surged into the room" and were made 45 minutes away). One
-/// who waits in a yard or an alley has it named. Not in a fight, not on a page that moves the party, and not somebody
-/// the story already knows by that name, whom the rules bring (#356).
+/// Does `told` have a word of the place's name? A name of short words only ("The Red Fox") must be there whole.
+let private isSaid (told: string) (place: string) =
+    let own = placeWords place
+
+    if own.IsEmpty then
+        told.Contains(StoryArc.bareName place, System.StringComparison.OrdinalIgnoreCase)
+    else
+        not (Set.intersect own (placeWords told)).IsEmpty
+
+/// A new foe put at a known place elsewhere, of whose name the player's words, the beat and the reply (`told`) have no
+/// word: the page has them here (the evening of 31 December: cultists "surged into the room" and were made 45 minutes
+/// away). One who waits in a yard or an alley has it named. Not in a fight, not on a page with a move to a known place, not
+/// one of the plan's cast, who may be at their lair, and not a named person whom the story knows.
 let facing (world: World) (told: string) (ops: Op list) : Op list =
-    let said = placeWords told
+    let cast =
+        (world.Arc |> Option.map _.Cast |> Option.defaultValue []) @ (world.Sides |> List.collect _.Cast)
 
     let isKnown (spec: NewCharacter) =
+        let key = Names.nameKey spec.Name
+
         (Decide.castNamesake world spec).IsSome
-        || world.Characters.Values |> Seq.exists (fun one -> Names.nameKey one.Name = Names.nameKey spec.Name)
+        || cast |> List.exists (fun entry -> Names.nameKey entry.Name = key)
+        || (Names.isNamedPerson spec.Name
+            && world.Characters.Values |> Seq.exists (fun one -> Names.nameKey one.Name = key))
 
     let isUnsaid (place: string) =
         LocationId place <> world.PartyLocation
         && world.Locations.TryFind(LocationId place)
-           |> Option.exists (fun known -> Set.intersect said (placeWords known.Name) |> Set.isEmpty)
+           |> Option.exists (fun known -> not (isSaid told known.Name))
 
     if world.Combat.IsSome || ops |> List.exists _.IsMoveParty then
         ops
