@@ -136,7 +136,27 @@ let internal owed pages =
 let tests =
     testList
         "whose coin it is (#334)"
-        [ test "two jobs that end on one page are both paid, whatever the answer writes" {
+        [ test "a job that ends with its asker away is settled by coin over its pay, and by nothing else" {
+              let start = both Small
+              let sum = sumOf Small
+
+              let away =
+                  { ArcTests.blank with
+                      Number = 2
+                      Events = [ CharacterMoved(wend, LocationId "ledge-cave") ] }
+
+              let owedAfter ops =
+                  let page, _ = play [ start; away ] "We did the potter's job." (ending first :: ops)
+                  owed [ start; away; page ]
+
+              Expect.equal (owedAfter [ ChangeGold(wend, -(sum + 3)); gold (sum + 3) ]) 0 "a haggled sum"
+              Expect.equal (owedAfter [ gold (sum + 3) ]) sum "a gift, or coin from nobody"
+              Expect.equal (owedAfter []) sum "nothing paid"
+              Expect.equal (owedAfter [ gold sum ]) sum "code takes the sum itself back, to promise it"
+              Expect.equal (owedAfter [ ChangeGold(pell, -(sum + 3)); gold (sum + 3) ]) sum "another's coin"
+          }
+
+          test "two jobs that end on one page are both paid, whatever the answer writes" {
               for pay in [ Small; Fair ] do
                   let start = both pay
                   let one, two = sumOf Small, sumOf pay
