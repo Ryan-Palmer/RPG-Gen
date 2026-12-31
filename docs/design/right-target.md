@@ -79,3 +79,5 @@ Each has a test in `FightLeftTests` that failed first. No model was run.
 - **A first name in small letters** ("stabs kael") is a name, but not after "the" or "his", nor a word for a kind of person or a common verb. Of 54,585 saved turns 7 are newly named, five of them by a true first name or title; the other two match a word of a description, and neither of those people is beaten.
 
 The 13 saved turns that struck somebody who was no enemy and whom the line does not name, through this build's rules: six are at somebody beaten, and code now asks the question first (read from the rules, not played); three are at a creature that only the encounter budget calmed, where a blow lands on purpose (#529), if the strike question, which was not run, takes the words for a blow; four stand as they were. Three of those mean the creature ("keeps shooting", "the creature's flank", "the empty visor"); the fourth lunges "toward the shadows", and the strike question, which play now asks, is for it.
+
+The order of all the rules that choose a target, and what they did to each other: [targets-together.md](targets-together.md).
