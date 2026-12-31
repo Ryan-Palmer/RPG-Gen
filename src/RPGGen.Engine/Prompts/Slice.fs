@@ -57,7 +57,7 @@ let private itemLine (shows: ItemId -> bool) (world: World) (owner: Character op
         | Gear -> ""
 
     let contents =
-        match inside shows world item with
+        match inside shows world item @ Srd.packContents item.Name with
         | [] -> ""
         | things -> $"""; contains {String.Join(", ", things)}"""
 

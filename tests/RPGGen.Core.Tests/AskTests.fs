@@ -63,6 +63,88 @@ let tests =
               Expect.stringContains text "d10" "a fighter's hit die"
           }
 
+          test "which spells are at work, who holds them and for how long (evening4)" {
+              let wren, bram = CharacterId "wren", CharacterId "bram"
+              let now = World.minutes casters.Clock
+
+              let under spell who minutes =
+                  FeatureStarted(who, ClassFeatures.lasting casters (Spelled(spell, wren)) minutes)
+
+              let holding =
+                  Evolve.fold
+                      casters
+                      [ under "mage-armor" wren 480
+                        under "haste" bram 10
+                        ConcentrationStarted(
+                            wren,
+                            { Spell = "haste"
+                              Until = Some(GameTime(now + 10))
+                              EndsAfterRound = None
+                              Holds = [] }
+                        )
+                        TimeAdvanced 3 ]
+
+              let armour = "Wren's Mage Armor is on Wren for about 8 more hours."
+              let haste = "Wren's Haste is on Bram for 7 more minutes, while Wren keeps it in mind."
+              let asked question = Ask.answer holding (Some bram) question
+
+              Expect.equal
+                  (Ask.spellsOn holding |> List.map _.Line |> List.sort)
+                  (List.sort [ armour; haste ])
+                  "both, and one line for what the mind holds"
+
+              for question in
+                  [ "Which spells are lasting on us now?"
+                    "what spells are still active?"
+                    "who is holding the spells?" ] do
+                  let text = asked question |> Option.defaultValue ""
+                  Expect.stringContains text haste question
+                  Expect.stringContains text armour question
+
+              Expect.equal (asked "Is Haste still on Bram?") (Some haste) "one spell"
+              Expect.equal (asked "is bless still on?") (Some "Bless is not at work now.") "one that is not"
+
+              for question in
+                  [ "What is Hold Person?"
+                    "What does Hold Person do?"
+                    "What level is Hold Person?"
+                    "How does the Bless spell work?" ] do
+                  let text = asked question |> Option.defaultValue ""
+                  Expect.isFalse (text.Contains "at work now") $"{question} asks for its rules"
+
+              for question in
+                  [ "is the light still on?"
+                    "what spell is on the door?"
+                    "is the old man still holding the spell?" ] do
+                  Expect.isNone (asked question) question
+
+              let mine = Ask.answer holding (Some wren) "which spells can I cast?" |> Option.defaultValue ""
+              Expect.stringContains mine "cantrips" "what they could cast is another question"
+
+              let fight =
+                  { holding with
+                      Combat =
+                          Some
+                              { Round = 3
+                                Order = []
+                                Timers = []
+                                StartedOnPage = 1
+                                Fled = None
+                                Edges = None } }
+
+              let inFight =
+                  Evolve.fold
+                      fight
+                      [ FeatureEnded(bram, Spelled("haste", wren), "over")
+                        ConcentrationEnded(wren, "haste", "over")
+                        FeatureStarted(bram, ClassFeatures.lasting fight (Spelled("bless", wren)) 1) ]
+
+              Expect.contains
+                  (Ask.spellsOn inFight |> List.map _.Line)
+                  "Wren's Bless is on Bram for 1 more minute."
+                  "in a fight a minute is ten rounds"
+          }
+
           test "conditions, and none" {
               let poisoned = Evolve.fold world [ ConditionAdded(mira, Poisoned, None) ]
               let text = Ask.answer poisoned (Some mira) "am I still poisoned?"
@@ -347,6 +429,90 @@ let tests =
                   "exhausted"
           }
 
+          test "what a class feature does, and who has it: code answers, since the DM is not sent them" {
+              let askAt level question =
+                  let raised =
+                      { casters with
+                          Characters =
+                              casters.Characters
+                              |> Map.map (fun _ hero ->
+                                  { hero with
+                                      Level = level
+                                      Resources = ClassFeatures.pools hero.Class.Value level hero.Abilities }) }
+
+                  Ask.answer raised (Some(CharacterId "bram")) question
+
+              let says level question (part: string) =
+                  Expect.stringContains (askAt level question |> Option.defaultValue "(the DM)") part question
+
+              says 2 "What does Second Wind do?" "Bram has Second Wind (2 of 2 left). Regains 1d10 hit points"
+              says 2 "how does my Action Surge work?" "type /surge"
+              says 5 "What is Extra Attack?" "Bram has Extra Attack. In a fight, two blows"
+              says 1 "What does Extra Attack do?" "Bram gets Extra Attack at level 5."
+              says 5 "Do I have Extra Attack?" "Bram has Extra Attack."
+              says 2 "What does Flurry of Blows do?" "Nobody in the party has Flurry of Blows."
+              says 5 "what is Unarmoured Defence?" "Nobody in the party has Unarmored Defense."
+              says 3 "Can I use Weapon Mastery?" "This game has no rules for Weapon Mastery"
+              says 3 "Do I have a Fighting Style?" "This game has no rules for Fighting Style"
+              says 2 "How many uses of Second Wind do I have left?" "Bram has 2 of 2 uses"
+
+              Expect.equal
+                  (askAt 2 "What powers do I have?")
+                  (Some "Bram has Second Wind (2 of 2 left), Action Surge (1 of 1 left) and Tactical Mind.")
+                  "all of them, the speaker's"
+
+              says 5 "Does Wren have Extra Attack?" "Wren does not have Extra Attack. Bram has Extra Attack."
+
+              let paladin =
+                  { casters with
+                      Characters =
+                          casters.Characters
+                          |> Map.map (fun _ hero ->
+                              { hero with
+                                  Class = Some "paladin"
+                                  Level = 3 }) }
+
+              Expect.equal
+                  (Ask.answer paladin None "What does Turn Undead do?")
+                  (Some "Nobody in the party has Turn Undead.")
+                  "a cleric's option of what a paladin has too"
+
+              let beast =
+                  { casters with
+                      Characters =
+                          casters.Characters
+                          |> Map.change
+                              (CharacterId "bram")
+                              (Option.map (fun hero ->
+                                  { hero with
+                                      Class = None
+                                      Spells = None })) }
+
+              Expect.isNone (Ask.answer beast None "What abilities does Bram have?") "one of no class"
+
+              says 1 "What are Wren's special abilities?" "Wren has Arcane Recovery (1 of 1 left). Wren has cantrips: "
+          }
+
+          test "a power's name in a question of the story stays with the DM" {
+              for question in
+                  [ "what put the king in such a rage?"
+                    "what is the rage in his eyes about?"
+                    "what is the rage?"
+                    "who is the scholar?"
+                    "what is the scholar?"
+                    "what powers does the amulet have?"
+                    "who was the scholar in the tower?"
+                    "what does the scholar want?"
+                    "do we have a wild companion?"
+                    "do we know the Divine Order?"
+                    "can we get a faithful steed?"
+                    "how do I use my powers?"
+                    "what healing powers do we have?"
+                    "do we have a scholar with us who reads this?"
+                    "what are the king's powers?" ] do
+                  Expect.isNone (Ask.answer casters (Some(CharacterId "bram")) question) question
+          }
+
           test "questions about the party or the speaker still answer from the sheet (#145)" {
               let wren = Some(CharacterId "wren")
               let askCasters question = Ask.answer casters wren question
@@ -489,7 +655,7 @@ let tests =
                     Survival ]
 
               for skill in skills do
-                  let offer = Ask.checkOffer skill
+                  let offer = Ask.checkOffer world "is he lying?" skill
 
                   match Commands.parse world mira offer with
                   | Ok [ action ] ->
@@ -497,6 +663,10 @@ let tests =
                       | Check(_, SkillCheck checkedSkill, _, _, _) -> Expect.equal checkedSkill skill offer
                       | other -> failtestf "%s: %A" offer other
                   | other -> failtestf "%s: %A" offer other
+
+              let offer question = Ask.checkOffer world question Perception
+              Expect.equal (offer "can Bram spot any tracks?") "/check perception for Bram" "the one it names"
+              Expect.equal (offer "can Mira or Bram spot any tracks?") "/check perception" "two: whoever acts"
           }
 
           test "/ask is not a story command: a turn would refuse it" {

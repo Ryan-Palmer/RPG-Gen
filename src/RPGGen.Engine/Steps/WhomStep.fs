@@ -211,20 +211,3 @@ let settle
                       Calls = calls @ newCalls @ weaponCalls @ [ marker "whomnew" ]
                       Said = said }
     }
-
-/// The acts of a page that is played again with the foe whom its own answer made (`WhomBlow.late`), each blow at them with the
-/// cast and the weapon asked about again. `world`: with the foe in it.
-/// Marker: "latefoe".
-let strikeLate engine storySeed page (world: World) (input: string) before (late: WhomBlow.Late) ct =
-    task {
-        let isStruck acts =
-            Combat.partyAttacks storySeed page world acts |> List.exists (fun (id, _) -> id = late.Foe.Id)
-
-        let! armed, calls = rearmed engine isStruck world input before late.At late.Struck ct
-
-        return
-            { Events = late.Events
-              Actions = armed
-              Calls = calls @ [ marker "latefoe" ]
-              Said = None }
-    }

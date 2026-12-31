@@ -61,6 +61,19 @@ let private hasEnemyHere (world: World) =
         && person.Life = Alive
         && not (isParty world person.Id || World.isCaptive person))
 
+/// A harmful spell that the model put on its own caster, or on a companion whom the act does not name, for want of an enemy to pick. Not
+/// one that the words do cast on the hero or a friend.
+let private isAstray (world: World) (action: PlannedAction) =
+    match action.Kind with
+    | Cast(SpellId key as spell, targets) when not targets.IsEmpty && RightTarget.harms spell ->
+        targets
+        |> List.forall (fun id ->
+            id = action.Actor
+            || isParty world id
+               && not (Cues.namesSomeone world.Characters[id].Name (Id.character id) action.Intent))
+        && Spells.tryFind key |> Option.exists (fun spell -> not (SpellAim.isOnFriend spell action.Intent))
+    | _ -> false
+
 /// The heroes' blows and harmful spells that find nobody, by their place among the acts, each as it was before a rule refused
 /// it. `answer`: the Interpreter's own acts, which still hold the weapon or the spell; a refusal keeps the act's words.
 let missed (world: World) (answer: PlannedAction list) (actions: PlannedAction list) : (int * PlannedAction) list =
@@ -74,10 +87,18 @@ let missed (world: World) (answer: PlannedAction list) (actions: PlannedAction l
             | Some actor when isParty world actor.Id ->
                 match action.Kind, targetsOf action with
                 | _, Some targets when targets |> List.forall (isMissed world actor action.Intent) -> Some action
+                | _ when isAstray world action -> Some action
                 | Impossible reason, _ when AttackChoice.isNobodyReason reason || Targets.isNobodyHere reason ->
                     answer
                     |> List.tryFind (fun first ->
                         first.Actor = action.Actor && first.Intent = action.Intent && (targetsOf first).IsSome)
+                // The cast question was asked first, and found nobody for the spell.
+                | Impossible _, _ ->
+                    CastChoice.refusedForNobody action
+                    |> Option.filter (fun cast ->
+                        match cast.Kind with
+                        | Cast(spell, _) -> RightTarget.harms spell
+                        | _ -> false)
                 | _ -> None
                 |> Option.map (fun blow -> index, blow)
             | _ -> None)
@@ -279,53 +300,19 @@ let private struckAt storySeed page (world: World) missed (actions: PlannedActio
     else
         None
 
-/// The heroes' harmful spells that found nobody in another way than `missed` knows, each as a cast: code refused it because
-/// nobody was here yet; or the model, with no enemy to pick, put it on the caster, or on a companion whom the act does not name.
-let private astray (world: World) (actions: PlannedAction list) =
-    let isNoTarget (action: PlannedAction) id =
-        id = action.Actor
-        || isParty world id
-           && not (Cues.namesSomeone world.Characters[id].Name (Id.character id) action.Intent)
-
-    if world.Combat.IsSome || hasEnemyHere world then
-        []
-    else
-        [ for index, action in List.indexed actions do
-              if isParty world action.Actor then
-                  match action.Kind with
-                  | Impossible reason ->
-                      match CastChoice.awaiting reason with
-                      | Some spell when Spells.harms spell ->
-                          index,
-                          { action with
-                              Kind = Cast(SpellId spell.Key, []) }
-                      | _ -> ()
-                  | Cast(spell, targets) when
-                      not targets.IsEmpty && RightTarget.harms spell && targets |> List.forall (isNoTarget action)
-                      ->
-                      index, action
-                  | _ -> () ]
-
-/// The other heroes' spells at the foe whom a blow has brought: with nobody to pick, the model put them on their own caster.
-/// `world`: with the foe in it.
-let private besides (world: World) missed astray (foe: Character) =
-    let taken = missed |> List.map fst
-
-    astray
-    |> List.filter (fun (index, act: PlannedAction) ->
-        let spell =
-            match act.Kind with
-            | Cast(SpellId key, _) -> Spells.tryFind key
-            | _ -> None
-
-        match spell, world.Characters.TryFind act.Actor with
-        | Some spell, Some caster ->
-            not (List.contains index taken) && SpellAim.isMeantFor world caster spell act.Intent foe
-        | _ -> false)
-
-/// The new creature is made by the rules for the storyteller's own, the encounter budget too, and the missed blows are at it,
-/// with the spells that other heroes cast at it.
-let bringNew storySeed page (tier: XpAward) (pages: Page list) (world: World) missed actions (op: Op) =
+/// The new creature is made by the rules for the storyteller's own, the encounter budget too, and the missed blows are at it.
+/// A spell that the model had put on its caster, beside a blow that the question was about too, goes to it only when the act's words
+/// send it there.
+let bringNew
+    storySeed
+    page
+    (tier: XpAward)
+    (pages: Page list)
+    (world: World)
+    (missed: (int * PlannedAction) list)
+    actions
+    (op: Op)
+    =
     let context =
         { Decide.unchecked (Rng.forKey storySeed page "whomblow") with
             Budget = Decide.budgetFor tier pages }
@@ -340,73 +327,15 @@ let bringNew storySeed page (tier: XpAward) (pages: Page list) (world: World) mi
             | CharacterCreated foe -> Some foe
             | _ -> None)
         |> Option.bind (fun foe ->
-            let blows = missed @ besides (Evolve.fold world events) missed (astray world actions) foe
-            struckAt storySeed page world blows actions foe events)
+            let after = Evolve.fold world events
+            let isOnlySpells = missed |> List.forall (snd >> isAstray world)
 
-/// A foe whom the page's own answer made, whom a refused blow or spell was for (section 7).
-type Late =
-    {
-        Foe: Character
-        /// What makes them, with what they carry: first on the page that is played again.
-        Events: Event list
-        /// The page's acts, each refused one that names the foe at them now.
-        Struck: PlannedAction list
-        /// The places of those acts.
-        At: Set<int>
-    }
+            let isAtFoe (act: PlannedAction) =
+                match act.Kind with
+                | Cast(SpellId key, _) when not isOnlySpells && isAstray world act ->
+                    Spells.tryFind key
+                    |> Option.exists (fun spell ->
+                        SpellAim.isMeantFor after world.Characters[act.Actor] spell act.Intent foe)
+                | _ -> true
 
-/// The answer's events that make this person, with what they hold.
-let private making (foe: CharacterId) (events: Event list) =
-    events
-    |> List.filter (function
-        | CharacterCreated made -> made.Id = foe
-        | ItemCreated item -> item.Holder = HeldBy foe
-        | Equipped(who, _)
-        | TookUp(who, _)
-        | ArmorClassSet(who, _) -> who = foe
-        | _ -> false)
-
-/// A blow with a thing that the hero does not hold is one with nothing named: the rules would refuse it, and the weapon is asked
-/// about afterwards.
-let private withOwnWeapon (world: World) (action: PlannedAction) =
-    match action.Kind with
-    | Attack(target, Some weapon) when
-        world.Items.TryFind weapon |> Option.forall (fun item -> item.Holder <> HeldBy action.Actor)
-        ->
-        { action with
-            Kind = Attack(target, None) }
-    | _ -> action
-
-/// The acts are judged before the answer is written, so a first blow at somebody whom the answer brings finds nobody. Some only
-/// when the answer makes one enemy where the heroes are, the party stays there, and a refused act's own words name that enemy.
-/// `world`: the page's own before the acts; `after` and `events`: what the answer came to.
-let late storySeed page (world: World) (after: World) (events: Event list) answer (actions: PlannedAction list) =
-    let foes =
-        events
-        |> List.choose (function
-            | CharacterCreated made -> after.Characters.TryFind made.Id
-            | _ -> None)
-        |> List.filter (fun foe ->
-            foe.Attitude = Hostile
-            && foe.Life = Alive
-            && foe.Location = world.PartyLocation
-            && not (foe.Tags.Contains "hidden"))
-
-    match foes with
-    | [ foe ] when after.PartyLocation = world.PartyLocation ->
-        let meant =
-            missed world answer actions @ astray world actions
-            |> List.filter (fun (_, act) -> Cues.namesSomeone foe.Name (Id.character foe.Id) act.Intent)
-            |> List.map (fun (index, act) -> index, withOwnWeapon world act)
-
-        if meant.IsEmpty then
-            None
-        else
-            making foe.Id events
-            |> struckAt storySeed page world meant actions foe
-            |> Option.map (fun (events, struck) ->
-                { Foe = foe
-                  Events = events
-                  Struck = struck
-                  At = meant |> List.map fst |> Set.ofList })
-    | _ -> None
+            struckAt storySeed page world (missed |> List.filter (snd >> isAtFoe)) actions foe events)

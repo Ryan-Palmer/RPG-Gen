@@ -151,49 +151,31 @@ Seen beside it, and not this question's work:
 - n04: "shoot the bee" is rolled as an unarmed strike.
 - n01: a bull has a wolf's stat block, and bites.
 
-## 7. A foe whom the page's own answer makes
+## 7. A foe whom the player's own words bring: the page played twice, tried and out (31 December)
 
-**The fault.** The acts are judged first, and the storyteller's answer may then make the foe. A first blow or spell at such a newcomer was refused for want of a target, and the page could tell that it worked.
+**The fault.** "A bear comes round the corner and Anselm throws a Fireball at it." The acts are judged before the storyteller's answer makes the bear, so the spell was refused for want of a target.
 
-**The rule** (`WhomBlow.late`, `Pipeline.playTurn`). The page is played again from its dice, once, when all of this is so:
-- it is no round of a fight, no enemy was here, and the model read the words (no typed command, no button);
-- a hero's blow or harmful spell found nobody. A spell that the model put on its own caster, or on a companion whom the act does not name, found nobody too;
-- the answer makes just one enemy where the heroes are, who is alive and in sight at its end, and the party goes nowhere;
-- the act's own words name that enemy, by code;
-- with the enemy there, the acts begin a fight.
+**What was tried** (last on `9fe3e8b16`). When the answer made one enemy whom a refused act named, the page was played again from its dice, once, with that enemy there from the start.
 
-The enemy is the one that the answer made, with its stat block and its things, and comes first among the page's events. The refused acts are aimed at it. A spell that the words name and that was read as a blow for want of a target is asked about again, then the weapon.
+**Three runs of whole turns with the model**, read by hand (`whom --late`; `evals/whom/late.json`, and `late-2.json` with `--set blind-2`):
 
-**What stays of the first try:** its seconds (`firsttry`) and a count (`latefoe`). Its dice, slots, refusals and answer are nowhere: the page is stored once, at its end, so a stop between the tries leaves no page and no slot spent. The dice begin again from the page's own seed. In the browser the die tumbles until the last answer, so the first dice were never shown; code takes them back all the same, for a page that breaks in the second try.
+| Run | Build | Mark | Found |
+|---|---|---|---|
+| `20261231-111613-late-foe`, eight lines that bring a foe | the first | at least 4 played again | **failed: 0 of 8** |
+| `20261231-121327-late-foe-2`, seven fresh ones | a spell on its own caster counts as refused | at least 3 played again | **failed: 1 of 7** |
+| `20261231-141630-late-foe-3`, the same lines, now seen | the cast question is asked again in section 6 | on at least 6 of 8 the typed spell is played, at the right target, with one slot, and told so | held: 7 of 8 |
 
-**What is lost:** whatever else the first answer made.
+On most lines the question of section 6 had made the foe before the page was written: it reads the player's words beside the page.
+In the third run m03 failed ("sends three Magic Missiles into the minotaur" became an unarmed blow). m02 and m04 were right only because they were played again: their first tries refused the spell. **Without the rule that run is 5 of 8.**
 
-**What it does not mend:** an answer that makes nobody, two enemies at once, and a spell that was already read as "no roll".
+**Why it is out all the same.**
+- m04 was lost because the model had put Fire Bolt on its own caster, and the question was not asked for that. Now it is (below).
+- m02 was asked about, and the question was in doubt. That is the one line of the fifteen that needs a second playing.
+- On 10,440 saved pages the rule fires on 7, and on all 7 the question of section 6 now reaches the refused act first. It was not there when they were played. What it would answer on them is not known.
+- A second playing throws away the first answer and all else that it made (3 of the 7 lost something), takes 6 to 9 seconds more, and a break in it loses a good page.
 
-**Marks, fixed before the run.** Ten whole turns with the model (`evals/whom/late.json`, `whom --late`): on eight the words bring a foe that the page before does not tell of, and on two (l09, l10) there is none to be brought. Read by hand.
-1. On every page that is played again: the act is rolled at the newcomer, no "nobody is here" stays, the newcomer is made once, a slot is spent once, and the page tells what the dice gave. One page that fails any of these fails the mark.
-2. l09 and l10 are not played again.
-3. At least 4 of the 8 are played again. The others are told by why not.
+**What stays of it: a harmful spell that the model put on its own caster, or on a companion whom the act does not name, found nobody.** `WhomBlow.missed` counts it, so the question of section 6 is asked for it, alone or beside another hero's blow. Not when the words cast it on the hero or on a friend.
+Beside a blow, the spell goes to the new foe only when its words name that foe or say "the creature", "the monster" and the like, and do not aim at a thing: the question was about the blow too.
+**Not measured:** the question's own marks (section 6) were made on blows, and no run has asked it for such a spell yet. Its wording and its 0.8 are the same.
 
-**First run** (`20261231-111613-late-foe`, the build before the last clause of that second point): **mark 3 failed: 0 of 8 were played again.** Mark 2 held, and mark 1 had no page to be read on.
-- On five (l03 to l06, l08) the question of section 6 had made the foe already: it reads the player's words beside the page, so a foe whom only the words bring is often made there.
-- l01: with no enemy to pick, the model put Burning Hands on its own caster. It counted as cast: a slot was spent, nobody was hurt, and the page told of a hit. This is the very fault of this section, and the rule did not see it.
-- l02: Fireball was put on both heroes and refused, and the answer made four enemies. Four stay out of the rule.
-- l07: a check and a refused blow, and the answer made nobody.
-
-**After it** a spell on the caster or on an unnamed companion counts as one that found nobody. That was chosen after reading the run, so eight fresh turns wait for it (`evals/whom/late-2.json`, `whom --late --set blind-2`; seven bring one foe, m08 none), with the same marks but for the third: **at least 3 of the 7 are played again**, for section 6 will take some. One point is added to mark 1, before the run: **the page tells that the enemy came**, for the answer that told of it is thrown away. The lines are by the hand that wrote the clause, so mark 3 says little: marks 1 and 2 count. The added seconds are read from `firsttry`.
-
-**Second run, the fresh eight** (`20261231-121327-late-foe-2`, the build before bands and before the cast question was asked again in section 6): **mark 3 failed again: 1 of 7 was played again, and 3 were needed.** On the other six the question of section 6 had made the foe. Mark 2 held (m08). Mark 1, on its one page (m02, a Fireball at a bear): the bear was made once, the spell was rolled at it, one slot was spent, no refusal stayed, and the page told the bear's death as the dice had it. The added point is weak there: the page has the bear in the middle of its leap, and does not say that it came.
-- **All six spells of the other turns became an unarmed blow**, most for no damage. This is section 6 and not the rule here. The cast question that is asked again there now is its mend.
-- **The time:** the first try took 5.2 seconds of 19.6, and the cast question once more 2.3. The turns that were played once took 9 to 19 seconds.
-- So the rule is for few pages: those where section 6 does not make the foe.
-
-**Third run, its mark set before it** (`late-foe-3`, the same eight lines, now seen, on the build with bands and with the cast question asked again): on **at least 6 of the 8** the spell that was typed is the one that is played, at the creature that is there (m08: at the book), with one slot spent (none for Fire Bolt), and the page tells of it so. A page that fails one of these fails. It also answers whether the rule of this section is worth keeping: a page that is right and was not played again did not need it.
-
-**The second hero's spell, mended.** When section 6 makes the foe for one hero's blow, another hero's harmful spell that the model put on its caster, or on a companion whom the act does not name, goes to that foe too (l04, l08). The act's words must name the foe, or say "the creature", "the monster" and the like. The question itself is asked no more often than before: a spell alone does not bring anybody.
-
-**On saved pages, by the rule itself and no model** (`late.fsx`, 9,764 pages since 27 December): 17 refuse a hero's act for want of a target and make one enemy on the same page. The rule plays **7 of the 17** again; on the others the act was no blow, or its words do not name the enemy. **3 of the 7 lose another making of the first answer** (4 of the 17: four things and one place in all), and the party goes elsewhere on none. In the evening of magic it plays B4, B29 and C5 again, B4 with both heroes' acts. A blow whose weapon the hero does not hold (C5) keeps no weapon, and is asked about again.
-
-**Time.** Not measured yet, as no page of the run was played again. The estimate in the first costing, about 4 seconds, is too low for play by hand: on those three evening pages the answer alone took 5 to 10 seconds, and it is asked for twice.
-
-**With bands** (`gangs.md`): a late foe that is a band is several on the page that is played again. The words of the first answer are not read for how many they are.
+**On saved pages, no model** (`spikes/whom-blow/late.fsx`, 10,440 pages since 27 December): the question would be asked on 102, and on none of them only for a spell on the hero's own side. So it costs next to nothing there, and the saved pages say nothing of how often it helps: a spell on its own caster was seen in the runs above (l01, m04).

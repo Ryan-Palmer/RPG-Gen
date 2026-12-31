@@ -51,6 +51,17 @@ let bodyKey (name: string) =
     | "" -> nameKey name
     | key -> key
 
+/// The name of a body, and not of somebody: it ends with such a word or begins with one ("Waterlogged Corpse", "Dead Sailor").
+/// Not "Body" alone, which may live ("Unconscious Body"), nor "The Fallen Guard", who walks, nor a "Whispering Corpse"; nor
+/// Dead-Eye Jack.
+let isBody (name: string) =
+    let words = Text.words name |> withoutArticles |> List.ofSeq
+    let isOneOf (told: string list) = Option.exists (fun word -> List.contains word told)
+
+    (List.tryLast words |> isOneOf [ "corpse"; "carcass"; "remains" ]
+     || List.tryHead words |> isOneOf [ "dead"; "slain"; "lifeless" ])
+    && not (name.Contains '-' || words |> List.exists _.EndsWith("ing"))
+
 /// Whether `name` is that of the body of the dead `earlier`: the same name with or without the words of death, or, under a
 /// name that begins with such a word, some of its words ("Dead Wolf", of a Lean Wolf). "Drowned Corpse" is no
 /// "Drowned Hand": there the word is a kind of monster.

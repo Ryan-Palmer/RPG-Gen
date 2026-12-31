@@ -167,4 +167,94 @@ let tests =
 
               let half = GoldChanged(tobias, 15) :: shares @ [ kept ]
               Expect.equal (CoinOnce.strayReward more half) half "half of thirty is his share"
+          }
+
+          test "coin that nobody pays does not go to somebody who is not here" {
+              let away =
+                  { before with
+                      Characters =
+                          before.Characters.Add(
+                              tobias,
+                              { before.Characters[tobias] with
+                                  Location = LocationId "far-away" }
+                          ) }
+
+              let settle world events = CoinOnce.toNobody world events
+              let price = GoldChanged(tobias, 2)
+              let hour = TimeAdvanced 60
+              Expect.equal (settle away [ hour; price ]) [ hour ] "the price of the beds"
+
+              for why, world, events in
+                  [ "he is here", before, [ price ]
+                    "a hero pays: she may send it to him", away, [ price; GoldChanged(miraId, -2) ]
+                    "somebody else pays", away, [ price; GoldChanged(jorn, -2) ]
+                    "a purse is sent to him", away, [ price; ItemDestroyed(ItemId "purse", "sent") ]
+                    "a trader's till pays",
+                    away,
+                    [ price
+                      ShopSet(
+                          jorn,
+                          { Stock = Map.empty
+                            Goods = []
+                            Till = 1
+                            Mood = Plain
+                            Haggled = None }
+                      ) ]
+                    "a share of what the heroes get", away, [ price; GoldChanged(miraId, 2) ]
+                    "they go to where he is", away, [ PartyMoved(LocationId "far-away", [ miraId; bramId ]); price ]
+                    "he comes to them", away, [ CharacterMoved(tobias, before.PartyLocation); price ] ] do
+                  Expect.equal (settle world events) events why
+          }
+
+          test "the pay that somebody promised is not charged to the heroes" {
+              let cask =
+                  { Id = ItemId "cask"
+                    Name = "Salt Cask"
+                    Kind = Gear
+                    Description = ""
+                    Holder = HeldBy miraId
+                    Quantity = 1
+                    Tags = Set.empty }
+
+              let world = Evolve.fold before [ ItemCreated cask ]
+              let pay who gold = PayPromise(owed.Id, who, gold, [])
+              let charge = coin miraId -15
+              let brings = TransferItem(cask.Id, Destination "tobias")
+              let settle ops = CoinOnce.payCharged world ops
+
+              Expect.equal
+                  (settle [ brings; pay miraId 15; charge ])
+                  [ brings; pay miraId 15 ]
+                  "his coin, written for her"
+
+              let shares = [ brings; pay miraId 8; pay bramId 7 ]
+              Expect.equal (settle (shares @ [ coin miraId -8; coin bramId -7 ])) shares "in shares"
+
+              let has = Evolve.fold world [ ItemTransferred(cask.Id, HeldBy tobias) ]
+              let again = [ brings; pay miraId 15; charge ]
+              Expect.equal (CoinOnce.payCharged has again) [ brings; pay miraId 15 ] "he has it from the page before"
+
+              let rope target =
+                  CreateItem
+                      { Name = "Rope"
+                        Description = ""
+                        Category = ItemCategory.Gear
+                        SrdKey = None
+                        Worth = None
+                        Destination = Destination target
+                        Quantity = 1 }
+
+              for why, ops in
+                  [ "another sum: she buys something", [ brings; pay miraId 15; coin miraId -2 ]
+                    "she gives it back to him", [ brings; pay miraId 15; charge; coin tobias 15 ]
+                    "she gives it to Bram", [ brings; pay miraId 15; charge; coin bramId 15 ]
+                    "she buys a rope with it", [ brings; pay miraId 15; charge; rope "mira" ]
+                    "a rope made on the counter", [ brings; pay miraId 15; charge; rope "here" ]
+                    "Bram pays for his bed", [ brings; pay miraId 15; coin bramId -15 ]
+                    "a fare", [ brings; pay miraId 15; charge; MoveParty(LocationId "the-ferry") ]
+                    "nothing is brought: she may give it away", [ pay miraId 15; charge ]
+                    "it is brought to somebody else",
+                    [ TransferItem(cask.Id, Destination "bram"); pay miraId 15; charge ]
+                    "nothing is paid", [ brings; charge ] ] do
+                  Expect.equal (settle ops) ops why
           } ]

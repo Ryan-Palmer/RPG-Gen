@@ -10,6 +10,27 @@ open Expecto
 open RPGGen.Core
 open RPGGen.Engine
 
+let private said (content: string) =
+    let reply =
+        Json.serialize
+            {| id = "cast"
+               ``object`` = "chat.completion"
+               created = 0
+               model = Llm.defaults.Model
+               choices =
+                [ {| index = 0
+                     finish_reason = "stop"
+                     message =
+                      {| role = "assistant"
+                         content = content |}
+                     logprobs =
+                      {| content =
+                          [ {| token = content
+                               logprob = 0.0
+                               top_logprobs = [ {| token = content; logprob = 0.0 |} ] |} ] |} |} ] |}
+
+    new StringContent(reply, System.Text.Encoding.UTF8, "application/json")
+
 /// Replies in turn; one that is empty fails the call.
 type private Server(replies: string list) =
     inherit HttpMessageHandler()
@@ -31,24 +52,7 @@ type private Server(replies: string list) =
                 | true, reply -> reply
                 | _ -> failwith "more calls than replies"
 
-            let reply =
-                Json.serialize
-                    {| id = "cast"
-                       ``object`` = "chat.completion"
-                       created = 0
-                       model = Llm.defaults.Model
-                       choices =
-                        [ {| index = 0
-                             finish_reason = "stop"
-                             message =
-                              {| role = "assistant"
-                                 content = content |} |} ] |}
-
-            return
-                new HttpResponseMessage(
-                    HttpStatusCode.OK,
-                    Content = new StringContent(reply, System.Text.Encoding.UTF8, "application/json")
-                )
+            return new HttpResponseMessage(HttpStatusCode.OK, Content = said content)
         }
 
 let private bram = CharacterId "bram"
@@ -137,6 +141,51 @@ let tests =
                   (actions |> List.map (fun action -> action.Kind))
                   [ Cast(SpellId "guiding-bolt", [ CharacterId "guard-two" ]) ]
                   "the free one"
+          }
+
+          testTask "of two acts that only magic could do, one is the hero's spell: one power a turn" {
+              let knowing = Evolve.fold world [ SpellsSet(bram, Set [ "sacred-flame"; "light" ]) ]
+
+              let magic intent =
+                  { does intent with
+                      Kind = Check("a wonder", SkillCheck Arcana, Hard, Normal, None) }
+
+              let answer =
+                  Json.serialize { Actions = [ magic "Bram makes his staff glow"; magic "Bram makes the rock glow" ] }
+
+              // "NO": by no means but magic. Then the hero's own spells, on nobody.
+              let handler =
+                  { new HttpMessageHandler() with
+                      member _.SendAsync(request, ct) =
+                          task {
+                              let! body =
+                                  match request.Content with
+                                  | null -> Task.FromResult ""
+                                  | content -> content.ReadAsStringAsync ct
+
+                              let content =
+                                  if body.Contains "the spell Light" then
+                                      """{"Power":"light","People":["NOBODY"]}"""
+                                  else
+                                      "NO"
+
+                              return new HttpResponseMessage(HttpStatusCode.OK, Content = said content)
+                          } }
+
+              let engine =
+                  { Shared.create (new HttpClient(handler)) Llm.defaults with
+                      Interpreter = DrawnInTests.agent "interpreter" answer }
+
+              let! (result: Result<PlannedAction list * InterpreterTrace, string>), _, _ =
+                  Interpret.interpret
+                      engine
+                      knowing
+                      (Interpret.view knowing [])
+                      "Bram makes his staff glow, and the rock."
+                      CancellationToken.None
+
+              let kinds = Expect.wantOk result "read" |> fst |> List.map _.Kind
+              Expect.equal (kinds |> List.map _.IsCast) [ true; false ] $"%A{kinds}"
           }
 
           testTask "a spell on the caster alone is cast, whoever the words speak to (#404)" {
@@ -288,6 +337,60 @@ let tests =
                   let! (kinds: ActionKind list), counts, (_: string list) = ask words [ does "Bram kneels" ] replies
                   Expect.equal kinds [ NoRoll "easy" ] $"as it was: %A{replies}"
                   Expect.equal counts (replies.Length, 1, 0) $"asked, nothing changed: %A{replies}"
+          }
+
+          testTask "a roll of any kind is asked about when no better act is the cast" {
+              let wins =
+                  { does "Bram wins her over" with
+                      Kind = Check("sweet words", SkillCheck Deception, Hard, Normal, None) }
+
+              let! (kinds: ActionKind list), _, (_: string list) =
+                  ask words [ wins ] [ yes [ "mira" ]; yes [ "mira" ] ]
+
+              Expect.equal kinds [ cure ] "the only act is the cast"
+
+              let! (kinds: ActionKind list), counts, (_: string list) =
+                  ask words [ wins; does "Bram kneels" ] [ yes [ "mira" ]; yes [ "mira" ] ]
+
+              Expect.equal kinds [ wins.Kind; cure ] "the roll is a deed of its own"
+              Expect.equal counts (2, 1, 1) "and is not asked about"
+          }
+
+          testTask "a curse written as a blow is laid, and the blow stays only when the words strike too" {
+              let hexing = Evolve.fold world [ SpellsSet(bram, Set [ "hex" ]) ]
+
+              let blow =
+                  { does "Bram curses the goblin" with
+                      Kind = Attack(CharacterId "mira", None) }
+
+              let laid = Cast(SpellId "hex", [ CharacterId "mira" ])
+              let both = [ yes [ "mira" ]; yes [ "mira" ] ]
+              let no = AttackChoice.NoStrike
+
+              for input, strikes, expected in
+                  [ "Bram puts a Hex on Mira.", [ no; no ], [ laid ]
+                    "Bram puts a Hex on Mira and stabs her.", [ AttackChoice.Strike ], [ laid; blow.Kind ] ] do
+                  let! (kinds: ActionKind list), _, (_: string list) = askIn hexing input [ blow ] (both @ strikes)
+                  Expect.equal kinds expected input
+          }
+
+          testTask "a curse on somebody who is not here takes no blow that the words strike" {
+              let hexing = Evolve.fold world [ SpellsSet(bram, Set [ "hex" ]) ]
+
+              let blow =
+                  { does "Bram stabs Mira" with
+                      Kind = Attack(CharacterId "mira", None) }
+
+              let absent = [ says "OnAbsent"; says "OnAbsent" ]
+              let input = "Bram puts a Hex on the shaman and stabs Mira."
+
+              let! (kinds: ActionKind list), _, (_: string list) =
+                  askIn hexing input [ blow ] (absent @ [ AttackChoice.Strike ])
+
+              Expect.equal kinds [ blow.Kind ] "the blow"
+              let no = AttackChoice.NoStrike
+              let! (kinds: ActionKind list), _, (_: string list) = askIn hexing input [ blow ] (absent @ [ no; no ])
+              Expect.isTrue (kinds |> List.forall _.IsImpossible) "the curse alone"
           }
 
           testTask "a thing or a place is a cast on nobody; of two acts, the one that says yes is the cast" {

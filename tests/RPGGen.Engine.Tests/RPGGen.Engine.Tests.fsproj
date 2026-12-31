@@ -79,7 +79,6 @@
     <Compile Include="CareStepTests.fs" />
     <Compile Include="DrawnInTests.fs" />
     <Compile Include="WhomStepTests.fs" />
-    <Compile Include="LateFoeTests.fs" />
     <Compile Include="BandTurnTests.fs" />
     <Compile Include="BlowTests.fs" />
     <Compile Include="FightLeftTests.fs" />
@@ -104,6 +103,7 @@
     <None Include="snapshots\*.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="loops\*.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="snapshots\*.txt" CopyToOutputDirectory="PreserveNewest" />
+    <Compile Include="OtherBuildsTests.fs" />
     <Compile Include="SequelTests.fs" />
     <Compile Include="TruthStepTests.fs" />
     <Compile Include="CharacterStoreTests.fs" />

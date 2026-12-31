@@ -267,7 +267,7 @@ let start (item: Item) : Page =
 /// The lines of the spent blind set that are played as whole turns, chosen before any was played.
 let turns = [ "n01"; "n02"; "n04"; "n06"; "n08"; "n11"; "n13"; "n15" ]
 
-/// A whole turn whose foe only the page's own answer can make (section 7): the page before, which tells of none, and the words.
+/// A whole turn whose foe the player's own words bring (section 7): the page before, which tells of none, and the words.
 type LateTurn =
     { Id: string
       Page: string

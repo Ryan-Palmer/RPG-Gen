@@ -620,6 +620,7 @@ let private withSpeaker (before: World) (pages: Page list) (mechanics: Mechanics
 
 /// A round page (#99): the fight runs, or a party attack that passes every guard starts one (round 1).
 let private playStage
+    walked
     (pays: Ransom.Payer option)
     (header: StoryHeader)
     (number: int)
@@ -641,7 +642,21 @@ let private playStage
             CombatOrders.toRepeat (Evolve.fold before (Throws.returned before)) rounds actions
         | _ -> []
 
-    Combat.playRoundAnswered pays wants answers header.Difficulty header.Seed number before arriving lastRound actions
+    // A walk that this page began with has left the hiding place behind.
+    let hidden = if walked then [] else Combat.hidBefore pages before
+
+    Combat.playRoundFrom
+        hidden
+        pays
+        wants
+        answers
+        header.Difficulty
+        header.Seed
+        number
+        before
+        arriving
+        lastRound
+        actions
 
 /// What a round's play did, as a page's mechanics. Public for the Resolver's labelled set.
 let roundMechanics (play: RoundPlay) : Mechanics.Outcome =
@@ -919,35 +934,6 @@ type private Turn =
 /// Neither a round page nor the page after the whole party's fall.
 let private isOrdinary (turn: Turn) (play: RoundPlay option) = play.IsNone && turn.Fallen.IsNone
 
-/// The page with a new foe in it from its beginning, and the acts at them. A band that is struck at is several
-/// (docs/design/gangs.md), also one that has only now been made. `isTold`: the page before told of the new foe.
-let private withComer isTold (comer: WhomStep.Outcome) (turn: Turn) =
-    let gathered =
-        if turn.Fallen.IsSome then
-            []
-        else
-            Combat.gathering
-                turn.Header.Difficulty
-                turn.Header.Seed
-                turn.Number
-                turn.Pages
-                (isTold && not comer.Events.IsEmpty)
-                (Evolve.fold turn.Before comer.Events)
-                comer.Actions
-
-    let comers = comer.Events @ gathered
-
-    { turn with
-        Before = Evolve.fold turn.Before comers
-        Ready = Evolve.fold turn.Ready comers
-        Players = Evolve.fold turn.Players comers
-        Shown = Evolve.fold turn.Shown comers
-        Opened = turn.Opened @ comers
-        Heard =
-            { turn.Heard with
-                Actions = comer.Actions |> List.map (Combat.atGathered gathered)
-                Extra = turn.Heard.Extra @ comer.Calls @ markers "band" (Bands.joining gathered).Length } }
-
 /// The world before the page, and the player's words as acts in it.
 let private beginStage
     (engine: Engine)
@@ -1062,6 +1048,17 @@ let private beginStage
             // A command names its target, and a party that has walked on has left the page's enemy behind.
             | _ -> Tasks.Task.FromResult(WhomStep.unasked struck)
 
+        let here = Evolve.fold here whom.Events
+
+        // A band that is struck at is several (docs/design/gangs.md), also one that has only now been made.
+        let gathered =
+            if fallen.IsSome then
+                []
+            else
+                Combat.gathering header.Difficulty header.Seed number pages (not whom.Events.IsEmpty) here whom.Actions
+
+        let comers = whom.Events @ gathered
+
         return
             { Engine = engine
               Header = header
@@ -1069,24 +1066,27 @@ let private beginStage
               Sent = sent
               Emit = emit
               Rng = rng
-              Before = here
-              Ready = ready
-              Players = view.Seen.World
-              Shown = shown
-              Opened = returning @ walk @ drawnIn
+              Before = Evolve.fold here gathered
+              Ready = Evolve.fold ready comers
+              Players = Evolve.fold view.Seen.World comers
+              Shown = Evolve.fold shown comers
+              Opened = returning @ walk @ drawnIn @ comers
               Walked = walked
               EndsAt = endsAt
               Sought = sought
               Fallen = fallen
               Heard =
                 { heard with
+                    Actions =
+                        whom.Actions |> Bands.spread here sent.Input gathered |> List.map (Combat.atGathered gathered)
                     Extra =
                         snd asked
                         @ heard.Extra
                         @ markers "calmedstruck" calmed.Length
                         @ markers "nextdoor" drawnIn.Length
+                        @ whom.Calls
+                        @ markers "band" (Bands.joining gathered).Length
                         @ markers "walkedfirst" (if walked.IsSome then 1 else 0) } }
-            |> withComer true whom
     }
 
 /// The rulings on the acts, and the round if this is a round page.
@@ -1130,7 +1130,17 @@ let private ruleStage (turn: Turn) (span: Telemetry.Span) ct =
             | Struck -> None
 
         let playWith answers =
-            playStage pays turn.Header turn.Number turn.Before turn.Pages answers wants arriving actions
+            playStage
+                turn.Walked.IsSome
+                pays
+                turn.Header
+                turn.Number
+                turn.Before
+                turn.Pages
+                answers
+                wants
+                arriving
+                actions
 
         let play = playWith answers
 
@@ -1337,13 +1347,16 @@ let private diceStage (turn: Turn) (ruled: Ruled) (talked: Talked) ct =
         let mechanics, rollText =
             mechanicsStage turn.Header ruled.Answers turn.Rng before talked.Actions ruled.Play turn.Fallen
 
+        let freed = Spellcasting.letGo before mechanics.World turn.Input
+
         let mechanics =
             { mechanics with
-                Events = turn.Opened @ mechanics.Events }
+                World = Evolve.fold mechanics.World freed
+                Events = turn.Opened @ mechanics.Events @ freed }
 
         // For the reader, while the page is written: without the Interpreter's reasons, which the Resolver reads.
         let played = ruled.Play |> Option.map _.Orders |> Option.defaultValue talked.Actions
-        turn.Emit(Rolled(Slice.rolls mechanics.World (Refusals.told before played mechanics.Rolls)))
+        turn.Emit(Rolled(Slice.rolls mechanics.World (Refusals.told before turn.Input played mechanics.Rolls)))
 
         // What a hero's try at something other than a blow came to, in code's own lines (#400).
         let! play, mechanics, tryCalls = triesStage engine before ruled.Answers ruled.Play mechanics ct
@@ -1741,12 +1754,15 @@ let private withCodeWords (turn: Turn) (diced: Diced) (resolverStep: Resolved) (
 
                 let atEnd = if ofRound.IsEmpty then Bands.told after ended.Events else []
 
+                let roused = if diced.Play.IsSome then Bands.toldRoused turn.Before after ended.Events else []
+
                 String.concat
                     " "
                     (ofRound
                      @ beat :: words.Bodies
                      @ atEnd
                      @ lost
+                     @ roused
                      @ Option.toList ransomNews
                      @ Option.toList ended.GaveWay)
             |> Deaths.toldAfter ended.Died
@@ -1884,101 +1900,6 @@ let private tellStage (turn: Turn) (diced: Diced) (resolverStep: Resolved) (ende
               IsRansomAdded = ransom.IsSome }
     }
 
-/// A page as played, before its end is worked out and it is told.
-type private Tried =
-    { Turn: Turn
-      Ruled: Ruled
-      Talked: Talked
-      Diced: Diced
-      Step: Resolved }
-
-/// The page from its dice to the storyteller's answer.
-let private playOut (turn: Turn) (ruled: Ruled) ct =
-    taskResult {
-        let! talked = talkStage turn ruled.Play ct
-        let! diced = diceStage turn ruled talked ct
-        let! step = answerStage turn talked diced ct
-
-        return
-            { Turn = turn
-              Ruled = ruled
-              Talked = talked
-              Diced = diced
-              Step = step }
-    }
-
-/// The page with the foe whom its own answer made there from the start (docs/design/real-monsters.md, section 7), when a hero's
-/// blow or spell was refused because that foe was not here yet; None: the page stands. Only words that the model read: a
-/// command names whom it is at, and the map's button strikes nobody.
-let private withLateFoe (first: Tried) (span: Telemetry.Span) ct =
-    task {
-        let turn = first.Turn
-
-        let late =
-            match turn.Heard.Trace with
-            | Some trace when isOrdinary turn first.Diced.Play && turn.Sent.Toward.IsNone ->
-                WhomBlow.late
-                    turn.Header.Seed
-                    turn.Number
-                    turn.Before
-                    first.Step.World
-                    first.Step.Events
-                    trace.Answer
-                    turn.Heard.Actions
-            | _ -> None
-
-        match late with
-        | None -> return None
-        | Some late ->
-            let! comer =
-                WhomStep.strikeLate
-                    turn.Engine
-                    turn.Header.Seed
-                    turn.Number
-                    (Evolve.fold turn.Before late.Events)
-                    turn.Input
-                    turn.Heard.Actions
-                    late
-                    ct
-
-            // The dice begin again: what the first try rolled never was.
-            let again =
-                { withComer false comer turn with
-                    Rng = Rng.forPageMixed turn.Header.Seed turn.Number }
-
-            let! ruled = ruleStage again span ct
-            // With no fight to play there is nothing to win by it.
-            return if ruled.Play.IsSome then Some(again, ruled) else None
-    }
-
-/// The page as it stands: played once, or a second and last time when its answer brought the foe that an act was for.
-let private playTurn (turn: Turn) (span: Telemetry.Span) ct =
-    taskResult {
-        let clock = Stopwatch.StartNew()
-        let! ruled = ruleStage turn span ct
-        let! first = playOut turn ruled ct
-
-        let firstTry =
-            { marker "firsttry" with
-                Seconds = seconds clock }
-
-        match! withLateFoe first span ct with
-        | None -> return first
-        | Some(again, ruled) ->
-            span.Tag("rpggen.late_foe", true)
-            // The reader's page forgets the first dice.
-            turn.Emit(Rolled "")
-
-            return!
-                playOut
-                    { again with
-                        Heard =
-                            { again.Heard with
-                                Extra = again.Heard.Extra @ [ firstTry ] } }
-                    ruled
-                    ct
-    }
-
 /// A turn page from the player's words to the finished page, a stage at a time. What a stage finds out is in its record, and
 /// no later stage changes it.
 let private writeTurn
@@ -2001,9 +1922,10 @@ let private writeTurn
         span.Tag("rpggen.input", sent.Input)
 
         let! turn = beginStage engine header pages sent walkingTo endsAt stays asked span emit ct
-        let! played = playTurn turn span ct
-        let turn, ruled, talked = played.Turn, played.Ruled, played.Talked
-        let diced, resolverStep = played.Diced, played.Step
+        let! ruled = ruleStage turn span ct
+        let! talked = talkStage turn ruled.Play ct
+        let! diced = diceStage turn ruled talked ct
+        let! resolverStep = answerStage turn talked diced ct
         let ended = endStage turn talked diced resolverStep
 
         let reply = replyChecked turn diced resolverStep ended

@@ -102,7 +102,7 @@ let turns (label: string) =
         return SetRun.finish run summary summary
     }
 
-/// Whole turns whose foe only the page's own answer can make (section 7), for a reader: `late.md` in the run's folder.
+/// Whole turns whose foe the player's own words bring (section 7), for a reader: `late.md` in the run's folder.
 let late (isSecond: bool) (isCheck: bool) (label: string) =
     let file = if isSecond then "late-2.json" else "late.json"
 
@@ -151,13 +151,12 @@ let late (isSecond: bool) (isCheck: bool) (label: string) =
 
                             return
                                 {| Id = item.Id
-                                   IsLate = false
+                                   IsMade = false
                                    Refused = 0
                                    Slots = 0
-                                   FirstTry = 0.0
                                    Seconds = 0.0 |}
                         | Ok page ->
-                            let isLate = page.Timings["latefoe"] > 0.0
+                            let isMade = page.Timings["whomnew"] > 0.0
                             let refused = page.Rolls |> List.filter _.IsRefused |> List.length
 
                             let slots =
@@ -177,23 +176,22 @@ let late (isSecond: bool) (isCheck: bool) (label: string) =
 
                             File.AppendAllText(
                                 report,
-                                $"# {item.Id}\n\nBEFORE: {item.Page}\n\n> {item.Input}\n\nPLAYED AGAIN: {isLate}\n\nACTS: %A{page.Actions}\n\nMADE: %A{made}\n\nDICE TOLD: {said}\n\nEVENTS: %A{page.Events |> List.filter (_.IsCharacterCreated >> not)}\n\nTIMINGS: %A{page.Timings |> Map.filter (fun _ seconds -> seconds > 0.0) |> Map.toList}\n\nPAGE: {page.Narration}\n\n"
+                                $"# {item.Id}\n\nBEFORE: {item.Page}\n\n> {item.Input}\n\nMADE BEFORE THE PAGE: {isMade}\n\nACTS: %A{page.Actions}\n\nMADE: %A{made}\n\nDICE TOLD: {said}\n\nEVENTS: %A{page.Events |> List.filter (_.IsCharacterCreated >> not)}\n\nTIMINGS: %A{page.Timings |> Map.filter (fun _ seconds -> seconds > 0.0) |> Map.toList}\n\nPAGE: {page.Narration}\n\n"
                             )
 
                             printfn
-                                $"""  {item.Id} again {isLate}, whom {page.Timings["whomnew"]}, round {page.Round}, refused {refused}, slots {slots}, first try {page.Timings["firsttry"]:F1} s of {page.Timings["total"]:F1} s"""
+                                $"""  {item.Id} made {isMade}, round {page.Round}, refused {refused}, slots {slots}, {page.Timings["total"]:F1} s"""
 
                             return
                                 {| Id = item.Id
-                                   IsLate = isLate
+                                   IsMade = isMade
                                    Refused = refused
                                    Slots = slots
-                                   FirstTry = page.Timings["firsttry"]
                                    Seconds = page.Timings["total"] |}
                     })
 
             let summary =
-                {| Again = outcomes |> List.filter _.IsLate |> List.length
+                {| Made = outcomes |> List.filter _.IsMade |> List.length
                    Of = outcomes.Length |}
 
             return SetRun.finish run summary summary
