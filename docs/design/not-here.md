@@ -105,3 +105,8 @@ note's words changed a little, so `locket` and `door` are played again: 6 of 6.
 31 December, `spikes/not-here/run-3.txt`: **all marks met**. `lysa` and `nick` 6 of 6, `back` 3 of 3, `locket` and `door` 6 of 6.
 What the marks do not say: two of the three pages with Lysa explain her absence by a rest in another corner of the mill, once
 with a back room made for it, though the log has her at the inn. The quest's note there says that she was delivered, and the page before had told her walking along. On one `door` page the answer still gave the absent Tobin 10 gold, which the page did not tell.
+
+A third reader found, after the third run and mended with tests: the reason "not here" was given for any magic act on a line
+that named a spell (it needs an act for that person now, and a spell that does something to somebody); a grab refused for that
+reason brought the note too, though the page before may have the person there; and the reason read the world, not what the
+players know. The nine pages with a spell in the run have the same acts and notes under the mended rule; it was not played again.

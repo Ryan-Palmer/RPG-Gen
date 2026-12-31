@@ -333,7 +333,7 @@ let interpret (engine: Engine) (world: World) (view: View) (input: string) ct =
 
             // The no-magic question (#129, docs/design/no-magic-question.md), last: a check only magic could do is
             // refused.
-            let! answered = noMagicCheck (noMagicOdds engine) world input final ct
+            let! answered = noMagicCheck (noMagicOdds engine) view.Seen.World world input final ct
             let magicAsked = answered |> List.filter (fun (_, answers) -> not answers.IsEmpty)
 
             // Counted in the page timings (#259): the questions asked, and the checks they refused.

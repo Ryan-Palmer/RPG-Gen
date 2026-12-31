@@ -39,6 +39,7 @@ let tests =
                   (SideQuestions.noMagicCheck
                       odds
                       world
+                      world
                       input
                       [ act "hilde" "punches the door" door ]
                       CancellationToken.None)
@@ -68,6 +69,7 @@ let tests =
               let answered =
                   (SideQuestions.noMagicCheck
                       odds
+                      world
                       world
                       "Hilde shoves the door while Pip watches and shoots."
                       actions
