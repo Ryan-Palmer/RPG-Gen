@@ -1430,6 +1430,16 @@ module World =
     let isTaggedHelpless (character: Character) =
         character.Tags |> Seq.collect (_.Split('-', ' ')) |> Seq.exists helpless.Contains
 
+    /// Tied up or shut in, by a tag. Whoever sleeps is not: a fight wakes them.
+    let isCaptive (character: Character) =
+        isTaggedHelpless
+            { character with
+                Tags =
+                    character.Tags
+                    |> Set.filter (
+                        _.Split('-', ' ') >> Array.exists (fun word -> word = "asleep" || word = "sleeping") >> not
+                    ) }
+
     /// Alive, able to act, and held by nothing.
     let canWalk (character: Character) =
         character.Life = Alive
