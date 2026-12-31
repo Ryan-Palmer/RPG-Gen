@@ -226,6 +226,8 @@ let all: Net list =
       acts "handedBack" None None (drops "handedback")
       // How many of a hero's pile go (#582).
       acts "many" (count "manyasked") (seconds "manycheck") (kept "manyset")
+      // The coin of the heroes' purse, shared out by the player's words (docs/design/split-purse.md).
+      acts "split" (count "splitasked") (seconds "splitcheck") (kept "splitpaid")
       // Coins that repeat a seller's gain (#282), and coin that repeats paid care's price (#250).
       acts "coinsTwice" None None (kept "coinsdropped")
       acts "careTwice" None None (kept "caredropped")

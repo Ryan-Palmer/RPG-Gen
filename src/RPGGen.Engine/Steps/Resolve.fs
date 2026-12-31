@@ -102,10 +102,11 @@ let private under (name: string) (ops: Op list) = ops |> List.map (fun op -> nam
 /// `before`: the world before the page's mechanics; `pages`: the story before the page (an agreed price, #324).
 /// `actions`: the page's; on a round page every order played, where `mechanics.Played` is empty.
 /// `traded`: the hero's thing that goes towards what is bought (`judgeTrade`, #586). `parts`: the piles of which only a part goes
-/// (`ManyStep`, #582).
+/// (`ManyStep`, #582). `payout`: the coin of a purse that the words share out (`SplitStep`).
 let private attemptWith
     (traded: ItemId option)
     (parts: OneOfMany.Part list)
+    (payout: SplitPurse.Payout option)
     (context: Decide.Context)
     (before: World)
     (mechanics: Mechanics.Outcome)
@@ -233,7 +234,9 @@ let private attemptWith
                     |> if context.RoundPage || traded.IsSome then
                            id
                        else
-                           FoundCoin.settle timed input refused >> CoinOnce.strayReward timed
+                           FoundCoin.settle timed input refused
+                           >> CoinOnce.strayReward timed
+                           >> SplitPurse.settle timed payout
             // A weapon thrown with no fight on is in hand again as the next page begins (#554).
             |> Throws.marked timed actions
 
@@ -407,7 +410,7 @@ let private attemptWith
             && raw.Reply |> Option.exists (_.Says >> Replies.namesSum)) }
 
 let attempt context before mechanics pages actions input raw =
-    attemptWith None [] context before mechanics pages actions input raw
+    attemptWith None [] None context before mechanics pages actions input raw
 
 /// Keep the repair if the rules accepted at least as many of its ops (an empty repair must not replace a mostly
 /// valid answer); on a tie in accepted ops, fewer rejections wins. A repair that no longer has a refused blow, a reward paid again (#430) or a potion nobody asked for (#585) is
@@ -761,6 +764,8 @@ type private Settled =
         Traded: ItemId option
         /// The piles of which only a part goes (#582).
         Parts: OneOfMany.Part list
+        /// The purse whose coin the heroes share out, and who gets what (`SplitStep`).
+        Payout: SplitPurse.Payout option
         SlipDropped: (string * Op) list
         OwnDropped: (string * Op) list
         MoveCheck: MoveCheck option
@@ -873,11 +878,18 @@ let private settleAll (turn: Turn) (press: PartyMove.Press option) known (raw: R
         let! traded, tradeCalls = judgeTrade engine world input settled.Ops ct
         let! parts, partCalls = ManyStep.settle engine world input settled ct
 
+        let! payout, settled, splitCalls =
+            if turn.Fight.IsSome || turn.Context.RoundPage || traded.IsSome then
+                Threading.Tasks.Task.FromResult(None, settled, [])
+            else
+                SplitStep.settle engine world input settled ct
+
         return
             { Answer = settled
               Handed = handed
               Traded = traded
               Parts = parts
+              Payout = payout
               SlipDropped = under "slipdropped" slipDropped
               OwnDropped = under Nets.askingDropped undealt @ ownDropped
               MoveCheck = moveCheck
@@ -891,6 +903,7 @@ let private settleAll (turn: Turn) (press: PartyMove.Press option) known (raw: R
                 @ handedCalls
                 @ tradeCalls
                 @ partCalls
+                @ splitCalls
               Creatures = creatures }
     }
 
@@ -1034,6 +1047,7 @@ let private passFrom (turn: Turn) (settled: Settled) (judged: JudgedJobs) (answe
         attemptWith
             settled.Traded
             settled.Parts
+            settled.Payout
             judged.Context
             turn.Before
             turn.Mechanics

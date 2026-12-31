@@ -9,7 +9,7 @@ open Expecto
 open RPGGen.Core
 open RPGGen.Engine
 
-/// Answers the question about a pile with the letter of the option that holds `chosen`, the question where a hero's coin is with `chosen` itself, and no
+/// Answers the question about a pile with the letter of the option that holds `chosen`, the questions where a hero's coin is and who gets the coin of a purse with `chosen` itself, and no
 /// other question at all.
 type private Reader(chosen: string) =
     inherit HttpMessageHandler()
@@ -23,7 +23,9 @@ type private Reader(chosen: string) =
                 | null -> Task.FromResult ""
                 | content -> content.ReadAsStringAsync ct
 
-            let isCoin = body.Contains "Where is that coin at the end"
+            let isCoin =
+                body.Contains "Where is that coin at the end"
+                || body.Contains "What happens now with the coin in it"
 
             if not (isCoin || body.Contains "On this page, how many of the") then
                 return raise (HttpRequestException "no other question is answered")
@@ -225,6 +227,42 @@ let tests =
               for answer, moved in [ "GONE", [ giver, -1; jorn, 1 ]; "KEEP", [] ] do
                   let! _, (page: Page), _ = playingOn joined acts said answer [ ChangeGold(giver, -1) ]
                   Expect.equal (coinOf page) moved answer
+          }
+
+          testTask "the coin of a purse is shared out, and stays in it when it is only counted" {
+              let purse =
+                  { Id = ItemId "bandit-s-purse"
+                    Name = "Bandit's Purse"
+                    Kind = Treasure 15
+                    Description = "A small leather pouch."
+                    Holder = HeldBy taker
+                    Quantity = 1
+                    Tags = Set.empty }
+
+              let found =
+                  { opening with
+                      Events = opening.Events @ [ ItemCreated purse ] }
+
+              let acts =
+                  [ { Actor = taker
+                      Intent = "count what is in the pouch"
+                      Kind = NoRoll "ordinary" } ]
+
+              let ops = [ TransferItem(purse.Id, Destination "here") ]
+
+              for answer, moved in [ "EVERY", [ giver, 8; taker, 7 ]; "NO", [] ] do
+                  let! _, (page: Page), _ =
+                      playingOn found acts "They count what is in the pouch and split it." answer ops
+
+                  Expect.equal (coinOf page) moved answer
+                  let after = Evolve.ofPages [ found; page ]
+
+                  Expect.equal
+                      (after.Items[purse.Id].Tags.Contains "destroyed")
+                      (not moved.IsEmpty)
+                      $"{answer}: the purse"
+
+                  Expect.equal (page.Beat.Contains "gets 8 gold") (not moved.IsEmpty) $"{answer}: told"
           }
 
           testTask "a reward goes to the heroes, and not to a stranger as well" {

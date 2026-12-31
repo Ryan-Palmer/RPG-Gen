@@ -13,6 +13,7 @@
     <Compile Include="Cassette.fs" />
     <Compile Include="Prompts\Slice.fs" />
     <Compile Include="Prompts\QuestionPrompts.fs" />
+    <Compile Include="Prompts\SplitPrompts.fs" />
     <Compile Include="Prompts\TryLines.fs" />
     <Compile Include="Prompts\AimPrompts.fs" />
     <Compile Include="Prompts\DangerPrompts.fs" />
@@ -74,6 +75,7 @@
     <Compile Include="Steps\HandedStep.fs" />
     <Compile Include="Steps\BoundStep.fs" />
     <Compile Include="Steps\ManyStep.fs" />
+    <Compile Include="Steps\SplitStep.fs" />
     <Compile Include="Steps\Nets.fs" />
     <Compile Include="Steps\Resolve.fs" />
     <Compile Include="Steps\CompanionStep.fs" />

@@ -19,6 +19,9 @@ let private coinName =
 
 let private isCoin (item: Item) = coinName.IsMatch item.Name
 
+/// It holds coin, by its name or its description.
+let isOfCoin (item: Item) = isCoin item || coinName.IsMatch item.Description
+
 /// The coin that heroes got, when nothing in the answer pays for it and none of it was refused: no payer, no reward, no sale.
 let private unpaid (start: World) (refused: Op list) (events: Event list) : (CharacterId * int) list =
     let party who = List.contains who start.Party
@@ -86,7 +89,7 @@ let private sources (start: World) (after: World) (input: string) (coin: (Charac
     |> Seq.filter (fun item ->
         let isLeft =
             match start.Items.TryFind item.Id with
-            | None -> isWithNobody item && (isCoin item || coinName.IsMatch item.Description)
+            | None -> isWithNobody item && isOfCoin item
             | Some was ->
                 was.Holder = item.Holder
                 && isCoin item

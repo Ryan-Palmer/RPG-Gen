@@ -4,9 +4,16 @@ module RPGGen.Core.CoinOnce
 
 open System.Text.RegularExpressions
 
-/// A hero's payment that the answer writes twice is one payment (and so is what the taker gets), when the words name that sum once, not for
-/// "each", for two people or that number of times, and what the answer tells (`told`) names no other sum and this one once at most. The
-/// answer without the repeats, and the repeats.
+/// Words that may tell of a second payment. One too many only leaves the answer as it is.
+let private second =
+    Regex(
+        @"\b(?:both|twice|again|another|same|also|too|as well|more|either|times|an?\s+(?:gold|silver|copper))\b",
+        RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
+    )
+
+/// A hero's payment that the answer writes twice is one payment (and so is what the taker gets), when the words name that sum once, with
+/// nothing in them that may tell of a second one, and nobody else of the party; what the answer tells (`told`) names no other sum and
+/// this one once at most; and no two things come. The answer without the repeats, and the repeats.
 let repeated (world: World) (input: string) (told: string) (ops: Op list) : Op list * Op list =
     let takers =
         ops
@@ -15,32 +22,46 @@ let repeated (world: World) (input: string) (told: string) (ops: Op list) : Op l
             | _ -> None)
         |> List.distinct
 
-    let named =
+    let party, others =
         World.present world
-        |> List.filter (fun person ->
-            not (List.contains person.Id world.Party)
-            && Cues.namesSomeone person.Name (Id.character person.Id) input)
+        |> List.filter (fun person -> Cues.namesSomeone person.Name (Id.character person.Id) input)
+        |> List.map _.Id
+        |> List.partition (fun who -> List.contains who world.Party)
 
+    let things = ops |> List.filter (fun op -> op.IsCreateItem || op.IsTransferItem) |> List.distinct
+
+    /// The numbers of the words, each with whether a thing is counted by it: "three bowls", not "three for the stew".
     let numbers =
-        Regex.Matches(input, $@"\b{Text.number}\b", RegexOptions.IgnoreCase)
-        |> Seq.choose (fun found -> Text.numberOf found.Value)
+        Regex.Matches(
+            input,
+            $@"\b(?<number>{Text.number})\b(?<counts>\s+(?!for\b|to\b|on\b|at\b|and\b)\w)?",
+            RegexOptions.IgnoreCase
+        )
+        |> Seq.choose (fun found ->
+            Text.numberOf found.Groups["number"].Value
+            |> Option.map (fun number -> number, found.Groups["counts"].Success))
         |> Seq.toList
 
-    let isOnePayment gold times =
+    let isOnePayment payer gold times =
+        let ofSum, rest = numbers |> List.partition (fst >> (=) gold)
+
         (Text.sumsInOrder input |> List.filter ((=) gold)).Length = 1
         && List.contains (Text.sumsInOrder told) [ []; [ gold ] ]
-        && not (HandIn.toEach.IsMatch input)
-        && not (List.contains times numbers)
+        && not (HandIn.toEach.IsMatch input || second.IsMatch input)
+        && ofSum |> List.forall snd
+        && not (rest |> List.exists (fst >> (=) times))
         && takers.Length <= 1
         && takers |> List.forall (snd >> (=) gold)
-        && named.Length < 2
+        && others.Length < 2
+        && party |> List.forall ((=) payer)
+        && things.Length < 2
 
     let twice =
         ops
         |> List.countBy id
         |> List.choose (function
             | ChangeGold(who, gold), times when
-                times > 1 && gold < 0 && List.contains who world.Party && isOnePayment -gold times
+                times > 1 && gold < 0 && List.contains who world.Party && isOnePayment who -gold times
                 ->
                 Some -gold
             | _ -> None)
@@ -54,16 +75,28 @@ let repeated (world: World) (input: string) (told: string) (ops: Op list) : Op l
 
     List.map snd kept, List.map snd again
 
-let private coin =
-    Regex(@"\b(?:gold|silver|copper|coins?)\b", RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant)
+/// A companion's act that takes coin: "accepts the gold". Not "takes his silver dagger".
+let private takes =
+    Regex(
+        @"\b(?:accepts?|takes?|pockets?|receives?|catch(?:es)?|gets?)\b[^.;]*?\b(?:coins?|money|payment|(?:gold|silver|copper)(?!\s+(?!pieces?\b|coins?\b|and\b|from\b|with\b|in\b)\w))\b",
+        RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
+    )
+
+/// It goes on to somebody else, or he does not have it.
+let private parts =
+    Regex(
+        @"\b(?:pay(?:s|ing)?|hands?|giv(?:es?|ing)|pass(?:es)?|refus(?:es?|ing)|returns?|back|not|without|declines?)\b",
+        RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
+    )
 
 /// Coin that a hero gives a companion reaches them: a hero's charge is the only coin of the answer, nothing is bought with it, and one
-/// companion's own act on this page speaks of coin.
+/// companion's own act on this page takes coin.
 let toCompanion (world: World) (actions: PlannedAction list) (ops: Op list) : Op list =
     let takers =
         actions
         |> List.filter (fun act ->
-            coin.IsMatch act.Intent
+            takes.IsMatch act.Intent
+            && not (parts.IsMatch act.Intent)
             && List.contains act.Actor world.Party
             && world.Characters.TryFind act.Actor
                |> Option.exists (fun person -> person.Joined.IsSome && not (World.isAnimal person)))
@@ -73,7 +106,7 @@ let toCompanion (world: World) (actions: PlannedAction list) (ops: Op list) : Op
     match ops |> List.filter _.IsChangeGold, takers with
     | [ op ], [ taker ] ->
         match CoinKept.asked world ops op with
-        | Some(payer, gold) when payer.Id <> taker -> ops @ [ ChangeGold(taker, gold) ]
+        | Some(payer, gold) when payer.Id <> taker && gold <= payer.Purse -> ops @ [ ChangeGold(taker, gold) ]
         | _ -> ops
     | _ -> ops
 
