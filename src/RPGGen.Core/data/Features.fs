@@ -274,7 +274,7 @@ let told (classKey: string) (level: int) (feature: Feature) : string * string =
         $"Bare hands do 1d{martialArtsDie level} damage, by Strength or Dexterity, and add a blow to each turn's attack."
     | MonksFocus ->
         "Monk's Focus",
-        "In a fight, each point gives Flurry of Blows (two more strikes), Patient Defense (harder to hit) or Step of the Wind (a dash)."
+        "In a fight, each point gives Flurry of Blows (two more strikes), Patient Defense (harder to hit) or Step of the Wind (away with no parting blow)."
     | UncannyMetabolism ->
         "Uncanny Metabolism", "When a fight begins with Focus spent, all of it comes back, with some hit points."
     | LayOnHands -> "Lay on Hands", "Heals by touch, from this store of hit points. Five of them end a poisoning."

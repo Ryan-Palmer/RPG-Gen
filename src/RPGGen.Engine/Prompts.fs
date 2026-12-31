@@ -534,7 +534,7 @@ let private act (world: World) (forNarrator: bool) (turn: RoundTurns.Told option
             if held then
                 $"{name who} strikes through the ward of Sanctuary"
             else
-                $"the ward of Sanctuary turns {name who} aside"
+                $"{name who} is turned aside by the ward of Sanctuary"
         )
     | Checked(who, SavingThrow ability, _, _, held) ->
         Some(
