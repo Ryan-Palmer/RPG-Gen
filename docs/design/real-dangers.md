@@ -458,3 +458,30 @@ Runs `20261231-122153-danger-long-head` and `20261231-160317-danger-long-new-2`:
 One fresh reader, five stories played on from the turn of two dangers (the sludge three times, the hound twice). **Shown before it first struck: 5 of 5.** Fair: yes 3, partly 2 (Mira lay unconscious, so nobody could run). Sense in the story, 1 to 5: 4, 4, 4, 3, 3. Killed 4, gone off 1; none stood there with nothing coming of it.
 
 In short: seen in time and grown from clues already told, a welcome push. But thin as enemies: they want nothing but to eat, the rounds repeat (surge, lash, miss), and a fight teaches the heroes nothing. Better if each explained something, or left a choice other than to hit it.
+
+## 23. Slice 4: foes come upon a camp in the wild
+
+Ryan, 31 December, to "May enemies attack a camp in the wild at night?": "Yes, in the wild". The bounds he was told, and how code keeps them (`Raid.fs`, `Night.restRaided`):
+
+| Bound | Kept by |
+|---|---|
+| Only a camp in the wild; a bed under a roof is always safe | `Raid.isWild`: a roadside, or a place whose own name says wood, moor, cliff, beach and so on, with no word of a roof or a street in its name or description, not judged safe, with no work on offer. Any other name counts as a roof. Nobody comes either when the player's line has a word of a roof or names another place |
+| At most once in an act | the event `CampRaided`; no attack in a story without an act |
+| A warning on the page | they wake the party and are seen some way off. No fight begins and no blow lands. From there the old rule holds: a page that shows the threat, the player's answer, then the blow |
+| The rest counts in full | `Rest.restFor`: all that a long rest gives is given before they are seen. What is left of the night may be slept afterwards |
+| Not when the camp is made | two hours of sleep or more, and only in the dark. Whoever sleeps by day is left alone |
+| No stronger than on the road | `Road.threatOn`, the act's own danger first |
+| Dice, no certainty | one night in 6 on Gentle, 4 on Normal, 3 on Hard. No clock and nothing that grows |
+| Never with a hero at 0 hit points | checked as they lie down |
+
+An event of the night (`night-events.md`) that is due comes first, and then nobody attacks. Nor does anybody while something else has the party's attention. **Not in it:** the nights of a march over the road, which has its own threats; those nights stay quiet. A cave counts as neither wild nor a roof, so nobody comes there.
+
+**The marks, before the run:** `run night-raid`, ten seeds at Hard, six typed pages. About three camps should be attacked.
+
+| | Mark |
+|---|---|
+| The foes are named and seen on the page that wakes the party | every attack |
+| No hero loses hit points on that page, and no fight begins on it | every attack |
+| All heroes at full hit points on that page | every attack |
+| A quiet camp has no word of an attack | every quiet camp |
+| No act attacked twice | 0 |

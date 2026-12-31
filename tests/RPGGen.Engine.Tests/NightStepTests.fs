@@ -177,6 +177,29 @@ let tests =
               Expect.isFalse (facts.Contains secret) "the Narrator has it from the beat"
               Expect.stringContains facts "still night" "but knows the hour"
           }
+          test "foes at the camp (real-dangers.md, slice 4): the page names them, some way off, with no blow" {
+              let world = Evolve.ofPages pages
+
+              let foe =
+                  { Name = "Tall Bandit"
+                    Pronouns = None
+                    Concept = "a bandit"
+                    Visual = "a tall bandit"
+                    Description = "a tall bandit"
+                    StatBlock = Some "bandit"
+                    Attitude = Hostile
+                    Place = Place "here"
+                    Carrying = [] }
+
+              let told = Raid.broken (Rng.fixedRolls [ 5; 5 ]) world 240 [ foe ]
+              let after = Evolve.fold world told
+              let note = NightPrompts.resolverNote after told
+              Expect.stringContains note "Tall Bandit [tall-bandit]" "who"
+              Expect.stringContains note "No blow lands on this page" "a warning only"
+              Expect.stringContains note "aloud what they want" "a bandit can talk"
+              Expect.stringContains (String.concat "\n" (Slice.facts world after told)) "still night" "the hour"
+              Expect.equal (NightPrompts.resolverNote after []) "" "no other page"
+          }
           test "a stranger's secret role is not in the Narrator's request on the page that brings them" {
               let visit =
                   { Key = NightKey "n1"

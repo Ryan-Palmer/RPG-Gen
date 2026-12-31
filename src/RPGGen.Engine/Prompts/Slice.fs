@@ -924,6 +924,7 @@ let private factsWith (own: Event -> string list option) (before: World) (after:
               match Night.told after [ change ] |> Option.map _.Moment with
               | Some InTheNight -> "the party's sleep is broken in the dark, and it is still night"
               | _ -> "the party has slept, and wakes"
+          | CampRaided _ -> "the party's sleep is broken in the dark, and it is still night"
           | WeatherSet weather -> $"the weather turns: {weather}"
           | LevelGained(who, level, _) when levels[who] <> level -> ()
           | LevelGained(who, level, _) ->

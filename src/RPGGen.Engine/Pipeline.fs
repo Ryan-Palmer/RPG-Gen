@@ -679,6 +679,7 @@ let private mechanicsStage
     (answers: RulingAnswers)
     (rng: Rng)
     (before: World)
+    (pages: Page list, input: string)
     (actions: PlannedAction list)
     (play: RoundPlay option)
     (fallen: Aftermath.Aftermath option)
@@ -694,7 +695,14 @@ let private mechanicsStage
               Attacked = Set.empty
               Rested = true
               Played = [] }
-        | None, None -> Mechanics.runAnswered header.Difficulty answers rng before actions
+        | None, None ->
+            Mechanics.runRaided
+                (Raid.raiders header.Difficulty pages input)
+                header.Difficulty
+                answers
+                rng
+                before
+                actions
         | None, Some play -> roundMechanics play
 
     let rollText = Slice.rolls mechanics.World mechanics.Rolls
@@ -1345,7 +1353,15 @@ let private diceStage (turn: Turn) (ruled: Ruled) (talked: Talked) ct =
         turn.Emit(Stage "rolling")
 
         let mechanics, rollText =
-            mechanicsStage turn.Header ruled.Answers turn.Rng before talked.Actions ruled.Play turn.Fallen
+            mechanicsStage
+                turn.Header
+                ruled.Answers
+                turn.Rng
+                before
+                (turn.Pages, turn.Input)
+                talked.Actions
+                ruled.Play
+                turn.Fallen
 
         let freed = Spellcasting.letGo before mechanics.World turn.Input
 

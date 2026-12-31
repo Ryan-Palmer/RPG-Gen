@@ -26,7 +26,7 @@ Ryan has said yes to the whole design. This note is about the details.
 Left out on purpose:
 
 - **No theft from the party.** It would punish the player for resting. Somebody else's loss may be news.
-- **No attack.** A visitor is never Hostile when they come. Foes at camp need an outcome that went against the party
+- **No attack by an event.** (Since 31 December foes may come upon a camp in the wild by another rule: `real-dangers.md` section 23.) A visitor is never Hostile when they come. Foes at camp need an outcome that went against the party
   (`player-paced.md`), and events have no outcomes yet. What the player does to a visitor is up to them.
 - **Nobody leaves by an event.** A companion may say that they want to go. The player answers, and #224's own question
   then reads whether they left. No event speaks or decides for a hero.
