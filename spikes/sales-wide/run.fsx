@@ -65,22 +65,23 @@ let scene (line: Line) : World * Op list =
     let renamed =
         market.Characters
             .Add(hero, { market.Characters[hero] with Name = line.Hero; Purse = 100 })
+            .Add(friend, { market.Characters[friend] with Name = "Bram"; Purse = 100 })
             .Add(
                 taker,
                 { market.Characters[taker] with
                     Name = line.Taker
                     Purse = 100
-                    Joined = if line.Kind = "companion" then Some market.Clock else None }
+                    Joined = if List.contains line.Kind [ "companion"; "half" ] then Some market.Clock else None }
             )
 
     let world =
         { market with
-            Party = if line.Kind = "companion" then market.Party @ [ taker ] else market.Party
+            Party = if List.contains line.Kind [ "companion"; "half" ] then market.Party @ [ taker ] else market.Party
             Shops = Map.empty
             Characters = renamed
             Items =
                 market.Items
-                |> Map.add (ItemId "set-thing") (thing "set-thing" line.Thing line.Count)
+                |> Map.add (ItemId "set-thing") { thing "set-thing" line.Thing line.Count with Holder = HeldBy(if line.Kind = "buy" then taker else hero) }
                 |> Map.add (ItemId "set-gift") (thing "set-gift" line.Gift 1) }
 
     let backwards = [ ChangeGold(hero, -line.Sum); ChangeGold(taker, line.Sum) ]
@@ -90,6 +91,13 @@ let scene (line: Line) : World * Op list =
     match line.Kind with
     | "gift" -> TransferItem(ItemId "set-gift", Destination(Id.character friend)) :: handed :: backwards
     | "side" -> [ ChangeGold(taker, line.Sum) ]
+    // Section 21: two things to one buyer, a companion with one side of the coin, the other hero, a purchase with the seller's coin alone, a pile without a price.
+    | "two" -> [ handed; TransferItem(ItemId "set-gift", Destination(Id.character taker)) ] @ backwards
+    | "half" -> [ handed; ChangeGold(hero, -line.Sum) ]
+    | "hero" -> [ TransferItem(ItemId "set-thing", Destination(Id.character friend)); ChangeGold(hero, -line.Sum); ChangeGold(friend, line.Sum) ]
+    | "herohalf" -> [ TransferItem(ItemId "set-thing", Destination(Id.character friend)); ChangeGold(hero, -line.Sum) ]
+    | "buy" -> [ TransferItem(ItemId "set-thing", Destination(Id.character hero)); ChangeGold(taker, line.Sum) ]
+    | "unpriced" -> [ handed ]
     | _ -> handed :: backwards
 
 let act who : PlannedAction =
@@ -119,9 +127,22 @@ let odds (found: Map<string, float> option list) =
 /// What the play code makes of an answer: "sale", "paid", the pieces that go, or as written.
 let judged kind world input beat ops =
     match kind with
-    | "side" ->
+    | "side"
+    | "buy" ->
         let ops', found, _ = wait (Settle.judgeOneSided engine.Value world [] [ act hero ] input ops CancellationToken.None)
         (if ops' = ops then "not" else "given"), odds (Option.defaultValue [] found)
+    // The sale itself is taken as told: that question was measured with #586. The pieces that go, and that the price is for them.
+    | "unpriced" ->
+        match Sales.unpaid world input ops with
+        | None -> "not asked", ""
+        | Some(sale, price, priced) ->
+            let told = Settle.telling (Sales.soldFor world sale price) (resolution priced beat)
+            let settled, parts, _ = wait (ManyStep.settle engine.Value world input ops told CancellationToken.None)
+            let paid = settled.Ops |> List.sumBy (function ChangeGold(_, gold) when gold > 0 -> gold | _ -> 0)
+            (match parts with
+             | [ part ] -> string part.Pieces
+             | _ -> "all"),
+            $"{paid} of {price} gold"
     | "pile" ->
         let _, parts, _ = wait (ManyStep.settle engine.Value world input ops (resolution ops beat) CancellationToken.None)
         (match parts with
@@ -134,24 +155,49 @@ let judged kind world input beat ops =
 
 let isRight (line: Line) answer =
     match line.Kind with
-    | "pile" when line.Label = "part" -> answer = string line.Goes
+    | "pile"
+    | "unpriced" when line.Label = "part" -> answer = string line.Goes
     | _ -> answer = line.Label
 
 let isAsked (line: Line) =
     let world, ops = scene line
 
     match line.Kind with
-    | "side" -> (CoinKept.oneSided world [] [ act hero ] ops).IsSome
+    | "side"
+    | "buy" -> (CoinKept.oneSided world [] [ act hero ] ops).IsSome
+    | "unpriced" -> (Sales.unpaid world line.Input ops).IsSome
     | "pile" -> ops |> List.exists (OneOfMany.asked world >> Option.isSome)
-    | _ -> (Sales.asked world line.Input ops).IsSome
+    | _ -> (Sales.asked world line.Input ops).IsSome || (Sales.askedWider world line.Input ops).IsSome
 
+/// Plays a set of lines so often, and prints ids and answers only.
+let play (path: string) (repeats: int) (out: string) =
+    Directory.CreateDirectory out |> ignore
+
+    let outcomes =
+        [ for repeat in 1 .. repeats do
+              for line in load path do
+                  let world, ops = scene line
+                  let answer, found = judged line.Kind world line.Input line.Beat ops
+                  let right = isRight line answer
+                  printfn "r%d %s %s/%s -> %s %s %s" repeat line.Id line.Kind line.Label answer (if right then "" else "WRONG") found
+                  line, repeat, answer, right ]
+
+    File.WriteAllLines(
+        Path.Combine(out, "outcomes.tsv"),
+        outcomes |> List.map (fun (line, repeat, answer, right) -> $"{line.Id}\t{line.Kind}\t{line.Label}\t{repeat}\t{answer}\t{right}")
+    )
+
+    for (kind, label), lines in outcomes |> List.groupBy (fun (line, _, _, _) -> line.Kind, line.Label) do
+        let ids = lines |> List.groupBy (fun (line, _, _, _) -> line.Id)
+        let wrong = ids |> List.filter (snd >> List.exists (fun (_, _, _, right) -> not right)) |> List.map fst
+        printfn "%s/%s: right in every repeat %d of %d; not: %A" kind label (ids.Length - wrong.Length) ids.Length wrong
 match args with
 | [ "check"; path ] ->
     for (kind, label), lines in load path |> List.groupBy (fun line -> line.Kind, line.Label) do
         let missed = lines |> List.filter (isAsked >> not) |> List.map _.Id
         printfn "%s/%s: asked about %d of %d; not asked: %A" kind label (lines.Length - missed.Length) lines.Length missed
 | [ "saved"; out ] ->
-    Directory.CreateDirectory out |> ignore
+    play (Path.Combine(__SOURCE_DIRECTORY__, "fresh.json")) 1 out // first: it is short
 
     // Played by hand: the evening, and the rehearsals where their folders are still there. The player's own stories stay shut.
     let ryans = Directory.GetDirectories "I:/Repos/RPGGen/stories" |> Array.map Path.GetFileName |> Set.ofArray
@@ -185,7 +231,7 @@ match args with
                   let one (text: string) = text.ReplaceLineEndings " "
                   let row kind (answer, found) = $"{kind}\t{turn.Run} {turn.Story} p{turn.Page.Number}\t{answer}\t{found}\t%A{ops |> List.filter _.IsChangeGold}\t{one input}" |> one
 
-                  if (Sales.asked world input ops).IsSome then
+                  if (Sales.asked world input ops).IsSome || (Sales.askedWider world input ops).IsSome then
                       row "sale" (judged "gift" world input "" ops)
 
                   if ops |> List.exists _.IsChangeGold && ops |> List.exists (OneOfMany.asked world >> Option.isSome) then
@@ -198,25 +244,5 @@ match args with
 
     File.WriteAllLines(Path.Combine(out, "saved.tsv"), rows)
     printfn "%d rows" rows.Length
-| [ path; repeats; out ] ->
-    Directory.CreateDirectory out |> ignore
-
-    let outcomes =
-        [ for repeat in 1 .. int repeats do
-              for line in load path do
-                  let world, ops = scene line
-                  let answer, found = judged line.Kind world line.Input line.Beat ops
-                  let right = isRight line answer
-                  printfn "r%d %s %s/%s -> %s %s %s" repeat line.Id line.Kind line.Label answer (if right then "" else "WRONG") found
-                  line, repeat, answer, right ]
-
-    File.WriteAllLines(
-        Path.Combine(out, "outcomes.tsv"),
-        outcomes |> List.map (fun (line, repeat, answer, right) -> $"{line.Id}\t{line.Kind}\t{line.Label}\t{repeat}\t{answer}\t{right}")
-    )
-
-    for (kind, label), lines in outcomes |> List.groupBy (fun (line, _, _, _) -> line.Kind, line.Label) do
-        let ids = lines |> List.groupBy (fun (line, _, _, _) -> line.Id)
-        let wrong = ids |> List.filter (snd >> List.exists (fun (_, _, _, right) -> not right)) |> List.map fst
-        printfn "%s/%s: right in every repeat %d of %d; not: %A" kind label (ids.Length - wrong.Length) ids.Length wrong
+| [ path; repeats; out ] -> play path (int repeats) out
 | _ -> printfn "see the head of this file"

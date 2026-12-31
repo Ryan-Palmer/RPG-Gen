@@ -354,3 +354,15 @@ Whole turns with answers written by hand (`SaleReadTests`), and 15,056 saved pag
 - A present and a sale to the same buyer, with the coin the wrong way: stands, as in section 17.
 - A thing that the buyer is owed, or that a quest has them get, is no sale: nothing wider is asked.
 - Who is hired and whose coin a hero gets: it may be a passenger's fare. No saved page.
+
+## 21. The shapes of section 20 with the model: marks, before the run (31 December)
+
+`spikes/sales-wide/fresh.json`: 24 lines, each with an answer that code writes in the wrong shape; one repeat, through play's own steps (`run.fsx`). The author of the code wrote them, so they are seen and not blind.
+
+| Lines | Mark |
+|---|---|
+| 12 sales and purchases: two things to one buyer (3), a companion with one side of the coin (2), the other hero (2), a purchase with the seller's coin alone (2), one or two of a pile without a price (3) | at least 10 right |
+| 12 that are no such thing: things left for mending, presents with coin, hired things brought back, a debt paid, a round of ale, a present from the seller, all of a pile | none turned into a sale, charged or split |
+
+The saved pages are asked again in the same run, now with the stories played by hand and the wider shapes. They are read, not marked. If the honest mark fails for one shape, that shape is taken out.
+Of a pile without a price only the number and the price for it are asked here; that it is a sale is taken as told.
