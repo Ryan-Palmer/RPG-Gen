@@ -176,6 +176,7 @@ let keep (root: LibraryRoot) (stories: Store.StoriesRoot) (story: Store.Story) (
 
         let! character =
             World.tryCharacter who world
+            |> Option.map (PlayersView.asKnown world story.Pages)
             |> Option.bind fromStory
             |> Result.requireSome "only someone with a class can be kept"
 

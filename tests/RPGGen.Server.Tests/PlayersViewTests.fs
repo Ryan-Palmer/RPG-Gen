@@ -228,6 +228,36 @@ let tests =
                   "no beat and no count"
           }
 
+          test "the Interpreter's words for an act that cannot be are in nothing that is sent (no-thoughts.md)" {
+              let thought = "The player is attempting to manifest an item."
+              let mira = CharacterId "mira"
+
+              let act =
+                  { Actor = mira
+                    Intent = thought
+                    Kind = Impossible thought }
+
+              let page =
+                  { List.last story.Pages with
+                      Number = story.Pages.Length
+                      Actions = [ act ]
+                      Rolls = [ Refused(mira, thought) ] }
+
+              let view =
+                  StoryView.ofStory
+                      { story with
+                          Pages = story.Pages @ [ page ] }
+
+              for sent in
+                  [ Json.serialize view
+                    Json.serialize (StoryView.eventForPlayers (Shared.PageReady page))
+                    Json.serialize (StoryView.eventForPlayers (Shared.Interpreted [ act ])) ] do
+                  Expect.isFalse (sent.Contains "attempting") "not a word"
+
+              let last = List.last view.Dice
+              Expect.equal (last.Rolls |> List.map _.Reason) [ Some Refusals.unclear ] "code's sentence"
+          }
+
           test "the story view's JSON holds nothing hidden and no seed" {
               let view = StoryView.ofStory story
               Expect.equal (leaks (RPGGen.Engine.Json.serialize view)) [] "nothing hidden in the JSON"
