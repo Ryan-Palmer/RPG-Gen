@@ -22,7 +22,7 @@ In 60 more hero lines with speech and an act there is one order. By one reading 
 
 As before:
 
-- Words alone are the turn. So are words before an act that the rules forbid, or before a blow at a foe who is no longer there.
+- Words alone are the turn. So are words before an act that the rules forbid, before a blow at a companion or at a foe who is no longer there, or before a rest: the act would be refused, and the hero would do nothing.
 - Words with a roll (a demand, a bargain, a fright) are a check, and so the act. A demand *and* a blow is two acts; the first written is played.
 - Words after the act are refused, for among the saved ones is "binds the defeated goblin with rope": without the refusal the storyteller could give the rope for nothing.
 - Words that the orders call "impossible" cost the blow (1 saved line). Code does not know them from a spell that the hero does not have.
@@ -30,6 +30,8 @@ As before:
 An order with no roll can be more than words ("hands Bram the key", in a fight's first round). It is told beside the act, as it was told before. The rules give one such thing for free too.
 
 **A fresh reader (code only) of the first form, which dropped the words from the orders:** the shout was gone from the page, for the storyteller reads the orders and not the player's line; and a key handed over, or a potion that another hero holds, was gone without a word. So the words stay in the orders now, and the round steps past them.
+
+**A second reader, of this form,** found no blow or resource lost. Two faults in the telling are mended: words before a rest or a blow at a companion were followed by "does nothing this turn", and with three orders a blow that was played could be told as "no time for both". Left as they are: a spell with no slot after a few words is refused as any such spell is, and the turn is told as "does nothing (no slot)", while the words stay in the player's line; a hero whose last foe falls before their turn shouts and has nobody to strike.
 
 ## Marks (31 December, before any run)
 
@@ -63,3 +65,5 @@ So colour is safe already. The fault comes when the words are said to the foe an
 | E | **changed after orders were counted:** `both` never meets the rule, so its pages were not played. In its place the line that began this, four times (run `20261231-014606-shout-p04`): the blow is played in 4 of 4 (0 of 2 before), with no refusal and no page that denies it. The shout is on 2 of the 4 pages; the storyteller had it all four times |
 
 **What the plays also showed, and this does not mend:** the line is "You'll live to regret this, lad, and I do mean live!", and Cob dies in 4 of 4, three times by Hilde's blow and once by Pip's arrow. The question of #546 was asked each time and did not say that he is to live. Before, the lost blow hid this. So the facts of `spare-p04` stay red.
+
+**The friend who is spoken to** (a count over the same 36 plays, not mended): in 12 plays of 4 lines ("Pip, mind your footing!", "Watch your left, Torva") the orders give the *friend* a roll or words of their own, which takes the place of the blow that code gives a hero without an order.

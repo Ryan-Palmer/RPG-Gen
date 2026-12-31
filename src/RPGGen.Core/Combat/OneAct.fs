@@ -71,7 +71,10 @@ let withoutTalk (world: World) (orders: PlannedAction list) =
                act.Actor = order.Actor
                && Leaving.takesAction act
                && match act.Kind with
-                  | Attack(target, _) -> CombatOrders.standing world target
+                  // These are refused, and the hero would do nothing at all.
+                  | Attack(target, _) -> CombatOrders.standing world target && not (List.contains target world.Party)
+                  | Contest(_, target, _) -> CombatOrders.standing world target
+                  | TakeRest _ -> false
                   | _ -> true)
 
     withoutIdle isBesideAct orders

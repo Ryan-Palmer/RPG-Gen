@@ -183,6 +183,8 @@ let talkTests =
 
               keepsWords world [ shouts; act miraId "Mira throws fire" (Impossible "no such spell") ] "a forbidden act"
               keepsWords world [ blow; shouts ] "after the blow, as before"
+              keepsWords world [ shouts; act miraId "Mira hits Bram" (Attack(bramId, None)) ] "a blow at a companion"
+              keepsWords world [ shouts; act miraId "Mira sits down to rest" (TakeRest ShortRest) ] "a rest"
               let dead = Evolve.fold world [ LifeChanged(wolfId, Dead) ]
               keepsWords dead [ shouts; blow ] "nobody there to strike"
           }
