@@ -55,6 +55,8 @@ type Denials =
         Ops: Op list
         /// The player's words for the page (#411): whether they ask for more than one of a thing (`FoundTwice`).
         Said: string
+        /// What the answer tells of the page: its beat, its summary and what is said in it. Empty where no answer is judged.
+        Page: string
         /// The answer of the person the party asked for something on this page (#263, `Asked`), if one was clear.
         Answer: Asked.Answer option
         /// Whose gift or promise the player's own words told, by the reader (#261, `Asked.tells`): it is not theirs until
@@ -72,6 +74,8 @@ type Denials =
         Finished: string option
         /// Why no potion of the heroes' own heals anybody on this page: the player's words do not want it (#585, `PotionKept`).
         Unwanted: string option
+        /// The members who could not pay for what the first answer made for them (`Gifts.short`, #597): its repair gives them nothing that nobody pays for.
+        Short: CharacterId list
         /// What the open jobs pay (#334, `JobAdvance`).
         Jobs: JobPayment.Terms list
         /// The jobs that code pays on this page, and the coin it wrote for them (`JobPaid`).
@@ -248,6 +252,7 @@ let ofPage (before: World) (played: (PlannedAction * RollResult list) list) : De
       Open = before.Quests |> Map.filter (fun _ quest -> quest.Status = Active) |> Map.keys |> Set.ofSeq
       Ops = []
       Said = ""
+      Page = ""
       Answer = None
       Told = None
       Outside = None
@@ -255,6 +260,7 @@ let ofPage (before: World) (played: (PlannedAction * RollResult list) list) : De
       Unshown = Map.empty
       Claimed = None
       Finished = None
+      Short = []
       Unwanted = None
       Jobs = []
       CodePaid = [], []

@@ -244,7 +244,7 @@ let private spentAll (world: World) =
     [ for id in world.Party do
           for pool in world.Characters[id].Resources.Keys -> ResourceSet(id, pool, 0) ]
 
-let private crossroads =
+let private crossroads (name: string) ops later =
     lazy
         (let way name description visual there back : Op =
             CreateLocation
@@ -264,7 +264,7 @@ let private crossroads =
                    Terrain = Terrain.Open }
 
          fresh
-             "crossroads"
+             name
              "compass"
              [ CreateLocation
                    { Name = "Crossroads"
@@ -285,13 +285,27 @@ let private crossroads =
                    "A grey abbey on a low hill."
                    "grey stone abbey on a low green hill"
                    "along the high road"
-                   "back along the high road to the crossroads" ]
+                   "back along the high road to the crossroads"
+               yield! ops ]
              (fun _ ->
                  [ measured "hanne-s-mill" 1
                    measured "oda-s-abbey" 6
                    TimeAdvanced(24 * 60 + 14 * 60 - (17 * 60 + 40))
-                   WeatherSet "clear and dry" ])
+                   WeatherSet "clear and dry"
+                   yield! later ])
              "Mira and Bram stand at the crossroads above Cliff Foot.")
+
+/// #567: the way to the mill is shut until the heroes hold a key that lies at the abbey.
+let private millShut =
+    crossroads
+        "mill-shut"
+        [ item "Gate Key" ItemCategory.Gear None "oda-s-abbey" ]
+        [ WayShut
+              { One = LocationId "crossroads"
+                Other = LocationId "hanne-s-mill"
+                Seen = "A tall iron gate stands across the cart track to the mill, chained and locked."
+                Open = "The key turns, and the iron gate swings open."
+                Until = Opener.Held(ItemId "gate-key") } ]
 
 // ---------- By name ----------
 
@@ -441,7 +455,8 @@ let private make =
             (fun world ->
                 hurt "hilde" 3 world
                 @ [ ResourceSet(who "hilde", "spell-slots-1", 1); spent "hilde" "lay-on-hands" ])
-    | "crossroads" -> crossroads.Value
+    | "crossroads" -> (crossroads "crossroads" [] []).Value
+    | "mill-shut" -> millShut.Value
     | "near-level" ->
         let below = fixture "ex-camp"
         layered below.Opening below.Page.Events [] (levelled 250) below.Page.Summary below.Page.Narration

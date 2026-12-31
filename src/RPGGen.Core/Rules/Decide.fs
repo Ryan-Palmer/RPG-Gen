@@ -982,14 +982,17 @@ let private decideFall (ctx: Context) (world: World) (who, feet, reason) : Check
 let private decideHeal (ctx: Context) (start: World) (world: World) (who, reason, size) : Checked<Event list> =
     result {
         let! character = findCharacter world who
-        do! require [ alive character; character.Hp.Current < character.Hp.Max, $"{character.Name} is not hurt" ]
+        let isUnhurt = character.Hp.Current >= character.Hp.Max
+        let ops = ctx.Denials |> Option.map _.Ops |> Option.defaultValue []
+        let isOnlyDrunk = isUnhurt && Potions.isDrunkUnhurt start world ops who reason
+        do! require [ alive character; not isUnhurt || isOnlyDrunk, $"{character.Name} is not hurt" ]
 
         let amount =
             match Srd.healDice (Potions.healSize start world who reason size) with
             | Some dice -> snd (Rng.roll ctx.Rng dice)
             | None -> character.Hp.Max - character.Hp.Current
 
-        return heal character amount
+        return if isOnlyDrunk then [] else heal character amount
     }
 
 /// Paid care (#250): the coin and the hit points together, or neither.
@@ -1710,7 +1713,7 @@ let private refusedExcuses (world: World) (judged: (Op * Verdict) list) (applied
 
 /// Reject what only the whole answer shows to be wrong and apply the answer again, until a pass finds nothing new: a
 /// quest's end or a payment the rules refused (`refusedExcuses`), the reward of a quest that so did not end (`Rewards.unfinished`, #503), too
-/// much of a job's pay, or any once it is over (`JobAdvance`, `JobClosed`, #334), then the heroes' other new gold taken back (`TakenBack`, #538: dropped, not repaired), the duplicates of a payment, then the gifts nothing stands behind (`Gifts`, #261), then a treasure paid as coin too
+/// much of a job's pay, or any once it is over (`JobAdvance`, `JobClosed`, #334), then the heroes' other new gold taken back (`TakenBack`, #538: dropped, not repaired), what cannot be had (`NothingThere`), the duplicates of a payment, then the gifts nothing stands behind (`Gifts`, #261), then a treasure paid as coin too
 /// (`TreasureCoin`, #353; not after a sum was lowered, for that can make two sums alike), then a thing handed over that is made again
 /// too (`FoundTwice`, #411), all on an exploration page, then a finished quest's reward promised beside its payment
 /// (`Rewards.repeated`, #350: dropped, not repaired; nor this after a sum was lowered), then the gains over the page's limit (`PageLimit.over`, #271), so a
@@ -1739,6 +1742,7 @@ let rec private settled
           fun () -> onPage (fun denials -> refuse (JobClosed.refused denials accepted applied.World))
           fun () -> onPage (fun denials -> refuse (PaidAgain.refused denials accepted))
           fun () -> onPage (fun denials -> refuse (PotionKept.refused denials world accepted))
+          fun () -> onPage (fun denials -> refuse (NothingThere.refused denials accepted applied.World))
           fun () -> onPage (fun denials -> TakenBack.payments denials accepted |> repeats TakenBack.reason)
           fun () -> onPage (fun _ -> refuse (Promises.duplicates accepted))
           fun () -> onPage (fun denials -> refuse (Gifts.unearned denials accepted (applied.Rejected |> List.map _.Op)))
@@ -1769,6 +1773,7 @@ let rec private settled
 
                       FoundTwice.again denials.Said copies accepted applied.World
                       @ FoundTwice.standing denials.Said copies accepted
+                      @ FoundTwice.ownAgain denials.Said accepted
                       @ (FoundTwice.letGo denials.Said accepted
                          |> List.choose (fun (index, take) -> if take.IsNone then Some index else None))
                       |> List.distinct

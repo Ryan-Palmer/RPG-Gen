@@ -102,6 +102,7 @@
     <Compile Include="Rules/PaidAgain.fs" />
     <Compile Include="Rules/PotionKept.fs" />
     <Compile Include="Rules/TakenBack.fs" />
+    <Compile Include="Rules/NothingThere.fs" />
     <Compile Include="Escorted.fs" />
     <Compile Include="Rules/Decide.fs" />
     <Compile Include="Rules/PartOf.fs" />
@@ -119,6 +120,7 @@
     <Compile Include="Rules/CastSpell.fs" />
     <Compile Include="Rules/UseFeature.fs" />
     <Compile Include="ShutWays.fs" />
+    <Compile Include="Fallen.fs" />
     <Compile Include="CastMade.fs" />
     <Compile Include="WayClue.fs" />
     <Compile Include="Night.fs" />
