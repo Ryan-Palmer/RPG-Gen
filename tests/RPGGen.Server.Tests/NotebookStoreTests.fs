@@ -357,7 +357,7 @@ let stepTests =
               let plotted = Collections.Concurrent.ConcurrentQueue<Page list>()
 
               let plotter: RPGGen.Server.Plots.Plotter =
-                  fun _ pages ->
+                  fun _ pages _ ->
                       plotted.Enqueue pages
                       task { return () }
 

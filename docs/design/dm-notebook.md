@@ -78,6 +78,11 @@ run always leaves a line in `notebook.jsonl`, even when it changed nothing, so n
 missing); a fight is not judged. On a page with a new chronicle entry the step reads the pages with that entry, on
 the server as in the eval runner (#164).
 
+**The wait at an act's change.** A step that writes an act takes half a minute to a minute (31 Dec, the three act
+changes in the saved spans: 29, 43 and 72 s, eval mode; other steps: p95 7 s), for it writes the act, the ways into its
+events, the revision and the events in the night. The next turn reads all but the last, so none of it is put off; the
+page says what is being made ("planning").
+
 1. **Side questions** about the page just written (the player's words and the beat):
    - scene answered? (one question);
    - clue found? (one per clue that was on offer on this page);

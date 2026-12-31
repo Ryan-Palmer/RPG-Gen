@@ -748,7 +748,7 @@ let tests =
                           let engraver =
                               Pictures.engraver succeeds (RPGGen.Engine.Log.text >> logged.Enqueue)
                               |> Pictures.withChronicler (fun _ _ -> failwith "the chronicler broke")
-                              |> Pictures.withPlotter (fun _ pages ->
+                              |> Pictures.withPlotter (fun _ pages _ ->
                                   task { plotted.Enqueue (List.last pages).Number })
 
                           let! result =
