@@ -341,7 +341,7 @@ fall; every last page after a deed that came off tells a win, and after a price 
 | At a price, after three failed tries at what settles it | 2 | 4 |
 | By something that does not settle it | 1 (a helper's fall) | 1 (the same) |
 | Still open when the lines were spent | 3 | 1 (a hero fell and the other fled) |
-| A won act that settles it, not counted | 1 (the limit above) | 0 |
+| A won act that settles it, not counted | 1 (the limit above) | 1 (in a round of a fight) |
 
 No beside line ended a book in either play. The helper's fall went on because the danger's owner was dead by then, and the event names the helper. **Mended:** in the last act the fall of a foe whom the
 event names ends it only when no thing that the event names is left to act on. Tested in `DeedsTests`; that story alone was played once more after it (below).
@@ -351,3 +351,9 @@ a win, because the player's last try, on the last page, came off: the note asks 
 
 **The next book's first page (8e), eight books, read by the builder and not blind:** no danger or owner has the name of its own old one (met). One of 8 is near the old danger to a reader: a
 fog that takes souls after a book about a mist (met, at most 1 in 6).
+
+**That story once more** (build of 0a2915fdb, on `claude/acts-and-dangers` 38766bdf6): the helper fell in the third round and the book stayed open, with the relic still before the heroes.
+
+**A second limit that stays.** In a round of a fight no deed is asked about, as a fight used to decide the moment. Now a fight with a helper decides nothing, so what a hero does to the thing at
+stake during it is lost: once in these plays such a try came off (singers, second play) and the page after it knew nothing of it. The heroes can do it again when the fight is over. To mend: ask
+on a round too when the fight cannot settle the moment, and let the act end on the first page after the fight. Not built.
