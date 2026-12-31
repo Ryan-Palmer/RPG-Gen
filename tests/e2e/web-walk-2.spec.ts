@@ -105,6 +105,12 @@ test("a longer line about a hero is whole in the next book's form", async ({ pag
   const line = page.locator(".next-book textarea").first();
   await expect(line).toHaveValue(/north ropes/);
   expect(await line.evaluate((words) => words.scrollHeight - words.clientHeight)).toBeLessThanOrEqual(1);
+  // An empty box still has room for two lines.
+  const full = (await line.boundingBox())!;
+  await line.fill("");
+  const empty = (await line.boundingBox())!;
+  expect(empty.height).toBeLessThan(full.height);
+  expect(empty.height).toBeGreaterThan(45);
 });
 
 test("on a phone a long word in the bound book's title is whole", async ({ page }) => {
@@ -119,12 +125,22 @@ test("on a phone a long word in the bound book's title is whole", async ({ page 
 
 test("a hero kept in the library is told as kept still when the page is drawn anew", async ({ page, request }) => {
   await page.route("**/characters/*/keep", (route) => route.fulfill({ json: {} }));
-  await open(page, `/#/${await newStory(request)}`);
+  let painted = false;
+  await changeStory(page, (view) => {
+    if (painted) view.Party[0].Portrait = "portraits/new.png";
+  });
+  await open(page);
   await page.getByRole("button", { name: "Party" }).click();
   const keep = page.locator("#panel .member-keep").first();
   await keep.click();
   await expect(keep).toHaveText("Kept in the character library");
   await page.click("#panel-close");
+  // To another tale and back: the story is read anew, now with the hero's portrait.
+  painted = true;
+  await page.goto(`/#/${await newStory(request)}`);
+  await expect(page.locator("#book")).toHaveAttribute("data-page", "0");
+  await page.goto("/#/silver-compass");
+  await expect(page.locator("#book")).not.toHaveAttribute("data-page", "0");
   await page.getByRole("button", { name: "Party" }).click();
   await expect(keep).toHaveText("Kept in the character library");
 });

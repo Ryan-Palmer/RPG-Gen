@@ -1344,7 +1344,7 @@ textarea:disabled { opacity: 0.55; cursor: not-allowed; }
   background: rgba(255, 252, 240, 0.45);
   min-width: 0; width: 100%; box-sizing: border-box;
 }
-.wizard textarea { resize: vertical; field-sizing: content; } /* as tall as its words; upright: only an example is in italics */
+.wizard textarea { resize: vertical; field-sizing: content; min-height: calc(2lh + 0.5rem + 1px); } /* as tall as its words, two lines at least; upright: only an example is in italics */
 .wizard input[type="text"]::placeholder, .wizard textarea::placeholder { color: var(--faded); font-style: italic; }
 .wizard select { width: auto; cursor: pointer; }
 

@@ -207,7 +207,7 @@ const keptHeroes = new Set<string>();
 /** Keep this hero for other stories (#330). */
 function keepButton(character: MemberView, storyId: string, actions: PanelActions): HTMLElement | null {
   if (!character.ClassName) return null;
-  const hero = JSON.stringify([storyId, character]);
+  const hero = JSON.stringify([storyId, { ...character, Portrait: undefined, EarlierPortraits: undefined }]); // a new portrait does not undo it
   const words = "Keep in the character library";
   // Not `disabled`, which would drop the keyboard's place (#480).
   const rest = (resting: boolean) => keep.setAttribute("aria-disabled", String(resting));
