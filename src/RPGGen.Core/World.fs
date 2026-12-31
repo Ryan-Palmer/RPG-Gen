@@ -1396,6 +1396,19 @@ module World =
     /// An animal, by its stat block alone. In the party it has no class.
     let isAnimal (character: Character) = character.StatBlock |> Option.exists animals.Contains
 
+    /// Who keeps no shop, whatever they are asked about (docs/design/who-pays.md): what is called "it", an animal, and the danger behind
+    /// any act of the plan, or a creature of its cast.
+    let isNoKeeper (world: World) (person: Character) =
+        let isDanger (arc: Arc) =
+            let owners = arc.Acts |> List.choose _.Front.Owner
+
+            arc.Cast
+            |> List.exists (fun entry ->
+                (entry.Kind = CastCreature || List.contains entry.Key owners)
+                && entry.Bound |> Option.exists (fst >> (=) (EntityRef.Character person.Id)))
+
+        person.Pronouns = Some Pronouns.It || isAnimal person || world.Arc |> Option.exists isDanger
+
     /// The party without its animals: they earn no experience and have no say in what the party does.
     let heroes (world: World) = world.Party |> List.choose world.Characters.TryFind |> List.filter (isAnimal >> not)
 
