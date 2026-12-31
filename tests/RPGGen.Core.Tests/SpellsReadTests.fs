@@ -126,11 +126,156 @@ let tests =
                     "Cass drops the spell.", [ MagicTests.cass ]
                     "Mira drops the spell.", [ miraId ]
                     "Sister Mira drops the spell.", [ miraId ]
-                    "Cass drops the spell, and Mira drops the spell.", [ MagicTests.cass; miraId ] ] do
+                    "Cass drops the spell, and Mira drops the spell.", [ MagicTests.cass; miraId ]
+                    "Cass shouts, and the hag then drops the spell.", []
+                    "Cass shouts at the hag, then the hag drops the spell.", []
+                    "Cass shouts and the hag then drops the spell.", []
+                    "Cass steps back then drops the spell.", [ MagicTests.cass ] ] do
                   Expect.equal (List.sort (freed line)) (List.sort expected) line
+
+              // Two of one family: the shared name is nobody's.
+              let family =
+                  { both with
+                      Characters =
+                          both.Characters.Change(bramId, Option.map (fun hero -> { hero with Name = "Bram Mira" })) }
+
+              Expect.isEmpty (Spellcasting.letGo family family "Bram Mira steps back and drops the spell.") "not Mira"
+              Expect.isNonEmpty (Spellcasting.letGo family family "Sister Mira steps back and drops the spell.") "Mira"
 
               let alone = Evolve.fold named [ holding miraId "hold-person" ]
               Expect.isNonEmpty (Spellcasting.letGo alone alone "I drop the spell.") "the only one who holds a spell"
+          }
+
+          test "a second spell that is held ends the first, and all that it did" {
+              let holding = Spells.spells |> List.filter _.Concentration
+
+              let all =
+                  Evolve.fold
+                      (MagicTests.worldOf "sorcerer" 5)
+                      [ SpellsSet(MagicTests.cass, holding |> List.map _.Key |> Set.ofList)
+                        ResourceGranted(
+                            MagicTests.cass,
+                            Spellcasting.slotPool 3,
+                            { Current = 9
+                              Max = 9
+                              Recharge = OnLongRest }
+                        ) ]
+
+              let slots (current: World) =
+                  current.Characters[MagicTests.cass].Resources
+                  |> Map.toList
+                  |> List.filter (fst >> Spellcasting.isSlotPool)
+                  |> List.sumBy (snd >> _.Current)
+
+              let act (spell: Spells.SpellData) : PlannedAction =
+                  let onFoe = Spells.harms spell || not (Spells.isBoon spell) || Spells.curses.Contains spell.Key
+
+                  { Actor = MagicTests.cass
+                    Intent = $"Cass casts {spell.Name}"
+                    Kind =
+                      Cast(
+                          SpellId spell.Key,
+                          if spell.Targets = Spells.SelfOnly then []
+                          elif onFoe then [ wolfId ]
+                          else [ bramId ]
+                      ) }
+
+              let inFight (before: World) order =
+                  Combat.playRoundWith None 7UL 4 before [ wolfId, Near ] [] [ order ]
+                  |> Option.map (fun play -> play.Outcome.Rolls, Evolve.fold before play.Outcome.Events)
+
+              let calm before order =
+                  let outcome = Mechanics.run (Rng.seeded 5UL) before [ order ]
+                  Some(outcome.Rolls, outcome.World)
+
+              let isRefused rolls =
+                  rolls
+                  |> List.exists (function
+                      | Refused(who, _) -> who = MagicTests.cass
+                      | _ -> false)
+
+              // A smite is cast by the blow that hits: a miss costs nothing.
+              let isMissed rolls =
+                  rolls
+                  |> List.exists (function
+                      | Attacked(who, _, blow, _, _, _, _, _) -> who = MagicTests.cass && blow.Contains "not spent"
+                      | _ -> false)
+
+              let casts name isFight play =
+                  [ for place, first in List.indexed holding do
+                        match play all (act first) with
+                        | Some(rolls, once: World) when
+                            not (isRefused rolls)
+                            && once.Characters[MagicTests.cass].Concentration
+                               |> Option.exists (fun held -> held.Spell = first.Key)
+                            ->
+                            // Each with an eighth of the others: every pair was right on 31 December.
+                            for second in
+                                holding
+                                |> List.indexed
+                                |> List.filter (fun (other, _) -> (place + other) % 8 = 0)
+                                |> List.map snd do
+                                match (if second.Key = first.Key then None else play once (act second)) with
+                                | Some(rolls, (twice: World)) when not (isRefused rolls) && not (isMissed rolls) ->
+                                    let left = Spelled(first.Key, MagicTests.cass)
+
+                                    if twice.Characters.Values |> Seq.exists (Active.has left) then
+                                        $"{name}: {first.Key} still lies there beside {second.Key}"
+
+                                    if
+                                        twice.Characters[MagicTests.cass].Concentration
+                                        |> Option.exists (fun held -> held.Spell = first.Key)
+                                    then
+                                        $"{name}: {first.Key} still held beside {second.Key}"
+
+                                    let isFree (spell: Spells.SpellData) =
+                                        spell.Level = 0 || not isFight && Spells.rituals.Contains spell.Key
+
+                                    let cost = [ first; second ] |> List.filter (isFree >> not) |> List.length
+
+                                    if slots all - slots twice <> cost then
+                                        $"{name}: {first.Key} and {second.Key}: {slots all - slots twice} slots for {cost}"
+
+                                    if not (Invariants.check twice twice).IsEmpty then
+                                        $"{name}: {first.Key} and {second.Key}: %A{Invariants.check twice twice}"
+                                | _ -> ()
+                        | _ -> () ]
+
+              let faults = casts "calm" false calm @ casts "fight" true inFight
+              Expect.isEmpty faults (faults |> List.truncate 40 |> String.concat "\n")
+          }
+
+          test "a curse and a blow of one hero in one round are both played: the curse is a Bonus Action" {
+              let warlock =
+                  Evolve.fold
+                      (MagicTests.worldOf "warlock" 3)
+                      [ SpellsSet(MagicTests.cass, set [ "hex"; "hunters-mark" ]) ]
+
+              let orders: PlannedAction list =
+                  [ { Actor = MagicTests.cass
+                      Intent = "Cass casts Hex on the wolf"
+                      Kind = Cast(SpellId "hex", [ wolfId ]) }
+                    { Actor = MagicTests.cass
+                      Intent = "Cass strikes the wolf"
+                      Kind = Attack(wolfId, None) } ]
+
+              let play = Combat.playRoundWith None 7UL 4 warlock [ wolfId, Close ] [] orders |> Option.get
+
+              Expect.isFalse
+                  (play.Outcome.Rolls
+                   |> List.exists (function
+                       | Refused(who, _) -> who = MagicTests.cass
+                       | _ -> false))
+                  "neither is refused"
+
+              Expect.isTrue
+                  (play.Outcome.Rolls
+                   |> List.exists (function
+                       | Attacked(who, _, _, _, _, _, _, _) -> who = MagicTests.cass
+                       | _ -> false))
+                  "the blow"
+
+              Expect.isTrue (play.Outcome.Events |> List.exists _.IsConcentrationStarted) "the curse"
           }
 
           test "every spell of every class: one slot at most, one Concentration, and an end to all it does" {

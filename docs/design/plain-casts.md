@@ -306,7 +306,7 @@ An outside read of section 10 together with `claude/foes-read`, no model. What b
 
 1. **A spell at a monster that only the page has never reached the question that makes it.** The cast question refused the act first ("there is nobody here
    yet to cast Fire Bolt on"), and `WhomBlow.missed` did not know that reason, though the same act as a blow would have made the monster. Now it does, and the
-   spell itself is cast at the one who is made (C10 and B16 of section 10 are of this kind; not played again).
+   spell itself is cast at the one who is made.
 2. **Two acts that only magic could do gave two spells in one turn**, for each was judged by the acts as they first were. Now one after another.
 3. **"I drop the spell" ended both spells when two heroes held one.** Now "I" is the only holder whom the words can mean, else nobody. A hero is
    also known by any word of their name ("Mira" for Sister Mira).

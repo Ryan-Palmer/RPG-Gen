@@ -330,8 +330,8 @@ let letGo (before: World) (world: World) (input: string) : Event list =
         let last = if isEveryday then named else Regex.Escape(name.Split ' ' |> Array.last)
 
         let pattern =
-            // Who does it, and nobody else between: "Cora steps back and drops ...".
-            $@"\b(?:{whoever})\b(?:[^.;!?]*(?:,|\band|\bthen))?(?:\s+(?:then|now|\w+ly))*\s+"
+            // Who does it, and nobody else between: "Cora steps back and drops ...", not "Cora shouts, and the hag then drops ...".
+            $@"\b(?:{whoever})\b(?:[^.;!?]*(?:,|\band)|(?:(?!\band\b)[^.,;!?])*\bthen)?(?:\s+(?:then|now|\w+ly))*\s+"
             + $@"(?:lets?\s+(?:go\s+of\s+{it}|(?:{it}|(?:the|that)\s+{last})\s+(?:go|end|drop|fade|lapse)(?!\s+(?:on|out|off)\b))"
             + $@"|stops?\s+concentrating\s+on\s+{it}|(?:drop|end|stop|dismisse?|cease)s?\s+{it})"
             // Not "stops the spell the hag is weaving".
@@ -352,8 +352,16 @@ let letGo (before: World) (world: World) (input: string) : Event list =
             |> Option.bind (fun held -> Spells.tryFind held.Spell)
             |> Option.map (fun spell -> caster, spell))
 
+    // A name that two people share is nobody's: "Mara Quillon" is not Pell Quillon.
     let named (caster: Character, spell) =
-        isLetGo (Cues.namingWords caster.Name |> List.map Regex.Escape |> String.concat "|") spell
+        let others =
+            before.Characters.Values
+            |> Seq.filter (fun other -> other.Id <> caster.Id)
+            |> Seq.collect (_.Name >> Cues.namingWords)
+            |> Set.ofSeq
+
+        let own = Cues.namingWords caster.Name |> List.filter (others.Contains >> not)
+        isLetGo (caster.Name :: own |> List.map Regex.Escape |> String.concat "|") spell
 
     let freed =
         match holders |> List.filter named, holders |> List.filter (snd >> isLetGo "I") with
