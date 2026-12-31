@@ -2288,7 +2288,7 @@ let typedGoingTests =
               // A companion too: Corin stays where he waits.
               let waits = "Corin waits here. We go to the Old Mill and knock."
               let mill = PartyMove.walkFor [] withCompanion waits |> Option.get
-              let told = Evolve.fold withCompanion (Escorted.waiting [] withCompanion waits)
+              let told = Evolve.fold withCompanion (Escorted.waiting [] withCompanion waits [])
               let there = Evolve.fold told (PartyMove.walk told waits mill)
               Expect.equal there.PartyLocation mill "at the mill"
               Expect.equal there.Characters[corin.Id].Location world.PartyLocation "he waits"

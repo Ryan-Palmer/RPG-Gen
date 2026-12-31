@@ -489,7 +489,7 @@ let private requestFor
         |> Option.defaultWith (fun () ->
             Prompts.unableNote before mechanics.World (actions |> List.map _.Actor)
             + OutcomePrompts.note before mechanics.World mechanics pages input
-            + OutcomePrompts.gone true mechanics.World pages input)
+            + OutcomePrompts.notHere true mechanics.World mechanics pages input)
 
     let pacing =
         match fight with
@@ -1598,6 +1598,9 @@ let resolveWith
 
                 let! events, calls =
                     BoundStep.settle engine turn.Context players pages mechanics written.World said answer ct
+
+                let tied = Evolve.fold written.World events
+                let events = events @ Rulings.tiedXp before tied mechanics.Rolls written.Events
 
                 return
                     { written with

@@ -406,24 +406,37 @@ let private moveLines (here: string) (input: string) (beat: string) =
     [ $"The party was at: {here}"; $"The player wrote: {input}"; $"What happened: {beat}" ]
 
 /// The first party-move question (#188, docs/design/party-move.md section 13): is any member still at here? Here is
-/// that place alone, so going into a building beside it is being away.
-let stillHereQuestion (here: string) (input: string) (beat: string) (order: string list) =
-    let options =
-        Map
-            [ PartyMove.yes, $"at least one member is still at {here}"
-              PartyMove.no, "every member is somewhere else" ]
+/// that place alone, so going into a building beside it is being away. `going`: when a companion was told to
+/// wait here, the others, who are asked about by name (#582); else nobody.
+let stillHereQuestion (here: string) (going: string list) (input: string) (beat: string) (order: string list) =
+    let asked, stays, away =
+        match going with
+        | [] -> "any member of the party", $"at least one member is still at {here}", "every member is somewhere else"
+        | [ one ] -> one, $"{one} is still at {here}", $"{one} is somewhere else"
+        | names ->
+            let either = String.concat " or " names
+            either, $"{either} is still at {here}", $"""{String.concat " and " names} are somewhere else"""
+
+    let options = Map [ PartyMove.yes, stays; PartyMove.no, away ]
 
     String.Join(
         "\n",
         [ yield! moveLines here input beat
           yield $"{here} means that place only. A building, room, boat, path or ledge beside it is somewhere else."
-          yield $"At the end of this, is any member of the party still at {here}?"
+          yield $"At the end of this, is {asked} still at {here}?"
           yield! order |> List.map (fun word -> $"{word}: {options[word]}")
           yield answerLine order ]
     )
 
 /// The second (#188 section 13), asked when every member is away: have they gone, or only planned, arranged or tried?
-let goneQuestion (here: string) (input: string) (beat: string) (order: string list) =
+/// "The party", or by name those who were not told to wait (`stillHereQuestion`).
+let private away whole (going: string list) =
+    match going with
+    | [] -> whole
+    | [ one ] -> $"{one} is"
+    | names -> String.concat " and " names + " are"
+
+let goneQuestion (here: string) (going: string list) (input: string) (beat: string) (order: string list) =
     let options =
         Map
             [ PartyMove.gone, "they have set off or got there"
@@ -433,12 +446,49 @@ let goneQuestion (here: string) (input: string) (beat: string) (order: string li
         "\n",
         [ yield! moveLines here input beat
           yield
-              $"Every member of the party is away from {here}. Have they actually gone, or have they only planned, arranged or tried to go?"
+              $"""{away "Every member of the party is" going} away from {here}. Have they actually gone, or have they only planned, arranged or tried to go?"""
           yield! order |> List.map (fun word -> $"{word}: {options[word]}")
           yield answerLine order ]
     )
 
-let whereQuestion (here: string) (input: string) (beat: string) (question: PartyMove.Question) (order: string list) =
+/// Do the player's words have this companion come along or stay here (#582)? In two orders.
+let staysWords = [ "GO"; "STAY"; "OTHER" ]
+
+let staysRule =
+    "You help run a D&D storybook game. You read what the player writes and say what it means for one companion of the party."
+
+let staysQuestion (name: string) (here: string) (isWaiting: bool) (input: string) (order: string list) =
+    let options =
+        Map
+            [ "GO",
+              $"{name} goes with the party, comes along again, or does something at the place where the party goes"
+              "STAY", $"{name} is to stay behind at {here} when the party goes away, now or later"
+              "OTHER",
+              $"the words do not say either: {name} does a task at {here} while the party is there too, or is only spoken of, spoken to or asked about" ]
+
+    let now =
+        if isWaiting then
+            $"{name} was told to wait at {here}, and the party is still there too."
+        else
+            $"The party is at {here}, and {name} is one of them."
+
+    String.Join(
+        "\n",
+        [ yield now
+          yield $"The player writes: {input}"
+          yield $"What do these words say of {name}?"
+          yield! order |> List.map (fun word -> $"{word}: {options[word]}")
+          yield answerLine order ]
+    )
+
+let whereQuestion
+    (here: string)
+    (going: string list)
+    (input: string)
+    (beat: string)
+    (question: PartyMove.Question)
+    (order: string list)
+    =
     let options =
         Map
             [ PartyMove.somewhereNew, "somewhere else: on the way, or a place not named here"
@@ -447,7 +497,9 @@ let whereQuestion (here: string) (input: string) (beat: string) (question: Party
     String.Join(
         "\n",
         [ yield! moveLines here input beat
-          yield $"The whole party has left {here}. Where is it at the end of this?"
+          match going with
+          | [] -> yield $"The whole party has left {here}. Where is it at the end of this?"
+          | names -> yield $"""{String.concat " and " names} left {here}. Where are they at the end of this?"""
           // #188 change 2: at compass-shore s1 p1 it entered a place the party was still walking toward (section 10).
           yield
               $"Choose a place only if what happened says the party got there. If it is still on its way, choose {PartyMove.somewhereNew}."

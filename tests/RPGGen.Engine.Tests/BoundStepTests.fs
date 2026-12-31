@@ -91,7 +91,7 @@ let private opening =
         Events = events @ made @ [ FoesPaid [ rook ] ] }
 
 /// One page more: `kind` is the first hero's act, `beat` the Resolver's, `chosen` how the option that the model picks begins.
-let private turnOf kind (pages: Page list) (chosen: string) (input: string) (beat: string) ops =
+let private turnIn header kind (pages: Page list) (chosen: string) (input: string) (beat: string) ops =
     task {
         let reader = new Reader(chosen)
 
@@ -115,11 +115,12 @@ let private turnOf kind (pages: Page list) (chosen: string) (input: string) (bea
                 Resolver = agent (answering (Json.serialize resolution)) "resolver"
                 Narrator = agent (new NarrationTests.StubChat([ beat ])) "narrator" }
 
-        let! outcome = Pipeline.turn engine PipelineTests.header pages input ignore CancellationToken.None
+        let! outcome = Pipeline.turn engine header pages input ignore CancellationToken.None
         let page: Page = Expect.wantOk outcome "played"
         return pages @ [ page ], reader.Asked
     }
 
+let private turnOf kind = turnIn PipelineTests.header kind
 let private turn = turnOf (NoRoll "rope")
 
 let private isBound (pages: Page list) =
@@ -298,6 +299,63 @@ let tests =
               Expect.isNone (List.last struck).Round "no round"
               Expect.isNonEmpty (List.last struck).Rolls "the dice are rolled"
               Expect.isTrue (isBound struck) "tied up"
+          }
+
+          testTask "an enemy wrestled down and tied is paid for once, though only the ropes make him yield" {
+              let up =
+                  { opening with
+                      Events = opening.Events @ [ AttitudeChanged(rook, Hostile) ] }
+
+              // As if nobody had beaten him before.
+              let fresh =
+                  { up with
+                      Events = up.Events |> List.filter (_.IsFoesPaid >> not) }
+
+              let hold = Contest(SkillCheck Athletics, rook, SkillCheck Athletics)
+              let line = "Wrestle Rook down and tie him up."
+
+              for seed in 1UL .. 6UL do
+                  let header =
+                      { PipelineTests.header with
+                          Seed = seed }
+
+                  let! (tied: Page list), _ = turnIn header hold [ fresh ] "tied up:" line "They tie Rook up." []
+                  let page = List.last tied
+
+                  let isWon =
+                      page.Rolls
+                      |> List.exists (function
+                          | Contested(_, _, _, _, won) -> won
+                          | _ -> false)
+
+                  let paid = page.Events |> List.filter _.IsFoesPaid
+                  Expect.equal (isBound tied) isWon $"seed {seed}: tied when the hold is won"
+                  Expect.equal paid.Length (if isWon then 1 else 0) $"seed {seed}: paid"
+
+                  if isWon then
+                      let! (again: Page list), _ = turnIn header hold tied "tied up:" line "They tie Rook up." []
+                      Expect.isEmpty ((List.last again).Events |> List.filter _.IsXpGained) $"seed {seed}: once"
+          }
+
+          testTask "one tied up elsewhere is freed on the page that comes to him" {
+              let toll = LocationId "toll-house"
+              let! (tied: Page list), _ = turn [ opening ] "tied up:" "We tie Rook up." "They tie Rook up." []
+
+              let! (away: Page list), _ =
+                  turn
+                      tied
+                      "tied up and left:"
+                      "We leave Rook here and walk to the Toll House."
+                      "They leave Rook."
+                      [ MoveParty toll ]
+
+              let here = (Evolve.ofPages tied).PartyLocation
+
+              let! (freed: Page list), (asked: string list) =
+                  turn away "loose" "We climb down again and untie Rook." "They cut Rook loose." [ MoveParty here ]
+
+              Expect.isNonEmpty asked "asked"
+              Expect.isFalse (isBound freed) "free"
           }
 
           testTask "an enemy tied in his sleep is led over a long road" {

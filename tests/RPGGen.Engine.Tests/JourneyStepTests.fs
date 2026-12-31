@@ -339,6 +339,39 @@ let tests =
                   Expect.isMatch page.Narration "Far Ford(, at \\w+)?\\.( |$)" "nothing to show"
           }
 
+          test "on the way back to a companion who waits, nobody goes on without them (#582)" {
+              let tam = CharacterId "old-tam"
+
+              let companion =
+                  { world.Characters[tam] with
+                      Kind = PlayerCharacter
+                      Class = Some "fighter"
+                      Joined = Some world.Clock }
+
+              let heroes = world.Party
+
+              let left place =
+                  pagesWith [ road 8; CompanionJoined companion; CharacterMoved(tam, place); PartyMoved(here, heroes) ]
+
+              let isTold pages =
+                  [ 1UL .. 60UL ]
+                  |> List.exists (fun seed ->
+                      let page, _ = draftWith seed pages
+                      let text = page.Narration + page.Summary
+
+                      Journeys.stayed
+                      |> List.exists (fun way ->
+                          text.Contains(
+                              way
+                                  .Replace("{Stayed}", "Old Tam")
+                                  .Replace("{stayed}", "Old Tam")
+                                  .Replace("{Party} ", "")
+                          )))
+
+              Expect.isFalse (isTold (left ford)) "he is where they go"
+              Expect.isTrue (isTold (left (LocationId "ledge-cave"))) "he is somewhere else"
+          }
+
           test "every way to tell a journey has its slots, and one hero or six fit it" {
               let ways =
                   let lit =
