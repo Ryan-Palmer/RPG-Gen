@@ -84,6 +84,7 @@
     <Compile Include="ArcTests.fs" />
     <Compile Include="DeedsTests.fs" />
     <Compile Include="NoThoughtsTests.fs" />
+    <Compile Include="EveningSixTests.fs" />
     <Compile Include="BookCaptionTests.fs" />
     <Compile Include="SoughtTests.fs" />
     <Compile Include="TradeTests.fs" />
@@ -144,6 +145,7 @@
     <Compile Include="BandTests.fs" />
     <Compile Include="BoundTests.fs" />
     <Compile Include="FightReadTests.fs" />
+    <Compile Include="NobodyHereTests.fs" />
     <Compile Include="Main.fs" />
   </ItemGroup>
 

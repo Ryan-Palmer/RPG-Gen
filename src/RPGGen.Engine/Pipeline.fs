@@ -1062,7 +1062,8 @@ let private beginStage
               Fallen = fallen
               Heard =
                 { heard with
-                    Actions = whom.Actions |> List.map (Combat.atGathered gathered)
+                    Actions =
+                        whom.Actions |> Bands.spread here sent.Input gathered |> List.map (Combat.atGathered gathered)
                     Extra =
                         snd asked
                         @ heard.Extra
@@ -1327,7 +1328,7 @@ let private diceStage (turn: Turn) (ruled: Ruled) (talked: Talked) ct =
 
         // For the reader, while the page is written: without the Interpreter's reasons, which the Resolver reads.
         let played = ruled.Play |> Option.map _.Orders |> Option.defaultValue talked.Actions
-        turn.Emit(Rolled(Slice.rolls mechanics.World (Refusals.told before played mechanics.Rolls)))
+        turn.Emit(Rolled(Slice.rolls mechanics.World (Refusals.told before turn.Input played mechanics.Rolls)))
 
         // What a hero's try at something other than a blow came to, in code's own lines (#400).
         let! play, mechanics, tryCalls = triesStage engine before ruled.Answers ruled.Play mechanics ct
@@ -1725,12 +1726,15 @@ let private withCodeWords (turn: Turn) (diced: Diced) (resolverStep: Resolved) (
 
                 let atEnd = if ofRound.IsEmpty then Bands.told after ended.Events else []
 
+                let roused = if diced.Play.IsSome then Bands.toldRoused turn.Before after ended.Events else []
+
                 String.concat
                     " "
                     (ofRound
                      @ beat :: words.Bodies
                      @ atEnd
                      @ lost
+                     @ roused
                      @ Option.toList ransomNews
                      @ Option.toList ended.GaveWay)
             |> Deaths.toldAfter ended.Died

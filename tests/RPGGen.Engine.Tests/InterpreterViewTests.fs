@@ -362,6 +362,7 @@ let tests =
                     "refuseBeyond", 0
                     Interpret.absentGuard, 1
                     "againstSelf", 0
+                    "unopposed", 0
                     "partyOnly", 1
                     "unheard", 0
                     "withBlow", 0

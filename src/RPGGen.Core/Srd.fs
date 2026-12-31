@@ -1847,3 +1847,38 @@ let blockProficiency (block: StatBlock) = if block.Xp < 1800 then 2 else 3
 
 /// The SRD's fixed-value average: dice average rounded down, plus the bonus (2d8+2 -> 11).
 let average (dice: Dice) = dice.Count * (dice.Sides + 1) / 2 + dice.Bonus
+
+/// What the kits' packs hold (SRD 5.2.1), without the backpack itself. How many of each is left out: what is
+/// inside a pack is not counted, so a pack that is held has all of it (docs/design/evening6-small.md).
+let private packs =
+    [ "burglar's pack",
+      [ "ball bearings"
+        "bell"
+        "candles"
+        "crowbar"
+        "hooded lantern"
+        "oil"
+        "rations"
+        "rope"
+        "tinderbox"
+        "waterskin" ]
+      "dungeoneer's pack", [ "caltrops"; "crowbar"; "oil"; "rations"; "rope"; "tinderbox"; "torches"; "waterskin" ]
+      "entertainer's pack",
+      [ "bedroll"
+        "bell"
+        "bullseye lantern"
+        "costumes"
+        "mirror"
+        "oil"
+        "rations"
+        "tinderbox"
+        "waterskin" ]
+      "explorer's pack", [ "bedroll"; "oil"; "rations"; "rope"; "tinderbox"; "torches"; "waterskin" ]
+      "priest's pack", [ "blanket"; "holy water"; "lamp"; "rations"; "robe"; "tinderbox" ]
+      "scholar's pack", [ "book"; "ink"; "ink pen"; "lamp"; "oil"; "parchment"; "tinderbox" ] ]
+
+/// What a thing of this name holds by the rules, if it is one of the packs: "Burglar's Pack", "Nim's Burglar's Pack".
+let packContents (name: string) =
+    let name = name.ToLowerInvariant().Replace('’', '\'')
+
+    packs |> List.tryFind (fst >> name.EndsWith) |> Option.map snd |> Option.defaultValue []

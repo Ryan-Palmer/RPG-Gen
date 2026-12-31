@@ -331,7 +331,10 @@ let private itemView (owner: Character) (inside: string option) (item: Item) =
       Category = category item
       Quantity = item.Quantity
       Equipped = owner.Equipped.Contains item.Id
-      Description = item.Description
+      Description =
+        match item.Description, Srd.packContents item.Name with
+        | "", (_ :: _ as things) -> $"""holds {String.concat ", " things}"""
+        | description, _ -> description
       Worth =
         match item.Kind with
         | Treasure worth -> Some worth
@@ -746,7 +749,7 @@ let private toldRolls (rename: string -> string) (before: World) (page: Page) =
     |> List.filter (function
         | Refused(who, reason) when reason = Commands.onlyTheParty -> isAsked who
         | _ -> true)
-    |> Refusals.told before page.Actions
+    |> Refusals.told before page.Input page.Actions
     |> List.map (function
         | Refused(who, reason) -> Refused(who, rename reason)
         | Skipped(who, reason) -> Skipped(who, rename reason)
@@ -990,7 +993,12 @@ let playersSheet
                 let inside =
                     item.Inside |> Option.map (fun container -> $" (in {container})") |> Option.defaultValue ""
 
-                $"{item.Name}{count}{worn}{inside}")
+                let holds =
+                    match Srd.packContents item.Name with
+                    | [] -> ""
+                    | things -> $""" (holds {String.concat ", " things})"""
+
+                $"{item.Name}{count}{worn}{inside}{holds}")
             |> String.concat ", "
 
         [ $"- {character.Name}{bracket character.Pronouns}, {className}level {character.Level} ({character.Life}{conditions}): HP {character.Hp}/{character.HpMax}, AC {character.ArmorClass}, {Gold.words character.Purse}"

@@ -44,12 +44,58 @@ let forPlayers (names: string list) (reason: string) =
 
     if (ours names).IsMatch bare || Leaving.tellsWhoStayed bare then bare else unclear
 
+/// A condition of the player's own about whom they may meet, and all that follows it in its sentence: "If there are guards, ...",
+/// "if they run, ...". Not "if he won't talk", said of somebody who is here, nor "as if".
+let private condition =
+    Regex(
+        @"(?:^|[,;:]\s*|\b(?:and|but|then|only|even)\s+)if (?:there(?: is| are|['’]s)|any\w*|some(?:one|body)|they|it|we (?:see|meet|find|spot))\b.*$",
+        RegexOptions.IgnoreCase
+    )
+
+/// Does this act hang on an "if" of the player's? Then what follows the "if" has more of the act's words than the rest. The
+/// names of people are everywhere, and tell nothing.
+let private hangsOnIf (names: string list) (input: string) (act: string) =
+    let nameWords = names |> List.map Objects.words |> Set.unionMany
+    let shared (part: string) = Set.intersect (Objects.words part) (Objects.words act - nameWords) |> Set.count
+
+    let sentences = Regex.Split(input.Trim(), @"(?<=[.!?;])\s+|\n+") |> List.ofArray
+    let onIf = sentences |> List.map (fun sentence -> condition.Match(sentence).Value)
+    let others = sentences |> List.map (fun sentence -> condition.Replace(sentence, ""))
+
+    let most parts = parts |> List.map shared |> List.fold max 0
+    most onIf > most others
+
+/// Only the party is here, so an "if" about somebody has not come true.
+let private isAlone (world: World) =
+    World.present world
+    |> List.forall (fun person -> person.Life = Dead || List.contains person.Id world.Party)
+
+/// The act that a refusal is about, when it was refused because the one it is aimed at is not here: in the reason's brackets, else
+/// the only act of theirs.
+let private aimedAtNobody (actions: PlannedAction list) (who: CharacterId) (reason: string) =
+    let inBrackets = Regex.Match(reason, @"nobody here is its target \((.*)\)", RegexOptions.Singleline)
+
+    if inBrackets.Success then
+        Some inBrackets.Groups[1].Value
+    elif reason.EndsWith " is not here" then
+        match actions |> List.filter (fun action -> action.Actor = who) with
+        | [ only ] -> Some only.Intent
+        | _ -> None
+    else
+        None
+
 /// The rolls as the players read them, live and on the page: a refusal that is an act's own reason in the words that are for them.
+/// An act that hangs on an "if" of theirs, with nobody there to do it to, is no act, and has no ✕ (docs/design/evening6-small.md).
 /// The page keeps what was written, for the DM screen and the storyteller.
-let told (world: World) (actions: PlannedAction list) (rolls: RollResult list) =
+let told (world: World) (input: string) (actions: PlannedAction list) (rolls: RollResult list) =
     let names = world.Characters |> Map.toList |> List.map (fun (_, person) -> person.Name)
 
     rolls
+    |> List.filter (function
+        | Refused(who, reason) ->
+            not (isAlone world)
+            || aimedAtNobody actions who reason |> Option.forall (hangsOnIf names input >> not)
+        | _ -> true)
     |> List.map (function
         | Refused(who, reason) when
             actions |> List.exists (fun action -> action.Actor = who && action.Kind = Impossible reason)

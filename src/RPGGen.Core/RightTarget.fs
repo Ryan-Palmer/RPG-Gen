@@ -85,7 +85,7 @@ let spentMeant (world: World) (input: string) =
 let private ofFriends = Cues.wholeWords [ "friendly|peaceful|allied|innocent|harmless|our own" ]
 
 /// Words that mean a dead body.
-let private ofTheDead =
+let ofTheDead =
     Cues.wholeWords [ @"(?:the|a|his|her|their) dead|dead (?:body|man|men|woman|one)|corpses?|bodies|carcass" ]
 
 /// The free foe here who is meant when the act aims at somebody dead, absent or spent: of the same name, or of a name
