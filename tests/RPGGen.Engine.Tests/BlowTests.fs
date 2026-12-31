@@ -12,8 +12,8 @@ open RPGGen.Core
 open RPGGen.Engine
 
 /// The attack question's reply, and the first word of every blow question; it keeps the questions asked.
-/// `word`: the blow question's; `yielded`: the answer about a foe who gave up (#588).
-type private Server(target: string, weapon: string, word: string, yielded: string) =
+/// `word`: the blow question's; `yielded`: the answer about a foe who gave up (#588), whose name is `spent`.
+type Server(target: string, weapon: string, word: string, yielded: string, spent: string) =
     inherit HttpMessageHandler()
     let asked = ConcurrentQueue<string>()
     /// "attack", "yielded" or "blow", in order.
@@ -27,7 +27,7 @@ type private Server(target: string, weapon: string, word: string, yielded: strin
                 | content -> content.ReadAsStringAsync ct
 
             let isBlow = body.Contains "What is this blow meant for?"
-            let isYielded = body.Contains "blow meant for Mira?"
+            let isYielded = body.Contains $"blow meant for {spent}?"
 
             asked.Enqueue(
                 if isBlow then "blow"
@@ -79,7 +79,7 @@ let private strikes: PlannedAction =
 
 let private ask (action: PlannedAction) target word : Task<PlannedAction * Llm.CallRecord list * string list> =
     task {
-        let server = new Server(target, "bram-longsword", word, "")
+        let server = new Server(target, "bram-longsword", word, "", "Mira")
         let engine = Shared.create (new HttpClient(server)) Llm.defaults
 
         let! settled, calls =
@@ -148,7 +148,7 @@ let tests =
                     "NOBODY", "NO", false, [ "attack"; "yielded"; "blow"; "blow" ]
                     "mira", "YES", true, [ "attack"; "yielded"; "yielded" ]
                     "mira", "NO", false, [ "attack"; "yielded" ] ] do
-                  let server = new Server(target, "bram-longsword", "SOMEONE", yielded)
+                  let server = new Server(target, "bram-longsword", "SOMEONE", yielded, "Mira")
                   let engine = Shared.create (new HttpClient(server)) Llm.defaults
 
                   let! (settled: PlannedAction), (calls: Llm.CallRecord list) =
@@ -171,7 +171,7 @@ let tests =
                       Kind = Cast(SpellId "guiding-bolt", [ mira ]) }
 
               for yielded, isCast in [ "YES", true; "NO", false ] do
-                  let server = new Server("mira", "", "", yielded)
+                  let server = new Server("mira", "", "", yielded, "Mira")
                   let engine = Shared.create (new HttpClient(server)) Llm.defaults
 
                   let! (settled: PlannedAction), _ =
@@ -184,7 +184,7 @@ let tests =
                   { bolt with
                       Kind = Cast(SpellId "cure-wounds", [ mira ]) }
 
-              let server = new Server("mira", "", "", "NO")
+              let server = new Server("mira", "", "", "NO", "Mira")
               let engine = Shared.create (new HttpClient(server)) Llm.defaults
 
               let! (healed: PlannedAction), _ =
@@ -234,7 +234,7 @@ let tests =
                   """{"Orders":[{"Actor":"bram","Intent":"Bram casts Burning Hands at Mira","Kind":{"Cast":{"spell":"burning-hands","targets":["mira"]}}}]}"""
 
               for yielded, isCast in [ "YES", true; "NO", false ] do
-                  let server = new Server("mira", "", "", yielded)
+                  let server = new Server("mira", "", "", yielded, "Mira")
 
                   let engine =
                       { Shared.create (new HttpClient(server)) Llm.defaults with

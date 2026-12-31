@@ -14,8 +14,26 @@ open System.Threading.Tasks
 open RPGGen.Core
 open RPGGen.Engine
 
-/// Move the notebook on after the last of the pages and record it.
-type Plotter = StoryHeader -> Page list -> Task<unit>
+/// Move the notebook on after the last of the pages and record it. `writing` is called when the step begins to write an act
+/// (`telling`): the one part of it that takes long.
+type Plotter = StoryHeader -> Page list -> (unit -> unit) -> Task<unit>
+
+/// `calls` that say so when an act is about to be written, the next part of the tale: the next turn waits for it, about half
+/// a minute to a minute, and the reader is told what is being made (docs/design/dm-notebook.md).
+let telling (writing: unit -> unit) (calls: PlotStep.Plotter) : PlotStep.Plotter =
+    { calls with
+        Arc =
+            calls.Arc
+            |> Option.map (fun writer ->
+                { writer with
+                    Detail =
+                        fun nodes prompt ct ->
+                            writing ()
+                            writer.Detail nodes prompt ct
+                    Act =
+                        fun nodes places prompt ct ->
+                            writing ()
+                            writer.Act nodes places prompt ct }) }
 
 /// How long one step may take (a few one-word questions and at most one plan), the server's own deadline. The plan
 /// has its own, shorter one inside the step (PlotStep.planDeadline, #191). Either one passing during the plan keeps
@@ -23,11 +41,11 @@ type Plotter = StoryHeader -> Page list -> Task<unit>
 let deadline = TimeSpan.FromMinutes 3.0
 
 let private recording
-    (plotStep: Page list -> CancellationToken -> Task<PlotStep.PlotStep>)
+    (plotStep: (unit -> unit) -> Page list -> CancellationToken -> Task<PlotStep.PlotStep>)
     (root: Store.StoriesRoot)
     (log: Log.Note -> unit)
     : Plotter =
-    fun header pages ->
+    fun header pages writing ->
         task {
             let number = pages |> List.tryLast |> Option.map _.Number |> Option.defaultValue 0
             let trouble (what: string) (why: string) = log (Log.because $"story {header.Id}, page {number}: {what}" why)
@@ -36,7 +54,7 @@ let private recording
                 use limit = new CancellationTokenSource(deadline)
                 // No WaitAsync here: the step keeps to the deadline itself and, once code has moved the notebook,
                 // returns it (#191) rather than throwing it away.
-                let! step = plotStep pages limit.Token
+                let! step = plotStep writing pages limit.Token
                 step.Problem |> Option.iter (fun problem -> trouble "the plotter wrote nothing" problem)
                 step.LookProblems |> List.iter (fun problem -> trouble "the look writer" problem)
 
@@ -52,7 +70,7 @@ let private recording
         }
 
 /// A plotter asking `calls` (the model, or a fake) and recording in `root`; `log` hears what went wrong.
-let recorder (calls: PlotStep.Plotter) = recording (PlotStep.plotStep calls)
+let recorder (calls: PlotStep.Plotter) = recording (fun writing -> PlotStep.plotStep (telling writing calls))
 
 /// The plotter for a page whose step has failed twice: code does what it can with no model.
-let lastResort (calls: PlotStep.Plotter) = recording (PlotStep.stepAlone calls)
+let lastResort (calls: PlotStep.Plotter) = recording (fun _ -> PlotStep.stepAlone calls)

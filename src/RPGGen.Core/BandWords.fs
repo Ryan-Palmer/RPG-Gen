@@ -159,11 +159,15 @@ let private many (noun: string) =
       if noun.EndsWith 'y' then
           noun[.. noun.Length - 2] + "ies" ]
 
+/// Two yellow eyes are one creature's.
+let private parts =
+    "eyes?|hands?|arms?|legs?|heads?|faces?|mouths?|jaws?|tooth|teeth|fangs?|claws?|talons?|paws?|wings?|horns?|tusks?|tails?|tentacles?|bones?|skulls?|beaks?"
+
 /// Where a page counts several of these nouns: "three goblins", "a wave of goblin raiders".
 let private counted (nouns: string list) (text: string) =
     let words =
         nouns
-        |> List.filter (fun noun -> noun.Length > 2)
+        |> List.filter (fun noun -> noun.Length > 2 && not (isMatch $"^(?:{parts})$" noun))
         |> List.collect (fun noun -> (if (one noun).IsSome then [ noun.ToLowerInvariant() ] else []) @ many noun)
         |> List.distinct
         |> List.map Regex.Escape
@@ -180,6 +184,25 @@ let private counted (nouns: string list) (text: string) =
             )
 
         if found.Success then Some found.Value else None
+
+/// `noun`, or the name's own last word where the text counts several of them: "Bull" of a Black Bull, where three bulls come.
+let nounIn (name: string) (text: string) : string option =
+    noun name
+    |> Option.orElseWith (fun () ->
+        let head = head name
+        let single = one head |> Option.defaultValue head
+
+        if
+            single.Length > 2
+            && not (isMatch $"^(?:man|woman|person|{together}|figure|stranger|leader|creature|thing)$" single)
+            && (counted [ head ] text).IsSome
+        then
+            Some(string (Char.ToUpperInvariant single[0]) + single[1..])
+        else
+            None)
+
+/// A name without its number and what they carry: "Robbers" of Two Robbers with Cudgels.
+let bare (name: string) = Regex.Replace(name, $@"^(?:the )?(?:{counting}) |\s+with\s.*$", "", RegexOptions.IgnoreCase)
 
 /// What a page or a look says of a creature that may be several.
 type Told =

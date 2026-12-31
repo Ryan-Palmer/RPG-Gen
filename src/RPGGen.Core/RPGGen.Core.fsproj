@@ -9,6 +9,7 @@
     <Compile Include="World.fs" />
     <Compile Include="Srd.fs" />
     <Compile Include="Names.fs" />
+    <Compile Include="BookCaption.fs" />
     <Compile Include="BandWords.fs" />
     <Compile Include="data/Tables/Rows.fs" />
     <Compile Include="data/Tables/Threats.fs" />
@@ -116,6 +117,7 @@
     <Compile Include="Rules/OneThing.fs" />
     <Compile Include="Rules/Arrival.fs" />
     <Compile Include="Creatures.fs" />
+    <Compile Include="Strangers.fs" />
     <Compile Include="Rules/Handed.fs" />
     <Compile Include="Rules/OneOfMany.fs" />
     <Compile Include="Rules/Trade.fs" />
@@ -199,6 +201,7 @@
     <Compile Include="Combat/FoeAi.fs" />
     <Compile Include="Combat/Round.fs" />
     <Compile Include="Combat.fs" />
+    <Compile Include="WhomBlow.fs" />
     <Compile Include="Combat/RoundTurns.fs" />
   </ItemGroup>
 

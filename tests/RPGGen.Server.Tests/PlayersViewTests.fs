@@ -219,11 +219,11 @@ let tests =
 
               for sent in
                   [ RPGGen.Engine.Json.serialize view
-                    RPGGen.Engine.Json.serialize (StoryView.eventForPlayers (Shared.PageReady page)) ] do
+                    RPGGen.Engine.Json.serialize (StoryView.eventForPlayers [] (Shared.PageReady page)) ] do
                   Expect.isFalse (sent.Contains "companionasked") "no timing of a question"
 
               Expect.equal
-                  (StoryView.eventForPlayers (Shared.Resolved("beat", "summary", 2, None)))
+                  (StoryView.eventForPlayers [] (Shared.Resolved("beat", "summary", 2, None)))
                   (Shared.Resolved("", "summary", 0, None))
                   "no beat and no count"
           }
@@ -250,8 +250,8 @@ let tests =
 
               for sent in
                   [ Json.serialize view
-                    Json.serialize (StoryView.eventForPlayers (Shared.PageReady page))
-                    Json.serialize (StoryView.eventForPlayers (Shared.Interpreted [ act ])) ] do
+                    Json.serialize (StoryView.eventForPlayers [] (Shared.PageReady page))
+                    Json.serialize (StoryView.eventForPlayers [] (Shared.Interpreted [ act ])) ] do
                   Expect.isFalse (sent.Contains "attempting") "not a word"
 
               let last = List.last view.Dice
@@ -266,11 +266,11 @@ let tests =
                     Timings = Map [ "portrait-hidden-one", 1.0 ] }
 
               let page = Store.withPicture picture (List.last story.Pages)
-              let ready = StoryView.eventForPlayers (Shared.PictureReady picture)
+              let ready = StoryView.eventForPlayers [] (Shared.PictureReady picture)
 
               for sent in
                   [ Json.serialize ready
-                    Json.serialize (StoryView.eventForPlayers (Shared.PageReady page))
+                    Json.serialize (StoryView.eventForPlayers [] (Shared.PageReady page))
                     Json.serialize (
                         StoryView.ofStory
                             { story with
@@ -280,7 +280,10 @@ let tests =
 
               match ready with
               | Shared.PictureReady sent ->
-                  Expect.equal (Some sent.ImagePrompt) (StoryView.forPlayers page).ImagePrompt "one version for both"
+                  Expect.equal
+                      (Some sent.ImagePrompt)
+                      (StoryView.forPlayers Strangers.none page).ImagePrompt
+                      "one version for both"
               | other -> failtestf "%A" other
           }
 
@@ -882,7 +885,7 @@ let tests =
 
                   StoryView.ofStory story,
                   [ Json.serialize (StoryView.ofStory story)
-                    Json.serialize (StoryView.eventForPlayers (Shared.PageReady page)) ]
+                    Json.serialize (StoryView.eventForPlayers [] (Shared.PageReady page)) ]
 
               let few, _ = after [ place "zsight" []; way "zsight" [] ]
 

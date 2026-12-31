@@ -234,7 +234,7 @@ let private attemptWith
                     |> if context.RoundPage || traded.IsSome then
                            id
                        else
-                           FoundCoin.settle timed input refused >> CoinOnce.strayReward timed
+                           FoundCoin.settle timed input refused >> CoinOnce.strayReward timed >> CoinOnce.toNobody timed
             // A weapon thrown with no fight on is in hand again as the next page begins (#554).
             |> Throws.marked timed actions
 
@@ -783,9 +783,11 @@ let private settleAll (turn: Turn) (press: PartyMove.Press option) known (raw: R
         let engine, world, input = turn.Engine, turn.Mechanics.World, turn.Input
 
         // First of all, so that every step and the rules read the same ops.
+        let said = raw.Reply |> Option.fold (fun _ reply -> reply.Says) ""
+
         let raw =
             { raw with
-                Ops = AnswerSlips.mend world raw.Ops }
+                Ops = raw.Ops |> AnswerSlips.facing world $"{input} {raw.Beat} {said}" |> AnswerSlips.mend world }
 
         // Before anything reads a purchase in it (#490, #586).
         let ops, undealt =
@@ -861,14 +863,18 @@ let private settleAll (turn: Turn) (press: PartyMove.Press option) known (raw: R
                 PartyMove.overRoad
                     turn.Pages
                     world
+                    input
                     turn.Actions
                     turn.Mechanics.Rolls
                     (turn.Mechanics.Events @ CompanionCheck.leaving turn.Leaving)
+                    settled.Reply
                     ops
             with
             | Some(PartyMove.Stays told) ->
                 { telling told settled with
-                    Ops = PartyMove.stay world ops }
+                    Ops = PartyMove.stay world ops
+                    // The hours of a journey that nobody makes do not pass.
+                    Time = (if settled.Time.IsTravel then Minutes 10 else settled.Time) }
             | _ -> settled
 
         let! settled, creatures, creatureCalls = CreatureStep.settle engine turn.Tier world known settled ct

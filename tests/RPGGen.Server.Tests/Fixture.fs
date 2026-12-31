@@ -17,6 +17,15 @@ let story: Store.Story =
     | Ok story -> story
     | Error error -> failwith error
 
+/// A page's words that name everybody it brings: whom no page names is a stranger (#582).
+let naming (events: Event list) =
+    events
+    |> List.choose (fun event ->
+        match event with
+        | CharacterCreated person -> Some $"Here is {person.Name}."
+        | _ -> None)
+    |> String.concat " "
+
 /// A character library with nobody in it (#330): a folder that is never made.
 let noCharacters = CharacterStore.LibraryRoot(Path.Combine(Program.repoRoot, ".run", "no-characters"))
 

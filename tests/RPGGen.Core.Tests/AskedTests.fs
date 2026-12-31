@@ -308,6 +308,35 @@ let tests =
               Expect.isEmpty (rejected won [ TransferItem(lantern, Destination "mira") ]) "won on the dice"
           }
 
+          test "only a roll that sways lifts a no to a deed or a reward (#582)" {
+              let d20: D20 =
+                  { Faces = [ 18 ]
+                    Kept = 18
+                    Modifier = 0
+                    Total = 18
+                    Advantage = Normal }
+
+              let pageAt target skill success (op: Op) (favour: Asked.Favour) =
+                  let check = SkillCheck skill
+                  let action = act miraId (Check("", check, Medium, Normal, target))
+
+                  { Denials.ofPage beach [ action, [ Checked(miraId, check, 15, d20, success) ] ] with
+                      Answer = Some(said favour false) }
+                  |> fun denials -> rejected denials [ op ]
+
+              let page = pageAt None
+
+              for favour, op in
+                  [ Asked.Favour.Deed, SetAttitude(tamId, Friendly)
+                    Asked.Favour.Reward, PromiseReward(tamId, 5, None, "a job") ] do
+                  Expect.isNonEmpty (page Perception true op favour) "she saw something in the bushes"
+                  Expect.isNonEmpty (page Persuasion false op favour) "a lost plea"
+                  Expect.isEmpty (page Persuasion true op favour) "he was talked round"
+                  let aimedAt who = pageAt (Some(ObstacleId who)) Persuasion true op favour
+                  Expect.isEmpty (aimedAt "old-tam") "and by name"
+                  Expect.isNonEmpty (aimedAt "wolf") "somebody beside him was"
+          }
+
           test "a yes makes the act the words wrote for them their own (#249)" {
               let yes = Some(said Asked.Favour.Deed true)
               let settled = Asked.settle yes [ talk; puppet ]

@@ -2225,6 +2225,11 @@ let typedGoingTests =
                     "We follow the trail of scuffs and drag marks back toward the Old Mill."
                     "We quickly go back down the stairs to the Old Mill and look around."
                     "Let's get over to the Old Mill and see if anybody is there."
+                    "Tired or not, we go to the Old Mill and look around."
+                    "With the lantern lit, we walk to the Old Mill and listen."
+                    "We go back up the Old Mill and look around."
+                    "We walk down the Old Mill, looking for tracks."
+                    "We go back up the Old Mill to the broken cart."
                     "Let's head back to the old mill together." ] do
                   Expect.equal (walking words) (Some(LocationId "old-mill")) words
 
@@ -2267,6 +2272,16 @@ let typedGoingTests =
                     "We leave a note to the Old Mill."
                     "We follow the smoke with our eyes to the Old Mill."
                     "We tell the miller that we go to the Old Mill."
+                    "At dusk, we go to the Old Mill and look around."
+                    "When it is dark, we go to the Old Mill and look around."
+                    "Later that day, we go to the Old Mill and look around."
+                    "If it is safe, we go to the Old Mill and look around."
+                    "Taking the key, we go to the Old Mill and look around."
+                    $"{names.Head} grabs the key, we go to the Old Mill and look around."
+                    "We bar the door, we go to the Old Mill and look around."
+                    "We go up the Old Mill Pond."
+                    $"We go back up the Old Mill to {World.placeName world world.PartyLocation}."
+                    "We look up the Old Mill."
                     "We don't go to the Old Mill." ] do
                   Expect.isNone (walking words) words
 
@@ -2285,7 +2300,23 @@ let typedGoingTests =
                   (PartyMove.walkFor [] withCorin "We walk with Corin to the Old Mill and knock.")
                   "with Corin"
 
+              Expect.isNone (PartyMove.walkFor [] withCorin "Corin, we go to the Old Mill and knock.") "said to Corin"
+
               Expect.isSome (PartyMove.walkFor [] withCorin "We walk to the Old Mill and knock.") "without"
+
+              // Page 12 of the evening of 31 December: "Veshey has signed" tells of them, and takes nobody along.
+              for words in
+                  [ "We go to the Old Mill and ask for our pay: Corin has signed."
+                    "We go to the Old Mill to say that Corin has sworn." ] do
+                  Expect.isSome (PartyMove.walkFor [] withCorin words) words
+
+              for words in
+                  [ "We go to the Old Mill: Corin has agreed to come."
+                    "We go to the Old Mill: Corin has signed and we carry them."
+                    "We go to the Old Mill: Corin has agreed to guide us."
+                    "We go to the Old Mill: Corin has signed to be our guide."
+                    "We go to the Old Mill and Corin has signed up to walk with us." ] do
+                  Expect.isNone (PartyMove.walkFor [] withCorin words) words
 
               // Only the going: the map's button. Anything more is planned where they come to.
               let isOnly words = walking words |> Option.map (PartyMove.isOnlyGoing world words)

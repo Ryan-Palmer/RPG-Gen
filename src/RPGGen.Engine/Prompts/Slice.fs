@@ -373,10 +373,10 @@ let rec private everyOther (dropped: 'thing list) (things: 'thing list) =
 
         everyOther (dropped @ List.map snd gone) (List.map snd kept)
 
-/// `account` shorter and shorter, a sentence at a time. Its newest `storyKept` letters stay whole, and of what is older every
+/// `account` shorter and shorter, a sentence at a time. Its newest `kept` letters stay whole, and of what is older every
 /// stretch keeps something, its beginning most of all: with the oldest sentences dropped first, a story of 400 pages told only
 /// its last hundred (docs/design/long-stories.md).
-let private thinner (account: string) : string list =
+let private thinner (kept: int) (account: string) : string list =
     let sentences = betweenSentences.Split account |> List.ofArray |> List.indexed
 
     let old =
@@ -386,7 +386,7 @@ let private thinner (account: string) : string list =
         |> List.tail
         |> List.rev
         |> List.zip sentences
-        |> List.filter (fun (_, lettersFromHere) -> lettersFromHere > storyKept)
+        |> List.filter (fun (_, lettersFromHere) -> lettersFromHere > kept)
         |> List.map (fst >> fst)
 
     everyOther [] old
@@ -397,6 +397,18 @@ let private thinner (account: string) : string list =
         |> List.filter (fun (index, _) -> not (gone.Contains index))
         |> List.map snd
         |> String.concat " ")
+
+/// `account` in `limit` letters, thinned (`thinner`) no more than that needs.
+let shortAccount (limit: int) (kept: int) (account: string) =
+    if account.Length <= limit then
+        account
+    else
+        let shorter = thinner kept account
+
+        shorter
+        |> List.tryFind (fun account -> account.Length <= limit)
+        |> Option.orElse (List.tryLast shorter)
+        |> Option.defaultValue account
 
 let private withAccount (account: string) (pages: Page list) =
     match latestChronicle pages with
@@ -413,18 +425,12 @@ let private withAccount (account: string) (pages: Page list) =
 /// The most letters of the account that a request holds beside other things than the state (`within` cuts the state itself).
 let longestAccount = 10000
 
-/// The pages with the account of the story so far thinned to `longestAccount` letters, for a request that is not cut as a state is. What is
-/// saved is always the whole (#608).
+/// The pages with the account of the story so far thinned to `longestAccount` letters, for a request that is not cut as a state is. Only
+/// a story from before #582 has a longer one.
 let withShortAccount (pages: Page list) =
     match latestChronicle pages with
     | Some(_, chronicle) when chronicle.WholeStory.Length > longestAccount ->
-        let shorter = thinner chronicle.WholeStory
-
-        shorter
-        |> List.tryFind (fun account -> account.Length <= longestAccount)
-        |> Option.orElse (List.tryLast shorter)
-        |> Option.map (fun account -> withAccount account pages)
-        |> Option.defaultValue pages
+        withAccount (shortAccount longestAccount storyKept chronicle.WholeStory) pages
     | _ -> pages
 
 /// The story so far without its oldest sentence, and always with its last. With no chronicle entry: without its oldest page.
@@ -456,7 +462,7 @@ type private LastPages =
 let private lastPagesOf (pages: Page list) =
     { Accounts =
         latestChronicle pages
-        |> Option.map (fun (_, chronicle) -> thinner chronicle.WholeStory)
+        |> Option.map (fun (_, chronicle) -> thinner storyKept chronicle.WholeStory)
         |> Option.defaultValue []
       Ended =
         pages

@@ -98,18 +98,28 @@ let private blockNoun (foe: Character) =
 let private noThe (name: string) = Regex.Replace(name, "^(?:the|an?) ", "", RegexOptions.IgnoreCase)
 
 /// The leader's own name: "Toll-Taker Leader", "Leader of Vane's Men", "Largest Wolf". One whose name is one person's keeps it.
-let private leaderName (foe: Character) =
+let private leaderName (noun: string) (foe: Character) =
+    let foe =
+        if BandWords.isName foe.Name then
+            { foe with
+                Name = BandWords.bare foe.Name }
+        else
+            foe
+
     let talks = Srd.talks foe.StatBlock
+
+    // "Wild Dogs", where the page counts dogs.
+    let isCounted = BandWords.one (BandWords.head foe.Name) = Some noun
 
     let isGroupsName = foe.Name.StartsWith "The " || (BandWords.one (BandWords.head foe.Name)).IsSome
 
     if
-        not (BandWords.isName foe.Name || isGroupsName && BandWords.isLook foe.Concept)
+        not (BandWords.isName foe.Name || isCounted || isGroupsName && BandWords.isLook foe.Concept)
         || foe.Name.Contains "Leader"
     then
         foe.Name
     elif not talks then
-        $"Largest {BandWords.noun foe.Name |> Option.defaultValue (blockNoun foe)}"
+        $"Largest {noun}"
     elif (BandWords.one (BandWords.head foe.Name)).IsNone && not (BandWords.isName foe.Name) then
         // "The Black Tide" is the band, but "Hooded Smuggler" is somebody.
         if foe.Name.StartsWith "The " then $"{noThe foe.Name} Leader" else foe.Name
@@ -215,12 +225,25 @@ let gather
     (foes: CharacterId list)
     : Event list =
     let gathered (world: World) (foe: Character) =
-        let looks = [ foe.Visual; foe.Description; foe.Concept ]
-        let isSomebody = Names.isNamedPerson foe.Name && not (BandWords.isName foe.Name)
+        let telling = toldAt pages beat foe.Id
+
+        // A monster that only the page had (`WhomBlow.made`) has its name for a concept and the page's sentences for a look:
+        // "People run as the lizard drops from the roof" tells of one lizard. Its name says what it is, and is nobody's own; its
+        // stat block is a guess. The storyteller's own words for a look count, though the page has them too.
+        let isNewHere =
+            foe.Visual <> ""
+            && foe.Concept = foe.Name.ToLowerInvariant()
+            && telling.Contains((Regex.Split(foe.Visual.Trim(), @"(?<=[.!?])\s+")[0]))
+
+        let looks = if isNewHere then [ foe.Concept ] else [ foe.Visual; foe.Description; foe.Concept ]
+
+        let isSomebody = not isNewHere && Names.isNamedPerson foe.Name && not (BandWords.isName foe.Name)
+
+        let block = if isNewHere then None else foe.StatBlock
 
         // A page counts the men beside somebody with a name, not them.
-        let page = if isSomebody then "" else toldAt pages beat foe.Id
-        let told = BandWords.told foe.Name looks foe.StatBlock page
+        let page = if isSomebody then "" else telling
+        let told = BandWords.told foe.Name looks block page
 
         if not told.IsMany || BandWords.areChildren (foe.Name :: looks) then
             []
@@ -238,7 +261,7 @@ let gather
                 |> Seq.toList
 
             let count = size difficulty world others told.Count foe
-            let noun = BandWords.noun foe.Name |> Option.defaultValue (blockNoun foe)
+            let noun = BandWords.nounIn foe.Name page |> Option.defaultValue (blockNoun foe)
             let rng = Rng.forKey storySeed number $"band:{Id.character foe.Id}"
 
             let after, made =
@@ -255,7 +278,7 @@ let gather
                     | CharacterCreated one -> Some one.Id
                     | _ -> None)
 
-            let name = leaderName foe
+            let name = leaderName noun foe
 
             let isTaken =
                 after.Characters.Values

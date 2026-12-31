@@ -772,7 +772,7 @@ let private bandFight (seed: int) =
 
     let leader = CharacterId(Slug.ofName name)
     let strike = [ act world.Party.Head "strikes" (Attack(leader, None)) ]
-    let gathered = Combat.gathering (Some difficulty) seed 1 [] world strike
+    let gathered = Combat.gathering (Some difficulty) seed 1 [] false world strike
 
     let _, _, told =
         match gathered with

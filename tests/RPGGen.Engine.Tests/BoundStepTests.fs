@@ -251,6 +251,35 @@ let tests =
               Expect.equal (standing behind) (here, true) "left where the walk began"
           }
 
+          testTask
+              "a line that does something and then sets out over a road of days is played, and the party is still here" {
+              let toll = LocationId "toll-house"
+              let here = (Evolve.ofPages [ opening ]).PartyLocation
+
+              let far =
+                  { opening with
+                      Events =
+                          opening.Events
+                          @ [ WayMeasured
+                                  { One = here
+                                    Other = toll
+                                    Miles = 40
+                                    Terrain = Terrain.Open } ] }
+
+              let playing line = turn [ far ] "" line "Mira packs. They set out." [ MoveParty toll ]
+
+              let! (stayed: Page list), _ =
+                  playing "Mira takes the slippers along, in case we meet him. Then we go on to the Toll House."
+
+              let page = List.last stayed
+              Expect.isFalse (page.Events |> List.exists _.IsRoadTaken) "no journey yet"
+              Expect.equal (Evolve.ofPages stayed).PartyLocation here "they are here"
+              Expect.stringContains page.Summary "They have not set out for Toll House yet" "and the page says so"
+
+              let! (gone: Page list), _ = playing "We go on to the Toll House."
+              Expect.isTrue ((List.last gone).Events |> List.exists _.IsRoadTaken) "the going alone is the journey"
+          }
+
           testTask "tied up on the page that sets out over a road of days: the journey keeps it" {
               let toll = LocationId "toll-house"
               let here = (Evolve.ofPages [ opening ]).PartyLocation

@@ -169,14 +169,40 @@ module Combat =
             attacked @ others |> List.truncate (room world)
 
     /// A band that the party's blow brings into a fight is several from now on (`Bands.gather`).
-    let gathering difficulty (storySeed: uint64) (page: int) (pages: Page list) (world: World) actions =
+    /// `isMadeNow`: this page's blow has made a monster, which the page before told of (`WhomBlow.bringNew`).
+    let gathering difficulty (storySeed: uint64) (page: int) (pages: Page list) isMadeNow (world: World) actions =
         if world.Combat.IsSome then
             []
         else
             partyAttacks storySeed page world actions
             |> startingFoes world
             |> List.map fst
-            |> Bands.gather difficulty storySeed page pages "" world
+            |> Bands.gather
+                difficulty
+                storySeed
+                page
+                pages
+                (if isMadeNow then pages |> List.tryLast |> Option.map _.Narration |> Option.defaultValue "" else "")
+                world
+
+    /// An area spell at a band's leader reaches those who have only now come to stand there.
+    let atGathered (gathered: Event list) (action: PlannedAction) =
+        let bands =
+            gathered
+            |> List.choose (function
+                | BandGathered band -> Some band
+                | _ -> None)
+
+        match action.Kind with
+        | Cast(SpellId key, targets) when
+            Spells.tryFind key |> Option.exists (fun spell -> spell.Targets = Spells.Area && Spells.harms spell)
+            ->
+            let others =
+                bands |> List.filter (fun band -> List.contains band.Leader targets) |> List.collect _.Others
+
+            { action with
+                Kind = Cast(SpellId key, targets @ others |> List.distinct) }
+        | _ -> action
 
     /// Who dodged last round (its orders), still protected until their own turn this round.
     let lastDodgers (lastRound: PlannedAction list) =

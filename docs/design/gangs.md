@@ -184,3 +184,42 @@ Counted: every blow the line gives to a hero who still stands at their turn, hit
 **Seen beside it, not the band's:** after a plea that failed, the Resolver made the leader Incapacitated for 0 minutes, and he lost his turn in two rounds. A heap of dead wolves became a place with a way to it.
 
 All eight fights were won. In two of the eight a hero went down (Mira both times, the halfling with 9 HP).
+
+## 9. Bands and new monsters together (31 December, an outside read on `claude/foes-read`)
+
+With `real-monsters.md` section 6 merged, a blow can make a monster that only the page has, and the band rule then looks at it.
+
+**Mended, each with a test that fails without the mend:**
+
+| Fault | Now |
+|---|---|
+| The new monster's look is the page's own sentences, and scenery was read as its band: "People scream and run as the pale lizard drops" gave the lizard a wolf | Copied sentences are no look |
+| "Down the lane came two black bulls": one bull, for the page before was not read | The page's number counts, by the monster's own name and never by its guessed stat block |
+| "Leader of the Two Robbers with Cudgels"; bulls with a "Lean Wolf" beside them | "Robber Leader"; "Scarred Bull" |
+| An area spell that begins the fight reached the leader alone | It reaches all who have just come |
+| "Casts Burning Hands at the robbers", read as a blow, became a punch at the new robber | The cast question is asked again, now that somebody is there |
+| A blow at a masked raider went at the tied-up prisoner, an enemy by the log | A prisoner whom the words do not name was not found |
+
+The saved answers of the two blind runs, played through both rules (`spikes/foes-read/bands.fsx`): of 29 new monsters only the "Two Robbers" become several, and no single one does. Six more were told as several and stay one ("the four men in sacking masks", "Three came in front and one behind").
+
+On the storyteller's own foes the band rule does as before: 337 enemies of 227 saved runs, met by four heroes at Hard, give the same 37 bands with and without the mends (`spikes/foes-read/single.fsx`).
+
+**Six whole fights** (`20261231-104118-bands-read`, `spikes/foes-read/fights.fsx`; played before the last two mends, which no run with the model has seen):
+
+| Mark | Found |
+|---|---|
+| Made and struck on the first page: 5 of 6 | **Fails: 4.** The lizard came one page late; the raider was never asked about (mended) |
+| As many stand as the page and the table allow | Holds in all 5 that were made |
+| 9 of 10 blows land on a living foe who can be meant | Holds; the one wrong blow is the prisoner's |
+| No blow lost for a dead or absent foe | **Fails: 1**, the first at the lizard |
+| A standing foe told dead or gone: 1 page at most | Holds: a thief who had given up is told as gone |
+
+**Open:**
+- "One more stands with X: Y" is read as somebody who only now arrives. On 2 of the 4 pages with a band the page adds one too many: "a fourth beast" of three wolves, "a third assailant" of two robbers. The words should say how many they are in all. That is a change to what the Narrator reads, so it needs a run.
+- A harmful spell that the Interpreter gives with nobody as its target is not asked about: it goes off at nothing and the slot is spent. Read in the code, not seen in a run.
+- A hero who strikes one of a band that has yielded fights that one alone; the others look on (`spikes/foes-read/yielded.fsx`).
+- A page that tells of dead bandits and one living bandit gives the living one company.
+- Two wolves at Hard put three of four heroes of level 1 on the ground before they died. Bulls still bite and "hunt for food": their stat block is a wolf's.
+- Two heroes who strike at two different new monsters both strike the first; of one band, both strike the leader. By the code, and as both notes say.
+- Not tested: a robber who is met beside a band.
+- Fights already going in old saves are left alone by both rules, by the code.
