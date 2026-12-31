@@ -275,3 +275,20 @@ One run tonight, about 5 minutes. Fresh lines (`lines-3.tsv`, a new author who s
 If W1, W2 or W6 fails, it does not come in.
 
 Before the run, #502 as mended was merged in: the saved lines on which the check speaks are now 55. The marks stay as they are; the letters stand only for places that a page has told of or the map draws.
+
+## #589, result (31 December, 05:49 to 05:54, 127 lines asked, 16 played): two marks failed
+
+| # | Result |
+|---|---|
+| W1 | 1, met ("we run for the nearest shelter": Cliff Foot) |
+| W2 | met: code picks a place on 3 of 55 and one of them is held. "The warmth of the tavern" is right; "the nearest thing that hands have made" (the old guardhouse wall) may be wrong. Read by the author of the code, not by the fresh reader |
+| W3 | **failed**: 7 of the 10 that the rules let walk (needed 3 in 4). Two were lost to the first question (the herring stalls, the wharf: NEW), one to a doubt in the second |
+| W4 | **8 of 12, failed** (needed 10), by one fresh reader and the log |
+| W5 | 4 of 4, met |
+| W6 | 0, met |
+
+**Where code walked (6 of the 12), page and log were both there 6 times.** On the other 6 a rule or a doubt held the walk, and 2 were good: that is the page of today.
+
+**Why it is held so often:** `Travel.maySetOut` lets the party set out for a place never visited only when a way leads there from where they stand. The pay office, the healing shrine, the ferryman's hut and others are two ways off. A plain name ("we go to the pay office") is held by the same rule (#574). `ask.fsx` prints "walks" without this rule, so count with both.
+
+Over all 72 scenes code walks 15 times, 14 of them to the place meant. By the marks written before (W1, W2, W6) it may come in.
