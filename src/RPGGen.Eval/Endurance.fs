@@ -268,7 +268,10 @@ type Request =
 /// are longer than its context, and an eval's context is twice play's.
 let ofRequests (requests: Request list) : Finding list =
     [ for request in requests do
-          if request.Status <> 200 || request.Problem.IsSome then
+          // The run itself kills the server in the middle of a turn: one such page is due for each kill.
+          if request.Problem = Some "the server hung up" then
+              finding request.Page Look "the server hung up" request.Name
+          elif request.Status <> 200 || request.Problem.IsSome then
               let why = request.Problem |> Option.defaultValue ""
               finding request.Page Broken "request failed" $"{request.Name}: {request.Status} {why}"
 
