@@ -306,19 +306,22 @@ let private astray (world: World) (actions: PlannedAction list) =
                       index, action
                   | _ -> () ]
 
-/// Words for a foe that is not named. Only for a spell beside a blow that has brought the one foe here.
-let private ofTheFoe =
-    Cues.wholeWords
-        [ "(?:the|this|that)(?: [\\w-]+)? (?:creature|monster|beast|horror|foe|enemy|attacker|intruder|assailant)s?|(?:the|these|those) enemies" ]
-
 /// The other heroes' spells at the foe whom a blow has brought: with nobody to pick, the model put them on their own caster.
-let private besides (world: World) missed actions (foe: Character) =
+/// `world`: with the foe in it.
+let private besides (world: World) missed astray (foe: Character) =
     let taken = missed |> List.map fst
 
-    astray world actions
-    |> List.filter (fun (index, act) ->
-        not (List.contains index taken)
-        && (Cues.namesSomeone foe.Name (Id.character foe.Id) act.Intent || ofTheFoe.IsMatch act.Intent))
+    astray
+    |> List.filter (fun (index, act: PlannedAction) ->
+        let spell =
+            match act.Kind with
+            | Cast(SpellId key, _) -> Spells.tryFind key
+            | _ -> None
+
+        match spell, world.Characters.TryFind act.Actor with
+        | Some spell, Some caster ->
+            not (List.contains index taken) && SpellAim.isMeantFor world caster spell act.Intent foe
+        | _ -> false)
 
 /// The new creature is made by the rules for the storyteller's own, the encounter budget too, and the missed blows are at it,
 /// with the spells that other heroes cast at it.
@@ -337,7 +340,8 @@ let bringNew storySeed page (tier: XpAward) (pages: Page list) (world: World) mi
             | CharacterCreated foe -> Some foe
             | _ -> None)
         |> Option.bind (fun foe ->
-            struckAt storySeed page world (missed @ besides world missed actions foe) actions foe events)
+            let blows = missed @ besides (Evolve.fold world events) missed (astray world actions) foe
+            struckAt storySeed page world blows actions foe events)
 
 /// A foe whom the page's own answer made, whom a refused blow or spell was for (section 7).
 type Late =

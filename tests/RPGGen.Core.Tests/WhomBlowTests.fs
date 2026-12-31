@@ -285,6 +285,11 @@ let tests =
               for left in
                   [ burn [ mira ] "Mira burns the old barrel"
                     burn [ bram ] "Mira burns Bram and the creature"
+                    burn [ mira ] "Mira casts Burning Hands at the oil barrel beside the creature"
+                    burn [ mira ] "Mira casts Burning Hands at the oil barrel to stop the creature"
+                    burn [ mira ] "Mira sets the straw alight behind the creature"
+                    burn [ mira ] "Mira casts Burning Hands on herself as the bloated thing comes"
+                    burn [ bram ] "Mira burns her friend before he reaches the creature"
                     { burn [ mira ] "Mira shields herself from the creature" with
                         Kind = Cast(SpellId "shield", [ mira ]) } ] do
                   Expect.equal (besideBlow left |> Option.map snd) (Some left) left.Intent

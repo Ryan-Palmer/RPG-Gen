@@ -176,6 +176,26 @@ let private standsBy (person: Character) (intent: string) =
     let by = count $@"(?:while|as|when|before|until|behind|beside|near|past)\s+(?:the\s+)?(?:{names})"
     by > 0 && by = count $"(?:{names})"
 
+let private named (person: Character) (intent: string) = Cues.namesSomeone person.Name (Id.character person.Id) intent
+
+let private ofFriend =
+    Cues.wholeWords [ "(?:his|her|their|the|a) (?:own )?(?:friend|companion|ally|comrade)s?" ]
+
+/// Words for a foe that is not named, and not one that only stands by: "at the creature", not "at the barrel beside the creature".
+let private ofAFoe =
+    Regex(
+        @"(?<!\b(?:while|as|when|before|until|behind|beside|near|past|from)\s+)\b(?:the|this|that|these|those)\s+(?:[\w-]+\s+)?(?:creature|monster|beast|horror|foe|attacker|intruder|assailant|enemy|enemie)s?\b",
+        RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
+    )
+
+/// The act's words send a harmful spell at this one foe, whomever the answer lists: they name them, or say "the creature", and do
+/// not say that it is cast at a thing, on the caster or on a friend, nor that the foe only stands by.
+let isMeantFor (world: World) (actor: Character) (spell: Spells.SpellData) (intent: string) (foe: Character) =
+    let isNamed = named foe intent && not (standsBy foe intent)
+
+    (isNamed || ofAFoe.IsMatch intent)
+    && not (isOnSelf spell intent || isAtThing world actor spell intent || ofFriend.IsMatch intent)
+
 /// The words of a cast that say nothing of whom it is for.
 let private ofCasting =
     set
@@ -195,8 +215,6 @@ let private ofCasting =
           "party"
           "everyone"
           "all" ]
-
-let private named (person: Character) (intent: string) = Cues.namesSomeone person.Name (Id.character person.Id) intent
 
 /// The act says that the spell is cast, and nothing of whom it is for.
 let private isPlain (actor: Character) (intent: string) (spell: Spells.SpellData) =
