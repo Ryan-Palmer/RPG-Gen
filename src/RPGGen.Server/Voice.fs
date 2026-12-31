@@ -184,9 +184,18 @@ let private alone (gate: SemaphoreSlim) (work: unit -> Task<'result>) =
     }
 
 /// Speak one sentence into the page's recording, sending its sound to the listeners as it comes, within a deadline of
-/// its own. `page`: None for a line of the story's, heard whatever page is on view. Error, and the recording as it was,
-/// however it fails.
-let private speak (voice: Voice) (reader: Reader) story (page: int option) (recording: Recording) (text: string) clip =
+/// its own; no more of it is made once `stop` is asked for. `page`: None for a line of the story's, heard whatever page is
+/// on view. Error, and the recording as it was, however it fails.
+let private speak
+    (voice: Voice)
+    (reader: Reader)
+    story
+    (page: int option)
+    (stop: CancellationToken)
+    (recording: Recording)
+    (text: string)
+    clip
+    =
     alone voice.Lane (fun () ->
         task {
             use span = Telemetry.workSpan "sentence"
@@ -194,7 +203,8 @@ let private speak (voice: Voice) (reader: Reader) story (page: int option) (reco
             span.Tag("rpggen.voice", if Option.isSome clip then "person" else "narrator")
 
             try
-                use deadline = new CancellationTokenSource(sentenceDeadline text)
+                use deadline = CancellationTokenSource.CreateLinkedTokenSource stop
+                deadline.CancelAfter(sentenceDeadline text)
                 let clock = Stopwatch.StartNew()
 
                 match! reader.Speaker.Speak text clip (recording.Sentences = 0) deadline.Token with
@@ -215,7 +225,8 @@ let private speak (voice: Voice) (reader: Reader) story (page: int option) (reco
                         speech.Pcm
                         |> TaskSeq.fold
                             (fun (pcm: byte array list, first: float option) chunk ->
-                                tell voice.Relay (Pcm chunk)
+                                if not stop.IsCancellationRequested then
+                                    tell voice.Relay (Pcm chunk)
 
                                 // The page's first sound; a line of the DM's is no page's.
                                 if first.IsNone && recording.Sentences = 0 && page.IsSome then
@@ -245,17 +256,25 @@ let private fileOf (root: Store.StoriesRoot) story (relative: string) =
 /// Say one line: in a person's voice (their clip and its path), or the narrator's. A clip that fails costs only the
 /// voice: the narrator says the line, and the person's others on this page. When the narrator could, the fault is the
 /// clip's and not the speaker's, so the clip is deleted: their next page makes a new one. Neither once `stop` is asked for.
-let private say (voice: Voice) (reader: Reader) story page stop (recording: Recording) (text: string, voiced) =
+let private say
+    (voice: Voice)
+    (reader: Reader)
+    story
+    page
+    (stop: CancellationToken)
+    (recording: Recording)
+    (text: string, voiced)
+    =
     task {
         match voiced with
         | Some(path, clip: Speech.Clip) when not (recording.Failed.Contains path) ->
-            match! speak voice reader story (Some page) recording text (Some clip) with
+            match! speak voice reader story (Some page) stop recording text (Some clip) with
             | Ok recording -> return Ok recording
-            | Error error when (stop: CancellationToken).IsCancellationRequested -> return Error error
+            | Error error when stop.IsCancellationRequested -> return Error error
             | Error error ->
                 reader.Log(Log.because $"story {story}, page {page}: the narrator speaks for {path}" error)
 
-                match! speak voice reader story (Some page) recording text None with
+                match! speak voice reader story (Some page) stop recording text None with
                 | Error error -> return Error error
                 | Ok recording ->
                     try
@@ -267,7 +286,7 @@ let private say (voice: Voice) (reader: Reader) story page stop (recording: Reco
                         Ok
                             { recording with
                                 Failed = recording.Failed.Add path }
-        | _ -> return! speak voice reader story (Some page) recording text None
+        | _ -> return! speak voice reader story (Some page) stop recording text None
     }
 
 /// Write the page's audio whole (Store.writeWhole: a temporary file moved into place, the move tried again while a
@@ -297,7 +316,7 @@ let private save (root: Store.StoriesRoot) story page (recording: Recording) =
 /// How many times a child's clip is made (#345): half the boys sounded grown up at one take, by chance.
 let private childTakes = 3
 
-/// Wait for `work` as a player who wants to go on: a page is read no further than the end of the sentence being said
+/// Wait for `work` as a player who wants to go on: the reading of a page ends where its sound has come to
 /// (`readPage`), and a voice being made is thrown away (`designed`). None of either begins meanwhile.
 let hurried (voice: Voice) (work: Task) =
     task {
@@ -479,7 +498,7 @@ let private leftUnread (voice: Voice) (story: string) (page: Page) =
            story = story
            page = page.Number |}
 
-/// The lines said one after the other, until `stop`: the sentence being said then is said to its end.
+/// The lines said one after the other, until `stop`, which ends the sentence being said too.
 let private readLines (voice: Voice) (reader: Reader) story (page: Page) (stop: CancellationToken) lines =
     lines
     |> TaskSeq.ofList
@@ -491,6 +510,7 @@ let private readLines (voice: Voice) (reader: Reader) story (page: Page) (stop: 
                 | Whole recording ->
                     match! say voice reader story page.Number stop recording line with
                     | Ok recording -> return Whole recording
+                    | Error _ when stop.IsCancellationRequested -> return LeftOff
                     | Error error -> return Broken error
                 | ended -> return ended
             })
@@ -555,8 +575,8 @@ let private readThrough
 /// first; the GPU never holds the voice and the image model at once, quietWhile) and inside the page's run, so the
 /// speaker questions are among its calls (DmScreen.listen). Done when the page is saved, or silent, with the reason
 /// logged: each part has its deadline, so no turn waits on a reading for ever (#241). A player who goes on (`hurried`) ends
-/// it: this is done at once, while the sentence being said is said to its end beside the page's other steps. Nothing is saved
-/// then, so that nothing is written once the player's turn has begun.
+/// it: no more sound is made (made beside the turn it came with gaps, and slowed the turn), and this does not wait for a
+/// speaker that is slow to stop. Nothing is saved then, so that nothing is written once the player's turn has begun.
 let readPage (voice: Voice) (story: string) (pages: Page list) : Task<unit> =
     match voice.Reader with
     | None -> Task.FromResult()
@@ -640,7 +660,7 @@ let sayLine (voice: Voice) (story: string) (text: string) : Task<unit> =
     | Some reader when isWanted voice ->
         alone voice.Reading (fun () ->
             task {
-                match! speak voice reader story None fresh text None with
+                match! speak voice reader story None CancellationToken.None fresh text None with
                 | Ok _ -> ()
                 | Error error -> reader.Log(Log.because $"story {story}: the DM's question was not read aloud" error)
 

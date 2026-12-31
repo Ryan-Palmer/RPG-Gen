@@ -12,7 +12,7 @@ async function meetHesper(page: BrowserPage, request: APIRequestContext) {
   await expect(page.locator("#input")).toBeEnabled();
   await write(page, "We go into Hesper Pell's shop");
   await expect(page.locator("#book")).toHaveAttribute("data-page", "1");
-  await expect(page.locator(".trader-here")).toContainText("Hesper Pell keeps a shop here.");
+  await expect(page.locator(".trader-here")).toContainText("Hesper Pell keeps a shop.");
 }
 
 /** The page's picture is drawn. Its last steps may still run: an offer waits for them. */
@@ -42,7 +42,7 @@ test("the counter stays in reach after a turn that fails, or that the DM asks ab
     await write(page, "We look at the boats");
     await expect(page.locator("#input")).toBeDisabled();
     await expect(page.locator("#input")).toBeEnabled({ timeout: 10_000 });
-    await expect(page.locator(".trader-here")).toContainText("Hesper Pell keeps a shop here.");
+    await expect(page.locator(".trader-here")).toContainText("Hesper Pell keeps a shop.");
   }
 });
 
@@ -150,12 +150,12 @@ test("bargain and insult, with the slider, the keyboard and a typed sum", async 
   await good("Rope").first().focus();
   await page.keyboard.press("Enter");
   await expect(verdict).toHaveText("A fair price");
-  await expect(trade.locator(".marks .bar")).toHaveText("too little here to bargain over");
+  await expect(trade.locator(".marks .bar")).toHaveText("too little gear here to bargain over");
   await expect(good("Rope").first()).toBeFocused(); // still there to lay another
 
   await give.getByLabel("Gold you give").fill("0");
   await page.keyboard.press("Tab");
-  await expect(verdict).toHaveText("1 gold under the price: too little here to bargain over");
+  await expect(verdict).toHaveText("1 gold under the price: too little gear here to bargain over");
   await expect(offer).toBeDisabled();
 
   // The mail she cannot pay for in full, a sum to bargain over.
@@ -165,7 +165,7 @@ test("bargain and insult, with the slider, the keyboard and a typed sum", async 
   await expect(trade.locator(".marks .bar")).toBeHidden();
   await slider.focus();
   await page.keyboard.press("ArrowLeft");
-  await expect(verdict).toHaveText(/^1 gold under the price: (hopeful|cheeky)$/);
+  await expect(verdict).toHaveText(/^1 gold more than the trader offers: (hopeful|cheeky)$/);
   await expect(offer).toHaveText(/^Ask: roll \d+ or more$/);
   await screen(page, "trade-bargain");
   await offer.focus();
@@ -201,7 +201,7 @@ test("an insult closes the door on bargaining for the day", async ({ page, reque
   await trade.getByRole("button", { name: "Bram", exact: true }).first().click();
   await trade.locator(".sheet.right .good.weapon:not([disabled])").first().click();
   await get.getByLabel("Gold you get").fill("40"); // the button changes with the typing, not when the field is left
-  await expect(verdict).toHaveText(/gold under the price: an insult$/);
+  await expect(verdict).toHaveText(/gold more than the trader offers: an insult$/);
   await expect(offer).toHaveText("Say it anyway");
   await screen(page, "trade-insult");
   await offer.click();
@@ -327,7 +327,7 @@ test("a shop that comes to light after its page puts the button there without a 
   await write(page, "We stop at Osric Vane's cart");
   await expect(page.locator("#book")).toHaveAttribute("data-page", "1", { timeout: 20_000 });
   await expect(page.locator(".trader-here")).toHaveCount(0); // nobody has asked yet
-  await expect(page.locator(".trader-here")).toContainText("Osric Vane keeps a shop here.", { timeout: 30_000 });
+  await expect(page.locator(".trader-here")).toContainText("Osric Vane keeps a shop.", { timeout: 30_000 });
   const { trade, good, open } = parts(page);
   await open.click();
   await expect(trade.getByRole("heading", { name: "Osric Vane" })).toBeVisible();
