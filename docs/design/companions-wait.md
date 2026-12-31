@@ -26,6 +26,9 @@ A walk or a journey through the place where they wait takes them along, and past
 - What they carry stays with them.
 - "Magnus, go home" is heard only where he is.
 - "We go back to Magnus" is a walk to the place where he waits, by the same rules as one to a place by its name.
+- A companion whom the line does not name ("our two companions stay with the packs") is not asked about.
+- When the DM asks something back, the player's second send asks the question again.
+- A question ("would you mind waiting for us somewhere?") can be taken for an order: the one wrong line of 30 in the blind set.
 - Called into a fight from next door, they do not come: the page says that they are too far off.
 - Told to wait, and then forgotten by the player five lines later: they stay, and the page says so.
 
@@ -91,6 +94,8 @@ The question is asked on 224 of 459 saved lines out of a fight with a companion 
 ### The question whether the party has gone
 
 Mark 5 failed at the first run (`20261231-050147-582-moves-staying`): 0 of 6 pages on which the party goes were moved, with the line about who was told to wait or without it. So the fault is real, and the line did nothing. With somebody told to wait, the question now asks about the others by name: "is Mira or Bram still at the mill?" Without, its words are as they were. A second blind set of 20 items (12 go, 8 stay) by an agent that saw neither, marks before the run: 10 of 12 moved, and 1 of the 8 at most moved wrongly, each in the majority of three repeats.
+
+Naming the others in the first question alone gave 2 of 6 (`-moves-staying-2`): the next one still said that "every member of the party is away", which is not so with Magnus there. With the names in all three questions: 5 of 6, and the 4 stays right (`-moves-staying-3`); the same items without a name for who waits: 0 of 6. The blind set, run once: 12 of 12 moved and 0 of 8 moved wrongly, in all three repeats (`-moves-staying-blind`).
 
 ### The fresh reader
 
