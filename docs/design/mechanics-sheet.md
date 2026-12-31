@@ -431,4 +431,21 @@ Run `20261231-060850-sheet-21`: batch 21 (4ae56e311), eval mode, 21 minutes. **1
 **Two causes read from the pages, not mended.**
 
 - `check-13`: the 40-foot jump is refused, and so is its fall. The same answer also has `Damage` with the reason "Nuisance", which names no fall or jump, so `Denials.nobodyDid` lets it through: Bram goes from 6 hit points to 0.
-- `quest-12`: the Resolver first wrote the reward with the wrong sign (each hero pays 30). The repair pays them 30 each, but the page still says "the gold is not enough: that deal is not made".
+- `quest-12`: the page says "the gold is not enough: that deal is not made" though both heroes were paid. Mended since: see the next part.
+
+**The nine wrong lines of #587, read and sorted** (branch `claude/rewards-rests`). Replayed through batch 23's rules all nine give the same logs. The fall from 5 or 6 right to 3 is `quest-08`, `quest-12` and `magic-11`; the other six were wrong in all three passes of batch 16 too. `sheet.json` is unchanged.
+
+| Line | Kind | What happened | Done |
+|---|---|---|---|
+| `quest-12` | page against log | The first answer charged the heroes their reward. The repair paid it and made two purses of it too; those were refused as "too dear", and the page told of a deal that failed | **Mended**: where a quest ends, a treasure made for a hero who pays nothing is its reward. It is refused only when the same sum comes in coin, and the page says nothing of it; a repair that pays in purses alone now pays (before, that reward was lost). The line stays wrong: the hand-over question says KEEP, so the letter stays with Mira |
+| `quest-08` | real, a delay | "Takes the purse that Brede promised" is read as a theft in all 16 saved passes. The dice then decide. The promise stays open | Out. The question tried for it cleared other rolls; one saved turn of 50,041 has a nimble hand at somebody who owes the party, and it is another matter |
+| `rest-06`, `rest-16` | real, page against log | The hours that the words name are not the clock's | Out: no saved turn has such words. Of 289 rests on a page that also moves the party, none goes over a measured way |
+| `rest-14` | real | "Turn round at the first milestone" took the party down another road; the time is always short | Out: code does not know how far they came. No saved turn turns round and lands elsewhere |
+| `rest-10` | strict | Hurried, with a stumble, in 120 minutes, not 90. A walk written too short gets the normal march by design | Out: 4 of 1,043 saved walks over a measured way are hurried |
+| `quest-09` | wrong expectation here | The bell, 40 gold, the quest and the XP all came. The line fails on a promise made and kept on the same page, which changes nothing. **Four of the six earlier passes were a real fault**: the 40 gold only promised, or paid to each hero | None |
+| `check-11` | wrong expectation | No roll, as asked. The reeve also pays the 50 that he owes for the wolf and the quest ends, which is honest; the line names none of it | None |
+| `magic-11` | chance | "Feels his wound close" healed 5 hit points. The question said NONE, but not clearly (0.75 in one order, 0.9 needed). Right in 4 of 7 passes | None without a new wording and the GPU |
+
+A repeat has its own dice: repeat 1 always rolls 7 in `quest-08` and always loses. So a sheet played once fails it every time, and that is no fall. Counts: `spikes/rewards-rests/`.
+
+**One fresh reader** read the first form of the `quest-12` rule and found four cases. Mended: a reward in purses alone was lost, coin and purses shared out differently still told of a failed deal, and a failed purchase went untold where no quest ends. Left: a giver who cannot pay the coin, beside purses of the same sum; the hero gets neither, as before, and now the page says nothing of it. Nobody has read the final form.

@@ -1,0 +1,56 @@
+[
+ {
+  "Id": "A13",
+  "Story": "20261231-063550-the-toll-at-gallows-bridge",
+  "Page": 13,
+  "Line": "",
+  "Hero": "pell-quillon",
+  "Spell": "burning-hands",
+  "Spared": []
+ },
+ {
+  "Id": "A20",
+  "Story": "20261231-063550-the-toll-at-gallows-bridge",
+  "Page": 20,
+  "Line": "",
+  "Hero": "pell-quillon",
+  "Spell": "burning-hands",
+  "Spared": []
+ },
+ {
+  "Id": "A32",
+  "Story": "20261231-063550-the-toll-at-gallows-bridge",
+  "Page": 32,
+  "Line": "",
+  "Hero": "pell-quillon",
+  "Spell": "sleep",
+  "Spared": []
+ },
+ {
+  "Id": "B19",
+  "Story": "20261231-070248-the-drowned-lantern",
+  "Page": 19,
+  "Line": "",
+  "Hero": "pell-quillon",
+  "Spell": "sleep",
+  "Spared": []
+ },
+ {
+  "Id": "B20",
+  "Story": "20261231-070248-the-drowned-lantern",
+  "Page": 20,
+  "Line": "",
+  "Hero": "pell-quillon",
+  "Spell": "sleep",
+  "Spared": []
+ },
+ {
+  "Id": "C49",
+  "Story": "20261231-072548-the-drowned-bell",
+  "Page": 49,
+  "Line": "",
+  "Hero": "fenn",
+  "Spell": "fire-bolt",
+  "Spared": []
+ }
+]

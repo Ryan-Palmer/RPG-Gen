@@ -206,6 +206,22 @@ let acAfter (world: World) (character: Character) (events: Event list) =
 
 // ---------- the encounter budget (#134) ----------
 
+/// The XP left for a Hostile arrival that is over the encounter budget; None: it fits, or may come as the chapter's one foe
+/// over the budget.
+let private overBudget (ctx: Context) (world: World) (arrival: Character) : (bool * Encounter.Over) option =
+    let checkedAt, oneOver =
+        match ctx.Budget with
+        | Budget.Unchecked -> None, false
+        | Budget.OneOver tier -> Some tier, true
+        | Budget.Strict tier -> Some tier, false
+        | Budget.StrictUntilNewPlace(tier, _) -> Some tier, false
+
+    checkedAt
+    |> Option.bind (fun tier -> Encounter.over tier world arrival)
+    // The chapter's one foe over the budget, if the foes already there fit it and with it they fit the ceiling.
+    |> Option.filter (fun over -> not (oneOver && over.WithinCeiling))
+    |> Option.map (fun over -> oneOver, over)
+
 /// Whether a Hostile arrival (`arrival` as it would stand, Hostile, at its place) fits the encounter budget. A refusal
 /// is `Encounter.refusal`: its first line's wording stays fixed (Eval's rejection kinds), the rest names what fits (#169).
 let private withinBudget
@@ -214,18 +230,9 @@ let private withinBudget
     (arrival: Character)
     (refused: Encounter.Refused)
     : Checked<unit> =
-    let checkedAt, oneOver =
-        match ctx.Budget with
-        | Budget.Unchecked -> None, false
-        | Budget.OneOver tier -> Some tier, true
-        | Budget.Strict tier -> Some tier, false
-        | Budget.StrictUntilNewPlace(tier, _) -> Some tier, false
-
-    match checkedAt |> Option.bind (fun tier -> Encounter.over tier world arrival) with
+    match overBudget ctx world arrival with
     | None -> Ok()
-    // The chapter's one foe over the budget, if the foes already there fit it and with it they fit the ceiling.
-    | Some over when oneOver && over.WithinCeiling -> Ok()
-    | Some over -> Error(Encounter.refusal oneOver refused over)
+    | Some(oneOver, over) -> Error(Encounter.refusal oneOver refused over)
 
 // ---------- new things ----------
 
@@ -468,13 +475,14 @@ let private decideCreateCharacter (ctx: Context) (world: World) (spec: NewCharac
 
         // On a round page, code has just settled who is dead: a body here is not a new character (#220), whatever
         // its name (a wolf the party just killed is not "Grey Wolf" again, nor "Dead Grey Wolf", which got up and bit:
-        // #524). Off a round page a name may be reused.
+        // #524; nor is a dead Lean Wolf a "Dead Wolf": one such body was a zombie with a second set of gear). Off a round
+        // page a name may be reused.
         do!
             world.Characters.Values
             |> Seq.tryFind (fun earlier ->
                 ctx.RoundPage
                 && earlier.Life = Dead
-                && Names.bodyKey earlier.Name = Names.bodyKey spec.Name
+                && Names.isBodyOf earlier.Name spec.Name
                 && (earlier.Location = world.PartyLocation || earlier.Location = locationId))
             |> function
                 | Some body ->
@@ -552,14 +560,31 @@ let private decideCreateCharacter (ctx: Context) (world: World) (spec: NewCharac
         match castNamesake world spec |> Option.orElse bandLeader with
         | Some person -> return! comesInstead ctx world spec locationId person
         | None ->
-            let events = newNpc world spec locationId (CharacterId id)
+            let made spec =
+                let events = newNpc world spec locationId (CharacterId id)
 
-            do!
+                events,
                 events
-                |> List.tryPick (fun event ->
-                    match event with
+                |> List.tryPick (function
                     | CharacterCreated character when character.Attitude = Hostile -> Some character
                     | _ -> None)
+
+            // One too strong for the party comes all the same, as the page tells it, with a weaker stat block. Refused, it was
+            // told on the page and was nobody in the log (docs/design/real-monsters.md).
+            let weaker =
+                option {
+                    let! foe = snd (made spec)
+                    let! oneOver, over = overBudget ctx world foe
+                    let! refused = foe.StatBlock
+                    let isIt = foe.Pronouns |> Option.forall _.IsIt
+                    let! key = Encounter.standIn oneOver over isIt refused
+                    return { spec with StatBlock = Some key }
+                }
+
+            let events, foe = weaker |> Option.defaultValue spec |> made
+
+            do!
+                foe
                 |> Option.map (fun character ->
                     withinBudget
                         ctx

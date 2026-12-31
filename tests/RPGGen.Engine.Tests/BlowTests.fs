@@ -163,4 +163,96 @@ let tests =
                   Expect.equal server.Asked expected $"{yielded}: the calls"
                   Expect.equal (count "yieldedasked" calls) 1 "counted"
                   Expect.equal (count "yieldedstruck" calls) (if isStruck then 1 else 0) "counted"
+
+              // A harmful spell asks the same, and is not cast when it is meant for nobody here.
+              let bolt =
+                  { blow with
+                      Intent = "Bram casts Guiding Bolt at the bandit"
+                      Kind = Cast(SpellId "guiding-bolt", [ mira ]) }
+
+              for yielded, isCast in [ "YES", true; "NO", false ] do
+                  let server = new Server("mira", "", "", yielded)
+                  let engine = Shared.create (new HttpClient(server)) Llm.defaults
+
+                  let! (settled: PlannedAction), _ =
+                      SideQuestions.askAtSpent engine beaten "If the thug is there, a bolt." bolt CancellationToken.None
+
+                  Expect.equal settled.Kind.IsCast isCast $"{yielded}: cast"
+                  Expect.isTrue (List.contains "yielded" server.Asked) "asked"
+
+              let heal =
+                  { bolt with
+                      Kind = Cast(SpellId "cure-wounds", [ mira ]) }
+
+              let server = new Server("mira", "", "", "NO")
+              let engine = Shared.create (new HttpClient(server)) Llm.defaults
+
+              let! (healed: PlannedAction), _ =
+                  SideQuestions.askAtSpent engine beaten "Bram heals her." heal CancellationToken.None
+
+              Expect.equal healed heal "healing is never held back"
+          }
+
+          testTask "in a fight a spell at a foe who gave up asks the same" {
+              let mira = CharacterId "mira"
+
+              let one id side zone =
+                  { Id = id
+                    Side = side
+                    Initiative = 10
+                    Zone = zone }
+
+              let fight =
+                  { Round = 2
+                    Order = [ one bram PartySide None; one mira FoeSide (Some Close) ]
+                    Timers = []
+                    StartedOnPage = 1
+                    Fled = None
+                    Edges = None }
+
+              let yieldedNow =
+                  { world with
+                      Party = world.Party |> List.filter ((<>) mira)
+                      Combat = Some fight
+                      Characters =
+                          world.Characters
+                              .Change(
+                                  mira,
+                                  Option.map (fun one ->
+                                      { one with
+                                          Kind = NonPlayer
+                                          Attitude = Indifferent })
+                              )
+                              .Change(
+                                  bram,
+                                  Option.map (fun one ->
+                                      { one with
+                                          Spells = Some(Set [ "burning-hands" ]) })
+                              ) }
+
+              let orders =
+                  """{"Orders":[{"Actor":"bram","Intent":"Bram casts Burning Hands at Mira","Kind":{"Cast":{"spell":"burning-hands","targets":["mira"]}}}]}"""
+
+              for yielded, isCast in [ "YES", true; "NO", false ] do
+                  let server = new Server("mira", "", "", yielded)
+
+                  let engine =
+                      { Shared.create (new HttpClient(server)) Llm.defaults with
+                          Orders = DrawnInTests.agent "orders" orders }
+
+                  let! (result: Result<PlannedAction list * InterpreterTrace option, string>), _, _ =
+                      Interpret.interpretOrders
+                          engine
+                          yieldedNow
+                          fight
+                          (Interpret.view yieldedNow [])
+                          "Bram casts burning hands at them."
+                          CancellationToken.None
+
+                  let actions, _ = Expect.wantOk result "read"
+
+                  Expect.equal
+                      (actions |> List.map (fun action -> action.Kind.IsCast))
+                      [ isCast ]
+                      $"{yielded}: %A{actions}"
           } ]

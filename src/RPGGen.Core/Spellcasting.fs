@@ -239,6 +239,35 @@ let marked (rng: Rng) (world: World) (attacker: Character) (target: Character) (
             [], []
     | _ -> [], []
 
+/// What ends when this character attacks, does harm or casts a spell: Sanctuary on them, and the Invisibility that hides them.
+/// The Concentration goes with the last one it hides.
+let unwarded (world: World) (id: CharacterId) =
+    let sanctuary =
+        world.Characters.TryFind id
+        |> Option.map Active.all
+        |> Option.defaultValue []
+        |> List.choose (fun held ->
+            match held.Feature with
+            | Spelled("sanctuary", _) -> Some(FeatureEnded(id, held.Feature, "they acted"))
+            | _ -> None)
+
+    let unseen (hold: HeldCondition) =
+        hold.Effect = Invisible
+        && world.Characters.TryFind hold.Bearer |> Option.exists _.Conditions.ContainsKey(Invisible)
+
+    let hiding =
+        [ for caster in world.Characters.Values do
+              match caster.Concentration with
+              | Some { Spell = "invisibility"
+                       Holds = holds } when holds |> List.exists (fun hold -> hold.Bearer = id && unseen hold) ->
+                  caster, holds |> List.exists (fun hold -> hold.Bearer <> id && unseen hold)
+              | _ -> () ]
+
+    match hiding |> List.partition snd with
+    | [], [] -> sanctuary
+    | [], over -> sanctuary @ endConcentrations world (over |> List.map (fun (caster, _) -> caster, "they acted"))
+    | _ -> sanctuary @ [ ConditionRemoved(id, Invisible) ]
+
 /// SRD 5.2.1: "Your Concentration ends if you have the Incapacitated condition or you die." Every concentrating
 /// character who can no longer act (down, dead, or with a condition that incapacitates) loses it.
 let private lapsing (character: Character) =

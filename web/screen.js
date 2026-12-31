@@ -1,4 +1,4 @@
-import { button, el, svg } from "./dom.js";
+import { button, curled, el, hasSpeech, svg } from "./dom.js";
 import { icons } from "./icons.js";
 const section = (heading, ...content) => el("section", { class: "screen-section" }, el("h4", { text: heading }), ...content);
 const lines = (items, className = "screen-lines") => el("ul", { class: className }, ...items.map((text) => el("li", { text })));
@@ -64,7 +64,7 @@ function counts(page) {
     return parts.filter(Boolean).join(" · ");
 }
 function pageCard(page, open, notebook, raw, actions) {
-    const card = el("details", { class: "screen-page", "data-number": page.Number, open }, el("summary", {}, el("span", { class: "screen-number", text: page.Number === 0 ? "The opening" : `Page ${page.Number}` }), page.Input && el("span", { class: "screen-input", text: `“${page.Input}”` }), el("span", { class: "screen-counts", text: counts(page) })), ...pageBody(page, notebook, raw, actions));
+    const card = el("details", { class: "screen-page", "data-number": page.Number, open }, el("summary", {}, el("span", { class: "screen-number", text: page.Number === 0 ? "The opening" : `Page ${page.Number}` }), page.Input && el("span", { class: "screen-input", text: hasSpeech(page.Input) ? curled(page.Input) : `“${page.Input}”` }), el("span", { class: "screen-counts", text: counts(page) })), ...pageBody(page, notebook, raw, actions));
     // Built open fires a toggle too: only the reader's own folding is kept.
     card.addEventListener("toggle", () => {
         if (card.open !== open)

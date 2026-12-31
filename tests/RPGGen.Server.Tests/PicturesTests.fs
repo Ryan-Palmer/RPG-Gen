@@ -577,8 +577,8 @@ let tests =
 
                           Expect.equal
                               (shapes (List.ofSeq events))
-                              [ "narrating"; "PageReady"; "illustrating"; "PictureReady" ]
-                              "the picture is shown first"
+                              [ "narrating"; "PageReady"; "illustrating"; "PictureReady"; "covering" ]
+                              "the picture is shown first, and what is drawn next is told"
 
                           release.SetResult()
                           let! _ = first

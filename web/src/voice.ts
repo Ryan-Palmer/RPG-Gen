@@ -2,7 +2,9 @@
 // (/api/voice) to every open page: a JSON line as each sentence begins, then the sentence's 16-bit mono PCM as binary
 // frames, then a line once the page's audio is saved (voice/<n>.wav in the story folder). This plays the sound of the
 // page on view with Web Audio: live while it is spoken, the saved file when the reader turns back to a page, or when
-// they ask for it again. Mute keeps playing silently, and is remembered.
+// they ask for it again. Mute is remembered, and the server is told of it: a page that comes while every reader has the
+// storyteller muted is not read, and is read when the sound is turned on again on that page. A page muted while it is read
+// plays on silently. When the reader writes on, the sentence they hear is played as far as its sound has come, and fades out there.
 //
 // The player's state is on #voice for tests and styles: data-state (idle, live or saved), data-page (the page
 // playing), data-heard (sound chunks played since it began) and data-on (the server has a voice).
@@ -12,7 +14,9 @@ type Said =
   | { kind: "hello"; on: boolean }
   | { kind: "sentence"; story: string; page?: number; index: number; text: string; rate: number }
   | { kind: "saved"; story: string; page: number; audio: string }
-  | { kind: "silent"; story: string; page?: number };
+  | { kind: "silent"; story: string; page?: number }
+  /** Not read, or not to its end, and no fault: the storyteller is muted, or the reader wrote on. */
+  | { kind: "unread"; story: string; page: number };
 
 /** The page the reader has on view: its story, number and saved audio, if any. */
 interface OnView {
@@ -21,17 +25,45 @@ interface OnView {
   audio?: string;
 }
 
+/** Sound that plays or will: the sentence it is of (counted as they come), and when it begins and ends on the context's clock. */
+interface Sound {
+  source: AudioBufferSourceNode;
+  sentence: number;
+  from: number;
+  until: number;
+}
+
 type PlayState = "idle" | "live" | "saved";
 
 const storageKey = "rpggen.voice";
 
+/** How far a saved reading may go on to come to a pause, how long a pause is at least (seconds), and how quiet. */
+const pauseWithin = 12;
+const pauseLength = 0.2;
+const quiet = 0.01;
+
+/** Where the sound next pauses, in seconds from its start, looking from `from`. Undefined: not soon. */
+export function nextPause(samples: Float32Array, rate: number, from: number): number | undefined {
+  const needed = Math.round(pauseLength * rate);
+  let still = 0;
+  for (let index = Math.floor(from * rate); index < Math.min(samples.length, (from + pauseWithin) * rate); index++) {
+    still = Math.abs(samples[index]!) < quiet ? still + 1 : 0;
+    if (still >= needed) return index / rate;
+  }
+  return undefined;
+}
+
 /** Sent on the document while the reader speaks (dictate.ts), with whether they are. */
 export const listeningEvent = "rpggen:listening";
+
+/** How long a sentence that is not said to its end takes to fade out. */
+const fadeSeconds = 0.4;
 
 export class Voice {
   private context?: AudioContext;
   private gain?: GainNode;
-  private sources: AudioBufferSourceNode[] = [];
+  private socket?: WebSocket;
+  private sounds: Sound[] = [];
   /** When the next live chunk starts, on the context's clock. */
   private nextAt = 0;
   private view?: OnView;
@@ -39,9 +71,15 @@ export class Voice {
   private liveRate?: number;
   /** The live page is over (saved or silent): the player goes idle once its sound has played. */
   private liveOver = false;
-  /** What plays live is the DM's question (#224), which is the story's and no page's: the book goes back a page under
-   *  it, and it plays on. */
-  private question = false;
+  /** What plays live: a page, which may be the one before the page on view, or (no page) the DM's question (#224), which is
+   *  the story's: the book goes back a page under it, and it plays on. */
+  private live?: { storyId: string; page?: number };
+  /** The live sentences begun so far. */
+  private sentences = 0;
+  /** The saved sound that plays ends at its next pause: what comes live is heard after it. */
+  private ending = false;
+  /** The page that was not read because the storyteller was muted. */
+  private leftMuted?: OnView;
   /** Bumped by every stop: a saved file that arrives after a stop is not played. */
   private generation = 0;
   private muted = localStorage.getItem(storageKey) === "muted";
@@ -98,7 +136,11 @@ export class Voice {
     } else if (view && view.storyId === storyId && view.number === number) {
       if (audio) view.audio = audio;
     } else {
-      if (play || !this.question || view?.storyId !== storyId) this.stop();
+      const playing = this.root.dataset.state;
+      if (play || view?.storyId !== storyId) this.stop();
+      else if (playing === "saved") this.stopAtPause();
+      else if (playing === "live" && this.live?.page !== undefined) this.stopAfterSentence();
+      else if (!this.live || this.live.page !== undefined) this.stop(); // the DM's question plays on
       this.view = { storyId, number, audio };
       if (play && audio && !this.muted) void this.playSaved();
     }
@@ -111,12 +153,22 @@ export class Voice {
     this.replayButton.disabled = first ? this.wanted || !this.mayAsk() || this.root.dataset.state === "live" : !this.view?.audio;
     this.replayButton.title = first ? "Read this page aloud" : "Read this page aloud again";
     this.replayButton.querySelector("span")!.textContent = first ? "Read aloud" : "Read again";
+    this.readLeft();
+  }
+
+  /** The sound is on again, on the page that was not read for want of it: it is read now, or once it may be asked for. */
+  private readLeft(): void {
+    const { view, leftMuted } = this;
+    if (this.muted || !leftMuted || this.wanted || !this.mayAsk()) return;
+    if (view && !view.audio && view.storyId === leftMuted.storyId && view.number === leftMuted.number) this.replay();
   }
 
   /** Read the page on view from its saved audio, or ask for it to be read. */
   replay(): void {
     const view = this.view;
     if (!view) return;
+    this.leftMuted = undefined;
+    if (this.muted) this.setMuted(false); // who asks for it wants to hear it
     if (!view.audio) {
       const focused = document.activeElement === this.replayButton; // disabled meanwhile
       this.wanted = true;
@@ -139,7 +191,14 @@ export class Voice {
     this.setVolume();
     this.root.dataset.muted = String(muted);
     this.muteButton.setAttribute("aria-pressed", String(muted));
-    this.muteButton.title = muted ? "The storyteller is muted" : "Mute the storyteller";
+    this.muteButton.title = muted ? "The storyteller is muted: new pages are not read" : "Mute the storyteller";
+    this.tellMuted();
+    this.readLeft();
+  }
+
+  /** The server reads no new page that nobody hears. */
+  private tellMuted(): void {
+    if (this.socket?.readyState === WebSocket.OPEN) this.socket.send(JSON.stringify({ Muted: this.muted }));
   }
 
   private setVolume(): void {
@@ -169,7 +228,17 @@ export class Voice {
   /** Stop whatever plays. */
   private stop(): void {
     this.generation++;
-    for (const source of this.sources) {
+    this.drop(this.sounds);
+    this.liveRate = undefined;
+    this.liveOver = false;
+    this.live = undefined;
+    this.ending = false;
+    this.heard = 0;
+    this.setState("idle");
+  }
+
+  private drop(sounds: Sound[]): void {
+    for (const { source } of sounds) {
       source.onended = null;
       try {
         source.stop();
@@ -177,28 +246,60 @@ export class Voice {
         // never started
       }
     }
-    this.sources = [];
-    this.nextAt = 0;
-    this.liveRate = undefined;
-    this.liveOver = false;
-    this.question = false;
-    this.heard = 0;
-    this.setState("idle");
+    this.sounds = this.sounds.filter((sound) => !sounds.includes(sound));
+    this.nextAt = Math.max(0, ...this.sounds.map((sound) => sound.until));
   }
 
-  private play(buffer: AudioBuffer, at: number, state: PlayState): void {
+  /** The reader has written on: the live sentence they hear is played as far as its sound has come, and nothing after it. */
+  private stopAfterSentence(): void {
+    const [hears] = this.sounds;
+    if (!hears) return this.stop(); // between two sentences, or in a gap
+    this.drop(this.sounds.filter((sound) => sound.sentence > hears.sentence));
+    // One that is not the last begun has come whole.
+    if (hears.sentence === this.sentences) this.fadeOut();
+    this.finishLive();
+  }
+
+  /** The live sound ends where what has come ends, which may be within a word: it fades out there. */
+  private fadeOut(): void {
+    if (!this.sounds.length || this.liveOver) return;
+    const { context, gain } = this.audio();
+    const from = Math.max(context.currentTime, this.nextAt - fadeSeconds);
+    const fading = context.createGain();
+    fading.gain.setValueAtTime(1, from);
+    fading.gain.linearRampToValueAtTime(0, this.nextAt);
+    fading.connect(gain);
+    for (const { source, until } of this.sounds) {
+      if (until <= from) continue;
+      source.disconnect();
+      source.connect(fading);
+    }
+  }
+
+  /** The reader has written on while a saved page is read, which is one piece of sound: it ends where the voice next pauses. */
+  private stopAtPause(): void {
+    const [sound] = this.sounds;
+    const { buffer } = sound?.source ?? {};
+    const pause = sound && buffer ? nextPause(buffer.getChannelData(0), buffer.sampleRate, Math.max(0, this.audio().context.currentTime - sound.from)) : undefined;
+    if (!sound || pause === undefined) return this.stop();
+    sound.source.stop(sound.from + pause);
+    sound.until = this.nextAt = sound.from + pause;
+    this.ending = true;
+  }
+
+  private play(buffer: AudioBuffer, at: number, state: PlayState, page: number | undefined): void {
     const { context, gain } = this.audio();
     const source = context.createBufferSource();
     source.buffer = buffer;
     source.connect(gain);
     source.onended = () => {
-      this.sources = this.sources.filter((playing) => playing !== source);
-      if (!this.sources.length && (state === "saved" || this.liveOver)) this.setState("idle");
+      this.sounds = this.sounds.filter((playing) => playing.source !== source);
+      if (!this.sounds.length && (state === "saved" || this.liveOver)) this.setState("idle");
     };
-    this.sources.push(source);
+    this.sounds.push({ source, sentence: this.sentences, from: at, until: at + buffer.duration });
     source.start(at);
     this.heard++;
-    this.setState(state, this.view?.number);
+    this.setState(state, page);
   }
 
   private async playSaved(): Promise<void> {
@@ -212,7 +313,7 @@ export class Voice {
       const { context } = this.audio();
       const buffer = await context.decodeAudioData(bytes);
       if (generation !== this.generation) return;
-      this.play(buffer, context.currentTime, "saved");
+      this.play(buffer, context.currentTime, "saved", view.number);
     } catch {
       // A file that cannot be read leaves the page silent.
     }
@@ -228,7 +329,7 @@ export class Voice {
     samples.forEach((sample, index) => (channel[index] = sample / 32768));
     const at = Math.max(this.nextAt, context.currentTime + 0.05);
     this.nextAt = at + buffer.duration;
-    this.play(buffer, at, "live");
+    this.play(buffer, at, "live", this.live?.page ?? this.view?.number);
   }
 
   /** No page: a line of the story's, heard on any of its pages. */
@@ -246,37 +347,53 @@ export class Voice {
         break;
       case "sentence":
         // Live only for the page on view, and not over its saved audio being read.
-        if (this.onView(said.story, said.page) && this.root.dataset.state !== "saved") {
+        if (this.onView(said.story, said.page) && (this.root.dataset.state !== "saved" || this.ending)) {
           this.liveRate = said.rate;
-          this.question = said.page === undefined;
+          this.live = { storyId: said.story, page: said.page };
+          this.sentences++;
+          this.ending = false;
           this.liveOver = false;
-        } else this.liveRate = undefined;
+        } else {
+          this.finishLive(); // the page before was read on for a moment, before the server heard of the reader's words
+          this.liveRate = undefined;
+        }
         break;
       case "saved":
         this.onSaved?.(said.story, said.page, said.audio);
-        if (this.onView(said.story, said.page)) {
-          this.show(said.story, said.page, said.audio);
-          this.finishLive();
-        }
+        if (this.onView(said.story, said.page)) this.show(said.story, said.page, said.audio);
+        this.finishPage(said.story, said.page);
+        break;
+      case "unread":
+        if (this.live?.storyId === said.story && this.live.page === said.page) this.fadeOut();
+        this.finishPage(said.story, said.page);
+        if (this.muted && this.onView(said.story, said.page)) this.leftMuted = { storyId: said.story, number: said.page };
+        this.offerReading();
         break;
       default:
+        this.finishPage(said.story, said.page);
         if (!this.onView(said.story, said.page)) break;
-        this.finishLive();
         if (said.page !== undefined && (this.wanted || !this.muted)) this.onSilent?.(said.page);
         break;
     }
+  }
+
+  /** Nothing more comes of this page, or of the DM's question. */
+  private finishPage(story: string, page?: number): void {
+    if (this.live?.storyId === story && this.live.page === page) this.finishLive();
   }
 
   private finishLive(): void {
     if (this.root.dataset.state !== "live") return;
     this.liveOver = true;
     this.liveRate = undefined;
-    if (!this.sources.length) this.setState("idle");
+    if (!this.sounds.length) this.setState("idle");
   }
 
   private connect(): void {
     const socket = new WebSocket(`${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/api/voice`);
     socket.binaryType = "arraybuffer";
+    this.socket = socket;
+    socket.addEventListener("open", () => this.tellMuted());
     socket.addEventListener("message", (event: MessageEvent<string | ArrayBuffer>) => {
       if (typeof event.data === "string") {
         try {

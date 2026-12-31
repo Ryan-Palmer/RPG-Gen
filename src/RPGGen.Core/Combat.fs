@@ -123,15 +123,16 @@ module Combat =
                 && standsWhereMade pages foe)
             |> List.ofSeq
 
-    /// The foes that a blow brings to the party (#541): a member strikes at one of `madeNextDoor`. It comes only when the
+    /// Whom an act strikes at: the attack's target, or those a harmful spell is cast on.
+    let struckAt (action: PlannedAction) =
+        match action.Kind with
+        | Attack(target, _) -> [ target ]
+        | kind -> harmfulCast kind |> Option.defaultValue []
+
+    /// The foes that a blow or a harmful spell brings to the party (#541): a member strikes at one of `madeNextDoor`. It comes only when the
     /// blow then passes every guard.
     let drawnIn (storySeed: uint64) (page: int) (pages: Page list) (world: World) (actions: PlannedAction list) =
-        let struckAt =
-            actions
-            |> List.choose (fun action ->
-                match action.Kind with
-                | Attack(target, _) -> Some target
-                | _ -> None)
+        let struckAt = actions |> List.collect struckAt
 
         if struckAt.IsEmpty then
             []

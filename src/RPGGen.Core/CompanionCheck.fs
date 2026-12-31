@@ -112,12 +112,15 @@ let private kindWord (person: Character) =
     |> Option.map (string >> _.ToLowerInvariant())
 
 /// The companions whom the player's words may send away (#604): those who may leave and whom the words name, an animal
-/// also by its kind. Being named only means being asked about.
+/// also by its kind. Being named only means being asked about, so a part of the name will do (`Escorted.isMeant`).
 let maySend (world: World) (input: string) : Character list =
     let words = Cues.words input
 
     Companions.leavable world
-    |> List.filter (fun member' -> Recruit.isNamed input member' || kindWord member' |> Option.exists words.Contains)
+    |> List.filter (fun member' ->
+        Recruit.isNamed input member'
+        || Escorted.isMeant world input member'
+        || kindWord member' |> Option.exists words.Contains)
 
 /// The partings that close the page, for what must know of them before they are written: a journey's page would lose them.
 let leaving (sent: CharacterId list) : Event list = sent |> List.map (fun who -> CompanionLeft(who, Friendly, []))

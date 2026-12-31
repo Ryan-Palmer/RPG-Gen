@@ -20,6 +20,7 @@
     <Compile Include="OneThingTests.fs" />
     <Compile Include="LetGoTests.fs" />
     <Compile Include="BetweenHeroesTests.fs" />
+    <Compile Include="LooksTests.fs" />
     <Compile Include="TreasureCoinTests.fs" />
     <Compile Include="PropertyTests.fs" />
     <Compile Include="SrdPropertyTests.fs" />
@@ -36,9 +37,11 @@
     <Compile Include="CreatureChoiceTests.fs" />
     <Compile Include="CompletionTests.fs" />
     <Compile Include="SlipsTests.fs" />
+    <Compile Include="AnswerSlipsTests.fs" />
     <Compile Include="CommandsTests.fs" />
     <Compile Include="SheetTalkTests.fs" />
     <Compile Include="AskTests.fs" />
+    <Compile Include="AskKnownTests.fs" />
     <Compile Include="DiceTests.fs" />
     <Compile Include="CreationTests.fs" />
     <Compile Include="EvolveTests.fs" />
@@ -56,6 +59,7 @@
     <Compile Include="FeaturePlayTests.fs" />
     <Compile Include="SmiteTests.fs" />
     <Compile Include="MagicTests.fs" />
+    <Compile Include="WardsTests.fs" />
     <Compile Include="RoundPageTests.fs" />
     <Compile Include="DeathSaveTests.fs" />
     <Compile Include="DifficultyTests.fs" />
@@ -72,10 +76,12 @@
     <Compile Include="SrdKeyTests.fs" />
     <Compile Include="GoldPricesTests.fs" />
     <Compile Include="AttackChoiceTests.fs" />
+    <Compile Include="RightTargetTests.fs" />
     <Compile Include="PartyMoveTests.fs" />
     <Compile Include="MundaneTests.fs" />
     <Compile Include="ApostropheTests.fs" />
     <Compile Include="ArcTests.fs" />
+    <Compile Include="NoThoughtsTests.fs" />
     <Compile Include="SoughtTests.fs" />
     <Compile Include="TradeTests.fs" />
     <Compile Include="TypedDealTests.fs" />
@@ -87,6 +93,8 @@
     <Compile Include="CompanionsReadTests.fs" />
     <Compile Include="OneOfManyTests.fs" />
     <Compile Include="CountAsGoldTests.fs" />
+    <Compile Include="FoundCoinTests.fs" />
+    <Compile Include="CoinOnceTests.fs" />
     <Compile Include="AnimalTests.fs" />
     <Compile Include="CompanionCheckTests.fs" />
     <Compile Include="RecruitTests.fs" />
@@ -132,6 +140,7 @@
     <Compile Include="ManyFightsTests.fs" />
     <Compile Include="BandTests.fs" />
     <Compile Include="BoundTests.fs" />
+    <Compile Include="FightReadTests.fs" />
     <Compile Include="Main.fs" />
   </ItemGroup>
 

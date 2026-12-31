@@ -1,5 +1,5 @@
 import { storyFile } from "./api.js";
-import { button, el, paragraphs, roman, signed, svg } from "./dom.js";
+import { button, curled, el, hasSpeech, paragraphs, roman, signed, svg } from "./dom.js";
 import { corner, d20, fleuron, vine } from "./icons.js";
 import { traderHere } from "./trade.js";
 const isOpening = (page) => page.Number === 0;
@@ -28,23 +28,32 @@ const outcomeWords = {
 };
 /** The mark in the seal of a turn with no die: never a number, so never a "0". */
 const noDieMarks = { refused: "✕", skipped: "–", closed: "→" };
-/** A badge with no die: a refused action, or a round's lost (skipped) or spent (closed) turn. */
+/** A badge with no die: a refused action, a spell that never misses, or a round's lost (skipped) or spent (closed) turn. */
 function markBadge(roll, side) {
     const refused = roll.Outcome === "refused";
-    const verdict = outcomeWords[roll.Outcome] ?? roll.Outcome;
+    const damage = roll.Damage !== undefined ? `, ${roll.Damage} damage` : "";
+    const verdict = (outcomeWords[roll.Outcome] ?? roll.Outcome) + damage;
     const title = refused
         ? `${roll.Who} cannot: ${roll.Reason ?? ""}`
         : `${roll.Who} ${roll.What}${roll.Reason ? ` (${roll.Reason})` : ""}. ${verdict}.`;
     return el("div", { class: `badge outcome-${roll.Outcome}${side}`, title }, el("div", { class: "seal" }, el("span", { class: "seal-mark", text: noDieMarks[roll.Outcome] ?? "•" })), el("div", { class: "badge-text" }, el("span", { class: "badge-who", text: roll.Who }), el("span", { class: "badge-what", text: refused ? (roll.Reason ?? "cannot do this") : roll.What }), !refused && roll.Reason ? el("span", { class: "badge-sum", text: roll.Reason }) : null, el("span", { class: "badge-verdict", text: verdict })));
 }
+/** Why two dice were rolled, for the reader who points at them or taps them. Two alike do not say which it was. */
+const twoDice = ({ Faces, Kept }) => [
+    Kept === Math.max(...Faces) ? "With Advantage, two dice are rolled and the higher counts." : "",
+    Kept === Math.min(...Faces) ? "With Disadvantage, two dice are rolled and the lower counts." : "",
+]
+    .filter(Boolean)
+    .join(" ");
 /** A dice badge: a wax seal holding the die that counted, and the sum beside it. */
 export function diceBadge(roll) {
     const side = roll.Side ? ` side-${roll.Side}` : "";
     if (roll.Faces.length === 0)
         return markBadge(roll, side);
     const natural = roll.Kept === 20 ? "natural-20" : roll.Kept === 1 ? "natural-1" : "";
+    const why = el("span", { class: "badge-dice", role: "status", hidden: true, text: twoDice(roll) });
     const faces = roll.Faces.length > 1
-        ? el("span", { class: "badge-faces" }, ...roll.Faces.map((face, index) => el("span", { class: face === roll.Kept && roll.Faces.indexOf(roll.Kept) === index ? "kept" : "dropped", text: String(face) })))
+        ? button({ class: "badge-faces", title: twoDice(roll) }, () => (why.hidden = !why.hidden), ...roll.Faces.map((face, index) => el("span", { class: face === roll.Kept && roll.Faces.indexOf(roll.Kept) === index ? "kept" : "dropped", text: String(face) })))
         : null;
     const sum = `${roll.Kept} ${signed(roll.Modifier).replace(/^([+−])/, "$1 ")} = ${roll.Total}`;
     // Initiative is the total itself; anything else is weighed against something (a DC, an AC, a contest).
@@ -55,7 +64,7 @@ export function diceBadge(roll) {
     return el("div", {
         class: `badge outcome-${roll.Outcome} ${natural}${side}`,
         title: `${roll.Who}: ${roll.What}. Rolled ${sum}${against}. ${verdict}${damage}.`,
-    }, el("div", { class: "seal" }, el("span", { class: "seal-number", text: String(roll.Kept) })), el("div", { class: "badge-text" }, el("span", { class: "badge-who", text: roll.Who }), el("span", { class: "badge-what", text: roll.What }), el("span", { class: "badge-sum" }, faces, faces ? " " : null, roll.Against ? `${sum} · ${roll.Against}` : sum), el("span", { class: "badge-verdict", text: verdict + damage })));
+    }, el("div", { class: "seal" }, el("span", { class: "seal-number", text: String(roll.Kept) })), el("div", { class: "badge-text" }, el("span", { class: "badge-who", text: roll.Who }), el("span", { class: "badge-what", text: roll.What }), el("span", { class: "badge-sum" }, faces, faces ? " " : null, roll.Against ? `${sum} · ${roll.Against}` : sum), faces ? why : null, el("span", { class: "badge-verdict", text: verdict + damage })));
 }
 /** A round's rolls in runs of one turn each, in the order rolled (initiative order); initiative is its own run. */
 function turnRuns(rolls) {
@@ -88,10 +97,10 @@ function orderOfBattle(round, order) {
         title: `${combatant.Name}: ${combatant.Health}${combatant.Zone ? `, ${combatant.Zone}` : ""}${combatant.Defaulted ? `; no order given, so ${combatant.Defaulted}` : ""}`,
     }, el("span", { class: "combatant-name", text: combatant.Name }), el("span", { class: "combatant-health", text: combatant.Health }), combatant.Zone ? el("span", { class: "combatant-zone", text: combatant.Zone }) : null, combatant.Defaulted ? el("span", { class: "combatant-default", text: combatant.Defaulted }) : null))));
 }
-function heading(page, title) {
+function heading(page, title, words) {
     return isOpening(page)
         ? el("h2", { class: "action opening" }, el("span", { class: "chapter", text: "Here begins" }), el("span", { text: title }))
-        : el("h2", { class: "action", text: page.Input });
+        : el("h2", { class: hasSpeech(words) ? "action speech-in" : "action", text: curled(words) });
 }
 /** A chapter's number and title, over its first page (#39). */
 function chapterHead(chapter) {
@@ -154,7 +163,7 @@ export function rightPage(page, context) {
         : round !== undefined
             ? roundDice(dice)
             : el("div", { class: "dice-row" }, ...dice.map(diceBadge));
-    return el("div", { class: classes.filter(Boolean).join(" "), "data-number": page.Number }, el("header", { class: "running-head", text: context.title }), round !== undefined && context.order?.length ? orderOfBattle(round, context.order) : null, el("div", { class: "text-scroll" }, chapter && !isOpening(page) ? chapterHead(chapter) : null, heading(page, context.title), chapter && isOpening(page) ? chapterHead(chapter) : null, diceRow, svg(fleuron, "rule"), 
+    return el("div", { class: classes.filter(Boolean).join(" "), "data-number": page.Number }, el("header", { class: "running-head", text: context.title }), round !== undefined && context.order?.length ? orderOfBattle(round, context.order) : null, el("div", { class: "text-scroll" }, chapter && !isOpening(page) ? chapterHead(chapter) : null, heading(page, context.title, context.words ?? page.Input), chapter && isOpening(page) ? chapterHead(chapter) : null, diceRow, svg(fleuron, "rule"), 
     // A chapter's first page: a vine down the margin beside its illuminated initial (book.css).
     chapter ? svg(vine, "vine") : null, narration, context.gained?.length ? el("section", { class: "level-gained", "aria-label": "Levels gained" }, ...context.gained.map((text) => el("p", { text }))) : null, context.lasts?.length ? el("section", { class: "level-gained", "aria-label": "Spells that last a minute" }, ...context.lasts.map((text) => el("p", { text }))) : null, ...ledgers(context.deals ?? []), context.ended ? el("p", { class: "tale-end-line", text: "Here the tale ends." }) : null), 
     // Under the text, not in it, so that it is in reach however long the page.
@@ -163,7 +172,7 @@ export function rightPage(page, context) {
 /** The road stopped them on the way: the button goes on (#348). */
 const goingOn = (name, goOn) => el("div", { class: "trader-here going-on" }, el("p", {}, "On the road to ", el("b", { text: name })), button({ class: "seal-button", text: "Go on" }, goOn));
 /** A robber waits for the party's gold: the button pays it (#531). */
-const asksForGold = (demand, pay) => el("div", { class: "trader-here ransom" }, el("p", {}, el("b", { text: demand.By }), ` asks for ${demand.Sum}, and will leave with it.`), button({ class: "seal-button", text: "Pay" }, pay));
+const asksForGold = (demand, pay) => el("div", { class: "trader-here ransom" }, el("p", {}, el("b", { text: demand.By }), ` asks for ${demand.Sum}. Pay, and the robbers leave.`), button({ class: "seal-button", text: "Pay" }, pay));
 const stageWords = {
     interpreting: "The scribe reads your words…",
     rolling: "The dice are cast…",
@@ -174,6 +183,9 @@ const stageWords = {
     illustrating: "The illustrator draws the plate…",
     // A turn sent while the last page's picture is still drawn: the server waits for it.
     waiting: "The illustrator finishes the last plate…",
+    // The same, once that picture is done: what the server still does for the last page.
+    covering: "The illustrator draws the book's cover…",
+    noting: "The storyteller notes down the last page…",
 };
 /** The words for a turn's stage. */
 export const stageText = (name) => stageWords[name] ?? name;

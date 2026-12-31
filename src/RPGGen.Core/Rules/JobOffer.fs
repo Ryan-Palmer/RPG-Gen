@@ -111,6 +111,8 @@ let mayBeTaken (pages: Page list) (input: string) (hook: Hook) =
 /// A job that the party was told of and has not taken, as the players heard it.
 type Heard =
     {
+        /// Not for the players until a page has named them.
+        Who: CharacterId
         Asker: string
         Goal: string
         /// As it was told: the pay goes by the party's level, and they may have gained one since.
@@ -136,7 +138,8 @@ let heard (pages: Page list) : Heard list =
                     | ContactPerson who ->
                         World.tryCharacter who now
                         |> Option.map (fun asker ->
-                            { Asker = asker.Name
+                            { Who = who
+                              Asker = asker.Name
                               Goal = hook.Goal
                               Pay = SideQuests.payWords after hook.Pay })
                     | ContactPlace _ -> None)

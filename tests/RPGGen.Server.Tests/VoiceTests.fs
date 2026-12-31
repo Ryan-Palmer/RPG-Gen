@@ -201,6 +201,17 @@ let private storedTelling emit voice plotter stories header page =
 
 let private storedWith voice = storedTelling ignore voice
 
+/// What a browser hears until something other than a sentence is said: that, and the sounds, newest first.
+let rec private untilOver (heard: Channels.ChannelReader<Voice.Message>) (sounds: byte array list) =
+    task {
+        let! message = heard.ReadAsync().AsTask().WaitAsync(TimeSpan.FromSeconds 10.0)
+
+        match message with
+        | Voice.Pcm sound -> return! untilOver heard (sound :: sounds)
+        | Voice.Said said when said.Contains "\"sentence\"" -> return! untilOver heard sounds
+        | Voice.Said said -> return said, sounds
+    }
+
 let private noPlot: Plots.Plotter = fun _ _ -> Task.FromResult()
 
 [<Tests>]
@@ -561,58 +572,198 @@ let tests =
                           })
           }
 
-          testTask "a player who goes on ends a child's extra takes, begun or not (#345)" {
-              for comesDuring, designs in [ 1, 1; 2, 2 ] do
+          testTask "a player who goes on does not wait for the reading, and no more sound of it is made (#14)" {
+              // The player comes while the second sentence is said, then the third, which is the page's last; the speaker
+              // stops when told to, or does not hear of it.
+              for during, stops in List.allPairs [ 2; 3 ] [ true; false ] do
+                  do!
+                      withStory (fun stories header ->
+                          task {
+                              let order, logged = ConcurrentQueue<string>(), ConcurrentQueue<Log.Note>()
+                              let begun, finish = TaskCompletionSource(), TaskCompletionSource()
+                              let speaker = recording order
+
+                              // One sentence of two sounds, and the player comes between them.
+                              let slow =
+                                  { speaker with
+                                      Speak =
+                                          fun text clip first ct ->
+                                              task {
+                                                  let! speech = speaker.Speak text clip first ct
+
+                                                  if order.Count <> during then
+                                                      return speech
+                                                  else
+                                                      return
+                                                          speech
+                                                          |> Result.map (fun speech ->
+                                                              { speech with
+                                                                  Pcm =
+                                                                      taskSeq {
+                                                                          yield [| 1uy; 1uy |]
+                                                                          begun.TrySetResult() |> ignore
+
+                                                                          do!
+                                                                              if stops then
+                                                                                  finish.Task.WaitAsync ct
+                                                                              else
+                                                                                  finish.Task
+
+                                                                          yield [| 2uy; 2uy |]
+                                                                      } })
+                                              } }
+
+                              let voice = Voice.start slow nobody stories logged.Enqueue
+                              let _, heard = Voice.listen (Voice.relayOf voice)
+                              let noted = ConcurrentQueue<string>()
+                              let plotter: Plots.Plotter = fun _ _ -> task { noted.Enqueue "plot" }
+
+                              let page =
+                                  { written with
+                                      Narration =
+                                          "The tide is out. The boats lie on their sides. A gull walks the sand." }
+
+                              let engraver, turn = storedWith voice plotter stories header page
+                              do! begun.Task.WaitAsync(TimeSpan.FromSeconds 10.0)
+
+                              // The sentence is not over, and the player's turn begins. A speaker that stops needs no telling.
+                              do! (Pictures.settled engraver).WaitAsync(TimeSpan.FromSeconds 10.0)
+                              let! _ = turn
+                              Expect.equal (List.ofSeq noted) [ "plot" ] "the page's other steps are done first"
+
+                              if not stops then
+                                  finish.SetResult()
+
+                              let! last, sounds = untilOver heard []
+                              Expect.stringContains last "unread" "told as unread, which is no fault"
+                              Expect.equal sounds.Head [| 1uy; 1uy |] "nothing is heard of what came later"
+                              Expect.equal order.Count during "and no other sentence"
+                              Expect.isEmpty logged "nothing to log"
+                              let stored = Expect.wantOk (Store.load stories header.Id) "loads"
+                              Expect.isNone (List.last stored.Pages).Audio "nothing is saved"
+
+                              // The reader asks for it later.
+                              do! (Voice.readPage voice header.Id [ page ]).WaitAsync(TimeSpan.FromSeconds 10.0)
+                              let stored = Expect.wantOk (Store.load stories header.Id) "loads"
+                              Expect.isSome (List.last stored.Pages).Audio "read whole when asked for"
+                          })
+          }
+
+          testTask "a page is not begun to be read once a player waits to go on" {
+              do!
+                  withStory (fun stories header ->
+                      task {
+                          let order = ConcurrentQueue<string>()
+                          let voice = Voice.start (recording order) (speaks keeper) stories ignore
+                          let goOn = TaskCompletionSource()
+                          let waiting = Voice.hurried voice goOn.Task
+                          do! (Voice.readPage voice header.Id [ quoting ]).WaitAsync(TimeSpan.FromSeconds 10.0)
+                          Expect.isEmpty order "nothing said, and no voice made"
+                          goOn.SetResult()
+                          do! waiting
+                          do! Voice.readPage voice header.Id [ quoting ]
+                          Expect.isNonEmpty order "once nobody waits it is"
+                      })
+          }
+
+          testTask "a new page is read unless every open page is muted; one that is asked for is always read" {
+              do!
+                  withStory (fun stories header ->
+                      task {
+                          let order = ConcurrentQueue<string>()
+                          let voice = Voice.start (recording order) (speaks keeper) stories ignore
+                          let relay = Voice.relayOf voice
+
+                          let isRead (read: Voice.Voice -> string -> Page list -> Task<unit>) =
+                              task {
+                                  order.Clear()
+                                  do! read voice header.Id [ quoting ]
+                                  return not order.IsEmpty
+                              }
+
+                          let readNew why expected =
+                              task {
+                                  let! read = isRead Voice.readNew
+                                  Expect.equal read expected why
+                              }
+
+                          do! readNew "no page is open: it is saved for whoever comes" true
+                          let first, messages = Voice.listen relay
+                          do! readNew "one hears" true
+
+                          while fst (messages.TryRead()) do
+                              ()
+
+                          Voice.mute relay first true
+                          do! readNew "the only one is muted" false
+                          let! told = messages.ReadAsync()
+
+                          match told with
+                          | Voice.Said said -> Expect.stringContains said "unread" "the page is told"
+                          | Voice.Pcm _ -> failtest "a sound"
+
+                          do! Voice.sayLine voice header.Id "What does Bram do?"
+                          Expect.isEmpty order "nor is the DM's question said"
+                          let! asked = isRead Voice.readPage
+                          Expect.isTrue asked "the reader asked"
+                          let second, _ = Voice.listen relay
+                          do! readNew "another hears" true
+                          Voice.leave relay second
+                          do! readNew "that one has left" false
+                          Voice.mute relay first false
+                          do! readNew "the sound is on again" true
+                      })
+          }
+
+          testTask "while muted, nobody's voice is made ahead" {
+              do!
+                  withStory (fun stories header ->
+                      task {
+                          let order = ConcurrentQueue<string>()
+                          let voice = Voice.start (recording order) nobody stories ignore
+                          let relay = Voice.relayOf voice
+                          let listener, _ = Voice.listen relay
+                          Voice.mute relay listener true
+                          let _, turn = storedWith voice noPlot stories header (bringing [ called "Anna" ])
+                          let! _ = turn
+                          Expect.isEmpty order "no work for the voice"
+                      })
+          }
+
+          testTask "a player who goes on ends a voice being made for the page, and nothing of it is kept (#345)" {
+              for comesDuring in [ 1; 2 ] do
                   do!
                       withStory (fun stories header ->
                           task {
                               let child = { keeper with Visual = "a skinny boy" }
-                              let started = List.init 3 (fun _ -> TaskCompletionSource())
-                              let goOn = TaskCompletionSource()
-                              let mutable asked = 0
+                              let started = TaskCompletionSource()
+                              let order, designs = ConcurrentQueue<string>(), ConcurrentQueue<unit>()
 
                               let speaker =
-                                  { recording (ConcurrentQueue()) with
+                                  { recording order with
                                       Design =
                                           fun _ _ stop ->
                                               task {
-                                                  asked <- asked + 1
-                                                  let take = asked
-                                                  started[take - 1].SetResult()
+                                                  designs.Enqueue()
 
-                                                  if take = comesDuring then
-                                                      if take = 1 then
-                                                          do! goOn.Task // the first take is always finished
-                                                      else
-                                                          do! Task.Delay(Timeout.Infinite, stop)
+                                                  if designs.Count = comesDuring then
+                                                      started.SetResult()
+                                                      do! Task.Delay(Timeout.Infinite, stop)
 
                                                   return Ok(tone 130.0)
                                               } }
 
                               let voice = Voice.start speaker (speaks child) stories ignore
-                              let engraver = Pictures.none () |> Pictures.withVoice voice
-
-                              let turn =
-                                  Pictures.pageThenPicture
-                                      engraver
-                                      stories
-                                      header
-                                      before
-                                      (writer (Ok quoting))
-                                      ignore
-                                      ignore
-                                      CancellationToken.None
-
-                              do! started[comesDuring - 1].Task
-                              let waiting = Pictures.settled engraver
-                              goOn.SetResult()
-                              do! waiting.WaitAsync(TimeSpan.FromSeconds 20.0)
+                              let engraver, turn = storedWith voice noPlot stories header quoting
+                              do! started.Task.WaitAsync(TimeSpan.FromSeconds 10.0)
+                              do! (Pictures.settled engraver).WaitAsync(TimeSpan.FromSeconds 10.0)
                               let! _ = turn
-                              Expect.equal asked designs $"during take {comesDuring}"
+                              Expect.equal designs.Count comesDuring "no other take"
+                              Expect.isEmpty order "and the page is not read"
 
-                              Expect.isTrue
+                              Expect.isFalse
                                   (File.Exists(Path.Combine(Store.folder stories header.Id, Clips.path child)))
-                                  "the take there is, is kept"
+                                  "no voice from fewer takes"
                           })
           }
 

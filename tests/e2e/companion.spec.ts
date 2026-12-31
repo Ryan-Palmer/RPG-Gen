@@ -25,7 +25,7 @@ test("a companion joins the party on its ribbon, and is gone from it when they p
   await expect(wren.locator(".member-joined")).toHaveText(/^Companion, joined Day 1, /);
   await expect(panel.locator(".member-joined")).toHaveCount(1); // Mira and Bram are the story's own
   await expect(wren.locator(".item", { hasText: "Storm Lantern" })).toBeVisible();
-  await expect(panel).toContainText("a ferrywoman who lost her boat"); // not her class (#494)
+  await expect(panel).toContainText("someone who joined the party"); // not her class (#494), nor what no page has told
   await wren.scrollIntoViewIfNeeded();
   await shot(page, "party-companion");
   await page.keyboard.press("Escape");
@@ -58,7 +58,7 @@ test("somebody the party has tied up is Bound in the Bestiary, until the ropes a
 
   await turn(page, "We cut the ropes off Wren", 3);
   await ribbon(page, "Bestiary").click();
-  await expect(wren.locator(".tag.fate")).toHaveText("With the party");
+  await expect(wren.locator(".tag.fate")).toHaveText("Here");
   await expect(wren.getByRole("button", { name: "Ask to join" })).toBeEnabled();
 });
 
@@ -153,7 +153,7 @@ test("an animal is won over with food, and its card is an animal's (#319)", asyn
   await turn(page, "Biscuit arrives, sniffing at the packs", 1);
   await ribbon(page, "Bestiary").click();
   const biscuit = panel.locator(".person", { hasText: "Biscuit" });
-  await expect(biscuit.getByLabel("How to ask").locator("option")).toHaveText(["Persuasion", "Deception", "Intimidation", "Food"]);
+  await expect(biscuit.getByLabel("How to ask").locator("option")).toHaveText(["Persuasion", "Deception", "Intimidation", "Food (for an animal)"]);
   await biscuit.getByLabel("How to ask").selectOption("Food");
   await biscuit.getByRole("button", { name: "Ask to join" }).click();
   await written(page, 2);

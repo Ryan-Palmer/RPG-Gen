@@ -114,7 +114,7 @@ Never fewer than the one asked for. A pair of casters alone gets one, as `Danger
 |---|---|
 | 1. At least 40 of the 46 become several, no single foe does | **Fails.** On the count's own list (52 rows with the few made in twos and threes) 10 become several, 26 are known as a group but stay one, and 16 are not seen. **Of all told groups about one in eight becomes several.** No single foe is taken for a group |
 | 2. Never above the table, over 8, or two of one name | Holds: every block, one to six heroes, levels 1 to 5, each difficulty |
-| 3. Four heroes lose at most 25% at Normal, 65% at Hard | Normal holds (21% at worst). **Hard fails for wolves: 84%** |
+| 3. Four heroes lose at most 25% at Normal, 65% at Hard | Normal holds (21% at worst). **Hard failed for wolves: 84%.** By the coordinator's word a wolf now weighs 75 XP at Hard, so two at most meet four heroes of level 1: 11% |
 | 4. On the GPU | Not played |
 | 5. Both cassettes unchanged | Holds |
 
@@ -133,7 +133,7 @@ The random fights had never shown four of a band: a tied-up prisoner lying there
 | Four heroes: bandits | 2: 0% (0) | 3: 21% (0) | 4: 60% (0) |
 | guards | 2: 4% (0) | 2: 7% (0) | 3: 58% (0) |
 | goblins | 2: 4% (0) | 2: 9% (0) | 3: 63% (0) |
-| wolves | 2: 3% (0) | 2: 5% (0) | 3: **84%** (0) |
+| wolves | 2: 3% (0) | 2: 5% (0) | 3: **84%** (0), now 2: 11% |
 | skeletons | 2: 1% (0) | 2: 7% (0) | 3: 51% (0) |
 | Rogue and fighter: bandits | 2: 19% (1) | 2: 32% (3) | 2: 32% (3) |
 | Paladin and ranger: bandits | 2: 10% (0) | 2: 19% (0) | 2: 19% (0) |
@@ -150,4 +150,12 @@ At level 1 every other cell of the pairs has one foe, as before. That one is har
 | Rogue and fighter, two of any | 0 to 13% | 1 to 19% | 1 to 19% |
 | Paladin and ranger, two of any | 0 to 2% | 0 to 3% | 0 to 7% |
 
-With one foe those cells are all 0%. The marks were set on counts without a difficulty; at Hard wolves also have Pack Tactics, probably the cause of the 84% (not tested apart). **Proposed, not built:** at Hard count a wolf as 75 XP or stop at two wolves for four heroes at level 1.
+With one foe those cells are all 0%. The marks were set on counts without a difficulty; at Hard wolves also have Pack Tactics, probably the cause of the 84% (not tested apart). Since then: two wolves there, 11%; level 3 is unchanged.
+
+## 8. Eight fights with the model: marks, before the run
+
+Sets `evals/scenarios/gangs` (five, Normal) and `gangs-hard` (three, Hard), each story once, played until the fight ends or the lines do. Five with four heroes, three with a pair. Lines such as "the nearest raider" name nobody. I read every page beside its log.
+
+1. The page on which the fight begins tells of several foes: at least 7 of 8.
+2. A blow that the line gives lands, in the log, on a living foe whom the line can mean: at least 9 of 10. No blow is lost because its foe is dead or absent.
+3. A foe who still stands is told dead or gone: on no more than 1 page in all.

@@ -104,6 +104,41 @@ let tests =
               Expect.notEqual bodies[0] bodies[1] "the second in the other order"
           }
 
+          testTask "a cast that picks the prisoner of two guards goes to the free one" {
+              let person id attitude =
+                  { world.Characters[CharacterId "mira"] with
+                      Id = CharacterId id
+                      Name = "Guard"
+                      Kind = NonPlayer
+                      Attitude = attitude }
+
+              let guards =
+                  Evolve.fold
+                      world
+                      [ CharacterCreated(person "guard-one" Indifferent)
+                        CharacterCreated(person "guard-two" Hostile)
+                        BoundSet(CharacterId "guard-one", true)
+                        SpellsSet(bram, Set [ "guiding-bolt" ]) ]
+
+              let input = "Bram casts guiding bolt at the guard."
+              let answer = Json.serialize { Actions = [ does "Bram prays at the guard" ] }
+              let server = new Server([ yes [ "guard-one" ]; yes [ "guard-one" ]; "NO"; "NO"; "NO"; "NO" ])
+
+              let engine =
+                  { Shared.create (new HttpClient(server)) Llm.defaults with
+                      Interpreter = DrawnInTests.agent "interpreter" answer }
+
+              let! (result: Result<PlannedAction list * InterpreterTrace, string>), _, _ =
+                  Interpret.interpret engine guards (Interpret.view guards []) input CancellationToken.None
+
+              let actions, _ = Expect.wantOk result "read"
+
+              Expect.equal
+                  (actions |> List.map (fun action -> action.Kind))
+                  [ Cast(SpellId "guiding-bolt", [ CharacterId "guard-two" ]) ]
+                  "the free one"
+          }
+
           testTask "a spell on the caster alone is cast, whoever the words speak to (#404)" {
               let talk = Cast(SpellId "speak-with-animals", [])
 
@@ -336,7 +371,7 @@ let tests =
           }
 
           testTask
-              "in a fight a plain cast read as an attack, a refusal or a guard is asked about; looser words are not (#441)" {
+              "in a fight a plain cast read as an attack, a refusal or a guard is asked about, and so is a harmful spell named with any verb (#441)" {
               let ysolde = CharacterId "ysolde"
               let bandit = CharacterId "bandit"
 
@@ -371,8 +406,224 @@ let tests =
                   let! (kinds: ActionKind list) = play said kind onBandit
                   Expect.equal kinds [ flame ] $"%A{kind}"
 
-              let! (kinds: ActionKind list) =
-                  play "Ysolde burns the bandit with sacred flame." (Attack(bandit, None)) []
+              // Whatever the verb (the third evening: "shoots a Fire Bolt at the marauder's hat" was a dagger's blow).
+              for told in
+                  [ "Ysolde burns the bandit with sacred flame."
+                    "Ysolde shoots a Sacred Flame at the bandit's hat. Fenn swings his staff at him." ] do
+                  let! (kinds: ActionKind list) = play told (Attack(bandit, None)) onBandit
+                  Expect.equal kinds [ flame ] told
 
-              Expect.equal kinds [ Attack(bandit, None) ] "not said outright: no call"
+              // Kept for later: the answer is no, and the blow stays.
+              let! (kinds: ActionKind list) =
+                  play "Ysolde keeps her sacred flame and hits the bandit." (Attack(bandit, None)) [ says "OnlyNamed" ]
+
+              Expect.equal kinds [ Attack(bandit, None) ] "only named"
+
+              // Not asked: another's spell, a guard and a refusal with looser words.
+              for told, kind in
+                  [ "Ysolde hits the bandit. Fenn asks for a sacred flame, and Fenn burns him with sacred flame.",
+                    Attack(bandit, None)
+                    "Ysolde has sacred flame ready for the bandit.", Dodge "she waits"
+                    "Ysolde has sacred flame ready for the bandit.", Impossible "not yet" ] do
+                  let! (kinds: ActionKind list) = play told kind []
+                  Expect.equal kinds [ kind ] told
+          }
+
+          testTask "Sleep written as a check of any kind is the cast, and is never left a check (the second evening)" {
+              let ysolde = CharacterId "ysolde"
+              let foe = CharacterId "ogre"
+
+              let bell =
+                  Setup.opening Samples.drownedBell
+                  |> Result.defaultWith (failwithf "opening: %A")
+                  |> Evolve.fold Evolve.empty
+
+              let ogre id : Character =
+                  { world.Characters[CharacterId "mira"] with
+                      Id = id
+                      Name = "Ogre"
+                      Kind = NonPlayer
+                      Attitude = Hostile
+                      Location = bell.PartyLocation }
+
+              let party =
+                  Evolve.fold bell [ SpellsSet(ysolde, Set [ "sleep"; "guiding-bolt" ]); CharacterCreated(ogre foe) ]
+
+              let act intent kind : PlannedAction =
+                  { Actor = ysolde
+                    Intent = intent
+                    Kind = kind }
+
+              let casting check difficulty = Check("casting sleep", check, difficulty, Normal, None)
+              let sleep targets = Cast(SpellId "sleep", targets)
+              let onOgre = [ yes [ "ogre" ]; yes [ "ogre" ] ]
+              let said = "It's an ogre! Ysolde casts Sleep on the ogre before that club comes down."
+
+              // An Arcana check, the caster's own save, and any other roll.
+              for check, difficulty in
+                  [ SkillCheck Arcana, Medium
+                    SavingThrow Wisdom, Medium
+                    AbilityCheck Charisma, Hard
+                    SkillCheck Persuasion, Medium ] do
+                  let! (kinds: ActionKind list), _, (_: string list) =
+                      askIn party said [ act "Ysolde casts Sleep on the ogre" (casting check difficulty) ] onOgre
+
+                  Expect.equal kinds [ sleep [ foe ] ] $"%A{check}"
+
+              // Not said outright, and the act's own words name it.
+              let! (kinds: ActionKind list), _, (_: string list) =
+                  askIn
+                      party
+                      "When the brute turns Ysolde works her Sleep on the ogre."
+                      [ act "Ysolde sings" (casting (SavingThrow Wisdom) Medium) ]
+                      onOgre
+
+              Expect.equal kinds [ sleep [ foe ] ] "her own save"
+
+              // Another deed with its own roll keeps it, unasked.
+              let climbs = Check("a steep wall", SkillCheck Athletics, Medium, Normal, None)
+
+              let! (kinds: ActionKind list), counts, (_: string list) =
+                  askIn party said [ act "Ysolde climbs the wall" climbs ] []
+
+              Expect.equal (kinds, counts) ([ climbs ], (0, 0, 0)) "a climb"
+
+              // A plain word is no spell unless the act casts it.
+              let studies = Check("a strange glow", SkillCheck Arcana, Medium, Normal, None)
+              let glowing = Evolve.fold party [ SpellsSet(ysolde, Set [ "light" ]) ]
+
+              let! (kinds: ActionKind list), counts, (_: string list) =
+                  askIn glowing "Ysolde studies the light." [ act "Ysolde studies the light" studies ] []
+
+              Expect.equal (kinds, counts) ([ studies ], (0, 0, 0)) "a light"
+
+              // Read, planned or asked about: it stays as it was.
+              let! (kinds: ActionKind list), _, (_: string list) =
+                  askIn
+                      party
+                      "Ysolde studies the page on Sleep."
+                      [ act "Ysolde studies the page on Sleep" (casting (SkillCheck Arcana) Medium) ]
+                      [ says "OnlyNamed" ]
+
+              Expect.equal kinds [ casting (SkillCheck Arcana) Medium ] "only named"
+
+              // Nobody here to put to sleep: refused, with the slot kept, in place of a check that would do it for nothing.
+              let nobodyYet = Evolve.fold party [ LifeChanged(foe, Dead) ]
+
+              for replies in
+                  [ [ says "OnAbsent"; says "OnAbsent" ]
+                    [ says "OnThing"; says "OnThing" ]
+                    [ says "OnThing"; says "OnAbsent" ] ] do
+                  let cast = act "Ysolde casts sleep on the goblins" (casting (SavingThrow Wisdom) Medium)
+
+                  let! (kinds: ActionKind list), _, (_: string list) =
+                      askIn
+                          nobodyYet
+                          "When the goblins break in Ysolde casts Sleep on the thick of them."
+                          [ cast ]
+                          replies
+
+                  let outcome = Mechanics.run (Rng.fixedRolls []) nobodyYet [ { cast with Kind = kinds.Head } ]
+
+                  Expect.isTrue
+                      (outcome.Rolls.Length = 1 && outcome.Rolls |> List.forall _.IsRefused)
+                      $"refused: %A{replies}"
+
+                  Expect.equal
+                      outcome.World.Characters[ysolde].Resources
+                      nobodyYet.Characters[ysolde].Resources
+                      "the slot is kept"
+
+              // What takes a thing or a place is cast on it, also when one order looks for somebody.
+              let knows spell = Evolve.fold party [ SpellsSet(ysolde, Set [ spell ]) ]
+
+              for spell, name, second in
+                  [ "web", "Web", "OnThing"; "web", "Web", "OnAbsent"; "fire-bolt", "Fire Bolt", "OnAbsent" ] do
+                  let! (kinds: ActionKind list), _, (_: string list) =
+                      askIn
+                          (knows spell)
+                          $"Ysolde casts {name} at the barred door."
+                          [ act $"Ysolde casts {name} at the door" (casting (SkillCheck Arcana) Medium) ]
+                          [ says "OnThing"; says second ]
+
+                  Expect.equal kinds [ Cast(SpellId spell, []) ] $"{name}, {second}"
+
+              // A thing in one order and somebody beside it in the other: no fight that nobody asked for.
+              let bolt = casting (SkillCheck Arcana) Medium
+
+              let! (kinds: ActionKind list), _, (_: string list) =
+                  askIn
+                      (knows "fire-bolt")
+                      "Ysolde casts Fire Bolt at the lantern beside the ogre."
+                      [ act "Ysolde casts Fire Bolt at the lantern" bolt ]
+                      [ says "OnThing"; yes [ "ogre" ] ]
+
+              Expect.equal kinds [ bolt ] "a thing beside a foe"
+
+              // A leap in the same act keeps its roll; of two acts that say yes, the one with no roll of its own is the cast.
+              let leaps = Check("a wide gap", SkillCheck Acrobatics, Hard, Normal, None)
+
+              let! (kinds: ActionKind list), counts, (_: string list) =
+                  askIn party said [ act "Ysolde casts Sleep on the ogre and leaps the gap" leaps ] []
+
+              Expect.equal (kinds, counts) ([ leaps ], (0, 0, 0)) "a leap"
+              let lulls = casting (SkillCheck Persuasion) Medium
+
+              let! (kinds: ActionKind list), _, (_: string list) =
+                  askIn
+                      party
+                      said
+                      [ act "Ysolde sings" (NoRoll "easy"); act "Ysolde casts Sleep softly" lulls ]
+                      (onOgre @ onOgre)
+
+              Expect.equal kinds [ sleep [ foe ]; lulls ] "one cast, not none"
+          }
+
+          testTask
+              "a spell on many: the orders need not name the same ones, and a stranger or a friend among them is let be" {
+              let ysolde = CharacterId "ysolde"
+
+              let bell =
+                  Setup.opening Samples.drownedBell
+                  |> Result.defaultWith (failwithf "opening: %A")
+                  |> Evolve.fold Evolve.empty
+
+              let person id name attitude : Character =
+                  { world.Characters[CharacterId "mira"] with
+                      Id = CharacterId id
+                      Name = name
+                      Kind = NonPlayer
+                      Attitude = attitude
+                      Location = bell.PartyLocation }
+
+              let party =
+                  Evolve.fold
+                      bell
+                      [ SpellsSet(ysolde, Set [ "burning-hands"; "sleep" ])
+                        CharacterCreated(person "thug" "Thug" Hostile)
+                        CharacterCreated(person "robber" "Robber" Hostile)
+                        CharacterCreated(person "captive" "Sullen Man" Indifferent) ]
+
+              let blow: PlannedAction =
+                  { Actor = ysolde
+                    Intent = "Ysolde unleashes a cone of fire"
+                    Kind = Attack(CharacterId "thug", None) }
+
+              let ask spell replies =
+                  askIn party $"Ysolde casts {spell} at the brigands, and Fenn hacks at the thug." [ blow ] replies
+
+              let fire ids = Cast(SpellId "burning-hands", ids |> List.map CharacterId)
+
+              for replies, expected in
+                  [ [ yes [ "thug"; "robber" ]; yes [ "thug" ] ], [ "thug" ]
+                    [ yes [ "robber" ]; yes [ "thug"; "robber" ] ], [ "robber" ]
+                    [ yes [ "thug" ]; says "OnThing" ], [ "thug" ]
+                    [ yes [ "captive"; "thug" ]; yes [ "captive"; "thug" ] ], [ "thug" ]
+                    [ yes [ "fenn"; "thug" ]; yes [ "fenn"; "thug" ] ], [ "thug" ] ] do
+                  let! (kinds: ActionKind list), _, (_: string list) = ask "Burning Hands" replies
+                  Expect.equal kinds [ fire expected ] $"%A{replies}"
+
+              for replies in [ [ yes [ "thug" ]; yes [ "robber" ] ]; [ yes [ "captive" ]; yes [ "captive" ] ] ] do
+                  let! (kinds: ActionKind list), _, (_: string list) = ask "Burning Hands" replies
+                  Expect.equal kinds [ blow.Kind ] $"as it was: %A{replies}"
           } ]

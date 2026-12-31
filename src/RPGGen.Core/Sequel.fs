@@ -247,6 +247,7 @@ let private carried (title: string) (pages: Page list) : World * Set<EntityRef> 
     let tells (text: string) = not (secrets |> List.exists (fun secret -> PlayersView.mayTell secret text))
 
     let looks = firstLooks pages
+    let asKnown = PlayersView.asKnown world pages
 
     /// In the party, or a companion who waits for it (#582): of it as much.
     let isOurs (character: Character) = character.Kind = PlayerCharacter || World.isAway world character
@@ -268,7 +269,8 @@ let private carried (title: string) (pages: Page list) : World * Set<EntityRef> 
             Concept =
                 // A companion's holds nothing secret: joining took the arc's role out (#224).
                 // Someone given to the arc is who the player says (#331).
-                if character.Joined.IsSome then character.Concept
+                // Else what they are may be what no page told: the next book shows it as the players know it.
+                if character.Joined.IsSome then asKnown(character).Concept
                 elif unmet.Contains(Character character.Id) then $"someone from \"{title}\" the party never met"
                 elif (StoryArc.given world character.Name).IsSome then character.Concept
                 elif seen.ArcMade.Contains(Character character.Id) then $"someone the party knows from \"{title}\""

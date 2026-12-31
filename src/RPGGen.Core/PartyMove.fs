@@ -330,7 +330,7 @@ let setOutFor (world: World) (input: string) : LocationId option =
 /// Words that ask for a roll on the way, so that the turn stays a normal one and the roll is made.
 let private manner =
     Regex(
-        @"\b(creep\w*|sneak\w*|steal(s|ing)?|stealth\w*|unseen|unnoticed|hid(e|es|den|ing)|quiet(ly)?|silent(ly)?|careful(ly)?|cautious(ly)?|low|avoid\w*|climb\w*|swim\w*|wad(e|es|ing)|crawl\w*|scrambl\w*|jump\w*|leap\w*|descend\w*)\b",
+        @"\b(creep\w*|sneak\w*|steal(s|ing)?|stealth\w*|unseen|unnoticed|hid(e|es|den|ing)|quiet(ly)?|silent(ly)?|soft(ly)?|noiseless(ly)?|soundless(ly)?|secretly|furtive(ly)?|covertly|tip-?toe\w*|careful(ly)?|cautious(ly)?|low|avoid\w*|climb\w*|swim\w*|wad(e|es|ing)|crawl\w*|scrambl\w*|jump\w*|leap\w*|descend\w*)\b",
         RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
     )
 
@@ -488,11 +488,12 @@ let unknownNamed (world: World) (input: string) : string option =
         |> Option.filter (fun name -> not (wordsOf name).IsEmpty && (Set.intersect (wordsOf name) known).IsEmpty)
 
 /// Do they say first that the party goes to a companion who waits at this place (#582): "we go back to Magnus"? His name has its
-/// capital letter and no "the", and a verb of going: "To Magnus!" is a toast. With `isLast`, his name is the end of the words.
+/// capital letter and no "the", unless the name itself begins with it ("back to the Silent Ferryman", "to the ferryman"), and a verb
+/// of going: "To Magnus!" is a toast. With `isLast`, his name is the end of the words.
 let private leadsToSomebody (world: World) (input: string) (isLast: bool) (place: LocationId) : bool =
     let first = firstWords input
 
-    let isGoing (name: string) =
+    let isGoing (name: string, isTitle: bool) =
         // "Magnus Hall" is a place.
         let words =
             world.Locations.Values
@@ -503,7 +504,9 @@ let private leadsToSomebody (world: World) (input: string) (isLast: bool) (place
                     Regex.Replace(text, Regex.Escape other, "elsewhere", RegexOptions.IgnoreCase))
                 first
 
-        goingWhere world input words $@"(?-i:{Regex.Escape name})\b(?!['’]){endOfName}"
+        let pattern = if isTitle then $"(?:the )?{Regex.Escape name}" else $"(?-i:{Regex.Escape name})"
+
+        goingWhere world input words $@"{pattern}\b(?!['’]){endOfName}"
         |> Option.exists (fun found ->
             not (has @"^\W*(?:(?:off|back|on|over|up|down|straight|out) )*to\b|\btakes?\b" found.Value))
         && (not isLast || Regex.IsMatch(input, $@"\b{Regex.Escape name}[\s.!]*$"))
@@ -511,10 +514,26 @@ let private leadsToSomebody (world: World) (input: string) (isLast: bool) (place
     let namesOf (person: Character) =
         let own = PlayersView.ownNames person.Name
 
-        person.Name
-        :: (person.Name.Split ' '
-            |> Array.filter (fun word -> own.Contains(word.ToLowerInvariant()))
-            |> Array.toList)
+        let bare = StoryArc.bareName person.Name
+        let last (name: string) = name.Split ' ' |> Array.last
+
+        // Another ferryman may be the one they go to, wherever he is.
+        let isShared =
+            world.Characters.Values
+            |> Seq.exists (fun other ->
+                other.Id <> person.Id
+                && String.Equals(last other.Name, last bare, StringComparison.OrdinalIgnoreCase))
+
+        if bare <> person.Name then
+            [ bare, true
+              if not isShared then
+                  last bare, true ]
+        else
+            (person.Name, false)
+            :: (person.Name.Split ' '
+                |> Array.filter (fun word -> own.Contains(word.ToLowerInvariant()))
+                |> Array.map (fun word -> word, false)
+                |> Array.toList)
 
     world.Characters.Values
     |> Seq.filter (fun person -> World.isAway world person && person.Location = place && person.Life <> Dead)

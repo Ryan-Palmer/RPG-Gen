@@ -76,6 +76,26 @@ let private partyOf (rng: Rng) =
             (fun world one -> Evolve.fold world (Xp.gained world one (Srd.xpForLevel[level - 1] - one.Xp)))
             (Evolve.fold built [ AttitudeChanged(bound, Hostile); TagSet(Character bound, "tied-up") ])
 
+    // Spells that guard are late in the lists of `Spells.picks`: some casters know them already.
+    let taught =
+        World.heroes raised
+        |> List.fold
+            (fun world one ->
+                let more =
+                    [ "invisibility"; "sanctuary"; "haste"; "magic-weapon" ]
+                    |> List.choose Spells.tryFind
+                    |> List.filter (fun spell ->
+                        List.contains one.Class.Value spell.Classes
+                        && one.Resources.ContainsKey(Spellcasting.slotPool (max 1 spell.Level))
+                        && chance rng 60)
+                    |> List.map _.Key
+
+                match one.Spells with
+                | Some known when not more.IsEmpty ->
+                    Evolve.fold world [ SpellsSet(one.Id, Set.union known (Set.ofList more)) ]
+                | _ -> world)
+            raised
+
     let joining =
         [ if chance rng 60 then
               JoinParty(odo, (oneOf rng Srd.classes).Key)
@@ -83,7 +103,7 @@ let private partyOf (rng: Rng) =
           if count < 4 && chance rng 60 then
               JoinParty(rusk, "mastiff") ]
 
-    let joined, _ = apply raised joining
+    let joined, _ = apply taught joining
 
     joined.Party
     |> List.filter (fun id -> id <> rusk && chance rng 50)
@@ -357,7 +377,8 @@ let private turnFaults (given: PlannedAction list) (play: RoundPlay) =
           let casts = own |> List.exists (fun order -> order.Kind.IsCast)
 
           if who.Class.IsSome && not casts then
-              let each = if Sheet.hasFeature who Features.ExtraAttack then 2 else 1
+              let isQuick = Active.isUnder "haste" who
+              let each = if isQuick || Sheet.hasFeature who Features.ExtraAttack then 2 else 1
               let actions = if has "action-surge" then 2 else 1
 
               let hands =
@@ -367,6 +388,17 @@ let private turnFaults (given: PlannedAction list) (play: RoundPlay) =
 
               if blows > each * actions + hands then
                   $"{name} strikes {blows} times"
+
+          // Whoever strikes or casts is seen, and has no ward.
+          let ends = (Evolve.fold taken.Began taken.Events).Characters[id]
+          let laid key = own |> List.exists (fun order -> order.Kind = Cast(SpellId key, [ id ]))
+
+          if blows > 0 || taken.Events |> List.exists _.IsConcentrationStarted then
+              if Active.isUnder "sanctuary" ends && not (laid "sanctuary") then
+                  $"{name} acts and is still warded"
+
+              if ends.Conditions.ContainsKey Invisible && not (own |> List.exists (fun order -> order.Kind.IsCast)) then
+                  $"{name} acts and is still unseen"
 
           let spent =
               taken.Events
@@ -416,6 +448,13 @@ let private worldFaults (world: World) =
 
       for one in world.Characters.Values do
           let name = Id.character one.Id
+
+          if
+              one.Life = Down
+              && one.Kind = NonPlayer
+              && not (List.contains one.Id world.Party || Spare.isKnockedOut world one.Id)
+          then
+              $"{name}, a foe, is down and not dead"
 
           if one.Concentration |> Option.bind _.EndsAfterRound |> isPast then
               $"{name}'s spell is past its time"

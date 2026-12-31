@@ -141,7 +141,7 @@ export function createTalk(offer, actions) {
         const typed = now.querySelector("textarea")?.value.trim();
         const talking = answers.length > 0 || scale !== undefined || Boolean(typed) || now.querySelector(".talk-offer") !== null;
         return talking && !brief
-            ? "the end of your talk with the storyteller, so that nothing you said is lost: wait for it to be written down, choose “That is enough”, or choose “Never mind the talk”"
+            ? "the end of your talk with the storyteller, so that nothing you said is lost: finish it above, or choose “Never mind the talk”"
             : undefined;
     };
     return { root, brief: () => brief, said: () => (brief ? [...typed] : undefined), unfinished };

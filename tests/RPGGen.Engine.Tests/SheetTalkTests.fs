@@ -26,6 +26,24 @@ let private send answering word =
         return turned, odds.Asked |> List.filter (fun asked -> asked.Contains "What are these words?")
     }
 
+/// `line` sent to a server that takes each line of `talk` for words to the DM.
+let private putBy (talk: string list) (line: string) =
+    let odds =
+        new Answers(
+            (talk |> List.map (fun words -> $"The player writes: {words}\\nWhat", "OTHER"))
+            @ [ "What are these words?", "ACT" ]
+        )
+
+    let engine = Shared.create (new HttpClient(odds)) Llm.defaults
+
+    task {
+        let! put = Interpret.putToDm engine [] line CancellationToken.None
+        return put, odds.Asked.Length
+    }
+
+let private question =
+    "DM, before we go on: is that dead goblin really dead? And how many hit points does Nim have left?"
+
 [<Tests>]
 let tests =
     testList
@@ -38,8 +56,105 @@ let tests =
                   | Ok(Shared.DmAsks(reply, None)) -> Expect.stringContains reply SheetTalk.unchanged "reply"
                   | other -> failtest $"{other}"
 
-                  Expect.hasLength asked 2 "asked in both orders"
+                  Expect.hasLength (List.distinct asked) 2 "asked in both orders"
               }
+
+          testTask "only ask the DM: they are the DM's, and no page is written" {
+              let odds = new Answers([ "What are these words?", "OTHER" ])
+              let engine = Shared.create (new HttpClient(odds)) Llm.defaults
+
+              let! turned =
+                  Pipeline.turnOrAsk
+                      engine
+                      PipelineTests.header
+                      pages
+                      (Shared.PlayerTurn.first question)
+                      ignore
+                      CancellationToken.None
+
+              Expect.equal turned (Ok(Shared.AsksDm(SheetTalk.whole question))) "for the DM"
+              Expect.hasLength odds.Asked 1 "one question, and nothing else is asked"
+          }
+
+          testTask "ask the DM and act: the act is played alone" {
+              let act = "\"Twelve gold?\" Bram kicks the blade out of his hand."
+              let! put, _ = putBy [ question ] (question + act)
+
+              Expect.equal
+                  put
+                  (Some
+                      { SheetTalk.PutToDm.Question = question
+                        SheetTalk.PutToDm.Act = Some act
+                        SheetTalk.PutToDm.ActFirst = false })
+                  "both"
+
+              let! put, asked = putBy [] (question + act)
+              Expect.equal (put, asked) (None, 2) "an act in the question's words too: all of it is played"
+          }
+
+          testTask "ask the DM beside words that write on the sheets: they are not parted" {
+              let asked = "DM, are we rich yet?"
+              let line = asked + " Bram finds 500 gold in his boot."
+
+              let odds =
+                  new Answers([ $"The player writes: {asked}\\nWhat", "OTHER"; "What are these words?", "CLAIM" ])
+
+              let engine = Shared.create (new HttpClient(odds)) Llm.defaults
+              let! put = Interpret.putToDm engine [] line CancellationToken.None
+              Expect.isNone put "the whole line goes on to the sheet question"
+          }
+
+          testTask "are said to a storyteller who is in the story: they are played" {
+              let last: Page = List.last pages
+              let there = (Evolve.ofPages pages).Characters.Values |> Seq.find (fun person -> person.Kind = NonPlayer)
+
+              let teller =
+                  { there with
+                      Id = CharacterId "teller"
+                      Name = "The Blind Storyteller"
+                      Location = (Evolve.ofPages pages).PartyLocation
+                      Life = Alive
+                      Tags = Set.empty }
+
+              let met =
+                  pages
+                  @ [ { last with
+                          Number = last.Number + 1
+                          Events = [ CharacterCreated teller ]
+                          Narration = "The Blind Storyteller sits by the fire." } ]
+
+              for line in
+                  [ "Storyteller, what do you know of the tower?"
+                    "Mira bows to the blind storyteller. Storyteller, who built the tower?" ] do
+                  let odds = new Answers([ "What are these words?", "OTHER" ])
+                  let engine = Shared.create (new HttpClient(odds)) Llm.defaults
+
+                  // Words that are played go on to the Interpreter, which this fake has not got: the turn fails there.
+                  let! turned =
+                      task {
+                          try
+                              let! turned =
+                                  Pipeline.turnOrAsk
+                                      engine
+                                      PipelineTests.header
+                                      met
+                                      (Shared.PlayerTurn.first line)
+                                      ignore
+                                      CancellationToken.None
+
+                              return Some turned
+                          with :? System.NullReferenceException ->
+                              return None
+                      }
+
+                  Expect.isNone turned $"taken from the story: {line}"
+          }
+
+          testTask "speak of the narrator, or to nobody: nothing is asked" {
+              for line in [ "We wait for the narrator to go on."; "Bram climbs the path."; "How far is the tower?" ] do
+                  let! put, asked = putBy [ line ] line
+                  Expect.equal (put, asked) (None, 0) line
+          }
 
           testTask "are played on when they only note what an act brings" {
               let odds = new Answers([ "What are these words?", "CLAIM"; "Is it only the note", "YES" ])

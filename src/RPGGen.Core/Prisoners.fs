@@ -58,15 +58,18 @@ let private ropes =
         + @"|unties?|untying|ropes?|loose|free|frees|releases?|prisoners?|captives?|hands? (?:them|both)|let (?!us\b)(?:\w+ ){1,3}go"
     )
 
+/// Here, and beaten and yielded, or unconscious.
+let private isHelpless (world: World) (person: Character) =
+    person.Life <> Dead
+    && person.Location = world.PartyLocation
+    && not (List.contains person.Id world.Party)
+    // Whoever ran does not hold still for it.
+    && (person.Conditions.ContainsKey Unconscious
+        || (Asked.isBeaten world person.Id && not (person.Tags.Contains "fled")))
+
 /// A member ties up somebody here who is beaten and has yielded, or lies unconscious: there is nothing left to decide.
 let isTying (world: World) (action: PlannedAction) =
-    let isHelpless (person: Character) =
-        person.Life <> Dead
-        && person.Location = world.PartyLocation
-        && not (List.contains person.Id world.Party)
-        // Whoever ran does not hold still for it.
-        && (person.Conditions.ContainsKey Unconscious
-            || (Asked.isBeaten world person.Id && not (person.Tags.Contains "fled")))
+    let isHelpless = isHelpless world
 
     let isAimed =
         match action.Kind with
@@ -98,6 +101,80 @@ let private isMastered (world: World) (played: (PlannedAction * RollResult list)
                | Checked(_, _, _, _, true)
                | Contested(_, _, _, _, true) -> true
                | _ -> false))
+
+/// What somebody is tied up by, in a line that has a hero tie them: "ties him up", "ties the bandit", "ties the one who gave up".
+let private tied =
+    System.Text.RegularExpressions.Regex(
+        @"\b(?:ties|tie|binds|bind|trusses|shackles|manacles|handcuffs|hogties)\s+(?:up\s+)?"
+        + @"(?:(?<him>him|her|them)(?=\s*[.,;!]|\s+(?:up|hand|fast|tight|to|with|and|again)\b|\s*$)"
+        + @"|(?<one>(?:the )?(?:one|man|woman|fellow) (?:who|that) (?:has |had )?(?:gave|given|yielded|surrendered)(?: up| in)?)"
+        + @"|(?:the|our|this|that) (?<name>[^.,;!?'’]{1,40})(?!['’\w]))",
+        System.Text.RegularExpressions.RegexOptions.IgnoreCase
+    )
+
+/// Words that make it no tying: of a wound, of a thing, not now.
+let private noTying =
+    Cues.wholeWords [ "wounds?|cuts?|bandag\\w*|boots?|horses?|pony|if|unless|not|never|before|until|pretends?" ]
+
+/// The tying is only spoken of: "threatens to tie him up", "asks Old Tam to tie him up".
+let private isOnlySaid =
+    Cues.wholeWords
+        [ @"(?:threat\w*|offers?|offering|asks?|asking|tells?|telling|orders?|begs?|wants?|refuses?|swears?|promises?|says?)\b(?:(?!\band\b|,).)*\bto$" ]
+
+/// The tying that the plan lost (docs/design/right-target.md): the line has one hero tie up the only helpless person here, and
+/// no act does. The page would tell nothing of it, and the person would stay free.
+let withLostTying (world: World) (input: string) (actions: PlannedAction list) : PlannedAction list =
+    let voice = Cues.outsideQuotes input
+    let isDone = actions |> List.exists (fun action -> ropes.IsMatch action.Intent)
+
+    let helpless =
+        world.Characters.Values
+        |> Seq.filter (fun person ->
+            isHelpless world person && not (World.isBound world person || World.isAnimal person))
+        |> List.ofSeq
+
+    let tyingOf (person: Character) =
+        voice.Split([| '.'; '!'; '?'; ';' |])
+        |> Array.tryPick (fun sentence ->
+            let found = tied.Match sentence
+            let name = found.Groups["name"]
+
+            let isThem =
+                found.Groups["him"].Success
+                || found.Groups["one"].Success
+                || (name.Success && Cues.namesSomeone person.Name (Id.character person.Id) name.Value)
+
+            // The hero whose name stands last before the verb does it.
+            let hero =
+                World.heroes world
+                |> List.filter Sheet.canAct
+                |> List.choose (fun hero ->
+                    Cues.ownNamingWords hero.Name
+                    |> List.map (fun word -> sentence[.. found.Index].LastIndexOf word)
+                    |> List.max
+                    |> fun place -> if place < 0 then None else Some(place, hero))
+                |> List.sortByDescending fst
+                |> List.tryHead
+
+            if
+                found.Success
+                && isThem
+                && not (noTying.IsMatch sentence || isOnlySaid.IsMatch(sentence[.. found.Index - 1].TrimEnd()))
+            then
+                hero |> Option.map snd
+            else
+                None)
+
+    match world.Combat, helpless with
+    | None, [ person ] when not isDone ->
+        match tyingOf person with
+        | Some hero ->
+            actions
+            @ [ { Actor = hero.Id
+                  Intent = $"{hero.Name} ties up {person.Name}"
+                  Kind = NoRoll "beaten, and does not resist it" } ]
+        | None -> actions
+    | _ -> actions
 
 /// At the party's mercy: beaten, not able to get away, or just mastered. Nobody else is asked about.
 let private isAtMercy world played (person: Character) =
@@ -143,7 +220,17 @@ let asked
                 |> Seq.toList
 
         let bound, others = here |> List.partition (World.isBound world)
-        let atMercy = others |> List.filter (isAtMercy world played)
+
+        // The answer itself puts a beaten one who is an enemy again in bonds, by a line that ties somebody.
+        let isRoped (person: Character) =
+            ropes.IsMatch input
+            && world.PaidFoes.Contains person.Id
+            && ops
+               |> List.exists (function
+                   | AddCondition(who, Restrained, _) -> who = person.Id
+                   | _ -> false)
+
+        let atMercy = others |> List.filter (fun person -> isAtMercy world played person || isRoped person)
 
         let isTouched (person: Character) =
             ops

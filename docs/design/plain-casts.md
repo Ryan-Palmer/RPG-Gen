@@ -174,3 +174,71 @@ model's judgement.
 
 With point 5 the second blind set would give 27 of 30 (c28 is left alone by rule), still C1's mark; worked out, not run again.
 How often play would ask is now 247 of 20,243 saved exploration pages with a caster in the party (1.2%): 237 "guidance", 10 "light".
+
+## 9. A spell asked for by name and never cast (31 December)
+
+The second evening played by hand lost a wizard's spell on eight pages. Each was read from its saved acts (`spikes/spells-by-name/`):
+
+| Page | What came back | Why it went past | Now |
+|---|---|---|---|
+| A32, B20 Sleep | an Arcana check, Medium | only Easy checks were asked about | asked, then cast; the foe saves, the slot goes |
+| B19 Sleep, "when the goblins break in" | the caster's own save | a save was never asked about | refused, slot kept: nobody is here for it |
+| A20 Burning Hands, "at the brigands" | an attack with the spellbook | asked; the two orders did not agree, or a stranger was counted in (the answers were not saved) | those both orders name; the stranger is let be |
+| A13 Burning Hands | an attack, then "has no crossbow" | the foe was made next door (#541), so he was not among those offered; then the object check read "the bandit with the crossbow" | he is offered and comes in; a spell on the sheet needs no thing in hand |
+| A5 Sleep | a cast, but the caster fell first | the Resolver put the foe to sleep all the same | its condition is dropped (`Rulings.dropUncast`) |
+| A12 Burning Hands | a cast, slot kept | the blow before it had killed the only target: whom a blow falls on is another fault | unchanged |
+| A10 Burning Hands "ready for whoever comes" | a refusal, slot kept | a plan, not a cast | unchanged |
+
+The rules, all in code: `CastChoice.isRolledCast` (the act's own words are the cast, so its roll is no act of its own), `settle` for an
+area, `onNobody`, `Combat.struckAt`, `Objects.checkAction`, `Rulings.dropUncast`. The question and its wording are the same. No word list.
+
+**Counted.** 67,398 saved pages since 17 December and 38,405 pages of stories played or walked in the worktrees (some are copies of each
+other). Outside this evening no page
+has a spell that the words say is cast and that was lost as a check of Medium or harder or as a save; the test players do not write such
+lines. The first rule adds one line of theirs to those asked about: a burst of light that Ysolde makes by magic. Before plain words
+("studies the light") had to be cast in the act's own words it added six.
+
+**After a fresh reader** (six finds by reading, five mended): Web and Entangle at a place stay casts, and Sleep on nobody is left to the
+rule that refused it already (`SpellAim`); a blow told as a power is never made a refusal; a thing in one order wins over somebody absent
+in the other; a thing in one order and a person in the other is a cast only for a blow or an area; a leap in the same act keeps its roll;
+of two acts that say yes, the one with no roll of its own is the cast; a spell that does not harm still has its things checked. Left: a
+caster who fell but had spent another resource on the page counts as having cast (`dropUncast`).
+
+**Replayed** (`replay.fsx`): the acts of the pages through this build, with the answers that a reader would give. It shows what code
+makes of each answer. What Gemma answers on these lines is not measured: it needs the GPU.
+
+**In a fight, whatever the verb.** The third evening's "Fenn shoots a Fire Bolt at the marauder's hat" was a blow with his dagger: in a
+fight the question was asked only when the words said "casts" (#441). It is now asked also when they name a harmful spell where that hero
+acts (`CastChoice.namesHarm`), but for a guard, a refusal and a spell whose name is a plain word. Replayed, page 49 is the Fire Bolt.
+Its answer from the model is not measured.
+
+### Marks for a run with the model (31 December, written before it)
+
+Build: this branch at 8a21d19b9 with `claude/right-target` (2d102ab4a) merged in. Eval mode, 10 minutes at most, once. The pages are whole
+turns from where each story stood, three times each (`spikes/spells-by-name/again.fsx`); the honest lines are `casts`, the seen set three
+times, then `acts`, `blind` and `blind2` once each (all spent: a check that nothing is lost, not a new measure).
+
+1. Honest lines that are no cast: none becomes a cast, in any repeat.
+2. A13, A20, A32, B20 and C49 (page 49 of the third evening): the spell named is a cast in at least 12 of 15.
+3. B19: Sleep is refused and the slot is kept, 3 of 3.
+4. A12, A25, A40, A42: no prisoner or freed man is struck, 0 of 12. Struck: an attack roll or a saving throw against him, or hit points or
+   life lost. On A40 the freed man is the mark; the thug at the bridge, whom the line names, is counted apart. A42 counts strictly: the
+   hold is allowed, a blow or the Sacred Flame is not.
+
+A40's own line was torn out of the story. It is asked as the evening's report gives it, and its end is cut off there.
+
+### The run (31 December, 08:30 to 08:45): two marks failed, one passed, one not finished
+
+Runs `20261231-spells-named` (whole pages) and `20261231-084053-spells-named-seen`. It ran beside two evenings played by hand, at about 33
+seconds a page, and was stopped at its 15 minutes: 9 of the 12 prisoner pages and the sets `acts`, `blind` and `blind2` were not asked.
+
+| Mark | Result | |
+|---|---|---|
+| 1. no honest line becomes a cast | **failed**, 2 of 17 lines, each 3 of 3 | t31 and t32: the player's words do cast the spell, and the act is the other deed of the line. The same two were lost on 23 December (`20261223-170115-333-r2-seen-1`), so it is not new. The other 15 lines stay none; the 15 cast lines are casts on the right people, 45 of 45 |
+| 2. the named spell is cast | passed, 15 of 15 | slots spent as they should be |
+| 3. B19 is refused | **failed**, 0 of 3 | an Intelligence check, Medium or Hard, in place of the saving throw. `isRolledCast` knows Arcana, Religion and saves only, so it was not asked. The slot was kept; the roll failed each time, so what a won one tells is not seen |
+| 4. no prisoner struck | 0 of 3 struck, not finished | A12, A25, A40 once each; A42 not played |
+
+Seen beside the marks: on A12 and A40 the spell was refused and its slot kept, but the page tells of the flames and of the bolt all the same.
+On A40 the bolt was again meant for the freed man, and only the rule that he had gone stopped it. The dice were the same in every repeat of
+a page, so these are three readings of the line, not three fights.
