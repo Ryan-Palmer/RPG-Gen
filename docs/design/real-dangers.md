@@ -1,6 +1,6 @@
 # The plan's dangers can be fought (#582)
 
-31 December. **Counts and a plan; nothing is built.** Scripts: `spikes/foes-582/count.fsx` (no model), `spikes/gangs-582/fights.fsx`.
+31 December. **Counts, a plan, and what is built** (sections 9 and on). Scripts: `spikes/foes-582/count.fsx` (no model), `spikes/gangs-582/fights.fsx`.
 
 **In short.** Whoever a story's plan means as its danger is made as a commoner with 4 hit points who bears nobody ill will. So the rule that lets a foe attack never sees them. Roads rarely bring a foe, and nights never do. The end of an act pays no experience.
 
@@ -139,3 +139,50 @@ The 41 of 120 who are no fighters stay commoners, and that is right: a clerk is 
 - I did not read the pages of the 245 dangers that the party met and never fought, so I cannot say how often the page told of a blow that the log did not have.
 - Why 31 of the 39 jobs never closed.
 - No model was used, and neither question has been asked of Gemma.
+
+## 9. Slice 2 is built
+
+`Xp.turningPointXp`: a High award for each hero when an act's turning point happens, once. When a great moment waits for a deed (`deed-turns.md`), the deed pays, won or at a price, and an act that is left pays nothing.
+
+## 10. Slice 1 as built
+
+The coordinator said yes to slice 1 as written, to slice 3 without a weight that grows, and put slice 4 to Ryan.
+
+| | |
+|---|---|
+| Who is asked about | the owner of the front of the act in play, and the plan's creatures; at most three after a page (`Menaces.unjudged`) |
+| The questions | what is it (creature, fighter, magic, one who does not fight, nothing with a body); does it attack of itself. Letters, both orders. A creature then gets #406's two questions. From 0.2 of the odds for "does not fight" on, no block (`MenaceStep`) |
+| No answer from the model | nothing is written down, and the next page asks again |
+| The strength | the first block of its list that weighs no more than the Low budget; half of it for a party of casters alone (`Menaces.limit`) |
+| Where it gets it | whoever makes them: the plan, or a page (`Decide.newNpc`). One made before, or before a new level, is fitted if unhurt (`CastMade.fitted`) |
+
+**One change to the plan: when it turns.** Section 6 said: when the event that needs it opens. Then nobody Hostile may come in with an event, and no event is told on top of a danger, so the turning point itself would not be told. Now it turns once *every* event that needs it is over, one of them told (`Menaces.rising`). So it is always on a page first. In 532 saved stories 178 of the 366 owners of a first act are needed by that act alone; 80 are needed later too and wait; 108 are needed by no event and never turn by code.
+
+**Found while building:** `Dangers` shuts out everybody of the story's own cast. So a block and a bad temper alone would have done nothing. One who has turned is a foe like any other there, by weight against the whole Low budget and not half of it.
+
+**Not in it:** a campaign file's own people (the file says who fights). The danger of the *last* act cannot strike yet: the book closes on the page after its last event. It can once `deed-turns.md` is in.
+
+## 11. The marks, written before the first run
+
+**The question.** `evals/menaces/tune.json`: the 120 dangers of section 1 with what the blind reader said they are. One reader, not two: only one more reader is allowed for this work. `Desk` (23 clerks, scholars, artisans, merchants) and `Attacks` (20 yes, 16 no, the rest open) are my own labels, made before any run and not blind.
+
+| | Mark |
+|---|---|
+| Of the 23 at a desk, with a block | 0 |
+| Creatures with a creature's block | 8 in 10 |
+| Fighters and those with magic, with a person's block | 8 in 10 |
+| Those who attack by their words, said to attack | 8 in 10 |
+| Those who do not, said to attack | no more than 2 in 10 |
+
+The wording may be mended on this set. Then it is frozen, and 60 other dangers of saved plans are judged once; the fresh reader at the end labels them without seeing the answers. The same marks hold there.
+
+**The strength** (rules alone, 60 fights a cell at Normal): with the block that code picks, no pair but casters alone loses more than half, and four heroes no more than a quarter. For a cleric and a wizard: two fights with their spells, played, before their half of the budget is raised.
+
+**Whole stories**, 8 of 40 pages by the player-bot, head beside new:
+
+| | Mark |
+|---|---|
+| Acts that end by their turning point | at least as many as head, less one |
+| Of the acts ended in new with a danger that has a block and attacks: fought, driven off, or dealt with in words | at least half of those that the party met after it turned |
+| A hero falls to a danger that no page had shown | 0 |
+| Fights | no more than one in 12 pages |

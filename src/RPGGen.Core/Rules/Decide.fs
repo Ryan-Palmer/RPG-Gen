@@ -275,7 +275,9 @@ let newNpc (world: World) (spec: NewCharacter) (home: LocationId) (id: Character
         |> Option.bind (fun entry -> BandWords.block entry.Name entry.Role)
 
     let statBlock =
-        Srd.chosen spec.StatBlock
+        // The plan's danger is what it is, whoever makes it (docs/design/real-dangers.md).
+        Menaces.named world spec.Name
+        |> Option.orElse (Srd.chosen spec.StatBlock)
         |> Option.filter (fun key -> key <> Srd.commoner.Key || ofBand.IsNone)
         |> Option.orElse ofBand
         |> Option.bind Srd.tryStatBlock

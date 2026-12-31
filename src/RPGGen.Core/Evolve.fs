@@ -34,6 +34,7 @@ let empty: World =
       Lying = Map.empty
       Dcs = []
       Arc = None
+      Menaces = Map.empty
       Judged = Map.empty
       Hubs = Map.empty
       Kinds = Map.empty
@@ -937,6 +938,21 @@ let evolve (world: World) (event: Event) : World =
                 Cast = arc.Cast @ cast })
     | ActBegan(number, page) -> world |> updateArc (updateAct number (fun act -> { act with Began = Some page }))
     | ActEnded(number, page) -> world |> updateArc (updateAct number (fun act -> { act with Ended = Some page }))
+    | MenaceJudged(who, blocks, attacks) ->
+        { world with
+            Menaces =
+                world.Menaces.Add(
+                    who,
+                    { Blocks = blocks
+                      Attacks = attacks
+                      Risen = None }
+                ) }
+    | MenaceFitted sheet ->
+        { world with
+            Characters = world.Characters.Add(sheet.Id, sheet) }
+    | MenaceRisen(who, page) ->
+        { world with
+            Menaces = world.Menaces |> Map.change who (Option.map (fun menace -> { menace with Risen = Some page })) }
     | PlaceJudged(place, safe) ->
         { world with
             Judged = world.Judged.Add(place, safe) }
@@ -979,7 +995,14 @@ let evolve (world: World) (event: Event) : World =
                 |> List.map (fun side ->
                     { side with
                         Cast = side.Cast |> List.map (fun entry -> if entry.Key = key then bound entry else entry) }) }
-    | ArcEdited(edit, _) -> world |> updateArc (applyEdit edit)
+    | ArcEdited(edit, _) ->
+        { world with
+            // Somebody else has their part: what they are in a fight is asked again.
+            Menaces =
+                match edit with
+                | ReplaceCast(key, _, _, _) -> world.Menaces.Remove key
+                | _ -> world.Menaces }
+        |> updateArc (applyEdit edit)
     | BriefGiven brief ->
         { world with
             Brief = Some brief

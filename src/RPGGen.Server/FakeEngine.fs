@@ -779,4 +779,5 @@ let plotter: PlotStep.Plotter =
       Looks = None
       Shops = Some FakeTrader.sells
       Ways = None
-      Beside = None }
+      Beside = None
+      Menaces = None }

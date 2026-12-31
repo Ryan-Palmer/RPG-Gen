@@ -42,6 +42,47 @@ let creation (entry: CastEntry) : Op =
               Destination = Destination "here"
               Quantity = 1 }
 
+/// Somebody made before the plan's danger had its block, or before the party gained a level (`Menaces.unfitted`): the sheet
+/// and the arms of this block. Who they are, how they look and where they stand stays.
+let fitted (world: World) (person: Character) (key: string) : Event list =
+    let gearOf (statBlock: string option) =
+        statBlock |> Option.bind Srd.tryStatBlock |> Option.map _.Gear |> Option.defaultValue []
+
+    let theirs = gearOf person.StatBlock
+
+    let old =
+        person.Equipped
+        |> Set.filter (fun id ->
+            match World.tryItem id world |> Option.map _.Kind with
+            | Some(Weapon gear | Armor gear) -> List.contains gear theirs
+            | _ -> false)
+
+    let spec =
+        { Name = person.Name
+          Pronouns = person.Pronouns
+          Concept = person.Concept
+          Visual = person.Visual
+          Description = person.Description
+          StatBlock = Some key
+          Attitude = person.Attitude
+          Place = Place(Id.location person.Location)
+          Carrying = [] }
+
+    match Decide.newNpc world spec person.Location person.Id with
+    | CharacterCreated sheet :: arms ->
+        [ for id in old -> TagSet(Item id, "destroyed") ]
+        @ MenaceFitted
+            { sheet with
+                Visual = person.Visual
+                Description = person.Description
+                Purse = person.Purse
+                Conditions = person.Conditions
+                Exhaustion = person.Exhaustion
+                Tags = person.Tags
+                Equipped = person.Equipped - old }
+          :: arms
+    | _ -> []
+
 /// These entries made where the party is, decided like the setup's ops.
 let made (seed: uint64) (world: World) (entries: CastEntry list) : Event list =
     if entries.IsEmpty then

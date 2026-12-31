@@ -323,7 +323,8 @@ let stepTests =
                     Looks = None
                     Shops = None
                     Ways = None
-                    Beside = None }
+                    Beside = None
+                    Menaces = None }
 
               let! opened = written stories broken (RPGGen.Engine.Log.text >> logged.Enqueue) [] (page 0) ignore
               Expect.isOk opened "the page is written all the same"

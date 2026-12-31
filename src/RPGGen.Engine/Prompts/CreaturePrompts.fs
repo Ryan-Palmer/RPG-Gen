@@ -69,7 +69,9 @@ let private described (name: string) (concept: string) (look: string) =
     [ $"Name: {name}"
       if not (isKey || String.IsNullOrWhiteSpace concept) then
           $"Who or what: {concept}"
-      $"Look: {look}" ]
+      // The plan's creatures have none yet.
+      if not (String.IsNullOrWhiteSpace look) then
+          $"Look: {look}" ]
     |> String.concat "\n"
 
 let private question text ask options =

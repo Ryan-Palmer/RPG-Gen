@@ -13,31 +13,27 @@ let maxWaits = 2
 /// The most XP the Hostile foes at the party's place may total: half the party's Low budget (coordinator, 22 Dec).
 let limit (world: World) = Encounter.budget Low world / 2
 
-/// The classes with a caster's armour and hit points.
-let private casterClasses = set [ "bard"; "cleric"; "druid"; "sorcerer"; "warlock"; "wizard" ]
-
-/// Has every living hero a caster's armour and hit points?
-let onlyCasters (world: World) =
-    World.heroes world
-    |> List.filter (fun hero -> hero.Life <> Dead)
-    |> List.forall (fun hero -> hero.Class |> Option.exists casterClasses.Contains)
-
-/// Whether a stat block is fair to this party beyond its XP: a skeleton is left out against casters alone, who fell
-/// to one in 29% of fights (spikes/dangers-286/onefoe.fsx).
-let suits (world: World) (statBlock: string option) = not (onlyCasters world && statBlock = Some "skeleton")
-
-/// The story's own people (the arc's and the side quests' cast): never a danger, their part is written.
+/// The story's own people (the arc's and the side quests' cast): no danger while their part is written.
 let isCast (world: World) (id: CharacterId) =
     (world.Arc |> Option.map _.Cast |> Option.defaultValue []) @ (world.Sides |> List.collect _.Cast)
     |> List.exists (fun entry -> StoryArc.entityOf entry = Some(Character id))
 
-/// The Hostile foes at the party's place, with `joining` counted there too, are few and weak enough, and none is the
-/// story's own.
+/// The story still has a part for them. Not the plan's danger once it has turned on the heroes (`Menaces.rising`).
+let private isNeeded (world: World) (id: CharacterId) = isCast world id && not (Menaces.hasRisen world id)
+
+/// The Hostile foes at the party's place, with `joining` counted there too, are few and weak enough, and the story needs none
+/// of them. The plan's own danger may be stronger than a stray foe.
 let private fair (world: World) (joining: Character list) =
     let foes = Encounter.foesAt world world.PartyLocation @ joining |> List.distinctBy _.Id
 
-    foes |> List.sumBy Encounter.xp <= limit world
-    && foes |> List.forall (fun foe -> suits world foe.StatBlock && not (isCast world foe.Id))
+    let isLight =
+        if foes |> List.exists (fun foe -> Menaces.hasRisen world foe.Id) then
+            foes |> List.sumBy (_.StatBlock >> Menaces.weight) <= Menaces.limit world
+        else
+            foes |> List.sumBy Encounter.xp <= limit world
+
+    isLight
+    && foes |> List.forall (fun foe -> Menaces.suits world foe.StatBlock && not (isNeeded world foe.Id))
 
 let heroDown (world: World) =
     world.Party |> List.choose world.Characters.TryFind |> List.exists (fun hero -> hero.Life = Down)
@@ -556,7 +552,7 @@ let yielding
         [ for foe in foes ->
               foe.Id,
               match wayOff world with
-              | _ when isCast world foe.Id -> Yields.HoldsBack
+              | _ when isNeeded world foe.Id -> Yields.HoldsBack
               | Some toward when reason.IsHidden -> Yields.LosesThem toward
               | None when Srd.talks foe.StatBlock -> Yields.StandsDown
               | _ when Srd.talks foe.StatBlock && isTalking pages actions -> Yields.StandsDown

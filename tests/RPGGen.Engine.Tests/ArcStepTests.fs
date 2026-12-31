@@ -245,7 +245,8 @@ let plotter (answer: string -> bool) (fake: Fake) : PlotStep.Plotter =
       Looks = None
       Shops = None
       Ways = None
-      Beside = None }
+      Beside = None
+      Menaces = None }
 
 let private step (calls: PlotStep.Plotter) (pages: Page list) =
     run (PlotStep.plotStep calls pages CancellationToken.None)

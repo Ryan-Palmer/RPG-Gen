@@ -60,6 +60,7 @@
     <Compile Include="Residents.fs" />
     <Compile Include="Travel.fs" />
     <Compile Include="Sheet.fs" />
+    <Compile Include="Menaces.fs" />
     <Compile Include="Dangers.fs" />
     <Compile Include="Throws.fs" />
     <Compile Include="RightTarget.fs" />
