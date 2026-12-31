@@ -24,15 +24,18 @@ let named (players: World) (input: string) : Character list =
 /// Of these people, those who left the party or ran from a fight, and have not been with it since. Nobody else: where the log has somebody at
 /// another place because the party walked on, or because an answer moved them, the pages often have them there still.
 let gone (pages: Page list) (people: Character list) : Character list =
+    let hasGone (person: Character) (event: Event) =
+        match event with
+        | CompanionLeft(who, _, _)
+        | CombatantLeft(who, _) -> who = person.Id
+        | _ -> false
+
+    let events = pages |> List.collect _.Events
+    let people = people |> List.filter (fun person -> events |> List.exists (hasGone person))
+
     if people.IsEmpty then
         []
     else
-        let hasGone (person: Character) (event: Event) =
-            match event with
-            | CompanionLeft(who, _, _)
-            | CombatantLeft(who, _) -> who = person.Id
-            | _ -> false
-
         match pages with
         | [] -> []
         | first :: rest ->
@@ -53,3 +56,40 @@ let gone (pages: Page list) (people: Character list) : Character list =
                 |> List.tryFindIndexBack (snd >> isTogether person)
                 |> Option.bind (fun last -> List.tryItem (last + 1) ends)
                 |> Option.exists (fun (parting, _) -> parting.Events |> List.exists (hasGone person)))
+
+/// Words put to nobody but one who has gone (`gone`): what is asked of them, with a roll or without, is refused, as a blow at somebody
+/// absent is (`Targets.refuseAbsent`). A won roll would be told as won over them (#622). `players`: the world as the players know it.
+let refuseAsked
+    (players: World)
+    (gone: Character list)
+    (input: string)
+    (actions: PlannedAction list)
+    : PlannedAction list =
+    let missing =
+        lazy
+            (let company =
+                World.present players
+                |> List.filter (fun person -> person.Life = Alive && not (List.contains person.Id players.Party))
+
+             match Addressed.answerers players company input with
+             | Addressed.Only [] ->
+                 named players input
+                 |> List.filter (fun person -> gone |> List.exists (fun other -> other.Id = person.Id))
+             | _ -> [])
+
+    let isTalk (kind: ActionKind) =
+        match kind with
+        | NoRoll _
+        | Check(_, SkillCheck(Persuasion | Deception | Intimidation | Insight | Performance), _, _, _) -> true
+        | _ -> false
+
+    actions
+    |> List.map (fun action ->
+        if gone.IsEmpty || not (isTalk action.Kind) then
+            action
+        else
+            match missing.Value |> List.filter (fun person -> PlayersView.named person.Name action.Intent) with
+            | [] -> action
+            | person :: _ ->
+                { action with
+                    Kind = Impossible $"{person.Name} is not here" })

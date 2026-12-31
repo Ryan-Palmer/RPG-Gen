@@ -133,8 +133,28 @@ let tests =
               let atNan = Cast(SpellId "cure-wounds", [ nan.Id ])
               let ask input replies = askIn apart input [ does "Bram prays over Nan" ] replies
 
-              let! (kinds: ActionKind list), counts, (_: string list) = ask far [ says "OnAbsent"; says "OnAbsent" ]
-              Expect.equal (kinds, counts) ([ atNan ], (2, 1, 1)) "asked in both orders"
+              let! (kinds: ActionKind list), counts, (_: string list) = ask far []
+              Expect.equal (kinds, counts) ([ atNan ], (0, 0, 1)) "said outright: nothing is asked"
+
+              // Told another way it is asked, and whoever is picked of those here is not the one meant.
+              let heals = "Bram kneels by Nan and heals her with cure wounds."
+
+              for replies in
+                  [ [ says "OnAbsent"; says "OnAbsent" ]
+                    [ says "OnAbsent"; yes [ "mira" ] ]
+                    [ says "OnThing"; yes [ "bram" ] ] ] do
+                  let! (kinds: ActionKind list), counts, (_: string list) = ask heals replies
+                  Expect.equal (kinds, counts) ([ atNan ], (2, 1, 1)) $"%A{replies}"
+
+              // A healer's check beside it goes too: won, it would be told as the healing.
+              let check who =
+                  { does who with
+                      Kind = Check("to heal", SkillCheck Medicine, Medium, Normal, None) }
+
+              let! (kinds: ActionKind list), _, (_: string list) =
+                  askIn apart far [ check "Bram tends the wounds"; does "Bram prays over Nan" ] []
+
+              Expect.equal kinds [ Impossible "Nan is not here"; atNan ] "the check beside it"
 
               // The same cast by one who has the spell and its slots.
               let bell =
@@ -164,8 +184,7 @@ let tests =
                   "the slot is kept"
 
               for input, replies in
-                  [ far, [ says "OnAbsent"; no ]
-                    far, [ says "OnAbsent"; yes [ "mira" ] ]
+                  [ heals, [ says "OnAbsent"; no ]
                     "Bram casts cure wounds on Orrin.", [ says "OnAbsent" ]
                     "Bram casts light on Nan.", [ says "OnAbsent" ] ] do
                   let! (kinds: ActionKind list), _, (_: string list) = ask input replies

@@ -94,13 +94,14 @@ let gone (mayMeet: bool) (now: World) (pages: Page list) (said: string) =
         let names = Names.joinAnd people
         let is = if people.Length = 1 then "is" else "are"
 
-        let meeting =
+        let told, meeting =
             if mayMeet then
+                "the Beat",
                 " Only if the player's words go after them, go to them or call them back may they meet: then the answer first moves one to the other (MoveCharacter or MoveParty)."
             else
-                ""
+                "the page", ""
 
-        $"\n\nNOT HERE: {names} {is} gone and at another place, whatever the player's words say. Nobody sees or hears them on this page, and nothing passes between them and the party.{meeting}"
+        $"\n\nNOT HERE: {names} {is} gone and at another place, whatever the player's words say. Where the words speak to {names}, {told} says that nobody is there to hear them. {names} {is} neither seen nor heard, does nothing, and gives or takes nothing.{meeting}"
 
 /// The party's acts refused for want of magic (#590), on a page whose line asks for magic: the Interpreter gives a plain
 /// look a magical purpose, and the page is not told of a refusal that the player's words did not earn.

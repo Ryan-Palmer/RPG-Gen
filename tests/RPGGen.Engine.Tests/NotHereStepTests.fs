@@ -117,6 +117,49 @@ let tests =
               Expect.equal (goneOn (pages @ [ hidden ]) "Mira asks Tam.") [] "hidden"
           }
 
+          test "what is asked of one who has gone, and of nobody else, is refused" {
+              let asked pages input intent kind =
+                  let world = Evolve.ofPages pages
+                  let view = Interpret.view world pages
+                  let result = Interpret.answerChecks world view input [ { does intent with Kind = kind } ]
+                  result |> List.map _.Kind
+
+              let persuade = Check("he hides it", SkillCheck Persuasion, Easy, Normal, None)
+              let refused = [ Impossible "Tam is not here" ]
+              let left = [ met; joined; left ]
+              let asks = "Mira asks Tam for the locket."
+
+              for name, pages, input, intent, kind, expected in
+                  [ "asked", left, asks, "Mira persuades Tam", persuade, refused
+                    "told",
+                    left,
+                    "Mira asks Tam to watch the door.",
+                    "Mira has Tam watch the door",
+                    NoRoll "talking",
+                    refused
+                    "still here", [ met; joined ], asks, "Mira persuades Tam", persuade, [ persuade ]
+                    "of somebody else",
+                    left,
+                    "Mira asks Bram where Tam went.",
+                    "Mira asks where Tam went",
+                    persuade,
+                    [ persuade ]
+                    "of a man with no name",
+                    left,
+                    "Mira asks the miller where Tam went.",
+                    "Mira asks the miller where Tam went",
+                    persuade,
+                    [ persuade ]
+                    "gone after",
+                    left,
+                    "Mira runs after Tam.",
+                    "Mira runs after Tam",
+                    NoRoll "running",
+                    [ NoRoll "running" ]
+                    "another act on the page", left, asks, "Mira looks about", NoRoll "looking", [ NoRoll "looking" ] ] do
+                  Expect.equal (asked pages input intent kind) expected name
+          }
+
           testTask "whole pages: both writers are told before they write" {
               let asks = "Mira asks Tam for the locket."
               let! _, _, resolving, narrating = play [ met; joined; left ] asks []

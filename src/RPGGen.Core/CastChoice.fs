@@ -49,7 +49,7 @@ let private told (world: World) (input: string) =
               who, sentence[from .. upTo - 1] ]
 
 /// The player's words say outright that this member casts this spell: "Fenn casts mage hand", "I cast light" (#441).
-let private saysCast (world: World) (input: string) (spell: Spells.SpellData) (actor: CharacterId) =
+let saysCast (world: World) (input: string) (spell: Spells.SpellData) (actor: CharacterId) =
     let name =
         spell.Name.Split ' '
         |> Array.map (fun word -> Regex.Escape(word).Replace("'", "['’]?"))
@@ -193,6 +193,27 @@ let onAway (world: World) (input: string) (spell: Spells.SpellData) (action: Pla
         ->
         Some(castOn world spell [ person ] action)
     | _ -> None
+
+/// A healer's check on somebody whom their own cast has just been refused for (`onAway`) goes with it: won, it is told as the healing.
+let withAway (world: World) (actions: PlannedAction list) =
+    let away =
+        actions
+        |> List.choose (fun action ->
+            match action.Kind with
+            | Cast(_, [ target ]) ->
+                world.Characters.TryFind target
+                |> Option.filter (fun person -> person.Location <> world.PartyLocation)
+                |> Option.map (fun person -> action.Actor, person)
+            | _ -> None)
+        |> Map.ofList
+
+    actions
+    |> List.map (fun action ->
+        match action.Kind, away.TryFind action.Actor with
+        | Check(_, SkillCheck Medicine, _, _, _), Some person ->
+            { action with
+                Kind = Impossible $"{person.Name} is not here" }
+        | _ -> action)
 
 /// "smite" as an act, and the words that leave it undone: "without smiting", "I don't want to smite", "save my smite",
 /// "instead of a smite".

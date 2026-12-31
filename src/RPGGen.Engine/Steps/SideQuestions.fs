@@ -1181,6 +1181,13 @@ let private askCast (engine: Engine) (world: World) (input: string) (action: Pla
                 { Schema.Ids.Empty with
                     AttackTargets = actor :: AttackChoice.offeredTargets world actor |> List.map (_.Id >> Id.character) }
 
+        let away = CastChoice.onAway world input spell action |> Option.map OnAway
+
+        let isNamed (AttackTargetId id) =
+            id <> Id.character actor.Id
+            && world.Characters.TryFind(CharacterId id)
+               |> Option.exists (fun person -> Cues.namesSomeone person.Name id input)
+
         let ask flipped =
             task {
                 let prompt = Prompts.casterUser world input action spell flipped
@@ -1193,8 +1200,11 @@ let private askCast (engine: Engine) (world: World) (input: string) (action: Pla
                 let targets =
                     match reply with
                     | Ok { Answer = OnThing | OnPeople | OnAbsent } when isOnSelf -> Some(OnThese [])
+                    // Cast, and the one person whom the words and the act name is away: whoever or whatever is picked here is not it.
+                    | Ok { Answer = OnAbsent | OnThing } when away.IsSome -> away
+                    | Ok { Answer = OnPeople; People = ids } when away.IsSome && not (ids |> List.exists isNamed) ->
+                        away
                     | Ok { Answer = OnThing } -> Some(OnThese [])
-                    | Ok { Answer = OnAbsent } -> CastChoice.onAway world input spell action |> Option.map OnAway
                     | Ok { Answer = OnPeople; People = ids } ->
                         ids
                         |> List.map (fun (AttackTargetId id) -> id)
@@ -1342,8 +1352,17 @@ let askCasts
                     action.Actor = actor && isOpen action && CastChoice.canBeCast world input spell action)
                 |> inOrder (fun (index, action) ->
                     task {
-                        let! targets, asked = askCast engine world input action spell ct
-                        return (index, action, targets), asked @ [ marker "spellasked" ]
+                        let isSaid =
+                            CastChoice.saysCast world input spell actor
+                            && NotHere.named world input
+                               |> List.exists (SpellAim.isOn world.Characters[actor] spell input)
+
+                        match (if isSaid then CastChoice.onAway world input spell action else None) with
+                        // "Casts Cure Wounds on Lysa", who is away: nothing to ask.
+                        | Some cast -> return (index, action, Some(OnAway cast)), []
+                        | None ->
+                            let! targets, asked = askCast engine world input action spell ct
+                            return (index, action, targets), asked @ [ marker "spellasked" ]
                     })
 
             let answers, asked = List.unzip answers
@@ -1362,7 +1381,7 @@ let askCasts
                 | [ index, action, targets ], _ ->
                     let targets = targets |> List.map CharacterId
                     List.updateAt index (CastChoice.settle world story input spell targets action) current
-                | [], [ index, cast ] -> List.updateAt index cast current
+                | [], (index, cast) :: _ -> List.updateAt index cast current
                 | _ -> current
 
             // Counted in the page timings (#259): asked, and the casts made.
@@ -1373,6 +1392,7 @@ let askCasts
     CastChoice.missedCasts world input (List.filter isOpen actions)
     |> TaskSeq.ofList
     |> TaskSeq.foldAsync ask (actions, [])
+    |> Task.map (fun (settled, calls) -> CastChoice.withAway world settled, calls)
 
 /// Who of `company` may answer the player's words (#379): all of them, or nobody when the words clearly speak to none of
 /// them. Any doubt lets them answer: a person spoken to who stays silent is the worse fault. `perhaps`: the words

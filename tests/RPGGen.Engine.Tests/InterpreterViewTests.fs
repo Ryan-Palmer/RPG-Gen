@@ -362,6 +362,7 @@ let tests =
                     Interpret.absentGuard, 1
                     "againstSelf", 0
                     "partyOnly", 1
+                    "refuseAsked", 0
                     "withBlow", 0
                     "falseRefusal", 0 ]
                   "the hidden lurker is absent; Old Tam is not the party's to move"

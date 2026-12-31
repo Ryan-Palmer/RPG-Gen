@@ -63,7 +63,7 @@ let private nameEnds =
     @"(?=\s*(?:$|[.,;:!?)]|(?:and|or|but|who|while|as|to|with|for|in|on|at|from|by|before|after|until|when|so|over|near|behind)\b))"
 
 /// By the whole name, or by a word of it that is not in the caster's.
-let private isOn (actor: Character) (spell: Spells.SpellData) (intent: string) (person: Character) =
+let isOn (actor: Character) (spell: Spells.SpellData) (intent: string) (person: Character) =
     let own = Cues.words actor.Name
 
     let words =
