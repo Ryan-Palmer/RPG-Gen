@@ -1204,7 +1204,8 @@ let coming (world: World) (pages: Page list) (press: PartyMove.Press) (inTheWay:
     | PartyMove.Remains -> None
     | _ when inTheWay || Arrival.busy pages world -> None
     | PartyMove.Goes toward
-    | PartyMove.Came(_, toward, _) ->
+    | PartyMove.Came(_, toward, _)
+    | PartyMove.Stopped(_, toward, _, _) ->
         let there = Evolve.fold world (Escorted.moves [] world toward)
 
         StoryArc.atParty there

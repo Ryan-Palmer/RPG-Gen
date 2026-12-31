@@ -1067,6 +1067,110 @@ let tests =
                           "no march"
           }
 
+          testTask "typed words walk to any place that the players know, way by way (docs/design/walk-through.md)" {
+              let middle, far = LocationId "salt-yard", LocationId "far-chapel"
+
+              let placed (from: LocationId) id name =
+                  [ LocationCreated
+                        { world.Locations[here] with
+                            Id = id
+                            Name = name
+                            Exits = [] }
+                    ExitAdded(
+                        from,
+                        { To = id
+                          Label = $"to {name}"
+                          Tags = Set.empty }
+                    )
+                    ExitAdded(
+                        id,
+                        { To = from
+                          Label = "back"
+                          Tags = Set.empty }
+                    ) ]
+
+              let ways = placed here middle "Salt Yard" @ placed middle far "Far Chapel"
+
+              // The players know of a place from a page that names it.
+              let pages events =
+                  pagesWith (ways @ events)
+                  |> List.map (fun page ->
+                      { page with
+                          Narration = "Beyond the Salt Yard stands the Far Chapel." })
+
+              let person name place attitude =
+                  CharacterCreated
+                      { world.Characters[tam] with
+                          Id = CharacterId(Slug.ofName name)
+                          Name = name
+                          Location = place
+                          Attitude = attitude }
+
+              let been = [ PartyMoved(middle, world.Party); PartyMoved(here, world.Party) ]
+
+              let beenFar =
+                  [ PartyMoved(middle, world.Party); PartyMoved(far, world.Party); PartyMoved(here, world.Party) ]
+
+              let hard one other =
+                  DcSet
+                      { Against = Obstacles.way one other
+                        Check = SkillCheck Investigation
+                        Difficulty = Medium }
+
+              let ghoul = person "Pale Ghoul" middle Hostile
+              let look = Check("a look", SkillCheck Perception, Easy, Normal, None)
+
+              for name, events, words, ops, ends, moves in
+                  [ "two ways off", [], "We go to the Far Chapel.", [], far, [ middle; far ]
+                    "and an act there", [], "We go to the Far Chapel and knock.", [], far, [ middle; far ]
+                    "over a place they know", been, "We go to the Far Chapel.", [], far, [ middle; far ]
+                    "the answer cannot take them on past a foe",
+                    [ ghoul ],
+                    "We go to the Far Chapel.",
+                    [ MoveParty far ],
+                    middle,
+                    [ middle ]
+                    "nothing stops the way back", beenFar @ [ ghoul ], "We go back to the Far Chapel.", [], far, [ far ]
+                    "a way once won is open",
+                    been @ [ hard here middle ],
+                    "We go to the Far Chapel.",
+                    [],
+                    far,
+                    [ middle; far ]
+                    "a hard way from here is tried as before",
+                    [ hard here middle ],
+                    "We go to the Far Chapel.",
+                    [],
+                    here,
+                    []
+                    "somebody met there",
+                    beenFar @ [ person "The Silent Reeve" far Friendly ],
+                    "We go back to the Silent Reeve.",
+                    [],
+                    far,
+                    [ middle; far ]
+                    "after something else",
+                    beenFar,
+                    "Ysolde wants to pray, so they visit the Far Chapel.",
+                    [],
+                    far,
+                    [ far ]
+                    "one is sent", beenFar, "We ask him to pack and go to the Far Chapel.", [], here, [] ] do
+                  let! (page: Page), _, _, _ = playedFrom (pages events) look words false [ ops ]
+
+                  let moved =
+                      page.Events
+                      |> List.choose (function
+                          | PartyMoved(toward, _) -> Some toward
+                          | _ -> None)
+
+                  Expect.equal ((Evolve.ofPages (pages events @ [ { page with Number = 1 } ])).PartyLocation) ends name
+                  Expect.equal (List.last (here :: moved)) ends name
+
+                  if not moved.IsEmpty then
+                      Expect.equal moved moves $"{name}: way by way"
+          }
+
           testTask "a page that tells the event waiting here ends here, whatever the answer has" {
               let opening, beat, _ = ArcStepTests.placedPages ()
               let before = Evolve.ofPages [ opening ]
