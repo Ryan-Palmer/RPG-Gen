@@ -268,3 +268,18 @@ Run `20261231-153427-danger-after`, ten pages from the Black Sludge's turn, thre
 ## 17. The told set a third time
 
 Run `20261231-160327-danger-told-new-3`, with the line for the storyteller. The Syndicate was judged once more, and this time not to attack: near the line, the answer can go either way. The hound was made by the page, and as an enemy. **It did not turn, and could never strike:** the rule turned only one who bore no ill will, and to `Dangers` an enemy of the story's own who has not turned is one whose part is still written. One hole more, mended: a page's enemy turns too. **Marks before the run**, `danger-dog`, eight pages, two seeds: it turns or is a danger on the first page in 2 of 2, and is shown before any blow in 2 of 2.
+
+## 18. Eight long stories: nothing worse, and little more to fight
+
+Runs `20261231-122153-danger-long-head` and `20261231-160317-danger-long-new-2`: two openings, four seeds each, 40 pages, the player-bot, Normal.
+
+| | Head | New | Mark |
+|---|---|---|---|
+| Acts ended by their turning point | 11 | 12 | no fewer than head less one: **holds** |
+| Fights | 5 | 6 | no more than one in 12 pages of a story: **holds** |
+| A hero felled by a danger no page had shown | - | 0 | 0: **holds** |
+| Dangers that turned on the heroes | - | 0 | at least half of them fought: **cannot be judged** |
+
+**No danger turned in 320 pages.** Seven dangers were judged, and one of them attacks: the Saltwater Husk. A page made it, code gave it the zombie of its plan, and the heroes beat it on page 20. The rest are a toll-master, an inspector, a sea-witch, a mist, a surge: their acts turn on talk, theft and choice. So the slice makes a monster of the plan real where the plan has one. It does not bring fights to a story whose plan has none. That is for the plan's writer, not for this rule.
+
+Two parties fell in the Bell stories and one in the Compass ones, none to a danger that had turned: a guard whom a page made an enemy, two bandits the heroes attacked, and a zombie shown two pages before. The guard is one foe of 25 XP. It killed the cleric, who tried to cast three times and never did: **see follow-up in section 19.**
