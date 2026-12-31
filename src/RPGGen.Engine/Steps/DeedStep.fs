@@ -6,8 +6,8 @@ open System
 open RPGGen.Core
 open RPGGen.Engine.Shared
 
-/// Of the acts tried, those that are deeds: first those that came off, and the first of them settles it; only when none is, those
-/// that failed. `ask`: is this act a deed?
+/// What the acts tried come to: a deed that came off, and only when there is none, one that failed. One hero's acts stand or fall
+/// together: whoever climbs up to do it and then fails at it has failed. `ask`: is this act a deed?
 let met
     (ask: PlannedAction -> Threading.Tasks.Task<bool>)
     (owners: Character list)
@@ -27,8 +27,24 @@ let met
 
     task {
         let won, lost = tried |> List.partition snd
-        let! over = first won
-        if over.IsEmpty then return! first lost else return over
+        // Asked first of the heroes who failed at nothing: most pages end here.
+        let failedToo, clear =
+            won
+            |> List.partition (fun (action, _) -> lost |> List.exists (fun (other, _) -> other.Actor = action.Actor))
+
+        let! over = first clear
+
+        if not over.IsEmpty then
+            return over
+        else
+            let! failed = first lost
+
+            match failed with
+            | [ Faced.Deed(who, _, _, _) ] ->
+                // Another hero's may still have come off.
+                let! other = first (failedToo |> List.filter (fun (action, _) -> action.Actor <> who))
+                return if other.IsEmpty then failed else other
+            | _ -> return! first failedToo
     }
 
 /// What this page's acts come to at the moment, with the calls. `refused`: the person asked said no, so what was only said has
@@ -66,9 +82,12 @@ let settle
                         return Deeds.isDeed odds
                     }
 
+                let acting = mechanics.Played |> List.map (fun (action, _) -> action.Actor)
+
                 let tried =
                     mechanics.Played
-                    |> List.filter (fun (action, _) -> List.contains action.Actor before.Party)
+                    |> List.filter (fun (action, _) ->
+                        List.contains action.Actor before.Party && not (Deeds.isHelping before acting action))
                     |> List.choose (fun (action, rolls) ->
                         Deeds.cameOff action rolls
                         |> Option.map (fun cameOff -> action, cameOff && not (refused && action.Kind.IsNoRoll)))

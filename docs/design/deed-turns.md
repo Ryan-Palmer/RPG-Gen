@@ -157,6 +157,13 @@ If mark 3 fails, the fallback is to let looking into the thing count as a deed i
 **Order.** Log event, rules and tests (no GPU); the question and its set (GPU, short); the last page and the plan; the next book
 last, as it stands alone. Marks 3 to 6 need the GPU for some hours: I ask each time.
 
+**The question, measured** (Gemma, eval mode, 31 December). Tuning set `20261231-110027-deeds-tune`: 13 of 13 and 0 of 20. Blind set, once, no
+rewording, `20261231-111821-deeds-blind`: **1a 48 of 49 (45), 1b 3 of 57 (5), 1c 0 of 15 (1): all three met.** The blind set is spent. I wrote both sets.
+
+Two of the three wrong ones are the set's only lines about *helping another hero*: the question calls them deeds, with certainty. So code decides that:
+an act that helps another hero who acts on the same page is not asked about (`Deeds.isHelping`). And one hero's acts stand or fall together
+(`DeedStep.met`): on evening 5's page 94 a hero climbs up (won) to ring (lost), which is a failed try.
+
 ## 6. For the builder: where "told" and "over" are one thing today
 
 From a second reader of the code. I checked that each name exists, and read some of them; the builder reads them all first.

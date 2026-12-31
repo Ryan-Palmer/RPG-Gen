@@ -140,6 +140,26 @@ let cameOff (action: PlannedAction) (rolls: RollResult list) : bool option =
 
         Some(results.IsEmpty || List.contains true results)
 
+let private helpWords =
+    System.Text.RegularExpressions.Regex(
+        @"\b(?:help|assist|aid|support)(?:s|ing|ed)?\s+((?:\S+\s*){1,2})",
+        System.Text.RegularExpressions.RegexOptions.IgnoreCase
+    )
+
+/// Whether an act only helps another hero, who acts on this page too: then theirs is the deed, by their roll. Code reads it, as the
+/// question took both such lines of its blind set for deeds.
+let isHelping (world: World) (acting: CharacterId list) (action: PlannedAction) : bool =
+    let others =
+        acting
+        |> List.distinct
+        |> List.filter ((<>) action.Actor)
+        |> List.choose (fun id -> World.tryCharacter id world)
+
+    helpWords.Matches action.Intent
+    |> Seq.exists (fun found ->
+        others
+        |> List.exists (fun other -> Cues.namesSomeone other.Name (Id.character other.Id) found.Groups[1].Value))
+
 /// Whom an act is done to, of those who own a danger: its target, or the one its words name.
 let doneTo (owners: Character list) (action: PlannedAction) : CharacterId option =
     let aimed =

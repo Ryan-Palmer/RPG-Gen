@@ -125,6 +125,20 @@ let private rulesTests =
               Expect.isNone (Deeds.cameOff (act (Impossible "no")) []) "nor this"
           }
 
+          test "an act that only helps another hero who acts too is not the deed" {
+              let world = arcWorld ()
+              let says intent = { act check with Intent = intent }
+              let helping = Deeds.isHelping world [ mira; bram ]
+              Expect.isTrue (helping (says "help Bram ring the bell with all her strength")) "evening 5"
+              Expect.isTrue (helping (says "Mira helps Bram to cut the belt")) "named after the word"
+              Expect.isFalse (helping (says "Mira helps the ferryman up while Bram looks on")) "somebody else is helped"
+              Expect.isFalse (helping (says "Mira cuts the belt")) "her own"
+
+              Expect.isFalse
+                  (Deeds.isHelping world [ mira ] (says "help Bram ring the bell"))
+                  "Bram does nothing himself: hers is the deed"
+          }
+
           test "leaving ends an earlier act; the last act's moment waits, and stays the aim with its lead" {
               let gone = Evolve.fold (told (arcWorld ())) [ PartyMoved(away, world.Party) ]
 

@@ -44,6 +44,7 @@
     <Compile Include="OneThingPageTests.fs" />
     <Compile Include="NotebookStepTests.fs" />
     <Compile Include="ArcStepTests.fs" />
+    <Compile Include="DeedStepTests.fs" />
     <Compile Include="ToldPlacesTests.fs" />
     <Compile Include="LandsTests.fs" />
     <Compile Include="NextLandTests.fs" />

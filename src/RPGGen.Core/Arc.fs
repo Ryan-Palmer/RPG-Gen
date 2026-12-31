@@ -422,11 +422,13 @@ module StoryArc =
 
                 // Not toward what lies behind a shut way (#567), while something waits on this side of it.
                 let isTurn =
-                    turnInReach world act.Number arc
-                    && not (
-                        turn |> Option.exists (isCutOff world arc)
-                        && smaller |> List.exists (isCutOff world arc >> not)
-                    )
+                    // One that has been told and waits for a deed comes before all.
+                    world.Moment.IsSome
+                    || turnInReach world act.Number arc
+                       && not (
+                           turn |> Option.exists (isCutOff world arc)
+                           && smaller |> List.exists (isCutOff world arc >> not)
+                       )
 
                 if isTurn then
                     turn
