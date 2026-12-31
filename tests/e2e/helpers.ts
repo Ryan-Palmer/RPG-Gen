@@ -18,6 +18,12 @@ export async function shot(page: Page, name: string, settle = 0) {
   await page.screenshot({ path: path.join(screens, `${name}.png`) });
 }
 
+/** A small whole PNG, for a portrait. */
+export const face = Buffer.from(
+  "iVBORw0KGgoAAAANSUhEUgAAACAAAAAYCAIAAAAUMWhjAAAAW0lEQVR42mOIcdC4d3oZMglBmGzy1DBQ3UQ0NgPVTUQjGWgUMnA2A41CBosPaOQPBprGMBYfUN0fDDSNYSz5gOr+YKBpDOPMB1S0lWG0LBoti0bLotGyaBCURQBh8GJMs4QhfgAAAABJRU5ErkJggg==",
+  "base64",
+);
+
 /** The story as the page gets it; `View`: the parts a test reads. */
 export async function viewOf<View = { Pages: unknown[] }>(request: APIRequestContext, id = story): Promise<View> {
   const response = await request.get(`/api/stories/${id}`);

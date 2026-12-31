@@ -88,6 +88,8 @@ type Event =
     | GoldChanged of who: CharacterId * gold: int
     /// Part of a stack changed hands (#328): how many are left in it, or are in it now.
     | QuantitySet of item: ItemId * count: int
+    /// So many of a thing in a pack from a class's kit are used up (`Packs`): "torches", 1.
+    | PackUsed of pack: ItemId * thing: string * count: int
     /// A trader's shop as it is now (#328).
     | ShopSet of trader: CharacterId * shop: Shop
     /// This person sells nothing as their trade (#328).
@@ -140,6 +142,10 @@ type Event =
     | ResourceGranted of who: CharacterId * resource: string * pool: Resource
     | SpellsSet of who: CharacterId * spells: Set<string> // the spells known or prepared, after
     | ConcentrationStarted of who: CharacterId * concentration: Concentration
+    /// The attack that this one now rolls is rolled with two dice, for this reason.
+    | TwoDice of who: CharacterId * why: string
+    /// Damage tried a caster's hold on this spell: the Constitution save. When it fails, `ConcentrationEnded` follows.
+    | ConcentrationTried of who: CharacterId * spell: string * dc: int * roll: D20 * held: bool
     | ConcentrationEnded of who: CharacterId * spell: string * reason: string
     // Class features (#27). Uses are Resources (ResourceSet); a feature in effect starts and ends with these.
     /// A feature takes effect; it replaces one of the same kind (a new Bardic die replaces a held one: "only one at a
@@ -201,6 +207,9 @@ type Event =
     /// On a sequel's page 0 (#223): of what its events make, what the earlier book's arc made and no page named. A secret
     /// until a page of this book names it (PlayersView).
     | SecretsCarried of secrets: EntityRef list
+    /// On a sequel's page 0: the people whose name no page of the earlier books told. They go by their look (Strangers) until a
+    /// page of this book tells it.
+    | StrangersCarried of people: UnnamedPerson list
     /// On a sequel's page 0 (#223): the kind of threat code picked and the kinds the books before it had, newest first, so
     /// that no later book repeats them; and the words about the last book that code wrote at the top of the page, which
     /// are never read as naming anything of this one (PlayersView).

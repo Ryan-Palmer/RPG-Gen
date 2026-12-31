@@ -311,6 +311,7 @@ let words (world: World) (event: Event) : string =
         $"""From the library, met in an earlier book: {people |> List.map _.Name |> String.concat ", "}"""
     | ScaleKept _ -> "The tale is as long as the earlier book was asked to be"
     | SecretsCarried _ -> "the DM keeps some secrets of the earlier book"
+    | StrangersCarried _ -> "somebody of the earlier book has not told their name yet"
     // A link may be one the players do not know, or a lie they believe (#226): one neutral line, as for the arc.
     | FactionFounded _
     | LinkChanged _ -> "the DM's web of links changes"
@@ -360,11 +361,17 @@ let words (world: World) (event: Event) : string =
     | ResourceGranted(who, resource, pool) -> $"{character who} gets {resource} {pool.Current}/{pool.Max}"
     | SpellsSet(who, spells) -> $"""{character who}'s spells: {String.Join(", ", spells)}"""
     | ConcentrationStarted(who, held) -> $"{character who} concentrates on {held.Spell}{until held.Until}"
+    | TwoDice(who, why) -> $"{character who} attacks with two dice: {why}"
+    | ConcentrationTried(who, spell, dc, roll, held) ->
+        let word = if held then "keeps" else "cannot keep"
+        $"{character who} {word} {spell} in mind (Constitution save {roll.Total} against DC {dc})"
     | ConcentrationEnded(who, spell, reason) -> $"{character who} stops concentrating on {spell} ({reason})"
     | FeatureStarted(who, held) -> $"{character who} starts {effect held.Feature}{until held.Ends}"
     | FeatureEnded(who, feature, reason) -> $"{character who}'s {effect feature} ends ({reason})"
     | TemporaryHpGained(who, amount, after) -> $"{character who} gains {amount} temporary HP: {hp after}"
     | DcSet set -> $"the DC for {plain set.Check} against {obstacle set.Against} is now {plain set.Difficulty}"
+    | PackUsed(pack, thing, count) when count < 0 -> $"the {thing} are in {item pack} again"
+    | PackUsed(pack, thing, count) -> $"{count} of the {thing} in {item pack} used up"
     | QuantitySet(what, count) -> $"there are now {count} of {item what}"
     | ShopSet(trader, shop) -> $"{character trader}'s shop: {shop.Till} gold in the till, {plain shop.Mood}"
     | SellsNothing who -> $"{character who} keeps no shop"

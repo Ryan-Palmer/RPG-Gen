@@ -75,3 +75,47 @@ A dog given to a shepherd to keep is still missed: the question's two orders dis
 ## 4. Traced and found right
 
 Joining while dead, hidden, in a fight or with five already; kits, levels and Hit Dice on a second joining; two partings on a page; betrayers' weapons; promisers who join and pay others, never themselves; shopkeepers who join; XP, budget and level without animals and the dead; sequels, undo and forks; robbers paid once and never twice; foes who yield, flee or join; dangers about somebody who joins; paid care, stables and rests with animals.
+
+## 5. Played round by round (31 Dec, #582)
+
+`spikes/companions-played/play.fsx` (no model, given dice): a level 4 party is joined by a villager as the arc makes them, a guard, an acolyte, a mage, a scout, a mastiff, a wolf and a brown bear. For each: the sheet, rounds with nobody named, every spell in a fight and some outside one, a fall, potions, both rests, a level, `/ask`, the DM's panel, an order they refuse, a wait of a day and a betrayal.
+
+**Mended: a spell that was on somebody was lost as they joined.** A person who took up a class got a sheet with nothing in effect, so Shield of Faith or a Bard's die was gone while the cleric still held the spell. A mastiff kept it. Now everybody does (`Companions.join`; the test was seen to fail).
+
+**What a player meets, as decided:**
+
+| Asked | Answer |
+|---|---|
+| Who acts when nobody is named | Code chooses, as for heroes. A person repeats their last blow or attack cantrip, else is on guard (Dodge), so one who is never named never strikes. An animal goes for a foe |
+| Spells | The class's list and slots, never the stat block's: a level 4 mage has 4 and 3 slots, and the class's save DC. The save to hold a spell is rolled after a wound. A boon of a minute holds for ten outside a fight; a ritual takes ten minutes and no slot |
+| Weapons | Their own and the class's kit. 20 arrows are 20 after a shot |
+| Multiattack, Pack Tactics | A person's go with the stat block (the mage's three bursts, the scout's two attacks). An animal of the party's has neither, also at Hard, where a foe has both |
+| Growth | A person has the party's level and rises with it. An animal takes no share and stays as it is |
+| Potions | Given to a fallen member, and by one to a fallen hero, they heal and are used up, in a fight and outside. One's own is drunk by code outside a fight; in a fight the storyteller's answer heals (`combat-rounds.md`), which was not played here |
+| Rests, falls | As a hero's: death saves, Medicine makes them stable, a healing spell wakes them. A day apart gives a night's rest |
+| Refused | A blow at one of the party, with the reason |
+| While they wait | Not on the Party page; the people's page says "Waiting for the party" (read in the code) |
+
+**Mended after it** (each with a test, no request to the model changed):
+
+- **Somebody from the library joins with the scores, skills and class of their file.** `GivenPerson.Sheet` keeps them on page 0, and the model is not asked for the class. In a story begun before this they join as they did.
+- **What a person holds already is not made a second time.** Their own mace is in their hand and their own chain shirt on them. A set needs as many as the kit has, and a broken thing takes no place.
+- **"/attack ogre with bite"** bites, for an animal, with its block's first attack.
+- **A wait begun before six in the morning of the first day** has its night.
+- **The page on which somebody takes up a class says so,** in code's line under the page where a level gained is told: "Osric fights as a wizard of level 4 now." It does not say that they had more hit points before.
+
+**Left:** somebody who is not named only guards, also a healer beside a dying hero. It is the rule for heroes too (D1), so it is Ryan's to change.
+
+### Wording for the next recording (not built)
+
+Both change a request, so they go in with a new recording of the cassettes and a look at some pages with the model.
+
+**1. The kit is not told as news** (`Slice.factsWith`). On a page with `CompanionJoined`, the lines of the `ItemCreated` and `Equipped` events that follow it for the same person are left out: "there is Chain Shirt: ", "Pella readies Chain Shirt". The Narrator's line stays "Pella joins the party and goes with them from now on" and nothing takes the others' place. The Resolver gets one line more, so that it makes none of it again:
+
+> Pella has with them, from before this page: Chain Shirt, Shield, Mace, Holy Symbol, Priest's Pack
+
+**2. An animal's attack** (`Slice.sheet`, so the storyteller and `/ask` both read it). For "an animal: it cannot talk":
+
+> an animal: it cannot talk; it fights with its Bite (+3 to hit, 1d6+1 piercing)
+
+The words come from `Sheet.attackWith`, as on the Party page. It has no other attack in this game, and the line does not say so.

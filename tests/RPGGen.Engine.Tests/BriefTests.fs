@@ -202,7 +202,8 @@ let tests =
                     Pronouns = Some Pronouns.She
                     Role = "a smith who left the guild (a fighter)"
                     Look = Some "a one-armed dwarf smith with a red beard"
-                    Talk = Some "Never says please" }
+                    Talk = Some "Never says please"
+                    Sheet = None }
 
               let plain = worldOf Samples.compass
 

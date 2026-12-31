@@ -165,7 +165,8 @@ let fightTests =
               | Ok(action :: _) -> Expect.equal action.Kind (Flee exit.To) "toward the exit"
               | other -> failtestf "%A" other
 
-              line "/flee nowhere" |> isRefusedFor "there is no way nowhere from here" "no such exit"
+              line "/flee nowhere"
+              |> isRefusedFor "no way from here is called \"nowhere\"; you can flee to Ledge Cave" "no such exit"
           }
 
           test "a fight line may begin with the member it is for, and prose with a name stays prose (#582)" {
@@ -407,17 +408,17 @@ let tests =
           }
 
           test "/go refuses a way that is not there" {
-              refused "/go north" "there is no way north from here"
+              refused "/go north" "no way from here is called \"north\"; you can go to Ledge Cave"
               refused "/go" "say more: /go <exit>"
-              refused "/go -" "there is no way - from here"
+              refused "/go -" "no way from here is called \"-\""
           }
 
           test "a hidden exit is never accepted, with the same reason as no exit at all" {
               Commands.parse hiddenExit mira "/go ledge cave"
-              |> isRefusedFor "there is no way ledge cave from here" "hidden"
+              |> isRefusedFor "no way from here is called \"ledge cave\"; no way out of here is known" "hidden"
 
               Commands.parse hiddenExit mira "/go up the slick rock"
-              |> isRefusedFor "there is no way up the slick rock from here" "by label"
+              |> isRefusedFor "no way from here is called \"up the slick rock\"; no way out of here is known" "by label"
           }
 
           test "/attack a target, with a held weapon, else the one in hand (#582)" {
@@ -533,6 +534,11 @@ let tests =
               Expect.equal forBram.Actor bram "for Bram"
               Expect.equal forBram.Intent "Bram makes a Sleight of Hand check" "intent"
               Expect.equal (only "/check SleightOfHand").Actor mira "the skill's id"
+
+              // The hero with no "for", before or after (docs/design/evening6-small.md).
+              Expect.equal (only "/check bram sleight of hand") forBram "Bram first"
+              Expect.equal (only "/check sleight of hand bram") forBram "Bram last"
+              refused "/check tam perception" "there is no skill called tam perception"
           }
 
           test "/check refuses unknown skills, ambiguous prefixes and people outside the party" {

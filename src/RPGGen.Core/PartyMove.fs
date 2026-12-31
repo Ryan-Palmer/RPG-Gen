@@ -998,19 +998,26 @@ let goingFor (pages: Page list) (world: World) (input: string) : LocationId opti
             && mayPress world input place
             && leadsToSomebody pages world input true place))
 
-/// What somebody does with their hands or says to another, which a journey's own page would lose. Few verbs, so that a line which only
-/// sets out is never held back: an act that is missed here is lost, as it was. Not tying somebody up, which the journey keeps (`Prisoners.beforeRoad`).
-let private act =
-    let road =
-        "(?:road|path|way|track|trail|streets?|lane|bridge|stairs?|steps|ferry|boat|leave|river|coast|route|cart|train)"
-
+/// Something is taken, and what: "takes one pair of the slippers", "picks up the lantern". A thing with "her" or "our" before it is
+/// theirs already.
+let private taking =
     Regex(
-        $@"(?<!\b(?:not|never|to|can|could|will|would) )\b(?:takes? (?!(?:the|our|a|an|that|this) (?:[\w-]+ )?{road}\b|(?:heart|care|turns?|off|us|them)\b|[\w' -]+? to )|picks? up|grabs?|collects?|gathers?|pockets?|packs? (?!up\b)|buys?|sells?|pays?|gives? (?!up\b)|hands? |puts? |lays? |bur(?:y|ies) |fills? |lights? |bandages? |unties? |frees? |kiss(?:es)? |hugs? |thanks? |asks? |tells? |promises? |shows? |drinks? |eats? |returns? (?:the|his|her|their|its|our) [\w' -]+? to |leaves? (?:the|his|her|their|its|our|a|an|some) [\w' -]+? (?:with|behind)\b)",
+        @"(?<!\b(?:not|never|to|can|could|will|would) )\b(?:takes?|picks? up|grabs?|collects?|gathers?|pockets?|buys?) (?<thing>(?:up )?(?:the|an?|one|two|three|some|that|this|these|those|all|\w+['’]s) (?:(?!and\b|then\b)[\w'’-]+ ?)+)",
         RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
     )
 
-/// Do the words have somebody do something before the going: "Pell takes the slippers along. Then we go on to the mill"? So does what
-/// they say aloud, unless it is only the call to go.
+/// What is taken and is no thing to have: a way, what they travel with, a look or a breath, or their company.
+let private noThing =
+    has
+        @"\b(?:road|path|way|track|trail|streets?|lane|bridge|pass|passage|gates?|fork|tunnel|door|turning|crossing|short ?cut|corner|left|right|stairs?|steps?|ferry|boat|leave|river|coast|route|cart|wagon|train|horses?|mules?|pony|ponies|donkeys?|packs?|bags?|gear|things|belongings|supplies|look|glance|breath|breather|moment|minute|while|rest|break|nap|seat|bow|lead|point|pace|scent|hand|arm|drink|sip|swig|bite|others|party|group|companions?|friends?|turn|chance|risk|time|air|to|have|need)\b"
+
+/// Someone is asked for something, and the answer is worth waiting for: not "asks the others to hurry".
+let private asking =
+    has @"(?<!\b(?:not|never|to|can|could|will|would) )\basks? (?![\w' ]+? to (?:go|come|follow|hurry|keep|get|move)\b)"
+
+/// Do the words have somebody take a thing that is not the party's yet, or ask something, before the going: "Pell takes the slippers
+/// along. Then we go on to the mill"? Nothing else holds the party back: an act that is missed is cheaper than a party that does not
+/// set out ("Pell takes her staff", "Mira says goodbye", "Hobb gives a nod").
 let private doesMoreFirst (world: World) (input: string) : bool =
     let words = Escorted.afterOrders world input
 
@@ -1030,12 +1037,23 @@ let private doesMoreFirst (world: World) (input: string) : bool =
         let before = unspoken[.. last.Index - 1]
 
         let isCallToGo =
-            has @"\b(?:go|going|come on|come along|let['’]?s|off|move|onward|onwards|on our way|the road|ready|time)\b"
+            has
+                @"\b(?:go|going|come on|come along|let['’]?s|shall we|off|move|onward|onwards|on our way|the road|ready|time)\b"
 
-        act.IsMatch before
-        || before.Contains '?'
-        || (Cues.insideQuotes words[.. last.Index - 1] <> ""
-            && not (isCallToGo (Cues.insideQuotes words[.. last.Index - 1])))
+        let held =
+            world.Party
+            |> List.collect (fun member' -> World.itemsHeldBy member' world)
+            |> List.map (_.Name >> Objects.words)
+            |> Set.unionMany
+
+        let takesNew =
+            taking.Matches before
+            |> Seq.map _.Groups["thing"].Value
+            |> Seq.exists (fun thing -> not (noThing thing) && (Set.intersect held (Objects.headWords thing)).IsEmpty)
+
+        let asked = words[.. last.Index - 1]
+
+        takesNew || asking before || (asked.Contains '?' && not (isCallToGo asked))
 
 /// An answer that takes the party over a road of days (#365).
 type Far =
@@ -1125,6 +1143,7 @@ let overRoad
                || event.IsSecondsPassed
                || event.IsDcSet
                || event.IsWaitSet
+               || event.IsPackUsed
                || event.IsWayFound
                || event.IsExitAdded
                || (match event with

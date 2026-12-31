@@ -65,7 +65,7 @@ let tests =
                           let! _ = Program.takeTurn services "refused" Http.finish context
                           let text = Http.answer context
                           Expect.stringContains text "event: Failed" "a failure event"
-                          Expect.stringContains text "there is no way nowhere-at-all from here" "the reason"
+                          Expect.stringContains text "no way from here is called" "the reason"
                           Expect.isFalse (text.Contains "event: PageReady") "no page streamed"
                           let story = Expect.wantOk (Store.load services.Stories "refused") "loads"
                           Expect.equal story.Pages.Length Fixture.story.Pages.Length "no page added"
@@ -102,7 +102,7 @@ let tests =
 
                           let! status, text = checkOf "/go nowhere-at-all"
                           Expect.equal status 400 "refused"
-                          Expect.stringContains text "there is no way nowhere-at-all from here" "the reason"
+                          Expect.stringContains text "no way from here is called" "the reason"
                           let! status, _ = checkOf "/rest short"
                           Expect.equal status 200 "a fitting command"
                           let! status, _ = checkOf "We look around."

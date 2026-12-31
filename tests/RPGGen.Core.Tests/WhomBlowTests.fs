@@ -133,6 +133,23 @@ let tests =
               Expect.isEmpty (missed current [ named ] [ named ]) "the prisoner is meant"
           }
 
+          test "a spell that the cast question found nobody for is asked about, and is cast at the one who is made" {
+              let prays =
+                  { at with
+                      Kind = Check("magic", SkillCheck Religion, Medium, Normal, None) }
+
+              let refused key = CastChoice.onNobody (Spells.tryFind key).Value prays
+
+              let bolt =
+                  { at with
+                      Kind = Cast(SpellId "sacred-flame", []) }
+
+              for answer in [ prays; at ] do
+                  Expect.equal (missed scene [ answer ] [ refused "sacred-flame" ]) [ 0, bolt ] "the spell, no blow"
+
+              Expect.isEmpty (missed scene [ prays ] [ refused "bless" ]) "no spell against somebody"
+          }
+
           test "a harmful spell counts, one for a friend or for a place does not" {
               let cast spell targets =
                   { at with

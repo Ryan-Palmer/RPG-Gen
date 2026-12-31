@@ -108,6 +108,7 @@ let substantive (event: Event) =
     | HitDiceSet _
     | GoldChanged _
     | QuantitySet _
+    | PackUsed _
     | ShopSet _
     | SellsNothing _
     | BroughtGiven _
@@ -141,6 +142,8 @@ let substantive (event: Event) =
     | ResourceGranted _
     | SpellsSet _
     | ConcentrationStarted _
+    | TwoDice _
+    | ConcentrationTried _
     | ConcentrationEnded _
     | FeatureStarted _
     | FeatureEnded _
@@ -170,6 +173,7 @@ let substantive (event: Event) =
     | PeopleKept _
     | ScaleKept _
     | SecretsCarried _
+    | StrangersCarried _
     | SequelBegan _
     | TroublePicked _
     | HooksSeeded _

@@ -1847,3 +1847,67 @@ let blockProficiency (block: StatBlock) = if block.Xp < 1800 then 2 else 3
 
 /// The SRD's fixed-value average: dice average rounded down, plus the bonus (2d8+2 -> 11).
 let average (dice: Dice) = dice.Count * (dice.Sides + 1) / 2 + dice.Bonus
+
+/// What the kits' packs hold (SRD 5.2.1), without the backpack itself, and how many of what is used up (docs/design/pack-counts.md).
+/// None: a thing that stays, or that nobody would count (ink, a waterskin).
+let private packs =
+    [ "burglar's pack",
+      [ "ball bearings", Some 1
+        "bell", None
+        "candles", Some 10
+        "crowbar", None
+        "hooded lantern", None
+        "oil", Some 7
+        "rations", Some 5
+        "rope", None
+        "tinderbox", None
+        "waterskin", None ]
+      "dungeoneer's pack",
+      [ "caltrops", Some 1
+        "crowbar", None
+        "oil", Some 2
+        "rations", Some 10
+        "rope", None
+        "tinderbox", None
+        "torches", Some 10
+        "waterskin", None ]
+      "entertainer's pack",
+      [ "bedroll", None
+        "bell", None
+        "bullseye lantern", None
+        "costumes", None
+        "mirror", None
+        "oil", Some 8
+        "rations", Some 9
+        "tinderbox", None
+        "waterskin", None ]
+      "explorer's pack",
+      [ "bedroll", None
+        "oil", Some 2
+        "rations", Some 10
+        "rope", None
+        "tinderbox", None
+        "torches", Some 10
+        "waterskin", None ]
+      "priest's pack",
+      [ "blanket", None
+        "holy water", Some 1
+        "lamp", None
+        "rations", Some 7
+        "robe", None
+        "tinderbox", None ]
+      "scholar's pack",
+      [ "book", None
+        "ink", None
+        "ink pen", None
+        "lamp", None
+        "oil", Some 10
+        "parchment", Some 10
+        "tinderbox", None ] ]
+
+/// What a thing of this name holds by the rules when it is new, if it is one of the packs: "Burglar's Pack", "Nim's Burglar's
+/// Pack". What is left in it is `Packs.contents`.
+let packContents (name: string) =
+    let name = name.ToLowerInvariant().Replace('’', '\'')
+
+    packs |> List.tryFind (fst >> name.EndsWith) |> Option.map snd |> Option.defaultValue []

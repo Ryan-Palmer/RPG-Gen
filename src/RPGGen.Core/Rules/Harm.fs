@@ -149,7 +149,7 @@ let woundsRolled
         else
             hurt
 
-    let saved = hurt @ snd (Spellcasting.concentrationSave rng (Evolve.fold world hurt) character.Id taken)
+    let saved = hurt @ Spellcasting.concentrationSave rng (Evolve.fold world hurt) character.Id taken
     // A Rage ends when its bearer falls (#27).
     saved @ ClassFeatures.lapses (Evolve.fold world saved)
 

@@ -265,6 +265,16 @@ let tests =
               Expect.equal slots.Rest (Some "is there an inn near here?") "and the DM hears the rest"
           }
 
+          test "spells at work, who holds them and the slots left, in one question (evening4)" {
+              let answered =
+                  ask taken "Which spells are on us now, who is holding them, and how many slots has each of us left?"
+
+              Expect.isNone answered.Rest "all by code"
+              Expect.equal answered.Parts.Length 2 "the spells once, and the slots"
+              Expect.stringContains (snd answered.Parts.Head) "No spell of the party's is at work" "none"
+              isLeft taken "where are the letters, and who is holding them?"
+          }
+
           test "a rest that leans on what was asked before goes whole to the DM" {
               isLeft taken "where did we last see Netta, and is she kind?"
 

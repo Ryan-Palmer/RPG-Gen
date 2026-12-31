@@ -722,8 +722,13 @@ let undo (services: Services) (id: string) : HttpHandler =
                     do! lostOpening story |> not |> Result.requireTrue tellNoOpening
                     do! Store.tearOut services.Stories id
 
-                    // Whose the pictures, portraits and voices are is not known with a line lost (#599), now or before: all are kept.
-                    if missing.IsEmpty && not (Store.hasCopies services.Stories id) then
+                    // Whose the pictures, portraits and voices are is not known with a line lost (#599), now or before, or one of
+                    // another build: all are kept.
+                    if
+                        missing.IsEmpty
+                        && not (Store.hasCopies services.Stories id)
+                        && not (Store.hasUnknown services.Stories id)
+                    then
                         pruneAfterTearOut services id
                 }
 
@@ -1039,7 +1044,12 @@ let main args =
                     task {
                         do! Task.Delay(TimeSpan.FromSeconds settings.FakePace)
                         let notes header pages = plots FakeEngine.plotter header pages writing
-                        return! FakeEngine.closing stories notes header pages
+
+                        let planning () =
+                            writing ()
+                            Task.Delay(TimeSpan.FromSeconds(12.0 * settings.FakePace))
+
+                        return! FakeEngine.closing stories planning notes header pages
                     }),
                 FakeEngine.plotter,
                 Voice.fakeWho

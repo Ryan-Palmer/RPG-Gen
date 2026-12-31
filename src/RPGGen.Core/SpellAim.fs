@@ -19,9 +19,6 @@ let private onThings =
           "fog-cloud"
           "goodberry" ]
 
-/// Curses that the caster lays on a foe. They only change numbers, so `Spells.harms` does not know them.
-let private curses = set [ "hex"; "hunters-mark" ]
-
 let private ofTheMind = set [ Blinded; Charmed; Frightened; Incapacitated; Paralyzed; Unconscious ]
 
 /// Works on a creature alone: with nobody to work on it does nothing. Fire burns a crate, and a web fills a passage.
@@ -117,7 +114,8 @@ let private isAimedAt (actor: Character) (spell: Spells.SpellData) (intent: stri
         |> List.filter (own.Contains >> not)
         |> List.collect (fun word -> [ word; word + "s"; word + "es" ])
 
-    isOn actor spell intent person
+    RightTarget.isMarked intent person
+    || isOn actor spell intent person
     || aimedAt spell intent |> List.exists (fun aim -> List.contains (List.last aim) names)
 
 /// The caster is in the list of whom it is cast on: "on Bram and herself".
@@ -235,7 +233,7 @@ let private foes (world: World) (actor: Character) =
         && person.Location = actor.Location
         && person.Life = Alive
         && person.Attitude = Hostile
-        && not (person.Tags.Contains "hidden"))
+        && not (person.Tags.Contains "hidden" || World.isBound world person))
     |> List.ofSeq
 
 /// The words of a spell that is thrown at whoever threatens the party: "to drive them back". Not "to push them open".
@@ -288,7 +286,7 @@ let private boonFor
     |> Option.defaultValue targets
 
 /// Whom the spell is cast on, of those the answer names, or why it is not cast. Only clear words change the answer.
-let aim
+let private aimAt
     (world: World)
     (actor: Character)
     (ally: Character -> bool)
@@ -310,7 +308,18 @@ let aim
         | left when harms && spell.Targets = Spells.Area && left |> List.exists ((<>) actor.Id) -> left
         | _ -> targets
 
-    let others = targets |> List.filter ((<>) actor.Id)
+    let others =
+        let all = targets |> List.filter ((<>) actor.Id)
+
+        let isFoe id =
+            world.Characters.TryFind id |> Option.exists (fun one -> one.Attitude = Hostile && not (ally one))
+
+        // A companion whom the answer lists beside the foe, and at whom it is not cast, only stands there.
+        let isBeside id =
+            world.Characters.TryFind id
+            |> Option.exists (fun one -> ally one && not (isAimedAt actor spell intent one))
+
+        if harms && onOne spell && List.exists isFoe all then all |> List.filter (isBeside >> not) else all
 
     // A foe in the answer only stands by, when the boon is not cast on them.
     let boon () =
@@ -330,6 +339,9 @@ let aim
         else nothingToAimAt
 
     match spell.Effect with
+    // It circles the caster, who names whom it spares (SRD 5.2.1): every friend, whomever the answer lists.
+    | _ when spell.Key = "spirit-guardians" ->
+        foes world actor |> List.filter (World.isCaptive >> not) |> List.map _.Id |> Ok
     // It goes with a blow, which has its own guards.
     | Spells.OnHit _ -> Ok targets
     | Spells.Narrated when spell.Targets = Spells.SelfOnly ->
@@ -353,7 +365,7 @@ let aim
             Ok aimed
     | Spells.Narrated when onFriends.Contains spell.Key && others.Length <= 1 && not (isWithSelf actor spell intent) ->
         Ok(boon ())
-    | Spells.Narrated when curses.Contains spell.Key ->
+    | Spells.Narrated when Spells.curses.Contains spell.Key ->
         match found others |> List.tryFind ally with
         | Some companion -> Error $"{actor.Name} will not turn a spell on {companion.Name}, a companion"
         | None ->
@@ -475,3 +487,59 @@ let boonsFirst (world: World) (actions: PlannedAction list) =
     else
         let rituals, others = acts |> List.partition isRitual
         others @ rituals
+
+/// A word, and what it may be the plural of: "wolves" of a wolf.
+let private singulars (word: string) =
+    [ word
+      if word.EndsWith "ves" then
+          word[.. word.Length - 4] + "f"
+      if word.EndsWith "ies" then
+          word[.. word.Length - 4] + "y"
+      if word.EndsWith "es" then
+          word[.. word.Length - 3]
+      if word.EndsWith 's' then
+          word[.. word.Length - 2] ]
+
+/// `aimAt`, for an answer that had to name somebody (docs/design/nobody-here.md): when a harmful spell's targets are all away,
+/// dead or companions of the caster, and the act names none of them, it is read as an answer that names only the caster. So
+/// it goes off at a thing, or finds the foe it is cast at; else nobody here is its target. No slot goes for nothing: a spell with one
+/// goes off only at a thing that is here.
+let aim
+    (world: World)
+    (actor: Character)
+    (ally: Character -> bool)
+    (intent: string)
+    (spell: Spells.SpellData)
+    (targets: CharacterId list)
+    : Result<CharacterId list, string> =
+    // "At the fighter" is at the companion who is one.
+    let isDescribed (person: Character) =
+        let words = Targets.wordsOf person
+        aimedAt spell intent |> List.exists (fun aim -> words.Contains(List.last aim))
+
+    let isNobody (id: CharacterId) =
+        world.Characters.TryFind id
+        |> Option.exists (fun person ->
+            person.Id <> actor.Id
+            && (person.Life = Dead || person.Location <> actor.Location || ally person)
+            && not (named person intent || isDescribed person))
+
+    if Spells.harms spell && not targets.IsEmpty && List.forall isNobody targets then
+        // "At the wolves", of a wolf who is gone: at a creature, and at no thing.
+        let isAtCreature =
+            aimedAt spell intent
+            |> List.collect (fun aim -> singulars (List.last aim))
+            |> List.exists (fun word ->
+                Targets.kinds.Contains word
+                || (List.choose world.Characters.TryFind targets
+                    |> List.exists (fun person -> (Cues.words person.Name).Contains word)))
+
+        let isAtThingHere () = World.itemsAt actor.Location world |> List.exists (Cues.namesThing intent)
+
+        aimAt world actor ally intent spell [ actor.Id ]
+        |> Result.bind (function
+            | [] when isAtCreature || (spell.Level > 0 && not (isAtThingHere ())) -> nothingToAimAt
+            | aimed -> Ok aimed)
+        |> Result.mapError (fun reason -> if Error reason = nothingToAimAt then Cues.nobodyMeant intent else reason)
+    else
+        aimAt world actor ally intent spell targets

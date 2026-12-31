@@ -316,50 +316,208 @@ let joining (events: Event list) =
         | BandGathered band -> band.Others
         | _ -> [])
 
-/// Blows and harmful spells at a band's member who has fallen or gone, at one who still stands here: "the nearest raider" is
-/// a living one. Not when the words give the fallen one's own name.
-let standIn (world: World) (input: string) (action: PlannedAction) : PlannedAction =
-    let stands (one: Character) =
-        one.Life = Alive
-        && one.Location = world.PartyLocation
-        && one.Attitude = Hostile
-        && not (World.isBound world one)
+/// What a blow's words say that it is at.
+type private Object =
+    {
+        /// "watchman", "nearest" of "strikes at the nearest watchman with her sword".
+        Words: Set<string>
+        /// Those of them that the player wrote.
+        Said: Set<string>
+        /// "the one behind him"
+        IsOne: bool
+    }
 
-    // "I kick the body", "I search the dead raider": the fallen one it is. Not "I step over the body and strike", nor "I
-    // strike him dead".
-    let isOfBody =
-        Regex.IsMatch(
-            input,
-            @"(?<!\b(?:over|past|from|behind|beside|around|across|near|by|leave|leaving|ignore|ignoring)\s+(?:(?:the|his|her|their|its|that|a)\s+)?(?:\w+\s+)?)\b(?:bod(?:y|ies)|corpses?|carcass(?:es)?|(?:the|his|her|their|its|that|this|a)\s+(?:dead|fallen|slain)\s+[a-z]+)\b",
+/// Nothing counts after what the blow is made with, or where on the body it lands.
+let private objectOf (input: string) (intent: string) : Object =
+    let wordsOf (text: string) =
+        Regex.Matches(text.ToLowerInvariant(), "[a-z]+(?:-[a-z]+)*") |> Seq.map _.Value |> Set.ofSeq
+
+    // "fires an arrow at the other wolf": the wolf, not the arrow.
+    let start =
+        if Regex.IsMatch(intent, @"\bat\b", RegexOptions.IgnoreCase) then
+            @"\bat\b"
+        else
+            @"\b(?=(?:the|an?|another|one)\b)"
+
+    let found =
+        Regex.Match(
+            intent,
+            start
+            + @"\s*(?<object>.*?)(?=$|[.,;:!?]|['’]s\b|\b(?:with|using|while|as|and|before|then|from|in|through|across|over|to|into)\b)",
             RegexOptions.IgnoreCase
         )
 
-    let meant (id: CharacterId) =
-        match world.Characters.TryFind id, World.bandOf world id with
-        | Some target, Some band when
-            not (stands target)
-            && not isOfBody
-            && not (input.Contains(target.Name, System.StringComparison.OrdinalIgnoreCase))
-            ->
-            World.bandMembers band
-            |> List.tryFind (fun mate -> world.Characters.TryFind mate |> Option.exists stands)
-            |> Option.defaultValue id
-        | _ -> id
+    let plain =
+        set
+            [ "the"
+              "a"
+              "an"
+              "of"
+              "one"
+              "his"
+              "her"
+              "their"
+              "its"
+              "him"
+              "them"
+              "it"
+              "he"
+              "she"
+              "they"
+              "this"
+              "that"
+              "these"
+              "those"
+              "same"
+              "also"
+              "too"
+              "again" ]
 
-    match action.Kind with
-    | Attack(target, weapon) ->
-        { action with
-            Kind = Attack(meant target, weapon) }
-    // One who has yielded may be questioned; only the dead are not wrestled with.
-    | Contest(check, opponent, opposing) when
-        world.Characters.TryFind opponent |> Option.exists (fun one -> one.Life = Dead)
-        ->
-        { action with
-            Kind = Contest(check, meant opponent, opposing) }
-    | Cast(SpellId key, targets) when Spells.tryFind key |> Option.exists Spells.harms ->
-        { action with
-            Kind = Cast(SpellId key, targets |> List.map meant |> List.distinct) }
-    | _ -> action
+    let all = wordsOf found.Groups["object"].Value
+    let words = Set.difference all plain
+
+    { Words = words
+      Said = Set.intersect words (wordsOf input)
+      IsOne = all.Contains "one" }
+
+/// "the other one", "the second": never the one who is struck first.
+let private another = set [ "other"; "another"; "others"; "second"; "third"; "fourth"; "next"; "last" ]
+
+/// "Bram strikes the nearest, Mira the one behind him": where the player's words set the foes of a band apart, each blow goes to a
+/// foe of its own. The line was read while the band was still one, so every blow is at its leader. The leader keeps the blow
+/// that names him. A blow whose words set nobody apart stays where it is, and so does one for which nobody is left.
+let spread (world: World) (input: string) (gathered: Event list) (actions: PlannedAction list) : PlannedAction list =
+    let targetOf (action: PlannedAction) =
+        match action.Kind with
+        | Attack(target, _) -> Some target
+        | Cast(SpellId key, [ target ]) when
+            Spells.tryFind key
+            |> Option.exists (fun spell -> spell.Targets <> Spells.Area && Spells.harms spell)
+            ->
+            Some target
+        | _ -> None
+
+    let at (target: CharacterId) (action: PlannedAction) =
+        match action.Kind with
+        | Attack(_, weapon) ->
+            { action with
+                Kind = Attack(target, weapon) }
+        | Cast(spell, _) ->
+            { action with
+                Kind = Cast(spell, [ target ]) }
+        | _ -> action
+
+    // Two names for one foe ("the zombie", "the creature") set nobody apart: the same noun must be told of in two ways.
+    let areApart (one: Object) (other: Object) =
+        let more = Set.difference one.Said other.Said
+        let less = Set.difference other.Said one.Said
+
+        let isSameNoun = one.IsOne || other.IsOne || not (Set.intersect one.Words other.Words).IsEmpty
+
+        // "hits another", but not "delivers another heavy blow".
+        let isOther (this: Object) (that: Object) =
+            (Set.difference this.Said that.Said |> Set.exists another.Contains)
+            && (isSameNoun || this.Words.IsSubsetOf another)
+
+        let isLeader (this: Object) = this.Said.Contains "leader"
+
+        (not more.IsEmpty && not less.IsEmpty && (isSameNoun || isLeader one <> isLeader other))
+        || isOther one other
+        || isOther other one
+
+    let spreadBand (actions: PlannedAction list) (band: Band) =
+        let blows =
+            actions
+            |> List.indexed
+            |> List.filter (fun (_, action) ->
+                List.contains action.Actor world.Party && targetOf action = Some band.Leader)
+            |> List.map (fun (index, action) -> index, objectOf input action.Intent)
+
+        let ofLeader =
+            Regex.Matches(band.LeaderCalled.ToLowerInvariant(), "[a-z]+")
+            |> Seq.map _.Value
+            |> Seq.filter (fun word -> word = "leader" || word = "largest")
+            |> Set.ofSeq
+
+        // The leader's own first, "the other" last, and else in the words' order.
+        let groups =
+            blows
+            |> List.sortBy (fun (_, words) ->
+                if not (Set.intersect words.Said ofLeader).IsEmpty then 0
+                elif (Set.intersect words.Said another).IsEmpty then 1
+                else 2)
+            |> List.fold
+                (fun (groups: (Object * int list) list) (index, words) ->
+                    match groups |> List.tryFindIndex (fun (theirs, _) -> not (areApart theirs words)) with
+                    | Some place ->
+                        groups
+                        |> List.mapi (fun at (theirs, indices) ->
+                            if at = place then theirs, index :: indices else theirs, indices)
+                    | None -> groups @ [ words, [ index ] ])
+                []
+
+        let moved =
+            List.zip
+                (groups |> List.truncate (band.Others.Length + 1))
+                (World.bandMembers band |> List.truncate groups.Length)
+            |> List.collect (fun ((_, indices), foe) -> indices |> List.map (fun index -> index, foe))
+            |> Map.ofList
+
+        actions
+        |> List.mapi (fun index action ->
+            match moved.TryFind index with
+            | Some foe -> at foe action
+            | None -> action)
+
+    gathered
+    |> List.choose (function
+        | BandGathered band when not band.Others.IsEmpty -> Some band
+        | _ -> None)
+    |> List.fold spreadBand actions
+
+/// Those who take up the fight again because one of their band, who had given up as they had, is struck: they stand there, can act
+/// and are nobody's prisoner. `events`: the round's so far.
+let roused (before: World) (events: Event list) : CharacterId list =
+    let after = Evolve.fold before events
+
+    let struck =
+        events
+        |> List.choose (function
+            | AttitudeChanged(who, Hostile) -> before.Characters.TryFind who
+            | _ -> None)
+        |> List.filter (fun one -> one.Kind = NonPlayer && one.Attitude <> Hostile)
+        |> List.distinctBy _.Id
+
+    struck
+    |> List.collect (World.bandMates before)
+    |> List.distinctBy _.Id
+    |> List.choose (fun mate -> after.Characters.TryFind mate.Id)
+    |> List.filter (fun mate ->
+        mate.Kind = NonPlayer
+        && mate.Joined.IsNone
+        && mate.Attitude <> Hostile
+        && mate.Location = after.PartyLocation
+        && Sheet.canAct mate
+        && not (World.isBound after mate || World.isCaptive mate))
+    |> List.map _.Id
+
+/// Code's own words for the page on which a band that had given up fights again. `before`: the world as the page began.
+let toldRoused (before: World) (after: World) (events: Event list) : string list =
+    match
+        events
+        |> List.choose (function
+            | AttitudeChanged(who, Hostile) -> Some who
+            | _ -> None)
+        |> List.distinct
+        |> List.filter (fun id ->
+            before.Characters.TryFind id
+            |> Option.exists (fun one -> one.Attitude <> Hostile && not (World.bandMates before one).IsEmpty)
+            && after.Characters.TryFind id |> Option.exists (fun one -> one.Attitude = Hostile && one.Life = Alive))
+    with
+    | [] -> []
+    | [ one ] -> [ $"{World.characterName after one} had given up, and now takes up the fight again." ]
+    | several ->
+        [ $"{several |> List.map (World.characterName after) |> Names.joinAnd} had given up, and now take up the fight again." ]
 
 let private inWords count =
     match count with

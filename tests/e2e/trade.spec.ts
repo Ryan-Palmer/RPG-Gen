@@ -2,7 +2,10 @@
 // test plays its own telling of the canned story, so no other test's purses change.
 import { expect, test } from "@playwright/test";
 import type { APIRequestContext, Page as BrowserPage } from "@playwright/test";
-import { fork, newStory, shot, write } from "./helpers.js";
+import { mkdirSync, writeFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { face, fork, newStory, shot, write } from "./helpers.js";
 
 const screen = (page: BrowserPage, name: string) => shot(page, name, 700); // the scales settle
 
@@ -333,3 +336,79 @@ test("a shop that comes to light after its page puts the button there without a 
   await expect(trade.getByRole("heading", { name: "Osric Vane" })).toBeVisible();
   await expect(good("Handaxe").first()).toBeVisible();
 });
+
+// ---------- The faces at the counter ----------
+
+const stories = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..", ".run", `e2e-stories-${process.env.RPGGEN_E2E_PORT ?? "5081"}`);
+
+/** Portraits of these people lie in the story's folder, as the engraver leaves them. */
+function drawPortraits(id: string, ...people: string[]) {
+  mkdirSync(path.join(stories, id, "portraits"), { recursive: true });
+  for (const person of people) writeFileSync(path.join(stories, id, "portraits", `${person}.png`), face);
+}
+
+for (const [device, viewport] of [["desktop", { width: 1440, height: 900 }], ["phone", { width: 375, height: 812 }]] as const) {
+  const faces = (page: BrowserPage) => {
+    const { trade } = parts(page);
+    return {
+      keeper: trade.locator('[data-part="cameo"]'),
+      hero: (name: string) => trade.locator(".hero", { hasText: name }).locator(".cameo"),
+      packs: async () => device === "phone" && (await trade.getByRole("tab", { name: "Your packs" }).click()),
+    };
+  };
+
+  test(`${device}: without portraits the drawings stand at the counter`, async ({ page, request }) => {
+    await page.setViewportSize(viewport);
+    await meetHesper(page, request);
+    await parts(page).open.click();
+    const { keeper, hero, packs } = faces(page);
+    await expect(keeper.locator("svg")).toBeVisible();
+    await packs();
+    for (const name of ["Mira", "Bram"]) await expect(hero(name).locator("svg")).toBeVisible();
+    await expect(page.locator("#trade img")).toHaveCount(0);
+  });
+
+  test(`${device}: a portrait drawn while the counter is open takes the drawing's place, and stays`, async ({ page, request }) => {
+    await page.setViewportSize(viewport);
+    // The story as it is while its picture is drawn: first no portraits; what is read later comes once the counter is open, with them.
+    let opened = () => {};
+    const open = new Promise<void>((resolve) => (opened = resolve));
+    let read = 0;
+    await page.route(/\/api\/stories\/[^/]+$/, async (route) => {
+      if (route.request().method() !== "GET") return route.fallback();
+      const response = await route.fetch();
+      const view = await response.json();
+      if (view.Pages.length === 2) {
+        if (read++) await open;
+        else [...view.Party, ...view.People].forEach((person: { Portrait?: string }) => delete person.Portrait);
+      }
+      await route.fulfill({ response, json: view });
+    });
+    const id = await fork(request, 0);
+    drawPortraits(id, "hesper-pell", "mira");
+    await page.goto(`/#/${id}`);
+    await expect(page.locator("#input")).toBeEnabled();
+    await write(page, "We go into Hesper Pell's shop");
+    const { good, slider, trade } = parts(page);
+    await parts(page).open.click();
+    const { keeper, hero, packs } = faces(page);
+    await expect(keeper.locator("svg")).toBeVisible();
+    await trade.evaluate((screen) => Promise.all(screen.getAnimations().map((animation) => animation.finished))); // the screen has come in
+    const before = await keeper.boundingBox();
+    opened();
+    await expect(keeper.locator("img")).toHaveAttribute("src", new RegExp(`^/story-files/${id}/portraits/hesper-pell\\.png\\?v=`));
+    expect(await keeper.boundingBox()).toEqual(before);
+
+    // The same picture through a press and the slider, which draw the rest anew.
+    const image = await keeper.locator("img").elementHandle();
+    await good("Rope").first().click();
+    await slider.press("ArrowLeft");
+    expect(await keeper.locator("img").evaluate((now, then) => now === then, image)).toBe(true);
+
+    await packs();
+    await expect(hero("Mira").locator("img")).toHaveAttribute("src", /portraits\/mira\.png\?v=/);
+    await expect(hero("Bram").locator("svg")).toBeVisible(); // nobody has drawn him yet
+    await trade.getByRole("button", { name: "Bram", exact: true }).first().click();
+    await expect(hero("Mira").locator("img")).toBeVisible();
+  });
+}
