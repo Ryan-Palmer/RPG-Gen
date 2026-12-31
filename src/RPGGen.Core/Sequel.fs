@@ -100,8 +100,8 @@ let private tale (pages: Page list) =
 
     let summaries =
         pages
-        |> List.filter (fun page -> page.Number > after && page.Summary.Trim() <> "")
-        |> List.map _.Summary.Trim()
+        |> List.filter (fun page -> page.Number > after && (BookCaption.ofSummary page.Summary).Trim() <> "")
+        |> List.map (_.Summary >> BookCaption.ofSummary)
 
     (chronicled
      |> Option.map (fun (_, story) -> Regex.Split(story.Trim(), @"(?<=[.!?]""?)\s+") |> Array.toList)

@@ -472,6 +472,16 @@ let tests =
                   Expect.isFalse (played.After.Refusals.ContainsKey tam) $"{answer}: he said no to nobody"
           }
 
+          testTask "a question about what is to be had here gets no card, whatever the odds say" {
+              let line = "Tam, is there a bed here for two tired travellers tonight?"
+              let! (played: Played) = play line talk Asked.Want.Deed ((invited, "YES") :: eager) []
+              let! (plain: Played) = play line talk Asked.Want.Deed ((invited, "NO") :: eager) []
+              Expect.isTrue played.Offered.IsNone "no card"
+              Expect.equal (count "joinoutside" played) 0.0 "and no doubt"
+              Expect.isFalse (played.Resolver.Head.Contains "has not joined the party") "nothing about joining"
+              Expect.equal played.Asked plain.Asked "it plays as a line read as no ask"
+          }
+
           testTask "words that are probably no ask play as any other line: every later question is asked (#559)" {
               for kind, want in [ talk, Asked.Want.Deed; sway, Asked.Want.Nothing ] do
                   let line = "Where can we get a boat, Tam? What are you not telling us?"

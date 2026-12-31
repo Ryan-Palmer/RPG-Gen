@@ -891,6 +891,7 @@ let forPlayers (strangers: Strangers.Strangers) (page: Page) : Page =
         FirstOps = None
         FirstRejected = None
         Beat = ""
+        Summary = BookCaption.ofSummary page.Summary
         // The DM's notebook after the page (#30) is never the players'.
         Plotted = None
         Arced = None
@@ -924,7 +925,7 @@ let eventForPlayers (before: Page list) (event: Shared.TurnEvent) : Shared.TurnE
                 ImagePrompt = versionOf picture.ImagePrompt
                 Timings = Map.empty }
     // The pipeline has veiled these: only it knows whom the page brings.
-    | Shared.Resolved(_, summary, _, shot) -> Shared.Resolved("", summary, 0, shot)
+    | Shared.Resolved(_, summary, _, shot) -> Shared.Resolved("", BookCaption.ofSummary summary, 0, shot)
     | Shared.Rolled words -> Shared.Rolled(rename words)
     | Shared.Questioned(question, invites) -> Shared.Questioned(rename question, invites)
     | Shared.Failed why -> Shared.Failed(rename why)
@@ -1125,7 +1126,7 @@ let ofStoryWithPortraits (portraitsOf: CharacterId -> string list) (story: Store
         |> List.map (fun (page, shown, (gained, heading)) ->
             { Number = page.Number
               Input = heading
-              Summary = shown.Summary
+              Summary = BookCaption.ofSummary shown.Summary
               Asides =
                 page.Asides
                 |> Option.defaultValue []
