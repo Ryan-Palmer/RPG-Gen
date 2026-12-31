@@ -53,6 +53,6 @@ One pass, 530 seconds by the clock: all 12 lines of "else", 9 of the 12 of "yes"
 
 **The one that failed after a sure yes** (`yes-06`): Mira sells her armour, and the answer made "Five Gold Pieces" as a new treasure for her and did not hand the armour over. Code then told that nothing is sold.
 
-**No price stood** on three of the "yes" pages: on `yes-05` coin had already moved on the page that only asked, on `yes-07` the smith's price was not in his own words, and Jory's whistle was not for sale (`yes-09`; the next page had Mira snatch it).
+**No price stood** on three of the "yes" pages: on `yes-05` the page that asked had made a new smithy and moved the party into it, and left Osric behind outside, so he was not there to say yes to, on `yes-07` the smith's price was not in his own words, and Jory's whistle was not for sale (`yes-09`; the next page had Mira snatch it).
 
 **The wrong pages of "else" are other faults,** and the question took no part in them: a haggle where only the smith's side of the coin moved (`else-02`), "night then!" read as a night taken (`else-03`), coin and a finished quest on the page that asked a healer's price (`else-04`), and a place made for the ferry landing (`else-09`).
