@@ -320,6 +320,35 @@ let tests =
               Expect.equal (told [ "A hooded woman nods.", [] ]) [ 9, "here" ] "shown and never named"
           }
 
+          test "a danger that the plan turns on the heroes is hostile here from the page that can warn of it" {
+              let made = CharacterCreated(stranger "mirelle-voss" "Mirelle Voss" landing [])
+
+              let shown pages =
+                  let story = withPages (List.map fst pages)
+                  let before = fixture.Pages.Length
+
+                  { story with
+                      Pages =
+                          story.Pages
+                          |> List.mapi (fun index page ->
+                              if index < before then
+                                  page
+                              else
+                                  { page with
+                                      Narration = "Mirelle Voss looks up."
+                                      Arced = snd pages[index - before] }) }
+                  |> people
+                  |> named "Mirelle Voss"
+
+              let told = [ made ], Some [ AttitudeChanged(CharacterId "mirelle-voss", Hostile) ]
+              let first = shown [ told ]
+              Expect.equal first.Attitude "indifferent" "no page has told it"
+              Expect.isFalse (first.Notes |> List.exists (fun note -> note.Text.Contains "hostile")) "nor does a note"
+              let next = shown [ told; [], None ]
+              Expect.equal next.Attitude "hostile" "the page after may warn"
+              Expect.contains (next.Notes |> List.map (fun note -> note.Page, note.Text)) (10, "Turned hostile") "then"
+          }
+
           test "somebody who comes to the party, which then walks on, has not fled (#582)" {
               let come = [ CharacterMoved(CharacterId "gull", landing); PartyMoved(cliffFoot, fixture.World.Party) ]
 

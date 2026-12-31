@@ -379,7 +379,7 @@ let private goingWhere (world: World) (input: string) (words: string) (there: st
             @"on|over|up|down|back|out|off|away|straight|right|across|along|around|again|together|at once|on foot|\w+ly|as \w+ as (?:we|they) can"
 
         let ground =
-            "roads?|paths?|tracks?|trails?|steps|stairs?|staircase|stairway|streets?|lanes?|alleys?|way|route|passage|tunnel|corridor|bank|shore|coast|river|stream|slope|hill|bridge|footprints|prints|marks|mud|fog|mist|rain|snow|woods|trees|beach|ditch|canal|dark|darkness|crowd"
+            "roads?|paths?|tracks?|trails?|steps|stairs?|staircase|stairway|streets?|lanes?|alleys?|way|route|passage|tunnel|corridor|bank|shore|coast|river|stream|slope|hill|bridge|footprints|prints|marks|mud|fog|mist|rain|snow|woods|trees|beach|ditch|canal|dark|darkness|crowd|gates?|gateway"
 
         let small = "on|of|by|in|at|to|for|from|with|past|and|or|near|beside|behind"
 
@@ -442,6 +442,15 @@ let private goingWhere (world: World) (input: string) (words: string) (there: st
     // What comes before the name must be the plain going; after it, only what puts the going off or leaves somebody here.
     let after = words.Substring found.Length + input.Substring first.Length
 
+    // "We go to the sheds and wait politely until they stop": all who go wait there (#589). "And Fenn waits" leaves one here.
+    let afterWaiting =
+        Regex.Replace(
+            after,
+            @"^\s*,?\s+(?:and then|and|then) (?:(?:we|they) (?:both |all )?)?(?:\w+ly )?waits?\b",
+            " and",
+            RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
+        )
+
     let isPlain =
         found.Success
         && not (found.Groups["climb"].Success && leadsOn after)
@@ -450,7 +459,7 @@ let private goingWhere (world: World) (input: string) (words: string) (there: st
         && not (
             has
                 @"\b(tomorrow|tonight|later|soon|but|stays?|staying|waits?|waiting|remains?|leaves?|leaving|alone|here|keeps (?:\w+ )?(?:watch|guard))\b"
-                after
+                afterWaiting
             || has $@"\bwhile (?:{any})\b" after
         )
         && not (isPutOff after)
@@ -556,7 +565,7 @@ let private leadsToSomebody
     (place: LocationId)
     : bool =
     let first = firstWords input
-    let hasBeen = (pages |> Seq.collect _.Events |> Evolve.visited).Contains place
+    let hasBeen = (pages |> Seq.collect Evolve.pageEvents |> Evolve.visited).Contains place
 
     // Not one whom no page has shown, nor one who has moved since unseen: the walk would tell where they are.
     let players = lazy (PlayersView.world pages world)
@@ -677,6 +686,57 @@ let private withoutRemark (world: World) (input: string) =
     else
         input
 
+/// The words without a beginning that nobody does anything in (#587): a meal that is over ("After breakfast we go to the mill"), or how
+/// things stand with the party or the day ("Ysolde wants to pray, so we visit the shrine"; "It is late, so we go to the mill").
+/// Another's reason stays, for they may be the ones who go, and so does an act: it happens here first.
+let private withoutBeginning (world: World) (input: string) =
+    let heroes =
+        Harm.livingHeroes world
+        |> List.map (fun hero -> Regex.Escape(hero.Name.Split(' ')[0]))
+        |> String.concat "|"
+
+    let who = $"(?:we|they|the party|{heroes})"
+
+    // Not "the evening meal": that one may be still to come.
+    let meal =
+        @"(?:after|once|when) (?:(?:(?:a|an|the|our|their|this|that) )?(?:(?:quick|short|long|late|light|hot|good|hearty|simple) )?(?:breakfast|lunch|dinner|supper|meal|stew|soup)|we(?: have|['’]ve) eaten)"
+
+    let day = "weather|rain|snow|storm|wind|fog|mist|sun|night|day|light|tide"
+    let later = "tomorrow|tonight|next|dawn|dusk|noon|midnight|morning|evening|daybreak"
+    let rest = $@"(?:(?!\b(?:and|then|so|for the|{later})\b)[^.!?;:,""“”])+"
+
+    let wish = $@"(?:(?!\b(?:and|then|so|here|this|stay|wait|rest|sleep|{later})\b)[^.!?;:,""“”])"
+
+    // Of the heroes only what cannot be an act here or a wish to stay: "wants to rest here", "is still picking the lock" and "is too tired to
+    // come" are left to the page.
+    let theirs =
+        $@"{who}(?: both| all)? (?:(?:wants?|needs?) (?:(?:a|an|some|more|new) |to (?:pray|buy|sell|ask|learn|know|hear|speak|talk|thank|eat|drink)\b){wish}*?|(?:is|are) (?:very |all |both )?(?:tired|weary|hungry|thirsty|cold|wet|bored|curious|(?:out|short) of [\w ]+?))"
+
+    let state =
+        $@"(?:{theirs}|(?:it|the (?:{day}))(?: is| has|['’]s) {rest}|there(?: is|['’]s) (?:nothing|nobody|no) {rest})"
+
+    let found =
+        Regex.Match(
+            input,
+            $@"^\s*(?:(?<meal>{meal}),? |{state},? so )(?=(?:{who}|let us|let's|both of us|all of us)\b)",
+            RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
+        )
+
+    let isHeld = holding.IsMatch(Regex.Replace(found.Value, @"^\W*after\b", "", RegexOptions.IgnoreCase))
+
+    // "After breakfast" said late in the evening has the night before it, and "after supper" said in the morning has the day.
+    let isToCome =
+        let hour = World.minutes world.Clock / 60 % 24
+
+        let hours = [ "breakfast", (4, 12); "lunch", (11, 17); "dinner", (11, 24); "supper", (16, 24) ]
+
+        hours
+        |> List.exists (fun (meal, (first, last)) ->
+            found.Groups["meal"].Value.Contains(meal, StringComparison.OrdinalIgnoreCase)
+            && (hour < first || hour >= last))
+
+    if found.Success && not isHeld && not isToCome then input.Substring found.Length else input
+
 /// The words without what they only report of somebody: "ask for our pay: Veshey has signed." takes nobody along. Nothing
 /// is left out of words that also speak of going together.
 let private withoutReports (world: World) (input: string) =
@@ -739,8 +799,8 @@ let heldByEvent = "what waits there holds them"
 
 /// Where the walk over this path stops before its end, and why: at a way that asks for a roll, a foe, or an event that waits at a place
 /// where they have not been. Only a hard way stops them on the way back to a place where they have been.
-let private walkStop (pages: Page list) (world: World) (path: LocationId list) : (LocationId * string) option =
-    let been = pages |> Seq.collect _.Events |> Evolve.visited
+let walkStop (pages: Page list) (world: World) (path: LocationId list) : (LocationId * string) option =
+    let been = pages |> Seq.collect Evolve.pageEvents |> Evolve.visited
     let goal = List.last path
 
     let awaits place =
@@ -812,13 +872,14 @@ let byStairs (world: World) (input: string) : string option =
 /// fight, a foe, captors, a danger, somebody who stands in the way of a job, a hero who cannot walk, or a way from here that has asked
 /// for a roll. Then the page tells the going, as it did.
 let walkFor (pages: Page list) (world: World) (input: string) : LocationId option =
-    let input = Escorted.afterOrders world input |> plain |> withoutRemark world
+    let whole = Escorted.afterOrders world input |> plain |> withoutRemark world
+    let input = withoutBeginning world whole
 
     // Somebody or something here that the words name may be to come along: the page tells that.
     let takesAlong (place: LocationId) =
         let words =
             Regex.Replace(
-                withoutReports world input,
+                withoutReports world whole,
                 Regex.Escape(StoryArc.bareName (World.placeName world place)),
                 "",
                 RegexOptions.IgnoreCase
@@ -1143,6 +1204,7 @@ let overRoad
                || event.IsSecondsPassed
                || event.IsDcSet
                || event.IsWaitSet
+               || event.IsPackUsed
                || event.IsWayFound
                || event.IsExitAdded
                || (match event with

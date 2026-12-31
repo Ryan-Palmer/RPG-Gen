@@ -35,7 +35,7 @@ let tests =
 
           test "who joined is still who they were, with a class for the rules (#494)" {
               let untold = (viewOf joined).Party |> List.last
-              Expect.equal untold.Concept "someone who joined the party" "not their class, nor what no page has told"
+              Expect.equal untold.Concept "" "not their class, nor what no page has told"
 
               let told =
                   joined
@@ -45,6 +45,22 @@ let tests =
 
               let wren = (viewOf told).Party |> List.last
               Expect.equal wren.Concept "a ferrywoman who lost her boat" "once a page has told it"
+          }
+
+          test "the page on which somebody joins says what they fight as now (#582)" {
+              let gained pages = (viewOf pages).Journal |> List.last |> _.Gained
+              let wren = (Evolve.ofPages joined).Characters.Values |> Seq.find (fun who -> who.Name = "Wren")
+              let className = (Srd.tryClass wren.Class.Value).Value.Name.ToLowerInvariant()
+
+              Expect.equal
+                  (gained joined)
+                  [ $"Wren fights as a {className} of level {wren.Level} now." ]
+                  "in a line by code"
+
+              Expect.isEmpty (gained parted) "and only there"
+
+              let back = parted |> turn "Wren joins us once more"
+              Expect.isEmpty (gained back) "who has a class already has nothing new"
           }
 
           test "one who parts is out of the party and among the people" {

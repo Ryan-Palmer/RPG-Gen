@@ -534,6 +534,9 @@ module StoryArc =
             | Character id -> Some id
             | _ -> None)
 
+    /// The pages of failed deeds after which the great moment ends at a price. Tries count, never pages: whoever looks round loses nothing.
+    let tries = 3
+
     /// Whom the heroes have dealt with already: by a deed or a fight at a great moment (docs/design/deed-turns.md), or elsewhere once
     /// they had turned on the heroes (docs/design/real-dangers.md). Not one who owns the danger of a later act: they have come back.
     let dealtWith (world: World) : Set<CharacterId> =
@@ -859,7 +862,8 @@ module StoryArc =
                     Pronouns = person.Pronouns
                     Role = person.Nature
                     Look = Some(person.Nature.TrimEnd '.')
-                    Talk = None }
+                    Talk = None
+                    Sheet = None }
           yield! world.Given ]
 
     /// The person given to the arc, or to an earlier book's (#343), under this name (#331).

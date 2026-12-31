@@ -301,73 +301,32 @@ let tests =
                       $"{round}"
           }
 
-          test "a refusal of somebody the player did not name is no news to them" {
+          // docs/design/honest-noes.md: nearly every one of these on a page sat on somebody the player spoke to or paid.
+          test "that somebody outside the party does not act is no ✕ of the player's" {
               let world = Evolve.ofPages Fixture.story.Pages
-              let mira = CharacterId "mira"
 
               let other =
-                  { world.Characters[mira] with
+                  { world.Characters[CharacterId "mira"] with
                       Id = CharacterId "mill-warden"
                       Name = "The Mill-Warden" }
 
-              let place =
-                  { world.Locations[world.PartyLocation] with
-                      Id = LocationId "mill"
-                      Name = "Hollow Mill" }
-
               let world =
                   { world with
-                      Characters = world.Characters.Add(other.Id, other)
-                      Locations = world.Locations.Add(place.Id, place) }
+                      Characters = world.Characters.Add(other.Id, other) }
 
-              let told (world: World) input who =
+              let told reason =
                   let page =
                       { List.last Fixture.story.Pages with
                           Round = None
-                          Input = input
+                          Input = "The warden dresses Bram's wound for a gold."
                           Actions = []
                           Events = []
-                          Rolls = [ Refused(who, Commands.onlyTheParty) ] }
+                          Rolls = [ Refused(other.Id, reason) ] }
 
                   (StoryView.pageDice id world world page).Rolls.Length
 
-              Expect.equal (told world "We go through the archway into the market." other.Id) 0 "nobody spoke of them"
-              Expect.equal (told world "We haul the chest up to the Mill." other.Id) 0 "a place's name is not theirs"
-              Expect.equal (told world "The warden hands us his purse." other.Id) 1 "what the player had them do"
-
-              let marta =
-                  { other with
-                      Id = CharacterId "marta"
-                      Name = "Marta Vell" }
-
-              let bo =
-                  { other with
-                      Id = CharacterId "bo"
-                      Name = "Bo" }
-
-              let world =
-                  { world with
-                      Characters = world.Characters.Add(marta.Id, marta).Add(bo.Id, bo)
-                      Locations =
-                          world.Locations.Add(
-                              LocationId "stall",
-                              { place with
-                                  Id = LocationId "stall"
-                                  Name = "Marta's Stall" }
-                          ) }
-
-              Expect.equal (told world "Marta unlocks the door for us." marta.Id) 1 "whose stall it is"
-              Expect.equal (told world "Bo opens the gate." bo.Id) 1 "a short name"
-
-              let breath =
-                  { List.last Fixture.story.Pages with
-                      Round = None
-                      Input = "We wait."
-                      Actions = []
-                      Events = []
-                      Rolls = [ Refused(other.Id, "it has no such breath") ] }
-
-              Expect.equal (StoryView.pageDice id world world breath).Rolls.Length 1 "another refusal stays"
+              Expect.equal (told Commands.onlyTheParty) 0 "named or not"
+              Expect.equal (told "it has no such breath") 1 "another refusal stays"
           }
 
           test "the party in sheet order, with class, level, HP, AC and coin" {
@@ -429,7 +388,18 @@ let tests =
               let story = StoryView.ofStory (withPage [ ItemCreated pack ])
               let shown = (memberNamed "Mira" story).Items |> List.find (fun item -> item.Name = pack.Name)
               Expect.stringContains shown.Description "rope" "the note on it"
+              Expect.stringContains shown.Description "oil (7 flasks), 5 rations" "with how many are left"
               Expect.stringContains story.TableSheet "Burglar's Pack (holds" "the DM's sheet"
+
+              let described =
+                  StoryView.ofStory (
+                      withPage
+                          [ ItemCreated
+                                { pack with
+                                    Description = "Patched twice." } ]
+                  )
+
+              Expect.stringContains described.TableSheet "Burglar's Pack (holds" "and with a note of its own"
           }
 
           test "a destroyed item leaves the pack" {

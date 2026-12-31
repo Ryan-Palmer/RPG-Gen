@@ -81,7 +81,8 @@ let tests =
                     Pronouns = None
                     Role = rower.Concept
                     Look = None
-                    Talk = None }
+                    Talk = None
+                    Sheet = None }
 
               let known = PlayersView.asKnown { world with Given = [ given ] } pages rower
               Expect.equal known.Concept rower.Concept "their own words"
@@ -132,8 +133,7 @@ let tests =
                   | kind -> failtestf "not refused: %A" kind
 
               for reason in
-                  [ Commands.onlyTheParty
-                    magic
+                  [ magic
                     NotHere.reason rower
                     Spellcasting.unknownReason mira fireball |> Option.get
                     "Mira has no light"

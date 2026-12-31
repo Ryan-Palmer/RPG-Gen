@@ -101,7 +101,7 @@ let private step (walk: Walk) (page: Page) : Walk =
         | _ -> None
 
     { World = after
-      Visited = Set.union walk.Visited (Evolve.visited page.Events)
+      Visited = Set.union walk.Visited (Evolve.visited (Evolve.pageEvents page))
       Previous = page.Events
       Begun =
         match begins with

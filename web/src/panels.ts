@@ -27,6 +27,8 @@ export interface PanelActions {
   command: (typed: string) => void;
   /** Set out for a place by its id (#348). */
   travel: (to: string, name: string, back: boolean) => void;
+  /** The party is at a place near by already, by the reader's word (#589). */
+  already: (at: string, name: string) => void;
 }
 
 const title = (text: string, icon: string) =>
@@ -254,7 +256,7 @@ function memberCard(character: MemberView, storyId: string, actions: PanelAction
         el("h3", { class: "member-name", text: character.Name }),
         classLine ? el("p", { class: "member-class", text: classLine }) : null,
         character.Joined ? el("p", { class: "member-joined", text: `${animal ? "Joined" : "Companion, joined"} ${character.Joined}` }) : null,
-        el("p", { class: "member-concept", text: animal ? animal.Attack : character.Concept }),
+        animal || character.Concept ? el("p", { class: "member-concept", text: animal ? animal.Attack : character.Concept }) : null,
         el("p", { class: "member-description", text: character.Description }),
       ),
       el(

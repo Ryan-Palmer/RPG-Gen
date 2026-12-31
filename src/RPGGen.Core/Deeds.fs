@@ -15,9 +15,6 @@ let sureOfTheEnd = 0.95
 let isDeed (isLast: bool) (odds: Map<string, float> option list) =
     Odds.allAtLeast (if isLast then sureOfTheEnd else sure) words "YES" odds
 
-/// The pages of failed deeds after which the moment ends at a price. Tries count, never pages: whoever looks round loses nothing.
-let tries = 3
-
 /// What the heroes may act on now.
 type Facing =
     {
@@ -211,7 +208,7 @@ let verdict (world: World) (page: int) (act: int) (gone: bool) (met: Faced list)
               Met = met
               End =
                 if met |> List.exists isOver then Some CameOff
-                elif met |> List.exists isFailed && (gone || failed + 1 >= tries) then Some AtAPrice
+                elif met |> List.exists isFailed && (gone || failed + 1 >= StoryArc.tries) then Some AtAPrice
                 else None }
 
 let events (arc: Arc) (page: int) (verdict: Verdict) : Event list =
@@ -429,7 +426,8 @@ let told (world: World) (act: int) : string option =
 
     match met |> List.filter isOver, met |> List.filter isFailed, List.tryLast met with
     | (_ :: _ as over), _, _ -> Some $"{line over}. It came off."
-    | [], _, Some Faced.Left -> Some "The party went away and left it as it was."
+    | [], [], Some Faced.Left -> Some "The party went away and left it as it was."
+    | [], failed, Some Faced.Left -> Some $"{line failed}. It failed, and then the party went away."
     | [], [], Some Faced.NothingLeft -> Some "It was over before the party did anything about it."
     | [], (_ :: _ as failed), _ when isEnded -> Some $"{line failed}. It failed, and that had its price."
     | _ -> None

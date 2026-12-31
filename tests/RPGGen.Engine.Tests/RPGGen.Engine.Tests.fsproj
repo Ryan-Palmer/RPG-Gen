@@ -99,6 +99,7 @@
     <Compile Include="DangerStepTests.fs" />
     <Compile Include="MenaceStepTests.fs" />
     <Compile Include="ActsAndDangersTests.fs" />
+    <Compile Include="OddWaysTests.fs" />
     <Compile Include="CampaignTurnTests.fs" />
     <Compile Include="ShopStepTests.fs" />
     <Compile Include="AfterPageWordsTests.fs" />
@@ -118,7 +119,9 @@
     <Compile Include="ClipsTests.fs" />
     <Compile Include="PitchTests.fs" />
     <Compile Include="ManyStepTests.fs" />
+    <Compile Include="SaleReadTests.fs" />
     <Compile Include="BoundStepTests.fs" />
+    <Compile Include="PacksTests.fs" />
     <Compile Include="MoneyAsOneTests.fs" />
     <Compile Include="JobsReadTests.fs" />
     <Compile Include="AfterFightPageTests.fs" />

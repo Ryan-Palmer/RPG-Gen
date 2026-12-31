@@ -608,7 +608,20 @@ let private attack (world: World) (actor: Character) (phrase: string) =
         "with"
         phrase
         (fun (targetSaid, weaponSaid) ->
-            Result.map2 attackWith (target targetSaid) (heldItem world actor weaponSaid |> Result.map Some))
+            // An animal's bite is no thing that it holds (#582).
+            let isOwn =
+                World.isAnimal actor
+                && actor.Attacks
+                   |> List.tryHead
+                   |> Option.exists (fun line ->
+                       List.contains
+                           (Slug.ofName (bare weaponSaid))
+                           [ Slug.ofName line.Name; Slug.ofName $"its {line.Name}" ])
+
+            Result.map2
+                attackWith
+                (target targetSaid)
+                (if isOwn then Ok None else heldItem world actor weaponSaid |> Result.map Some))
         (target
          >> Result.map (fun target ->
              // With no weapon named, the one in hand (#582): a bare fist only for a hero who holds none.
@@ -626,7 +639,7 @@ let private useItem (world: World) (actor: Character) (phrase: string) =
     let item (said: string) =
         let fromPack =
             held world actor.Id
-            |> List.tryFind (fun pack -> Objects.packHolds pack said)
+            |> List.tryFind (fun pack -> Objects.packHolds (Packs.holds world pack) said)
             |> Option.map (fun pack -> $"the {bare said} from the {pack.Name}")
 
         match findOrPacked world actor near itemCandidate said, fromPack with

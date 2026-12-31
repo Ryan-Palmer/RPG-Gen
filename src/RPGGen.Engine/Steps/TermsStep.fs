@@ -3,6 +3,7 @@
 /// clear answer changes anything.
 module RPGGen.Engine.TermsStep
 
+open System.Text.RegularExpressions
 open RPGGen.Core
 open RPGGen.Engine.Shared
 
@@ -28,6 +29,9 @@ let private goodsAsked (engine: Engine) (pages: Page list) (input: string) held 
         return odds, calls
     }
 
+let private stays (isSure: bool) (held: QuestTerms.Held) : QuestTerms.Stay option =
+    Some { Held = held; IsSure = isSure }
+
 let private handedLine (held: QuestTerms.Held) =
     $"{held.Holder.Name} hands {QuestTerms.the held.Item} to {held.Giver.Name}."
 
@@ -36,8 +40,8 @@ let private toldHanded (held: QuestTerms.Held) (answer: Resolution) =
     if Cues.namesThing answer.Beat held.Item then answer else Settle.telling (handedLine held) answer
 
 /// The quest's own thing: a clear KEEP leaves it though the answer hands it over, and a clear HAND moves it though the answer ends or
-/// pays the quest without that (#602). Where somebody else has it, a goal that clearly wants it brought is not met. The thing if it is
-/// kept, and the thing if code moved it.
+/// pays the quest without that (#602). Where somebody else has it, a goal that clearly wants it brought is not met. The thing if it
+/// stays, and the thing if code moved it.
 let private goods
     (engine: Engine)
     (pages: Page list)
@@ -56,7 +60,7 @@ let private goods
 
             if QuestTerms.isKept odds then
                 let ops, line = QuestTerms.kept held answer.Ops
-                return Settle.telling line { answer with Ops = ops }, Some held, None, calls
+                return Settle.telling line { answer with Ops = ops }, stays true held, None, calls
             elif QuestTerms.isHanded odds then
                 return toldHanded held answer, None, None, calls
             else
@@ -76,9 +80,9 @@ let private goods
             elif QuestTerms.isKept odds then
                 // Where the quest stays open, nothing is paid for it (`unpaid`).
                 let ops, line = QuestTerms.kept held answer.Ops
-                return Settle.telling line { answer with Ops = ops }, Some held, None, calls
+                return Settle.telling line { answer with Ops = ops }, stays true held, None, calls
             else
-                return answer, None, None, calls
+                return answer, stays false held, None, calls
         | None, None, Some astray when QuestTerms.isUndelivered pages astray ->
             let! _, isWanted, calls =
                 Settle.put
@@ -191,7 +195,7 @@ let settle
                 System.Threading.Tasks.Task.FromResult(answer, [])
 
         let answer =
-            if kept.IsSome then
+            if kept |> Option.exists (fun (stay: QuestTerms.Stay) -> stay.IsSure) then
                 answer
             else
                 { answer with
@@ -224,20 +228,63 @@ let untaken
                     Ops = ops
                     Beat = without answer.Beat
                     Summary = without answer.Summary },
-            Some held
+            stays true held
         elif answer.Beat.Contains line then
             answer, None
         else
             Settle.telling line answer, None
 
-/// After the quest question: what was paid for a thing that the words keep. `written`: the answer that the question was asked of.
-let unpaid (world: World) (won: bool) (kept: QuestTerms.Held option) (written: Op list) (answer: Resolution) =
-    match kept with
+/// Does a sentence tell that the giver pays the heroes, or that the thing is handed over? Speech is the giver's to say.
+let private tellsPay (held: QuestTerms.Held) (sentence: string) =
+    let coin = @"(?:gold|coins?|silver|payment|pay|rewards?|purse|sum)"
+
+    let giver = held.Giver.Name.Split ' ' |> Array.map Regex.Escape |> String.concat "|"
+
+    not (sentence.IndexOfAny [| '"'; '“'; '”' |] >= 0)
+    && Regex.IsMatch(
+        sentence,
+        $@"\b(?:{giver})\b[^,;]*\b(?:pays?|paid|paying|(?:gives?|gave|hands?|handed|counts?|counted|fulfil\w*)\b.*\b{coin})\b"
+        + $@"|\b(?:receiv|collect|earn|recover|gain)\w*\b.*\b{coin}\b"
+        + @"|\b(?:deliver(?:s|ed|ing)|complet(?:es|ed|ing|ion))\b",
+        RegexOptions.IgnoreCase
+    )
+
+/// The answer without a pay that code took out: the page's writer knows it by the beat, and the later pages by the summary. A summary that
+/// told of nothing else has the beat's first sentence.
+let private withoutPay (held: QuestTerms.Held) (answer: Resolution) =
+    let left (text: string) =
+        Regex.Split(text.Trim(), @"(?<=[.!?])\s+")
+        |> List.ofArray
+        |> List.filter (fun sentence -> sentence <> "" && not (tellsPay held sentence))
+
+    let beat = left answer.Beat
+    let summary = left answer.Summary
+
+    let isCut = summary.Length < (Regex.Split(answer.Summary.Trim(), @"(?<=[.!?])\s+")).Length
+
+    let instead = if isCut then List.truncate 1 beat else []
+
+    { answer with
+        Beat = String.concat " " beat
+        Summary = String.concat " " (instead @ summary) }
+
+/// After the quest question: what was paid for a thing that no words hand over. `written`: the answer that the question was asked of.
+let unpaid
+    (world: World)
+    (said: string)
+    (denials: Denials.Denials)
+    (stay: QuestTerms.Stay option)
+    (written: Op list)
+    (answer: Resolution)
+    =
+    match stay with
     | None -> answer
-    | Some held ->
-        let ops, line = QuestTerms.unpaid world won held written answer.Ops
-        let answer = { answer with Ops = ops }
-        line |> Option.fold (fun answer line -> Settle.telling line answer) answer
+    | Some stay ->
+        let isWon = QuestTerms.isWonFrom denials stay.Held
+
+        match QuestTerms.unpaid world said isWon stay written answer.Ops with
+        | ops, Some line -> { answer with Ops = ops } |> withoutPay stay.Held |> Settle.telling line
+        | ops, None -> { answer with Ops = ops }
 
 /// Where charges only take back what the heroes were just given (#538, #603): do the words clearly part with no gold? The answer as it
 /// goes to the rules, which judge the charges again.

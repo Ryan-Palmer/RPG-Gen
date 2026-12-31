@@ -134,8 +134,8 @@ let endOfFight (world: World) (fight: Combat) =
 let questXp (world: World) = awardXp world High
 
 /// The XP for an act's turning point, as much as a job's and once (docs/design/real-dangers.md): when these events end the act at
-/// its great moment, won or at a price (docs/design/deed-turns.md). Only leaving pays nothing; nor does a smaller event. A campaign
-/// file's pays as it happens, as that ends its act. `world`: before the events.
+/// its great moment, won or at a price (docs/design/deed-turns.md). Leaving pays nothing, nor does a fight lost to a foe who then went,
+/// unless it was the third failed try; nor does a smaller event. A campaign file's pays as it happens, as that ends its act. `world`: before the events.
 let turningPointXp (world: World) (events: Event list) =
     let isFilesTurn key =
         world.Arc
@@ -152,11 +152,35 @@ let turningPointXp (world: World) (events: Event list) =
     let met =
         events
         |> List.choose (function
-            | MomentFaced(_, _, how) -> Some how
+            | MomentFaced(act, page, how) -> Some(act, page, how)
             | _ -> None)
 
-    let isStoodIn = not met.IsEmpty && not (List.contains Faced.Left met)
+    let hows = met |> List.map (fun (_, _, how) -> how)
+    let isStoodIn = not met.IsEmpty && not (List.contains Faced.Left hows)
 
-    if isOfFile || (isStoodIn && events |> List.exists _.IsActEnded) then awardXp world High else []
+    let isLost =
+        hows |> List.exists _.IsFought
+        && hows
+           |> List.forall (function
+               | Faced.Fought(won, _)
+               | Faced.Deed(_, _, _, won) -> not won
+               | Faced.Left
+               | Faced.NothingLeft -> false)
+
+    // The act was open until now, so each page before this one was a failed try.
+    let isLastTry =
+        met
+        |> List.exists (fun (act, _, _) ->
+            let pages =
+                world.Faced @ met
+                |> List.filter (fun (other, _, _) -> other = act)
+                |> List.distinctBy (fun (_, page, _) -> page)
+
+            pages.Length >= StoryArc.tries)
+
+    if isOfFile || (isStoodIn && (not isLost || isLastTry) && events |> List.exists _.IsActEnded) then
+        awardXp world High
+    else
+        []
 
 /// Spend Hit Dice one at a time (rolled, plus Con) while at least half a die's worth of HP is missing.

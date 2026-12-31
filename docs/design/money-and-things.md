@@ -31,7 +31,7 @@ written in the scene. Add a scene there for a new rule.
 | 15 | `judgeOwed` (#586) | Asks if the words buy what is paid for and not received: they get it |
 | 16 | `judgeCoinTaken` (#586) | Asks who has coin that nobody got |
 | 17 | `judgeSale`, `judgeUnpaid` (#274, #282, #586) | Asks if it is a sale: the coin is turned round, or the counter's price is paid |
-| 18 | `QuestTerms.unpaid` (#587) | No pay for a quest's thing that row 5 kept |
+| 18 | `QuestTerms.unpaid` (#587) | No pay for a quest's thing that no words clearly hand over, while the quest stays open: all of its pay where row 5 kept it, else the giver's own promise alone |
 | 19 | `HandedStep` (#449) | Asks who has a new thing |
 | 20 | `judgeTrade` (#586) | Asks if a hero's thing goes towards the goods. Used in row 25 |
 | 21 | `ManyStep` (#582) | Asks how many of a pile go. Used in row 32 |

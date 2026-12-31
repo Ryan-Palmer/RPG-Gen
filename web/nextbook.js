@@ -13,7 +13,7 @@ const chooser = (hero) => el("select", { name: `${hero.Id}-pronouns`, required: 
 export function nextBookForm(title, heroes, begin) {
     const written = heroes.map((hero) => ({
         hero,
-        line: Object.assign(el("textarea", { name: hero.Id, maxlength: longest, rows: 2 }), { value: hero.Concept }),
+        line: Object.assign(el("textarea", { name: hero.Id, maxlength: longest, rows: 2, placeholder: "Who they are, in a line." }), { value: hero.Concept }),
         pronouns: hero.Pronouns ? undefined : chooser(hero),
     }));
     const form = el("form", { class: "wizard next-book" }, el("h2", { class: "panel-title", text: "The Next Book" }), el("p", {

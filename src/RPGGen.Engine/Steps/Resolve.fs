@@ -162,7 +162,7 @@ let private attemptWith
         else
             Rulings.fixPrices world (Rulings.lastTold pages) mechanics.Played input shaped
 
-    let sale = if deal.IsSome then None else Sales.capped world won input priced
+    let sale = if deal.IsSome then None else Sales.capped (OneOfMany.pricedIn parts world) won input priced
 
     let sold =
         deal |> Option.map _.Ops |> Option.orElse (sale |> Option.map _.Ops) |> Option.defaultValue priced
@@ -227,13 +227,13 @@ let private attemptWith
             // A thing a new person carries that the answer also makes by itself is one thing (#545).
             |> OneThing.settle timed raw.Beat ops refused
             |> fun events ->
-                if deal.IsSome || sale.IsSome then
+                if deal.IsSome then
                     events
                 else
                     events
                     |> OneOfMany.divide timed parts
                     |> OneOfMany.join timed
-                    |> if context.RoundPage || traded.IsSome then
+                    |> if context.RoundPage || traded.IsSome || sale.IsSome then
                            id
                        else
                            FoundCoin.settle timed input refused >> CoinOnce.strayReward timed >> CoinOnce.toNobody timed
@@ -505,6 +505,7 @@ let private requestFor
             + OutcomePrompts.note before mechanics.World mechanics pages input
             + OutcomePrompts.notHere true mechanics.World mechanics pages input
             + SettledPrompts.noBlowNote before mechanics)
+        |> fun note -> note + OutcomePrompts.noneLeft before actions input
 
     let pacing =
         match fight with
@@ -835,8 +836,10 @@ let private settleAll (turn: Turn) (press: PartyMove.Press option) known (raw: R
 
                 let ops, counted = CountAsGold.drop world earlier input page undropped.Ops
                 let ops, again = CoinOnce.repeated world input page ops
+                let ops, wage = CoinOnce.ofHired turn.Mechanics.Events ops
 
-                { undropped with Ops = ops }, ownDropped @ under "countdropped" counted @ under "moneydropped" again
+                { undropped with Ops = ops },
+                ownDropped @ under "countdropped" counted @ under "moneydropped" (again @ wage)
 
         let! owed, whoCalls = PricedPromiseStep.judgePromises engine world input undropped ct
 
@@ -849,11 +852,11 @@ let private settleAll (turn: Turn) (press: PartyMove.Press option) known (raw: R
         let! settled, slipDropped, moveCheck, calls =
             settle engine world turn.Pages press isAway turn.Actions input owed ct
 
-        // What was paid for a quest's thing that the words keep, now that the quest question is answered (#587).
+        // What was paid for a quest's thing that no words hand over, now that the quest question is answered (#587).
         let settled =
-            let won = (Denials.ofPage turn.Before turn.Mechanics.Played).Won
+            let denials = Denials.ofPage turn.Before turn.Mechanics.Played
             let settled, stays = TermsStep.untaken world turn.Mechanics.Played moved settled
-            TermsStep.unpaid world won (Option.orElse stays kept) owed.Ops settled
+            TermsStep.unpaid world input denials (Option.orElse stays kept) owed.Ops settled
 
         // After the move question, which would ask about a place the party is kept out of (#334).
         let ops, stayed = JobVisit.stay world turn.Pages input settled.Ops
@@ -885,7 +888,7 @@ let private settleAll (turn: Turn) (press: PartyMove.Press option) known (raw: R
             HandedStep.settle engine world turn.Dealing turn.Actions input settled ct
 
         let! traded, tradeCalls = judgeTrade engine world input settled.Ops ct
-        let! parts, partCalls = ManyStep.settle engine world input settled ct
+        let! settled, parts, partCalls = ManyStep.settle engine world input raw.Ops settled ct
 
         return
             { Answer = settled

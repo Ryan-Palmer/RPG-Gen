@@ -211,11 +211,28 @@ sticks; none of the old acts that were over opens again, `sweep.fsx`):
 - "With the help of" another hero is not helping them.
 
 **Joined with `real-dangers.md`** (31 December; whole turns in `ActsAndDangersTests`). The danger turns as the moment is told, so it can be met there.
-- Experience: an act that ends at its moment pays each hero a High award once, won or at a price, and also when nothing was left to act on. Only leaving pays nothing.
+- Experience: an act that ends at its moment pays each hero a High award once, won or at a price, and also when nothing was left to act on. Leaving pays nothing,
+  nor does one fight lost to a foe who then went; as the third failed try it pays.
 - Whom a deed settled strikes nobody, on that page or later, and does not turn later (`StoryArc.dealtWith`, which `Menaces` reads too). They stay
   Hostile: code does not know what became of them. No other foe at their side strikes either, and they join a fight that the heroes begin there.
 - Whoever turned and was beaten after their act was over counts as beaten, for the last act and for the next book.
+- While the party is badly hurt the danger only waits (`Dangers.isWorn`). A deed can be done meanwhile and ends the act. An event not told yet waits too, and is
+  told once nobody threatens them.
 - The last moment told on the open road goes with the party. A fight elsewhere ends it only when it is with those whom it is about.
+
+**A third outside reader, of the joined tree** (31 December; whole turns in `OddWaysTests`, worst first):
+- The People panel said "Hostile" and "Turned hostile" of the plan's danger as soon as the page that told the moment was written, one page before anything could warn.
+  It now says so from the next page on (`Bestiary.turnedWhenTold`).
+- A danger killed before its moment ends no act and pays nothing: another event becomes the great one. When every event left needs the dead one, the last act ends
+  and the book closes with no deed in the log, so its last page was told only that "they never learned it" may be the answer. The note now has the page of the death
+  and its summary (`ArcPrompts.diedEarly`), with none of the plan's words. **Not measured with the model.**
+- Heroes who tried, failed and then left were told of as having "left it as it was". Now it failed, and then they went away.
+- Held, played: a danger who joined the party can do the deed itself; one won over never turns, and a deed ends the act; with no block light enough for the party it
+  never turns, and the moment is told and ended all the same; who never goes there keeps the act open, unpaid. All fall to a danger who stays: one failed try,
+  unpaid, and the moment waits. Held, read: the DM's panel hides the moment, its end and both questions, live and stored.
+- **Decided: being robbed does not pay.** A cowardly danger (a bandit, a tough) robs the fallen and runs. Nobody is left to try again on, so that one lost fight ends the act
+  at a price, or closes the book. It is told and ends so, with no experience (`Xp.turningPointXp`); a price for a third failed try still pays.
+- Not tried, as only the model can say: whether "I send her to break the seal" is taken for the hero's deed.
 
 ## 6. For the builder: where "told" and "over" are one thing today
 

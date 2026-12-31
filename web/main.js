@@ -56,9 +56,12 @@ const trade = new TradeScreen(() => state.view, (dealt, refusal) => {
         void refresh(id).then(showDeal, sayError);
     else
         back();
-});
+}, (id) => void refreshPortraits(id));
 /** Everything under the trade screen out of reach while it is open. */
-const rest = (resting) => document.querySelectorAll("body > :is(header, main, footer)").forEach((part) => (part.inert = resting));
+const rest = (resting) => {
+    document.querySelectorAll("body > :is(header, main, footer)").forEach((part) => (part.inert = resting));
+    quill.rest(resting);
+};
 async function openTrade(trader) {
     if (state.writing)
         return say(wait, true);
@@ -87,7 +90,7 @@ const quill = new Quill(form, input, {
     answered: () => {
         const id = state.view?.Header.Id;
         if (id)
-            void refreshJournal(id);
+            void refreshAnswered(id);
     },
     book: (verb) => {
         const id = state.view?.Header.Id;
@@ -368,6 +371,7 @@ function showStory(view, index) {
     quill.setStory(view.Header.Id, view.Pages.length);
     byId("almanac").textContent = [view.Clock, view.Weather].filter(Boolean).join(" · ");
     book.show(spreadAt(index));
+    trade.faces();
 }
 /** What was last said to be missing from a story, because a file of it was damaged (#599). */
 let missing = "";
@@ -733,6 +737,15 @@ const refreshPortraits = (storyId) => reread(storyId, ({ Party, People }) => ({ 
 /** The DM answered at the table (#120), or a chronicle entry was written (#29): the Journal now holds it, and an answer
  *  may have changed the party or the people met. */
 const refreshJournal = (storyId) => reread(storyId, ({ Journal, Party, People, Map }) => ({ Journal, Party, People, Map }));
+const placeOf = (view) => view?.Map.Places.find((place) => place.Here)?.Id;
+/** The DM answered: an answer that set the party's place (#589) also changes who trades under the page, the way on and the
+ *  quill's choices. */
+async function refreshAnswered(storyId) {
+    const before = placeOf(state.view);
+    await refreshJournal(storyId);
+    if (state.view?.Header.Id === storyId && placeOf(state.view) !== before && !state.writing)
+        await refresh(storyId).catch(sayError);
+}
 /** What the last steps after a page may have changed: the book has closed, and the page offers the next one (#223), or
  *  somebody here turns out to keep a shop (#328), and the page offers to trade; or a job was taken, a way was measured or
  *  a thing was handed over, and a ribbon tells of it (#582). */
@@ -913,6 +926,20 @@ function send(typed, toward) {
 }
 /** Set out for a place by its id, so nobody has to read it out of the words (#348). */
 const travel = (to, typed) => send(typed, to);
+/** Tell the DM that the party is at a place already (#589): answered on the card, with no page. */
+function alreadyAt(at, name) {
+    if (state.writing)
+        return say(wait, true);
+    leavePanel();
+    if (state.tearing)
+        return say(tearing, true);
+    void goToNamed(latest()).then(() => {
+        focusQuill();
+        if (input.disabled)
+            return say("Go to the latest page to do that.", true);
+        void quill.ask(`We are already at ${name}.`, at).then(() => state.view && showQuill()); // on a phone the card is under the page
+    });
+}
 /** Take one event of the stream that writes page `number` into `live`. `show`: the page is stored, show it so. */
 function hear(heard, live, storyId, number, event, show) {
     if (heard.shown && storyId)
@@ -943,7 +970,11 @@ async function pageDone(storyId, number, dropped, unread = false) {
 async function awaitOthersPage(id, number) {
     for (let look = 0; look < 100 && state.view?.Header.Id === id && !state.writing; look++) {
         if (state.pages.length > number) {
-            say("The story has moved on in another tab. Your words are kept.", true);
+            const { typed } = sentWords() ?? {};
+            if (state.view.Ended)
+                say(`The tale has ended in another tab.${typed ? ` Your words were not used: "${typed}"` : ""}`, true); // the quill has gone
+            else
+                say("The story has moved on in another tab. Your words are kept.", true);
             return awaitLastSteps(id);
         }
         await pause(3000);
@@ -1559,6 +1590,7 @@ const storyPanel = (name) => panelContent(name, state.view, { stories: state.sto
     },
     fork: (page) => void forkHere(page),
     command: (typed) => send(typed),
+    already: (at, name) => alreadyAt(at, name),
     travel: (to, name, back) => travel(to, `We go ${back ? "back " : ""}to ${name}.`),
 });
 function renderPanel() {

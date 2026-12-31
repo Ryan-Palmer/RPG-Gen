@@ -1230,6 +1230,12 @@ let private editTests =
                   "at a price: they stood in it, and it cost them"
 
               Expect.isEmpty (Xp.turningPointXp world [ MomentFaced(1, 9, failed) ]) "not for a try that leaves it open"
+
+              let lost = faced (Faced.Fought(false, []))
+              let tried pages = Evolve.fold world [ for page in pages -> MomentFaced(1, page, failed) ]
+              Expect.isEmpty (Xp.turningPointXp (tried [ 7 ]) lost) "nor for a fight lost to a foe who then goes"
+              Expect.equal (Xp.turningPointXp (tried [ 7; 8 ]) lost) paid "but for a third failed try"
+              Expect.isEmpty (Xp.turningPointXp (tried [ 8; 8 ]) lost) "two on one page are one"
               Expect.equal (Xp.turningPointXp world (faced Faced.NothingLeft)) paid "nothing left to act on"
               Expect.isEmpty (Xp.turningPointXp world (faced Faced.Left)) "not for leaving it"
 
@@ -1409,7 +1415,7 @@ let private keyTests =
 
 /// Act 1 with the party at Cliff Foot: the foundry is bound there and the inn elsewhere. The first two smaller beats
 /// wait at the foundry and at the inn; the turning point needs the foundry.
-let private placed () =
+let placed () =
     let world = arcWorld ()
     let foundry, inn = keyOf "Tallow Foundry" world, keyOf "The Gull Inn" world
 
@@ -2278,6 +2284,10 @@ let typedGoingTests =
                     "We go back up the Old Mill and look around."
                     "We walk down the Old Mill, looking for tracks."
                     "We go back up the Old Mill to the broken cart."
+                    // Two lines of saved stories, in other words (#589, docs/design/log-behind-2.md section 5).
+                    "We go to the Old Mill and wait politely until the miller puts his sack down."
+                    "We go to the Old Mill, and we quietly wait for the miller."
+                    "We go out through the gates to the Old Mill and look for where the marks lead."
                     "Let's head back to the old mill together." ] do
                   Expect.equal (walking words) (Some(LocationId "old-mill")) words
 
@@ -2308,6 +2318,11 @@ let typedGoingTests =
                     "We run back and bar the road to the Old Mill."
                     "We go over and listen at the door to the Old Mill."
                     "We run back and bar the door to the Old Mill."
+                    $"We go to the Old Mill and {names.Head} waits."
+                    "We go to the Old Mill and wait here for the rain to stop."
+                    "We go to the Old Mill and knock, and the boy waits outside."
+                    "We run back and bar the gate to the Old Mill."
+                    "We go past the gates to the Old Mill."
                     "We go past the path to the Old Mill."
                     "We go up and block the road to the Old Mill."
                     "We follow the man on the road to the Old Mill."
@@ -2333,6 +2348,109 @@ let typedGoingTests =
                     "We don't go to the Old Mill." ] do
                   Expect.isNone (walking words) words
 
+              // After something else, the walk ends the page there.
+              let ending words = PartyMove.endsAt [] world words
+
+              for words in
+                  [ $"{names.Head} picks up the rope. We go out through the gates to the Old Mill and look for tracks."
+                    "We thank the smith. Then we go to the Old Mill and wait quietly for the miller." ] do
+                  Expect.equal (ending words) (Some(LocationId "old-mill")) words
+
+              Expect.isNone (ending "We thank the smith. We bar the gate to the Old Mill.") "the gate is barred"
+
+              // The meal's own hour has come: else a night or a day lies before the going.
+              for hour, meal, goes in
+                  [ 7, "breakfast", true
+                    23, "breakfast", false
+                    2, "breakfast", false
+                    7, "supper", false
+                    19, "supper", true
+                    8, "lunch", false
+                    13, "lunch", true
+                    12, "dinner", true
+                    23, "a quick meal", true ] do
+                  let at =
+                      { world with
+                          Clock = GameTime(hour * 60) }
+
+                  let words = $"After {meal} we go to the Old Mill and look around."
+                  Expect.equal (PartyMove.walkFor [] at words).IsSome goes $"{hour}:00 {words}"
+
+              Expect.isNone (walking $"{names.Head} needs some sleep, so we go to the Old Mill.") "they sleep first"
+
+              // Said at the hour of its meal.
+              let atMeal (words: string) (world: World) =
+                  { world with
+                      Clock = GameTime((if words.Contains "supper" then 19 else 8) * 60) }
+
+              // A meal that is over, or how things stand, before the going (#587: the pay was asked for where the log had nobody).
+              for words in
+                  [ "After breakfast we go to the Old Mill. \"The job is done,\" we say."
+                    "After supper, the party walks to the Old Mill and knocks."
+                    "After a quick breakfast, we head to the Old Mill and knock."
+                    "After our meal we walk to the Old Mill and look around."
+                    "After we have eaten, we go to the Old Mill and look around."
+                    "Once we have eaten we go to the Old Mill and look around."
+                    $"{names.Head} wants to pray for better luck, so we visit the Old Mill and see who tends it."
+                    $"{names.Head} needs a rope, so the party heads to the Old Mill and asks for one."
+                    "It is getting late, so we head to the Old Mill and knock."
+                    "The rain has stopped, so we walk to the Old Mill and look around."
+                    "There is nothing more to find here, so they go to the Old Mill and look around."
+                    "We are out of bread, so we go to the Old Mill and buy a loaf."
+                    // Beginnings that the rule was not made from.
+                    "Good morning! We go to the Old Mill and look around."
+                    "Good morning, everybody. We go to the Old Mill and look around."
+                    "What a fine day! We walk to the Old Mill and look around."
+                    "The rain has stopped. We walk to the Old Mill and look around."
+                    "Thank you kindly. We walk to the Old Mill and look around." ] do
+                  Expect.equal (PartyMove.walkFor [] (atMeal words world) words) (Some(LocationId "old-mill")) words
+
+              for words in
+                  [ "After breakfast tomorrow we go to the Old Mill."
+                    "After tomorrow's breakfast we go to the Old Mill."
+                    "After the next meal we go to the Old Mill."
+                    "After breakfast we go to the Old Mill tomorrow."
+                    "After breakfast we plan to go to the Old Mill."
+                    "After breakfast we want to go to the Old Mill."
+                    "After breakfast we ask the way to the Old Mill."
+                    $"After breakfast {names.Head} goes to the Old Mill."
+                    $"After breakfast we go to the Old Mill, but {names.Head} stays here."
+                    "After breakfast, do we go to the Old Mill?"
+                    "After a good night's sleep we go to the Old Mill."
+                    "After searching the cellar we go to the Old Mill."
+                    "After the fight we go to the Old Mill."
+                    "After breakfast and a look at the cellar we go to the Old Mill."
+                    $"{names.Head} bars the door, so we go to the Old Mill and look around."
+                    $"{names.Head} is picking the lock, so we go to the Old Mill and look around."
+                    $"{names.Head} is tired, and we bar the door, so we go to the Old Mill and look around."
+                    $"{names.Head} wants the key and takes it, so we go to the Old Mill and look around."
+                    $"{names.Head} is tired, so {names.Head} goes to the Old Mill."
+                    $"{names.Head} wants to search the cellar first, so we go to the Old Mill."
+                    "We want to leave tomorrow, so we go to the Old Mill."
+                    "We need a bed for tonight, so we plan to go to the Old Mill."
+                    "It is late, so tomorrow we go to the Old Mill."
+                    "The miller wants to go home, so they go to the Old Mill."
+                    "The guards are tired, so they go to the Old Mill."
+                    "Is it late, so we go to the Old Mill?"
+                    // Found by a reader: a hero who stays, an act still to do, a later time, speech, other people.
+                    $"{names.Head} is too tired to come, so we go to the Old Mill."
+                    $"{names.Head} wants to rest here, so we go to the Old Mill."
+                    $"{names.Head} is asleep, so we go to the Old Mill."
+                    $"{names.Head} is to guard the camp, so we go to the Old Mill."
+                    $"{names.Head} wants to keep watch over the cart, so we go to the Old Mill."
+                    $"{names.Head} is still picking the lock, so we go to the Old Mill."
+                    $"{names.Head} is busy searching the cellar, so we go to the Old Mill."
+                    $"{names.Head} needs to bandage her arm, so we go to the Old Mill."
+                    "We want to search this room, so we go to the Old Mill."
+                    "We need to hide the chest, so we go to the Old Mill."
+                    "We want to leave at dawn, so we go to the Old Mill."
+                    "After the evening meal we go to the Old Mill."
+                    $"\"After breakfast we go to the Old Mill,\" {names.Head} says."
+                    "It is late for the children, so they go to the Old Mill."
+                    "There is nothing here for the guards, so they go to the Old Mill."
+                    "Once they have eaten, we go to the Old Mill." ] do
+                  Expect.isNone (PartyMove.walkFor [] (atMeal words world) words) words
+
               // Whoever is here and named may be to come along: the page tells that.
               let corin =
                   { world.Characters[world.Party.Head] with
@@ -2351,6 +2469,15 @@ let typedGoingTests =
               Expect.isNone (PartyMove.walkFor [] withCorin "Corin, we go to the Old Mill and knock.") "said to Corin"
 
               Expect.isSome (PartyMove.walkFor [] withCorin "We walk to the Old Mill and knock.") "without"
+
+              // Somebody else's reason, or one that names them: they may be to come along.
+              for words in
+                  [ "Corin wants to see his mother, so we go to the Old Mill and knock."
+                    "Corin is tired, so they go to the Old Mill and knock."
+                    $"{names.Head} wants to help Corin, so we go to the Old Mill and knock."
+                    "After breakfast with Corin we go to the Old Mill and knock."
+                    "Thank you, Corin. We go to the Old Mill and knock." ] do
+                  Expect.isNone (PartyMove.walkFor [] (atMeal words withCorin) words) words
 
               // Page 12 of the evening of 31 December: "Veshey has signed" tells of them, and takes nobody along.
               for words in

@@ -1,7 +1,7 @@
 // The book's map (#340) behind the Places ribbon, against the fake engine: what is drawn, a place's slip, and setting out.
 import { expect, test } from "@playwright/test";
 import type { Page as BrowserPage } from "@playwright/test";
-import { changeStory, fork, newStory, open, shot, story, viewOf, write } from "./helpers.js";
+import { changeStory, fork, newStory, open, quill, shot, story, viewOf, write } from "./helpers.js";
 
 const panel = (page: BrowserPage) => page.locator("#panel");
 
@@ -76,6 +76,50 @@ test("Go back there takes a turn", async ({ page, request }) => {
   await expect(page.locator("#right-page .live")).toHaveCount(0);
   const view = await viewOf<{ Pages: { Input: string }[] }>(request, id);
   expect(view.Pages.at(-1)!.Input).toBe(`We go back to ${name}.`);
+});
+
+// #589, docs/design/already-there.md.
+test("We are already there sets the place, on the map or by a line to the DM, with no page", async ({ page, request }) => {
+  const id = await fork(request, 0);
+  await (await request.post(`/api/stories/${id}/turns`, { data: { Input: "We walk along the shore to the old ferry landing." } })).body();
+  const places = async () => (await viewOf<{ Clock: string; Pages: unknown[]; Map: { Places: { Name: string; Here: boolean }[] } }>(request, id));
+  const here = async () => (await places()).Map.Places.find((place) => place.Here)?.Name;
+  const before = await places();
+  expect(await here()).toBe("Old Ferry Landing");
+
+  await openMap(page, id);
+  const slip = panel(page).locator(".map-slip");
+  await panel(page).locator(".map-spot.here").click();
+  await expect(slip.locator(".map-already")).toHaveCount(0);
+  await panel(page).locator(".map-spot.visited:not(.here)").click();
+  await expect(slip.locator(".map-already")).toHaveText("We are already there");
+  await shot(page, "already-there-slip", 600);
+  await slip.locator(".map-already").click();
+  await expect(panel(page)).toBeHidden();
+  const answer = page.locator("#table-talk .table-talk-item:not(.pending) .table-talk-answer").first();
+  await expect(answer).toContainText("You are at Cliff Foot, then.");
+  await shot(page, "already-there-answer", 600);
+  expect(await here()).toBe("Cliff Foot");
+
+  // Back by a line to the DM, on a phone.
+  await page.setViewportSize({ width: 390, height: 844 });
+  await write(page, "GM, we are already at the landing.");
+  await expect(answer).toContainText("You are at Old Ferry Landing, then.");
+  await expect(quill(page)).toHaveValue("");
+  await expect(answer).toBeInViewport();
+  await shot(page, "already-there-phone", 600);
+  expect(await here()).toBe("Old Ferry Landing");
+  const after = await places();
+  expect([after.Pages.length, after.Clock]).toEqual([before.Pages.length, before.Clock]);
+
+  // The map was drawn again: the same press goes the other way.
+  await page.getByRole("button", { name: "Places" }).click();
+  await panel(page).locator(".map-spot.visited:not(.here)").click();
+  await slip.locator(".map-already").scrollIntoViewIfNeeded();
+  await shot(page, "already-there-phone-slip", 600);
+  await slip.locator(".map-already").click();
+  await expect(answer).toContainText("You are at Cliff Foot, then.");
+  await expect(answer).toBeInViewport();
 });
 
 test("the map and the button under a stopped page send the place itself, not only its name (#348)", async ({ page }) => {
