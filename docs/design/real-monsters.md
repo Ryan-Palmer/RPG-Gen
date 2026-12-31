@@ -119,3 +119,11 @@ No call failed. A foe near by was rightly brought in on 17 of 20 lines, never th
 **All seven wrong lines are a foe near by who was fetched.** The heroes swing in the dark, shoot into quiet trees, charge at a rattle that goes away, or throw at a speck in the sky, and the one enemy that the question lists comes. The labels are right: I read those lines after the run. No friend and no bystander was ever struck, and no wrong creature was ever made.
 
 **So the question is out of play**, as the marks say. The code stays for its command alone.
+
+### The half that held: only a new creature is made (proposed, for the coordinator to judge)
+
+The question and its wording stay as they were asked. A foe near by is still an answer, so that it is not made a second time, but that answer now does nothing: the blow stays refused, as before.
+The saved answers of the blind run, played again through this rule with no model (`spikes/whom-blow/replay.fsx`): nobody becomes a foe on the 40 harm lines, no double on 20, nobody fetched on 20, 14 of 15 made.
+**This was chosen after the blind run was read.** The rule only takes an effect away, so the numbers for the new creature are blind ones, but there is no fresh set behind the choice.
+A name is sometimes odd ("Four Brown Hands"), a pack is one creature, and many are a wolf or a bandit by their stat block.
+A foe who is truly next door and is told as here in other words is still refused.

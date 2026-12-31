@@ -87,8 +87,9 @@ let private rearmed (engine: Engine) (world: World) (input: string) (blows: Set<
         return CastChoice.smites world input (List.map fst answers), List.collect snd answers
     }
 
-/// The page's acts, with each blow that found nobody at the foe whom the page shows. In any doubt the acts are as they were.
-/// Markers: "whomasked", "whomknown" for a foe that comes in, "whomnew" for one that is made, "whomfailed" when an answer's odds could not be read.
+/// The page's acts, with each blow that found nobody at a foe whom only the page has, made now. A foe near by whom the answer
+/// names stays where the log has them: on the blind lines a guess in the dark fetched them (docs/design/real-monsters.md). In any doubt the acts are as they were.
+/// Markers: "whomasked", "whomnew" for one that is made, "whomfailed" when an answer's odds could not be read.
 let settle
     (engine: Engine)
     (storySeed: uint64)
@@ -137,18 +138,12 @@ let settle
 
             let! brought, newCalls =
                 match said with
-                | Some(WhomBlow.Known foe) ->
-                    WhomBlow.bringIn storySeed pages.Length world missed actions foe
-                    |> Option.map (fun brought -> brought, "whomknown")
-                    |> fun brought -> System.Threading.Tasks.Task.FromResult(brought, [])
                 | Some(WhomBlow.NewPerson | WhomBlow.NewCreature as whom) ->
                     task {
                         let! op, newCalls = newOne engine tier world page.Narration input whom blows ct
 
                         return
-                            op
-                            |> Option.bind (WhomBlow.bringNew storySeed pages.Length tier pages world missed actions)
-                            |> Option.map (fun brought -> brought, "whomnew"),
+                            op |> Option.bind (WhomBlow.bringNew storySeed pages.Length tier pages world missed actions),
                             newCalls
                     }
                 | _ -> System.Threading.Tasks.Task.FromResult(None, [])
@@ -159,13 +154,13 @@ let settle
                     { unasked actions with
                         Calls = calls @ newCalls
                         Said = said }
-            | Some((events, struck), counted) ->
+            | Some(events, struck) ->
                 let! struck, weaponCalls =
                     rearmed engine (Evolve.fold world events) input (missed |> List.map fst |> Set.ofList) struck ct
 
                 return
                     { Events = events
                       Actions = struck
-                      Calls = calls @ newCalls @ weaponCalls @ [ marker counted ]
+                      Calls = calls @ newCalls @ weaponCalls @ [ marker "whomnew" ]
                       Said = said }
     }

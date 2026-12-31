@@ -7,7 +7,7 @@ open System
 open System.Text.RegularExpressions
 open RPGGen.Core.Rules
 
-/// What the question offers. Only a foe near by, and somebody new, change anything.
+/// What the question offers. Only somebody new changes anything.
 type Whom =
     /// A foe whom the log has near by.
     | Known of CharacterId
@@ -253,12 +253,6 @@ let private struckAt storySeed page (world: World) missed (actions: PlannedActio
         Some(events, struck)
     else
         None
-
-/// A foe near by comes in, and the missed blows are at it.
-let bringIn storySeed page (world: World) missed actions (id: CharacterId) =
-    world.Characters.TryFind id
-    |> Option.bind (fun foe ->
-        struckAt storySeed page world missed actions foe [ CharacterMoved(id, world.PartyLocation) ])
 
 /// The new creature is made by the rules for the storyteller's own, the encounter budget too, and the missed blows are at it.
 let bringNew storySeed page (tier: XpAward) (pages: Page list) (world: World) missed actions (op: Op) =

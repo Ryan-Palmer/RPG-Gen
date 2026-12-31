@@ -193,19 +193,6 @@ let tests =
                   "the page's own sentences"
           }
 
-          test "a foe near by comes in and is struck; nobody comes for a blow that is still refused" {
-              let missedBlows = missed scene [ at ] [ at ]
-
-              match bringIn 7UL 1 scene missedBlows [ at ] hunter with
-              | Some([ CharacterMoved(who, toward) ], [ struck ]) ->
-                  Expect.equal (who, toward) (hunter, scene.PartyLocation) "he comes in"
-                  Expect.equal struck.Kind (Attack(hunter, Some(ItemId "bram-longsword"))) "with the same weapon"
-              | other -> failtestf "%A" other
-
-              let asleep = scene |> update bram (fun one -> { one with Life = Down })
-              Expect.isNone (bringIn 7UL 1 asleep missedBlows [ at ] hunter) "Bram is down"
-          }
-
           test "a new one is made by the rules and is struck; the budget holds" {
               let missedBlows = missed scene [ at ] [ at ]
 

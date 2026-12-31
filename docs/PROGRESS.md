@@ -24,7 +24,7 @@ The storybook can be played in full: pictures, voices, music, fights, spells, tr
 - **#582** a blow at the right person, the lost tying, the stamp that killed: `claude/right-target`, by code. **Left:** try it with the model; a walk and a blow in one line still goes nowhere (`right-target.md`).
 - **#516** a new story in a known land, by name or by "Surprise me": live, eleven lands; acts 2 and 3 go to other known lands of the same world (`known-lands.md` section 11). **Left:** no whole story has been played in one.
 - **#362** smaller Core and Engine: groups 1 to 5 are live (5: `Resolve.fs`). **Left:** `Pipeline.fs` (`writeTurn`, about 700 lines), after #365.
-- **Told monsters** (`real-monsters.md`, branch `claude/real-monsters`): a foe too strong comes weaker, and a refusal tells what was aimed at. **Left:** a creature that nobody asked for (needs a question, waits for a yes); re-record `skirmish` (GPU).
+- **Told monsters** (`real-monsters.md`, branch `claude/real-monsters`): a foe too strong comes weaker, and a refusal tells what was aimed at. A monster that only the page has is made when a hero strikes at it (`claude/whom-blow`, section 6): to be judged. **Left:** a foe next door told as here in other words; re-record `skirmish` (GPU).
 - **#515** a story from a campaign file: live. **Left:** pages go against the file in 2 of 3 stories, mostly after a failed look; the direct ways to an event that the file does not have; a page that wrongly shows a person with the heroes counts as having brought them (`campaign-file.md`). **#531** part B, a robber who takes a fallen hero's gold: after Ryan has played part A.
 - **#337** the goal the party believes: `claude/belief-337` cannot land as it is (`book-shape.md`).
 
