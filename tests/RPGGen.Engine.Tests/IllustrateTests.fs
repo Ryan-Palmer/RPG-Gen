@@ -1403,6 +1403,33 @@ let tests =
                   Expect.stringContains uploads[0].Body "filename=test-story-mira.png" "story-unique upload name"
                   Expect.equal (fake.Seen |> List.last |> _.Path) "/free" "freed at the end"
 
+                  // One portrait alone (#328): as the page's drawing made it, so the page below draws none again.
+                  let bram = Path.Combine(root, storyId, "portraits", "bram.png")
+                  File.Delete bram
+                  let alone = new FakeComfy(comfy)
+
+                  let! painted, steps =
+                      workOf (fun () ->
+                          Illustrate.portrait
+                              (clientOf alone)
+                              idleGpu
+                              (Store.StoriesRoot root)
+                              story
+                              (CharacterId "bram")
+                              CancellationToken.None)
+
+                  Expect.equal (Expect.wantOk painted "painted").Image "portraits/bram.png" "at its place"
+                  Expect.equal steps [ "words", []; "room", []; "draw", [ "portrait" ]; "free", [] ] "and nothing else"
+                  Expect.isTrue (File.Exists bram) "written"
+
+                  // The words are of one picture here, so their file has another name, as every request has its own ids; the rest is the same.
+                  let nameless (prompt: string) = Regex.Replace(prompt, "[0-9a-f-]{32,}", "id")
+
+                  Expect.equal
+                      (promptsOf alone |> List.last |> nameless)
+                      (nameless prompts[2])
+                      "the page's own drawing of him"
+
                   // Again: the portraits are on disk now, so only the page is made.
                   let again = new FakeComfy(comfy)
 

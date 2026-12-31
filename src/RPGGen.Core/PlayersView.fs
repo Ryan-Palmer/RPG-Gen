@@ -684,7 +684,7 @@ let private readAll (pages: Page list) : int -> Event list -> string -> World ->
 
     fun count events writing world ->
         let before = List.truncate count pages
-        let visited = before |> Seq.collect _.Events |> Evolve.visited
+        let visited = before |> Seq.collect Evolve.pageEvents |> Evolve.visited
         let now = lazy (names world)
 
         arcMade before @ visitors events
@@ -858,7 +858,7 @@ let private seenAt
     : Seen =
     let unknown = unrevealedAt pages.Length events writing world
     let players = hiding unknown world
-    let all = Seq.append (pages |> Seq.collect _.Events) events
+    let all = Seq.append (pages |> Seq.collect Evolve.pageEvents) events
     let visited = Evolve.visited all |> Set.add world.PartyLocation
 
     let unnamedPlaces =
@@ -1035,7 +1035,7 @@ let mayName (pages: Page list) (world: World) (place: LocationId option) (name: 
     )
 
 let private onMap (seen: Seen) (pages: Page list) (world: World) : Seen =
-    let visited = pages |> Seq.collect _.Events |> Evolve.visited |> Set.add world.PartyLocation
+    let visited = pages |> Seq.collect Evolve.pageEvents |> Evolve.visited |> Set.add world.PartyLocation
 
     let drawn =
         pages

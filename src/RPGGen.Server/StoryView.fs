@@ -124,6 +124,8 @@ type MapPlace =
         Pages: int list
         /// Whether the party may set out for it now (Travel.maySetOut).
         SetOut: bool
+        /// So near that the player may say that they are there already (Chart.Place).
+        Near: bool
         /// How far it is from the party (Chart.Place).
         FarOff: string option
         /// Something may stop the party on the way (Chart.Place).
@@ -508,6 +510,7 @@ let private mapView (pages: Page list) (world: World) : MapView =
                           Shut = shutAs world place.Id way.To } ]
                 Pages = place.Pages
                 SetOut = place.MaySetOut
+                Near = place.IsNear
                 FarOff = place.FarOff
                 MayBeStopped = place.MayBeStopped } ]
       Roads =
@@ -1130,7 +1133,7 @@ let ofStoryWithPortraits (portraitsOf: CharacterId -> string list) (story: Store
     let strangers = Strangers.ofStory story.Pages story.World
     let world = Strangers.hide strangers story.World
     let shown = story.Pages |> List.map (forPlayers strangers)
-    let visited = story.Pages |> Seq.collect _.Events |> Evolve.visited
+    let visited = story.Pages |> Seq.collect Evolve.pageEvents |> Evolve.visited
     let unnamed = unnamedArcMade story.Pages story.World
     let hiddenPlaces = PlayersView.unfound world visited
 

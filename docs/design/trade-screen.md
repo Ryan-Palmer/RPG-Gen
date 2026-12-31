@@ -285,8 +285,17 @@ By guess 350 lines of Core with tables, 250 of server and store, 800 of web, and
 - Only general goods. The other kinds come with the question.
 - The faces are the newest portraits, as on the Party and People pages: the trader and every hero (31 December). A drawing stands where nobody has been drawn yet, and a portrait that comes while the screen is open takes its place.
   A drawn trader's face follows the offer; a portrait's does not, so there only the words under the name tell the mood.
-- A trader has a portrait only if a page's picture has shown them. When the button first shows, that is so for 96 of 284 traders in the saved stories (10 of 26 in those played by hand). `spikes/trade-portraits/count.fsx` counts it, no model.
-  To have it always: draw the trader's portrait after the plot step that opens the shop, when they have none. That is about 11 s of GPU by the old estimate, and the next turn waits for it. Not built.
+- A trader has a portrait only if a page's picture has shown them. By the engraver's own choice of who is in each picture, over 117 traders of the saved stories: when the button first shows, 7 have one from an earlier page, 44 get one with that page's
+  own picture, and 66 have none (10 of the 15 in stories played by hand). It is a count of who would be drawn; most of those stories were never illustrated. `spikes/trade-portraits/count.fsx`, no model.
+  Putting them in the page's picture would not do: 95 of the 117 shops open after it.
+- **So a trader without a portrait is painted when the reader presses Trade** (31 December), and the portrait takes the drawing's place while they browse (`Pictures.paintPortrait`, `POST .../counter/portrait`).
+  - It begins only when no page is being written, drawn, read aloud or noted. Left before that: not painted. Once begun it is finished, also when the reader leaves.
+  - It does not see another story's turn, as a page's picture does not.
+  - Once for each look, and only for a trader with no portrait at all: one whose look changed after their portrait keeps the older one until a page's picture shows them.
+    A page's picture later finds it on the disk, and it is the picture that page would have made of them first.
+  - A turn waits for a painting under way, and no longer. A deal does not wait for it at all: it needs no GPU.
+  - The voice is parked and FLUX is evicted after it, as for a page's picture. No picture, no ComfyUI or no room: the drawing stays, and the next press tries again.
+  - With the voice on, a press just as a page comes waits for the whole reading. The time of a real press is not measured yet.
 - Handaxes and arrows in a starting kit are one item with no count, so they sell as one piece. Mended in 1b, for new heroes.
 - Treasure for gear is refused as soon as it is laid down.
 - A thing bought and then described by the DM (`/ask`) on the same page loses that description on a reload, as asides fold before deals. Text only.
