@@ -159,7 +159,7 @@ module Notebook =
     /// story's beat waits while another story is served, and no longer than its beat is ahead. What the lore holds was told:
     /// stories from before #507 have no `ToldOn`.
     let waiting (world: World) =
-        let spent = World.spentLeads world
+        let over = World.overLeads world
 
         let isInLore (truth: string) =
             not world.Lore.IsEmpty && world.Lore |> List.exists (Copies.givesAway world truth)
@@ -168,7 +168,7 @@ module Notebook =
         |> List.filter (fun secret ->
             earned secret
             && secret.ToldOn.IsNone
-            && not (spent.Contains secret.Truth)
+            && not (over.Contains secret.Truth)
             // Learned over there, not days off (#365).
             && not (World.isAbroad world && World.storyOf world secret.Truth = Some None)
             && (world.Sides.IsEmpty || World.storyOf world secret.Truth |> Option.forall ((=) world.Serving))
