@@ -78,7 +78,7 @@ Joining while dead, hidden, in a fight or with five already; kits, levels and Hi
 
 ## 5. Played round by round (31 Dec, #582)
 
-`spikes/companions-played/play.fsx` (no model): a level 4 party is joined by a villager as the arc makes them, a guard, an acolyte, a mage, a scout and a mastiff. For each: the sheet, rounds with nobody named, every spell in a fight and some outside one, a fall, both rests, a level, `/ask`, the DM's panel, an order they refuse, a wait of a day and a betrayal.
+`spikes/companions-played/play.fsx` (no model, given dice): a level 4 party is joined by a villager as the arc makes them, a guard, an acolyte, a mage, a scout, a mastiff, a wolf and a brown bear. For each: the sheet, rounds with nobody named, every spell in a fight and some outside one, a fall, potions, both rests, a level, `/ask`, the DM's panel, an order they refuse, a wait of a day and a betrayal.
 
 **Mended: a spell that was on somebody was lost as they joined.** A person who took up a class got a sheet with nothing in effect, so Shield of Faith or a Bard's die was gone while the cleric still held the spell. A mastiff kept it. Now everybody does (`Companions.join`; the test was seen to fail).
 
@@ -86,20 +86,23 @@ Joining while dead, hidden, in a fight or with five already; kits, levels and Hi
 
 | Asked | Answer |
 |---|---|
-| Who acts when nobody is named | A person repeats their last blow or attack cantrip, else is on guard (Dodge), as a hero does. An animal goes for a foe |
-| Whose choice | The player's, for everybody in the party |
-| Spells | The class's list and slots, never the stat block's: a level 4 mage has 4 and 3 slots, save DC and Concentration as a hero's. A boon of a minute holds for ten outside a fight; a ritual takes ten minutes and no slot |
-| Weapons | Their own and the class's kit. Arrows are not counted. Multiattack goes with the stat block; a class's Extra Attack comes at level 5 |
-| Growth | People have the party's level and rise with it. An animal never does |
+| Who acts when nobody is named | Code chooses, as for heroes. A person repeats their last blow or attack cantrip, else is on guard (Dodge), so one who is never named never strikes. An animal goes for a foe |
+| Spells | The class's list and slots, never the stat block's: a level 4 mage has 4 and 3 slots, and the class's save DC. The save to hold a spell is rolled after a wound. A boon of a minute holds for ten outside a fight; a ritual takes ten minutes and no slot |
+| Weapons | Their own and the class's kit. 20 arrows are 20 after a shot |
+| Multiattack, Pack Tactics | A person's go with the stat block (the mage's three bursts, the scout's two attacks). An animal of the party's has neither, also at Hard, where a foe has both |
+| Growth | A person has the party's level and rises with it. An animal takes no share and stays as it is |
+| Potions | Given to a fallen member, and by one to a fallen hero, they heal and are used up, in a fight and outside. One's own is drunk by code outside a fight; in a fight the storyteller's answer heals (`combat-rounds.md`), which was not played here |
 | Rests, falls | As a hero's: death saves, Medicine makes them stable, a healing spell wakes them. A day apart gives a night's rest |
 | Refused | A blow at one of the party, with the reason |
+| While they wait | Not on the Party page; the people's page says "Waiting for the party" (read in the code) |
 
 **Left, worst first:**
 
-1. **A healer who is not named stands on guard beside a dying hero.** It is the rule for heroes too (D1), so it is Ryan's to change.
-2. **A strong person becomes an ordinary one.** The mage goes from 81 hit points and Armour Class 15 to 26 and 11, and the page says nothing of it. Decided (`companions.md` section 2), but a player may wonder.
-3. **The DM and the storyteller are not told an animal's attack.** "What can Rusk do?" goes to the DM, who reads only that it is an animal, its scores, hit points and Armour Class. The Party page shows the bite.
-4. **A library character who joins gets their class's standard scores and kit,** not those of their file, and the model picks the class from their words. Read in the code, not played.
-5. **Some things are there twice.** The acolyte has two maces and two chain shirts, the scout two longbows and two shortswords: their own and the kit's. All of it can be sold.
-6. **"/attack ogre with bite" is refused,** since a bite is nothing that is held. "/attack ogre" bites.
-7. **Someone told to wait before six in the morning of the first day,** and fetched before six the next, gets no night's rest (`Companions.hasSlept` divides a negative number).
+1. **Somebody who is not named only guards,** also a healer beside a dying hero. It is the rule for heroes too (D1), so it is Ryan's to change.
+2. **On the page where a person joins, the storyteller is told that they ready their kit:** "Pella readies Chain Shirt", "readies Shield", "readies Mace", of a village healer who had none. The Resolver also reads "there is Chain Shirt:" with nothing after it. `companions.md` says that nothing is told as news. Not mended: it changes what the model is sent, and wants a look with the GPU.
+3. **A strong person becomes an ordinary one.** The mage goes from 81 hit points and Armour Class 15 to 26 and 11, and the page says nothing of it. Decided (`companions.md` section 2), but a player may wonder.
+4. **The DM and the storyteller are not told an animal's attack.** "What can Rusk do?" goes to the DM, who reads that it is an animal, its scores, hit points and Armour Class, and no bite. The Party page shows it.
+5. **A library character who joins gets their class's standard scores and kit,** not those of their file, and the model picks the class from their words. Read in the code, not played.
+6. **Some things are there twice.** The acolyte has two maces and two chain shirts, the scout two longbows and two shortswords: their own and the kit's. All of it can be sold.
+7. **"/attack ogre with bite" is refused,** since a bite is nothing that is held. "/attack ogre" bites.
+8. **Someone told to wait before six in the morning of the first day,** and fetched before six the next, gets no night's rest (`Companions.hasSlept` divides a negative number). Read in the code.

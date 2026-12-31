@@ -1,5 +1,5 @@
-// Five companions as a player meets them (no model): the sheet they join with, rounds with nobody named, their spells,
-// a fall and what wakes them, both rests, /ask, the DM's panel, an order they refuse, leaving, and waiting.
+// Eight companions as a player meets them (no model): the sheet they join with, rounds with nobody named, their spells,
+// a fall and what wakes them, potions, both rests, /ask, the DM's panel, an order they refuse, leaving, and waiting.
 // dotnet fsi spikes/companions-played/play.fsx [name] > report
 #load "../refs.fsx"
 #r "../../src/RPGGen.Server/bin/Debug/net11.0/RPGGen.Server.dll"
@@ -95,7 +95,9 @@ let kinds =
       "Osha", person "Osha" "a novice of the shrine" (Some "priest-acolyte") [], "cleric"
       "Quill", person "Quill" "a mage of the tower" (Some "mage") [], "wizard"
       "Bess", person "Bess" "a hunter with a bow" (Some "scout") [], "ranger"
-      "Rusk", person "Rusk" "a big dog" (Some "mastiff") [], "" ]
+      "Rusk", person "Rusk" "a big dog" (Some "mastiff") [], ""
+      "Fang", person "Fang" "a grey wolf" (Some "wolf") [], ""
+      "Bruin", person "Bruin" "a brown bear" (Some "brown-bear") [], "" ]
 
 let only = fsi.CommandLineArgs |> Array.tryItem 1
 for name, made, key in kinds |> List.filter (fun (name, _, _) -> only |> Option.forall ((=) name)) do
@@ -114,7 +116,7 @@ for name, made, key in kinds |> List.filter (fun (name, _, _) -> only |> Option.
     printfn "  SPELLS %s" (now.Spells |> Option.map (String.concat ", ") |> Option.defaultValue "-")
     let view = StoryView.memberView (fun _ -> []) world now
     printfn "  PARTY PAGE %A level %d %A animal %A powers %s" view.ClassName view.Level view.Concept view.Animal (view.Powers.Features |> List.map _.Name |> String.concat ", ")
-    printfn "  STORYTELLER %s" (Slice.stateSlice world [] |> fun text -> text.Split '\n' |> Array.filter (fun line -> line.Contains name) |> String.concat "\n              ")
+    printfn "  STORYTELLER %s" (Slice.stateSlice world [] |> fun text -> text.Split '\n' |> Array.skipWhile (fun line -> not (line.StartsWith $"- {name}")) |> Array.truncate 4 |> String.concat "\n              ")
     for question in
         [ $"How is {name}?"; $"What can {name} do?"; $"What powers does {name} have?"; $"What spells does {name} have?"; $"How many hit points does {name} have?"
           $"What level is {name}?"; $"What is {name} carrying?"; $"What class is {name}?"; $"How many attacks does {name} get?"; $"What is {name}'s armour class?"
@@ -161,8 +163,10 @@ for name, made, key in kinds |> List.filter (fun (name, _, _) -> only |> Option.
         let after = (rest kind).Characters[id]
         printfn "  %A %s hd %d/%d" kind (state after) after.HitDice.Current after.HitDice.Max
 
-    // The heroes win a fight, and gain a level.
-    let richer = Evolve.fold world (world.Party |> List.collect (fun member' -> Xp.gained world world.Characters[member'] 3800))
+    // The heroes win a fight, and gain a level, by the fight's own reward.
+    let richer =
+        let strong = Evolve.fold field [ for member' in field.Party do if not (World.isAnimal field.Characters[member']) then XpGained(member', 3700) ]
+        Evolve.fold strong (Xp.awardFightXp strong [ foe ])
     printfn "  LEVELS wren %d, %s %d hp %d" richer.Characters[hero].Level name richer.Characters[id].Level richer.Characters[id].Hp.Max
     // Told to wait; the party goes, comes back.
     let waits = Evolve.fold spent (Escorted.waiting [] spent $"{name}, wait here." [])
@@ -212,3 +216,32 @@ for name, made, key in kinds |> List.filter (fun (name, _, _) -> only |> Option.
                 printfn "  OUTSIDE %s clock +%d | wren hp %d | %s | on the Party page: %A" spell (World.minutes after.Clock - World.minutes hurt.Clock)
                     after.Characters[hero].Hp.Current (state after.Characters[id]) (Ask.spellsOn after |> List.map _.Line)
     for event in events do printfn "  PANEL %s" (DmScreen.words world event)
+    // At Hard, with Wren beside the foe: Pack Tactics and Multiattack.
+    let hard = Round.roundWith (Some StoryDifficulty.Hard) (fun _ -> Rng.fixedRolls [ 15; 4 ]) Set.empty field [ blow ]
+    hard.Rolls |> List.filter _.IsAttacked |> List.iter (told >> printfn "  AT HARD %s")
+    printfn "  AT HARD dice %s" (hard.Rolls |> List.choose (function Attacked(_, _, _, d20, _, _, _, _) -> Some(string d20.Advantage) | _ -> None) |> String.concat ", ")
+    // Arrows after a shot.
+    match World.itemsHeldBy id field |> List.tryFind (fun item -> item.Name = "Longbow") with
+    | Some bow ->
+        let shot = Round.round (fun _ -> Rng.fixedRolls [ 15; 4 ]) Set.empty field [ act $"{name} shoots" (Attack(foe, Some bow.Id)) ]
+        printfn "  ARROWS %A" (World.itemsHeldBy id shot.World |> List.filter (fun item -> item.Name = "Arrows") |> List.map _.Quantity)
+    | None -> ()
+    // Potions: their own drunk, one given to them as they lie there, one they give a fallen hero; in and out of a fight.
+    let give (who: CharacterId) (world: World) =
+        apply world [ CreateItem { Name = "Potion of Healing"; Description = ""; Category = ItemCategory.Treasure; SrdKey = None; Worth = None
+                                   Destination = Destination(Id.character who); Quantity = 1 } ] |> fst
+    let potions (world: World) = world.Items.Values |> Seq.filter (fun item -> item.Name = "Potion of Healing" && not (item.Tags.Contains "destroyed")) |> Seq.length
+    let fall who (world: World) = Evolve.fold world (Harm.damage world.Characters[who] (world.Characters[who].Hp.Current + 1) Slashing "a fall")
+    let hurt (world: World) = Evolve.fold world (Harm.damage world.Characters[id] (max 1 (world.Characters[id].Hp.Current - 1)) Slashing "a fall")
+    let drinks = act $"{name} drinks the healing potion" (NoRoll "a drink")
+    let inFight = Round.round (fun _ -> Rng.fixedRolls [ 4 ]) Set.empty (field |> give id |> hurt) [ drinks ]
+    printfn "  POTION drunk in a fight: hp %d, potions %d %s" inFight.World.Characters[id].Hp.Current (potions inFight.World) (inFight.Rolls |> List.map told |> String.concat " / ")
+    let outside = world |> give id |> hurt
+    let after = Evolve.fold outside (Rulings.drinkWith None (Rng.fixedRolls [ 4 ]) outside outside.Characters[id] drinks.Intent)
+    printfn "  POTION drunk outside: hp %d, potions %d" after.Characters[id].Hp.Current (potions after)
+    for label, start in [ "outside", world; "in a fight", field ] do
+        for giver, patient, words in [ hero, id, $"Wren gives {name} a healing potion"; id, hero, $"{name} gives Wren a healing potion" ] do
+            let before = start |> give giver |> fall patient
+            let after, events = apply before [ Heal(patient, words, HealSize.Light) ]
+            let after = Evolve.fold after (Potions.poured before after events [ patient, words ])
+            printfn "  POTION %s, %s: hp %d %A, potions %d" label words after.Characters[patient].Hp.Current after.Characters[patient].Life (potions after)
