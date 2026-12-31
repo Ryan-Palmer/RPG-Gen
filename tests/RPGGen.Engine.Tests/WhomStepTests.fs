@@ -197,7 +197,7 @@ let tests =
           }
 
           testTask "a thing stays a thing: nobody comes" {
-              let! (written: Page), asked = turn false "no enemy who is with them now" [ stab ]
+              let! (written: Page), asked = turn false "no enemy at all" [ stab ]
               Expect.equal asked 1 "the first order settles it"
 
               Expect.isFalse

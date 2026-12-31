@@ -17,14 +17,17 @@ let private described (person: Character) =
 let private option (world: World) =
     function
     | Known id ->
-        $"{world.Characters[id].Name}: the page shows this enemy with the heroes now, close enough to fight, perhaps in other words"
+        $"{world.Characters[id].Name}: the page shows this enemy with the heroes now, close enough to fight and with nothing shut between them, perhaps in other words"
     | NewPerson ->
-        "a person who is an enemy and is with the heroes now, close enough to fight, as the page tells; nobody whom the lists name"
+        "a person who attacks or threatens the heroes and is with them now, close enough to fight, as the page tells; nobody whom the other answers name"
     | NewCreature ->
-        "a beast, a monster or anything else that lives or walks, and is with the heroes now, close enough to fight, as the page tells; nothing that the lists name"
-    | SomebodyHere -> "one of the heroes, or somebody else who is here by the list"
-    | NoEnemyHere ->
-        "no enemy who is with them now: a thing, a part of the place, the air, a noise or a shadow, a warning, a dead body, or somebody who has gone, is far off, is behind a door or is only heard"
+        "a beast, a monster or anything else that walks, which attacks or threatens the heroes and is with them now, close enough to fight, as the page tells; nothing that the other answers name"
+    | Bystander id -> $"{described world.Characters[id]}, who is here; the words may call them something else"
+    | AHero -> "one of the heroes"
+    | EnemyElsewhere ->
+        "an enemy who is not with them: only heard, far off, gone, or behind a door, under a hatch or in the next room"
+    | NoEnemy ->
+        "no enemy at all: a thing, a part of the place, the air, a noise, a shadow, a guess, a dead body, or an animal that does them no harm"
 
 let question
     (world: World)
@@ -36,20 +39,12 @@ let question
     =
     let letters = Creatures.letters order.Length
     let isHero (person: Character) = List.contains person.Id world.Party
-    let here = World.present world |> List.filter (fun person -> not (person.Tags.Contains "hidden"))
     let listed people = people |> List.map described |> String.concat "; "
-
-    let others = here |> List.filter (isHero >> not) |> List.filter (fun person -> person.Life <> Dead)
 
     [ yield $"THE PAGE:\n{page}"
       yield $"\nTHE PLAYER WRITES: {input}"
       yield! blows |> List.map (fun blow -> $"The blow: {world.Characters[blow.Actor].Name}: {blow.Intent}")
-      yield $"""The heroes: {here |> List.filter isHero |> List.map _.Name |> String.concat ", "}."""
-      yield
-          if others.IsEmpty then
-              "By the game's list nobody else is here."
-          else
-              $"Also here, by the game's list, and no enemies: {listed others}."
+      yield $"""The heroes: {World.present world |> List.filter isHero |> List.map _.Name |> String.concat ", "}."""
       if not known.IsEmpty then
           yield $"Enemies somewhere near by, by the game's list: {listed known}."
       yield "Whom is the blow at?"

@@ -109,7 +109,7 @@ let settle
         | missed, Some page ->
             let known = WhomBlow.known pages seen
             let blows = List.map snd missed
-            let options = WhomBlow.options known
+            let options = WhomBlow.options known (WhomBlow.bystanders seen)
 
             let put order =
                 task {

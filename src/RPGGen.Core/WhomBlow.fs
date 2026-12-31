@@ -13,10 +13,13 @@ type Whom =
     | Known of CharacterId
     | NewPerson
     | NewCreature
-    /// Somebody who is here, a hero too.
-    | SomebodyHere
-    /// A thing, a noise, the air, a body, or an enemy who is somewhere else.
-    | NoEnemyHere
+    /// Somebody who is here and no enemy.
+    | Bystander of CharacterId
+    | AHero
+    /// An enemy who is not with the heroes: heard, far off, behind a door, gone.
+    | EnemyElsewhere
+    /// A thing, a noise, the air, a body, a harmless animal.
+    | NoEnemy
 
 /// The share an answer must hold in every order to count. Fixed before any run.
 let threshold = 0.8
@@ -105,9 +108,21 @@ let known (pages: Page list) (world: World) : Character list =
     |> Seq.truncate mostKnown
     |> List.ofSeq
 
+/// The most people who are here and are offered, each as an answer of their own.
+let mostBystanders = 8
+
+/// Those who are with the heroes and are no enemies. `world`: as the players see it.
+let bystanders (world: World) : Character list =
+    World.present world
+    |> List.filter (fun person -> person.Life <> Dead && not (isParty world person.Id || person.Tags.Contains "hidden"))
+    |> List.truncate mostBystanders
+
 /// The question's answers.
-let options (known: Character list) =
-    (known |> List.map (_.Id >> Known)) @ [ NewPerson; NewCreature; SomebodyHere; NoEnemyHere ]
+let options (known: Character list) (bystanders: Character list) =
+    (known |> List.map (_.Id >> Known))
+    @ [ NewPerson; NewCreature ]
+    @ (bystanders |> List.map (_.Id >> Bystander))
+    @ [ AHero; EnemyElsewhere; NoEnemy ]
 
 /// The share of each answer in one order; None when its odds could not be read.
 let private sharesOf (listed: Whom list, odds: Map<string, float> option) =
@@ -150,10 +165,14 @@ let verdict (orders: (Whom list * Map<string, float> option) list) : Whom option
 
 let private wordsOf (text: string) = Regex.Matches(text.ToLowerInvariant(), @"\p{L}+") |> Seq.map _.Value |> List.ofSeq
 
+/// The little words of a name: they tell nothing of whom it names.
+let private littleWords =
+    Set.ofList [ "a"; "an"; "the"; "of"; "in"; "on"; "with"; "and"; "its"; "his"; "her"; "their"; "from" ]
+
 let private article = Regex(@"^\s*(the|an?|some)\s+", RegexOptions.IgnoreCase)
 
-/// A new creature's name as the log keeps it, from words copied out of the page: None when a word of it is in neither the page
-/// nor the player's words, or when somebody of the story could be meant by it.
+/// A new creature's name as the log keeps it, from words copied out of the page: None when no telling word of it is in the page
+/// or the player's words, or when somebody of the story could be meant by it.
 let nameFrom (world: World) (page: string) (input: string) (copied: string) : string option =
     let bare = article.Replace(copied, "").Trim().TrimEnd('.', ',')
     let words = wordsOf bare
@@ -165,26 +184,31 @@ let nameFrom (world: World) (page: string) (input: string) (copied: string) : st
             Names.nameKey other.Name = Names.nameKey bare
             || (other.Life <> Dead && Cues.namesSomeone other.Name (Id.character other.Id) bare))
 
-    if words.IsEmpty || words.Length > 6 || isTaken || not (words |> List.forall told.Contains) then
+    if
+        words.IsEmpty
+        || words.Length > 6
+        || isTaken
+        || not (words |> List.exists (fun word -> told.Contains word && not (littleWords.Contains word)))
+    then
         None
     else
         bare.Split(' ', StringSplitOptions.RemoveEmptyEntries)
         |> Array.map (fun word ->
-            if word = "of" || word = "the" || word = "in" || word = "with" then
+            if littleWords.Contains word then
                 word
             else
                 word.Substring(0, 1).ToUpperInvariant() + word.Substring 1)
         |> String.concat " "
         |> Some
 
-/// The page's own sentences about it: the first two that hold the last word of its name; else the name.
+/// The page's own sentences about it: the first two that hold a telling word of its name; else the name.
 let lookFrom (page: string) (name: string) : string =
-    let head = wordsOf name |> List.last
+    let telling = wordsOf name |> List.filter (littleWords.Contains >> not)
 
     match
         Regex.Split(page.Trim(), @"(?<=[.!?])\s+")
         |> List.ofArray
-        |> List.filter (fun sentence -> wordsOf sentence |> List.contains head)
+        |> List.filter (fun sentence -> wordsOf sentence |> List.exists (fun word -> List.contains word telling))
         |> List.truncate 2
     with
     | [] -> name

@@ -83,7 +83,7 @@ Agreed by the coordinator on 31 December: the case came back in all three evenin
 
 **When.** Off a fight, for a hero's blow or harmful spell that finds nobody after every rule that picks a target: `RightTarget`, the attack question, the blow question, `atCalmed`, `drawnIn`. One question for all such blows of a page, in two orders, and the second order only when the first is sure.
 **What it reads.** The page that the player has just read, the player's words, the blows, who is here, and up to four foes near by: in the next place, or named by that page.
-**A foe near by** is moved here. **A new one** is a person or a creature. One small call copies its name from the page, and code checks each word of it. Its look is the page's own sentences. A person is a bandit; the creature question picks any other's block, or it is a wolf. The rules then make it as they make the storyteller's own, the budget too.
+**A foe near by** is moved here. **A new one** is a person or a creature. One small call copies its name from the page, and code checks that a telling word of it is there. Its look is the page's own sentences. A person is a bandit; the creature question picks any other's block, or it is a wolf. The rules then make it as they make the storyteller's own, the budget too.
 **Nothing happens** below 0.8, without a name, when the name could mean somebody of the story, when the budget has no room, or when the blow would still be refused.
 
 **The lines.** `evals/whom/blind.json`: 95 lines by an author who has not seen the question (`spikes/whom-blow/author.md`); a second reader, without the labels (`reader.md`), agreed on 94 of 95, and the author wrote the other one again. `tune.json`: 14 lines of mine, to word the question. The blind set is run once, with 3 repeats.
@@ -98,6 +98,7 @@ The lines meet the question more often than play does: the two questions before 
 | 5 | More than the one question on a page with such a blow (the name and the stat block of a new creature come beside it, and the weapon question again for a blow that a foe now stands for), or any on another page | none, by the code and the two cassettes |
 
 A call that fails counts as wrong. It is not asked about a typed command, which names its target; on a page that begins with a walk, whose enemy is left behind; or while a living enemy is with the heroes, who may be the one the page shows.
+The question names each person who is here as an answer of their own, and an enemy who is somewhere else has an answer too: on the tuning lines, one answer for "somebody here" let a ferryman in a hood become a foe.
 One question covers every such blow of a page: two heroes who strike at two monsters that nobody made both strike the first.
 
 **Marks 1 and 2 decide.** A miss of the others is the coordinator's to judge. Reported with no mark: foes near by that are rightly brought in, and the wrong one of two.

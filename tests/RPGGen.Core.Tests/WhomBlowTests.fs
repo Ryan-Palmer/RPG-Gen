@@ -61,7 +61,7 @@ let private odds (share: (Whom * float) list) (listed: Whom list) =
         |> Map.ofList
     )
 
-let private all = options [ scene.Characters[hunter] ]
+let private all = options [ scene.Characters[hunter] ] (bystanders scene)
 
 [<Tests>]
 let tests =
@@ -160,14 +160,14 @@ let tests =
           test "an answer counts at 0.8 in every order; a person and a creature count together" {
               let both share = verdict [ odds share all; odds share (List.rev all) ]
               Expect.equal (both [ Known hunter, 0.9; NewCreature, 0.1 ]) (Some(Known hunter)) "known"
-              Expect.equal (both [ NewCreature, 0.6; NewPerson, 0.3; NoEnemyHere, 0.1 ]) (Some NewCreature) "new"
-              Expect.equal (both [ NewCreature, 0.2; NewPerson, 0.7; NoEnemyHere, 0.1 ]) (Some NewPerson) "a person"
+              Expect.equal (both [ NewCreature, 0.6; NewPerson, 0.3; NoEnemy, 0.1 ]) (Some NewCreature) "new"
+              Expect.equal (both [ NewCreature, 0.2; NewPerson, 0.7; NoEnemy, 0.1 ]) (Some NewPerson) "a person"
               Expect.isNone (both [ Known hunter, 0.5; NewCreature, 0.5 ]) "which of them is in doubt"
-              Expect.isNone (both [ SomebodyHere, 1.0 ]) "somebody here"
-              Expect.isNone (both [ NoEnemyHere, 1.0 ]) "nobody"
+              Expect.isNone (both [ Bystander tam, 1.0 ]) "somebody here"
+              Expect.isNone (both [ NoEnemy, 1.0 ]) "nobody"
 
               Expect.isNone
-                  (verdict [ odds [ NewCreature, 1.0 ] all; odds [ NewCreature, 0.7; NoEnemyHere, 0.3 ] (List.rev all) ])
+                  (verdict [ odds [ NewCreature, 1.0 ] all; odds [ NewCreature, 0.7; NoEnemy, 0.3 ] (List.rev all) ])
                   "the second order doubts"
 
               Expect.isNone (verdict [ all, None ]) "no odds"
@@ -177,8 +177,10 @@ let tests =
           test "a name is copied from the page, and is nobody else's" {
               let named = nameFrom scene told "I hit it"
               Expect.equal (named "the bloated thing") (Some "Bloated Thing") "without its article"
-              Expect.equal (named "thing with a lamp") (Some "Thing with A Lamp") "small words"
+              Expect.equal (named "thing with a lamp") (Some "Thing with a Lamp") "small words"
               Expect.isNone (named "Drowned King") "not on the page"
+              Expect.equal (named "Swamp Thing") (Some "Swamp Thing") "one telling word of it is on the page"
+              Expect.isNone (named "King with the crown") "a little word tells nothing"
               Expect.isNone (named "") "nothing"
 
               Expect.isNone
