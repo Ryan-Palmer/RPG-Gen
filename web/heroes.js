@@ -1,4 +1,4 @@
-import { button, el, svg } from "./dom.js";
+import { button, el, focusUnlessMoved, svg } from "./dom.js";
 import { icons } from "./icons.js";
 import { createDifficulty, createParty, enterMovesOn, reasonsBox } from "./wizard.js";
 /** `kept`: what was chosen for this tale before. */
@@ -18,7 +18,7 @@ export function createHeroes(card, offer, actions, kept) {
     const { input: own, label: ownLabel } = choice("own", "Heroes of my own");
     if (kept?.Party)
         party.fill(kept.Party);
-    own.checked = kept?.Party !== undefined;
+    own.checked = kept?.Party !== undefined && !kept.AsTheyAre;
     ready.checked = !own.checked;
     party.root.hidden = !own.checked;
     const { input: difficulty, field: difficultyField } = createDifficulty(offer, kept?.Difficulty);
@@ -34,6 +34,7 @@ export function createHeroes(card, offer, actions, kept) {
             submit.disabled = false;
             if (!reasons.length)
                 return;
+            focusUnlessMoved(submit); // which lost the focus as it was greyed out
             showReasons(reasons);
         });
     });
@@ -42,8 +43,8 @@ export function createHeroes(card, offer, actions, kept) {
         focus: () => submit.focus({ preventScroll: true }),
         written: () => {
             const choices = party.choices();
-            const Party = own.checked && JSON.stringify(choices) !== untouched ? choices : undefined;
-            return Party || chosen() !== offer.Difficulty ? { Party, Difficulty: chosen() } : undefined;
+            const Party = JSON.stringify(choices) !== untouched ? choices : undefined;
+            return Party || chosen() !== offer.Difficulty ? { Party, AsTheyAre: Party && !own.checked, Difficulty: chosen() } : undefined;
         },
     };
 }

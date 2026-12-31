@@ -120,7 +120,7 @@ export const changeLibrary = (id, what) => getJson(`/api/characters/${encodeURIC
 export const keepCharacter = (story, who) => getJson(`${storyAddress(story)}/characters/${encodeURIComponent(who)}/keep`, { method: "POST" });
 export const characterFile = (file, drawnFrom) => `/character-files/${encodeURIComponent(file)}?v=${versionOf(drawnFrom)}`;
 /** Ask the world roller for a whole world and party from one line ("Surprise me"). `signal` aborts it. */
-export const rollWorld = (line, signal) => getJson("/api/creation/roll", posted({ Line: line }, signal));
+export const rollWorld = (line, taken, signal) => getJson("/api/creation/roll", posted({ Line: line, Taken: taken.length ? taken : undefined }, signal));
 /** One answer of the quest builder's talk, read by the storyteller. `signal` aborts the request (and the model call). */
 export const answerTopic = (topic, words, signal) => getJson("/api/creation/brief/answer", posted({ Topic: topic, Words: words }, signal));
 /** The whole talk's brief. `signal` aborts it. */

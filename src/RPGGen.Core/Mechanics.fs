@@ -351,6 +351,13 @@ let useFeature
 
         played |> Result.mapError (featureRefusal entry)
 
+/// The weapon a hero has in hand; None: bare hands.
+let weaponInHand (world: World) (actor: Character) =
+    World.itemsHeldBy actor.Id world
+    |> List.tryFind (fun item ->
+        item.Kind.IsWeapon && actor.Equipped.Contains item.Id && not (item.Tags.Contains "destroyed"))
+    |> Option.map _.Id
+
 /// A feature used with a blow, given with no act beside it, is that blow too (#610): "Kai strikes the wolf to stun it" may come
 /// as the feature alone. With the weapon in hand, or a monk's bare hands.
 let withBlow (world: World) (actions: PlannedAction list) =
@@ -361,20 +368,14 @@ let withBlow (world: World) (actions: PlannedAction list) =
 
         match action.Kind, world.Characters.TryFind action.Actor with
         | UseFeature(_, Some foe), Some actor when isWithBlow action.Kind && isAlone ->
-            let weapon =
-                World.itemsHeldBy actor.Id world
-                |> List.tryFind (fun item ->
-                    item.Kind.IsWeapon && actor.Equipped.Contains item.Id && not (item.Tags.Contains "destroyed"))
-                |> Option.map _.Id
-
             [ action
               { action with
-                  Kind = Attack(foe, weapon) } ]
+                  Kind = Attack(foe, weaponInHand world actor) } ]
         | _ -> [ action ])
 
 /// The feature's pool that pays for this spell in place of a slot, while it has a use left: Favored Enemy and Paladin's
 /// Smite (#360).
-let private freeUse (actor: Character) (spell: string) =
+let freeUse (actor: Character) (spell: string) =
     Spellcasting.featurePool actor spell
     |> Option.filter (fun pool -> actor.Resources.TryFind pool |> Option.exists (fun uses -> uses.Current > 0))
 
@@ -872,6 +873,20 @@ let private takes =
         System.Text.RegularExpressions.RegexOptions.IgnoreCase
     )
 
+/// Plain words for what somebody has on them. Not a lock on their belt, nor a dart in their neck.
+let private belongings =
+    Cues.wholeWords
+        [ "blades?"
+          "weapons?"
+          "swords?"
+          "armou?r"
+          "gear"
+          "belongings"
+          "purse"
+          "pouch"
+          "coins?"
+          "gold" ]
+
 /// A member's nimble hands take a thing that a beaten foe holds (#584, `Asked.isBeaten`): the foe is whom the act is against. The dice had Cob, on his
 /// knees with 2 hit points, keep his scimitar from Hilde's open hand. An act by strength may be a hold or a shove, so it rolls.
 let isDisarming (world: World) (action: PlannedAction) =
@@ -886,7 +901,10 @@ let isDisarming (world: World) (action: PlannedAction) =
     && takes.IsMatch action.Intent
     && foe
        |> Option.exists (fun foe ->
-           Asked.isBeaten world foe && Asked.holdings world foe |> List.exists (namesHeld action))
+           Asked.isBeaten world foe
+           // One who lies knocked out keeps nothing, whatever plain word is used: "his blade and his purse".
+           && (world.Characters[foe].Conditions.ContainsKey Unconscious && belongings.IsMatch action.Intent
+               || Asked.holdings world foe |> List.exists (namesHeld action)))
 
 /// A member takes something off this beaten foe with no roll, whichever step took the roll away (`settleTrivial`, `settleByOdds`, the Interpreter).
 /// Then nobody asks them for it, as nobody asks one whom a roll is against (`Asked.offered`). "Cob hands Pip his scimitar" is no taking.

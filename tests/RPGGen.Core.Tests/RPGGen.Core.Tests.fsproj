@@ -91,6 +91,7 @@
     <Compile Include="CompanionCheckTests.fs" />
     <Compile Include="RecruitTests.fs" />
     <Compile Include="BriefTests.fs" />
+    <Compile Include="NewNamesTests.fs" />
     <Compile Include="CharacterLibraryTests.fs" />
     <Compile Include="SideQuestTests.fs" />
     <Compile Include="JobDealTests.fs" />
@@ -121,6 +122,7 @@
     <Compile Include="TablesTests.fs" />
     <Compile Include="MercyTests.fs" />
     <Compile Include="ArmsTests.fs" />
+    <Compile Include="AfterFightTests.fs" />
     <Compile Include="AftermathTests.fs" />
     <Compile Include="ImprovementTests.fs" />
     <Compile Include="PowersTests.fs" />

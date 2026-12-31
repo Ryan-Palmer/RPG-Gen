@@ -289,6 +289,8 @@ let private attemptWith
         |> List.choose (function
             | Heal(who, reason, _) -> Some(who, reason)
             | _ -> None)
+        // One drunk at a trader's counter is none of the heroes' own.
+        |> List.filter (fun _ -> not (Potions.isFromShelf world (List.map snd tried)))
         |> Potions.poured world paid.World paid.Events
 
     // A lock picked, and what came out of a locked thing after a won roll against it, left it open (#584).
@@ -984,6 +986,12 @@ let private judgedJobs (turn: Turn) (isPressed: bool) (raw: Resolution) ct =
                                     |> Option.fold
                                         (fun puppets held -> Set.remove held.Giver.Id puppets)
                                         denials.Puppeted
+                                Page =
+                                    raw.Reply
+                                    |> Option.map (fun { Who = ReplierId who; Says = says } -> [ who; says ])
+                                    |> Option.defaultValue []
+                                    |> List.append [ raw.Beat; raw.Summary ]
+                                    |> String.concat " "
                                 Unshown = unshown
                                 Claimed = claimed
                                 CodePaid = paid.Paid
@@ -1583,7 +1591,8 @@ let resolveWith
                                     let first = judged.Context.Denials
 
                                     { denials with
-                                        Finished = first |> Option.bind _.Finished }) } }
+                                        Finished = first |> Option.bind _.Finished
+                                        Short = Gifts.short mechanics.World rejected }) } }
 
             let! repair =
                 repairStage

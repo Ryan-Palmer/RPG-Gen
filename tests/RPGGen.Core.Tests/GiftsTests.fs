@@ -77,6 +77,56 @@ let tests =
               Expect.equal (refused id [ dear; gear "Shell" "here" ]) [ dear ] "a thing that lies here"
               Expect.isEmpty (refused id [ kit ]) "no coin is spoken of"
 
+              // The repair of such an answer.
+              let first =
+                  Decide.applyInOrder
+                      { ctx [ 4 ] with
+                          Denials = Some(Denials.ofPage beach []) }
+                      beach
+
+              let short ops = Gifts.short beach (first ops).Rejected
+              Expect.equal (short [ dear; kit ]) [ mira ] "she cannot pay"
+              Expect.isEmpty (short [ dear ]) "nothing was made for it"
+
+              let repaired denials =
+                  { denials with
+                      Denials.Denials.Short = [ mira ] }
+
+              Expect.equal (refused repaired [ kit ]) [ kit ] "only the coin is left out"
+              Expect.equal (refused repaired [ hand ]) [ hand ] "nor a thing of the seller's"
+
+              Expect.isEmpty
+                  (refused repaired [ kit; ChangeGold(mira, -purse); ChangeGold(tam, purse) ])
+                  "a lower price"
+
+              Expect.isEmpty (refused repaired [ kit; ChangeGold(CharacterId "bram", -1) ]) "another hero pays"
+              Expect.isEmpty (refused repaired [ gear "Shell" "bram" ]) "what another hero gets"
+
+              // The goods are left out, and what she has goes all the same (#586).
+              let rest = ChangeGold(mira, -purse)
+              Expect.equal (refused repaired [ rest ]) [ rest ] "her last coin buys nothing"
+              let note = AddLore "Tam sells kits."
+              Expect.equal (refused repaired [ rest; note ]) [ rest ] "beside a line that only tells"
+              Expect.isEmpty (refused repaired [ ChangeGold(mira, -1) ]) "an ale that she can pay"
+              Expect.isEmpty (refused id [ rest ]) "a payment where no goods were refused"
+
+              let why =
+                  (Decide.applyInOrder
+                      { ctx [ 4 ] with
+                          Denials = Some(repaired (Denials.ofPage beach [])) }
+                      beach
+                      [ rest ])
+                      .Rejected
+
+              Expect.isTrue
+                  (why |> List.forall (_.Errors >> Gifts.isTooDear))
+                  "the page is told that she has too little"
+
+              Expect.isEmpty (refused repaired [ ChangeGold(CharacterId "bram", -1) ]) "another hero's coin"
+              Expect.isEmpty (refused repaired [ rest; ChangeGold(tam, purse) ]) "somebody has it"
+              Expect.isEmpty (refused repaired [ rest; gear "Shell" "mira" ]) "a smaller thing for a smaller price"
+              Expect.isEmpty (refused repaired [ rest; promise ]) "a promise may be what it buys"
+
               Expect.equal
                   (refused id [ dear; kit; ChangeGold(mira, 20); ChangeGold(tam, -20) ] |> List.filter _.IsCreateItem)
                   []

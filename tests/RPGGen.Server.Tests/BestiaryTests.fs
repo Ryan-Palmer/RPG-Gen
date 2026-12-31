@@ -229,6 +229,19 @@ let tests =
               Expect.equal (met |> List.map _.Name) [ "Old Tam"; "Gull"; "Wren" ] "in the order met"
           }
 
+          test "a friend or a stranger who walks away went away; only an enemy fled" {
+              for attitude, fate in [ Friendly, "went"; Indifferent, "went"; Hostile, "fled" ] do
+                  let gull = CharacterId "gull"
+
+                  let story =
+                      withPages
+                          [ [ CharacterCreated(stranger "gull" "Gull" landing []) ]
+                            [ AttitudeChanged(gull, attitude); CharacterMoved(gull, cliffFoot) ] ]
+
+                  let gullView = people story |> named "Gull"
+                  Expect.equal (gullView.Fate, gullView.FatePage) (fate, Some 10) $"{attitude}"
+          }
+
           test "someone who came to the party and was left behind did not flee" {
               let gull = CharacterId "gull"
 

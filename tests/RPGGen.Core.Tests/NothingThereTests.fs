@@ -52,19 +52,22 @@ let private trick won =
       Kind = Contest(SkillCheck SleightOfHand, roe, SkillCheck Perception) },
     [ Contested(mira, d20 10, roe, d20 10, won) ]
 
-let private play world said played ops =
+let private playTold page world said played ops =
     let context: Decide.Context =
         { Rng = Rng.seeded 7UL
           AttackedThisPage = Set.empty
           Denials =
             Some
                 { Denials.ofPage world played with
-                    Said = said }
+                    Said = said
+                    Page = page }
           MayStopFighting = Set.empty
           RoundPage = false
           Budget = Decide.Budget.Unchecked }
 
     Decide.applyInOrder context world ops
+
+let private play world said played ops = playTold "" world said played ops
 
 let private refusals world said played ops = (play world said played ops).Rejected |> List.map _.Op
 
@@ -117,25 +120,103 @@ let tests =
               Expect.isEmpty (refusals (here []) "" [] [ rest ]) "no potion is told"
           }
 
-          test "nobody pays whom they just caught out" {
-              Expect.equal (refusals (here []) "" [ trick false ] [ coin ]) [ coin ] "refused"
+          test "a potion drunk at the counter is paid for and gone, hurt or not" {
+              let osric = CharacterId "roe"
+
+              let shop: Shop =
+                  { Stock = Map [ "potion of healing", 1 ]
+                    Goods = []
+                    Till = 100
+                    Mood = Plain
+                    Haggled = None }
+
+              let start = here [ ShopSet(osric, shop); GoldChanged(bram, 60) ]
+              let whole = Heal(bram, "drank a potion of healing", Full)
+              let pay = ChangeGold(bram, -50)
+
+              let potion =
+                  CreateItem
+                      { Name = "Potion of Healing"
+                        Description = ""
+                        Category = ItemCategory.Gear
+                        SrdKey = None
+                        Worth = None
+                        Destination = Destination "bram"
+                        Quantity = 1 }
+
+              Expect.isEmpty (refusals start "Bram drinks it." [] [ whole; pay ]) "from the shelf"
+              Expect.isEmpty (refusals start "Bram drinks it." [] [ potion; pay; whole ]) "made first"
+              Expect.isEmpty (refusals start "Mira drinks it." [] [ drink; pay ]) "a hurt hero too"
+              Expect.equal (refusals start "Mira drinks it." [] [ drink ]) [ drink ] "not for nothing"
+              Expect.equal (refusals (here []) "" [] [ whole ]) [ whole ] "no potion at all"
+              Expect.isTrue (Potions.isFromShelf start [ whole; pay ]) "none of their own is used up"
+              Expect.isFalse (Potions.isFromShelf start [ potion; whole; pay ]) "that one is"
           }
 
-          test "coin stands after a won roll, with no roll, for a debt, and for a thing paid for" {
-              Expect.isEmpty (refusals (here []) "" [ trick true ] [ coin ]) "won"
-              Expect.isEmpty (refusals (here []) "" [] [ coin ]) "no roll"
+          test "the owner unlocks it, or a key comes to hand on the page" {
+              let said = "Mira asks the captain to open the chest."
+              let refused page ops = not (playTold page (here []) said [] ops).Rejected.IsEmpty
 
-              let owed =
+              Expect.isFalse
+                  (refused "Captain Roe kneels. She unlocks the chest, and Mira takes the purse." [ take ])
+                  "the owner"
+
+              Expect.isTrue
+                  (refused "Mira unlocks the chest while Captain Roe watches." [ take ])
+                  "only the hero's word"
+
+              let withKey =
                   here
-                      [ PromiseMade
-                            { Id = PromiseId "roe-1"
-                              From = roe
-                              Amount = 60
-                              Item = None
-                              For = "a letter"
-                              Made = GameTime 0
-                              Open = true } ]
+                      [ ItemCreated(item "key" "Rusty Key" (HeldBy roe) [])
+                        ItemCreated(item "inside" "Brass Key" (InContainer chest) []) ]
 
-              Expect.isEmpty (refusals owed "" [ trick false ] [ coin ]) "a debt"
-              Expect.isEmpty (refusals (here []) "" [ trick false ] [ ChangeGold(bram, -5); coin ]) "they pay too"
+              let give id = TransferItem(ItemId id, Destination "mira")
+              Expect.isEmpty (refusals withKey "" [] [ give "key"; take ]) "a key gained on the page"
+              Expect.equal (refusals withKey "" [] [ give "inside"; take ]) [ give "inside"; take ] "not the one inside"
+          }
+
+          test "a healer whom the page names, by name or trade, has a potion of their own" {
+              let healer: Character =
+                  { world.Characters[mira] with
+                      Id = CharacterId "tobias"
+                      Name = "Tobias"
+                      Kind = NonPlayer
+                      Concept = "a herbalist"
+                      Attitude = Friendly }
+
+              let there = here [ CharacterCreated healer ]
+              let pour = Heal(mira, "a healing potion", Light)
+              let refused page = not (playTold page there "Mira asks for help." [] [ pour ]).Rejected.IsEmpty
+              Expect.isFalse (refused "Tobias pours a red potion between her lips.") "by name"
+              Expect.isFalse (refused "The herbalist pours a red potion between her lips.") "by trade"
+              Expect.isTrue (refused "Mira finds a potion in her belt and drinks.") "nobody's"
+          }
+
+          test "one hero's failed roll does not touch another's coin, nor what is paid or swapped for" {
+              Expect.isEmpty
+                  (refusals
+                      (here [])
+                      "Mira pleads while Bram empties the drawer."
+                      [ trick false ]
+                      [ ChangeGold(bram, 12) ])
+                  "Bram's"
+
+              let ring =
+                  here
+                      [ ItemCreated
+                            { item "ring" "Signet Ring" (HeldBy roe) [] with
+                                Kind = Treasure 15 } ]
+
+              let ops =
+                  [ ChangeGold(bram, -10); ChangeGold(roe, 10); TransferItem(ItemId "ring", Destination "bram") ]
+
+              Expect.isEmpty
+                  (playTold
+                      "The harbour officer hands the ring over."
+                      ring
+                      "Bram pays the officer ten for the ring."
+                      []
+                      ops)
+                      .Rejected
+                  "an owner told by trade"
           } ]

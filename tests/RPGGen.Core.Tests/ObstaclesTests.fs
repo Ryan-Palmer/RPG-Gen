@@ -362,6 +362,15 @@ let tests =
               Expect.isEmpty (openedAs "palms the locked chest" pocketed) "the whole box palmed"
               let heaves = AbilityCheck Strength
               Expect.isEmpty (opened locked heaves (Some theChest) true []) "heaved onto a cart"
+
+              for forcing in [ "forces the lock"; "pries up the lid"; "smashes the chest"; "wrenches it open" ] do
+                  Expect.equal
+                      (openedBy forcing [] locked heaves (Some theChest) true [])
+                      unlocked
+                      $"{forcing}, and nothing taken yet"
+
+              Expect.isEmpty (openedBy "holds the lid shut" [] locked heaves (Some theChest) true []) "held shut"
+              Expect.isEmpty (openedBy "forces the lock" [] locked heaves (Some theChest) false []) "forced, and lost"
               Expect.isEmpty (opened locked (SkillCheck Investigation) (Some theChest) true []) "looked over"
               Expect.isEmpty (opened locked picks (Some theChest) false []) "the lock held"
               Expect.isEmpty (opened locked heaves (Some theChest) true [ "pebble" ]) "something else"

@@ -629,11 +629,11 @@ test.describe("the new-story wizard", () => {
     await form.locator("[name=surprise]").fill("twins on a canal");
     await form.locator("[name=surprise]").press("Enter"); // rolls; never submits the form
     await expect(page.locator(".character-card")).toHaveCount(2);
-    await expect(card(page, 1).locator("[name=name]")).toHaveValue("Lio");
-    await expect(page.locator(".wizard-errors li").filter({ hasText: "two characters share a name" })).toHaveCount(1);
+    await expect(card(page, 1).locator("[name=name]")).toHaveValue(/^(?!Lio$)./); // the storyteller's second Lio is given another name (#582)
+    await expect(page.locator(".wizard-errors li").filter({ hasText: "looks are empty" })).toHaveCount(1);
 
     // Fixing it by hand clears the way.
-    await card(page, 1).locator("[name=name]").fill("Lia");
+    await card(page, 0).locator("[name=looks]").fill("a thin boy in a wet cap");
     await form.getByRole("button", { name: "Begin this tale" }).click();
     await expect(page.locator("#story-title")).toHaveText("The Canal Job");
     await expect(page.locator("#right-page .live")).toHaveCount(0);
