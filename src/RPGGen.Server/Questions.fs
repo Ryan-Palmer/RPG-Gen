@@ -17,7 +17,10 @@ open RPGGen.Server.Replies // after Giraffe: its json is ours
 let maxQuestion = 2000
 
 /// The request's body: the question, without the `/ask`.
-type Request = { Question: string option }
+/// `At`: the place that the map's "We are already there" was pressed for (#589).
+type Request =
+    { Question: string option
+      At: string option }
 
 /// What the page gets: the answer, who gave it, and the check offered (a `/check` command), if any.
 type Reply =
@@ -138,17 +141,18 @@ let known (story: Store.Story) (question: string) : AskKnown.Answered =
         Parts = answered.Parts |> List.map (fun (part, answer) -> part, veil answer) }
 
 /// The question from a request body (any leading `/ask` dropped), or why it is refused.
-let questionOf (body: string) : Result<string, string> =
+let questionOf (body: string) : Result<string * LocationId option, string> =
     let parsed =
         if String.IsNullOrWhiteSpace body then
-            Ok ""
+            Ok("", None)
         else
             Json.deserialize<Request> body
-            |> Result.map (fun request -> request.Question |> Option.defaultValue "")
+            |> Result.map (fun request ->
+                request.Question |> Option.defaultValue "", request.At |> Option.map LocationId)
             |> Result.mapError (fun _ -> "the question could not be read")
 
     parsed
-    |> Result.bind (fun text ->
+    |> Result.bind (fun (text, at) ->
         let trimmed = text.Trim()
 
         let question =
@@ -162,7 +166,7 @@ let questionOf (body: string) : Result<string, string> =
         elif question.Length > maxQuestion then
             Error $"the question is longer than {maxQuestion} characters"
         else
-            Ok question)
+            Ok(question, at))
 
 /// The aside for the model's answer: its new facts checked and decided against the world (Ask.settle). A check offers
 /// no facts.
@@ -186,7 +190,7 @@ let private onTheMap (pages: Page list) (aside: Aside) =
         Events = aside.Events @ (Chart.drawn told |> Option.toList) }
 
 /// The reply for a stored aside: a check becomes the `/check` command code writes (Ask.checkOffer).
-let ofAside (page: int) (answer: Schema.TableAnswer) (aside: Aside) =
+let ofAside (world: World) (page: int) (answer: Schema.TableAnswer) (aside: Aside) =
     let check =
         match answer with
         | Schema.NeedsCheck needed -> Some needed.Skill
@@ -196,8 +200,63 @@ let ofAside (page: int) (answer: Schema.TableAnswer) (aside: Aside) =
       Question = aside.Question
       Answer = aside.Answer
       Source = "dm"
-      Check = check |> Option.map Ask.checkOffer
+      Check = check |> Option.map (Ask.checkOffer world aside.Question)
       Skill = check |> Option.map Commands.skillName }
+
+/// The answer to a player who says where the party is (#589), under the story's pen: read again there, since a page may have come
+/// meanwhile. Only a place that changes is stored.
+let private whereTheyAre stories id question (at: LocationId option) : HttpHandler =
+    fun next ctx ->
+        task {
+            let scribe = Scribe.forStory id
+
+            match! Scribe.claim scribe with
+            | Error Scribe.Busy -> return! problem 409 "a turn is being written; say it when the page is done" next ctx
+            | Error refusal -> return! refused refusal next ctx
+            | Ok claim ->
+                try
+                    match Store.load stories id with
+                    | Error error -> return! problem 404 error next ctx
+                    | Ok latest when lostOpening latest -> return! problem 409 tellNoOpening next ctx
+                    | Ok latest ->
+                        let page = latest.Pages.Length - 1
+
+                        let reply answer : HttpHandler =
+                            json
+                                { Page = page
+                                  Question = question
+                                  Answer = answer
+                                  Source = "dm"
+                                  Check = None
+                                  Skill = None }
+
+                        let said =
+                            match at with
+                            // Only what the map shows: the page sends the place, and an answer names it.
+                            | Some place ->
+                                (Chart.ofPages latest.Pages latest.World).Places
+                                |> List.tryFind (fun shown -> shown.Id = place)
+                                |> Option.map (_.Id >> AlreadyThere.At)
+                            | None -> AlreadyThere.read latest.Pages latest.World question
+
+                        match said with
+                        | None -> return! problem 409 "the story has no such place now" next ctx
+                        | Some(AlreadyThere.OneOf places) ->
+                            return! reply (AlreadyThere.which latest.World places) next ctx
+                        | Some(AlreadyThere.At place) ->
+                            let aside = AlreadyThere.answer latest.Pages latest.World question place
+
+                            if aside.Events.IsEmpty then
+                                // Who holds them may have no name that the players know.
+                                let veiled = Strangers.veil (Strangers.ofPages latest.Pages) aside.Answer
+                                return! reply veiled next ctx
+                            else
+                                match Store.appendAside stories id page (onTheMap latest.Pages aside) with
+                                | Ok() -> return! reply aside.Answer next ctx
+                                | Error error -> return! problem 500 error next ctx
+                finally
+                    Scribe.release scribe claim
+        }
 
 /// The model's answer, made under the story's pen: from before the story is read until the aside is stored. Of a question
 /// that code answers in part (`parts`), the DM is asked the rest and the aside holds only that: what code says goes stale,
@@ -234,7 +293,7 @@ let private fromTheDm
 
                             match Store.appendAside stories id page aside with
                             | Ok() ->
-                                let reply = ofAside page answer aside
+                                let reply = ofAside latest.World page answer aside
 
                                 return!
                                     json
@@ -271,9 +330,15 @@ let ask
             else
                 match questionOf body with
                 | Error reason -> return! problem 400 reason next ctx
-                | Ok question ->
+                | Ok(question, at) ->
                     match opened stories id with
                     | Error error -> return! problem 404 error next ctx
+                    | Ok story when at.IsSome || (AlreadyThere.read story.Pages story.World question).IsSome ->
+                        let said: HttpHandler =
+                            fun next ctx ->
+                                Pictures.drawing pictures (fun () -> whereTheyAre stories id question at next ctx)
+
+                        return! Asking.afterPictures pictures "no answer" said next ctx
                     | Ok story ->
                         match known story question with
                         | { Rest = None; Parts = parts } ->

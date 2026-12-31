@@ -62,6 +62,8 @@ type MemberView =
         /// Spells, slots, features and uses left, in plain words (#595).
         Powers: Powers.Sheet
         Conditions: string list // "Poisoned"
+        /// A line for each spell at work that they cast or that is on them (Ask.spellsOn).
+        Spells: string list
         Exhaustion: int
         /// alive | down | dead
         Life: string
@@ -122,6 +124,8 @@ type MapPlace =
         Pages: int list
         /// Whether the party may set out for it now (Travel.maySetOut).
         SetOut: bool
+        /// So near that the player may say that they are there already (Chart.Place).
+        Near: bool
         /// How far it is from the party (Chart.Place).
         FarOff: string option
         /// Something may stop the party on the way (Chart.Place).
@@ -181,7 +185,7 @@ type JournalEntry =
         Deals: DealView list
         /// A line for each hero who gained a level on it (#595).
         Gained: string list
-        /// A line for each spell cast on it that lasts only a minute (Powers.lastsAMinute).
+        /// A line for each boon of a minute cast on it, and each spell that ended (Powers.lasting).
         Lasts: string list
         /// The chronicle entry written after this page (#29), if one was.
         Chronicle: ChronicleView option
@@ -325,13 +329,18 @@ let category (item: Item) =
         | Gear -> "gear"
         | Treasure _ -> "treasure"
 
-let private itemView (owner: Character) (inside: string option) (item: Item) =
+let private itemView (world: World) (owner: Character) (inside: string option) (item: Item) =
     { Id = Id.item item.Id
       Name = item.Name
       Category = category item
       Quantity = item.Quantity
       Equipped = owner.Equipped.Contains item.Id
-      Description = item.Description
+      Description =
+        match item.Description, Packs.told world item with
+        | "", (_ :: _ as things) -> $"""holds {String.concat ", " things}"""
+        // Its own words first: `playersSheet` reads from "holds " on.
+        | description, (_ :: _ as things) -> $"""{description}; holds {String.concat ", " things}"""
+        | description, [] -> description
       Worth =
         match item.Kind with
         | Treasure worth -> Some worth
@@ -343,7 +352,7 @@ let rec private packed (world: World) (owner: Character) (container: Item) : Ite
     world.Items.Values
     |> Seq.filter (fun item -> item.Holder = InContainer container.Id && alive item)
     |> Seq.toList
-    |> List.collect (fun item -> itemView owner (Some container.Name) item :: packed world owner item)
+    |> List.collect (fun item -> itemView world owner (Some container.Name) item :: packed world owner item)
 
 /// Everything a character carries: equipped first, then the rest by name, then what is packed inside.
 let private carried (world: World) (character: Character) =
@@ -352,7 +361,7 @@ let private carried (world: World) (character: Character) =
         |> List.filter alive
         |> List.sortBy (fun item -> not (character.Equipped.Contains item.Id), item.Name)
 
-    (held |> List.map (itemView character None)) @ (held |> List.collect (packed world character))
+    (held |> List.map (itemView world character None)) @ (held |> List.collect (packed world character))
 
 let private life =
     function
@@ -424,6 +433,10 @@ let memberView (portraitsOf: CharacterId -> string list) (world: World) (charact
         |> Seq.toList
       Powers = Powers.sheet character
       Conditions = character.Conditions |> Map.keys |> Seq.map (string >> Text.spaced) |> Seq.toList
+      Spells =
+        Ask.spellsOn world
+        |> List.filter (fun spell -> spell.Caster = character.Id || List.contains character.Id spell.On)
+        |> List.map _.Line
       Exhaustion = character.Exhaustion
       Life = life character.Life
       Joined = character.Joined |> Option.map clock
@@ -497,6 +510,7 @@ let private mapView (pages: Page list) (world: World) : MapView =
                           Shut = shutAs world place.Id way.To } ]
                 Pages = place.Pages
                 SetOut = place.MaySetOut
+                Near = place.IsNear
                 FarOff = place.FarOff
                 MayBeStopped = place.MayBeStopped } ]
       Roads =
@@ -559,19 +573,45 @@ let private turnsOf (isWarding: bool) (rolls: RollResult list) =
         None
     |> fst
 
+/// Why each attack with two dice was rolled so: the attacker's first reason (`TwoDice`) for their first such roll, and so on.
+let private whyTwo (events: Event list) (rolls: RollResult list) =
+    let reasons =
+        events
+        |> List.choose (function
+            | TwoDice(who, why) -> Some(who, why)
+            | _ -> None)
+        |> List.groupBy fst
+        |> List.map (fun (who, reasons) -> who, List.map snd reasons)
+        |> Map.ofList
+
+    rolls
+    |> List.mapFold
+        (fun (left: Map<CharacterId, string list>) roll ->
+            match roll with
+            | Attacked(who, _, _, roll, _, _, _, _) when roll.Advantage <> Normal ->
+                match left.TryFind who with
+                | Some(why :: rest) ->
+                    let which = if roll.Advantage = Advantage then "higher" else "lower"
+                    Some $"The {which} of two dice: {why}", left.Add(who, rest)
+                | _ -> None, left
+            | _ -> None, left)
+        reasons
+    |> fst
+
 let private sideWord =
     function
     | PartySide -> "party"
     | FoeSide -> "foe"
 
 /// A round page's rolls (`round` Some) carry the roller's side, whose turn it is and the round; `sideOf` says which
-/// side someone fights on. Elsewhere those stay None. `isWarding`: as in `turnsOf`. `sure`: what somebody's spell struck with no roll (`sureHits`).
+/// side someone fights on. Elsewhere those stay None. `isWarding`: as in `turnsOf`. `sure`: what somebody's spell struck with no roll (`sureHits`). `events`: the page's.
 let private rollViewsIn
     isWarding
     (world: World)
     (round: int option)
     (sideOf: CharacterId -> Side option)
     (sure: CharacterId -> (string * CharacterId * int) list)
+    (events: Event list)
     (rolls: RollResult list)
     : RollView list =
     let name id = world.Characters.TryFind id |> Option.map _.Name |> Option.defaultValue (Id.character id)
@@ -615,8 +655,8 @@ let private rollViewsIn
                 Turn = turn |> Option.map Id.character
                 Round = round }
 
-    List.zip rolls (turnsOf isWarding rolls)
-    |> List.collect (fun (result, turn) ->
+    List.zip3 rolls (turnsOf isWarding rolls) (whyTwo events rolls)
+    |> List.collect (fun (result, turn, why) ->
         match result with
         | Checked(who, check, dc, roll, success) ->
             [ rolled (name who) (checkName check) roll $"DC {dc}" (if success then "success" else "failure") None ]
@@ -634,13 +674,14 @@ let private rollViewsIn
                 elif hit then "hit"
                 else "miss"
 
-            [ rolled
-                  (name attacker)
-                  $"attacks {name target} with {weapon}"
-                  roll
-                  $"AC {targetAc}"
-                  outcome
-                  (if hit then Some damage else None) ]
+            [ { rolled
+                    (name attacker)
+                    $"attacks {name target} with {weapon}"
+                    roll
+                    $"AC {targetAc}"
+                    outcome
+                    (if hit then Some damage else None) with
+                  Reason = why } ]
         | Refused(who, reason) -> [ unrolled (name who) "cannot" "refused" reason ]
         | Unrolled who ->
             sure who
@@ -665,7 +706,7 @@ let private rollViewsIn
 
 /// One page's rolls for the dice badge, off a round page; actions that needed no roll are left out.
 let rollViews (world: World) (rolls: RollResult list) : RollView list =
-    rollViewsIn false world None (fun _ -> None) (fun _ -> []) rolls
+    rollViewsIn false world None (fun _ -> None) (fun _ -> []) [] rolls
 
 /// Whom the caster's spells that never miss struck on this page, and for how much: such a spell has neither an attack nor a saving
 /// throw, so its damage stood nowhere in the dice (Magic Missile).
@@ -746,12 +787,65 @@ let private toldRolls (rename: string -> string) (before: World) (page: Page) =
     |> List.filter (function
         | Refused(who, reason) when reason = Commands.onlyTheParty -> isAsked who
         | _ -> true)
-    |> Refusals.told before page.Actions
+    |> Refusals.told before page.Input page.Actions
     |> List.map (function
         | Refused(who, reason) -> Refused(who, rename reason)
         | Skipped(who, reason) -> Skipped(who, rename reason)
         | roll -> roll)
     |> withSureCasts before page
+
+/// The page's dice with a line for each blow that tried a caster's hold on a spell (`ConcentrationTried`), after the roll that hurt
+/// them: the first such roll for the first try, and so on.
+let private withHolds sideOf (world: World) (page: Page) (views: RollView list) =
+    let name id = world.Characters.TryFind id |> Option.map _.Name |> Option.defaultValue (Id.character id)
+
+    let hurts who (view: RollView) =
+        view.Damage.IsSome && view.What.Contains $" {name who} with "
+        || view.Who = name who && view.What.EndsWith "saving throw"
+
+    page.Events
+    |> List.choose (function
+        | ConcentrationTried(who, spell, dc, roll, held) -> Some(who, spell, dc, roll, held)
+        | _ -> None)
+    |> List.groupBy (fun (who, _, _, _, _) -> who)
+    |> List.collect (fun (_, tries) -> tries |> List.indexed)
+    |> List.fold
+        (fun (views: RollView list) (number, (who, spell, dc, roll: D20, held)) ->
+            let places = views |> List.indexed |> List.filter (snd >> hurts who) |> List.map fst
+
+            let at = places |> List.tryItem number |> Option.orElse (List.tryLast places)
+            let near = at |> Option.map (fun index -> views[index])
+            let spell = Spells.tryFind spell |> Option.map _.Name |> Option.defaultValue spell
+
+            let line =
+                { Who = name who
+                  What = $"keeps {spell} in mind"
+                  Faces = roll.Faces
+                  Kept = roll.Kept
+                  Modifier = roll.Modifier
+                  Total = roll.Total
+                  Against = $"DC {dc}"
+                  Outcome = (if held then "success" else "failure")
+                  Damage = None
+                  Reason = None
+                  Side = sideOf who |> Option.map sideWord
+                  Turn = near |> Option.bind _.Turn
+                  Round = page.Round }
+
+            // After the lines of earlier tries that stand there.
+            let after =
+                match at with
+                | None -> views.Length
+                | Some at ->
+                    let earlier =
+                        views
+                        |> List.skip (at + 1)
+                        |> List.takeWhile (fun view -> view.Who = line.Who && view.What = line.What)
+
+                    at + 1 + earlier.Length
+
+            views |> List.insertAt after line)
+        views
 
 /// unhurt | hurt | bloodied | down | dead: how someone looks, never their numbers.
 let healthWord (character: Character) =
@@ -803,7 +897,16 @@ let pageDice (rename: string -> string) (world: World) (before: World) (page: Pa
     match page.Round with
     | None ->
         { Number = page.Number
-          Rolls = rollViewsIn false world None (fun _ -> None) (sureHits before page) (toldRolls rename before page)
+          Rolls =
+            rollViewsIn
+                false
+                world
+                None
+                (fun _ -> None)
+                (sureHits before page)
+                page.Events
+                (toldRolls rename before page)
+            |> withHolds (fun _ -> None) world page
           Round = None
           Order = None }
     | Some _ ->
@@ -835,7 +938,16 @@ let pageDice (rename: string -> string) (world: World) (before: World) (page: Pa
         let isWarding = worlds |> List.exists (_.Characters.Values >> Seq.exists (Active.isUnder "sanctuary"))
 
         { Number = page.Number
-          Rolls = rollViewsIn isWarding world page.Round sideOf (sureHits before page) (toldRolls rename before page)
+          Rolls =
+            rollViewsIn
+                isWarding
+                world
+                page.Round
+                sideOf
+                (sureHits before page)
+                page.Events
+                (toldRolls rename before page)
+            |> withHolds sideOf world page
           Round = page.Round
           Order = combat |> Option.map (fun combat -> combat.Order |> List.choose view) }
 
@@ -990,7 +1102,13 @@ let playersSheet
                 let inside =
                     item.Inside |> Option.map (fun container -> $" (in {container})") |> Option.defaultValue ""
 
-                $"{item.Name}{count}{worn}{inside}")
+                let holds =
+                    // What is left of a pack from a kit (`Packs.told`): only its note begins so.
+                    match item.Description.LastIndexOf "holds " with
+                    | at when at >= 0 && not (Srd.packContents item.Name).IsEmpty -> $" ({item.Description[at..]})"
+                    | _ -> ""
+
+                $"{item.Name}{count}{worn}{inside}{holds}")
             |> String.concat ", "
 
         [ $"- {character.Name}{bracket character.Pronouns}, {className}level {character.Level} ({character.Life}{conditions}): HP {character.Hp}/{character.HpMax}, AC {character.ArmorClass}, {Gold.words character.Purse}"
@@ -1036,7 +1154,7 @@ let ofStoryWithPortraits (portraitsOf: CharacterId -> string list) (story: Store
     let strangers = Strangers.ofStory story.Pages story.World
     let world = Strangers.hide strangers story.World
     let shown = story.Pages |> List.map (forPlayers strangers)
-    let visited = story.Pages |> Seq.collect _.Events |> Evolve.visited
+    let visited = story.Pages |> Seq.collect Evolve.pageEvents |> Evolve.visited
     let unnamed = unnamedArcMade story.Pages story.World
     let hiddenPlaces = PlayersView.unfound world visited
 
@@ -1059,11 +1177,16 @@ let ofStoryWithPortraits (portraitsOf: CharacterId -> string list) (story: Store
                 let after = Evolve.fold before (Evolve.pageEvents page)
 
                 let gained =
-                    before.Party
-                    |> List.choose (fun id ->
-                        match before.Characters.TryFind id, after.Characters.TryFind id with
-                        | Some was, Some now -> Powers.brought was now
-                        | _ -> None)
+                    [ for id in before.Party do
+                          match before.Characters.TryFind id, after.Characters.TryFind id with
+                          | Some was, Some now -> yield! Powers.brought was now |> Option.toList
+                          | _ -> ()
+                      for event in page.Events do
+                          match event with
+                          | CompanionJoined who ->
+                              let name = Strangers.rename strangers who.Name
+                              yield! Powers.tookUp name (before.Characters.TryFind who.Id) who |> Option.toList
+                          | _ -> () ]
 
                 (pageDice (Strangers.rename strangers) world before page, gained, headingOf story.Pages before page),
                 after)
@@ -1140,7 +1263,7 @@ let ofStoryWithPortraits (portraitsOf: CharacterId -> string list) (story: Store
                         { Trader = Strangers.heading world.Characters[entry.Trader].Name
                           Line = Strangers.rename strangers line }))
               Gained = gained
-              Lasts = Powers.lastsAMinute world page
+              Lasts = Powers.lasting world page
               Chronicle =
                 shown.Chronicle
                 |> Option.map (fun chronicle ->

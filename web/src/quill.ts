@@ -49,6 +49,8 @@ export interface QuillHooks {
   storyId: () => string | undefined;
   /** The card beside the book where the DM's answers go (#120). */
   tableCard: HTMLElement;
+  /** Send a button's command, past the words in the quill. */
+  send: (command: string) => void;
   /** A page can be written now: none is being written, and the last one is not being torn out. */
   mayWrite: () => boolean;
   /** The DM answered (not code): the answer is stored as an aside on the latest page. */
@@ -186,7 +188,7 @@ export class Quill {
     form.querySelector(".quill-row")?.after(this.note);
     form.append(this.list);
     this.moves = new SuggestedMoves(form, input);
-    this.table = new TableTalk(hooks.tableCard, input);
+    this.table = new TableTalk(hooks.tableCard, hooks.send);
     input.setAttribute("role", "combobox");
     input.setAttribute("aria-autocomplete", "list");
     input.setAttribute("aria-controls", this.list.id);
@@ -306,8 +308,9 @@ export class Quill {
     }
   }
 
-  /** Ask the DM: the answer goes on the card beside the book, the quill is cleared, and no page is turned. */
-  async ask(question: string): Promise<void> {
+  /** Ask the DM: the answer goes on the card beside the book, the quill is cleared, and no page is turned.
+   *  `at`: the place where the reader says that the party is (#589). */
+  async ask(question: string, at?: string): Promise<void> {
     const id = this.hooks.storyId();
     if (!id || this.checking || this.asking.has(id)) return;
     if (!question) {
@@ -318,7 +321,7 @@ export class Quill {
     this.say("");
     this.table.pending(question);
     try {
-      const answer = await api.ask(id, question);
+      const answer = await api.ask(id, question, at);
       // The reader opened another story meanwhile: this answer is not about it (its card was cleared).
       if (this.hooks.storyId() !== id) return;
       this.table.show(answer);
@@ -461,5 +464,10 @@ export class Quill {
       default:
         return;
     }
+  }
+
+  /** The trade screen covers the quill (true), or has gone. */
+  rest(resting: boolean): void {
+    this.moves.rest(resting);
   }
 }

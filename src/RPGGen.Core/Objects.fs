@@ -385,6 +385,25 @@ let private shooting =
 /// A thing whose name says that it gives light.
 let private lightWords = Regex(@"\b(torch(es)?|lanterns?|lamps?|candles?)\b", RegexOptions.IgnoreCase)
 
+/// Is one of these, what a pack from a class's kit holds, what these words name (docs/design/evening6-small.md)? By the last word and
+/// whole: "ball bearings" is no ring, and holy water no holy sword. Nothing in a pack is more than ordinary.
+let packHolds (holds: string list) (objectWords: string) =
+    let head = headWords (bare objectWords)
+
+    let names (thing: string) =
+        // "A torch" is of the "torches".
+        headWords thing
+        |> Set.exists (fun word -> head.Contains word || (word.EndsWith "es" && head.Contains word[.. word.Length - 3]))
+
+    not (special.IsMatch objectWords) && holds |> List.exists names
+
+/// The same of the packs of all who are here, as with other things. What has gone from a pack counts too, for it may lie here or be spoken
+/// of ("the goblin caught in the caltrops"): only `Packs.refusal` stops the using of it.
+let private inSomePack (world: World) (objectWords: string) =
+    World.present world
+    |> List.collect (fun person -> World.itemsHeldBy person.Id world)
+    |> List.exists (fun item -> live item && packHolds (Srd.packContents item.Name |> List.map fst) objectWords)
+
 /// A general word for what the actor holds, alone, is met by the thing and not by its name (#278): "Bram reaches for his
 /// weapon" with a Longsword at his side. So is an everyday name for a weapon the SRD calls something else (#416): a dagger
 /// is a knife, and a rapier or a scimitar is a sword. With an adjective ("her enchanted blade") it claims more, and is
@@ -422,7 +441,9 @@ let private partyLight (world: World) (actor: Character) (objectWords: string) =
         |> List.choose world.Characters.TryFind
         |> List.filter (fun hero -> hero.Location = actor.Location)
         |> List.collect (fun hero -> World.itemsHeldBy hero.Id world)
-        |> List.exists (fun item -> live item && lightWords.IsMatch item.Name)
+        |> List.filter live
+        |> List.collect (fun item -> item.Name :: (Srd.packContents item.Name |> List.map fst))
+        |> List.exists lightWords.IsMatch
     | _ -> false
 
 /// Some reason when the action should be refused because the actor lacks the object the player gave them. `cued`
@@ -472,7 +493,12 @@ let private checkCued
         // Whether the text marks the thing as the actor's (`isCued`) is asked last: it builds patterns for each phrase,
         // and `mayRefuse` tries many.
         let lacked () =
-            if wordsGiven |> Set.exists matches || heldAs world actor given || partyLight world actor given then
+            if
+                wordsGiven |> Set.exists matches
+                || heldAs world actor given
+                || partyLight world actor given
+                || inSomePack world given
+            then
                 None
             else
                 match head with
@@ -600,8 +626,11 @@ let checkAction
             actor.Spells |> Option.exists (Set.contains key) && Spells.tryFind key |> Option.exists Spells.harms
         | _ -> false
 
+    let spent = lazy (Packs.refusal world actor input action)
+
     match objectWords, action.Kind, gearNamed input, thrownIn input with
     | _, _, _, _ when needsNothing -> None
+    | _, _, _, _ when spent.Value.IsSome -> spent.Value
     | (None | Some ""), Attack _, Some gear, _ -> mustHold gear
     | (None | Some ""), Attack _, None, _ ->
         weaponMatch world actor input

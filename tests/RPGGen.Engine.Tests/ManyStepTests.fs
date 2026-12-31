@@ -24,8 +24,9 @@ type private Reader(chosen: string) =
                 | content -> content.ReadAsStringAsync ct
 
             let isCoin = body.Contains "Where is that coin at the end"
+            let isSale = body.Contains "What is the party doing?"
 
-            if not (isCoin || body.Contains "On this page, how many of the") then
+            if not (isCoin || isSale || body.Contains "On this page, how many of the") then
                 return raise (HttpRequestException "no other question is answered")
             else
                 asked.Enqueue body
@@ -33,6 +34,8 @@ type private Reader(chosen: string) =
                 let letter =
                     if isCoin then
                         chosen
+                    elif isSale then
+                        "SELL"
                     else
                         body.Split "\\n"
                         |> Array.pick (fun line ->
@@ -156,10 +159,10 @@ let tests =
               Expect.equal asked 1 "one order"
           }
 
-          testTask "nothing is asked when coin moves" {
+          testTask "a pile is asked about when coin moves too" {
               let! (piles: (Holder * int) list), (_: Page), asked = playing "1 of the 2" [ give; ChangeGold(giver, 1) ]
-              Expect.equal piles [ HeldBy taker, 2 ] "as the answer has it"
-              Expect.equal asked 0 "not asked"
+              Expect.equal piles (List.sort [ HeldBy giver, 1; HeldBy taker, 1 ]) "one each"
+              Expect.equal asked 4 "asked, and whether the other hero buys it"
           }
 
           testTask "found coin shared out is not on the floor as well" {
@@ -292,7 +295,7 @@ let tests =
                               Intent = "speak with Jorn"
                               Kind = NoRoll "ordinary" } ]
 
-                      let! _, (page: Page), _ = playingOn told acts "They speak of the price." "GONE" ops
+                      let! _, (page: Page), _ = playingOn told acts "They speak of the price." "KEEP" ops
                       return coinOf page, page.Summary
                   }
 
@@ -316,6 +319,221 @@ let tests =
 
               Expect.equal paid [ giver, 14 ] "the pay is not taken back"
               Expect.stringContains told "keep the whole of their pay" "and the story knows"
+          }
+
+          testTask "a sale beside a gift is asked about, and one of a pile is sold, not the pile" {
+              let person id purse =
+                  { start.Characters[giver] with
+                      Id = CharacterId id
+                      Name = id.Substring(0, 1).ToUpper() + id.Substring 1
+                      Kind = NonPlayer
+                      Attitude = Friendly
+                      Purse = purse
+                      Joined = None }
+
+              let axe =
+                  { start.Items[pile] with
+                      Id = ItemId "axe"
+                      Name = "Handaxe"
+                      Quantity = 1 }
+
+              let shop =
+                  { Stock = Map.empty
+                    Goods = []
+                    Till = 30
+                    Mood = Plain
+                    Haggled = None }
+
+              let mine =
+                  { start.Items[pile] with
+                      Id = ItemId "mine"
+                      Name = "Light Hammer"
+                      Quantity = 4 }
+
+              let acts =
+                  [ { Actor = giver
+                      Intent = "offer it for sale"
+                      Kind = NoRoll "ordinary" } ]
+
+              let played events thing price =
+                  task {
+                      let told =
+                          { opening with
+                              Events = opening.Events @ [ ItemCreated axe; ItemCreated mine ] @ events }
+
+                      let ops =
+                          [ TransferItem(pile, Destination(Id.character taker))
+                            TransferItem(thing, Destination "jorn")
+                            ChangeGold(giver, -price)
+                            ChangeGold(CharacterId "jorn", price) ]
+
+                      let line =
+                          "She gives away the throwing daggers, then sells Jorn the handaxe, or one light hammer."
+
+                      let! _, (page: Page), _ = playingOn told acts line "1 of the" ops
+                      let after = Evolve.ofPages [ told; page ]
+                      let gained = after.Characters[giver].Purse - start.Characters[giver].Purse
+
+                      let left =
+                          after.Items.Values
+                          |> Seq.filter (fun item -> item.Name = "Light Hammer" && item.Holder = HeldBy giver)
+                          |> Seq.sumBy _.Quantity
+
+                      return gained, left, after
+                  }
+
+              let jorn = CharacterCreated(person "jorn" 9)
+              let! gained, left, after = played [ jorn ] axe.Id 5
+              Expect.equal (gained, left) (5, 4) "sold beside a gift"
+              Expect.equal after.Items[axe.Id].Holder (HeldBy(CharacterId "jorn")) "he has it"
+              Expect.equal after.Characters[CharacterId "jorn"].Purse 4 "and pays"
+
+              let! gained, left, _ = played [ jorn ] mine.Id 2
+              Expect.equal (gained, left) (2, 3) "one of four"
+              let! gained, left, _ = played [ jorn ] mine.Id 8
+              Expect.equal (gained, left) (2, 3) "for the price of one"
+
+              // He travels with them.
+              let friend purse =
+                  CompanionJoined
+                      { person "jorn" purse with
+                          Joined = Some start.Clock }
+
+              let! gained, left, after = played [ friend 9 ] mine.Id 2
+              Expect.equal (gained, left) (2, 3) "a companion buys one"
+              Expect.equal after.Characters[CharacterId "jorn"].Purse 7 "and pays"
+              let! gained, _, _ = played [ friend 0 ] mine.Id 2
+              Expect.equal gained 0 "a companion with no coin pays none"
+
+              let keeps = [ CharacterCreated(person "jorn" 0); ShopSet(CharacterId "jorn", shop) ]
+              let! gained, left, after = played keeps axe.Id 2
+              Expect.equal (gained, left) (2, 4) "at a shop"
+              Expect.equal after.Shops[CharacterId "jorn"].Till 28 "out of the till"
+              let! gained, left, after = played keeps mine.Id 1
+              Expect.equal (gained, left) (1, 3) "one of four at a shop"
+              Expect.equal after.Shops[CharacterId "jorn"].Till 29 "for one"
+          }
+
+          testTask "a pile with one worth, and one that goes to two people, go as they did" {
+              let jorn =
+                  { start.Characters[giver] with
+                      Id = CharacterId "jorn"
+                      Name = "Jorn"
+                      Kind = NonPlayer
+                      Attitude = Friendly
+                      Purse = 60 }
+
+              let acts =
+                  [ { Actor = giver
+                      Intent = "sell"
+                      Kind = NoRoll "ordinary" } ]
+
+              let playedAs (name: string) kind ops =
+                  let mine =
+                      { start.Items[pile] with
+                          Id = ItemId "mine"
+                          Name = name
+                          Kind = kind
+                          Quantity = 5 }
+
+                  let told =
+                      { opening with
+                          Events = opening.Events @ [ CharacterCreated jorn; ItemCreated mine ] }
+
+                  task {
+                      let! _, (page: Page), asked =
+                          playingOn told acts $"She sells Jorn one of the {name}." "1 of the 5" ops
+
+                      let after = Evolve.ofPages [ told; page ]
+
+                      return (after.Items.Values |> Seq.filter (fun item -> item.Name = name) |> Seq.length), asked
+                  }
+
+              let played kind ops = playedAs "Red Darts" kind ops
+              let sold = TransferItem(ItemId "mine", Destination "jorn")
+              let coin = [ ChangeGold(giver, 2); ChangeGold(jorn.Id, -2) ]
+              let! (piles: int), _ = played Gear (sold :: coin)
+              Expect.equal piles 2 "one goes"
+              let! (piles: int), _ = played (Treasure 50) (sold :: coin)
+              Expect.equal piles 1 "the worth is the whole stack's"
+              let gift = TransferItem(ItemId "mine", Destination(Id.character taker))
+              let! (piles: int), asked = played Gear (gift :: sold :: coin)
+              Expect.equal (piles, asked) (1, 0) "whose piece the price is for is not known"
+              let! (piles: int), _ = playedAs "Light Hammer" (Weapon "light-hammer") [ sold ]
+              Expect.equal piles 2 "one goes, and code pays for one (SaleReadTests)"
+          }
+
+          testTask "coin written for the taker alone is the hero's who gives it, when the words say that it goes" {
+              let jorn =
+                  { start.Characters[giver] with
+                      Id = CharacterId "jorn"
+                      Name = "Jorn"
+                      Kind = NonPlayer
+                      Attitude = Friendly
+                      Purse = 5 }
+
+              let told =
+                  { opening with
+                      Events = opening.Events @ [ CharacterCreated jorn ] }
+
+              let act who =
+                  { Actor = who
+                    Intent = "speak with Jorn"
+                    Kind = NoRoll "ordinary" }
+
+              let played acts answer ops =
+                  task {
+                      let! _, (page: Page), _ = playingOn told acts "She lays a coin before Jorn." answer ops
+                      return coinOf page
+                  }
+
+              let given gold = [ giver, -gold; jorn.Id, gold ]
+
+              for gold in [ 1; 2 ] do
+                  let ops = [ ChangeGold(jorn.Id, gold) ]
+                  let! moved = played [ act giver ] "GONE" ops
+                  Expect.equal (List.sort moved) (List.sort (given gold)) $"{gold}: she gives it"
+                  let! moved = played [ act giver ] "KEEP" ops
+                  let! byTwo = played [ act giver; act taker ] "GONE" ops
+                  Expect.equal byTwo moved $"{gold}: whose it is is not known"
+                  Expect.isFalse (moved |> List.exists (fun (who, _) -> who = giver)) $"{gold}: she keeps it"
+
+              let! more = played [ act giver ] "GONE" [ ChangeGold(jorn.Id, 5000) ]
+              Expect.equal more [ jorn.Id, 5000 ] "more than she has"
+              let owed = PromiseReward(jorn.Id, 3, None, "the boat")
+              let! promised = played [ act giver ] "GONE" [ ChangeGold(jorn.Id, 2); owed ]
+              Expect.equal promised [ jorn.Id, 2 ] "beside a promise"
+              // He pays: a wager that she wins.
+              let! won = played [ act giver ] "GONE" [ ChangeGold(jorn.Id, -2) ]
+              Expect.equal won [ jorn.Id, -2 ] "it does not cost her"
+
+              let world = Evolve.ofPages [ told ]
+              let ops = [ ChangeGold(jorn.Id, 2) ]
+              let isAsked world pages acts = (CoinKept.oneSided world pages acts ops).IsSome
+              Expect.isTrue (isAsked world [] [ act giver ]) "asked"
+
+              let paid gold =
+                  { opening with
+                      Number = 3
+                      Events = [ GoldChanged(giver, gold) ] }
+
+              Expect.isFalse (isAsked world [ paid -2 ] [ act giver ]) "paid on the page before"
+              Expect.isTrue (isAsked world [ paid -3 ] [ act giver ]) "another sum"
+
+              let joined block =
+                  { world with
+                      Party = world.Party @ [ jorn.Id ]
+                      Characters =
+                          world.Characters.Add(
+                              jorn.Id,
+                              { jorn with
+                                  Joined = Some world.Clock
+                                  StatBlock = block }
+                          ) }
+
+              Expect.isTrue (isAsked (joined None) [] [ act giver ]) "a companion gets it"
+              Expect.isFalse (isAsked (joined None) [] [ act giver; act jorn.Id ]) "a companion acts too"
+              Expect.isFalse (isAsked (joined (Some "mule")) [] [ act giver ]) "a mule has no purse"
           }
 
           testTask "the number written as gold too is no payment, and the pile is asked about (#611)" {

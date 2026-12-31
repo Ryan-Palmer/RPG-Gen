@@ -46,11 +46,12 @@ ask what is to be had ("is there a bed", "is there any trouble") and hold no wor
 ## 3. What is done before a road of days
 
 "Pell takes one pair of the slippers along. Then we go on to Upturned Street." The journey's own page takes the place of the answer, so the
-taking was lost. `PartyMove.overRoad` now looks at the player's words: when somebody takes, gives, asks or says something before the going, that is
+taking was lost. `PartyMove.overRoad` now looks at the player's words: when somebody takes a thing that is not the party's yet, or asks something, before the going, that is
 played on this page, which ends with "They have not set out for X yet". The next line or the map's button sets out.
-The verbs are a short list on purpose: a line that only sets out must never be held back. An act of another kind ("Mira sharpens her sword, then we go") is still lost, as before.
+Nothing else holds them back, for a taking that is missed is cheaper than a party that does not set out. The first rule had more verbs, and held back
+"Pell takes her staff", "Mira says goodbye", "We pick up our packs" and "Hobb gives a nod" (found by the coordinator the same day). So a gift, a payment or a thank-you before a road of days is lost, as before.
 
-- Of 112 different typed lines that became a journey in saved stories, this one is of the kind.
+- Of 113 different typed lines that became a journey in saved stories, the rule as it now is holds back this one alone.
 - What the words do at the other end ("We go to X. Mira looks for the ferryman") is still not played on the journey's page: the road may be stopped. None
   of the 112 has it.
 

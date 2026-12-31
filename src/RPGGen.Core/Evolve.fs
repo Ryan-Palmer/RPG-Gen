@@ -32,6 +32,7 @@ let empty: World =
       Ransom = None
       Bribed = Map.empty
       Lying = Map.empty
+      PackUsed = Map.empty
       Dcs = []
       Arc = None
       Menaces = Map.empty
@@ -708,6 +709,16 @@ let evolve (world: World) (event: Event) : World =
                 HitDice =
                     { character.HitDice with
                         Current = remaining } })
+    | PackUsed(pack, thing, count) ->
+        let before = world.PackUsed.TryFind(pack, thing) |> Option.map _.Count |> Option.defaultValue 0
+
+        { world with
+            PackUsed =
+                world.PackUsed.Add(
+                    (pack, thing),
+                    { Count = before + count
+                      At = world.Clock }
+                ) }
     | QuantitySet(id, count) -> world |> updateItem id (fun item -> { item with Quantity = count })
     // Logs written before the rule open shops for beasts and dangers. One that is open keeps its books: coin goes into its till.
     | ShopSet(trader, _) when
@@ -899,6 +910,8 @@ let evolve (world: World) (event: Event) : World =
         |> updateCharacter who (fun character ->
             { character with
                 Concentration = Some concentration })
+    | TwoDice _
+    | ConcentrationTried _ -> world
     // With it goes what it did to anybody (#610).
     | ConcentrationEnded(who, spell, _) ->
         { world with
@@ -1020,6 +1033,7 @@ let evolve (world: World) (event: Event) : World =
     | ArcRevised _
     | MapDrawn _
     | SecretsCarried _
+    | StrangersCarried _
     | SequelBegan _ -> world
     | HooksSeeded(place, page, hooks) ->
         { world with
@@ -1115,6 +1129,10 @@ let pageEvents (page: Page) =
     @ (page.Plotted |> Option.map NotebookUpdated |> Option.toList)
     @ (page.Counter |> Option.defaultValue [] |> CounterEntry.standing |> List.collect _.Events)
     @ (page.Asides |> Option.defaultValue [] |> List.collect _.Events)
+
+/// A page's own events and its asides': where the players say that the party is may be told there (#589). Without what the plot
+/// step made behind the page.
+let toldEvents (page: Page) = page.Events @ (page.Asides |> Option.defaultValue [] |> List.collect _.Events)
 
 /// The world after a list of pages (the whole story, or up to the page being viewed).
 let ofPages (pages: Page seq) = pages |> Seq.collect pageEvents |> fold empty

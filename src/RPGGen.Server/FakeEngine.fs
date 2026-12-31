@@ -545,7 +545,15 @@ let private plain
 
                 // A slash command is parsed as in the real pipeline: refused with its reason (no page), or the
                 // canned page carries the command's actions in place of the Interpreter's.
-                let put = if sent.Toward.IsNone then putToDm (SheetTalk.namesHere world) input else None
+                let put =
+                    let here = SheetTalk.namesHere world
+
+                    if sent.Toward.IsSome then
+                        None
+                    elif SheetTalk.speaksToDm here input && (AlreadyThere.read pages world input).IsSome then
+                        Some(SheetTalk.whole input)
+                    else
+                        putToDm here input
 
                 match Pipeline.journeyOf pages sent, command, question with
                 | Error reason, _, _ -> return Error reason
@@ -606,6 +614,7 @@ let private plain
 
                         let page =
                             { page with
+                                Narration = page.Narration + FakeCompanion.words input
                                 Events =
                                     let here = Evolve.fold world page.Events
 
@@ -645,7 +654,7 @@ let private plain
                         let rolling = Telemetry.span "mechanics"
                         do! pause pauses.Roll cancel
                         (rolling :> IDisposable).Dispose()
-                        emit (Shared.Rolled(Slice.rolls named (Refusals.told named page.Actions page.Rolls)))
+                        emit (Shared.Rolled(Slice.rolls named (Refusals.told named page.Input page.Actions page.Rolls)))
                         emit (Shared.Stage "resolving")
                         let resolving = Telemetry.span "resolve"
                         do! pause pauses.Resolve cancel
@@ -733,10 +742,15 @@ let load (folder: string) : Result<Store.Story, string> =
             else
                 Ok story)
 
-/// `plotter`'s step after each page, but after the last page (`closes`) the step that closes the book (#223), and after
-/// `sites` the step that makes a place of the arc's: recorded where the plot step records it.
+/// The words that end the act in play. As in a real story, the page's last steps then write the next act for a time.
+let endsAct (input: string) = input.Contains("the curtain falls", StringComparison.OrdinalIgnoreCase)
+
+/// `plotter`'s step after each page, but after the last page (`closes`) the step that closes the book (#223), after
+/// `sites` the step that makes a place of the arc's, and after `endsAct` the step that ends an act: recorded where the plot
+/// step records it. `planning`: tells that an act is being written, and takes the time.
 let closing
     (root: Store.StoriesRoot)
+    (planning: unit -> Task)
     (step: StoryHeader -> Page list -> Task<unit>)
     (header: StoryHeader)
     (pages: Page list)
@@ -752,6 +766,10 @@ let closing
         match List.tryLast pages with
         | Some last when closes last.Input -> record last [ ArcDrafted finishedArc; BookClosed last.Number ]
         | Some last when sites last.Input -> record last (site world)
+        | Some last when endsAct last.Input ->
+            do! planning ()
+            let arc = arc last.Number world.PartyLocation
+            record last (ArcDrafted arc :: StoryArc.ended arc last.Number 1)
         | _ -> do! step header pages
     }
 

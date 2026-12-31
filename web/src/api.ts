@@ -107,6 +107,7 @@ export interface MemberView {
   /** Spells, slots, features and uses left, in plain words (#595). */
   Powers: { Spells: SpellLevelView[]; Features: PowerView[] };
   Conditions: string[];
+  Spells: string[];
   Exhaustion: number;
   Life: "alive" | "down" | "dead";
   Joined?: string; // when a companion joined the party (#224); absent for the story's own characters
@@ -157,6 +158,8 @@ export interface MapPlace {
   Pages: number[]; // the pages the party was there on
   /** Whether the party may set out for it now. */
   SetOut: boolean;
+  /** They may, and it is so near that the reader may say that they are there already (#589). */
+  Near: boolean;
   /** How far it is from the party, as people say it: only of a journey, to a place that a page has named (#469) or that they may set out for. */
   FarOff?: string;
   /** Something may stop them on the way: the same whether anything will or not (#365). */
@@ -502,9 +505,10 @@ export const getArc = (id: string) => getJson<{ Arc?: StoryArc }>(`${storyAddres
 /** Where the server keeps a story: every request about it begins with this. */
 export const storyAddress = (id: string) => `/api/stories/${encodeURIComponent(id)}`;
 
-async function failure(response: Response): Promise<Error> {
+/** The server's refusal, with its `status`. */
+async function failure(response: Response): Promise<Error & { status: number }> {
   const body = (await response.json().catch(() => ({}))) as { error?: string };
-  return new Error(body.error ?? response.statusText);
+  return Object.assign(new Error(body.error ?? response.statusText), { status: response.status });
 }
 
 const unanswered = "The storybook's server is not answering. To start it, run pwsh -File scripts/dev.ps1 up, then reload this page.";
@@ -913,9 +917,10 @@ export interface TableAnswer {
   Skill?: string;
 }
 
-/** Ask the DM; 409 while a turn is being written (for a question the model answers). */
-export const ask = (id: string, question: string) =>
-  getJson<TableAnswer>(`${storyAddress(id)}/ask`, posted({ Question: question }));
+/** Ask the DM; 409 while a turn is being written (for a question the model answers). `at`: the place where the reader says that
+ *  the party is already (#589): code answers, and sets it. */
+export const ask = (id: string, question: string, at?: string) =>
+  getJson<TableAnswer>(`${storyAddress(id)}/ask`, posted({ Question: question, At: at }));
 
 // ---------- The trade screen (#328): src/RPGGen.Server/Counter.fs. Everything is in whole gold. ----------
 
@@ -985,6 +990,10 @@ const seen = ({ Trader, Page, Seen }: Counter) => ({ Trader, Page, Seen });
 export const counterLook = (id: string, trader: string) => counterPost<Counter>(id, "", { Trader: trader });
 export const counterTerms = (id: string, counter: Counter, deal: Deal) =>
   counterPost<Terms>(id, "/terms", { ...seen(counter), Deal: deal });
+/** Have the trader painted, who has no portrait. Answered once that is over, with whether one is there now; `signal` calls it off
+ *  if it has not begun. */
+export const counterPortrait = (id: string, trader: string, signal: AbortSignal) =>
+  counterPost<{ Drawn: boolean }>(id, "/portrait", { Trader: trader }, signal);
 /** Refused (409) when the counter is not as `counter` shows it. Answered once the page's last steps are done, which can
  *  take a while: `signal` takes the offer back until then. */
 export const counterOffer = (id: string, counter: Counter, deal: Deal, signal: AbortSignal) =>

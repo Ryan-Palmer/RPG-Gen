@@ -45,21 +45,38 @@ let private spellLine (level: int) (spell: Spells.SpellData) =
         else
             text
 
-/// The spells cast on a page that last only a minute, each in a line for it: they are often over before the next page's fight,
-/// and nothing else says so. Not on a round page: there a minute is ten rounds. `world`: for the names.
-let lastsAMinute (world: World) (page: Page) : string list =
-    if page.Round.IsSome then
-        []
-    else
-        page.Events
-        |> List.choose (function
-            | FeatureStarted(_, { Feature = Spelled(key, caster) }) ->
-                match Spells.tryFind key, world.Characters.TryFind caster with
-                | Some spell, Some caster when spell.Duration = Spells.For(Spells.Minutes 1) ->
-                    Some $"{caster.Name}'s {spell.Name} lasts a minute."
-                | _ -> None
-            | _ -> None)
-        |> List.distinct
+/// What a page did to the spells that lie on somebody, a line for each: a boon made ready for what comes next
+/// (`Spellcasting.readied`), and one that is over, since nothing else says so. In a fight only what is over: a minute is ten rounds there.
+/// `world`: for the names.
+let lasting (world: World) (page: Page) : string list =
+    let named (caster: CharacterId) (key: string) =
+        match Spells.tryFind key, world.Characters.TryFind caster with
+        | Some spell, Some caster -> Some(spell, $"{caster.Name}'s {spell.Name}")
+        | _ -> None
+
+    /// The spell that began (true) or ended, by whom.
+    let change event =
+        match event with
+        | FeatureStarted(_, { Feature = Spelled(key, caster) })
+        | ConcentrationStarted(caster, { Spell = key }) -> Some((caster, key), true)
+        | FeatureEnded(_, Spelled(key, caster), _)
+        | ConcentrationEnded(caster, key, _) -> Some((caster, key), false)
+        | _ -> None
+
+    page.Events
+    |> List.choose change
+    |> List.groupBy fst
+    |> List.choose (fun ((caster, key), changes) ->
+        let isOn = changes |> List.last |> snd
+
+        named caster key
+        |> Option.bind (fun (spell, name) ->
+            if not isOn then
+                Some $"{name} is over."
+            elif page.Round.IsNone && spell.Duration = Spells.For(Spells.Minutes 1) && Spells.isBoon spell then
+                Some $"{name} will hold for ten minutes, or through a fight that begins in them."
+            else
+                None))
 
 let private known (character: Character) =
     character.Spells
@@ -77,24 +94,11 @@ let private slots (character: Character) =
               name, int (name.Substring(name.LastIndexOf '-' + 1)), pool ]
 
 let private features (character: Character) =
-    match character.Class with
-    | None -> []
-    | Some key ->
-        Features.gained
-        |> List.filter (fun (owner, from, _) -> owner = key && from <= character.Level)
-        |> List.map (fun (_, _, feature) ->
-            let name, told = Features.told key character.Level feature
-
-            let typed =
-                match Commands.typedFor character feature with
-                | "" -> ""
-                | commands -> $" {commands}"
-
-            let named = power name (told + typed)
-
-            match Features.poolName feature |> Option.bind character.Resources.TryFind with
-            | Some pool when not (Features.unplayed feature) -> counted pool named
-            | _ -> named)
+    Ask.powersOf character
+    |> List.map (fun (feature, name, told) ->
+        match Features.poolName feature |> Option.bind character.Resources.TryFind with
+        | Some pool when not (Features.unplayed feature) -> power name told |> counted pool
+        | _ -> power name told)
 
 let sheet (character: Character) : Sheet =
     let slots = slots character
@@ -162,6 +166,14 @@ let growth (before: Character) (after: Character) : string list =
       | [] -> ()
       | [ spell ] -> $"now knows the spell {spell}"
       | spells -> $"now knows the spells {Names.joinAnd spells}" ]
+
+/// Somebody took up a class as they joined the party (#582): their stat block is gone for good, so the page says what they
+/// fight as now. `name`: what the players call them.
+let tookUp (name: string) (before: Character option) (after: Character) : string option =
+    match before |> Option.bind _.Class, after.Class |> Option.bind Srd.tryClass with
+    | None, Some taken when after.Joined.IsSome ->
+        Some $"{name} fights as a {taken.Name.ToLowerInvariant()} of level {after.Level} now."
+    | _ -> None
 
 /// What the levels gained between two states of a hero brought, in a line for the page; None when none was gained.
 let brought (before: Character) (after: Character) : string option =

@@ -16,7 +16,8 @@ let private miraId = CharacterId "mira"
 let private guardId = CharacterId "skeleton-guard"
 
 /// Answers the question "Whom is the blow at?" with the option that begins with these words, and no other question.
-type private Whom(chosen: string) =
+/// `absent`: the cast question too, before the new creature is there: the spell is for somebody who is not.
+type private Whom(chosen: string, absent: bool) =
     inherit HttpMessageHandler()
     let asked = ConcurrentQueue<string>()
     member _.Asked = List.ofSeq asked
@@ -29,7 +30,15 @@ type private Whom(chosen: string) =
                 | content -> content.ReadAsStringAsync ct
 
             // The cast question, once it can offer the new creature.
-            if body.Contains "OnPeople" && body.Contains "rusty-heap-of-bones" then
+            let isMade = body.Contains "rusty-heap-of-bones"
+
+            if body.Contains "OnPeople" && (isMade || absent) then
+                let answer =
+                    if isMade then
+                        """{"Answer":"OnPeople","People":["rusty-heap-of-bones"]}"""
+                    else
+                        """{"Answer":"OnAbsent","People":[]}"""
+
                 let reply =
                     Json.serialize
                         {| id = "caster"
@@ -41,7 +50,7 @@ type private Whom(chosen: string) =
                                  finish_reason = "stop"
                                  message =
                                   {| role = "assistant"
-                                     content = """{"Answer":"OnPeople","People":["rusty-heap-of-bones"]}""" |} |} ] |}
+                                     content = answer |} |} ] |}
 
                 return
                     new HttpResponseMessage(
@@ -129,9 +138,10 @@ let private stab: PlannedAction =
       Intent = "Mira stabs the heap of bones"
       Kind = Attack(CharacterId "old-tam", None) }
 
-let private turnOf (input: string) isRound (chosen: string) (actions: PlannedAction list) =
+let private turnOn (pages: Page list) (input: string) isRound (chosen: string) (actions: PlannedAction list) =
+
     task {
-        let handler = new Whom(chosen)
+        let handler = new Whom(chosen, false)
         use http = new HttpClient(handler)
 
         let resolution: RoundResolution =
@@ -165,6 +175,8 @@ let private turnOf (input: string) isRound (chosen: string) (actions: PlannedAct
 
         return Expect.wantOk page "played", handler.Asked.Length
     }
+
+let private turnOf input = turnOn pages input
 
 let private turn isRound = turnOf "stab the heap of bones" isRound
 
@@ -200,6 +212,29 @@ let tests =
               | other -> failtestf "%A" other
 
               Expect.equal written.Timings["whomnew"] 1.0 "counted"
+          }
+
+          testTask "a prisoner struck in his bonds hides no monster, and takes no blow meant for one" {
+              for attitude in [ Indifferent; Hostile ] do
+                  let tied =
+                      page
+                          1
+                          [ FoesPaid [ tam.Id ]
+                            AttitudeChanged(tam.Id, attitude)
+                            BoundSet(tam.Id, true)
+                            ConditionAdded(tam.Id, Restrained, None) ]
+                          "Old Tam lies tied. The heap of bones stands up from the wet sand and comes at Mira."
+
+                  let! (written: Page), _ =
+                      turnOn (pages @ [ tied ]) "stab the heap of bones" true "a beast, a monster" [ stab ]
+
+                  Expect.isFalse (struck written |> List.contains tam.Id) $"{attitude}: not the prisoner"
+                  Expect.equal written.Timings["whomnew"] 1.0 $"{attitude}: the monster is made"
+                  Expect.isNonEmpty (struck written) $"{attitude}: and is struck"
+
+                  let fight = Expect.wantSome (Evolve.ofPages (pages @ [ tied; written ])).Combat "a fight"
+
+                  Expect.isFalse (fight.Order |> List.exists (fun one -> one.Id = tam.Id)) "he fights nobody"
           }
 
           testTask "another hero's check on the page where one is made is played" {
@@ -244,7 +279,6 @@ let tests =
 
               let setup = Setup.opening spec |> Result.defaultWith (failwithf "opening: %A")
               let fenn = CharacterId "fenn"
-              let http = new HttpClient(new Whom("a beast, a monster"))
 
               let resolution: RoundResolution =
                   { Turns = []
@@ -260,10 +294,19 @@ let tests =
                     Intent = "Fenn casts Burning Hands at the skeleton"
                     Kind = Attack(CharacterId "old-tam", None) }
 
-              let engine =
-                  { Shared.create http Llm.defaults with
+              let engine absent =
+                  { Shared.create (new HttpClient(new Whom("a beast, a monster", absent))) Llm.defaults with
                       Notebook = false
-                      Interpreter = DrawnInTests.agent "interpreter" (Json.serialize { Actions = [ burn ] })
+                      Interpreter =
+                          DrawnInTests.agent
+                              "interpreter"
+                              (Json.serialize
+                                  { Actions =
+                                      [ (if absent then
+                                             { burn with
+                                                 Kind = Check("the fire", SkillCheck Arcana, Medium, Normal, None) }
+                                         else
+                                             burn) ] })
                       WhomNamer =
                           DrawnInTests.agent "whomnamer" """{"Name":"the rusty heap of bones","Pronouns":"It"}"""
                       Resolver = DrawnInTests.agent "resolver" (Json.serialize resolution)
@@ -275,28 +318,97 @@ let tests =
                       (setup @ [ CharacterCreated tam ])
                       "A heap of bones and rust stands up from the wet sand. The heap of bones comes at Fenn."
 
-              let! turned =
-                  Pipeline.turn
-                      engine
-                      PipelineTests.header
-                      [ before ]
-                      "Fenn casts Burning Hands at the skeleton."
-                      ignore
-                      CancellationToken.None
+              // `true`: the act was written as a roll, and the cast question finds nobody for the spell before the monster is there.
+              for absent in [ false; true ] do
+                  let! turned =
+                      Pipeline.turn
+                          (engine absent)
+                          PipelineTests.header
+                          [ before ]
+                          "Fenn casts Burning Hands at the skeleton."
+                          ignore
+                          CancellationToken.None
 
-              let written = Expect.wantOk turned "played"
+                  let written = Expect.wantOk turned "played"
 
-              Expect.isTrue
-                  (written.Events
-                   |> List.exists (function
-                       | Damaged(who, _, Fire, _, _) -> who = CharacterId "rusty-heap-of-bones"
-                       | _ -> false))
-                  "it burns"
+                  Expect.isTrue
+                      (written.Events
+                       |> List.exists (function
+                           | Damaged(who, _, Fire, _, _) -> who = CharacterId "rusty-heap-of-bones"
+                           | _ -> false))
+                      "it burns"
 
-              Expect.isFalse
-                  (written.Rolls
-                   |> List.exists (function
-                       | Attacked(who, _, _, _, _, _, _, _) -> who = fenn
-                       | _ -> false))
-                  "no fist"
+                  Expect.isFalse
+                      (written.Rolls
+                       |> List.exists (function
+                           | Attacked(who, _, _, _, _, _, _, _) -> who = fenn
+                           | _ -> false))
+                      "no fist"
+
+                  let slots (world: World) =
+                      world.Characters[fenn].Resources
+                      |> Map.toList
+                      |> List.filter (fst >> Spellcasting.isSlotPool)
+                      |> List.sumBy (snd >> _.Current)
+
+                  Expect.equal
+                      (slots (Evolve.ofPages [ before ]) - slots (Evolve.ofPages [ before; written ]))
+                      1
+                      "one slot"
+          }
+
+          testTask "hiding won on the page before the fight counts in its first round, through a whole turn" {
+              let hides won =
+                  { NotebookPromptTests.blank 1 with
+                      Narration = "Mira slips behind the net loft."
+                      Rolls =
+                          [ Checked(
+                                miraId,
+                                SkillCheck Stealth,
+                                15,
+                                { Faces = [ 12 ]
+                                  Kept = 12
+                                  Modifier = 5
+                                  Total = 17
+                                  Advantage = Normal },
+                                won
+                            ) ] }
+
+              let near =
+                  page
+                      0
+                      (setup
+                       @ [ CharacterCreated
+                               { guard with
+                                   Location = start.PartyLocation } ])
+                      "A skeleton guard stands at the loft."
+
+              for won in [ true; false ] do
+                  let! (written: Page), _ =
+                      turnOn
+                          [ near; hides won ]
+                          "Mira stabs the Skeleton Guard"
+                          true
+                          "no enemy"
+                          [ { Actor = miraId
+                              Intent = "Mira stabs the Skeleton Guard"
+                              Kind = Attack(guardId, None) } ]
+
+                  Expect.isSome written.Round "a round"
+
+                  Expect.equal
+                      (written.Rolls
+                       |> List.tryPick (function
+                           | Attacked(who, _, _, roll, _, _, _, _) when who = miraId -> Some roll.Advantage
+                           | _ -> None))
+                      (Some(if won then Advantage else Normal))
+                      $"won: {won}"
+
+                  Expect.equal
+                      (written.Events
+                       |> List.exists (function
+                           | TwoDice(who, _) -> who = miraId
+                           | _ -> false))
+                      won
+                      "and why"
           } ]

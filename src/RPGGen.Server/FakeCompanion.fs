@@ -2,7 +2,8 @@
 /// her into the party, and one that says that Wren parts sends her off; one that says she arrives only brings her. The
 /// `/recruit` command is the real one with fixed dice: a 1 for Intimidation, which nobody here gives in to, else a 20. Every state change comes from Core
 /// (`Decide.newNpc`, `Companions.join`, `Companions.leave`), so the pages fold like real ones. Biscuit (a stray made as a
-/// commoner) and a Grey Wolf do the same as animals (#319): food wins them over, and nothing else does.
+/// commoner) and a Grey Wolf do the same as animals (#319): food wins them over, and nothing else does. "A stranger arrives"
+/// brings somebody whom the page shows by his look alone (Core `Strangers`), and "the stranger tells" a page that names him.
 module RPGGen.Server.FakeCompanion
 
 open System
@@ -10,6 +11,7 @@ open RPGGen.Core
 
 let private wren = CharacterId "wren"
 let private biscuit = CharacterId "biscuit"
+let private stranger = CharacterId "tobias-reed"
 
 let private guests: Map<CharacterId, NewCharacter> =
     Map
@@ -33,6 +35,16 @@ let private guests: Map<CharacterId, NewCharacter> =
             Attitude = Indifferent
             Place = Place "here"
             Carrying = [] }
+          stranger,
+          { Name = "Tobias Reed"
+            Pronouns = Some Pronouns.He
+            Concept = "a man who waits for somebody"
+            Visual = "a gaunt man in a grey wool coat"
+            Description = "he watches the road and says little"
+            StatBlock = None
+            Attitude = Indifferent
+            Place = Place "here"
+            Carrying = [] }
           CharacterId "grey-wolf",
           { Name = "Grey Wolf"
             Pronouns = Some Pronouns.It
@@ -44,12 +56,21 @@ let private guests: Map<CharacterId, NewCharacter> =
             Place = Place "here"
             Carrying = [] } ]
 
+let private says (word: string) (input: string) = input.Contains(word, StringComparison.OrdinalIgnoreCase)
+
 /// The guest the words name.
 let private meant (input: string) =
     guests
-    |> Map.tryFindKey (fun _ guest -> input.Contains(guest.Name, StringComparison.OrdinalIgnoreCase))
+    |> Map.tryFindKey (fun who guest -> says (if who = stranger then "stranger" else guest.Name) input)
 
-let private says (word: string) (input: string) = input.Contains(word, StringComparison.OrdinalIgnoreCase)
+/// What the page tells of the stranger, after its canned words.
+let words (input: string) =
+    if says "a stranger arrives" input then
+        "\n\nA gaunt man in a grey wool coat stood by the path and watched them come."
+    elif says "the stranger tells" input then
+        "\n\n\"Tobias Reed,\" said the man in the grey wool coat. \"That is my name, since you ask.\""
+    else
+        ""
 
 let private arrives (world: World) (who: CharacterId) =
     if world.Characters.ContainsKey who then

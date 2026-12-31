@@ -607,7 +607,12 @@ let private claimDrawn (services: Services) (ctx: HttpContext) scribe =
         if ctx.RequestAborted.IsCancellationRequested then
             return Error Scribe.Busy
         else
-            return! Scribe.claim scribe
+            let! claim = Scribe.claim scribe
+
+            if claim.IsOk then
+                do! Pictures.painted services.Pictures
+
+            return claim
     }
 
 let takeTurn (services: Services) (id: string) : HttpHandler =
@@ -722,8 +727,13 @@ let undo (services: Services) (id: string) : HttpHandler =
                     do! lostOpening story |> not |> Result.requireTrue tellNoOpening
                     do! Store.tearOut services.Stories id
 
-                    // Whose the pictures, portraits and voices are is not known with a line lost (#599), now or before: all are kept.
-                    if missing.IsEmpty && not (Store.hasCopies services.Stories id) then
+                    // Whose the pictures, portraits and voices are is not known with a line lost (#599), now or before, or one of
+                    // another build: all are kept.
+                    if
+                        missing.IsEmpty
+                        && not (Store.hasCopies services.Stories id)
+                        && not (Store.hasUnknown services.Stories id)
+                    then
                         pruneAfterTearOut services id
                 }
 
@@ -835,6 +845,9 @@ let endpoints (services: Services) =
                 "/api/stories/%s/ask"
                 (Replies.storyId (Questions.ask services.Stories services.Backend services.Pictures))
             routef "/api/stories/%s/counter" (Replies.storyId (Counter.look services.Stories))
+            routef
+                "/api/stories/%s/counter/portrait"
+                (Replies.storyId (Counter.portrait services.Pictures services.Stories))
             routef "/api/stories/%s/counter/terms" (Replies.storyId (Counter.terms services.Stories))
             routef "/api/stories/%s/counter/offer" (Replies.storyId (Counter.offer services.Pictures services.Stories))
             routef "/api/stories/%s/counter/undo" (Replies.storyId (Counter.undo services.Pictures services.Stories))
@@ -1039,7 +1052,12 @@ let main args =
                     task {
                         do! Task.Delay(TimeSpan.FromSeconds settings.FakePace)
                         let notes header pages = plots FakeEngine.plotter header pages writing
-                        return! FakeEngine.closing stories notes header pages
+
+                        let planning () =
+                            writing ()
+                            Task.Delay(TimeSpan.FromSeconds(12.0 * settings.FakePace))
+
+                        return! FakeEngine.closing stories planning notes header pages
                     }),
                 FakeEngine.plotter,
                 Voice.fakeWho
@@ -1052,8 +1070,11 @@ let main args =
             Log.started
                 $"Pictures: ComfyUI at {address} (each page is shown first; its picture follows, or is logged as missing)."
 
-            let pages, covers = Pictures.comfy stories address
-            Pictures.engraver pages (Log.write "Pictures") |> Pictures.withCovers covers
+            let pages, covers, portraits = Pictures.comfy stories address
+
+            Pictures.engraver pages (Log.write "Pictures")
+            |> Pictures.withCovers covers
+            |> Pictures.withPortraits portraits
         | FakePlates ->
             Log.started
                 "Pictures: the fake plate, a few seconds after each page, and a fake cover after a story's first (no GPU)."
@@ -1062,6 +1083,7 @@ let main args =
 
             Pictures.engraver (Pictures.fake stories pause) (Log.write "Pictures")
             |> Pictures.withCovers (Pictures.fakeCover stories pause)
+            |> Pictures.withPortraits (Pictures.fakePortrait stories pause)
 
     // The rolling chronicle (#29): after each stored page (behind its picture), an entry when one is due.
     let pictures =

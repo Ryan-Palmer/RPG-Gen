@@ -1,0 +1,182 @@
+[
+ {
+  "Id": "A1",
+  "Story": "20261231-082550-the-salt-orchard",
+  "Page": 1,
+  "Line": "",
+  "Hero": "corin-vale",
+  "Spell": "vicious-mockery",
+  "Spared": []
+ },
+ {
+  "Id": "A2",
+  "Story": "20261231-082550-the-salt-orchard",
+  "Page": 2,
+  "Line": "",
+  "Hero": "maelle-thorn",
+  "Spell": "starry-wisp",
+  "Spared": []
+ },
+ {
+  "Id": "A8",
+  "Story": "20261231-082550-the-salt-orchard",
+  "Page": 8,
+  "Line": "",
+  "Hero": "ivo-quill",
+  "Spell": "mage-hand",
+  "Spared": []
+ },
+ {
+  "Id": "B1",
+  "Story": "20261231-082501-the-glass-furnace",
+  "Page": 1,
+  "Line": "",
+  "Hero": "sable-rook",
+  "Spell": "charm-person",
+  "Spared": []
+ },
+ {
+  "Id": "B8",
+  "Story": "20261231-082501-the-glass-furnace",
+  "Page": 8,
+  "Line": "",
+  "Hero": "sable-rook",
+  "Spell": "hold-person",
+  "Spared": []
+ },
+ {
+  "Id": "B10",
+  "Story": "20261231-082501-the-glass-furnace",
+  "Page": 10,
+  "Line": "",
+  "Hero": "sable-rook",
+  "Spell": "eldritch-blast",
+  "Spared": []
+ },
+ {
+  "Id": "B11",
+  "Story": "20261231-082501-the-glass-furnace",
+  "Page": 11,
+  "Line": "",
+  "Hero": "sable-rook",
+  "Spell": "hex",
+  "Spared": []
+ },
+ {
+  "Id": "B16",
+  "Story": "20261231-082501-the-glass-furnace",
+  "Page": 16,
+  "Line": "",
+  "Hero": "sable-rook",
+  "Spell": "hex",
+  "Spared": []
+ },
+ {
+  "Id": "B20",
+  "Story": "20261231-082501-the-glass-furnace",
+  "Page": 20,
+  "Line": "",
+  "Hero": "sable-rook",
+  "Spell": "eldritch-blast",
+  "Spared": []
+ },
+ {
+  "Id": "B21",
+  "Story": "20261231-082501-the-glass-furnace",
+  "Page": 21,
+  "Line": "",
+  "Hero": "tobin-ash",
+  "Spell": "haste",
+  "Spared": []
+ },
+ {
+  "Id": "B22",
+  "Story": "20261231-082501-the-glass-furnace",
+  "Page": 22,
+  "Line": "",
+  "Hero": "tobin-ash",
+  "Spell": "lightning-bolt",
+  "Spared": []
+ },
+ {
+  "Id": "B26",
+  "Story": "20261231-082501-the-glass-furnace",
+  "Page": 26,
+  "Line": "",
+  "Hero": "sable-rook",
+  "Spell": "charm-person",
+  "Spared": []
+ },
+ {
+  "Id": "B27",
+  "Story": "20261231-082501-the-glass-furnace",
+  "Page": 27,
+  "Line": "",
+  "Hero": "sable-rook",
+  "Spell": "invisibility",
+  "Spared": []
+ },
+ {
+  "Id": "B30",
+  "Story": "20261231-082501-the-glass-furnace",
+  "Page": 30,
+  "Line": "",
+  "Hero": "tobin-ash",
+  "Spell": "haste",
+  "Spared": []
+ },
+ {
+  "Id": "B32",
+  "Story": "20261231-082501-the-glass-furnace",
+  "Page": 32,
+  "Line": "",
+  "Hero": "hanne-brook",
+  "Spell": "sanctuary",
+  "Spared": []
+ },
+ {
+  "Id": "B35",
+  "Story": "20261231-082501-the-glass-furnace",
+  "Page": 35,
+  "Line": "",
+  "Hero": "hanne-brook",
+  "Spell": "bless",
+  "Spared": []
+ },
+ {
+  "Id": "C1",
+  "Story": "20261231-085552-the-wolf-pit",
+  "Page": 1,
+  "Line": "",
+  "Hero": "ivo-quill",
+  "Spell": "sleep",
+  "Spared": []
+ },
+ {
+  "Id": "C3",
+  "Story": "20261231-085552-the-wolf-pit",
+  "Page": 3,
+  "Line": "",
+  "Hero": "corin-vale",
+  "Spell": "hideous-laughter",
+  "Spared": []
+ },
+ {
+  "Id": "C6",
+  "Story": "20261231-085552-the-wolf-pit",
+  "Page": 6,
+  "Line": "",
+  "Hero": "ivo-quill",
+  "Spell": "sleep",
+  "Spared": []
+ },
+ {
+  "Id": "C10",
+  "Story": "20261231-085552-the-wolf-pit",
+  "Page": 10,
+  "Line": "",
+  "Hero": "corin-vale",
+  "Spell": "hideous-laughter",
+  "Spared": []
+ }
+]

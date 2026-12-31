@@ -78,6 +78,7 @@
     <Compile Include="NotHereStepTests.fs" />
     <Compile Include="CareStepTests.fs" />
     <Compile Include="DrawnInTests.fs" />
+    <Compile Include="TargetsTogetherTests.fs" />
     <Compile Include="WhomStepTests.fs" />
     <Compile Include="BandTurnTests.fs" />
     <Compile Include="BlowTests.fs" />
@@ -104,6 +105,7 @@
     <None Include="snapshots\*.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="loops\*.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="snapshots\*.txt" CopyToOutputDirectory="PreserveNewest" />
+    <Compile Include="OtherBuildsTests.fs" />
     <Compile Include="SequelTests.fs" />
     <Compile Include="TruthStepTests.fs" />
     <Compile Include="CharacterStoreTests.fs" />
@@ -114,7 +116,9 @@
     <Compile Include="ClipsTests.fs" />
     <Compile Include="PitchTests.fs" />
     <Compile Include="ManyStepTests.fs" />
+    <Compile Include="SaleReadTests.fs" />
     <Compile Include="BoundStepTests.fs" />
+    <Compile Include="PacksTests.fs" />
     <Compile Include="MoneyAsOneTests.fs" />
     <Compile Include="JobsReadTests.fs" />
     <Compile Include="AfterFightPageTests.fs" />

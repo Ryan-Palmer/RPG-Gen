@@ -383,6 +383,13 @@ type QuestBrief =
       Places: BriefPlace list
       Scale: StoryScale }
 
+/// What a library character's file says for the rules (#582): theirs when they join the party.
+type GivenSheet =
+    { Class: string
+      Abilities: AbilityScores
+      Skills: Skill list
+      Expertise: Skill list }
+
 /// Someone code puts in the arc's cast before the story is written (#331): so far those the player picked from the
 /// character library. The players may know all of it, so nothing secret belongs here.
 type GivenPerson =
@@ -395,6 +402,8 @@ type GivenPerson =
         Look: string option
         /// How they talk.
         Talk: string option
+        /// None for a brief's people, and in logs written before #582.
+        Sheet: GivenSheet option
     }
 
 // ---------- The story arc (#211, docs/design/story-arc.md §4) ----------
@@ -849,6 +858,9 @@ type LeftWeapon =
         IsThrown: bool
     }
 
+/// What has left a pack, and when the last of it did.
+type UsedUp = { Count: int; At: GameTime }
+
 /// A fight in progress.
 type Combat =
     {
@@ -968,6 +980,16 @@ type LinkCause =
     | FoundOut of who: CharacterId
     /// `by`, which cannot hold beside it (Links.rivals), came to hold or to be believed: this one gave way.
     | Displaced of by: Link
+
+/// Somebody whose name the players do not know as a book ends (docs/design/three-books.md).
+type UnnamedPerson =
+    {
+        Who: CharacterId
+        /// The party has been with them.
+        Met: bool
+        /// The players have read the name ("Find Silas"), but not whose it is.
+        Heard: bool
+    }
 
 /// A no that holds (#224, docs/design/companions.md section 11): how someone stood when they refused to join the party,
 /// or left it. They can be asked again once their attitude is better than this, or the story has turned (`World.turnsOfStory`).
@@ -1141,6 +1163,8 @@ type World =
         /// The heroes' weapons that lie on the ground since somebody let go of them in this fight (#535), each with who held
         /// it. Folded from `ItemTransferred` and `WeaponThrown`. Outside a fight only what was thrown on the last page (#554).
         Lying: Map<ItemId, LeftWeapon>
+        /// What the heroes have used up of the packs from their kits, by the thing (`Packs`). Empty in every older log.
+        PackUsed: Map<ItemId * string, UsedUp>
         /// The DCs set so far (#135): at most one for an obstacle and a kind of check.
         Dcs: SetDc list
         /// The story arc (#211). None: no arc yet, and every log written before it.

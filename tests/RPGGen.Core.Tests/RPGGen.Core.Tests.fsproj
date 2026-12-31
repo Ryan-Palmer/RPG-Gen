@@ -82,7 +82,10 @@
     <Compile Include="MundaneTests.fs" />
     <Compile Include="ApostropheTests.fs" />
     <Compile Include="ArcTests.fs" />
+    <Compile Include="AlreadyThereTests.fs" />
     <Compile Include="NoThoughtsTests.fs" />
+    <Compile Include="EveningSixTests.fs" />
+    <Compile Include="PacksTests.fs" />
     <Compile Include="BookCaptionTests.fs" />
     <Compile Include="SoughtTests.fs" />
     <Compile Include="TradeTests.fs" />
@@ -144,6 +147,8 @@
     <Compile Include="BandTests.fs" />
     <Compile Include="BoundTests.fs" />
     <Compile Include="FightReadTests.fs" />
+    <Compile Include="SpellsReadTests.fs" />
+    <Compile Include="NobodyHereTests.fs" />
     <Compile Include="Main.fs" />
   </ItemGroup>
 

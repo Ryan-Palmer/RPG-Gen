@@ -6,8 +6,8 @@ pile was moved whole on 26, about a dozen of them different, and one of those to
 
 ## How it works
 
-- **When:** an op of the answer takes a hero's pile (two or more). Not armour, not a pile with something in it, and not on a page
-  where coin moves: a deal counts its own things (`TypedDeal`). Somebody else's pile and one that lies there are not asked about: 15 such
+- **When:** an op of the answer takes a hero's pile (two or more). Not armour, not a pile with something in it. Beside coin too since
+  31 December, but for treasure and a few other piles (sale-direction.md section 17); a deal counts its own things (`TypedDeal`). Somebody else's pile and one that lies there are not asked about: 15 such
   moves in the same pages, all rightly whole.
 - **The question** (`ManyPrompts`): how many of the N go? One, each other number that the player's line or the plan names below N, all of
   them, or some with no number said. Asked in two orders. A number needs 0.9 in both. Anything else: the whole pile goes, as before.

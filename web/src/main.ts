@@ -59,13 +59,21 @@ const trade = new TradeScreen(
     if (refusal !== undefined) say(refusal, true);
     const id = state.view?.Header.Id;
     const back = () => (byId("book").querySelector<HTMLElement>(".trader-here button") ?? input).focus();
-    if (dealt && id) void refresh(id).then(back, sayError);
+    const showDeal = () => {
+      back();
+      [...byId("right-page").querySelectorAll(".ledger")].at(-1)?.scrollIntoView({ block: "nearest" }); // under a long page's words
+    };
+    if (dealt && id) void refresh(id).then(showDeal, sayError);
     else back();
   },
+  (id) => void refreshPortraits(id),
 );
 
 /** Everything under the trade screen out of reach while it is open. */
-const rest = (resting: boolean) => document.querySelectorAll<HTMLElement>("body > :is(header, main, footer)").forEach((part) => (part.inert = resting));
+const rest = (resting: boolean) => {
+  document.querySelectorAll<HTMLElement>("body > :is(header, main, footer)").forEach((part) => (part.inert = resting));
+  quill.rest(resting);
+};
 
 async function openTrade(trader: string): Promise<void> {
   if (state.writing) return say(wait, true);
@@ -89,9 +97,10 @@ const quill = new Quill(form, input, {
   storyId: () => state.view?.Header.Id,
   mayWrite: () => !state.writing && !state.tearing,
   tableCard: byId("table-talk"),
+  send: (command) => send(command),
   answered: () => {
     const id = state.view?.Header.Id;
-    if (id) void refreshJournal(id);
+    if (id) void refreshAnswered(id);
   },
   book: (verb) => {
     const id = state.view?.Header.Id;
@@ -412,6 +421,7 @@ function showStory(view: StoryView, index: number): void {
   quill.setStory(view.Header.Id, view.Pages.length);
   byId("almanac").textContent = [view.Clock, view.Weather].filter(Boolean).join(" · ");
   book.show(spreadAt(index));
+  trade.faces();
 }
 
 /** What was last said to be missing from a story, because a file of it was damaged (#599). */
@@ -738,6 +748,7 @@ async function reread(storyId: string, news: (view: StoryView) => Partial<StoryV
   const view = await api.getStory(storyId).catch(() => undefined);
   if (!view || state.view?.Header.Id !== storyId) return;
   state.view = { ...state.view, ...news(view) };
+  trade.faces();
   renderPanel();
 }
 
@@ -747,6 +758,16 @@ const refreshPortraits = (storyId: string) => reread(storyId, ({ Party, People }
 /** The DM answered at the table (#120), or a chronicle entry was written (#29): the Journal now holds it, and an answer
  *  may have changed the party or the people met. */
 const refreshJournal = (storyId: string) => reread(storyId, ({ Journal, Party, People, Map }) => ({ Journal, Party, People, Map }));
+
+const placeOf = (view: StoryView | undefined) => view?.Map.Places.find((place) => place.Here)?.Id;
+
+/** The DM answered: an answer that set the party's place (#589) also changes who trades under the page, the way on and the
+ *  quill's choices. */
+async function refreshAnswered(storyId: string): Promise<void> {
+  const before = placeOf(state.view);
+  await refreshJournal(storyId);
+  if (state.view?.Header.Id === storyId && placeOf(state.view) !== before && !state.writing) await refresh(storyId).catch(sayError);
+}
 
 /** What the last steps after a page may have changed: the book has closed, and the page offers the next one (#223), or
  *  somebody here turns out to keep a shop (#328), and the page offers to trade; or a job was taken, a way was measured or
@@ -760,6 +781,7 @@ async function refreshAfter(storyId: string): Promise<void> {
   const page = state.pages[latest()];
   if (page) redrawTraders(byId("book"), page, context(page));
   showPlateOnView(); // no picture came: it can be asked for now
+  trade.faces();
   renderPanel();
 }
 
@@ -921,6 +943,18 @@ function send(typed: string, toward?: string): void {
 /** Set out for a place by its id, so nobody has to read it out of the words (#348). */
 const travel = (to: string, typed: string) => send(typed, to);
 
+/** Tell the DM that the party is at a place already (#589): answered on the card, with no page. */
+function alreadyAt(at: string, name: string): void {
+  if (state.writing) return say(wait, true);
+  leavePanel();
+  if (state.tearing) return say(tearing, true);
+  void goToNamed(latest()).then(() => {
+    focusQuill();
+    if (input.disabled) return say("Go to the latest page to do that.", true);
+    void quill.ask(`We are already at ${name}.`, at).then(() => state.view && showQuill()); // on a phone the card is under the page
+  });
+}
+
 /** What a page's stream has told: a turn's or an opening's. */
 interface Heard {
   /** Set once the page is stored and being shown; the engraver's events after it wait for it. */
@@ -952,6 +986,19 @@ async function pageDone(storyId: string, number: number, dropped: boolean, unrea
     await refresh(storyId).then((read) => read && say(""), sayError);
   if (dropped) void awaitLastSteps(storyId);
   await refreshAfter(storyId);
+}
+
+/** A turn was refused because page `number` is another tab's: show that page once it is written, with its picture. */
+async function awaitOthersPage(id: string, number: number): Promise<void> {
+  for (let look = 0; look < 100 && state.view?.Header.Id === id && !state.writing; look++) {
+    if (state.pages.length > number) {
+      say("The story has moved on in another tab. Your words are kept.", true);
+      return awaitLastSteps(id);
+    }
+    await pause(3000);
+    const view = await api.getStory(id).catch(() => undefined);
+    if (view && view.Pages.length > number && !state.tearing && !trade.visible && state.view?.Header.Id === id) await refresh(id, true).catch(() => undefined);
+  }
 }
 
 /** A turn that left no page: `failed`, or the DM asked first (`question`). The book goes back to its last page, and the
@@ -1012,6 +1059,7 @@ async function takeBack(before: StoryView, number: number, typed: string, failed
 async function askDm(storyId: string, typed: string, put: api.PutToDm): Promise<void> {
   if (state.view?.Header.Id !== storyId) return;
   sessionStorage.removeItem(sentKey);
+  if (statusLine.textContent === stageText("interpreting")) say(""); // the scribe has read them
   const act = put.Act;
   if (act === undefined) return quill.ask(put.Question);
   if (input.value.trim() === typed) input.value = act;
@@ -1060,6 +1108,7 @@ async function play(typed: string, answer?: api.Answer, toward?: string): Promis
     );
   let taken = false; // a turn that is refused has no events
   let dropped = false;
+  let refused = false;
   // The DM screen's events only while it is open (they carry what the players never see).
   const watched = state.panel === "screen";
   const quiet = longWait("This page takes much longer than usual. To stop waiting, reload: your words are kept.");
@@ -1090,6 +1139,7 @@ async function play(typed: string, answer?: api.Answer, toward?: string): Promis
     }
   } catch (error) {
     dropped = taken;
+    refused = (error as { status?: number }).status === 409;
     if (!heard.shown && taken && heard.failure === undefined && (await storedAnyway())) heard.shown = show();
     else if (!heard.shown) {
       heard.failure = (error as Error).message;
@@ -1107,6 +1157,7 @@ async function play(typed: string, answer?: api.Answer, toward?: string): Promis
     await pageDone(storyId, page.Number, dropped, unread);
   } else {
     await takeBack(view, page.Number, typed, heard.failure !== undefined, question, toward);
+    if (refused) void awaitOthersPage(storyId, page.Number);
     if (put && heard.failure === undefined) await askDm(storyId, typed, put);
     if (forWantOfStoryteller(heard.failure)) void lookForStoryteller("The page was not written; your words are kept. ");
   }
@@ -1115,7 +1166,7 @@ async function play(typed: string, answer?: api.Answer, toward?: string): Promis
 /** Begin a story from a tale or a written world. True once it has begun. */
 const beginStory = (beginning: api.Beginning): Promise<boolean> =>
   begin(
-    "World" in beginning ? beginning.World.Title.trim() || "A New Tale" : "A New Tale",
+    ("World" in beginning ? beginning.World.Title.trim() : "Tale" in beginning && state.tales.find((tale) => tale.Key === beginning.Tale)?.Title) || "A New Tale",
     (onEvent, onOpen) => api.newStory(beginning, onEvent, onOpen),
     "World" in beginning,
   );
@@ -1316,6 +1367,7 @@ tearOutButton.addEventListener("click", async () => {
   });
   updateControls(); // another story was opened meanwhile, or this one could not be read
   // Its line is back in the quill, to be sent again or mended. Not over words written since.
+  if (read && refusal === undefined) say(""); // what was said was of the page torn out, or before it
   if (read && refusal === undefined && !input.value && state.view?.Header.Id === id) input.value = torn.Input;
   if (read) focusQuill(); // the button may be gone (no page left to tear out)
 });
@@ -1540,6 +1592,7 @@ const storyPanel = (name: Parameters<typeof panelContent>[0]) =>
     },
     fork: (page) => void forkHere(page),
     command: (typed) => send(typed),
+    already: (at, name) => alreadyAt(at, name),
     travel: (to, name, back) => travel(to, `We go ${back ? "back " : ""}to ${name}.`),
   });
 

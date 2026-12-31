@@ -10,6 +10,8 @@ export interface MapActions {
   goToPage: (page: number) => void;
   /** Set out for a place (#348). */
   travel: (to: string, name: string, back: boolean) => void;
+  /** The page has the party at a place near by, and the map does not: set it there (#589). */
+  already: (at: string, name: string) => void;
 }
 
 // The sheet of Core/Layout.fs.
@@ -286,6 +288,15 @@ function broken(name: string): string[] {
 
 const known = { visited: "we have been here", sight: "we have not been there", heard: "we have heard of it" };
 
+/** How far to slide the sheet sideways, a third of the pane at most, so that its edges cut the fewest names. */
+function aside(pane: HTMLElement): number {
+  const { left, right, top, bottom } = pane.getBoundingClientRect();
+  const names = [...pane.querySelectorAll(".map-label")].map((label) => label.getBoundingClientRect()).filter((name) => name.width && name.bottom > top && name.top < bottom);
+  const cut = (by: number) => names.filter((name) => [left, right].some((edge) => name.left - by < edge && name.right - by > edge)).length;
+  const slides = Array.from({ length: Math.floor((right - left) / 24) }, (_, step) => [step * 8, step * -8]).flat();
+  return slides.reduce((best, by) => (cut(by) < cut(best) ? by : best), 0);
+}
+
 /** A place's name and the ground a click may fall on. */
 function spot(place: Placed): SVGElement {
   const group = svg(
@@ -360,6 +371,7 @@ function about(place: MapPlace, view: StoryView, actions: MapActions, look: (id:
   const go = button({ class: "map-go", "data-go": place.Id, text: place.State === "visited" ? "Go back there" : "Go there" }, () =>
     actions.travel(place.Id, place.Name, place.State === "visited"),
   );
+  const already = button({ class: "map-page map-already", text: "We are already there" }, () => actions.already(place.Id, place.Name));
   return [
     el("h3", { class: "map-slip-name", text: place.Name }),
     el(
@@ -375,6 +387,7 @@ function about(place: MapPlace, view: StoryView, actions: MapActions, look: (id:
       ? el("ul", { class: "map-ways", "aria-label": "Ways out" }, ...place.Ways.map((way) => el("li", {}, el("i", { text: way.Label }), " \u2192 ", drawn(way.To) ? button({ class: "map-page", text: way.ToName }, () => look(way.To)) : way.ToName, way.Shut ? " (shut)" : null)))
       : null,
     place.Here || view.Ended ? null : place.SetOut ? go : el("p", { class: "map-barred", text: barred }),
+    place.Near && !view.Ended ? already : null,
   ];
 }
 
@@ -532,6 +545,7 @@ export function mapPanel(view: StoryView, actions: MapActions): HTMLElement[] {
     show(here.Id);
     const unit = map.getBoundingClientRect().width / WIDTH;
     pane.scrollTo({ left: here.At.X * unit - pane.clientWidth / 2, top: here.At.Y * unit - pane.clientHeight / 2 });
+    pane.scrollLeft += aside(pane);
   });
   return [root];
 }
