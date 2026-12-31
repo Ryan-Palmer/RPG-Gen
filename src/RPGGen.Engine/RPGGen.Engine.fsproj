@@ -40,6 +40,7 @@
     <Compile Include="Portraits.fs" />
     <Compile Include="Clips.fs" />
     <Compile Include="Pitch.fs" />
+    <Compile Include="TurnedBit.fs" />
     <Compile Include="Store.fs" />
     <Compile Include="CharacterStore.fs" />
     <Compile Include="StoryLand.fs" />
@@ -55,6 +56,7 @@
     <Compile Include="Steps\JourneyStep.fs" />
     <Compile Include="Steps\Interpret.fs" />
     <Compile Include="Steps\AskPerson.fs" />
+    <Compile Include="Steps\OnlyAsksStep.fs" />
     <Compile Include="Steps\Settle.fs" />
     <Compile Include="Steps\TermsStep.fs" />
     <Compile Include="Steps\JobDone.fs" />

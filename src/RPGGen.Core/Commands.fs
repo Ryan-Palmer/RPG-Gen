@@ -144,9 +144,11 @@ let private held (world: World) (actor: CharacterId) =
 
 let private lyingHere (world: World) = World.itemsAt world.PartyLocation world |> List.filter Lookup.inSight
 
-/// The party member who acts when a command names nobody: the first, in sheet order, who can act.
+/// The party member who acts when a command names nobody: the first hero, in sheet order, who can act, or else an animal.
 let defaultActor (world: World) =
-    world.Party |> List.tryFind (fun id -> world.Characters.TryFind id |> Option.exists Sheet.canAct)
+    let able = world.Party |> List.choose world.Characters.TryFind |> List.filter Sheet.canAct
+
+    able |> List.tryFind (World.isAnimal >> not) |> Option.orElse (List.tryHead able) |> Option.map _.Id
 
 // ---------- The commands ----------
 
@@ -165,6 +167,9 @@ let verbs =
       { Verb = "attack"
         Usage = "/attack <target> [with <weapon>]"
         Help = "attack someone here" }
+      { Verb = "spare"
+        Usage = "/spare <target> [with <weapon>]"
+        Help = "attack in melee, and knock them out if the blow would kill" }
       { Verb = "use"
         Usage = "/use <item> [on <target>]"
         Help = "use something held or lying here" }
@@ -395,7 +400,15 @@ let private attack (world: World) (actor: Character) (phrase: string) =
         |> List.map characterCandidate
 
     let target (said: string) =
-        match find said foes with
+        // One who lies knocked out (#546) is meant only when nobody else fits.
+        let upright = foes |> List.filter (fun foe -> not (Spare.isKnockedOut world foe.Value))
+
+        let found =
+            match find said upright with
+            | NotFound -> find said foes
+            | found -> found
+
+        match found with
         | Found id -> Ok world.Characters[id]
         | Ambiguous _ as several -> required "" said several |> Result.map (fun id -> world.Characters[id])
         | NotFound ->
@@ -403,10 +416,9 @@ let private attack (world: World) (actor: Character) (phrase: string) =
             |> Result.bind (fun id ->
                 let target = world.Characters[id]
 
-                if target.Life = Dead then
-                    Error $"{target.Name} is already dead"
-                else
-                    Error $"{actor.Name} will not attack {target.Name}, a companion")
+                if target.Life = Dead then Error $"{target.Name} is already dead"
+                elif target.Kind = NonPlayer then Error $"{target.Name} is not in this fight"
+                else Error $"{actor.Name} will not attack {target.Name}, a companion")
 
     let attackWith (target: Character) (weapon: Item option) =
         let intent =
@@ -645,6 +657,7 @@ let parse (world: World) (actor: CharacterId) (input: string) : Result<PlannedAc
         | "go" -> go world character argument
         | "flee" -> flee world character argument
         | "attack" -> attack world character argument
+        | "spare" -> attack world character argument |> Result.bind (List.traverseResultM (Spare.typed world))
         | "power" ->
             let said = argument.Trim()
 
@@ -957,6 +970,7 @@ let private forActor (world: World) (actor: Character) =
         | "yield" -> [ argument "words" None true [] ]
         | "power" -> [ argument "name" None false (ownPowers world actor |> List.map (_.Name >> plain)) ]
         | "attack"
+        | "spare"
         | "surge"
         | "stun"
         | "reckless"

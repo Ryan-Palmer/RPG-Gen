@@ -202,16 +202,49 @@ let private gained (case: Case) (page: Page) =
         | ItemCreated { Kind = Treasure worth } -> worth
         | _ -> 0)
 
-/// The next page of the story, as play makes it.
-let private answer (case: Case) pages ops =
+/// What the rules read from the story so far. One story serves thousands of cases, so it is read once (`answer`).
+type private SoFar =
+    { Pages: Page list
+      World: World
+      Terms: JobPayment.Terms list
+      Denials: Denials.Denials }
+
+let private soFar (pages: Page list) =
     let world = Evolve.ofPages pages
+
+    { Pages = pages
+      World = world
+      Terms = JobPayment.terms pages
+      Denials = Denials.ofPage world [] }
+
+/// `start` of each case, by what it depends on.
+let private starts =
+    System.Collections.Concurrent.ConcurrentDictionary<int * JobPay list * int * Asker, SoFar>()
+
+let private started (case: Case) =
+    starts.GetOrAdd((case.Heroes, case.Pays, case.Part, case.Asker), (fun _ -> soFar (start case)))
+
+/// The next page of the story, as play makes it.
+let private answer (case: Case) (before: SoFar) ops =
+    let { Pages = pages; World = world } = before
     let said = saidOf case.Others
     let byHand = case.Others |> List.exists (fun other -> other.IsGarnet || other.IsWonLook)
-    let settled = JobPaid.settle world (JobPayment.terms pages) Set.empty said byHand ops
+    let settled = JobPaid.settle world before.Terms Set.empty said "" byHand ops
 
-    let context =
-        { context pages said with
-            Denials = (context pages said).Denials |> Option.map (fun denials -> { denials with WonByHand = byHand }) }
+    // As `JobCoinTests.context`, from what is read already.
+    let context: Decide.Context =
+        { Rng = Rng.seeded 7UL
+          AttackedThisPage = Set.empty
+          Denials =
+            Some
+                { before.Denials with
+                    Said = said
+                    Jobs = before.Terms
+                    WonByHand = byHand
+                    CodePaid = settled.Paid }
+          MayStopFighting = Set.empty
+          RoundPage = false
+          Budget = Decide.Budget.Unchecked }
 
     let _, events, rejected = Decide.applyOps context world settled.Ops
 
@@ -279,7 +312,7 @@ type private Verdict =
 
 /// The page that ends the jobs.
 let private ended (case: Case) : Verdict =
-    let pages = start case
+    let before = started case
     let others = case.Others |> List.collect opsOf
     let written = writtenOf case
     let pay = List.concat written
@@ -292,7 +325,7 @@ let private ended (case: Case) : Verdict =
           if case.Asker.IsLeft then
               MoveParty cave ]
 
-    let page, rejected = answer case pages ops
+    let page, rejected = answer case before ops
 
     let due =
         (case.Others |> List.sumBy worthOf)
@@ -314,7 +347,7 @@ let private ended (case: Case) : Verdict =
             due - alike
 
     let most = if isUnclear case then due + goldOf pay else due
-    let got = gained case page + owedAfter case (pages @ [ page ])
+    let got = gained case page + owedAfter case (before.Pages @ [ page ])
 
     if not rejected.IsEmpty then Wrong $"refused {rejected}: {described case}"
     elif got < least || got > most then Wrong $"{got}, not {due}: {described case}"
@@ -324,13 +357,13 @@ let private ended (case: Case) : Verdict =
 /// Other coin while the jobs are open, and again when they are done and paid: none of it is refused, and it takes nothing
 /// from the pay.
 let private around (case: Case) : Verdict =
-    let pages = start case
+    let opening = started case
     let others = case.Others |> List.collect opsOf
-    let before, early = answer case pages others
+    let before, early = answer case opening others
     let quiet = { case with Others = [] }
-    let paid, _ = answer quiet (pages @ [ before ]) (endings case)
-    let done', _ = answer quiet pages (endings case)
-    let later, late = answer case (pages @ [ done' ]) others
+    let paid, _ = answer quiet (soFar (opening.Pages @ [ before ])) (endings case)
+    let done', _ = answer quiet opening (endings case)
+    let later, late = answer case (soFar (opening.Pages @ [ done' ])) others
     let due = (case.Others |> List.sumBy worthOf) + List.sum (sums case)
     let got = gained case before + gained case paid
 
@@ -347,12 +380,15 @@ let private around (case: Case) : Verdict =
 
 /// A job's pay written beside the other coin before the job is done, and again when it is paid: it is refused, and nothing else.
 let private refusedPay (case: Case) : Verdict =
-    let pages = start case
-    let done', _ = answer { case with Others = [] } pages (endings case)
+    let opening = started case
+    let done', _ = answer { case with Others = [] } opening (endings case)
     let others = case.Others |> List.collect opsOf
     let beside = case.Others |> List.sumBy worthOf
-    let early, _ = answer case pages (others @ between 2 (List.head (sums case)))
-    let again, _ = answer case (pages @ [ done' ]) (others @ between 2 (sumFor case.Pays.Head))
+    let early, _ = answer case opening (others @ between 2 (List.head (sums case)))
+
+    let again, _ =
+        answer case (soFar (opening.Pages @ [ done' ])) (others @ between 2 (sumFor case.Pays.Head))
+
     let got = [ gained case early; gained case again ]
 
     // A stake as great as the pay may have come back.

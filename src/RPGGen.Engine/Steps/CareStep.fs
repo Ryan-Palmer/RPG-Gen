@@ -7,10 +7,12 @@ open RPGGen.Engine.Shared
 /// The last page, whole: the offer may stand anywhere on it.
 let private lastPage (pages: Page list) = pages |> List.tryLast |> Option.map _.Narration |> Option.defaultValue ""
 
-/// Do the player's words ask for this care? The odds in each order, and the calls. `before`: the last page.
-let askAfter (engine: Engine) (world: World) (before: string) (input: string) healer patient ct =
+/// Do the player's words ask for this care? The odds in each order, and the calls. `before`: the last page. `isAgain`: this
+/// healer tended this wound on one of the last two pages (#617).
+let askAfter (engine: Engine) (world: World) (isAgain: bool) (before: string) (input: string) healer patient ct =
     task {
         let name = World.characterName world
+        let question = if isAgain then QuestionPrompts.careAgainQuestion else QuestionPrompts.careQuestion
 
         let! answers =
             askClosed
@@ -19,7 +21,7 @@ let askAfter (engine: Engine) (world: World) (before: string) (input: string) he
                 QuestionPrompts.careRule
                 Care.answers
                 Care.isUnasked
-                (QuestionPrompts.careQuestion (name (Id.ofHealer healer)) (name patient) before input)
+                (question (name (Id.ofHealer healer)) (name patient) before input)
                 QuestionPrompts.yesNoOrders
                 ct
 
@@ -29,6 +31,17 @@ let askAfter (engine: Engine) (world: World) (before: string) (input: string) he
 /// A dying hero may have help that nobody asked for: a gold is little for a life.
 let private isDown (world: World) patient =
     world.Characters.TryFind patient |> Option.exists (fun hero -> hero.Life <> Alive)
+
+/// The answer with the line that this care is not given.
+let tellUntended (world: World) (pages: Page list) (healer, patient) answer =
+    let name = World.characterName world
+
+    Settle.telling
+        (if Care.isRecent pages healer patient then
+             $"But {name healer} does nothing more for {name patient}'s wound now, and takes no more coin."
+         else
+             $"But {name healer} does not tend {name patient}'s wound, and takes no coin for it.")
+        answer
 
 /// The answer without the paid care that the player's words do not ask for, its price written a second time too, and the line
 /// that tells the page so.
@@ -54,7 +67,17 @@ let judge (engine: Engine) (world: World) pages (answer: Asked.Answer option) in
                     task {
                         match op with
                         | TendWound(healer, patient, _, _) when isAsked op ->
-                            let! odds, calls = askAfter engine world (lastPage pages) input healer patient ct
+                            let! odds, calls =
+                                askAfter
+                                    engine
+                                    world
+                                    (Care.isRecent pages (Id.ofHealer healer) patient)
+                                    (lastPage pages)
+                                    input
+                                    healer
+                                    patient
+                                    ct
+
                             let isUnasked = Care.isUnasked odds
 
                             return
@@ -84,14 +107,7 @@ let judge (engine: Engine) (world: World) pages (answer: Asked.Answer option) in
                 { resolution with
                     Ops = judged |> List.choose fst |> List.filter (isOfCare >> not) }
 
-            let told =
-                untended
-                |> List.fold
-                    (fun answer (healer, patient) ->
-                        Settle.telling
-                            $"But {name healer} does not tend {name patient}'s wound, and takes no coin for it."
-                            answer)
-                    kept
+            let told = untended |> List.fold (fun answer care -> tellUntended world pages care answer) kept
 
             return told, List.collect snd judged
     }

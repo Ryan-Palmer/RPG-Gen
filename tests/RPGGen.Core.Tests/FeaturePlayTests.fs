@@ -1314,6 +1314,35 @@ let rounds =
               Expect.equal (blows [ kick; act kai "a flurry" (feature "flurry-of-blows" None) ]) 3 "a flurry is two"
           }
 
+          test "a monk's bare blow spares too (#546)" {
+              let weak =
+                  { level2 with
+                      Characters =
+                          level2.Characters.Change(
+                              wolfId,
+                              Option.map (fun wolf ->
+                                  { wolf with
+                                      Hp = { wolf.Hp with Current = 7 } })
+                          ) }
+
+              let arena = fighting [ member' kai 18; foe wolfId 10 Close ] weak
+              let kick = act kai "Kai kicks the wolf" (Attack(wolfId, None))
+
+              let left answers =
+                  (Round.roundAnswered
+                      answers
+                      None
+                      (fun _ -> Rng.fixedRolls [ 18; 3; 18; 3 ])
+                      Set.empty
+                      arena
+                      [ kick; act wolfId "waits" (Dodge "waits") ])
+                      .World.Characters[wolfId]
+
+              Expect.equal (left RulingAnswers.none).Life Dead "the second blow kills"
+              let spared = left (RulingAnswers.none.Add((kai, kick.Intent), SpareAnswer [ wolfId ]))
+              Expect.equal (spared.Life, spared.Hp.Current) (Alive, 1) "or knocks out"
+          }
+
           test "a blow that code aims leaves a turned foe alone, and the free blow needs a monk's weapon (#610)" {
               let boar =
                   { (who wolfId level5) with

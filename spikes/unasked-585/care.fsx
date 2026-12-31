@@ -55,7 +55,7 @@ let unasked =
 let run label lines =
     [ for before, words in lines ->
           let odds, _ =
-              (CareStep.askAfter engine world before words (HealerId "old-tam") (CharacterId "bram") CancellationToken.None)
+              (CareStep.askAfter engine world false before words (HealerId "old-tam") (CharacterId "bram") CancellationToken.None)
                   .GetAwaiter()
                   .GetResult()
 

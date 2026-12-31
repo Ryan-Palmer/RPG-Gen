@@ -31,6 +31,8 @@ export class Voice {
     generation = 0;
     muted = localStorage.getItem(storageKey) === "muted";
     heard = 0;
+    /** The connection to the server was lost, and is not back yet. */
+    lost = false;
     /** A page that was never read is being read now, because the reader asked. */
     wanted = false;
     /** The reader is speaking (#45): the storyteller is quiet meanwhile, so the microphone does not hear it. */
@@ -41,6 +43,8 @@ export class Voice {
     onWanted;
     /** Whether a page can be asked for now: not while one is written, drawn or read. */
     mayAsk = () => true;
+    /** The connection is back: what was told meanwhile was missed, such as that the page on view was read and saved. */
+    onBack;
     /** The page on view could not be read aloud, and the reader wanted to hear it. */
     onSilent;
     constructor(root, muteButton, replayButton) {
@@ -222,6 +226,9 @@ export class Voice {
             case "hello":
                 this.root.dataset.on = String(said.on);
                 this.offerReading();
+                if (this.lost && this.view)
+                    this.onBack?.(this.view.storyId, this.view.number);
+                this.lost = false;
                 break;
             case "sentence":
                 // Live only for the page on view, and not over its saved audio being read.
@@ -273,6 +280,10 @@ export class Voice {
                 this.playLive(event.data, this.liveRate);
         });
         // The server went away (or let a slow page go): try again a little later.
-        socket.addEventListener("close", () => window.setTimeout(() => this.connect(), 3000));
+        socket.addEventListener("close", () => {
+            this.lost = true;
+            this.finishLive(); // the rest of the page will not come
+            window.setTimeout(() => this.connect(), 3000);
+        });
     }
 }

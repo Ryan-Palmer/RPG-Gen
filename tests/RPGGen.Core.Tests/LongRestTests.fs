@@ -48,6 +48,89 @@ let tests =
               Expect.equal (World.minutes rested.Clock % 1440) (6 * 60) "and up in the morning"
           }
 
+          test "whoever is with the party heals over its night, where the page ends" {
+              let inn = world.Locations.Keys |> Seq.find ((<>) world.PartyLocation)
+              let tam = world.Characters[CharacterId "old-tam"]
+
+              // Old Tam lies hurt at the inn, and the party walks there and sleeps.
+              let after rest answer (change: Character -> Character) =
+                  let one =
+                      change
+                          { tam with
+                              Location = inn
+                              Attitude = Friendly
+                              Conditions = Map.ofList [ Prone, None ]
+                              Hp = { tam.Hp with Current = 1; Max = 4 } }
+
+                  let before =
+                      { world with
+                          Characters = world.Characters.Add(tam.Id, one) }
+
+                  let answer = PartyMoved(inn, world.Party) :: answer
+                  let ended = Evolve.fold before (rest @ answer)
+                  (Evolve.fold ended (Road.sleepBeside before rest answer ended)).Characters[tam.Id]
+
+              let night = [ LongRestEnded world.Clock ]
+
+              let tied (one: Character) =
+                  { one with
+                      Attitude = Hostile
+                      Tags = one.Tags.Add "tied-up" }
+
+              for change, hp, why in
+                  [ id, 4, "a friend"
+                    tied, 4, "a captive"
+                    (fun (one: Character) ->
+                        { one with
+                            Location = world.PartyLocation }),
+                    1,
+                    "one left where they set out"
+                    (fun one -> { one with Attitude = Hostile }), 1, "a free enemy"
+                    (fun one -> { one with Attitude = Indifferent }), 1, "a bystander, or a foe who gave way"
+                    (fun one -> { one with Life = Dead }), 1, "the dead"
+                    (fun one ->
+                        { one with
+                            Tags = one.Tags.Add "hidden" }),
+                    1,
+                    "one nobody has seen" ] do
+                  Expect.equal (after night [] change).Hp.Current hp why
+
+              Expect.isFalse ((after night [] id).Conditions.ContainsKey Prone) "and on their feet"
+              Expect.equal (after [] [] id).Hp.Current 1 "no night, no healing"
+
+              let stabbed = [ Damaged(tam.Id, 1, Cold, "the cold", { tam.Hp with Current = 2; Max = 4 }) ]
+              Expect.equal (after night stabbed id).Hp.Current 2 "hurt on this page"
+              Expect.equal (after (night @ stabbed) [] id).Hp.Current 2 "hurt after the night"
+              Expect.equal (after (stabbed @ night) [] id).Hp.Current 4 "hurt before it"
+
+              let bound (one: Character) =
+                  { one with
+                      Attitude = Hostile
+                      Tags = one.Tags.Add "restrained" }
+
+              Expect.equal (after night [] bound).Hp.Current 4 "a captive whose bonds are only a tag"
+
+              let joined =
+                  [ CompanionJoined
+                        { tam with
+                            Location = inn
+                            Hp = { tam.Hp with Current = 1; Max = 4 } } ]
+
+              Expect.equal (after night joined id).Hp.Current 4 "one who joins them that evening"
+
+              let waits = [ WaitSet(tam.Id, Some inn) ]
+
+              Expect.equal
+                  (after night waits (fun one -> { one with Attitude = Indifferent })).Hp.Current
+                  4
+                  "one told to wait there"
+
+              let elsewhere = LocationId "far-away"
+
+              let came = [ CharacterMoved(tam.Id, inn) ]
+              Expect.equal (after night came (fun one -> { one with Location = elsewhere })).Hp.Current 1 "came at dawn"
+          }
+
           test "a second one straight away is refused, with the time left, and heals nothing" {
               let hurtAgain =
                   { rested with

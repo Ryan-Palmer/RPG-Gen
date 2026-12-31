@@ -679,6 +679,33 @@ let wonFights =
               Expect.equal after.Characters[zombieId].Life Dead "a mindless foe falls"
           }
 
+          test "the last blows do not kill one whom the player wants alive, and are asked about (#546)" {
+              let current = strong |> withHp zombieId 4 |> fighting [ foe zombieId Close ]
+              let sword = AttackChoice.weaponInHand current current.Characters[bramId] |> Option.map _.Id
+              let blow = order bramId "strikes the zombie" (Attack(zombieId, sword))
+
+              let ends answers =
+                  [ 1UL .. 20UL ]
+                  |> List.map (fun seed ->
+                      (Combat.playRoundAnswered None [] answers None seed 9 current [] [] [ dodge miraId; blow ]
+                       |> Option.get)
+                          .Outcome)
+
+              let life (outcome: RoundOutcome) = outcome.World.Characters[zombieId].Life
+              let plain = ends RulingAnswers.none
+              Expect.all plain (fun outcome -> life outcome = Dead) "as ever"
+              Expect.all plain (fun outcome -> outcome.Felled = [ blow, zombieId ]) "asked about once"
+              let wish = RulingAnswers.none.Add((bramId, blow.Intent), SpareAnswer [ zombieId ])
+              Expect.all (ends wish) (fun outcome -> life outcome = Alive) "alive"
+
+              let repeated =
+                  (Combat.playRoundAnswered None [] RulingAnswers.none None 3UL 9 current [] [ blow ] [ dodge miraId ]
+                   |> Option.get)
+                      .Outcome
+
+              Expect.equal (repeated.Felled |> List.map snd) [ zombieId ] "a blow that code repeats is asked about too"
+          }
+
           test "a held or helpless foe is a captive, not a corpse" {
               for condition in [ Grappled; Unconscious ] do
                   let current =

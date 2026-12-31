@@ -13,7 +13,16 @@ let refused (denials: Denials.Denials) (accepted: (int * Op * World) list) (afte
 
     let whole quests asker sum before =
         let moves =
-            JobAnswer.moves (fun _ -> false) quests [ asker ] people denials.Said denials.WonByHand accepted after
+            JobAnswer.moves
+                (fun _ -> false)
+                quests
+                [ asker ]
+                people
+                denials.Said
+                denials.WonByHand
+                (Denials.withoutPay denials accepted)
+                after
+            |> JobCoin.searched denials.Said
 
         let pay = JobCoin.ofJob sum before moves
 
@@ -22,6 +31,9 @@ let refused (denials: Denials.Denials) (accepted: (int * Op * World) list) (afte
                 after
                 asker
                 (JobCoin.isShownIn after asker (accepted |> List.map (fun (_, op, _) -> op)))
+                // Before they have said yes, the sum alone shows nothing.
+                (if List.isEmpty quests then 0 else sum - before)
+                moves
                 denials.Said
             && JobCoin.isWhole moves.Party sum before (JobCoin.total pay)
         then

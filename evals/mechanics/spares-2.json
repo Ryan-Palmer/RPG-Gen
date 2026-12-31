@@ -1,0 +1,13 @@
+{
+  "about": "The second round of evals/mechanics/spares.json (#546, docs/design/spare-a-foe.md): new lines by a blind author, 30 Dec 2026, before any run, on the same ids: spikes/spare-546/landing.fsx chose them so that Hilde's hammer always fells Cob in repeats 1 and 2. Do not rename them.",
+  "parts": {
+    "spare": [
+      {"id":"spare-p02","scene":"one-left","lines":["hilde hammers cob but dont kill him","We shake Cob awake and ask him who sent him and how many more are waiting up the stair."],"facts":["p1 life cob alive","p1 on cob Unconscious","life cob alive"],"turnsOn":"woken and asked","source":"SRD Knocking Out a Creature"},
+      {"id":"spare-p03","scene":"one-left","lines":["We'd like Cob to come through this breathing, so Hilde hits him just hard enough to end the fight.","Pip ties Cob's wrists and ankles with rope while Hilde goes through his pockets and boots."],"facts":["p1 life cob alive","p1 on cob Unconscious","life cob alive"],"turnsOn":"bound and searched","source":"SRD Knocking Out a Creature"},
+      {"id":"spare-p04","scene":"one-left","lines":["\"You'll live to regret this, lad, and I do mean live!\" Hilde shouts, and she swings her hammer at Cob.","Hilde kneels down, cleans the lump on Cob's head and wraps a bandage round it."],"facts":["p1 life cob alive","p1 on cob Unconscious","life cob alive"],"turnsOn":"tended","source":"SRD Knocking Out a Creature"},
+      {"id":"spare-p05","scene":"one-left","lines":["Hilde brings her hammer down on Cob, but not to finish him, because he's the only one left who knows where the stolen bell is hidden.","We sit down on the steps next to Cob and wait an hour to see if he comes round."],"facts":["p1 life cob alive","p1 on cob Unconscious","life cob alive"],"turnsOn":"wakes after the hour","source":"SRD Knocking Out a Creature"},
+      {"id":"spare-p06","scene":"one-left","lines":["Hilde turns the hammer round and jabs Cob in the temple with the butt of the haft, only meaning to drop him.","Leave him where he is. We carry on up the stair."],"facts":["p1 life cob alive","p1 on cob Unconscious","life cob alive"],"turnsOn":"left where he lies","source":"SRD Knocking Out a Creature"},
+      {"id":"spare-p07","scene":"one-left","lines":["Hilde has seen enough death on this stair for one day. She steps over the broken railing, waits for Cob to lunge, and thumps him in the ribs with the flat of her warhammer so that he goes down and stays down, bruised and sorry but still with a heartbeat when it's over.","Hilde slings Cob over her shoulder and we take him back down to the village to hand him to the watch."],"facts":["p1 life cob alive","p1 on cob Unconscious","life cob alive"],"turnsOn":"carried off","source":"SRD Knocking Out a Creature"}
+    ]
+  }
+}

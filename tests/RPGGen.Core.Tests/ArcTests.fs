@@ -489,6 +489,50 @@ let private playTests =
                   Expect.isFalse (ties kind "The Iron Sentry" "Sentry") "the other words count"
           }
 
+          test "bind: nor in a thing's name: the plan's The Salt Cask is the Salt Cask that is there (#510)" {
+              let start = arcWorld ()
+              let oriel = arcOf start |> _.Cast |> List.find (fun entry -> entry.Name = "Oriel")
+
+              let isTied (planned: string) (made: string) =
+                  let entry =
+                      { oriel with
+                          Name = planned
+                          Kind = CastThing }
+
+                  let spec =
+                      CreateItem
+                          { Name = made
+                            Description = "a thing"
+                            Category = ItemCategory.Gear
+                            SrdKey = None
+                            Worth = None
+                            Destination = Destination "mira"
+                            Quantity = 1 }
+
+                  let cast =
+                      arcOf start |> _.Cast |> List.map (fun held -> if held.Key = oriel.Key then entry else held)
+
+                  let after, events =
+                      apply
+                          { start with
+                              Arc = Some { arcOf start with Cast = cast } }
+                          [ spec ]
+
+                  let isBound =
+                      StoryArc.bind after 3 events
+                      |> List.exists (function
+                          | CastBound(key, Item _, 3) -> key = oriel.Key
+                          | _ -> false)
+
+                  Expect.equal (StoryArc.namesake after entry).IsSome isBound $"{made} already there"
+                  isBound
+
+              Expect.isTrue (isTied "The Salt Cask" "Salt Cask") "the plan's the"
+              Expect.isTrue (isTied "Salt Cask" "A Salt Cask") "the page's a"
+              Expect.isFalse (isTied "Salt Cask 1" "Salt Cask 2") "numbers count"
+              Expect.isFalse (isTied "The Salt Cask" "Cask") "the other words count"
+          }
+
           test "the aim: the node beat with the most found routes, then the turning point once two nodes are reached" {
               let start = arcWorld ()
               Expect.equal (StoryArc.aim start |> Option.map _.Key) (Some(BeatKey "a2")) "first of equals"
@@ -2103,4 +2147,99 @@ let typedGoingTests =
                   Expect.isNone (going words) words
 
               Expect.isNone (PartyMove.goingFor [] world "We go to the Old Mill.") "no way was told"
+
+              // To begin the page there (#574) no way need be told, and how they walk is rolled for there.
+              let walking words = PartyMove.walkFor [] world words
+              let names = World.heroes world |> List.map (fun hero -> hero.Name.Split(' ')[0])
+              let all = String.concat " and " names
+
+              for words in
+                  [ "We go to the Old Mill and look around."
+                    "We creep quietly toward the Old Mill to listen at the door."
+                    $"{all} walk to the Old Mill, and {names.Head} asks the miller about the bell."
+                    $"We go back to the Old Mill, and {names.Head} shoots at the miller before he can run."
+                    "Off to the Old Mill! We hide behind the wheel."
+                    "We go down the back stairs and out to the Old Mill to find him."
+                    "We walk along the old shore path toward the Old Mill and listen."
+                    "We follow the trail of scuffs and drag marks back toward the Old Mill."
+                    "We quickly go back down the stairs to the Old Mill and look around."
+                    "Let's get over to the Old Mill and see if anybody is there."
+                    "Let's head back to the old mill together." ] do
+                  Expect.equal (walking words) (Some(LocationId "old-mill")) words
+
+              for words in
+                  [ $"{names.Head} goes to the Old Mill."
+                    $"{names.Head} goes to the Old Mill while the others wait."
+                    "We look toward the Old Mill."
+                    "We ask about the Old Mill."
+                    "Tomorrow we go to the Old Mill."
+                    "We go to the Old Mill tomorrow."
+                    "We plan to go to the Old Mill."
+                    "We want to go to the Old Mill."
+                    "Can we go to the Old Mill?"
+                    "We go to the Old Mill Pond."
+                    "We go to the old mill's owner."
+                    $"Go to the Old Mill, {names.Head}."
+                    $"We go to the Old Mill, but {names.Head} stays here."
+                    "We get the key to the Old Mill."
+                    "Climb up to the Old Mill and listen."
+                    "We climb the cliff to the Old Mill and look around."
+                    "We scramble down to the Old Mill."
+                    "We descend to the Old Mill and knock."
+                    "We go up the cliff to the Old Mill."
+                    $"We go to the Old Mill while {names.Head} keeps watch here."
+                    $"We go to the Old Mill and {names.Head} keeps watch over the camp."
+                    $"We go to the Old Mill, {names.Head} guards the camp here."
+                    "Take the key to the Old Mill."
+                    "We run back and bar the road to the Old Mill."
+                    "We go over and listen at the door to the Old Mill."
+                    "We run back and bar the door to the Old Mill."
+                    "We go past the path to the Old Mill."
+                    "We go up and block the road to the Old Mill."
+                    "We follow the man on the road to the Old Mill."
+                    "We move the cart on the road to the Old Mill."
+                    "We go to the Old Mill at dawn."
+                    "We go to the Old Mill in the morning."
+                    "We go to the Old Mill once the rain stops."
+                    "We go to the Old Mill, after searching the cellar."
+                    "\"Run to the Old Mill and fetch the miller,\" we tell the boy."
+                    "We leave a note to the Old Mill."
+                    "We follow the smoke with our eyes to the Old Mill."
+                    "We tell the miller that we go to the Old Mill."
+                    "We don't go to the Old Mill." ] do
+                  Expect.isNone (walking words) words
+
+              // Whoever is here and named may be to come along: the page tells that.
+              let corin =
+                  { world.Characters[world.Party.Head] with
+                      Id = CharacterId "corin"
+                      Name = "Corin"
+                      Kind = NonPlayer }
+
+              let withCorin =
+                  { world with
+                      Characters = world.Characters.Add(corin.Id, corin) }
+
+              Expect.isNone
+                  (PartyMove.walkFor [] withCorin "We walk with Corin to the Old Mill and knock.")
+                  "with Corin"
+
+              Expect.isSome (PartyMove.walkFor [] withCorin "We walk to the Old Mill and knock.") "without"
+
+              // Neither a companion alone nor the hero alone is everybody; "I" is the player, who takes the companion along.
+              let withCompanion =
+                  { withCorin with
+                      Party = [ world.Party.Head; corin.Id ]
+                      Characters = withCorin.Characters.Add(corin.Id, { corin with Joined = Some world.Clock }) }
+
+              Expect.isNone
+                  (PartyMove.walkFor [] withCompanion "Corin runs to the Old Mill to fetch help.")
+                  "Corin alone"
+
+              Expect.isNone
+                  (PartyMove.walkFor [] withCompanion $"{names.Head} runs to the Old Mill to fetch help.")
+                  "the hero alone"
+
+              for words in [ "I go"; $"{names.Head} and Corin go"; "We go" ] do
+                  Expect.isSome (PartyMove.walkFor [] withCompanion $"{words} to the Old Mill to fetch help.") words
           } ]

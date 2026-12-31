@@ -65,7 +65,11 @@ let private line input = Commands.ofInput fight input |> Option.get
 let fightTests =
     testList
         "commands in fights"
-        [ test "/dodge is a Dodge for the default actor" {
+        [ test "somebody who stands by is no companion" {
+              Expect.equal (line "/attack old tam") (Error "Old Tam is not in this fight") "the true reason"
+          }
+
+          test "/dodge is a Dodge for the default actor" {
               match line "/dodge" with
               | Ok [ action ] ->
                   Expect.equal action.Actor mira "default actor"
@@ -498,11 +502,11 @@ let tests =
           test "an unknown verb names the commands" {
               refused
                   "/dance"
-                  "there is no /dance command; the commands are /rest, /go, /attack, /use, /give, /check, /say, /recruit, /power, and /ask for a question to the DM"
+                  "there is no /dance command; the commands are /rest, /go, /attack, /spare, /use, /give, /check, /say, /recruit, /power, and /ask for a question to the DM"
 
               refused
                   "/"
-                  "type a command after the slash: /rest, /go, /attack, /use, /give, /check, /say, /recruit, /power"
+                  "type a command after the slash: /rest, /go, /attack, /spare, /use, /give, /check, /say, /recruit, /power"
           }
 
           test "a party member who cannot act is refused; the turn's actor is the first who can" {
@@ -567,7 +571,7 @@ let tests =
 
               Expect.equal
                   (miras.Verbs |> List.map _.Verb)
-                  [ "rest"; "go"; "attack"; "use"; "give"; "check"; "say"; "recruit" ]
+                  [ "rest"; "go"; "attack"; "spare"; "use"; "give"; "check"; "say"; "recruit" ]
                   "verbs"
 
               Expect.equal (values (arguments "go").Head) [ "up the slick rock" ] "the exit"

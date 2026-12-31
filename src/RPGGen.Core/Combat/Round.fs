@@ -351,7 +351,8 @@ let private allyOf combat (attacker: Combatant) (other: Character) =
 let private isFoeFelledThisRound (plan: Plan) (state: State) target =
     plan.StandingAtStart.Contains target
     && isOn (currentCombat state plan.Start) FoeSide target
-    && not (standing state.Outcome.World target)
+    && (not (standing state.Outcome.World target)
+        || Spare.isKnockedOut state.Outcome.World target && not (Spare.isKnockedOut plan.World target))
 
 /// A member's act at another foe, since theirs fell earlier this round.
 let private atNextFoe (plan: Plan) (state: State) (attacker: Combatant) act =
@@ -468,7 +469,7 @@ let private flurry
 
     let aimed =
         match target with
-        | Some id when foeSide id && standing world id -> Ok id
+        | Some id when foeSide id && standing world id && not (Spare.isKnockedOut world id) -> Ok id
         | Some id when not (foeSide id) -> Error "it is aimed at no foe in the fight"
         | _ when attacker.Side = PartySide ->
             match partyRetarget world combat with
@@ -765,6 +766,25 @@ let private leave (streamOf: CharacterId -> Rng) (start: Combat) orders (state: 
             @ Xp.endOfFight world (currentCombat attacked start)
         )
 
+/// Whether this is code's own order for a hero to whom the player gave nothing to do.
+let private isOwnedByCode (plan: Plan) (order: PlannedAction) =
+    plan.Defaulted.Contains order.Actor
+    && plan.Orders |> List.forall (fun other -> other.Actor <> order.Actor || other = order)
+
+/// The foe whom a hero without an order does not shoot: the player wants them alive (#546), and only a melee blow can do that.
+let private letsLive (plan: Plan) (state: State) (attacker: Combatant) (order: PlannedAction) =
+    let world = state.Outcome.World
+
+    if attacker.Side = PartySide && isOwnedByCode plan order && not (Spare.isMelee world order) then
+        blowAt order.Kind
+        |> Option.orElse (freeAttackAt world order)
+        |> Option.filter (fun foe ->
+            (Spare.wanted state.Answers).Contains foe
+            && standing world foe
+            && not (Spare.isKnockedOut world foe))
+    else
+        None
+
 /// The foe a hero without an order holds their blow for (#584): another hero tells it to give up this round, so it may answer first (at the round's end,
 /// `FoeAi.moraleWith`). Not once that act has failed, nor for a foe that would not answer (`FoeAi.mayGiveUp`), nor when the player gave the hero a Bonus Action. The order stays as it is, so
 /// the blow is repeated in the next round.
@@ -781,9 +801,7 @@ let private holdsFor (plan: Plan) (state: State) (attacker: Combatant) (order: P
                    && world.Characters.TryFind other.Actor |> Option.exists Sheet.canAct
             | _ -> false)
 
-    let isUnnamed = plan.Orders |> List.forall (fun other -> other.Actor <> attacker.Id || other = order)
-
-    if attacker.Side = PartySide && plan.Defaulted.Contains attacker.Id && isUnnamed then
+    if attacker.Side = PartySide && isOwnedByCode plan order then
         blowAt order.Kind
         |> Option.orElse (freeAttackAt world order)
         |> Option.filter (fun foe -> isTold foe && FoeAi.mayGiveUp plan.Start world foe)
@@ -824,7 +842,8 @@ let private emptyState (answers: RulingAnswers) (difficulty: StoryDifficulty opt
           Added = []
           Turns = []
           Taken = Map.empty
-          Demanded = [] }
+          Demanded = []
+          Felled = [] }
       Dodgers = Set.empty
       Stood = Set.empty
       Answers = answers
@@ -941,6 +960,38 @@ let private fortitude (rng: Rng) (before: State) (after: State) =
                     World = Evolve.fold before.Outcome.World told
                     Events = before.Outcome.Events @ told } }
 
+/// What a hero's order did, with the foes it killed by a melee blow counted, and those that the player wants alive left so (#546).
+let private sparing (plan: Plan) (order: PlannedAction) (before: State) (after: State) =
+    let world = before.Outcome.World
+    let events = after.Outcome.Events |> List.skip before.Outcome.Events.Length
+
+    let killed =
+        if List.contains order.Actor world.Party && (Spare.isMelee world order || isOwnedByCode plan order) then
+            events
+            |> List.choose (function
+                | LifeChanged(who, Dead) when isOn (currentCombat before plan.Start) FoeSide who -> Some who
+                | _ -> None)
+        else
+            []
+
+    let wanted =
+        if Spare.isMelee world order then
+            killed |> List.filter (Spare.wanted after.Answers).Contains
+        else
+            []
+
+    let told = wanted |> List.fold (fun events foe -> Spare.spared world foe events) events
+
+    { after with
+        Outcome =
+            { after.Outcome with
+                World = if wanted.IsEmpty then after.Outcome.World else Evolve.fold world told
+                Events = before.Outcome.Events @ told
+                // One who lay knocked out as the page began is not asked about again: the wish was granted.
+                Felled =
+                    after.Outcome.Felled
+                    @ (killed |> List.filter (Spare.isKnockedOut plan.World >> not) |> List.map (fun foe -> order, foe)) } }
+
 /// Whether an order can be the second act of an Action Surge beside this first one: a blow, or a try beside a blow.
 let private isSecondAct (first: PlannedAction option) (order: PlannedAction) =
     match order.Kind with
@@ -983,7 +1034,10 @@ let private surge (plan: Plan) (combatant: Combatant) (action: PlannedAction opt
         | Ok(), Some _ when (partyRetarget world (currentCombat state plan.Start)).IsNone ->
             refuse "no foe is left standing"
         | Ok(), Some order ->
-            let after = turn plan state combatant order |> fortitude (plan.StreamOf combatant.Id) state
+            let after =
+                turn plan state combatant order
+                |> fortitude (plan.StreamOf combatant.Id) state
+                |> sparing plan order state
 
             if rollsSince state after |> List.forall _.IsRefused then
                 after
@@ -1079,7 +1133,7 @@ let private freeHand
             |> not)
 
     match action, struck with
-    | Some { Kind = Attack(_, weapon) }, Some target when
+    | Some({ Kind = Attack(_, weapon) } as order), Some target when
         not isBonusUsed
         && Sheet.martialArts world world.Characters[combatant.Id]
         && Sheet.isMonkBlow world weapon
@@ -1089,11 +1143,12 @@ let private freeHand
             standing world foe
             && not (isTurned world foe)
             // One that lies there spared is left alone (#546).
-            && not (world.Characters[foe].Conditions.ContainsKey Unconscious)
+            && not (Spare.isKnockedOut world foe)
             && zoneBetween combat combatant foe = Close)
         |> Option.map (fun foe ->
             attackTarget (plan.StreamOf combatant.Id) plan.Start state combatant foe None
-            |> fortitude (plan.StreamOf combatant.Id) state)
+            |> fortitude (plan.StreamOf combatant.Id) state
+            |> sparing plan { order with Kind = Attack(foe, None) } state)
         |> Option.defaultValue state
     | _ -> state
 
@@ -1149,13 +1204,24 @@ let private playOrders (plan: Plan) (combatant: Combatant) (state: State) =
         given @ added
         |> List.fold
             (fun state order ->
-                match holdsFor plan state combatant order with
-                | Some foe ->
-                    let name = World.characterName state.Outcome.World foe
-                    // A Prone hero gets up all the same, as for the blow.
+                // A Prone hero gets up all the same, as for the blow.
+                let hold reason =
                     let up = Mechanics.standUp state.Outcome.World.Characters[combatant.Id] order.Kind
-                    add state (Skipped(combatant.Id, $"holds the blow, to let {name} give up")) up
-                | None -> turn plan state combatant order |> fortitude (plan.StreamOf combatant.Id) state)
+                    add state (Skipped(combatant.Id, reason)) up
+
+                match holdsFor plan state combatant order with
+                | Some foe -> hold $"holds the blow, to let {World.characterName state.Outcome.World foe} give up"
+                | None ->
+                    let struck =
+                        turn plan state combatant order
+                        |> fortitude (plan.StreamOf combatant.Id) state
+                        |> sparing plan order state
+
+                    // Only the shot that would kill is held: a wound helps to bring them down.
+                    match letsLive plan state combatant order with
+                    | Some foe when struck.Outcome.World.Characters[foe].Life = Dead ->
+                        hold $"holds the shot, so that {World.characterName state.Outcome.World foe} lives"
+                    | _ -> struck)
             { state with
                 Outcome =
                     { state.Outcome with

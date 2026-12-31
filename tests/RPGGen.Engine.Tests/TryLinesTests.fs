@@ -99,7 +99,8 @@ let private tellIn (world: World) word (round: RoundTurns.Round) =
           Added = []
           Turns = []
           Taken = round.Turns |> List.map (fun turn -> turn.Who, { Began = world; Events = [] }) |> Map.ofList
-          Demanded = [] }
+          Demanded = []
+          Felled = [] }
 
     (SideQuestions.tellTries engine RulingAnswers.none round outcome CancellationToken.None).Result
 
@@ -293,7 +294,8 @@ let tests =
                           [ mira,
                             { Began = world
                               Events = [ edge EdgeKind.Unbalanced ] } ]
-                    Demanded = [ wolf ] }
+                    Demanded = [ wolf ]
+                    Felled = [] }
 
               let engine = Shared.create (new HttpClient(new Always("1"))) Llm.defaults
 
@@ -431,7 +433,8 @@ let tests =
                     Added = []
                     Turns = []
                     Taken = Map.ofList [ mira, { Began = fighting world; Events = [] } ]
-                    Demanded = [] }
+                    Demanded = []
+                    Felled = [] }
 
               let engine = Shared.create (new HttpClient(new Always("1"))) Llm.defaults
 
@@ -563,6 +566,23 @@ let tests =
                   (TryLines.losses world calmed fight [])
                   [ "Wolf has given up and fights no more." ]
                   "no longer Hostile by the page's ops"
+
+              let knockedOut =
+                  { calmed with
+                      Characters =
+                          calmed.Characters.Change(
+                              wolf,
+                              Option.map (fun one ->
+                                  { one with
+                                      Conditions = one.Conditions.Add(Unconscious, None) })
+                          ) }
+
+              Expect.equal
+                  (TryLines.losses world knockedOut fight [])
+                  [ "Wolf is knocked out: alive, and lies unconscious." ]
+                  "spared (#546)"
+
+              Expect.isEmpty (TryLines.losses knockedOut knockedOut fight []) "told once"
 
               Expect.equal
                   (TryLines.losses

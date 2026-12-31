@@ -92,11 +92,12 @@ let tests =
         [ test "a thing a new person carries and the answer makes too is one, with them, as the answer tells it" {
               for ops in
                   [ [ crate "here"; thug "Porter" [ "heavy-crate" ] ]
-                    [ thug "Porter" [ "Heavy Crate" ]; crate "here" ] ] do
+                    [ thug "Porter" [ "Heavy Crate" ]; crate "here" ]
+                    [ thug "Porter" [ "the-heavy-crate" ]; crate "here" ] ] do
                   let _, world = after world "A porter drags a crate." ops
-                  Expect.equal (things world "Heavy Crate") [ "porter" ] "one crate, the porter's"
-
-                  let found = world.Items.Values |> Seq.find (fun item -> Slug.ofName item.Name = "heavy-crate")
+                  let crates = world.Items.Values |> Seq.filter (_.Name >> Cues.words >> Set.contains "crate")
+                  let found = Seq.exactlyOne crates
+                  Expect.equal found.Holder (HeldBy(CharacterId "porter")) "one crate, the porter's"
 
                   Expect.equal found.Name "Heavy Crate" "its name"
                   Expect.equal found.Description "A large, wooden crate." "its look"

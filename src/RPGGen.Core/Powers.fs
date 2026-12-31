@@ -116,11 +116,39 @@ let sheet (character: Character) : Sheet =
                             Of = character.HitDice.Max }
                   Back = Some(Ask.comeBack OnLongRest) } ] }
 
+let private learned (before: Character) (after: Character) =
+    let had = before.Spells |> Option.defaultValue Set.empty
+
+    known after
+    |> List.filter (fun spell -> not (had.Contains spell.Key))
+    |> List.sortBy (fun spell -> spell.Level, spell.Name)
+    |> List.map _.Name
+
+/// The scores raised between two states.
+let private raised (before: Character) (after: Character) =
+    (after.Improved |> Option.defaultValue [])
+    |> List.skip (before.Improved |> Option.defaultValue []).Length
+
+/// What new levels brought, for the storyteller: a raised score and new spells, with no numbers.
+let growth (before: Character) (after: Character) : string list =
+    let better ability =
+        match ability with
+        | Strength -> "stronger of arm"
+        | Dexterity -> "quicker and surer of hand"
+        | Constitution -> "tougher"
+        | Intelligence -> "sharper of mind"
+        | Wisdom -> "wiser and more watchful"
+        | Charisma -> "a stronger presence"
+
+    [ yield! raised before after |> List.distinct |> List.map better
+      match learned before after with
+      | [] -> ()
+      | [ spell ] -> $"now knows the spell {spell}"
+      | spells -> $"now knows the spells {Names.joinAnd spells}" ]
+
 /// What the levels gained between two states of a hero brought, in a line for the page; None when none was gained.
 let brought (before: Character) (after: Character) : string option =
-    let points =
-        (after.Improved |> Option.defaultValue [])
-        |> List.skip (before.Improved |> Option.defaultValue []).Length
+    let points = raised before after
 
     if after.Level <= before.Level && points.IsEmpty then
         None
@@ -163,14 +191,6 @@ let brought (before: Character) (after: Character) : string option =
                 elif pool.Max > old then Some $"{pool.Max - old} more {kind}s"
                 else None)
 
-        let learned =
-            let had = before.Spells |> Option.defaultValue Set.empty
-
-            known after
-            |> List.filter (fun spell -> not (had.Contains spell.Key))
-            |> List.sortBy (fun spell -> spell.Level, spell.Name)
-            |> List.map _.Name
-
         let gains =
             [ for ability, count in points |> List.countBy id do
                   $"+{count} {ability}"
@@ -185,7 +205,7 @@ let brought (before: Character) (after: Character) : string option =
               if strongerCantrips then
                   "stronger cantrips"
               yield! newSlots
-              match learned with
+              match learned before after with
               | [] -> ()
               | [ spell ] -> $"the spell {spell}"
               | spells -> $"""the spells {String.concat ", " spells}""" ]

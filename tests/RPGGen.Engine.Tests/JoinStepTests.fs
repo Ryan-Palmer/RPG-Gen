@@ -296,6 +296,116 @@ let tests =
               Expect.isTrue (played.Page.Rejected |> List.exists (fun no -> no.Op = warms)) "he does not warm"
           }
 
+          testTask "words that send a companion away part with him before the answer is written (#604)" {
+              let withTam =
+                  let world = Evolve.ofPages pages
+
+                  pagesWith (
+                      Expect.wantOk (Companions.join world "ranger" world.Characters[tam]) "joins"
+                      @ [ GoldChanged(tam, 400) ]
+                  )
+
+              let sentAway = "Do these words part with"
+              let words = "Mira thanks Old Tam and tells him that his road ends here; he should go home."
+              let playTam answers = playAfter withTam words talk Asked.Want.Nothing answers []
+              let! (played: Played) = playTam [ sentAway, "YES" ]
+              Expect.isFalse (isIn played) "gone"
+              Expect.equal played.After.Characters[tam].Attitude Friendly "a friend"
+              Expect.stringContains played.Resolver.Head "THE PARTY PARTS WITH OLD TAM" "the answer is told"
+              Expect.equal (count "sentaway" played) 1.0 "counted"
+              Expect.equal (count "companionasked" played) 0.0 "and nobody asks again"
+              Expect.isEmpty (Invariants.check (Evolve.ofPages withTam) played.After) "invariants"
+
+              // "Give back the gold, then go": he is still one of them when the rest of the line is carried out.
+              let hero = (Evolve.ofPages withTam).Party.Head
+
+              let! (paid: Played) =
+                  playAfter
+                      withTam
+                      "Mira asks Old Tam for the 300 gold that he carries for them, and sends him home."
+                      talk
+                      Asked.Want.Nothing
+                      [ sentAway, "YES" ]
+                      [ ChangeGold(tam, -300); ChangeGold(hero, 300) ]
+
+              Expect.isEmpty paid.Page.Rejected "no gain from a stranger"
+
+              Expect.equal
+                  paid.After.Characters[hero].Purse
+                  ((Evolve.ofPages withTam).Characters[hero].Purse + 300)
+                  "the gold is back"
+
+              Expect.isFalse (isIn paid) "and he is gone"
+
+              // "We leave him here and walk on": he stays where the party stood, unless the answer says where he goes.
+              let start = Evolve.ofPages withTam
+              let onward = LocationId "mill"
+
+              let toTheMill =
+                  CreateLocation
+                      { Name = "Mill"
+                        Description = "A mill."
+                        Visual = "a mill"
+                        ConnectTo = Some(Place "here")
+                        WayThere = "a path"
+                        WayBack = "the path back"
+                        PartyEntersNow = true }
+
+              let! (left: Played) =
+                  playAfter
+                      withTam
+                      "They leave Old Tam here for good and walk on."
+                      talk
+                      Asked.Want.Nothing
+                      [ sentAway, "YES" ]
+                      [ toTheMill ]
+
+              Expect.equal left.After.PartyLocation onward "the party walks"
+              Expect.isFalse (isIn left) "without him"
+              Expect.equal left.After.Characters[tam].Location start.PartyLocation "he is where they left him"
+
+              // Words that walk him there first part with him there (#574).
+              let besideMill =
+                  let way toward label : Exit =
+                      { To = toward
+                        Label = label
+                        Tags = Set.empty }
+
+                  let world = Evolve.ofPages pages
+
+                  pagesWith (
+                      Expect.wantOk (Companions.join world "ranger" world.Characters[tam]) "joins"
+                      @ [ LocationCreated
+                              { start.Locations[start.PartyLocation] with
+                                  Id = onward
+                                  Name = "Old Mill"
+                                  Exits = [] }
+                          ExitAdded(start.PartyLocation, way onward "a path")
+                          ExitAdded(onward, way start.PartyLocation "the path back") ]
+                  )
+
+              let! (parted: Played) =
+                  playAfter
+                      besideMill
+                      "They walk to the Old Mill, thank Old Tam and send him home."
+                      talk
+                      Asked.Want.Nothing
+                      [ sentAway, "YES" ]
+                      []
+
+              Expect.equal parted.After.PartyLocation onward "they walked first"
+              Expect.isFalse (isIn parted) "he is sent home"
+              Expect.equal parted.After.Characters[tam].Location onward "and parts where they came to"
+
+              let! (joins: Played) = play "/recruit Old Tam" talk Asked.Want.Nothing ((sentAway, "YES") :: eager) []
+
+              Expect.isTrue (isIn joins) "nobody who joins on the page is sent away by it"
+
+              let! (stays: Played) = playTam []
+              Expect.isTrue (isIn stays) "a NO leaves him where he is"
+              Expect.equal (count "sendasked" stays) 1.0 "asked in one order"
+          }
+
           testTask "a typed ask by a social check is the same ask, and that check is not rolled as well" {
               let! (played: Played) =
                   play "Mira urges Tam to come along for good." sway Asked.Want.Nothing ((invited, "YES") :: eager) []
@@ -393,6 +503,45 @@ let tests =
                   JoinStep.ofWords engine (Evolve.ofPages refused) refused sent [ action ] CancellationToken.None
 
               Expect.isFalse outcome.Asking.IsAsks "his no still holds"
+          }
+
+          testTask "words that only ask a price: he is not asked, and a deal in the answer goes (#490)" {
+              let price = "What do the heroes do in these words?"
+              let mira = (Evolve.ofPages pages).Party.Head
+              let sold = TransferItem(knife.Id, Destination(Id.character mira))
+              let deal = [ sold; ChangeGold(mira, -2); ChangeGold(tam, 2) ]
+              let paid = pagesWith [ PromiseKept(PromiseId "old-tam-1") ]
+
+              for kind in [ talk; sway ] do
+                  let! (asking: Played) =
+                      playAfter paid "What does Tam want for the knife?" kind Asked.Want.Reward [ price, "NOT" ] deal
+
+                  Expect.equal (count "priceonly" asking) 1.0 "only asking"
+                  Expect.equal (count "personasked" asking) 0.0 "no wish of the party's to grant"
+                  Expect.stringContains asking.Resolver.Head "THE PARTY ONLY ASKS ABOUT A PRICE" "the Resolver knows it"
+                  Expect.equal (count "askingdropped" asking) 3.0 "the deal"
+                  Expect.stringContains asking.Page.Beat "Nothing is bought yet" "the storyteller knows it"
+
+                  Expect.equal
+                      asking.After.Characters[mira].Purse
+                      (Evolve.ofPages pages).Characters[mira].Purse
+                      "no coin"
+
+                  Expect.equal (World.itemsHeldBy tam asking.After |> List.map _.Id) [ knife.Id ] "still his"
+
+              for word in [ "PAY"; "OTHER" ] do
+                  let! (dealing: Played) =
+                      playAfter paid "Two gold for the knife, Tam." talk Asked.Want.Thing [ price, word ] deal
+
+                  Expect.equal (count "personasked" dealing) 1.0 word
+                  Expect.isFalse (dealing.Resolver.Head.Contains "ONLY ASKS") "no note"
+                  Expect.equal (count "askingdropped" dealing) 0.0 "nothing of ours goes"
+
+              let! (plain: Played) = play "Mira watches the tide." talk Asked.Want.Nothing [] []
+              Expect.equal (count "priceasked" plain) 0.0 "nobody wants anything"
+
+              let! (owed: Played) = play "Would he go to thirty?" talk Asked.Want.Reward [ price, "NOT" ] []
+              Expect.equal (count "priceasked" owed) 0.0 "he owes them a reward"
           }
 
           testTask "words that ask for something else play as before: he is asked for the deed" {
@@ -503,6 +652,41 @@ let tests =
 
               Expect.stringContains doubted.Resolver.Head "Grey Wolf has not joined the party" "told"
               Expect.equal (count "personasked" doubted) 1.0 "Tam is still asked"
+          }
+
+          test "the page is told what a companion takes besides their own (#604)" {
+              let thing name =
+                  ItemCreated
+                      { Id = ItemId(Slug.ofName name)
+                        Name = name
+                        Kind = Gear
+                        Description = ""
+                        Holder = HeldBy tam
+                        Quantity = 1
+                        Tags = Set.empty }
+
+              let decided = Decide.unchecked (Rng.seeded 1UL)
+
+              let joined =
+                  Decide.applyInOrder
+                      decided
+                      (Evolve.fold (Evolve.ofPages pages) [ thing "Pole" ])
+                      [ JoinParty(tam, "fighter") ]
+
+              let told before =
+                  let left = Decide.applyInOrder decided before [ LeaveParty(tam, Friendly) ]
+                  Slice.facts before left.World left.Events |> List.filter _.Contains("parts from")
+
+              let parts = "Old Tam parts from the party and no longer goes with them"
+              Expect.equal (told joined.World) [ parts ] "only what is his"
+
+              Expect.equal
+                  (told (Evolve.fold joined.World [ thing "Silver Locket" ]))
+                  [ $"{parts}, and takes away Silver Locket" ]
+                  "and the locket"
+
+              let used = [ thing "Silver Locket"; ItemDestroyed(ItemId "silver-locket", "broken") ]
+              Expect.equal (told (Evolve.fold joined.World used)) [ parts ] "not what is no more"
           }
 
           testTask "any doubt whether someone is an animal is a person (#319)" {

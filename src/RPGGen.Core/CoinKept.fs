@@ -11,8 +11,11 @@ let asked (world: World) (ops: Op list) (op: Op) : (Character * int) option =
     let buys other =
         match other with
         | ChangeGold _ -> other <> op
+        // Theirs already: nobody gets anything.
+        | TransferItem(id, Destination target) ->
+            world.Items.TryFind id |> Option.map _.Holder
+            <> (Denials.holderOf world Set.empty target |> Option.map HeldBy)
         | CreateItem _
-        | TransferItem _
         | PayPromise _
         | KeepPromise _
         | PromiseReward _

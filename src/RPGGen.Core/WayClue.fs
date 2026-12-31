@@ -128,7 +128,7 @@ let tell
             pages
             |> Seq.collect _.Events
             |> Seq.exists (function
-                | WayFound(_, words, _) -> words.Contains "the long road" && words.Contains(inSentence gate)
+                | WayFound(_, words, _) -> words.Contains World.farRoad && words.Contains(inSentence gate)
                 | _ -> false)
 
         let mayTell own =
@@ -171,7 +171,7 @@ let tell
 
                     farSentence
                         speaker
-                        $"the long road from {nameOf road.Near} to {nameOf road.Gate}{land}"
+                        $"{World.farRoad} {nameOf road.Near} to {nameOf road.Gate}{land}"
                         (Road.onFoot (Road.lengthOf road.Way))
                         pick
                 | None -> sentence back (hasSomebody world beat place) speaker own.Name pick

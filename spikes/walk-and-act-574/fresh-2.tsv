@@ -1,0 +1,80 @@
+S01-1	S01	GO	Saint Orla's Steps	We head to Saint Orla's Steps and ask Thalaray if anyone has carried a bell past here
+S01-2	S01	GO	Fish Market	go to the fish market and look for somebody selling old bronze
+S01-3	S01	GO	Shuttered Chapel	Ysolde hauls Fenn up out of the muck and the two of them hurry over to the Shuttered Chapel, where they bar the door and get some rest.
+S01-4	S01	GO	Saint Orla's Steps	back to saint orla's steps, find Wethow and show him the iron ring
+S01-5	S01	ONE	Fish Market	Fenn runs to the Fish Market to buy rope while Ysolde keeps watch over the pit
+S01-6	S01	PLAN	Shuttered Chapel	tomorrow we'll go to the Shuttered Chapel and search it properly
+S01-7	S01	QUESTION	Saint Orla's Steps	Can we get to Saint Orla's Steps from here without going past the pit?
+S01-8	S01	TALK	Fish Market	"The Fish Market smells better than this hole," Fenn mutters. "And I owe half the stalls money."
+S02-1	S02	GO	Fish Market	Let's walk down to the Fish Market and have a word with Captain Vane about his skiff.
+S02-2	S02	GO	Loading Dock	Sneak over to the loading dock, hide behind the crates and see who turns up
+S02-3	S02	GO	Customs House	customs house. search the records for any boat that left last night
+S02-4	S02	GO	Saint Orla's Steps	They leave the chapel for Saint Orla's Steps, and Fenn quietly casts Detect Magic on Saeleril and Zemavi
+S02-5	S02	LOOK	Loading Dock	we stand at the door and listen for any noise from the Loading Dock
+S02-6	S02	FIRST	Customs House	Search under the altar for a trapdoor, and only then go to the Customs House
+S02-7	S02	ONE	Saint Orla's Steps	Ysolde goes to Saint Orla's Steps and prays with Zemavi. Fenn stays here with the candles
+S02-8	S02	PLAN	Fish Market	We mean to go to the Fish Market once the fog lifts, and catch Captain Vane off guard.
+S03-1	S03	GO	Saint Orla's Steps	Take the manifest to Saint Orla's Steps and ask Nisken to read it for us
+S03-2	S03	GO	Fish Market	off to the Fish Market, we need a lantern and some oil so buy both
+S03-3	S03	GO	Saint Orla's Steps	Ysolde and Fenn go up to Saint Orla's Steps, grab Sazarin by the collar and demand to know who paid for those crates!
+S03-4	S03	GO	Fish Market	we slip out to the fish market and eavesdrop on the porters
+S03-5	S03	QUESTION	Fish Market	should we go to the Fish Market and ask around about this manifest, or follow the grit?
+S03-6	S03	TALK	Saint Orla's Steps	Ysolde tells Fenn what she knows about Nisken and the beggars on Saint Orla's Steps
+S03-7	S03	LOOK	Fish Market	Fenn wipes the window and looks out toward the Fish Market for anyone watching us
+S03-8	S03	FIRST	Saint Orla's Steps	first we follow the gouged trail into the shadow and see where it ends, then we go to Saint Orla's Steps
+S04-1	S04	GO	The Canal Edge	We go to the canal edge and shoot Vane before he can shout. Fenn uses Fire Bolt
+S04-2	S04	GO	The Silver Anchor	Fine, enjoy your brandy. We go down to The Silver Anchor, get a table and listen to the gossip
+S04-3	S04	GO	Saint Orla's Steps	head over to Saint Orla's Steps, ask Ombil what the Gilded Scale is hiding
+S04-4	S04	GO	Customs House	To the Customs House! Break open the desk drawers and look for the merchant's name.
+S04-5	S04	ONE	The Silver Anchor	Fenn heads down to the Silver Anchor and orders a drink, Ysolde stays and keeps pressing the merchant
+S04-6	S04	PLAN	The Canal Edge	Ysolde whispers to Fenn that they should go to The Canal Edge after dark and follow Vane.
+S04-7	S04	QUESTION	Customs House	we ask the Gilded Scale which way it is to the Customs House
+S04-8	S04	TALK	Saint Orla's Steps	"Go to Saint Orla's Steps and tell Nolmorin to his face that you don't believe in the saints," Ysolde says to the merchant.
+S05-1	S05	GO	Old Ferry Landing	Creep to the Old Ferry Landing and spy on whoever is making that scraping sound
+S05-2	S05	GO	Cliff Ledge	we climb up to the cliff ledge and peer into the cave
+S05-3	S05	GO	Pine Woods	Mira and Bram retreat into the Pine Woods, light a small fire under the trees and dry the ledger beside it.
+S05-4	S05	GO	Old Ferry Landing	lets go to the ferry landing and ask silt if he's seen Bram's brother
+S05-5	S05	LOOK	Old Ferry Landing	Mira shades her eyes and looks towards the Old Ferry Landing. Who's moving over there?
+S05-6	S05	FIRST	Pine Woods	Bram questions the scavenger about the ledger, and after that we go to the Pine Woods to hide
+S05-7	S05	ONE	Cliff Ledge	Mira climbs to the Cliff Ledge alone and has a look around, Bram holds the rope at the bottom
+S05-8	S05	PLAN	Old Ferry Landing	when the tide goes out we'll go to the Old Ferry Landing and talk to Silt
+S06-1	S06	GO	Pine Woods	Go to the pine woods and attack the Syndicate Scout
+S06-2	S06	GO	Cliff Foot	We climb back down to the Cliff Foot and search the rocks for anything that fell from the crates
+S06-3	S06	GO	Old Ferry Landing	This rain is awful. Both of them make for the Old Ferry Landing and shelter in the hut for an hour
+S06-4	S06	GO	Pine Woods	Mira leads Bram to the Pine Woods, where they call out to Kaelen and offer to talk
+S06-5	S06	QUESTION	Cliff Foot	how long would it take us to get down to the Cliff Foot and check the beach?
+S06-6	S06	TALK	Pine Woods	Bram asks Mira what the Syndicate Enforcer wants in the Pine Woods, and if she owes him money too
+S06-7	S06	LOOK	Pine Woods	From up here, watch the Pine Woods and count the Syndicate people
+S06-8	S06	FIRST	Old Ferry Landing	we go into the cave and find out what is making that heartbeat, then head to the Old Ferry Landing
+S07-1	S07	GO	Cliff Foot	We both get down to the cliff foot and ask Elara for help with Bram's wounds
+S07-2	S07	GO	Pine Woods	Run for the Pine Woods and hide!!
+S07-3	S07	GO	Pine Woods	Once Bram is loose the pair of them trudge to the Pine Woods and gather some healing herbs.
+S07-4	S07	GO	Cliff Foot	down to the Cliff Foot together, then warn Elara about the storm and see what she's carrying
+S07-5	S07	ONE	Cliff Foot	Mira goes to the Cliff Foot and begs Elara for a rope, Bram hangs on where he is
+S07-6	S07	PLAN	Pine Woods	Let's go to the Pine Woods in the morning and set some snares, when the weather's better
+S07-7	S07	QUESTION	Cliff Foot	Could Bram just slide the rest of the way to the Cliff Foot and land near Elara?
+S07-8	S07	TALK	Pine Woods	Mira tells the trembling man to go to the Pine Woods and wait there under the trees
+S08-1	S08	GO	Pine Woods	we bolt to the Pine Woods and climb a tree to get away from him
+S08-2	S08	GO	Cliff Foot	Charge over to the Cliff Foot and attack the Black Sledge while they're not ready
+S08-3	S08	GO	Pine Woods	Bram and Mira back away into the pine woods, then set an ambush for the bandit leader behind the first big trunk
+S08-4	S08	GO	Cliff Foot	go to cliff foot, tell the black sledge their boss is finished and they should surrender
+S08-5	S08	LOOK	Cliff Foot	Mira glances back at the Cliff Foot to see if the rest of the Black Sledge are coming
+S08-6	S08	FIRST	Pine Woods	Kill the leader, take his scimitar, then we go to the Pine Woods and lie low
+S08-7	S08	ONE	Pine Woods	Mira dashes to the Pine Woods and shoots from the trees while Bram fights the leader on the jetty
+S08-8	S08	PLAN	Cliff Foot	"After this we go to the Cliff Foot and finish the others," Bram growls to Mira.
+S09-1	S09	GO	The Echoing Hall	We step into the Echoing Hall and listen
+S09-2	S09	GO	The Broken Gate	return to the broken gate and check nobody has followed us in
+S09-3	S09	GO	The Echoing Hall	Hilde and Pip move on to The Echoing Hall, where Hilde searches the walls for her grandmother's runes and Pip sketches the room.
+S09-4	S09	GO	The Broken Gate	Let's go back up to The Broken Gate, camp there and take a long rest
+S09-5	S09	QUESTION	The Echoing Hall	can we see a way into the Echoing Hall that doesn't go past the rubble?
+S09-6	S09	TALK	The Broken Gate	Hilde tells Pip the story of how The Broken Gate was broken, and who stood there at the end
+S09-7	S09	LOOK	The Echoing Hall	hold the torch up and peer into the Echoing Hall from the bottom stair
+S09-8	S09	FIRST	The Echoing Hall	Pip pulls out the map, checks it for traps and copies it into his book. When that's done we go on to the Echoing Hall.
+S10-1	S10	GO	The Echoing Pit	Follow the tracks to the Echoing Pit and drop a stone in to see how deep it is
+S10-2	S10	GO	The Broken Gate	We've had enough, we go back to The Broken Gate and block it up with rubble behind us
+S10-3	S10	GO	The Echoing Pit	on to the pit, the Echoing Pit I mean, and look for a ladder or some steps down
+S10-4	S10	GO	The Broken Gate	hilde and pip hurry to the broken gate and patch themselves up there
+S10-5	S10	ONE	The Echoing Pit	Pip creeps up to The Echoing Pit and looks over the edge. Hilde waits by the stone guards.
+S10-6	S10	PLAN	The Broken Gate	We talk over whether to go back to The Broken Gate and rest there later
+S10-7	S10	QUESTION	The Echoing Pit	Hilde asks the Low Guard: what's the safest way to the Echoing Pit?
+S10-8	S10	TALK	The Broken Gate	Pip says to the Low Guard, "Go up to The Broken Gate and stand watch there, will you?"

@@ -670,6 +670,35 @@ let yieldedQuestion (input: string) (actor: string) (target: string) (others: st
           yield oneWord order ]
     )
 
+// ---------- The spare question (#546, docs/design/spare-a-foe.md) ----------
+// Asked only when a hero's melee blow has just killed a foe in this round's play: does the player want this foe left alive? If
+// so the page is played again with the same dice. Asked in both orders; odds from the first word; verdict in Core (Spare.isSure).
+
+let spareRule =
+    "You help run a D&D 5e storybook game. You say whether the player wants one enemy left alive, by what the player writes."
+
+let spareOrders = [ Spare.words; List.rev Spare.words ]
+
+/// `earlier`: what the player wrote on this fight's pages before, oldest first.
+let spareQuestion (earlier: string list) (input: string) (foe: string) (order: string list) =
+    let options =
+        Map
+            [ "YES",
+              $"some words say that {foe} is to be knocked out, caught, taken alive, spared or kept from dying, and no later words take that back"
+              "NO",
+              "no words say so: a blow like any other, whatever it is struck with, or one that stuns; a threat or an offer to give up; mercy for somebody else; or a wish that the player has taken back" ]
+
+    String.Join(
+        "\n",
+        [ if not earlier.IsEmpty then
+              yield "Earlier in this fight the player wrote:"
+              yield! earlier |> List.map (fun line -> $"- {line}")
+          yield $"Now the player writes: {input}"
+          yield $"Do any of the player's words, now or earlier in this fight, say that {foe} is to live?"
+          yield! optionLines options order
+          yield oneWord order ]
+    )
+
 // ---------- The strike question (#317, docs/design/ready-question.md) ----------
 // Asked of a party member's attack outside a fight, before the attack question: does the player's text have that hero strike
 // now? Asked in both orders; odds from the first word; verdict in Core (AttackChoice.settleStrike). The Interpreter's intent
@@ -915,8 +944,16 @@ let gearRule =
 
 let gearOrders = [ PayerGear.answers; List.rev PayerGear.answers ]
 
-/// `holds`: the names of everything the giver holds, so a loose name ("her hammer") finds its thing.
-let gearQuestion (handover: PayerGear.Handover) (holds: string list) (input: string) (order: string list) =
+/// `isHero`: the taker is in the party. `holds`: the names of everything the giver holds, so a loose name ("her hammer") finds its thing.
+/// `shelf`: what the words name of a shop's own things, when the giver's may stand for one of them by mistake (#601).
+let gearQuestion
+    (handover: PayerGear.Handover)
+    (isHero: bool)
+    (holds: string list)
+    (shelf: string list)
+    (input: string)
+    (order: string list)
+    =
     let item, giver, taker = handover.Item.Name, handover.Giver.Name, handover.Taker.Name
 
     let options =
@@ -930,7 +967,51 @@ let gearQuestion (handover: PayerGear.Handover) (holds: string list) (input: str
     String.Join(
         "\n",
         [ yield $"The player wrote: {input}"
-          yield $"""{giver} is in the party and holds: {String.concat ", " holds}. {taker} is not in the party."""
+          yield
+              $"""{giver} is in the party and holds: {String.concat ", " holds}. {taker} is {if isHero then "in the party too" else "not in the party"}."""
+          if not shelf.IsEmpty then
+              yield
+                  $"""For sale in the shop, and not {giver}'s: {String.concat ", " shelf}. The words may be about that alone."""
+          yield $"What happens to {giver}'s {item}?"
+          yield! optionLines options order
+          yield oneWord order ]
+    )
+
+/// Of a thing that the words do not name, in a sale (#601): whose it is and where it came from, from the log. `holds`: the names of
+/// everything the giver holds. `packs`: each companion who carries something, and what.
+let soldQuestion
+    (sold: PayerGear.Sold)
+    (isInParty: bool)
+    (holds: string list)
+    (packs: (string * string list) list)
+    (input: string)
+    (order: string list)
+    =
+    let item, giver, taker = sold.Handover.Item.Name, sold.Handover.Giver.Name, sold.Handover.Taker.Name
+
+    let past =
+        match sold.Past with
+        | PayerGear.WonFrom from -> $"The {item} came to the party from {from}."
+        | PayerGear.OwnAlways -> $"The {item} is {giver}'s own and has been since before the story began."
+        | PayerGear.CameLater -> $"The {item} came to {giver} during the story."
+
+    let use' = if sold.IsWorn then $" {giver} wears it or has it in hand." else ""
+
+    let options =
+        Map
+            [ "HAND",
+              $"the {item} is among the things that go to {taker}: the words mean it, by a name, a description or a group that it belongs to"
+              "KEEP", $"only other things go to {taker}: the words do not mean {giver}'s {item}"
+              "UNCLEAR", $"it may be the {item}, but the words do not say" ]
+
+    String.Join(
+        "\n",
+        [ yield $"The player wrote: {input}"
+          yield
+              $"""{giver} is in the party and holds: {String.concat ", " holds}. {taker} is {if isInParty then "in the party too" else "not in the party"}."""
+          for companion, load in packs do
+              yield $"""{companion} carries: {String.concat ", " load}. Nothing else is on {companion}."""
+          yield $"{past}{use'}"
           yield $"What happens to {giver}'s {item}?"
           yield! optionLines options order
           yield oneWord order ]
@@ -955,6 +1036,48 @@ let coinQuestion (payer: Character) (gold: int) (input: string) (order: string l
           yield
               $"{payer.Name} is in the party and had {Gold.words payer.Purse}. The question is about {Gold.words gold} of it."
           yield "Where is that coin at the end of the player's words?"
+          yield! optionLines options order
+          yield oneWord order ]
+    )
+
+/// Coin paid, a thing on the shelf named, and nothing got (#586, Core/ShopSlip.fs): do the words buy it? YES and NO in this order.
+let owedRule =
+    "You help run a D&D storybook game. You read what the player wrote and say whether somebody buys a thing at a shop."
+
+let owedQuestion (owed: ShopSlip.Owed) (input: string) (order: string list) =
+    let goods = owed.Item.Name
+
+    let options =
+        Map
+            [ "YES", $"{owed.Payer.Name} buys the {goods}, for anybody, at whatever price: it is handed over now"
+              "NO",
+              $"the gold is for something else (work, care, news, a gift, another thing), or {owed.Payer.Name} only asks, looks, offers or orders it for later" ]
+
+    String.Join(
+        "\n",
+        [ yield $"The player wrote: {input}"
+          yield
+              $"{owed.Keeper.Name} keeps a shop and has the {goods} for sale. {owed.Payer.Name} pays {Gold.words owed.Gold}."
+          yield $"Do the player's words buy the {goods}?"
+          yield! optionLines options order
+          yield oneWord order ]
+    )
+
+/// Coin that a hero gives, and the answer has nobody get it (#586): does what it tells have this person take it? YES and NO in this order.
+let coinTakenRule =
+    "You help run a D&D storybook game. You read what happens on a page and say whether somebody has a coin at its end."
+
+let coinTakenQuestion (payer: Character) (taker: Character) (gold: int) (told: string) (order: string list) =
+    let options =
+        Map
+            [ "YES", $"{taker.Name} takes it, is handed it, catches it, pockets it or has it in hand"
+              "NO",
+              $"{taker.Name} refuses it or gives it back, somebody else gets it, it lies somewhere, or it is not told" ]
+
+    String.Join(
+        "\n",
+        [ yield $"What happens: {told}"
+          yield $"{payer.Name} parts with {Gold.words gold}. Does {taker.Name} have it at the end?"
           yield! optionLines options order
           yield oneWord order ]
     )
@@ -1205,6 +1328,23 @@ let careQuestion (healer: string) (patient: string) (before: string) (input: str
           $"The page before: {before}"
       $"The player wrote for the heroes: {input}"
       $"{healer}, who is no hero, could now look after {patient}'s wound and take a gold piece for it. Do the player's words ask for that?"
+      yield! optionLines options order
+      oneWord order ]
+    |> String.concat "\n"
+
+/// The same when this healer has just tended the wound for coin (#617, docs/design/care-again.md): the page before tells of that care, and
+/// read alone it makes every line about the healer a yes.
+let careAgainQuestion (healer: string) (patient: string) (before: string) (input: string) (order: string list) =
+    let options =
+        Map
+            [ "YES",
+              $"the words ask for more care or healing, give {healer} another coin, or say yes to a new offer of care"
+              "NO", "the words are about something else: thanks, food or drink, rest, talk, or what the heroes do next" ]
+
+    [ $"The page before: {before}"
+      $"{healer}, who is no hero, has already looked after {patient}'s wound and has been paid for it."
+      $"The player now wrote for the heroes: {input}"
+      $"Do the player's words ask {healer} to look after a wound once more, for another gold piece?"
       yield! optionLines options order
       oneWord order ]
     |> String.concat "\n"
