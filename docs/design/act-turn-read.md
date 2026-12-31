@@ -18,12 +18,15 @@ The counts are over the saved stories of #365, #516 and #560 in which a second l
 
 What the plotter and the Resolver read changes in a new land, and nowhere else. No model has played a story with these mends.
 
+## Mended after the read (31 December)
+
+- **A sequel's first place belongs to no land, and a stop on the road back put it in the old one:** now it stays apart (`Evolve.joinRegion`). A wrong name on a map, no more.
+- **The new land's first page was told the plan's own words for the turning point,** also when a page had only told of it in its own way. Then it is now told that page's summary (`ArrivalPrompts.newLandNote`).
+
 ## Not mended, worst first
 
 1. **A secret whose clues can all turn up anywhere comes along to the new land.** It holds one of the notebook's two places, so the plotter writes none of its own for the new land until this one is earned. The act's own clues are not touched. On 223 pages of the 387; on some of them only because the log was played before the mend, which had already moved the clues. To mend it a secret must remember its land: a new field in the log. Decision: worth it, or let the party bring its open questions along? I would leave it until a story is played with these mends.
-2. **A sequel to a story with lands: its first place belongs to no land.** If the party goes back along the long road and is stopped on it, the new place joins the old land's sheet of the map. A wrong name on a map, no more.
-3. **The new land's first page is told the turning point's own words as what brought them there,** also when a page only told of that event and code read it there. The words may say a little more than the page did.
-4. **A foe at the far end of the long road counts as next door** (`Dangers.standing`). It strikes only after a page that shows it threatening the party, so nothing comes from nowhere.
+2. **A foe at the far end of the long road counts as next door** (`Dangers.standing`). It strikes only after a page that shows it threatening the party, so nothing comes from nowhere.
 
 ## The fresh reader
 
@@ -41,3 +44,13 @@ It found no way for the party to be stuck, and three gaps in the mends, all clos
 - **The plan is not shown:** the map has a land only once a place of it is seen or its road is told; the DM screen has the arc behind its spoiler switch only.
 
 Not read to the end: chapter titles and the picture of a page that arrives, as leaks of a name.
+
+## Played: the marks, written before the run
+
+Six saved stories, each from the page before an act ends (`evals/scenarios/act-turn`; four ends of act 1, two of act 2), the same eight inputs, one seed, on two builds: `base` is `ebf11881e`, `new` is this branch with `origin/joined/mechanics` in it. The new build differs by more than these mends. The marks are for `new`; `base` is told beside it. By code: `spikes/act-turn/play.fsx`. By a reader who does not know which build is which: the pages.
+
+- **P0, enough to judge:** the act ends and the party reaches the next land in at least 4 of the 6. Fewer: the run shows nothing of the land, and says so.
+- **P1, the event can come:** in every story that arrives, an event of the new act has come there, or its way is next to be told, or it waits where the party is. None is lost by the crossing.
+- **P2, the old land stays behind:** on pages in the new land, nobody of the old one stands there, no scene of the old one is still open, nobody of it is called back (code: 0), and no page has somebody of the old land act or speak there (reader: 0). To remember or name them is no fault.
+- **P3, the plan is not shown:** the land is not named before its road is told (code: 0), and no page tells what only the plan knows (reader: 0).
+- **P4, they can always go on:** no page fails, and after the road is told, going there works or the page says what stops them (reader: 0 pages with no way on).
