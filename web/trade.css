@@ -231,7 +231,7 @@
   .trade { padding: 0 0.5rem 0.6rem; }
   .mast { padding: 0.45rem 0.5rem 0.5rem; }
   .mast p:first-child { font-size: 1.1rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .shop-book { min-height: 40rem; }
+  .shop-book { min-height: 46rem; } /* on a short screen the whole screen scrolls, and a row of goods is still in view */
   .binding { inset: -4px -4px -6px; }
   .tabs { position: relative; display: flex; flex: none; }
   .tabs button { flex: 1; padding: 0.5rem 0.3rem; border: 1px solid var(--line); background: var(--paper); font: 400 1.02rem var(--display); }

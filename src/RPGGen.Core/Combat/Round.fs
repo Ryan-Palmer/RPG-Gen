@@ -89,7 +89,7 @@ let private attackWithLine
     (attacker: Combatant)
     (targetId: CharacterId)
     (line: AttackProfile)
-    (strikeWith: World -> Character -> Character -> Advantage list -> Result<RollResult * Event list, string>)
+    (strikeWith: World -> Character -> Character -> (Advantage * string) list -> Result<RollResult * Event list, string>)
     =
     let world = state.Outcome.World
     let combat = currentCombat state start
@@ -120,16 +120,15 @@ let private attackWithLine
 
     let sources =
         [ if dodging then
-              Disadvantage
+              Disadvantage, $"{target.Name} dodges"
           if line.Ranged && zone = Far then
-              Disadvantage
+              Disadvantage, "it is a long shot"
           if pack then
-              Advantage
-          if
-              state.WithBlow.Contains(attacker.Id, "reckless-attack")
-              || state.WithBlow.Contains(attacker.Id, "steady-aim")
-          then
-              Advantage ]
+              Advantage, "the pack attacks together"
+          if state.WithBlow.Contains(attacker.Id, "reckless-attack") then
+              Advantage, "Reckless Attack"
+          if state.WithBlow.Contains(attacker.Id, "steady-aim") then
+              Advantage, "Steady Aim" ]
 
     match line.Ranged, zone with
     | false, Far when inOrder -> add state (Closed(attacker.Id, targetId, Near)) [ ZoneChanged(foe, Near) ]
@@ -270,7 +269,7 @@ let private foeAttacks (rng: Rng) start (state: State) (attacker: Combatant) tar
             if goesOn then
                 let struck =
                     attackWithLine start state attacker targetId line (fun world actor target sources ->
-                        let heavy = if Sheet.heavyHampers world actor weapon then [ Disadvantage ] else []
+                        let heavy = Mechanics.tooHeavy world actor weapon |> Option.toList
                         Ok(Mechanics.strikeLine rng world actor target line (sources @ heavy)))
 
                 struck,
@@ -403,8 +402,8 @@ let private atNextFoe (plan: Plan) (state: State) (attacker: Combatant) act =
     | Some other -> act state other
     | None -> add state (Skipped(attacker.Id, "no foe left standing")) []
 
-/// The blow of a hero's Attack action, and at level 5 the second (Extra Attack, #600), which is made only after a blow that was
-/// rolled: at the same foe while it stands, else at one in reach (Close, or anywhere for a shot or a throw). A smite that the
+/// The blow of a hero's Attack action, and those after it (Extra Attack at level 5, #600; Haste), each made only after a blow that
+/// was rolled: at the same foe while it stands, else at one in reach (Close, or anywhere for a shot or a throw). A smite that the
 /// first blow did not spend goes with the second.
 let private heroBlows carried rng start (state: State) (attacker: Combatant) targetId (blow: Throws.Blow) =
     // An Action Surge's attack comes after another of the same turn.
@@ -415,35 +414,39 @@ let private heroBlows carried rng start (state: State) (attacker: Combatant) tar
             | _ -> false)
         |> not
 
-    let first = attackCarrying true carried rng start state attacker targetId blow
-    let world = first.Outcome.World
-    let actor = world.Characters[attacker.Id]
+    /// `before`: the state before the last blow, the `struck`th, which was at `targetId`.
+    let rec next struck (before: State) (after: State) targetId =
+        let world = after.Outcome.World
+        let actor = world.Characters[attacker.Id]
 
-    if
-        not (rollsSince state first |> List.exists _.IsAttacked)
-        || not (Mechanics.hasSecondBlow isFirst carried world actor blow)
-    then
-        first
-    else
-        let combat = currentCombat first start
-        let isShot = (Throws.lineOf world actor blow).Ranged
+        if
+            not (rollsSince before after |> List.exists _.IsAttacked)
+            || not (Mechanics.hasNextBlow struck isFirst carried world actor blow)
+        then
+            after
+        else
+            let combat = currentCombat after start
+            let isShot = (Throws.lineOf world actor blow).Ranged
 
-        let next =
-            if standing world targetId then
-                Some targetId
-            else
-                nearestFoes world combat
-                |> List.tryFind (fun foe ->
-                    not (isTurned world foe) && (isShot || zoneBetween combat attacker foe = Close))
+            let target =
+                if standing world targetId then
+                    Some targetId
+                else
+                    nearestFoes world combat
+                    |> List.tryFind (fun foe ->
+                        not (isTurned world foe) && (isShot || zoneBetween combat attacker foe = Close))
 
-        let done' = first.Outcome.Events |> List.skip state.Outcome.Events.Length
-        let isSpent = done' |> List.exists _.IsResourceSet
+            let done' = after.Outcome.Events |> List.skip state.Outcome.Events.Length
+            let isSpent = done' |> List.exists _.IsResourceSet
 
-        match next with
-        | Some foe ->
-            let maySneak = not (Mechanics.hasSneaked actor done')
-            attackCarrying maySneak (if isSpent then None else carried) rng start first attacker foe blow
-        | None -> first
+            match target with
+            | Some foe ->
+                let maySneak = not (Mechanics.hasSneaked actor done')
+                let carried = if isSpent then None else carried
+                next (struck + 1) after (attackCarrying maySneak carried rng start after attacker foe blow) foe
+            | None -> after
+
+    next 1 state (attackCarrying true carried rng start state attacker targetId blow) targetId
 
 let private attackTurn
     (rng: Rng)

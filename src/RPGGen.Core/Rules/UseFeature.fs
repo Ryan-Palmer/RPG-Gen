@@ -289,7 +289,13 @@ let useFeature (rng: Rng) (world: World) (request: UseFeature) : Checked<Feature
                     { FeatureOutcome.Rolls = rolls
                       Events = events }
             | FeatureUse.InnateSorcery, _ ->
-                Ok(only [ FeatureStarted(user.Id, ClassFeatures.lasting world InnateSorcery 1) ])
+                Ok(
+                    only
+                        [ FeatureStarted(
+                              user.Id,
+                              ClassFeatures.lasting world InnateSorcery (Spellcasting.readied world 1)
+                          ) ]
+                )
             // "you regain expended Pact Magic spell slots but no more than a number equal to half your maximum (round up)"
             | FeatureUse.MagicalCunning, _ ->
                 match user.Resources.TryFind Spellcasting.pactPool with

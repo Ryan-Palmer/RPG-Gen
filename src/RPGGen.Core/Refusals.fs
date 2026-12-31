@@ -15,8 +15,9 @@ let private ours (names: string list) =
     let words = @"[^\s.;,:]+( [^\s.;,:]+){0,5}"
 
     [ Regex.Escape Commands.onlyTheParty
+      Regex.Escape Mechanics.noScrolls
       // `Mundane`, `Objects`
-      $"only magic could do that, and {who} has no spell for it"
+      $"only magic could do that, and {who} casts no spell for it"
       $"{who} has no {words}"
       // `Targets`, `AttackChoice` (without the act, in the Interpreter's words), `NotHere`
       $"there is no {words} here to attack"

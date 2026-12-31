@@ -48,8 +48,12 @@ const trade = new TradeScreen(() => state.view, (dealt, refusal) => {
         say(refusal, true);
     const id = state.view?.Header.Id;
     const back = () => (byId("book").querySelector(".trader-here button") ?? input).focus();
+    const showDeal = () => {
+        back();
+        [...byId("right-page").querySelectorAll(".ledger")].at(-1)?.scrollIntoView({ block: "nearest" }); // under a long page's words
+    };
     if (dealt && id)
-        void refresh(id).then(back, sayError);
+        void refresh(id).then(showDeal, sayError);
     else
         back();
 });
@@ -933,6 +937,19 @@ async function pageDone(storyId, number, dropped, unread = false) {
         void awaitLastSteps(storyId);
     await refreshAfter(storyId);
 }
+/** A turn was refused because page `number` is another tab's: show that page once it is written, with its picture. */
+async function awaitOthersPage(id, number) {
+    for (let look = 0; look < 100 && state.view?.Header.Id === id && !state.writing; look++) {
+        if (state.pages.length > number) {
+            say("The story has moved on in another tab. Your words are kept.", true);
+            return awaitLastSteps(id);
+        }
+        await pause(3000);
+        const view = await api.getStory(id).catch(() => undefined);
+        if (view && view.Pages.length > number && !state.tearing && !trade.visible && state.view?.Header.Id === id)
+            await refresh(id, true).catch(() => undefined);
+    }
+}
 /** A turn that left no page: `failed`, or the DM asked first (`question`). The book goes back to its last page, and the
  *  words stay in the quill. Still writing until the story is reloaded: no other story is opened under the refresh. */
 async function takeBack(before, number, typed, failed, question, toward) {
@@ -1045,6 +1062,7 @@ async function play(typed, answer, toward) {
     const storedAnyway = () => api.getStory(storyId).then((stored) => stored.Pages.length > page.Number, () => false);
     let taken = false; // a turn that is refused has no events
     let dropped = false;
+    let refused = false;
     // The DM screen's events only while it is open (they carry what the players never see).
     const watched = state.panel === "screen";
     const quiet = longWait("This page takes much longer than usual. To stop waiting, reload: your words are kept.");
@@ -1084,6 +1102,7 @@ async function play(typed, answer, toward) {
     }
     catch (error) {
         dropped = taken;
+        refused = error.status === 409;
         if (!heard.shown && taken && heard.failure === undefined && (await storedAnyway()))
             heard.shown = show();
         else if (!heard.shown) {
@@ -1106,6 +1125,8 @@ async function play(typed, answer, toward) {
     }
     else {
         await takeBack(view, page.Number, typed, heard.failure !== undefined, question, toward);
+        if (refused)
+            void awaitOthersPage(storyId, page.Number);
         if (put && heard.failure === undefined)
             await askDm(storyId, typed, put);
         if (forWantOfStoryteller(heard.failure))
@@ -1113,7 +1134,7 @@ async function play(typed, answer, toward) {
     }
 }
 /** Begin a story from a tale or a written world. True once it has begun. */
-const beginStory = (beginning) => begin("World" in beginning ? beginning.World.Title.trim() || "A New Tale" : "A New Tale", (onEvent, onOpen) => api.newStory(beginning, onEvent, onOpen), "World" in beginning);
+const beginStory = (beginning) => begin(("World" in beginning ? beginning.World.Title.trim() : "Tale" in beginning && state.tales.find((tale) => tale.Key === beginning.Tale)?.Title) || "A New Tale", (onEvent, onOpen) => api.newStory(beginning, onEvent, onOpen), "World" in beginning);
 /** Begin the book after a closed one, with its world and party (#223). */
 const beginSequel = (id, lines) => begin("The Next Book", (onEvent, onOpen) => api.beginSequel(id, lines, onEvent, onOpen));
 const nextBookWritten = (form) => Object.fromEntries([...new FormData(form)].map(([name, value]) => [name, String(value)]));
@@ -1308,6 +1329,8 @@ tearOutButton.addEventListener("click", async () => {
     });
     updateControls(); // another story was opened meanwhile, or this one could not be read
     // Its line is back in the quill, to be sent again or mended. Not over words written since.
+    if (read && refusal === undefined)
+        say(""); // what was said was of the page torn out, or before it
     if (read && refusal === undefined && !input.value && state.view?.Header.Id === id)
         input.value = torn.Input;
     if (read)

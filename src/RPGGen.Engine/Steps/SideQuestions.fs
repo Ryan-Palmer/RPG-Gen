@@ -1260,7 +1260,8 @@ type private CastAim =
     | OnThese of string list
     /// Somebody at another place: the act as the cast on them.
     | OnAway of PlannedAction
-    /// Somebody who is not here, and whom code does not know, by an act that is a roll of the caster's own (`CastChoice.isRolledCast`).
+    /// Somebody who is not here, and whom code does not know, by an act that stands for the cast and nothing else: a roll of the
+    /// caster's own (`CastChoice.isRolledCast`), or a blow, when the words name the spell as theirs.
     | OnUnseen
 
 /// The cast question (#333, docs/design/plain-casts.md) for one spell: whether the act is the member casting it now, and
@@ -1294,7 +1295,13 @@ let private askCast (engine: Engine) (world: World) (input: string) (action: Pla
                         CastChoice.onAway world input spell action
                         |> Option.map OnAway
                         |> Option.orElse (
-                            if Spells.harms spell && CastChoice.isRolledCast world input spell action then
+                            let mayBe = CastChoice.mayBeCast world input spell action
+
+                            if
+                                (Spells.harms spell && (mayBe || CastChoice.isRolledCast world input spell action))
+                                || (action.Kind.IsAttack
+                                    && (mayBe || CastChoice.namesHarm world input spell action.Actor))
+                            then
                                 Some OnUnseen
                             else
                                 None
@@ -1437,6 +1444,37 @@ let askPowers
                 (actions, [])
     }
 
+/// An act that the no-magic question refused (`before`: as it was): the hero's own spells are asked about first (`PlainPowers.ofMagic`),
+/// so that "blesses all four of us" is the spell. As it was refused when it is none of them.
+let askOwnMagic
+    engine
+    (world: World)
+    (story: string)
+    (input: string)
+    (actions: PlannedAction list)
+    (before: PlannedAction, action: PlannedAction)
+    ct
+    =
+    task {
+        let offered =
+            match action.Kind with
+            | Impossible reason when not before.Kind.IsImpossible && Mundane.isRefusal reason ->
+                PlainPowers.ofMagic world input actions action
+            | _ -> []
+
+        if offered.IsEmpty then
+            return action, []
+        else
+            let! power, asked = askPower engine world input action offered ct
+
+            let settled =
+                power
+                |> Option.map (fun (power, people) -> PlainPowers.settle world story input power people action)
+                |> Option.defaultValue action
+
+            return settled, asked @ markers "powermade" (if settled <> action then 1 else 0)
+    }
+
 /// The casts the Interpreter missed (#333), for each member and spell of `CastChoice.missedCasts`: every act of theirs that
 /// could be the cast is asked about, and the act becomes a `Cast` when it alone says yes and `CastChoice.settle` has no
 /// doubt. `story` is the slice the named-target check reads, `answer` the Interpreter's own acts: a refusal that code's
@@ -1456,11 +1494,11 @@ let askCasts
 
     let ask (current: PlannedAction list, calls) (actor, spell) =
         task {
-            let! answers =
+            let askThose among =
                 current
                 |> List.indexed
                 |> List.filter (fun (_, action) ->
-                    action.Actor = actor && isOpen action && CastChoice.canBeCast world input spell action)
+                    action.Actor = actor && isOpen action && among world input spell action)
                 |> inOrder (fun (index, action) ->
                     task {
                         let isSaid =
@@ -1476,8 +1514,15 @@ let askCasts
                             let! targets, asked = askCast engine world input action spell ct
                             return (index, action, targets), asked @ [ marker "spellasked" ]
                     })
+                |> Task.map List.unzip
 
-            let answers, asked = List.unzip answers
+            let! answers, asked = askThose CastChoice.canBeCast
+
+            let! answers, asked =
+                if answers |> List.exists (fun (_, _, aim) -> aim.IsSome) then
+                    Task.FromResult(answers, asked)
+                else
+                    askThose CastChoice.mayBeCast |> Task.map (fun (more, calls) -> answers @ more, asked @ calls)
 
             let next =
                 match
@@ -1508,9 +1553,29 @@ let askCasts
                 | [], (index, cast) :: _ -> List.updateAt index cast current
                 | _ -> current
 
+            // "Puts her Hex on the wolf and stabs it", written as the blow: a Bonus Action leaves the blow its own action.
+            let! kept, strikeCalls =
+                match List.zip current next |> List.indexed |> List.tryFind (fun (_, (was, now)) -> was <> now) with
+                | Some(index, (was, { Kind = Cast _ })) when
+                    was.Kind.IsAttack && not (Spells.harms spell) && spell.CastingTime = Spells.BonusAction
+                    ->
+                    task {
+                        let! struck, asked = askStrike engine world input was ct
+                        return (if struck.Kind.IsAttack then List.insertAt (index + 1) was next else next), asked
+                    }
+                // "Puts a Hex on the shaman", who is not here, "and stabs the wolf": the blow is not lost with the spell.
+                | Some(_, (was, { Kind = Impossible _ })) when
+                    was.Kind.IsAttack && spell.CastingTime = Spells.BonusAction
+                    ->
+                    task {
+                        let! struck, asked = askStrike engine world input was ct
+                        return (if struck.Kind.IsAttack then current else next), asked
+                    }
+                | _ -> Task.FromResult(next, [])
+
             // Counted in the page timings (#259): asked, and the casts made.
             let made = markers "spellmade" (if next <> current then 1 else 0)
-            return next, calls @ List.concat asked @ made
+            return kept, calls @ List.concat asked @ strikeCalls @ made
         }
 
     CastChoice.missedCasts world input (List.filter isOpen actions)
