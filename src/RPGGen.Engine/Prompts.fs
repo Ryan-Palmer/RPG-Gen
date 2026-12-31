@@ -338,6 +338,8 @@ let goingNote (world: World) (press: PartyMove.Press option) =
         $"\n\nWHERE THEY ARE (settled): as this page begins the whole party walks from {World.placeName world from} to {name}, as the player wrote, and they are at {name} now. No MoveParty for that. In the beat, first a few words of the way, then what they do at {name}.{time}"
     | Some(PartyMove.Kept(toward, why)) ->
         $"\n\nWHERE THEY GO (settled): the party wants to go to {World.placeName world toward} and stays here on this page, because {why}. Tell in the beat that this is what keeps them. No MoveParty."
+    | Some PartyMove.Remains ->
+        $"\n\nWHERE THEY ARE (settled): the party stays at {World.placeName world world.PartyLocation} on this page, as the player wrote. No MoveParty."
     | Some(PartyMove.Goes toward) ->
         let name = World.placeName world toward
 

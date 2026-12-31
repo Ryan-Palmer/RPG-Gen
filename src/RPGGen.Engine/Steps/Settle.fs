@@ -547,6 +547,10 @@ let private settleMove (engine: Engine) (world: World) press isAway (input: stri
         let question = if isAway then None else PartyMove.question world resolution.Ops
 
         match press, question with
+        | Some PartyMove.Remains, _ ->
+            let ops = PartyMove.stay world resolution.Ops
+
+            return { resolution with Ops = ops }, None, (if ops = resolution.Ops then [] else markers "stayedhere" 1)
         | Some(PartyMove.Kept(toward, why)), _ ->
             let kept = $"They do not get to {World.placeName world toward}: {why}."
 
