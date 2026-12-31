@@ -173,6 +173,7 @@ let fakeWriter (spines: ArcDraft.Spine list) =
                 asked.Enqueue(agent, question [ "YES"; "NO" ])
                 let yes = Some(Map [ "YES", 1.0; "NO", 0.0 ])
                 Task.FromResult [ yes; yes ]
+          Reword = fun _ _ -> Task.FromResult(Error "no model")
           Nights = fun _ _ _ _ -> Task.FromResult(Ok { Nights = [] })
           Where =
             fun question answers _ ->
@@ -1671,6 +1672,60 @@ let tests =
               Expect.stringContains (Expect.wantSome problem "a problem line") "transport: gone" "why"
           }
 
+          test "the last act's moment is read once, and written again when it settles the story's question by itself" {
+              let fake = fakeWriter [ spine ]
+              let calls = plotter (fun _ -> false) fake
+              let opening = recorded (step calls [ openingPage () ]) [ openingPage () ]
+
+              let last =
+                  { blank 1 with
+                      Arced =
+                          Some
+                              [ ActEnded(1, 1); ActBegan(2, 1); ActEnded(2, 1); ActBegan(3, 1); ActDetailed(3, [], []) ] }
+
+              let world = Evolve.ofPages (opening @ [ last ])
+              let beat = (StoryArc.turnOf 3 world.Arc.Value).Value
+
+              let odds yes : Map<string, float> option =
+                  Some(Map [ "YES", (if yes then 1.0 else 0.0); "NO", (if yes then 0.0 else 1.0) ])
+
+              let weigh (settles: string -> bool) reword world =
+                  let writer =
+                      { fake.Writer with
+                          Odds =
+                              fun _ _ question _ ->
+                                  let yes = settles (question [ "YES"; "NO" ])
+                                  Task.FromResult [ odds yes; odds yes ]
+                          Reword = fun _ _ -> Task.FromResult reword }
+
+                  run (ArcStep.weigh writer world 2 CancellationToken.None)
+
+              let better: Result<ArcDraft.Reworded, string> = Ok { What = "The gate groans, half open." }
+              let settled (question: string) = question.Contains beat.What
+              let written = weigh settled better world
+              Expect.equal written [ MomentWeighed(beat.Key, Some "The gate groans, half open.", 2) ] "new words"
+              let after = Evolve.fold world written
+              Expect.equal (StoryArc.turnOf 3 after.Arc.Value).Value.What "The gate groans, half open." "in the plan"
+              Expect.isEmpty (weigh settled better after) "once"
+              Expect.equal (weigh (fun _ -> false) better world) [ MomentWeighed(beat.Key, None, 2) ] "it was open"
+
+              Expect.equal
+                  (weigh (fun _ -> true) better world)
+                  [ MomentWeighed(beat.Key, None, 2) ]
+                  "no better: the old words stay"
+
+              Expect.isEmpty
+                  (run (
+                      ArcStep.weigh
+                          { fake.Writer with
+                              Odds = fun _ _ _ _ -> Task.FromResult [] }
+                          world
+                          2
+                          CancellationToken.None
+                  ))
+                  "nobody was asked"
+          }
+
           test "a deed at the turning point ends the act; the next act is detailed in the same step" {
               let fake = fakeWriter [ spine ]
               let calls = plotter (fun agent -> agent = "beatcheck") fake
@@ -1859,6 +1914,21 @@ let tests =
               Expect.stringContains note $"{question}\nWhat came of it, on page 1: The vault stands open." "it came"
               let turn = (StoryArc.tryBeat (BeatKey "c1") won.Arc.Value).Value
               Expect.isFalse (note.Contains turn.What) "not the plan's words"
+              Expect.stringContains note "they never learned it" "an older story's may say so"
+
+              // What the heroes did about it answers the question (docs/design/deed-turns.md).
+              let hero = before.Party.Head
+
+              let facing cameOff =
+                  Evolve.fold before [ MomentFaced(3, 1, Faced.Deed(hero, "hold the vault door", None, cameOff)) ]
+
+              let note = ArcPrompts.lastPageNote (facing true) pages
+              Expect.stringContains note "hold the vault door" "what they did"
+              Expect.stringContains note "It came off." "and what came of it"
+              Expect.isFalse (note.Contains "never learned") "so there is an answer"
+              Expect.stringContains (ArcPrompts.lastPageNote (facing false) pages) "It failed" "a bad one too"
+              let left = Evolve.fold before [ MomentFaced(3, 1, Faced.NothingLeft) ]
+              Expect.stringContains (ArcPrompts.lastPageNote left pages) "they never learned it" "lost with no deed"
 
               Expect.equal (ArcPrompts.lastPageNote (Evolve.ofPages opening) opening) "" "no other page has it"
 

@@ -289,6 +289,32 @@ let without (world: World) (page: int) : Event list =
             []
     | _ -> []
 
+/// Those who owned a danger that the heroes' own deed ended (for the next book): whom a deed that came off was done to, or who fell
+/// in a won fight, and the last act's own when a deed settled that act.
+let beaten (world: World) : Set<CharacterId> =
+    match world.Arc with
+    | None -> Set.empty
+    | Some arc ->
+        let last = arc.Acts |> List.tryLast
+
+        let settled =
+            last
+            |> Option.filter (fun act ->
+                world.Faced |> List.exists (fun (number, _, how) -> number = act.Number && isOver how))
+
+        let owner (act: Act) =
+            act.Front.Owner
+            |> Option.bind (fun key -> StoryArc.tryCast key arc)
+            |> Option.bind StoryArc.entityOf
+            |> Option.bind (function
+                | EntityRef.Character id -> Some id
+                | _ -> None)
+
+        let owners = arc.Acts |> List.choose owner |> Set.ofList
+
+        Set.intersect owners (dealtWith world)
+        |> Set.union (settled |> Option.bind owner |> Option.toList |> Set.ofList)
+
 /// What the heroes did at an act's great moment and what came of it, for the pages after. None: the log has nothing of it.
 let told (world: World) (act: int) : string option =
     let name (id: CharacterId) = World.tryCharacter id world |> Option.map _.Name |> Option.defaultValue "somebody"

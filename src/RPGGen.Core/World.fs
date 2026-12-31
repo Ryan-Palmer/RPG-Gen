@@ -1198,6 +1198,8 @@ type World =
         Tellings: (BeatKey * int) list
         /// The act's great moment that waits for a deed (docs/design/deed-turns.md).
         Moment: OpenMoment option
+        /// The last act's moments that have been read for whether they leave the story's question open.
+        Weighed: Set<BeatKey>
         /// What the heroes did at each act's great moment, and on which page, the oldest first.
         Faced: (int * int * Faced) list
         /// Factions by id (#226).
@@ -1541,12 +1543,9 @@ module World =
         |> Option.bind (fun land -> world.Regions |> List.tryFind (fun region -> region.Name = land))
         |> Option.exists (fun region -> not (region.Places.Contains world.PartyLocation))
 
-    /// The last act's great moment, told and still waiting for a deed (docs/design/deed-turns.md): the story goes on leading to it.
-    let isLastMoment (world: World) (beat: Beat) =
-        match world.Arc, world.Moment with
-        | Some arc, Some moment ->
-            moment.Beat = beat.Key && arc.Acts |> List.forall (fun act -> act.Number <= moment.Act)
-        | _ -> false
+    /// The act's great moment, told and still waiting for a deed (docs/design/deed-turns.md): the story goes on leading to it. An earlier
+    /// act's is open only while the party is there.
+    let isOpenMoment (world: World) (beat: Beat) = world.Moment |> Option.exists (fun moment -> moment.Beat = beat.Key)
 
     /// The leads that point nowhere any more: their beat was reached or lost, or their book is closed.
     let spentLeads (world: World) =
@@ -1554,7 +1553,7 @@ module World =
         let ofArc = world.Arc |> Option.map _.Beats |> Option.defaultValue []
 
         [ for beat in ofArc do
-              if isClosed || (beat.Reached.IsSome && not (isLastMoment world beat)) || beat.Lost.IsSome then
+              if isClosed || (beat.Reached.IsSome && not (isOpenMoment world beat)) || beat.Lost.IsSome then
                   beat.Lead
           for beat in world.Sides |> List.collect _.Beats do
               if beat.Reached.IsSome || beat.Lost.IsSome then

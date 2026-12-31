@@ -152,7 +152,8 @@ let private rulesTests =
               Expect.equal (StoryArc.aim last |> Option.map _.Key) (Some turn) "the aim"
               let lead = (StoryArc.tryBeat turn (arcOf last)).Value.Lead
               Expect.isFalse ((World.spentLeads last).Contains lead) "its lead"
-              Expect.isTrue ((World.spentLeads (told (arcWorld ()))).Contains lead) "an earlier act's is spent"
+              let ended = Evolve.fold gone (Deeds.without gone 6)
+              Expect.isTrue ((World.spentLeads ended).Contains lead) "an earlier act's is spent as it ends"
           }
 
           test "a moment whose people are all dead is over, but not on the page that tells it" {

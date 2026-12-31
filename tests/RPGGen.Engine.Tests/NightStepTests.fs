@@ -28,6 +28,7 @@ let private writer (answers: Result<NightDraft.Nights, string> list) =
           Routes = fun _ _ _ _ -> none ()
           Where = fun _ _ _ -> Task.FromResult(Error "no odds")
           Revise = fun _ _ _ -> none ()
+          Reword = fun _ _ -> Task.FromResult(Error "no model")
           Nights =
             fun afters people prompt _ ->
                 asked.Enqueue(afters, people, prompt)

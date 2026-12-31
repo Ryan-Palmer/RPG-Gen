@@ -63,6 +63,9 @@ module ArcDraft =
           Front: Front
           TurningPoint: TurningPoint }
 
+    /// One event's sentence, written again.
+    type Reworded = { What: string }
+
     type Opening =
         {
             Situation: string
@@ -418,7 +421,7 @@ module StoryArc =
                 let smaller = beatsOf act.Number arc |> List.filter (fun beat -> not beat.Turn && waiting beat)
 
                 let turn =
-                    turnOf act.Number arc |> Option.filter (fun beat -> waiting beat || World.isLastMoment world beat)
+                    turnOf act.Number arc |> Option.filter (fun beat -> waiting beat || World.isOpenMoment world beat)
 
                 // Not toward what lies behind a shut way (#567), while something waits on this side of it.
                 let isTurn =
@@ -591,11 +594,16 @@ module StoryArc =
     /// `before`: the world as the page begins; `now`: as far as the page has come.
     let mayClose (before: World) (now: World) = closing before && before.Combat.IsNone && now.Combat.IsNone
 
-    /// The page on which the last act's turning point happened; None when it was lost (#564).
-    let settledOn (arc: Arc) : int option =
+    /// The page on which the last act was settled: by a deed (docs/design/deed-turns.md), or in an older story by its turning point.
+    /// None when that was lost (#564).
+    let settledOn (world: World) (arc: Arc) : int option =
         arc.Acts
         |> List.tryLast
-        |> Option.bind (fun act -> beatsOf act.Number arc |> List.filter _.Turn |> List.tryPick _.Reached)
+        |> Option.bind (fun act ->
+            if world.Faced |> List.exists (fun (number, _, _) -> number = act.Number) then
+                act.Ended
+            else
+                beatsOf act.Number arc |> List.filter _.Turn |> List.tryPick _.Reached)
 
     /// The book is closed: it takes no more turns.
     let closed (world: World) = world.Arc |> Option.exists (fun arc -> arc.Closed.IsSome)
@@ -652,6 +660,21 @@ module StoryArc =
 
         // "[k1] (Saint Orla's Steps)" names it twice.
         Regex.Replace(named, @"(?<name>\b[^()\[\],.]{3,}?) \(\k<name>\)", "${name}", RegexOptions.IgnoreCase).Trim()
+
+    /// The last act's moment that nobody has read yet for whether it leaves the story's question open: from the page after the act's
+    /// beginning, when the reviser has had its say. An old story's too. Never a campaign file's.
+    let unweighed (world: World) (page: int) : (Arc * Beat) option =
+        match world.Arc with
+        | Some arc when arc.Closed.IsNone && not (fromFile arc) ->
+            current arc
+            |> Option.filter (fun act ->
+                act.Detailed
+                && act.Began |> Option.exists (fun began -> began < page)
+                && arc.Acts |> List.forall (fun other -> other.Number <= act.Number))
+            |> Option.bind (fun act -> turnOf act.Number arc)
+            |> Option.filter (fun beat -> waiting beat && not (world.Weighed.Contains beat.Key))
+            |> Option.map (fun beat -> arc, beat)
+        | _ -> None
 
     /// The model's words as the arc keeps them.
     let private words (world: World) (cast: CastEntry list) (text: string) = unkey world cast (tidy text)

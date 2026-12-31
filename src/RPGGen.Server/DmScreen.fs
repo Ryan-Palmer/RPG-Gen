@@ -35,6 +35,7 @@ let private hiddenStage (name: string) =
     name.StartsWith "companion"
     || name = "awaycheck"
     || name = "deedcheck"
+    || name = "opencheck"
     || name = "wherecheck"
     || name = "eventcheck"
     || name = "withincheck"
@@ -301,6 +302,7 @@ let words (world: World) (event: Event) : string =
     | WayShut _
     | BeatDue _
     | MomentFaced _
+    | MomentWeighed _
     | BeatGiven _ -> "the DM's plans for the story change"
     // It may hold the spots of places that no page has shown yet (#327).
     | MapDrawn _ -> "the map is drawn further"

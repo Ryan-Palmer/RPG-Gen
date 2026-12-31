@@ -100,7 +100,7 @@ let spineUser (about: string option) (world: World) (pages: Page list) (start: L
           yield
               "- Acts: three, each building on the one before. Question: what the act is about, as a question. Front: Name (a few words), Owner (a person's or creature's cast name, or nobody for a danger that is no one's plan), Wants (one sentence), Steps (three to five, one sentence each, the outcome last), Pace (Fast, Steady or Slow). TurningPoint: What (the act's key event, one page-sized sentence: one thing that happens in one place, never what the party does, decides or chooses), Lead (what points the party there), Needs (the cast names it needs)."
           yield
-              $"The last act's turning point is the event that settles the ending question: something that happens, which the party can be there for; never a choice or deed of the party.{tie} Every name in Present, Owner and Needs is the exact name of an entry in your Cast: put anyone and anything you name there in the Cast."
+              $"The last act's turning point is the point at which the ending question can still go either way: something that happens, with the danger and what is at stake there before the party. Its sentence does not say how the question goes, and it is never a choice or deed of the party.{tie} Every name in Present, Owner and Needs is the exact name of an entry in your Cast: put anyone and anything you name there in the Cast."
           yield! askedFor world
           // Last, in the words that were tested (#482, docs/design/another-story.md).
           for trouble in Option.toList world.Trouble do
@@ -462,7 +462,7 @@ let actUser
                   "- The way on: the turning point gives the party a reason to go on with the story in this land. It does not settle the question that the story's end answers."
           | None ->
               yield
-                  "- The end: the turning point is the event that settles the question that the story's end answers: something that happens, which the party can be there for; never a choice or deed of the party."
+                  "- The end: the turning point is the point at which the question that the story's end answers can still go either way: something that happens, with the danger and what is at stake there before the party. Its sentence does not say how the question goes, and it is never a choice or deed of the party."
           yield newCastLine ]
 
 /// Call 3 for an act with a land of its own.
@@ -860,19 +860,71 @@ let noteLines (world: World) (page: int) =
 
           yield! jobLines world page ]
 
+/// A next book's plan whose dangers sound like the finished book's, sent back once (docs/design/deed-turns.md).
+let echoNote (echoes: (string * string) list) =
+    let lines = echoes |> List.map (fun (name, old) -> $"- {name} sounds like {old}.")
+
+    "\n\nSOME DANGERS OF YOUR LAST DRAFT SOUND LIKE ONES OF THE EARLIER BOOK, WHICH ARE OVER:\n"
+    + String.concat "\n" lines
+    + "\nWRITE THE WHOLE DRAFT AGAIN with other dangers in their place: other names, and nothing of the old ones in them."
+
+let openRule =
+    "You help run a D&D storybook. You read one planned event and the question that the story answers, and say whether the event itself already answers the question. A danger that stands there, grows or threatens does not answer it."
+
+/// Does the last act's moment settle the story's question by itself (docs/design/deed-turns.md)? YES: it is sent back once.
+let openQuestion (ending: string) (what: string) (order: string list) =
+    let options =
+        Map
+            [ "YES", "it says how the question goes: it is saved or lost, won or over"
+              "NO", "the question can still go either way after it" ]
+
+    [ $"The question: {ending}"
+      $"The event: {what}"
+      "Is the question answered once this event has happened?" ]
+    @ QuestionPrompts.optionLines options order
+    @ [ QuestionPrompts.oneWord order ]
+    |> String.concat "\n"
+
+let rewordUser (ending: string) (what: string) =
+    $"One event of a D&D story's plan has to be written again.\n\nTHE QUESTION THAT THE STORY'S END ANSWERS: {ending}\nTHE EVENT: {what}\n\nThe event says how the question goes, so nothing is left for the party to do. WRITE NOW: What, one sentence of at most 25 words. The same people and things in the same place, stopped at the point where the question can still go either way: the danger and what is at stake are there before the party. Do not say how it goes, and never what the party does."
+
 /// The last note of the Resolver's request on the book's last page (#569, docs/design/last-page.md), empty on every other: the
-/// story's question, and what the log knows of it, in the players' own words: the summary of the page that settled it, never the
-/// plan's words for the event. `world`: before the page.
+/// story's question, and what the log knows of it: what the heroes did at each act's great moment and what came of it
+/// (docs/design/deed-turns.md), and in the players' own words the summary of the page that settled it, never the plan's words for the
+/// event. `world`: before the page.
 let lastPageNote (world: World) (pages: Page list) =
     match world.Arc with
     | Some arc when StoryArc.mayClose world world ->
         let known =
-            StoryArc.settledOn arc
+            StoryArc.settledOn world arc
             |> Option.bind (fun number -> pages |> List.tryFind (fun page -> page.Number = number))
             |> Option.map (fun page -> $"\nWhat came of it, on page {page.Number}: {page.Summary}")
             |> Option.defaultValue ""
 
-        $"\n\nTHIS IS THE LAST PAGE OF THE BOOK.\nThe question of the whole story: {arc.Ending}{known}\nOn this page the Beat has one more sentence, and it comes first. It begins with \"In the end\" and answers the question of the whole story for the party: what they have won or lost, as the pages so far show it. If the pages do not show the answer, it says that they never learned it. After it, tell what comes of the player's words, finished within the page.\nNothing begins on this page: no danger, no arrival, no find, no new sound, person or place."
+        let lines =
+            arc.Acts
+            |> List.choose (fun act ->
+                Deeds.told world act.Number
+                |> Option.map (fun line -> $"\n- Act {act.Number}, {act.Question} {line}"))
+
+        let deeds =
+            if lines.IsEmpty then
+                ""
+            else
+                "\nWHAT THE PARTY DID WHEN IT CAME TO IT, act by act:" + String.concat "" lines
+
+        // They did something about the last moment, so there is an answer.
+        let isAnswered =
+            world.Faced
+            |> List.exists (fun (number, _, how) -> number = arc.Acts.Length && (how.IsDeed || how.IsFought))
+
+        let answer =
+            if isAnswered then
+                "what they have won or lost by what they did, the last act above all. What came off there answers it well, and what failed there answers it badly. The dice of this page decide only what is tried on it."
+            else
+                "what they have won or lost, as the pages so far show it. If the pages do not show the answer, it says that they never learned it."
+
+        $"\n\nTHIS IS THE LAST PAGE OF THE BOOK.\nThe question of the whole story: {arc.Ending}{deeds}{known}\nOn this page the Beat has one more sentence, and it comes first. It begins with \"In the end\" and answers the question of the whole story for the party: {answer} After it, tell what comes of the player's words, finished within the page.\nNothing begins on this page: no danger, no arrival, no find, no new sound, person or place."
     | _ -> ""
 
 /// What is really so, for the Resolver of a campaign file's story, on every page (#515). "" for any other story. The

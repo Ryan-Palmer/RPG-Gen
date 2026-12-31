@@ -61,6 +61,7 @@ let empty: World =
       Due = None
       Tellings = []
       Moment = None
+      Weighed = Set.empty
       Faced = []
       Factions = Map.empty
       Links = []
@@ -936,6 +937,14 @@ let evolve (world: World) (event: Event) : World =
     | ActEnded(number, page) ->
         { (world |> updateArc (updateAct number (fun act -> { act with Ended = Some page }))) with
             Moment = world.Moment |> Option.filter (fun moment -> moment.Act <> number) }
+    | MomentWeighed(key, what, _) ->
+        let world =
+            match what with
+            | Some what -> world |> moveBeat key (fun beat -> { beat with What = what })
+            | None -> world
+
+        { world with
+            Weighed = world.Weighed.Add key }
     | MomentFaced(act, page, how) ->
         { world with
             Faced = world.Faced @ [ act, page, how ] }

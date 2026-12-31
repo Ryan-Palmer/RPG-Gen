@@ -238,6 +238,8 @@ type Event =
     | BeatGiven of beat: BeatKey * page: int
     /// What the heroes did on this page at the act's great moment (docs/design/deed-turns.md). An `ActEnded` beside it: that ended it.
     | MomentFaced of act: int * page: int * how: Faced
+    /// The last act's moment was read for whether the story's question can still go either way in it; `what`: its new words, when it could not.
+    | MomentWeighed of beat: BeatKey * what: string option * page: int
     /// Told on this page, by the long rest that ends (or would) at `morning`.
     | NightTold of night: NightKey * morning: GameTime
     // The web of links (#226, docs/design/story-arc.md section 14). Made by Links.change.
