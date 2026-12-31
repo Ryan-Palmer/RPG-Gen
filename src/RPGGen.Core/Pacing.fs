@@ -189,6 +189,8 @@ let substantive (event: Event) =
     | BeatDue _
     | WayFound _
     | BeatGiven _
+    | MomentFaced _
+    | MomentWeighed _
     // Nothing writes links in play yet (#226); the ticket that does decides whether one is news.
     | FactionFounded _
     | LinkChanged _

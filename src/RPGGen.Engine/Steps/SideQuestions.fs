@@ -343,6 +343,23 @@ let askClear (engine: Engine) (intent: string) (actor: string) (rolled: string) 
         return List.map fst answers, List.map snd answers
     }
 
+/// Whether this act is a deed at the story's great moment: the odds in each option order asked, and the calls.
+let askDeed (engine: Engine) (moment: DeedPrompts.Moment) (input: string) (actor: string) (intent: string) ct =
+    task {
+        let! answers =
+            askClosed
+                engine
+                "deedcheck"
+                DeedPrompts.rule
+                Deeds.words
+                Deeds.isDeed
+                (DeedPrompts.question moment input actor intent)
+                QuestionPrompts.yesNoOrders
+                ct
+
+        return List.map fst answers, List.map snd answers
+    }
+
 /// What one act gives if it is won: the edge question, and for a bodily act that does nothing to the foe whether it gets
 /// the hero out of the way (#547). The edge play uses, whether the edge question was clear, and the calls.
 let askAct (engine: Engine) (intent: string) (actor: string) (check: CheckKind) (foe: string) (ct: CancellationToken) =

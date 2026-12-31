@@ -143,6 +143,7 @@ let commands =
           []
           [ set; "--check", Switch; repeats; label ]
           "[--set blind] [--check] [--repeats N] [--label L]"
+      spec [ "deeds" ] [] [ set; "--check", Switch; repeats; label ] "[--set blind] [--check] [--repeats N] [--label L]"
       spec [ "edges" ] [] [ set; "--check", Switch; repeats; label ] "[--set blind] [--check] [--repeats N] [--label L]"
       spec
           [ "aims" ]

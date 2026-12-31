@@ -34,6 +34,9 @@ let spoilerStages =
 let private hiddenStage (name: string) =
     name.StartsWith "companion"
     || name = "awaycheck"
+    || name = "deedcheck"
+    || name = "deedends"
+    || name = "opencheck"
     || name = "wherecheck"
     || name = "eventcheck"
     || name = "withincheck"
@@ -299,6 +302,8 @@ let words (world: World) (event: Event) : string =
     // Nor that a way is shut, and until when (#567).
     | WayShut _
     | BeatDue _
+    | MomentFaced _
+    | MomentWeighed _
     | BeatGiven _ -> "the DM's plans for the story change"
     // It may hold the spots of places that no page has shown yet (#327).
     | MapDrawn _ -> "the map is drawn further"
@@ -527,7 +532,12 @@ let ofPage (spoilers: bool) (before: World) (page: Page) (calls: Call list) : Pa
       Events =
         // Without spoilers, that an event of the plan was given to this page, happened on it or ended an act is left
         // out whole: it would say where one waited (#469).
-        let plan (event: Event) = event.IsBeatGiven || event.IsBeatReached || event.IsActEnded || event.IsActBegan
+        let plan (event: Event) =
+            event.IsBeatGiven
+            || event.IsBeatReached
+            || event.IsMomentFaced
+            || event.IsActEnded
+            || event.IsActBegan
 
         [ for event in page.Events |> List.filter (fun event -> spoilers || not (plan event)) do
               let told = words after event

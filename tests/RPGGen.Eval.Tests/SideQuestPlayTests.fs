@@ -61,6 +61,7 @@ let private listening (asked: string -> unit) (yes: string -> bool) : PlotStep.P
               Where = fun _ _ _ -> Task.FromResult(Error "no odds")
               Revise = fun _ _ _ -> refused ()
               Odds = fun _ _ _ _ -> Task.FromResult []
+              Reword = fun _ _ -> Task.FromResult(Error "no model")
               Nights = fun _ _ _ _ -> Task.FromResult(Ok { Nights = [] })
               Which = fun _ _ _ -> Task.FromResult []
               Noted = ignore

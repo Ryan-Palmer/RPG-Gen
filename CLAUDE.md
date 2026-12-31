@@ -88,6 +88,7 @@ GPU: RTX 5090, 32.6 GB. Holly (`I:\Repos\Holly`) and RPGGen cannot run at the sa
     | `deals` | the page after a deal at the counter, with and without the line that tells of it (#328) | docs/design/trade-1b.md; `after-deal` spent; `--check` needs no model |
     | `casts` | is this act a member casting the spell the words name (#333) | docs/design/plain-casts.md; all but the seen set spent |
     | `edges` | what a hero's won act gives in a fight (#398); `--set blind`, `--check` | docs/design/clever-acts.md; live fights: `run acts` |
+    | `deeds` | is a hero's act at an act's great moment a deed that ends it; the last act has a form of its own; `--set tune\|blind`, `--check` | docs/design/deed-turns.md; blind set spent |
     | `won-tries` | what a hero has from a won act in a fight that did nothing to a foe (#400); `--set blind`, `--check` | docs/design/won-tries.md; blind set spent |
     | `aims` | what a kind of foe wants as a fight begins (#399): by code, and one question about robbers; `--set robbers\|foes-2`, `--check` | docs/design/foe-aims.md sections 12 to 18; judged by readers; `foes` and `foes-2` spent; taking a hero's gold is not in: branch `claude/robbing-399` |
     | `stays` | does a companion whom the line names stay here or come along (#582); `--set blind`, `--check`: code alone | docs/design/companions-wait.md section 5; blind set spent. `moves --set staying\|staying-blind`: has the party gone, with somebody told to wait |

@@ -25,6 +25,7 @@
     <Compile Include="Prompts\AskedPrompts.fs" />
     <Compile Include="Prompts\CompanionPrompts.fs" />
     <Compile Include="Prompts\SetPiecePrompts.fs" />
+    <Compile Include="Prompts\DeedPrompts.fs" />
     <Compile Include="Prompts\ArcPrompts.fs" />
     <Compile Include="Prompts\ArrivalPrompts.fs" />
     <Compile Include="Prompts\SoughtPrompts.fs" />
@@ -56,6 +57,7 @@
     <Compile Include="Illustrate.fs" />
     <Compile Include="Steps\Shared.fs" />
     <Compile Include="Steps\SideQuestions.fs" />
+    <Compile Include="Steps\DeedStep.fs" />
     <Compile Include="Steps\RoadStep.fs" />
     <Compile Include="Steps\JourneyStep.fs" />
     <Compile Include="Steps\Interpret.fs" />

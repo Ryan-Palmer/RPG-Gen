@@ -61,6 +61,9 @@ let empty: World =
       WaysFound = Set.empty
       Due = None
       Tellings = []
+      Moment = None
+      Weighed = Set.empty
+      Faced = []
       Factions = Map.empty
       Links = []
       Shops = Map.empty
@@ -944,7 +947,20 @@ let evolve (world: World) (event: Event) : World =
                 Beats = (arc.Beats |> List.filter (fun beat -> not (List.contains beat.Key keys))) @ beats
                 Cast = arc.Cast @ cast })
     | ActBegan(number, page) -> world |> updateArc (updateAct number (fun act -> { act with Began = Some page }))
-    | ActEnded(number, page) -> world |> updateArc (updateAct number (fun act -> { act with Ended = Some page }))
+    | ActEnded(number, page) ->
+        { (world |> updateArc (updateAct number (fun act -> { act with Ended = Some page }))) with
+            Moment = world.Moment |> Option.filter (fun moment -> moment.Act <> number) }
+    | MomentWeighed(key, what, _) ->
+        let world =
+            match what with
+            | Some what -> world |> moveBeat key (fun beat -> { beat with What = what })
+            | None -> world
+
+        { world with
+            Weighed = world.Weighed.Add key }
+    | MomentFaced(act, page, how) ->
+        { world with
+            Faced = world.Faced @ [ act, page, how ] }
     | PlaceJudged(place, safe) ->
         { world with
             Judged = world.Judged.Add(place, safe) }
@@ -974,7 +990,29 @@ let evolve (world: World) (event: Event) : World =
     | BookClosed page -> world |> updateArc (fun arc -> { arc with Closed = Some page })
     | BeatOpened(key, page) -> world |> moveBeat key (fun beat -> { beat with Opened = Some page })
     | BeatPushed(key, page) -> world |> moveBeat key (fun beat -> { beat with Pushed = Some page })
-    | BeatReached(key, page) -> world |> moveBeat key (fun beat -> { beat with Reached = Some page })
+    | BeatReached(key, page) ->
+        let isTurn (beat: Beat) = beat.Key = key && beat.Turn
+
+        // The act's end, where the log has one, comes right after.
+        let moment =
+            world.Arc
+            |> Option.filter (fun arc ->
+                // An act that a deed has ended already is not opened again.
+                not (
+                    arc.Acts
+                    |> List.exists (fun act ->
+                        act.Ended.IsSome
+                        && arc.Beats |> List.exists (fun beat -> isTurn beat && beat.Act = act.Number))
+                ))
+            |> Option.bind (_.Beats >> List.tryFind isTurn)
+            |> Option.map (fun beat ->
+                { Act = beat.Act
+                  Beat = key
+                  Page = page
+                  Place = world.PartyLocation })
+
+        { (world |> moveBeat key (fun beat -> { beat with Reached = Some page })) with
+            Moment = moment |> Option.orElse world.Moment }
     | BeatGone(key, page) -> world |> updateArc (updateBeat key (fun beat -> { beat with Lost = Some page }))
     | CastBound(key, entity, page) ->
         let bound (entry: CastEntry) =
