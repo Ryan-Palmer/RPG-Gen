@@ -19,8 +19,43 @@ What was tried, against the real server code with a stand-in for LM Studio (`spi
 
 ## Left, worst first
 
-1. A side question that hangs costs 120 s, and a page has about 35. With a model that answers all else and hangs on these a page would still take an hour. The reader is told after 90 s.
-2. Voices, the real pictures and LM Studio itself were not stopped in the middle: only stand-ins and closed ports.
+1. A side question that hangs costs 120 s, and a page has about 35. With a model that answers all else and hangs on these a page would still take an hour. The reader is told after 90 s. The questions about the picture come before the page is stored: one that hangs holds the finished page back too.
+2. A ComfyUI that answers, takes a picture and never ends it holds the next turn for more than 5 minutes (by its limits, 7 for one picture). A shorter limit would cost real pictures: the first one loads FLUX.3.
+3. The real LM Studio, ComfyUI and voice were never stopped in the middle: only stand-ins and closed ports. A full disk was not made: a file that cannot be written takes the same way.
+4. Any text is a page: a model that sent two NUL characters for the story's text got them stored as one. Not seen from a real model.
+
+## The services broken in the middle of a page (31 December)
+
+`spikes/broken-services-594/`: `stack.sh` starts the real server with stand-ins for all three programs and for `nvidia-smi`; `model.mjs` breaks the model at a call of a page (Bram pays 2 gold and rolls a check), `after.mjs` the pictures and the voice, `lock.mjs` holds a file of the story. Each case has a story of its own. After it the next turn is sent with all well again.
+
+**In no case was a page, a word of the player's or a coin lost, or anything done twice, and none needed a restart.** Each page in the log has one roll and one payment. After a page that failed, the same words sent again make one page, with a new roll: the first was never stored.
+
+| Broken | The page | The next turn waits |
+|---|---|---|
+| Model gone, unreadable or empty, in the reading, the dice, the rules or the text | Not written; told in 0.1 s (errors 500: 6 to 11 s), words kept. One unreadable answer is asked again and not noticed. | no |
+| The same after the text: picture questions, plot step (13 places) | Written. The picture's shot or the plot step does without that answer. | no |
+| Text cut half way; stalls or hangs | Not written; told at once; after 100 s | no |
+| One question hangs | Before the page is stored: written 100 to 120 s late. In the plot step: on time | until it is given up |
+| Every answer takes 3 s | Written after 32 s | 125 s, for the plot step |
+| Pictures: off, refused, an error | Written; "No picture came", with the button | 0 to 3 s |
+| Pictures: ComfyUI stops while it draws | the same | 8 to 10 s (was 133 s) |
+| Pictures: it answers all with an error | the same | 0.1 s (was 62 s) |
+| Pictures: it takes a call and never answers | the same | 10 s |
+| Pictures: what it gives is no picture | the same (was: a broken picture for good, and no button) | under 1 s |
+| Voice: gone, an error, stops in a sentence | Written and drawn; "could not be read aloud", with the button | 1 to 3 s |
+| Voice: listens and never answers | the same | 5.5 s a page (was 32 s) |
+| Pictures and voice both never answer | Written | 15 s (was 40 s) |
+| `pages.jsonl` held by another program | Not stored; "the page could not be stored", the words in the quill | no |
+| Notebook, pictures, voice or calls file held | Written. The page's own picture or reading is missing, with its button; a plot step not kept is made at the next turn. | up to 5 s |
+
+What was mended:
+
+- **The park** (the voice off the card before a picture) is waited for 5 s, not 30. It takes half a second, and a sentence being said stops at its next sound. The card's ceiling does not rest on it: with the voice silent and a card that reads 26,200 MiB no picture was asked for ("no room for FLUX.3").
+- **A line of the DM's that is being said** ends when the player goes on. It held the voice's lane, and so the picture of the next page, for some 30 to 45 s.
+- **ComfyUI that stops** is found at the first look that nobody answers; one that answers its first small question with an error is not asked for a picture.
+- **A picture that is no whole PNG** is not recorded.
+
+With nobody waiting, a voice that never answers still delays the plot step by some 40 s; a player who sends words ends that.
 
 ## A damaged file (#599)
 
