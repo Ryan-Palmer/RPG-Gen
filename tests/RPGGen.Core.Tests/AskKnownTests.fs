@@ -138,6 +138,26 @@ let tests =
                   "done and paid"
           }
 
+          test "another debt of the same person is no pay of the job" {
+              let boat =
+                  { promise with
+                      Id = PromiseId "old-tam-2"
+                      Amount = 40
+                      For = "the boat they broke" }
+
+              let both = paid @ [ page 4 [ PromiseMade boat ] ]
+              Expect.equal (said both "did Tam pay us?") (said paid "did Tam pay us?") "still owed for the boat"
+              let kept = both @ [ page 5 [ PromiseKept boat.Id ] ]
+              Expect.equal (said kept "did Tam pay us?") (said paid "did Tam pay us?") "paid for the boat"
+          }
+
+          test "a pay in two parts is counted once" {
+              let part = owed @ [ page 4 [ PromisePaid(promise.Id, 1) ] ]
+              Expect.stringContains (said part "did Tam pay us?") $"paid 1 gold and still owes {sum - 1} gold" "a part"
+              let rest = part @ [ page 5 [ PromiseKept promise.Id ] ]
+              Expect.stringContains (said rest "did Tam pay us?") $"Old Tam paid {sum} gold." "all of it"
+          }
+
           test "a job is asked about by who gave it" {
               Expect.stringContains (said taken "how much will Old Tam pay us?") $"{sum} gold" "the pay"
               Expect.stringContains (said paid "did Tam pay us?") $"Old Tam paid {sum} gold" "paid"
@@ -166,6 +186,20 @@ let tests =
               Expect.equal (AskKnown.answer taken [] "who have we met?").Rest None "nobody yet is an answer"
               isLeft taken "who is the queen we never met?"
               isLeft taken "where did we last see the wolf's cubs?"
+          }
+
+          test "good at healing: the healing spells are told beside Medicine" {
+
+
+              let healer =
+                  { mira' world with
+                      Spells = Some(set [ "cure-wounds"; "light" ]) }
+
+              let answer = AskKnown.healing healer
+              Expect.stringContains answer "Medicine" "the skill"
+              Expect.stringContains answer "Cure Wounds" "the spell"
+              Expect.isFalse (answer.Contains "Light") "no other spell"
+
           }
 
           test "a hero's skills, trained or not" {
@@ -200,4 +234,8 @@ let tests =
 
           test "a rest that leans on what was asked before goes whole to the DM" {
               isLeft taken "where did we last see Netta, and is she kind?"
+
+              // Without its noun the rest says nothing.
+              isLeft taken "what jobs do we have, and how many does the smith have?"
+              isLeft taken "who have we met, and what about the wolf?"
           } ]

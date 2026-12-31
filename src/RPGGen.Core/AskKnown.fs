@@ -104,7 +104,7 @@ let private aroundJobs =
 offer offered offers agree agreed will would get gold money"
 
 /// What the asker has paid for the job since it was taken, and what they still owe.
-let private paidFor (pages: Page list) (asker: Character) (taken: int) =
+let private paidFor (pages: Page list) (hook: Hook) (asker: Character) (taken: int) =
     let since =
         pages
         |> List.mapFold
@@ -137,7 +137,11 @@ let private paidFor (pages: Page list) (asker: Character) (taken: int) =
     let theirs =
         since
         |> List.collect (fun (_, _, made) -> made)
-        |> List.filter (fun promise -> promise.From = asker.Id && promise.Item.IsNone)
+        |> List.filter (fun promise ->
+            promise.From = asker.Id
+            && promise.Item.IsNone
+            // Their other debts are not this job's: its pay goes by its id or its title.
+            && (JobPayment.isPayOf asker.Id hook promise.Id || promise.For.Contains hook.Title))
         |> List.map _.Id
         |> Set.ofList
 
@@ -168,7 +172,7 @@ let private jobsOf (pages: Page list) : Job list =
     let quests =
         [ for quest in world.Quests.Values do
               let hook = taken quest
-              let paid = hook |> Option.map (fun (_, page, asker) -> asker, paidFor pages asker page)
+              let paid = hook |> Option.map (fun (hook, page, asker) -> asker, paidFor pages hook asker page)
 
               let settled =
                   match paid with
@@ -335,6 +339,21 @@ let private aroundSkills =
 
 let private signed (value: int) = if value < 0 then $"{value}" else $"+{value}"
 
+/// How good a hero is at healing: the skill, and the healing spells they have ready.
+let healing (hero: Character) =
+    let skill = if hero.SkillProficiencies.Contains Medicine then "trained" else "not trained"
+
+    let spells =
+        hero.Spells
+        |> Option.defaultValue Set.empty
+        |> Set.toList
+        |> List.choose Spells.tryFind
+        |> List.filter _.Effect.IsHealing
+        |> List.map _.Name
+
+    let cast = if spells.IsEmpty then "" else $" They can cast {Names.joinAnd spells}."
+    $"{hero.Name} has Medicine {signed (Sheet.skillBonus hero Medicine)} ({skill}).{cast}"
+
 let private askedOfSkills (party: Character list) (speaker: Character option) (part: string) : string option =
     let text = part.ToLowerInvariant()
 
@@ -376,6 +395,8 @@ let private askedOfSkills (party: Character list) (speaker: Character option) (p
                   match Srd.allSkills |> List.filter (isTrained hero) with
                   | [] -> $"{hero.Name} is trained in no skill."
                   | trained -> $"{hero.Name} is trained in {trained |> List.map (bonus hero) |> Names.joinAnd}." ]
+        | _ when named.IsEmpty ->
+            heroes |> List.sortByDescending (fun hero -> Sheet.skillBonus hero Medicine) |> List.map healing
         | asked ->
             [ for skill in asked do
                   for hero in heroes |> List.sortByDescending (fun hero -> Sheet.skillBonus hero skill) do
@@ -398,6 +419,12 @@ let private withName (party: Character list) (before: string list) (part: string
 /// The part speaks of somebody or something by "she" or "it", so it needs the parts before it to be read.
 let private leansBack (part: string) =
     Regex.IsMatch(part, @"\b(?:he|she|they|him|her|them|it|his|their|its)\b", RegexOptions.IgnoreCase)
+    // "And how many does the wolf have?"
+    || Regex.IsMatch(
+        part,
+        @"^(?:(?:how many|how much|which) (?:does|do|did|has|have|is|are|will|can)|(?:what|how) about)\b",
+        RegexOptions.IgnoreCase
+    )
 
 /// What code can say of the question. `met`: whom the party has met, companions apart.
 let answer (pages: Page list) (met: Met list) (question: string) : Answered =
