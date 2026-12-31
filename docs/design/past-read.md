@@ -1,0 +1,38 @@
+# A bug read of what changes a story's past or carries it on (#582)
+
+31 December 2026. Tearing out pages, another telling, the next book, the difficulty, and a new hero for a dead one. Code and saved stories only: no model and no play. The damaged files (`breakdowns.md`) and the web page were read by others and are left out.
+
+## Checked over saved stories
+
+`spikes/read-past/past.fsx` copies saved eval stories to a temporary folder, page by page, as the server stores them.
+
+- **812 stories: five pages torn out, the same five stored again, and a fork at the page before them. No fault.** After the tear-out the pages and the world are those of the page before; after storing them again every file of the log is the same to the byte; the fork is the same story up to its page. The plot step's notebook and arc events, the chronicle, deals and answers at the table go and come with their page.
+- **The same words, played again, give the same pages.** A new test tears five pages out of the recorded fight (`skirmish`) and plays their words from the stored story: the same dice, events and words. Code's dice come from the story's seed and the page's number, and nothing in play reads the clock or an unseeded random number. In real play the model's words may differ.
+- **2,330 stories closed by hand and a next book begun.** Its events make exactly its world, and no invariant breaks.
+
+## Mended (the next book)
+
+Each has a test that failed before it (`SequelTests`).
+
+| What a player met | Cause | Mend |
+|---|---|---|
+| A week later, whole and rested, a hero was still "soaked", "exhausted" or "frightened"; a person who had run was still "fled", and so could not come to the party or start a scene | the tags that pages put on people went along, though those on places did not | people keep the tags they were made with. Somebody outside the party who is hidden stays hidden |
+| A weapon thrown on the last page stayed on the ground, a week's walk away | it comes back as the next page begins, and there is none | it is in hand again before the book is carried over |
+| A villager who had fought with a boathook had bare hands | no page had named it, so it was left out as the arc's secret | it goes along with whoever holds it |
+
+How often, in the 2,365 stories closed by hand: 117 had a hero with such a tag and 183 had somebody else with one; 3 left out a person's own weapon; none ended on a throw.
+
+## To decide, worst for a player first
+
+1. **The difficulty cannot be changed once a story has begun.** It is chosen in the wizard and stands in the header; a fork and the next book keep it. The least work is to offer it where a fork or a next book begins.
+2. **A dead hero's place is filled only by somebody met in the story.** A hero of the character library cannot come in, not in the middle and not with the next book: one who lives alone begins it alone. The next book's start could take one.
+3. **What a page did to a thing stays on it:** a cloak is still "wet" and a lamp "lit" after the week (22 and 4 of 2,365). "Broken" and "empty" are the same kind of tag and do last, so the rule for people does not fit.
+4. **Robbers who were paid ask again in the next book** (8 of 2,365 had any), and somebody who would not join may be asked again. The second is as after a turn of the story.
+5. **A fork of a fork is "..., another telling, another telling"**, and two forks of one story have the same title.
+6. **A fork's DM screen has no times for the pages it was given:** `calls.jsonl` stays with the parent.
+
+## Traced and found right
+
+- **Tearing out:** the pictures, the reading, and the portraits and voices of people and looks that came with the page are deleted; those of kept pages stay. A drawing, a reading, a plot step or an answer still being made is waited for. Tearing out a book's last page opens the book again. If the last steps of the page before were never done, they are done before the next page.
+- **Another telling:** the pages with their pictures, readings, portraits, voices, answers, deals, chronicle and notebook, and nothing of later pages. It has dice of its own.
+- **The next book:** promises still owed, open quests, shops, companions, the map and its roads, the lands and their weather, foes already paid for. Side quests, waiting people, events in the night, shut ways and the plan end with their book, as designed (`sequel-books.md`). A dead hero's things stay with them (decided, `growth-read.md`).

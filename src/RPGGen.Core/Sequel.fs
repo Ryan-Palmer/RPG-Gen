@@ -108,13 +108,20 @@ let private tale (pages: Page list) =
      |> List.filter (fun sentence -> sentence <> ""))
     @ (summaries |> List.skip (max 0 (summaries.Length - maxSummaries)))
 
-/// What an entity cannot be without: a person's place and what they wear or wield, a thing's holder.
+/// What an entity cannot be without: a person's place, what they wear or wield and what they fight with, a thing's holder.
 let private needs (world: World) (entity: EntityRef) =
     match entity with
     | Character id ->
         World.tryCharacter id world
         |> Option.map (fun character ->
-            Location character.Location :: (character.Equipped |> Seq.map Item |> Seq.toList))
+            [ yield Location character.Location
+              yield! character.Equipped |> Seq.map Item
+              match character.FightsWith with
+              | Some(OwnThing.Thing id) when
+                  world.Items.TryFind id |> Option.exists (fun it -> it.Holder = HeldBy character.Id)
+                  ->
+                  yield Item id
+              | _ -> () ])
         |> Option.defaultValue []
     | Item id ->
         World.tryItem id world
@@ -155,6 +162,16 @@ let private firstLooks (pages: Page list) =
     |> Evolve.fold Evolve.empty
     |> _.Characters
     |> Map.map (fun _ character -> character.Description)
+
+/// The tags each person was made with. What a page tagged them with ("soaked", "fled") was that moment's, as their description was.
+let private firstTags (pages: Page list) : Map<CharacterId, Set<string>> =
+    pages
+    |> List.collect Evolve.pageEvents
+    |> List.choose (fun event ->
+        match event with
+        | CharacterCreated character -> Some(character.Id, character.Tags)
+        | _ -> None)
+    |> Map.ofList
 
 /// The longest look that says how somebody looks. A longer one tells what they did on a page ("hunches over a bloodied,
 /// empty crate near the ferry landing"), and the new book's first page would have them at it still.
@@ -200,7 +217,11 @@ let isTale (lore: string) = lore.StartsWith(taleOf, System.StringComparison.Ordi
 /// The world the next book finds after `pages`, the pages of the book `title`; of it, what the finished arc made and no
 /// page named, kept because something known needs it; and the book's tale, in lines of lore.
 let private carried (title: string) (pages: Page list) : World * Set<EntityRef> * string list =
-    let world = Evolve.ofPages pages
+    let world =
+        let last = Evolve.ofPages pages
+        // A weapon thrown on the last page comes back to its owner as the next page begins, and here there is none.
+        Evolve.fold last (Throws.returned last)
+
     // What the world was written with. The facts, the lore and the places' tags that pages added were that story's (§9).
     let written = Evolve.ofPages (List.truncate 1 pages)
     let seen = PlayersView.seen pages "" world
@@ -235,6 +256,7 @@ let private carried (title: string) (pages: Page list) : World * Set<EntityRef> 
     let tells (text: string) = not (secrets |> List.exists (fun secret -> PlayersView.mayTell secret text))
 
     let looks = firstLooks pages
+    let tagged = firstTags pages
 
     let person (character: Character) =
         let character =
@@ -244,7 +266,13 @@ let private carried (title: string) (pages: Page list) : World * Set<EntityRef> 
 
         { character with
             Kind = if character.Life = Dead then NonPlayer else character.Kind
-            Tags = if List.contains character.Id world.Party then character.Tags.Remove "hidden" else character.Tags
+            Tags =
+                let lasting = tagged.TryFind character.Id |> Option.defaultValue Set.empty
+
+                if List.contains character.Id world.Party then
+                    Set.intersect character.Tags lasting |> Set.remove "hidden"
+                else
+                    Set.intersect character.Tags (lasting.Add "hidden")
             Concept =
                 // A companion's holds nothing secret: joining took the arc's role out (#224).
                 // Someone given to the arc is who the player says (#331).

@@ -15,7 +15,7 @@ A book may be followed when it has closed (`StoryArc.closed`) and someone in the
 |---|---|
 | The living party | Whole: level, XP, class, spells, gear, coin, looks, description. Rested (§3). |
 | A dead member | Not in the new party. Buried where they fell, with what they held. |
-| People, places, things | Yes, with attitudes, tags and ways. The dead stay dead and the destroyed stay destroyed. |
+| People, places, things | Yes, with attitudes and ways, and people with the tags they were made with (31 Dec): what a page tagged them with, a hero too, was that moment's. The dead stay dead and the destroyed stay destroyed. |
 | Facts, lore | Those the world was written with. What pages added, and the tags they put on places, stay behind (§9). |
 | Weather | Yes. |
 | Quests | Open ones. Finished ones are in the first book's story. |

@@ -26,25 +26,33 @@ let private header: StoryHeader =
       Difficulty = None
       Follows = None }
 
+/// `inputs` played on from `pages`.
+let private playOn (inputs: string list) (pages: Page list) : Threading.Tasks.Task<Page list> =
+    task {
+        use http = Cassette.httpClient (Cassette.Replay cassette)
+        let engine = Shared.create http Llm.defaults
+
+        return!
+            TaskSeq.ofList inputs
+            |> TaskSeq.foldAsync
+                (fun (pages: Page list) input ->
+                    task {
+                        let! turn = Pipeline.turn engine header pages input ignore CancellationToken.None
+                        return pages @ [ Expect.wantOk turn $"the turn '{input}' replays" ]
+                    })
+                pages
+    }
+
 let private playAll () : Threading.Tasks.Task<Page list> =
     task {
         use http = Cassette.httpClient (Cassette.Replay cassette)
         let engine = Shared.create http Llm.defaults
-        let ct = CancellationToken.None
-        let! opening = Pipeline.opening engine Samples.compass ignore ct
+        let! opening = Pipeline.opening engine Samples.compass ignore CancellationToken.None
 
         let first =
             Expect.wantOk (opening |> Result.bind (Samples.withSetup Samples.skirmishSetup)) "the opening replays"
 
-        return!
-            TaskSeq.ofList Samples.skirmishScript
-            |> TaskSeq.foldAsync
-                (fun (pages: Page list) input ->
-                    task {
-                        let! turn = Pipeline.turn engine header pages input ignore ct
-                        return pages @ [ Expect.wantOk turn $"the turn '{input}' replays" ]
-                    })
-                [ first ]
+        return! playOn Samples.skirmishScript [ first ]
     }
 
 let private roundKeys = [ "foefallbacks"; "harmdropped"; "xpdropped"; "pronedropped" ]
@@ -78,6 +86,29 @@ let tests =
                   (pages.Tail |> List.sumBy (fun page -> page.Timings["fistasked"]))
                   0.0
                   "re-record skirmish once one is asked"
+          }
+
+          testTask "five pages torn out of the stored story and played with the same words are the same pages (#582)" {
+              let! (pages: Page list) = playAll ()
+              let folder = CassetteTests.tempFolder ()
+              let root = Store.StoriesRoot folder
+              Expect.wantOk (Store.create root header) "created"
+
+              for page in pages do
+                  Expect.wantOk (Store.append root header.Id page) "stored"
+
+              for _ in 1..5 do
+                  Expect.wantOk (Store.tearOut root header.Id) "torn out"
+
+              let torn = Expect.wantOk (Store.load root header.Id) "loads"
+              Directory.Delete(folder, true)
+              let before = List.truncate (pages.Length - 5) pages
+              Expect.isNonEmpty before.Tail "a turn page is left"
+              Expect.equal torn.World (Evolve.ofPages before) "the world of the page before them"
+
+              let! (again: Page list) = playOn (pages |> List.skip before.Length |> List.map _.Input) torn.Pages
+              let untimed (page: Page) = { page with Timings = Map.empty }
+              Expect.equal (again |> List.map untimed) (pages |> List.map untimed) "the same dice, events and words"
           }
 
           testTask "the strike question is answered on the recording (#509)" {
