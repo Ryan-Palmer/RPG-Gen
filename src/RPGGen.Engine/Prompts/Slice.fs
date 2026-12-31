@@ -444,11 +444,13 @@ let private withoutOldestSentence (pages: Page list) =
         | _ -> None
 
 /// What each page's events say of `choose`'s things, as the last page that has each.
-let private lastPages (choose: Event -> 'thing option) (pages: Page list) =
+let private lastPagesIn (eventsOf: Page -> Event list) (choose: Event -> 'thing option) (pages: Page list) =
     Map
         [ for page in pages do
-              for thing in Evolve.pageEvents page |> List.choose choose do
+              for thing in eventsOf page |> List.choose choose do
                   thing, page.Number ]
+
+let private lastPages choose = lastPagesIn _.Events choose
 
 /// What a cut chooses by, read once: a long state takes hundreds of cuts. The page of the latest of each thing, and the
 /// story so far, shorter and shorter (`thinner`).
@@ -476,7 +478,7 @@ let private lastPagesOf (pages: Page list) =
             | _ -> None)
       Visited =
         pages
-        |> lastPages (function
+        |> lastPagesIn Evolve.toldEvents (function
             | PartyMoved(toward, _) -> Some toward
             | _ -> None)
       Set =

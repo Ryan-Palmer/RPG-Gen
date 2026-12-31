@@ -290,7 +290,7 @@ let ofPages (pages: Page list) (world: World) : Chart =
                   waysFrom known.Seen known.Visited id |> List.filter (fun way -> not (World.isRoadside world way.To))
                 Pages = stays.TryFind id |> Option.defaultValue []
                 MaySetOut = maySetOut
-                IsNear = maySetOut && Road.isNear pages world id
+                IsNear = maySetOut && Road.isNearBy roads world id
                 FarOff = Option.map fst far
                 MayBeStopped = maySetOut && far |> Option.exists snd } ]
       Roads =

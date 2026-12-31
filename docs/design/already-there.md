@@ -39,7 +39,7 @@ A move could only be in a page's own events before. What asks where they have be
 
 ## 5. The two words
 
-`log-behind-2.md` section 5. "We go to the sheds **and wait** politely until ..." is a walk: all who go wait there. "And Fenn waits", "and wait here" still hold it. "Out through the **gates** to the Strips" is a walk like "down the steps to". On 340 saved lines since 24 December with "wait" or "gate" in them, code walks 15, each to the place that the words name (`spikes/log-behind/two-words.fsx`).
+`log-behind-2.md` section 5. "We go to the sheds **and wait** politely until ..." is a walk: all who go wait there. "And Fenn waits", "and wait here" still hold it. "Out through the **gates** to the Strips" is a walk like "down the steps to". On 340 saved lines since 24 December with "wait" or "gate" in them, code walks 15, each to the place that the words name (`spikes/log-behind/two-words.fsx`). The two lines themselves walk now: S18 pages 4 and 39 (`starts.fsx`).
 
 ## 6. Not known
 

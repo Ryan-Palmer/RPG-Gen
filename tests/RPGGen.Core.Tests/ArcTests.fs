@@ -2269,6 +2269,16 @@ let typedGoingTests =
                     "We don't go to the Old Mill." ] do
                   Expect.isNone (walking words) words
 
+              // After something else, the walk ends the page there.
+              let ending words = PartyMove.endsAt [] world words
+
+              for words in
+                  [ $"{names.Head} picks up the rope. We go out through the gates to the Old Mill and look for tracks."
+                    "We thank the smith. Then we go to the Old Mill and wait quietly for the miller." ] do
+                  Expect.equal (ending words) (Some(LocationId "old-mill")) words
+
+              Expect.isNone (ending "We thank the smith. We bar the gate to the Old Mill.") "the gate is barred"
+
               // Whoever is here and named may be to come along: the page tells that.
               let corin =
                   { world.Characters[world.Party.Head] with
