@@ -227,6 +227,16 @@ let commands =
           "[--sheet 1|2|powers|beaten|needless|cheats] [--set <part or line id>,...] [--check | [--repeats N] [--first N] [--label L]]   (--sheet 2: blind, played once; --first: the first repeat's number, its dice)"
       spec [ "mechanics"; "rejudge" ] [ "<run>" ] [] "   (a saved mechanics run judged by this build, no model)"
       spec
+          [ "mechanics"; "answers" ]
+          [ "<run>" ]
+          [ set ]
+          "[--set <part or line id>,...]   (the answers behind a run that kept no calls, found by the build that played it, no model)"
+      spec
+          [ "mechanics"; "replay" ]
+          [ "<run>" ]
+          [ "--sheet", Text; set ]
+          "[--sheet <name or file>] [--set <part or line id>,...]   (a saved run's answers through this build's rules, no model)"
+      spec
           [ "seams" ]
           []
           [ "--check", Switch; set; repeats; "--first", Count; label ]

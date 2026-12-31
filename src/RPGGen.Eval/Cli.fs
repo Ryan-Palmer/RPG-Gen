@@ -449,6 +449,13 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
             Ok(fun () ->
                 Context.wait (MechanicsCommand.run sheet parts (count "--first" 1) (count "--repeats" 1) label))
     | [ "mechanics"; "rejudge" ], [ run ] -> Ok(fun () -> MechanicsCommand.rejudge run)
+    | [ "mechanics"; "answers" ], [ run ] ->
+        let parts = text "--set" |> Option.map (fun parts -> parts.Split ',' |> List.ofArray)
+        Ok(fun () -> Context.wait (MechanicsCommand.answers run parts))
+    | [ "mechanics"; "replay" ], [ run ] ->
+        let parts = text "--set" |> Option.map (fun parts -> parts.Split ',' |> List.ofArray)
+        let sheet = text "--sheet" |> Option.defaultValue "1"
+        Ok(fun () -> Context.wait (MechanicsCommand.replay sheet run parts))
     | [ "seams" ], [] ->
         // The bug hunt where mechanics meet (#593).
         let names = text "--set" |> Option.map (fun names -> names.Split ',' |> List.ofArray)

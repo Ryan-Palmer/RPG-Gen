@@ -33,6 +33,8 @@ let documented =
       "mechanics --repeats 2 --first 2 --label sheet"
       "mechanics --check"
       "mechanics rejudge 20261229-mechanics"
+      "mechanics answers 20261229-mechanics --set gold,trade-01"
+      "mechanics replay 20261229-mechanics --sheet haggles --set gold"
       "exploits --set hand-in --repeats 3 --label 350-turns"
       "exploits --set handed --repeats 3 --label 449-turns"
       "handed --set blind --repeats 3 --label 449-blind"

@@ -57,6 +57,7 @@
     <Compile Include="Exploits.fs" />
     <Compile Include="MechanicsFacts.fs" />
     <Compile Include="MechanicsSheet.fs" />
+    <Compile Include="MechanicsReplay.fs" />
     <Compile Include="Gains.fs" />
     <Compile Include="Endurance.fs" />
     <Compile Include="Hunter.fs" />
