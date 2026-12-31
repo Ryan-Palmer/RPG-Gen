@@ -85,28 +85,35 @@ let tests =
 
               let known = PlayersView.asKnown { world with Given = [ given ] } pages rower
               Expect.equal known.Concept rower.Concept "their own words"
+
+              let mule =
+                  { rower with
+                      Concept = "a mule that joined the party" }
+
+              Expect.equal (PlayersView.asKnown world pages mule).Concept mule.Concept "and code's words for an animal"
           }
 
-          test "what the table was told is known" {
+          test "what the table was told is known, and not the secret that it was added to" {
+              let told = $"{rower.Description} Wears a silver ring."
+
               let aside: Aside =
                   { Question = "What does he wear?"
                     Answer = "A silver ring."
                     Requested = []
                     Rejected = []
-                    Events = [ DescriptionUpdated(EntityRef.Character rower.Id, "wears a silver ring of the guild") ] }
-
-              let ringed =
-                  { rower with
-                      Description = "wears a silver ring of the guild" }
+                    Events = [ DescriptionUpdated(EntityRef.Character rower.Id, told) ] }
 
               let asked =
                   { ArcTests.blank with
+                      Number = 3
                       Asides = Some [ aside ] }
 
+              let ringed = { rower with Description = told }
+
               Expect.equal
-                  (PlayersView.asKnown world [ asked ] ringed).Description
-                  ringed.Description
-                  "told at the table"
+                  (PlayersView.asKnown world (pages @ [ asked ]) ringed).Description
+                  "Wears a silver ring."
+                  "the answer's words alone"
           }
 
           test "the reasons that code writes are read as they stand" {
@@ -142,6 +149,23 @@ let tests =
                   (Refusals.forPlayers names (AttackChoice.nobodyReason "Mira (angry) hurls a stone at a gull."))
                   "no attack is made: nobody here is its target"
                   "without the Interpreter's words for the act"
+          }
+
+          test "an act that the rules refuse is told without the Interpreter's words for it, whoever refuses" {
+              let reason = Cues.nobodyMeant "Mira (who may be a spy) strikes"
+              let told = Refusals.told world [] [ Refused(mira.Id, reason) ]
+              Expect.equal told [ Refused(mira.Id, "nobody here is its target") ] "no words in brackets"
+
+              let cast =
+                  CastChoice.onNobody
+                      (Spells.tryFind "fireball" |> Option.get)
+                      { Actor = mira.Id
+                        Intent = "Mira casts it"
+                        Kind = NoRoll "" }
+
+              match cast.Kind with
+              | Impossible reason -> Expect.equal (Refusals.forPlayers names reason) reason "code's own"
+              | kind -> failtestf "not refused: %A" kind
           }
 
           test "the model's reasoning is one plain sentence of code's" {
