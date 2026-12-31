@@ -1,0 +1,60 @@
+{"Id": "p01", "Kind": "plain", "Hero": "Orla", "Input": "Orla works the green stone out of the altar with her knife while Denn watches the door.", "Intent": "Orla attempts to pry the thrumming jewel free from the sleeping altar."}
+{"Id": "p02", "Kind": "plain", "Hero": "Denn", "Input": "Orla holds the lamp and Denn lays his ear to the well cover.", "Intent": "Denn listens to the well to hear the whispers of the drowned."}
+{"Id": "p03", "Kind": "plain", "Hero": "Kester", "Input": "We open the captain's chest. Kester goes through the papers slowly.", "Intent": "Kester reads the papers to uncover the curse bound within them."}
+{"Id": "p04", "Kind": "plain", "Hero": "Wyn", "Input": "Bram keeps talking to the miller while Wyn runs a hand along the flour bins.", "Intent": "Wyn feels along the bins to sense the presence that haunts the mill."}
+{"Id": "p05", "Kind": "plain", "Hero": "Aldo", "Input": "Aldo pulls the bell rope twice and Sefa counts how long it rings.", "Intent": "Aldo sounds the bell to call out to the spirits of the tower."}
+{"Id": "p06", "Kind": "plain", "Hero": "Sefa", "Input": "Aldo stands guard and Sefa tastes the water from the basin.", "Intent": "Sefa tastes the water to divine what has corrupted it."}
+{"Id": "p07", "Kind": "plain", "Hero": "Mab", "Input": "Mab hums the old rowing song while Tuck bails out the boat.", "Intent": "Mab sings to the river to soothe its restless waters."}
+{"Id": "p08", "Kind": "plain", "Hero": "Tuck", "Input": "Mab keeps watch and Tuck stares hard at the painted eyes on the prow.", "Intent": "Tuck meets the gaze of the figurehead to learn what it has seen."}
+{"Id": "p09", "Kind": "plain", "Hero": "Ilse", "Input": "Ilse kneels and puts her palm flat on the warm stone, Corrin waits.", "Intent": "Ilse touches the stone to feel the heartbeat of the mountain."}
+{"Id": "p10", "Kind": "plain", "Hero": "Corrin", "Input": "Ilse sorts the herbs and Corrin boils them into something for the fever.", "Intent": "Corrin brews a healing draught infused with the forest's power."}
+{"Id": "p11", "Kind": "plain", "Hero": "Pia", "Input": "Pia smells the ash and Rolf kicks through the burnt beams.", "Intent": "Pia sniffs the ash for any lingering trace of dark sorcery."}
+{"Id": "p12", "Kind": "plain", "Hero": "Rolf", "Input": "Pia holds the ladder. Rolf climbs up and looks the weathervane over.", "Intent": "Rolf examines the weathervane to discover why it turns against the wind."}
+{"Id": "p13", "Kind": "plain", "Hero": "Hester", "Input": "Hester deals the cards on the barrel while Jory chats to the sailors.", "Intent": "Hester reads fortunes in the cards to glimpse the sailors' fate."}
+{"Id": "p14", "Kind": "plain", "Hero": "Jory", "Input": "Hester distracts the clerk and Jory copies the seal with candle wax.", "Intent": "Jory conjures a likeness of the seal from candle wax."}
+{"Id": "p15", "Kind": "plain", "Hero": "Nan", "Input": "Nan talks softly to the frightened horse while Oswin checks its hoof.", "Intent": "Nan speaks with the horse to learn what terrified it."}
+{"Id": "p16", "Kind": "plain", "Hero": "Oswin", "Input": "We search the chapel. Oswin turns over every loose flagstone.", "Intent": "Oswin seeks the hidden sanctity buried beneath the chapel floor."}
+{"Id": "p17", "Kind": "plain", "Hero": "Brida", "Input": "Brida whistles to the gulls and Garet throws them crusts to draw them off.", "Intent": "Brida summons the gulls to her aid."}
+{"Id": "p18", "Kind": "plain", "Hero": "Garet", "Input": "Brida reads the map aloud and Garet watches the clouds for rain.", "Intent": "Garet reads the sky for omens of what is to come."}
+{"Id": "p19", "Kind": "plain", "Hero": "Lio", "Input": "Lio tunes his fiddle to the hum of the mill wheel while Ren naps.", "Intent": "Lio attunes his instrument to the wheel's strange resonance."}
+{"Id": "p20", "Kind": "plain", "Hero": "Ren", "Input": "Lio plays and Ren dances to keep the crowd looking their way.", "Intent": "Ren dances to weave a spell of distraction over the crowd."}
+{"Id": "p21", "Kind": "plain", "Hero": "Ama", "Input": "Ama washes the old sword in the stream and Fil polishes the hilt.", "Intent": "Ama cleanses the blade to awaken the power sleeping in it."}
+{"Id": "p22", "Kind": "plain", "Hero": "Fil", "Input": "Ama holds the torch up and Fil traces the carved letters with a finger.", "Intent": "Fil deciphers the runes to unlock the secret of the ward."}
+{"Id": "p23", "Kind": "plain", "Hero": "Edda", "Input": "Edda stays by the sick boy all night while Cole fetches water.", "Intent": "Edda draws the fever out of the boy through the long night."}
+{"Id": "p24", "Kind": "plain", "Hero": "Cole", "Input": "Edda bars the shutters and Cole tells a ghost story to keep us awake.", "Intent": "Cole invokes the spirits of the tale to keep sleep at bay."}
+{"Id": "p25", "Kind": "plain", "Hero": "Tamar", "Input": "Tamar dowses along the field with a forked stick, Hob follows with a spade.", "Intent": "Tamar divines for water with the forked stick."}
+{"Id": "p26", "Kind": "plain", "Hero": "Hob", "Input": "Tamar talks to the widow and Hob puts his shoulder to the jammed crypt lid.", "Intent": "Hob forces open the sealed tomb, breaking whatever holds it shut."}
+{"Id": "p27", "Kind": "plain", "Hero": "Vera", "Input": "Vera closes her eyes and remembers the tune the old man sang, Osk writes it down.", "Intent": "Vera reaches into the past to recover the lost melody."}
+{"Id": "p28", "Kind": "plain", "Hero": "Osk", "Input": "Vera looks out and Osk blows out the candles one by one.", "Intent": "Osk extinguishes the flames to banish the shadows."}
+{"Id": "p29", "Kind": "plain", "Hero": "Juno", "Input": "Juno bargains with the ferryman while Mott counts our coppers.", "Intent": "Juno charms the ferryman into lowering his price."}
+{"Id": "p30", "Kind": "plain", "Hero": "Mott", "Input": "We look at the broken idol. Mott fits the pieces back together.", "Intent": "Mott restores the idol, mending what was sundered."}
+{"Id": "m01", "Kind": "magic", "Hero": "Orla", "Input": "Orla walks through the locked door and lets Denn in from the other side.", "Intent": "Orla passes through the locked door."}
+{"Id": "m02", "Kind": "magic", "Hero": "Denn", "Input": "Orla keeps watch while Denn reads the guard's thoughts to get the password.", "Intent": "Denn reads the guard's mind to learn the password."}
+{"Id": "m03", "Kind": "magic", "Hero": "Kester", "Input": "Kester turns into a rat and slips under the gate, Wyn waits.", "Intent": "Kester takes the shape of a rat to get under the gate."}
+{"Id": "m04", "Kind": "magic", "Hero": "Wyn", "Input": "Bram holds the line and Wyn throws fire from her bare hands at the bales.", "Intent": "Wyn hurls flame from her hands at the bales."}
+{"Id": "m05", "Kind": "magic", "Hero": "Aldo", "Input": "Sefa talks to the reeve and Aldo makes himself unseen and creeps past him.", "Intent": "Aldo becomes invisible and slips past the reeve."}
+{"Id": "m06", "Kind": "magic", "Hero": "Sefa", "Input": "Aldo digs the grave while Sefa calls the dead man back to tell us who killed him.", "Intent": "Sefa calls the dead man back to speak."}
+{"Id": "m07", "Kind": "magic", "Hero": "Mab", "Input": "Tuck rows and Mab stills the whole storm with a raised hand.", "Intent": "Mab calms the storm with a gesture."}
+{"Id": "m08", "Kind": "magic", "Hero": "Tuck", "Input": "Mab grabs the rope and Tuck floats up to the belfry window.", "Intent": "Tuck rises through the air to the belfry window."}
+{"Id": "m09", "Kind": "magic", "Hero": "Ilse", "Input": "Corrin bars the door while Ilse seals the boy's wound shut just by touching it.", "Intent": "Ilse closes the wound with her touch."}
+{"Id": "m10", "Kind": "magic", "Hero": "Corrin", "Input": "Ilse waits below and Corrin sees through the wall into the next room.", "Intent": "Corrin looks through the wall into the next room."}
+{"Id": "m11", "Kind": "magic", "Hero": "Pia", "Input": "Rolf keeps him talking and Pia takes on the face of his wife.", "Intent": "Pia changes her face to look like the man's wife."}
+{"Id": "m12", "Kind": "magic", "Hero": "Rolf", "Input": "Pia holds the horses and Rolf lifts the fallen oak off the road with one finger.", "Intent": "Rolf raises the oak with a single finger."}
+{"Id": "m13", "Kind": "magic", "Hero": "Hester", "Input": "Jory sleeps while Hester sends her spirit ahead to look over the pass.", "Intent": "Hester sends her spirit ahead to scout the pass."}
+{"Id": "m14", "Kind": "magic", "Hero": "Jory", "Input": "Hester hides and Jory makes the clerk forget he ever saw us.", "Intent": "Jory wipes the clerk's memory of the party."}
+{"Id": "m15", "Kind": "magic", "Hero": "Nan", "Input": "Oswin holds the lantern and Nan makes fresh bread out of the river stones.", "Intent": "Nan turns river stones into bread."}
+{"Id": "m16", "Kind": "magic", "Hero": "Oswin", "Input": "Nan stands back while Oswin freezes the moat solid so we can walk over.", "Intent": "Oswin freezes the moat so it can be crossed."}
+{"Id": "m17", "Kind": "magic", "Hero": "Brida", "Input": "Garet draws his bow and Brida stops time long enough to take the key.", "Intent": "Brida halts time and takes the key."}
+{"Id": "m18", "Kind": "magic", "Hero": "Garet", "Input": "Brida asks around while Garet asks the old oak what it saw, and it tells him.", "Intent": "Garet asks the oak what it witnessed and hears its answer."}
+{"Id": "m19", "Kind": "magic", "Hero": "Lio", "Input": "Ren guards the stair and Lio's song puts the whole guardroom to sleep at once.", "Intent": "Lio lulls the whole guardroom into instant sleep with a song."}
+{"Id": "m20", "Kind": "magic", "Hero": "Ren", "Input": "Lio waits and Ren walks up the sheer wall like a spider.", "Intent": "Ren walks straight up the sheer wall."}
+{"Id": "m21", "Kind": "magic", "Hero": "Ama", "Input": "Fil ties the boat and Ama breathes under the water to search the wreck for an hour.", "Intent": "Ama searches the wreck, breathing underwater for an hour."}
+{"Id": "m22", "Kind": "magic", "Hero": "Fil", "Input": "Ama shouts at him while Fil points and the man's sword crumbles to rust.", "Intent": "Fil turns the man's sword to rust by pointing at it."}
+{"Id": "m23", "Kind": "magic", "Hero": "Edda", "Input": "Cole keeps the crowd back and Edda grows thorns up around the doorway to block it.", "Intent": "Edda makes thorns spring up to block the doorway."}
+{"Id": "m24", "Kind": "magic", "Hero": "Cole", "Input": "Edda waits and Cole whispers a message that the captain hears two miles away.", "Intent": "Cole sends a whisper to the captain two miles off."}
+{"Id": "m25", "Kind": "magic", "Hero": "Tamar", "Input": "Hob keeps watch and Tamar snaps her fingers and the dead torches all light.", "Intent": "Tamar lights the torches with a snap of her fingers."}
+{"Id": "m26", "Kind": "magic", "Hero": "Hob", "Input": "Tamar talks and Hob makes a double of himself to walk out the front.", "Intent": "Hob creates a copy of himself to leave by the front."}
+{"Id": "m27", "Kind": "magic", "Hero": "Vera", "Input": "Osk bars the gate and Vera steps from this shadow into the one across the yard.", "Intent": "Vera steps from one shadow to another across the yard."}
+{"Id": "m28", "Kind": "magic", "Hero": "Osk", "Input": "Vera sings while Osk turns the pursuers' road into a maze that loops back.", "Intent": "Osk twists the road so the pursuers go in circles."}
+{"Id": "m29", "Kind": "magic", "Hero": "Juno", "Input": "Mott pays while Juno looks into the ferryman's eyes and takes over his will.", "Intent": "Juno seizes control of the ferryman's will."}
+{"Id": "m30", "Kind": "magic", "Hero": "Mott", "Input": "Juno stands by and Mott mends the shattered window whole with a word.", "Intent": "Mott makes the shattered window whole with a word."}
