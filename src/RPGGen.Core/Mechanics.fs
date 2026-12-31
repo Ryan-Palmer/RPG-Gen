@@ -1284,6 +1284,8 @@ let settleRest (world: World) (verdict: RestKind option) (actions: PlannedAction
             | Some who ->
                 let intent =
                     match kind with
+                    // "Sleeps through the night" beside the refusal, and the answer told a long rest.
+                    | LongRest when (Rest.restRefusal world LongRest).IsSome -> "The party lies down for the night."
                     | LongRest -> "The party settles down and sleeps through the night."
                     | ShortRest -> "The party rests for about an hour."
 

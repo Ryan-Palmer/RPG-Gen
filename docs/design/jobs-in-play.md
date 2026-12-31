@@ -929,6 +929,26 @@ If J2 is missed, the job goes first.
 
 **Changed after the replay.** The first word test let a bare "anybody", "hire" or "paid work" pass, so "Has anybody tried it before?" would still have reached the question. It is narrower now. The replay's three lines get the same answer from both versions (by test), so it was not run again.
 
+### 4x. A walk to a place is no ask for work (31 Dec)
+
+**Cause.** A line that only goes to the notice wall or runs for the pay office is read as looking for work. 8 of the 28 tellings on saved pages since 27 December came so, one of them shouted after a party in flight.
+
+**Wording to try,** at the start of the NO: "they go to a place, whatever its name". Nothing else changes.
+
+**Lines** (`work-places.json`, `jobs work --set places`): 24 new ones, our own: 12 go to a place to ask for work, 12 only go to a place whose name speaks of work, or do something else there. Each is asked three times, and a line is wrong if one of its answers is.
+
+**Marks, written before any run.** It goes in when **P1** no line that looks for work and gets a yes today gets a no, on these 12 and on the 20 of `work.json`; **P2** fewer of the 12 walks get a yes than today, and at most 1; **P3** no more of the other 20 of `work.json` get a yes than today. If P1 fails, the question stays as it is.
+
+**Result: it stays out** (31 Dec, both sets asked three times by each build).
+
+| | today | with the words |
+|---|---|---|
+| P1: asks for work that get a no | 0 of 12, 0 of 20 | 0 of 12, 0 of 20: passes |
+| P2: walks that get a yes | 3 of 12 | 2 of 12: **fails** |
+| P3: other lines that get a yes | 1 of 20 | 3 of 20: **fails** |
+
+Runs `20261231-065710-work-head-places`, `065729-work-head-work`, `065759-work-new-places`, `065821-work-new-work`. "We go to the notice board." and "We go to the hiring hall." stay at 0.99 yes and more. The words also turned two right answers of `work.json` into a yes: "I ask the old woman whether she needs help to get up." and "Ysolde asks the clerk who has been out of work since the mill closed." `work-places.json` is spent.
+
 ## 5. Order
 
 1. **No GPU:** everything in the "new" column but the land question, with tests, one of them a job from offer to pay. 

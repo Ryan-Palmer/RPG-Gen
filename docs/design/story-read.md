@@ -33,14 +33,14 @@ A fresh reader of the mends found one that broke something: when a villain's dea
 **The state that grew** is limited since #594. Four long saved stories were grown to 300 pages, then to page 100 of a second and a third book, with no chronicler's answer ever kept (`spikes/account-size/blown.fsx`): the uncut state reaches 67,300 letters, with a story plan in each book, and no request passes 32,000 (the Resolver's and the Narrator's state 24,100, the plot step 25,600, the chronicler 15,300).
 
 - **The account is saved whole** (#608); only what is sent of it is cut (`Slice.within`, `Slice.withShortAccount`). So a sequel gets all of it.
-- **What goes first:** the notes of finished quests, the looks of places left behind, what earlier books told beyond 10,000 letters, this book's story down to its newest 1,600, the looks of the other places, old lore, the rest of the story, old facts. The third is there because a whole first book would push out the second one's own story.
+- **What goes first:** the notes of finished quests, the looks of places left behind, what earlier books told beyond 10,000 letters, most of many facts and every other sentence of this book's old story (since 31 December, `long-stories.md`), the looks of the other places, old lore, the rest of the story, old facts. The third is there because a whole first book would push out the second one's own story.
 
-What is left is quality: past 10,000 letters the old story is cut and not condensed. A line that asked for a short account failed its test (#608, `chronicle.md`), and no saved account is that long.
+What is left is quality: past 10,000 letters the old story is thinned and not condensed. A line that asked for a short account failed its test (#608, `chronicle.md`), and no saved account is that long.
 
 ## Not mended, worst for a player first
 
 1. **They go in by a back door, and the building is made a second time.** The turning point then waits at the first one: 130 pages in one saved story. With #560.
-2. **A long story's account is cut at its oldest end, not condensed:** #608.
+2. **A long story's account is thinned, not condensed:** #608, `long-stories.md`.
 3. **A copy of a planned thing whose own one is hidden, or not there,** still opens nothing. Nor does one with a longer name ("Manifest Ledger" for "The Ledger", the one saved case), or one given or bought where two could be meant. Those get a second one, as before. A companion's pay given early in two parts, and asked for in words that say nothing of pay, is not counted (29 of 15 in all); nor is a gift out of their own purse before the job's end: they have that much less, but the job pays in full. A companion's job turned down stays in the Resolver's note. The rules leave a hidden thing hidden; one that is elsewhere belongs to where its author put it.
 
 ## Traced and found right

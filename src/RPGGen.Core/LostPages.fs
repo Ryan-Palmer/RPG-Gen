@@ -13,7 +13,8 @@ let private placesOf (event: Event) =
     match event with
     | StoryBegan(_, place)
     | PartyMoved(place, _)
-    | CharacterMoved(_, place) -> [ place ]
+    | CharacterMoved(_, place)
+    | WaitSet(_, Some place) -> [ place ]
     | ExitAdded(from, exit) -> [ from; exit.To ]
     | LocationCreated place -> place.Id :: (place.Exits |> List.map _.To)
     | CharacterCreated who
@@ -29,6 +30,9 @@ let private peopleOf (page: Page) =
            match event with
            | FightBegan combat -> combat.Order |> List.map _.Id
            | CombatantJoined combatant -> [ combatant.Id ]
+           // Whom the party tied up or told to wait is spoken of from then on.
+           | BoundSet(who, true)
+           | WaitSet(who, Some _) -> [ who ]
            | _ -> []))
 
 /// Somebody of whom no more than the id is known, with the stat block that their name may tell.
@@ -68,7 +72,7 @@ let private endFights (isLost: Page -> bool) (pages: Page list) =
         else
             page)
 
-/// The pages with a stand-in for each place, trader and fighter that nothing made, on the page that first speaks of it. A place has
+/// The pages with a stand-in for each place, trader, fighter and prisoner that nothing made, on the page that first speaks of it. A place has
 /// a way to where the party stood before that page. No whole story has any (0 of 5,694 saved ones), so this asks for
 /// no sign of damage: what was made may have been in a lost page, or in a line of the notebook, the counter or the table talk,
 /// and a line can be gone without a trace.

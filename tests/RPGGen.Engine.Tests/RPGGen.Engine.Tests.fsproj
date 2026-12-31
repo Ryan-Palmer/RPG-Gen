@@ -80,6 +80,7 @@
     <Compile Include="NotHereStepTests.fs" />
     <Compile Include="CareStepTests.fs" />
     <Compile Include="DrawnInTests.fs" />
+    <Compile Include="NoNightTests.fs" />
     <Compile Include="ThrownOffFightTests.fs" />
     <Compile Include="CalmedStruckTests.fs" />
     <Compile Include="RansomTurnTests.fs" />
