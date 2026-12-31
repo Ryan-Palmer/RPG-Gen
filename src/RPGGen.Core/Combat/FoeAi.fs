@@ -265,7 +265,8 @@ let private ofBand (fight: Combat) (band: Band) = World.bandMembers band |> List
 let private stillFights (world: World) (id: CharacterId) =
     standing world id
     && not (Spare.isKnockedOut world id)
-    && world.Characters.TryFind id |> Option.exists (fun foe -> foe.Attitude = Hostile)
+    && world.Characters.TryFind id
+       |> Option.exists (fun foe -> foe.Attitude = Hostile && not (World.isBound world foe))
 
 /// The bands who are several in this fight, each with its members in it.
 let private bandsIn (world: World) (fight: Combat) =
@@ -477,6 +478,7 @@ let moraleWith
                 | Some foe, Some now when
                     standing world foe.Id
                     && foe.Attitude = Hostile
+                    && not (World.isBound world foe)
                     && Sheet.canAct foe
                     && (Tactics.checksMorale temperament bloodied leaderFell
                         || List.contains foe.Id demanded && mayGiveUp fight after foe.Id)

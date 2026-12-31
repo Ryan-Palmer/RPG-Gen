@@ -27,12 +27,14 @@ let private otherSide side =
     | FoeSide -> PartySide
 
 /// Why a combatant that could act takes no turn: it is not here, or it is a foe that stopped being Hostile
-/// (yielded, §3.2: out of the fight, but still in the order, so it counts for the fight's XP).
+/// (yielded, §3.2: out of the fight, but still in the order, so it counts for the fight's XP), or that lies tied up, whom the
+/// words alone send a blow at.
 let outOfFight (world: World) (combatant: Combatant) =
     match world.Characters.TryFind combatant.Id with
     | None -> Some "gone"
     | Some character when character.Location <> world.PartyLocation -> Some "gone"
     | Some character when combatant.Side = FoeSide && character.Attitude <> Hostile -> Some "yielded"
+    | Some character when combatant.Side = FoeSide && World.isBound world character -> Some "tied up"
     | Some _ -> None
 
 /// The standing combatants on one side, in initiative order (a foe that yielded is not one).
