@@ -34,6 +34,29 @@ let asked (world: World) (ops: Op list) (op: Op) : (Character * int) option =
         world.Characters.TryFind who |> Option.map (fun payer -> payer, -gold)
     | _ -> None
 
+/// "Each pays 1 gold for the comforts of the road", at a camp: coin that heroes lose to nobody, for nothing, and that neither the player's
+/// words nor the page (`told`) speak of, stays with them. Coin that the words do speak of is for the questions.
+let withoutUntold (world: World) (said: string) (told: string) (ops: Op list) =
+    let isLost op =
+        match op with
+        | ChangeGold(who, gold) -> gold < 0 && List.contains who world.Party
+        | _ -> false
+
+    let isFor op =
+        not (isLost op)
+        && (Sales.exchanges op
+            || op.IsPayPromise
+            || op.IsKeepPromise
+            || op.IsPromiseReward
+            || op.IsTendWound
+            || op.IsCompleteQuest
+            || op.IsStartQuest)
+
+    if ops |> List.exists isLost && not (ops |> List.exists isFor) && not (JobCoin.isTold $"{said} {told}") then
+        ops |> List.filter (isLost >> not)
+    else
+        ops
+
 /// The only coin of the answer comes to somebody who is no hero, and nobody pays it: "he lays a gold piece on the bar", or a thing comes to the
 /// party for it, which would then be free. The hero who alone acts on the page and may have given it, and the answer with their side written. Not when a hero paid that sum on the last two pages (`pages`): the
 /// other half may come late. Coin that somebody else pays is not asked about: it may be a wager that the hero wins.

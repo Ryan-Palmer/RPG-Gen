@@ -162,6 +162,57 @@ let tests =
               Expect.equal (owedAfter [ ChangeGold(pell, -(sum + 3)); gold (sum + 3) ]) sum "another's coin"
           }
 
+          test "a job is paid once, and in all what it promised (evening 7, pages 18 and 19)" {
+              let start = town [ jobOf "h1" wend Small first ]
+              let sum = sumOf Small
+
+              let away =
+                  { ArcTests.blank with
+                      Number = 2
+                      Events = [ CharacterMoved(wend, LocationId "ledge-cave") ] }
+
+              let pages = [ start; away ]
+
+              // The page tells that Wend pays, and the log has him elsewhere. The whole sum to each, from somebody who is not here.
+              let report = "We go back to Wend with the news. Now, the gold?"
+              let told = "Wend sighs with relief and hands over the promised gold."
+
+              let elsewhere =
+                  { away with
+                      Events =
+                          away.Events
+                          @ [ CharacterCreated
+                                  { world.Characters[miraId] with
+                                      Id = CharacterId "the-breakers"
+                                      Name = "The Breakers"
+                                      Kind = NonPlayer
+                                      Location = LocationId "ledge-cave"
+                                      Purse = 0 } ] }
+
+              let each = [ gold sum; ChangeGold(bramId, sum) ]
+
+              for pages, ops in
+                  [ pages, each
+                    [ start; elsewhere ], ChangeGold(CharacterId "the-breakers", -sum) :: each
+                    pages, shares sum ] do
+                  let page, _ = playTold told pages report (ending first :: ops)
+                  Expect.equal (coin page) sum $"one sum, shared: %A{ops}"
+                  Expect.equal (owed (pages @ [ page ])) 0 "and nothing more is owed"
+
+              let page, _ = playTold told pages report [ ending first ]
+              Expect.equal (coin page, owed (pages @ [ page ])) (0, sum) "no coin written: he owes it"
+
+              // Before the report, coin that neither the words nor the page speak of, though somebody here is named.
+              let early said =
+                  let page, _ =
+                      playTold "Orla watches as he signs." pages said [ UpdateQuest(first, "He has signed."); gold sum ]
+
+                  coin page
+
+              Expect.equal (early "I dig beside Orla for the first turn, and she asks him to sign.") 0 "nobody gave it"
+              Expect.equal (early "Orla pays me for the red bowl.") sum "the words say whose it is"
+          }
+
           test "two jobs that end on one page are both paid, whatever the answer writes" {
               for pay in [ Small; Fair ] do
                   let start = both pay

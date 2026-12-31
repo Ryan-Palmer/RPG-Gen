@@ -24,6 +24,19 @@ let refused (denials: Denials.Denials) (accepted: (int * Op * World) list) (afte
                 after
             |> JobCoin.searched denials.Said
 
+        // Halda has the five gold as the clerk signs, and neither the words nor the page tell of any coin: that he is named explains nothing.
+        let isUntold =
+            not (List.isEmpty quests)
+            && not (people |> List.exists (fun person -> person.Id = asker))
+            && not (JobCoin.isTold $"{denials.Said} {denials.Page}")
+
+        let moves =
+            if isUntold then
+                { moves with
+                    Sources = moves.Sources |> List.filter (_.IsNamed >> not) }
+            else
+                moves
+
         let pay = JobCoin.ofJob sum before moves
 
         if

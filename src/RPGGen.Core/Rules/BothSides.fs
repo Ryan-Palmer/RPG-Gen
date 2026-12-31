@@ -127,6 +127,21 @@ let refused (accepted: (int * Op * World) list) (rejected: Op list) : (int * str
         /// A trader's coin that nobody gets: most often what a hero gave them, written for the wrong one. Anybody else outside the party
         /// is refused it for their empty purse. A treasure that a hero gets, or a promise paid, may hold the coin.
         let toNobody =
+            /// The heroes' side as a promise paid, which was refused: the payer keeps the very sum (evening 7, page 39).
+            let promised =
+                rejected
+                |> List.sumBy (function
+                    | PayPromise(_, who, gold, _) when isHero who -> int64 gold
+                    | _ -> 0L)
+
+            let isGained = all |> List.exists (fun (who, gold) -> gold > 0L && isHero who)
+
+            let unpaid =
+                if isGained || accepted |> List.exists (fun (_, op, _) -> op.IsPayPromise) then
+                    []
+                else
+                    stood |> List.filter (fun (_, who, gold) -> not (isHero who) && gold = -promised)
+
             let isPaid =
                 accepted
                 |> List.exists (fun (_, op, world) ->
@@ -134,13 +149,17 @@ let refused (accepted: (int * Op * World) list) (rejected: Op list) : (int * str
 
                     match op with
                     | PayPromise _ -> true
+                    // Cakes that are worth nothing hold no coin.
                     | CreateItem { Destination = Destination target
-                                   Category = ItemCategory.Treasure } -> isForHero target
+                                   Category = ItemCategory.Treasure
+                                   Worth = worth } -> worth <> Some 0 && isForHero target
                     | TransferItem(item, Destination target) ->
                         isForHero target && world.Items.TryFind item |> Option.exists _.Kind.IsTreasure
                     | _ -> false)
 
-            if isPaid || all |> List.exists (fun (_, gold) -> gold > 0L) then
+            if not unpaid.IsEmpty then
+                unpaid |> List.map (fun (index, _, _) -> index, coinReason)
+            elif isPaid || all |> List.exists (fun (_, gold) -> gold > 0L) then
                 []
             else
                 stood
