@@ -63,6 +63,13 @@ let private endsName (spoken: Set<string>) (word: string) =
         && (said.Length >= 4 || said = "bow" || said = "axe")
         && word.EndsWith(said, StringComparison.Ordinal))
 
+/// Do these words name the thing itself?
+let private byName (item: Item) =
+    let own =
+        Cues.namingWords (Cues.ownName item) |> List.map (fun word -> word.ToLowerInvariant().TrimEnd 's')
+
+    fun (text: string) -> Cues.namesThing text item || own |> List.exists (endsName (Cues.words text))
+
 /// Do these words name the thing, or take it in?
 let private named (item: Item) =
     let own =
@@ -71,8 +78,7 @@ let private named (item: Item) =
     fun (text: string) ->
         let spoken = Cues.words text
 
-        Cues.namesThing text item
-        || own |> List.exists (endsName spoken)
+        byName item text
         || (List.contains "tool" own && (spoken.Contains "pick" || spoken.Contains "picks"))
         || everything.IsMatch text
         || (item.Kind.IsWeapon && arms.IsMatch text)
@@ -110,10 +116,30 @@ let private taken (world: World) (op: Op) =
     | DestroyItem(id, _) -> ofMember id
     | _ -> None
 
+/// Whether this op hands a thing to somebody who can take nothing: dead, helpless, or beaten and yielded (#620). Only a hero can
+/// put it in their hands, and "the bandit's belongings" are not the hero's. Not a thing that was theirs before: "gives him
+/// everything back".
+let private isToHelpless (world: World) (pages: Page list) (op: Op) =
+    match op with
+    | TransferItem(id, Destination target) ->
+        let wasOf who =
+            pages
+            |> List.collect Evolve.pageEvents
+            |> List.exists (function
+                | ItemCreated item -> item.Id = id && item.Holder = HeldBy who
+                | ItemTransferred(moved, holder) -> moved = id && holder = HeldBy who
+                | _ -> false)
+
+        Denials.holderOf world Set.empty target
+        |> Option.bind world.Characters.TryFind
+        |> Option.exists (fun taker ->
+            (not (Sheet.canAct taker) || Asked.isBeaten world taker.Id) && not (wasOf taker.Id))
+    | _ -> false
+
 /// The ops that take a hero's thing nobody spoke of, each with its reason, and the others. `texts`: the player's words, the acts
 /// and the plan of the page, never its prose; `input`: the player's words alone. An answer that pays a member coin keeps its ops: the thing
 /// may be what was sold. So does a handover beside a payment: the payer's gear question has judged it by now (`PayerGear`, #280; `Settle` runs first).
-let dropUntold (world: World) (input: string) (texts: string list) (ops: Op list) : Op list * Rejection list =
+let dropUntold (world: World) (pages: Page list) (input: string) (texts: string list) (ops: Op list) : Op list * Rejection list =
     let texts = input :: texts
 
     let paid =
@@ -122,9 +148,15 @@ let dropUntold (world: World) (input: string) (texts: string list) (ops: Op list
             | ChangeGold(who, gold) -> gold > 0 && List.contains who world.Party
             | _ -> false)
 
+    let isTold op item =
+        if isToHelpless world pages op then
+            texts |> List.exists (byName item)
+        else
+            paid || tells texts item
+
     let untold op =
         match taken world op with
-        | Some(owner, item) when not paid && not (tells texts item) && (PayerGear.asked world input ops op).IsNone ->
+        | Some(owner, item) when not (isTold op item) && (PayerGear.asked world input ops op).IsNone ->
             Some
                 { Op = op
                   Errors =
