@@ -90,9 +90,9 @@ let private digs who kind : PlannedAction =
 let private act who check success =
     digs who (Check("it is buried", check, Medium, Normal, None)), [ rolled who check success ]
 
-/// A page on which Mira searches. The dice are fixed by the story and the page, so the page decides what comes of it. `word`: the answer to
-/// the question whether the act comes upon the thing.
-let private play word input isWon beat narration =
+/// A page on which Mira searches. The dice are fixed by the story and the page, so the page decides what comes of it. `act`: what kind of act the question
+/// calls it. `solid`: whether the thing is one that a search can turn up.
+let private play (act, solid) input isWon beat narration =
     task {
         let search =
             digs miraId (Check("it is buried", SkillCheck Investigation, (if isWon then Easy else Hard), Normal, None))
@@ -103,7 +103,9 @@ let private play word input isWon beat narration =
                 Summary = "Mira digs." }
 
         let quiet = [ for number in 1 .. (if isWon then 1 else 0) -> page number [] "The rain falls." ]
-        let odds = new ReplyTests.Spoken(word, "come upon The Resonance Stone")
+
+        let odds =
+            new ReplyTests.Spoken([ "What does Mira do?", act; "Could somebody who searches there", solid ])
 
         let! (page: Page), streamed, resolving, narrating =
             ReplyTests.playOn input odds (pages @ quiet) search answer answer narration
@@ -183,7 +185,9 @@ let tests =
           }
 
           testTask "a whole page: the search is won, and beat, summary, page and both writers have the find" {
-              let! (page: Page), resolving, narrating, _ = play "YES" buried true "They find only grit." "They dig."
+              let! (page: Page), resolving, narrating, _ =
+                  play ("A", "YES") buried true "They find only grit." "They dig."
+
               Expect.stringContains page.Beat told "the beat"
               Expect.stringContains page.Summary told "the summary, which the recap is made from"
               Expect.stringContains page.Narration told "the page itself, below the storyteller's words"
@@ -197,14 +201,14 @@ let tests =
                   "found once"
 
               let lifts = "Mira lifts the Resonance Stone out of the grit."
-              let! (page: Page), _, _, _ = play "YES" buried true lifts lifts
+              let! (page: Page), _, _, _ = play ("A", "YES") buried true lifts lifts
               Expect.isFalse (page.Beat.Contains told) "the answer told it"
               Expect.isFalse (page.Narration.Contains told) "the storyteller told it"
           }
 
           testTask "a whole page: the search is won, and the question says that it is for something else" {
               let! (page: Page), resolving, narrating, asked =
-                  play "NO" "Mira searches the prisoner." true "He has a knife." "She searches."
+                  play ("C", "YES") "Mira searches the prisoner." true "He has a knife." "She searches."
 
               Expect.hasLength asked 1 "the first order is short, and settles it"
               Expect.equal page.Beat "He has a knife." "as written"
@@ -213,9 +217,16 @@ let tests =
                   Expect.isFalse ((request: string).Contains "FINDS THIS") "nobody is told of a find"
           }
 
+          testTask "a whole page: a guild is no thing that a search turns up" {
+              let! (page: Page), _, narrating, asked = play ("A", "NO") buried true "They find only grit." "They dig."
+              Expect.hasLength asked 3 "the act in both orders, then the thing"
+              Expect.equal page.Beat "They find only grit." "as written"
+              Expect.isFalse ((narrating: string).Contains "FINDS THIS") "no find"
+          }
+
           testTask "a whole page: the search is lost, and nobody is told of a find" {
               let! (page: Page), resolving, narrating, asked =
-                  play "YES" buried false "They find only grit." "They dig."
+                  play ("A", "YES") buried false "They find only grit." "They dig."
 
               Expect.isEmpty asked "no question"
               Expect.equal page.Beat "They find only grit." "as written"

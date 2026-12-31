@@ -5,10 +5,13 @@ module RPGGen.Core.ThereToFind
 open System
 open System.Text.RegularExpressions
 
-let answers = [ "YES"; "NO" ]
+/// What the act is: a search of the place (A), a look-out, a look at one thing, or something else.
+let answers = [ "A"; "B"; "C"; "D" ]
 
 /// Clear in both orders. Not sure: as before.
-let isFound (odds: Map<string, float> option list) = Odds.allAtLeast 0.9 answers "YES" odds
+let isSearch (odds: Map<string, float> option list) = Odds.allAtLeast 0.9 answers "A" odds
+
+let isSolid (odds: Map<string, float> option list) = Odds.allAtLeast 0.9 [ "YES"; "NO" ] "YES" odds
 
 /// The things of the story's plan that lie here unseen. A job's own are told as the party comes (`JobVisit`).
 let private unseen (pages: Page list) (world: World) : Item list =

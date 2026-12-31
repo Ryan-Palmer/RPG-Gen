@@ -296,12 +296,15 @@ let actions (engine: Engine) (pages: Page list) (world: World) (input: string) (
             return (if isBarred then RestBeside.refuse foe actions else actions), calls
     }
 
-/// After the dice: the thing of the plan that lies here unseen, where an act that was won clearly comes upon it (evening 5).
+/// After the dice: the thing of the plan that lies here unseen, where an act that was won clearly searches the place, and the thing is one that
+/// a search can turn up (evening 5).
 let found (engine: Engine) (pages: Page list) (world: World) (input: string) (mechanics: Mechanics.Outcome) ct =
     task {
         match ThereToFind.asked pages world mechanics.Played with
         | None -> return None, []
         | Some(item, acts) ->
+            let place = world.Locations[world.PartyLocation]
+
             let! judged =
                 acts
                 |> inOrder (fun action ->
@@ -310,20 +313,32 @@ let found (engine: Engine) (pages: Page list) (world: World) (input: string) (me
                         "therecheck"
                         QuestionPrompts.thereRule
                         ThereToFind.answers
-                        ThereToFind.isFound
-                        (QuestionPrompts.thereQuestion
-                            world.Locations[world.PartyLocation]
-                            item
-                            (lastOf pages)
-                            input
-                            world.Characters[action.Actor]
-                            action)
-                        QuestionPrompts.yesNoOrders
+                        ThereToFind.isSearch
+                        (QuestionPrompts.thereQuestion place input world.Characters[action.Actor] action)
+                        QuestionPrompts.thereOrders
                         "thereasked"
-                        "therefound"
+                        "theresearch"
                         1
                         ct)
 
-            let isFound = judged |> List.exists (fun (_, isSo, _) -> isSo)
-            return (if isFound then Some item else None), judged |> List.collect (fun (_, _, calls) -> calls)
+            let calls = judged |> List.collect (fun (_, _, calls) -> calls)
+
+            if judged |> List.exists (fun (_, isSearch, _) -> isSearch) then
+                let! _, isSolid, solidCalls =
+                    Settle.put
+                        engine
+                        "solidcheck"
+                        QuestionPrompts.solidRule
+                        [ "YES"; "NO" ]
+                        ThereToFind.isSolid
+                        (QuestionPrompts.solidQuestion place item)
+                        QuestionPrompts.yesNoOrders
+                        "solidasked"
+                        "therefound"
+                        1
+                        ct
+
+                return (if isSolid then Some item else None), calls @ solidCalls
+            else
+                return None, calls
     }

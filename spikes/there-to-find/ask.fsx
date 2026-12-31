@@ -48,29 +48,24 @@ let ask (line: Line) =
           Intent = line.act
           Kind = NoRoll "" }
 
-    (Shared.askClosed
-        engine
-        "spike"
-        QuestionPrompts.thereRule
-        ThereToFind.answers
-        Shared.everyOrder
-        (QuestionPrompts.thereQuestion place item line.last line.said actor action)
-        QuestionPrompts.yesNoOrders
-        CancellationToken.None)
-        .Result
-    |> List.map fst
+    let put rule words wording orders =
+        (Shared.askClosed engine "spike" rule words Shared.everyOrder wording orders CancellationToken.None).Result |> List.map fst
+
+    put QuestionPrompts.thereRule ThereToFind.answers (QuestionPrompts.thereQuestion place line.said actor action) QuestionPrompts.thereOrders,
+    put QuestionPrompts.solidRule [ "YES"; "NO" ] (QuestionPrompts.solidQuestion place item) QuestionPrompts.yesNoOrders
+
+let shares word odds =
+    odds
+    |> List.map (Option.bind (Map.tryFind word) >> Option.map (sprintf "%.3f") >> Option.defaultValue "none")
+    |> String.concat " "
 
 let rows =
     [ for time in 1 .. int args[2] do
           for index, line in List.indexed lines do
-              let odds = ask line
-
-              let shares =
-                  odds
-                  |> List.map (Option.bind (Map.tryFind "YES") >> Option.map (sprintf "%.3f") >> Option.defaultValue "none")
-                  |> String.concat " "
-
-              $"{time}\t{index}\t{ThereToFind.isFound odds}\t{shares}\t{line.id}" ]
+              let search, solid = ask line
+              let isFound = ThereToFind.isSearch search && ThereToFind.isSolid solid
+              let searched, lying = shares "A" search, shares "YES" solid
+              $"{time}\t{index}\t{isFound}\tA {searched}\tYES {lying}\t{line.id}" ]
 
 File.WriteAllLines(args[3], rows)
 printfn "asked %d, clear YES %d" rows.Length (rows |> List.filter _.Contains("\tTrue\t") |> List.length)
