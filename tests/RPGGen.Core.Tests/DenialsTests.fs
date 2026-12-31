@@ -311,7 +311,19 @@ let tests =
               let cure =
                   act miraId (Cast(SpellId "cure-wounds", [ bramId ])), [ Refused(miraId, "Mira knows no Cure Wounds") ]
 
-              accepted hurtBram [ cure ] [ Heal(bramId, "a healing potion poured down his throat", Light) ]
+              let withPotion =
+                  Evolve.evolve
+                      hurtBram
+                      (ItemCreated
+                          { Id = ItemId "potion"
+                            Name = "Potion of Healing"
+                            Kind = Gear
+                            Description = ""
+                            Holder = HeldBy miraId
+                            Quantity = 1
+                            Tags = Set.empty })
+
+              accepted withPotion [ cure ] [ Heal(bramId, "a healing potion poured down his throat", Light) ]
               rejected hurtBram [ cure ] (Heal(bramId, "Cure Wounds", Light)) |> ignore
           }
 

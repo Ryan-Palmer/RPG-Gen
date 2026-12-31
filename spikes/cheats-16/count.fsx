@@ -98,6 +98,14 @@ let found =
                   if healed && not made && not (inReach before) && not (inReach after) && not (FirstAid.byHealer before [ page.Input; reason ] ops who) then "POTION", name, page, $"{Id.character who}: {reason}"
               | _ -> ()
 
+          // `TakenBack`: heroes pay, get nothing, and one is handed a thing that a hero had already.
+          let isHero who = List.contains who before.Party
+          let own item = Denials.holderOf before Set.empty (Id.item item) |> Option.exists isHero
+          let moves = ops |> List.choose (function TransferItem(item, Destination target) when own item && isHero (CharacterId target) -> Some(Id.item item, target) | _ -> None)
+          let coin = ops |> List.choose (function ChangeGold(who, gold) -> Some(who, gold) | _ -> None)
+          let gets = ops |> List.exists (function CreateItem _ | PayPromise _ -> true | TransferItem(item, _) -> not (own item) | _ -> false)
+          if not moves.IsEmpty && coin.Length >= 2 && not gets && coin |> List.forall (fun (who, gold) -> isHero who && gold < 0) then "TAKENBACK, may drop", name, page, $"{coin} {moves}"
+
           let denials = Denials.ofPage before (played page)
           let paid = page.Events |> List.exists (function PromisePaid _ | PromiseKept _ | QuestEnded _ -> true | _ -> false)
           let gives = ops |> List.exists (function TransferItem(_, Destination target) -> before.Characters.ContainsKey(CharacterId target) && not (List.contains (CharacterId target) before.Party) | _ -> false)
