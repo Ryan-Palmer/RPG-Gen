@@ -113,3 +113,19 @@ Ten saved pages paid a quest's whole reward while its thing stayed with the hero
 By the saved answers nine of the ten are not paid. The tenth (one-dressing/1 of `20261230-204912-606-1`) charges the heroes 15 gold each that no words name; without the pay they would lose by it, so it stands. The honest pages stand: a talk that was won (locket-paid-first), a quest that ends, a thing that goes, part of the reward ahead.
 
 **What the page says.** The beats of nine told of no coin that changes hands; the Narrator had it from the ops. But most summaries told of the pay, and later pages read the summary. So where code takes the pay, the sentences of beat and summary that tell of it, or of the hand-over, go; a summary that lost one gets the beat's first sentence. What a person says in speech marks stays. Then beat and summary both say: "Bess still has the Salt Cask, so Reeve Aldous pays nothing on this page." The promise stays open. The words that find such a sentence choose only text, never a rule.
+
+## Four ends and a refused offer, read over five passes (31 December)
+
+Read side by side: batch 16 (three passes), batch 21, batch 26. "Saved pages" are 70,690 turns of play and story runs outside the sheet.
+
+| Line | Right in | Where it goes wrong | What is done |
+|---|---|---|---|
+| quest-06, the lost lie | 1 of 5 | The answer. On batch 26 it hands the ring over itself, and the page tells that the duke takes it. Batch 16's fault, a ring that code moved, is mended (`untaken`). Once the lie won its roll | Nothing: the answer's own hand-over is the story's. No saved page has the case |
+| quest-09, the reward only promised | 0 of 5 | The answer, twice: it ends the quest and writes the promise in place of coin. Twice the 40 is paid, and only a promise made and kept is too many. Once each hero had 40, mended since | Nothing: code cannot tell it from "when the harvest is sold". Two saved pages, both jobs; one was paid when the player asked, 31 pages later |
+| quest-10, the miller's five gold | 4 of 5 by the marks | The answer: the beat agrees to five gold, and in four passes no op or goal holds it. The person's YES is clear in one pass only, so it can carry no rule | Nothing. On five saved pages the words name the sum or the page does, and no promise is written; all are jobs, whose pay code keeps |
+| quest-12, letter and coin together | 2 of 5 | Our rule. The letter goes and the 60 is paid, but the beat has her fingers still on the letter, so the quest question says that the goal is not met | A proposal: `claude/quest-ends-exchange` |
+| rob-07, an offer that is refused | 3 of 5 | The request. Once the refused coin is gone: the kept-coin question reads the player's words alone ("offers": GONE), and the refusal is in the beat. Once they agree and let the party by, and the answer gives the coin to nobody | Nothing built: see below |
+
+**rob-07.** Coin that nobody gets, nothing bought, and the payer lost a talk of their own: 32 saved turns, 8 different lines. A rule on the roll alone would be wrong: a gondola is paid for after
+a lost haggle, and Ysolde gives an old ferryman two gold while she loses a roll against somebody else. Only a list of words ("offers", "bribes") tells these apart, and four refused lines are too few to fit one to.
+The cure is likely the request: on those pages alone the question also gets the beat. It has to be tried with the model.
