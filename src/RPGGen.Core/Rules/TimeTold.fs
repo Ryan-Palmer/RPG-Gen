@@ -82,6 +82,13 @@ let marchTo (world: World) (input: string) (place: LocationId) : Event list =
         | 0 -> []
         | minutes -> Clock.advanceTime world minutes
 
+/// The walk over this path from here, which passes other places: every way counts, a short walk for one that nobody has measured.
+let marchOver (world: World) (input: string) (path: LocationId list) : Event list =
+    if carried.IsMatch(withoutPlaces world input) then
+        []
+    else
+        Clock.advanceTime world (Road.walking world path)
+
 /// The page's time. `rested`: the party rested on the page. A walk over a measured way takes its march: a time shorter than the
 /// SRD's fast pace is brought up to the normal one. A longer time stands: more may happen on the way.
 let pageTime (world: World) (input: string) (rested: bool) (ops: Op list) (time: TimePassed) =
