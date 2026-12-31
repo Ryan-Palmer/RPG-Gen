@@ -106,6 +106,7 @@
     <Compile Include="Rules/NothingThere.fs" />
     <Compile Include="Prisoners.fs" />
     <Compile Include="Escorted.fs" />
+    <Compile Include="NotHere.fs" />
     <Compile Include="Rules/Decide.fs" />
     <Compile Include="Rules/PartOf.fs" />
     <Compile Include="Rules/OneThing.fs" />

@@ -186,6 +186,19 @@ let answerers (world: World) (company: Character list) (input: string) =
         | [] -> Only []
         | others -> Perhaps others
 
+/// Are the words put to this person by name, and the person named nowhere else? "Runs after Tobin and asks Tobin" is more than talk, and
+/// "asks where Tobin went" is about him.
+let isPutTo (person: Character) (input: string) =
+    let told = Cues.outsideQuotes input
+
+    talk.Matches told
+    |> Seq.exists (fun found ->
+        let who = found.Groups["who"]
+        let asked = rest.Replace(who.Value, "")
+
+        PlayersView.named person.Name asked
+        && not (PlayersView.named person.Name (told.Remove(who.Index, asked.Length).Insert(who.Index, " "))))
+
 /// Who may answer on this page. Somebody the page has asked something already is the only one: the person who said yes or
 /// no (#263), or the one who refused to join the party (#224). One who joins is a member by then and has no line: only somebody
 /// else spoken to by name on the same page may answer.

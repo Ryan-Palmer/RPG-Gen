@@ -1162,9 +1162,15 @@ let askAttack (engine: Engine) (world: World) (input: string) (action: PlannedAc
                 return action, [ call ]
     }
 
+/// Whom the cast question finds the spell cast on.
+type private CastAim =
+    | OnThese of string list
+    /// Somebody at another place: the act as the cast on them.
+    | OnAway of PlannedAction
+
 /// The cast question (#333, docs/design/plain-casts.md) for one spell: whether the act is the member casting it now, and
-/// on whom, asked again in the other order when the first says it is. Some people when both say so and name the same ones
-/// (none for a thing or a place); None otherwise: somebody who is not here, or a failed call, included.
+/// on whom, asked again in the other order when the first says it is. `OnThese` when both say so and name the same ones
+/// (none for a thing or a place), `OnAway` when both say that it is cast and one that it is on somebody who is not here; None otherwise.
 let private askCast (engine: Engine) (world: World) (input: string) (action: PlannedAction) spell ct =
     task {
         use span = Telemetry.span "caster"
@@ -1186,8 +1192,9 @@ let private askCast (engine: Engine) (world: World) (input: string) (action: Pla
 
                 let targets =
                     match reply with
-                    | Ok { Answer = OnThing | OnPeople | OnAbsent } when isOnSelf -> Some []
-                    | Ok { Answer = OnThing } -> Some []
+                    | Ok { Answer = OnThing | OnPeople | OnAbsent } when isOnSelf -> Some(OnThese [])
+                    | Ok { Answer = OnThing } -> Some(OnThese [])
+                    | Ok { Answer = OnAbsent } -> CastChoice.onAway world input spell action |> Option.map OnAway
                     | Ok { Answer = OnPeople; People = ids } ->
                         ids
                         |> List.map (fun (AttackTargetId id) -> id)
@@ -1196,6 +1203,7 @@ let private askCast (engine: Engine) (world: World) (input: string) (action: Pla
                         |> List.sort
                         |> Some
                         |> Option.filter (List.isEmpty >> not)
+                        |> Option.map OnThese
                     | _ -> None
 
                 return targets, call
@@ -1206,10 +1214,13 @@ let private askCast (engine: Engine) (world: World) (input: string) (action: Pla
         let targets =
             match answers |> List.map fst with
             | [ Some first; Some second ] when first = second -> Some first
+            // Cast, by both, and one says that it is on nobody here: the other picked from a list that has not got them.
+            | [ Some(OnAway _ as away); Some _ ]
+            | [ Some _; Some(OnAway _ as away) ] -> Some away
             | _ -> None
 
         span.Tag("rpggen.cast", $"{Id.character action.Actor} {spell.Key} %A{targets}")
-        return targets |> Option.map (List.map CharacterId), answers |> List.map snd
+        return targets, answers |> List.map snd
     }
 
 /// The power question (#588) for one act: which of the hero's spells and features it is, told by its look, and on whom. None
@@ -1334,24 +1345,48 @@ let askCasts
                     action.Actor = actor && isOpen action && CastChoice.canBeCast world input spell action)
                 |> inOrder (fun (index, action) ->
                     task {
-                        let! targets, asked = askCast engine world input action spell ct
-                        return (index, action, targets), asked @ [ marker "spellasked" ]
+                        let isSaid =
+                            CastChoice.saysCast world input spell actor
+                            && NotHere.named world input
+                               |> List.exists (SpellAim.isOn world.Characters[actor] spell input)
+                            && not (SpellAim.namesAfter world input spell actor)
+
+                        match (if isSaid then CastChoice.onAway world input spell action else None) with
+                        // "Casts Cure Wounds on Lysa", who is away: nothing to ask.
+                        | Some cast -> return (index, action, Some(OnAway cast)), []
+                        | None ->
+                            let! targets, asked = askCast engine world input action spell ct
+                            return (index, action, targets), asked @ [ marker "spellasked" ]
                     })
 
+            let answers, asked = List.unzip answers
+
             let next =
-                match answers |> List.map fst |> List.filter (fun (_, _, targets) -> targets.IsSome) with
-                | [ index, action, Some targets ] ->
+                match
+                    answers
+                    |> List.choose (function
+                        | index, action, Some(OnThese targets) -> Some(index, action, targets)
+                        | _ -> None),
+                    answers
+                    |> List.choose (function
+                        | index, _, Some(OnAway cast) -> Some(index, cast)
+                        | _ -> None)
+                with
+                | [ index, action, targets ], _ ->
+                    let targets = targets |> List.map CharacterId
                     List.updateAt index (CastChoice.settle world story input spell targets action) current
+                | [], (index, cast) :: _ -> List.updateAt index cast current
                 | _ -> current
 
             // Counted in the page timings (#259): asked, and the casts made.
             let made = markers "spellmade" (if next <> current then 1 else 0)
-            return next, calls @ (answers |> List.collect snd) @ made
+            return next, calls @ List.concat asked @ made
         }
 
     CastChoice.missedCasts world input (List.filter isOpen actions)
     |> TaskSeq.ofList
     |> TaskSeq.foldAsync ask (actions, [])
+    |> Task.map (fun (settled, calls) -> CastChoice.withAway world settled, calls)
 
 /// Who of `company` may answer the player's words (#379): all of them, or nobody when the words clearly speak to none of
 /// them. Any doubt lets them answer: a person spoken to who stays silent is the worse fault. `perhaps`: the words

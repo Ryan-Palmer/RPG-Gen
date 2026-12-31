@@ -84,6 +84,25 @@ let private noMagic (actor: Character) (action: PlannedAction) (reason: string) 
                 $"""{actor.Name} does not know the spell {spell.Name}. {actor.Name} knows only these spells: {String.concat ", " spells}."""
         | None, _ -> Some $"it would take magic, and {actor.Name} has no spell for it."
 
+/// Those who have left and whom the words name (#622). `mayMeet`: the Resolver may still bring them together, with an op for it.
+let gone (mayMeet: bool) (now: World) (pages: Page list) (said: string) =
+    let people = NotHere.named (PlayersView.world pages now) said |> NotHere.gone pages |> List.map _.Name
+
+    if people.IsEmpty then
+        ""
+    else
+        let names = Names.joinAnd people
+        let is = if people.Length = 1 then "is" else "are"
+
+        let told, meeting =
+            if mayMeet then
+                "the Beat",
+                " Only if the player's words go after them, go to them or call them back may they meet: then the answer first moves one to the other (MoveCharacter or MoveParty)."
+            else
+                "the page", ""
+
+        $"\n\nNOT HERE: {names} {is} gone and at another place, whatever the player's words say. Where the words speak to {names}, {told} says that nobody is there to hear them. {names} {is} neither seen nor heard, does nothing, and gives or takes nothing.{meeting}"
+
 /// The party's acts refused for want of magic (#590), on a page whose line asks for magic: the Interpreter gives a plain
 /// look a magical purpose, and the page is not told of a refusal that the player's words did not earn.
 let private notDone (before: World) (mechanics: Mechanics.Outcome) (said: string) =
