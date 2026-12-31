@@ -86,9 +86,13 @@ let private sources (start: World) (after: World) (input: string) (coin: (Charac
     |> Seq.filter (fun item ->
         let isLeft =
             match start.Items.TryFind item.Id with
-            | None -> isWithNobody item
+            | None -> isWithNobody item && (isCoin item || coinName.IsMatch item.Description)
             | Some was ->
-                was.Holder = item.Holder && Cues.namesThing input item && (isWithNobody item || isShared item)
+                was.Holder = item.Holder
+                && isCoin item
+                && Cues.namesThing input item
+                && (isWithNobody item || isShared item)
+                && not (isGiverNamed start after input)
 
         isLeft
         && isLive item
