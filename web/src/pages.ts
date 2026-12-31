@@ -344,6 +344,9 @@ const stageWords: Record<string, string> = {
   illustrating: "The illustrator draws the plate…",
   // A turn sent while the last page's picture is still drawn: the server waits for it.
   waiting: "The illustrator finishes the last plate…",
+  // The same, once that picture is done: what the server still does for the last page.
+  covering: "The illustrator draws the book's cover…",
+  noting: "The storyteller notes down the last page…",
 };
 
 /** The words for a turn's stage. */

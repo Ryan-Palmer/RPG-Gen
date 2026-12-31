@@ -118,6 +118,10 @@ interface State {
   tearing: boolean;
   /** The page shown whose picture is still being drawn (the quill is free meanwhile). */
   engraving?: { storyId: string; number: number };
+  /** What the server still does for the last page, beside its picture: the next turn waits for it. The reading is not waited for. */
+  finishing?: { storyId: string; number: number; step: "covering" | "noting" };
+  /** The turn sent waits for that, as far as is known: the server has told nothing of it yet. */
+  held: boolean;
   panel?: PanelName;
   /** The wizard's form, kept while it is open or refused, so what was typed survives. */
   wizard?: Wizard;
@@ -139,7 +143,7 @@ interface State {
  *  or the request would take the pen from the next turn. */
 let pagesInHand = 0;
 
-const state: State = { stories: [], unlisted: [], tales: [], pages: [], index: 0, writing: false, tearing: false };
+const state: State = { stories: [], unlisted: [], tales: [], pages: [], index: 0, writing: false, held: false, tearing: false };
 
 const latest = () => state.pages.length - 1;
 
@@ -448,13 +452,17 @@ async function openStory(id: string, page?: number, recap = false): Promise<bool
 async function awaitLastSteps(id: string): Promise<void> {
   if (state.view?.Header.Id !== id) return;
   const number = latest();
+  finishing(id, number, "noting");
   for (let look = 0; look < 100; look++) {
     await pause(3000);
     const view = await api.getStory(id).catch(() => undefined);
     if (state.view?.Header.Id !== id || state.writing || latest() !== number) return;
     if (!view || state.engraving) continue; // an earlier page's picture, which the reader asked for
     if (view.Pages[number]?.Image && !state.pages[number]?.Image) await refresh(id).catch(() => undefined);
-    if (!view.Unfinished) return refreshAfter(id);
+    if (!view.Unfinished) {
+      finishing(id, number);
+      return refreshAfter(id);
+    }
   }
 }
 
@@ -577,7 +585,7 @@ function longWait(words: string): { heard: (event: TurnEvent) => void; stop: () 
   within(180);
   const heard = (event: TurnEvent) => {
     if (statusLine.textContent === alarm) say(before);
-    within(event.kind === "Stage" && event.name === "waiting" ? 180 : 90);
+    within(event.kind === "Stage" && ["waiting", "noting"].includes(event.name) ? 180 : 90);
   };
   return { heard, stop };
 }
@@ -644,6 +652,22 @@ function pageInHandDone(): void {
   voice.offerReading();
 }
 
+/** The server is at this step of page `number`, or (none) has done all that the next turn waits for. */
+function finishing(storyId: string, number: number, step?: "covering" | "noting"): void {
+  if (step) state.finishing = { storyId, number, step };
+  else if (state.finishing?.storyId === storyId && state.finishing.number <= number) state.finishing = undefined;
+  showHeld();
+}
+
+/** Say what the turn just sent waits for, while it waits. */
+function showHeld(): void {
+  if (!state.held || !state.live) return;
+  const here = <Step extends { storyId: string }>(step?: Step) => (step?.storyId === state.view?.Header.Id ? step : undefined);
+  const stage = here(state.engraving) ? "waiting" : (here(state.finishing)?.step ?? "interpreting");
+  state.live.setStage(stage);
+  say(stageText(stage));
+}
+
 /** The engraver's events for page `number`, after the page itself was shown. */
 function onPicture(storyId: string, number: number, event: TurnEvent): void {
   if (event.kind === "Stage" && event.name === "illustrating") {
@@ -654,7 +678,10 @@ function onPicture(storyId: string, number: number, event: TurnEvent): void {
   } else if (event.kind === "Stage" && event.name === "undrawn") {
     pictureDone(storyId, number);
     if (state.view?.Header.Id === storyId) goesWithout(noPicture(number));
+  } else if (event.kind === "Stage" && (event.name === "covering" || event.name === "noting")) {
+    finishing(storyId, number, event.name);
   } else if (event.kind === "Stage" && event.name === "noted") {
+    finishing(storyId, number);
     void refreshAfter(storyId); // the voices made after this take a while (#479)
   } else if (event.kind === "PictureReady") {
     const { Number: pictured, Image, ImagePrompt } = event.picture;
@@ -741,6 +768,7 @@ function pictureDone(storyId: string, number: number): void {
   showPlate(storyId, number);
   if (number !== state.index) showPlateOnView(); // its own missed picture can be asked for now
   updateControls();
+  showHeld();
 }
 
 /** The page for these words is stored: they are not sent again. */
@@ -900,7 +928,10 @@ interface Heard {
 /** Take one event of the stream that writes page `number` into `live`. `show`: the page is stored, show it so. */
 function hear(heard: Heard, live: LivePage, storyId: string | undefined, number: number, event: TurnEvent, show: (id: string) => Promise<void>): void {
   if (heard.shown && storyId) heard.shown = heard.shown.then(() => onPicture(storyId, number, event));
-  else if (event.kind === "PageReady" && storyId) heard.shown = show(storyId);
+  else if (event.kind === "PageReady" && storyId) {
+    finishing(storyId, number, "noting");
+    heard.shown = show(storyId);
+  }
   else {
     if (event.kind === "Failed") heard.failure = event.error;
     feed(live, event);
@@ -911,6 +942,7 @@ function hear(heard: Heard, live: LivePage, storyId: string | undefined, number:
  *  this tab. `unread`: the stored page could not be fetched when it was ready. */
 async function pageDone(storyId: string, number: number, dropped: boolean, unread = false): Promise<void> {
   pictureDone(storyId, number);
+  finishing(storyId, number);
   // Once more (#361), unless the reader has gone on meanwhile.
   if (unread && !state.writing && state.view?.Header.Id === storyId && state.view.Pages.length <= number)
     await refresh(storyId).then((read) => read && say(""), sayError);
@@ -988,10 +1020,9 @@ async function play(typed: string, answer?: api.Answer, toward?: string): Promis
   if (givenBack?.storyId === storyId && givenBack.number === page.Number && givenBack.typed === typed) toward ??= givenBack.toward;
   keepSent({ storyId, number: page.Number, typed, toward });
   let question: { question: string; invites?: string } | undefined;
-  // The server holds this turn until the last page's picture is drawn.
-  const stage = state.engraving?.storyId === storyId ? "waiting" : "interpreting";
-  live.setStage(stage);
-  say(stageText(stage));
+  // The server holds this turn until the last page's picture is drawn and its notes are made.
+  state.held = true;
+  showHeld();
   updateControls();
   const heard: Heard = {};
   let unread = false;
@@ -1016,6 +1047,7 @@ async function play(typed: string, answer?: api.Answer, toward?: string): Promis
     const asks = questioned === `${storyId}/${page.Number}` ? {} : undefined;
     await api.takeTurn(storyId, view.Pages.at(-1)!, typed, answer ?? asks, (event) => {
       taken = true;
+      state.held = false;
       if (heard.shown || event.kind === "PageReady") quiet.stop();
       else quiet.heard(event);
       if (event.kind === "Screen") onScreen(storyId, page.Number, event.screen);
@@ -1043,6 +1075,7 @@ async function play(typed: string, answer?: api.Answer, toward?: string): Promis
     }
   }
   quiet.stop();
+  if (state.live === live) state.held = false;
   pageInHandDone();
   if (!heard.shown && state.screen) state.screen.live = undefined; // no page came: the log tells of the run
   if (watched || state.panel === "screen") void loadScreen();
