@@ -655,6 +655,19 @@ let newPlaceAt (world: World) (spec: NewLocation) =
         world.Locations.TryFind at
     | _ -> None
 
+/// The known place that an op takes the party to: by a move, or by a "new" place that is there already (#626).
+let goesTo (world: World) (op: Op) : LocationId option =
+    match op with
+    | MoveParty toward -> Some toward
+    | CreateLocation spec when spec.PartyEntersNow ->
+        spec.ConnectTo
+        |> Option.traverseResult (place world)
+        |> Result.toOption
+        |> Option.bind (placeNamed world spec)
+        |> Option.map _.Id
+        |> Option.filter ((<>) world.PartyLocation)
+    | _ -> None
+
 /// Whether this is the name of a whole land (#365): of a map, or of the one where an act to come happens. A place of that
 /// name beside the party would be days off its mark.
 let private isLand (world: World) (name: string) =

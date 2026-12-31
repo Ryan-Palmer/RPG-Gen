@@ -207,8 +207,10 @@ let private attemptWith
     let time, timed, judged =
         let time, timed, judged = judgedAt (timeFor ops)
 
-        if judged.Rejected |> List.exists _.Op.IsMoveParty then
-            judgedAt (ops |> List.filter (_.IsMoveParty >> not) |> timeFor)
+        let goes op = (Decide.goesTo world op).IsSome
+
+        if judged.Rejected |> List.exists (_.Op >> goes) then
+            judgedAt (ops |> List.filter (goes >> not) |> timeFor)
         else
             time, timed, judged
 
