@@ -170,12 +170,14 @@ In the third run m03 failed ("sends three Magic Missiles into the minotaur" beca
 
 **Why it is out all the same.**
 - m04 was lost because the model had put Fire Bolt on its own caster, and the question was not asked for that. Now it is (below).
-- m02 was asked about, and the question was in doubt. That is the one line of the fifteen that needs a second playing.
+- m02 was asked about, and the question was in doubt. It needs a second playing still. (l01, l02 and l07 of the first run were not played again on a later build.)
 - On 10,440 saved pages the rule fires on 7, and on all 7 the question of section 6 now reaches the refused act first. It was not there when they were played. What it would answer on them is not known.
 - A second playing throws away the first answer and all else that it made (3 of the 7 lost something), takes 6 to 9 seconds more, and a break in it loses a good page.
 
 **What stays of it: a harmful spell that the model put on its own caster, or on a companion whom the act does not name, found nobody.** `WhomBlow.missed` counts it, so the question of section 6 is asked for it, alone or beside another hero's blow. Not when the words cast it on the hero or on a friend.
-Beside a blow, the spell goes to the new foe only when its words name that foe or say "the creature", "the monster" and the like, and do not aim at a thing: the question was about the blow too.
+A spell whose words send it at a thing brings nobody. Beside a blow, the spell goes to the new foe only when its words name that foe or say "the creature", "the monster" and the like, and do not aim at a thing: the question was about the blow too.
 **Not measured:** the question's own marks (section 6) were made on blows, and no run has asked it for such a spell yet. Its wording and its 0.8 are the same.
+
+**Fourth run, its mark set before it** (`late-foe-4`, the same eight seen lines, on the build without a second playing), read by hand as the third: right on **at least 6 of the 8**, and nobody is made on m08. m04 is told apart: is its foe made before the page and the spell cast at it? With 5 or fewer this way has failed too, and the rule on `9fe3e8b16` is the better one for these lines.
 
 **On saved pages, no model** (`spikes/whom-blow/late.fsx`, 10,440 pages since 27 December): the question would be asked on 102, and on none of them only for a spell on the hero's own side. So it costs next to nothing there, and the saved pages say nothing of how often it helps: a spell on its own caster was seen in the runs above (l01, m04).
