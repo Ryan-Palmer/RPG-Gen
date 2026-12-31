@@ -490,7 +490,8 @@ let walkFor (pages: Page list) (world: World) (input: string) : LocationId optio
             Road.isNear pages world place && not (Road.asksForRoll pages world place) && not (takesAlong place))
 
 /// Are words that walk to this place (`walkFor`) the going and nothing more? Then there is nothing to plan or roll for there, and
-/// they press the map's button. A manner ("we creep to the mill") is rolled for, so it is more.
+/// they press the map's button. A manner ("we creep to the mill") may be rolled for, and so may the following of tracks, so they
+/// are more.
 let isOnlyGoing (world: World) (input: string) (place: LocationId) : bool =
     let name = Regex.Escape(StoryArc.bareName (World.placeName world place))
 
@@ -501,7 +502,11 @@ let isOnlyGoing (world: World) (input: string) (place: LocationId) : bool =
             RegexOptions.IgnoreCase
         )
 
-    before.Success && not (manner.IsMatch before.Groups[1].Value)
+    let going = before.Groups[1].Value
+
+    before.Success
+    && not (manner.IsMatch going)
+    && not (has @"\bfollow\w*\b.*\b(tracks?|trails?|marks?|\w*prints?|scuffs?|splashes|drops|blood)\b" going)
 
 /// What the walk does as the page begins: the march over ways that code has measured, and the party there, with those whom a
 /// quest has them bring.

@@ -8,14 +8,14 @@ Typed or pressed lines that walk to a known place near by, with nothing against 
 
 | | pages | rolled a check | code took a check off | event given to the page | told |
 |---|---|---|---|---|---|
-| Only the walk, the old way | 1,595 | 45 (3%) | 514 | 440 | 416 (95%) |
+| Only the walk, the old way | 1,561 | 13 (1%) | 511 | 437 | 413 (95%) |
 | **Only the walk, walk first (#574)** | **4** | **4** | 0 | 4 | 3 |
-| A walk and more, the old way | 71 | 52 | 1 | 1 | 1 |
-| A walk and more, walk first | 4 | 1 | 0 | 1 | 0 |
+| A walk and more, the old way | 106 | 84 | 4 | 4 | 4 |
+| A walk and more, walk first | 5 | 2 | 0 | 1 | 0 |
 
 The four walk-first pages are all of my own trial of that night. The old way is mostly the map's button.
 
-#574's own trial had no line that is only a walk. On its 17 goings with an act after them, 13 pages rolled a check on its build and 10 on head (23 heroes and 14). Much of that is right, for the act is now tried at the place. Now and then a hero with nothing to do gets a look or a listen; so did head. Not mended.
+#574's own trial had no line that is only a walk. On its 17 goings with an act after them, 13 pages rolled a check on its build and 10 on head (23 heroes and 14). Much of that is right, for the act is now tried at the place. By my reading 2 of the 17 pages hold a check that the words do not ask for, and none of head's (one reader, who knew the builds): a look by a hero with no part in the act, and a search to buy a lantern. In batch 16's own runs, two more: a hero who watches the woods while another shoots. These come from the same note to the Interpreter. Not mended: to change that note is a change of prompt.
 
 ## Where the check comes from
 
@@ -23,7 +23,7 @@ From neither the place nor a plan made before the walk. The four lines were play
 
 ## The mend
 
-Words that are the going and nothing more (`PartyMove.isOnlyGoing`) press the map's button again. They end at the place's name, and hold no word of manner: "We creep to the mill" is still rolled for. Words with an act after the walk go as #574 built them. No prompt is changed.
+Words that are the going and nothing more (`PartyMove.isOnlyGoing`) press the map's button again. They end at the place's name, and hold no word of manner: "We creep to the mill" is still rolled for. So is "We follow the drag marks to the mill": following tracks is a deed of its own, and of 45 pages that rolled in the old way, 32 had such words (found on lines that I had not written, after the trial; its four lines are not touched). On #574's three fresh sets, 49 goings that its rule sees, one is called only a walk, and rightly. Words with an act after the walk go as #574 built them. No prompt is changed.
 
 ## The marks of the trial, written before it
 
@@ -43,4 +43,4 @@ The four saved lines, each from its saved start, four times over on two builds: 
 
 Every mark held. Head's sixteenth turn was cut off by the piece's time limit. The first try played nothing: the script did not compile.
 
-**The trial does not show that the checks cost the event.** Head rolled two on every page and told it on every page: with the night's four, 18 of 19. So the half-told event of `painted-7` came once, and why is open. The mend stands for the other reason: nobody asked for those rolls.
+**The trial does not show that the checks cost the event.** Head rolled two on every page and told it on every page: with the night's four, 18 of 19, which is the 95% of the old way. So the half-told event of `painted-7` came once, and why is open. The mend stands for the other reason: nobody asked for those rolls.
