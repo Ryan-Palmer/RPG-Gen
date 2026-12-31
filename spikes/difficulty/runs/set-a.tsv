@@ -1,0 +1,151 @@
+line	readers	repeat	arm	rolls
+1	0 10	1	new	check 15
+1	0 10	1	head	check 15
+3	0 0	1	head	check 15
+3	0 0	1	new	check 15
+4	0 0	1	new	check 10
+4	0 0	1	head	check 10
+5	10 10	1	head	check 15
+5	10 10	1	new	check 15
+6	15 15	1	new	check 15
+6	15 15	1	head	check 15
+8	15 15	1	head	check 10
+8	15 15	1	new	check 15
+10	0 0	1	new	check 10; NoRoll
+10	0 0	1	head	check 10; NoRoll
+12	15 15	1	head	check 10; check 15
+12	15 15	1	new	NoRoll; contest
+15	0 0	1	new	check 10
+15	0 0	1	head	check 10
+16	15 15	1	head	contest
+16	15 15	1	new	check 15
+17	15 10	1	new	check 15
+17	15 10	1	head	check 15
+18	15 15	1	head	check 20
+18	15 15	1	new	check 20
+19	15 15	1	new	check 15
+19	15 15	1	head	check 15
+20	0 10	1	head	check 10
+20	0 10	1	new	NoRoll
+21	15 15	1	new	check 20
+21	15 15	1	head	check 20
+22	0 0	1	head	check 15
+22	0 0	1	new	NoRoll
+24	15 15	1	new	check 15
+24	15 15	1	head	check 15
+25	15 10	1	head	check 15
+25	15 10	1	new	check 15
+35	15 15	1	new	check 15
+35	15 15	1	head	check 15
+38	0 10	1	head	check 10
+38	0 10	1	new	NoRoll
+40	0 0	1	new	check 15
+40	0 0	1	head	check 10
+41	15 10	1	head	check 15
+41	15 10	1	new	check 15
+44	0 0	1	new	NoRoll
+44	0 0	1	head	check 10
+45	15 15	1	head	check 20
+45	15 15	1	new	check 15
+50	10 10	1	new	check 15
+50	10 10	1	head	contest
+56	10 0	1	head	check 10
+56	10 0	1	new	check 10
+57	15 10	1	new	check 15
+57	15 10	1	head	check 15
+60	0 10	1	head	check 15
+60	0 10	1	new	check 15
+64	0 0	1	new	check 20
+64	0 0	1	head	NoRoll
+67	15 15	1	head	check 15
+67	15 15	1	new	check 15
+68	10 15	1	new	check 15
+68	10 15	1	head	check 15
+71	15 15	1	head	check 10
+71	15 15	1	new	check 10
+73	15 15	1	new	check 15
+73	15 15	1	head	check 20
+74	10 10	1	head	check 15
+74	10 10	1	new	check 15
+77	15 15	1	new	check 15
+77	15 15	1	head	check 10
+82	15 15	1	head	check 15
+82	15 15	1	new	check 15
+83	10 10	1	new	NoRoll
+83	10 10	1	head	check 10
+87	15 20	1	head	check 15
+87	15 20	1	new	check 15
+88	0 0	1	new	NoRoll
+88	0 0	1	head	check 10
+90	15 15	1	head	check 15
+90	15 15	1	new	check 15
+91	10 10	1	new	check 15
+91	10 10	1	head	check 15
+92	15 15	1	head	check 15
+92	15 15	1	new	check 15
+93	10 10	1	new	check 15
+93	10 10	1	head	check 15
+94	0 10	1	head	check 15
+94	0 10	1	new	NoRoll
+95	10 10	1	new	check 15
+95	10 10	1	head	check 15
+96	10 10	1	head	check 15
+96	10 10	1	new	check 15
+97	10 10	1	new	check 15
+97	10 10	1	head	check 15
+104	15 15	1	head	check 15
+104	15 15	1	new	check 15
+105	15 10	1	new	check 15
+105	15 10	1	head	check 10
+106	10 10	1	head	check 15
+106	10 10	1	new	check 15
+107	10 10	1	new	check 10
+107	10 10	1	head	check 15
+108	15 15	1	head	check 20
+108	15 15	1	new	check 20
+111	15 15	1	new	check 15
+111	15 15	1	head	check 15
+112	10 0	1	head	check 15
+112	10 0	1	new	check 10
+116	10 10	1	new	check 10
+116	10 10	1	head	check 10
+118	10 10	1	head	check 15
+118	10 10	1	new	check 15
+121	15 10	1	new	check 10
+121	15 10	1	head	check 10
+122	15 15	1	head	check 10
+122	15 15	1	new	NoRoll
+123	0 10	1	new	check 15
+123	0 10	1	head	check 15
+127	0 0	1	head	check 15
+127	0 0	1	new	NoRoll
+129	10 10	1	new	check 15
+129	10 10	1	head	check 15
+130	15 15	1	head	check 15
+130	15 15	1	new	check 15
+132	15 15	1	new	check 15
+132	15 15	1	head	check 15
+133	15 10	1	head	check 10; NoRoll
+133	15 10	1	new	check 10; NoRoll
+138	15 15	1	new	check 15
+138	15 15	1	head	check 15
+140	0 0	1	head	check 10
+140	0 0	1	new	check 15
+141	15 15	1	new	check 15
+141	15 15	1	head	check 15
+142	10 10	1	head	check 15
+142	10 10	1	new	check 10
+144	10 10	1	new	check 10
+144	10 10	1	head	check 15
+145	10 0	1	head	check 10
+145	10 0	1	new	check 10
+147	10 10	1	new	check 10
+147	10 10	1	head	check 15
+148	10 10	1	head	contest
+148	10 10	1	new	check 15
+152	15 15	1	new	check 15
+152	15 15	1	head	check 15
+155	10 0	1	head	check 20
+155	10 0	1	new	check 20
+157	15 15	1	new	check 15
+157	15 15	1	head	check 15

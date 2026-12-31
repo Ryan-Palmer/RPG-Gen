@@ -1,0 +1,62 @@
+{
+  "opening": "compass",
+  "setup": [
+    {
+      "CreateCharacter": {
+        "Name": "Tove",
+        "Pronouns": "She",
+        "Concept": "a blunt fishing-village cleric who patches up sailors",
+        "Visual": "sturdy woman with a grey-blonde plait, oilskin cloak over a mail shirt, wooden wave pendant",
+        "Description": "",
+        "Attitude": "Friendly",
+        "Place": "here",
+        "Carrying": []
+      }
+    },
+    {
+      "CreateCharacter": {
+        "Name": "Kester",
+        "Pronouns": "He",
+        "Concept": "a quiet ranger who guides travellers along the coast",
+        "Visual": "lanky man with a dark beard, brown weatherproof cloak, longbow, muddy boots",
+        "Description": "",
+        "Attitude": "Friendly",
+        "Place": "here",
+        "Carrying": []
+      }
+    },
+    {
+      "JoinParty": {
+        "who": "tove",
+        "classKey": "cleric"
+      }
+    },
+    {
+      "JoinParty": {
+        "who": "kester",
+        "classKey": "ranger"
+      }
+    },
+    {
+      "CreateCharacter": {
+        "Name": "Goblins",
+        "Concept": "small, quick goblins in scraps of boiled leather",
+        "Visual": "small, quick goblins in scraps of boiled leather",
+        "Description": "",
+        "StatBlock": "goblin-warrior",
+        "Attitude": "Hostile",
+        "Place": "here",
+        "Carrying": []
+      }
+    }
+  ],
+  "untilFightEnds": true,
+  "script": [
+    "We attack the goblins.",
+    "Bram and Mira both strike the goblin that is most hurt.",
+    "Kester shoots at a goblin that has not been hit yet. Bram strikes at the nearest one.",
+    "We each strike at the nearest foe.",
+    "Whoever of us can still stand strikes at whoever of them still stands.",
+    "We each strike at the nearest foe."
+  ]
+}

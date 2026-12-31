@@ -1,0 +1,26 @@
+{
+  "opening": "greyhollow",
+  "setup": [
+    {
+      "CreateCharacter": {
+        "Name": "The Toll-Takers",
+        "Concept": "rough men in leather aprons who take a toll from every traveller",
+        "Visual": "rough men in leather aprons who take a toll from every traveller",
+        "Description": "",
+        "StatBlock": "bandit",
+        "Attitude": "Hostile",
+        "Place": "here",
+        "Carrying": []
+      }
+    }
+  ],
+  "untilFightEnds": true,
+  "script": [
+    "We each strike at a different one of them.",
+    "We both go for the leader.",
+    "We attack the toll-taker who is still standing.",
+    "We each strike at the nearest foe.",
+    "Whoever of us can still stand strikes at whoever of them still stands.",
+    "We each strike at the nearest foe."
+  ]
+}

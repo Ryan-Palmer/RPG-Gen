@@ -77,6 +77,7 @@
     <Compile Include="GoldPricesTests.fs" />
     <Compile Include="AttackChoiceTests.fs" />
     <Compile Include="RightTargetTests.fs" />
+    <Compile Include="WhomBlowTests.fs" />
     <Compile Include="PartyMoveTests.fs" />
     <Compile Include="MundaneTests.fs" />
     <Compile Include="ApostropheTests.fs" />
@@ -140,6 +141,7 @@
     <Compile Include="FallenTests.fs" />
     <Compile Include="GrowthTests.fs" />
     <Compile Include="ManyFightsTests.fs" />
+    <Compile Include="BandTests.fs" />
     <Compile Include="BoundTests.fs" />
     <Compile Include="FightReadTests.fs" />
     <Compile Include="Main.fs" />

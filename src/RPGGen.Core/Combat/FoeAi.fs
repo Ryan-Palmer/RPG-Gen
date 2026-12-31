@@ -233,6 +233,50 @@ let private breaks (rng: Rng) (world: World) (foe: Character) (zone: Zone option
     | Yields -> [ AttitudeChanged(foe.Id, Indifferent) ]
     | FightsOn -> []
 
+/// A band goes one way (docs/design/gangs.md): what its leader does with a broken nerve, or the first who can run, all of
+/// them do. One who is held or cannot act gives up where the others run.
+let private breaksAsOne (rng: Rng) (world: World) (members: (Character * Zone option) list) =
+    let free, stuck = members |> List.partition (fun (foe, _) -> not (Sheet.held foe) && Sheet.canAct foe)
+
+    let yields (foe: Character) = [ AttitudeChanged(foe.Id, Indifferent) ]
+
+    match free @ stuck with
+    | [] -> []
+    | (first, zone) :: _ ->
+        let lead = breaks rng world first zone
+
+        let toward =
+            lead
+            |> List.tryPick (function
+                | CharacterMoved(_, toward) -> Some toward
+                | _ -> None)
+
+        match lead, toward with
+        | [], _ -> []
+        | _, None -> members |> List.collect (fst >> yields)
+        | _, Some toward ->
+            (free
+             |> List.collect (fun (foe, _) -> [ CombatantLeft(foe.Id, LeftHow.Fled); CharacterMoved(foe.Id, toward) ]))
+            @ (stuck |> List.collect (fst >> yields))
+
+/// The members of a band who are in the fight's order, its leader first.
+let private ofBand (fight: Combat) (band: Band) = World.bandMembers band |> List.filter (inOrder fight)
+
+let private stillFights (world: World) (id: CharacterId) =
+    standing world id
+    && not (Spare.isKnockedOut world id)
+    && world.Characters.TryFind id |> Option.exists (fun foe -> foe.Attitude = Hostile)
+
+/// The bands who are several in this fight, each with its members in it.
+let private bandsIn (world: World) (fight: Combat) =
+    world.Bands
+    |> List.map (fun band -> band, ofBand fight band)
+    |> List.filter (fun (_, members) -> members.Length > 1)
+
+/// Half of them are down or gone.
+let private isHalved (world: World) (members: CharacterId list) =
+    2 * (members |> List.filter (stillFights world)).Length <= members.Length
+
 /// How each foe still fighting ends a fight the heroes have won (#401), in initiative order: a held or helpless one is
 /// the heroes' captive (it yields), the rest do as their broken morale would have it (`breaks`), and one that will not
 /// run or yield (the mindless, a beast with no way out) is struck down. No dice are shown for it. Nothing when that would
@@ -261,9 +305,30 @@ let overcome (streamOf: CharacterId -> Rng) (world: World) (fight: Combat) =
                   )
                   LifeChanged(foe.Id, Dead) ]
 
-    standingOn world fight FoeSide
+    let foes = standingOn world fight FoeSide
+
+    // A band runs or gives up together.
+    let banded =
+        bandsIn world fight
+        |> List.choose (fun (_, members) ->
+            let theirs =
+                members
+                |> List.choose (fun id -> foes |> List.tryFind (fun foe -> foe.Id = id))
+                |> List.map (fun foe -> world.Characters[foe.Id], foe.Zone)
+
+            match theirs with
+            | (first, _) :: _ when temperamentOf world first.Id <> Srd.Mindless ->
+                match breaksAsOne (streamOf first.Id) world theirs with
+                | [] -> None
+                | gone -> Some(theirs |> List.map (fst >> _.Id), gone)
+            | _ -> None)
+
+    let isBanded id = banded |> List.exists (fst >> List.contains id)
+
+    foes
+    |> List.filter (fun foe -> not (isBanded foe.Id))
     |> List.traverseOptionM ends
-    |> Option.map List.concat
+    |> Option.map (fun ended -> (banded |> List.collect snd) @ List.concat ended)
     |> Option.defaultValue []
 
 /// Would this foe answer when a hero's won act tells it to give up (#398)? It still stands against the party and can act, and it has half its HP or fewer, or is the last left of several. Not a
@@ -275,11 +340,72 @@ let mayGiveUp (fight: Combat) (world: World) (foe: CharacterId) =
         let gone = fight.Fled |> Option.defaultValue []
         (allOn fight FoeSide).Length + gone.Length > 1 && (standingOn world current FoeSide).Length = 1
 
+    // A band answers as one: when half of it is out, or one of them is as badly hurt.
+    let isBandShaken =
+        bandsIn world fight
+        |> List.exists (fun (_, members) -> List.contains foe members && isHalved world members)
+
     List.contains foe (actors world current FoeSide)
     && temperamentOf world foe <> Srd.Mindless
     && not (Edges.steeled current foe)
     && world.Characters.TryFind foe
-       |> Option.exists (fun foe -> 2 * foe.Hp.Current <= foe.Hp.Max || lastOfSeveral)
+       |> Option.exists (fun foe -> 2 * foe.Hp.Current <= foe.Hp.Max || lastOfSeveral || isBandShaken)
+
+/// The morale of a band, once for all of them (docs/design/gangs.md): their leader fell in this round, or the fight's own, or
+/// half of them are out by now, or one of them was told to give up and may. One saves, the leader if they can, and all go
+/// the same way. Beasts that hunt leave with no save.
+let private bandMorale
+    streamOf
+    (demanded: CharacterId list)
+    (before: World)
+    (fight: Combat)
+    (after: World)
+    chiefFell
+    (band: Band, members: CharacterId list)
+    =
+    let current = after.Combat |> Option.defaultValue fight
+
+    let left =
+        members
+        |> List.filter (stillFights after)
+        |> List.choose (fun id -> combatantOf current id |> Option.map (fun one -> after.Characters[id], one.Zone))
+
+    let leaderFell =
+        List.contains band.Leader members
+        && stillFights before band.Leader
+        && not (stillFights after band.Leader)
+
+    let halved = not (isHalved before members) && isHalved after members
+
+    let told =
+        left |> List.exists (fun (foe, _) -> List.contains foe.Id demanded && mayGiveUp fight after foe.Id)
+
+    match left |> List.filter (fst >> Sheet.canAct) with
+    | [] -> [], []
+    | (first, _) :: _ ->
+        let temperament = temperamentOf after first.Id
+        let rng = streamOf first.Id
+
+        if temperament = Srd.Pack && Aims.of' after first.Id = Some FoeAim.Feed && (halved || leaderFell) then
+            [], breaksAsOne rng after left
+        elif Tactics.checksMorale temperament halved (leaderFell || chiefFell) || told then
+            let save = Checks.checkDc rng after first (SavingThrow Wisdom) Tactics.moraleDc Normal
+
+            match save with
+            | Checked(_, _, _, _, false) -> [ save ], breaksAsOne rng after left
+            // They held when told to give up, and are not asked again.
+            | _ when told ->
+                [ save ],
+                left
+                |> List.map (fun (foe, _) ->
+                    EdgeWon
+                        { On = foe.Id
+                          Kind = EdgeKind.Steeled
+                          By = foe.Id
+                          EndsAfterRound = System.Int32.MaxValue })
+            | _ -> [ save ], []
+        else
+            [], []
 
 /// Morale at the round's end (#100), from the world the round began with (`before`) and ended with (`after`): each
 /// foe still standing, Hostile and able to act whose temperament says so (`Tactics.checksMorale`) makes a DC 10
@@ -314,8 +440,20 @@ let moraleWith
                 && (after.Characters.TryFind id |> Option.exists (fun character -> character.Life <> Alive)
                     || Spare.isKnockedOut after id))
 
+        let bands = bandsIn after fight
+        let isBanded id = bands |> List.exists (snd >> List.contains id)
+
+        let ofBands =
+            bands
+            |> List.fold
+                (fun (world: World, rolls, events) band ->
+                    let saves, broke = bandMorale streamOf demanded before fight world leaderFell band
+                    Evolve.fold world broke, rolls @ saves, events @ broke)
+                (after, [], [])
+
         // The fallen leader is not standing, so it never checks.
         allOn fight FoeSide
+        |> List.filter (fun combatant -> not (isBanded combatant.Id))
         |> List.fold
             (fun (world: World, rolls, events) combatant ->
                 let bloodied =
@@ -360,6 +498,6 @@ let moraleWith
 
                     Evolve.fold world broke, rolls @ [ save ], events @ broke
                 | _ -> world, rolls, events)
-            (after, [], [])
+            ofBands
         |> fun (_, rolls, events) -> rolls, events
     | _ -> [], []
