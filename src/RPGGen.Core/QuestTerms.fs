@@ -432,3 +432,71 @@ let unpaid (world: World) (won: bool) (held: Held) (written: Op list) (ops: Op l
             ops |> List.filter (pays world held >> not), Some $"{held.Giver.Name} pays nothing on this page."
         else
             ops, None
+
+/// The player's words turn pay down: "won't take a coin", "keep your gold", "for free", "no reward".
+let private turnsPayDown =
+    System.Text.RegularExpressions.Regex(
+        @"\b(won['’]?t|will not|would not|wouldn['’]?t|refus\w+|declin\w+|turns? down|do(es)?n['’]?t|do(es)? not)\b[^.!?]{0,30}\b(coins?|gold|pay(ment)?|reward|money)\b|\b(no|without)( any)? (coins?|gold|pay(ment)?|reward|charge)\b|\bkeeps? (your|the|his|her|their) (coins?|gold|money|reward)\b|\bfor (free|nothing)\b|\b(wants?|asks?( for)?|takes?|expects?) nothing\b|\bnothing in return\b",
+        System.Text.RegularExpressions.RegexOptions.IgnoreCase
+    )
+
+/// What a quest's asker promised is paid when the quest ends done and nothing on the page pays it: "I did the job and was
+/// not paid" (docs/design/mechanics-sheet.md section 9). The open promise of coin is the record of what they owe, so a
+/// share already paid is off it. A goal that names sums bounds it: a debt for something else is larger than they are.
+/// `input`: the player's words; `before`: the world as the page begins; `events`: the page's; `after`: with them. Each
+/// hero who lives gets a share.
+let due (input: string) (before: World) (events: Event list) (after: World) : (Character * Op list) option =
+    let isHero who = List.contains who before.Party
+
+    let isPaid =
+        events
+        |> List.exists (function
+            | GoldChanged(who, gold) -> gold > 0 && isHero who
+            | ItemTransferred(id, HeldBy who) -> isHero who && after.Items.TryFind id |> Option.exists _.Kind.IsTreasure
+            | ItemCreated { Id = id; Holder = HeldBy who } ->
+                isHero who && after.Items.TryFind id |> Option.exists _.Kind.IsTreasure
+            | _ -> false)
+
+    let isTouched (promise: Promise) =
+        events
+        |> List.exists (function
+            | PromisePaid(id, _)
+            | PromiseKept id -> id = promise.Id
+            | _ -> false)
+
+    let ended =
+        events
+        |> List.choose (function
+            | QuestEnded(id, QuestStatus.Completed _) when not (World.isJob before id) -> after.Quests.TryFind id
+            | _ -> None)
+
+    let heroes = Harm.livingHeroes after
+
+    if isPaid || heroes.IsEmpty || turnsPayDown.IsMatch input then
+        None
+    else
+        [ for quest in ended do
+              let largest =
+                  Text.sums quest.Goal |> Seq.map (fun sum -> sum * (World.heroes after).Length) |> Seq.fold max 0
+
+              for giver in others after do
+                  if giver.Life = Alive && giver.Attitude <> Hostile && QuestPaid.names quest giver then
+                      let owed =
+                          Promises.opened after
+                          |> List.filter (fun promise ->
+                              promise.From = giver.Id && promise.Item.IsNone && promise.Amount > 0)
+
+                      match owed with
+                      | [ promise ] when not (isTouched promise) && (largest = 0 || promise.Amount <= largest) ->
+                          giver, promise
+                      | _ -> () ]
+        |> List.tryHead
+        |> Option.map (fun (giver, promise) ->
+            giver,
+            // Shared as a job's pay is (`JobPaid`); the giver who has joined pays the others.
+            heroes
+            |> List.filter (fun hero -> hero.Id <> giver.Id)
+            |> List.map (fun hero -> { Member = hero.Id; Amount = 0 })
+            |> Payments.divide promise.Amount
+            |> List.filter (fun share -> share.Amount > 0)
+            |> List.map (fun share -> PayPromise(promise.Id, share.Member, share.Amount, [])))
