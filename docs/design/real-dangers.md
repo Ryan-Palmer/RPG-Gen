@@ -487,3 +487,15 @@ An event of the night (`night-events.md`) that is due comes first, and then nobo
 | No act attacked twice | 0 |
 
 **The first run was stopped after five stories: nobody could ever come.** Every place that has been asked about work was taken for one that offers it. The second run was stopped after five too: "at Cliff Foot" was read as going to Cliff Ledge. Both mended, with tests; the marks stay.
+
+**The result (run `20261231-183926-night-raid-3`): nine stories of ten.** The run was stopped because Ryan needed the card; the tenth was not played. The full suites have not passed on the last code change (`goesElsewhere`): their run was cut off too. Four camps of nine were attacked, two by a wolf and two by a pair of bandits.
+
+| Mark | Result |
+|---|---|
+| Named and seen on the page | **failed:** seen 4 of 4, named 2 of 4. Both wolves are named; the bandits are "two figures", masked, and one is a "robber". In story 6 the next page names them |
+| No hit points lost, no fight begun | 4 of 4 |
+| Full hit points | 4 of 4, though nobody was hurt before the night: healing is shown by the Core test alone |
+| A quiet camp has no word of an attack | **failed:** 4 of 5. In story 4 thugs whom the Narrator had brought in creep towards a girl near the camp. No foe is in the log, so this is not the new rule |
+| No act attacked twice | 0, but no story began a second night: shown by the Core test alone |
+
+After each attack the old rule went on as meant: the danger stood as warned on that page, the fight began two pages later, after an answer, and all four parties slept on afterwards. Nothing was changed after the reading.
