@@ -2,6 +2,8 @@
 /// a bystander for a spell on a thing, or nobody. What is refused here costs no slot.
 module RPGGen.Core.SpellAim
 
+open System.Text.RegularExpressions
+
 /// Told spells that work on a thing or a place: a person in the answer is only who stands there.
 let private onThings =
     set
@@ -40,7 +42,7 @@ let private onOne (spell: Spells.SpellData) =
 let private castAt (spell: Spells.SpellData) =
     let name =
         spell.Name.Split ' '
-        |> Array.map (fun word -> System.Text.RegularExpressions.Regex.Escape(word).Replace("'", "['’]?"))
+        |> Array.map (fun word -> Regex.Escape(word).Replace("'", "['’]?"))
         |> String.concat @"[\s-]+"
 
     $@"{name}\s+(?:straight\s+)?(?:on|upon|at|against)\s+"
@@ -69,13 +71,93 @@ let private isOn (actor: Character) (spell: Spells.SpellData) (intent: string) (
         |> List.ofSeq
         |> List.filter (fun word -> not (own.Contains(word.ToLowerInvariant())))
 
-    let name =
-        person.Name :: words |> List.map System.Text.RegularExpressions.Regex.Escape |> String.concat "|"
+    let name = person.Name :: words |> List.map Regex.Escape |> String.concat "|"
 
     // A foe struck by half a name is a foe all the same.
     let ending = if person.Kind = NonPlayer && person.Attitude <> Hostile then nameEnds else ""
 
     isStraightAt spell $"(?:{name}){ending}" intent
+
+/// What the act says the spell is cast at, up to the next clause or place, each thing or person of a list on its own: "at the
+/// guard and Nan while the wolf sleeps" gives "the guard" and "Nan". Each as its words, whose it is left out.
+let private aimedAt (spell: Spells.SpellData) (intent: string) : string list list =
+    let after = Regex.Match(intent, castAt spell + @"(?<aim>[^.;:!?]*)", RegexOptions.IgnoreCase)
+
+    let clause =
+        Regex.Split(
+            after.Groups["aim"].Value,
+            @"\b(?:while|as|to|but|who|whom|whose|that|which|where|so|before|after|until|when|near|behind|beside|over|by|with|for|in|on|at|from|of|under|above|inside|outside|across|through|past|between|around)\b",
+            RegexOptions.IgnoreCase
+        )
+
+    Regex.Split(clause[0], @",|\band\b|\bor\b")
+    |> Array.map (fun part ->
+        Regex.Matches(part.ToLowerInvariant(), @"[a-z0-9]+(?:['’]s?)?") |> Seq.map _.Value |> List.ofSeq)
+    |> Array.filter (List.isEmpty >> not)
+    |> List.ofArray
+
+/// The act says that the spell is cast at them, alone or in a list: "at the frightened guard", not "at the guard's lantern" nor
+/// "at the lock while the guard looks away".
+let private isAimedAt (actor: Character) (spell: Spells.SpellData) (intent: string) (person: Character) =
+    let own = Cues.words actor.Name
+
+    let names =
+        Cues.namingWords (person.Name.ToLowerInvariant())
+        |> List.ofSeq
+        |> List.filter (own.Contains >> not)
+        |> List.collect (fun word -> [ word; word + "s"; word + "es" ])
+
+    isOn actor spell intent person
+    || aimedAt spell intent |> List.exists (fun aim -> List.contains (List.last aim) names)
+
+/// Words for somebody, beside the kinds and roles of `Names.isGeneric`.
+let private somebody =
+    set
+        [ "him"
+          "her"
+          "them"
+          "it"
+          "everyone"
+          "everybody"
+          "someone"
+          "somebody"
+          "anyone"
+          "people"
+          "crowd"
+          "men"
+          "women"
+          "child"
+          "children"
+          "boy"
+          "girl"
+          "foe"
+          "enemy"
+          "enemies"
+          "attacker"
+          "leader" ]
+
+/// The act says that the spell is cast at a thing: at nobody of this story, and at no word for a person.
+let private isAtThing (world: World) (actor: Character) (spell: Spells.SpellData) (intent: string) =
+    let isPerson (word: string) =
+        [ word; word.TrimEnd 's' ]
+        |> List.exists (fun word -> somebody.Contains word || Names.isGeneric word)
+
+    let aims = aimedAt spell intent
+
+    not aims.IsEmpty
+    && not (isPerson (List.last aims.Head))
+    && not (world.Characters.Values |> Seq.exists (isAimedAt actor spell intent))
+
+/// Who only stands by in the act, wherever it names them: "as the guard turns", "beside the guard".
+let private standsBy (person: Character) (intent: string) =
+    let names =
+        person.Name :: List.ofSeq (Cues.namingWords person.Name)
+        |> List.map Regex.Escape
+        |> String.concat "|"
+
+    let count (pattern: string) = (Cues.wholeWords [ pattern ]).Matches(intent).Count
+    let by = count $@"(?:while|as|when|before|until|behind|beside|near|past)\s+(?:the\s+)?(?:{names})"
+    by > 0 && by = count $"(?:{names})"
 
 /// The words of a cast that say nothing of whom it is for.
 let private ofCasting =
@@ -166,7 +248,7 @@ let private forWhoever = set [ "speak-with-animals"; "pass-without-trace" ]
 /// Boons that lie on one creature.
 let private onOneFriend = set [ "guidance"; "shield-of-faith"; "barkskin"; "mage-armor" ]
 
-/// The one a boon is for: the friend it is cast on, though the caster is listed first.
+/// The one a boon or healing is for: the friend it is cast on, though the answer names the caster, or nobody.
 let private boonFor
     (world: World)
     (actor: Character)
@@ -174,7 +256,10 @@ let private boonFor
     (spell: Spells.SpellData)
     (targets: CharacterId list)
     =
-    targets
+    let isHere (id: CharacterId) =
+        world.Characters.TryFind id |> Option.exists (fun friend -> friend.Location = actor.Location)
+
+    targets @ List.filter isHere world.Party
     |> List.filter ((<>) actor.Id)
     |> List.choose world.Characters.TryFind
     |> List.tryFind (isOn actor spell intent)
@@ -193,6 +278,13 @@ let aim
     let found = List.choose world.Characters.TryFind
     let harms = Spells.harms spell
     let others = targets |> List.filter ((<>) actor.Id)
+
+    // Cast at a thing it goes off, and strikes nobody. With a foe near, whether the foe was meant is the player's to say.
+    let atThing () =
+        if not (isAtThing world actor spell intent) then nothingToAimAt
+        elif needsCreature spell then Error $"{spell.Name} needs a creature here to work on"
+        elif (foes world actor).IsEmpty then Ok []
+        else nothingToAimAt
 
     match spell.Effect with
     // It goes with a blow, which has its own guards.
@@ -235,6 +327,7 @@ let aim
                     | _ -> nothingToAimAt
                 | None -> Ok others
     | Spells.Healing _ when targets.IsEmpty -> Ok(inNeed world actor intent spell)
+    | Spells.Healing _ when onOne spell -> Ok(boonFor world actor intent spell targets)
     | _ when not harms -> Ok targets
     // The caster is where the spell comes from, not whom it is for.
     | _ when others.IsEmpty && not targets.IsEmpty ->
@@ -249,6 +342,7 @@ let aim
             && not (needsCreature spell)
             ->
             Ok []
+        | [] -> atThing ()
         | _ -> nothingToAimAt
     | _ when others.IsEmpty ->
         if needsCreature spell then Error $"{spell.Name} needs a creature here to work on" else Ok []
@@ -259,14 +353,26 @@ let aim
         // Two wolves, and it is cast at the wolf.
         | first :: rest when first :: rest |> List.forall (fun person -> person.Attitude = Hostile) -> Ok [ first.Id ]
         | _ -> Ok others
-    // The caster is in the answer too, so it lists whoever the act mentions: a bystander is struck only if the spell is cast at them.
-    | _ when others.Length < targets.Length ->
-        found others
-        |> List.filter (fun person -> ally person || person.Attitude = Hostile || isOn actor spell intent person)
-        |> function
-            | [] -> nothingToAimAt
-            | struck -> struck |> List.map _.Id |> Ok
-    | _ -> Ok others
+    // The answer lists whoever the act mentions, more so when the caster is in it: a bystander is struck only if the spell is cast
+    // at them, or when the act tells of no other aim ("as the guard turns, at him") nor that they only stand by. One whom the
+    // act does not name is left for the guard on people who are no foes (`Mechanics.castSpell`).
+    | _ ->
+        let listsAll = others.Length < targets.Length
+
+        let isAtOther =
+            isAtThing world actor spell intent || found others |> List.exists (isAimedAt actor spell intent)
+
+        let isStruck (person: Character) =
+            ally person
+            || person.Attitude = Hostile
+            || isAimedAt actor spell intent person
+            || not listsAll
+               && (not (named person intent) || not isAtOther && (isAimed spell intent || not (standsBy person intent)))
+
+        match found others |> List.filter isStruck with
+        | [] when (found others).IsEmpty -> Ok others
+        | [] -> atThing ()
+        | struck -> struck |> List.map _.Id |> Ok
 
 /// Charm Person angers nobody, so it is no blow that starts a fight.
 let angers (spell: Spells.SpellData) =
