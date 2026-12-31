@@ -84,3 +84,5 @@ One part may pass and the other fail; then only the one that passed is handed in
 **How the wording is chosen** (before the fresh odds are opened): on the 70 read rolls against somebody named, four wordings beside the built one. The one that finds most of `NOTHING` with at most 1 of the 39 `GUARDS` open wins, with the threshold it needs (0.6, 0.7 or 0.8 in both orders). The built one found 8 of 29, with 1 of 39 open.
 
 **First round of wordings,** on the read rolls (29 `NOTHING`, 39 `GUARDS`): a 12 and 1, b 8 and 1, c 27 and 12, **d 13 and 0** (at 0.6 in both orders, the best by the rule). d is short of 6 in 10, so Q3 would most likely fail with it. One more round, the last, with three wordings between c and d; the rule stays, and if none finds more than d with at most 1 open, d is asked. The fresh odds are still unopened.
+
+**Last round:** at 0.8 e finds 19 with 3 open, f 25 with 8, g 21 with 4: none within the rule. **d at 0.6 in both orders is asked.** Committed before its fresh odds were opened; the other wordings' fresh odds are not opened at all.
