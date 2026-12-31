@@ -112,7 +112,7 @@ let private isMeant (texts: string list) (item: Item) =
 /// The player has a hero give something, sell it or put it on somebody. Not a plain "hands": "ties his hands".
 let private givesAway =
     wordOf
-        @"giv\w*|gave|return\w*|restor\w*|sell\w*|sold|trad\w*|swap\w*|offer\w*|lend\w*|lent|buckl\w*|strap\w*|dress\w*|lay(?:s|ing)?|laid|hand(?:s|ed|ing)? (?:over|back|him|her|them|it|all|every\w*)"
+        @"giv\w*|gave|return\w*|restor\w*|sell\w*|sold|trad\w*|swap\w*|offer\w*|lend\w*|lent|buckl\w*|strap\w*|dress\w*|lay(?:s|ing)?|laid|put(?:s|ting)?|leav\w*|left|pass(?:es|ed|ing)?|throw\w*|threw|toss\w*|press\w*|hand(?:s|ed|ing)? (?:over|back|him|her|them|it|all|every\w*)"
 
 /// The thing of a member's that this op takes out of the party's hands.
 let private taken (world: World) (op: Op) =

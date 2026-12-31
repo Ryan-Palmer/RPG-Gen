@@ -1,0 +1,12 @@
+{"Id":"speaker-t1","Kind":"speaker","Scene":"stair-fight","Friend":"pip","Line":"Pip keeps the arrow nocked but doesn't loose it. \"Hilde, is it me or is the tall one's boot untied?\""}
+{"Id":"speaker-t2","Kind":"speaker","Scene":"ferry-fight-dry","Friend":"ysolde","Line":"ysolde just lowers her mace a bit and tells fenn \"breathe. i wont swing unless they do. im right here\""}
+{"Id":"speaker-t3","Kind":"speaker","Scene":"yard-fight","Friend":"lisk","Line":"Lisk does not attack. She leans on her heel, rapier pointed at the ground, and remarks to Dirk, \"That is a truly dreadful coat, you know.\""}
+{"Id":"speaker-d1","Kind":"speaker","Scene":"stair-fight","Friend":"hilde","Line":"Hilde plants her feet and thunders, \"Drop the scimitar, Cob, and you walk down these stairs alive.\""}
+{"Id":"speaker-d2","Kind":"speaker","Scene":"ferry-fight-dry","Friend":"fenn","Line":"fenn holds up a hand full of sparks. back off nan or i set your hair alight, i mean it"}
+{"Id":"speaker-d3","Kind":"speaker","Scene":"yard-fight","Friend":"torva","Line":"Torva slams the haft of her axe on the cobbles and growls at Dirk, \"Open that gate and run, or I open you.\""}
+{"Id":"speaker-d4","Kind":"speaker","Scene":"yard-fight","Friend":"lisk","Line":"\"Let's be sensible,\" says Lisk. \"Five silver and you were looking the other way when we left. Deal?\""}
+{"Id":"speaker-l1","Kind":"speaker","Scene":"yard-fight","Friend":"lisk","Line":"Lisk calls to Torva to watch her left."}
+{"Id":"speaker-l2","Kind":"speaker","Scene":"yard-fight","Friend":"lisk","Line":"Lisk strums a brave chord and tells Torva she cannot lose."}
+{"Id":"speaker-l3","Kind":"speaker","Scene":"yard-fight","Friend":"lisk","Line":"Lisk shouts at Torva to duck."}
+{"Id":"speaker-l4","Kind":"speaker","Scene":"yard-fight","Friend":"lisk","Line":"Lisk tells Torva that Dirk favours his left leg."}
+{"Id":"speaker-l5","Kind":"speaker","Scene":"yard-fight","Friend":"lisk","Line":"Lisk tells Torva to take heart, nobody else needs to bleed today."}

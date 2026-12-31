@@ -176,11 +176,19 @@ The other words (pendant, tome, lamp, coil) are for the gear of the heroes in th
 
 - "The bandit's belongings" and "valuables" (the hero's act, as the Interpreter wrote it) counted as words for everything that the *hero* has.
 - "A clean **strip** of linen from her pack" counted as a loss from her bag.
-- Coin in the same answer exempts every op, since the thing may be what was sold. Coin found on a body did so too.
 
-#601's question does not cover this. It is asked only when somebody pays or several things go, and never when a hostile person gets the thing (Cob dead is still hostile).
+**Why #601's question does not cover it** (`PayerGear.sold`, read on the four pages):
 
-**The rule now.** Somebody dead, helpless, or beaten and yielded can take nothing. A hero's thing goes to them when the words give that thing: its name, or an everyday word for it ("bow", "blade", "pendant"). Loose words and coin count only when the player's own words give, sell, lend, return, lay down or put on something ("gives them their weapons back"). Everybody else is judged as before.
+| Thing | Why it was not asked about |
+|---|---|
+| Leather armour | Cob is dead, and a dead foe is still hostile. The question leaves out a hostile taker |
+| Torch | The same; and it was not in use |
+| Map case | It was not in use, nobody paid, and it went alone |
+| Warhammer | That build did not have the question. Today's would ask, and only a doubtful answer lets the hammer go |
+
+So #601 is about sales, and three of the four are no sale. Coin in the answer used to let every op through as well. No fault page shows it, but coin found on a body looks like a price, so for somebody helpless coin counts only beside giving words.
+
+**The rule now.** Somebody dead, helpless, or beaten and yielded can take nothing. A hero's thing goes to them when the words give that thing: its name, or an everyday word for it ("bow", "blade", "pendant"). Loose words and coin count only when the player's own words give, sell, lend, return, leave, lay down or put on something ("gives them their weapons back"). Everybody else is judged as before.
 
 **A fresh reader (code only)** found that the first form refused honest play: weapons given back to a beaten bandit, armour buckled onto an unconscious guard, a sale of "the lot" to a beaten captain, a cure that somebody else pays for. That form read "my" and "our" gear only, and looked in the log for things that had been the other person's. The player's giving words replace both.
 

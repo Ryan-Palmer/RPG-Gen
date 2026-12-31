@@ -184,6 +184,8 @@ let helplessTests =
                         "bow", "We give the bandits their weapons back and let them go."
                         "hammer", "Mira lays her own weapons on his chest."
                         "mail", "She takes off her armour and buckles it onto him."
+                        "mail", "I put my armour on him."
+                        "sword", "We leave him our weapons."
                         "book", "I give him everything I have."
                         "ledger", "I give him all my belongings." ] do
                       Expect.isTrue (stands current id words "They go on.") words

@@ -53,7 +53,7 @@ let lines =
                   let paid = accepted |> List.exists (function ChangeGold(who, sum) -> sum > 0 && List.contains who world.Party | _ -> false)
                   let old = paid || LetGo.tells text turn.Before.Items[id]
                   let taker = world.Characters.TryFind(CharacterId who)
-                  (if old then "NEW " else "same"), $"{turn.Run} {turn.Story} p{page.Number} {Id.item id} -> {who} ({taker |> Option.map (fun one -> one.Life, one.Attitude, Map.keys one.Conditions |> List.ofSeq)})\n     {page.Input}\n     ACTS {page.Actions |> List.map _.Intent}\n     BEAT {page.Beat}"
+                  (if old then "NEW " else "same"), $"{turn.Run} {turn.Story} p{page.Number} {Id.item id} -> {who} sold {(PayerGear.sold world turn.Earlier page.Input accepted no.Op).IsSome} equipped {world.Characters.Values |> Seq.exists (fun one -> one.Equipped.Contains id)} ({taker |> Option.map (fun one -> one.Life, one.Attitude, Map.keys one.Conditions |> List.ofSeq)})\n     {page.Input}\n     ACTS {page.Actions |> List.map _.Intent}\n     BEAT {page.Beat}"
               | _ -> () ]
 
 printfn "sheet pages %d" sheetTurns.Length
