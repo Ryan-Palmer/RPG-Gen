@@ -95,7 +95,7 @@ The line was built, asked once for each line of a new set, head and new side by 
 
 - One repeat, not three: two marks were missed by so much that more repeats could not save it. Mark 4 was not run, and its scenes are gone.
 - The line was given on 15 of the 29, since six trades are in no table of ours and in eight lines no word of talk stands before the person. Where it was given, 3 of 15 were made. So the rule that finds the person is not what fails: the model does not follow the line.
-- Of the four made while the person was elsewhere, three had the line and one had not. Two were a second Toll Keeper by that very name.
+- Of the four made while the person was elsewhere, three had the line and one had not. Three were a second Toll Keeper by that very name.
 - **What the answers do instead**: on most of the 29 lines somebody on record answers in place of the one asked. Old Tam answers for the woodcutter, the shepherd and the hermit. On a few the page says that nobody of the kind is there. That is head too, so it is the fault as it stands. These places have one or two people on record; a busier place may do otherwise.
 
 The code is in the history at `63dd96de0`. The set stays, and has been read: `resolver-spoken.json`, 72 lines by a blind writer, marked by a second reader before the run. That is the third wording to fail here, after #323 and #383. Do not try a fourth line in the Resolver's request.
