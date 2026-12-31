@@ -153,7 +153,7 @@ let private isAwaited (world: World) (person: Character) =
 
 /// Whether they and the foes who stand with them are a fair fight, or they stand alone: two dangers of one event are not.
 let private hasRoom (world: World) (person: Character) =
-    match Encounter.foesAt world person.Location with
+    match Encounter.foesAt world person.Location |> List.filter (fun foe -> foe.Id <> person.Id) with
     | [] -> true
     | foes -> weighed (person :: foes) <= limit world
 
@@ -171,13 +171,18 @@ let rising (world: World) (page: int) : Event list =
                 | Some person when
                     menace.Attacks
                     && menace.Risen.IsNone
-                    && person.Attitude = Indifferent
+                    && person.Attitude <> Friendly
                     && person.StatBlock <> Some Srd.commoner.Key
                     && not (isDealtWith now person || isAwaited now person)
                     && isOver arc entry
                     && hasRoom now person
                     ->
-                    let turned = [ MenaceRisen(entry.Key, page); AttitudeChanged(person.Id, Hostile) ]
+                    let turned =
+                        [ MenaceRisen(entry.Key, page)
+                          // A page may have made them an enemy already.
+                          if person.Attitude <> Hostile then
+                              AttitudeChanged(person.Id, Hostile) ]
+
                     turned, Evolve.fold now turned
                 | _ -> [], now)
             world
