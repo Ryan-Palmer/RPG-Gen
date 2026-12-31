@@ -689,6 +689,545 @@ let private unpaid =
               Expect.isFalse (Sales.paidLately market []) "the first page"
           } ]
 
+/// Slips at a shop (ShopSlip): the words name a thing on the shelf, and the answer writes a hero's own.
+let private slips =
+    let strays input ops = ops |> List.filter (ShopSlip.stray market input ops >> Option.isSome)
+
+    let owed input slips ops = ShopSlip.owed market [] input slips ops |> List.map _.Op
+    let coin who gold = ChangeGold(who, gold)
+
+    let named =
+        function
+        | CreateItem spec -> Some(spec.Name.ToLowerInvariant(), spec.Destination)
+        | _ -> None
+
+    let gets input slips ops = owed input slips ops |> List.choose named
+    let potion who = [ "potion of healing", Destination(Id.character who) ]
+
+    testList
+        "slips at a shop"
+        [ for name, input, ops, count in
+              [ "a payer's thing goes to another hero",
+                "Mira buys the healing potion and hands it to Bram.",
+                [ coin mira -50; move "handaxe" bram ],
+                1
+                "another hero's thing goes to the one who pays",
+                "Bram buys the healing potion.",
+                [ coin bram -50; move "handaxe" bram ],
+                1
+                "a hero's thing is sold for the shop's",
+                "Mira sells Hesper the mace off her own wall.",
+                [ move "handaxe" hesper; coin mira 6 ],
+                1
+                "both have that name, and the owner is not named",
+                "Mira sells Hesper the battleaxe off her own wall.",
+                [ move "bram-battleaxe" hesper; coin mira 5 ],
+                1
+                "the owner is named",
+                "Bram sells Hesper his battleaxe.",
+                [ move "bram-battleaxe" hesper; coin bram 5 ],
+                0
+                "the thing is named", "Mira trades her handaxe for the mace.", [ move "handaxe" hesper ], 0
+                "nothing on the shelf is named", "Mira sells her old blade.", [ move "handaxe" hesper; coin mira 2 ], 0
+                "a gift to a friend, and nobody pays",
+                "Mira looks at the mace and hands Bram her axe.",
+                [ move "handaxe" bram ],
+                0
+                "it goes to somebody who keeps no shop",
+                "Mira wants the mace, but gives Jorn her axe.",
+                [ move "handaxe" jorn ],
+                0 ] do
+              test $"asked about: {name}" { Expect.equal (strays input ops).Length count input }
+
+          test "a hero's thing laid on the counter for the shop's is asked about (#601)" {
+              let laid = TransferItem(ItemId "handaxe", Destination "here")
+              let asked input = ShopSlip.stray market input [ laid ] laid |> Option.map _.Taker.Id
+              Expect.equal (asked "Mira tells Hesper to put the mace on the slate.") (Some hesper) "for the mace"
+              Expect.isNone (asked "Mira lays down what she has.") "nothing on the shelf is named"
+          }
+
+          test "in a sale, a hero's own thing stays unless HAND is clear, and loot goes unless KEEP is (#601)" {
+              let odds hand = Some(Map [ "HAND", hand; "KEEP", 1.0 - hand ])
+              let op = move "handaxe" hesper
+
+              let sold = PayerGear.sold market [] "Mira sells the rest." [ coin mira 5; op ] op |> Option.get
+
+              let stays past worn hand =
+                  PayerGear.staysInSale
+                      { sold with
+                          Past = past
+                          IsWorn = worn
+                          IsOwed = false }
+                      [ odds hand; odds hand ]
+
+              Expect.isTrue (stays PayerGear.OwnAlways false 0.75) "her own, not sure"
+              Expect.isFalse (stays PayerGear.OwnAlways false 0.95) "her own, clear"
+              Expect.isTrue (stays (PayerGear.WonFrom "Jorn") true 0.75) "in use"
+              Expect.isFalse (stays (PayerGear.WonFrom "Jorn") false 0.3) "loot, not sure"
+              Expect.isTrue (stays (PayerGear.WonFrom "Jorn") false 0.05) "loot, clear"
+              Expect.isFalse (PayerGear.staysInSale { sold with IsWorn = true } [ None ]) "no answer: as written"
+          }
+
+          test "a swap is known, for then the shop's thing would come for nothing (#601)" {
+              let gives = move "handaxe" hesper
+              let comes = created "Mace" ItemCategory.Weapon (Some "mace") mira 1
+              Expect.isTrue (ShopSlip.isSwap market [ gives; comes ]) "nobody pays"
+              Expect.isFalse (ShopSlip.isSwap market [ gives; comes; coin mira -5 ]) "paid for"
+              Expect.isFalse (ShopSlip.isSwap market [ gives ]) "nothing comes"
+          }
+
+          test "only what is laid down here, with no fight on, is on the counter; and its price goes with it (#601)" {
+              let input = "Mira lays an old blade beside the mace."
+              let laid = TransferItem(ItemId "handaxe", Destination "here")
+              let away = TransferItem(ItemId "handaxe", Destination "the-iron-chest")
+              Expect.isSome (ShopSlip.stray market input [ laid ] laid) "the counter"
+              Expect.isNone (ShopSlip.stray market input [ away ] away) "a chest"
+
+              Expect.equal
+                  (ShopSlip.without market input [ laid ] [ laid; coin mira 5; coin hesper -5 ])
+                  ([], true)
+                  "no sale"
+          }
+
+          test "what a quest asks for is a delivery, and not asked about (#601)" {
+              let op = move "handaxe" jorn
+
+              let world =
+                  Evolve.fold
+                      market
+                      [ QuestStarted
+                            { Id = QuestId "axe"
+                              Title = "The Axe"
+                              Goal = "Bring Jorn the handaxe."
+                              Notes = []
+                              Status = Active } ]
+
+              Expect.isNone (PayerGear.sold world [] "Mira hands over the delivery." [ coin mira 5; op ] op) "due"
+              let toShop = move "handaxe" hesper
+
+              let stray world = ShopSlip.stray world "Mira hands it over and looks at the mace." [ toShop ] toShop
+              Expect.isSome (stray world) "a shopkeeper whom the goal does not name buys it, and Jorn is still waiting"
+
+              let forHesper =
+                  Evolve.fold
+                      market
+                      [ QuestStarted
+                            { Id = QuestId "axe"
+                              Title = "The Axe"
+                              Goal = "Bring Hesper the handaxe."
+                              Notes = []
+                              Status = Active } ]
+
+              Expect.isNone (stray forHesper) "at a shop"
+          }
+
+          test "whom a quest has a thing brought to, and who may be the one who asked (#586)" {
+              let wanting goal =
+                  Evolve.fold
+                      market
+                      [ QuestStarted
+                            { Id = QuestId "axe"
+                              Title = "The Axe"
+                              Goal = goal
+                              Notes = []
+                              Status = Active } ]
+
+              let axe world = world.Items[ItemId "handaxe"]
+
+              for goal, isForJorn, isHespers in
+                  [ "Bring Jorn the handaxe.", true, false
+                    "Find the handaxe and take it to Jorn.", true, false
+                    "Recover the stolen handaxe for Jorn.", true, false
+                    "Find the handaxe that Jorn stole.", false, true
+                    "Take Jorn's handaxe to his sister.", false, true
+                    "Go to Jorn and ask where the handaxe is.", false, true
+                    "Bring Jorn the handaxe that Hesper lost.", true, true
+                    "Find the handaxe.", false, true
+                    "Bring Jorn the spear.", false, false ] do
+                  let world = wanting goal
+                  Expect.equal (QuestPaid.isFor world jorn (axe world)) isForJorn $"for Jorn: {goal}"
+                  Expect.equal (QuestPaid.isAwaited world hesper (axe world)) isHespers $"Hesper may have asked: {goal}"
+          }
+
+          test
+              "a thing brought to the one whom the quest names is no part of a price, unless they sell something (#586)" {
+              let world =
+                  Evolve.fold
+                      market
+                      [ QuestStarted
+                            { Id = QuestId "axe"
+                              Title = "The Axe"
+                              Goal = "Bring Jorn or Hesper the handaxe. Give Hesper the handaxe."
+                              Notes = []
+                              Status = Active }
+                        ItemCreated
+                            { market.Items[ItemId "handaxe"] with
+                                Id = ItemId "jorn-s-hook"
+                                Name = "Hook"
+                                Holder = HeldBy jorn } ]
+
+              let toJorn = move "handaxe" jorn
+              let may = TypedDeal.mayBePrice world
+              Expect.isFalse (may [ toJorn; coin mira -10 ]) "a delivery"
+              Expect.isTrue (may [ toJorn; coin mira -10; coin jorn 10 ]) "Jorn is paid as well"
+              Expect.isTrue (may [ toJorn; coin mira -10; move "jorn-s-hook" mira ]) "Jorn hands something over"
+              Expect.isTrue (may [ move "handaxe" hesper; coin mira -10 ]) "a shopkeeper"
+              Expect.isTrue (may [ move "spear" jorn; coin mira -10 ]) "a thing that no quest asks for"
+          }
+
+          test "a thing in use stays unless the question leans to HAND in both orders (#601)" {
+              let odds hand keep = Some(Map [ "HAND", hand; "KEEP", keep; "UNCLEAR", 1.0 - hand - keep ])
+              Expect.isTrue (PayerGear.isNotHanded [ odds 0.4 0.4; odds 0.6 0.4 ]) "not sure: it stays"
+              Expect.isFalse (PayerGear.isNotHanded [ odds 0.6 0.4; odds 0.7 0.1 ]) "handed over"
+              Expect.isFalse (PayerGear.isNotHanded [ None; odds 0.1 0.9 ]) "no answer: as written"
+          }
+
+          for name, input, ops, count in
+              [ "nobody named it", "Mira sells the robbers' weapons.", [ coin mira 5; move "handaxe" hesper ], 1
+                "each of them, whoever is paid",
+                "Mira sells the mule and her load.",
+                [ coin mira 5; move "handaxe" jorn; move "spear" jorn ],
+                2
+                "the words name it", "Mira sells her handaxe.", [ coin mira 5; move "handaxe" hesper ], 0
+                "the coin is written to the buyer",
+                "Mira sells the mule and her load.",
+                [ coin jorn 5; move "handaxe" jorn ],
+                1
+                "it is paid with a promise",
+                "Mira sells the mule and her load.",
+                [ PromiseReward(jorn, 5, None, "the load"); move "handaxe" jorn ],
+                1
+                "nobody is paid", "Mira gives her what she has.", [ move "handaxe" hesper ], 0
+                "it stays in the party", "Mira sells the rest.", [ coin mira 5; move "handaxe" bram ], 0
+                "it is not theirs", "Mira sells the rest.", [ coin mira 5; move "crowbar" hesper ], 0 ] do
+              test $"in a sale (#601), things to ask about: {name}" {
+                  let asked = ops |> List.choose (PayerGear.sold market [] input ops)
+                  Expect.equal asked.Length count input
+              }
+
+          test "a thing in use is asked about whoever gets it, paid or not; a dead hero's is not (#601)" {
+              let holds worn life =
+                  { market with
+                      Characters =
+                          market.Characters
+                          |> Map.add
+                              mira
+                              { market.Characters[mira] with
+                                  Life = life
+                                  Equipped = if worn then set [ ItemId "handaxe" ] else Set.empty } }
+
+              let asks world who =
+                  let op = move "handaxe" who
+                  (PayerGear.sold world [] "Mira sells the mule and her load." [ op ] op).IsSome
+
+              Expect.isTrue (asks (holds true Alive) jorn) "to a stranger"
+              Expect.isTrue (asks (holds true Alive) bram) "to a friend"
+              Expect.isFalse (asks (holds true Alive) mira) "to themself"
+              Expect.isFalse (asks (holds false Alive) bram) "not in use"
+              Expect.isFalse (asks (holds true Dead) bram) "of the dead"
+          }
+
+          test "what is given for a thing does not move without it: on a doubt it goes (#601)" {
+              let wears =
+                  { market with
+                      Characters =
+                          market.Characters
+                          |> Map.add
+                              mira
+                              { market.Characters[mira] with
+                                  Equipped = set [ ItemId "handaxe" ] } }
+
+              let doubt = Some(Map [ "HAND", 0.75; "KEEP", 0.2; "UNCLEAR", 0.05 ])
+              let sword = created "Longsword" ItemCategory.Weapon (Some "longsword") mira 1
+
+              let stays who ops =
+                  let op = move "handaxe" who
+                  let sold = PayerGear.sold wears [] "Mira trades in her old blade." (op :: ops) op
+                  PayerGear.staysInSale sold.Value [ doubt; doubt ]
+
+              Expect.isTrue (stays hesper [ coin mira 5 ]) "sold for coin: it stays"
+              Expect.isFalse (stays hesper [ coin mira 2; sword ]) "a sword comes for it"
+              Expect.isFalse (stays bram [ coin bram -5; coin mira 5 ]) "a friend pays"
+              Expect.isFalse (stays jorn [ move "crowbar" mira ]) "a swap with somebody who has no shop"
+              Expect.isTrue (stays jorn []) "nothing comes"
+          }
+
+          test "a lantern does not go with the delivery on the page that ends the quest (#601)" {
+              let op = move "handaxe" jorn
+
+              let pages =
+                  [ { ArcTests.blank with
+                        Number = 1
+                        Events = [ make mira "Handaxe" (Weapon "handaxe") 1 ] } ]
+
+              let ops = [ CompleteQuest(QuestId "wolves", "Done."); coin mira 5; op ]
+              let sold = PayerGear.sold market pages "Mira sells the mule and her load." ops op
+              let odds hand keep = Some(Map [ "HAND", hand; "KEEP", keep; "UNCLEAR", 1.0 - hand - keep ])
+              Expect.isTrue (PayerGear.staysInSale sold.Value [ odds 0.23 0.76; odds 0.08 0.92 ]) "it leans to KEEP"
+          }
+
+          test "the page is told who still has what stays (#601)" {
+              Expect.equal (PayerGear.told market [ move "handaxe" jorn ]) "Mira still has the Handaxe." "one"
+              Expect.equal (PayerGear.told market []) "" "none"
+          }
+
+          test "a hero's own thing is sold at HAND 0.8 in both orders, and not under it (#601)" {
+              let op = move "handaxe" jorn
+
+              let world =
+                  { market with
+                      Characters =
+                          market.Characters
+                          |> Map.add
+                              mira
+                              { market.Characters[mira] with
+                                  Equipped = set [ ItemId "handaxe" ] } }
+
+              let sold = (PayerGear.sold world [] "Mira sells it." [ op; coin mira 5 ] op).Value
+              let odds hand = Some(Map [ "HAND", hand; "KEEP", 1.0 - hand; "UNCLEAR", 0.0 ])
+              Expect.isFalse (PayerGear.staysInSale sold [ odds 0.83; odds 0.99 ]) "strips off his plate and sells it"
+              Expect.isTrue (PayerGear.staysInSale sold [ odds 0.98; odds 0.73 ]) "all our weapons"
+          }
+
+          test "a foe who strips the fallen buys nothing (#601)" {
+              let foes =
+                  { market with
+                      Characters =
+                          market.Characters
+                          |> Map.add
+                              jorn
+                              { market.Characters[jorn] with
+                                  Attitude = Hostile } }
+
+              let op = move "handaxe" jorn
+              Expect.isNone (PayerGear.sold foes [] "We rest." [ coin jorn 6; op ] op) "taken, not sold"
+          }
+
+          test "the question knows who had it, and whether it is in use (#601)" {
+              let page events =
+                  { ArcTests.blank with
+                      Number = 1
+                      Events = events }
+
+              let sold pages world =
+                  let op = move "handaxe" hesper
+                  PayerGear.sold world pages "Mira sells the rest." [ coin mira 5; op ] op |> Option.get
+
+              let own = sold [ page [ make mira "Handaxe" (Weapon "handaxe") 1 ] ] market
+              Expect.equal (own.Past, own.IsWorn) (PayerGear.OwnAlways, false) "her own"
+              Expect.equal (sold [] market).Past PayerGear.CameLater "the log does not say"
+
+              let won =
+                  sold
+                      [ page [ make jorn "Handaxe" (Weapon "handaxe") 1 ]
+                        page
+                            [ ItemTransferred(ItemId "handaxe", HeldBy bram)
+                              ItemTransferred(ItemId "handaxe", HeldBy mira) ] ]
+                      (Evolve.fold market [ Equipped(mira, ItemId "handaxe") ])
+
+              Expect.equal (won.Past, won.IsWorn) (PayerGear.WonFrom "Jorn", true) "Jorn's"
+          }
+
+          test "nobody keeps a thing and its price: not with a buyer who keeps no shop, nor promised (#601)" {
+              let stray = move "handaxe" jorn
+
+              Expect.equal
+                  (ShopSlip.without market "Mira sells it for the mace." [ stray ] [ stray; coin mira 6 ])
+                  ([], true)
+                  "no shop: kept, and so not paid"
+
+              let promise = PromiseReward(hesper, 6, None, "the axe")
+
+              Expect.equal
+                  (ShopSlip.without
+                      market
+                      "Mira sells it for the mace."
+                      [ move "handaxe" hesper ]
+                      [ move "handaxe" hesper; promise ])
+                  ([], true)
+                  "nor promised"
+          }
+
+          test "a stray's price goes with it, but not a coin that may be for something else" {
+              let stray = move "handaxe" hesper
+
+              let left, isUnsold =
+                  ShopSlip.without market "Mira sells it for the mace." [ stray ] [ stray; coin mira 6; coin hesper -6 ]
+
+              Expect.isEmpty left "no sale"
+              Expect.isTrue isUnsold "told"
+
+              for other in [ coin bram -5; coin jorn -6; move "spear" hesper; CompleteQuest(QuestId "wolves", "Done.") ] do
+                  Expect.equal
+                      (ShopSlip.without market "Mira sells it for the mace." [ stray ] [ stray; coin mira 6; other ])
+                      ([ coin mira 6; other ], false)
+                      "it may be for that"
+
+              let between = move "handaxe" bram
+
+              Expect.equal
+                  (ShopSlip.without market "Mira sells it for the mace." [ between ] [ coin mira -50; between ])
+                  ([ coin mira -50 ], false)
+                  "a purchase"
+          }
+
+          for input, slip, ops, who in
+              [ "Mira buys the healing potion.", [], [ coin mira -50 ], mira
+                "Mira buys the healing potion and hands it to Bram.", [ move "handaxe" bram ], [ coin mira -50 ], bram
+                "Mira gives her twenty gold for the healing potion.", [ move "handaxe" mira ], [ coin mira -20 ], mira ] do
+              test $"paid for, and they get it: {input}" { Expect.equal (gets input slip ops) (potion who) "once" }
+
+          test "more than one thing, by a loose name too" {
+              let names = gets "Mira buys two torches and a rope." [] [ coin mira -1 ] |> List.map fst |> List.sort
+
+              Expect.equal names [ "rope"; "torch" ] "both"
+          }
+
+          test "one of her own pile, not the pile" {
+              let pile =
+                  Evolve.fold
+                      market
+                      [ ItemCreated
+                            { market.Items[ItemId "battleaxe"] with
+                                Id = ItemId "axes"
+                                Quantity = 3 }
+                        ShopSet(
+                            hesper,
+                            { market.Shops[hesper] with
+                                Goods = [ ItemId "axes" ] }
+                        ) ]
+
+              match ShopSlip.owed pile [] "Mira pays for the battleaxe." [] [ coin mira -10 ] |> List.map _.Op with
+              | [ CreateItem spec ] -> Expect.equal spec.Quantity 1 "one"
+              | other -> failtest $"%A{other}"
+          }
+
+          test "a thing of the shopkeeper's own is handed over" {
+              let input = "Mira pays for the battleaxe."
+
+              Expect.equal (owed input [ move "handaxe" mira ] [ coin mira -10 ]) [ move "battleaxe" mira ] "hers"
+          }
+
+          for name, input, slip, ops in
+              [ "somebody else gets the coin",
+                "Mira gives Jorn five gold and asks him if the mace is any good.",
+                [],
+                [ coin mira -5; coin jorn 5 ]
+                "it comes", "Mira buys the healing potion.", [], [ coin mira -50; gear "Potion of Healing" mira ]
+                "nobody pays", "Mira wants the healing potion.", [ move "handaxe" mira ], []
+                "two pay", "They buy the healing potion.", [], [ coin mira -48; coin bram -2 ]
+                "it is not on the shelf", "Mira buys the lantern.", [ move "handaxe" mira ], [ coin mira -5 ]
+                "a hero sells one of that name, written the wrong way round",
+                "Bram sells Hesper his battleaxe.",
+                [],
+                [ move "bram-battleaxe" hesper; coin bram -8 ]
+                "it is drunk on the page",
+                "Mira buys the healing potion and pours it into Bram.",
+                [],
+                [ coin mira -50; Heal(bram, "potion of healing", Full) ]
+                "healed instead",
+                "Mira pays for a healing potion.",
+                [],
+                [ coin mira -50; StartQuest("Healing", "Rest.") ] ] do
+              test $"as written when {name}" { Expect.isEmpty (owed input slip ops) input }
+
+          test "of names that share words, the one said in full is bought, and only that" {
+              let smith =
+                  Evolve.fold
+                      market
+                      [ make hesper "Leather Armor" (Armor "leather-armor") 1
+                        make hesper "Studded Leather Armor" (Armor "studded-leather-armor") 1
+                        make hesper "Hide Armor" (Armor "hide-armor") 1 ]
+
+              let shop = smith.Shops[hesper]
+
+              let smith =
+                  Evolve.fold
+                      smith
+                      [ ShopSet(
+                            hesper,
+                            { shop with
+                                Goods = [ ItemId "leather-armor"; ItemId "studded-leather-armor"; ItemId "hide-armor" ] }
+                        ) ]
+
+              let bought input = ShopSlip.owed smith [] input [] [ coin mira -10 ] |> List.map _.Item.Name
+
+              Expect.equal (bought "Mira buys the leather armour.") [ "Leather Armor" ] "one"
+
+              Expect.equal (bought "Mira buys the studded leather armor.") [ "Studded Leather Armor" ] "the longer"
+
+              Expect.equal (bought "Mira buys the studded leather.") [ "Studded Leather Armor" ] "not all of it"
+              Expect.isEmpty (bought "Mira buys some armor.") "which?"
+          }
+
+          test "paid for a thing that came lately" {
+              let page =
+                  { ArcTests.blank with
+                      Number = 3
+                      Events = [ ItemTransferred(ItemId "crowbar", HeldBy mira) ] }
+
+              Expect.isEmpty
+                  (ShopSlip.owed market [ page ] "Mira pays for the healing potion." [] [ coin mira -50 ])
+                  "it may be for that"
+          }
+
+          test "what lies on the counter is still the shop's" {
+              let input = "Mira asks her to put the mace on the slate."
+
+              let there =
+                  match created "Mace" ItemCategory.Weapon (Some "mace") mira 1 with
+                  | CreateItem spec ->
+                      CreateItem
+                          { spec with
+                              Destination = Destination "here" }
+                  | op -> op
+
+              Expect.isEmpty (ShopSlip.dropShown market input [ there ]) "not made"
+              Expect.equal (ShopSlip.dropShown market input [ there; coin mira -5 ]) [ there; coin mira -5 ] "paid for"
+              let hers = created "Mace" ItemCategory.Weapon (Some "mace") mira 1
+              Expect.equal (ShopSlip.dropShown market input [ hers ]) [ hers ] "she has it"
+          }
+
+          test "one thing of theirs goes over once, and not when somebody else gets the coin" {
+              let two = [ gear "Crowbar" bram; gear "Crowbar" mira; coin bram -2; coin mira -2 ]
+              let own = ShopSlip.theirOwn market "Jorn hands them over."
+              Expect.equal (own two) (move "crowbar" bram :: two.Tail) "he has one"
+              let hers = [ gear "Crowbar" bram; coin bram -2; coin hesper 2 ]
+              Expect.equal (own hers) hers "Hesper's sale"
+          }
+
+          test "a copy of what a person without a shop holds is theirs, when the telling names them" {
+              let ops = [ gear "Crowbar" bram; coin bram -2 ]
+              let own told = ShopSlip.theirOwn market told ops
+              Expect.equal (own "Jorn hands it over.") [ move "crowbar" bram; coin bram -2 ] "his own"
+              Expect.equal (own "The pedlar hands it over.") ops "nobody the log knows"
+              let both = move "crowbar" bram :: ops
+              Expect.equal (ShopSlip.theirOwn market "Jorn hands it over." both) both "it goes over already"
+              Expect.equal (own "Hesper looks on while Jorn hands it over.") ops "two are named"
+
+              Expect.equal
+                  (ShopSlip.theirOwn market "Jorn hands it over." [ gear "Crowbar" bram ])
+                  [ gear "Crowbar" bram ]
+                  "nobody pays"
+
+              let _, after = played "Bram buys the crowbar." (own "Jorn hands it over.")
+              Expect.equal (purse after jorn - 8, purse after bram - 4) (2, -2) "the coin is his"
+          }
+
+          test "the price of another thing on the shelf is not agreed for this one" {
+              let ops = [ gear "Rope" mira; coin mira -50 ]
+              let told = [ "The healing potion is fifty gold, says Hesper." ]
+              let deal = settle told false "We take the rope." ops |> Option.get
+              Expect.equal (coinOf mira deal) -1 "the rope's price"
+          }
+
+          test "who may have the coin" {
+              let who input told = ShopSlip.taker market input told |> Option.map _.Id
+              Expect.equal (who "Mira gives Jorn two gold." "Hesper looks on.") (Some jorn) "the words"
+              Expect.equal (who "Mira gives him two gold." "Jorn takes it.") (Some jorn) "the telling"
+              Expect.isNone (who "Mira pays Jorn and Hesper." "") "two"
+          } ]
+
 let private kept =
     test "coin is asked about only when it goes nowhere" {
         let asked ops = CoinKept.asked market ops (ChangeGold(mira, -5))
@@ -705,4 +1244,6 @@ let private kept =
 
 [<Tests>]
 let tests =
-    testList "deals in words (#586)" [ bought; traded; refused; once; honest; pooled; shared; stands; unpaid; kept ]
+    testList
+        "deals in words (#586)"
+        [ slips; bought; traded; refused; once; honest; pooled; shared; stands; unpaid; kept ]

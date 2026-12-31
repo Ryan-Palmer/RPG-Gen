@@ -143,6 +143,7 @@
     <Compile Include="TypedDeal.fs" />
     <Compile Include="CoinKept.fs" />
     <Compile Include="PayerGear.fs" />
+    <Compile Include="ShopSlip.fs" />
     <Compile Include="QuestTerms.fs" />
     <Compile Include="DealTalk.fs" />
     <Compile Include="PricedPromise.fs" />

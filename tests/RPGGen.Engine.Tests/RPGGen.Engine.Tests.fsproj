@@ -102,6 +102,7 @@
     <Compile Include="ClipsTests.fs" />
     <Compile Include="PitchTests.fs" />
     <Compile Include="ManyStepTests.fs" />
+    <Compile Include="MoneyAsOneTests.fs" />
     <Compile Include="Main.fs" />
   </ItemGroup>
 

@@ -40,7 +40,7 @@ type Settled =
 
 /// The words of a thing's name, without a character's name as its owner: "Mira's New Dagger" is a dagger. A name on the price
 /// list is whole ("Healer's Kit"), whoever is here.
-let private words (world: World) (name: string) =
+let words (world: World) (name: string) =
     let name = Text.straighten name
 
     let owners =
@@ -88,7 +88,7 @@ let private pick (world: World) (spec: NewItem) (itemOf: 'a -> Item) (things: 'a
 
 let private inParty (world: World) who = List.contains who world.Party
 
-let private memberAt (world: World) (Destination target) =
+let memberAt (world: World) (Destination target) =
     Denials.holderOf world Set.empty target |> Option.filter (inParty world)
 
 /// What the person has for sale: a shopkeeper's shelf, or whatever somebody else holds.
@@ -111,6 +111,18 @@ let private alike (item: Item) (spec: NewItem) =
         Category = category
         SrdKey = key
         Worth = worth }
+
+/// A new thing like this one, so many of it.
+let asMade (count: int) (toward: Destination) (item: Item) =
+    alike
+        item
+        { Name = item.Name
+          Description = item.Description
+          Category = ItemCategory.Gear
+          SrdKey = None
+          Worth = None
+          Destination = toward
+          Quantity = count }
 
 /// A made thing as the seller's own, from the stock, or (in a shop) as plain gear with a list price.
 let private made (world: World) (seller: Character) (taker: CharacterId) (spec: NewItem) =
@@ -193,6 +205,20 @@ let handedOut (world: World) (ops: Op list) =
             | _ -> None
         | _ -> None)
     |> List.distinct
+
+/// One of them may be part of a price that the answer charges: not what a quest has them bring to the very person who gets it, if that
+/// person sells nothing here.
+let mayBePrice (world: World) (ops: Op list) =
+    let sells who =
+        world.Shops.ContainsKey who
+        || ops
+           |> List.exists (function
+               | ChangeGold(payee, gold) -> payee = who && gold > 0
+               | TransferItem(id, _) -> world.Items.TryFind id |> Option.exists (fun item -> item.Holder = HeldBy who)
+               | _ -> false)
+
+    handedOut world ops
+    |> List.exists (fun (id, taker) -> sells taker || not (QuestPaid.isFor world taker world.Items[id]))
 
 /// "For Bram": the words say who gets it. They do not say that he pays.
 let private isReceiver (world: World) (who: CharacterId) (input: string) =
@@ -367,6 +393,12 @@ let settle
 
         let traded = given |> List.sumBy (fun sale -> Trade.givenFor sale.Item |> Option.defaultValue 0)
 
+        // The last pages told the price of another thing on the shelf, not of these.
+        let isOfAnother =
+            written > cost
+            && not ((Text.sums input).Contains written)
+            && shop |> Option.exists (Trade.stock >> List.exists (fun (_, good) -> good.Asked = written))
+
         let stands =
             // A bargain won never raises the price.
             (won && written <= cost - traded)
@@ -374,6 +406,7 @@ let settle
             || (Rulings.namesSum input && (given.IsEmpty || written <> cost))
             || (written <> 0
                 && (given.IsEmpty || written <> cost)
+                && not isOfAnother
                 && Rulings.agreed (input :: told |> List.map Text.sums |> Set.unionMany) count written)
             // They can pay what is written, and not the list price, alone or (nobody named) together.
             || (match charges with

@@ -229,7 +229,7 @@ let private answer (case: Case) (before: SoFar) ops =
     let { Pages = pages; World = world } = before
     let said = saidOf case.Others
     let byHand = case.Others |> List.exists (fun other -> other.IsGarnet || other.IsWonLook)
-    let settled = JobPaid.settle world before.Terms Set.empty said byHand ops
+    let settled = JobPaid.settle world before.Terms Set.empty said "" byHand ops
 
     // As `JobCoinTests.context`, from what is read already.
     let context: Decide.Context =
@@ -240,7 +240,8 @@ let private answer (case: Case) (before: SoFar) ops =
                 { before.Denials with
                     Said = said
                     Jobs = before.Terms
-                    WonByHand = byHand }
+                    WonByHand = byHand
+                    CodePaid = settled.Paid }
           MayStopFighting = Set.empty
           RoundPage = false
           Budget = Decide.Budget.Unchecked }
