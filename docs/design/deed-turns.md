@@ -283,3 +283,8 @@ with the heroes wherever they are (`Deeds.isBefore`). A fight on the way still c
 
 **Stories changed before any line was written.** Of the nine, bell and debt were not told their last event within six turns, and ferryman and captain walked into a
 fight. In their places: cutters and singers (first half), tavern and cliff, evening 5's own last act with other lines (second half).
+
+**The lines, frozen before any was played** (sha256, first 16 digits): first half `aa94d9d29ae358d4` (relic, theatre, herbs, singers, ledge, which took the place of cutters, whose
+event did not come: 25 beside and 10 that settle), second half `0642bb48f733b539` (law, wave, tavern, cliff: 20 and 8). In four stories the event was told, in the others the
+owner of the danger is there. Traps on purpose: the danger's owner is dying and gets a bandage; one of the owner's crew is cut out of a rope; the animal of section 5 again.
+A fight with those who only serve the danger is played apart, as it takes more than one page.
