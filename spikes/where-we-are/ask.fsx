@@ -40,6 +40,15 @@ if fsi.CommandLineArgs.Length > 4 then
     printfn $"{cases.Length} saved, {scenes.Length} scenes: no question asked"
     exit 0
 
+// Does the question name a place that the players do not know?
+for id, line, turn, players, name in scenes do
+    let hidden = (PlayersView.seenOnMap turn.Earlier turn.Before).Unknown
+    let page = turn.Earlier |> List.last |> _.Narration
+    let words = SoughtPrompts.question players page (Sought.toldBefore turn.Earlier name) line name Sought.words
+    for place in hidden |> Seq.choose turn.Before.Locations.TryFind do
+        if not (Sought.isUndiscovered turn.Earlier turn.Before name) && (words.Contains place.Name || words.Contains place.Description) then
+            printfn $"GIVEN AWAY {id}: {place.Name}"
+
 for id, line, turn, players, name in [ for turn, players, name in cases -> "saved", turn.Page.Input, turn, players, name ] @ scenes do
     let sought, _ = (SoughtStep.judge engine turn.Earlier turn.Before line CancellationToken.None).Result
     let said = match sought with None -> "SAME" | Some(Sought.MayBeNear _) -> "NEW" | Some(Sought.NotHere _) -> "NO"

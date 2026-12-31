@@ -223,3 +223,14 @@ About 3 minutes, tonight. Fresh lines by a new author (`lines-4.tsv`, 40; the ch
 
 **The cause, checked:** all eight misses are places that no page has told of and that the map draws next door. Mend 3 had left them out of the question. The player reads their names on the map, so they are known; only what neither a page nor the map shows is not (in the ten starts: Saltmarsh once, the Scavenger's Cache). `Sought.known` now says so.
 **Not played since.** With this the question is as it was in the second run for those lines, but for the sentence of an earlier page.
+
+## The questions again, on the mend: marks before the run
+
+No plays. The first failure stays in the record. The lines of before, and 14 fresh ones by a new author (`lines-5.tsv`): 8 for places that only the map shows, 6 for places that neither a page nor the map shows (four by their own name, two in other words).
+
+| # | Mark | Needed |
+|---|---|---|
+| P1 | fresh lines for places that only the map shows, on which the check speaks: SAME | all but 1 |
+| P2 | the undiscovered by their own name (4): no question, "no such place", and nowhere is the place's name or description in a question (counted by code) | 4 of 4, 0 |
+| P3 | M1, again: at least 8 of 9; M4, again: at most 2 worse | both |
+| P4 | M2 at least 12 of 14, M3 at least 7 of 9, M5 at most 1 | all |
