@@ -18,6 +18,8 @@ type private Bought =
         From: (Item * int) option
         /// The name in the shop's stock.
         Stock: string option
+        /// The answer's name for it says more than the ware's: "Fine Dagger".
+        IsLonger: bool
     }
 
 /// The answer with its deal settled.
@@ -73,7 +75,7 @@ let private keyOf (item: Item) =
 
 /// Of the things on offer, the one that a made thing is: by its name, or by a shorter one ("potion") that no price list knows,
 /// when just one thing fits it. A longer name ("Fine Dagger" for "dagger") is that thing where the shop has only one of the kind and the player's
-/// words say nothing of what is added; "the silvered dagger" in the words is another thing, and "Three Daggers" is more than one.
+/// words say nothing of what is added, at just the ware's price (`settle`): at another it may be a better one; "the silvered dagger" in the words is another thing, and "Three Daggers" is more than one.
 let private pick (world: World) (input: string) (spec: NewItem) (itemOf: 'a -> Item) (things: 'a list) =
     let name = words world spec.Name
     let key = Srd.chosen spec.SrdKey
@@ -167,7 +169,11 @@ let private made (world: World) (input: string) (seller: Character) (taker: Char
           Count = count
           Price = price
           From = from
-          Stock = stock }
+          Stock = stock
+          IsLonger =
+            stock
+            |> Option.orElse (from |> Option.map (fun (item, _) -> item.Name))
+            |> Option.exists (fun name -> not (Set.isSubset (words world spec.Name) (words world name))) }
 
     let owned =
         wares world seller
@@ -306,7 +312,8 @@ let settle
                   Count = item.Quantity
                   Price = price
                   From = Some(item, item.Quantity)
-                  Stock = None })
+                  Stock = None
+                  IsLonger = false })
 
         let comes op =
             match op with
@@ -394,6 +401,8 @@ let settle
     match deals with
     | [ seller, bought, given ] when
         isSeller seller bought
+        && (bought |> List.forall (_.IsLonger >> not)
+            || (given.IsEmpty && written = (bought |> List.sumBy _.Price)))
         // Something else of a hero's goes to them too, under a name that the words do not know.
         && (handedOut world ops |> List.filter (fun (_, who) -> who = seller.Id)).Length = given.Length
         && (match given with

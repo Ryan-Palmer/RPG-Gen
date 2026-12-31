@@ -106,17 +106,13 @@ let show (case: Case) =
 let all = sheet @ stories |> List.distinctBy (fun case -> case.Page.Input, case.Page.Beat, case.Page.Number)
 let safely test case = try test case with _ -> false
 
-/// What the two rules touch: an answer changed by code, and a sale question that a promise had kept away.
-let takenUp (case: Case) =
-    let ops = stood case.Page
-    ShopSlip.takenUp case.Before case.Page.Input ops <> ops
-
+/// A sale question that a promise had kept away.
 let promiseAsked (case: Case) =
     let ops = stood case.Page
     ops |> List.exists _.IsPromiseReward && (Sales.unpaid case.Before case.Page.Input ops).IsSome
 
 let parts =
-    [ "TAKEN UP", takenUp; "PROMISE ASKED", promiseAsked; "PUT DOWN", putDown; "NO WARE", noWare; "PROMISED", promised ]
+    [ "PROMISE ASKED", promiseAsked; "PUT DOWN", putDown; "NO WARE", noWare; "PROMISED", promised ]
     |> List.map (fun (name, test) -> name, all |> List.filter (safely test))
 
 File.WriteAllLines(out, parts |> List.collect (fun (name, cases) -> $"\n######## {name} {cases.Length}" :: List.map show cases))

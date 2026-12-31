@@ -929,17 +929,6 @@ let private judgedJobs (turn: Turn) (isPressed: bool) (raw: Resolution) ct =
             else
                 Threading.Tasks.Task.FromResult(None, [])
 
-        // Which of two like things: the lantern on the post, not the one in a hero's hand (#582).
-        let raw =
-            if context.Denials.IsNone then
-                raw
-            else
-                let meant = WhichThing.settle now input raw.Ops
-
-                { raw with
-                    Ops = meant.Ops
-                    Beat = (if meant.Told = "" then raw.Beat else $"{raw.Beat} {meant.Told}") }
-
         let raw =
             { raw with
                 Ops = JobWords.ended now turn.Refusing raw.Ops }

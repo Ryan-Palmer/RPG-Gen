@@ -128,7 +128,6 @@
     <Compile Include="PowersTests.fs" />
     <Compile Include="FallenTests.fs" />
     <Compile Include="GrowthTests.fs" />
-    <Compile Include="WhichThingTests.fs" />
     <Compile Include="Main.fs" />
   </ItemGroup>
 

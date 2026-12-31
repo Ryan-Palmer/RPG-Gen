@@ -136,8 +136,8 @@ let paidLately (world: World) (pages: Page list) =
 
 /// A thing of a member's own, named by the words, that goes to a shopkeeper, or to somebody who has the coin for it, while the
 /// party gets nothing for it (#586): the sale to ask about, the price, and the answer with the price paid. What the counter does
-/// not take (a quest's thing) has the price 0: then it is not handed over. The buyer's promise of no more than the price is the sale
-/// said another way ("1 gold, and a hot meal"), and goes with it (#582).
+/// not take (a quest's thing) has the price 0: then it is not handed over. A promise by the buyer for that very thing, of no more
+/// than the price, is the sale said another way, and goes with it (#582).
 let unpaid (world: World) (input: string) (ops: Op list) : (Sale * int * Op list) option =
     let inParty who = List.contains who world.Party
     let empty id = world.Items.Values |> Seq.forall (fun item -> item.Holder <> InContainer id)
@@ -194,20 +194,21 @@ let unpaid (world: World) (input: string) (ops: Op list) : (Sale * int * Op list
                 | PromiseReward _ -> false
                 | _ -> true)
 
-        /// A job begun on the page, or a favour with no sum, is owed for something else.
+        /// Any other promise may be for an errand or a favour: it stands, and nothing is asked.
         let isOfSale price =
             let promised =
                 ops
                 |> List.choose (function
-                    | PromiseReward(who, gold, thing, _) -> Some(who, gold, thing)
+                    | PromiseReward(who, gold, thing, reason) -> Some(who, gold, thing, reason)
                     | _ -> None)
 
             promised.IsEmpty
             || (not (ops |> List.exists _.IsStartQuest)
-                && (promised |> List.sumBy (fun (_, gold, _) -> gold)) <= price
+                && (promised |> List.sumBy (fun (_, gold, _, _) -> gold)) <= price
                 && promised
-                   |> List.forall (fun (who, gold, thing) ->
-                       who = sale.Buyer.Id && (thing = Some sale.Item.Id || (thing.IsNone && gold > 0))))
+                   |> List.forall (fun (who, gold, thing, reason) ->
+                       who = sale.Buyer.Id
+                       && (thing = Some sale.Item.Id || (thing.IsNone && gold > 0 && Cues.namesThing reason sale.Item))))
 
         match price |> Option.filter isOfSale with
         | None -> None
