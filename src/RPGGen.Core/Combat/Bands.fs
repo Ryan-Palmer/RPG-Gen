@@ -339,6 +339,8 @@ let standIn (world: World) (input: string) (action: PlannedAction) : PlannedActi
         | Some target, Some band when
             not (stands target)
             && not isOfBody
+            // "cuts the prisoner's throat"
+            && not (List.contains id (RightTarget.spentMeant world input))
             && not (input.Contains(target.Name, System.StringComparison.OrdinalIgnoreCase))
             ->
             World.bandMembers band

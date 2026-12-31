@@ -639,6 +639,36 @@ let tests =
                   Expect.equal (after kind) kind "as it was"
           }
 
+          test "a blow at a prisoner of the band stays on the prisoner, when the words mean a prisoner" {
+              let world =
+                  Evolve.fold
+                      (fighting ())
+                      [ AttitudeChanged(takers, Indifferent)
+                        BoundSet(takers, true)
+                        ConditionAdded(takers, Restrained, None) ]
+
+              let after input kind =
+                  (Bands.standIn
+                      world
+                      input
+                      { Actor = world.Party.Head
+                        Intent = input
+                        Kind = kind })
+                      .Kind
+
+              let bolt = Cast(SpellId "fire-bolt", [ takers ])
+
+              for input, kind in
+                  [ "Bram cuts the prisoner's throat.", Attack(takers, None)
+                    "I stab the bound man.", Attack(takers, None)
+                    "I cast Fire Bolt at the captive.", bolt ] do
+                  Expect.equal (after input kind) kind input
+
+              match after "I hit the nearest raider." (Attack(takers, None)) with
+              | Attack(target, _) -> Expect.contains world.Bands.Head.Others target "a raider who stands"
+              | other -> failtest $"{other}"
+          }
+
           testList
               "blows that the words set apart, on the page where a band gathers"
               [ let _, events, world = meeting (Some StoryDifficulty.Normal) (partyOf "fighter" 4 1) toll
