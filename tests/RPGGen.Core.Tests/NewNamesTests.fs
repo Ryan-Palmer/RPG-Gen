@@ -107,6 +107,31 @@ let tests =
               Expect.equal given.MainQuest $"Sail to {name}." "and the quest leads there"
           }
 
+          test "a place called as one from the library gets another name too" {
+              let given =
+                  named
+                      []
+                      [ "Wren" ]
+                      [ "Rock" ]
+                      []
+                      { brief with
+                          Places = [ place "The Rock" "bare" ] }
+
+              Expect.notEqual given.Places.Head.Name "The Rock" given.Places.Head.Name
+
+              Expect.equal
+                  (named
+                      [ "The Rock" ]
+                      [ "Wren" ]
+                      [ "Rock" ]
+                      []
+                      { brief with
+                          Places = [ place "The Rock" "bare" ] })
+                      .Places.Head.Name
+                  "The Rock"
+                  "the player's own word stays"
+          }
+
           test "a place named for a person goes with them" {
               let given =
                   named
@@ -118,6 +143,75 @@ let tests =
                           Places = [ place "Mira's Rest" "an inn" ] }
 
               Expect.isFalse (given.Places.Head.Name.Contains "Mira") given.Places.Head.Name
+          }
+
+          test "a person called as a place's own name is, with a the, gets another name" {
+              let given =
+                  named
+                      []
+                      [ "Wren" ]
+                      [ "Raven" ]
+                      []
+                      { brief with
+                          People = [ person "The Raven" "a thief" ] }
+
+              Expect.notEqual given.People.Head.Name "The Raven" given.People.Head.Name
+          }
+
+          test "in the text, only the one who is renamed is" {
+              let told premise people hero =
+                  let given =
+                      named
+                          []
+                          [ hero ]
+                          []
+                          []
+                          { brief with
+                              Premise = premise
+                              People = people }
+
+                  given.Premise, given.People |> List.map _.Name
+
+              let will, names =
+                  told
+                      "Will Harker has the crown. Will the party take it from Will?"
+                      [ person "Will Harker" "a thief" ]
+                      "Will Reed"
+
+              let first = names.Head.Split(' ')[0]
+              Expect.equal will $"{first} Harker has the crown. Will the party take it from {first}?" "the word stays"
+
+              let both, names =
+                  told
+                      "Mira Vane hates Mira Holt."
+                      [ person "Mira Vane" "a thief"; person "Mira Holt" "a judge" ]
+                      "Mira Reed"
+
+              Expect.equal both $"{names[0]} hates {names[1]}." "each has theirs"
+
+              let titled, names = told "Mira guards the bell." [ person "Mira, the Bell-Warden" "stern" ] "Mira Reed"
+              let first = names.Head.Split(',')[0]
+
+              Expect.equal
+                  (titled, names.Head)
+                  ($"{first} guards the bell.", $"{first}, the Bell-Warden")
+                  "a comma is no part of it"
+          }
+
+          test "which names the player typed" {
+              let ask typed picked hero =
+                  NewNames.brief
+                      [ typed ]
+                      [ hero ]
+                      []
+                      []
+                      { brief with
+                          People = [ person picked "a tyrant" ] }
+
+              Expect.isError (ask "the tyrant K'thar rules" "K'thar" "K'thar") "with an apostrophe"
+              Expect.isError (ask "jean-luc's ship" "Jean-Luc Moreau" "Jean-Luc") "with a hyphen"
+              Expect.isError (ask "we follow Will" "Will Harker" "Will Reed") "Will"
+              Expect.isOk (ask "the party will steal a crown" "Will Harker" "Will Reed") "will is no Will"
           }
 
           test "a name that the player typed is refused, with what to change" {
@@ -141,13 +235,16 @@ let tests =
           }
 
           test "each hero of a rolled world has a name of their own" {
-              let names = [ "Lio"; "Lio"; "You"; "Gull Rock"; "Mira Reed"; "Wren" ]
+              let long = String.replicate 41 "a"
+              let names = [ "Lio"; "Lio"; "You"; "Gull Rock"; "Mira Reed"; "Wren"; "Here"; ""; "李"; long ]
               let rolled = NewNames.world [ "Mira Vane"; "Tolly" ] (world names)
               let made = rolled.Party |> List.map _.Name
               Expect.equal (made[0], made[5]) ("Lio", "Wren") "those that clash with nobody stay"
               Expect.equal (List.distinct made).Length names.Length $"{made}"
               Expect.isFalse (made |> List.exists (Creation.isCalledAs "Mira")) "none of the talk's"
               Expect.isFalse (made |> List.exists Creation.isNoName) "none is You"
+              Expect.isTrue (made |> List.forall (fun name -> Slug.ofName name <> "" && name.Length <= 40)) $"{made}"
+              Expect.isFalse (List.contains "Here" made) "none is Here"
               Expect.stringStarts rolled.Party[1].Concept made[1] "what is told of them has the new name"
               Expect.equal (NewNames.world [] (world [ "Wren"; "Odo" ])) (world [ "Wren"; "Odo" ]) "a sound one is left"
           } ]

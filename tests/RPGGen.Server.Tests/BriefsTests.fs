@@ -176,6 +176,17 @@ let tests =
                   (Error [ "the premise is empty" ])
                   "a name that the model picked stops nobody (#582)"
 
+              let full =
+                  let start = "Aldo Brine is feared, and Aldo Brine is loved. "
+
+                  { clash with
+                      Premise = start + String.replicate (StoryArc.maxLine - start.Length) "a"
+                      People =
+                          [ { clash.People.Head with
+                                Name = "Aldo Brine" } ] }
+
+              Expect.isOk (newStoryOf [] (request (Some full) named)) "a longer name of ours stops nobody"
+
               let sound =
                   { clash with
                       Premise = "Aldo is feared on this coast."

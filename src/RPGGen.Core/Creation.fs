@@ -294,7 +294,6 @@ let private noNames =
           "group"
           "others"
           "other"
-          "hero"
           "heroes"
           "player"
           "players"
@@ -305,8 +304,28 @@ let private noNames =
           "dungeon-master"
           "game-master" ]
 
-/// Whether a hero's name is no name but such a word, "The Party" too.
-let isNoName (name: string) = noNames.Contains(Slug.ofPlace name)
+/// Those that no name begins with: "You Reed" would be "You" for short.
+let private noFirstNames =
+    set
+        [ "you"
+          "your"
+          "our"
+          "everyone"
+          "everybody"
+          "anyone"
+          "anybody"
+          "someone"
+          "somebody"
+          "nobody" ]
+
+/// Whether a hero's name is no name but such a word, "The Party" too. "Itō" is a name: an accent is no gap in it.
+let isNoName (name: string) =
+    let isPlain =
+        name |> Seq.forall (fun letter -> not (System.Char.IsLetter letter) || System.Char.IsAscii letter)
+
+    isPlain
+    && (noNames.Contains(Slug.ofPlace name)
+        || noFirstNames.Contains((Slug.ofPlace name).Split '-' |> Array.head))
 
 /// A name becomes an id (Slug.ofName): it needs a letter or digit a-z / 0-9, and "here" is the party's place in ops.
 /// A blank name is already reported by `text`.

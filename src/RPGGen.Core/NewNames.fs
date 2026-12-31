@@ -9,7 +9,8 @@ let private names = Tables.PeopleNames.families |> List.collect Tables.Rows.name
 /// The same whole name, a first name for two, or a place's name.
 let private clashes (people: string list) (places: string list) (name: string) =
     people
-    |> List.exists (fun other -> Slug.ofName other = Slug.ofName name || Creation.isCalledAs name other)
+    |> List.exists (fun other ->
+        Slug.ofName other = Slug.ofName name || Slug.samePlace other name || Creation.isCalledAs name other)
     || places |> List.exists (Slug.samePlace name)
 
 /// A first name of our tables that nobody and nowhere has. The same names give the same one.
@@ -30,7 +31,78 @@ let private inText (old: string) (renamed: string) (text: string) =
             (fun (_: Match) -> renamed)
         )
 
-let private firstWord (name: string) = (name.Trim().Split ' ')[0]
+/// "Mira" of "Mira, the Bell-Warden".
+let private firstWord (name: string) =
+    let word = (name.Trim().Split ' ')[0]
+    word.TrimEnd(',', '.', ';', ':')
+
+/// First names that are words of other sentences too: these need a capital to be a name.
+let private ordinary =
+    set
+        [ "will"
+          "hope"
+          "grace"
+          "mark"
+          "rose"
+          "may"
+          "art"
+          "bill"
+          "faith"
+          "joy"
+          "dawn"
+          "ivy"
+          "june"
+          "april"
+          "hunter"
+          "ash"
+          "olive"
+          "ruby"
+          "pearl"
+          "miles"
+          "summer"
+          "autumn"
+          "winter"
+          "raven"
+          "robin"
+          "drake"
+          "wren"
+          "flint"
+          "reed"
+          "sage" ]
+
+/// The first name alone, for the text as `renamed`: not where it is part of one of the `whole` names of others, and not where
+/// "Will the party" is no Will.
+let private firstInText (whole: string list) (old: string) (renamed: string) (text: string) =
+    let others =
+        whole
+        |> List.filter (fun name -> firstWord name = old && name.Length > old.Length)
+        |> List.map (fun name -> Regex.Escape(name.Substring old.Length))
+
+    let words =
+        if ordinary.Contains(old.ToLowerInvariant()) then
+            [ @"\s+(?:the|a|an|they|you|we|he|she|it|any|some|this|that|there|be)\b" ]
+        else
+            []
+
+    let after =
+        match others @ words with
+        | [] -> ""
+        | found -> "(?!" + String.concat "|" found + ")"
+
+    if old = "" then
+        text
+    else
+        Regex.Replace(
+            text,
+            $@"(?<![\p{{L}}\p{{N}}]){Regex.Escape old}(?![\p{{L}}\p{{N}}]){after}",
+            (fun (_: Match) -> renamed)
+        )
+
+/// A name that no hero can have, whoever else is in the tale.
+let private isUnusable (name: string) =
+    Creation.isNoName name
+    || List.contains (Slug.ofName name) [ ""; "here" ]
+    || name.Trim().Length > Creation.maxName
 
 /// The name to take in place of one that clashes: only the first is new where only the first is shared.
 let private other (people: string list) (places: string list) (name: string) =
@@ -39,7 +111,7 @@ let private other (people: string list) (places: string list) (name: string) =
     let isWhole =
         clashes [] places name
         || people |> List.exists (fun one -> Slug.ofName one = Slug.ofName name)
-        || Creation.isNoName name
+        || isUnusable name
 
     let kept = if isWhole then "" else name.Trim().Substring((firstWord name).Length)
     let whole = given + kept
@@ -47,9 +119,22 @@ let private other (people: string list) (places: string list) (name: string) =
 
 /// Whether the player typed what the two share. `typed`: their words in the talk.
 let private isTyped (typed: string list) (name: string) =
-    let said = typed |> List.collect StoryArc.nameWords |> List.map Slug.ofName |> Set.ofList
+    let written =
+        typed
+        |> List.collect (fun words ->
+            Regex.Matches(words, @"[\p{L}\p{N}]+(?:['’\-][\p{L}\p{N}]+)*")
+            |> Seq.map (fun found -> Regex.Replace(found.Value, @"['’]s$", ""))
+            |> List.ofSeq)
 
-    match Creation.firstName name with
+    // "Jean-Luc" whole and in its parts; "will" is no Will, but "mira" is Mira.
+    let said =
+        written @ (written |> List.collect (fun word -> word.Split([| '\''; '’'; '-' |]) |> List.ofArray))
+        |> List.filter (fun word ->
+            word <> "" && not (ordinary.Contains(word.ToLowerInvariant()) && System.Char.IsLower word[0]))
+        |> List.map Slug.ofName
+        |> Set.ofList
+
+    match Creation.firstName (firstWord name) with
     | Some first -> said.Contains first
     | None ->
         // "Mother Sabine" is typed by "Sabine", not by "a mother".
@@ -69,10 +154,14 @@ let brief
 
     /// Another name everywhere the brief tells of it. `first`: the first name alone means them too.
     let renamed (old: string) (name: string) (first: (string * string) option) (brief: QuestBrief) =
+        let everybody = brief.People |> List.map _.Name |> List.except [ old ]
+
         let told text =
             let text = inText old name text
 
-            first |> Option.map (fun (old, name) -> inText old name text) |> Option.defaultValue text
+            first
+            |> Option.map (fun (old, name) -> firstInText everybody old name text)
+            |> Option.defaultValue text
 
         { brief with
             Premise = told brief.Premise
@@ -117,12 +206,12 @@ let brief
         ((withPeople, []), withPeople.Places |> List.map _.Name)
         ||> List.fold (fun (brief, reasons) name ->
             match heroes |> List.tryFind (Slug.samePlace name) with
-            | None -> brief, reasons
+            | None when isTyped typed name || not (others |> List.exists (Slug.samePlace name)) -> brief, reasons
             | Some hero when isTyped typed name ->
                 brief,
                 reasons
                 @ [ $"another name for your hero {hero.Trim()}: you told the storyteller of a place called {name}" ]
-            | Some _ ->
+            | _ ->
                 let known = heroes @ others @ (brief.People |> List.map _.Name)
                 let given = fresh known (places @ (brief.Places |> List.map _.Name)) name
                 renamed name given None brief, reasons)
@@ -132,7 +221,7 @@ let brief
     | reasons -> Error reasons
 
 /// A rolled world whose heroes each have a name of their own: not another hero's, the start place's, one of the `taken` (the
-/// people and places of the talk, and who was picked from the library), nor a word that is no name.
+/// people and places of the talk, and who was picked from the library), nor one that no hero can have.
 let world (taken: string list) (world: Creation.WorldChoice) : Creation.WorldChoice =
     let party =
         ([], world.Party)
@@ -140,7 +229,7 @@ let world (taken: string list) (world: Creation.WorldChoice) : Creation.WorldCho
             let people = taken @ (made |> List.map (fun (one: Creation.PcChoice) -> one.Name))
             let places = world.Place :: taken
 
-            if hero.Name.Trim() <> "" && (Creation.isNoName hero.Name || clashes people places hero.Name) then
+            if isUnusable hero.Name || clashes people places hero.Name then
                 let later = world.Party |> List.map _.Name |> List.except [ hero.Name ]
                 let name = other (people @ later) places hero.Name
 
@@ -148,7 +237,7 @@ let world (taken: string list) (world: Creation.WorldChoice) : Creation.WorldCho
                     let text = inText hero.Name name text
 
                     if (Creation.firstName hero.Name).IsSome then
-                        inText (firstWord hero.Name) (firstWord name) text
+                        firstInText people (firstWord hero.Name) (firstWord name) text
                     else
                         text
 

@@ -263,10 +263,20 @@ let tests =
           test "a hero is not called by a word for the player, everybody or nobody (#582)" {
               let errors name = errorsOf (opening (world [ choiceFor name "rogue" ])) |> String.concat " | "
 
-              for name in [ "You"; "everyone"; "NOBODY"; "No one"; "No-One"; "The Party"; " me "; "Someone" ] do
+              for name in
+                  [ "You"
+                    "everyone"
+                    "NOBODY"
+                    "No one"
+                    "No-One"
+                    "The Party"
+                    " me "
+                    "Someone"
+                    "You Reed"
+                    "Everyone Else" ] do
                   Expect.stringContains (errors name) "a name of their own" name
 
-              for name in [ "Yousef"; "Nemo"; "Hero Vane"; "Mee"; "Will"; "Al" ] do
+              for name in [ "Yousef"; "Nemo"; "Hero Vane"; "Mee"; "Will"; "Al"; "Itō"; "Meï"; "Heß"; "Hero" ] do
                   Expect.isOk (opening (world [ choiceFor name "rogue" ])) name
           }
 

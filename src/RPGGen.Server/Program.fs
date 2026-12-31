@@ -283,7 +283,7 @@ let newStoryOf
                         let said = request.Said |> Option.defaultValue []
 
                         match NewNames.brief said heroes others [ world.Place ] brief with
-                        | Ok brief -> Some brief, Brief.problems brief
+                        | Ok named -> Some named, Brief.problems brief // as it was: a longer name of ours stops nobody
                         | Error reasons -> None, Brief.problems brief @ reasons
 
                 let taken =

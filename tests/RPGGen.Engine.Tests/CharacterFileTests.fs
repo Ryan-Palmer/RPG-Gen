@@ -61,7 +61,9 @@ let tests =
                     "\"dex\"", "\"luck\"", "line 9: \"luck\" is no ability"
                     "\"Str\": 12, ", "", "line 8: the Array has no Str"
                     "\"Class\": \"Ranger\",", "", "there is no \"Class\""
-                    "\"tall\"", "7", "line 6: Looks is words" ] do
+                    "\"tall\"", "7", "line 6: Looks is words"
+                    "survival", "dex", "line 11: \"dex\" is no skill"
+                    "\"tall\"", "\"tall \\ud83d\"", "stands for no letter" ] do
                   Expect.stringContains (reason (byHand.Replace(from, into))) expected into
 
               for text in [ ""; "null"; "[]"; "{}"; "{ \"Hero\": "; "{\"Hero\":7}"; "{\"Hero\":{\"Skills\":[7]}}" ] do
@@ -69,6 +71,23 @@ let tests =
 
                   for word in [ "RPGGen"; "BytePosition"; "JSON"; "record"; "union" ] do
                       Expect.isFalse (told.Contains word) $"{text}: {told}"
+          }
+
+          test "a line in a comment is not the one at fault, and the app's own field comes before one like it" {
+              let text = byHand.Replace("// my ranger", "// \"Pronouns\": \"she\"").Replace("she/her", "xe")
+              Expect.stringStarts (reason text) "line 5" "the real one"
+
+              let twice = byHand.Replace("\"name\": \"Zoë Marsh\"", "\"Name\": \"Zoë\", \"name\": \"a note\"")
+              Expect.equal (CharacterFile.read twice |> Result.map _.Hero.Name) (Ok "Zoë") "Name"
+          }
+
+          test "the curly apostrophe of an old Windows file" {
+              let bytes = Encoding.Latin1.GetBytes(byHand.Replace("Zoë Marsh", "O\u0092Neil"))
+
+              Expect.equal
+                  (CharacterFile.read (CharacterFile.textOf bytes) |> Result.map _.Hero.Name)
+                  (Ok "O’Neil")
+                  "kept"
           }
 
           test "a file in the old Windows encoding keeps its accents" {

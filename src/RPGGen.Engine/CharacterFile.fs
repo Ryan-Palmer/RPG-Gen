@@ -29,24 +29,41 @@ let textOf (bytes: byte[]) =
             try
                 UTF8Encoding(false, true).GetString bytes
             with :? DecoderFallbackException ->
-                Encoding.Latin1.GetString bytes
+                // Windows-1252, which has a curly apostrophe where Latin1 has nothing.
+                CodePagesEncodingProvider.Instance.GetEncoding 1252
+                |> Option.ofObj
+                |> Option.defaultValue Encoding.Latin1
+                |> _.GetString(bytes)
 
     text.TrimStart '\uFEFF'
 
-/// The first line with `sought` in it, for a reason: "line 4: ", or nothing.
-let private at (text: string) (sought: string) =
+/// The first line with `sought` in it from the line of `field` on, for a reason: "line 4: ", or nothing. Comments do not count.
+let private atIn (text: string) (field: string) (sought: string) =
+    let has (words: string) (_: int, line: string) = line.Contains(words, StringComparison.OrdinalIgnoreCase)
+
     text.Split '\n'
-    |> Array.tryFindIndex _.Contains(sought, StringComparison.OrdinalIgnoreCase)
-    |> Option.map (fun index -> $"line {index + 1}: ")
+    |> Array.indexed
+    |> Array.filter (fun (_, line) -> not (line.TrimStart().StartsWith "//"))
+    |> Array.skipWhile (has field >> not)
+    |> Array.tryFind (has sought)
+    |> Option.map (fun (index, _) -> $"line {index + 1}: ")
     |> Option.defaultValue ""
 
+let private at (text: string) (sought: string) = atIn text sought sought
+
 let private field (name: string) (from: JsonElement) : JsonElement option =
-    from.EnumerateObject()
-    |> Seq.filter (fun one ->
-        String.Equals(one.Name.Trim(), name, StringComparison.OrdinalIgnoreCase)
-        && one.Value.ValueKind <> JsonValueKind.Null)
-    |> Seq.map _.Value
-    |> Seq.tryLast
+    let named =
+        from.EnumerateObject()
+        |> Seq.filter (fun one ->
+            String.Equals(one.Name.Trim(), name, StringComparison.OrdinalIgnoreCase)
+            && one.Value.ValueKind <> JsonValueKind.Null)
+        |> Seq.toList
+
+    // The name as the app writes it before one like it.
+    named
+    |> List.tryFindBack (fun one -> one.Name = name)
+    |> Option.orElse (List.tryLast named)
+    |> Option.map _.Value
 
 let private abilities = [ Strength; Dexterity; Constitution; Intelligence; Wisdom; Charisma ]
 
@@ -103,7 +120,7 @@ let private hero (text: string) (from: JsonElement) : Validation<Creation.PcChoi
                 match one.ValueKind with
                 | JsonValueKind.String ->
                     let said = nonNull (one.GetString())
-                    let line = at text $"\"{said}\""
+                    let line = atIn text $"\"{name}\"" $"\"{said}\""
                     read said |> Result.requireSome [ $"{line}\"{said}\" is no {what}" ]
                 | _ -> Error [ $"{line name}{name} is a list of words" ])
         | Some _ -> Error [ $"{line name}{name} is a list: [ ... ]" ]
@@ -221,8 +238,12 @@ let read (text: string) : Result<LibraryCharacter, string> =
         try
             use document = JsonDocument.Parse(text, lenient)
             character text document.RootElement |> Result.mapError (String.concat "; ")
-        with :? JsonException as error ->
+        with
+        | :? JsonException as error ->
             let line = error.LineNumber |> Option.ofNullable |> Option.map ((+) 1L) |> Option.defaultValue 1L
 
             Error
                 $"line {line} cannot be read: look there and just before for a comma, a bracket or a quotation mark that is missing, or is one too many"
+        | :? InvalidOperationException ->
+            // Half of a pair, as in "\ud83d": it stands for no letter.
+            Error "a \\u in it stands for no letter: write the letter itself"

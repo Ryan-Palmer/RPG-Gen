@@ -825,7 +825,7 @@ export interface RolledWorld {
 
 /** Ask the world roller for a whole world and party from one line ("Surprise me"). `signal` aborts it. */
 export const rollWorld = (line: string, taken: string[], signal?: AbortSignal) =>
-  getJson<RolledWorld>("/api/creation/roll", posted({ Line: line, Taken: taken }, signal));
+  getJson<RolledWorld>("/api/creation/roll", posted({ Line: line, Taken: taken.length ? taken : undefined }, signal));
 
 /** One answer of the quest builder's talk, read by the storyteller. `signal` aborts the request (and the model call). */
 export const answerTopic = (topic: string, words: string, signal: AbortSignal) =>
