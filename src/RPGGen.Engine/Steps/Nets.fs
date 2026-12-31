@@ -209,7 +209,6 @@ let all: Net list =
       acts "coinKept" (count "coinasked") (seconds "coincheck") (kept "coinkept")
       acts "unpaidSale" (count "unpaidasked") None (kept "unpaidpaid")
       acts "coinTaken" (count "cointakenasked") None (kept "cointaken")
-      acts "coinForThing" (count "coinforasked") None (kept "coinunspent")
       acts "shopOwed" (count "shopowedasked") (seconds "owedcheck") (kept "shopowed")
       acts "shopUnsold" None None (kept "shopunsold")
       acts "tradeIn" (count "tradeasked") None (kept "tradecounted")

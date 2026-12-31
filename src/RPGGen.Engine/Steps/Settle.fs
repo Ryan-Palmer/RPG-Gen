@@ -348,37 +348,6 @@ let telling (words: string) (resolution: Resolution) =
         Beat = $"{resolution.Beat} {words}"
         Summary = $"{resolution.Summary} {words}" }
 
-/// Coin that a hero spends, and nothing comes for it (Core/ShopSlip.fs `forNothing`, #586): for a clear THING it stays in the purse, and
-/// the page says so. The reply goes: it was written of a sale.
-let judgeCoinFor (engine: Engine) (world: World) (pages: Page list) (input: string) (resolution: Resolution) ct =
-    task {
-        match ShopSlip.forNothing world pages input resolution.Ops with
-        | None -> return resolution, []
-        | Some(payer, gold) ->
-            let! _, isForThing, calls =
-                put
-                    engine
-                    "coincheck"
-                    QuestionPrompts.coinForRule
-                    ShopSlip.forAnswers
-                    ShopSlip.isForThing
-                    (QuestionPrompts.coinForQuestion payer gold input)
-                    ShopSlip.forOrders
-                    "coinforasked"
-                    "coinunspent"
-                    1
-                    ct
-
-            return
-                (if isForThing then
-                     { telling (ShopSlip.toldUnspent payer) resolution with
-                         Ops = resolution.Ops |> List.filter (_.IsChangeGold >> not)
-                         Reply = None }
-                 else
-                     resolution),
-                calls
-    }
-
 /// The trade-in check (Core/TypedDeal.fs, #586): a hero's own thing goes to the one who sells goods on this page. A
 /// clear TRADE has code count it towards them. The thing, and the calls.
 let judgeTrade (engine: Engine) (world: World) (input: string) (ops: Op list) ct =
@@ -685,8 +654,7 @@ let settle
 
         let! afterCoin, _, coinCalls = settleOps engine (coinCheck world input afterGear) afterGear ct
         let! afterCoin, owedCalls = judgeOwed engine world pages input (strays @ idle) afterCoin ct
-        let! resolution, forCalls = judgeCoinFor engine world pages input { resolution with Ops = afterCoin } ct
-        let! afterCoin, takenCalls = judgeCoinTaken engine world input beat resolution.Ops ct
+        let! afterCoin, takenCalls = judgeCoinTaken engine world input beat afterCoin ct
         let! afterSales, _, saleCalls = judgeSale engine world input afterCoin ct
 
         let unpaid = { resolution with Ops = afterSales }
@@ -727,7 +695,6 @@ let settle
             @ markers "shopunsold" (if isUnsold then 1 else 0)
             @ coinCalls
             @ owedCalls
-            @ forCalls
             @ takenCalls
             @ saleCalls
             @ payCalls

@@ -39,7 +39,7 @@ let private isBought (world: World) (op: Op) =
 
 let reason = "the heroes were given this just now, and nobody takes it back"
 
-/// The heroes' payments of an answer that only take back what they were given on an earlier page, by position: two heroes or more (or one, who hands something over) each
+/// The heroes' payments of an answer that only take back what they were given on an earlier page, by position: two heroes or more (or one, who hands something over or had a promise's whole reward) each
 /// pay just what each gained on one of the last pages (another small payment beside it stands), nobody gains anything, nothing
 /// comes to them that this could buy. One gold each is left alone: so much a drink or
 /// a bridge costs.
@@ -74,13 +74,20 @@ let private ofEarlier (denials: Denials.Denials) (accepted: (int * Op * World) l
                     isHeld (Id.item item) = Some true && isHeld target = Some false
                 | _ -> false)
 
+        /// One hero had the whole of a promise, and is charged just that (#586).
+        let isReward gains =
+            match gains with
+            | [ _, sum ] ->
+                start.Promises |> List.exists (fun promise -> not promise.Open && int64 promise.Amount = sum)
+            | _ -> false
+
         /// What takes back the gains of that page, each hero's whole.
         let takes (page: Map<CharacterId, int64>) =
             let gains = page |> Map.toList |> List.filter (fst >> isHero)
             let found = gains |> List.choose (fun (who, sum) -> making who sum)
 
             if
-                (gains.Length >= 2 || handsOver)
+                (gains.Length >= 2 || handsOver || isReward gains)
                 && found.Length = gains.Length
                 && gains |> List.forall (fun (_, sum) -> sum > 1L)
             then

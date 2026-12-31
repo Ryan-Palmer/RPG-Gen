@@ -1258,58 +1258,8 @@ let private kept =
             Expect.isNone (asked [ paid; other ]) name
     }
 
-let private forThing =
-    test "coin for a thing that never comes (#586)" {
-        let page events =
-            { ArcTests.blank with
-                Number = 3
-                Events = events }
-
-        let input = "Mira takes that red bottle and pays his price."
-        let paid = ChangeGold(mira, -5)
-        let sum pages input ops = ShopSlip.forNothing market pages input ops |> Option.map snd
-        let quiet = page [ GoldChanged(mira, -2) ]
-        Expect.equal (sum [ quiet; quiet ] input [ paid ]) (Some 5) "nothing came"
-        Expect.equal (sum [] input [ paid; ChangeGold(hesper, 5) ]) (Some 5) "the trader has it"
-
-        Expect.equal
-            (sum [ page [ ItemTransferred(ItemId "handaxe", HeldBy hesper) ] ] input [ paid ])
-            (Some 5)
-            "a thing went"
-
-        for name, pages, input, ops in
-            [ "it came two pages ago",
-              [ page [ ItemTransferred(ItemId "battleaxe", HeldBy mira) ]; quiet ],
-              input,
-              [ paid ]
-              "she holds it", [], "Mira pays for the handaxe.", [ paid ]
-              "it comes", [], input, [ paid; gear "Red Bottle" mira ]
-              "a mule comes",
-              [],
-              input,
-              [ paid
-                CreateCharacter
-                    { Name = "Bess"
-                      Pronouns = None
-                      Concept = "mule"
-                      Visual = ""
-                      Description = "A mule."
-                      StatBlock = None
-                      Attitude = Friendly
-                      Place = Place "here"
-                      Carrying = [] } ]
-              "her own thing goes with it",
-              [],
-              "Mira takes that red bottle and throws in her old blade.",
-              [ paid; move "handaxe" jorn ]
-              "another sum", [], input, [ paid; ChangeGold(hesper, 3) ]
-              "two pay", [], input, [ paid; ChangeGold(CharacterId "bram", -5) ]
-              "nobody pays", [], input, [] ] do
-            Expect.isNone (sum pages input ops) name
-    }
-
 [<Tests>]
 let tests =
     testList
         "deals in words (#586)"
-        [ slips; bought; traded; refused; once; honest; pooled; shared; stands; unpaid; kept; forThing ]
+        [ slips; bought; traded; refused; once; honest; pooled; shared; stands; unpaid; kept ]

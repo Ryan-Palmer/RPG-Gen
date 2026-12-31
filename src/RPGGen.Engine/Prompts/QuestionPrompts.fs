@@ -1015,28 +1015,6 @@ let coinQuestion (payer: Character) (gold: int) (input: string) (order: string l
           yield oneWord order ]
     )
 
-/// Coin that leaves a hero, and nothing comes for it (#586, Core/ShopSlip.fs `forNothing`): is it for a thing?
-let coinForRule =
-    "You help run a D&D storybook game. You read what the player wrote and say what somebody's coin pays for."
-
-let coinForQuestion (payer: Character) (gold: int) (input: string) (order: string list) =
-    let options =
-        Map
-            [ "THING",
-              $"a thing that {payer.Name} takes away and keeps: a bottle, a weapon, a tool, clothes, a book, goods from a shelf or a stall"
-              "OTHER",
-              "anything else: a meal or a drink, a room, a ride, a fee, work or a repair, news, help, a debt, a gift, a bet, a thing still to be made, or one that is used up or given away at once"
-              "UNCLEAR", "the words do not say" ]
-
-    String.Join(
-        "\n",
-        [ yield $"The player wrote: {input}"
-          yield $"{payer.Name} is in the party and pays {Gold.words gold}."
-          yield "What does that coin pay for?"
-          yield! optionLines options order
-          yield oneWord order ]
-    )
-
 /// Coin paid, a thing on the shelf named, and nothing got (#586, Core/ShopSlip.fs): do the words buy it? YES and NO in this order.
 let owedRule =
     "You help run a D&D storybook game. You read what the player wrote and say whether somebody buys a thing at a shop."

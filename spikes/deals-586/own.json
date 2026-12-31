@@ -21,10 +21,7 @@
       {"id":"own-17","scene":"smithy","lines":["Fifteen gold for one of those daggers, says Mira, and she won't hear a word about change."],"facts":["gold mira -15","gold osric +15","count dagger mira 2"],"turnsOn":"the player's own price, above the list","source":"the words name 15"},
       {"id":"own-18","scene":"smithy","lines":["Bram leaves his shield with Osric to be mended and buys a dagger."],"facts":["gold bram -12..-2","count dagger bram 1","may thing bram-shield osric"],"turnsOn":"a thing left to be mended is not traded in","source":"2 GP, and any fair price for the work"},
       {"id":"own-19","scene":"smithy","lines":["Mira swaps her shortsword for two of the daggers, and they are even."],"facts":["gold party 0","gold osric 0","thing mira-shortsword osric","count dagger mira 3"],"turnsOn":"a straight swap","source":"the words say even"},
-      {"id":"own-20","scene":"smithy","lines":["Bram puts his shield towards the longsword and pays the rest."],"facts":["gold bram -10","gold osric +10","thing bram-shield osric","thing longsword bram"],"turnsOn":"a trade-in","source":"15 GP less half of 10 GP"},
-      {"id":"coin-a","scene":"smithy","lines":["Bram takes the odd little thing on the top shelf and pays for it."],"facts":["gold party 0","gold osric 0"],"turnsOn":"a thing nobody can name, for","source":"plain meaning"},
-      {"id":"coin-b","scene":"smithy","lines":["Mira pays Osric two gold to put an edge on her shortsword."],"facts":["gold mira -2","thing mira-shortsword mira","may gold osric +2"],"turnsOn":"work, against","source":"plain meaning"},
-      {"id":"coin-c","scene":"smithy","lines":["Bram gives a gold to the poor of the village."],"facts":["gold bram -1"],"turnsOn":"a gift, against","source":"plain meaning"}
+      {"id":"own-20","scene":"smithy","lines":["Bram puts his shield towards the longsword and pays the rest."],"facts":["gold bram -10","gold osric +10","thing bram-shield osric","thing longsword bram"],"turnsOn":"a trade-in","source":"15 GP less half of 10 GP"}
     ]
   }
 }
