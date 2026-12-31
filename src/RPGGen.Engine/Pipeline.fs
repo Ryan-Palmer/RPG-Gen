@@ -1398,9 +1398,11 @@ let private answerStage (turn: Turn) (talked: Talked) (diced: Diced) ct =
                 PartyMove.overRoad
                     pages
                     mechanics.World
+                    diced.Said
                     diced.Played
                     mechanics.Rolls
                     (mechanics.Events @ CompanionCheck.leaving diced.Leaving)
+                    resolverStep.Resolution.Reply
                     resolverStep.Resolution.Ops
             with
             | Some(PartyMove.SetsOut journey) when isOrdinary turn diced.Play ->
@@ -1489,7 +1491,7 @@ let private endStage (turn: Turn) (talked: Talked) (diced: Diced) (resolverStep:
         [ yield! closed
           // The first page to walk a way as a journey gives it its length (#348).
           if isOrdinary then
-              yield! Road.measured (Evolve.ofPages turn.Pages) answered.Time (mechanics.Events @ resolverStep.Events)
+              yield! Road.measured turn.Pages answered.Time (mechanics.Events @ resolverStep.Events)
           // Whoever stopped the party from meeting a job's goal (#334) does so once.
           yield! resolverStep.Stopped |> List.map GoalRefused
           // A report is doubted once.
@@ -1672,7 +1674,13 @@ let private withCodeWords (turn: Turn) (diced: Diced) (resolverStep: Resolved) (
 
     { answered with
         Beat =
-            (if words.Wanting = "" then answered.Beat else $"{words.Wanting} {answered.Beat}")
+            [ if words.Wanting <> "" then
+                  words.Wanting
+              // They lay down for the night before another long rest may begin.
+              if ended.Mechanics.Events |> List.exists _.IsLongRestEnded then
+                  yield! Rest.sitsUp turn.Before |> Option.toList
+              answered.Beat ]
+            |> String.concat " "
             |> Replies.toldAfter line
             |> withJob
             // Not in the summary: it is stale once they are taken, and the Resolver reads what a body carries.
@@ -2094,8 +2102,8 @@ let journeyOf (pages: Page list) (sent: PlayerTurn) : Result<Road.Journey option
         | Ok() -> Ok(Road.alone pages world toward)
         | Error _ -> Error "the party cannot set out for there now"
 
-/// `turnOrAsk` for words that are to be played.
-let private playOrAsk
+/// `playOrAsk` with a command to go made the button.
+let private playSent
     (engine: Engine)
     (header: StoryHeader)
     (pages: Page list)
@@ -2237,6 +2245,38 @@ let private playOrAsk
                     journeyPage engine header pages sent.Input kept journey (stays, staysCalls) emit ct
                     |> TaskResult.map Written
     }
+
+/// A turn played with `/go <exit>` as the map's button, in the button's own words; the page is kept with the words as typed.
+let withGo
+    (pages: Page list)
+    (sent: PlayerTurn)
+    (emit: TurnEvent -> unit)
+    (play: PlayerTurn -> (TurnEvent -> unit) -> Threading.Tasks.Task<Result<Turned, string>>)
+    =
+    let world = Evolve.ofPages pages
+
+    match Commands.goesTo (PlayersView.world pages world) sent.Input with
+    | Some(toward, name) when sent.Toward.IsNone ->
+        let asTyped (page: Page) = { page with Input = sent.Input }
+
+        let emit =
+            function
+            | PageReady page -> emit (PageReady(asTyped page))
+            | event -> emit event
+
+        play
+            { sent with
+                Input = $"We go to {name}."
+                Toward = Some toward }
+            emit
+        |> TaskResult.map (function
+            | Written page -> Written(asTyped page)
+            | other -> other)
+    | _ -> play sent emit
+
+/// `turnOrAsk` for words that are to be played.
+let private playOrAsk engine header pages sent emit ct =
+    withGo pages sent emit (fun sent emit -> playSent engine header pages sent emit ct)
 
 /// Take a turn on a story: the finished page (not yet stored), or with nothing rolled the DM's question to the player (#224:
 /// whether they mean to ask someone into the party; #297: what the heroes do in a fight) or the player's to the DM.

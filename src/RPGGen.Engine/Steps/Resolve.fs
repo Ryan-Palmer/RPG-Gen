@@ -863,14 +863,18 @@ let private settleAll (turn: Turn) (press: PartyMove.Press option) known (raw: R
                 PartyMove.overRoad
                     turn.Pages
                     world
+                    input
                     turn.Actions
                     turn.Mechanics.Rolls
                     (turn.Mechanics.Events @ CompanionCheck.leaving turn.Leaving)
+                    settled.Reply
                     ops
             with
             | Some(PartyMove.Stays told) ->
                 { telling told settled with
-                    Ops = PartyMove.stay world ops }
+                    Ops = PartyMove.stay world ops
+                    // The hours of a journey that nobody makes do not pass.
+                    Time = (if settled.Time.IsTravel then Minutes 10 else settled.Time) }
             | _ -> settled
 
         let! settled, creatures, creatureCalls = CreatureStep.settle engine turn.Tier world known settled ct

@@ -363,20 +363,18 @@ let private life =
     | Dead -> "dead"
 
 /// "Day 2, early morning"
-let clock (GameTime minutes) =
-    let day = minutes / 1440 + 1
-    let hour = (minutes % 1440) / 60
-
+let clock (time: GameTime) =
     let part =
-        if hour < 5 then "deep night"
-        elif hour < 8 then "early morning"
-        elif hour < 12 then "morning"
-        elif hour < 14 then "midday"
-        elif hour < 17 then "afternoon"
-        elif hour < 20 then "evening"
-        else "night"
+        match World.dayPart time with
+        | DayPart.DeepNight -> "deep night"
+        | DayPart.EarlyMorning -> "early morning"
+        | DayPart.Morning -> "morning"
+        | DayPart.Midday -> "midday"
+        | DayPart.Afternoon -> "afternoon"
+        | DayPart.Evening -> "evening"
+        | DayPart.Night -> "night"
 
-    $"Day {day}, {part}"
+    $"Day {World.minutes time / 1440 + 1}, {part}"
 
 let private animalView (world: World) (character: Character) : AnimalView option =
     if not (World.isAnimal character) then
@@ -934,7 +932,7 @@ let forPlayers (strangers: Strangers.Strangers) (page: Page) : Page =
     let veil = Strangers.veilPage strangers page.Number
 
     { page with
-        Summary = veil page.Summary
+        Summary = page.Summary |> veil |> BookCaption.ofSummary
         Shot = page.Shot |> Option.map (fun shot -> { shot with Shot = veil shot.Shot })
         Chronicle =
             page.Chronicle
@@ -987,7 +985,7 @@ let eventForPlayers (before: Page list) (event: Shared.TurnEvent) : Shared.TurnE
                 ImagePrompt = versionOf picture.ImagePrompt
                 Timings = Map.empty }
     // The pipeline has veiled these: only it knows whom the page brings.
-    | Shared.Resolved(_, summary, _, shot) -> Shared.Resolved("", summary, 0, shot)
+    | Shared.Resolved(_, summary, _, shot) -> Shared.Resolved("", BookCaption.ofSummary summary, 0, shot)
     | Shared.Rolled words -> Shared.Rolled(rename words)
     | Shared.Questioned(question, invites) -> Shared.Questioned(rename question, invites)
     | Shared.Failed why -> Shared.Failed(rename why)
@@ -1188,7 +1186,7 @@ let ofStoryWithPortraits (portraitsOf: CharacterId -> string list) (story: Store
         |> List.map (fun (page, shown, (gained, heading)) ->
             { Number = page.Number
               Input = heading
-              Summary = shown.Summary
+              Summary = BookCaption.ofSummary shown.Summary
               Asides =
                 page.Asides
                 |> Option.defaultValue []

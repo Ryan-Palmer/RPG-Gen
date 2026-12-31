@@ -63,16 +63,16 @@ Weak, though no mark asks it: where an event stops the walk, two of three pages 
 
 ## The long evening of 31 December (evening5.md), replayed without the model
 
-Read now, where the log stayed or went elsewhere: 12, 13, 29 and 71, and with 71 the scene of 72 to 76, which was told in a place where the log never had them. Left:
+Read now, where the log stayed or went elsewhere: 12, 13, 29, 71, 74 and 89, and with 71 the scene of 72 to 76, which was told in a place where the log never had them. Left:
 
 | Page | Line | Why |
 |---|---|---|
 | 56 | "We walk on up the rails to where they begin" | names no place; the only way from there went down, and the answer took it |
-| 31 | `/go` to a place one way off | the command is planned as an act and the answer must write the move: it is not the map's button |
 | 4 | "We go out through the gates to the Tasting Strips" | "through the gates" is no way that the rule knows |
 | 11 | "We go to the beast healer's room", after something said | no page had told them of the place yet |
 | 39 | "go to the splitting sheds and wait politely until ..." | "wait" puts a going off |
-| 74, 75 | "go back up Bess's Incline", "we climb the rest of the way" | no "to" before the name; a climb is no going |
+| 75 | "we climb the rest of the way" | a climb is no going |
 | 83 | "go down to Railfoot and set out on the long road to ..." | the walk is made, the journey after it is not |
-| 89 | "Tired or not, we go to the Breaking Beach" | words before the going |
 | 20 | "We go back to the flood mound" | a foe stood there: right |
+
+`/go <exit>` is the map's button since then (`Pipeline.withGo`): the same checks, stops, clock and page, in the button's own words; the page is kept with the words as typed. All 634 exits that it offered at the end of the saved evening pages, the tale still open, are places that the button takes. "Go up the stair" is a going too, and so is one with a few words before it that do nothing ("Tired or not, we ..."): five new goings over 11,121 saved pages, each read, each to the place where the log had them.
