@@ -1073,6 +1073,34 @@ let owedTests =
                   "for your trouble"
           }
 
+          test "what was paid on an earlier page is not paid again at the end" {
+              // Part of it, then the rest.
+              let part = story @ [ page 2 [ PromisePaid(owed, 12); GoldChanged(mira, 12) ] ]
+              Expect.equal (paidFor handOver part []) 8 "the rest"
+              // All of it: nothing is open.
+              let whole = story @ [ page 2 [ PromiseKept owed; GoldChanged(mira, 20) ] ]
+              Expect.equal (paidFor handOver whole []) 0 "kept"
+
+              // All of it, and the closing page's answer writes the promise again.
+              let summed =
+                  whole
+                  |> List.map (fun earlier ->
+                      { earlier with
+                          Events =
+                              earlier.Events
+                              |> List.map (function
+                                  | QuestStarted quest when quest.Id = openQuest ->
+                                      QuestStarted
+                                          { quest with
+                                              Goal = "Bring Marta the silver locket, for 20 gold" }
+                                  | event -> event) })
+
+              Expect.equal (paidFor handOver summed [ other 20 "bringing the locket" ]) 0 "written again"
+
+              let again = whole @ [ page 3 [ other 20 "bringing the locket" ] ]
+              Expect.equal (paidFor handOver again []) 0 "written again on an earlier page"
+          }
+
           test "what was paid ahead in coin is not paid again" {
               let ahead = story @ [ page 2 [ GoldChanged(marta, -12); GoldChanged(mira, 12) ] ]
               Expect.equal (paidFor handOver ahead []) 8 "the rest"

@@ -579,9 +579,10 @@ let private received (before: World) (after: World) (giver: CharacterId) (events
 
     if isFromOthers then min given (gains + treasure) else gains + treasure
 
-/// What the giver has handed the heroes since they promised, outside the promise's own record (a `PayPromise` is off the
-/// sum already): on the pages where they were with the party.
-let private paidAhead (pages: Page list) (promise: Promise) =
+/// What the giver has handed the heroes since this quest began, or since they promised if that is earlier: on the pages
+/// where they were with the party. A payment on this promise is off its sum already, and one on a promise for something
+/// else is that other debt's. An earlier promise for this quest that was paid counts: written again, it is not paid again.
+let private paidAhead (pages: Page list) (quest: Quest) (giver: Character) (promise: Promise) =
     let made =
         function
         | PromiseMade made -> made.Id = promise.Id
@@ -591,24 +592,39 @@ let private paidAhead (pages: Page list) (promise: Promise) =
 
     // Each page with the world it began in and the one it ended in: a thing given on it was the giver's when it began.
     List.zip3 pages (Evolve.empty :: List.truncate (max 0 (worlds.Length - 1)) worlds) worlds
-    |> List.skipWhile (fun (page, _, _) -> not (Evolve.pageEvents page |> List.exists made))
-    |> List.indexed
-    |> List.sumBy (fun (index, (page, began, world)) ->
+    |> List.skipWhile (fun (page, _, world) ->
+        not (world.Quests.ContainsKey quest.Id || Evolve.pageEvents page |> List.exists made))
+    // What the opening page sets up pays nobody.
+    |> List.filter (fun (page, _, _) -> page.Number > 0)
+    |> List.sumBy (fun (page, began, world) ->
         let events = Evolve.pageEvents page
 
-        let events = if index = 0 then events |> List.skipWhile (made >> not) else events
+        let promised id =
+            began.Promises
+            @ (events
+               |> List.choose (function
+                   | PromiseMade made -> Some made
+                   | _ -> None))
+            |> List.tryFind (fun other -> other.Id = id)
+
+        let isElsewhere id = id = promise.Id || promised id |> Option.exists (isFor quest giver >> not)
+
+        // A promise kept whole was paid its sum at the page's start, in one part or more.
+        let elsewhere =
+            events
+            |> List.choose (function
+                | PromisePaid(id, gold) when isElsewhere id -> Some(id, gold)
+                | PromiseKept id when isElsewhere id ->
+                    Some(id, promised id |> Option.map _.Amount |> Option.defaultValue 0)
+                | _ -> None)
+            |> List.groupBy fst
+            |> List.sumBy (fun (_, paid) -> paid |> List.map snd |> List.max)
 
         let isHere =
-            world.Characters.TryFind promise.From
+            world.Characters.TryFind giver.Id
             |> Option.exists (fun giver -> giver.Location = world.PartyLocation)
 
-        let recorded =
-            events
-            |> List.sumBy (function
-                | PromisePaid(_, gold) -> gold
-                | _ -> 0)
-
-        if isHere then max 0 (received began world promise.From events - recorded) else 0)
+        if isHere then max 0 (received began world giver.Id events - elsewhere) else 0)
 
 /// What a quest's asker promised is paid when the quest ends done and the page does not pay it: "I did the job and was
 /// not paid" (docs/design/mechanics-sheet.md section 9). The open promise of coin is the record of what they owe, less
@@ -676,7 +692,10 @@ let due
                           && isFor quest giver promise
                           && (largest = 0 || promise.Amount <= largest)
                           ->
-                          let rest = promise.Amount - paidAhead pages promise - received before after giver.Id events
+                          let rest =
+                              promise.Amount
+                              - paidAhead pages quest giver promise
+                              - received before after giver.Id events
 
                           if rest > 0 then
                               giver, promise.Id, rest
