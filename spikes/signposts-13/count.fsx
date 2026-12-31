@@ -29,10 +29,15 @@ type Sign =
     { Story: string; Number: int; Words: string; Frame: string; Back: bool; Speaker: string
       /// Minutes on foot from the speaker to the place; None: no way that the party knows.
       Minutes: int option
-      WasThere: bool; IsRegion: bool; Seen: string }
+      WasThere: bool; IsRegion: bool; Asked: bool; Input: string; Seen: string }
 
 let frames =
     [ "commotion"; "noises"; "lights moving"; "There was talk"; "That would be"; "tracks"; "scuffs"; "Faint sounds"; "torn cloth"; "road map"; "scratched" ]
+
+/// The player's line puts a question to somebody, by its mark or by a word of asking.
+let asks (input: string) =
+    input.Contains '?'
+    || Regex.IsMatch(input, @"\b(asks?|asking|questions?|inquires?|press(es)?|what|where|who|whether|tell us|find out|learn)\b", RegexOptions.IgnoreCase)
 
 let ofStory (name: string, pages: Page list) =
     let whole = pages |> List.indexed |> List.takeWhile (fun (index, page) -> index = page.Number) |> List.map snd
@@ -68,6 +73,7 @@ let ofStory (name: string, pages: Page list) =
                     Speaker = (if not aloud then "" else speaker |> Option.map _.Name |> Option.defaultValue "?")
                     Minutes = minutes; WasThere = wasThere
                     IsRegion = words.Contains World.farRoad
+                    Asked = asks page.Input; Input = page.Input
                     Seen = page.Narration }
               | _ -> () ]
 
@@ -84,10 +90,11 @@ let report label (stories: (string * Page list) seq) =
     printfn $"the speaker has stood at that place: {near |> Array.filter _.WasThere |> _.Length} of {near.Length}"
     let far = near |> Array.filter (fun sign -> not sign.WasThere && (sign.Minutes |> Option.forall (fun minutes -> minutes >= 60)))
     printfn $"an hour or more away and never there: {far.Length} of {near.Length}"
+    printfn $"the player's line asks something: {said |> Array.filter _.Asked |> _.Length} of {said.Length}; asked, and under an hour away or been there: {near |> Array.filter (fun sign -> sign.Asked && (sign.WasThere || sign.Minutes |> Option.exists (fun minutes -> minutes < 60))) |> _.Length} of {near.Length}"
     let perStory = all |> Array.countBy _.Story |> Array.map snd
     printfn $"stories with 2 or more signposts: {perStory |> Array.filter (fun count -> count > 1) |> _.Length}; with one frame twice: {all |> Array.groupBy _.Story |> Array.filter (fun (_, signs) -> signs |> Array.countBy _.Frame |> Array.exists (fun (_, count) -> count > 1)) |> _.Length}"
     all
 
 let one = report "saved runs" runs
 let two = report "played by hand" played
-File.WriteAllLines(out, Array.append two one |> Array.filter (fun sign -> sign.Speaker <> "") |> Array.map (fun sign -> $"{sign.Story} p{sign.Number} | {sign.Words} | {sign.Minutes} min, was there {sign.WasThere} | {sign.Seen.Replace('\n', ' ')}"))
+File.WriteAllLines(out, Array.append two one |> Array.filter (fun sign -> sign.Speaker <> "") |> Array.map (fun sign -> $"{sign.Story} p{sign.Number} | {sign.Words} | {sign.Minutes} min, was there {sign.WasThere}, asked {sign.Asked} | INPUT {sign.Input.Replace('\n', ' ')} | {sign.Seen.Replace('\n', ' ')}"))

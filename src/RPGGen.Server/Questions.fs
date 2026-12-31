@@ -114,7 +114,11 @@ let prompt (story: Store.Story) (question: string) =
 
 /// What code answers of the question, and what is left for the DM (Core's AskKnown).
 let known (story: Store.Story) (question: string) : AskKnown.Answered =
-    AskKnown.answer story.Pages (metIn story (StoryView.ofStory story)) question
+    let veil = Strangers.veil (Strangers.ofPages story.Pages)
+    let answered = AskKnown.answer story.Pages (metIn story (StoryView.ofStory story)) question
+
+    { answered with
+        Parts = answered.Parts |> List.map (fun (part, answer) -> part, veil answer) }
 
 /// The question from a request body (any leading `/ask` dropped), or why it is refused.
 let questionOf (body: string) : Result<string, string> =

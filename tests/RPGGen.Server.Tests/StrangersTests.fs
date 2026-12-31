@@ -131,9 +131,13 @@ let tests =
                     Json.serialize (StoryView.eventForPlayers story.Pages (Shared.Failed "Silas is not here"))
                     "the quill", Json.serialize (Commands.completions world)
                     "the asker's prompt", Questions.prompt story "Who is he?"
+                    "what code answers of the jobs", Json.serialize (Questions.known story "Which jobs are open?")
+                    "what code answers of people", Json.serialize (Questions.known story "Where is the gaunt man?")
                     "the suggester's prompt", Suggest.prompt view
                     "the bound book", Bound.served "." view ] do
                   Expect.equal (leaks sent) [] what
+
+              Expect.isNonEmpty (Questions.known story "Which jobs are open?").Parts "code does answer that one"
 
               // Nor may a model that answers the player see it in an id.
               for what, sent in
@@ -200,6 +204,7 @@ let tests =
               for name, visual, block in
                   [ "Harbour Guard", "A man in mail.", "guard"
                     "Pig Trainer", "a pig trainer with a black smear", "commoner"
+                    "Rusted Sentinel", "Rusted Sentinel", "commoner"
                     "Skitter-Claw", "A giant, pale spider", "wolf" ] do
                   let one =
                       { someone name visual with
@@ -229,10 +234,24 @@ let tests =
 
               // A trade is no secret, whether a page has the word or not.
               for name in
-                  [ "Innkeeper"; "Barkeep"; "Landlord"; "Landlady"; "Fishwife"; "The Innkeeper"; "Weary Brewer" ] do
+                  [ "Innkeeper"
+                    "Barkeep"
+                    "Landlord"
+                    "Landlady"
+                    "Fishwife"
+                    "Dockhand"
+                    "Angry Trader"
+                    "Hooded Porters"
+                    "The Innkeeper"
+                    "Weary Brewer" ] do
                   Expect.isNone (called name "Somebody wipes a cup.") name
 
               Expect.isSome (called "Marta the Innkeeper" "Somebody wipes a cup.") "her name is Marta"
+
+              // A surname is a name, though the table of trades has the word.
+              for name in [ "Jon Carter"; "Mira Cooper" ] do
+                  Expect.isSome (called name "Somebody steps out.") name
+
               Expect.isSome (called "Silas the Smuggler" "A smuggler steps out.") "his name is Silas"
               Expect.isNone (called "Silas the Smuggler" "\"I am Silas,\" he says.") "told"
           }

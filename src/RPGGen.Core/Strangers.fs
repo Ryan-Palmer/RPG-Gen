@@ -13,16 +13,30 @@ open System.Text.RegularExpressions
 let private lowerWords (text: string) =
     Regex.Matches(Text.straighten text, @"(?<![A-Za-z'-])[a-z][a-z'-]*") |> Seq.map _.Value |> Set.ofSeq
 
-/// Those who keep a house for guests: neither the table of trades nor `PlayersView.isRole` has these words.
-let private hosts =
-    set [ "landlord"; "landlady"; "barkeep"; "barkeeper"; "bartender"; "barmaid"; "tapster"; "innkeep" ]
+/// Work that neither the table of trades nor `PlayersView.isRole` has, from the names in saved runs.
+let private otherWork =
+    set
+        [ "landlord"
+          "landlady"
+          "barkeep"
+          "barkeeper"
+          "bartender"
+          "barmaid"
+          "tapster"
+          "innkeep"
+          "dockhand"
+          "trader"
+          "tollman"
+          "porter"
+          "actor"
+          "creditor" ]
 
 /// The last word of each trade that code gives: "innkeeper", "digger" of a well digger.
 let private trades =
     Tables.Trades.trades
     |> List.map (fun one -> one.Trade.Split ' ' |> Array.last |> _.ToLowerInvariant())
     |> Set.ofList
-    |> Set.union hosts
+    |> Set.union otherWork
 
 /// The words of somebody's name that nothing the players know of them tells: "Silas", "Holt" of Captain Holt. None for a name that says
 /// what they are ("Harbour Guard", or "Pig Trainer" of one who looks like "a pig trainer"), and for no creature: a wolf is a wolf.
@@ -33,10 +47,15 @@ let private secretWords (known: Character -> string -> string) (person: Characte
 
     // "Silas the Smuggler" has a name to tell.
     let isTrade =
-        (PlayersView.isRole last || trades.Contains(last.ToLowerInvariant()))
-        && not (person.Name.Contains " the ")
+        let isListed (word: string) = trades.Contains(word.ToLowerInvariant().TrimEnd 's')
 
-    if not isPerson || isTrade then
+        // Jon Carter and Mira Cooper have a name: these trades count only with nothing else that may be one.
+        let isOnlyTrade () = isListed last && PlayersView.ownNames person.Name |> Set.forall isListed
+
+        not (person.Name.Contains " the ") && (PlayersView.isRole last || isOnlyTrade ())
+
+    // Whoever is described by the name alone has no look to go by.
+    if not isPerson || isTrade || person.Visual = person.Name then
         Set.empty
     else
         // Judged without the name: its own words would make themselves known.
