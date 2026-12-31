@@ -1110,7 +1110,9 @@ let taking
     task {
         let! agreed =
             // Told on an earlier page: nobody agrees to what they have not read yet.
-            match SideQuests.known shown page.Number |> List.filter waits with
+            let here = SideQuests.known shown page.Number |> List.filter waits
+
+            match here @ JobOffer.answeredAway shown page.Number page.Input |> List.truncate SideQuests.maxOffered with
             | [] -> Task.FromResult None
             | [ hook ] ->
                 task {
