@@ -118,6 +118,40 @@ let tests =
               Expect.isEmpty alone "nothing comes: it stays"
           }
 
+          testTask "coin for a thing that never comes stays in the purse, and the page says so (#586)" {
+              let smithy = Evolve.ofPages [ (MechanicsScenes.scene "smithy").Page ]
+              let mira = CharacterId "mira"
+
+              let written: Resolution =
+                  { Beat = "Osric nods."
+                    Time = Moments 30
+                    Ops = [ ChangeGold(mira, -5); ChangeGold(CharacterId "osric", 5) ]
+                    Reply = None
+                    Illustration = { Shot = ""; Mood = "" }
+                    Summary = "" }
+
+              let judge word =
+                  task {
+                      use http = new HttpClient(new SaleTests.Says(word))
+                      let engine = Shared.create http Llm.defaults
+
+                      return!
+                          Settle.judgeCoinFor
+                              engine
+                              smithy
+                              []
+                              "Mira takes that red bottle and pays his price."
+                              written
+                              CancellationToken.None
+                  }
+
+              let! ((unspent: Resolution), _) = judge "THING"
+              Expect.isEmpty unspent.Ops "neither the charge nor the trader's gain"
+              Expect.stringContains unspent.Beat "Mira keeps the gold" "told"
+              let! ((spent: Resolution), _) = judge "OTHER"
+              Expect.equal spent written "for something else: as written"
+          }
+
           testTask "a hero who plainly sells their blade still can, with a shop's thing named beside it (#601)" {
               let smithy = Evolve.ofPages [ (MechanicsScenes.scene "smithy").Page ]
 

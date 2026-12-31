@@ -53,6 +53,15 @@ let found =
               let isBack = charges |> List.forall (fun one -> List.contains one gains)
               (if isBack then "BACK " else "     ") + (if asked then "asked" else "NOT  "), charges, turn ]
 
+// What the question about a thing that never comes is asked about.
+let unsaid =
+    [ for turn in Saved.stories runs |> Seq.collect Saved.turns do
+          match ShopSlip.forNothing turn.Before turn.Earlier turn.Page.Input turn.Page.Requested with
+          | Some(payer, gold) -> $"FOR | {Id.character payer.Id} {gold} | {turn.Page.Input} | {turn.Run} {turn.Story} p{turn.Page.Number}"
+          | None -> () ]
+
+printfn "for nothing: %d pages" unsaid.Length
+
 for kind, group in found |> List.groupBy (fun (kind, _, _) -> kind) do
     printfn "%s %d pages, %d lines" kind group.Length (group |> List.distinctBy (fun (_, _, turn) -> turn.Page.Input)).Length
 
@@ -63,4 +72,5 @@ File.WriteAllLines(
         let sums = charges |> List.map (fun (who, gold) -> $"{Id.character who} {gold}") |> String.concat ", "
         $"{kind} | {sums} | {turn.Page.Input} | {turn.Run} {turn.Story} p{turn.Page.Number}")
     |> List.sort
+    |> List.append unsaid
 )

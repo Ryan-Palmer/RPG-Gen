@@ -206,6 +206,65 @@ let private cameLately (world: World) (pages: Page list) =
         | ItemTransferred(_, holder) -> isOurs holder
         | _ -> false)
 
+/// Does anything come for what a hero pays?
+let private comes (world: World) op =
+    match op with
+    | TransferItem(id, _) ->
+        world.Items.TryFind id |> Option.forall (fun item -> not (Rulings.isHeldByParty world item))
+    | CreateItem _
+    // A bought mule.
+    | CreateCharacter _
+    | PayPromise _
+    | KeepPromise _
+    | PromiseReward _
+    | TendWound _
+    // The potion is bought and drunk on the page.
+    | Heal _
+    | CompleteQuest _
+    | StartQuest _ -> true
+    | ChangeGold(who, gold) -> isMember world who && gold > 0
+    | _ -> false
+
+let forAnswers = [ "THING"; "OTHER"; "UNCLEAR" ]
+let forOrders = [ forAnswers; List.rev forAnswers ]
+
+let isForThing (odds: Map<string, float> option list) = Odds.allAtLeast Sales.threshold forAnswers "THING" odds
+
+/// One hero pays, whoever has it, and nothing comes: "takes that red bottle and pays his price". Not when they may have it already: a
+/// thing came to the party on one of the last two pages, or the words name one that a hero holds.
+let forNothing (world: World) (pages: Page list) (input: string) (ops: Op list) : (Character * int) option =
+    let charges =
+        ops
+        |> List.choose (function
+            | ChangeGold(who, gold) when gold < 0 && isMember world who -> Some(who, -gold)
+            | _ -> None)
+
+    let isTheirSum sum =
+        ops
+        |> List.choose (function
+            | ChangeGold(_, gold) when gold > 0 -> Some gold
+            | _ -> None)
+        |> fun gains -> gains.IsEmpty || gains = [ sum ]
+
+    let holdsIt () =
+        world.Items.Values
+        |> Seq.exists (fun item -> Rulings.isHeldByParty world item && Cues.namesThing input item)
+
+    match charges with
+    | [ payer, sum ] when
+        world.Combat.IsNone
+        && isTheirSum sum
+        && not (ops |> List.exists (comes world))
+        && not (cameLately world pages)
+        && not (holdsIt ())
+        ->
+        world.Characters.TryFind payer |> Option.map (fun payer -> payer, sum)
+    | _ -> None
+
+/// The page is told that nothing was bought.
+let toldUnspent (payer: Character) =
+    $"The goods that {payer.Name} wants to buy are not handed over, so {payer.Name} keeps the gold."
+
 /// Paid for and not received: one hero pays, the words name a thing or more on one shelf, and nothing comes. One such thing, and the op
 /// that hands it over.
 type Owed =
@@ -248,22 +307,6 @@ let private meant (world: World) (input: string) (shelf: (CharacterId * Trade.Go
 /// The hero of an unnamed slip (`slips`: the strays and the idle ones) gets the things, else the one who pays. Nothing when the coin goes to
 /// somebody else, or may be for a thing that came lately.
 let owed (world: World) (pages: Page list) (input: string) (slips: Op list) (ops: Op list) : Owed list =
-    let comes op =
-        match op with
-        | TransferItem(id, _) ->
-            world.Items.TryFind id |> Option.forall (fun item -> not (Rulings.isHeldByParty world item))
-        | CreateItem _
-        | PayPromise _
-        | KeepPromise _
-        | PromiseReward _
-        | TendWound _
-        // The potion is bought and drunk on the page.
-        | Heal _
-        | CompleteQuest _
-        | StartQuest _ -> true
-        | ChangeGold(who, gold) -> isMember world who && gold > 0
-        | _ -> false
-
     let charges =
         ops
         |> List.choose (function
@@ -288,7 +331,7 @@ let owed (world: World) (pages: Page list) (input: string) (slips: Op list) (ops
     | [ payer, sum ], ((keeper, _, _) :: _ as goods) when
         world.Combat.IsNone
         && isFor keeper
-        && not (ops |> List.exists comes)
+        && not (ops |> List.exists (comes world))
         && goods |> List.forall (fun (one, _, _) -> one = keeper)
         && not (cameLately world pages)
         ->
