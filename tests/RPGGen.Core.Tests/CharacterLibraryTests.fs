@@ -145,7 +145,7 @@ let tests =
                     Portrait = None }
 
               Expect.equal
-                  (people [ "Mira"; "Cliff Foot" ] [ one ])
+                  (people [ "Mira" ] [ "Cliff Foot" ] [ one ])
                   (Ok
                       [ { Name = tamsin.Name
                           Pronouns = Some Pronouns.She
@@ -157,15 +157,35 @@ let tests =
 
           test "a person is refused for a name in the tale already, a faulty file, or being one too many" {
               let named name = kept (sheetOf { tamsin with Name = name })
-              let reasons taken picked = Expect.wantError (people taken picked) "refused"
+              let reasons taken picked = Expect.wantError (people [] taken picked) "refused"
               Expect.hasLength (reasons [ "tamsin reed!" ] [ named "Tamsin Reed" ]) 1 "a hero's name"
               Expect.hasLength (reasons [] [ named "Odo"; named "odo" ]) 1 "each other's"
               Expect.hasLength (reasons [ "Zoë" ] [ named "Zoé" ]) 1 "the same id, so the same portrait"
               Expect.hasLength (reasons [] ([ "A"; "B"; "C"; "D" ] |> List.map named)) 1 "four"
-              Expect.isOk (people [ "Mira" ] ([ "A"; "B"; "C" ] |> List.map named)) "three"
+              Expect.isOk (people [ "Mira" ] [] ([ "A"; "B"; "C" ] |> List.map named)) "three"
 
               let older = kept { sheetOf tamsin with Pronouns = None }
               Expect.stringContains (reasons [] [ older ]).Head "pronouns" "none chosen"
+          }
+
+          test "a person with the first name of a hero, or of another, is refused, as a second hero is (#594)" {
+              let named name = kept (sheetOf { tamsin with Name = name })
+              let picked party taken names = people party taken (names |> List.map named)
+
+              for party, names in
+                  [ [ "Tamsin Reed" ], [ "Tamsin" ]
+                    [ "Tamsin" ], [ "Tamsin Reed" ]
+                    [ "Odo"; "Tamsin Reed" ], [ "Tamsin Vole" ]
+                    [ "Odo" ], [ "Tamsin Vole"; "Tamsin Reed" ] ] do
+                  Expect.hasLength (Expect.wantError (picked party [] names) "refused") 1 $"{party}, {names}"
+
+              Expect.isOk (picked [ "Tamsin Reed" ] [] [ "Odo Reed" ]) "one family"
+              Expect.isOk (picked [ "Old Meg" ] [] [ "Old Tam" ]) "a look is no name"
+              Expect.isOk (picked [ "Von Holt" ] [] [ "Von Dorn" ]) "nor is the start of a last name"
+              Expect.isOk (picked [ "Mad Jack" ] [] [ "Mad Meg" ]) "nor what they are called"
+              Expect.isError (picked [ "Al Holt" ] [] [ "Al Dorn" ]) "Al is a first name"
+              Expect.isError (picked [ "Odo" ] [ "The Raven" ] [ "Raven" ]) "the place where it begins"
+              Expect.isOk (picked [ "Odo" ] [ "Tamsin Hall" ] [ "Tamsin Vole" ]) "a place may have somebody's name"
           }
 
           test
@@ -173,6 +193,7 @@ let tests =
               let tamsin =
                   Expect.wantOk
                       (people
+                          []
                           []
                           [ { kept (sheetOf tamsin) with
                                 Talk = Some "slowly" } ])

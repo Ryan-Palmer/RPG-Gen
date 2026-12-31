@@ -15,7 +15,7 @@ import { nextBookForm } from "./nextbook.js";
 import { createHeroes } from "./heroes.js";
 import type { Card, HeroesForm, TaleChoices } from "./heroes.js";
 import { createWizard } from "./wizard.js";
-import type { Wizard } from "./wizard.js";
+import type { KeptWorld, Wizard } from "./wizard.js";
 import { createCharacters } from "./characters.js";
 import type { CharactersPage, WrittenCharacter } from "./characters.js";
 import { Voice } from "./voice.js";
@@ -1233,7 +1233,7 @@ async function writeOwn(): Promise<void> {
       back: () => openPanel("library"),
       library: () => api.getCharacters().then((library) => library.Characters),
       check: (written) => api.checkBeginning(written).catch((error: Error) => [error.message]),
-      roll: (line) => api.rollWorld(line),
+      roll: (line, taken) => api.rollWorld(line, taken),
       answer: api.answerTopic,
       write: api.writeBrief,
       begin: async (written) => {
@@ -1246,12 +1246,16 @@ async function writeOwn(): Promise<void> {
         const form = (state.begun = state.wizard);
         state.wizard = undefined;
         void beginStory(written).then((begun) => {
-          if (!begun && !state.wizard) state.wizard = form;
+          // An empty form opened meanwhile gives way to it.
+          if (!begun && !state.wizard?.written()) {
+            state.wizard = form;
+            if (state.panel === "wizard") renderPanel();
+          }
           state.begun = undefined;
         });
         return [];
       },
-    }, kept<api.Written>(worldKey));
+    }, kept<KeptWorld>(worldKey));
   }
   openPanel("wizard");
 }

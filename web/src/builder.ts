@@ -2,7 +2,7 @@
 // and the scales come from Core (GET /api/creation); the page keeps the answers and sends each one to be read. The
 // talk ends in a brief, which the wizard sends with the new story.
 import type { BriefTalk, CreationView, QuestBrief, StoryScale, TalkAnswer, TopicReply } from "./api.js";
-import { button as made, el, svg } from "./dom.js";
+import { button as made, el, focusUnlessMoved, svg } from "./dom.js";
 import { icons } from "./icons.js";
 
 export interface TalkActions {
@@ -18,12 +18,15 @@ export interface Talk {
   root: HTMLElement;
   /** The brief to begin with, if the talk left one. */
   brief: () => QuestBrief | undefined;
+  /** What the reader typed in the talk that left it: a name there is theirs, any other in the brief is the storyteller's (#582). */
+  said: () => string[] | undefined;
   /** Why the tale cannot begin yet: a talk with words in it that no brief holds. */
   unfinished: () => string | undefined;
 }
 
 export function createTalk(offer: CreationView, actions: TalkActions): Talk {
   let answers: TalkAnswer[] = [];
+  let typed: string[] = [];
   let scale: StoryScale | undefined;
   let brief: QuestBrief | undefined;
   /** The call being waited for; leaving the talk stops it. */
@@ -48,6 +51,7 @@ export function createTalk(offer: CreationView, actions: TalkActions): Talk {
   const waiting = async (what: string, work: (signal: AbortSignal) => Promise<() => void>) => {
     const { signal } = (call = new AbortController());
     const controls = Array.from(now.querySelectorAll<HTMLButtonElement | HTMLTextAreaElement>("button:not(.talk-leave), textarea"));
+    const held = controls.find((control) => control === document.activeElement);
     controls.forEach((control) => (control.disabled = true));
     status.textContent = what;
     try {
@@ -57,12 +61,14 @@ export function createTalk(offer: CreationView, actions: TalkActions): Talk {
       if (signal.aborted) return;
       status.textContent = `${(error as Error).message} Try again, or go on without it.`;
       controls.forEach((control) => (control.disabled = false));
+      if (held) focusUnlessMoved(held); // it lost the focus as it was greyed out
     }
   };
 
   const start = () => {
     call?.abort();
     answers = [];
+    typed = [];
     scale = undefined;
     brief = undefined;
     said.replaceChildren();
@@ -102,6 +108,7 @@ export function createTalk(offer: CreationView, actions: TalkActions): Talk {
     const send = (enough = false) => {
       const text = words.value.trim();
       if (!text) return enough ? finish() : words.focus();
+      typed.push(text);
       const next = enough ? finish : onward;
       void waiting("The storyteller is thinking…", async (signal) => {
         const { Offer: nearest } = await actions.answer(topic, text, signal);
@@ -161,6 +168,8 @@ export function createTalk(offer: CreationView, actions: TalkActions): Talk {
       return;
     }
     show(el("div", { class: "talk-actions" }, button("Write it down", write, true), never()));
+    const again = now.querySelector("button");
+    if (again) focusUnlessMoved(again);
     write();
   };
 
@@ -170,6 +179,8 @@ export function createTalk(offer: CreationView, actions: TalkActions): Talk {
       return () => {
         brief = made;
         showBrief(made);
+        const [first] = now.querySelectorAll<HTMLElement>(".talk-actions button");
+        if (first) focusUnlessMoved(first);
       };
     });
 
@@ -207,5 +218,5 @@ export function createTalk(offer: CreationView, actions: TalkActions): Talk {
       ? "the end of your talk with the storyteller, so that nothing you said is lost: wait for it to be written down, choose “That is enough”, or choose “Never mind the talk”"
       : undefined;
   };
-  return { root, brief: () => brief, unfinished };
+  return { root, brief: () => brief, said: () => (brief ? [...typed] : undefined), unfinished };
 }

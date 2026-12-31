@@ -1,7 +1,8 @@
-import { button as made, el, svg } from "./dom.js";
+import { button as made, el, focusUnlessMoved, svg } from "./dom.js";
 import { icons } from "./icons.js";
 export function createTalk(offer, actions) {
     let answers = [];
+    let typed = [];
     let scale;
     let brief;
     /** The call being waited for; leaving the talk stops it. */
@@ -22,6 +23,7 @@ export function createTalk(offer, actions) {
     const waiting = async (what, work) => {
         const { signal } = (call = new AbortController());
         const controls = Array.from(now.querySelectorAll("button:not(.talk-leave), textarea"));
+        const held = controls.find((control) => control === document.activeElement);
         controls.forEach((control) => (control.disabled = true));
         status.textContent = what;
         try {
@@ -34,11 +36,14 @@ export function createTalk(offer, actions) {
                 return;
             status.textContent = `${error.message} Try again, or go on without it.`;
             controls.forEach((control) => (control.disabled = false));
+            if (held)
+                focusUnlessMoved(held); // it lost the focus as it was greyed out
         }
     };
     const start = () => {
         call?.abort();
         answers = [];
+        typed = [];
         scale = undefined;
         brief = undefined;
         said.replaceChildren();
@@ -74,6 +79,7 @@ export function createTalk(offer, actions) {
             const text = words.value.trim();
             if (!text)
                 return enough ? finish() : words.focus();
+            typed.push(text);
             const next = enough ? finish : onward;
             void waiting("The storyteller is thinking…", async (signal) => {
                 const { Offer: nearest } = await actions.answer(topic, text, signal);
@@ -109,6 +115,9 @@ export function createTalk(offer, actions) {
             return;
         }
         show(el("div", { class: "talk-actions" }, button("Write it down", write, true), never()));
+        const again = now.querySelector("button");
+        if (again)
+            focusUnlessMoved(again);
         write();
     };
     const write = () => void waiting("The storyteller is writing it down…", async (signal) => {
@@ -116,6 +125,9 @@ export function createTalk(offer, actions) {
         return () => {
             brief = made;
             showBrief(made);
+            const [first] = now.querySelectorAll(".talk-actions button");
+            if (first)
+                focusUnlessMoved(first);
         };
     });
     const showBrief = (made) => {
@@ -131,5 +143,5 @@ export function createTalk(offer, actions) {
             ? "the end of your talk with the storyteller, so that nothing you said is lost: wait for it to be written down, choose “That is enough”, or choose “Never mind the talk”"
             : undefined;
     };
-    return { root, brief: () => brief, unfinished };
+    return { root, brief: () => brief, said: () => (brief ? [...typed] : undefined), unfinished };
 }

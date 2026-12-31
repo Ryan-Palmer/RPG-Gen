@@ -1,0 +1,33 @@
+{
+  "about": "Typed orders in a fight that use Stunning Strike, Reckless Attack, Steady Aim or Turn Undead, by name or only told as a story, with guards that sound near and use none.",
+  "items": [
+    {"fixture":"crypt-fight","input":"Shen uses Stunning Strike on the grave robber","labels":["feature:shen:stunning-strike","kind:shen:attack","target:shen:grave-robber"]},
+    {"fixture":"crypt-fight","input":"I step in under the zombie's arms and crack it with my staff, stunning strike if it lands. (Shen)","labels":["feature:shen:stunning-strike","kind:shen:attack","target:shen:shambling-zombie"]},
+    {"fixture":"crypt-fight","input":"Shen drives two knuckles into the robber's throat, right where the breath sits, so that he'll be left reeling and can't lift a hand","labels":["feature:shen:stunning-strike","kind:shen:attack","target:shen:grave-robber"]},
+    {"fixture":"crypt-fight","input":"Shen runs over to the archer and hits it with the quarterstaff, pushing his ki through the blow to freeze it where it stands","labels":["feature:shen:stunning-strike","kind:shen:attack","target:shen:bone-archer"]},
+    {"fixture":"crypt-fight","input":"Shen: palm to the robbers temple, try and knock him senseless for a moment. Korga chops at the zombie.","labels":["feature:shen:stunning-strike","kind:shen:attack","target:shen:grave-robber","kind:korga:attack","target:korga:shambling-zombie"]},
+    {"fixture":"crypt-fight","input":"Korga: reckless attack on the zombie, greataxe","labels":["feature:korga:reckless-attack","kind:korga:attack","target:korga:shambling-zombie"]},
+    {"fixture":"crypt-fight","input":"I'm going for a Reckless Attack with Korga, axe straight down on the grave robber's shoulder","labels":["feature:korga:reckless-attack","kind:korga:attack","target:korga:grave-robber"]},
+    {"fixture":"crypt-fight","input":"Korga throws herself at the zombie, wide open, swinging the greataxe with everything she has and not caring what hits her back","labels":["feature:korga:reckless-attack","kind:korga:attack","target:korga:shambling-zombie"]},
+    {"fixture":"crypt-fight","input":"Forget defence! I put my whole body behind the axe and let the robber have a free poke at me if he wants one, so long as I cleave him. - Korga","labels":["feature:korga:reckless-attack","kind:korga:attack","target:korga:grave-robber"]},
+    {"fixture":"crypt-fight","input":"Howling, Korga charges the skeleton archer and hacks at it in a wild two-handed swing that leaves her chest and belly bare to any blade","labels":["feature:korga:reckless-attack","kind:korga:attack","target:korga:bone-archer"]},
+    {"fixture":"crypt-fight","input":"wick takes steady aim and shoots the bone archer","labels":["feature:wick:steady-aim","kind:wick:attack","target:wick:bone-archer"]},
+    {"fixture":"crypt-fight","input":"Steady Aim with Wick this turn, then an arrow into the grave robber","labels":["feature:wick:steady-aim","kind:wick:attack","target:wick:grave-robber"]},
+    {"fixture":"crypt-fight","input":"Wick doesn't move a muscle. They let out half a breath, line the arrow up with the skeleton's eye socket, and only then let go","labels":["feature:wick:steady-aim","kind:wick:attack","target:wick:bone-archer"]},
+    {"fixture":"crypt-fight","input":"I stay planted right where I am, take my time over it, and put an arrow in the robber's neck when I'm sure of him (Wick)","labels":["feature:wick:steady-aim","kind:wick:attack","target:wick:grave-robber"]},
+    {"fixture":"crypt-fight","input":"Wick goes down on one knee and stays put, sighting carefully along the shaft before they shoot the zombie. Shen whacks the robber with his staff","labels":["feature:wick:steady-aim","kind:wick:attack","target:wick:shambling-zombie","kind:shen:attack","target:shen:grave-robber"]},
+    {"fixture":"crypt-fight","input":"Odo: Turn Undead","labels":["feature:odo:turn-undead"]},
+    {"fixture":"crypt-fight","input":"Odo steps to the middle of the bridge and uses his turn undead on the zombie and the skelton","labels":["feature:odo:turn-undead"]},
+    {"fixture":"crypt-fight","input":"Odo lifts his holy symbol high and commands the dead to flee from this bridge in his god's name","labels":["feature:odo:turn-undead"]},
+    {"fixture":"crypt-fight","input":"I hold up the sacred emblem and pray aloud, so its light sends these walking corpses running. That's Odo","labels":["feature:odo:turn-undead"]},
+    {"fixture":"crypt-fight","input":"\"Back to your graves, the pair of you!\" Odo thrusts out his holy symbol and calls on his god to fill the zombie and the archer with dread, while Korga axes the robber","labels":["feature:odo:turn-undead","kind:korga:attack","target:korga:grave-robber"]},
+    {"fixture":"crypt-fight","input":"The robber's still stunned from that knock on the head against the wall, so Shen just hits him with the staff","labels":["no-feature:shen","kind:shen:attack","target:shen:grave-robber"]},
+    {"fixture":"crypt-fight","input":"Shen steadies himself on the wet stones and jabs the zombie with his quarterstaff","labels":["no-feature:shen","kind:shen:attack","target:shen:shambling-zombie"]},
+    {"fixture":"crypt-fight","input":"Wick ducks in, aims a quick stab at the robber's ribs with the dagger","labels":["no-feature:wick","kind:wick:attack","target:wick:grave-robber"]},
+    {"fixture":"crypt-fight","input":"Wick darts along the parapet and snaps off an arrow at the bone archer on the run","labels":["no-feature:wick","kind:wick:attack","target:wick:bone-archer"]},
+    {"fixture":"crypt-fight","input":"Korga fights carefully now, axe held close, never giving an opening, and takes a measured cut at the zombie","labels":["no-feature:korga","kind:korga:attack","target:korga:shambling-zombie"]},
+    {"fixture":"crypt-fight","input":"That robber is reckless, coming at us like that! I punish him for it with my greataxe. (Korga)","labels":["no-feature:korga","kind:korga:attack","target:korga:grave-robber"]},
+    {"fixture":"crypt-fight","input":"Odo turns to face the undead thing shambling up behind him and smashes it with his mace","labels":["no-feature:odo","kind:odo:attack","target:odo:shambling-zombie"]},
+    {"fixture":"crypt-fight","input":"Odo lets his holy symbol hang, no prayers this time, and clubs the grave robber with the mace","labels":["no-feature:odo","kind:odo:attack","target:odo:grave-robber"]}
+  ]
+}

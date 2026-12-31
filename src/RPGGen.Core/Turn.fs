@@ -89,6 +89,14 @@ module ActionKinds =
     /// Takes no Bonus Action either, so it is played beside one.
     let isFree (kind: ActionKind) = usableOf kind |> Option.exists (fun entry -> entry.Timing = Features.NoAction)
 
+    /// A spell that takes a Bonus Action, but not one that lands with the blow (#405).
+    let isBonusCast (kind: ActionKind) =
+        match kind with
+        | Cast(spell, _) ->
+            Spells.tryFind (Id.spell spell)
+            |> Option.exists (fun spell -> spell.CastingTime = Spells.BonusAction && not spell.Effect.IsOnHit)
+        | _ -> false
+
     /// A spell aimed against its targets (`Spells.harms`): Some of its targets. Unknown spells harm
     /// nobody here (`CastSpell.cast` refuses them).
     let harmfulCast (kind: ActionKind) =
@@ -110,6 +118,27 @@ type PlannedAction =
     { Actor: CharacterId
       Intent: string // one line, present tense: "Mira climbs the cliff"
       Kind: ActionKind }
+
+/// What a turn's orders are to each other.
+[<AutoOpen>]
+module OrdersTogether =
+    /// Played beside the actor's act in a round, not as it: a Bonus Action feature, and a Bonus Action spell when these orders give
+    /// the actor something else to do as well (#610).
+    let isBeside (orders: PlannedAction list) (order: PlannedAction) =
+        let isAct (kind: ActionKind) =
+            not (isBonusFeature kind || isBonusCast kind)
+            && match kind with
+               | Attack _
+               | Cast _
+               | Check _
+               | Contest _
+               | Dodge _
+               | UseFeature _ -> true
+               | _ -> false
+
+        isBonusFeature order.Kind
+        || isBonusCast order.Kind
+           && orders |> List.exists (fun other -> other.Actor = order.Actor && isAct other.Kind)
 
 /// One typed message can drive several party members; usually it is one action.
 type Interpretation = { Actions: PlannedAction list }

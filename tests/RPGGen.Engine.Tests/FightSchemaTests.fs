@@ -522,6 +522,37 @@ let tests =
               Expect.stringContains told "does nothing else (no such spell)" "and why no more"
           }
 
+          test "a Bonus Action spell is told by name before the blow beside it, to the Resolver and the Narrator (#610)" {
+              let struck = turn miraId [ Unrolled miraId; attack miraId wolfId true ]
+
+              let given kind =
+                  { struck with
+                      Orders =
+                          [ { Actor = miraId
+                              Intent = "marks it"
+                              Kind = kind }
+                            { Actor = miraId
+                              Intent = "shoots it"
+                              Kind = Attack(wolfId, None) } ] }
+
+              let marked = given (Cast(SpellId "hunters-mark", [ wolfId ]))
+
+              Expect.stringContains
+                  (Prompts.turnAct fightWorld marked)
+                  "Mira casts Hunter's Mark on Wolf; Mira attacks Wolf"
+                  ""
+
+              Expect.equal
+                  (Prompts.roundDice fightWorld (roundOf [ marked ]) |> List.head)
+                  "Mira casts Hunter's Mark on Wolf"
+                  "the page"
+
+              Expect.stringContains
+                  (Prompts.turnAct fightWorld (given (UseFeature(FeatureId "rage", None))))
+                  "Mira uses Rage; Mira attacks Wolf"
+                  "a feature too"
+          }
+
           test "a creature's ability is told in the turn that used it, and why a wound did what it did (#346)" {
               let bite hit = Attacked(wolfId, bramId, "Bite", d20 15, 13, hit, false, (if hit then 5 else 0))
 

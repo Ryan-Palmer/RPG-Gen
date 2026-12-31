@@ -278,6 +278,24 @@ let private ownPowers (world: World) (character: Character) =
               Intent = entry.Name
               Kind = UseFeature(FeatureId entry.Key, None) })
 
+/// What to type to use this feature of a hero, for the Party page; "" when no command does.
+let typedFor (character: Character) (feature: Features.Feature) =
+    let blows =
+        [ for entry, verb, _ in powerBlows do
+              if entry.Feature = feature && hasPower character entry then
+                  $"/{verb.Verb}" ]
+
+    let own =
+        [ for entry in Features.usable do
+              if entry.Feature = feature && entry.Aim = Features.Self && hasPower character entry then
+                  $"/{powerVerb.Verb} {entry.Name.ToLowerInvariant()}" ]
+
+    match blows, own with
+    | [], [] -> ""
+    | [], own when feature = Features.MonksFocus -> $"""In a fight, type {String.concat " or " own}."""
+    | [], own -> $"""Type {String.concat " or " own}."""
+    | blows, _ -> $"""In a fight, type {String.concat " or " blows}."""
+
 /// Whether this hero has what the command uses.
 let private canGive (world: World) (character: Character) (verb: Verb) =
     match powerBlows |> List.tryFind (fun (_, power, _) -> power.Verb = verb.Verb) with
@@ -993,6 +1011,25 @@ let pays (input: string) =
         isCommand command && fst (verbAndArgument command) = "pay"
     | _ -> false
 
+/// Who gives a command that names nobody: the default actor, or for a power that they lack the one hero who has it (#614).
+let private giver (world: World) (defaultActor: CharacterId) (input: string) =
+    let verb, argument = verbAndArgument input
+
+    let isAsked (entry: Features.Usable) =
+        powerBlows |> List.exists (fun (blow, power, _) -> blow = entry && power.Verb = verb)
+        || (verb = powerVerb.Verb
+            && entry.Aim = Features.Self
+            && entry.Name.Equals(argument.Trim(), StringComparison.OrdinalIgnoreCase))
+
+    let able =
+        World.heroes world
+        |> List.filter (fun hero -> Features.usable |> List.exists (fun entry -> isAsked entry && hasPower hero entry))
+        |> List.map _.Id
+
+    match able with
+    | [ one ] -> one
+    | _ -> defaultActor
+
 /// One order of a fight line: `mira: /dodge` is for Mira, `/dodge` for the default actor.
 let private order (world: World) (defaultActor: CharacterId) (part: string) =
     let colon = part.IndexOf ':'
@@ -1002,7 +1039,7 @@ let private order (world: World) (defaultActor: CharacterId) (part: string) =
         memberNamed world (part.Substring(0, colon))
         |> Result.bind (fun who -> parse world who.Id (part.Substring(colon + 1)))
     else
-        parse world defaultActor part
+        parse world (giver world defaultActor part) part
 
 /// `/flee` and `/yield` are written once and are the whole party's (§3.2: it leaves and gives up together), so every
 /// member in the fight who can act gets the order (#304).
