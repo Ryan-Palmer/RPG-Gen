@@ -1,0 +1,90 @@
+# Where the party is, and who is there: #502, #589 and #493 on today's build
+
+31 December 2026. The three tickets are old and much has changed under them. Each is played again on `joined/mechanics` `8e966a93e`. Nothing is built.
+
+## The scenes and what counts, written before the run
+
+`spikes/where-we-are/scenes.tsv`: 50 scenes, each one full turn from its saved start with the player's own line, three plays with other dice: 150 turns, about 13 minutes with two at once. If the time runs out, every scene has had its first play before any has its third.
+
+- **#502, 17 scenes:** the airship dock from three of its six starts, and 14 of the 40 lines for places that nobody told of (`missing-place.md` section 9), 7 ordinary and 7 impossible, drawn by a hash and not by how they went. **The fault:** the page takes the party to another place than the one named, and does not say that the place is not here. Then: 6 of 6 for the dock, 11 of 40 for the lines.
+- **#589, 22 scenes:** the worst pages of faults 1, 2, 4 and 11 of the third rehearsal (`rehearsal-bugs.md`), each at the page where it begins, and the robbers of the seam hunt. **The fault:** when the page ends, the log has the party, a hero, or a person or danger that the page shows with them at another place than the page does. One hero who goes alone is counted by itself: the log keeps one place for the whole party.
+- **#493, 11 scenes:** the ticket's five pages, and six first pages of a fight, two of them known for it and four drawn by a hash. **The fault:** somebody whom the page before shows as here is told as arriving (`spikes/known-already-425/reader-arrives.md`).
+
+Two readers who do not see each other judge every page; where they differ, I read it and say so. By ticket, over its plays: **gone** at most 1 in 20, **rare** at most 1 in 8, else **still there**. A scene that breaks on two plays of three is named whatever the ticket's count.
+
+These scenes were picked because they went wrong once, but for the drawn ones, so a count here is higher than play would show. Three plays of one scene are not three scenes.
+
+## Result: all three are still there, each in a smaller part than its ticket says
+
+140 pages judged. 7 turns were not begun when the time ran out (one play each of 7 scenes); the three plays of `493-04` gave no page (see Limits). The readers differed on 6 pages, and I settled those by the brief. Judgments: `spikes/where-we-are/judged.tsv`.
+
+| Ticket | Fault | By the marks | Where it is now |
+|---|---|---|---|
+| **#502** | **12 of 51** (a 13th goes elsewhere too, but says that there is no dock) | still there | The airship dock: 8 of 9 to the ferry landing. "Find the nearest inn": 3 of 3 to the ferry landing. The other 13 lines: 2 of 39 |
+| **#589** | **21 of 65** | still there | See the next table |
+| **#493** | **6 of 24** | still there | One watchman in one alley, on two scenes, 3 of 3 each: both the page on which a fight begins or the next. Every other scene: 0 of 18 |
+
+| #589, by scene | Fault | |
+|---|---|---|
+| Walks of the whole party, 7 scenes | 1 of 21 | All 7 were bad in the rehearsal. The jetty scene is right on 2 of 3 |
+| Silas's hut, 2 scenes | **6 of 6** | The log was already behind on the page before: the saved page walked to the landing and the log stayed on the shingle. Nothing sets it right again |
+| One hero goes | 5 of 15 | 4 are a creature (next row), 1 a move of both while both stood still. By itself: on 5 of the 15 the heroes are really apart, and the log can hold one place only |
+| A danger | 5 of 12 | A creature in plain view that the log has next door (the stalker in the woods) or not at all (the horror at the pier) |
+| Left behind | 4 of 8 | Vane is led to the tavern and the log leaves him: 3 of 3, by the map's button. The informant is dragged off and the log keeps him: 1 of 3 |
+| The robbers who left | 0 of 3 | The seam hunt had 2 of 2 |
+
+**Scenes that break on two plays of three or more:** `502-01`, `-02`, `-09` (`-03` once without a word, once saying so); `589-06`, `-07` (the hut), `-12` (the pit), `-13` (the ledge), `-15` (the stalker), `-17` (the pier), `-19` (Vane); `493-02`, `-06`.
+
+**Against the old counts.** The dock was 6 of 6. The 40 lines were 11 of 40 with the same build of places; the 14 drawn from them are now 5 of 42. Other lines and other dice, so this is no proof of a gain. Impossible places are now mostly marked so in the plan and the party stays, but only 4 of 21 pages tell the player that there is no such place, and 2 of 3 pages about the football stadium simply have one.
+
+## #502: the cause, and a design (not built)
+
+**Cause.** On 11 of the 13 the swap is in the Interpreter's plan: "walks toward the ferry landing" for "the airship dock", "to the ferry landing" for "the nearest inn", as "a known path". It has no way to say that it does not know the place, so it writes the nearest one it does. On the other 2 the plan keeps clear and the Resolver's move goes elsewhere.
+
+1. Code looks at the plan, not at the player's words: does an act's intent name a place on the map, not the one they stand in, of which no word is in the player's line?
+2. Counted on these 140 pages: it speaks on 5, all 5 of them swaps, and never on a good one. The other 6 plan swaps come from old starts, whose map lacks the landing; a new story has it from the opening (#484).
+3. Then one closed question, in both orders, on that act alone: is this the place the player means, YES or NO? "Back to the old man" may well be the Customs House.
+4. Only a sure NO goes on. Doubt leaves today's page.
+5. On NO the intent becomes the player's own words, and code adds the note: the story has no place of that name.
+6. The Resolver then has its two honest ways: make the place (an inn), or say that nobody here knows of one (an airship dock). The note names both.
+7. Nothing is refused, so no repair call and no new way to lose a turn.
+8. The earlier gate stood after the move and asked about every move; its question caught 1 of 43. This one stands before the page and is asked only when rule 1 speaks: 5 of these 140 pages. How often in play is not known.
+9. No schema changes. The note is a line that only such pages get, so the cassettes should hold.
+10. First step, no model: count rule 1 on all saved pages and read 40 of them. If more than half are good moves, stop. Then 60 new lines, half of them good ones that name a place by its use.
+
+## #589: the cause, and a design (not built)
+
+**Cause.** The walks are mostly mended (#574). What is left is one thing: **the beat brings somebody into the scene or takes them out, and no order says so.** The log has a place for the stalker, for Vane and for the informant, and `MoveCharacter` exists; the Resolver does not write it. The horror at the pier was never made at all. The hut is an older slip that nothing puts right.
+
+1. After the Resolver, on pages with a beat, code lists the people of the log whom the beat names: those who stand next door, and those who stand here when the party moves away.
+2. For each, one closed question on the beat, in both orders: at its end, is X with the party, YES or NO?
+3. A sure YES for one who is next door: code adds the `MoveCharacter` that is missing. A sure YES for one left behind: they go along, as those whom a quest gives the party to bring already do (`Escorted.along`).
+4. Somebody dragged off is the same question the other way: here in the log, a sure NO, and they go to a place next door, or out of sight.
+5. No word list, no new order, no schema: the question reads one short text and moves one person. Heroes are never asked about: that is `who-moved.md`, which failed.
+6. The names must match, so "a massive dark shape" is not caught. That is most of the danger rows. For those: when a hostile stands next door, it is asked about by its look and not only by its name.
+7. A creature that was never made stays out of this. It is #383's: what is heard must be made or go.
+8. A log that is behind: when the party's words or the plan name somebody whom the log has next door, and the page before shows them here, the party's place is asked once. I would leave this out of the first build.
+9. Two heroes apart is a rule of the log, not a slip. It stays as it is; it belongs in a ticket of its own, if Ryan wants it.
+10. Marks: 60 saved beats with somebody next door or left behind, two readers; at most 1 in 40 moved wrongly, at least half of the missing moves found. A person dragged along by mistake is the dearer fault.
+
+## #493: the cause, and a design (not built)
+
+**Cause.** On ordinary pages it is gone here too: nobody arrives again. What is left is the page on which a fight breaks out and the first page of the fight. The first page is written without the page before it, because pages that saw it copied it. On the other scene the Resolver's own beat has the watchman "step fully into the light".
+
+1. Showing the last page cured it and copied once; telling the fact did nothing. So neither again.
+2. Instead look at the page when it is written. Only when: a fight began on this page or the last, and a foe stood here before it.
+3. One closed question, in both orders: is X told as coming on the scene? The readers agree on this almost always, so a model may too. That is not measured.
+4. A sure YES: the storyteller writes the page once more, with one line: "X already stood before them; begin with the blow."
+5. The dice and the beat stay as they are, and a second YES is let through.
+6. Cost: one short question a fight, and one page in four or five of those written twice, about 3 seconds.
+7. The first step is only the question, on the 192 pages the readers judged on 25 December.
+8. **My advice: do not build it now.** The harm is small: a guard steps out of the fog twice.
+9. The ticket's title, "on every page", is no longer true. It could be closed with these counts, and opened again if Ryan meets it.
+10. The same for the pages of `compass-market`: the one that could be judged is right on both plays.
+
+## Limits
+
+- The scenes were picked because they failed before. The counts say what is left of old faults, not how often a player meets one.
+- `493-04` ("we ask her ... if she wants company") gave no page on 3 of 3 plays. The likely reason is that the DM asked whether she should join the party, which my script did not answer. It printed no reason, so this is **not verified**.
+- Seen by the way: in `589-16.1` the Resolver asked for a new creature in the cave, the page shows it, and the log has none. My record does not hold why it was refused.
+- `589-03`: "follow the trail toward the Fish Market" stays at the chapel on 3 of 3. Page and log agree, so it is not counted here; the walk is still swallowed (#574's known rest).
