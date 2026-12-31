@@ -66,6 +66,7 @@ const trade = new TradeScreen(
     if (dealt && id) void refresh(id).then(showDeal, sayError);
     else back();
   },
+  (id) => void refreshPortraits(id),
 );
 
 /** Everything under the trade screen out of reach while it is open. */

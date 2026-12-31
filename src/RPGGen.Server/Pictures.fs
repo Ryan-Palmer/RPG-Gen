@@ -22,6 +22,9 @@ type Illustrator = Store.Story -> int -> CancellationToken -> Task<Result<Illust
 /// Draw a story's front cover (#38): its path, relative to the story folder, is Illustrate.coverPath.
 type CoverArtist = Store.Story -> CancellationToken -> Task<Result<Illustrate.Illustration, string>>
 
+/// Paint one person's portrait, at the path of their newest look (#328).
+type PortraitArtist = Store.Story -> CharacterId -> CancellationToken -> Task<Result<Illustrate.Illustration, string>>
+
 /// `work` while holding `turn`. When `ct` fires the lock is given back, even if the work does not stop for its token
 /// (a hung call): it is abandoned.
 let private holding (turn: SemaphoreSlim) (work: CancellationToken -> Task<'result>) (ct: CancellationToken) =
@@ -68,9 +71,9 @@ let withDeadline (deadline: TimeSpan) (illustrator: Illustrator) : Illustrator =
     fun story number ct -> bounded deadline (illustrator story number) ct
 
 /// ComfyUI at `address`, with nvidia-smi for the GPU memory checks around each picture: the page illustrator and the
-/// cover artist (#38), sharing one lock (one picture at a time across the whole server, pages and covers alike), each
-/// drawing given at most `Illustrate.longestDrawing`.
-let comfy (root: Store.StoriesRoot) (address: Uri) : Illustrator * CoverArtist =
+/// cover artist (#38) and the portrait artist (#328), sharing one lock (one picture at a time across the whole server), each
+/// drawing given at most `Illustrate.longestDrawing` (a portrait: `longestOf` 1).
+let comfy (root: Store.StoriesRoot) (address: Uri) : Illustrator * CoverArtist * PortraitArtist =
     // One client for the server's life. Each HTTP exchange is short; Comfy.wait bounds the whole image.
     let settings =
         { Comfy.defaults with
@@ -89,7 +92,12 @@ let comfy (root: Store.StoriesRoot) (address: Uri) : Illustrator * CoverArtist =
 
     (fun story number ct ->
         bounded deadline (holding turn (drawn (Illustrate.page client Gpu.used root story number))) ct),
-    (fun story ct -> bounded deadline (holding turn (drawn (Illustrate.cover client Gpu.used root story))) ct)
+    (fun story ct -> bounded deadline (holding turn (drawn (Illustrate.cover client Gpu.used root story))) ct),
+    (fun story who ct ->
+        bounded
+            (Illustrate.longestOf 1 settings)
+            (holding turn (drawn (Illustrate.portrait client Gpu.used root story who)))
+            ct)
 
 /// The fake engraver's plate: a 32 x 24 hatched PNG (148 bytes).
 let private fakePlate =
@@ -153,6 +161,43 @@ let fakeCover (root: Store.StoriesRoot) (pause: TimeSpan) : CoverArtist =
                 )
         }
 
+/// Where the portrait of somebody's newest look is, or will be, in the story folder.
+let private newestPortrait (story: Store.Story) (who: CharacterId) =
+    let last = story.Pages |> List.map _.Number |> List.max
+    Portraits.at story.Pages last |> Map.tryFind who |> Option.map fst
+
+/// Whether the portrait of somebody's newest look is drawn: a whole PNG (#240).
+let private hasPortrait (root: Store.StoriesRoot) (story: Store.Story) (who: CharacterId) =
+    newestPortrait story who
+    |> Option.exists (fun path -> Store.isWholePng (Path.Combine(Store.folder root story.Header.Id, path)))
+
+/// The fake engine's portrait artist (no GPU, #328): after `pause` it writes the fake plate as the portrait.
+let fakePortrait (root: Store.StoriesRoot) (pause: TimeSpan) : PortraitArtist =
+    fun story who ct ->
+        task {
+            if pause > TimeSpan.Zero then
+                do! Task.Delay(pause, ct)
+
+            match newestPortrait story who with
+            | None -> return Error "they have no look"
+            | Some path ->
+                Store.writeWhole (Path.Combine(Store.folder root story.Header.Id, path)) fakePlate
+
+                return
+                    Ok(
+                        { Image = path
+                          Prompt = "The fake engraver's portrait"
+                          Seed = 0UL
+                          Cast = []
+                          Portraits = []
+                          Timings = Map [ "portrait", pause.TotalSeconds; "fake", 1.0 ]
+                          WordsOnCpu = None
+                          GpuBefore = 0
+                          Freed = Ok 0 }
+                        : Illustrate.Illustration
+                    )
+        }
+
 /// Whether the story's cover is drawn (#38): a whole PNG, so a 0-byte or cut-short one is drawn again (#240).
 let hasCover (root: Store.StoriesRoot) (storyId: string) =
     Store.isWholePng (Path.Combine(Store.folder root storyId, Illustrate.coverPath))
@@ -192,6 +237,8 @@ type Engraver =
             Illustrator: Illustrator option
             /// Draws a story's cover once, after a page picture, when it has none (#38).
             Covers: CoverArtist option
+            /// Paints a trader who has no portrait, when their counter is opened (#328).
+            Portraits: PortraitArtist option
             /// Writes the chronicle entry after a page, when one is due (#29), behind its picture.
             Chronicler: Chronicles.Chronicler option
             /// Moves the DM's notebook on after a page (#30), behind its picture and chronicle entry.
@@ -204,6 +251,10 @@ type Engraver =
             /// The pictures being drawn (and the questions the DM is answering, #361): done when the drawing is over and its turn has let go of the story. A shared
             /// concurrent sink (the CLAUDE.md exception to "no mutable state"), like the scribes.
             Drawing: ConcurrentDictionary<Guid, Task>
+            /// The portraits being painted at a counter: a turn waits for them too, a deal does not. A shared concurrent sink, like Drawing.
+            Painting: ConcurrentDictionary<Guid, Task>
+            /// One such portrait at a time, so that a second press finds the first one's.
+            Easel: SemaphoreSlim
             /// The step that each stored page is at (its picture, then its reading, chronicle and notes), and its run, for the
             /// span of whoever waits (#463), with its story's id. A shared concurrent sink, like Drawing.
             Doing: ConcurrentDictionary<Guid, string * string * ActivityContext>
@@ -215,18 +266,26 @@ type Engraver =
 let engraver (illustrator: Illustrator) (log: Log.Note -> unit) =
     { Illustrator = Some illustrator
       Covers = None
+      Portraits = None
       Chronicler = None
       Plotter = None
       LastResort = None
       Log = log
       Voice = Voice.silent ()
       Drawing = ConcurrentDictionary()
+      Painting = ConcurrentDictionary()
+      Easel = new SemaphoreSlim(1, 1)
       Doing = ConcurrentDictionary()
       NoRoom = ConcurrentDictionary() }
 
 /// The engraver, also drawing each story's cover with `artist` (#38): queued behind a page's picture, once that
 /// picture is made, when the story has no cover.png. Share one lock between the two (`comfy` does).
 let withCovers (artist: CoverArtist) (engraver: Engraver) = { engraver with Covers = Some artist }
+
+/// The engraver, also painting a trader without a portrait with `artist` (#328). Share the pictures' lock (`comfy` does).
+let withPortraits (artist: PortraitArtist) (engraver: Engraver) =
+    { engraver with
+        Portraits = Some artist }
 
 /// The engraver, with each new page also read aloud by `voice` (#14), after its picture. No turn waits for the reading
 /// (Voice.hurried).
@@ -236,25 +295,31 @@ let withVoice (voice: Voice.Voice) (engraver: Engraver) = { engraver with Voice 
 let none () =
     { Illustrator = None
       Covers = None
+      Portraits = None
       Chronicler = None
       Plotter = None
       LastResort = None
       Log = ignore
       Voice = Voice.silent ()
       Drawing = ConcurrentDictionary()
+      Painting = ConcurrentDictionary()
+      Easel = new SemaphoreSlim(1, 1)
       Doing = ConcurrentDictionary()
       NoRoom = ConcurrentDictionary() }
 
 /// Done when every picture being drawn now, in any story, is done (at once when none is). For what the page asks for on its
 /// own (suggested moves); a player waits on `settled`.
-let idle (engraver: Engraver) : Task = Task.WhenAll engraver.Drawing.Values
+let idle (engraver: Engraver) : Task = Task.WhenAll(Seq.append engraver.Drawing.Values engraver.Painting.Values)
+
+/// The page is done with: `settled` for a deal at the counter, which needs no GPU and so does not wait for a portrait.
+let pageSettled (engraver: Engraver) : Task = Voice.hurried engraver.Voice (Task.WhenAll engraver.Drawing.Values)
 
 /// `idle` for a player who wants to go on: the reading of the last page and the voices being made give way
 /// (Voice.hurried, #445). A turn, an opening or a tear-out waits on this before it begins. Within a story that
 /// keeps model calls and pictures apart (the picture's turn holds the pen); across stories a picture does not wait for another story's turn already running.
 /// A wait there is, is a span (#463): `rpggen.waited_from` is the step the page was at, and it waits for that one and those after it.
 let settled (engraver: Engraver) : Task =
-    if engraver.Drawing.IsEmpty then
+    if engraver.Drawing.IsEmpty && engraver.Painting.IsEmpty then
         Voice.hurried engraver.Voice (idle engraver)
     else
         task {
@@ -263,6 +328,7 @@ let settled (engraver: Engraver) : Task =
 
             let steps =
                 match doing with
+                | [] when engraver.Drawing.IsEmpty -> [ "a portrait" ]
                 | [] -> [ "an answer" ]
                 | doing -> doing |> List.map (fun (_, step, _) -> step) |> List.distinct
 
@@ -475,18 +541,84 @@ let private lastSteps
                     })
     }
 
-/// `work` with everyone in `settled` waiting for it. Registered before it starts. It must not itself wait in `settled`.
-let drawing (engraver: Engraver) (work: unit -> Task<'result>) =
+/// `work` with everyone who waits for what is in `sink` waiting for it. Registered before it starts.
+let private registered (sink: ConcurrentDictionary<Guid, Task>) (work: unit -> Task<'result>) =
     task {
         let finished = TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously)
         let key = Guid.NewGuid()
-        engraver.Drawing[key] <- finished.Task
+        sink[key] <- finished.Task
 
         try
             return! work ()
         finally
-            engraver.Drawing.TryRemove key |> ignore
+            sink.TryRemove key |> ignore
             finished.SetResult()
+    }
+
+/// `work` with everyone in `settled` waiting for it. It must not itself wait in `settled`.
+let drawing (engraver: Engraver) (work: unit -> Task<'result>) = registered engraver.Drawing work
+
+/// The newest look of `who` painted, because the reader looks at them (#328): true once their portrait is there. It begins when no
+/// page is written, drawn, read or noted (`isWriting`: a turn has the pen), and not when the reader has left by then (`ct`, which throws).
+/// Once begun it is finished on the server's time, and a turn sent meanwhile waits for it. `load`: the story as it is at that moment, if
+/// `who` may be seen in it.
+let paintPortrait
+    (engraver: Engraver)
+    (root: Store.StoriesRoot)
+    (load: unit -> Result<Store.Story, string>)
+    (isWriting: unit -> Task<bool>)
+    (who: CharacterId)
+    (ct: CancellationToken)
+    =
+    let paint (artist: PortraitArtist) (story: Store.Story) =
+        task {
+            use span = Telemetry.workSpan "portrait"
+
+            let! made =
+                Voice.quietUnless ct engraver.Voice engraver.Log (fun () ->
+                    task {
+                        ct.ThrowIfCancellationRequested()
+
+                        try
+                            return! artist story who CancellationToken.None
+                        with error ->
+                            return Error error.Message
+                    })
+
+            match made with
+            | Ok illustration ->
+                for doubt in doubts illustration do
+                    engraver.Log(Log.because $"story {story.Header.Id}: a portrait painted, with a doubt" doubt)
+            | Error error ->
+                span.Fail "none was made"
+                engraver.Log(Log.because $"story {story.Header.Id}: no portrait of a trader" error)
+
+            return made.IsOk
+        }
+
+    task {
+        match engraver.Portraits with
+        | None -> return false
+        | Some artist ->
+            do! engraver.Easel.WaitAsync ct
+
+            try
+                do! (idle engraver).WaitAsync ct
+
+                return!
+                    registered engraver.Painting (fun () ->
+                        task {
+                            // A turn that was let in just before this was registered has the pen by now, or takes it beside the drawing: slow, but no
+                            // worse than a picture beside another story's turn.
+                            let! isBusy = isWriting ()
+
+                            match load () with
+                            | Ok story when hasPortrait root story who -> return true
+                            | Ok story when not isBusy && engraver.Drawing.IsEmpty -> return! paint artist story
+                            | _ -> return false
+                        })
+            finally
+                engraver.Easel.Release() |> ignore
     }
 
 /// Store a written page and show it, then its last steps (`lastSteps`). `letGo` runs once they are over (a turn gives

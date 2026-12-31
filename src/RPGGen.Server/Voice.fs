@@ -702,13 +702,16 @@ let parkedWhile (voice: Voice) (ct: CancellationToken) (work: Result<unit, strin
             voice.Lane.Release() |> ignore
     }
 
-/// `parkedWhile` for a picture: a park that fails is logged, and the picture is drawn all the same.
-let quietWhile (voice: Voice) (log: Log.Note -> unit) (draw: unit -> Task<'result>) : Task<'result> =
-    parkedWhile voice CancellationToken.None (fun parked ->
+/// `parkedWhile` for a picture: a park that fails is logged, and the picture is drawn all the same. `ct` ends the wait, not the drawing.
+let quietUnless (ct: CancellationToken) (voice: Voice) (log: Log.Note -> unit) (draw: unit -> Task<'result>) =
+    parkedWhile voice ct (fun parked ->
         parked
         |> Result.defaultWith (fun error -> log (Log.because "the voice could not be parked before a picture" error))
 
         draw ())
+
+/// `quietUnless` with nobody to call it off.
+let quietWhile voice log draw = quietUnless CancellationToken.None voice log draw
 
 // ---------- The fake speaker ----------
 

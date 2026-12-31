@@ -987,6 +987,10 @@ const seen = ({ Trader, Page, Seen }: Counter) => ({ Trader, Page, Seen });
 export const counterLook = (id: string, trader: string) => counterPost<Counter>(id, "", { Trader: trader });
 export const counterTerms = (id: string, counter: Counter, deal: Deal) =>
   counterPost<Terms>(id, "/terms", { ...seen(counter), Deal: deal });
+/** Have the trader painted, who has no portrait. Answered once that is over, with whether one is there now; `signal` calls it off
+ *  if it has not begun. */
+export const counterPortrait = (id: string, trader: string, signal: AbortSignal) =>
+  counterPost<{ Drawn: boolean }>(id, "/portrait", { Trader: trader }, signal);
 /** Refused (409) when the counter is not as `counter` shows it. Answered once the page's last steps are done, which can
  *  take a while: `signal` takes the offer back until then. */
 export const counterOffer = (id: string, counter: Counter, deal: Deal, signal: AbortSignal) =>

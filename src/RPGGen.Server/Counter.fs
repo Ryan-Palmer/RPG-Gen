@@ -237,6 +237,32 @@ let terms stories =
         |> Result.bind (Trade.terms story.World request.Trader)
         |> Result.map (termsView story.World))
 
+/// POST .../counter/portrait: the trader is painted if no portrait of them is there (`Pictures.paintPortrait`), and the answer says
+/// whether one is there now. It comes when that is over; a reader who leaves before it began calls it off.
+let portrait (pictures: Pictures.Engraver) (stories: Store.StoriesRoot) (id: string) : HttpHandler =
+    fun next ctx ->
+        task {
+            match! bodyOf<Request> ctx with
+            | None -> return! problem 400 "say whose counter it is" next ctx
+            | Some request ->
+                let load () =
+                    opened stories id
+                    |> Result.bind (fun story -> view story request.Trader |> Result.map (fun _ -> story))
+
+                match load () with
+                | Error reason -> return! problem 409 reason next ctx
+                | Ok _ ->
+                    try
+                        let isWriting () = Scribe.isWriting (Scribe.forStory id)
+
+                        let! isThere =
+                            Pictures.paintPortrait pictures stories load isWriting request.Trader ctx.RequestAborted
+
+                        return! json {| Drawn = isThere |} next ctx
+                    with :? OperationCanceledException when ctx.RequestAborted.IsCancellationRequested ->
+                        return Some ctx
+        }
+
 /// Why an offer is refused while a new page is being written.
 let private tellWriting = "A new page is being written. Try again when it is done."
 
@@ -253,7 +279,7 @@ let private recording (pictures: Pictures.Engraver) (stories: Store.StoriesRoot)
                 return! problem 404 $"no story '{id}'" next ctx
             else
                 try
-                    do! (Pictures.settled pictures).WaitAsync ctx.RequestAborted
+                    do! (Pictures.pageSettled pictures).WaitAsync ctx.RequestAborted
                     let scribe = Scribe.forStory id
 
                     match! Scribe.claim scribe with

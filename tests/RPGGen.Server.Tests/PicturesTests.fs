@@ -177,7 +177,7 @@ let tests =
                   let! drawn =
                       withStory before (fun stories header ->
                           task {
-                              let page, _ = Pictures.comfy stories (Uri $"http://127.0.0.1:{port}")
+                              let page, _, _ = Pictures.comfy stories (Uri $"http://127.0.0.1:{port}")
                               let story = Store.load stories header.Id |> Result.defaultWith failwith
                               return! (page story 0 CancellationToken.None).WaitAsync(TimeSpan.FromSeconds 30.0)
                           })

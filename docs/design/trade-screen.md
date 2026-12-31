@@ -287,7 +287,13 @@ By guess 350 lines of Core with tables, 250 of server and store, 800 of web, and
   A drawn trader's face follows the offer; a portrait's does not, so there only the words under the name tell the mood.
 - A trader has a portrait only if a page's picture has shown them. By the engraver's own choice of who is in each picture, over 117 traders of the saved stories: when the button first shows, 7 have one from an earlier page, 44 get one with that page's
   own picture, and 66 have none (10 of the 15 in stories played by hand). It is a count of who would be drawn; most of those stories were never illustrated. `spikes/trade-portraits/count.fsx`, no model.
-  To have it always: draw the trader alone, after the plot step that opens the shop, when they have none. Putting them in the page's picture would not do: 95 of the 117 shops open after it. The next turn would wait for the drawing; its time is not measured (an old estimate says 11 s, without loading). Not built.
+  Putting them in the page's picture would not do: 95 of the 117 shops open after it.
+- **So a trader without a portrait is painted when the reader presses Trade** (31 December), and the portrait takes the drawing's place while they browse (`Pictures.paintPortrait`, `POST .../counter/portrait`).
+  - It begins only when no page is being written, drawn, read aloud or noted. Left before that: not painted. Once begun it is finished, also when the reader leaves.
+  - Once for each look. A page's picture later finds it on the disk, and it is the picture that page would have made of them first.
+  - A turn waits for a painting under way, and no longer. A deal does not wait for it at all: it needs no GPU.
+  - The voice is parked and FLUX is evicted after it, as for a page's picture. No picture, no ComfyUI or no room: the drawing stays, and the next press tries again.
+  - With the voice on, a press just as a page comes waits for the whole reading. The time of a real press is not measured yet.
 - Handaxes and arrows in a starting kit are one item with no count, so they sell as one piece. Mended in 1b, for new heroes.
 - Treasure for gear is refused as soon as it is laid down.
 - A thing bought and then described by the DM (`/ask`) on the same page loses that description on a reload, as asides fold before deals. Text only.

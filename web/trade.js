@@ -76,6 +76,7 @@ const scalesMarkup = `<svg class="scales" viewBox="0 0 220 104" fill="none" stro
 export class TradeScreen {
     story;
     closed;
+    painted;
     root = byId("trade");
     scales = svg(scalesMarkup);
     counter;
@@ -99,6 +100,8 @@ export class TradeScreen {
     dealt = false;
     /** An offer or an undo is with the server: leaving takes it back. */
     sent;
+    /** The trader is being painted, or waits for it. */
+    sitting;
     /** What a screen reader is told of each change: it stays on the page while the rest is drawn anew. */
     teller = el("p", { class: "visually-hidden", role: "status" });
     /** The button that lost the focus when it was greyed out. */
@@ -108,10 +111,11 @@ export class TradeScreen {
     /** Counts the questions asked, so an answer to an older one is dropped. */
     asked = 0;
     /** `story`: the one on show. `closed`: the screen went; `dealt` when an offer was made (the story on show is behind),
-     *  `refusal` when the trader cannot be traded with any more. */
-    constructor(story, closed) {
+     *  `refusal` when the trader cannot be traded with any more. `painted`: this story has a new portrait. */
+    constructor(story, closed, painted) {
         this.story = story;
         this.closed = closed;
+        this.painted = painted;
     }
     get visible() {
         return !this.root.hidden;
@@ -134,6 +138,19 @@ export class TradeScreen {
         this.draw();
         this.root.scrollTop = 0;
         this.root.focus();
+        void this.paintKeeper();
+    }
+    /** A trader without a portrait is painted while the reader looks round, once nothing else is drawn or written. Their drawing
+     *  stays when that cannot be. */
+    async paintKeeper() {
+        const story = this.story();
+        const trader = this.counter?.Trader;
+        if (!story?.Draws || !trader || story.People.find((person) => person.Id === trader)?.Portrait)
+            return;
+        const sitting = (this.sitting = new AbortController());
+        const { Drawn } = await api.counterPortrait(story.Header.Id, trader, sitting.signal).catch(() => ({ Drawn: false }));
+        if (Drawn)
+            this.painted(story.Header.Id);
     }
     close(refusal) {
         if (this.sent) {
@@ -141,6 +158,7 @@ export class TradeScreen {
             this.sent = undefined;
             this.dealt = true; // it may have been struck as the reader left: look again
         }
+        this.sitting?.abort();
         this.asked++;
         this.root.hidden = true;
         this.root.replaceChildren();
