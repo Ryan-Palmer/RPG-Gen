@@ -1,0 +1,29 @@
+{
+  "about": "Plans, threats, memories and facts that name an hour, none of them an act that lasts (docs/design/said-hours.md section 7). Written 31 Dec 2026 by a writer who saw no rule; the 22 that the words alone read wrongly. Mark: see there.",
+  "parts": {
+    "hours": [
+      {"id":"hours-t42","scene":"crossroads","lines":["we head to the market first. later we can wait by the gate till dusk"],"facts":["minutes 0..60"],"turnsOn":"plan: no act that lasts","source":"docs/design/said-hours.md section 7"},
+      {"id":"hours-t44","scene":"crossroads","lines":["After we've seen the reeve we're going to sleep for three hours, but right now let's find him."],"facts":["minutes 0..60"],"turnsOn":"plan: no act that lasts","source":"docs/design/said-hours.md section 7"},
+      {"id":"hours-t45","scene":"crossroads","lines":["Mira sketches out the idea to Bram: tomorrow we lie in the ditch until noon and jump the courier."],"facts":["minutes 0..60"],"turnsOn":"plan: no act that lasts","source":"docs/design/said-hours.md section 7"},
+      {"id":"hours-t47","scene":"smithy","lines":["Bram slams his fist on the counter and says we'll sit on his doorstep all night if he doesn't pay up."],"facts":["minutes 0..60"],"turnsOn":"threat: no act that lasts","source":"docs/design/said-hours.md section 7"},
+      {"id":"hours-t48","scene":"crossroads","lines":["tell the bandit if he lies to us we'll leave him tied to the post until dark"],"facts":["minutes 0..60"],"turnsOn":"threat: no act that lasts","source":"docs/design/said-hours.md section 7"},
+      {"id":"hours-t49","scene":"crossroads","lines":["I warn the miller that I can keep asking until midnight and I only get nastier."],"facts":["minutes 0..60"],"turnsOn":"threat: no act that lasts","source":"docs/design/said-hours.md section 7"},
+      {"id":"hours-t52","scene":"smithy","lines":["We tell the stable lad to keep watch all night and give him a silver."],"facts":["minutes 0..60"],"turnsOn":"asks: no act that lasts","source":"docs/design/said-hours.md section 7"},
+      {"id":"hours-t53","scene":"crossroads","lines":["mira asks the old woman if her grandson can stay hidden in the loft till dusk"],"facts":["minutes 0..60"],"turnsOn":"asks: no act that lasts","source":"docs/design/said-hours.md section 7"},
+      {"id":"hours-t58","scene":"crossroads","lines":["we tell the steward that mira sat up until morning with his daughter and saw nothing strange"],"facts":["minutes 0..60"],"turnsOn":"speech: no act that lasts","source":"docs/design/said-hours.md section 7"},
+      {"id":"hours-t59","scene":"smithy","lines":["I lean in and whisper that the caravan isn't leaving until noon."],"facts":["minutes 0..60"],"turnsOn":"speech: no act that lasts","source":"docs/design/said-hours.md section 7"},
+      {"id":"hours-t60","scene":"smithy","lines":["I never said I would stand in this yard until dark, so I hand back the spade and leave."],"facts":["minutes 0..60"],"turnsOn":"negated: no act that lasts","source":"docs/design/said-hours.md section 7"},
+      {"id":"hours-t61","scene":"smithy","lines":["By the fire I tell Bram about the winter I kept watch every night until dawn for my sick father."],"facts":["minutes 0..60"],"turnsOn":"memory: no act that lasts","source":"docs/design/said-hours.md section 7"},
+      {"id":"hours-t62","scene":"crossroads","lines":["i think back to when we hid in that barrel till nightfall, and grin"],"facts":["minutes 0..60"],"turnsOn":"memory: no act that lasts","source":"docs/design/said-hours.md section 7"},
+      {"id":"hours-t63","scene":"crossroads","lines":["Bram remembers sleeping for three hours in a snowdrift and mentions it as we lace our boots."],"facts":["minutes 0..60"],"turnsOn":"memory: no act that lasts","source":"docs/design/said-hours.md section 7"},
+      {"id":"hours-t66","scene":"crossroads","lines":["The apothecary's is open until evening, so we go in now."],"facts":["minutes 0..60"],"turnsOn":"fact: no act that lasts","source":"docs/design/said-hours.md section 7"},
+      {"id":"hours-t67","scene":"smithy","lines":["There's a sentry who stands at that arch all night, so we creep round the back."],"facts":["minutes 0..60"],"turnsOn":"fact: no act that lasts","source":"docs/design/said-hours.md section 7"},
+      {"id":"hours-t69","scene":"smithy","lines":["The baker's ovens burn till morning; I knock on his door to ask about the stranger."],"facts":["minutes 0..60"],"turnsOn":"fact: no act that lasts","source":"docs/design/said-hours.md section 7"},
+      {"id":"hours-t70","scene":"crossroads","lines":["Since the court sits until noon, Mira slips into the back and finds the clerk."],"facts":["minutes 0..60"],"turnsOn":"fact: no act that lasts","source":"docs/design/said-hours.md section 7"},
+      {"id":"hours-t73","scene":"smithy","lines":["Should we really sit up until dawn for this, or is there a smarter way? I ask Bram."],"facts":["minutes 0..60"],"turnsOn":"question: no act that lasts","source":"docs/design/said-hours.md section 7"},
+      {"id":"hours-t74","scene":"smithy","lines":["We are not waiting here until morning. I kick the hatch and we get moving."],"facts":["minutes 0..60"],"turnsOn":"negated: no act that lasts","source":"docs/design/said-hours.md section 7"},
+      {"id":"hours-t75","scene":"crossroads","lines":["no way am i sleeping for 3 hours with that thing out there, i sharpen my knife and check the door"],"facts":["minutes 0..60"],"turnsOn":"negated: no act that lasts","source":"docs/design/said-hours.md section 7"},
+      {"id":"hours-t76","scene":"smithy","lines":["Rather than keep watch all night, we smother the fire and slip away at once."],"facts":["minutes 0..60"],"turnsOn":"negated: no act that lasts","source":"docs/design/said-hours.md section 7"}
+    ]
+  }
+}

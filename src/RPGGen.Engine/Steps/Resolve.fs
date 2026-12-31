@@ -183,7 +183,17 @@ let private attemptWith
 
     // Not the walk that the page began with, which the Resolver leaves out itself: `before` is after it.
     let passed = World.minutes world.Clock - World.minutes before.Clock
-    let timeFor ops = TimeTold.pageTime world input rested ops (Clock.beside passed raw.Time)
+
+    let rest =
+        actions
+        |> List.choose (fun action ->
+            match action.Kind with
+            | TakeRest kind -> Some kind
+            | _ -> None)
+        |> List.sortBy _.IsShortRest
+        |> List.tryHead
+
+    let timeFor ops = TimeTold.pageTime world input rested rest ops (Clock.beside passed raw.Time)
 
     let judgedWith ops time =
         let timed = Evolve.fold world time

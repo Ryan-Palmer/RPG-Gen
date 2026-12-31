@@ -1,4 +1,5 @@
-/// The time of a walk over a way that code has measured (#587): the Resolver writes a quarter of an hour for six miles.
+/// The time that a page takes beside the answer's own (#587): a walk over a way that code has measured takes its march, for the Resolver writes
+/// a quarter of an hour for six miles, and an act lasts until the hour that the player's words say (docs/design/said-hours.md).
 module RPGGen.Core.TimeTold
 
 open System.Text.RegularExpressions
@@ -89,9 +90,94 @@ let marchOver (world: World) (input: string) (path: LocationId list) : Event lis
     else
         Clock.advanceTime world (Road.walking world path)
 
-/// The page's time. `rested`: the party rested on the page. A walk over a measured way takes its march: a time shorter than the
-/// SRD's fast pace is brought up to the normal one. A longer time stands: more may happen on the way.
-let pageTime (world: World) (input: string) (rested: bool) (ops: Op list) (time: TimePassed) =
+/// The hours of the day that words name, with the parts of the day in which it is that time already.
+let private hoursOfDay =
+    [ "dawn|daybreak|day|sunrise|sun-?up|first light|morning|light", 6, [ DayPart.EarlyMorning; DayPart.Morning ]
+      "noon|midday", 12, [ DayPart.Midday ]
+      "afternoon", 14, [ DayPart.Afternoon ]
+      "evening", 17, [ DayPart.Evening ]
+      "dusk|sunset|sundown|nightfall|night|dark", 20, [ DayPart.Night; DayPart.DeepNight ]
+      "midnight", 24, [ DayPart.DeepNight ] ]
+
+/// "until dark", "till it gets light", "until the sun is up", "until night falls", "wait for the evening". Not "until tomorrow evening" or "until the
+/// night watchman comes".
+let private untilHour =
+    let hours = hoursOfDay |> List.map (fun (words, _, _) -> words) |> String.concat "|"
+
+    Regex(
+        $@"(\b(until|till?)|\bwait(s|ing)?\s+for)\s+((it\s+is|it['’]?s|it\s+gets|it\s+grows|the|well|just|after|past|full|fully|properly|nearly)\s+)*((?<hour>{hours})|sun\s+(?<up>is\s+up|comes\s+up|rises)|sun\s+(?<down>is\s+down|goes\s+down|sets))"
+        + @"(?=\s*($|[^\w\s])|\s+(and|then|or|to|in|at|on|by|with|for|so|before|falls?|comes?|breaks?|under|behind|from|inside)\b)",
+        RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
+    )
+
+let private allNight =
+    Regex(
+        @"\b(all\s+night|all\s+through\s+the\s+night|through\s+the\s+(whole\s+)?night|the\s+(whole|entire)\s+night|the\s+night\s+through)\b",
+        RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
+    )
+
+/// "for four hours", "five hours of sleep". Not "in four hours".
+let private someHours =
+    Regex(
+        $@"(?<!\b(in|within|after|every)\s+)\b(?<count>{Text.number})\s+(\w+\s+)?hours\b",
+        RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
+    )
+
+/// The minutes from now to the hour of the day until which the player's words say something lasts; None too when it is that time already.
+let untilSaid (world: World) (input: string) : int option =
+    let told = Cues.outsideQuotes input
+    let part = World.dayPart world.Clock
+
+    let until hour = (hour * 60 - World.minutes world.Clock % 1440 + 1440) % 1440
+
+    let isNight = List.contains part [ DayPart.Evening; DayPart.Night; DayPart.DeepNight ]
+
+    match untilHour.Match told with
+    | found when found.Success ->
+        let word =
+            if found.Groups["up"].Success then "sunrise"
+            elif found.Groups["down"].Success then "sunset"
+            else found.Groups["hour"].Value
+
+        hoursOfDay
+        |> List.tryFind (fun (words, _, _) -> Regex.IsMatch(word, $"^({words})$", RegexOptions.IgnoreCase))
+        |> Option.filter (fun (_, _, already) -> not (List.contains part already))
+        |> Option.map (fun (_, hour, _) -> until hour)
+    | _ when isNight && allNight.IsMatch told -> Some(until 6)
+    | _ -> None
+
+/// The hours of a rest that the player's words count, more than the one it has by itself and less than a night's eight.
+let restHours (input: string) : int option =
+    match someHours.Matches(Cues.outsideQuotes input) |> List.ofSeq with
+    | [ found ] -> Text.numberOf found.Groups["count"].Value |> Option.filter (fun hours -> hours > 1 && hours < 8)
+    | _ -> None
+
+/// How long the page lasts at the least by the player's words; None on a page whose own answer does not say that the act is long: then the
+/// words are a plan, a threat or something told. A journey is long by itself, so it proves nothing. `rest`: the rest that the page's acts ask for;
+/// a night has its own time.
+let private saidTime
+    (world: World)
+    (input: string)
+    (rested: bool)
+    (rest: RestKind option)
+    (ops: Op list)
+    (time: TimePassed)
+    =
+    let isLong =
+        Clock.secondsOf time >= 60 * 60
+        && not time.IsTravel
+        && not (ops |> List.exists (Decide.goesTo world >> _.IsSome))
+
+    match rest with
+    | Some LongRest -> None
+    | _ when world.Combat.IsSome -> None
+    | _ when rested -> restHours input |> Option.map (fun hours -> (hours - 1) * 60)
+    | _ -> untilSaid world input |> Option.filter (fun _ -> isLong)
+
+/// The page's time. `rested`: the party rested on the page, `rest`: the rest that its acts ask for. A walk over a measured way takes its march:
+/// a time shorter than the SRD's fast pace is brought up to the normal one. An act that lasts takes until the hour that the words say. A longer
+/// time stands: more may happen on the way.
+let pageTime (world: World) (input: string) (rested: bool) (rest: RestKind option) (ops: Op list) (time: TimePassed) =
     let march =
         if rested || world.Combat.IsSome || carried.IsMatch(withoutPlaces world input) then
             None
@@ -103,6 +189,10 @@ let pageTime (world: World) (input: string) (rested: bool) (ops: Op list) (time:
             |> Option.filter (fun at -> Clock.secondsOf time < at Pace.Fast * 60)
             |> Option.map (fun at -> at Pace.Normal)
 
-    match march with
+    let said =
+        saidTime world input rested rest ops time
+        |> Option.filter (fun minutes -> rested || Clock.secondsOf time < minutes * 60)
+
+    match max march said with
     | Some minutes -> Clock.advanceTime world minutes
     | None -> Clock.pageTime world rested time
