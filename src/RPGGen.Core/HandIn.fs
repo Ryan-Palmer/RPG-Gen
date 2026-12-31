@@ -10,7 +10,7 @@ type OneSum =
 
 /// Words that give a sum to every hero. They only ever leave the pay as it is written, so a word missing here changes nothing
 /// that was right, and one too many leaves a reward paid twice, which costs less than an honest one cut.
-let private toEach =
+let toEach =
     System.Text.RegularExpressions.Regex(
         @"\b(each|apiece|a head|per (head|hero|person|member))\b",
         System.Text.RegularExpressions.RegexOptions.IgnoreCase
