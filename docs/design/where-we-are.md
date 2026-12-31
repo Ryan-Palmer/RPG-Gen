@@ -121,3 +121,10 @@ One run, eval mode, at most 10 minutes. `scenes-502.tsv`: 11 scenes of the ticke
 | N7 | Failed turns | 0 |
 
 If N1, N4, N6 or N7 fails, it does not land as it is.
+
+# Vane, led to the tavern and left behind (#589)
+
+Looked at after the run, no model. **The escort rule did not see him, and that is a gap in its words, not a slip in its code.** `Escorted.along` takes along whom an open quest gives the party to *bring*: "escort", "accompany", or "bring, take, walk, guide, lead X to or home".
+Vane is here, Friendly, able to walk and not told to wait. But his quest says "**Protect Vane** and recover the bell without being caught by the Watch". #604 added those who wait, not a new way to come along.
+
+Adding "protect" would be a guess: in all saved stories only two quests protect a person whom the story has here (Vane, and a wounded courier), and somebody who is protected may as well be at home. So the general answer is the question in point 2 of the design for #589: does X come with the party, by the beat?

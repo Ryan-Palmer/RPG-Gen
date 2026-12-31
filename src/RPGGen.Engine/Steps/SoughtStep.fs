@@ -28,8 +28,9 @@ let judge (engine: Engine) (pages: Page list) (players: World) (input: string) c
             return
                 sought,
                 [ yield! answers |> List.map snd
+                  yield marker "placeasked"
                   match sought with
                   | Some(Sought.MayBeNear _) -> yield marker "placenew"
                   | Some(Sought.NotHere _) -> yield marker "placenowhere"
-                  | None -> yield marker "placeknown" ]
+                  | None -> () ]
     }
