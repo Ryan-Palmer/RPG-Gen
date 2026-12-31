@@ -439,6 +439,7 @@ let tests =
                       []
 
               Expect.isFalse (isIn goodbye) "gone"
+              Expect.equal (count "sentaway" goodbye) 1.0 "asked once"
               Expect.isFalse (Escorted.isWaiting goodbye.After goodbye.After.Characters[tam]) "and waits no longer"
 
               let! (joins: Played) = play "/recruit Old Tam" talk Asked.Want.Nothing ((sentAway, "YES") :: eager) []
