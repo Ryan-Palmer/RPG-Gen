@@ -15,7 +15,7 @@ The storybook can be played in full: pictures, voices, music, fights, spells, tr
 
 ## Open now
 
-- **#582, #597** a question ends the quest and pays its reward, and a claim with the proof on the table is rolled for: one closed question for both failed its first mark (1 claim of 72 judged as something else), so both parts are out and not played (`asked-and-paid.md`). **Next:** the coordinator may set new marks for part B alone; it needs fresh lines.
+- **#582, #597** a question ends the quest and pays its reward: no mend (part A failed its mark, dead). A claim with the proof on the table is rolled for: part B alone, its marks set in `asked-and-paid.md`. **Next:** new lines, one run; if it fails the roll stays until Ryan has played.
 - **#288** stories that get stuck: events are told on arrival, and typed words that set out for a told place are the map's button (`typed-go.md`; missed its mark, 9 of 22 unseen wordings, and none moved wrongly). **Left:** the place is reached and nothing comes (`event-due.md`: that design was too weak), one hero goes and the other stays (#574).
 - **#560** a place made inside a place: live for places not entered at once. **Left:** copies that the party enters on the page that makes them (`place-in-place.md`).
 - **#486** another event becomes the turning point when its person dies: live. The dead one's part given to somebody else failed both wordings and is parked (`lost-part.md`).

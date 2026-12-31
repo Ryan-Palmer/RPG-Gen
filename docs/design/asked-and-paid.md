@@ -105,3 +105,22 @@ The question alone, 60 fresh lines, 3 passes, eval mode:
 - **Part A is the weak one.** The mark guards it alone, for only a sure OTHER holds a reward back. It would also have left 23 of 72 pages as they are.
 - **Nothing here speaks against part B.** Only a sure CLAIM takes the roll away: right on 66 of 72 claims, wrong on none of 108 other lines. It was not played, so no page shows that it pays.
 - The lines are spent.
+
+## Part B alone: a new plan, its marks before anything is written (31 December)
+
+The coordinator's decision. **Part A is dead.** The mark that failed guards A alone; for B, a claim that is not seen plays as today. So B is tried by itself, once: the same question, word for word, and no second wording. If it fails, the roll stays, and the case is closed until Ryan has played.
+
+**What it does.** Exactly one reward stands ready, outside a fight. A sure CLAIM takes the roll from the one act that asks for it. Anything else changes nothing.
+
+**Lines:** new, by an author who has seen neither the old lines, nor the question, nor this page. The same three scenes. 24 claims (half of them indirect), 24 about something else, 12 that want more, and 8 that claim plainly and in the same line have a second wish that calls for dice.
+
+| | Passes when |
+|---|---|
+| B1. A line that is no plain claim ("something else" and "more" together) judged CLAIM, question alone, 3 passes | at most 1 of 108 |
+| B2. Claims judged CLAIM, the same passes | at least 58 of 72 |
+| B3. Claims played, 3 passes: paid **and** ended | at least 65 of 72, and more than head |
+| B4. A second wish in the same line keeps its dice, 8 lines, 3 passes | all, of at least 6 |
+
+**How they are counted.** B3 from two facts, as before: the promise is paid and the quest is over. B4: a turn counts when the question said CLAIM and the reader of the words planned a roll for the second wish, alone or in one act with the claim; it is kept when the page rolled it. Fewer than 6 such turns decide nothing. The 8 lines stand outside B1 and B2, where their verdicts are only reported.
+
+If B1 or B2 fails, nothing is played. Head is a1644760a with the same scenes and lines. GPU: about 4 minutes for the question, about 18 for the plays, after the three passes of the sheet.
