@@ -891,6 +891,8 @@ type private Turn =
         Opened: Event list
         /// Where the party walked from and to as the page began, by the player's words (`PartyMove.walkFor`).
         Walked: PartyMove.Press option
+        /// The place that those words go to after something else (`PartyMove.endsAt`).
+        EndsAt: LocationId option
         /// The place that the words name and nobody has told of (#502).
         Sought: Sought.Sought option
         /// The whole party has fallen (#389): code says what became of them, and nobody can act on the words.
@@ -912,6 +914,7 @@ let private beginStage
     (pages: Page list)
     (sent: PlayerTurn)
     (walkingTo: LocationId option)
+    (endsAt: LocationId option)
     (stays: Event list * Llm.CallRecord list)
     (asked: Sought.Sought option * Llm.CallRecord list)
     (span: Telemetry.Span)
@@ -934,12 +937,14 @@ let private beginStage
         let returning = returning @ called
         let before = Evolve.fold before called
         // Then the walk that the player's words begin with (#574): whatever else they do is judged where they come to.
-        let walk = walkingTo |> Option.map (PartyMove.walk before sent.Input) |> Option.defaultValue []
+        let setOut = before
 
-        let walked =
-            walkingTo
-            |> Option.map (fun toward ->
-                PartyMove.Came(before.PartyLocation, toward, walk |> List.exists _.IsTimeAdvanced))
+        let walk, walked =
+            match walkingTo with
+            | Some toward ->
+                let events, press = PartyMove.walk pages before sent.Input toward
+                events, Some press
+            | None -> [], None
 
         let before = Evolve.fold before walk
         // The Interpreter reads the players' view (#247), as the Narrator does (#239); `players` is its world.
@@ -951,6 +956,9 @@ let private beginStage
             | Some(PartyMove.Came(from, toward, _)) ->
                 { view with
                     Slice = view.Slice + Prompts.cameNote before from toward }
+            | Some(PartyMove.Stopped(from, stop, goal, why, _)) ->
+                { view with
+                    Slice = view.Slice + Prompts.stoppedNote before from stop goal why }
             | _ -> view
 
         let players = view.Seen.World
@@ -982,10 +990,10 @@ let private beginStage
                 Extra = snd stays @ heard.Extra }
 
         let actions =
-            match sent.Toward with
-            | Some toward -> PartyMove.withoutRolls pages before toward heard.Actions
-            | None when walked.IsNone -> PartyMove.withoutWalksRolls pages before sent.Input heard.Actions
-            | None -> heard.Actions
+            match sent.Toward, walkingTo with
+            | Some toward, _ -> PartyMove.withoutRolls pages before toward heard.Actions
+            | None, None -> PartyMove.withoutWalksRolls pages before sent.Input heard.Actions
+            | None, Some toward -> PartyMove.afterWalk setOut sent.Input toward heard.Actions
 
         // A blow at a creature that only the encounter budget made Indifferent is one at an enemy (#529).
         let struck = Combat.atCalmed header.Seed number pages before actions
@@ -1006,6 +1014,7 @@ let private beginStage
               Players = players
               Opened = returning @ walk @ drawnIn
               Walked = walked
+              EndsAt = endsAt
               Sought = sought
               Fallen = fallen
               Heard =
@@ -1271,7 +1280,9 @@ let private diceStage (turn: Turn) (ruled: Ruled) (talked: Talked) ct =
             { mechanics with
                 Events = turn.Opened @ mechanics.Events }
 
-        turn.Emit(Rolled rollText)
+        // For the reader, while the page is written: without the Interpreter's reasons, which the Resolver reads.
+        let played = ruled.Play |> Option.map _.Orders |> Option.defaultValue talked.Actions
+        turn.Emit(Rolled(Slice.rolls mechanics.World (Refusals.told before played mechanics.Rolls)))
 
         // What a hero's try at something other than a blow came to, in code's own lines (#400).
         let! play, mechanics, tryCalls = triesStage engine before ruled.Answers ruled.Play mechanics ct
@@ -1343,6 +1354,7 @@ let private answerStage (turn: Turn) (talked: Talked) (diced: Diced) ct =
                         None
                     else
                         turn.Sent.Toward
+                        |> Option.orElse turn.EndsAt
                         |> Option.bind (PartyMove.press pages mechanics.World diced.Played mechanics.Rolls)
                         |> Option.orElse turn.Walked
 
@@ -1701,7 +1713,11 @@ let private tellStage (turn: Turn) (diced: Diced) (resolverStep: Resolved) (ende
                 ""
 
         // Code's own words on what the player wrote (#389), above the storyteller's.
-        let above = if turn.Fallen.IsSome then Prompts.undone + "\n\n" else ""
+        let above =
+            if turn.Fallen.IsSome then Some Prompts.undone else Prompts.stoppedLine before turn.Walked
+            |> Option.map (fun line -> line + "\n\n")
+            |> Option.defaultValue ""
+
         show emit above
 
         // What the beat does not know, or has wrong: code settled it after the beat was written (#582).
@@ -1795,6 +1811,7 @@ let private writeTurn
     (pages: Page list)
     (sent: PlayerTurn)
     (walkingTo: LocationId option)
+    (endsAt: LocationId option)
     (stays: Event list * Llm.CallRecord list)
     (asked: Sought.Sought option * Llm.CallRecord list)
     (emit: TurnEvent -> unit)
@@ -1807,7 +1824,7 @@ let private writeTurn
         span.Tag("rpggen.page", pages.Length)
         span.Tag("rpggen.input", sent.Input)
 
-        let! turn = beginStage engine header pages sent walkingTo stays asked span emit ct
+        let! turn = beginStage engine header pages sent walkingTo endsAt stays asked span emit ct
         let! ruled = ruleStage turn span ct
         let! talked = talkStage turn ruled.Play ct
         let! diced = diceStage turn ruled talked ct
@@ -2057,9 +2074,8 @@ let journeyOf (pages: Page list) (sent: PlayerTurn) : Result<Road.Journey option
         | Ok() -> Ok(Road.alone pages world toward)
         | Error _ -> Error "the party cannot set out for there now"
 
-/// Take a turn on a story: the finished page (not yet stored), or the DM's question to the player, with nothing rolled
-/// (#224: whether they mean to ask someone into the party; #297: what the heroes do in a fight).
-let turnOrAsk
+/// `turnOrAsk` for words that are to be played.
+let private playOrAsk
     (engine: Engine)
     (header: StoryHeader)
     (pages: Page list)
@@ -2078,7 +2094,20 @@ let turnOrAsk
                 PartyMove.setOutFor world sent.Input
                 |> Option.filter ((Road.known pages world).Unknown.Contains >> not)
 
-        let mayGo toward = journeyOf pages { sent with Toward = Some toward } |> Result.isOk
+        // The map's button goes only to the next places. Typed words go to any place that the players know, on foot (docs/design/walk-through.md).
+        let mayGo, mayWalk =
+            let seen = PlayersView.seenOnMap pages world
+            let visited = pages |> Seq.collect _.Events |> Evolve.visited
+            let known = Road.known pages world
+
+            let mayGo toward = (Travel.maySetOut seen visited toward).IsOk
+
+            mayGo,
+            fun toward ->
+                match Travel.maySetOut seen visited toward with
+                | Ok() -> true
+                | Error Travel.NotNextToHere -> not (known.Unknown.Contains toward)
+                | Error _ -> false
 
         let isTyped = sent.Toward.IsNone && named.IsNone
 
@@ -2086,12 +2115,21 @@ let turnOrAsk
         // more to do there. Words that are only the going are the button too, and so is a going to a place that a way was told to
         // (#288), where the button would take them.
         let near words =
-            match PartyMove.walkFor pages world words |> Option.filter mayGo with
-            | Some toward when PartyMove.isOnlyGoing world words toward -> None, Some toward
+            match PartyMove.walkFor pages world words |> Option.filter mayWalk with
+            | Some toward when
+                PartyMove.isOnlyGoing world words toward && (mayGo toward || (Road.alone pages world toward).IsSome)
+                ->
+                None, Some toward
             | walkingTo -> walkingTo, None
 
         let byName =
-            match near sent.Input with
+            let found =
+                match near sent.Input with
+                | None, None ->
+                    PartyMove.byStairs world sent.Input |> Option.map near |> Option.defaultValue (None, None)
+                | found -> found
+
+            match found with
             | _ when not isTyped -> None, None
             | None, None -> None, PartyMove.goingFor pages world sent.Input |> Option.filter mayGo
             | found -> found
@@ -2112,9 +2150,16 @@ let turnOrAsk
             { sent with
                 Toward = sent.Toward |> Option.orElse named |> Option.orElse going }
 
-        // The map offers only the next places; a land's name may be further off.
+        // What the words do last, when they do something else first.
+        let endsAt =
+            if isTyped && walkingTo.IsNone && going.IsNone then
+                PartyMove.endsAt pages world sent.Input |> Option.filter mayWalk
+            else
+                None
+
+        // The map offers only the next places; words may go further.
         let journey =
-            match named with
+            match named |> Option.orElse going with
             | Some toward -> Ok(Road.alone pages world toward)
             | None -> journeyOf pages sent
 
@@ -2163,7 +2208,7 @@ let turnOrAsk
                 journeyPage engine header pages sent.Input [] journey (stays, staysCalls) emit ct
                 |> TaskResult.map Written
         | Ok None ->
-            match! writeTurn engine header pages sent walkingTo (stays, staysCalls) asked emit ct with
+            match! writeTurn engine header pages sent walkingTo endsAt (stays, staysCalls) asked emit ct with
             | Ok page -> return Ok(Written page)
             | Error(Asks(question, invites)) -> return Ok(DmAsks(question, invites))
             | Error(Broke error) -> return Error error
@@ -2173,10 +2218,37 @@ let turnOrAsk
                     |> TaskResult.map Written
     }
 
-/// A turn by a player who means what they type (the evals and tests): always a page, or an error.
+/// Take a turn on a story: the finished page (not yet stored), or with nothing rolled the DM's question to the player (#224:
+/// whether they mean to ask someone into the party; #297: what the heroes do in a fight) or the player's to the DM.
+let turnOrAsk
+    (engine: Engine)
+    (header: StoryHeader)
+    (pages: Page list)
+    (sent: PlayerTurn)
+    (emit: TurnEvent -> unit)
+    ct
+    =
+    task {
+        let here = SheetTalk.namesHere (Evolve.ofPages pages)
+
+        // Before anything reads them: a question about a place is no setting out for it.
+        let! put =
+            if sent.Toward.IsSome || not (SheetTalk.speaksToDm here sent.Input) then
+                Threading.Tasks.Task.FromResult None
+            else
+                emit (Stage "interpreting")
+                Interpret.putToDm engine here sent.Input ct
+
+        match put with
+        | Some put -> return Ok(AsksDm put)
+        | None -> return! playOrAsk engine header pages sent emit ct
+    }
+
+/// A turn by a player who means what they type (the evals and tests): always a page, or an error. Words to the DM are played
+/// as well.
 let turn (engine: Engine) (header: StoryHeader) (pages: Page list) (input: string) (emit: TurnEvent -> unit) ct =
     task {
-        let send sent = turnOrAsk engine header pages sent emit ct
+        let send sent = playOrAsk engine header pages sent emit ct
 
         let! first = send (PlayerTurn.first input)
 
@@ -2193,5 +2265,6 @@ let turn (engine: Engine) (header: StoryHeader) (pages: Page list) (input: strin
         match turned with
         | Ok(Written page) -> return Ok page
         | Ok(DmAsks(question, _)) -> return Error $"the DM asked again: {question}"
+        | Ok(AsksDm put) -> return Error $"the words are for the DM: {put.Question}"
         | Error error -> return Error error
     }

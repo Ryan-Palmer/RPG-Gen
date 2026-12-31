@@ -24,26 +24,41 @@ This takes the place of "saved whole" below.
 
 **The mend**, by code; no prompt was changed:
 
-1. An answer that is cut off still has a whole account of the new pages, for that is written first. All four had one: past tense, no notes, every page told. Code now keeps it (`TablePrompts.cutOffChronicle`), for the Journal and for the story so far.
-2. What code writes is never longer than the chronicler may be: 1,600 letters. Of what is older, every other sentence goes, from the oldest on; the first sentence and up to 1,200 letters of what is new stay (`Slice.shortAccount`).
-3. An account that is shorter than a third of its pages' captions is not trusted for the story so far, since many of the short ones tell of the last pages only. The captions are used, as before. Of 5,010 saved accounts about half are that short.
+1. An answer that is cut off still has a whole account of the new pages, for that is written first. All four had one, in the past tense and with no notes. Code now keeps it (`TablePrompts.cutOffChronicle`), for the Journal and for the story so far.
+2. What code writes is at most 1,600 letters, and about 1,200 when the answer's own account is used. The old story has the room that the new part leaves, and never less than 500 letters: every other sentence goes, from the oldest on; the first sentence stays.
+3. An account shorter than a third of its pages' captions is not used for the story so far, since many of the short ones tell of the last pages only. The captions are used, as before, in at most 1,100 letters. Of 5,010 saved accounts about half are that short.
+
+**Why 1,200 and not 1,600.** Of 1,912 saved entries that follow another (`spikes/recap-holds/length.fsx`), so many were too long:
+
+| Letters of the account before | Too long |
+|---|---|
+| under 600 | 0 of 178 |
+| 600 to 1,000 | 74 of 1,079 (7%) |
+| 1,000 to 1,200 | 44 of 266 (17%) |
+| 1,200 to 1,500 | 63 of 222 (28%) |
+| 1,500 to 1,600 | 32 of 60 (53%) |
+| over 1,600 | 69 of 107 (64%) |
+
+This is a count, not a trial: a full story may be harder to tell for other reasons too.
 
 **Replayed with the saved answers** (`spikes/recap-holds/replay.fsx`):
 
 | Page | Before | Now |
 |---|---|---|
-| 39 | 1,856 | 1,572 |
-| 47 | 2,875 | 1,588 |
-| 71 | 2,560 | 1,539 |
-| 79 | 3,718 | 1,527 |
-| 87 | 4,886 | 1,545 |
-| 95 | 5,877 | 1,547 |
+| 39 | 1,856 | 1,464 |
+| 47 | 2,875 | 1,449 |
+| 71 | 2,560 | 1,170 |
+| 79 | 3,718 | 1,103 |
+| 87 | 4,886 | 1,144 |
+| 95 | 5,877 | 1,137 |
 
-**The price.** Old sentences are lost from what the storyteller reads, sooner than before: after four failures in a row, eight sentences told of the first 87 pages. A sentence that is left can point to one that went ("It showed the long road"). The test of #608 (below) says that a short account can lose a promise or move a death. Quests, promises and who has died stand in the request beside it. The captions stay in the log. A good answer of the chronicler's has 760 to 1,450 letters in this story, so the storyteller reads as much as after a good one.
+**Still open: code's words in the captions.** Where the captions are used (pages 39 and 47 here), the account is still in the present tense, and holds whatever code put in a caption, such as "But nobody gets a night's sleep". That is mended where captions are written, not here.
 
-**Not known:** whether the next answer now succeeds more often. That needs the model. If it fails, the account stays as short.
+**The price.** The storyteller loses old sentences sooner: after four failures in a row, one sentence is left of the first 70 pages. #608 (below) found that a short account can lose a promise or move a death. Quests, promises and who has died stand in the request beside it, and the captions stay in the log. More than 1,100 letters of captions lose some of their own sentences, the oldest first.
 
-**Asking the DM** (`/ask`) read only the last six captions, beside its own earlier answers without a date. On page 73 it gave the answer of page 26 again. It now reads the story so far, as the storyteller does. An earlier answer is told again only on its own page; the facts and lore that it set are still told. Not tried with the model.
+**Not known:** whether the next answer now succeeds more often. That needs the model.
+
+**Asking the DM** (`/ask`) read only the last six captions, beside its own earlier answers without a page. On page 73 it gave the answer of page 26 again. It now reads the story so far, as the storyteller does. An earlier answer is told again on its own page only, or when it said how somebody looks; the facts and lore that it set are still told. All of these now have their page's number, since a fact may be where the party stood then. The price: a ruling that set no fact is forgotten on the next page. Not tried with the model.
 
 ## 30 December: saved whole, and told how long it is (#608)
 

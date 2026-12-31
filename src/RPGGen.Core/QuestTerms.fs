@@ -175,8 +175,8 @@ let unmoved (world: World) (ops: Op list) : Held option =
         | _ -> None)
 
 /// The thing of a quest or a job that a hero still has, with the one who asked for it here, where no other rule asks (evening 3,
-/// docs/design/rewards-rest-time.md): the quest is over and the player names the thing, or the answer ends the job. Only a clear HAND moves it. Over, nothing
-/// is asked where the words name a sum or the answer moves coin or a thing: that may be a deal, and nothing is owed any more.
+/// docs/design/jobs-in-play.md): the answer ends a job to bring it, or ends again what is over and the player names the thing. Only a clear HAND moves it.
+/// Over, nothing is asked where the words name a sum or the answer moves coin or a thing: that may be a deal.
 let leftOver (world: World) (input: string) (ops: Op list) : Held option =
     let moves =
         ops
@@ -191,20 +191,26 @@ let leftOver (world: World) (input: string) (ops: Op list) : Held option =
         world.Hooks
         |> List.tryPick (fun hook ->
             match hook.Taken, hook.Holder, hook.Place with
-            | Some(taken, _), ContactPerson asker, Some { Thing = Some thing } when taken = quest.Id ->
+            | Some(taken, _),
+              ContactPerson asker,
+              Some { Thing = Some thing
+                     Fetch = Some JustBring } when taken = quest.Id ->
                 world.Items.TryFind thing |> Option.map (fun item -> item, asker)
             | _ -> None)
 
+    // By a word that says something: "his hand" does not name "a bundle of letters in his name".
+    let isNamed (item: Item) =
+        Set.intersect (Objects.words (Cues.ownName item)) (Objects.words input) |> Set.isEmpty |> not
+
     let isAsked (quest: Quest) (item: Item) =
-        if quest.Status.IsCompleted then
-            not moves && (Text.sums input).IsEmpty && Cues.namesThing input item
-        else
-            quest.Status = Active
-            && World.isJob world quest.Id
-            && ops
-               |> List.exists (function
-                   | CompleteQuest(id, _) -> id = quest.Id
-                   | _ -> false)
+        ops
+        |> List.exists (function
+            | CompleteQuest(id, _) -> id = quest.Id
+            | _ -> false)
+        && if quest.Status.IsCompleted then
+               not moves && (Text.sums input).IsEmpty && isNamed item
+           else
+               quest.Status = Active && World.isJob world quest.Id
 
     let pairs (quest: Quest) =
         if World.isJob world quest.Id then

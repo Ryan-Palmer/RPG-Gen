@@ -277,6 +277,43 @@ let tests =
               Expect.isNone (TablePrompts.foldedChronicle blank None) "nothing to tell"
           }
 
+          test
+              "all that is new is told, however many sentences the story before it has, and a runaway account is cut (#582)" {
+              for sentences in 1..30 do
+                  let before =
+                      { From = 0
+                        ThesePages = ""
+                        WholeStory =
+                          [ for number in 1..sentences -> $"Long ago they saw the {number}th tower of the old wall." ]
+                          |> String.concat " " }
+
+                  let story =
+                      pages 16
+                      |> List.map (fun one ->
+                          if one.Number = 7 then
+                              { one with Chronicle = Some before }
+                          else
+                              { one with
+                                  Summary =
+                                      $"On page {one.Number} they walked on along the wall, and Tam told them of the winter when the snow lay to the eaves and nobody came." })
+
+                  let whole account =
+                      TablePrompts.foldedChronicle story account |> Option.map _.WholeStory |> Option.defaultValue ""
+
+                  for number in 8..15 do
+                      Expect.stringContains (whole None) $"On page {number} " $"after {sentences} sentences"
+
+                  Expect.isLessThanOrEqual
+                      (whole (Some(String.replicate 90 "They rang the bell again. "))).Length
+                      1600
+                      "a loop"
+
+                  let unbroken = whole (Some(String.replicate 600 "ring "))
+                  Expect.isLessThanOrEqual unbroken.Length 1600 "no sentence's end"
+                  Expect.stringContains unbroken "tower" "and the story before it stays"
+                  Expect.stringContains unbroken "ring" "beside what is new"
+          }
+
           test "code's entries stay as short as the chronicler's own, however often it fails (#582)" {
               let told (number: int) = $"On page {number} they walked on past the {number}th stone of the long road."
 

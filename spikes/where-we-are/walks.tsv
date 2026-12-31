@@ -1,0 +1,8 @@
+W19	walks	walk	stories:.run/ev3/stories	20261231-072548-the-drowned-bell/1	19	We go to the Fish Market.	-	
+W24	walks	walk	stories:.run/ev3/stories	20261231-072548-the-drowned-bell/1	24	They let him be. Ysolde wants to pray for better luck, so they visit the healing shrine and see who tends it.	-	
+W39	walks	walk	stories:.run/ev3/stories	20261231-072548-the-drowned-bell/1	39	They hurry back down to Saint Orla's Steps, and Fenn lays the bundle in Saelorel's hands. "Every letter with your name on it. You owe us six gold, my living friend."	-	
+W43	walks	walk	stories:.run/ev3/stories	20261231-072548-the-drowned-bell/1	43	We go back to the Silent Ferryman.	-	
+W65	walks	walk	stories:.run/ev3/stories	20261231-072548-the-drowned-bell/1	65	We go to the Shuttered Chapel.	-	
+S1	walks	foe	20261227-171709-way-old2-compass-2	compass-36/2	9	Mira and Bram move toward the Old Ferry Landing to investigate the sound of frantic breathing.	-	
+S2	walks	event	20261228-080220-signs-2-head	sign-40/1	7	We go to Rune-Scribe's Alcove.	-	
+S3	walks	hard	stories:.run/ev3/stories	20261231-072548-the-drowned-bell/1	65	We go to the Shuttered Chapel.	-	

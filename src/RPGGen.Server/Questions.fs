@@ -13,8 +13,8 @@ open RPGGen.Core
 open RPGGen.Engine
 open RPGGen.Server.Replies // after Giraffe: its json is ours
 
-/// The longest question the quill sends.
-let maxQuestion = 300
+/// The longest question the quill sends: its own limit, since a turn's words may turn out to be a question.
+let maxQuestion = 2000
 
 /// The request's body: the question, without the `/ask`.
 type Request = { Question: string option }
@@ -35,8 +35,10 @@ type Reply =
     }
 
 /// What was told at the table before (the latest `TablePrompts.tableHistory` answers): the facts and lore that each set, and
-/// the question and answer themselves when they were asked on the latest page. An older answer tells of a page long past
-/// ("you have not yet followed the trail"), and was told again as if it were so now (#582). Told to the players, so theirs to know.
+/// the question and answer themselves when they were asked on the latest page or say how somebody or something looks. Any other
+/// older answer tells of a page long past ("you have not yet followed the trail"), and was told again as if it were so now
+/// (#582). What is older has its page's number: a fact may be where they were then. Told to the players, so theirs to know. Not a description's own text: its event holds all that was written of the
+/// person before, which the players may not know, and the answer says the new detail.
 let told (pages: Page list) =
     let last = pages |> List.tryLast |> Option.map _.Number
 
@@ -45,13 +47,15 @@ let told (pages: Page list) =
               page.Number, aside ]
     |> fun asides -> asides |> List.skip (max 0 (asides.Length - TablePrompts.tableHistory))
     |> List.collect (fun (number, aside) ->
-        [ if Some number = last then
-              $"- Asked: {aside.Question.Trim()} Answered: {aside.Answer.Trim()}"
+        let isNow = Some number = last
+        let on = if isNow then "" else $" (page {number})"
+
+        [ if isNow || aside.Events |> List.exists _.IsDescriptionUpdated then
+              $"- Asked{on}: {TablePrompts.tidyQuestion aside.Question} Answered: {aside.Answer.Trim()}"
           for event in aside.Events do
               match event with
-              | FactSet(key, value) -> $"  Fact: {key} = {value}"
-              | LoreAdded text -> $"  Lore: {text}"
-              | DescriptionUpdated(_, text) -> $"  Described: {text}"
+              | FactSet(key, value) -> $"  Fact{on}: {key} = {value}"
+              | LoreAdded text -> $"  Lore{on}: {text}"
               | _ -> () ])
 
 /// What a table answer may describe, as "id: name": the visible people, items and quests (Ask.visible), the same ids
@@ -73,7 +77,22 @@ let describable (world: World) =
           | None -> () ]
 
 /// The jobs the players heard of and have not taken, each with its pay as it was told: the page that told it may be long past.
-let jobs (pages: Page list) = JobOffer.heard pages |> List.map (fun job -> $"- {job.Asker}: {job.Goal} {job.Pay}")
+let jobs (isKnown: CharacterId -> bool) (pages: Page list) =
+    JobOffer.heard pages
+    |> List.map (fun job ->
+        let asker = if isKnown job.Who then job.Asker else "Somebody whose name they do not know"
+        $"- {asker}: {job.Goal} {job.Pay}")
+
+/// Whom the party has met, companions apart: the page's own list, so nobody is named whom the players do not know.
+let private metIn (story: Store.Story) (view: StoryView.StoryView) : AskKnown.Met list =
+    view.People
+    |> List.filter (fun person -> not (story.World.Party |> List.contains (CharacterId person.Id)))
+    |> List.map (fun person ->
+        { Id = CharacterId person.Id
+          Name = person.Name
+          Place = person.LastSeenAt
+          IsHere = person.Fate = "here" || (person.Fate = "bound" && person.Ask.IsSome)
+          IsDead = person.Life = "dead" })
 
 /// The asker's prompt, built only from the players' view (StoryView): the players' sheet, the people with the party,
 /// the story so far (written from what they read), the latest page's words, what was told at the table, what may be described, and the
@@ -88,10 +107,14 @@ let prompt (story: Store.Story) (question: string) =
         (Suggest.present view)
         (Slice.storySoFar (Slice.withShortAccount story.Pages))
         latestPage
-        (jobs story.Pages)
+        (jobs (AskKnown.isKnown story.World (metIn story view)) story.Pages)
         (told story.Pages)
         (describable (PlayersView.world story.Pages story.World))
         question
+
+/// What code answers of the question, and what is left for the DM (Core's AskKnown).
+let known (story: Store.Story) (question: string) : AskKnown.Answered =
+    AskKnown.answer story.Pages (metIn story (StoryView.ofStory story)) question
 
 /// The question from a request body (any leading `/ask` dropped), or why it is refused.
 let questionOf (body: string) : Result<string, string> =
@@ -155,8 +178,17 @@ let ofAside (page: int) (answer: Schema.TableAnswer) (aside: Aside) =
       Check = check |> Option.map Ask.checkOffer
       Skill = check |> Option.map Commands.skillName }
 
-/// The model's answer, made under the story's pen: from before the story is read until the aside is stored.
-let private fromTheDm stories (backend: Backend.Backend) id question : HttpHandler =
+/// The model's answer, made under the story's pen: from before the story is read until the aside is stored. Of a question
+/// that code answers in part (`parts`), the DM is asked the rest and the aside holds only that: what code says goes stale,
+/// and the DM would read it again under "told before".
+let private fromTheDm
+    stories
+    (backend: Backend.Backend)
+    id
+    (asked: string)
+    (parts: (string * string) list)
+    question
+    : HttpHandler =
     fun next ctx ->
         task {
             let scribe = Scribe.forStory id
@@ -180,7 +212,18 @@ let private fromTheDm stories (backend: Backend.Backend) id question : HttpHandl
                             let aside = settle latest.World question answer |> onTheMap latest.Pages
 
                             match Store.appendAside stories id page aside with
-                            | Ok() -> return! json (ofAside page answer aside) next ctx
+                            | Ok() ->
+                                let reply = ofAside page answer aside
+
+                                return!
+                                    json
+                                        { reply with
+                                            Question = asked
+                                            Answer =
+                                                (parts |> List.map snd |> List.distinct) @ [ reply.Answer ]
+                                                |> String.concat " " }
+                                        next
+                                        ctx
                             | Error error -> return! problem 500 error next ctx
                 finally
                     Scribe.release scribe claim
@@ -211,24 +254,25 @@ let ask
                     match opened stories id with
                     | Error error -> return! problem 404 error next ctx
                     | Ok story ->
-                        match Ask.answer story.World (Commands.defaultActor story.World) question with
-                        | Some answer ->
+                        match known story question with
+                        | { Rest = None; Parts = parts } ->
                             return!
                                 json
                                     { Page = story.Pages.Length - 1
                                       Question = question
-                                      Answer = answer
+                                      Answer = parts |> List.map snd |> List.distinct |> String.concat " "
                                       Source = "rules"
                                       Check = None
                                       Skill = None }
                                     next
                                     ctx
-                        | None ->
+                        | { Rest = Some rest; Parts = parts } ->
                             // Awaited like a page's last steps: a tear-out, a fork, an offer or a turn asked for meanwhile
                             // waits for the answer rather than be refused (#361).
                             let asked: HttpHandler =
                                 fun next ctx ->
-                                    Pictures.drawing pictures (fun () -> fromTheDm stories backend id question next ctx)
+                                    Pictures.drawing pictures (fun () ->
+                                        fromTheDm stories backend id question parts rest next ctx)
 
                             return! Asking.afterPictures pictures "no answer" asked next ctx
         }

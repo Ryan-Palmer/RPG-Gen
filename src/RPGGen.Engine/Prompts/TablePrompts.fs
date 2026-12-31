@@ -141,14 +141,19 @@ let chronicleEvery = 8
 /// of N pages costs about N summary lines (as its slice did before the chronicle), not N pages of words.
 let private chronicleFullPages = 8
 
-/// The longest account the book takes from the chronicler, in characters: of the new pages (cut to fit; only the Journal
-/// shows it), and of the whole story (never cut: a longer one is refused, #152, since its tail is the newest pages, and
+/// The longest account the book takes from the chronicler, in characters: of the new pages (cut to fit; the Journal shows
+/// it), and of the whole story (never cut: a longer one is refused, #152, since its tail is the newest pages, and
 /// code writes the entry instead, `foldedChronicle`, #269).
 let maxThesePages = 700
 let private maxWholeStory = 1600
 
-/// Of an entry that code writes, the newest letters that stay whole.
-let private newestKept = 1200
+/// What code writes in the chronicler's place is shorter than an entry may be, so that the next answer has room: of 1,912 saved
+/// entries, those after an account of 600 to 1,000 letters were too long in 7 of 100, and after one of 1,500 to 1,600 in 53
+/// (`spikes/recap-holds/length.fsx`). Only eight long summaries make it longer.
+let private codesWholeStory = 1200
+
+/// Of an entry that code writes, the letters that what is older always has room for.
+let private oldStory = 500
 
 /// The first page the latest entry does not tell of (0 before any entry).
 let private unchronicled (pages: Page list) =
@@ -277,9 +282,9 @@ let private tellsAll (summaries: string) (account: string) = account.Length * 3 
 
 /// The entry code writes when the chronicler's answer cannot be kept (#269): the last entry's whole story, then what is
 /// new, in the answer's own account of the new pages (`account`) when it could be read and tells of them all, else in their
-/// summaries. No longer than an entry of the chronicler's (#582): what is older is thinned out, never what is new. Joined
-/// whole, it grew at every failure, and the next answer had to shorten the more and failed again. None when those pages
-/// have no summary.
+/// summaries. Never longer than an entry of the chronicler's (#582): joined whole, it grew at every failure, and the next answer
+/// had to shorten the more and failed again. What is older is thinned out, and of what is new only summaries that are together
+/// longer than the room beside `oldStory`. None when those pages have no summary.
 let foldedChronicle (pages: Page list) (account: string option) : Chronicle option =
     let from = unchronicled pages
 
@@ -292,19 +297,30 @@ let foldedChronicle (pages: Page list) (account: string option) : Chronicle opti
     if since.IsEmpty then
         None
     else
+        // Thinned from the oldest on, its newest half last, and never more than the room.
+        let within (room: int) (text: string) = Slice.shortAccount room (room / 2) text |> tidyAccount room
+
         let summaries = String.Join(" ", since)
-        let account = account |> Option.map oneLine |> Option.filter ((<>) "")
-        let added = account |> Option.filter (tellsAll summaries) |> Option.defaultValue summaries
+
+        let account = account |> Option.map (tidyAccount maxThesePages) |> Option.filter ((<>) "")
+
+        let added =
+            account
+            |> Option.filter (tellsAll summaries)
+            |> Option.defaultWith (fun () -> within (maxWholeStory - oldStory - 1) summaries)
 
         let whole =
             match Slice.latestChronicle pages with
-            | Some(_, chronicle) -> $"{oneLine chronicle.WholeStory} {added}"
+            | Some(_, chronicle) ->
+                let before = within (max oldStory (codesWholeStory - added.Length - 1)) (oneLine chronicle.WholeStory)
+
+                $"{before} {added}"
             | None -> added
 
         Some
             { From = from
               ThesePages = tidyAccount maxThesePages (account |> Option.defaultValue summaries)
-              WholeStory = Slice.shortAccount maxWholeStory (min added.Length newestKept) whole }
+              WholeStory = whole }
 
 // ---------- Roll a world (#42) ----------
 
@@ -393,12 +409,12 @@ Speak as the DM to the players: warm, plain and short, at most three sentences, 
 /// A table answer as the page shows it, at most.
 let maxAnswer = 400
 
-/// The latest answers given at the table that the asker sees.
+/// The latest answers given at the table that the asker is told of: an older one's facts only (`Questions.told`).
 let tableHistory = 6
 
 /// The asker's user turn, from players-safe parts only (as `suggestUser`): the players' sheet, the people with the
-/// party as the party saw them, the story so far (`Slice.storySoFar`), the latest page's words, the jobs they were told of and have not taken, what was told at the table before
-/// (earlier questions and answers, and the facts and lore they set), what an answer may describe (id: name), then the
+/// party as the party saw them, the story so far (`Slice.storySoFar`), the latest page's words, the jobs they were told of
+/// and have not taken, what was told at the table before (`Questions.told`), what an answer may describe (id: name), then the
 /// player's question.
 let askUser
     (sheet: string)
@@ -422,3 +438,6 @@ let askUser
 
 /// An answer as the page shows it.
 let tidyAnswer (answer: string) = tidy maxAnswer answer
+
+/// A question as later prompts repeat it: words that a turn found to be for the DM may be a page long.
+let tidyQuestion (question: string) = tidy 300 question

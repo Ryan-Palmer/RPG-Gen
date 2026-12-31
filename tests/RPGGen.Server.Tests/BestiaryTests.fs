@@ -24,6 +24,8 @@ let private withPages (pages: Event list list) : Store.Story =
                    { last with
                        Number = last.Number + 1 + index
                        Rolls = []
+                       // What the players read of the people below.
+                       Narration = $"{last.Narration} They are as first seen. There is a body in the reeds."
                        Events = events })) }
 
 /// A new non-player character, made from Old Tam: alive, somewhere, with tags.
@@ -56,11 +58,25 @@ let tests =
               Expect.equal tamView.Fate "slain" "a party member's hit killed him"
               Expect.equal tamView.FatePage (Some 6) "on page 6"
               Expect.equal tamView.Life "dead" "dead"
-              Expect.equal tamView.Description "a lifeless fisherman lying on the pier" "his description as last seen"
+              Expect.equal tamView.Description tamView.Visual "his look: no page told that he was a fisherman"
               let notes = tamView.Notes |> List.map (fun note -> note.Page, note.Text)
               Expect.contains notes (2, "Met at Old Ferry Landing") "how they met"
               Expect.contains notes (6, "Took 7 damage (Bram's Longsword)") "the blow"
               Expect.contains notes (6, "Slain by Bram") "who slew him"
+          }
+
+          test "what only the storyteller knows of somebody is nowhere in the story's view" {
+              let secret = "belongs to the Reed Hand, acting under duress"
+
+              let story =
+                  withPages
+                      [ [ CharacterCreated(stranger "pell" "Pell" landing [])
+                          DescriptionUpdated(EntityRef.Character(CharacterId "pell"), secret)
+                          DescriptionUpdated(EntityRef.Character(CharacterId "mira"), secret) ] ]
+
+              Expect.isFalse
+                  ((StoryView.ofStory story |> Json.serialize).Contains "duress")
+                  "people, sheets, notes, the DM's table and the suggestions are all made from it"
           }
 
           test "somebody met at a stop on the road was met at the roadside, not at our name for it (#451)" {
