@@ -774,11 +774,11 @@ let tests =
           }
 
           test "and it holds in the fights with a band, which goes one way" {
-              let fights = [| 1..evenings |] |> Array.Parallel.map bandFight |> List.ofArray
+              let fights = [| 1 .. 2 * evenings |] |> Array.Parallel.map bandFight |> List.ofArray
               let faults = fights |> List.collect (fst >> _.Faults)
               Expect.isEmpty faults (faults |> List.truncate 20 |> String.concat "\n")
 
               // Some bands come as several, and some alone.
               let sizes = fights |> List.map snd |> List.distinct |> List.sort
-              Expect.containsAll sizes [ 0; 1; 2 ] "how many come beside the leader"
+              Expect.equal sizes [ 0; 1; 2; 3 ] "how many come beside the leader"
           } ]

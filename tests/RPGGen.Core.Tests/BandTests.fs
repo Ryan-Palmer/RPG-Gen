@@ -299,6 +299,39 @@ let tests =
               let back, _ = apply fled [ MoveCharacter(takers, Place "here") ]
               Expect.equal (List.sort (foesIn back)) (List.sort foes) "all of them"
               Expect.isTrue (Names.answersTo back back.Characters[takers] "The Toll-Takers") "by the old name"
+
+              // The page makes them again by their name.
+              let called, _ = apply fled [ toll ]
+              Expect.equal called.Characters.Count fled.Characters.Count "no second band"
+              Expect.equal (List.sort (foesIn called)) (List.sort foes) "all of them come"
+
+              let entry: CastEntry =
+                  { Key = CastKey "k9"
+                    Kind = CastPerson
+                    Name = "The Toll-Takers"
+                    Role = "a gang"
+                    Wants = None
+                    Bound = None
+                    Safe = false
+                    Hub = None
+                    Pronouns = None }
+
+              Expect.equal
+                  (StoryArc.namesake called entry)
+                  (Some(EntityRef.Character takers))
+                  "a plan written afterwards finds the leader"
+          }
+
+          test "a prisoner who lies there takes no place in the fight" {
+              let party = partyOf "fighter" 4 1
+              let tied, _ = apply party [ hostile "Bound Man" "a man in ropes" "bandit" ]
+              let tied = Evolve.fold tied [ TagSet(EntityRef.Character(CharacterId "bound-man"), "captive") ]
+              let met, _ = apply tied [ toll ]
+
+              let count =
+                  Bands.gather (Some StoryDifficulty.Hard) 7UL 1 [] "" met [ takers ] |> Bands.joining |> List.length
+
+              Expect.equal count 3 "four of them, as without him"
           }
 
           test "when the leader is dead and others live, the band is not made anew" {
@@ -517,4 +550,12 @@ let tests =
               Expect.contains world.Bands.Head.Others (struck "I hit the nearest raider") "one who stands"
               Expect.equal (struck "I kick the Toll-Taker Leader's body") takers "as the words have it"
               Expect.equal (struck "I kick their dead leader") takers "a body is a body"
+              Expect.equal (struck "I kick the body") takers "a body is a body"
+
+              for line in
+                  [ "I attack the raiders"
+                    "I strike the raider dead"
+                    "I step over the body and hit the nearest raider"
+                    "I step past the dead leader and hit the nearest one" ] do
+                  Expect.contains world.Bands.Head.Others (struck line) line
           } ]

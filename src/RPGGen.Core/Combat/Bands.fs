@@ -231,6 +231,8 @@ let gather
                     && other.Location = world.PartyLocation
                     && other.Kind = NonPlayer
                     && other.Life = Alive
+                    // A prisoner lying there fights nobody.
+                    && not (World.isBound world other || World.isCaptive other)
                     && (other.Attitude = Hostile || List.contains other.Id foes))
                 |> Seq.toList
 
@@ -299,9 +301,14 @@ let standIn (world: World) (input: string) (action: PlannedAction) : PlannedActi
         && one.Attitude = Hostile
         && not (World.isBound world one)
 
-    // "I kick the body": the fallen one it is.
+    // "I kick the body", "I search the dead raider": the fallen one it is. Not "I step over the body and strike", nor "I
+    // strike him dead".
     let isOfBody =
-        Regex.IsMatch(input, @"\b(?:dead|bod(?:y|ies)|corpses?|fallen|slain|carcass(?:es)?)\b", RegexOptions.IgnoreCase)
+        Regex.IsMatch(
+            input,
+            @"(?<!\b(?:over|past|from|behind|beside|around|across|near|by|leave|leaving|ignore|ignoring)\s+(?:(?:the|his|her|their|its|that|a)\s+)?(?:\w+\s+)?)\b(?:bod(?:y|ies)|corpses?|carcass(?:es)?|(?:the|his|her|their|its|that|this|a)\s+(?:dead|fallen|slain)\s+[a-z]+)\b",
+            RegexOptions.IgnoreCase
+        )
 
     let meant (id: CharacterId) =
         match world.Characters.TryFind id, World.bandOf world id with

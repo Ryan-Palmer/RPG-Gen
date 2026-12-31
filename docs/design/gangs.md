@@ -112,15 +112,19 @@ Never fewer than the one asked for. A pair of casters alone gets one, as `Danger
 
 | Mark | Result |
 |---|---|
-| 1. At least 40 of the marked become several, no single foe does | **Fails.** A reader labelled 78 without seeing the rule. Of 43 groups the rule knows 38; 5 are missed, three or four of them because the page made more than one itself. Of 34 single foes it now takes none for a group; the first build took one ("a collection of bones"). But of the 38 that it knows **only 10 become several**: 36 of the 38 meet a pair or three heroes, and for them the table of section 3 gives guards, goblins and casters one foe. The mark did not go with the table |
+| 1. At least 40 of the 46 become several, no single foe does | **Fails.** On the count's own list (52 rows with the few made in twos and threes) 10 become several, 26 are known as a group but stay one, and 16 are not seen. **Of all told groups about one in eight becomes several.** No single foe is taken for a group |
 | 2. Never above the table, over 8, or two of one name | Holds: every block, one to six heroes, levels 1 to 5, each difficulty |
 | 3. Four heroes lose at most 25% at Normal, 65% at Hard | Normal holds (21% at worst). **Hard fails for wolves: 84%** |
 | 4. On the GPU | Not played |
 | 5. Both cassettes unchanged | Holds |
 
+**Mark 1 more closely.** A reader who had not seen the rule labelled 78 of 388 arrivals: all 39 that the rule took for groups, and every ninth of the other 349. 38 of the 39 are groups; the odd one is mended. Of the 39 others 5 are groups, so about 45 are missed in all, and the rule knows about 38 of 83. Of its 38 only 10 become several: 36 meet two or three heroes, and there the table gives guards, goblins and casters one foe. The mark did not go with the table; a wider rule is the "other half" of section 4.
+
 **A fresh reader of the code** looked at 7,410 different saved characters and found single creatures read as several: "a pair of glowing eyes", "a rattling collection of bones" (about 35 of 195). Mended: after such a word people or creatures must follow. On the same characters no true group was lost, and none of 4,397 planned cast entries changed its block. Also mended: a band that fled comes back whole when the page calls it, the plan gives it an event or a danger follows; a band whose leader died is not made anew while others of it live; a plan written after the fight still finds the leader by the band's name; the next book keeps the band.
 
-**Known, left as it is:** a leader with a frozen voice gets a new one with the new name. A follower who is moved alone goes alone. Foes who come along are not weighed against the budget again. A band next door that is struck at, met on the road or brought by a quiet scene comes as its leader alone.
+The random fights had never shown four of a band: a tied-up prisoner lying there was counted as a foe. Mended; 4,000 fights then held, with none to three beside the leader.
+
+**Known, left as it is:** what the plan's event, a danger and the next book do for a band is read, not tested. a leader with a frozen voice gets a new one with the new name. A follower who is moved alone goes alone. Foes who come along are not weighed against the budget again. A band next door that is struck at, met on the road or brought by a quiet scene comes as its leader alone.
 
 **Fights by the built rule** (`spikes/gangs-582/built.fsx`, 200 for each cell, swings only, so too dark). Number of foes and share lost; in brackets the share with one foe, as before.
 

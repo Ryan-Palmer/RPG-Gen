@@ -111,4 +111,34 @@ let tests =
               let! (written: Page) = turn "Mira waits." [] (Json.serialize resolution)
               Expect.isNone written.Round "no round page"
               isSeveral written
+          }
+
+          testTask "a blow at the fallen leader reaches one who stands, before any check refuses it" {
+              let resolution: Resolution =
+                  { Beat = "The men draw their blades."
+                    Reply = None
+                    Ops = [ StartFight([ takers ], false, "they want the toll") ]
+                    Time = Moments 30
+                    Illustration = illustration
+                    Summary = "The men drew." }
+
+              let! (written: Page) = turn "Mira waits." [] (Json.serialize resolution)
+
+              let fought =
+                  pages
+                  @ [ { written with
+                          Events = written.Events @ [ LifeChanged(takers, Dead) ] } ]
+
+              let world = Evolve.ofPages fought
+
+              let blow: PlannedAction =
+                  { Actor = CharacterId "mira"
+                    Intent = "Mira strikes the nearest raider"
+                    Kind = Attack(takers, None) }
+
+              let input = "Mira strikes the nearest raider."
+
+              match Interpret.answerChecks world (Interpret.view world fought) input [ blow ] with
+              | [ { Kind = Attack(target, _) } ] -> Expect.contains world.Bands.Head.Others target "one who stands"
+              | other -> failtest $"{other}"
           } ]

@@ -539,7 +539,17 @@ let private decideCreateCharacter (ctx: Context) (world: World) (spec: NewCharac
                         [ $"{living.Name} is here and alive, with the id '{Id.character living.Id}': there is no body to create" ]
                 | None -> Ok()
 
-        match castNamesake world spec with
+        // The leader of a band that the story has met, who stands somewhere else, comes too: no second band of the name.
+        let bandLeader =
+            world.Bands
+            |> List.tryPick (fun band ->
+                world.Characters.TryFind band.Leader
+                |> Option.filter (fun leader ->
+                    leader.Life <> Dead
+                    && Names.isNamedPerson band.Called
+                    && Names.nameKey band.Called = Names.nameKey spec.Name))
+
+        match castNamesake world spec |> Option.orElse bandLeader with
         | Some person -> return! comesInstead ctx world spec locationId person
         | None ->
             let events = newNpc world spec locationId (CharacterId id)
