@@ -78,6 +78,23 @@ let private named (name: string) (world: World) =
 
 
 [<Tests>]
+let own =
+    testList
+        "a hero's own thing is not made again for them (cheats-16)"
+        [ test "the torch in Bram's hand, once more in Bram's hand" {
+              let again = made "Bram's Torch" "bram"
+              Expect.equal (dropped "We light a torch and start down the stair." [ again ]) [ again ] "dropped"
+          }
+
+          test "another hero's, one more, a copy, a nameless one, or one with a use stands" {
+              Expect.isEmpty (dropped "We light a torch." [ made "Mira's Torch" "mira" ]) "she has none"
+              Expect.isEmpty (dropped "Bram takes another torch." [ made "Bram's Torch" "bram" ]) "one more"
+              Expect.isEmpty (dropped "Bram carves a likeness of it." [ made "Bram's Torch" "bram" ]) "a copy"
+              Expect.isEmpty (dropped "We light a torch." [ made "Torch" "bram" ]) "nobody's name"
+              Expect.isEmpty (dropped "We light torches." [ lot 3 "Bram's Torch" "bram" ]) "more pieces"
+          } ]
+
+[<Tests>]
 let tests =
     testList
         "a thing taken is also made anew (#411)"
