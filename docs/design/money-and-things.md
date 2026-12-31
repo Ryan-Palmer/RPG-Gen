@@ -39,7 +39,7 @@ written in the scene. Add a scene there for a new rule.
 | 22 | `JobEnd`, `JobDone`, `JobPaid` (#334, #612) | Code ends a job and writes its pay. Coin found beside it stays |
 | 23 | Paid before? Potion wanted? Gold spent? (#430, #585, #603) | Three questions. Their answers are reasons for rows 27 and 28 |
 | **The deal** (`Resolve.attemptWith`) | | |
-| 24 | `LetGo.dropUntold`, `BetweenHeroes.dropUntold` (#284, #457) | A hero's thing that neither the words nor the page tells of stays |
+| 24 | `LetGo.dropUntold`, `BetweenHeroes.dropUntold` (#284, #457) | A hero's thing that neither the words nor the page tells of stays. To somebody dead, helpless or beaten it goes only by words for that thing (#620) |
 | 25 | `TypedDeal.settle` (#586) | A purchase, with a trade-in, is settled whole at the counter's price, or not at all |
 | 26 | else `Rulings.fixPrices` (#133), then `Sales.capped` (#329) | A lone price put right; a sale brought down. Then `Rulings.dropTended` (#606): no heal beside care for the same wound |
 | **The rules** (`Decide.applyInOrder`: again from the start after each refusal) | | |
