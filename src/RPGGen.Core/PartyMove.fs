@@ -568,6 +568,7 @@ let private plain (input: string) =
 
     input
     |> without @"^\W*(?:ok|okay|all ?right|right|well|yes)(?: then)?,\s*"
+    |> without @"^\W*(?:and )?(?:now|then|so),?\s+(?=\w)"
     |> without @",?\s+(?:(?:right|straight) away|immediately)(?=[\s.!]*$)"
 
 /// The words without a short remark before them that nobody does anything in: "Enough of this place. We walk back to the mill."
@@ -621,6 +622,35 @@ let private isBack (pages: Page list) (world: World) (place: LocationId) =
     && (Road.longMarch pages world place).IsNone
     && (Road.alone pages world place).IsSome
 
+/// A stair in words, and whether it goes up: "the stone steps down", "climb the stairs", "upstairs".
+let private stairs (text: string) : bool option =
+    let isStair = has @"\b(?:stairs?|steps|staircase|stairway|ladder|upstairs|downstairs)\b" text
+    let isUp = has @"\b(?:up|upstairs|climb\w*|ascend\w*)\b" text
+    let isDown = has @"\b(?:down|downstairs|descend\w*)\b" text
+    if isStair && isUp <> isDown then Some isUp else None
+
+/// The player's words with a place's name in the stead of the stairs that lead to it, so that the rules for a named going read them
+/// (`walkFor`): "Now up the stairs, all of us!" Only when one way from here is a stair in that direction, and the words name no end.
+let byStairs (world: World) (input: string) : string option =
+    let found =
+        Regex.Match(
+            input,
+            @"\b(?:(?:up|down) (?:(?:the|those|these) )?(?:[\w'’-]+ )?(?:stairs?|steps|staircase|stairway|ladder)|upstairs|downstairs)\b(?! (?:back )?(?:to|toward|towards|into)\b)",
+            RegexOptions.IgnoreCase
+        )
+
+    let ways =
+        world.Locations[world.PartyLocation].Exits
+        |> List.filter (fun way -> found.Success && stairs way.Label = stairs found.Value)
+        |> List.map _.To
+        |> List.distinct
+
+    match ways with
+    | [ place ] ->
+        let name = StoryArc.bareName (World.placeName world place)
+        Some(input.Remove(found.Index, found.Length).Insert(found.Index, $"to {name}"))
+    | _ -> None
+
 /// The known place near by that the player's words walk to first (#574, #544, docs/design/walk-first.md): the page begins there,
 /// and what else the words do is judged there. None when something here may stop them: a fight, a foe, captors, a danger,
 /// somebody who stands in the way of a job, a hero who cannot walk, or a way that has asked for a roll. Then the page tells the going, as it did.
@@ -648,6 +678,8 @@ let walkFor (pages: Page list) (world: World) (input: string) : LocationId optio
         World.present world
         |> List.exists (fun person ->
             not (List.contains person.Id world.Party)
+            // One of the dead stays where they lie, unless the words are of a body.
+            && (person.Life <> Dead || has @"\b(?:dead|body|bodies|corpses?|remains)\b" words)
             && Cues.namesSomeone person.Name (Id.character person.Id) words)
         || world.Items.Values
            |> Seq.exists (fun item -> item.Holder = InLocation world.PartyLocation && Cues.namesThing words item)

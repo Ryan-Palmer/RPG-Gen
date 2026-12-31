@@ -70,3 +70,17 @@ If X1, X2 or X7 fails, the part that did it does not come in.
 **2 is in.** On fresh lines it spoke 4 times. Three made the place and went there; on the fourth a guard stopped them, and the place was made for later. It spoke on two saved lines ("the sound of the dragging object", "the center of the space"), and both were answered SAME: the page of today.
 
 **Still not read, and left:** "take him to", "so we go to" inside a sentence, "Mira joins him and we head for". The rehearsal's two lines are not mended: "the boardwalk" is no way that the reader of goings knows, and "the lower docks" had been told of on an earlier page, so #502 takes them for known though the map has no such place. That last one is a fault of its own: a place told of and on no map is asked about by nobody.
+
+## Up the stairs, and then the blow (31 December, a second evening played by hand)
+
+"Now up the stairs, all three of us! Hobb goes first and hits the nearest bandit": nobody moved, and the blow had "no bandit here", as the plan is made where the page begins. A walk that begins the page (#574) mends that, but three things held it: the rule reads only names of places; "Now" stood before the going; and a dead bandit lay here, so the words could mean somebody to take along.
+
+- **`PartyMove.byStairs`:** "up the stairs", "down the stone steps", "upstairs" stand for the one way from here that is a stair in that direction by its own words. The line is then read by `walkFor`, unchanged, with all that holds a walk. No walk when no way fits or two do, when the words say where the stairs go ("up the stairs to the gallery"), or for a climb, a creep or one hero.
+- "Now", "then" and "so" before a going are skipped.
+- One of the dead here holds no walk, unless the words are of a body.
+
+**How often:** 98 different lines of 37,725 saved pages name stairs. Most stand on the stair already and go on down it, where no place is known yet. The mend changes none of those pages. It is for hand play.
+
+**The move question of places-2 would not have mended it:** that one is asked after the plan, and the blow is lost in the plan.
+
+**Not mended:** "Hobb charges up the stairs … and cuts down whoever is up there". The page before had told "we storm inside" with no move, so the log had them outside, where there is no stair. One hero's charge also moves nobody by this rule. And a stair that nobody has climbed yet is no way in the log ("Then we go up to them").

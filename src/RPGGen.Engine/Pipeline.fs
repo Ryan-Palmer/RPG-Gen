@@ -2080,7 +2080,13 @@ let turnOrAsk
             | walkingTo -> walkingTo, None
 
         let byName =
-            match near sent.Input with
+            let found =
+                match near sent.Input with
+                | None, None ->
+                    PartyMove.byStairs world sent.Input |> Option.map near |> Option.defaultValue (None, None)
+                | found -> found
+
+            match found with
             | _ when not isTyped -> None, None
             | None, None -> None, PartyMove.goingFor pages world sent.Input |> Option.filter mayGo
             | found -> found
