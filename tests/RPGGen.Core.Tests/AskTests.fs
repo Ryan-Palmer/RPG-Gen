@@ -137,6 +137,86 @@ let tests =
                   Expect.isSome (Ask.answer casters (Some(CharacterId "wren")) question) question
           }
 
+          test "the DM is not sent spells and slots, so code answers what is plainly asked of them" {
+              for question in
+                  [ "How many 1st level slots do I have?"
+                    "How many slots have I used?"
+                    "Do I have any spells that would hurt it?"
+                    "Which of my spells would hurt it?"
+                    "What spells do I have for a fight?"
+                    "Read me my spells"
+                    "How bad is my exhaustion?"
+                    "How's my health?" ] do
+                  Expect.isSome (Ask.answer casters (Some(CharacterId "wren")) question) question
+          }
+
+          test "a question about somebody else is never answered from the heroes' sheets" {
+              let raging =
+                  { casters with
+                      Characters =
+                          casters.Characters
+                          |> Map.change
+                              (CharacterId "bram")
+                              (Option.map (fun bram ->
+                                  { bram with
+                                      Resources =
+                                          bram.Resources.Add(
+                                              "rage",
+                                              { Current = 2
+                                                Max = 2
+                                                Recharge = OnLongRest }
+                                          ) })) }
+
+              let asked question = Ask.answer raging (Some(CharacterId "wren")) question
+
+              for question in
+                  [ "Are they frightened of us?"
+                    "Is she frightened of us?"
+                    "Who poisoned us?"
+                    "Who poisoned Bram?"
+                    "Have we poisoned anyone?"
+                    "Are there any spells on us?"
+                    "Do they know our spells?"
+                    "What spells did he use on us?"
+                    "How many hit dice does the old wizard have?"
+                    "Does the wizard have any spell slots left?"
+                    "Is he casting a sleep spell on us?"
+                    "What put the king in such a rage?"
+                    "Does the storm still rage outside?"
+                    "Will the party get a second wind?" ] do
+                  Expect.isNone (asked question) question
+
+              for question in
+                  [ "How many uses of rage are left?"
+                    "Can Bram rage?"
+                    "Do we have a second wind?"
+                    "Does Bram have second wind left?" ] do
+                  Expect.isSome (asked question) question
+          }
+
+          test "a name with an apostrophe, a dead hero and an exhausted one" {
+              let change update =
+                  { world with
+                      Characters = world.Characters |> Map.change (CharacterId "bram") (Option.map update) }
+
+              Expect.isSome
+                  (Ask.answer
+                      (change (fun bram -> { bram with Name = "K'lar" }))
+                      (Some mira)
+                      "How many HP does K'lar have?")
+                  "an apostrophe"
+
+              Expect.equal
+                  (Ask.answer (change (fun bram -> { bram with Life = Dead })) (Some mira) "Is Bram unconscious?")
+                  (Some "Bram is dead.")
+                  "dead"
+
+              Expect.equal
+                  (Ask.answer (change (fun bram -> { bram with Exhaustion = 2 })) (Some mira) "Is Bram exhausted?")
+                  (Some "Bram is at exhaustion level 2.")
+                  "exhausted"
+          }
+
           test "questions about the party or the speaker still answer from the sheet (#145)" {
               let wren = Some(CharacterId "wren")
               let askCasters question = Ask.answer casters wren question

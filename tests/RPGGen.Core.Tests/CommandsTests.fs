@@ -847,6 +847,97 @@ let waysOnTests =
               Expect.isOk (line "/dodge the claws") "words"
           }
 
+          test "what a refusal offers is not refused in its turn" {
+              let refusal current input =
+                  Expect.wantError (Expect.wantSome (Commands.ofInput current input) input) input
+
+              let tamDead = world |> withCharacter (fun tam -> { tam with Life = Dead }) (CharacterId "old-tam")
+              Expect.isFalse ((refusal tamDead "/recruit zzz").Contains "Old Tam") "the dead join nobody"
+              Expect.isFalse ((refusal world "/recruit zzz").Contains "Bram") "a member is in the party already"
+              Expect.isFalse ((refusal tamDead "/give rope to zzz").Contains "Old Tam") "the dead take nothing"
+
+              let noWay =
+                  { fight with
+                      Locations = hiddenExit.Locations }
+
+              for input in [ "/rest long"; "/go north"; "/flee north" ] do
+                  let reason = refusal noWay input
+                  Expect.isFalse (reason.Contains "/flee") $"{input}: no way to flee by"
+                  Expect.stringContains reason "/yield" input
+
+              Expect.stringContains (refusal fight "/sleep") "once the fight is over" "no sleep in a fight"
+              Expect.stringContains (refusal fight "/trade") "until the fight is over" "nor trade"
+          }
+
+          test "what lies on the ground is not the hero's" {
+              let rope = world.Items.Values |> Seq.find (fun item -> item.Name = "Rope")
+              let dropped = Evolve.fold world [ ItemTransferred(rope.Id, InLocation world.PartyLocation) ]
+              let reason = Expect.wantError (Commands.parse dropped mira "/use zzz") "no such thing"
+              Expect.isFalse (reason.Contains "Rope") "on the ground"
+          }
+
+          test "a silver dagger is a thing, and coin is coin" {
+              parse "/give silver ring to bram" |> isRefusedFor "Mira does not hold a silver ring" "a ring"
+
+              for coins in [ "5 gold"; "20 gold pieces"; "all our money"; "a few coins" ] do
+                  parse $"/give {coins} to bram" |> isRefusedFor "no command moves coin" coins
+          }
+
+          test "\"me\" is the one who acts" {
+              Expect.equal (parsed "/check stealth for me") (parsed "/check stealth") "for me"
+              Expect.equal (parsed "/recruit tam by me") (parsed "/recruit tam") "by me"
+          }
+
+          test "nothing typed is quietly left out of an order" {
+              for input in [ "/say wolf \"stop\" and lower my sword"; "/say bram \"hi\" and tam \"yo\"" ] do
+                  parse input |> isRefusedFor "end with the words in quotes" input
+
+              Expect.isError (line "/dodge and attack wolf") "a dodge is the whole act"
+              let surrender = Expect.wantOk (line "/yield we give up; do not hurt us") "the words of one yield"
+              Expect.stringContains surrender.Head.Intent "do not hurt us" "whole"
+          }
+
+          test "two ways of one label are told apart by where they lead" {
+              let ledge = world.Locations[world.PartyLocation]
+              let way = ledge.Exits.Head
+
+              let twins =
+                  { world with
+                      Locations =
+                          world.Locations.Add(
+                              ledge.Id,
+                              { ledge with
+                                  Exits =
+                                      [ way
+                                        { way with
+                                            To = LocationId "the-street"
+                                            Label = way.Label.ToUpperInvariant() } ] }
+                          ) }
+
+              let offered = choiceValues twins "go" 0
+              Expect.hasLength (List.distinct offered) 2 "two choices"
+
+              for value in offered do
+                  Expect.isOk (Commands.parse twins mira $"/go {value}") value
+
+              Commands.parse twins mira $"/go {way.Label}"
+              |> fun refused ->
+                  Expect.stringContains (Expect.wantError refused "either") "the-street" "their ids are shown"
+          }
+
+          test "a command about the book with more words is told to go alone" {
+              for input in [ "/party mira"; "/journal 3"; "/tear-out it" ] do
+                  let verb = input.Split(' ')[0]
+                  parse input |> isRefusedFor $"{verb} goes alone" input
+          }
+
+          test "refusals read well" {
+              parse "/attack the goblin" |> isRefusedFor "there is no goblin here" "one article"
+              parse "/use the potion" |> isRefusedFor "Mira has no potion to hand" "one article"
+              parse "/attack wolf with fists" |> isRefusedFor "Mira does not hold fists" "many"
+              parse "/check insight on tam" |> isRefusedFor "name the skill alone" "on whom"
+          }
+
           test "who has the thing is told, but never what lies hidden" {
               parse "/give longsword to tam"
               |> isRefusedFor "Mira does not hold a longsword; Bram has it" "Bram's sword"

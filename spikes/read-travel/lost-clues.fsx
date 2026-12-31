@@ -33,7 +33,7 @@ let ofStory (name: string, pages: Page list) =
 
 let all =
     Directory.GetDirectories "I:/Repos/RPGGen/evals/runs"
-    |> Array.filter (fun run -> String.CompareOrdinal(Path.GetFileName run, "20261224-13") >= 0 && File.Exists(Path.Combine(run, "pages.jsonl")))
+    |> Array.filter (fun run -> not (run.Contains "blind") && String.CompareOrdinal(Path.GetFileName run, "20261224-13") >= 0 && File.Exists(Path.Combine(run, "pages.jsonl")))
     |> Array.Parallel.collect (fun run ->
         try
             File.ReadLines(Path.Combine(run, "pages.jsonl"))

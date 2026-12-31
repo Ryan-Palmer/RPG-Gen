@@ -101,7 +101,7 @@ let private spellAsked (text: string) =
     let askedAbout (name: string) =
         let escaped = Regex.Escape name
 
-        aboutSpells
+        aboutSpells && not ([ "he"; "she"; "they" ] |> List.exists (mentions text))
         || [ $@"\b(what is|what's|tell me about) {escaped}\b"; $@"\b(what|how) does {escaped} do\b" ]
            |> List.exists (fun pattern -> Regex.IsMatch(text, pattern))
 
@@ -133,9 +133,9 @@ let private partyWords =
 /// The words of a question that is about the sheets alone, beside the party's names and what is asked about.
 let private sheetWords =
     set (
-        "how many much what what's which who who's is are am was were do does did has have had any are there tell show list say
-i i'm i've me my mine myself we we're we've us our ours he she they his her their it its the a an of on for in and or to with
-party anyone anybody everyone everybody each every both all one us hero heroes member members
+        "how how's hows many much what what's whats which bad is are am was were do does did has have had any are there tell show list say
+i i'm i've me my mine myself we we're we've us our ours it its the a an of on for in and or to with
+party anyone anybody everyone everybody each every both all one hero heroes member members
 left got now right still currently remaining total max maximum current today far so really please dm gm ok
 hp hit point points health dice die condition conditions exhaustion exhausted level slot slots
 spell spells cantrip cantrips cast can could use know known knows prepared ready available healing"
@@ -144,20 +144,31 @@ spell spells cantrip cantrips cast can could use know known knows prepared ready
     + set conditionWords
 
 /// Whether each word of the question is one that code knows. "Is our food poisoned?" speaks of the party and of a condition,
-/// and is no question about the sheets: the DM sees those too, so any doubt is the DM's.
+/// and is no question about the sheets: the DM sees those too, so any doubt is the DM's. "Have we poisoned anyone?" is about a deed.
 let private isOnlySheets (party: Character list) (text: string) =
-    let names =
-        party
-        |> List.collect (fun character ->
-            Regex.Matches(lower character.Name, @"\p{L}+") |> Seq.map _.Value |> Seq.toList)
-        |> set
+    let withoutNames =
+        (text, party |> List.collect namesOf |> List.sortByDescending _.Length)
+        ||> List.fold (fun text name ->
+            Regex.Replace(text, $@"(?<!\p{{L}}){Regex.Escape name}(?:'s|')?(?!\p{{L}})", " "))
 
-    Regex.Matches(text, @"[\p{L}]+(?:'[\p{L}]+)?")
-    |> Seq.map _.Value
-    |> Seq.forall (fun word ->
-        sheetWords.Contains word
-        || names.Contains word
-        || word.EndsWith "'s" && names.Contains(word[.. word.Length - 3]))
+    let deeds = String.concat "|" conditionWords
+
+    Regex.Matches(withoutNames, @"\b\p{L}+(?:'\p{L}+)?")
+    |> Seq.forall (fun word -> sheetWords.Contains word.Value)
+    && not (Regex.IsMatch(text, $@"\b(?:have|has|had|did) \S+ (?:{deeds})\b"))
+
+/// The question asks about somebody else, whom it does not name: "how many hit dice does the old wizard have?"
+let private isOfSomebodyElse (text: string) =
+    [ @"\b(?:he|she|they)\b"
+      @"\bon (?:us|me)\b"
+      @"\b(?:is|are|was|were|do|does|did|can|could|will|would) (?:the|that|this|these|those|a|an|his|her|their) (?!party|group|hero|spell|cantrip|slot|hit|other|rest of)" ]
+    |> List.exists (fun pattern -> Regex.IsMatch(text, pattern))
+
+/// The question asks for a list or a count of the party's spells or slots, whatever else it says of them. The DM is not sent
+/// these, and could only guess.
+let private isOfOurSpells (text: string) =
+    Regex.IsMatch(text, @"\b(?:how many|what|which|any|my|our|list) (?:\S+ ){0,3}?(?:spells|cantrips|slots?)\b")
+    && not (Regex.IsMatch(text, @"^(?:when|why|where)\b"))
 
 /// The topic of a question, from its words; None when it is not a rules question code answers. `aboutParty`: the
 /// question names a party member or speaks of "I" or "we". A topic word alone ("poisoned", "slot", "spells") is a
@@ -165,8 +176,16 @@ let private isOnlySheets (party: Character list) (text: string) =
 /// (#145). Phrases only a sheet has ("spell slots", "hit dice") need no one named.
 let private topicOf (party: Character list) (aboutParty: bool) (text: string) =
     let has (words: string list) = words |> List.exists (mentions text)
-    let isAboutSheets = aboutParty && isOnlySheets party text
+    let isOurs = not (isOfSomebodyElse text)
+    let isAboutSheets = aboutParty && isOurs && isOnlySheets party text
     let hasAboutParty (words: string list) = isAboutSheets && has words
+    let isAboutSpells = isAboutSheets || aboutParty && isOurs && isOfOurSpells text
+
+    // A power's name is often a plain word: "what put the king in such a rage?"
+    let asksForUses =
+        isOurs
+        && (has [ "left"; "remaining"; "uses"; "how many" ]
+            || aboutParty && has [ "use"; "used"; "have"; "has"; "got"; "can"; "ready"; "again"; "back" ])
 
     let pool =
         party
@@ -178,18 +197,21 @@ let private topicOf (party: Character list) (aboutParty: bool) (text: string) =
     match spellAsked text with
     | Some key -> Some(SpellRules key)
     | None ->
-        if has [ "spell slot"; "spell slots"; "pact slot"; "pact slots" ] || hasAboutParty [ "slot"; "slots" ] then
+        if
+            isOurs && has [ "spell slot"; "spell slots"; "pact slot"; "pact slots" ]
+            || isAboutSpells && has [ "slot"; "slots" ]
+        then
             Some Slots
-        elif has [ "hit dice"; "hit die" ] then
+        elif isOurs && has [ "hit dice"; "hit die" ] then
             Some HitDice
         elif hasAboutParty [ "hp"; "hit points"; "hit point"; "health" ] then
             Some HitPoints
         elif hasAboutParty ("condition" :: "conditions" :: "exhaustion" :: "exhausted" :: conditionWords) then
             Some Conditions
-        elif hasAboutParty [ "spells"; "cantrips" ] then
+        elif isAboutSpells && has [ "spells"; "cantrips" ] then
             Some KnownSpells
         else
-            pool |> Option.map Uses
+            pool |> Option.filter (fun _ -> asksForUses) |> Option.map Uses
 
 let private plural (count: int) (one: string) (many: string) = if count = 1 then $"{count} {one}" else $"{count} {many}"
 
@@ -363,9 +385,12 @@ let private hpText (character: Character) =
 
 let private conditionsText (character: Character) =
     let conditions = character.Conditions |> Map.toList |> List.map (fst >> string >> lower)
-    let exhaustion = if character.Exhaustion > 0 then [ $"exhaustion level {character.Exhaustion}" ] else []
+
+    let exhaustion =
+        if character.Exhaustion > 0 then [ $"at exhaustion level {character.Exhaustion}" ] else []
 
     match conditions @ exhaustion with
+    | _ when character.Life = Dead -> $"{character.Name} is dead."
     | [] -> $"{character.Name} has no conditions."
     | all -> $"""{character.Name} is {String.concat ", " all}."""
 
