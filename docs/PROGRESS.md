@@ -15,7 +15,7 @@ The storybook can be played in full: pictures, voices, music, fights, spells, tr
 
 ## Open now
 
-- **#582** the web page walked at desktop and phone size with the fake engine: seven faults mended, a test each (`tests/e2e/web-walk.spec.ts`). **Left:** the words of a `/go` that finds no place; on a phone, a hero from the library stands under a whole empty form.
+- **#582** the web page walked at desktop and phone size with the fake engine: seventeen faults mended, a test each (`tests/e2e/web-walk.spec.ts`, `web-walk-2.spec.ts`). **Left:** small things only; Speak was not walked.
 - **#288** stories that get stuck: events are told on arrival, and typed words that set out for a told place are the map's button (`typed-go.md`; missed its mark, 9 of 22 unseen wordings, and none moved wrongly). **Left:** the place is reached and nothing comes (`event-due.md`: that design was too weak), one hero goes and the other stays (#574).
 - **#560** a place made inside a place: live for places not entered at once. **Left:** copies that the party enters on the page that makes them (`place-in-place.md`).
 - **#486** another event becomes the turning point when its person dies: live. The dead one's part given to somebody else failed both wordings and is parked (`lost-part.md`).
