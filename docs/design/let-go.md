@@ -184,7 +184,7 @@ The other words (pendant, tome, lamp, coil) are for the gear of the heroes in th
 | Leather armour | Cob is dead, and a dead foe is still hostile. The question leaves out a hostile taker |
 | Torch | The same; and it was not in use |
 | Map case | It was not in use, nobody paid, and it went alone |
-| Warhammer | That build did not have the question. Today's would ask, and only a doubtful answer lets the hammer go |
+| Warhammer | Not asked about in that run. Today's rule would ask, since the hammer was in use; a doubtful answer may still let it go |
 
 So #601 is about sales, and three of the four are no sale. Coin in the answer used to let every op through as well. No fault page shows it, but coin found on a body looks like a price, so for somebody helpless coin counts only beside giving words.
 
