@@ -142,14 +142,14 @@ let chronicleEvery = 8
 let private chronicleFullPages = 8
 
 /// The longest account the book takes from the chronicler, in characters: of the new pages (cut to fit; the Journal shows
-/// it), and of the whole story (never cut: a longer one is refused, #152, since its tail is the newest pages, and
-/// code writes the entry instead, `foldedChronicle`, #269).
+/// it), and of the whole story (never cut at its end, #152, since that is the newest pages: a longer one is thinned from its oldest
+/// sentences on, `tidyChronicle`).
 let maxThesePages = 700
 let private maxWholeStory = 1600
 
-/// What code writes in the chronicler's place is shorter than an entry may be, so that the next answer has room: of 1,912 saved
-/// entries, those after an account of 600 to 1,000 letters were too long in 7 of 100, and after one of 1,500 to 1,600 in 53
-/// (`spikes/recap-holds/length.fsx`). Only eight long summaries make it longer.
+/// What code writes or shortens is shorter than an entry may be, so that the next answer has room: after it 15 of 19 next answers
+/// fitted, and 7 of 19 after one of up to 1,600 letters (`spikes/recap-holds/asked.fsx`). Only eight long summaries make it
+/// longer.
 let private codesWholeStory = 1200
 
 /// Of an entry that code writes, the letters that what is older always has room for.
@@ -234,12 +234,19 @@ let private tidyAccount (limit: int) (text: string) =
         | stop when stop > limit / 2 -> cut.Substring(0, stop + 1)
         | _ -> cutAtWord limit single
 
-/// The entry after the last of `pages` from the chronicler's answer, or Error when either account is empty or the
-/// whole story is longer than `maxWholeStory`. The whole story is never cut (#152): it is told in order, so a cut would
-/// drop the newest pages, and the slice (storySoFar) lists one line per page only after the entry.
+/// The entry after the last of `pages` from the chronicler's answer, or Error when either account is empty. A whole story
+/// longer than `maxWholeStory` is thinned from its oldest sentences on, its newest half whole (#582): it tells the old story
+/// better than code can. It is never cut at its end (#152), since the slice (storySoFar) lists one line per page only after the
+/// entry: one that cannot be thinned enough is an Error.
 let tidyChronicle (pages: Page list) (reply: Schema.ChronicleReply) : Result<Chronicle, string> =
     let these = tidyAccount maxThesePages reply.ThesePages
-    let whole = oneLine reply.WholeStory
+    let told = oneLine reply.WholeStory
+
+    let whole =
+        if told.Length <= maxWholeStory then
+            told
+        else
+            Slice.shortAccount codesWholeStory (codesWholeStory / 2) told
 
     if these = "" || whole = "" then
         Error "the chronicler's answer was empty or cut off"

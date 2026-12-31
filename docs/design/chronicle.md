@@ -27,6 +27,7 @@ This takes the place of "saved whole" below.
 1. An answer that is cut off still has a whole account of the new pages, for that is written first. All four had one, in the past tense and with no notes. Code now keeps it (`TablePrompts.cutOffChronicle`), for the Journal and for the story so far.
 2. What code writes is at most 1,600 letters, and about 1,200 when the answer's own account is used. The old story has the room that the new part leaves, and never less than 500 letters: every other sentence goes, from the oldest on; the first sentence stays.
 3. An account shorter than a third of its pages' captions is not used for the story so far, since many of the short ones tell of the last pages only. The captions are used, as before, in at most 1,100 letters. Of 5,010 saved accounts about half are that short.
+4. An answer that is whole and only too long is kept (`TablePrompts.tidyChronicle`): thinned from its oldest sentences on to 1,200 letters, its newest 600 whole. Before, it was thrown away. Nothing of code's is added, for it tells the new pages too.
 
 **Why 1,200 and not 1,600.** Of 1,912 saved entries that follow another (`spikes/recap-holds/length.fsx`), so many were too long:
 
@@ -39,7 +40,16 @@ This takes the place of "saved whole" below.
 | 1,500 to 1,600 | 32 of 60 (53%) |
 | over 1,600 | 69 of 107 (64%) |
 
-This is a count, not a trial: a full story may be harder to tell for other reasons too.
+This is a count, not a trial. The trial (`spikes/recap-holds/asked.fsx`, 31 December, marks committed before it in `774015167`): in ten long stories an entry was made to fail, and Gemma was asked for the next one twice.
+
+| | After about 1,200 letters | After up to 1,600 |
+|---|---|---|
+| Next answers that fit, of 19 | 15 | 7 |
+| Names of the old story left after that answer, of 299 | 219 | 202 |
+
+So the short account loses more at the failure and keeps more after the next answer. The same request does not always get the same answer: one pair had equal requests, and one answer fitted.
+
+**The answer that is too long.** Of the 14 in that run, thinned as in 4, the names of the old story left were 169 of 226, and 155 with code's own entry; of the new pages 78 of 102 either way. It is in the past tense and holds none of code's notes.
 
 **Replayed with the saved answers** (`spikes/recap-holds/replay.fsx`):
 
@@ -55,8 +65,6 @@ This is a count, not a trial: a full story may be harder to tell for other reaso
 **Still open: code's words in the captions.** Where the captions are used (pages 39 and 47 here), the account is still in the present tense, and holds whatever code put in a caption, such as "But nobody gets a night's sleep". That is mended where captions are written, not here.
 
 **The price.** The storyteller loses old sentences sooner: after four failures in a row, one sentence is left of the first 70 pages. #608 (below) found that a short account can lose a promise or move a death. Quests, promises and who has died stand in the request beside it, and the captions stay in the log. More than 1,100 letters of captions lose some of their own sentences, the oldest first.
-
-**Not known:** whether the next answer now succeeds more often. That needs the model.
 
 **Asking the DM** (`/ask`) read only the last six captions, beside its own earlier answers without a page. On page 73 it gave the answer of page 26 again. It now reads the story so far, as the storyteller does. An earlier answer is told again on its own page only, or when it said how somebody looks; the facts and lore that it set are still told. All of these now have their page's number, since a fact may be where the party stood then. The price: a ruling that set no fact is forgotten on the next page. Not tried with the model.
 

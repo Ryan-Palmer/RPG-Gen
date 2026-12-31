@@ -9,6 +9,7 @@
 ///      limit, or how much it is asked to retell, is then the thing to change.
 ///   2. The answer's own whole story is worth keeping if, over all too long answers, it holds more of the names in the entry
 ///      before than the build's fold does, and at least nine tenths as many of the new pages' names.
+/// Run at 774015167: since then the build itself thins an answer that is too long, so it counts as one that fits.
 /// Needs Gemma, through .run/gpu.sh. Answers are story text and go to <out>, outside the repository's files.
 ///   dotnet fsi spikes/recap-holds/asked.fsx <file with story folders> <out>
 #load "../refs.fsx"

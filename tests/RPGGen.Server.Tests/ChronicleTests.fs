@@ -197,14 +197,39 @@ let tests =
                   "the pages' account is cut at a sentence"
           }
 
-          test "an over-long whole story is refused, never cut, so its newest pages stay in the slice (#152)" {
+          test "an over-long whole story is thinned from its oldest sentences on, never cut at its end (#152, #582)" {
               let reply: Schema.ChronicleReply =
                   { ThesePages = "Mira found the silver key."
-                    WholeStory = String.replicate 93 "The party walked on. " + "On page 15 Mira found the silver key." }
+                    WholeStory =
+                      "Tam hired them at the mill. "
+                      + String.replicate 91 "The party walked on. "
+                      + "They swore to come back. On page 15 Mira found the silver key." }
 
-              Expect.equal reply.WholeStory.Length 1990 "the issue's case: longer than the book keeps"
+              Expect.isGreaterThan reply.WholeStory.Length 1900 "longer than the book keeps"
               let story = pages 16 |> chronicled 7 0
-              Expect.isError (TablePrompts.tidyChronicle story reply) "refused, not stored without the key"
+
+              let thinned =
+                  TablePrompts.tidyChronicle story reply |> Result.map _.WholeStory |> Result.defaultValue "refused"
+
+              Expect.isLessThan thinned.Length 1201 "as short as code's own, so that the next answer has room"
+
+              Expect.stringStarts
+                  thinned
+                  "Tam hired them at the mill. The party walked on."
+                  "the story's first sentence stays"
+
+              Expect.stringEnds
+                  thinned
+                  "The party walked on. They swore to come back. On page 15 Mira found the silver key."
+                  "and all of its newest"
+
+              let unbroken =
+                  { reply with
+                      WholeStory = String.replicate 300 "walking " + "to the mill." }
+
+              Expect.isError
+                  (TablePrompts.tidyChronicle story unbroken)
+                  "one endless sentence cannot be thinned: code writes"
 
               // Spaces are collapsed before the length is checked: a story the book can keep is kept whole.
               let spaced =
