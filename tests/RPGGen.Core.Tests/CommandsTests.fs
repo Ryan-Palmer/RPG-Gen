@@ -317,6 +317,30 @@ let fightTests =
               |> isRefusedFor "Bram cannot act right now" "down"
           }
 
+          test "only class powers are marked, for the quill to offer them by the hero's name" {
+              let barbarian =
+                  { world.Characters[bram] with
+                      Class = Some "barbarian"
+                      Level = 2 }
+
+              let marked =
+                  [ for actor in
+                        (Commands.completions (
+                            { fight with
+                                Characters = fight.Characters.Add(bram, barbarian) }
+                        ))
+                            .Actors do
+                        for verb in actor.Verbs do
+                            if verb.Power = Some true then
+                                actor.Name, verb.Verb ]
+
+              Expect.contains marked ("Bram", "reckless") "a blow with a power"
+
+              Expect.isFalse
+                  (marked |> List.exists (fun (_, verb) -> verb = "attack" || verb = "dodge"))
+                  "not a plain order"
+          }
+
           test "completions offer the fight commands only in a fight" {
               let verbsOf (current: World) = (Commands.completions current).Actors.Head.Verbs |> List.map _.Verb
               Expect.isFalse (verbsOf world |> List.contains "dodge") "none outside"
