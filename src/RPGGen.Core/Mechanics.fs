@@ -233,7 +233,7 @@ let private mending =
 
 /// The words say that this hero burns this one with holy light: "Cass burns the guard", "Divine Spark to sear Nan". Not "the
 /// fever burns Nan" and not "on the hurt guard": in doubt it heals.
-let private isSearing (actor: Character) (target: Character) (intent: string) =
+let isSearing (actor: Character) (target: Character) (intent: string) =
     let nameOf (person: Character) =
         System.Text.RegularExpressions.Regex.Escape person.Name :: List.ofSeq (Cues.namingWords person.Name)
         |> String.concat "|"

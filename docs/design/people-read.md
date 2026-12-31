@@ -21,6 +21,8 @@
 
 ## 2. To decide, worst first
 
+Points 2, 4, 6 and 7 are settled in `unnamed-people.md`.
+
 1. **A lost roll can warm somebody.** Bram flatters Holt, who said no to joining, and loses; the Resolver may still write "Friendly", which opens the question again. A refusal for a warmer attitude after a lost roll against that same person is a small rule. But a kind loser may please too: that is a matter of taste.
 2. **Any won roll pays the XP for a foe who calms down**, also when the plea to him was lost and somebody else won a look at the bushes. Needs the roll's aim beside the roll; seldom, since the Resolver has to reward a failure first.
 3. **Talk may be tried again without end.** A secret is kept for the day after a lost roll; anything else ("lend us the boat") can be asked again by each hero on each page. A lost sway could close that favour for the day.

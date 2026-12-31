@@ -524,7 +524,7 @@ let private plain
                 use turn = Telemetry.span "turn"
                 turn.Tag("rpggen.input", input)
                 let world = Evolve.ofPages pages
-                let players = PlayersView.world pages world
+                let players = Strangers.known pages world
 
                 // The DM's question, once (#224, #297); words for the sheets get the same reply each time (#525).
                 let question =
@@ -541,11 +541,13 @@ let private plain
                             |> Option.filter (fun _ -> not (Commands.isOrder players input))
                             |> Option.map (fun who -> CompanionPrompts.offer players.Characters[who].Name, Some who))
 
+                let command = Commands.ofInput players input |> Option.map (Result.map (Strangers.named players world))
+
                 // A slash command is parsed as in the real pipeline: refused with its reason (no page), or the
                 // canned page carries the command's actions in place of the Interpreter's.
                 let put = if sent.Toward.IsNone then putToDm (SheetTalk.namesHere world) input else None
 
-                match Pipeline.journeyOf pages sent, Commands.ofInput players input, question with
+                match Pipeline.journeyOf pages sent, command, question with
                 | Error reason, _, _ -> return Error reason
                 | Ok None, None, _ when put.IsSome ->
                     emit (Shared.Stage "interpreting")

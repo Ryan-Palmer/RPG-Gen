@@ -181,4 +181,38 @@ let tests =
 
               for name in [ "Half-Plate"; "Salt-Warden"; "the tide-gate"; "rope" ] do
                   Expect.equal (AnswerSlips.words name) name "a name stays as it is written"
+          }
+
+          test "nobody carries a person, and no throat or gasp is a thing" {
+              let carried names =
+                  match AnswerSlips.mend world [ person "The Frantic Man" "here" names ] with
+                  | [ CreateCharacter spec ] -> spec.Carrying
+                  | other -> failtest $"{other}"
+
+              Expect.equal
+                  (carried [ "rope"; "the-frantic-man-throat"; "The Frantic Man"; "old-tam" ])
+                  [ "rope" ]
+                  "themselves, somebody by id, and their own throat"
+
+              Expect.equal
+                  (carried [ "Old Tam"; "mira"; "a man's voice in a jar"; "the frantic man's hat" ])
+                  [ "Old Tam"; "mira"; "a man's voice in a jar"; "the frantic man's hat" ]
+                  "a name in words may be a thing's too"
+
+              let made ops = AnswerSlips.mend world ops |> List.filter _.IsCreateItem |> List.length
+              Expect.equal (made [ item "Old Tam's Gasp" "here" ]) 0 "of somebody here"
+
+              Expect.isEmpty
+                  (AnswerSlips.mend
+                      world
+                      [ item "Old Tam's Gasp" "here"; TransferItem(ItemId "old-tam-s-gasp", Destination "mira") ])
+                  "nor does it change hands"
+
+
+              Expect.equal
+                  (made [ person "The Frantic Man" "here" []; item "The Frantic Man's Gasp" "here" ])
+                  0
+                  "somebody new"
+
+              Expect.equal (made [ item "Old Tam's Hat" "here"; item "The Saint's Voice" "here" ]) 2 "things"
           } ]

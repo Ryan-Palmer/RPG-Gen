@@ -57,7 +57,7 @@ let rows =
                   |> Option.defaultValue "other dice"
 
               let strip =
-                  (StoryView.pageDice after before page).Order
+                  (StoryView.pageDice id after before page).Order
                   |> Option.defaultValue []
                   |> List.tryFind (fun one -> one.Id = Id.character who)
                   |> Option.bind _.Defaulted

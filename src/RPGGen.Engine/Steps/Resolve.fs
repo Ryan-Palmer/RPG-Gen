@@ -861,6 +861,7 @@ let private settleAll (turn: Turn) (press: PartyMove.Press option) known (raw: R
                 PartyMove.overRoad
                     turn.Pages
                     world
+                    input
                     turn.Actions
                     turn.Mechanics.Rolls
                     (turn.Mechanics.Events @ CompanionCheck.leaving turn.Leaving)
