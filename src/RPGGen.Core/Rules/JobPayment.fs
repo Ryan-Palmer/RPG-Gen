@@ -170,14 +170,12 @@ let private settledInWords (pages: Page list) (world: World) (who: CharacterId) 
 
     theirs |> List.exists _.Open || paidSince || paidInFront
 
-/// More coin than the job pays in all came to the heroes on the page that ended it, and nothing else there accounts for it: no
-/// other quest ended, nobody but the asker lost coin, and no hero handed anything to anybody else that the job does not ask
-/// for. It is the asker's pay, haggled up, and no debt is left.
+/// The asker paid more than the job pays in all out of their own purse, on the page that ended it and no other quest: a
+/// sum haggled up, and no debt is left. Coin from anybody else, or from nobody, settles nothing.
 let private paidOver (steps: (Page * World * World) list) (who: CharacterId) (quest: QuestId) (sum: int) =
     steps
-    |> List.exists (fun (page, before, after) ->
+    |> List.exists (fun (page, before, _) ->
         let events = Evolve.pageEvents page
-        let isHero id = List.contains id before.Party
 
         let ended =
             events
@@ -185,32 +183,13 @@ let private paidOver (steps: (Page * World * World) list) (who: CharacterId) (qu
                 | QuestEnded(id, _) -> Some id
                 | _ -> None)
 
-        let isAsked (item: ItemId) =
-            after.Quests.TryFind quest
-            |> Option.exists (fun quest ->
-                before.Items.TryFind item
-                |> Option.exists (fun item -> Cues.namesThing $"{quest.Title} {quest.Goal}" item))
-
-        let isElse =
-            events
-            |> List.exists (function
-                | GoldChanged(id, gold) -> gold < 0 && id <> who && not (isHero id)
-                | ItemTransferred(item, HeldBy id) ->
-                    not (isHero id || isAsked item)
-                    && before.Items.TryFind item
-                       |> Option.exists (fun item ->
-                           match item.Holder with
-                           | HeldBy holder -> isHero holder
-                           | _ -> false)
-                | _ -> false)
-
-        let gained =
+        let gold isTheirs =
             events
             |> List.sumBy (function
-                | GoldChanged(id, gold) when isHero id -> gold
+                | GoldChanged(id, gold) when isTheirs id -> gold
                 | _ -> 0)
 
-        ended = [ quest ] && not isElse && gained > sum)
+        ended = [ quest ] && -(gold ((=) who)) > sum && gold (fun id -> List.contains id before.Party) > sum)
 
 /// The promises of pay that the jobs call for after the last of `pages`. Read from the whole story, so one that a lost step
 /// left out is made after the next page. Somebody in the party pays as the job ends (`JobPaid`); if they were elsewhere, they owe it once they have left.

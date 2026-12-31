@@ -149,10 +149,10 @@ let tests =
                   let page, _ = play [ start; away ] "We did the potter's job." (ending first :: ops)
                   owed [ start; away; page ]
 
-              Expect.equal (owedAfter [ gold (sum + 3) ]) 0 "a haggled sum"
+              Expect.equal (owedAfter [ ChangeGold(wend, -(sum + 3)); gold (sum + 3) ]) 0 "a haggled sum"
+              Expect.equal (owedAfter [ gold (sum + 3) ]) sum "a gift, or coin from nobody"
               Expect.equal (owedAfter []) sum "nothing paid"
               Expect.equal (owedAfter [ gold sum ]) sum "code takes the sum itself back, to promise it"
-              Expect.equal (owedAfter [ TransferItem(shield.Id, Destination "pell"); gold 10 ]) sum "a sale's price"
               Expect.equal (owedAfter [ ChangeGold(pell, -(sum + 3)); gold (sum + 3) ]) sum "another's coin"
           }
 

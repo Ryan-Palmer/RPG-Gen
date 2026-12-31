@@ -1003,23 +1003,9 @@ let partPaidTests =
               [ "half ahead, the quest still open", pays 10, 10
                 "less than promised at the end", [ locket; done' ] @ pays 5, 15
                 "more than promised at the end", [ locket; done' ] @ pays 25, 0
-                "coin from nobody beside a sale to another",
-                [ locket
-                  done'
-                  ChangeGold(mira, 15)
-                  move "handaxe" hesper
-                  ChangeGold(mira, 2)
-                  ChangeGold(hesper, -2) ],
-                5
+                "coin that no purse gave", [ locket; done'; ChangeGold(mira, 5) ], 20
                 "she buys something of theirs", move "handaxe" marta :: pays 12, 20
                 "coin that somebody else pays", [ ChangeGold(mira, 12); ChangeGold(rook, -12) ], 20
-                "pay for her other quest", [ CompleteQuest(QuestId "the-cat", "The cat is found.") ] @ pays 8, 20
-                "a hero buys something else on the page",
-                [ locket; done' ] @ [ ChangeGold(mira, 15); ChangeGold(mira, -3); ChangeGold(hesper, 3) ],
-                5
-                "a hero's coin goes and nobody is said to get it",
-                [ locket; done' ] @ [ ChangeGold(mira, 15); ChangeGold(mira, -3) ],
-                5
                 "paid in part with a thing of worth", [ move "garnet" mira ], 8
                 "her coin goes to somebody else, and a hero's sale brings coin",
                 [ move "handaxe" hesper

@@ -164,22 +164,11 @@ let repeated (accepted: (int * Op * World) list) : (int * string) list =
             | _ -> None)
     | _ -> []
 
-/// The answer ends a quest, the debt's words are about none that ends and about another: it is that other quest's debt.
-let private isAnotherQuests (start: World) (accepted: (int * Op * World) list) (debt: Promise) =
-    let words (text: string) = Cues.words text |> Seq.filter (fun word -> word.Length >= 4) |> Set.ofSeq
-
-    let about (quest: Quest) = not (Set.intersect (words debt.For) (words $"{quest.Title} {quest.Goal}")).IsEmpty
-
-    let ended = finished start accepted
-
-    not ended.IsEmpty && not (List.exists about ended) && start.Quests.Values |> Seq.exists about
-
 /// What the payer of a promise still owed has paid of it, in an answer that pays no promise by its own op: it comes off
-/// the debt, or the promise paid whole later pays it again. It is the payer's own coin and treasure, less what they get on
-/// the page; or, where they take the goods of a quest that ends and nothing leaves their purse, the gains up to the debt
-/// (more than that, out of nobody's purse, is another reward). Never more than came to the heroes from nobody else, what
-/// they passed among themselves aside. Nothing where the payer gets a thing of the heroes that no quest asks for (the
-/// coin may be its price), or where the debt is plainly another quest's. `after`: the world the answer leaves.
+/// the debt, or the promise paid whole later pays it again. Only what leaves the payer's own hands counts, coin and
+/// treasure, less what they get on the page, and never more than came to the heroes from them: coin from nobody may be
+/// anything. Nothing where the payer gets a thing of the heroes that no quest asks for (the coin may be its price).
+/// `after`: the world the answer leaves.
 let private partPaid (accepted: (int * Op * World) list) (after: World) : Event list =
     match accepted with
     | [] -> []
@@ -209,23 +198,6 @@ let private partPaid (accepted: (int * Op * World) list) (after: World) : Event 
                     world.Items.TryFind item |> Option.map (Promises.worth >> int64) |> Option.defaultValue 0L
                 | _ -> 0L)
 
-        /// What one hero gave another on the page: a gain of the very sum that another hero lost.
-        let passed =
-            let lost =
-                coin |> List.choose (fun (who, gold) -> if gold < 0L && isHero who then Some(who, -gold) else None)
-
-            coin
-            |> List.filter (fun (who, gold) -> gold > 0L && isHero who)
-            |> List.fold
-                (fun (unmatched, total) (who, gold) ->
-                    match unmatched |> List.tryFindIndex (fun (from, sum) -> sum = gold && from <> who) with
-                    | Some index -> List.removeAt index unmatched, total + gold
-                    | None -> unmatched, total)
-                (lost, 0L)
-            |> snd
-
-        let taker = rewarded start accepted |> Option.bind snd
-
         let isAsked (item: ItemId) =
             start.Items.TryFind item
             |> Option.exists (fun item ->
@@ -240,19 +212,13 @@ let private partPaid (accepted: (int * Op * World) list) (after: World) : Event 
         |> List.groupBy _.From
         |> List.collect (fun (from, debts) ->
             match debts with
-            | [ debt ] when stillOpen.Contains debt.Id && not (buys from || isAnotherQuests start accepted debt) ->
-                let came =
-                    (payments accepted |> List.sumBy int64)
-                    - spent (fun who -> who <> from && not (isHero who))
-                    - passed
+            | [ debt ] when stillOpen.Contains debt.Id && not (buys from) ->
+                let own = spent ((=) from) + inKind from - received ((=) from)
 
-                let gets = received ((=) from)
-                let own = spent ((=) from) + inKind from - gets
+                // What the heroes got, less what others outside the party paid.
+                let came = (payments accepted |> List.sumBy int64) - spent (fun who -> who <> from && not (isHero who))
 
-                let paid =
-                    if own > 0L then min own came
-                    elif taker = Some from && gets = 0L && came <= int64 debt.Amount then came
-                    else 0L
+                let paid = min own came
 
                 if paid <= 0L then []
                 elif paid >= int64 debt.Amount then [ PromiseKept debt.Id ]
