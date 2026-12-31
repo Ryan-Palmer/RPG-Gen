@@ -174,4 +174,28 @@ let tests =
               Expect.stringContains request "\"max_completion_tokens\":800" "the chronicler's cap"
               Expect.equal engine.Resolver.MaxTokens 3000 "the others keep theirs"
               Expect.isTrue engine.Resolver.AsksAgain "and still ask again"
+          }
+
+          testTask "a chronicle answer that is cut off in the whole story keeps its account of the new pages (#582)" {
+              let account =
+                  "They went north to the mill. Tam said \"no\", so they slept in his barn and left at dawn."
+
+              let server =
+                  new CutOff($$"""{"ThesePages": {{Json.serialize account}}, "WholeStory": "They went north and""")
+
+              let engine = Shared.create (new HttpClient(server)) Llm.defaults
+
+              let pages =
+                  [ for number in 0 .. TablePrompts.chronicleEvery ->
+                        { IllustrateTests.pageOf number [] None with
+                            Summary = $"Page {number}." } ]
+
+              let! written =
+                  TableCalls.chronicleEntry (TableCalls.chronicle engine) "Title" pages CancellationToken.None
+
+              match written with
+              | Some(Ok(entry, Some _)) ->
+                  Expect.equal entry.ThesePages account "what the Journal shows"
+                  Expect.equal entry.WholeStory account "and not the pages' captions"
+              | other -> failtest $"expected the entry code writes, got {other}"
           } ]

@@ -143,8 +143,8 @@ let private restTests =
 
           test "an early camp costs nothing: the next long rest may start when it always could" {
               let morning = (sleep (having [])).World
-              Expect.isSome (Rest.restRefusal (later 11 morning) LongRest) "17:00 is too soon"
-              Expect.isNone (Rest.restRefusal (later 12 morning) LongRest) "18:00, a day after the last"
+              Expect.isSome (Rest.restRefusal (later 10 morning) LongRest) "16:00 is too soon"
+              Expect.isNone (Rest.restRefusal (later 11 morning) LongRest) "17:00 is the evening"
           }
 
           test "staying up needs nothing: the next long rest is 16 hours after that morning" {
@@ -179,6 +179,22 @@ let private restTests =
               Expect.equal (hourOf day) 7 "morning"
               Expect.isEmpty (tellings (sleep day)) "not now"
               Expect.isSome (Night.due (having [ sign ])) "another night"
+          }
+
+          test "a party that sits up first is woken from its sleep, not from the fire" {
+              // The last night ended two hours before they lie down at 17:40: sleep begins at 07:40, by day.
+              let upSince hours =
+                  let ended = GameTime(World.minutes start.Clock - hours * 60)
+                  Evolve.fold (having [ sign ]) [ LongRestEnded ended ]
+
+              Expect.isNone (Night.due (upSince 2)) "nothing comes by day"
+
+              // Eight hours before: sleep begins at 01:40.
+              let before = upSince 8
+              let woken = (sleep before).World
+              Expect.equal (Rest.waitUp before) (8 * 60) "they sit up"
+              Expect.isGreaterThan (World.minutes woken.Clock) (World.minutes before.Clock + 8 * 60) "asleep first"
+              Expect.isTrue (hourOf woken < 5) "and still dark"
           }
 
           test "a night in two parts is one night to everything counted in hours" {

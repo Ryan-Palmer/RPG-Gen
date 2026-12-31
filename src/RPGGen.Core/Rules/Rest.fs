@@ -51,9 +51,27 @@ let private untilNext (world: World) =
     | Some ended -> max 0 (World.minutes ended + longRestGap - World.minutes world.Clock)
     | None -> 0
 
+/// The minutes that a party which lies down now sits up first, until another long rest may start. None in a night broken off.
+let waitUp (world: World) = if World.nightLeft world > 0 then 0 else untilNext world
+
+/// What the page is told of a night that begins with an hour or more of sitting up. It goes before the page's account, which may end in the
+/// middle of the night (#338). `before`: the world as they lie down.
+let sitsUp (before: World) : string option =
+    let wait = waitUp before
+
+    if wait < 60 then
+        None
+    else
+        let first = "When they lie down for the night it is too soon to sleep: they sit up"
+
+        if World.untilEvening (GameTime(World.minutes before.Clock + wait)) = 0 then
+            Some $"{first} for a good while first."
+        else
+            Some $"{first} until it is day, and sleep only then."
+
 /// When a long rest that starts now has had its eight hours; a night broken off and taken up again keeps its own (#338). The
 /// next long rest counts from here, however long the party sleeps on. In a bed taken before another may start, the eight hours
-/// begin as soon as they may, as in a camp on the road.
+/// begin as soon as they may (`waitUp`), as in a camp on the road.
 let restedAt (world: World) =
     match world.LastLongRest with
     | Some rested when World.nightLeft world > 0 -> rested
@@ -178,10 +196,6 @@ let restFor (sleep: int) (rng: Rng) (world: World) (kind: RestKind) =
 
 let rest (rng: Rng) (world: World) (kind: RestKind) = restFor (sleepOf world) rng world kind
 
-/// How long before another long rest may start the party can go to bed all the same. Only in the evening or at night: by day it
-/// would be a second bed, and cost the whole day.
-let private earlyBed = 6 * 60
-
 /// "11 hours", "1 hour 30 minutes", "1 minute".
 let private duration (minutes: int) =
     let part count unit = if count = 1 then $"1 {unit}" else $"{count} {unit}s"
@@ -192,18 +206,10 @@ let private duration (minutes: int) =
           part (minutes % 60) "minute" ]
     |> String.concat " "
 
-/// Why a rest of this kind cannot start now: a long rest too long before 16 hours have passed since the last one ended (#158, SRD).
-/// A short rest is always allowed.
+/// Why a rest of this kind cannot start now: a long rest by day, less than 16 hours after the last one ended (#158, SRD). Whoever lies
+/// down for the night gets it, and sits up first until it may begin (`waitUp`): by day that would be a second bed, and cost the whole
+/// day. A short rest is always allowed.
 let restRefusal (world: World) (kind: RestKind) =
-    let left = untilNext world
+    let left = min (waitUp world) (World.untilEvening world.Clock)
 
-    let isBedtime =
-        let hour = World.minutes world.Clock % 1440 / 60
-        hour >= 18 || hour < 5
-
-    let early = if isBedtime then earlyBed else 0
-
-    if kind = LongRest && World.nightLeft world = 0 && left > early then
-        Some $"{tooSoon} ({duration left} to go, or less if it is evening by then)"
-    else
-        None
+    if kind = LongRest && left > 0 then Some $"{tooSoon} ({duration left} to go)" else None

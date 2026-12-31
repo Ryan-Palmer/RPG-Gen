@@ -20,6 +20,8 @@ type Item =
         Labels: string list
         /// The summary of the page before (#323); None for a set without pages.
         Told: string option
+        /// Somebody of the fixture who has gone to another place (#415): their id and the place's name.
+        Gone: (string * string) option
     }
 
 type Outcome =
@@ -53,11 +55,12 @@ let setName (set: string option) =
     | Some "conditions-blind" -> Ok "resolver-conditions-blind"
     | Some "people" -> Ok "resolver-people"
     | Some "people-blind" -> Ok "resolver-people-blind"
+    | Some "spoken" -> Ok "resolver-spoken"
     | Some "play" -> Ok "resolver-play"
     | Some "play-confirm" -> Ok "resolver-play-confirm"
     | Some other ->
         Error
-            $"unknown set '{other}' (use confirm, falls, lost, lost-blind, conditions, conditions-blind, people, people-blind, play or play-confirm, or no --set for the main set)"
+            $"unknown set '{other}' (use confirm, falls, lost, lost-blind, conditions, conditions-blind, people, people-blind, spoken, play or play-confirm, or no --set for the main set)"
 
 let load (path: string) =
     use doc = JsonDocument.Parse(File.ReadAllText path)
@@ -76,7 +79,32 @@ let load (path: string) =
             Told =
               match entry.TryGetProperty "told" with
               | true, told -> told.GetString() |> Option.ofObj
+              | _ -> None
+            Gone =
+              match entry.TryGetProperty "gone" with
+              | true, gone ->
+                  Some(string (gone.GetProperty("who").GetString()), string (gone.GetProperty("to").GetString()))
               | _ -> None } ]
+
+/// The world that the item is played on.
+let private worldOf (item: Item) =
+    let world = Fixtures.world item.Fixture
+
+    match item.Gone with
+    | None -> world
+    | Some(who, place) ->
+        let there: NewLocation =
+            { Name = place
+              Description = $"{place}, some way off."
+              Visual = "a low building by the way"
+              ConnectTo = Some(Place "here")
+              WayThere = $"the way to {place}"
+              WayBack = "the way back"
+              PartyEntersNow = false }
+
+        let made, _ = Fixtures.decided world [ CreateLocation there ]
+        let id = made.Locations |> Map.findKey (fun _ location -> location.Name = place)
+        Evolve.fold made [ CharacterMoved(CharacterId who, id) ]
 
 /// The labelled items from play (#229) of a `play` set; an item with no labels yet, or with no actions (its rolls did
 /// not replay), is not in it. None for other sets.
@@ -97,7 +125,8 @@ let playItems (directory: string) (set: string) =
                         Actions = item.actions
                         Dice = item.dice
                         Labels = item.labels
-                        Told = None } ])
+                        Told = None
+                        Gone = None } ])
 
 /// Whether the ops gave the character one of these conditions ("Poisoned|Frightened").
 let private givenCondition (who: string) (names: string) (fromOps: Event list) =
@@ -229,7 +258,7 @@ let run
         task {
             // Stop with a clear error if LM Studio reloaded the model with other settings since the last item.
             do! ModelGuard.ensure verify $"before item (repeat {repeat}): {item.Input}"
-            let world = Fixtures.world item.Fixture
+            let world = worldOf item
             let rng = Rng.fixedRolls item.Dice
             let mechanics, round, said, played = playedItem rng world item
             let stopwatch = Diagnostics.Stopwatch.StartNew()
@@ -316,7 +345,7 @@ let rescore (outcomes: Outcome list) =
         | Some _ -> outcome
         | None ->
             let item = outcome.Item
-            let world = Fixtures.world item.Fixture
+            let world = worldOf item
             let rng = Rng.fixedRolls item.Dice
             let mechanics, round, said, played = playedItem rng world item
 

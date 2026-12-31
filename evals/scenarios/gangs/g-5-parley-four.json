@@ -1,0 +1,63 @@
+{
+  "opening": "compass",
+  "setup": [
+    {
+      "CreateCharacter": {
+        "Name": "Tove",
+        "Pronouns": "She",
+        "Concept": "a blunt fishing-village cleric who patches up sailors",
+        "Visual": "sturdy woman with a grey-blonde plait, oilskin cloak over a mail shirt, wooden wave pendant",
+        "Description": "",
+        "Attitude": "Friendly",
+        "Place": "here",
+        "Carrying": []
+      }
+    },
+    {
+      "CreateCharacter": {
+        "Name": "Kester",
+        "Pronouns": "He",
+        "Concept": "a quiet ranger who guides travellers along the coast",
+        "Visual": "lanky man with a dark beard, brown weatherproof cloak, longbow, muddy boots",
+        "Description": "",
+        "Attitude": "Friendly",
+        "Place": "here",
+        "Carrying": []
+      }
+    },
+    {
+      "JoinParty": {
+        "who": "tove",
+        "classKey": "cleric"
+      }
+    },
+    {
+      "JoinParty": {
+        "who": "kester",
+        "classKey": "ranger"
+      }
+    },
+    {
+      "CreateCharacter": {
+        "Name": "The Wreckers",
+        "Concept": "a gang of men with hooks and clubs who rob stranded ships",
+        "Visual": "a gang of men with hooks and clubs who rob stranded ships",
+        "Description": "",
+        "StatBlock": "bandit",
+        "Attitude": "Hostile",
+        "Place": "here",
+        "Carrying": []
+      }
+    }
+  ],
+  "untilFightEnds": true,
+  "script": [
+    "Mira talks to the wreckers: there is nothing here worth a fight, let us pass.",
+    "Bram hits the nearest wrecker with his longsword.",
+    "Tove shouts that they should yield while they still can, and Bram strikes the leader.",
+    "We attack the wreckers who are left.",
+    "We each strike at the nearest foe.",
+    "Whoever of us can still stand strikes at whoever of them still stands.",
+    "We each strike at the nearest foe."
+  ]
+}
