@@ -43,28 +43,38 @@ let givesName (input: string) (target: Character) =
 
 let private mark (other: Character) = $"(at {other.Name})"
 
+/// Has a rule or a question put this person's name in the intent (`withName`)?
+let isMarked (intent: string) (person: Character) = intent.Contains(mark person)
+
 /// The intent with this person's name added, which every later guard reads.
 let withName (action: PlannedAction) (other: Character) = $"{action.Intent.TrimEnd().TrimEnd('.')} {mark other}"
 
-/// Beaten or tied up by the party, and no enemy or friend since; in a fight, a foe who gave up.
+/// Tied up by the party, or beaten and no enemy or friend since; in a fight, a foe who gave up. One struck in his bonds is
+/// Hostile, and as helpless as before.
 let isSpent (world: World) (person: Character) =
     let hasYielded =
         world.Combat
         |> Option.exists (_.Order >> List.exists (fun one -> one.Id = person.Id && one.Side = FoeSide))
 
-    (world.PaidFoes.Contains person.Id || World.isBound world person || hasYielded)
-    && person.Attitude = Indifferent
+    (World.isBound world person
+     || (world.PaidFoes.Contains person.Id || hasYielded) && person.Attitude = Indifferent)
     && person.Life <> Dead
     && not (List.contains person.Id world.Party)
 
 /// The words do not say that the blow is at this spent person: neither the player gives the name, nor has the question
 /// (`AttackChoice.yieldedWords`) put it in the intent.
 let isUnsaid (world: World) (input: string) (intent: string) (person: Character) =
-    isSpent world person && not (givesName input person) && not (intent.Contains(mark person))
+    isSpent world person && not (givesName input person) && not (isMarked intent person)
+
+/// Before somebody whom the hero only passes or leaves alone: "I step over the body and strike", "past the prisoner".
+let private passing =
+    @"(?<!\b(?:over|past|from|behind|beside|around|across|near|by|with|(?:leav|ignor|guard|watch)(?:e|es|s|ing)?)\s+(?:(?:the|his|her|their|its|that|a|our|my)\s+)?(?:\w+\s+)?)"
+
+let private aimedWords (words: string) = Regex($@"{passing}\b(?:{words})\b", RegexOptions.IgnoreCase)
 
 /// Words that mean a prisoner, not a free foe.
 let private ofPrisoners =
-    Cues.wholeWords [ "prisoners?|captives?|tied|bound|roped|surrendered|yielded|gave up|given up" ]
+    aimedWords "prisoners?|captives?|tied|bound|roped|surrendered|yielded|gave up|given up"
 
 /// The beaten and bound who are here and whom the player's words mean, by name or as a prisoner. A fight's orders offer them
 /// beside the foes who fight.
@@ -73,8 +83,7 @@ let spentMeant (world: World) (input: string) =
 
     world.Characters.Values
     |> Seq.filter (fun person ->
-        // Struck and still tied up, a prisoner is Hostile.
-        (isSpent world person || World.isBound world person)
+        isSpent world person
         && person.Life = Alive
         && person.Location = world.PartyLocation
         && (givesName voice person || ofPrisoners.IsMatch voice))
@@ -86,20 +95,54 @@ let private ofFriends = Cues.wholeWords [ "friendly|peaceful|allied|innocent|har
 
 /// Words that mean a dead body.
 let ofTheDead =
-    Cues.wholeWords [ @"(?:the|a|his|her|their) dead|dead (?:body|man|men|woman|one)|corpses?|bodies|carcass" ]
+    aimedWords
+        @"bod(?:y|ies)|corpses?|carcass(?:es)?|(?:the|a|his|her|their|its|that|this)\s+(?:dead|(?:fallen|slain)\s+[a-z]+)|dead\s+(?:man|men|woman|one)"
 
-/// The free foe here who is meant when the act aims at somebody dead, absent or spent: of the same name, or of a name
-/// that shares a word with it ("bandit") and that the player's words name, when those do not name the other. Of two with one name,
-/// a friend and a foe, the foe.
+/// What the line says of this hero, when it gives the heroes acts of their own: "Fenn guards the prisoner while Mira stabs the
+/// raider". All of it when it does not, or when their part is short or speaks of "him".
+let private ownPart (world: World) (actor: Character) (input: string) =
+    let voice = Cues.outsideQuotes input
+
+    let starts =
+        world.Party
+        |> List.choose world.Characters.TryFind
+        |> List.collect (fun hero ->
+            Cues.ownNamingWords hero.Name
+            |> List.collect (fun word ->
+                Regex.Matches(voice, Cues.boundedPattern @"\p{L}0-9" word)
+                |> Seq.map (fun found -> found.Index + found.Length, hero.Id)
+                |> List.ofSeq))
+        |> List.sortBy fst
+
+    let ends = (starts |> List.map fst |> List.skip (min 1 starts.Length)) @ [ voice.Length ]
+
+    let own =
+        List.zip starts (List.truncate starts.Length ends)
+        |> List.filter (fun ((_, id), _) -> id = actor.Id)
+        |> List.map (fun ((from, _), until) -> voice.Substring(from, until - from))
+        |> String.concat " "
+
+    let isWhole =
+        starts |> List.forall (fun (_, id) -> id = actor.Id)
+        || (Cues.words own).Count < 4
+        || Regex.IsMatch(own, @"\b(?:him|her|them|it|his|their)\b", RegexOptions.IgnoreCase)
+
+    if isWhole then voice else own
+
+/// The free foe here who is meant when the act aims at somebody dead, absent or spent: of the same name, one of the same band
+/// (docs/design/gangs.md), or of a name that shares a word with it ("bandit") and that the player's words name, when those do not
+/// name the other. Of two with one name, a friend and a foe, the foe.
 let private instead (world: World) (input: string) (actor: Character) (target: Character) =
+    let own = ownPart world actor input
+
     let isOut =
         target.Location <> actor.Location
-        || (target.Life = Dead && not (ofTheDead.IsMatch input))
-        || (isSpent world target && not (ofPrisoners.IsMatch input))
+        || (target.Life = Dead && not (ofTheDead.IsMatch own))
+        || (isSpent world target && not (ofPrisoners.IsMatch own))
 
     let isNoFoe =
         target.Attitude <> Hostile
-        && not (ofPrisoners.IsMatch input || ofFriends.IsMatch input)
+        && not (ofPrisoners.IsMatch own || ofFriends.IsMatch own)
         && target.Life <> Dead
 
     let isFighting id = world.Combat |> Option.forall (_.Order >> List.exists (fun one -> one.Id = id))
@@ -128,16 +171,26 @@ let private instead (world: World) (input: string) (actor: Character) (target: C
     let tellsApart (foe: Character) =
         not (Set.intersect (words target - words foe) (Cues.words (Cues.outsideQuotes input))).IsEmpty
 
-    foes
-    |> List.tryFind (fun foe -> foe.Name = target.Name)
-    |> Option.orElseWith (fun () ->
+    // "The nearest raider", when the answer has their leader, who is dead or tied up.
+    let inBand () =
+        World.bandOf world target.Id
+        |> Option.filter (fun _ -> not (input.Contains(target.Name, System.StringComparison.OrdinalIgnoreCase)))
+        |> Option.bind (fun band ->
+            World.bandMembers band |> List.tryPick (fun mate -> foes |> List.tryFind (fun foe -> foe.Id = mate)))
+
+    let byWord () =
         foes
         |> List.tryFind (fun foe ->
             isOut
             && sharesWord foe
             && not (tellsApart foe)
             && not (givesName input target)
-            && Cues.namesSomeone foe.Name (Id.character foe.Id) (Cues.outsideQuotes input)))
+            && Cues.namesSomeone foe.Name (Id.character foe.Id) (Cues.outsideQuotes input))
+
+    foes
+    |> List.tryFind (fun foe -> foe.Name = target.Name)
+    |> Option.orElseWith inBand
+    |> Option.orElseWith byWord
 
 /// Is this a spell that harms whom it is cast on?
 let harms (SpellId key) = Spells.tryFind key |> Option.exists Spells.harms
@@ -213,4 +266,14 @@ let settle (world: World) (nextDoor: CharacterId list) (input: string) (actions:
             { action with
                 Intent = renamed world [ target, foe ] action.Intent
                 Kind = UseFeature(feature, Some foe) }
+        // One who has given up may be questioned or held; only the dead are not wrestled with.
+        | Contest(check, opponent, opposing), Some actor when
+            List.contains actor.Id world.Party
+            && world.Characters.TryFind opponent |> Option.exists (fun one -> one.Life = Dead)
+            ->
+            let foe = meant actor opponent
+
+            { action with
+                Intent = renamed world [ opponent, foe ] action.Intent
+                Kind = Contest(check, foe, opposing) }
         | _ -> action)

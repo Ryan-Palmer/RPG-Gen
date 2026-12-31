@@ -609,6 +609,55 @@ let private edged (start: Combat) (attacker: Combatant) (order: PlannedAction) (
                     Demanded = after.Outcome.Demanded @ Option.toList demanded } }
     | _ -> state
 
+/// A contest on a turn: a shove or a hold moves in as a blow does. `opponentId` goes before the order's own.
+let private contestTurn
+    rng
+    (plan: Plan)
+    (state: State)
+    (attacker: Combatant)
+    (actor: Character)
+    (order: PlannedAction)
+    opponentId
+    check
+    opposing
+    =
+    let world = state.Outcome.World
+    let start = plan.Start
+    let answer = RulingAnswers.tryFind state.Answers order
+    let refuse reason = add state (Refused(actor.Id, reason)) []
+
+    match world.Characters.TryFind opponentId with
+    | Some opponent when opponent.Location = actor.Location && opponent.Life = Alive ->
+        // A dodger's Dexterity save has Advantage; every die of the turn comes from the actor's stream.
+        let asked = if opposing = SavingThrow Dexterity && dodges state opponent then Advantage else Normal
+
+        let contest moved =
+            let roll, spent = Mechanics.rollContest rng world actor check opponent opposing asked
+            add state roll (moved @ spent @ Rulings.contestWonWith answer world order.Intent check roll)
+
+        // A shove or a grapple is made within 5 feet, so it moves in as a melee attack does (#360).
+        let combat = currentCombat state start
+        let attacker = combatantOf combat attacker.Id |> Option.defaultValue attacker
+        let foe = foeOf attacker opponentId
+
+        let zone =
+            match check with
+            | OfStrength when (combatantOf combat foe).IsSome -> zoneBetween combat attacker opponentId
+            | _ -> Close
+
+        match zone with
+        | Far -> add state (Closed(actor.Id, opponentId, Near)) [ ZoneChanged(foe, Near) ]
+        | Near when state.Stood.Contains actor.Id ->
+            add state (Closed(actor.Id, opponentId, Close)) [ ZoneChanged(foe, Close) ]
+        | Near -> contest [ ZoneChanged(foe, Close) ]
+        | Close -> contest []
+    // Hiding needs no opponent who is here (#456): with the one they hid from gone, a DC 15 check (#479).
+    | _ when check = SkillCheck Stealth ->
+        let dc = StoryDifficulty.biasDc state.Difficulty Medium
+        let roll, inspired = Mechanics.rollCheck rng world actor check dc Normal
+        add state roll inspired
+    | _ -> refuse "the opponent is not here"
+
 let private takeTurn (plan: Plan) (state: State) (attacker: Combatant) (order: PlannedAction) =
     let world = state.Outcome.World
     let start = plan.Start
@@ -655,38 +704,13 @@ let private takeTurn (plan: Plan) (state: State) (attacker: Combatant) (order: P
             (inspired
              @ Harm.stabiliseWith answer world actor (order.Intent + " " + reason) roll
              @ Clock.breakFree actor roll)
-    | Contest(check, opponentId, opposing) ->
-        match world.Characters.TryFind opponentId with
-        | Some opponent when opponent.Location = actor.Location && opponent.Life = Alive ->
-            // A dodger's Dexterity save has Advantage; every die of the turn comes from the actor's stream.
-            let asked = if opposing = SavingThrow Dexterity && dodges state opponent then Advantage else Normal
-
-            let contest moved =
-                let roll, spent = Mechanics.rollContest rng world actor check opponent opposing asked
-                add state roll (moved @ spent @ Rulings.contestWonWith answer world order.Intent check roll)
-
-            // A shove or a grapple is made within 5 feet, so it moves in as a melee attack does (#360).
-            let combat = currentCombat state start
-            let attacker = combatantOf combat attacker.Id |> Option.defaultValue attacker
-            let foe = foeOf attacker opponentId
-
-            let zone =
-                match check with
-                | OfStrength when (combatantOf combat foe).IsSome -> zoneBetween combat attacker opponentId
-                | _ -> Close
-
-            match zone with
-            | Far -> add state (Closed(actor.Id, opponentId, Near)) [ ZoneChanged(foe, Near) ]
-            | Near when state.Stood.Contains actor.Id ->
-                add state (Closed(actor.Id, opponentId, Close)) [ ZoneChanged(foe, Close) ]
-            | Near -> contest [ ZoneChanged(foe, Close) ]
-            | Close -> contest []
-        // Hiding needs no opponent who is here (#456): with the one they hid from gone, a DC 15 check (#479).
-        | _ when check = SkillCheck Stealth ->
-            let dc = StoryDifficulty.biasDc state.Difficulty Medium
-            let roll, inspired = Mechanics.rollCheck rng world actor check dc Normal
-            add state roll inspired
-        | _ -> refuse "the opponent is not here"
+    // A shove at a foe who fell earlier this round goes to the next, as a blow and a spell do.
+    | Contest(OfStrength as check, opponentId, opposing) when
+        attacker.Side = PartySide && isFoeFelledThisRound plan state opponentId
+        ->
+        atNextFoe plan state attacker (fun state other ->
+            contestTurn rng plan state attacker actor order other check opposing)
+    | Contest(check, opponentId, opposing) -> contestTurn rng plan state attacker actor order opponentId check opposing
     | Attack(targetId, weapon) -> attackTurn rng plan state attacker actor order targetId weapon None
     // A class feature (#27): code's guards and `UseFeature.useFeature`, every die from the user's stream.
     | UseFeature(feature, target) ->

@@ -129,7 +129,7 @@ let private stab: PlannedAction =
       Intent = "Mira stabs the heap of bones"
       Kind = Attack(CharacterId "old-tam", None) }
 
-let private turnOf (input: string) isRound (chosen: string) (actions: PlannedAction list) =
+let private turnAfter (pages: Page list) (input: string) isRound (chosen: string) (actions: PlannedAction list) =
     task {
         let handler = new Whom(chosen)
         use http = new HttpClient(handler)
@@ -166,6 +166,8 @@ let private turnOf (input: string) isRound (chosen: string) (actions: PlannedAct
         return Expect.wantOk page "played", handler.Asked.Length
     }
 
+let private turnOf = turnAfter pages
+
 let private turn isRound = turnOf "stab the heap of bones" isRound
 
 let private struck (page: Page) =
@@ -200,6 +202,29 @@ let tests =
               | other -> failtestf "%A" other
 
               Expect.equal written.Timings["whomnew"] 1.0 "counted"
+          }
+
+          testTask "a prisoner struck in his bonds hides no monster, and takes no blow meant for one" {
+              for attitude in [ Indifferent; Hostile ] do
+                  let tied =
+                      page
+                          1
+                          [ FoesPaid [ tam.Id ]
+                            AttitudeChanged(tam.Id, attitude)
+                            BoundSet(tam.Id, true)
+                            ConditionAdded(tam.Id, Restrained, None) ]
+                          "Old Tam lies tied. The heap of bones stands up from the wet sand and comes at Mira."
+
+                  let! (written: Page), _ =
+                      turnAfter (pages @ [ tied ]) "stab the heap of bones" true "a beast, a monster" [ stab ]
+
+                  Expect.isFalse (struck written |> List.contains tam.Id) $"{attitude}: not the prisoner"
+                  Expect.equal written.Timings["whomnew"] 1.0 $"{attitude}: the monster is made"
+                  Expect.isNonEmpty (struck written) $"{attitude}: and is struck"
+
+                  let fight = Expect.wantSome (Evolve.ofPages (pages @ [ tied; written ])).Combat "a fight"
+
+                  Expect.isFalse (fight.Order |> List.exists (fun one -> one.Id = tam.Id)) "he fights nobody"
           }
 
           testTask "another hero's check on the page where one is made is played" {

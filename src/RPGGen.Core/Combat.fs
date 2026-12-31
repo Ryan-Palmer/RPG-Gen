@@ -155,7 +155,7 @@ module Combat =
                 character.Kind = NonPlayer
                 && character.Life = Alive
                 && character.Attitude = Hostile
-                && not (World.isCaptive character)
+                && not (World.isCaptive character || World.isBound world character)
                 && not (attacked |> List.exists (fun (id, _) -> id = character.Id)))
             |> List.sortBy (fun character -> Id.character character.Id)
             |> List.map (fun character -> character.Id, Near)
@@ -629,7 +629,8 @@ module Combat =
                     foe.Kind = NonPlayer
                     && foe.Location = world.PartyLocation
                     && foe.Life = Alive
-                    && foe.Attitude = Hostile))
+                    && foe.Attitude = Hostile
+                    && not (World.isBound world foe)))
             |> List.truncate (room world)
 
         if world.Combat.IsSome || foes.IsEmpty then
