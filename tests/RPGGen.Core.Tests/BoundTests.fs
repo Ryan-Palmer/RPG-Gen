@@ -145,6 +145,11 @@ let tests =
                     Expect.isFalse (settled made' (act "ties Rook's hands" (hands rook))) "nobody has beaten him"
                     let gone = Evolve.fold yielded [ CharacterMoved(rook, cave) ]
                     Expect.isFalse (settled gone (act "ties Rook's hands" (hands rook))) "he is elsewhere"
+                    let caughtUp = Evolve.fold yielded [ TagSet(EntityRef.Character rook, "fled") ]
+
+                    Expect.isFalse
+                        (settled caughtUp (act "ties Rook's hands" (hands rook)))
+                        "he ran, and they came after him"
                 }
 
                 test "another act rolls as before" {

@@ -57,7 +57,9 @@ let isTying (world: World) (action: PlannedAction) =
         person.Life <> Dead
         && person.Location = world.PartyLocation
         && not (List.contains person.Id world.Party)
-        && (Asked.isBeaten world person.Id || person.Conditions.ContainsKey Unconscious)
+        // Whoever ran does not hold still for it.
+        && (person.Conditions.ContainsKey Unconscious
+            || (Asked.isBeaten world person.Id && not (person.Tags.Contains "fled")))
 
     let isAimed =
         match action.Kind with

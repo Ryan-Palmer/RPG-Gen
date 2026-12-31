@@ -82,8 +82,8 @@ let events (world: World) (input: string) : Event list =
     | Some who when says "parts" input ->
         change world who (fun world person -> Companions.leave world Indifferent person)
     // The party's prisoner (docs/design/bound.md), until the ropes are cut.
-    | Some who when says "tie up" input -> [ BoundSet(who, true) ]
-    | Some who when says "cut the ropes" input -> [ BoundSet(who, false) ]
+    | Some who when says "tie up" input -> change world who (fun _ _ -> Ok [ BoundSet(who, true) ])
+    | Some who when says "cut the ropes" input -> change world who (fun _ _ -> Ok [ BoundSet(who, false) ])
     | _ -> []
 
 /// The `/recruit` turn's page: its roll, and what comes of it.
