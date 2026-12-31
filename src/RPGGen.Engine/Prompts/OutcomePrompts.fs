@@ -84,19 +84,15 @@ let private noMagic (actor: Character) (action: PlannedAction) (reason: string) 
                 $"""{actor.Name} does not know the spell {spell.Name}. {actor.Name} knows only these spells: {String.concat ", " spells}."""
         | None, _ -> Some $"it would take magic, and {actor.Name} has no spell for it."
 
-/// Those whom the words name and who have left (#622), or for whom an act was refused as they are elsewhere (#624). `mayMeet`: the
-/// Resolver may still bring them together, with an op for it.
-let notHere (mayMeet: bool) (now: World) (mechanics: Mechanics.Outcome) (pages: Page list) (said: string) =
-    let named = NotHere.named (PlayersView.world pages now) said
-    let gone = NotHere.gone pages named
-    let sought = NotHere.refusedFor (mechanics.Played |> List.collect snd) named
+/// Those who have left and whom the words name (#622). `mayMeet`: the Resolver may still bring them together, with an op for it.
+let gone (mayMeet: bool) (now: World) (pages: Page list) (said: string) =
+    let people = NotHere.named (PlayersView.world pages now) said |> NotHere.gone pages |> List.map _.Name
 
-    match named |> List.filter (fun person -> List.contains person gone || List.contains person sought) with
-    | [] -> ""
-    | people ->
-        let names = people |> List.map _.Name |> Names.joinAnd
+    if people.IsEmpty then
+        ""
+    else
+        let names = Names.joinAnd people
         let is = if people.Length = 1 then "is" else "are"
-        let where = if sought.IsEmpty then "gone and at another place" else "at another place"
 
         let told, meeting =
             if mayMeet then
@@ -105,13 +101,7 @@ let notHere (mayMeet: bool) (now: World) (mechanics: Mechanics.Outcome) (pages: 
             else
                 "the page", ""
 
-        let tried =
-            if sought.IsEmpty then
-                ""
-            else
-                $" What is tried for or on {Names.joinAnd (sought |> List.map _.Name)} finds nobody there and does nothing, and {told} says so."
-
-        $"\n\nNOT HERE: {names} {is} {where}, whatever the player's words say. Where the words speak to {names}, {told} says that nobody is there to hear them.{tried} {names} {is} neither seen nor heard, does nothing, and gives or takes nothing.{meeting}"
+        $"\n\nNOT HERE: {names} {is} gone and at another place, whatever the player's words say. Where the words speak to {names}, {told} says that nobody is there to hear them. {names} {is} neither seen nor heard, does nothing, and gives or takes nothing.{meeting}"
 
 /// The party's acts refused for want of magic (#590), on a page whose line asks for magic: the Interpreter gives a plain
 /// look a magical purpose, and the page is not told of a refusal that the player's words did not earn.

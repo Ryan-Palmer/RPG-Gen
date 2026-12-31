@@ -21,17 +21,6 @@ let named (players: World) (input: string) : Character list =
         && PlayersView.named person.Name told
         && not (here |> List.exists (fun other -> PlayersView.named person.Name other.Name)))
 
-let reason (person: Character) = $"{person.Name} is not here"
-
-/// Of these people, those for whom an act of this page was refused as they are not here, by whatever rule.
-let refusedFor (rolls: RollResult list) (people: Character list) =
-    people
-    |> List.filter (fun person ->
-        rolls
-        |> List.exists (function
-            | Refused(_, why) -> why.EndsWith(reason person)
-            | _ -> false))
-
 /// Of these people, those who left the party or ran from a fight, and have not been with it since. Nobody else: where the log has somebody at
 /// another place because the party walked on, or because an answer moved them, the pages often have them there still.
 let gone (pages: Page list) (people: Character list) : Character list =
@@ -103,4 +92,4 @@ let unheard (players: World) (gone: Character list) (input: string) (actions: Pl
             | person :: _ ->
                 { action with
                     Intent = $"{action.Intent.TrimEnd('.')}, but {person.Name} is not here to answer"
-                    Kind = NoRoll(reason person) })
+                    Kind = NoRoll $"{person.Name} is not here" })
