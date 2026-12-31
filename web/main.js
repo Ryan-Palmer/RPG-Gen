@@ -128,6 +128,7 @@ function context(page) {
         // The tale's last page, once the whole party is dead (#126) or the book has closed; not a page being written.
         ended: view?.Ended === true && !state.writing && last,
         deals: entry?.Deals,
+        words: entry?.Input,
         gained: entry?.Gained,
         lasts: entry?.Lasts,
         traders: open?.People.filter((person) => person.Trades),
@@ -1023,7 +1024,8 @@ async function play(typed, answer, toward) {
         const asks = questioned === `${storyId}/${page.Number}` ? {} : undefined;
         await api.takeTurn(storyId, view.Pages.at(-1), typed, answer ?? asks, (event) => {
             taken = true;
-            state.held = false;
+            if (state.live === live)
+                state.held = false; // not for the events of the page before, whose stream is still open
             if (heard.shown || event.kind === "PageReady")
                 quiet.stop();
             else

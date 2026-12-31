@@ -215,6 +215,7 @@ export interface ChronicleView {
 
 export interface JournalEntry {
   Number: number;
+  /** What the player wrote for the page, a command in words. */
   Input: string;
   Summary: string;
   /** Questions asked at the table while this was the latest page (#120), oldest first. */

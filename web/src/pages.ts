@@ -25,6 +25,8 @@ export interface PageContext {
   ended?: boolean;
   /** What was bought and sold on this page (#328); and who the party can trade with now, on the latest page. */
   deals?: DealView[];
+  /** What the player wrote, a command in words; unset while the page is written. */
+  words?: string;
   gained?: string[]; // a line for each hero who gained a level on the page (#595)
   lasts?: string[]; // a line for each spell cast on the page that lasts only a minute
   traders?: PersonView[];
@@ -212,10 +214,10 @@ function orderOfBattle(round: number, order: CombatantView[]): HTMLElement {
   );
 }
 
-function heading(page: Page, title: string): HTMLElement {
+function heading(page: Page, title: string, words: string): HTMLElement {
   return isOpening(page)
     ? el("h2", { class: "action opening" }, el("span", { class: "chapter", text: "Here begins" }), el("span", { text: title }))
-    : el("h2", { class: "action", text: page.Input });
+    : el("h2", { class: "action", text: words });
 }
 
 /** A chapter's number and title, over its first page (#39). */
@@ -306,7 +308,7 @@ export function rightPage(page: Page, context: PageContext): HTMLElement {
       "div",
       { class: "text-scroll" },
       chapter && !isOpening(page) ? chapterHead(chapter) : null,
-      heading(page, context.title),
+      heading(page, context.title, context.words ?? page.Input),
       chapter && isOpening(page) ? chapterHead(chapter) : null,
       diceRow,
       svg(fleuron, "rule"),

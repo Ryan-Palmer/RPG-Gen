@@ -613,7 +613,8 @@ let tests =
 
                               let page =
                                   { written with
-                                      Narration = "The tide is out. The boats lie on their sides. A gull walks the sand." }
+                                      Narration =
+                                          "The tide is out. The boats lie on their sides. A gull walks the sand." }
 
                               let engraver, turn = storedWith voice plotter stories header page
                               do! begun.Task.WaitAsync(TimeSpan.FromSeconds 10.0)

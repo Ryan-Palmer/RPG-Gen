@@ -31,9 +31,11 @@ type Message =
 /// fills and it is let go). A shared concurrent sink (the CLAUDE.md exception to "no mutable state").
 type Relay =
     private
-        { Listeners: ConcurrentDictionary<Guid, Channel<Message>>
-          /// Those who have muted the storyteller.
-          Muted: ConcurrentDictionary<Guid, unit> }
+        {
+            Listeners: ConcurrentDictionary<Guid, Channel<Message>>
+            /// Those who have muted the storyteller.
+            Muted: ConcurrentDictionary<Guid, unit>
+        }
 
 let relay () =
     { Listeners = ConcurrentDictionary()
@@ -60,10 +62,7 @@ let leave (relay: Relay) (key: Guid) =
 
 /// A listener has muted the storyteller, or turned the sound on again.
 let mute (relay: Relay) (key: Guid) (muted: bool) =
-    if muted then
-        relay.Muted[key] <- ()
-    else
-        relay.Muted.TryRemove key |> ignore
+    if muted then relay.Muted[key] <- () else relay.Muted.TryRemove key |> ignore
 
 /// Send to every listener (never waiting: with FullMode Wait, TryWrite is false when the queue is full, where DropWrite
 /// would drop quietly). One whose queue is full is let go (its socket closes; the page reconnects).
@@ -498,7 +497,15 @@ let private readLines (voice: Voice) (reader: Reader) story (page: Page) (stop: 
 
 /// Read a page and tell the browsers how it ended; Some reason when it has no audio by a fault. `saving` is set once: true as
 /// the reading ends and is saved, false when the player goes on before.
-let private readThrough (voice: Voice) (reader: Reader) story (page: Page) spoken stop (saving: TaskCompletionSource<bool>) =
+let private readThrough
+    (voice: Voice)
+    (reader: Reader)
+    story
+    (page: Page)
+    spoken
+    stop
+    (saving: TaskCompletionSource<bool>)
+    =
     task {
         let! ending =
             task {
@@ -570,8 +577,7 @@ let readPage (voice: Voice) (story: string) (pages: Page list) : Task<unit> =
                     }
 
                 if isNext then
-                    let saving =
-                        TaskCompletionSource<bool> TaskCreationOptions.RunContinuationsAsynchronously
+                    let saving = TaskCompletionSource<bool> TaskCreationOptions.RunContinuationsAsynchronously
 
                     let reading =
                         inside voice.Reading (fun () -> readThrough voice reader story page spoken stop saving)

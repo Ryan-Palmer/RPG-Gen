@@ -170,6 +170,7 @@ type ChronicleView =
 type JournalEntry =
     {
         Number: int
+        /// What the player wrote, a command in words (Commands.inWords): the page's heading.
         Input: string
         Summary: string
         /// The questions asked at the table while this was the latest page (#120), oldest first.
@@ -889,7 +890,7 @@ let ofStoryWithPortraits (portraitsOf: CharacterId -> string list) (story: Store
 
     // Each page's dice from the world before it (a round page's order of battle is that page's fight), and the levels
     // gained on it (#595).
-    let dice, gained =
+    let dice, gained, headings =
         story.Pages
         |> List.mapFold
             (fun before page ->
@@ -902,10 +903,10 @@ let ofStoryWithPortraits (portraitsOf: CharacterId -> string list) (story: Store
                         | Some was, Some now -> Powers.brought was now
                         | _ -> None)
 
-                (pageDice world before page, gained), after)
+                (pageDice world before page, gained, Commands.inWords before page.Input), after)
             Evolve.empty
         |> fst
-        |> List.unzip
+        |> List.unzip3
 
     let party =
         world.Party
@@ -955,10 +956,10 @@ let ofStoryWithPortraits (portraitsOf: CharacterId -> string list) (story: Store
                 { By = robber.Name
                   Sum = Gold.words ransom.Sum }))
       Journal =
-        List.zip story.Pages gained
-        |> List.map (fun (page, gained) ->
+        List.zip3 story.Pages gained headings
+        |> List.map (fun (page, gained, heading) ->
             { Number = page.Number
-              Input = page.Input
+              Input = heading
               Summary = page.Summary
               Asides =
                 page.Asides

@@ -137,7 +137,15 @@ let private titlePage (pictures: string -> string option) (view: StoryView) =
           block "p" "begun" [ Text $"Begun {date view.Header.Created}" ] ]
     )
 
-let private pageTitle (title: string) (page: Page) = if page.Number = 0 then title else page.Input
+/// What the player wrote for the page, as the book shows it.
+let private headingOf (view: StoryView) (page: Page) =
+    view.Journal
+    |> List.tryFind (fun entry -> entry.Number = page.Number)
+    |> Option.map _.Input
+    |> Option.defaultValue page.Input
+
+let private pageTitle (view: StoryView) (page: Page) =
+    if page.Number = 0 then view.Header.Title else headingOf view page
 
 let private contents (view: StoryView) =
     let entryIn (className: string) (target: string) (number: string) (title: string) (summary: string) =
@@ -185,7 +193,7 @@ let private contents (view: StoryView) =
                     entry
                         $"page-{page.Number}"
                         (if page.Number = 0 then "Here begins" else string page.Number)
-                        (pageTitle view.Header.Title page)
+                        (pageTitle view page)
                         page.Summary
                 if not view.Party.IsEmpty then
                     entry "company" "" "The Company" (Names.joinAnd (view.Party |> List.map _.Name))
@@ -322,7 +330,7 @@ let private spread (pictures: string -> string option) (view: StoryView) (page: 
                 [ block "span" "chapter" [ Text "Here begins" ]; Text view.Header.Title ]
             )
         else
-            Element("h2", [ "class", "action" ], [ Text page.Input ])
+            Element("h2", [ "class", "action" ], [ Text(headingOf view page) ])
 
     let chapter = Chapters.beginningOn view.Chapters page.Number
 
