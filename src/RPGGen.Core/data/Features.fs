@@ -247,34 +247,36 @@ let told (classKey: string) (level: int) (feature: Feature) : string * string =
     match feature with
     | Rage ->
         "Rage",
-        $"Strength blows do {rageDamageAt level} more damage, feats of Strength come easier, and blades, clubs and arrows do half harm. No spells while it lasts."
+        $"Strength blows do {rageDamageAt level} more damage, feats of Strength come easier, and blades, blows, bites and arrows do half harm. It lasts ten minutes, with no spells, and cannot start in heavy armour."
     | UnarmoredDefense when classKey = "monk" ->
         "Unarmored Defense", "With no armour and no shield, Wisdom adds to Armour Class."
     | UnarmoredDefense -> "Unarmored Defense", "With no armour, Constitution adds to Armour Class."
     | DangerSense -> "Danger Sense", "Advantage on Dexterity saving throws."
     | BardicInspiration ->
         "Bardic Inspiration",
-        $"Gives a friend a d{bardicDieAt level}, which adds to the next check that they fail, or to a save against a danger that is no spell."
+        $"Gives a friend a d{bardicDieAt level}, which adds to the next check that they fail, or to a save against a danger that is no spell and no breath. It lasts an hour."
     | JackOfAllTrades -> "Jack of All Trades", "A little skill in everything: half proficiency where there is none."
     | ChannelDivinity when classKey = "paladin" ->
         "Channel Divinity", "Divine Sense: feel what is holy or unholy near by."
     | ChannelDivinity ->
         "Channel Divinity",
-        "Divine Spark heals a friend or burns a foe. Turn Undead leaves the undead too afraid to act, until they are hurt."
+        "Divine Spark heals a friend or burns a foe. Turn Undead holds back the undead that fail a saving throw, for a minute or until they are hurt"
+        + (if level >= 5 then ", and burns them." else ".")
     | WildShape -> "Wild Shape", noRules
     | SecondWind -> "Second Wind", "Regains 1d10 hit points and one more for each level, and still leaves time to act."
     | ActionSurge ->
         "Action Surge", "In a fight, one more act in the same turn: strike again, or strike and try something."
     | ExtraAttack ->
-        "Extra Attack", "Two blows with each attack. When the first fells a foe, the second goes at another in reach."
+        "Extra Attack",
+        "In a fight, two blows with each attack, but only one with a crossbow or with a lone weapon that is thrown. When the first fells a foe, the second goes at another in reach."
     | TacticalMind ->
         "Tactical Mind", "A use of Second Wind adds 1d10 to a failed check. It is spent only when that turns the check."
     | MartialArts ->
         "Martial Arts",
-        $"Bare hands do 1d{martialArtsDie level} damage, by Strength or Dexterity, and add a blow to each turn's attack."
+        $"With no armour and no shield, bare hands do 1d{martialArtsDie level} damage, by Strength or Dexterity, and add a blow to each turn's attack."
     | MonksFocus ->
         "Monk's Focus",
-        "In a fight, each point gives Flurry of Blows (two more strikes), Patient Defense (harder to hit) or Step of the Wind (a dash)."
+        "In a fight, each point gives Flurry of Blows (two extra strikes in place of one; ask for it in your own words), Patient Defense (harder to hit) or Step of the Wind (away with no parting blow)."
     | UncannyMetabolism ->
         "Uncanny Metabolism", "When a fight begins with Focus spent, all of it comes back, with some hit points."
     | LayOnHands -> "Lay on Hands", "Heals by touch, from this store of hit points. Five of them end a poisoning."
@@ -282,7 +284,7 @@ let told (classKey: string) (level: int) (feature: Feature) : string * string =
     | FavoredEnemy -> "Favored Enemy", "Casts Hunter's Mark without a slot."
     | SneakAttack ->
         "Sneak Attack",
-        $"{sneakAttackDice level}d6 more damage with a light blade or a bow, with Advantage or with a friend beside the foe."
+        $"{sneakAttackDice level}d6 more damage, once a turn, with a dagger, a rapier or the like, or a bow. It needs Advantage, or a friend beside the foe and no Disadvantage."
     | InnateSorcery ->
         "Innate Sorcery", "For a minute, spell attacks have Advantage and spells are harder to resist by one."
     | MagicalCunning -> "Magical Cunning", "A quiet minute of ritual brings back half the pact slots."

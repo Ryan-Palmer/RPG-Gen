@@ -1642,7 +1642,7 @@ let castKind =
 
               Expect.equal
                   (refusal unnamed)
-                  (Some "no Fire Bolt is cast: there is no such foe here (Wolf is not hostile)")
+                  (Some "no Fire Bolt is cast: nobody here is its target (Wren hurls fire)")
                   "unnamed"
 
               let named =

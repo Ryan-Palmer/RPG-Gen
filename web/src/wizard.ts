@@ -64,8 +64,9 @@ const bonus = (score: number) => {
   return value >= 0 ? `+${value}` : `${value}`;
 };
 
+/** The parts of the day are the book's own (`clock` in StoryView.fs). */
 const hourName = (hour: number) =>
-  `${String(hour).padStart(2, "0")}:00 (${hour < 5 ? "night" : hour < 12 ? "morning" : hour < 18 ? "afternoon" : hour < 22 ? "evening" : "night"})`;
+  `${String(hour).padStart(2, "0")}:00 (${hour < 5 ? "deep night" : hour < 8 ? "early morning" : hour < 12 ? "morning" : hour < 14 ? "midday" : hour < 17 ? "afternoon" : hour < 20 ? "evening" : "night"})`;
 
 /** Enter sends the form only from its last text field (Ryan, 10 Dec, #153); elsewhere it moves to the next one. `apart` has its own Enter. */
 export function enterMovesOn(form: HTMLFormElement, apart?: HTMLInputElement): void {
@@ -547,7 +548,7 @@ export function createWizard(offer: CreationView, actions: WizardActions, kept?:
     el("h2", { class: "panel-title" }, svg(icons.quill, "panel-icon"), el("span", { text: "A Tale of Your Own" })),
     el("p", {
       class: "wizard-intro",
-      text: "Choose a world and who travels in it. The words in italics are only examples: write your own, or let “Surprise me” fill everything in.",
+      text: "Choose a world and who travels in it. The words in italics are only examples: write your own, or let “Surprise me” fill in the world and the party.",
     }),
     talk.root,
     el(

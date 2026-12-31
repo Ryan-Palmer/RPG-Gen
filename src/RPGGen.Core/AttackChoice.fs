@@ -79,7 +79,7 @@ let private lawful (world: World) (input: string) (actor: Character) (intent: st
 
 /// The refusal for an attack aimed at nobody here. It says no attack is made: a bare reason was once told as done
 /// (`Mechanics.featureRefusal`, #119).
-let nobodyReason (intent: string) = $"no attack is made: nobody here is its target ({intent})"
+let nobodyReason (intent: string) = $"no attack is made: {Cues.nobodyMeant intent}"
 
 /// Is this a reason of `nobodyReason`'s?
 let isNobodyReason (reason: string) = reason.StartsWith "no attack is made"

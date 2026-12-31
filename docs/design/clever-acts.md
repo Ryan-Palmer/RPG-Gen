@@ -34,7 +34,7 @@ Code asks one closed question before the dice, as the rulings' questions do (#18
 
 - **No question** where the rules already say what is won: tending, breaking free, a hold, a knock-down. A won **Stealth** roll is the SRD's Hide: attacks on the hero have Disadvantage and their next attack has Advantage, until they attack or the next round ends.
 - **A shove away** (the contest question's PUSH): the foe goes from Close to Near and is left open, as by OPENING. Our zones are too coarse for the SRD's five feet, so this is a house rule. Contests of plain Strength are read like Athletics.
-- **Unclear odds:** HINDER; a failed call or a typed command gives nothing. **Which foe:** the contest's opponent, else the one whose name the act says most of, else the nearest. The Resolver may not add a condition to a foe that an act gave an edge on this page.
+- **Unclear odds:** HINDER; a failed call gives nothing. A typed `/check` is asked too (31 Dec), on code's own words ("Una makes an Intimidation check"), so nothing in them says what was tried: not yet measured with the model. **Which foe:** the contest's opponent, else the one whose name the act says most of, else the nearest. The Resolver may not add a condition to a foe that an act gave an edge on this page.
 - **Edges do not add up:** one of each kind on a foe, and a new one only renews it.
 - **Knocking a foe down stays the SRD's shove.** A plain check cannot do it, since an easy check would beat the contest.
 - **Told:** as a fact in the act's own turn, to the Resolver and the Narrator. Stored as events, so tearing out a page works. The DM screen shows it.

@@ -35,7 +35,7 @@ let askProblems (world: World) (person: Character) : string list =
       if world.Combat.IsSome then
           "nobody joins the party during a fight"
       if person.Location <> world.PartyLocation || not (Sheet.canAct person) then
-          $"{person.Name} is not here and able to join"
+          $"{person.Name} is not here, or cannot act"
       if person.Tags.Contains "hidden" then
           $"{person.Name} is hidden"
       if World.isBound world person then

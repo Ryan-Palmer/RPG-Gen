@@ -31,17 +31,14 @@ let private asked name attitude : Op =
           Place = Place "here"
           Carrying = [] }
 
-/// What the budget says of an op in this world, by the rules themselves.
-let private refusal current op =
-    match
-        Decide.decide
-            { ctx [ 4 ] with
-                Budget = Decide.Budget.Strict Moderate }
-            current
-            op
-    with
-    | Ok _ -> []
-    | Error errors -> [ { Op = op; Errors = errors } ]
+/// What the budget says of an ogre asked for Hostile, as saved stories hold it: today a weaker one would come.
+let private refusal (op: Op) =
+    [ { Op = op
+        Errors =
+          Encounter.refusal
+              false
+              (Encounter.Created("the Brine-Stained Brute", "ogre"))
+              { Budget = 150; Spent = 0; Xp = 450 } } ]
 
 let private page number events : Page =
     { NotebookTests.blank with
@@ -54,7 +51,7 @@ let private opening = page 0 setupEvents
 let private made =
     { page 1 [ CharacterCreated brute ] with
         Repaired = true
-        FirstRejected = Some(refusal world (asked "the Brine-Stained Brute" Hostile)) }
+        FirstRejected = Some(refusal (asked "the Brine-Stained Brute" Hostile)) }
 
 let private strike: PlannedAction =
     { Actor = bram
@@ -108,9 +105,15 @@ let tests =
               Expect.isEmpty (Encounter.overBudgetArrivals Moderate before struck) "no arrival over the budget"
               Expect.isFalse (Encounter.allowanceUsed Moderate (pages @ [ struck ])) "nor is the allowance used"
 
-              let again = refusal (Evolve.ofPages (pages @ [ struck ])) (SetAttitude(bruteId, Hostile))
-
-              let errors = again |> List.collect _.Errors
+              let errors =
+                  Decide.decide
+                      { ctx [ 4 ] with
+                          Budget = Decide.Budget.Strict Moderate }
+                      (Evolve.ofPages (pages @ [ struck ]))
+                      (SetAttitude(bruteId, Hostile))
+                  |> function
+                      | Ok _ -> []
+                      | Error errors -> errors
 
               Expect.contains
                   errors
@@ -145,7 +148,7 @@ let tests =
                   strike
                   "another reason"
 
-              stays (pagesOf (Some(refusal world (asked "Another Ogre" Hostile)))) strike "somebody else was refused"
+              stays (pagesOf (Some(refusal (asked "Another Ogre" Hostile)))) strike "somebody else was refused"
           }
 
           test "not once something has changed its attitude" {
