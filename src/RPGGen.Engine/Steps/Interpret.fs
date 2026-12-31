@@ -139,6 +139,7 @@ let withStruck (view: View) (actions: PlannedAction list) =
 /// The named-target check on the view (#132), with the foe of a blow next door here (`withStruck`).
 let refuseAbsent (view: View) (input: string) (actions: PlannedAction list) =
     actions
+    |> List.map (Bands.standIn view.Seen.World input)
     |> List.collect (fun action -> Targets.refuseAbsent (withStruck view [ action ]) view.Whole input [ action ])
 
 /// The code checks on the Interpreter's actions that read only the words and the state, in order: `dropUnasked`, the

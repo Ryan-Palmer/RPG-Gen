@@ -247,7 +247,7 @@ let settle
     let isDoubted (person: Character) =
         (givesOnlyCondition spell && isFriend person)
         // A curse too: its aim (`SpellAim`) reads the intent that `castOn` writes, where everybody is named.
-        || (SpellAim.curses.Contains spell.Key && isUnnamed person)
+        || (Spells.curses.Contains spell.Key && isUnnamed person)
         || (Spells.harms spell && (isUnnamed person || (Targets.refusal world story input person.Id).IsSome))
 
     // Those it can be meant for, when there are any: a companion or a stranger counted in would have the whole cast refused.

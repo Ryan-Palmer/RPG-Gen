@@ -19,9 +19,6 @@ let private onThings =
           "fog-cloud"
           "goodberry" ]
 
-/// Curses that the caster lays on a foe. They only change numbers, so `Spells.harms` does not know them.
-let curses = set [ "hex"; "hunters-mark" ]
-
 let private ofTheMind = set [ Blinded; Charmed; Frightened; Incapacitated; Paralyzed; Unconscious ]
 
 /// Works on a creature alone: with nobody to work on it does nothing. Fire burns a crate, and a web fills a passage.
@@ -356,7 +353,7 @@ let aim
             Ok aimed
     | Spells.Narrated when onFriends.Contains spell.Key && others.Length <= 1 && not (isWithSelf actor spell intent) ->
         Ok(boon ())
-    | Spells.Narrated when curses.Contains spell.Key ->
+    | Spells.Narrated when Spells.curses.Contains spell.Key ->
         match found others |> List.tryFind ally with
         | Some companion -> Error $"{actor.Name} will not turn a spell on {companion.Name}, a companion"
         | None ->

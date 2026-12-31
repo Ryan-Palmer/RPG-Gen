@@ -123,6 +123,9 @@ type Event =
     | HeroSpared of who: CharacterId
     /// What this foe wants in the fight (#399). It holds until the fight ends.
     | FoeAimed of who: CharacterId * aim: FoeAim
+    /// Those who were one under a band's name are several, for a fight begins (docs/design/gangs.md): its leader has a name of
+    /// their own now, and the others were made just before.
+    | BandGathered of Band
     /// A robber asks for this sum, and the robbers go once it is paid (#531).
     | RansomAsked of by: CharacterId * gold: int
     /// The party pays in the round that begins: nobody strikes at a robber, nor they at anybody. `named`: the hero whom

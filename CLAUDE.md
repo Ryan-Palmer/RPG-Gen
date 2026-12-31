@@ -83,6 +83,7 @@ GPU: RTX 5090, 32.6 GB. Holly (`I:\Repos\Holly`) and RPGGen cannot run at the sa
     | `strikes` | does the player's text have this hero strike now (#509) | docs/design/ready-question.md; blind set spent |
     | `fists` | an armed hero struck UNARMED: do the words tell of a blow with the body (#543); `--check` | docs/design/fist-for-weapon.md; blind set spent |
     | `dodges` | does a hero's won act in a fight get them out of the way, and so give the Dodge (#547); asked as play asks it, after the edge question; `--check` | docs/design/dodged-and-hit.md; blind set spent |
+    | `whom` | whom is a blow at when the log finds nobody: a foe near by, somebody new whom only the page has, or nobody; the whole step, so an outcome is what the world holds after it; `--set blind\|blind-2`, `--check`; `--turns`: eight whole turns for a reader | docs/design/real-monsters.md section 6; both blind sets spent |
     | `shops` | what a person sells as their trade, or nothing (#328) | docs/design/trade-1b.md; `--set blind\|blind2`, `blind` spent; `--check` needs no model |
     | `deals` | the page after a deal at the counter, with and without the line that tells of it (#328) | docs/design/trade-1b.md; `after-deal` spent; `--check` needs no model |
     | `casts` | is this act a member casting the spell the words name (#333) | docs/design/plain-casts.md; all but the seen set spent |
