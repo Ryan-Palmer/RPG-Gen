@@ -58,7 +58,10 @@ const trade = new TradeScreen(() => state.view, (dealt, refusal) => {
         back();
 }, (id) => void refreshPortraits(id));
 /** Everything under the trade screen out of reach while it is open. */
-const rest = (resting) => document.querySelectorAll("body > :is(header, main, footer)").forEach((part) => (part.inert = resting));
+const rest = (resting) => {
+    document.querySelectorAll("body > :is(header, main, footer)").forEach((part) => (part.inert = resting));
+    quill.rest(resting);
+};
 async function openTrade(trader) {
     if (state.writing)
         return say(wait, true);

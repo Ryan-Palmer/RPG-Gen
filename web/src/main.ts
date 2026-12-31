@@ -70,7 +70,10 @@ const trade = new TradeScreen(
 );
 
 /** Everything under the trade screen out of reach while it is open. */
-const rest = (resting: boolean) => document.querySelectorAll<HTMLElement>("body > :is(header, main, footer)").forEach((part) => (part.inert = resting));
+const rest = (resting: boolean) => {
+  document.querySelectorAll<HTMLElement>("body > :is(header, main, footer)").forEach((part) => (part.inert = resting));
+  quill.rest(resting);
+};
 
 async function openTrade(trader: string): Promise<void> {
   if (state.writing) return say(wait, true);

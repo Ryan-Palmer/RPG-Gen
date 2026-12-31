@@ -438,6 +438,23 @@ test("a trader whose counter is left before the painter begins is not painted", 
   expect(existsSync(path.join(stories, id, "portraits", "hesper-pell.png"))).toBe(false);
 });
 
+test("no moves are suggested behind the counter, where a portrait may be painted", async ({ page, request }) => {
+  await meetHesper(page, request);
+  await dry(page);
+  await page.getByRole("button", { name: "Settings" }).click();
+  await page.getByLabel("Offer three moves when I pause").check();
+  await page.keyboard.press("Escape");
+  let asked = 0;
+  page.on("request", (sent) => (asked += sent.url().endsWith("/suggestions") ? 1 : 0));
+  const { trade, open } = parts(page);
+  await open.click();
+  await expect(trade).toBeVisible();
+  await page.waitForTimeout(7_000); // longer than the pause before they are asked for
+  expect(asked).toBe(0);
+  await trade.getByRole("button", { name: "Leave" }).click();
+  await expect.poll(() => asked, { timeout: 10_000 }).toBe(1);
+});
+
 test("with pictures off the drawing stays, and nobody is asked to paint", async ({ page, request }) => {
   let asked = false;
   page.on("request", (sent) => (asked ||= sent.url().endsWith("/counter/portrait")));

@@ -706,7 +706,9 @@ let parkedWhile (voice: Voice) (ct: CancellationToken) (work: Result<unit, strin
 let quietUnless (ct: CancellationToken) (voice: Voice) (log: Log.Note -> unit) (draw: unit -> Task<'result>) =
     parkedWhile voice ct (fun parked ->
         parked
-        |> Result.defaultWith (fun error -> log (Log.because "the voice could not be parked before a picture" error))
+        |> Result.defaultWith (fun error ->
+            if not ct.IsCancellationRequested then
+                log (Log.because "the voice could not be parked before a picture" error))
 
         draw ())
 

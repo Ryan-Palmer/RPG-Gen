@@ -607,7 +607,12 @@ let private claimDrawn (services: Services) (ctx: HttpContext) scribe =
         if ctx.RequestAborted.IsCancellationRequested then
             return Error Scribe.Busy
         else
-            return! Scribe.claim scribe
+            let! claim = Scribe.claim scribe
+
+            if claim.IsOk then
+                do! Pictures.painted services.Pictures
+
+            return claim
     }
 
 let takeTurn (services: Services) (id: string) : HttpHandler =

@@ -70,6 +70,12 @@ export class SuggestedMoves {
     this.row.hidden = true;
   }
 
+  /** The trade screen covers the quill, or has gone: nothing is asked meanwhile, and the card is free for the trader's portrait. */
+  rest(resting: boolean): void {
+    if (resting) this.stop();
+    else this.wait();
+  }
+
   private stop(): void {
     window.clearTimeout(this.timer);
     this.timer = undefined;
@@ -86,7 +92,7 @@ export class SuggestedMoves {
   }
 
   private ready(): boolean {
-    return turnedOn() && !this.asked && this.storyId !== undefined && !this.input.disabled && this.input.value.trim() === "";
+    return turnedOn() && !this.asked && this.storyId !== undefined && !this.input.disabled && !this.input.closest("[inert]") && this.input.value.trim() === "";
   }
 
   private async ask(): Promise<void> {

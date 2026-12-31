@@ -290,7 +290,9 @@ By guess 350 lines of Core with tables, 250 of server and store, 800 of web, and
   Putting them in the page's picture would not do: 95 of the 117 shops open after it.
 - **So a trader without a portrait is painted when the reader presses Trade** (31 December), and the portrait takes the drawing's place while they browse (`Pictures.paintPortrait`, `POST .../counter/portrait`).
   - It begins only when no page is being written, drawn, read aloud or noted. Left before that: not painted. Once begun it is finished, also when the reader leaves.
-  - Once for each look. A page's picture later finds it on the disk, and it is the picture that page would have made of them first.
+  - It does not see another story's turn, as a page's picture does not.
+  - Once for each look, and only for a trader with no portrait at all: one whose look changed after their portrait keeps the older one until a page's picture shows them.
+    A page's picture later finds it on the disk, and it is the picture that page would have made of them first.
   - A turn waits for a painting under way, and no longer. A deal does not wait for it at all: it needs no GPU.
   - The voice is parked and FLUX is evicted after it, as for a page's picture. No picture, no ComfyUI or no room: the drawing stays, and the next press tries again.
   - With the voice on, a press just as a page comes waits for the whole reading. The time of a real press is not measured yet.

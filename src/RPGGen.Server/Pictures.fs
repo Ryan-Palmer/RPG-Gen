@@ -311,6 +311,10 @@ let none () =
 /// own (suggested moves); a player waits on `settled`.
 let idle (engraver: Engraver) : Task = Task.WhenAll(Seq.append engraver.Drawing.Values engraver.Painting.Values)
 
+/// The portraits being painted at a counter are done. For a turn that has the pen already: the painter looks for the pen after it is
+/// registered here, so one of the two always sees the other.
+let painted (engraver: Engraver) : Task = Task.WhenAll engraver.Painting.Values
+
 /// The page is done with: `settled` for a deal at the counter, which needs no GPU and so does not wait for a portrait.
 let pageSettled (engraver: Engraver) : Task = Voice.hurried engraver.Voice (Task.WhenAll engraver.Drawing.Values)
 
@@ -593,7 +597,17 @@ let paintPortrait
                 span.Fail "none was made"
                 engraver.Log(Log.because $"story {story.Header.Id}: no portrait of a trader" error)
 
-            return made.IsOk
+            // Another tab may have torn the page out meanwhile: whoever comes in their place would get this face.
+            let isKept (path: string) =
+                Store.load root story.Header.Id
+                |> Result.exists (fun now -> (Portraits.allPaths now.Pages).Contains path)
+
+            return
+                match newestPortrait story who with
+                | Some path when made.IsOk && not (isKept path) ->
+                    File.Delete(Path.Combine(Store.folder root story.Header.Id, path))
+                    false
+                | _ -> made.IsOk
         }
 
     task {
@@ -608,9 +622,15 @@ let paintPortrait
                 return!
                     registered engraver.Painting (fun () ->
                         task {
-                            // A turn that was let in just before this was registered has the pen by now, or takes it beside the drawing: slow, but no
-                            // worse than a picture beside another story's turn.
-                            let! isBusy = isWriting ()
+                            // A deal has the pen for a moment only.
+                            let! isBusy =
+                                task {
+                                    match! isWriting () with
+                                    | false -> return false
+                                    | true ->
+                                        do! Task.Delay(500, ct)
+                                        return! isWriting ()
+                                }
 
                             match load () with
                             | Ok story when hasPortrait root story who -> return true

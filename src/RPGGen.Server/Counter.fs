@@ -250,7 +250,7 @@ let portrait (pictures: Pictures.Engraver) (stories: Store.StoriesRoot) (id: str
                     |> Result.bind (fun story -> view story request.Trader |> Result.map (fun _ -> story))
 
                 match load () with
-                | Error reason -> return! problem 409 reason next ctx
+                | Error _ -> return! problem 409 "there is nobody to paint here" next ctx
                 | Ok _ ->
                     try
                         let isWriting () = Scribe.isWriting (Scribe.forStory id)

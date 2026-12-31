@@ -388,6 +388,72 @@ let tests =
                       })
           }
 
+          testTask "a turn and a press that wait for the same page never work at the same time" {
+              for _ in 1..20 do
+                  do!
+                      withStory (fun stories id ->
+                          task {
+                              let order = Collections.Concurrent.ConcurrentQueue<string>()
+                              let plotting = TaskCompletionSource<unit>()
+
+                              let engraver =
+                                  Pictures.none ()
+                                  |> Pictures.withPlotter (fun _ _ _ -> plotting.Task)
+                                  |> Pictures.withPortraits (fun _ _ _ ->
+                                      task {
+                                          order.Enqueue "painting"
+                                          do! Task.Delay 30
+                                          order.Enqueue "painted"
+                                          return Error "none"
+                                      })
+
+                              let canned = FakeEngine.create "The Silver Compass" Fixture.story.Pages 0.0
+
+                              let backend =
+                                  { canned with
+                                      Turn =
+                                          fun header pages input emit ct ->
+                                              order.Enqueue "turn"
+                                              canned.Turn header pages input emit ct }
+
+                              let services =
+                                  { Fixture.services stories backend with
+                                      Pictures = engraver }
+
+                              let last = Pictures.finishLastPage engraver stories (load stories id).Header pages ignore
+                              let turn = post (Program.takeTurn services id) """{"Input":"look around"}"""
+                              let press = post (Counter.portrait engraver stories id) (request None latest 0)
+                              plotting.SetResult()
+                              let! _ = last
+                              let! _ = turn
+                              let! _ = press
+
+                              Expect.isFalse
+                                  (order |> Seq.pairwise |> Seq.contains ("painting", "turn"))
+                                  $"the turn waits: %A{List.ofSeq order}"
+                          })
+          }
+
+          testTask
+              "a painter who meets a deal being written down tries again, and one whose page is torn out leaves nothing" {
+              do!
+                  withStory (fun stories id ->
+                      task {
+                          let studio = studio stories (Pictures.none ())
+                          let scribe = Scribe.forStory id
+                          let! claimed = Scribe.claim scribe
+                          let painted = sit studio stories id
+                          do! Task.Delay 100
+                          Scribe.release scribe (Expect.wantOk claimed "the pen")
+                          do! until "begun" (fun () -> studio.Begun() = 1)
+                          Expect.isOk (Store.tearOut stories id) "another tab takes the page back"
+                          studio.Dry.SetResult()
+                          let! _, body = painted
+                          Expect.equal body """{"Drawn":false}""" "she has not come yet"
+                          Expect.isFalse (isPainted stories id) "no face waits for whoever comes instead"
+                      })
+          }
+
           testTask "a reader who leaves while the painter works still finds the portrait later" {
               do!
                   withStory (fun stories id ->
