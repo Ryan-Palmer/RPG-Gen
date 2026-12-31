@@ -1,0 +1,9 @@
+const fs=require("fs");const R="I:/Repos/RPGGen/evals/runs/";const files=[];const walk=(d,n)=>{for(const e of fs.readdirSync(d,{withFileTypes:true})){const p=d+"/"+e.name;if(e.isDirectory()){if(n<5&&e.name!="tape")walk(p,n+1)}else if(e.name.endsWith(".jsonl")&&!/^(calls|notebook|drawn|pictures|voice|drafts|chronicle)/.test(e.name))files.push(p)}};
+for(const d of fs.readdirSync(R)){if(!/^2026122[2-9]|^2026123/.test(d)||/blind|sheet-2|known/.test(d))continue;if(fs.statSync(R+d).isDirectory())walk(R+d,0)}
+const amt=g=>g.cp??(g.gold??0)*100;const seen=new Set();let pay=0;const free=[];
+for(const f of files){const party=new Set();const rows=[];for(const l of fs.readFileSync(f,"utf8").split("\n")){if(!l.includes('"Requested"'))continue;let o;try{o=JSON.parse(l)}catch{continue}for(const p of o.Pages||[o.Page||o])if(p&&p.Events)rows.push(p)}
+ for(const p of rows)for(const a of p.Actions||[])party.add(a.Actor);
+ for(const p of rows){const k=p.Input+"|"+(p.Narration||"").slice(0,200);if(seen.has(k))continue;seen.add(k);const g=p.Events.filter(e=>e.GoldChanged).map(e=>e.GoldChanged);if(!g.length)continue;
+ const lose=g.some(x=>amt(x)<0),up=g.filter(x=>amt(x)>0&&!party.has(x.who));if(g.some(x=>party.has(x.who)&&amt(x)<0)&&up.length)pay++;if(up.length&&!lose)free.push({run:f.slice(R.length,R.length+60),g:up.map(x=>x.who+" "+amt(x)/100).join(),got:p.Events.filter(e=>e.ItemCreated||e.ItemTransferred).length,rej:JSON.stringify(p.Rejected||[]).slice(0,160),i:p.Input.replace(/\s+/g," ").slice(0,140),s:(p.Summary||"").slice(0,120)})}}
+console.log("a hero pays and somebody gains",pay,"| somebody gains, nobody pays",free.length,"of them a thing moves",free.filter(x=>x.got).length);
+for(const x of free)console.log(`${x.run.slice(0,34)} | ${x.g} | things ${x.got} | ${x.i} | ${x.s} | ${x.rej}`);

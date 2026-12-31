@@ -108,6 +108,16 @@ let mayBeTaken (pages: Page list) (input: string) (hook: Hook) =
            |> Option.exists (fun page -> Cues.namesSomeone world.Characters[who].Name (Id.character who) page.Beat)
     | _ -> true
 
+/// The jobs told before whose asker is elsewhere in the log, when the words name them or tell the goal: the page may have had them shout it
+/// after a party that was leaving, and the party then says yes to them, or simply does the job (story of 31 Dec: agreed, done and paid, and never a quest).
+let answeredAway (world: World) (page: int) (input: string) : Hook list =
+    SideQuests.knownAway world page
+    |> List.filter (fun hook ->
+        SideQuests.tellsGoal hook.Goal input
+        || (match hook.Holder with
+            | ContactPerson who -> Cues.namesSomeone world.Characters[who].Name (Id.character who) input
+            | ContactPlace _ -> false))
+
 /// Somebody here has told a job, and the party's words may be the answer to it. The job of one who has joined them goes along
 /// (docs/design/story-read.md), so it waits only in the place where it was told, or when `input` is said to them: another town has work of its own.
 let isWaitedFor (pages: Page list) (input: string) =

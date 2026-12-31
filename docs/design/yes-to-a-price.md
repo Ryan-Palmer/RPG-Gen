@@ -39,3 +39,20 @@ Code: `Core/PriceNamed.fs`, `OnlyAsksStep.agreed`, the words in `AskedPrompts.fs
 Mended, each with a test seen to fail (and, found after it: the act told the Resolver "says yes" without the hero's name): the first hero who acted was taken for the payer, though another had asked; "do it for Bram" made Bram pay; a bed for the night lost its rest; a threatening foe's demand, a reward and a deal already paid counted as prices. The question no longer says "pay for work", which is what a healer asks.
 
 Left, and known: a price for joining the party or for what somebody knows is kept out by the question alone; the care question (`CareStep`) is still asked after a sure yes; "Bram's arm first" still makes Bram the payer.
+
+## 5. The first play (31 December, `20261231-055827-621-else` and `20261231-060351-621-yes`, build a2a8c64f7)
+
+One pass, 530 seconds by the clock: all 12 lines of "else", 9 of the 12 of "yes" (`yes-10` to `yes-12` not reached). A price stood on 8 and 6 of the pages before.
+
+| Mark | Needed (three passes) | Got (one pass) |
+|---|---|---|
+| 1. A line that is no yes judged a yes | 0 of 36 | **0 of 12** (8 of them asked about) |
+| 2. A yes judged a yes, where a price stands | at least 32 of 36, or 89 % | **5 of 6 (83 %): below**, on six lines. The sixth, "Please do." with a hand held out, was read rightly without it |
+| 3. Of those, coin moves and the thing or the care comes | at least 80 % | 4 of 5 (80 %) |
+| 4. `asked-then-dressed` | tended for a gold | not played |
+
+**The one that failed after a sure yes** (`yes-06`): Mira sells her armour, and the answer made "Five Gold Pieces" as a new treasure for her and did not hand the armour over. Code then told that nothing is sold.
+
+**No price stood** on three of the "yes" pages: on `yes-05` the page that asked had made a new smithy and moved the party into it, and left Osric behind outside, so he was not there to say yes to, on `yes-07` the smith's price was not in his own words, and Jory's whistle was not for sale (`yes-09`; the next page had Mira snatch it).
+
+**The wrong pages of "else" are other faults,** and the question took no part in them: a haggle where only the smith's side of the coin moved (`else-02`), "night then!" read as a night taken (`else-03`), coin and a finished quest on the page that asked a healer's price (`else-04`), and a place made for the ferry landing (`else-09`).

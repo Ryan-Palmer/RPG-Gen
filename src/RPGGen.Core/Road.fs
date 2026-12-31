@@ -993,14 +993,7 @@ let private unseen (known: Known) (world: World) =
 
 /// The party's move at the end of a march through `passed`, where a companion who waits is taken along (#582).
 let private goes (world: World) (passed: LocationId list) (place: LocationId) =
-    let moves = Escorted.moves [] world place
-
-    let found =
-        [ for person in world.Characters.Values do
-              if World.isAway world person && person.Life <> Dead && List.contains person.Location passed then
-                  CharacterMoved(person.Id, place) ]
-
-    moves @ Escorted.reunited (Evolve.fold world moves) found
+    Escorted.movesOver (world.PartyLocation :: passed @ [ place ]) [] world place
 
 /// The whole path, with nothing on the way.
 let private arrive (rng: Rng) (world: World) (path: LocationId list) =

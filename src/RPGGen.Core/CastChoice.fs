@@ -191,8 +191,61 @@ let onAway (world: World) (input: string) (spell: Spells.SpellData) (action: Pla
         && not action.Kind.IsAttack
         && PlayersView.named person.Name action.Intent
         ->
-        Some(castOn world spell [ person ] action)
+        let cast = castOn world spell [ person ] action
+
+        Some
+            { cast with
+                Intent = $"{cast.Intent.TrimEnd('.')}, but {person.Name} is not here" }
     | _ -> None
+
+/// The words name a spell that this member knows and that does something to somebody: not one whose effect the story tells (a light by the
+/// moon, a message far off), and not one whose name is an everyday word.
+let private namesOwnSpell (world: World) (input: string) (who: CharacterId) =
+    let known = world.Characters.TryFind who |> Option.bind _.Spells |> Option.defaultValue Set.empty
+
+    Set.intersect known (Spellcasting.namedSpells (Cues.outsideQuotes input))
+    - Spellcasting.everydayNames
+    |> Seq.choose Spells.tryFind
+    |> Seq.exists (fun spell -> not spell.Effect.IsNarrated)
+
+/// The refusal of an act that only magic could do, by a hero whose words name a spell that they know: that they have none would be false.
+/// None unless the one person whom the words name is at another place, which is the reason then, and the act is for them: it names them, or it
+/// is a healer's. `players`: the world as the players know it.
+let whyNoMagic (players: World) (input: string) (action: PlannedAction) =
+    match NotHere.named players input with
+    | [ person ] when
+        namesOwnSpell players input action.Actor
+        && (Cues.namesSomeone person.Name (Id.character person.Id) action.Intent
+            || (match action.Kind with
+                | Check(_, SkillCheck Medicine, _, _, _) -> true
+                | _ -> false))
+        ->
+        Some(NotHere.reason person)
+    | _ -> None
+
+/// Of these people, those whom a spell of this page was meant for and refused, as they are not here: the cast itself, or the act beside or in
+/// place of it (`withAway`, `whyNoMagic`). Not a blow or a grab refused for that reason: the page before may have them there still.
+let soughtByMagic
+    (world: World)
+    (input: string)
+    (played: (PlannedAction * RollResult list) list)
+    (people: Character list)
+    =
+    people
+    |> List.filter (fun person ->
+        played
+        |> List.exists (fun (action, rolls) ->
+            let isMagic =
+                match action.Kind with
+                | Cast(_, targets) -> List.contains person.Id targets
+                | Impossible why -> why = NotHere.reason person && namesOwnSpell world input action.Actor
+                | _ -> false
+
+            isMagic
+            && rolls
+               |> List.exists (function
+                   | Refused(_, why) -> why.EndsWith(NotHere.reason person)
+                   | _ -> false)))
 
 /// A healer's check on somebody whom their own cast has just been refused for (`onAway`) goes with it: won, it is told as the healing. Not a
 /// check on somebody who is here, or that may be for one who is dying here.
@@ -219,7 +272,7 @@ let withAway (world: World) (actions: PlannedAction list) =
         match action.Kind, away.TryFind action.Actor with
         | Check(_, SkillCheck Medicine, _, _, _), Some person when not (isForSomebodyHere action) ->
             { action with
-                Kind = Impossible $"{person.Name} is not here" }
+                Kind = Impossible(NotHere.reason person) }
         | _ -> action)
 
 /// "smite" as an act, and the words that leave it undone: "without smiting", "I don't want to smite", "save my smite",
