@@ -1065,7 +1065,8 @@ let private talkStage (turn: Turn) (play: RoundPlay option) ct =
                 Threading.Tasks.Task.FromResult(joining.Actions, [])
 
         // An act two heroes share is rolled once (#440). An ask to join has its own roll, which decides it.
-        let actions = if isRead then Helping.joined before actions else actions
+        // Guidance comes before the check it was cast for, whichever the answer has first.
+        let actions = if isRead then Helping.joined before actions |> SpellAim.boonsFirst before else actions
 
         // A truth the party has earned, asked for (#507): it is told, and no roll can hide it.
         let! truth, truthCalls =

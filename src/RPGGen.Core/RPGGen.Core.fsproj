@@ -125,6 +125,7 @@
     <Compile Include="Rules/RestBeside.fs" />
     <Compile Include="Rulings.fs" />
     <Compile Include="CastChoice.fs" />
+    <Compile Include="SpellAim.fs" />
     <Compile Include="Mundane.fs" />
     <Compile Include="Speakers.fs" />
     <Compile Include="Replies.fs" />
