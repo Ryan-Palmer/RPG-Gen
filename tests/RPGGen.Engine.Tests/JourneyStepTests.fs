@@ -918,6 +918,22 @@ let tests =
                   Expect.equal page.Timings["walkedfirst"] 1.0 "counted"
           }
 
+          testTask
+              "typed words that are only the walk roll nothing, whatever was planned: they press the map's button (#365)" {
+              let isRolled (page: Page) = page.Rolls |> List.exists _.IsChecked
+
+              for ops in [ []; [ MoveParty(LocationId "ledge-cave") ] ] do
+                  let! (page: Page), isThere, (requests: string list), _ =
+                      playedWith "We go to Ledge Cave." false [] false [ ops ]
+
+                  Expect.isTrue isThere "they are there"
+                  Expect.isFalse (isRolled page) "nobody rolls"
+                  Expect.stringContains requests.Head "the whole party goes to Ledge Cave" "as the button says it"
+
+              let! (page: Page), isThere, _, _ = playedWith "We creep to Ledge Cave." false [] false [ [] ]
+              Expect.isTrue (isThere && isRolled page) "how they go is rolled for"
+          }
+
           testTask "an event that waits where the words walk to is held on the page that rests there (#574)" {
               let opening, beat, _ = ArcStepTests.placedPages ()
               let before = Evolve.ofPages [ opening ]
