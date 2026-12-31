@@ -749,7 +749,7 @@ let tests =
 
                   let world = Evolve.ofPages pages
                   Expect.isNonEmpty (Road.enemiesAt world place) "a foe who could attack"
-                  Road.alone pages world ford, PartyMove.overRoad pages world [] [] [] [ MoveParty ford ]
+                  Road.alone pages world ford, PartyMove.overRoad pages world [] [] [] None [ MoveParty ford ]
 
               Expect.isSome (fst (at here far)) "from a place"
 
@@ -820,6 +820,55 @@ let tests =
               let! (page: Page), _, _, _ = playedTaking day atCave look words false [ [ MoveParty ford ] ]
               Expect.isTrue (page.Events |> List.exists _.IsRoadTaken) "a journey"
               Expect.isFalse (page.Beat.Contains "have not set out") "they have set out"
+
+              // A prisoner goes along.
+              let prisoner =
+                  { world.Characters[world.Party.Head] with
+                      Id = CharacterId "raider"
+                      Name = "Raider"
+                      Kind = NonPlayer
+                      Location = cave }
+
+              let withPrisoner =
+                  pagesWith (
+                      caveBeside here world.Locations[here]
+                      @ [ road 40
+                          PartyMoved(cave, world.Party)
+                          CharacterCreated prisoner
+                          BoundSet(prisoner.Id, true)
+                          TagSet(EntityRef.Character prisoner.Id, "prisoner") ]
+                  )
+
+              let! (page: Page), _, _, _ = playedTaking day withPrisoner look words false [ [ MoveParty ford ] ]
+              Expect.isTrue (page.Events |> List.exists _.IsRoadTaken) "a journey"
+
+              Expect.isTrue
+                  (page.Events
+                   |> List.exists (function
+                       | CharacterMoved(who, place) -> who = prisoner.Id && place <> here
+                       | _ -> false))
+                  "and the prisoner is on the road too"
+
+              // What they do on the way is not lost: a roll, a thing learnt, a talk.
+              let tracks = Check("tracks", SkillCheck Survival, Medium, Normal, None)
+              let! (rolled: Page), _, _, _ = playedTaking day atCave tracks words false [ [ MoveParty ford ] ]
+              Expect.isTrue (rolled.Rolls |> List.exists _.IsChecked) "the roll is on the page"
+
+              let start = Evolve.ofPages atCave
+              let walk = PartyMove.walk start words here
+              let there = Evolve.fold start walk
+
+              let over reply ops = PartyMove.overRoad atCave there [] [] walk reply ops
+
+              let says: Reply =
+                  { Who = ReplierId "raider"
+                    Says = "They went north." }
+
+              for reply, ops, sets in
+                  [ None, [], true; Some says, [], false; None, [ AddLore "The raiders went north." ], false ] do
+                  let found = over reply (MoveParty ford :: ops)
+
+                  Expect.equal (found |> Option.exists _.IsSetsOut) sets $"{found}"
 
               // The page keeps what else it did: then the road's hours do not pass where they stand.
               let spends = ChangeGold(world.Party.Head, -1)

@@ -126,7 +126,8 @@ almanac says evening and the rule said day, and one, after a night on the road t
   and the refusal gives the time until the evening when that is less.
 - A night event comes in their sleep, not while they sit up. If they would sleep only by day, it waits for another night.
 
-Cost: a party that woke at 11:05 wakes at 11:05 again after each night, for no bed can begin its sleep before 03:05. One that slept by day and lies down an hour after waking sits up for 15 hours. In 51,302 different saved turns outside
+Cost: a party that woke at 11:05 wakes at 11:05 again after each night, for no bed can begin its sleep before 03:05. One that slept by day (its first long rest begun at 10:00, say) and goes to bed at 19:00 sits up all night and wakes at
+18:00, evening after evening, until a rest begins later. The page's account says that they sleep by day. No dream comes to them, for those come in the dark. In 51,302 different saved turns outside
 a fight, 3 nights were refused, all by day: play that is not scripted seldom gets there, so the evidence is the rehearsal and the tests.
 
 Hour-counted things see one night, not two: the two sleeps together are one night (tests: conditions and the clock,

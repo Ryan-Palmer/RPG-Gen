@@ -736,6 +736,7 @@ type Far =
 /// Whether the answer takes the party more than a day's march, whatever brings it about: the player's words, somebody who
 /// leads them, or a new place made at the other end. They set out when nothing bars it and the page holds nothing else that the
 /// journey's page would lose. `events`: the page's dice.
+/// `reply`: somebody's answer to the heroes on this page.
 /// A foe that this page's acts answered lets them go, but not on this page: the journey's would lose the answer (#492).
 let overRoad
     (pages: Page list)
@@ -743,6 +744,7 @@ let overRoad
     (actions: PlannedAction list)
     (rolls: RollResult list)
     (events: Event list)
+    (reply: Reply option)
     (ops: Op list)
     : Far option =
     // One who already gave way before this page holds nobody.
@@ -786,11 +788,18 @@ let overRoad
         | Cast(spell, _) -> Spells.rituals.Contains(Id.spell spell)
         | _ -> false
 
-    // The walk that the page opened with (`walkFor`) is the road's first steps: the journey starts where the page did, and goes there.
+    // The walk that the page opened with (`walkFor`) is the road's first steps: the journey starts where the page did, and goes there
+    // with whoever goes along. Not when they did more at the place than pass it: a talk, a roll, or anything the answer writes down.
+    let isOnlyPassing =
+        reply.IsNone
+        && not (rolls |> List.exists _.IsChecked)
+        && ops |> List.forall (fun op -> op.IsMoveParty || isMemberMove world op)
+
     let isOnTheWay (place: LocationId) =
-        toward
-        |> Option.bind (Road.alone pages (Evolve.ofPages pages))
-        |> Option.exists (fun journey -> List.contains place journey.Path)
+        isOnlyPassing
+        && toward
+           |> Option.bind (Road.alone pages (Evolve.ofPages pages))
+           |> Option.exists (fun journey -> List.contains place journey.Path)
 
     let isQuiet =
         not (List.exists isRitual actions)
@@ -806,7 +815,8 @@ let overRoad
                || event.IsWayFound
                || event.IsExitAdded
                || (match event with
-                   | PartyMoved(place, _) -> isOnTheWay place
+                   | PartyMoved(place, _)
+                   | CharacterMoved(_, place) -> isOnTheWay place
                    | _ -> false))
 
     match

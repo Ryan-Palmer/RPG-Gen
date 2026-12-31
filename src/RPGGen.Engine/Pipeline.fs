@@ -1381,6 +1381,7 @@ let private answerStage (turn: Turn) (talked: Talked) (diced: Diced) ct =
                     diced.Played
                     mechanics.Rolls
                     (mechanics.Events @ CompanionCheck.leaving diced.Leaving)
+                    resolverStep.Resolution.Reply
                     resolverStep.Resolution.Ops
             with
             | Some(PartyMove.SetsOut journey) when isOrdinary turn diced.Play ->
@@ -1634,7 +1635,12 @@ let private withCodeWords (turn: Turn) (diced: Diced) (resolverStep: Resolved) (
 
           // They lay down for the night before another long rest may begin.
           if ended.Mechanics.Events |> List.exists _.IsLongRestEnded && Rest.waitUp turn.Before >= 60 then
-              "They do not sleep at once: they sit up for a good while first, and only then lie down."
+              let asleep = GameTime(World.minutes turn.Before.Clock + Rest.waitUp turn.Before)
+
+              if World.untilEvening asleep = 0 then
+                  "They do not sleep at once: they sit up for a good while first, and only then lie down."
+              else
+                  "It is too soon to sleep: they sit up until it is day, and sleep only then."
 
           yield! words.Sights |> List.map _.Says
           yield! words.Undone

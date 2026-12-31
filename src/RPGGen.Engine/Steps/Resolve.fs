@@ -864,6 +864,7 @@ let private settleAll (turn: Turn) (press: PartyMove.Press option) known (raw: R
                     turn.Actions
                     turn.Mechanics.Rolls
                     (turn.Mechanics.Events @ CompanionCheck.leaving turn.Leaving)
+                    settled.Reply
                     ops
             with
             | Some(PartyMove.Stays told) ->
