@@ -262,3 +262,5 @@ Run `20261231-153427-danger-after`, ten pages from the Black Sludge's turn, thre
 | No blow by a danger before a page has shown it | 0 |
 | It is fought, driven off, talked down or fled from | 3 of 3 |
 | The party falls | no more than 1 of 3 |
+
+**All four hold** (run `20261231-155300-danger-after-2`): shown on the first page after it turned in 3 of 3, about to strike on the next, then fought and beaten in 3 of 3. One hero went down in one fight, nobody died.
