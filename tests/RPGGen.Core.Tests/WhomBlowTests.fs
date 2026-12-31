@@ -311,6 +311,26 @@ let tests =
                   Expect.equal (found.Struck |> List.map _.Kind) [ Cast(SpellId fire.Key, [ bandit ]) ] "cast at them"
               | None -> failtest "the spell waits still"
 
+              // A commoner whose look names a thing comes with it in hand.
+              let farmer =
+                  match npc "Marsh Farmer" (Some "commoner") with
+                  | CreateCharacter spec ->
+                      CreateCharacter
+                          { spec with
+                              Visual = "a lean man with a pitchfork"
+                              Description = "a lean man with a pitchfork"
+                              Attitude = Hostile }
+                  | other -> other
+
+              let armed, his = apply scene [ farmer ]
+              Expect.isTrue (his |> List.exists _.IsTookUp) "he has taken it up"
+              let strikes = blow bram tam "Bram hacks at the farmer"
+
+              Expect.equal
+                  (late 7UL 1 scene armed his [ strikes ] [ refused strikes ] |> Option.map _.Events)
+                  (Some his)
+                  "all that makes him comes along"
+
               // The model picked a thing that is not the hero's: it takes no blow from them.
               let borrowed =
                   { named with

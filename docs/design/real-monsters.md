@@ -181,7 +181,7 @@ The enemy is the one that the answer made, with its stat block and its things, a
 - l02: Fireball was put on both heroes and refused, and the answer made four enemies. Four stay out of the rule.
 - l07: a check and a refused blow, and the answer made nobody.
 
-**After it** a spell on the caster or on an unnamed companion counts as one that found nobody. That was chosen after reading the run, so eight fresh turns wait for it (`evals/whom/late-2.json`, `whom --late --set blind-2`; seven bring one foe, m08 none), with the same marks but for the third: **at least 3 of the 7 are played again**, for section 6 will take some.
+**After it** a spell on the caster or on an unnamed companion counts as one that found nobody. That was chosen after reading the run, so eight fresh turns wait for it (`evals/whom/late-2.json`, `whom --late --set blind-2`; seven bring one foe, m08 none), with the same marks but for the third: **at least 3 of the 7 are played again**, for section 6 will take some. One point is added to mark 1, before the run: **the page tells that the enemy came**, for the answer that told of it is thrown away. The lines are by the hand that wrote the clause, so mark 3 says little: marks 1 and 2 count. The added seconds are read from `firsttry`.
 
 **Seen beside it, and open:** on a page where section 6 makes the foe for one hero's blow, another hero's spell that the model put on its caster stays refused (l04, l08). "Fire Bolt" that was read as a blow became a fist (l06); `claude/foes-read` mends that.
 

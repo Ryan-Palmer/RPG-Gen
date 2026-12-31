@@ -314,6 +314,7 @@ let private making (foe: CharacterId) (events: Event list) =
         | CharacterCreated made -> made.Id = foe
         | ItemCreated item -> item.Holder = HeldBy foe
         | Equipped(who, _)
+        | TookUp(who, _)
         | ArmorClassSet(who, _) -> who = foe
         | _ -> false)
 
