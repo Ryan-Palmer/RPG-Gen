@@ -49,7 +49,7 @@ let private ofPrisoners =
     Cues.wholeWords [ "prisoners?|captives?|tied|bound|roped|surrendered|yielded|gave up|given up" ]
 
 /// Words that mean a dead body.
-let private ofTheDead =
+let ofTheDead =
     Cues.wholeWords [ @"(?:the|a|his|her|their) dead|dead (?:body|man|men|woman|one)|corpses?|bodies|carcass" ]
 
 /// The free foe here who is meant when the act aims at somebody dead, absent or spent: of the same name, or of a name

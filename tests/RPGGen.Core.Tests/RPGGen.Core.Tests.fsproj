@@ -140,6 +140,7 @@
     <Compile Include="ManyFightsTests.fs" />
     <Compile Include="BoundTests.fs" />
     <Compile Include="FightReadTests.fs" />
+    <Compile Include="NobodyHereTests.fs" />
     <Compile Include="Main.fs" />
   </ItemGroup>
 

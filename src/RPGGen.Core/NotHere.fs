@@ -95,3 +95,78 @@ let unheard (players: World) (gone: Character list) (input: string) (actions: Pl
                 { action with
                     Intent = $"{action.Intent.TrimEnd('.')}, but {person.Name} is not here to answer"
                     Kind = NoRoll(reason person) })
+
+/// A contest with nobody here to oppose it is a check at the plain difficulty (docs/design/nobody-here.md). The Interpreter must
+/// name somebody, and with nobody here it names one who is away or dead, or a companion of the hero's. Whoever the player's words
+/// or the act name stays: they were meant. So does a foe that a page made next door (`nextDoor`), who comes in. Hiding from
+/// somebody away has its own rule at the dice (`Mechanics.act`). Of two with one name, one gone, the other opposes, a foe first; not
+/// when the words are about the dead one. Two heroes who wrestle need no names. `players`: the world as the players know it.
+let unopposed (players: World) (nextDoor: CharacterId list) (input: string) (actions: PlannedAction list) =
+    let isMeant (action: PlannedAction) (person: Character) =
+        // "The innkeeper", of "an innkeeper, witness for the other side".
+        let head =
+            System.Text.RegularExpressions.Regex.Split(
+                person.Concept.ToLowerInvariant(),
+                @"[^\p{L}\s'’-]|\b(?:of|who|that|with|from|in|at|for|and)\b"
+            )
+            |> Array.head
+            |> Text.words
+            |> Array.tryLast
+
+        let work =
+            Cues.words person.Concept
+            |> Set.filter PlayersView.isRole
+            |> Set.union (Option.toList head |> Set.ofList)
+
+        [ input; action.Intent ]
+        |> List.exists (fun text ->
+            Cues.namesSomeone person.Name (Id.character person.Id) text
+            || not (Set.intersect work (Cues.words text)).IsEmpty)
+
+    let isOut (person: Character) = person.Location <> players.PartyLocation || person.Life = Dead
+
+    let namesakeHere (person: Character) =
+        World.present players
+        |> List.sortBy (fun other -> other.Attitude <> Hostile)
+        |> List.tryFind (fun other ->
+            Names.nameKey other.Name = Names.nameKey person.Name
+            && other.Life = Alive
+            && not (
+                List.contains other.Id players.Party
+                || World.isCaptive other
+                || World.isBound players other
+                || other.Tags.Contains "hidden"
+            ))
+
+    let isNobody (action: PlannedAction) (kind: CheckKind) (person: Character) =
+        let isCompanion = List.contains person.Id players.Party
+
+        let isWrestling =
+            match kind with
+            | OfStrength -> true
+            | _ -> false
+
+        person.Id <> action.Actor
+        && (isCompanion && not isWrestling || isOut person && kind <> SkillCheck Stealth)
+        && not (isMeant action person)
+
+    actions
+    |> List.map (fun action ->
+        match action.Kind with
+        | Contest(kind, opponent, opposing) when not (List.contains opponent nextDoor) ->
+            match players.Characters.TryFind opponent with
+            | None -> action
+            | Some person ->
+                let isAtBody =
+                    person.Life = Dead
+                    && (RightTarget.ofTheDead.IsMatch input || RightTarget.ofTheDead.IsMatch action.Intent)
+
+                match (if isOut person && not isAtBody then namesakeHere person else None) with
+                | Some other ->
+                    { action with
+                        Kind = Contest(kind, other.Id, opposing) }
+                | None when isNobody action kind person ->
+                    { action with
+                        Kind = Check(action.Intent, kind, Medium, Normal, None) }
+                | None -> action
+        | _ -> action)
