@@ -31,7 +31,27 @@ let private odds (pairs: (string * float) list) = Some(Map pairs)
 let tests =
     testList
         "party move (#182)"
-        [ test "a party that got away stays where it ran to, and the people of the fight are made once (#585)" {
+        [ test "words that stay here keep the party, unless they go on from here themselves" {
+              for words in
+                  [ "We stay here."
+                    "We stay here while Tam climbs down to the water."
+                    "Enough walking. We wait here, and if somebody comes we call out."
+                    "We stay here. Tam, do you see anything?"
+                    $"We remain at {World.placeName world world.PartyLocation} but Mira looks over the edge first." ] do
+                  Expect.isTrue (PartyMove.staysHere world words) words
+
+              for words in
+                  [ "Should we stay here?"
+                    "We stay here?"
+                    "We wait here until dawn, then go to the cave."
+                    "We stay here for an hour. After that we walk to the cave."
+                    "Tam stays here. We look around."
+                    "We go to the cave and stay there."
+                    "We do not stay here." ] do
+                  Expect.isFalse (PartyMove.staysHere world words) words
+          }
+
+          test "a party that got away stays where it ran to, and the people of the fight are made once (#585)" {
               let foe name =
                   CreateCharacter
                       { Name = name

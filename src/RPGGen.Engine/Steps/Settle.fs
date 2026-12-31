@@ -482,18 +482,26 @@ let moveOdds (engine: Engine) agent (words: string list) (prompt: string list ->
 /// The party-move questions for an asked Question (Core/PartyMove.fs, #182, #188): is any member still at
 /// `hereName`; when none is, have they gone or only planned; then, when gone with places made, where is it now. Returns the choice, the check (Moved false: the caller sets it) and
 /// the calls. Public for the move set (Eval MoveSet), so it measures this code.
-let askMove (engine: Engine) (hereName: string) (input: string) (beat: string) (question: PartyMove.Question) ct =
+let askMove
+    (engine: Engine)
+    (hereName: string)
+    (going: string list)
+    (input: string)
+    (beat: string)
+    (question: PartyMove.Question)
+    ct
+    =
     task {
         let ask agent words prompt = moveOdds engine agent words prompt ct
 
         let! stillAnswers =
-            ask "movecheck" PartyMove.stillWords (QuestionPrompts.stillHereQuestion hereName input beat)
+            ask "movecheck" PartyMove.stillWords (QuestionPrompts.stillHereQuestion hereName going input beat)
 
         let stillOdds = stillAnswers |> List.map fst
 
         let! goneAnswers =
             if PartyMove.allAway stillOdds then
-                ask "movecheck" PartyMove.goneWords (QuestionPrompts.goneQuestion hereName input beat)
+                ask "movecheck" PartyMove.goneWords (QuestionPrompts.goneQuestion hereName going input beat)
             else
                 Threading.Tasks.Task.FromResult []
 
@@ -502,7 +510,7 @@ let askMove (engine: Engine) (hereName: string) (input: string) (beat: string) (
 
         let! whereAnswers =
             if hasLeft && not question.Created.IsEmpty then
-                ask "movecheck" question.WhereWords (QuestionPrompts.whereQuestion hereName input beat question)
+                ask "movecheck" question.WhereWords (QuestionPrompts.whereQuestion hereName going input beat question)
             else
                 Threading.Tasks.Task.FromResult []
 
@@ -547,6 +555,10 @@ let private settleMove (engine: Engine) (world: World) press isAway (input: stri
         let question = if isAway then None else PartyMove.question world resolution.Ops
 
         match press, question with
+        | Some PartyMove.Remains, _ ->
+            let ops = PartyMove.stay world resolution.Ops
+
+            return { resolution with Ops = ops }, None, (if ops = resolution.Ops then [] else markers "stayedhere" 1)
         | Some(PartyMove.Kept(toward, why)), _ ->
             let kept = $"They do not get to {World.placeName world toward}: {why}."
 
@@ -570,7 +582,13 @@ let private settleMove (engine: Engine) (world: World) press isAway (input: stri
         | _, Some question ->
             let here = world.Locations.TryFind question.Here
             let hereName = here |> Option.map _.Name |> Option.defaultValue (Id.location question.Here)
-            let! choice, check, calls = askMove engine hereName input resolution.Beat question ct
+
+            let going =
+                match Escorted.staying world with
+                | [] -> []
+                | staying -> World.heroes world |> List.except staying |> List.map _.Name
+
+            let! choice, check, calls = askMove engine hereName going input resolution.Beat question ct
 
             let! made, placeCalls =
                 match choice, here with

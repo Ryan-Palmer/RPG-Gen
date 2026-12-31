@@ -107,10 +107,11 @@ let private isAtMercy world played (person: Character) =
     || isMastered world played person
 
 /// Whom the page may have tied up, or changed something for, as the answer ends. Off a fight only. `players`: the world as
-/// the players see it; `world`: as the answer finds it; `input`: the player's words; `told`: with the acts and the beat.
+/// the players see it; `world`: as the answer finds it; `after`: as it leaves it; `input`: the player's words; `told`: with the acts and the beat.
 let asked
     (players: World)
     (world: World)
+    (after: World)
     (played: (PlannedAction * RollResult list) list)
     (input: string)
     (told: string)
@@ -127,6 +128,19 @@ let asked
                 && person.Life = Alive
                 && person.Location = world.PartyLocation
                 && not (World.isAnimal person))
+
+        // Left before where the answer takes the party: "we climb down and untie Rook".
+        let there =
+            if after.PartyLocation = world.PartyLocation then
+                []
+            else
+                after.Characters.Values
+                |> Seq.filter (fun person ->
+                    person.Life = Alive
+                    && person.Location = after.PartyLocation
+                    && World.isBound after person
+                    && world.Characters.TryFind person.Id |> Option.exists (fun was -> was.Location = person.Location))
+                |> Seq.toList
 
         let bound, others = here |> List.partition (World.isBound world)
         let atMercy = others |> List.filter (isAtMercy world played)
@@ -145,13 +159,14 @@ let asked
         let words = String.concat "\n" (input :: (played |> List.map (fst >> _.Intent)))
 
         // "We tie them both up", "we untie the bandit": anybody held or beaten here may be meant.
-        let isAnybody = ropes.IsMatch words && not (here |> List.exists (isMeant false words))
+        let isAnybody = ropes.IsMatch words && not (here @ there |> List.exists (isMeant false words))
 
         let isSpokenOf person =
             isAnybody || isMeant false told person || isMeant ((bound @ atMercy).Length = 1) input person
 
         (bound |> List.filter (fun person -> isSpokenOf person || isTouched person))
         @ (atMercy |> List.filter isSpokenOf)
+        @ (there |> List.filter (fun person -> isAnybody || isMeant false words person))
 
 /// How sure each order must be. A person whom nobody tied up must not be taken for a prisoner, nor a prisoner be let go.
 let least = 0.9
@@ -239,7 +254,10 @@ let beforeRoad (after: World) (events: Event list) : Event list =
         | BoundSet(who, isBound) -> isBound || not (isThere who)
         | WaitSet(who, Some _)
         | TagSet(EntityRef.Character who, "prisoner") -> not (isThere who)
-        | WaitSet(_, None) -> true
+        | WaitSet(_, None)
+        // For an enemy who was wrestled down and tied (`Rulings.tiedXp`).
+        | XpGained _
+        | FoesPaid _ -> true
         | AttitudeChanged(who, Indifferent) -> World.isBound after after.Characters[who]
         | _ -> false)
 

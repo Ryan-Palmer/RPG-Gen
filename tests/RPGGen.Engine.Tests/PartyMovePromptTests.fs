@@ -24,8 +24,25 @@ let tests =
                   "places made, then NEW"
           }
 
+          test "with somebody told to wait here, the still question asks about the others by name (#582)" {
+              let question =
+                  QuestionPrompts.stillHereQuestion "The Mill" [ "Mira"; "Bram" ] "We go." "They go." [ "NO"; "YES" ]
+
+              Expect.stringContains
+                  question
+                  "is Mira or Bram still at The Mill?\nNO: Mira and Bram are somewhere"
+                  "named"
+
+              Expect.isFalse (question.Contains "member") "nobody else is meant"
+
+              Expect.stringContains
+                  (QuestionPrompts.goneQuestion "The Mill" [ "Mira"; "Bram" ] "We go." "They go." [ "PLANNED"; "GONE" ])
+                  "\nMira and Bram are away from The Mill. Have they actually gone"
+                  "nor does the next say that he is away"
+          }
+
           test "the still question asks whether any member is still here, here being that place only (#188)" {
-              let question = QuestionPrompts.stillHereQuestion "The Cliff Foot" "We go." "They go." [ "NO"; "YES" ]
+              let question = QuestionPrompts.stillHereQuestion "The Cliff Foot" [] "We go." "They go." [ "NO"; "YES" ]
               let lines = question.Split('\n')
               Expect.equal lines[0] "The party was at: The Cliff Foot" "the place first"
               Expect.equal lines[2] "What happened: They go." "the beat"
@@ -51,7 +68,9 @@ let tests =
           }
 
           test "the gone question asks gone or only planned (#188)" {
-              let question = QuestionPrompts.goneQuestion "The Cliff Foot" "We go." "They go." [ "PLANNED"; "GONE" ]
+              let question =
+                  QuestionPrompts.goneQuestion "The Cliff Foot" [] "We go." "They go." [ "PLANNED"; "GONE" ]
+
               let lines = question.Split('\n')
               Expect.equal lines[0] "The party was at: The Cliff Foot" "the place first"
 
@@ -67,7 +86,7 @@ let tests =
 
           test "the second question names the places made" {
               let question =
-                  QuestionPrompts.whereQuestion "The Cliff Foot" "We go." "They go." made [ "NEW"; "TWO"; "ONE" ]
+                  QuestionPrompts.whereQuestion "The Cliff Foot" [] "We go." "They go." made [ "NEW"; "TWO"; "ONE" ]
 
               let lines = question.Split('\n')
 

@@ -21,7 +21,8 @@ let private passing hours = TimeAdvanced(hours * 60)
 
 let private answered ops = Decide.applyInOrder (ctx [ 10; 10 ]) bound ops
 
-let private asked (world: World) played said ops = Prisoners.asked world world played said said ops |> List.map _.Id
+let private asked (world: World) played said ops =
+    Prisoners.asked world world world played said said ops |> List.map _.Id
 
 [<Tests>]
 let tests =
@@ -303,6 +304,25 @@ let tests =
                     Expect.equal (asked bound [] "We walk on." [ MoveParty cave ]) [ rook ] "but when the party goes"
                 }
 
+                test "one left where the answer takes the party, when the words say so" {
+                    let gone, _ = apply (Evolve.fold bound [ WaitSet(rook, Some foot) ]) [ MoveParty cave ]
+                    let back, _ = apply gone [ MoveParty foot ]
+
+                    let askedOf line = Prisoners.asked gone gone back [] line line [ MoveParty foot ] |> List.map _.Id
+
+                    for line in
+                        [ "We climb down to the Cliff Foot and untie Rook."; "Back down, and we let the prisoner go." ] do
+                        Expect.equal (askedOf line) [ rook ] line
+
+                    Expect.isEmpty (askedOf "We climb down to the Cliff Foot.") "nobody speaks of him"
+                    Expect.isEmpty (asked gone [] "We think of Rook." []) "nor when they stay away"
+
+                    let after = Prisoners.events gone back "" true rook (Some Prisoners.State.Free) |> Evolve.fold back
+
+                    Expect.isFalse (World.isBound after (person after)) "free"
+                    Expect.equal (person after).Location foot "where he was"
+                }
+
                 test "nobody who stands free, and nobody in a fight" {
                     Expect.isEmpty (asked world [] "We tie Old Tam up." []) "not at the party's mercy"
                     let hostile = Evolve.fold beaten [ AttitudeChanged(rook, Hostile) ]
@@ -456,6 +476,24 @@ let tests =
                     for state in [ Prisoners.State.Free; Prisoners.State.Handed; Prisoners.State.Left ] do
                         Expect.isEmpty (Prisoners.beforeRoad left (snd (ending state))) $"{state}: not on the road"
                 } ]
+
+          test "tied and left, he stays, though the party is there for some pages more" {
+              let page number input events =
+                  { ArcTests.blank with
+                      Number = number
+                      Input = input
+                      Events = events }
+
+              let line = "We tie Rook to the post and leave him there."
+              let ropes = Prisoners.events beaten beaten line false rook (Some Prisoners.State.Left)
+              let pages = [ page 1 line ropes; page 2 "We look round." []; page 3 "We rest a little." [] ]
+              let tied = Evolve.fold beaten ropes
+              let waits input = Evolve.fold tied (Escorted.waiting pages tied input [])
+              let left, _ = apply (waits "We go up to the Ledge Cave.") [ MoveParty cave ]
+              Expect.equal (person left).Location foot "left"
+              let taken, _ = apply (waits "We take Rook with us to the Ledge Cave.") [ MoveParty cave ]
+              Expect.equal (person taken).Location cave "until they fetch him"
+          }
 
           test "both orders must agree and be sure" {
               let odds pairs = Some(Map pairs)

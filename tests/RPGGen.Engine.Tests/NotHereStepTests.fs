@@ -156,6 +156,12 @@ let tests =
                     "Mira runs after Tam",
                     NoRoll "running",
                     [ NoRoll "running" ]
+                    "gone after and asked",
+                    left,
+                    "Mira runs after Tam and asks Tam for the locket.",
+                    "Mira persuades Tam",
+                    persuade,
+                    [ persuade ]
                     "another act on the page", left, asks, "Mira looks about", NoRoll "looking", [ NoRoll "looking" ] ] do
                   Expect.equal (asked pages input intent kind) expected name
           }
@@ -171,6 +177,71 @@ let tests =
                     "still along", [ met; joined ], asks ] do
                   let! _, _, resolving, narrating = play pages input []
                   Expect.isFalse (isTold resolving || isTold narrating) name
+          }
+
+          test
+              "a spell on somebody who stayed behind: refused as not here, and both writers are told that it finds nobody" {
+              let ysolde = CharacterId "ysolde"
+
+              let setup =
+                  let opening = Setup.opening Samples.drownedBell |> Result.defaultWith (failwithf "opening: %A")
+                  let world = Evolve.fold Evolve.empty opening
+
+                  opening
+                  @ [ LocationCreated
+                          { world.Locations[world.PartyLocation] with
+                              Id = LocationId "home"
+                              Name = "Home" }
+                      CharacterCreated
+                          { tamOf with
+                              Location = LocationId "home" } ]
+
+              let pages = [ page 0 setup "They left Tam at home." ]
+              let world = Evolve.ofPages pages
+              let words = "Ysolde wakes Tam and heals him with Cure Wounds."
+
+              let check =
+                  { Actor = ysolde
+                    Intent = "tries to wake Tam"
+                    Kind = Check("to heal", SkillCheck Medicine, Easy, Normal, None) }
+
+              let note kind mayMeet =
+                  let mechanics = Mechanics.run (Rng.fixedRolls [ 5 ]) world [ { check with Kind = kind } ]
+                  OutcomePrompts.notHere mayMeet world mechanics pages words
+
+              Expect.equal (note check.Kind true) "" "left behind, he has not gone: a page may have him there still"
+              Expect.equal (CastChoice.whyNoMagic world words check) (Some "Tam is not here") "why no magic is made"
+              Expect.isNone (CastChoice.whyNoMagic world "Ysolde wakes Tam by magic." check) "no spell of hers is named"
+
+              let floats =
+                  { check with
+                      Intent = "floats up to the high window"
+                      Kind = Check("to float", SkillCheck Athletics, Hard, Normal, None) }
+
+              Expect.isNone (CastChoice.whyNoMagic world words floats) "an act that is not for him"
+
+              Expect.isNone
+                  (CastChoice.whyNoMagic world "Ysolde floats up by the light of the moon to look for Tam." check)
+                  "a word that is also a spell's name, whose effect the story tells"
+
+              let grab =
+                  Mechanics.run
+                      (Rng.fixedRolls [ 5 ])
+                      world
+                      [ { check with
+                            Kind = Impossible "Tam is not here" } ]
+
+              Expect.equal
+                  (OutcomePrompts.notHere true world grab pages "Ysolde grabs Tam and pulls him away.")
+                  ""
+                  "a grab refused for that reason brings no note: he may be on the page before"
+
+              for kind in [ Cast(SpellId "cure-wounds", [ tam ]); Impossible "Tam is not here" ] do
+                  for mayMeet, told in [ true, "the Beat"; false, "the page" ] do
+                      Expect.stringContains
+                          (note kind mayMeet)
+                          $"What is tried for or on Tam finds nobody there and does nothing, and {told} says so."
+                          $"%A{kind}"
           }
 
           testTask "called back, he is on the page" {

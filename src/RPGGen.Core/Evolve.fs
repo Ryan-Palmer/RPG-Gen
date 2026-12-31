@@ -389,7 +389,9 @@ let evolve (world: World) (event: Event) : World =
     | CompanionJoined character ->
         { world with
             Characters = world.Characters.Add(character.Id, character)
-            Party = world.Party @ [ character.Id ] }
+            Party = world.Party @ [ character.Id ]
+            // Whoever joins comes along, though told to wait before that.
+            Waiting = world.Waiting.Remove character.Id }
     | CompanionLeft(who, attitude, attacks) ->
         { world with
             Party = world.Party |> List.filter ((<>) who)
@@ -469,7 +471,10 @@ let evolve (world: World) (event: Event) : World =
             Bound =
                 world.Bound
                 |> Map.map (fun who since ->
-                    if world.Characters[who].Location = world.PartyLocation then world.Clock else since)
+                    // Nobody by that id: the page that made them is damaged (#599).
+                    match world.Characters.TryFind who with
+                    | Some person when person.Location = world.PartyLocation -> world.Clock
+                    | _ -> since)
             // Who waited here has them back.
             Waiting =
                 (world.Waiting, stays)

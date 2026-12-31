@@ -14,13 +14,14 @@ open RPGGen.Engine.Shared
 /// The no-magic question (#129, docs/design/no-magic-question.md): each action Mundane.asked about, in both orders,
 /// with the player's words for a single action and otherwise the action's intent (as the roll check), and the world's
 /// Magic line. `put` asks one question (noMagicOdds, or a fake in tests). Each action after its verdict
-/// (Mundane.settle), with the odds and call of each order asked; none for an action not asked.
+/// (Mundane.settle; `players`, the world as the players know it, for its reason), with the odds and call of each order asked; none for an action not asked.
 let noMagicCheck
     (put:
         string
             -> (string list -> string)
             -> CancellationToken
             -> Threading.Tasks.Task<(Map<string, float> option * Llm.CallRecord) list>)
+    (players: World)
     (world: World)
     (input: string)
     (actions: PlannedAction list)
@@ -40,7 +41,14 @@ let noMagicCheck
                     |> Option.map _.Name
                     |> Option.defaultValue (Id.character action.Actor)
 
-                return Mundane.settle name action (List.map fst answers), answers
+                let settled = Mundane.settle name action (List.map fst answers)
+
+                let settled =
+                    match (if settled = action then None else CastChoice.whyNoMagic players input action) with
+                    | Some why -> { settled with Kind = Impossible why }
+                    | None -> settled
+
+                return settled, answers
             else
                 return action, []
         })

@@ -245,14 +245,14 @@ let private atFoes =
           @"driving\s+(?:them|(?:the\s+)?(?:foes|enemies|attackers))\s+(?:back|off|away)"
           @"(?:repel(?:s|ling)?|fend(?:s|ing)?\s+off)\s+(?:them|(?:the\s+)?(?:foes|enemies|attackers))" ]
 
-/// The foes that a spell is for when the answer names none: the one it is cast at, or all here when it drives the foes back or
+/// The foes that a spell is for when the answer names none: the one it is cast at, or all here but a captive when it drives the foes back or
 /// the act says nothing of whom it is for. "Hold Person on the merchant" is not for the wolf.
 let private meant (world: World) (actor: Character) (intent: string) (spell: Spells.SpellData) =
     let here = foes world actor
 
     match here |> List.filter (isOn actor spell intent) with
     | [] when isAimed spell intent -> []
-    | [] when atFoes.IsMatch intent || isPlain actor intent spell -> here
+    | [] when atFoes.IsMatch intent || isPlain actor intent spell -> here |> List.filter (World.isCaptive >> not)
     | some -> some
     |> List.map _.Id
 
