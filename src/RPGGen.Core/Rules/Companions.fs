@@ -12,10 +12,12 @@ let maxLiving = 5
 
 let isCompanion (character: Character) = character.Joined.IsSome
 
+/// Those told to wait somewhere else too (#582): their place in the party is kept.
 let private living (world: World) =
-    world.Party
-    |> List.choose world.Characters.TryFind
-    |> List.filter (fun member' -> member'.Life <> Dead)
+    world.Characters.Values
+    |> Seq.filter (fun person ->
+        person.Life <> Dead && (List.contains person.Id world.Party || World.isAway world person))
+    |> Seq.toList
 
 /// The owner of a front still to come or under way: the arc needs them outside the party.
 let ownsFront (world: World) (who: CharacterId) =
@@ -51,6 +53,8 @@ let joinProblems (world: World) (person: Character) : string list =
 let leaveProblems (world: World) (person: Character) : string list =
     [ if not (isCompanion person) then
           $"{person.Name} is not a companion of the party"
+      if World.isAway world person then
+          $"{person.Name} is not with the party"
       if world.Combat.IsSome then
           "nobody leaves the party during a fight"
       if person.Life <> Alive then
@@ -261,6 +265,45 @@ let join (world: World) (key: string) (person: Character) : Checked<Event list> 
                       Brought = Some brought }
               yield! kit |> List.filter (fun event -> not event.IsArmorClassSet) ]
     }
+
+/// What a companion has missed who waited while the party was away (#582): its level, and the nights that they slept too.
+/// `world`: with them in the party again.
+let caughtUp (world: World) (who: CharacterId) : Event list =
+    let others =
+        { world with
+            Party = world.Party |> List.filter ((<>) who) }
+
+    let person = world.Characters[who]
+
+    let raised =
+        if World.isAnimal person then
+            []
+        else
+            match Srd.xpForLevel[Harm.partyLevel others - 1] - person.Xp with
+            | missed when missed > 0 -> Xp.gained world person missed
+            | _ -> []
+
+    let rested =
+        if hasSlept world who then
+            let alone =
+                { Evolve.fold world raised with
+                    Party = [ who ]
+                    LastLongRest = None }
+
+            Rest.restFor 0 (Rng.fixedRolls []) alone LongRest
+            |> List.filter (fun event -> not (event.IsTimeAdvanced || event.IsLongRestEnded))
+        else
+            []
+
+    let events = raised @ rested
+    let after = Evolve.fold world events
+    let armorClass = Sheet.armorClass after after.Characters[who]
+
+    // What they gave away or were given while they were out of the party counted for nothing yet.
+    if armorClass = after.Characters[who].ArmorClass then
+        events
+    else
+        events @ [ ArmorClassSet(who, armorClass) ]
 
 /// The attack lines a companion fights by as a non-player (foes strike by `Attacks`): one for each kind of weapon they
 /// hold, the equipped first, or an Unarmed Strike.

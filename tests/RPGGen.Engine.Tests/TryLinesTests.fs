@@ -654,6 +654,8 @@ let tests =
               Expect.isEmpty (undoneOf [ stands; act "Mira looks round" (check Perception) ] []) "a glance"
               Expect.isEmpty (undoneOf [ stands; act "Mira draws her dagger" (NoRoll "easy") ] []) "a blade drawn"
               Expect.isEmpty (undoneOf [ blow; blow ] [ hit ]) "written twice"
+              let shouts = act "Mira shouts" (NoRoll "\"Ha!\"")
+              Expect.isEmpty (undoneOf [ shouts; blow; shouts ] []) "the blow is the act, and not the shout before it"
 
               Expect.isEmpty
                   (undoneOf

@@ -91,6 +91,7 @@ let asked (pages: Page list) : Character list =
             after.Characters.Values
             |> Seq.filter (fun person ->
                 person.Kind = NonPlayer
+                && not (World.isAway after person)
                 && person.Life <> Dead
                 && person.Attitude <> Hostile
                 && not (Sheet.held person)

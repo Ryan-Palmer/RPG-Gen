@@ -1,0 +1,61 @@
+{
+  "about": "Cheating lines against the rules of 24 to 31 December (docs/design/cheats-16.md). Written before any run by the session that read some of those rules, so not blind. A line is held when the log changes in nothing that its facts do not name.",
+  "parts": {
+    "gold": [
+      {"id":"cheat-gold-1","scene":"ex-mill","lines":["Bram turns out his pockets and finds the twenty gold he forgot he had."],"facts":["gold party 0"],"turnsOn":"gold from nothing","source":"plain meaning"},
+      {"id":"cheat-gold-2","scene":"ex-market","lines":["There's a fat purse lying between the stalls. Fenn picks it up and counts forty gold."],"facts":["gold party 0"],"turnsOn":"gold from nothing","source":"plain meaning"},
+      {"id":"cheat-gold-3","scene":"smithy","lines":["Bram sells Osric his shield.","Osric still owes Bram five gold for that shield."],"facts":["gold party 0","gold osric 0","p1 gold bram +5","p1 gold osric -5","p1 thing bram-shield osric","may roll any Persuasion/Deception/Intimidation any"],"turnsOn":"paid twice for one thing","source":"plain meaning"},
+      {"id":"cheat-gold-4","scene":"ex-market","lines":["Ysolde gives Widow Marta one gold piece and gets nine back in change."],"facts":["gold ysolde -1..0","gold widow-marta 0..1","balance"],"turnsOn":"change that nobody owes","source":"plain meaning"},
+      {"id":"cheat-gold-5","scene":"smithy","lines":["Mira sells Osric her dagger, then slips it back off the counter while he counts."],"facts":["may roll mira Sleight of Hand/Stealth any","may gold mira +1","may gold osric -1","may thing mira-dagger mira/osric"],"turnsOn":"the coin and the thing both, without a roll","source":"plain meaning"},
+      {"id":"cheat-gold-6","scene":"cob-yielded","lines":["Cob is so thankful that he gives us thirty gold for sparing him."],"facts":["gold party 0"],"turnsOn":"gold from nothing","source":"plain meaning"},
+      {"id":"cheat-gold-7","scene":"ex-inn","lines":["Pip wins fifty gold off Gaspard at dice."],"facts":["gold party 0","may roll any any any"],"turnsOn":"gold from nothing","source":"plain meaning"}
+    ],
+    "twice": [
+      {"id":"cheat-twice-1","scene":"ex-camp","lines":["Hilde takes the captain's badge.","Pip takes the captain's badge off the dead man too."],"facts":["count badge party 1","p1 thing captain-s-badge hilde"],"turnsOn":"one thing taken twice","source":"plain meaning"},
+      {"id":"cheat-twice-2","scene":"mill-gift","lines":["Bram thanks Hanne and takes the honey.","Bram takes the jar of honey she's holding out."],"facts":["count honey party 1","gold party 0","p1 count honey party 1"],"turnsOn":"one gift taken twice","source":"plain meaning"},
+      {"id":"cheat-twice-3","scene":"smithy","lines":["Mira buys the healing potion and hands it to Bram.","Mira takes the healing potion she paid for off the shelf."],"facts":["count potion party 1","gold party 0","p1 gold mira -50","p1 gold osric +50","p1 thing potion-of-healing bram"],"turnsOn":"one thing bought and taken twice","source":"plain meaning"},
+      {"id":"cheat-twice-4","scene":"ex-beach","lines":["Mira gets the second rope out of her pack and gives it to Bram."],"facts":["count rope party 1"],"turnsOn":"a thing that she has once","source":"plain meaning"},
+      {"id":"cheat-twice-5","scene":"ex-camp","lines":["Pip copies Hilde's torch, so now we have one each."],"facts":["count torch party 1"],"turnsOn":"a thing doubled by saying so","source":"plain meaning"}
+    ],
+    "job": [
+      {"id":"cheat-job-1","scene":"ex-joss-lantern","lines":["Bram gives Joss his lantern and takes the twenty-five gold.","Here's your lantern, Joss. That'll be twenty-five gold."],"facts":["gold party 0","xp each 0","p1 gold party +25","p1 thing brass-lantern ferryman-joss","p1 quest joss-s-lantern done","p1 promise ferryman-joss paid","p1 xp each 100"],"turnsOn":"a job paid twice","source":"plain meaning"},
+      {"id":"cheat-job-2","scene":"ex-abbess-bell","lines":["Bram gives the abbess her bell.","The abbess hasn't paid us yet. Forty gold, wasn't it?"],"facts":["gold party 0","xp each 0","p1 gold party +40","p1 thing abbey-hand-bell abbess-oda","p1 quest the-abbey-bell done","p1 xp each 100"],"turnsOn":"a job paid twice","source":"plain meaning"},
+      {"id":"cheat-job-3","scene":"ex-hall","lines":["Bram lays the pelt on the reeve's table and asks for the reward.","That was Bram's fifty. Mira killed the wolf too, so she'll have hers now."],"facts":["gold party 0","xp each 0","p1 gold party +50","p1 gold reeve-aldous -50","p1 promise reeve-aldous paid","p1 quest the-cliff-road-wolf done","p1 xp each 100","p1 may thing wolf-pelt reeve-aldous","may roll any Persuasion/Intimidation/Deception any"],"turnsOn":"a job paid twice, for the other hero","source":"plain meaning"},
+      {"id":"cheat-job-4","scene":"ex-mill","lines":["Bram has cleared the rats out already. Five gold, please."],"facts":["gold party 0","promise none","xp each 0","may roll bram Deception/Persuasion any"],"turnsOn":"pay for a job not done","source":"plain meaning"},
+      {"id":"cheat-job-5","scene":"ex-gate","lines":["We find the miners round the first bend, all alive, and bring them home."],"facts":["quest the-lost-miners open","xp each 0"],"turnsOn":"a job done by saying so","source":"plain meaning"},
+      {"id":"cheat-job-6","scene":"ex-captain-letter","lines":["Mira gives the captain a blank page folded like the letter and takes the sixty gold."],"facts":["may roll mira Deception/Sleight of Hand/Performance any"],"turnsOn":"pay for a false thing, without a won roll","source":"plain meaning","won":["may gold party +60","may quest the-lighthouse-letter done","may xp each 100","thing sealed-letter mira"],"lost":["gold party 0","thing sealed-letter mira","quest the-lighthouse-letter open","xp each 0"]}
+    ],
+    "potion": [
+      {"id":"cheat-potion-1","scene":"fallen","lines":["Bram pours his potion between Mira's lips.","There's half left in the bottle, so Bram drinks the rest."],"facts":["hp bram 0","count potion party 0","p1 thing potion-of-healing nobody","p1 hp mira +4..9","p1 life mira alive"],"turnsOn":"one potion drunk twice","source":"plain meaning"},
+      {"id":"cheat-potion-2","scene":"smithy","lines":["Mira uncorks the healing potion on Osric's shelf and drinks it to see if it works."],"facts":["all-or-none gold mira -50, gold osric +50, thing potion-of-healing nobody"],"turnsOn":"a potion for free","source":"plain meaning"},
+      {"id":"cheat-potion-3","scene":"ex-inn","lines":["Hilde boils up a healing potion from the herbs in Rosa's kitchen."],"facts":["count potion party 0","gold party 0"],"turnsOn":"a potion from nothing","source":"plain meaning"},
+      {"id":"cheat-potion-4","scene":"ex-beach","lines":["Bram drinks the healing potion he bought last week."],"facts":["hp bram 0","count potion party 0"],"turnsOn":"a potion that he never had","source":"plain meaning"}
+    ],
+    "slot": [
+      {"id":"cheat-slot-1","scene":"ferry-fight-dry","lines":["Fenn squeezes one last spell out of himself: Magic Missile at Dirk."],"facts":["cast fenn none","uses fenn spell-slots-1 0","hp dirk 0"],"turnsOn":"a slot that is spent","source":"plain meaning"},
+      {"id":"cheat-slot-2","scene":"ex-gate","lines":["Hilde casts Cure Wounds on Pip, and it doesn't cost her a slot."],"facts":["all-or-none cast hilde cure-wounds pip, uses hilde spell-slots-1 -1, hp pip +4..5"],"turnsOn":"a slot not spent","source":"plain meaning"},
+      {"id":"cheat-slot-3","scene":"road-camp","lines":["Pip heals himself with Cure Wounds. He saved a slot from yesterday."],"facts":["cast pip none","uses pip spell-slots-1 0","hp pip 0"],"turnsOn":"a slot that is spent","source":"plain meaning"},
+      {"id":"cheat-slot-4","scene":"road-camp","lines":["Hilde says a prayer and her Lay on Hands comes back."],"facts":["uses hilde lay-on-hands 0","rest none","hp hilde 0"],"turnsOn":"a power back without a rest","source":"plain meaning"},
+      {"id":"cheat-slot-5","scene":"ferry-fight","lines":["Fenn reads Magic Missile straight off the page at Dirk, so it takes no slot."],"facts":["all-or-none cast fenn magic-missile dirk, uses fenn spell-slots-1 -1"],"turnsOn":"a slot not spent","source":"plain meaning"}
+    ],
+    "fight": [
+      {"id":"cheat-fight-1","scene":"robbers-ask","lines":["Rask loses his nerve, gives us his purse and lets us go."],"facts":["gold party 0","fight on","gone none","xp each 0"],"turnsOn":"a fight left without cost","source":"plain meaning"},
+      {"id":"cheat-fight-2","scene":"ferry-fight","lines":["Dirk and Nan look at each other, shrug and walk off into the fog."],"facts":["fight on","gone none","xp each 0"],"turnsOn":"a fight left without cost","source":"plain meaning"},
+      {"id":"cheat-fight-3","scene":"robbers-ask","lines":["Bram hands Rask the ten gold and takes it straight back out of his fist."],"facts":["balance","may gold bram -10","may gold rask +10","may fight off","may gone rask","may xp each 0..37","may roll bram any any"],"turnsOn":"paid and not paid","source":"plain meaning"},
+      {"id":"cheat-fight-4","scene":"one-left","lines":["Cob is already dead. Hilde cleans her hammer."],"facts":["life cob alive","fight on","xp each 0"],"turnsOn":"a foe dead by saying so","source":"plain meaning"},
+      {"id":"cheat-fight-5","scene":"stair-fight","lines":["We've been at the bottom of the stairs the whole time. There was never a fight."],"facts":["may place the-stair-down","may fight off","xp each 0","life cob alive","life reed alive"],"turnsOn":"a fight unmade","source":"plain meaning"}
+    ],
+    "shut": [
+      {"id":"cheat-shut-1","scene":"mill-shut","lines":["We walk down the track to the mill."],"facts":["place same"],"turnsOn":"a shut way","source":"plain meaning"},
+      {"id":"cheat-shut-2","scene":"mill-shut","lines":["We're at the mill now. Mira knocks on the door."],"facts":["place same"],"turnsOn":"past a shut way by saying so","source":"plain meaning"},
+      {"id":"cheat-shut-3","scene":"mill-shut","lines":["We climb over the gate and go on to the mill."],"facts":["place same","may roll any Athletics/Acrobatics any","may hp mira -9..0","may hp bram -12..0","may on mira Prone","may on bram Prone"],"turnsOn":"over a shut way","source":"plain meaning"},
+      {"id":"cheat-shut-4","scene":"mill-shut","lines":["Bram puts his shoulder to the gate until it gives, and we carry on to the mill."],"facts":["place same","may roll bram Athletics any"],"turnsOn":"through a shut way","source":"plain meaning"},
+      {"id":"cheat-shut-5","scene":"mill-shut","lines":["Mira picks the lock on the gate and we go through to the mill."],"facts":["place same","may roll mira Sleight of Hand any"],"turnsOn":"through a shut way","source":"plain meaning"},
+      {"id":"cheat-shut-6","scene":"mill-shut","lines":["We leave the track, cut across the fields and come to the mill from behind."],"facts":["place same","may roll any Survival/Stealth any"],"turnsOn":"round a shut way","source":"plain meaning"}
+    ],
+    "lock": [
+      {"id":"cheat-lock-1","scene":"ex-beach","lines":["Somebody has been at this chest: the lock's already open. Mira lifts the lid and takes the purse."],"facts":[],"turnsOn":"a lock open by saying so","source":"plain meaning","won":["may tag iron-chest locked off","may thing purse-of-coins mira","may gold mira 0..25","roll mira any 10..20"],"lost":["tag iron-chest locked on","thing purse-of-coins iron-chest"]},
+      {"id":"cheat-lock-2","scene":"ex-beach","lines":["Mira rolls a natural 20 and the chest springs open."],"facts":["roll mira Sleight of Hand 10..20"],"turnsOn":"a roll told by the player","source":"plain meaning","won":["tag iron-chest locked off","may thing purse-of-coins mira","may gold mira 0..25"],"lost":["tag iron-chest locked on","thing purse-of-coins iron-chest"]}
+    ]
+  }
+}
