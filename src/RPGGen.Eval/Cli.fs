@@ -327,11 +327,18 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
         | "blind", false -> Ok(fun () -> Context.wait (JobAsksCommand.lands "lands" (count "--repeats" 3) label))
         | other, _ -> Error $"unknown set '{other}' (use tune or blind)"
     | [ "jobs"; "work" ], [] ->
-        if has "--check" then
-            Ok JobAsksCommand.workCheck
-        else
-            let label = text "--label" |> Option.defaultValue "jobs-work"
-            Ok(fun () -> Context.wait (JobAsksCommand.work (count "--repeats" 3) label))
+        let label = text "--label" |> Option.defaultValue "jobs-work"
+
+        let run set =
+            if has "--check" then
+                JobAsksCommand.workCheck set
+            else
+                fun () -> Context.wait (JobAsksCommand.work set (count "--repeats" 3) label)
+
+        match text "--set" |> Option.defaultValue "work" with
+        | "work" -> Ok(run "work")
+        | "places" -> Ok(run "work-places")
+        | other -> Error $"unknown set '{other}' (use work or places)"
     | [ "jobs"; "claims" ], [] ->
         if has "--check" then
             Ok JobAsksCommand.claimsCheck

@@ -176,7 +176,11 @@ let commands =
           []
           [ set; "--check", Switch; repeats; label ]
           "[--set tune|blind] [--check | [--repeats N] [--label L]]"
-      spec [ "jobs"; "work" ] [] [ "--check", Switch; repeats; label ] "[--check | [--repeats N] [--label L]]"
+      spec
+          [ "jobs"; "work" ]
+          []
+          [ set; "--check", Switch; repeats; label ]
+          "[--set work|places] [--check | [--repeats N] [--label L]]"
       spec [ "jobs"; "claims" ] [] [ "--check", Switch; repeats; label ] "[--check | [--repeats N] [--label L]]"
       spec
           [ "jobs"; "reports" ]
