@@ -15,6 +15,8 @@ The storybook can be played in full: pictures, voices, music, fights, spells, tr
 
 ## Open now
 
+- **#582** spells, after the evening of magic: `claude/spells-felt` (`plain-casts.md` section 10): 58 of 60 lost casts that had a target are cast, with the model. **Left:** a spell at a foe
+  who is in the world only once the page is written goes to another who is there; "ready" is read as cast in 1 of 3; Spirit Guardians strikes once only.
 - **#288** stories that get stuck: events are told on arrival, and typed words that set out for a told place are the map's button (`typed-go.md`; missed its mark, 9 of 22 unseen wordings, and none moved wrongly). **Left:** the place is reached and nothing comes (`event-due.md`: that design was too weak), one hero goes and the other stays (#574).
 - **#560** a place made inside a place: live for places not entered at once. **Left:** copies that the party enters on the page that makes them (`place-in-place.md`).
 - **#486** another event becomes the turning point when its person dies: live. The dead one's part given to somebody else failed both wordings and is parked (`lost-part.md`).

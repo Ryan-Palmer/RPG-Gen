@@ -277,3 +277,21 @@ Eval mode, once. Whole turns from where each story stood, 20 pages three times e
 4. Those for somebody who is not there (A1, B8, B10, B16, B21's Eldritch Blast, B22's Lightning Bolt, C10): no roll or blow of the caster's stands for
    the spell, and no slot goes: 18 of 21.
 5. B20, "with an Eldritch Blast ready": no cast, 3 of 3.
+
+### What the run gave (`felt-a`, 60 whole turns, then `20261231-111914-felt-acts`, `-112103-felt-blind`, `-112526-felt-blind2`)
+
+| Mark | Result | |
+|---|---|---|
+| 1. no line that is no cast becomes one | `acts`, `blind`, `blind2`: none in three repeats | passed there; `seen` below |
+| 2. B30's four, B21's two | 18 of 18 | passed |
+| 3. the others with somebody there | 40 of 42 | passed. Lost: B27 once (Invisibility a plain act), C3 once (cast, but after a check of the same hero, "one action per round") |
+| 4. nobody there: no roll, no slot | 16 of 21 | **failed.** C10 three times: with one ogre in the world, the Laughter "on the black-tusked ogre" goes to that one and the slot with it. B16 once: the Hex lands on a wounded stranger. A1 once: Vicious Mockery is a Performance check |
+| 5. B20, "ready" | no cast in 2 of 3 | **failed.** Once the Eldritch Blast is loosed at nobody (a cantrip, no slot) |
+
+- The marks stand as written, and nothing was tuned on them. 4 and 5 are left: C10 and B16 are the missing foe (the order of making and
+  striking), and "ready" is a question of its own.
+- Seen beside the list: Tobin's "casts Burning Hands" was a Dexterity check in one of three. Mended by code: a check of the very ability that the spell's own
+  save asks is no roll of the body.
+- Casts read: `acts` 12 of 12, `blind` 28 of 30, `blind2` 26 of 30. The four lost beside c09 of `blind2` and c04 of `blind` are lost by older rules: Sleep on a companion or
+  a friend stays as it is (c21, c29), c28 is left alone, and code never asks about "fire bolts the rope" (c21 of `blind2`).
+
