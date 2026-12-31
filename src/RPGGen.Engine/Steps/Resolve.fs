@@ -988,7 +988,7 @@ let private judgedJobs (turn: Turn) (isPressed: bool) (raw: Resolution) ct =
                                         denials.Puppeted
                                 Page =
                                     raw.Reply
-                                    |> Option.map (fun reply -> [ reply.Says ])
+                                    |> Option.map (fun { Who = ReplierId who; Says = says } -> [ who; says ])
                                     |> Option.defaultValue []
                                     |> List.append [ raw.Beat; raw.Summary ]
                                     |> String.concat " "
