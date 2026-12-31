@@ -50,4 +50,7 @@ The salt cask that the heroes brought was worth one hero's share, so the first s
 purse, one worth the whole of it, and never a thing that the promise's own words name. Words for the pay itself ("the bounty for the wolf") name
 nothing. Over 95,078 saved pages the build before and this one use up a purse in the same 1,396 answers; only the 4 pages with the cask differ.
 
-**Known limit:** a delivered thing that is worth the whole promise, and that the promise does not name, is still used up.
+**Known limits:**
+
+- A delivered thing that is worth the whole promise, and that the promise does not name, is still used up.
+- A purse worth only the last part of a promise that was paid in parts on more than one page now stays, and can be given.

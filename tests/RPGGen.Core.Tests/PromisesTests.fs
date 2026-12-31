@@ -163,6 +163,24 @@ let tests =
               Expect.contains events (PromiseKept lampOwed) "kept"
           }
 
+          test "a promised thing that is handed over uses up nothing else of the giver's (#619)" {
+              let gear name =
+                  CreateItem
+                      { Name = name
+                        Description = name
+                        Category = ItemCategory.Gear
+                        SrdKey = None
+                        Worth = None
+                        Destination = Destination "old-tam"
+                        Quantity = 1 }
+
+              let start = fst (apply world [ gear "Lamp"; gear "Oar" ])
+              let holds = fst (apply start [ PromiseReward(tamId, 0, Some(ItemId "lamp"), "his thanks") ])
+              let after, _ = apply holds [ PayPromise(owedId, bramId, 0, [ ItemId "lamp" ]) ]
+              Expect.isTrue (Promises.holds after bramId (ItemId "lamp")) "Bram has the lamp"
+              Expect.isTrue (Promises.holds after tamId (ItemId "oar")) "Tam keeps his oar"
+          }
+
           test "a delivered thing is no purse: not for a share, nor when the promise was for it (#619)" {
               let gone (name, worth) reason shares =
                   let holds =
@@ -189,6 +207,8 @@ let tests =
               for name, reason in
                   [ "Bounty Purse", "The bounty for the wolf's death"
                     "Reward Purse", "a reward for finding his son"
+                    "Reward Purse", "the rewards for two wolves"
+                    "Pouch of Gold", "twenty gold for clearing the cellar"
                     "Tam's Purse", "a purse for the lost nets" ] do
                   Expect.isTrue (gone (name, 20) reason whole) $"{name}, {reason}"
 

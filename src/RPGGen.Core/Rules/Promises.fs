@@ -148,7 +148,10 @@ let paidOut = "its coin paid the promise"
 
 /// What a promise calls its own pay ("The bounty for the wolf's death"): that names no thing the promise was made for.
 let private payWords =
-    Regex(@"\b(?:reward|bounty|purse|pay|payment)\b", RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant)
+    Regex(
+        @"\b(?:rewards?|bount(?:y|ies)|purses?|pay|payments?|fees?|gold|silver|copper|coins?)\b",
+        RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
+    )
 
 /// The purse `gold` paid on a promise of coin came out of (#354, docs/design/paid-purse.md): a treasure the promiser holds
 /// that is worth all that was promised, when this coin settles the promise. Not what the promise was made for: a salt cask worth one
@@ -156,7 +159,7 @@ let private payWords =
 let paidFrom (world: World) (promise: Promise) (gold: int) =
     let all = promise.Amount + (world.PaidHere.TryFind promise.Id |> Option.defaultValue 0)
 
-    if gold < promise.Amount || List.contains promise.From world.Party then
+    if gold <= 0 || gold < promise.Amount || List.contains promise.From world.Party then
         None
     else
         world.Items.Values
