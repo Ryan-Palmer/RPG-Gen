@@ -1,10 +1,61 @@
 // The books (#586): where each coin of a purse or a till came from and where it went, on every saved page since 27 December.
-//   dotnet build RPGGen.slnx; dotnet fsi spikes/gold-books/books.fsx <rows.tsv>
+// `saved`: as the log has it. `today`: the page's kept answer once more through this build's rules (its rolls stand; no questions are asked).
+//   dotnet build RPGGen.slnx; dotnet fsi spikes/gold-books/books.fsx saved|today <rows.tsv>
 #load "pages.fsx"
 
 open System.IO
 open RPGGen.Core
+open RPGGen.Engine
 open Pages
+
+let isToday = fsi.CommandLineArgs[1] = "today"
+
+let actorOf (roll: RollResult) =
+    match roll with
+    | Checked(actor, _, _, _, _)
+    | Contested(actor, _, _, _, _)
+    | Attacked(actor, _, _, _, _, _, _, _)
+    | Unrolled actor
+    | Refused(actor, _)
+    | DeathSave(actor, _, _)
+    | Skipped(actor, _)
+    | Closed(actor, _, _)
+    | Helped(actor, _, _) -> Some actor
+    | _ -> None
+
+/// What this build makes of the page's kept answer. A round page is code's own: it stands as saved.
+let eventsToday (turn: Turn) =
+    if turn.Page.Round.IsSome then
+        Evolve.pageEvents turn.Page
+    else
+        let played =
+            turn.Page.Actions
+            |> List.map (fun action -> action, turn.Page.Rolls |> List.filter (fun roll -> actorOf roll = Some action.Actor))
+
+        let context =
+            { Decide.unchecked (Rng.seeded 7UL) with
+                Denials =
+                    Some
+                        { Denials.ofPage turn.Before played with
+                            Said = turn.Page.Input
+                            Page = $"{turn.Page.Beat} {turn.Page.Summary}"
+                            Recent = TakenBack.recent turn.Earlier } }
+
+        let events = (Decide.applyInOrder context turn.Before turn.Page.Requested).Events
+
+        let purses (some: Event list) =
+            some |> List.choose (function GoldChanged(who, gold) when List.contains who turn.Before.Party -> Some(who, gold) | _ -> None) |> List.sort
+
+        // The Engine writes a trader's till after the rules: it stands when the heroes' own coin moves as it did.
+        let tills =
+            if purses events = purses turn.Page.Events && not (events |> List.exists _.IsShopSet) then
+                turn.Page.Events |> List.filter (function ShopSet(who, _) -> turn.Before.Shops.ContainsKey who | _ -> false)
+            else
+                []
+
+        events
+        @ tills
+        @ (turn.Page.Counter |> Option.defaultValue [] |> CounterEntry.standing |> List.collect _.Events)
 
 type Move = { Who: CharacterId; Gold: int; IsHero: bool; At: int }
 
@@ -63,7 +114,7 @@ let rows =
     all
     |> List.toArray
     |> Array.Parallel.collect (fun turn ->
-        let events = Evolve.pageEvents turn.Page
+        let events = if isToday then eventsToday turn else Evolve.pageEvents turn.Page
         let moved, after = moves turn.Before events
 
         let below =
@@ -138,13 +189,26 @@ let rows =
                for move in downs do line (goal move) move.Gold (Id.character move.Who)
                for what in below do line "BELOW ZERO" 0 what |])
 
-File.WriteAllLines(fsi.CommandLineArgs |> Array.last, rows)
+/// The same hero gains the same sum again within ten pages, and nobody pays it either time.
+let again =
+    rows
+    |> Array.map (fun row -> row.Split '\t')
+    |> Array.filter (fun row -> row[1].StartsWith "hero+" )
+    |> Array.groupBy (fun row -> row[0], row[4], row[5], row[3], row[2])
+    |> Array.choose (fun ((kind, run, story, who, gold), group) ->
+        let pages = group |> Array.map (fun row -> int (row[6].Substring 1), row[1]) |> Array.sortBy fst
+        if pages |> Array.pairwise |> Array.exists (fun ((one, _), (two, _)) -> two - one <= 10) then
+            let told = pages |> Array.map (fun (page, label) -> $"p{page} {label}") |> String.concat ", "
+            Some $"{kind}\tTWICE\t{gold}\t{who}\t{run}\t{story}\t{told}\t"
+        else None)
+
+File.WriteAllLines(fsi.CommandLineArgs |> Array.last, Array.append rows again)
 let pages isPlay = all |> List.filter (fun turn -> turn.IsPlay = isPlay) |> List.length
 printfn "pages of play %d, of lines %d" (pages true) (pages false)
 
 for kind, isPlay in [ "play", true; "line", false ] do
     let count = float (pages isPlay)
-    let mine = rows |> Array.map (fun row -> row.Split '\t') |> Array.filter (fun row -> row[0] = kind)
+    let mine = Array.append rows again |> Array.map (fun row -> row.Split '\t') |> Array.filter (fun row -> row[0] = kind)
     printfn "== %s" kind
 
     for label, group in mine |> Array.groupBy (fun row -> row[1]) |> Array.sortBy fst do
