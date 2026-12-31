@@ -126,7 +126,8 @@ let answers (run: string) (parts: string list option) =
             let known =
                 known
                 |> List.groupBy (fun page -> page.Id, page.Repeat, page.Scene)
-                |> List.filter (fun (_, pages) -> pages |> List.forall _.Fits)
+                |> List.filter (fun (_, pages) ->
+                    pages |> List.forall (fun page -> page.Fits && not (List.exists MechanicsReplay.isOpen page.Off)))
                 |> List.collect snd
 
             File.Delete(callsFile folder)
@@ -352,9 +353,35 @@ let replay (sheet: string) (run: string) (parts: string list option) =
                     (count (fun (_, _, same, verdict) -> verdict = Hangs && not same))
 
 
-                // What a replay cannot show: another answer to what is asked anew or in other words.
                 let pages = List.concat played
                 let onPages test = pages |> List.filter test |> List.length
+
+                printfn
+                    "refused now and not then: %d pages"
+                    (onPages (fun page ->
+                        match page.Now with
+                        | Ok now ->
+                            now.Rejected |> List.exists (fun one -> not (List.contains one page.Saved.Rejected))
+                        | Error _ -> false))
+
+                let open' (page: MechanicsReplay.Replayed) = page.Missing |> List.exists MechanicsReplay.isOpen
+                let isSame (page: MechanicsReplay.Replayed) = page.Now |> Result.map _.Events = Ok page.Saved.Events
+                let weak = pages |> List.filter (fun page -> not page.Missing.IsEmpty)
+
+                printfn
+                    "of %d pages, %d have a counter that the found answers do not bring back (%d with the same log): %d hang on an answer, %d on what the Resolver first wrote"
+                    pages.Length
+                    weak.Length
+                    (weak |> List.filter isSame |> List.length)
+                    (weak |> List.filter open' |> List.length)
+                    (weak |> List.filter (open' >> not) |> List.length)
+
+                for counter, times in weak |> List.collect _.Missing |> List.countBy id |> List.sortByDescending snd do
+                    printf "  %s %d" counter times
+
+                printfn ""
+
+                // What a replay cannot show: another answer to what is asked anew or in other words.
                 printfn "pages with a question that was not asked then %d:" (onPages (fun page -> not page.New.IsEmpty))
 
                 for asks, times in

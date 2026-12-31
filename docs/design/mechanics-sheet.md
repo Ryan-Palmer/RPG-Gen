@@ -346,6 +346,7 @@ One author wrote all lines, who knows the tickets; so the open faults are well c
 - **From this commit on a `mechanics` run keeps its calls** (`calls.jsonl`), and a later build needs nothing else. An older run has only its pages. `mechanics answers <run>`, in the build that played it, finds the closed questions' answers by trying them until the page's acts, dice and log come out again. That takes minutes to an hour, once.
 - **Same id, same words:** two lines of one file may share an id, so the player's words are part of the key.
 - **The second sheet is refused.**
+- **Start it as `dotnet <folder>/RPGGen.Eval.dll mechanics replay ...`**, never as the `.exe`: the queue for the card counts every process named `RPGGen.Eval.exe` as a run with the model.
 
 **What it cannot show.** What the model would say to a request whose words have changed, or to a question that was not asked then: it lists those pages. In an older run the Resolver's operations are those that code had already settled, so a rule that acts on what code then took out does not show. What no line of the run touches is not tested.
 

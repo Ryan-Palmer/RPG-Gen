@@ -2,6 +2,8 @@
 /// A stand-in answers in the model's place, from what the run saved. A run that kept its calls (`Recorder`) has every answer. An
 /// older one has the Interpreter's and the Resolver's in its pages, and the closed questions' only by what came of them: `find`
 /// tries the answers in the build that played the run, until its log comes out again.
+/// Start both commands as `dotnet <folder>/RPGGen.Eval.dll ...`: the queue for the graphics card (`gpu.sh`) counts each
+/// process named RPGGen.Eval.exe as a run with the model.
 module RPGGen.Eval.MechanicsReplay
 
 open System
@@ -529,7 +531,13 @@ type Again =
       Asked: (Call * string * JsonNode option) list }
 
 /// `known`: the answer to a call; None is one that nobody knows, and is `unsure`.
-let private playPage header (pages: Page list) (page: Page) (known: Call -> int -> string option) =
+let private playPage
+    (wrapped: HttpMessageHandler -> HttpMessageHandler)
+    header
+    (pages: Page list)
+    (page: Page)
+    (known: Call -> int -> string option)
+    =
     task {
         let before = Evolve.ofPages pages
         let calls = ConcurrentQueue<Call * string>()
@@ -564,7 +572,7 @@ let private playPage header (pages: Page list) (page: Page) (known: Call -> int 
                 |> Option.orElse first
                 |> Option.defaultWith (fun () -> neutral schema)
 
-        use http = new HttpClient(new StandIn(answer, calls))
+        use http = new HttpClient(wrapped (new StandIn(answer, calls)))
 
         let! made =
             task {
@@ -594,11 +602,36 @@ let private playPage header (pages: Page list) (page: Page) (known: Call -> int 
                        | _ -> None) ] }
     }
 
-/// Counters that no answer brings back: clocks, and what code changed in the Resolver's own answer, which a page does not
-/// keep (it has the operations as code left them).
-let private unknowable =
+/// Clocks, and counters of the words alone: they say nothing of the log.
+let private clocks =
     Regex
-        @"^(total|setting|resampled|retried|salvaged|narrate.*|.*check|.*dropped|turn.*|leave.*|.*fixed|coin.*|tiebreak.*|care.*|reply.*|replied|shapedropped)$"
+        @"^(total|setting|resampled|retried|salvaged|cast|targets|resolve|repair|interpret|narrate.*|.*check|turn.*|reply.*|replied)$"
+
+/// Counters of what code did with the Resolver's own answer, which an older run's page does not keep (it has the operations
+/// as code left them). No answer to a question brings these back.
+let private settled =
+    Regex
+        @"^(.*dropped|.*fixed|coin.*|tiebreak.*|care.*|leave.*|quest.*|goods.*|gear.*|heal.*|owner.*|slip.*|handed.*|reward.*|spent.*|shop.*|promise.*|ransom.*)$"
+
+/// The counters off that some answer may still bring back.
+let isOpen (counter: string) =
+    not (clocks.IsMatch counter || settled.IsMatch counter)
+    && not (List.contains counter [ "acts"; "dice"; "log"; "repair" ])
+    && not (counter.StartsWith "no page")
+
+/// A page played by the stand-in as a run plays it with the model: with what the run would keep.
+let recorded header (pages: Page list) (page: Page) =
+    task {
+        let recorders = ConcurrentQueue<Recorder>()
+
+        let wrapped inner =
+            let recorder = new Recorder(inner)
+            recorders.Enqueue recorder
+            recorder :> HttpMessageHandler
+
+        let! played = playPage wrapped header pages page (fun _ _ -> None)
+        return played.Made, recorders |> Seq.toList |> List.collect _.Take()
+    }
 
 /// How far a page is from the saved one, and in what: what was played, then the dice, the log, the counters.
 let private distance (saved: Page) (again: Again) =
@@ -621,7 +654,7 @@ let private distance (saved: Page) (again: Again) =
         let counters =
             saved.Timings
             |> Map.filter (fun name value ->
-                not (unknowable.IsMatch name)
+                not (clocks.IsMatch name)
                 && let now = page.Timings.TryFind name |> Option.defaultValue 0.0 in
                    if counted name value || counted name now then value <> now else (value > 0.0) <> (now > 0.0))
             |> Map.keys
@@ -662,9 +695,31 @@ let private questions (again: Again) =
     |> List.takeWhile (fun (call, _, _) -> not call.Form.IsProse)
     |> List.distinctBy (fun (call, _, _) -> call.Question)
 
+/// Steps, each to a state that comes nearer, until none does. Two answers at once are tried while the log, or a counter that
+/// an answer may bring back, is off.
+let rec private climb page nearer further (left: int) (answers: Map<string, string>) (again: Again) =
+    task {
+        let best, off = distance page again
+
+        if best = 0 || left = 0 then
+            return again
+        else
+            let! found = nearer answers again best
+
+            let! found =
+                match found with
+                | None when best >= 10 || List.exists isOpen off -> further answers again best
+                | found -> Task.FromResult found
+
+            match found with
+            | Some(changed, better, _) -> return! climb page nearer further (left - 1) changed better
+            | None -> return again
+    }
+
 /// Answers that bring the saved page's log back: from no sure answer, one question at a time, keeping what comes nearer.
 let private search header pages (page: Page) =
-    let play (answers: Map<string, string>) = playPage header pages page (fun call _ -> answers.TryFind call.Question)
+    let play (answers: Map<string, string>) =
+        playPage id header pages page (fun call _ -> answers.TryFind call.Question)
 
     /// Each change of one answer, played.
     let changes (answers: Map<string, string>) (again: Again) =
@@ -705,27 +760,9 @@ let private search header pages (page: Page) =
         |> TaskSeq.chooseAsync (fun (changed, other, _) -> nearer changed other best)
         |> TaskSeq.tryHead
 
-    let rec climb (left: int) answers again best =
-        task {
-            if best = 0 || left = 0 then
-                return again
-            else
-                let! found = nearer answers again best
-
-                let! found =
-                    match found with
-                    // Only counters are off: the log is there.
-                    | None when best >= 10 -> further answers again best
-                    | found -> Task.FromResult found
-
-                match found with
-                | Some(changed, better, cost) -> return! climb (left - 1) changed better cost
-                | None -> return again
-        }
-
     task {
         let! first = play Map.empty
-        return! climb 30 Map.empty first (fst (distance page first))
+        return! climb page nearer further 30 Map.empty first
     }
 
 /// Each page of a saved line with the pages before it.
@@ -809,6 +846,8 @@ type Replayed =
         SceneChanged: bool
         /// The Resolver was asked once more than then.
         AsksRepair: bool
+        /// Counters of the build that played it which its found answers do not bring back.
+        Missing: string list
     }
 
 let private great = set [ "Interpretation"; "RoundOrders"; "Resolution" ]
@@ -816,7 +855,7 @@ let private great = set [ "Interpretation"; "RoundOrders"; "Resolution" ]
 /// One saved page by this build, with the answers of the build that played it.
 let again (saved: PageCalls) header (before: Page list) (page: Page) =
     let play (answers: Map<string, string>) =
-        playPage header before page (fun call sent ->
+        playPage id header before page (fun call sent ->
             let same (test: Call -> bool) =
                 let found = saved.Calls |> List.filter (fun one -> one.Form = call.Form && test one)
                 found |> List.tryItem (min sent (found.Length - 1)) |> Option.map _.Answer
@@ -885,6 +924,7 @@ let again (saved: PageCalls) header (before: Page list) (page: Page) =
                 |> List.filter (fun call -> saved.Calls |> List.forall (fun one -> one.Body <> call.Body))
               HangsOn = hangs
               SceneChanged = sceneHash before.Head <> saved.Scene
+              Missing = saved.Off |> List.filter (clocks.IsMatch >> not)
               AsksRepair = asked "Resolution" calls > asked "Resolution" saved.Calls }
     }
 
