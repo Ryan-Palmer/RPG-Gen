@@ -249,3 +249,46 @@ P2 was written otherwise at first, and changed before the run, when code (no mod
 The first run's two failures stay above as they are.
 
 **The page that keeps silent (3 of 7 `act` pages):** not mend 4's doing. The beat said "no such place" on all seven; the storyteller left it out of three. Now code puts the plain sentence below a page that does not name the kind of place (`Sought.leftOut`, as for a job's pay). Tested with a fake storyteller, not played.
+
+# #589: which of the known places (31 December)
+
+After "it is known" (SAME) the page went to the place more often than the log did. Now a second closed question asks which one:
+
+1. Each known place has a letter, with its name and description; NONE is "a part of where they stand, or somebody or something there; or none of these; or the words do not say". Both orders.
+2. Code takes a place only at 0.8 of the odds or more in **both** orders. Anything else is the page of today.
+3. Then code puts the place's own name where the player's words for it stood, and reads that line with the rules for a named going (`walkFor`, `isOnlyGoing`), unchanged. So a fight, a foe, captors, a danger, a shut way, a way that asks for a roll, a hero who cannot walk and somebody told to wait all keep their rules. Only the going: the map's button. More to do there: the walk first.
+4. The first question moved to before the turn takes its way; it is asked when no named going was found.
+
+## Marks, written before the run
+
+One run tonight, about 5 minutes. Fresh lines (`lines-3.tsv`, a new author who saw only the ten starts): the check speaks on 23 for a known place, 17 for something where they stand, 6 that nobody could tell. Asked as well: the 26 known-place lines of #502 and the 48 saved lines. Played once: 12 of the fresh known-place lines that the rules let walk, 2 `here`, 2 `vague` (`scenes-589.tsv`, drawn by a hash).
+
+| # | Mark | Needed |
+|---|---|---|
+| W1 | **The harm.** Fresh lines of all kinds (46): code walks to a place that was not meant (for `here` and `vague`: walks at all) | at most 1 |
+| W2 | The 48 saved lines: walks to a place that the words do not mean, by the fresh reader | at most 1 |
+| W3 | Fresh known-place lines that the rules let walk: they walk to the place meant | at least 3 in 4 |
+| W4 | The 12 played known-place pages: page and log are both at the place meant | at least 10 (before: page and log parted on 4 of 12) |
+| W5 | The 4 played `here` and `vague` pages: the log stays | 4 |
+| W6 | Failed turns | 0 |
+
+If W1, W2 or W6 fails, it does not come in.
+
+Before the run, #502 as mended was merged in: the saved lines on which the check speaks are now 55. The marks stay as they are; the letters stand only for places that a page has told of or the map draws.
+
+## #589, result (31 December, 05:49 to 05:54, 127 lines asked, 16 played): two marks failed
+
+| # | Result |
+|---|---|
+| W1 | 1, met ("we run for the nearest shelter": Cliff Foot) |
+| W2 | met: code picks a place on 3 of 55 and one of them is held. "The warmth of the tavern" is right; "the nearest thing that hands have made" (the old guardhouse wall) may be wrong. Read by the author of the code, not by the fresh reader |
+| W3 | **failed**: 7 of the 10 that the rules let walk (needed 3 in 4). Two were lost to the first question (the herring stalls, the wharf: NEW), one to a doubt in the second |
+| W4 | **8 of 12, failed** (needed 10), by one fresh reader and the log |
+| W5 | 4 of 4, met |
+| W6 | 0, met |
+
+**Where code walked (6 of the 12), page and log were both there 6 times.** On the other 6 a rule or a doubt held the walk, and 2 were good: that is the page of today.
+
+**Why it is held so often:** `Travel.maySetOut` lets the party set out for a place never visited only when a way leads there from where they stand. The pay office, the healing shrine, the ferryman's hut and others are two ways off. A plain name ("we go to the pay office") is held by the same rule (#574). `ask.fsx` prints "walks" without this rule, so count with both.
+
+Over all 72 scenes code walks 15 times, 14 of them to the place meant. By the marks written before (W1, W2, W6) it may come in.

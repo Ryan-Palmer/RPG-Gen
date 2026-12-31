@@ -49,7 +49,7 @@ let isWaiting (world: World) (person: Character) = world.Waiting.TryFind person.
 /// Those outside the party who travel with it (#483): somebody here whom an open quest gives it to bring, by name, until it
 /// is at the place that the quest leads to. A companion is of the party and moves as a member. Anybody else stays: words
 /// alone ("we will walk you to the ford") are no mark that code can trust, and a wrong one drags a stranger along. So does
-/// whoever is held or cannot act, and whoever was told to wait.
+/// whoever is held or cannot act, and whoever was told to wait. The party's own prisoner is led along (docs/design/bound.md).
 let along (world: World) : Character list =
     let jobs =
         world.Quests.Values
@@ -71,10 +71,9 @@ let along (world: World) : Character list =
     |> List.filter (fun person ->
         let others = here |> List.filter (fun other -> other.Id <> person.Id)
 
-        Sheet.canAct person
-        && not (Sheet.held person)
-        && not (isWaiting world person)
-        && jobs |> List.exists (isToBring person others))
+        not (isWaiting world person)
+        && (World.isBound world person
+            || (Sheet.canAct person && not (Sheet.held person) && jobs |> List.exists (isToBring person others))))
 
 /// Can they be left alone here: no foe who is up stands by?
 let private isQuiet (world: World) =
@@ -188,6 +187,7 @@ let movesOver (path: LocationId list) (ops: Op list) (world: World) (place: Loca
          for person in passedOn world path do
              if person.Location <> place then
                  CharacterMoved(person.Id, place) ]
+    @ Prisoners.gone world place
     |> reunited world
 
 /// The party's move by the shortest walk, with those who go along and without those who stay. `ops`: the answer's, which may
@@ -418,6 +418,117 @@ let private isWordFor (world: World) (person: Character) =
     | Some Pronouns.She when not isShared -> (namesOf person + set [ "she"; "her" ]).Contains
     | Some Pronouns.He when not isShared -> (namesOf person + set [ "he"; "him" ]).Contains
     | _ -> (namesOf person).Contains
+
+/// "Cut Rook loose", "hand Rook over", "leave Rook": they are no longer led.
+let private partings =
+    Set.union
+        leaves
+        (set
+            [ "let"
+              "lets"
+              "cut"
+              "cuts"
+              "free"
+              "frees"
+              "release"
+              "releases"
+              "untie"
+              "unties"
+              "hand"
+              "hands"
+              "give"
+              "gives" ])
+
+/// Where the words let somebody go, hand them over or leave them, on a page that goes from `here` to `there`: true for there, None
+/// when they do not say. "We take Rook to the mill and cut him loose" is there, "we cut Rook loose and walk to the mill" here.
+let private saysThere (world: World) (person: Character) (here: string) (there: string) (text: string) : bool option =
+    let told = sentences text
+
+    // "Leave him behind": whom else would they leave, tie up or hand over? "He" may be a hero.
+    let isThem word =
+        isWordFor world person word
+        || person.Pronouns
+           |> Option.exists (fun pronouns -> (Pronouns.written pronouns).Split '/' |> Array.last = word)
+
+    let words = List.concat told
+
+    /// Where in the words each naming of the place begins.
+    let namings (place: string) =
+        let name = StoryArc.bareName place |> sentences |> List.concat
+
+        words
+        |> List.windowed (max 1 name.Length)
+        |> List.indexed
+        |> List.filter (snd >> (=) name)
+        |> List.map fst
+
+    let theirs = words |> List.indexed |> List.filter (snd >> isThem) |> List.map fst
+
+    match namings there, theirs with
+    | goal :: _, first :: _ ->
+        let isBehind =
+            words |> List.skip goal |> List.contains "behind"
+            || namings here |> List.exists (fun index -> index > goal)
+
+        let before = List.take goal words
+
+        /// "We cut Rook loose and walk to the mill": whatever is said of him later.
+        let isParted = before |> after 4 partings.Contains |> List.exists (List.exists isThem)
+
+        /// "Let Rook go at the mill", and not "let Rook go and sleep in the mill".
+        let isAt () =
+            let between = before |> List.skip (List.findBack ((>) goal) theirs + 1)
+
+            between.Length <= 5
+            && not (List.contains "and" between)
+            && between |> List.exists (set [ "at"; "in"; "inside"; "outside"; "near" ]).Contains
+
+        /// "We take Rook up to the mill."
+        let isTaken () =
+            told
+            |> List.exists (
+                List.filter (fun word -> not (List.contains word [ "up"; "down"; "over" ])) >> fetches isThem
+            )
+
+        Some(
+            not isBehind
+            && ((first < goal && isAt ()) || (not isParted && (List.last theirs > goal || isTaken ())))
+        )
+    | _ -> None
+
+/// Whether somebody whom a travelling page frees, hands over or leaves was left where the party has come to: as the player's
+/// line has it, else the beat, else the order of the answer's own ops. Else it was where the page began, or where the words had
+/// already walked to (`walked`) when the rest of them was done. `before`: as the page began.
+let leftThere
+    (before: World)
+    (after: World)
+    (walked: bool)
+    (ops: Op list)
+    (input: string)
+    (beat: string)
+    (who: CharacterId)
+    : bool =
+    let here = World.placeName before before.PartyLocation
+    let there = World.placeName after after.PartyLocation
+
+    let isFirstGoing () =
+        let freed = ops |> List.tryFindIndex ((=) (RemoveCondition(who, Restrained)))
+
+        let gone =
+            ops
+            |> List.tryFindIndex (function
+                | MoveParty _ -> true
+                | CreateLocation place -> place.PartyEntersNow
+                | _ -> false)
+
+        Option.map2 (<) gone freed |> Option.defaultValue walked
+
+    before.PartyLocation <> after.PartyLocation
+    && (before.Characters.TryFind who
+        |> Option.bind (fun person ->
+            let says = saysThere before person here there
+            says input |> Option.orElseWith (fun () -> says beat))
+        |> Option.defaultWith isFirstGoing)
 
 /// Whom the player's words tell to wait here, and whom they fetch again; a companion too: one may part on this very page.
 /// In a fight "stay behind" is no farewell.

@@ -22,6 +22,8 @@ type Event =
     | BroughtToo of who: CharacterId * item: ItemId
     /// The player told somebody to wait at this place (#604, `Escorted`), or fetched them again.
     | WaitSet of who: CharacterId * place: LocationId option
+    /// The party has tied somebody up, or they are so no more (docs/design/bound.md): freed, handed over or gone.
+    | BoundSet of who: CharacterId * isBound: bool
     /// Someone asked to join the party would not (#224); a companion who leaves has said no as well.
     | JoinRefused of who: CharacterId * refusal: Refusal
     | PartyMoved of toward: LocationId * members: CharacterId list // everyone who goes (the fallen are carried)

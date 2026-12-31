@@ -41,6 +41,27 @@ test("a companion joins the party on its ribbon, and is gone from it when they p
   await expect(panel.locator(".person", { hasText: "Wren" })).toHaveCount(1);
 });
 
+test("somebody the party has tied up is Bound in the Bestiary, until the ropes are cut", async ({ page, request }) => {
+  await open(page, `/#/${await fork(request, 0)}`, 0);
+  const wren = page.locator("#panel .person", { hasText: "Wren" });
+
+  await turn(page, "Wren arrives on the shingle", 1);
+  await turn(page, "We tie up Wren with the wet rope", 2);
+  await ribbon(page, "Bestiary").click();
+  await expect(wren.locator(".tag.fate")).toHaveText("Bound");
+  // Nobody asks a prisoner to join, and the card says why.
+  await expect(wren.getByRole("button", { name: "Ask to join" })).toBeDisabled();
+  await expect(wren.locator(".person-barred")).toContainText("Wren is tied up");
+  await wren.scrollIntoViewIfNeeded();
+  await shot(page, "bestiary-bound", 600);
+  await page.keyboard.press("Escape");
+
+  await turn(page, "We cut the ropes off Wren", 3);
+  await ribbon(page, "Bestiary").click();
+  await expect(wren.locator(".tag.fate")).toHaveText("With the party");
+  await expect(wren.getByRole("button", { name: "Ask to join" })).toBeEnabled();
+});
+
 test("someone here is asked to join from the Bestiary: and a no holds", async ({ page, request }) => {
   await open(page, `/#/${await fork(request, 0)}`, 0);
   const panel = page.locator("#panel");

@@ -9,7 +9,7 @@ mends what is below, but for one play of gold-15.
 | gold-10, "we share the cost of the lantern" | the coin, and the lantern put on the ground | open: a rule was tried and taken out |
 | trade-02, "Bram sells Osric his shield" | the shield, and a promise of 0 or 1 gold (once with 10 gold paid by Bram) | open, but for the play whose promise is for the shield itself: there the sale question is asked, and a clear SELL pays 5 |
 | gold-08, 3 gold offered for a lantern | the coin on both sides, and no lantern | open, see below |
-| gold-15, 20 gold offered from a purse of 5 | after the refusal, 5 gold to the seller, and no goods | open, sent to the both-sides branch |
+| gold-15, 20 gold offered from a purse of 5 | after the refusal, 5 gold to the seller, and no goods | mended (`Gifts.paidForNothing`, `both-sides.md`) |
 
 ## The rule
 
@@ -29,7 +29,6 @@ The first promise rule dropped any small promise: an errand taken on in the same
 - **gold-08.** The "owed" question (section 7 of `typed-deal.md`) covers this shape, but only for somebody who keeps a shop, and the chandler of the scene keeps none.
   To widen it needs another wording and a run on the model. Code alone cannot tell: the same answer was written for "asks what the tinderbox costs".
   The sheet also marks a lantern sold at 3 gold as wrong when no roll was made.
-- **gold-15.** `Gifts.paidForNothing` takes back a last coin only when nobody gets it; here the seller has it.
 - **gold-10.** The lantern may end on the ground, paid for: a known miss.
 - **trade-02.** With "1 gold, a hot meal and a dry bed" the shield goes and only the promise is written (4 of the 5 saved plays): nobody can tell from it
   what the promise is for.

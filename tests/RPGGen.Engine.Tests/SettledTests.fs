@@ -65,7 +65,37 @@ let private bramsUses count =
 let tests =
     testList
         "what code settled (#582)"
-        [ test "a thing that leaves a hero is told with who had it, and one that stays is no news" {
+        [ test "a spell on somebody elsewhere is told as not cast, unless this page brings them here (#624)" {
+              let world =
+                  Setup.opening Samples.compass
+                  |> Result.defaultWith (failwithf "opening: %A")
+                  |> Evolve.fold Evolve.empty
+
+              let elsewhere =
+                  { world.Locations[world.PartyLocation] with
+                      Id = LocationId "home"
+                      Name = "Home" }
+
+              let nan =
+                  { world.Characters[CharacterId "mira"] with
+                      Id = CharacterId "nan"
+                      Name = "Nan"
+                      Kind = NonPlayer
+                      Location = elsewhere.Id }
+
+              let apart = Evolve.fold world [ LocationCreated elsewhere; CharacterCreated nan ]
+              let bram = CharacterId "bram"
+
+              let refused =
+                  [ act bram "Bram prays" (Cast(SpellId "cure-wounds", [ nan.Id ])),
+                    [ Refused(bram, "no Cure Wounds is cast: Nan is not here") ] ]
+
+              let told events = (noteOf apart events [] refused "").Contains "No Cure Wounds is cast: Nan is not here"
+              Expect.isTrue (told []) "she is away"
+              Expect.isFalse (told [ CharacterMoved(nan.Id, world.PartyLocation) ]) "called back on this page"
+          }
+
+          test "a thing that leaves a hero is told with who had it, and one that stays is no news" {
               Expect.equal
                   (factsOf world [ give tam ])
                   [ "Shortsword: no longer with Mira, now with Old Tam" ]

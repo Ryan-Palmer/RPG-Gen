@@ -96,6 +96,15 @@ let tests =
                   "re-record compass once one is asked"
           }
 
+          testTask "no yes to a price is asked about on the recording (#621)" {
+              let! (pages: Page list), _ = playAll ()
+
+              Expect.equal
+                  (pages.Tail |> List.sumBy (fun page -> page.Timings["yesasked"]))
+                  0.0
+                  "re-record compass once one is asked"
+          }
+
           testTask "every turn page carries the picture cast choice (#183: the cast question replays)" {
               // A cassette miss reads as "no odds" (Llm.firstWordOdds), which would leave Cast None silently.
               let! (pages: Page list), _ = playAll ()

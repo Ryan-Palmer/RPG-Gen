@@ -539,11 +539,19 @@ let saysGoingTo (pages: Page list) (world: World) (input: string) (place: Locati
     && (Road.isNear pages world place || has $@"\b{Regex.Escape name}[\s.!]*$" input)
     && leadsTo world input place
 
+/// The words without what says nothing: "OK, we go to the mill right away".
+let private plain (input: string) =
+    let without (pattern: string) (text: string) = Regex.Replace(text, pattern, "", RegexOptions.IgnoreCase)
+
+    input
+    |> without @"^\W*(?:ok|okay|all ?right|right|well|yes)(?: then)?,\s*"
+    |> without @",?\s+(?:(?:right|straight) away|immediately)(?=[\s.!]*$)"
+
 /// The known place near by that the player's words walk to first (#574, #544, docs/design/walk-first.md): the page begins there,
 /// and what else the words do is judged there. None when something here may stop them: a fight, a foe, captors, a danger,
 /// somebody who stands in the way of a job, a hero who cannot walk, or a way that has asked for a roll. Then the page tells the going, as it did.
 let walkFor (pages: Page list) (world: World) (input: string) : LocationId option =
-    let input = Escorted.afterOrders world input
+    let input = plain (Escorted.afterOrders world input)
 
     let isOpposed =
         world.Combat.IsSome
@@ -589,7 +597,7 @@ let isOnlyGoing (world: World) (input: string) (place: LocationId) : bool =
 
     let before =
         Regex.Match(
-            input,
+            plain input,
             $@"^((?:(?!\b{name}\b)[^.!;:])*)\b{name}(?: again| now| at once| together)?[\s.!]*$",
             RegexOptions.IgnoreCase
         )
@@ -599,6 +607,14 @@ let isOnlyGoing (world: World) (input: string) (place: LocationId) : bool =
     before.Success
     && not (manner.IsMatch going)
     && not (has @"\bfollow\w*\b.*\b(tracks?|trails?|marks?|\w*prints?|scuffs?|splashes|drops|blood)\b" going)
+
+/// The plan of words that are only the going, where the map has no button for it: the place is known, and another lies between. The
+/// answer makes the move, and nobody rolls for it either.
+let withoutWalksRolls (pages: Page list) (world: World) (input: string) (actions: PlannedAction list) =
+    match walkFor pages world input with
+    | Some place when isOnlyGoing world input place && not ((Road.known pages world).Unknown.Contains place) ->
+        withoutRolls pages world place actions
+    | _ -> actions
 
 /// What the walk does as the page begins: the march over ways that code has measured, and the party there, with those whom a
 /// quest has them bring.

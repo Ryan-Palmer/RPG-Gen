@@ -101,6 +101,8 @@ let all: Net list =
       // A place that the words name and nobody has told of (#502): it is made, or it cannot be here.
       acts "placeNew" (count "placeasked") (seconds "placecheck") (count "placenew")
       acts "placeNowhere" None None (count "placenowhere")
+      // It is a known place in other words (#589): `walkFirst` says whether they walked there.
+      acts "placeKnown" None (seconds "whichplace") (count "placeknown")
       // A blow at a creature that only the encounter budget made Indifferent, which lands (#529, `Combat.atCalmed`).
       acts "calmed" None None (count "calmedstruck")
       // A held weapon that the attack question took with no word of a hand or foot (#543).
@@ -129,6 +131,8 @@ let all: Net list =
       net "offer" (count "giftasked") (seconds "offercheck") (count "gifttold") None
       // Do the words only ask about a price (#490)? With the deal that the answer then still made.
       acts "price" (count "priceasked") (seconds "pricecheck") (count "priceonly")
+      // A yes to the price that the page before named (#621).
+      acts "priceYes" (count "yesasked") (seconds "yescheck") (count "yestold")
       acts "undealt" None None (drops askingDropped)
       // Someone asked to join the party (#224): it fires when they come.
       net "join" (count "joinasked") (seconds "joincheck") (count "joinyes") None
@@ -217,6 +221,8 @@ let all: Net list =
       acts "tradeIn" (count "tradeasked") None (kept "tradecounted")
       // Who has a new thing the answer left on the ground (#449); "handedback": the rules refused it to the member.
       acts "handed" (count "handedasked") (seconds "handedcheck") (kept "handedset")
+      // Who is tied up as the page ends (docs/design/bound.md).
+      acts "bound" (count "boundasked") (seconds "boundcheck") (count "boundset")
       acts "handedBack" None None (drops "handedback")
       // How many of a hero's pile go (#582).
       acts "many" (count "manyasked") (seconds "manycheck") (kept "manyset")

@@ -232,6 +232,31 @@ let priceQuestion (page: string) (input: string) (order: string list) =
       QuestionPrompts.oneWord order ]
     |> String.concat "\n"
 
+/// A yes to the price that somebody named on the page before (#621, docs/design/yes-to-a-price.md).
+let yesRule =
+    "You help run a D&D storybook game. On the last page somebody named a price. You read the last page and what the player writes next for the heroes, and say whether the words only say yes to that price."
+
+let yesQuestion (page: string) (offer: PriceNamed.Offer) (input: string) (order: string list) =
+    let who = offer.By.Name
+
+    let options =
+        Map
+            [ "YES",
+              $"the words do nothing but close that deal with {who}, for all of it and at that price: they agree, take it, tell {who} to go ahead, or say which hero pays. Thanks beside it change nothing"
+              "NO",
+              $"anything else: they refuse, haggle, ask something or put it off; want another thing, or only a part; say yes to something else on the page; do anything more besides; thank {who} for what is already paid; or the sum is what {who} would pay the heroes for a job, a debt, what somebody else paid, or the price of {who} joining them" ]
+
+    [ "THE LAST PAGE:"
+      page
+      ""
+      $"{who} said: “{offer.Says}”"
+      $"THE PLAYER WRITES: {input}"
+      ""
+      $"Do these words only say yes to {who}'s price?"
+      yield! QuestionPrompts.optionLines options order
+      QuestionPrompts.oneWord order ]
+    |> String.concat "\n"
+
 /// The Resolver's note when the words only ask.
 let onlyAsksNote (world: World) (price: OnlyAsks.Price option) =
     match price with

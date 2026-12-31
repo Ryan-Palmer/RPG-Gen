@@ -23,6 +23,8 @@ type View =
         NextDoor: CharacterId list
         /// The page just read has a word of rest: it may offer one (`RestBeside.unsaid`, #587).
         OffersRest: bool
+        /// Those who left the party or ran from it and are elsewhere (`NotHere.gone`).
+        Gone: Character list
     }
 
 /// The Interpreter's view of `world` after `pages`. In the view's world an arc-made person's Concept (the arc's secret
@@ -39,7 +41,8 @@ let view (world: World) (pages: Page list) =
       Slice = Slice.playersState seen' pages
       Whole = Slice.playersSlice seen' pages
       NextDoor = Combat.madeNextDoor pages world |> List.map _.Id
-      OffersRest = List.tryLast pages |> Option.exists (_.Narration >> Cues.rest.IsMatch) }
+      OffersRest = List.tryLast pages |> Option.exists (_.Narration >> Cues.rest.IsMatch)
+      Gone = NotHere.gone pages (List.ofSeq seen'.World.Characters.Values) }
 
 /// The Interpreter's request for these words: its schema and its user prompt. The cast kind and the spell note (#119)
 /// are there only for the casters `Spellcasting.offeredCasters` picks, the feature kind and its note (#27) only for the
@@ -137,6 +140,7 @@ let private answerSteps (world: World) (view: View) (input: string) : Check list
       absentGuard, refuseAbsent view input
       "againstSelf", List.map Mechanics.notAgainstSelf
       "partyOnly", List.map (partyOnly world)
+      "unheard", NotHere.unheard view.Seen.World view.Gone input
       "withBlow", Mechanics.withBlow world
       "falseRefusal", BonusActs.mendRefusal view.Seen.World input ]
 

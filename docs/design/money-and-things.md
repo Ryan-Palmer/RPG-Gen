@@ -39,7 +39,7 @@ written in the scene. Add a scene there for a new rule.
 | 22 | `JobEnd`, `JobDone`, `JobPaid` (#334, #612) | Code ends a job and writes its pay. Coin found beside it stays |
 | 23 | Paid before? Potion wanted? Gold spent? (#430, #585, #603) | Three questions. Their answers are reasons for rows 27 and 28 |
 | **The deal** (`Resolve.attemptWith`) | | |
-| 24 | `LetGo.dropUntold`, `BetweenHeroes.dropUntold` (#284, #457) | A hero's thing that neither the words nor the page tells of stays |
+| 24 | `LetGo.dropUntold`, `BetweenHeroes.dropUntold` (#284, #457) | A hero's thing that neither the words nor the page tells of stays. To somebody dead, helpless or beaten it goes only by words for that thing (#620) |
 | 25 | `TypedDeal.settle` (#586) | A purchase, with a trade-in, is settled whole at the counter's price, or not at all |
 | 26 | else `Rulings.fixPrices` (#133), then `Sales.capped` (#329) | A lone price put right; a sale brought down. Then `Rulings.dropTended` (#606): no heal beside care for the same wound |
 | **The rules** (`Decide.applyInOrder`: again from the start after each refusal) | | |
@@ -52,6 +52,7 @@ written in the scene. Add a scene there for a new rule.
 | 31b | `PageLimit.lowered` (#312), `takingThings` (#424), `Rewards.kept` (#350), `Companions.givenForGood` (#324) | A reward brought down to the limit; a thing only made is taken instead; the reward kept as a promise paid; what a companion sold is no loan |
 | 32 | `OneThing`, `OneOfMany.divide` (#545, #582) | One thing made twice; the part of a pile (this second not on a page with a deal) |
 | 33 | `TypedDeal.after`, `Sales.shopAfter`, `Potions.poured` (#328, #530) | Stock, shelf and till; the potion used up |
+| 34 | `QuestTerms.due` | A quest ends done: what is left of the asker's one open promise of coin is paid, shared as a job's pay, less the coin and treasure given on this page and on earlier ones where the asker was there. Only a promise that shares a word with the quest, within the goal's sum; one made on that page only when it is the sum the goal names. Not while a hero still has a thing that the goal names, after a lost lie, where the player's words turn pay down, or the asker is away, dead or hostile |
 
 One order is not Core's but the reason most rows are where they are: **a question about one stray thing or coin comes before any rule that reads the whole
 answer as a deal**, because one stray line makes a plain deal unreadable.
@@ -76,6 +77,10 @@ Each failed as a test first. In all the other scenes every purse, the till and e
 
 **By design, and easy to take for a fault:** a kept promise is paid from outside the promiser's purse (`Decide`), except a companion's. The same reward
 written as plain coin does leave the purse, or a shopkeeper's till. The price of care (`TendWound`) goes to the healer's purse, a shopkeeper's too. A price that the words name may stand a little under the list (8 gold for 10).
+
+**Row 34** (31 December, "I did the job and was not paid"): replayed with no model, it pays on the sheet's three pages of that kind (quest-01, quest-09 and one of #587's lines) and on one more, where the thing was handed over against the words and only half the sum came: the rest is paid; of 87 saved story pages with a quest done, on 7. On some of those the asker's own words put the pay off, and code's line, added after them, says it is paid. Missed still: a goal that does not name the asker, an asker who has joined the party, a refusal
+in words that the list does not have, and pay lost to an unrelated find on a page where the asker was. A giver who
+gave coin for something else beside them has that taken off too.
 
 ## Rules that cover the same case
 

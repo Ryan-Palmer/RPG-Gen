@@ -187,6 +187,15 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
             else
                 let label = text "--label" |> Option.defaultValue "handed"
                 fun () -> Context.wait (HandedCommand.run set (count "--repeats" 3) label))
+    | [ "bound" ], [] ->
+        // Who is tied up as the page ends (docs/design/bound.md): `--check` the set (no model); `--scenes`: whole turns.
+        BoundCommand.setName (text "--set")
+        |> Result.map (fun set ->
+            let label = text "--label" |> Option.defaultValue "bound"
+
+            if has "--check" then fun () -> BoundCommand.check set
+            elif has "--scenes" then fun () -> Context.wait (BoundCommand.scenes label)
+            else fun () -> Context.wait (BoundCommand.run set (count "--repeats" 3) label))
     | [ "unclear" ], [] ->
         // Whom the DM asks about on a line in a fight (#297): `--check` the set's items (no model).
         UnclearSet.setName (text "--set")

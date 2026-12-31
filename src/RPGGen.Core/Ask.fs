@@ -562,7 +562,7 @@ let visible (world: World) =
 /// Why code refuses a told fact before Decide sees it: a fact key already set (hidden or not: the answer must not
 /// overrule the world, and the reason never says what it holds), something the players cannot see, or any other op.
 let private told (world: World) (op: Op) : string list =
-    let characters, items, quests = visible world
+    let characters, items, _ = visible world
 
     match op with
     | SetFact(key, _) when world.Facts.ContainsKey(Slug.ofName key) -> [ "that is already settled" ]
@@ -570,7 +570,6 @@ let private told (world: World) (op: Op) : string list =
     | AddLore _ -> []
     | UpdateDescription(Character id, _) when not (List.contains id characters) -> [ "the party cannot see them" ]
     | UpdateDescription(Item id, _) when not (List.contains id items) -> [ "the party cannot see it" ]
-    | UpdateDescription(Quest id, _) when not (List.contains id quests) -> [ "the party knows no such quest" ]
     // A quest's description is its goal: the story sets it, never a table answer.
     | UpdateDescription(Quest _, _) -> [ "a quest's goal is the story's to change" ]
     | UpdateDescription _ -> []
@@ -598,13 +597,16 @@ let private nameOnly (world: World) (fact: TableFact) =
     | _ -> false
 
 /// The aside for a DM's answer and the facts it tells: each op is checked against what is known (`told`), then
-/// decided against the world like any other op. All or nothing: if any is refused, the answer becomes `cannotTell`
+/// decided against the world like any other op. A detail for a quest is dropped first, and the answer kept: its description is its
+/// goal, which the story sets. Of the rest all or nothing: if any is refused, the answer becomes `cannotTell`
 /// and no fact is set, so the DM never invents what the world contradicts. No dice are drawn and no time passes.
 let settle (world: World) (question: string) (answer: string) (facts: TableFact list) : Aside =
     // What only restates the world, or only names who or what it describes, is dropped, not refused: it adds nothing.
     let requested =
         facts
-        |> List.filter (nameOnly world >> not)
+        |> List.filter (function
+            | Describe(Quest _, _) -> false
+            | fact -> not (nameOnly world fact))
         |> List.map (opOf world)
         |> List.filter (restates world >> not)
         |> List.distinct

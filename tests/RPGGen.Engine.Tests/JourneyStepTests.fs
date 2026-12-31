@@ -967,6 +967,59 @@ let tests =
               Expect.isTrue (isThere && isRolled page) "how they go is rolled for"
           }
 
+          testTask
+              "only a walk rolls nothing either where the map has no button: a place told of, and two steps off (#574)" {
+              let nook = LocationId "old-nook"
+              let told = "Behind Ledge Cave lies Old Nook."
+
+              // The plan put it there, and they have been to the cave that lies between.
+              let behind =
+                  let exit toward label : Exit =
+                      { To = toward
+                        Label = label
+                        Tags = Set.empty }
+
+                  [ LocationCreated
+                        { world.Locations[here] with
+                            Id = nook
+                            Name = "Old Nook"
+                            Exits = [] }
+                    ExitAdded(cave, exit nook "in")
+                    ExitAdded(nook, exit cave "out") ]
+
+              let been =
+                  caveBeside here world.Locations[here]
+                  @ [ PartyMoved(cave, world.Party); PartyMoved(here, world.Party) ]
+
+              let pagesTold narration =
+                  pagesWith been
+                  |> List.map (fun page ->
+                      { page with
+                          Narration = narration
+                          Arced = Some behind })
+
+              let button =
+                  { Shared.PlayerTurn.first "" with
+                      Toward = Some nook }
+
+              Expect.isError (Pipeline.journeyOf (pagesTold told) button) "no button"
+
+              for narration, words, rolls in
+                  [ told, "We go to Old Nook.", false
+                    told, "We creep to Old Nook.", true
+                    told, "We go to Old Nook and look around.", true
+                    // Nobody has told them of it: that nothing is rolled would say that it is there.
+                    "A beach.", "We go to Old Nook.", true ] do
+                  let act = Check("slick rock", SkillCheck Athletics, Hard, Normal, None)
+                  let! (page: Page), _, _, _ = playedFrom (pagesTold narration) act words false [ [ MoveParty nook ] ]
+                  Expect.equal (page.Rolls |> List.exists _.IsChecked) rolls $"{narration} {words}"
+
+                  Expect.equal
+                      (Evolve.ofPages (pagesTold narration @ [ page ])).PartyLocation
+                      nook
+                      "the answer's own move"
+          }
+
           testTask "an event that waits where the words walk to is held on the page that rests there (#574)" {
               let opening, beat, _ = ArcStepTests.placedPages ()
               let before = Evolve.ofPages [ opening ]

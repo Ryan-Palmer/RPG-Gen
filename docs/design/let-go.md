@@ -169,3 +169,29 @@ and one row the reader calls "still".
 
 **Not covered:** a wrong op whose thing the words do name (the warhammer that has just hit a foe) still stands. A loss told in a word the rule does not know, as the two above, is dropped: the page tells it and the hero keeps the thing.
 The other words (pendant, tome, lamp, coil) are for the gear of the heroes in these runs, so a new hero's gear may need more.
+
+## A search takes and never gives (#620, 31 December)
+
+"Hilde goes through his pockets and boots", and the bound Cob has Hilde's warhammer. The rule let it through:
+
+- "The bandit's belongings" and "valuables" (the hero's act, as the Interpreter wrote it) counted as words for everything that the *hero* has.
+- "A clean **strip** of linen from her pack" counted as a loss from her bag.
+
+**Why #601's question does not cover it** (`PayerGear.sold`, read on the four pages):
+
+| Thing | Why it was not asked about |
+|---|---|
+| Leather armour | Cob is dead, and a dead foe is still hostile. The question leaves out a hostile taker |
+| Torch | The same; and it was not in use |
+| Map case | It was not in use, nobody paid, and it went alone |
+| Warhammer | Not asked about in that run. Today's rule would ask, since the hammer was in use; a doubtful answer may still let it go |
+
+So #601 is about sales, and three of the four are no sale.
+
+**The rule now.** Somebody dead, helpless, or beaten and yielded can take nothing, so nobody steals or loses a thing to them. A hero's thing goes to them when any text names it, or an everyday word for it ("bow", "blade", "pendant"). Loose words ("belongings", "weapons") count only when the player wrote them: on all four fault pages they stood in the model's own text. A bag that is lost does not count. An answer that pays a hero is left alone, as before. Everybody else is judged as before.
+
+**Two fresh readers (code only)** found honest play that earlier forms refused: weapons given back to a beaten bandit, armour buckled onto an unconscious guard, a burial with his arms, a beaten captain who buys his gear back. A list of giving verbs was tried and never ended. Now the player's own gear words are taken at their word.
+
+**Replay, no model** (`spikes/search-gives-620/replay.fsx`): 55,412 different saved pages since 1 December, 944 of them from sheet runs. The rule leaves out four more things than before, and all four are faults: the hammer, a leather armour, a torch, and a map case given on "Cob gratefully gives us the two hundred gold". In the bots' stories the rule changes nothing: what it leaves out there, the rule before it leaves out too.
+
+It misses a thing that the page names for another reason ("Hilde holds her torch over him"), a search in which the player says "his belongings" or "his gear", and one that finds coin the answer pays to a hero.

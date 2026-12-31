@@ -208,6 +208,7 @@ let private canCome (world: World) (arc: Arc) (act: Act) (night: NightEvent) =
                 world.Characters.TryFind id
                 |> Option.exists (fun someone ->
                     Sheet.canAct someone
+                    && not (World.isBound world someone)
                     && someone.Attitude <> Hostile
                     // No more than anybody else do they pass a way that is shut (#567).
                     && (World.shutBetween world someone.Location world.PartyLocation).IsNone
