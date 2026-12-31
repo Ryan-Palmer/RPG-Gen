@@ -101,6 +101,7 @@
     <Compile Include="PotionKeptTests.fs" />
     <Compile Include="TakenBackTests.fs" />
     <Compile Include="NothingThereTests.fs" />
+    <Compile Include="BothSidesTests.fs" />
     <Compile Include="JobCoinCases.fs" />
     <Compile Include="RevealedLookTests.fs" />
     <Compile Include="SecretNamesTests.fs" />

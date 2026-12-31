@@ -82,7 +82,7 @@ let judge
                     { read with
                         Ask = None
                         Told = None
-                        Price = Some { Of = person } }
+                        Price = Some { Of = OnlyAsks.whom players person actions } }
                 else
                     read
 

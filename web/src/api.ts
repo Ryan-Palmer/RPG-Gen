@@ -496,7 +496,7 @@ async function failure(response: Response): Promise<Error> {
   return new Error(body.error ?? response.statusText);
 }
 
-const unanswered = "The storybook's server is not answering. Is it running?";
+const unanswered = "The storybook's server is not answering. To start it, run pwsh -File scripts/dev.ps1 up, then reload this page.";
 
 /** What a lost connection says to the reader; the browser's own words are not for them. */
 const inWords = (error: unknown) => (error instanceof TypeError ? new Error(unanswered) : error);
@@ -527,6 +527,9 @@ async function refusals(path: string, body: unknown): Promise<string[]> {
   const said = (await response.json().catch(() => ({}))) as { reasons?: string[]; error?: string };
   return said.reasons ?? [said.error ?? response.statusText];
 }
+
+/** `Waiting`: why no page can be written yet, and what to do. None when the storyteller's model is there. */
+export const getReady = () => getJson<{ Waiting?: string }>("/api/ready");
 
 export const listStories = () => getJson<StoryHeader[]>("/api/stories");
 

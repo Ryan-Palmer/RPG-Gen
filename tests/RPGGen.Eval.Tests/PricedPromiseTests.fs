@@ -216,6 +216,51 @@ let tests =
                   "what else changes hands stands"
           }
 
+          test "the price that the seller names is no coin for the party (hag-05)" {
+              let says who words = Some { Who = ReplierId who; Says = words }
+              let two = says (Id.character ilse) "Two gold for the lantern, and not a copper less."
+              let kept reply ops = OnlyAsks.withoutDeal market reply ops |> fst
+              Expect.equal (kept two [ ChangeGold(fenn, 2); lore ]) [ lore ] "her price"
+              Expect.equal (kept two [ ChangeGold(fenn, 2); ChangeGold(ilse, -2); lore ]) [ lore ] "from her purse"
+              Expect.equal (kept two [ ChangeGold(fenn, 5) ]) [ ChangeGold(fenn, 5) ] "another sum"
+
+              let given = says (Id.character ilse) "Take it, child."
+              Expect.equal (kept given [ ChangeGold(fenn, 2) ]) [ ChangeGold(fenn, 2) ] "a gift"
+              let marta = says "widow-marta" "Two gold, as I said."
+              let paid = [ PayPromise(PromiseId "widow-marta-1", fenn, 2, []); ChangeGold(fenn, 2) ]
+              Expect.equal (kept marta paid) paid "a reward"
+          }
+
+          test "a haggle is with the one the roll is against, not with somebody who owes a reward (gold-03)" {
+              let marta = CharacterId "widow-marta"
+
+              let sways (who: CharacterId option) : PlannedAction =
+                  { Actor = CharacterId "ysolde"
+                    Intent = "haggles over the lantern"
+                    Kind =
+                      Check(
+                          "haggling",
+                          SkillCheck Persuasion,
+                          Easy,
+                          Normal,
+                          who |> Option.map (Id.character >> ObstacleId)
+                      ) }
+
+              // "Would she take a bit less?": the reader took Marta, who owes the party twenty gold.
+              let reward = Some Asked.Want.Reward
+              let mayAsk person actions = OnlyAsks.mayAsk market reward (Some person) actions
+              Expect.isTrue (mayAsk marta [ sways (Some ilse) ]) "Ilse owes nothing"
+              Expect.equal (OnlyAsks.whom market (Some marta) [ sways (Some ilse) ]) (Some ilse) "she answers"
+
+              for actions in [ []; [ sways None ]; [ sways (Some marta) ] ] do
+                  Expect.isFalse (mayAsk marta actions) "a word about the reward"
+                  Expect.equal (OnlyAsks.whom market (Some marta) actions) (Some marta) "Marta"
+
+              let two = [ sways (Some ilse); sways (Some marta) ]
+              Expect.isFalse (mayAsk ilse two) "one of them owes"
+              Expect.equal (OnlyAsks.whom market (Some ilse) two) (Some ilse) "two: as read"
+          }
+
           test "only a promise of coin is asked about" {
               Expect.equal (PricedPromise.promise wage) (Some(ilse, "hauling her stock")) "coin"
               Expect.isNone (PricedPromise.promise (PromiseReward(ilse, 0, Some(ItemId "rope"), "a favour"))) "a thing"

@@ -126,7 +126,11 @@ let hear (listen: Listen option) (log: Log.Note -> unit) : HttpHandler =
                             log (Log.because "a recording was not heard" detail)
 
                             return!
-                                problem 503 "your words could not be heard: the voice service is not answering" next ctx
+                                problem
+                                    503
+                                    "Your words could not be heard: the voice service is not answering. Type them, or start it with pwsh -File scripts/dev.ps1 up voice."
+                                    next
+                                    ctx
         }
 
 let endpoints (listen: Listen option) (log: Log.Note -> unit) = [ POST [ route "/api/dictation" (hear listen log) ] ]

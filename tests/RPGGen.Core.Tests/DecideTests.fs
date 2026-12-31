@@ -939,6 +939,98 @@ let tests =
               Expect.equal far.PartyLocation room "farther off, only one told in the very same words"
           }
 
+          test "a known place two ways off, or known by its words, is not made a second time in its land (#626)" {
+              let place name description connectTo enters =
+                  CreateLocation
+                      { Name = name
+                        Description = description
+                        Visual = "v"
+                        ConnectTo = Some(Place connectTo)
+                        WayThere = "on"
+                        WayBack = "back"
+                        PartyEntersNow = enters }
+
+              let square = Id.location world.PartyLocation
+              let market = LocationId "eel-market"
+
+              // The market and the toll house are both next door to the square; the attic is behind the toll house.
+              let town, _ =
+                  apply
+                      world
+                      [ place "Eel Market" "Wet stalls under canvas by the water. Gulls." square false
+                        place "Toll House" "A brick box." square false
+                        place "Attic" "Dust." "toll-house" true ]
+
+              let twin name description connectTo enters = apply town [ place name description connectTo enters ]
+
+              let went, events = twin "The Eel Market" "Loud and slippery." "toll-house" true
+              Expect.equal went.PartyLocation market "two ways off: the party is in the one there is"
+              Expect.equal events [ PartyMoved(market, world.Party) ] "with no second market, and no new way to it"
+
+              let named, events = twin "Eel Market" "Loud and slippery." "toll-house" false
+              Expect.equal (named, events) (town, []) "only named: nothing changes"
+
+              let far, _ =
+                  twin "Eel Market" "Wet stalls under canvas by the canal. The fog is thick here." "attic" true
+
+              Expect.equal far.PartyLocation market "three ways off, begun with the same words"
+
+              let other, _ = twin "Eel Market" "A cellar with one tank." "attic" true
+              Expect.equal other.PartyLocation (LocationId "eel-market-2") "three ways off, told of otherwise: another"
+
+              let describe text (world: World) =
+                  { world with
+                      Locations =
+                          world.Locations
+                          |> Map.add
+                              market
+                              { world.Locations[market] with
+                                  Description = text } }
+
+              let untold = describe "Eel Market" town
+              let found, _ = apply untold [ place "Eel Market" "A cellar with one tank." "attic" true ]
+              Expect.equal found.PartyLocation market "nothing told of it yet but its name"
+
+              let region name places : Region =
+                  { Name = name
+                    Places = Set places
+                    World = None
+                    Weather = None }
+
+              let lands =
+                  { untold with
+                      Regions =
+                          [ region "Marsh" [ market ]
+                            region "Hills" (untold.Locations |> Map.remove market |> _.Keys) ] }
+
+              let abroad, _ =
+                  apply lands [ place "Eel Market" "Wet stalls under canvas by the water. Fog." "toll-house" true ]
+
+              Expect.equal abroad.PartyLocation (LocationId "eel-market-2") "each land may have its own"
+
+              let locked (location: Location) =
+                  { location with
+                      Exits =
+                          location.Exits
+                          |> List.map (fun way ->
+                              if way.To = market || location.Id = market then
+                                  { way with Tags = Set [ "locked" ] }
+                              else
+                                  way) }
+
+              let shut =
+                  { town with
+                      Locations = town.Locations |> Map.map (fun _ location -> locked location)
+                      Shut =
+                          [ { One = LocationId square
+                              Other = market
+                              Seen = "A locked gate."
+                              Open = "An open gate."
+                              Until = Opener.Held(ItemId "brass-token") } ] }
+
+              decide [ 1 ] shut (place "Eel Market" "Loud." "toll-house" true) |> rejectedWith 1
+          }
+
           test "new things get ids from their names, uniquely" {
               // The first Old Tam is dead, so a second may be made (a living one is refused, #55).
               let buried = Evolve.fold world [ LifeChanged(CharacterId "old-tam", Dead) ]
