@@ -33,7 +33,7 @@ What was tried, against the real server code with a stand-in for LM Studio (`spi
 | Broken | The page | The next turn waits |
 |---|---|---|
 | Model gone, unreadable or empty, in the reading, the dice, the rules or the text | Not written; told in 0.1 s (errors 500: 6 to 11 s), words kept. One unreadable answer is asked again and not noticed. | no |
-| The same after the text: picture questions, plot step (13 places) | Written. The picture's shot or the plot step does without that answer. | no |
+| The same after the text: picture questions, plot step (7 places) | Written. The picture's shot or the plot step does without that answer. | no (errors 500: up to 36 s) |
 | Text cut half way; stalls or hangs | Not written; told at once; after 100 s | no |
 | One question hangs | Before the page is stored: written 100 to 120 s late. In the plot step: on time | until it is given up |
 | Every answer takes 3 s | Written after 32 s | 125 s, for the plot step |
