@@ -75,6 +75,10 @@ let refused (accepted: (int * Op * World) list) (rejected: Op list) : (int * str
             // A payer of the shares is refused. When a taker is, the others keep theirs.
             elif
                 not out.IsEmpty
+                && not (
+                    isSale
+                    && out @ (single |> List.map (fun (_, who, gold) -> who, gold)) |> List.forall (fst >> isHero)
+                )
                 && out
                    |> List.forall (fun (who, gold) ->
                        gold < 0L && not (single |> List.exists (fun (_, other, _) -> other = who)))

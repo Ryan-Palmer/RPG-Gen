@@ -134,6 +134,17 @@ let tests =
               Expect.equal (List.take 2 moved) [ 40; 40 ] "and the reward"
           }
 
+          test "a price that is written for the wrong hero does not take the other's (n-market-two-sales)" {
+              let ops =
+                  [ TransferItem(sword, Destination "jorn")
+                    ChangeGold(miraId, 25)
+                    TransferItem(ItemId "bram-shield", Destination "jorn")
+                    ChangeGold(bramId, -25) ]
+
+              let moved, _ = play [] "Mira sells him her sword, and Bram his shield." ops
+              Expect.equal (List.take 2 moved) [ 25; 0 ] "she has hers"
+          }
+
           test "one hero's refused share does not take the other's" {
               let gift = [ ChangeGold(jorn, -10); ChangeGold(miraId, 5); ChangeGold(bramId, 5) ]
               let moved, _ = play [ refusedAct ] "They ask for a tip." gift
@@ -149,6 +160,16 @@ let tests =
 
               Expect.equal moved [ 5; 0; -5; 0 ] "she has her five"
               Expect.equal (holder applied sword) (HeldBy jorn) "he has the sword"
+
+              let dear, kept =
+                  play
+                      [ refusedAct ]
+                      "Mira hands Jorn her shortsword and he pays her forty gold."
+                      [ TransferItem(sword, Destination "jorn"); ChangeGold(jorn, -40); ChangeGold(miraId, 40) ]
+
+              Expect.equal dear [ 0; 0; 0; 0 ] "four times what it costs new: refused as before"
+              Expect.equal (holder kept sword) (HeldBy miraId) "and she keeps it"
+
               let coin, _ = play [ refusedAct ] "Mira takes his gold." [ ChangeGold(jorn, -5); ChangeGold(miraId, 5) ]
               Expect.equal coin [ 0; 0; 0; 0 ] "nothing is sold: refused as before"
           }
