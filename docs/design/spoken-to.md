@@ -66,6 +66,6 @@ The question comes after those that make a cast, a feature or a blow of a plain 
 
 **A second fresh reader (code only):** a hero who talks a foe round (Persuasion, Deception, Intimidation, Performance) is never asked about; and when two heroes only talk to each other, their words stay the round and nobody strikes by default.
 
-**Result: the mark failed.** With either wording 4 of 12 speakers read as only spoken to ("Lisk tells Torva that Dirk favours his left leg": 1.00 and 1.00), so no wording saves them. Code does: a hero who is the subject of a verb in the words, or named after "says", is never asked about (`isDoing`). It keeps all 12 from the question. Of the 48 remarks of both files it holds back one (`spoken2-w22`), which the question had left alone anyway. The app's wording stays. The 12 lines are seen, so this count is no blind proof.
+**Result: the mark failed.** With either wording 4 of 12 speakers read as only spoken to ("Lisk tells Torva that Dirk favours his left leg": 1.00 and 1.00), so no wording saves them. Code does: a hero who is the subject of a verb in the words, or named after "says", is never asked about (`isDoing`). It keeps all 12 from the question. Of the 48 remarks of both files it holds back one (`spoken2-w22`), which the question had freed: 13 of 24 blind lines are left. The app's wording stays. The 12 lines are seen, so this count is no blind proof.
 
 About 511 seconds of the model in all.
