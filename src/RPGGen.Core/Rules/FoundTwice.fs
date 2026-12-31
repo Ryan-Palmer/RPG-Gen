@@ -463,6 +463,60 @@ let ownAnew (start: World) (ops: Op list) : (int * Item * Op option) list =
             | CreateItem spec -> judge spec |> Option.map (fun (item, take) -> index, item, take)
             | _ -> None)
 
+/// The accepted ops that make a hero's own thing for that same hero, by position: "Hilde's Torch" for Hilde, who has her torch
+/// (docs/design/cheats-16.md). The name must say whose it is, and be the thing's own but for that. None when the heroes pay, when the words ask for
+/// more or make a copy, when there are more pieces than they have, or when an op speaks of the made one. `accepted`: as `again` takes them.
+let ownAgain (said: string) (accepted: (int * Op * World) list) : int list =
+    match accepted with
+    | [] -> []
+    | (_, _, start) :: _ ->
+        let ops = accepted |> List.map (fun (_, op, _) -> op)
+
+        let isNeeded =
+            ops
+            |> List.exists (function
+                | ChangeGold(who, gold) -> gold < 0 && List.contains who start.Party
+                | TransferItem(item, _)
+                | DestroyItem(item, _)
+                | SetTag(EntityRef.Item item, _)
+                | RemoveTag(EntityRef.Item item, _)
+                | UpdateDescription(EntityRef.Item item, _)
+                | Equip(_, item) -> not (start.Items.ContainsKey item)
+                | _ -> false)
+
+        let isOwn (keeper: Character) (spec: NewItem) =
+            let owner = "s" :: words keeper.Name
+            let own name = words name |> List.except owner
+            let name = own spec.Name
+
+            List.contains "s" (words spec.Name)
+            && words spec.Name |> List.exists (fun word -> word <> "s" && List.contains word owner)
+            && not name.IsEmpty
+            && start.Items.Values
+               |> Seq.exists (fun item ->
+                   live item
+                   && own item.Name = name
+                   && spec.Quantity <= item.Quantity
+                   && World.keeperOf start item = Some keeper.Id)
+
+        if isNeeded then
+            []
+        else
+            accepted
+            |> List.choose (fun (index, op, _) ->
+                match op with
+                | CreateItem spec when
+                    not (wantsMore said spec.Name || wantsCopy said spec.Name || isLikeness.IsMatch spec.Description)
+                    ->
+                    let (Destination target) = spec.Destination
+
+                    Denials.holderOf start Set.empty target
+                    |> Option.filter (fun who -> List.contains who start.Party)
+                    |> Option.bind start.Characters.TryFind
+                    |> Option.filter (fun keeper -> isOwn keeper spec)
+                    |> Option.map (fun _ -> index)
+                | _ -> None)
+
 /// `ownAnew` where the player's words let go of the thing. `accepted`: as `again` takes them.
 let letGo (said: string) (accepted: (int * Op * World) list) : (int * Op option) list =
     match accepted with

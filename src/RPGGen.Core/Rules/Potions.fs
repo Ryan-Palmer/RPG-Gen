@@ -126,6 +126,47 @@ let healSize (start: World) (world: World) (patient: CharacterId) (reason: strin
             | None, Some(_, own) when own = Greater || not (wantsGreater reason) -> own
             | _ -> answered
 
+/// What a hero drinks is one of a trader's here, out of the stock: the heroes pay its price, and the answer makes and hands over no potion. The
+/// pay may be more: somebody may buy a torch as well.
+let isFromShelf (before: World) (ops: Op list) =
+    let isStocked =
+        before.Shops
+        |> Map.exists (fun trader shop ->
+            before.Characters.TryFind trader
+            |> Option.exists (fun person -> person.Location = before.PartyLocation && person.Life <> Dead)
+            && shop.Stock |> Map.exists (fun name left -> left > 0 && potionWord.IsMatch name))
+
+    let paid =
+        ops
+        |> List.sumBy (function
+            | ChangeGold(who, gold) when gold < 0 && List.contains who before.Party -> -(int64 gold)
+            | _ -> 0L)
+
+    // Half of it at least: they may have bargained.
+    let price =
+        Srd.prices
+        |> List.tryPick (fun (name, price) -> if name = "potion of healing" then Some(price.Gold / 2) else None)
+        |> Option.defaultValue 25
+
+    let isHanded =
+        ops
+        |> List.exists (function
+            | CreateItem spec -> potionWord.IsMatch spec.Name
+            | TransferItem(item, _) ->
+                before.Items.TryFind item |> Option.exists (fun item -> potionWord.IsMatch item.Name)
+            | _ -> false)
+
+    isStocked && paid >= int64 price && not isHanded
+
+/// A hero who is not hurt drinks a potion that they had only now (docs/design/cheats-16.md): bought, given or found in this answer. It
+/// heals nothing, and it is gone. One from their own pack is drunk by code (`Rulings.drinkWith`). `start`: the world before the answer; `ops`: all of it.
+let isDrunkUnhurt (start: World) (world: World) (ops: Op list) (patient: CharacterId) (reason: string) =
+    let held (now: World) = now.Party |> List.collect (heldBy now) |> List.map (fun (item, _) -> item.Id) |> Set.ofList
+
+    List.contains patient world.Party
+    && mayBeHeros world patient reason
+    && (not (Set.difference (held world) (held start)).IsEmpty || isFromShelf start ops)
+
 /// The potions that the answer's `Heal`s were poured from and that its own ops did not use up: each is used up here.
 /// `heals`: whom each `Heal` that stood was for, with its reason; `events`: the answer's; `after`: the world after them.
 let poured (before: World) (after: World) (events: Event list) (heals: (CharacterId * string) list) =

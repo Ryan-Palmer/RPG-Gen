@@ -972,14 +972,17 @@ let private decideFall (ctx: Context) (world: World) (who, feet, reason) : Check
 let private decideHeal (ctx: Context) (start: World) (world: World) (who, reason, size) : Checked<Event list> =
     result {
         let! character = findCharacter world who
-        do! require [ alive character; character.Hp.Current < character.Hp.Max, $"{character.Name} is not hurt" ]
+        let isUnhurt = character.Hp.Current >= character.Hp.Max
+        let ops = ctx.Denials |> Option.map _.Ops |> Option.defaultValue []
+        let isOnlyDrunk = isUnhurt && Potions.isDrunkUnhurt start world ops who reason
+        do! require [ alive character; not isUnhurt || isOnlyDrunk, $"{character.Name} is not hurt" ]
 
         let amount =
             match Srd.healDice (Potions.healSize start world who reason size) with
             | Some dice -> snd (Rng.roll ctx.Rng dice)
             | None -> character.Hp.Max - character.Hp.Current
 
-        return heal character amount
+        return if isOnlyDrunk then [] else heal character amount
     }
 
 /// Paid care (#250): the coin and the hit points together, or neither.
@@ -1760,6 +1763,7 @@ let rec private settled
 
                       FoundTwice.again denials.Said copies accepted applied.World
                       @ FoundTwice.standing denials.Said copies accepted
+                      @ FoundTwice.ownAgain denials.Said accepted
                       @ (FoundTwice.letGo denials.Said accepted
                          |> List.choose (fun (index, take) -> if take.IsNone then Some index else None))
                       |> List.distinct

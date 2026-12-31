@@ -52,6 +52,8 @@ type Denials =
         Ops: Op list
         /// The player's words for the page (#411): whether they ask for more than one of a thing (`FoundTwice`).
         Said: string
+        /// What the answer tells of the page: its beat, its summary and what is said in it. Empty where no answer is judged.
+        Page: string
         /// The answer of the person the party asked for something on this page (#263, `Asked`), if one was clear.
         Answer: Asked.Answer option
         /// Whose gift or promise the player's own words told, by the reader (#261, `Asked.tells`): it is not theirs until
@@ -227,6 +229,7 @@ let ofPage (before: World) (played: (PlannedAction * RollResult list) list) : De
       Open = before.Quests |> Map.filter (fun _ quest -> quest.Status = Active) |> Map.keys |> Set.ofSeq
       Ops = []
       Said = ""
+      Page = ""
       Answer = None
       Told = None
       Outside = None
