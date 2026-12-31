@@ -14,6 +14,13 @@ System.Environment.CurrentDirectory <- Path.Combine(__SOURCE_DIRECTORY__, "..", 
 
 let runs = "I:/Repos/RPGGen/evals/runs"
 
+/// RPGGEN_SINCE: the first day (20261227 without it). RPGGEN_ALSO: a folder of stories played by hand.
+let private setting (name: string) (otherwise: string) =
+    Environment.GetEnvironmentVariable name |> Option.ofObj |> Option.defaultValue otherwise
+
+let private since = setting "RPGGEN_SINCE" "20261227"
+let private also = setting "RPGGEN_ALSO" ""
+
 type Turn =
     { Run: string
       Story: string
@@ -102,7 +109,8 @@ let all =
     Directory.GetDirectories runs
     |> Array.filter (fun folder ->
         let run = Path.GetFileName folder
-        String.CompareOrdinal(run, "20261227") >= 0 && not (isShut run))
+        String.CompareOrdinal(run, since) >= 0 && not (isShut run))
+    |> Array.append (if also = "" then [||] else Directory.GetDirectories also)
     |> Array.sort
     |> Array.Parallel.collect (fun folder ->
         try

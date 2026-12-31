@@ -21,11 +21,19 @@ let exchanges (op: Op) =
 
 let private inParty (world: World) (character: Character) = world.Party |> List.contains character.Id
 
+/// Do the words name the thing? The last of a kit's "Daggers" is "the dagger".
+let private isNamed (input: string) (item: Item) =
+    Cues.namesThing input item
+    || Cues.namesThing
+        input
+        { item with
+            Name = item.Name.TrimEnd 's' }
+
 let private handedTo mayBuy (world: World) (input: string) (op: Op) : Sale option =
     match op with
     | TransferItem(id, Destination target) ->
         match world.Items.TryFind id, holderOf world (Id.item id), holderOf world target with
-        | Some item, Some seller, Some buyer when inParty world seller && mayBuy buyer && Cues.namesThing input item ->
+        | Some item, Some seller, Some buyer when inParty world seller && mayBuy buyer && isNamed input item ->
             Some
                 { Item = item
                   Seller = seller
@@ -171,12 +179,18 @@ let askedWider (world: World) (input: string) (ops: Op list) : (Sale list * Op l
         |> Option.filter (fun sales ->
             (sales |> List.distinctBy _.Seller.Id).Length = 1 && not (sales |> List.exists (awaited world)))
 
-    /// What the party passes among themselves is no part of a sale to somebody else.
-    let toBuyer buyer =
+    /// What the party passes among themselves is no part of a sale to somebody else, nor is what another member than the one who is
+    /// charged gives (section 22).
+    let toBuyer seller buyer =
+        let isAnothers id =
+            holderOf world (Id.item id)
+            |> Option.exists (fun holder -> inParty world holder && holder.Id <> seller && holder.Id <> buyer)
+
         goods
         |> List.filter (function
-            | TransferItem(_, Destination target) as op ->
-                not (isWithin world op) || holderOf world target |> Option.exists (_.Id >> (=) buyer)
+            | TransferItem(id, Destination target) as op ->
+                not (isAnothers id)
+                && (not (isWithin world op) || holderOf world target |> Option.exists (_.Id >> (=) buyer))
             | _ -> true)
 
     let one coin = coin |> List.map fst |> List.distinct
@@ -186,7 +200,7 @@ let askedWider (world: World) (input: string) (ops: Op list) : (Sale list * Op l
     else
         match one charges, one gains with
         | [ payer ], [ payee ] when sum charges = sum gains && payer <> payee ->
-            toBuyer payee
+            toBuyer payer payee
             |> salesTo payee
             // More sums than things: one of them is for something else.
             |> Option.filter (fun sales ->

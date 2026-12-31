@@ -346,7 +346,9 @@ let interpret (engine: Engine) (world: World) (view: View) (input: string) ct =
                         let actions, added = Mechanics.settleRest world verdict settled
 
                         // Asked too when the words hold no word of rest but the answer has one (#587): a clear no takes it out.
-                        let actions = RestBeside.unsaid (Mechanics.restDenied odds && not view.OffersRest) input actions
+                        let actions =
+                            RestBeside.unsaid (Mechanics.restDenied odds && not view.OffersRest) input actions
+                            |> CampByDay.onWaking world input
 
                         // Recorded in the page timings as "restasked" and "restadded" (markers, like "resampled").
                         return

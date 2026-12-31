@@ -13,7 +13,7 @@ let private setup = Setup.opening Samples.compass |> Result.defaultWith (failwit
 let private miraId = CharacterId "mira"
 
 /// The last night ended so many hours before 17:40, and they lie down so many hours after it.
-let private bed before hours =
+let private bedWith (input: string) before hours =
     task {
         use http = new HttpClient(new Cassette.Handler(Cassette.Replay "no-such-folder"))
         let start = Evolve.fold Evolve.empty setup
@@ -45,11 +45,12 @@ let private bed before hours =
                 Resolver = DrawnInTests.agent "resolver" (Json.serialize resolution)
                 Narrator = DrawnInTests.agent "narrator" "The night is long." }
 
-        let! page =
-            Pipeline.turn engine PipelineTests.header [ first ] "Mira takes a long rest." ignore CancellationToken.None
+        let! page = Pipeline.turn engine PipelineTests.header [ first ] input ignore CancellationToken.None
 
         return Expect.wantOk page "played"
     }
+
+let private bed before hours = bedWith "Mira takes a long rest." before hours
 
 /// They woke `hours` hours ago.
 let private turn hours = bed 0 hours
@@ -87,4 +88,35 @@ let tests =
               // They woke at 17:40 and lie down an hour later: sleep begins at 09:40.
               let! (page: Page) = turn 1
               Expect.stringContains page.Beat "sit up until it is day" "a night by the fire"
+          }
+
+          testTask "a camp for the night, made at 13:40, lasts until the morning" {
+              // They woke at 06:40.
+              let! (page: Page) = bedWith "We make camp here for the night. Mira takes the first watch." -13 20
+              Expect.isFalse (page.Rolls |> List.exists _.IsRefused) "had"
+
+              Expect.stringStarts
+                  page.Beat
+                  "It is still day when they settle down: they sit and wait until night"
+                  "told"
+
+              let passed =
+                  page.Events
+                  |> List.sumBy (function
+                      | TimeAdvanced minutes -> minutes
+                      | _ -> 0)
+
+              // Sleep may begin at 22:40, and its eight hours end at 06:40.
+              Expect.equal passed (17 * 60) "until 06:40"
+              Expect.isFalse (page.Summary.Contains "nobody gets") "no refusal"
+          }
+
+          testTask "just after a night the morning's words are no second one" {
+              // They woke at 07:40.
+              let! (page: Page) =
+                  bedWith "Good morning. Mira pays for the beds. Did anything wake us in the night?" -14 14
+
+              Expect.isFalse (page.Rolls |> List.exists _.IsRefused) "nothing refused"
+              Expect.isFalse (page.Beat.Contains "nobody gets") "so nothing un-tells the night"
+              Expect.isFalse (page.Events |> List.exists _.IsLongRestEnded) "and no second night"
           } ]

@@ -129,6 +129,7 @@
     <Compile Include="GraphTests.fs" />
     <Compile Include="NightTests.fs" />
     <Compile Include="RestBesideTests.fs" />
+    <Compile Include="CampByDayTests.fs" />
     <Compile Include="TimeToldTests.fs" />
     <Compile Include="RoadTests.fs" />
     <Compile Include="MapTests.fs" />

@@ -167,7 +167,18 @@ let tests =
 
               let settled isAway =
                   let engine = Shared.create (new HttpClient(new Server("NO", true))) Llm.defaults
-                  Settle.settle engine world [] None isAway [] "We run." (answer' [ tunnel ]) CancellationToken.None
+
+                  Settle.settle
+                      engine
+                      world
+                      []
+                      None
+                      isAway
+                      None
+                      []
+                      "We run."
+                      (answer' [ tunnel ])
+                      CancellationToken.None
 
               let! (stopped: Resolution), _, stoppedCheck, _ = settled true
               Expect.equal stopped.Ops [ tunnel ] "the place is made"

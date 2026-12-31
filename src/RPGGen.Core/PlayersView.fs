@@ -193,7 +193,7 @@ let knownPart (pages: Page list) : Character -> string -> string =
         | all when List.forall isKnown all -> text
         | all -> all |> List.filter isKnown |> String.concat " "
 
-/// What a companion is, while no page has told more.
+/// What a companion is, while no page has told more. The log keeps who they are (#582): this is only what the players see.
 let joined = "someone who joined the party"
 
 /// A person as the players know them: for every view that shows one. A description that they do not know (`knownPart`) gives way to the
@@ -245,7 +245,8 @@ let asKnown (world: World) (pages: Page list) : Character -> Character =
                 if isHero || isPlayers person || known person person.Concept = person.Concept then
                     person.Concept
                 else
-                    joined }
+                    // Who goes about with a hull reader knows that much (#582), and not what became of them.
+                    (if person.Joined.IsSome then Arms.plainWork person else None) |> Option.defaultValue joined }
 
 /// Is the item in a party member's hands, or in something that is (a pack, a chest they carry)?
 [<TailCall>]

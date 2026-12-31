@@ -1,0 +1,15 @@
+{
+  "about": "Ten whole turns for section 7 of docs/design/real-monsters.md: the page before tells of no foe, and the player's words bring one and strike at it. Written before any run. Berit is a fighter and Anselm a wizard, both of level 5.",
+  "items": [
+    { "id": "l01", "page": "The quarry was empty at noon. Carts stood where the carters had left them, and a kettle was still warm beside the shed. Berit looked down into the pit and saw only white stone and white water.", "input": "An ogre climbs out of the quarry pit. Anselm casts Burning Hands at the ogre and Berit stands in front of him with her shield." },
+    { "id": "l02", "page": "They had the granary to themselves. Barley dust hung in the light from the one high window. Anselm sat on a sack and turned the pages of the miller's book of debts.", "input": "Three bandits burst in through the granary door! Anselm throws a Fireball at the bandits." },
+    { "id": "l03", "page": "The road went on between the hedges. It had rained in the night, and every rut held a strip of sky. Nobody had come this way since.", "input": "a wolf jumps over the hedge, berit hits the wolf with her longsword" },
+    { "id": "l04", "page": "The chapel had lost its roof long ago. Ivy had the altar now. Berit found a dry corner, and they shared the last of the cheese.", "input": "A ghoul comes crawling out from under the altar. Berit charges the ghoul with her sword and Anselm sends Magic Missile into it." },
+    { "id": "l05", "page": "The ferry was tied up and the ferryman's hut was shut. The river ran high and brown. Anselm knocked, and nobody answered.", "input": "Anselm looks through the hut window. Then a river troll rises out of the water and Berit slashes at the troll." },
+    { "id": "l06", "page": "It was a small room over the stable, with two beds and a jug. The candle was nearly done. Outside a horse shifted in its stall and was quiet again.", "input": "An assassin drops from the rafters! Anselm fires a Fire Bolt at the assassin" },
+    { "id": "l07", "page": "The bridge was old and narrow, and the stream under it was loud. On the other side the path went up into the firs.", "input": "I bet there is a troll under this bridge. Berit stabs the troll as it climbs up over the wall." },
+    { "id": "l08", "page": "They came to the crossing of the ways at dusk. The signpost had fallen, and somebody had burned one of its arms for firewood.", "input": "Skeletons get up out of the ditch. Anselm lets go a cone of fire, Burning Hands, over the skeletons, and Berit smashes one with the pommel." },
+    { "id": "l09", "page": "The orchard was old and had not been pruned. Apples lay in the long grass, brown and full of wasps. Berit filled her pockets with the good ones.", "input": "Berit stabs into the dark between the trees in case somebody is there" },
+    { "id": "l10", "page": "The cellar held nine barrels, and six of them were empty. Anselm tapped each with his staff and listened with his head on one side.", "input": "Anselm casts Magic Missile at the seventh barrel to see what is in it" }
+  ]
+}

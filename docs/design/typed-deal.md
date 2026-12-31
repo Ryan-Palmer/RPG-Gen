@@ -19,7 +19,8 @@ not sure, the Resolver's answer stands.** Then:
 1. **The goods are the trader's.** A made thing is one of theirs, or of their stock, when it has the same name. A shorter name
    ("potion") counts when the price list does not know it and one thing alone fits. A longer one ("Silvered Dagger") is another thing.
 2. **The price is the counter's:** the list price. A sum stands when the player's words name one, when the last two pages told it, or
-   when a won roll brought it about. It also stands when the payer has that much and does not have the list price.
+   when a won roll brought it about. A smaller sum that only the answer names is no price, also when the purse is too short for the list
+   price: rule 5 (31 December, `true-price.md`).
 3. **A coin that pays for just some of the goods** stands: the others may be a gift, or found.
 4. **Two payers** pay as written when that comes to the price. Else it stands: one of them may pay for something else.
 5. **All or nothing.** When a purse is short of the coin that is written, no thing and no coin moves, and the beat says so. When the
@@ -91,7 +92,6 @@ deal's orders came after the others), that "for Bram" was read as Bram paying, a
 **What it does not do.**
 - A sum above the price is read as a slip, also when it pays for something else too ("a room and a rope", 3 gold): the page says what was
   paid. Naming the sum keeps it.
-- Goods that cost more than a purse holds go for less when the Resolver writes a sum that the purse can pay (sheet gold-06).
 - Coin paid for a thing that never comes ("that red bottle"): section 8.
 - A sale of the buyer's own thing (fault 40), and coin alone for a thing too dear (fault 8, second line).
 - "One of everything she has": the Resolver reads a theft, or people who sell nothing.

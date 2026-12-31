@@ -996,3 +996,13 @@ The new question would have been asked on 3 of 20,582 pages since 24 December, a
 There is no rule for gifts in general: it would mend nothing on these pages.
 
 **Left: the crutch** (pages 24 to 29). The first answer of page 24 took the party into the shrine, and the repair lost that move. So the true crutch lay "elsewhere", its hand-over was refused, and the answer made a second one. A second copy of a job's thing: 3 pages. A thing refused from elsewhere and made again: 8 pages. A copy may not count as the asker's own crutch, or a forged one would be paid as well; the fault is the lost move.
+
+## Five gold paid three times (evening 7, pages 18 and 19)
+
+A job for 5 gold gave 5 before the report and 5 to each hero after it, and the log then opened a debt of 5 more. Three gaps.
+
+1. **Page 18.** One hero had the very sum as the clerk signed. The rule against pay in advance let it be, for the words name the clerk, whose coin it might be. Now that is no excuse where the one who asked is away and neither the player's words nor the page speak of coin (`JobCoin.isTold`).
+2. **Page 19, the sum.** The answer took the 5 from a gang that was not on the page, so the pay looked like theirs. Somebody who is not there explains no coin (`JobAnswer.moves`).
+3. **Page 19, the debt.** The page tells of the baker paying, and the log had her elsewhere, so code would have taken the coin back and promised it. Now it is paid there, shared, and settled, if the answer wrote the pay and the page speaks of coin and of no other who asked for a job (`JobPayment.tellsPayBy`).
+
+By the saved answers: page 18 gives nothing, page 19 gives 3 and 2, and nothing is owed. No other saved page with coin changes by these three.

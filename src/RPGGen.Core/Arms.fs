@@ -13,8 +13,8 @@ let private aside =
     matcher
         @"\b(who|whose|whom|that|which|with|without|from|for|by|to|against|in|at|on|near|under|carrying|holding|clutching|fleeing|hunting|chasing|avoiding|fearing|owes?|owed|owing|fears?|hates?|seeking|robbing|guarding|disguised|posing|pretending|(son|daughter|wife|husband|widow|widower|child|brother|sister|mother|father|friend|enemy) of)\b"
 
-/// The part of a phrase that says who somebody is.
-let private self (phrase: string) =
+/// The part of a phrase that says who somebody is: "a hull reader", of one "who has gone deaf".
+let self (phrase: string) =
     let found = aside.Match phrase
     if found.Success then phrase.Substring(0, found.Index) else phrase
 
@@ -26,26 +26,69 @@ let private child =
 let private isChild (person: Character) =
     [ person.Name; person.Concept; person.Visual ] |> List.exists (self >> child.IsMatch)
 
-let private work =
-    WorkThings.workThings
-    |> List.map (fun row ->
-        let words = String.concat "|" row.Work
-        // Not a possessive: a fisherman's son is no fisherman.
-        matcher $@"\b({words})s?\b(?!['’])", row.Thing)
+// Not a possessive: a fisherman's son is no fisherman.
+let private workWords (work: string list) =
+    let words = String.concat "|" work
+    matcher $@"\b({words})s?\b(?!['’])"
 
-/// What suits their work: the first work that their name, then their concept, says is theirs.
-let private byWork (person: Character) =
+let private work = WorkThings.workThings |> List.map (fun row -> workWords row.Work, row.Thing)
+
+let private skills =
+    WorkThings.workSkills
+    |> List.choose (fun row ->
+        Srd.allSkills
+        |> List.tryFind (fun skill -> string skill = row.Skill)
+        |> Option.map (fun skill -> workWords row.Work, skill))
+
+/// Of the first work that their name, then their concept, says is theirs.
+let private ofWork (rows: (Regex * 'a) list) (person: Character) : 'a option =
     [ person.Name; person.Concept ]
     |> List.tryPick (fun phrase ->
         let said = self phrase
 
-        work
+        rows
         |> List.choose (fun (words, thing) ->
             let found = words.Match said
             if found.Success then Some(found.Index, thing) else None)
         |> List.sortBy fst
         |> List.tryHead
         |> Option.map snd)
+
+/// What suits their work.
+let private byWork (person: Character) = ofWork work person
+
+/// The work may be what they hide: "an alchemist disguised as a beggar", "the missing surveyor".
+let private hiding =
+    matcher
+        @"\b(disguis\w*|pos(es|ing|ed)|pretend\w*|secret\w*|hidden|hiding|undercover|false|fake|impost[eo]rs?|really|actually|smugglers?|pirates?|spy|spies|thie(f|ves)|bandits?|outlaws?|assassins?)\b"
+
+/// Of the work itself, not of what follows: "a ferrywoman who lost her boat" hides nothing.
+let private doubtful =
+    matcher @"\b(true|missing|lost|vanished|wanted|exiled|fugitive|runaway|believed|supposed\w*|former)\b"
+
+let private hides (person: Character) = hiding.IsMatch person.Concept || doubtful.IsMatch(self person.Concept)
+
+/// The skill of their work, where their name or concept says one and hides nothing.
+let skillOf (person: Character) : Skill option = if hides person then None else ofWork skills person
+
+/// Do they go armed by their work: a guard, a hunter?
+let isArmedWork (person: Character) = (ofWork [ workWords WorkThings.armedWork, () ] person).IsSome
+
+/// Their plain work in the concept's own words, which anybody who goes about with them knows (#582): "A hull reader", of one "who has gone deaf".
+let plainWork (person: Character) : string option =
+    let work = (self (person.Concept.Split(',')[0])).Trim().TrimEnd('.')
+
+    let isPlain =
+        Regex.IsMatch(work, @"^an? \S+(?: \S+){0,3}$", RegexOptions.IgnoreCase)
+        && not (hides person)
+        && (let named =
+                { person with
+                    Name = ""
+                    Concept = work }
+
+            (ofWork skills named).IsSome || (byWork named).IsSome || isArmedWork named)
+
+    if isPlain then Some work else None
 
 let private title (words: string) =
     words.Split ' '

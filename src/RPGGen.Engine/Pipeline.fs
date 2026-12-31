@@ -1345,7 +1345,8 @@ let private diceStage (turn: Turn) (ruled: Ruled) (talked: Talked) ct =
         turn.Emit(Stage "rolling")
 
         let mechanics, rollText =
-            mechanicsStage turn.Header ruled.Answers turn.Rng before talked.Actions ruled.Play turn.Fallen
+            let answers = CampByDay.answers before turn.Input talked.Actions ruled.Answers
+            mechanicsStage turn.Header answers turn.Rng before talked.Actions ruled.Play turn.Fallen
 
         let freed = Spellcasting.letGo before mechanics.World turn.Input
 
@@ -1753,7 +1754,10 @@ let private withCodeWords (turn: Turn) (diced: Diced) (resolverStep: Resolved) (
                   words.Wanting
               // They lay down for the night before another long rest may begin.
               if ended.Mechanics.Events |> List.exists _.IsLongRestEnded then
-                  yield! Rest.sitsUp turn.Before |> Option.toList
+                  yield!
+                      CampByDay.sitsUp turn.Before (ended.Mechanics.Played |> List.map fst)
+                      |> Option.orElse (Rest.sitsUp turn.Before)
+                      |> Option.toList
               answered.Beat ]
             |> String.concat " "
             |> Replies.toldAfter line

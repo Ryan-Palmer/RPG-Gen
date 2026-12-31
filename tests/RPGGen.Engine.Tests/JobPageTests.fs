@@ -1342,7 +1342,7 @@ let tests =
               Expect.equal (coin ending) 2 "a coin of thanks as the job ends"
               let later = back @ [ { ending with Number = 4 } ]
 
-              for input, gold in [ "Mira asks Wend for their pay.", 1; "Mira sits down with Wend.", -1 ] do
+              for input, gold in [ "Mira asks Wend for their pay.", 1; "Mira buys Wend an ale.", -1 ] do
                   let! (page: Page), _, (resolving: string list), _ =
                       playSaying input later [ ChangeGold(miraId, gold) ]
 

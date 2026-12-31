@@ -178,6 +178,8 @@ type RulingAnswer =
     | EdgeAnswer of foe: CharacterId * edge: ActEdge
     /// The foes that the player wants left alive if this blow would kill them (#546, `Spare`).
     | SpareAnswer of CharacterId list
+    /// The words ask for the night while it is day: the party waits for the evening, and then sleeps (`CampByDay`).
+    | NightAnswer
 
 /// The rulings' answers for a page's actions, by actor and Intent.
 type RulingAnswers = Map<CharacterId * string, RulingAnswer>

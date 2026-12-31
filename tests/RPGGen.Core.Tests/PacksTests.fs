@@ -199,9 +199,18 @@ let tests =
 
           test "a companion lights their own torch, and a hero without a pack one of theirs" {
               let tam = CharacterId "old-tam"
-              let _, joined = apply world [ JoinParty(tam, "fighter") ]
 
-              // They join with a pack of their own.
+              // One of the guard: they join with a pack of their own.
+              let world =
+                  { world with
+                      Characters =
+                          world.Characters.Add(
+                              tam,
+                              { world.Characters[tam] with
+                                  StatBlock = Some "guard" }
+                          ) }
+
+              let _, joined = apply world [ JoinParty(tam, "fighter") ]
               let world = Evolve.fold world joined
               let theirs = World.itemsHeldBy tam world |> List.find _.Name.EndsWith("Pack")
               Expect.contains world.Party tam "he has joined"

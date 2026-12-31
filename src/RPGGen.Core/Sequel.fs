@@ -338,7 +338,7 @@ let private carried (title: string) (pages: Page list) : World * Set<EntityRef> 
                 elif character.Attitude = Hostile then character.Tags
                 else Set.intersect character.Tags (set [ "hidden" ])
             Concept =
-                // A companion's holds nothing secret: joining took the arc's role out (#224).
+                // A companion of the arc's own has the arc's word for them (#582): only what a page told goes along.
                 // Someone given to the arc is who the player says (#331).
                 // Else what they are may be what no page told: the next book shows it as the players know it.
                 if character.Joined.IsSome then

@@ -27,6 +27,7 @@ written in the scene. Add a scene there for a new rule.
 | 11 | Quest check, `HandIn.oneSum` (#347, #350) | A goal not met stays open. One reward written whole for each hero is shared |
 | 12 | `judgeUnnamed` (#280, #586, #601) | Asks of each hero's thing that leaves and is not named. One in use stays on a doubt. Before the sale checks: a stray hides their shape |
 | 13 | `ShopSlip.without`, `idle`, `dropShown`, `theirOwn` (#586, #601) | What a stray leaves behind: its coin, and things only laid on the counter |
+| 13b | `CoinKept.withoutUntold` (#587) | Drops coin that heroes lose to nobody and for nothing, where neither the player's words nor the page speak of coin at all. No question. Coin that the words do speak of ("offers him two gold", rob-07) is row 14's and row 16's. A bed at an inn is not dropped, nor coin in front of an enemy, who may be bought off by it |
 | 14 | Coin check (`CoinKept`, #586) | Asks if a lone charge is kept after all. Before row 15: coin that is kept buys nothing |
 | 15 | `judgeOwed` (#586) | Asks if the words buy what is paid for and not received: they get it |
 | 16 | `judgeCoinTaken` (#586) | Asks who has coin that nobody got |
@@ -36,7 +37,7 @@ written in the scene. Add a scene there for a new rule.
 | 20 | `judgeTrade` (#586) | Asks if a hero's thing goes towards the goods. Used in row 25 |
 | 21 | `ManyStep` (#582) | Asks how many of a pile go. Used in row 32 |
 | **Jobs** (`Resolve.judgedJobs`) | | |
-| 22 | `JobEnd`, `JobDone`, `JobPaid` (#334, #612) | Code ends a job and writes its pay. Coin found beside it stays |
+| 22 | `JobEnd`, `JobDone`, `JobPaid` (#334, #612) | Code ends a job and writes its pay. Coin found beside it stays. Also where the log has the one who asked elsewhere, but the page tells that they pay and the answer writes it: once, and no debt after it (#587) |
 | 23 | Paid before? Potion wanted? Gold spent? (#430, #585, #603) | Three questions. Their answers are reasons for rows 27 and 28 |
 | **The deal** (`Resolve.attemptWith`) | | |
 | 24 | `LetGo.dropUntold`, `BetweenHeroes.dropUntold` (#284, #457) | A hero's thing that neither the words nor the page tells of stays. To somebody dead, helpless or beaten it goes only by words for that thing (#620) |

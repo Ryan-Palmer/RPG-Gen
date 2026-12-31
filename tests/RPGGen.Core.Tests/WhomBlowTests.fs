@@ -159,6 +159,19 @@ let tests =
               Expect.isTrue (isMissed (cast "fire-bolt" [ tam ])) "Fire Bolt"
               Expect.isFalse (isMissed (cast "cure-wounds" [ tam ])) "Cure Wounds"
               Expect.isFalse (isMissed (cast "burning-hands" [])) "at a place"
+
+              // With no enemy to pick, the model puts the spell on the caster or on a companion.
+              let burns targets intent =
+                  isMissed
+                      { cast "burning-hands" targets with
+                          Intent = intent }
+
+              Expect.isTrue (burns [ bram ] "Bram burns the bandit") "on himself"
+              Expect.isTrue (burns [ bram; mira ] "Bram burns the bandit") "and on a companion"
+              Expect.isFalse (burns [ mira ] "Bram burns Mira and the bandit") "a companion who is named"
+              Expect.isFalse (burns [ mira ] "Bram burns his friend") "a friend"
+              Expect.isFalse (burns [ bram ] "Bram casts Burning Hands on himself") "himself, by the words"
+              Expect.isFalse (isMissed (cast "cure-wounds" [ bram ])) "healing"
           }
 
           test "the foes offered stand in the next place or are named by the page, and none is dead or hidden" {
@@ -280,6 +293,65 @@ let tests =
               match bring scene "ogre" with
               | Some(events, _) -> Expect.equal (foeOf events).StatBlock (Some "brown-bear") "too strong: a weaker one"
               | None -> failtest "nobody came"
+
+              // Another hero's spell at it, which the model put on its own caster or on a companion.
+              let burn targets intent =
+                  { Actor = mira
+                    Intent = intent
+                    Kind = Cast(SpellId "burning-hands", targets) }
+
+              let besideBlow spell =
+                  let acts = [ at; spell ]
+
+                  bringNew 7UL 1 Moderate pages scene (missed scene acts acts) acts (op "wolf")
+                  |> Option.map (fun (events, struck) -> (foeOf events).Id, struck[1])
+
+              for targets, intent in
+                  [ [ mira ], "Mira burns the bloated thing"
+                    [ mira; bram ], "Mira sends fire into the creature"
+                    [ bram ], "Mira burns the crawling monster" ] do
+                  match besideBlow (burn targets intent) with
+                  | Some(foe, spell) -> Expect.equal spell.Kind (Cast(SpellId "burning-hands", [ foe ])) intent
+                  | None -> failtest intent
+
+              for left in
+                  [ burn [ mira ] "Mira burns the old barrel"
+                    burn [ bram ] "Mira burns Bram and the creature"
+                    burn [ mira ] "Mira casts Burning Hands at the oil barrel beside the creature"
+                    burn [ mira ] "Mira casts Burning Hands at the oil barrel to stop the creature"
+                    burn [ mira ] "Mira sets the straw alight behind the creature"
+                    burn [ mira ] "Mira casts Burning Hands on herself as the bloated thing comes"
+                    burn [ bram ] "Mira burns her friend before he reaches the creature"
+                    { burn [ mira ] "Mira shields herself from the creature" with
+                        Kind = Cast(SpellId "shield", [ mira ]) } ] do
+                  Expect.equal (besideBlow left |> Option.map snd) (Some left) left.Intent
+
+              // Alone, the question was about the spell: it need not have the new one's name, and a thing is still a thing.
+              let caster =
+                  scene
+                  |> update mira (fun one ->
+                      { one with
+                          Class = Some "wizard"
+                          Equipped = Set.empty
+                          Spells = Some(Set [ "burning-hands" ])
+                          Resources =
+                              one.Resources.Add(
+                                  Spellcasting.slotPool 1,
+                                  { Current = 1
+                                    Max = 1
+                                    Recharge = OnLongRest }
+                              ) })
+
+              let alone spell =
+                  bringNew 7UL 1 Moderate pages caster (missed caster [ spell ] [ spell ]) [ spell ] (op "wolf")
+                  |> Option.map (fun (events, struck) ->
+                      struck.Head.Kind = Cast(SpellId "burning-hands", [ (foeOf events).Id ]))
+
+              Expect.equal (alone (burn [ mira ] "Mira burns what comes out of the water")) (Some true) "at it"
+
+              Expect.isNone
+                  (alone (burn [ mira ] "Mira casts Burning Hands at the oil barrel"))
+                  "at a thing: nobody comes"
 
               let bear, _ = apply scene [ npc "Brown Bear" (Some "brown-bear") ]
               let crowded = bear |> update (CharacterId "brown-bear") (fun one -> { one with Attitude = Hostile })
