@@ -36,17 +36,29 @@ let private onOne (spell: Spells.SpellData) =
     | Spells.Creatures 1, (Spells.ForcedSave _ | Spells.Healing _) -> spell.Scaling <> Spells.ExtraTarget
     | _ -> false
 
+/// The spell's name as an act writes it, "Hunter's Mark" or "hunters-mark", and that it is cast at something.
+let private castAt (spell: Spells.SpellData) =
+    let name =
+        spell.Name.Split ' '
+        |> Array.map (fun word -> System.Text.RegularExpressions.Regex.Escape(word).Replace("'", "['’]?"))
+        |> String.concat @"[\s-]+"
+
+    $@"{name}\s+(?:straight\s+)?(?:on|upon|at|against)\s+"
+
+/// The act says at what or on whom the spell is cast.
+let private isAimed (spell: Spells.SpellData) (intent: string) =
+    (Cues.wholeWords [ castAt spell + @"\w+" ]).IsMatch intent
+
 /// What stands straight after the spell's name: "Cure Wounds on ...", "Guiding Bolt at the ...". A name or a "herself" anywhere else
 /// in the act shows nothing of whom the spell is for.
 let private isStraightAt (spell: Spells.SpellData) (whom: string) (intent: string) =
-    let name = System.Text.RegularExpressions.Regex.Escape(spell.Name).Replace("'", "['’]?")
-
-    (Cues.wholeWords
-        [ $@"{name}\s+(?:straight\s+)?(?:on|upon|at|against)\s+(?:(?:the|an?|this|that)\s+)?(?:{whom})(?!['’])" ])
-        .IsMatch
-        intent
+    (Cues.wholeWords [ $@"{castAt spell}(?:(?:the|an?|this|that)\s+)?(?:{whom})(?!['’])" ]).IsMatch intent
 
 let private isOnSelf (spell: Spells.SpellData) = isStraightAt spell "herself|himself|themself|themselves|itself|myself"
+
+/// After a name, no more of one: "at the guard dog" is not at the guard.
+let private nameEnds =
+    @"(?=\s*(?:$|[.,;:!?)]|(?:and|or|but|who|while|as|to|with|for|in|on|at|from|by|before|after|until|when|so|over|near|behind)\b))"
 
 /// By the whole name, or by a word of it that is not in the caster's.
 let private isOn (actor: Character) (spell: Spells.SpellData) (intent: string) (person: Character) =
@@ -57,10 +69,13 @@ let private isOn (actor: Character) (spell: Spells.SpellData) (intent: string) (
         |> List.ofSeq
         |> List.filter (fun word -> not (own.Contains(word.ToLowerInvariant())))
 
-    isStraightAt
-        spell
-        (person.Name :: words |> List.map System.Text.RegularExpressions.Regex.Escape |> String.concat "|")
-        intent
+    let name =
+        person.Name :: words |> List.map System.Text.RegularExpressions.Regex.Escape |> String.concat "|"
+
+    // A foe struck by half a name is a foe all the same.
+    let ending = if person.Kind = NonPlayer && person.Attitude <> Hostile then nameEnds else ""
+
+    isStraightAt spell $"(?:{name}){ending}" intent
 
 /// The words of a cast that say nothing of whom it is for.
 let private ofCasting =
@@ -86,7 +101,7 @@ let private named (person: Character) (intent: string) = Cues.namesSomeone perso
 
 /// The act says that the spell is cast, and nothing of whom it is for.
 let private isPlain (actor: Character) (intent: string) (spell: Spells.SpellData) =
-    (Cues.words intent - Cues.words actor.Name - Cues.words spell.Name - ofCasting).IsEmpty
+    (Cues.words intent - Cues.words actor.Name - Cues.words spell.Name - Cues.words spell.Key - ofCasting).IsEmpty
 
 /// Whom healing is for when the answer names nobody: the caster ("on herself"), or, when the act says nothing of whom it is
 /// for, those who are hurt, if the spell reaches them all. In doubt nobody, and the slot is kept.
@@ -124,12 +139,12 @@ let private foes (world: World) (actor: Character) =
         && not (person.Tags.Contains "hidden"))
     |> List.ofSeq
 
-/// The words of a spell that is thrown at whoever threatens the party: "to drive them back". Not "to free them".
+/// The words of a spell that is thrown at whoever threatens the party: "to drive them back". Not "to push them open".
 let private atFoes =
-    let foes = @"(?:them|(?:the\s+)?(?:foes|enem(?:y|ies)|attackers?))"
-
     Cues.wholeWords
-        [ $@"(?:drive|drives|driving|repel|repels|repelling|fend|fends|fending|beat|beats|throw|throws|hold|holds|push|pushes|force|forces)\s+(?:off\s+|back\s+)?{foes}(?:\s+(?:back|off|away))?" ]
+        [ @"(?:drive|push|beat|fend|keep)(?:s|ing)?\s+(?:them|(?:the\s+)?(?:foes|enemies|attackers))\s+(?:back|off|away)"
+          @"driving\s+(?:them|(?:the\s+)?(?:foes|enemies|attackers))\s+(?:back|off|away)"
+          @"(?:repel(?:s|ling)?|fend(?:s|ing)?\s+off)\s+(?:them|(?:the\s+)?(?:foes|enemies|attackers))" ]
 
 /// The foes that a spell is for when the answer names none: the one it is cast at, or all here when it drives the foes back or
 /// the act says nothing of whom it is for. "Hold Person on the merchant" is not for the wolf.
@@ -137,6 +152,7 @@ let private meant (world: World) (actor: Character) (intent: string) (spell: Spe
     let here = foes world actor
 
     match here |> List.filter (isOn actor spell intent) with
+    | [] when isAimed spell intent -> []
     | [] when atFoes.IsMatch intent || isPlain actor intent spell -> here
     | some -> some
     |> List.map _.Id
@@ -183,7 +199,9 @@ let aim
     | Spells.OnHit _ -> Ok targets
     | Spells.Narrated when spell.Targets = Spells.SelfOnly ->
         // "Misty Step to send Bram over the wall" is refused (`CastSpell`). Past the guard is where the caster goes.
-        if not (forWhoever.Contains spell.Key) && found others |> List.exists ally then
+        let isFriend (person: Character) = ally person || person.Attitude = Friendly
+
+        if not (forWhoever.Contains spell.Key) && found others |> List.exists isFriend then
             Ok targets
         else
             Ok []
@@ -213,7 +231,7 @@ let aim
                     with
                     | [ one ], _ -> Ok [ one ]
                     // "Hunter's Mark, and shoots the wolf": a curse is never for a thing.
-                    | _, [ one ] -> Ok [ one.Id ]
+                    | _, [ one ] when not (isAimed spell intent) -> Ok [ one.Id ]
                     | _ -> nothingToAimAt
                 | None -> Ok others
     | Spells.Healing _ when targets.IsEmpty -> Ok(inNeed world actor intent spell)
@@ -223,8 +241,14 @@ let aim
         match meant world actor intent spell with
         | [ one ] -> Ok [ one ]
         | _ :: _ as many when not (onOne spell) -> Ok many
-        // A burst with no foe near clears a way.
-        | [] when spell.Range = Spells.Self && (foes world actor).IsEmpty && not (needsCreature spell) -> Ok []
+        // A burst with no foe near clears a way. Not one cast at somebody, who may be here or not.
+        | [] when
+            spell.Range = Spells.Self
+            && not (isAimed spell intent)
+            && (foes world actor).IsEmpty
+            && not (needsCreature spell)
+            ->
+            Ok []
         | _ -> nothingToAimAt
     | _ when others.IsEmpty ->
         if needsCreature spell then Error $"{spell.Name} needs a creature here to work on" else Ok []
@@ -235,6 +259,13 @@ let aim
         // Two wolves, and it is cast at the wolf.
         | first :: rest when first :: rest |> List.forall (fun person -> person.Attitude = Hostile) -> Ok [ first.Id ]
         | _ -> Ok others
+    // The caster is in the answer too, so it lists whoever the act mentions: a bystander is struck only if the spell is cast at them.
+    | _ when others.Length < targets.Length ->
+        found others
+        |> List.filter (fun person -> ally person || person.Attitude = Hostile || isOn actor spell intent person)
+        |> function
+            | [] -> nothingToAimAt
+            | struck -> struck |> List.map _.Id |> Ok
     | _ -> Ok others
 
 /// Charm Person angers nobody, so it is no blow that starts a fight.
@@ -264,13 +295,16 @@ let private helps (world: World) (cast: PlannedAction) (act: PlannedAction) =
 
 /// The page's acts, a boon before the first roll that it is cast for: "Bram climbs while Cass casts Guidance on him" may come
 /// as the climb first. Not past another act of the caster's own,
-/// but before their own roll that it is for.
+/// but before their own roll that it is for, and not past a rest.
 let boonsFirst (world: World) (actions: PlannedAction list) =
     let place (acts: PlannedAction list) (act: PlannedAction) =
         match acts |> List.tryFindIndex (helps world act) with
         | Some at when
             List.contains act.Actor world.Party
-            && acts |> List.skip at |> List.forall (fun other -> other.Actor <> act.Actor || helps world act other)
+            && acts
+               |> List.skip at
+               |> List.forall (fun other ->
+                   not other.Kind.IsTakeRest && (other.Actor <> act.Actor || helps world act other))
             ->
             List.insertAt at act acts
         | _ -> acts @ [ act ]

@@ -235,7 +235,7 @@ let private isSearing (actor: Character) (target: Character) (intent: string) =
 /// A class feature used (#27, docs/design/class-features.md), shared by the party's turn and a round page's turns
 /// (Flurry of Blows in a fight goes through the round's zone rules instead: `Combat`). Code picks what the SRD leaves
 /// to the player: Lay on Hands heals what the target is missing as far as the pool goes, or ends Poisoned when the
-/// intent says poison and the target is Poisoned; Divine Spark harms a Hostile creature and heals anyone else. Then
+/// intent says poison and the target is Poisoned; Divine Spark harms a Hostile creature, or one whom the words say that the hero burns, and heals anyone else. Then
 /// `UseFeature.useFeature` checks the feature, the uses and the target, spends the use and rolls. Error is the refusal
 /// reason; a refused use draws no dice and changes nothing.
 /// The words decide whether Lay on Hands ends Poisoned or heals (poison or venom), and whether a Divine Spark burns somebody

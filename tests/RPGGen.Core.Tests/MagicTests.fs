@@ -105,6 +105,9 @@ let private spendsOne world action =
     Expect.equal (slotsLeft outcome.World) (slotsLeft world - 1) "one slot is spent"
     outcome
 
+let private withoutWolf world = Evolve.fold world [ LifeChanged(CharacterId "wolf", Dead) ]
+let private toAim = "to aim at"
+
 [<Tests>]
 let tests =
     testList
@@ -478,4 +481,80 @@ let tests =
 
               Expect.equal (spendsOne foes bolt).Attacked (Set.ofList (ids [ "wolf" ])) "the wolf"
               keepsSlot foes (cast "Cass casts Guiding Bolt" "guiding-bolt" [ "guard"; "wolf" ]) "at most 1"
+          }
+
+          test "with the caster listed, somebody the act only mentions is not struck" {
+              let world = worldOf "wizard" 1
+
+              let saved =
+                  cast
+                      "Cass casts Thunderwave at the wolf to protect the guard"
+                      "thunderwave"
+                      [ "cass"; "guard"; "wolf" ]
+
+              let druid = worldOf "druid" 1
+              Expect.equal (spendsOne druid saved).Attacked (Set.ofList (ids [ "wolf" ])) "the wolf alone"
+
+              keepsSlot
+                  world
+                  (cast
+                      "Cass casts Burning Hands at the crate while the guard watches"
+                      "burning-hands"
+                      [ "cass"; "guard" ])
+                  toAim
+          }
+
+          test "doors and webs are no foes, and a burst aimed at somebody does not go off at nobody" {
+              for key, spell, words in
+                  [ "druid", "thunderwave", "Cass casts Thunderwave at the shutters to push them open"
+                    "wizard", "burning-hands", "Cass casts Burning Hands at the webs that hold them" ] do
+                  keepsSlot (worldOf key 1) (cast words spell [ "cass" ]) toAim
+
+              for words in [ "Cass casts Burning Hands at the guard"; "Cass casts Burning Hands at the merchant" ] do
+                  keepsSlot (withoutWolf (worldOf "wizard" 1)) (cast words "burning-hands" [ "cass" ]) toAim
+
+              // As the Interpreter wrote it in a saved story.
+              spendsOne
+                  (withoutWolf (worldOf "wizard" 1))
+                  (cast "cast burning-hands to repel the lunging scavengers" "burning-hands" [ "cass" ])
+              |> ignore
+
+              let slug = cast "cast burning-hands at the wolf" "burning-hands" [ "cass" ]
+              Expect.equal (spendsOne (worldOf "wizard" 1) slug).Attacked (Set.ofList (ids [ "wolf" ])) "by its key"
+          }
+
+          test "a curse at somebody who is not here is not laid on the foe who is" {
+              keepsSlot
+                  (worldOf "warlock" 1)
+                  (cast "Cass casts Hex on the merchant while the wolf watches" "hex" [])
+                  toAim
+          }
+
+          test "a spell for the caster alone is refused for a friend outside the party" {
+              keepsSlot
+                  (worldOf "wizard" 5)
+                  (cast "Cass casts Misty Step to carry Nan across the gap" "misty-step" [ "nan" ])
+                  "only its caster"
+          }
+
+          test "the guard dog is not the guard" {
+              keepsSlot
+                  (worldOf "cleric" 1)
+                  (cast "Cass casts Guiding Bolt at the guard dog" "guiding-bolt" [ "guard"; "wolf" ])
+                  "at most 1"
+          }
+
+          test "a boon does not go back past a rest" {
+              let sneaks =
+                  { Actor = CharacterId "bram"
+                    Intent = "Bram sneaks"
+                    Kind = Check("past the guard", SkillCheck Stealth, Medium, Normal, None) }
+
+              let rests =
+                  { Actor = CharacterId "bram"
+                    Intent = "they sleep"
+                    Kind = TakeRest LongRest }
+
+              let acts = [ sneaks; rests; cast "At dawn Cass casts Pass without Trace" "pass-without-trace" [] ]
+              Expect.equal (SpellAim.boonsFirst (worldOf "druid" 3) acts) acts "as they were"
           } ]
