@@ -263,6 +263,22 @@ let private madeFor (world: World) (owner: CharacterId) (wanted: (string * ItemK
           if equip then
               Equipped(owner, item.Id) ])
 
+/// The answer made a body as a person (docs/design/nobody-here.md): the name says so, and the concept or the look says it again;
+/// it is no foe and has no creature's numbers. A corpse that walks has both.
+let private isMadeDead (spec: NewCharacter) =
+    let told =
+        Cues.wholeWords [ @"(?:corpse|carcass|dead body|lifeless (?:body|form)|remains of)(?! (?:that|who|which)\b)" ]
+
+    spec.Attitude <> Hostile
+    && Srd.chosen spec.StatBlock |> Option.forall ((=) Srd.commoner.Key)
+    && Names.isBody spec.Name
+    && (told.IsMatch spec.Concept || told.IsMatch spec.Visual)
+
+let private asBody (body: Character) =
+    { body with
+        Life = Dead
+        Hp = { body.Hp with Current = 0 } }
+
 /// A new NPC from an SRD stat block (or a commoner), with the stat block's gear equipped, what a commoner's look says
 /// that they have (#442), and their own extras. Someone the
 /// player asked for looks as the player said (#222), someone given to the arc is who they were given as (#331), and
@@ -561,7 +577,11 @@ let private decideCreateCharacter (ctx: Context) (world: World) (spec: NewCharac
         | Some person -> return! comesInstead ctx world spec locationId person
         | None ->
             let made spec =
-                let events = newNpc world spec locationId (CharacterId id)
+                let events =
+                    newNpc world spec locationId (CharacterId id)
+                    |> List.map (function
+                        | CharacterCreated body when isMadeDead spec -> CharacterCreated(asBody body)
+                        | event -> event)
 
                 events,
                 events
