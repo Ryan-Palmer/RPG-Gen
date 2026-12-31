@@ -260,6 +260,26 @@ let tests =
               | Error reasons -> failtest $"{reasons}"
           }
 
+          test "a hero is not called by a word for the player, everybody or nobody (#582)" {
+              let errors name = errorsOf (opening (world [ choiceFor name "rogue" ])) |> String.concat " | "
+
+              for name in
+                  [ "You"
+                    "everyone"
+                    "NOBODY"
+                    "No one"
+                    "No-One"
+                    "The Party"
+                    " me "
+                    "Someone"
+                    "You Reed"
+                    "Everyone Else" ] do
+                  Expect.stringContains (errors name) "a name of their own" name
+
+              for name in [ "Yousef"; "Nemo"; "Hero Vane"; "Mee"; "Will"; "Al"; "Itō"; "Meï"; "Heß"; "Hero" ] do
+                  Expect.isOk (opening (world [ choiceFor name "rogue" ])) name
+          }
+
           test "names must make ids: a plain letter or digit, not \"here\", distinct as ids (issue #66)" {
               let errors choice = errorsOf (opening choice) |> String.concat " | "
 
@@ -309,6 +329,16 @@ let tests =
                       $"{first}, {second}"
 
               Expect.isOk (opening (world [ choiceFor "Zoë" "rogue" ])) "a name with some plain letters is fine"
+          }
+
+          test "a hero with the name of the place where the tale begins is asked for another, as in a ready tale (#594)" {
+              for name in [ "Mill Ford"; "The mill ford" ] do
+                  Expect.equal
+                      (errorsOf (opening (world [ choiceFor "Odo" "rogue"; choiceFor name "fighter" ])))
+                      [ $"another name for {name}: the tale begins in a place of that name" ]
+                      "'we go to Mill Ford' would be either"
+
+              Expect.isOk (opening (world [ choiceFor "Mill" "rogue" ])) "a part of it is no such name"
           }
 
           test "a hero needs pronouns, and keeps the ones chosen (#311)" {

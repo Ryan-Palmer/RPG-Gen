@@ -1231,7 +1231,7 @@ async function writeOwn(): Promise<void> {
       back: () => openPanel("library"),
       library: () => api.getCharacters().then((library) => library.Characters),
       check: (written) => api.checkBeginning(written).catch((error: Error) => [error.message]),
-      roll: (line) => api.rollWorld(line),
+      roll: (line, taken) => api.rollWorld(line, taken),
       answer: api.answerTopic,
       write: api.writeBrief,
       begin: async (written) => {

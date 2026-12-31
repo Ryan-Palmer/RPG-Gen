@@ -104,12 +104,6 @@ let clean (brief: QuestBrief) : QuestBrief =
                     Name = Text.oneLine place.Name
                     About = Text.oneLine place.About }) }
 
-/// Nobody and nowhere in the tale can have a party member's name: the arc never casts a party member.
-let partyProblems (party: string list) (brief: QuestBrief) =
-    (brief.People |> List.map _.Name) @ (brief.Places |> List.map _.Name)
-    |> List.filter (fun name -> party |> List.exists (StoryArc.sameName name))
-    |> List.map (fun name -> $"{name.Trim()} is in the party and in the tale you asked for: rename one")
-
 /// The brief of a draft, or its problems.
 let ofDraft (scale: StoryScale) (draft: Draft) : Result<QuestBrief, string list> =
     let brief =
