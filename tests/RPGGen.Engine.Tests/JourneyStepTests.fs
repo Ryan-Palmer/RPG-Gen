@@ -1746,6 +1746,77 @@ let tests =
               Expect.isNonEmpty (lengths "A village a morning's walk off.") "words to go by"
           }
 
+          test
+              "a job's place is near the one who asks, unless the job's own words make it far (#589: ten miles for the wall in town)" {
+              let asked = System.Collections.Concurrent.ConcurrentQueue<string>()
+
+              let ask: RoadStep.Ask =
+                  fun _ _ question words ->
+                      asked.Enqueue question
+                      Task.FromResult(odds "ROAD" words)
+
+              let lengths goal =
+                  let wall =
+                      { world.Locations[here] with
+                          Id = LocationId "wall"
+                          Name = "The Wall of Letters"
+                          Description = "People push letters into the gaps between the stones."
+                          Exits = [] }
+
+                  let hook: Hook =
+                      { Key = HookKey "h1"
+                        Title = "Letters"
+                        Goal = goal
+                        Holder = ContactPlace here
+                        Pay = Small
+                        Taken = None
+                        Place =
+                          Some
+                              { At = wall.Id
+                                Why = "The new road there is a mile longer."
+                                Done = "they are brought"
+                                Wants = []
+                                Really = ""
+                                Against = CharacterId "nobody"
+                                Stood = false
+                                Doubted = false
+                                Told = false
+                                Thing = None
+                                Carried = None
+                                Fetch = None
+                                Shown = ""
+                                InView = false } }
+
+                  let page =
+                      { blank 0 with
+                          Beat = "They ride for two days."
+                          Events = setupEvents
+                          Arced =
+                              Some
+                                  [ LocationCreated wall
+                                    ExitAdded(
+                                        here,
+                                        { To = wall.Id
+                                          Label = "the way there"
+                                          Tags = Set.empty }
+                                    )
+                                    HooksSeeded(here, 0, [ hook ]) ] }
+
+                  (RoadStep.measureNew ask [ page ]).GetAwaiter().GetResult()
+                  |> List.filter (function
+                      | WayMeasured way -> way.One = wall.Id || way.Other = wall.Id
+                      | _ -> false)
+
+              Expect.isEmpty (lengths "Go to the wall and bring the letters.") "in the town"
+
+              Expect.isNonEmpty
+                  (lengths "Go to the wall, two days' ride from here, and bring the letters.")
+                  "far by its words"
+
+              Expect.isTrue (asked |> Seq.exists _.Contains("two days' ride")) "and asked of those words"
+              Expect.isFalse (asked |> Seq.exists _.Contains("They ride for two days")) "not of the page's road"
+          }
+
           test "the next book asks nothing about the ways it takes over from the last one (#479)" {
               let ask: RoadStep.Ask = fun _ _ _ _ -> failtest "asked"
               let opening = pagesWith [ SecretsCarried [] ]

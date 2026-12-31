@@ -55,7 +55,9 @@ let tests =
                     "We are both at the cave, not on the beach."
                     "GM, we have already arrived at the Ledge Cave."
                     "GM, we've reached the cave."
-                    "We are already at Ledge Cave." ] do
+                    "We are already at Ledge Cave."
+                    "GM, we are already at the Ledge Cave, with Mira."
+                    "GM, we are at the cave together with the old smith." ] do
                   Expect.isTrue (isAt cave (read [] words)) words
 
               for words in
@@ -70,6 +72,7 @@ let tests =
                     "GM, we are already at the cave and Mira lights a torch."
                     "GM, we are already at the cave. Mira lights a torch."
                     "GM, we are already at the cave mouth."
+                    "GM, we are at the cave with the wolf and Mira lights a torch."
                     "GM, we are at the mill."
                     "GM, we are already there."
                     "GM, we are in trouble."
@@ -180,6 +183,55 @@ let tests =
               Expect.equal (may [ foe ] cave) (Ok()) "a foe where the log still has them is left behind"
               Expect.equal (may [] beach) (Error AlreadyThere.AlreadySo) "here"
               Expect.equal (may [] (LocationId "nowhere")) (Error AlreadyThere.NotReached) "no such place"
+          }
+
+          test "a foe who fled to the way between bars no place where they have been, as on the map" {
+              let hall = LocationId "inner-hall"
+
+              let been =
+                  beside cave "inner-hall" "Inner Hall" []
+                  @ [ PartyMoved(cave, world.Party)
+                      PartyMoved(hall, world.Party)
+                      PartyMoved(beach, world.Party)
+                      AttitudeChanged(wolf, Hostile) ]
+
+              Expect.equal (may (been @ [ CharacterMoved(wolf, cave) ]) hall) (Ok()) "between"
+              Expect.equal (may (been @ [ CharacterMoved(wolf, hall) ]) hall) (Error AlreadyThere.NotReached) "there"
+          }
+
+          test "the DM's answer never has them where the log has not" {
+              let pages = storyOf []
+              let before = Evolve.ofPages pages
+
+              let corrected question answer =
+                  (AlreadyThere.corrected
+                      pages
+                      before
+                      { Question = question
+                        Answer = answer
+                        Requested = []
+                        Rejected = []
+                        Events = [] })
+                      .Answer
+
+              for question, answer in
+                  [ "Are we at the cave now?", "You are standing at the Ledge Cave, out of the rain."
+                    "GM, we are already at the Ledge Cave, and Mira is cold.", "You're already in the Ledge Cave."
+                    "Where are we?", "You are both at the Ledge Cave." ] do
+                  let told = corrected question answer
+
+                  if question.Contains "the cave" then
+                      Expect.equal told answer "the whole name only"
+                  else
+                      Expect.stringContains told "Cliff Foot" question
+                      Expect.stringContains told "We are already at" "and how to put it right"
+
+              for question, answer in
+                  [ "Where are we?", "You are at Cliff Foot."
+                    "Where are we?", "You are at Cliff Foot, and the Ledge Cave is above you."
+                    "How far is the Ledge Cave?", "You are at the Ledge Cave in an hour."
+                    "Are we at the Ledge Cave?", "You are not at the Ledge Cave yet." ] do
+                  Expect.equal (corrected question answer) answer question
           }
 
           test "every refusal of a place says the same, and nothing of what waits" {

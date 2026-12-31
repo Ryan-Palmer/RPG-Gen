@@ -2209,7 +2209,11 @@ let typedGoingTests =
                     "We go to the Old Mill and wait politely until the miller puts his sack down."
                     "We go to the Old Mill, and we quietly wait for the miller."
                     "We go out through the gates to the Old Mill and look for where the marks lead."
-                    "Let's head back to the old mill together." ] do
+                    "Let's head back to the old mill together."
+                    // The lost goings of an evening's play (#589).
+                    "We light the new lantern and go to the Old Mill. We read every name by its light."
+                    "We gather our things and head to the Old Mill."
+                    "We go back to the Old Mill. \"Now, the five gold?\" we say. \"We will not wait here.\"" ] do
                   Expect.equal (walking words) (Some(LocationId "old-mill")) words
 
               for words in
@@ -2266,6 +2270,10 @@ let typedGoingTests =
                     "We go up the Old Mill Pond."
                     $"We go back up the Old Mill to {World.placeName world world.PartyLocation}."
                     "We look up the Old Mill."
+                    "\"We go to the Old Mill,\" we lie to the guard."
+                    "We light the signal fire and go to the Old Mill."
+                    "We light the lantern and look over to the Old Mill."
+                    "We pack the crates and go to the Old Mill."
                     "We don't go to the Old Mill." ] do
                   Expect.isNone (walking words) words
 
@@ -2274,10 +2282,77 @@ let typedGoingTests =
 
               for words in
                   [ $"{names.Head} picks up the rope. We go out through the gates to the Old Mill and look for tracks."
-                    "We thank the smith. Then we go to the Old Mill and wait quietly for the miller." ] do
+                    "We thank the smith. Then we go to the Old Mill and wait quietly for the miller."
+                    $"{names.Head} asks at the Old Mill for two beds, and we go there for the night." ] do
                   Expect.equal (ending words) (Some(LocationId "old-mill")) words
 
-              Expect.isNone (ending "We thank the smith. We bar the gate to the Old Mill.") "the gate is barred"
+              for words in
+                  [ "We thank the smith. We bar the gate to the Old Mill."
+                    "We ask about the Old Mill, and the boy goes there."
+                    "We ask about the Old Mill, and we go there tomorrow."
+                    "We ask about the Old Mill. Do we go there?"
+                    // Nobody here is led by the party.
+                    "We lift the boy to his feet and lead him with us back to the Old Mill." ] do
+                  Expect.isNone (ending words) words
+
+              // Two legs in one breath end at the second.
+              let pond =
+                  { world.Locations[LocationId "old-mill"] with
+                      Id = LocationId "far-pond"
+                      Name = "Far Pond"
+                      Exits = [] }
+
+              let further =
+                  Evolve.fold
+                      world
+                      [ LocationCreated pond
+                        ExitAdded(
+                            LocationId "old-mill",
+                            { To = pond.Id
+                              Label = "the way on"
+                              Tags = Set.empty }
+                        ) ]
+
+              for words, ends in
+                  [ "We go down to the Old Mill and out to the Far Pond, to look once more.", "far-pond"
+                    "We go to the Old Mill and look out to the Far Pond.", "old-mill"
+                    "We go to the Old Mill and ask the way to the Far Pond.", "old-mill" ] do
+                  Expect.equal (PartyMove.walkFor [] further words) (Some(LocationId ends)) words
+
+              // A prisoner of theirs is led along, and comes by code; a letter for somebody takes nobody along.
+              let tam = CharacterId "tam-here"
+
+              let withTam events =
+                  Evolve.fold
+                      world
+                      (CharacterCreated
+                          { world.Characters[world.Party.Head] with
+                              Id = tam
+                              Name = "Corvin"
+                              Kind = NonPlayer
+                              Attitude = Indifferent
+                              Location = world.PartyLocation }
+                       :: events)
+
+              let bound = withTam [ BoundSet(tam, true); ConditionAdded(tam, Restrained, None) ]
+
+              let leading =
+                  "We lift the prisoner to his feet, leave his hands tied, and lead him with us back to the Old Mill. \"Come,\" we say."
+
+              Expect.equal (PartyMove.endsAt [] bound leading) (Some(LocationId "old-mill")) "led along"
+
+              for words in
+                  [ "We ask the guard to lead him back to the Old Mill."
+                    "Will we lead him back to the Old Mill?"
+                    "We watch the guard, who will take him to the Old Mill." ] do
+                  Expect.isNone (PartyMove.endsAt [] bound words) words
+
+              for words, walks in
+                  [ "We go to the Old Mill. We look for every letter for Corvin with a hooked wire.", true
+                    "We go to the Old Mill and look for Corvin's letters.", true
+                    "We go to the Old Mill with Corvin.", false
+                    "We go to the Old Mill. Corvin comes along.", false ] do
+                  Expect.equal (PartyMove.walkFor [] (withTam []) words).IsSome walks words
 
               // The meal's own hour has come: else a night or a day lies before the going.
               for hour, meal, goes in
