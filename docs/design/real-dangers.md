@@ -469,12 +469,12 @@ Ryan, 31 December, to "May enemies attack a camp in the wild at night?": "Yes, i
 | At most once in an act | the event `CampRaided`; no attack in a story without an act |
 | A warning on the page | they wake the party and are seen some way off. No fight begins and no blow lands. From there the old rule holds: a page that shows the threat, the player's answer, then the blow |
 | The rest counts in full | `Rest.restFor`: all that a long rest gives is given before they are seen. What is left of the night may be slept afterwards |
-| Not when the camp is made | two hours of sleep or more, and only in the dark. Whoever sleeps by day is left alone |
+| Not when the camp is made | an hour of sleep or more, and only in the dark. Whoever sleeps by day is left alone |
 | No stronger than on the road | `Road.threatOn`, the act's own danger first |
 | Dice, no certainty | one night in 6 on Gentle, 4 on Normal, 3 on Hard. No clock and nothing that grows |
 | Never with a hero at 0 hit points | checked as they lie down |
 
-An event of the night (`night-events.md`) that is due comes first, and then nobody attacks. Nor does anybody while something else has the party's attention. **Not in it:** the nights of a march over the road, which has its own threats; those nights stay quiet. A cave counts as neither wild nor a roof, so nobody comes there.
+An event of the night (`night-events.md`) that is due comes first, and then nobody attacks. Nor does anybody while something else has the party's attention. **Not in it:** the nights of a march over the road, which has its own threats; those nights stay quiet. Nor does anybody come to a cave or anywhere under the ground.
 
 **The marks, before the run:** `run night-raid`, ten seeds at Hard, six typed pages. About three camps should be attacked.
 
@@ -485,3 +485,5 @@ An event of the night (`night-events.md`) that is due comes first, and then nobo
 | All heroes at full hit points on that page | every attack |
 | A quiet camp has no word of an attack | every quiet camp |
 | No act attacked twice | 0 |
+
+**The first run was stopped after five stories: nobody could ever come.** Every place that has been asked about work was taken for one that offers it. Mended, with a test; the marks stay.

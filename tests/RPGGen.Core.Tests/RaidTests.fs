@@ -91,7 +91,7 @@ let tests =
               let named name = place (fun place -> { place with Name = name }) evening
               let told text = place (fun place -> { place with Description = text }) evening
 
-              for name in [ "The Gull Inn"; "Forest Chapel"; "Harbour Street"; "Old Mill"; "Market" ] do
+              for name in [ "The Gull Inn"; "Forest Chapel"; "Harbour Street"; "Old Mill"; "Ledge Cave"; "Market" ] do
                   Expect.isFalse (isRaided (sleeps camp (named name))) name
 
               for name in [ "Pine Woods"; "The Long Moor"; "Cliff Ledge" ] do
@@ -108,6 +108,13 @@ let tests =
                   ))
                   "a place judged safe"
 
+              let offering isHub =
+                  { evening with
+                      Hubs = Map [ here, isHub ]
+                      Judged = Map [ here, false ] }
+
+              Expect.isFalse (isRaided (sleeps camp (offering true))) "work is on offer"
+              Expect.isTrue (isRaided (sleeps camp (offering false))) "asked about, and neither safe nor offering work"
               Expect.isFalse (isRaided (sleeps "We go back to the inn and sleep." evening)) "to a bed"
               Expect.isTrue (isRaided (sleeps "We bed down under the stars." evening)) "no bed"
           }

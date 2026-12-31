@@ -92,6 +92,10 @@ let private roofed =
           "docks?"
           "harbou?r" ]
 
+/// Under the ground: no open sky, though its name may have a word of the wild ("Ledge Cave").
+let private below =
+    Cues.wholeWords [ "caves?"; "caverns?"; "grotto"; "tunnels?"; "mines?"; "crypt"; "tomb" ]
+
 /// Whether the party that lies down here camps in the wild: by a road, or at a place whose name says so and which has no word of a roof.
 /// Not a safe place, nor one where work is offered.
 let isWild (world: World) =
@@ -99,8 +103,8 @@ let isWild (world: World) =
     | None -> false
     | Some place ->
         world.Judged.TryFind place.Id <> Some true
-        && not (world.Hubs.ContainsKey place.Id)
-        && not (roofed.IsMatch place.Name)
+        && world.Hubs.TryFind place.Id <> Some true
+        && not (roofed.IsMatch place.Name || below.IsMatch place.Name)
         && (World.isRoadside world place.Id
             || (wild.IsMatch place.Name && not (roofed.IsMatch place.Description)))
 
