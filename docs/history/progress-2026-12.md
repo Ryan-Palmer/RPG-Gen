@@ -948,3 +948,4 @@ Phase 0 is done (go given by Ryan, 7 Dec); its record is `docs/phase0-findings.m
 - 30 Dec: batch 15: #490 (asking a price buys nothing; 3 and 4 of 42 where 2 was allowed), #604 (companions wait, go home, escorted people follow; one who travels in the party is not left behind yet), what a new level and a death mean is told (`growth-read.md`), a won pick opens the lock, Core tests 329 s to 193 s. #615 and #616 counted: no code. #495 closed as rare, #510 counted and parked.
 - 30 Dec: #510 counted again, no rule built (backlog); an article is no part of a thing's name (`Names.isSameThing`, `quest-lies.md`).
 - 30 Dec: #599 a story with a damaged file opens, says what is missing and goes on; a copy is kept (`breakdowns.md`).
+- 31 Dec: a thing found as the map button moves the party lies where they arrive, not where they left (#582, `travel-read.md`).

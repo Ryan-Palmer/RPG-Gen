@@ -443,4 +443,60 @@ let tests =
                     [ MoveParty cave; MoveParty beach ] ] do
                   let after, _ = apply world (goTo ops |> Option.defaultValue ops)
                   Expect.equal after.PartyLocation cave $"{ops}"
+          }
+
+          test "what the answer finds here lies where the button took them, not where they left (#582)" {
+              let tamId = CharacterId "old-tam"
+
+              let ledger destination =
+                  CreateItem
+                      { Name = "Sodden Ledger"
+                        Description = "A wet book."
+                        Category = ItemCategory.Gear
+                        SrdKey = None
+                        Worth = None
+                        Destination = Destination destination
+                        Quantity = 1 }
+
+              let played ops = apply world (PartyMove.goTo world cave ops |> Option.get) |> fst
+              let holder (after: World) = after.Items[ItemId "sodden-ledger"].Holder
+              let found = played [ SetFact("tide", "rising"); ledger "here"; SetFact("wind", "north") ]
+              Expect.equal (holder found) (InLocation cave) "found on the way or on arrival"
+              // One that lay there already: the rules drop the copy only while the party stands there (`FoundTwice.standing`).
+              let known, _ = apply world [ ledger "here" ]
+
+              Expect.equal
+                  (PartyMove.goTo known cave [ ledger "here" ])
+                  (Some [ ledger "here"; MoveParty cave ])
+                  "known"
+
+              let met = PartyMove.goTo world cave [ npc "Harl" None ]
+              Expect.equal met (Some [ npc "Harl" None; MoveParty cave ]) "a person"
+
+              let side = played [ seen "Side Cave" false ]
+
+              Expect.isTrue
+                  (side.Locations[cave].Exits |> List.exists (fun way -> way.To = LocationId "side-cave"))
+                  "a way seen there"
+
+              // What the answer does with it, it does before they go, with whoever is there.
+              let given =
+                  played [ ledger "here"; TransferItem(ItemId "sodden-ledger", Destination(Id.character tamId)) ]
+
+              Expect.equal (holder given) (HeldBy tamId) "given to somebody they leave"
+
+              let taken =
+                  played [ ledger "here"; TransferItem(ItemId "sodden-ledger", Destination(Id.character mira)) ]
+
+              Expect.equal (holder taken) (HeldBy mira) "picked up"
+
+              Expect.equal
+                  (holder (played [ ledger (Id.location beach) ]))
+                  (InLocation beach)
+                  "named as where they left"
+
+              let dropped =
+                  played [ ledger (Id.character mira); TransferItem(ItemId "sodden-ledger", Destination "here") ]
+
+              Expect.equal (holder dropped) (InLocation beach) "put down before they go"
           } ]
