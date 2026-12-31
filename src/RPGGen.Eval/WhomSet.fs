@@ -64,7 +64,8 @@ let setName =
     function
     | None -> Ok "tune"
     | Some "blind" -> Ok "blind"
-    | Some other -> Error $"unknown whom set '{other}' (use blind, or no --set for the tuning set)"
+    | Some "blind-2" -> Ok "blind-2"
+    | Some other -> Error $"unknown whom set '{other}' (use blind or blind-2, or no --set for the tuning set)"
 
 let problems (items: Item list) =
     [ for id, count in items |> List.countBy _.Id do
@@ -99,7 +100,7 @@ let private opened =
 
 let private next = LocationId "next-place"
 
-let private npc (world: World) (place: LocationId) (person: Person) =
+let private npc (world: World) (place: LocationId) (person: Person) : Event list =
     let spec: NewCharacter =
         { Name = person.Name
           Pronouns = None
@@ -119,31 +120,35 @@ let private forced =
       Look = "a drowned clerk"
       Attitude = Hostile }
 
-let world (item: Item) =
+/// The events of a line's world after the opening's: the next place, and who stands here and there.
+let private peopled (item: Item) (others: Person list) =
     let start = opened.Value
     let here = start.Locations[start.PartyLocation]
 
-    let placed =
-        Evolve.fold
-            start
-            [ LocationCreated
-                  { here with
-                      Id = next
-                      Name = "The Next Place"
-                      Exits = [] }
-              ExitAdded(
-                  here.Id,
-                  { Label = "onward"
-                    To = next
-                    Tags = Set.empty }
-              ) ]
+    let places =
+        [ LocationCreated
+              { here with
+                  Id = next
+                  Name = "The Next Place"
+                  Exits = [] }
+          ExitAdded(
+              here.Id,
+              { Label = "onward"
+                To = next
+                Tags = Set.empty }
+          ) ]
 
-    let peopled =
-        (item.Here |> List.map (fun person -> here.Id, person))
-        @ ((forced :: item.Near) |> List.map (fun person -> next, person))
-        |> List.fold (fun world (place, person) -> Evolve.fold world (npc world place person)) placed
+    (item.Here |> List.map (fun person -> here.Id, person))
+    @ (others @ item.Near |> List.map (fun person -> next, person))
+    |> List.fold
+        (fun (world, events) (place, person) ->
+            let created = npc world place person
+            Evolve.fold world created, events @ created)
+        (Evolve.fold start places, places)
 
-    Evolve.fold peopled [ LifeChanged(CharacterId(Slug.ofName forced.Name), Dead) ]
+let world (item: Item) =
+    let world, _ = peopled item [ forced ]
+    Evolve.fold world [ LifeChanged(CharacterId(Slug.ofName forced.Name), Dead) ]
 
 // ---------- Scoring (a metric: changed only in its own commit, before anything it scores) ----------
 
@@ -249,6 +254,18 @@ let private blank: Page =
       Image = None
       Audio = None
       Timings = Map.empty }
+
+/// The page before of a line played as a whole turn: the opening, the line's people and its page.
+let start (item: Item) : Page =
+    let opening = Setup.opening Samples.compass |> Result.defaultWith (failwithf "opening: %A")
+
+    { blank with
+        Events = opening @ snd (peopled item [])
+        Narration = item.Page
+        Summary = item.Page }
+
+/// The lines of the spent blind set that are played as whole turns, chosen before any was played.
+let turns = [ "n01"; "n02"; "n04"; "n06"; "n08"; "n11"; "n13"; "n15" ]
 
 let ask (engine: Shared.Engine) (repeat: int) (item: Item) =
     task {

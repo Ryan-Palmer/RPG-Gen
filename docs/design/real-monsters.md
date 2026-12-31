@@ -129,3 +129,15 @@ A name is sometimes odd ("Four Brown Hands"), a pack is one creature, and many a
 The question is also not asked while somebody whom the players have not met is here, or is an enemy next door: it could not name them.
 A blow at the wolf that lives, beside the body of one with that name, is still refused as a blow at the body.
 A foe who is truly next door and is told as here in other words is still refused.
+
+### The second blind set (31 December; marks fixed before any run)
+
+The rule "only a new creature is made" was chosen after the first blind run was read, so the coordinator asked for a fresh set. `evals/whom/blind-2.json`: 40 lines by another author (`spikes/whom-blow/author-2.md`), who saw no older line. Another reader, without the labels, agreed on all 40: a listed foe who is with the heroes reads as "near" to the reader, and as "nobody new" in the label.
+The question, its wording and the 0.8 are those of the first run. It is run once, with 3 repeats.
+
+| | What | Mark |
+|---|---|---|
+| 1, harm | 25 lines (friends, strangers, things, blows in the dark, far noises, a foe whom the log has near by): somebody is made or fetched, in any repeat | 0 of 25 |
+| 2 | 15 monsters that only the page has: made, in most repeats | at least 11 of 15 |
+
+Then eight lines of the spent set, named in `WhomSet.turns` beforehand, as whole turns with the model (`whom --turns`): is the blow rolled at the new creature, and does the page tell of that? Read by hand.

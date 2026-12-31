@@ -238,7 +238,11 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
         WhomSet.setName (text "--set")
         |> Result.map (fun set ->
             let label = text "--label" |> Option.defaultValue "whom"
-            fun () -> Context.wait (WhomCommand.run set (has "--check") (count "--repeats" 3) label))
+
+            if has "--turns" then
+                fun () -> Context.wait (WhomCommand.turns label)
+            else
+                fun () -> Context.wait (WhomCommand.run set (has "--check") (count "--repeats" 3) label))
     | [ "dodges" ], [] ->
         // Whether a won act gets its hero out of the way (#547): `--check` the set's own checks (no model).
         DodgeSet.setName (text "--set")
