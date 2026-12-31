@@ -8,7 +8,7 @@ open RPGGen.Eval
 
 let rests =
     Directory.GetDirectories "I:/Repos/RPGGen/evals/runs"
-    |> Array.filter (fun run -> File.Exists(Path.Combine(run, "pages.jsonl")))
+    |> Array.filter (fun run -> not (run.Contains "blind") && File.Exists(Path.Combine(run, "pages.jsonl")))
     |> Array.Parallel.collect (fun run ->
         try
             let text = File.ReadAllLines(Path.Combine(run, "pages.jsonl"))

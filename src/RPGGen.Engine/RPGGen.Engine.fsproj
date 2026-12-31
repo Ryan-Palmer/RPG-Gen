@@ -43,6 +43,7 @@
     <Compile Include="Pitch.fs" />
     <Compile Include="TurnedBit.fs" />
     <Compile Include="Store.fs" />
+    <Compile Include="CharacterFile.fs" />
     <Compile Include="CharacterStore.fs" />
     <Compile Include="StoryLand.fs" />
     <Compile Include="RegionStore.fs" />

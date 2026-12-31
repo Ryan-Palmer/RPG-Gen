@@ -37,11 +37,8 @@ let private onDisk (failure: string) (work: unit -> 'a) : Result<'a, string> =
 let private idOf (path: string) = Path.GetFileNameWithoutExtension path
 
 let private read (path: string) : Result<LibraryCharacter, string> =
-    onDisk "it cannot be read just now" (fun () -> File.ReadAllText path)
-    |> Result.bind (
-        Json.deserialize<LibraryCharacter>
-        >> Result.mapError (fun error -> $"it is not a character: {error}")
-    )
+    onDisk "it cannot be read just now" (fun () -> File.ReadAllBytes path)
+    |> Result.bind (CharacterFile.textOf >> CharacterFile.read)
 
 let private files (LibraryRoot root) =
     if Directory.Exists root then
@@ -170,7 +167,8 @@ let delete (root: LibraryRoot) (id: string) : Result<unit, string> =
                 File.Delete(pictureOf root id))
     }
 
-/// Keep a hero of a story as they stand there (CharacterLibrary.fromStory), with the portrait of their look: their id.
+/// Keep a hero of a story as they stand there (CharacterLibrary.fromStory), with the portrait of their look: their id. One
+/// who is in the library already, and the same, is kept once.
 let keep (root: LibraryRoot) (stories: Store.StoriesRoot) (story: Store.Story) (who: CharacterId) =
     result {
         let world = story.World
@@ -188,17 +186,51 @@ let keep (root: LibraryRoot) (stories: Store.StoriesRoot) (story: Store.Story) (
             |> Option.map (fun path -> Path.Combine(Store.folder stories story.Header.Id, path))
             |> Option.filter Store.isWholePng
 
+        let character =
+            { character with
+                Portrait =
+                    picture
+                    |> Option.map (fun _ ->
+                        { Look = character.Hero.Looks.Trim()
+                          Pronouns = character.Hero.Pronouns
+                          ArtStyle = world.Bible.ArtStyle }) }
+
+        // By the sheet they make: one sheet can be written in the form in several ways.
+        let sheet (hero: Creation.PcChoice) =
+            Creation.pc
+                { hero with
+                    Skills = List.sort hero.Skills
+                    Expertise = List.sort hero.Expertise
+                    Pronouns = hero.Pronouns |> Option.orElse (Some Pronouns.They) }
+            |> Result.map (fun spec -> { spec with Pronouns = hero.Pronouns })
+            |> Result.mapError (fun _ -> hero)
+
+        let same = list root |> fst |> List.filter (fun one -> sheet one.Character.Hero = sheet character.Hero)
+
+        let hasFace (one: Kept) = one.Character.Portrait = character.Portrait && (portrait root one).IsSome
+
+        let faceless = same |> List.tryFind (fun one -> not (File.Exists(pictureOf root one.Id)))
+
         return!
-            add
-                root
-                { character with
-                    Portrait =
-                        picture
-                        |> Option.map (fun _ ->
-                            { Look = character.Hero.Looks.Trim()
-                              Pronouns = character.Hero.Pronouns
-                              ArtStyle = world.Bible.ArtStyle }) }
-                picture
+            match same |> List.tryFind (fun one -> picture.IsNone || hasFace one), picture, faceless with
+            | Some one, _, _ -> Ok one.Id
+            | None, Some drawn, Some one ->
+                result {
+                    let! path = fileOf root one.Id
+
+                    do!
+                        onDisk "the character could not be written" (fun () ->
+                            Store.writeWhole (pictureOf root one.Id) (File.ReadAllBytes drawn)
+
+                            Store.writeWhole
+                                path
+                                (bytesOf
+                                    { one.Character with
+                                        Portrait = character.Portrait }))
+
+                    return one.Id
+                }
+            | _ -> add root character picture
     }
 
 /// Give the characters a new story makes, and those given to its arc (#331), the portraits the library has of them: drawn

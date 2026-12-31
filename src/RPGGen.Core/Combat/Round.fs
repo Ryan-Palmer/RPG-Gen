@@ -855,7 +855,7 @@ let private emptyState (answers: RulingAnswers) (difficulty: StoryDifficulty opt
 let private bonusOf (orders: PlannedAction list) id =
     orders
     |> List.tryFind (fun order ->
-        order.Actor = id && isBonusFeature order.Kind && not (isFree order.Kind || isWithBlow order.Kind))
+        order.Actor = id && isBeside orders order && not (isFree order.Kind || isWithBlow order.Kind))
 
 /// Flurry of Blows with no foe named strikes the foe of the member's attack.
 let private aimFlurry (action: PlannedAction option) (order: PlannedAction) =
@@ -883,7 +883,7 @@ let private startPlan deathSaves streamOf (world: World) (start: Combat) default
     let first =
         orders
         |> OneAct.withoutTalk world
-        |> List.filter (fun order -> inOrder start order.Actor && not (isBonusFeature order.Kind))
+        |> List.filter (fun order -> inOrder start order.Actor && not (isBeside orders order))
         |> List.sortBy rank
         |> List.distinctBy _.Actor
 
@@ -1118,11 +1118,18 @@ let private freeHand
     // One that was refused took no Bonus Action.
     let isBonusUsed =
         bonus
-        |> Option.bind (fun (order: PlannedAction) -> usableOf order.Kind)
-        |> Option.exists (fun entry ->
+        |> Option.exists (fun (order: PlannedAction) ->
+            let refusal =
+                match order.Kind, usableOf order.Kind with
+                | Cast(SpellId key, _), _ ->
+                    let name = Spells.tryFind key |> Option.map _.Name |> Option.defaultValue key
+                    $"no {name} is cast"
+                | _, Some entry -> Mechanics.featureRefusal entry ""
+                | _ -> "no "
+
             rollsSince before state
             |> List.exists (function
-                | Refused(who, reason) -> who = combatant.Id && reason.StartsWith(Mechanics.featureRefusal entry "")
+                | Refused(who, reason) -> who = combatant.Id && reason.StartsWith refusal
                 | _ -> false)
             |> not)
 
@@ -1161,6 +1168,21 @@ let private playOrders (plan: Plan) (combatant: Combatant) (state: State) =
         | Some(spell, blow) when spell.CastingTime = Spells.BonusAction ->
             Some blow, add state (Refused(combatant.Id, $"no {spell.Name} is cast: one bonus action per round")) []
         | _ -> first, state
+
+    // "You can expend only one spell slot to cast a spell in a turn": the act keeps it (#610).
+    let bonus, state =
+        let paid (order: PlannedAction) =
+            match order.Kind with
+            | Cast(SpellId key, _) ->
+                Spells.tryFind key
+                |> Option.filter (fun spell ->
+                    spell.Level > 0 && (Mechanics.freeUse plan.World.Characters[combatant.Id] key).IsNone)
+            | _ -> None
+
+        match bonus |> Option.bind paid, action |> Option.bind paid with
+        | Some spell, Some _ when Mechanics.isUsable state.Outcome.World action.Value ->
+            None, add state (Refused(combatant.Id, $"no {spell.Name} is cast: one spell slot per turn")) []
+        | _ -> bonus, state
 
     let state = readied plan combatant action state
     let after, before = bonus |> Option.toList |> List.partition strikes
@@ -1245,7 +1267,7 @@ let private refuseExtras (plan: Plan) (combatant: Combatant) (state: State) =
             (fun (bonusSeen, actionSeen, spare) order ->
                 if isFree order.Kind then
                     bonusSeen, actionSeen, spare
-                elif isBonusFeature order.Kind then
+                elif isBeside plan.Orders order then
                     true, actionSeen, (if bonusSeen then spare @ [ order, "one bonus action per round" ] else spare)
                 else
                     let reason =
