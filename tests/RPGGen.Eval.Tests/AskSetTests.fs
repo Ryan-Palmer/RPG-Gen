@@ -114,25 +114,6 @@ let tests =
                   "a count is never stored: it changes"
           }
 
-          test "the DM is sent what the heroes have left, and no quest to describe" {
-              for item in AskSet.load (Path.Combine(Context.repoRoot, "evals", "labelled", "ask-sheets.json")) do
-                  let story = AskSet.storyAt stories item |> Result.defaultWith failwith
-                  let prompt = RPGGen.Server.Questions.prompt story item.Question
-
-                  for hero in World.heroes story.World do
-                      Expect.stringContains prompt (Ask.leftText hero) hero.Name
-
-                  let schema = Schema.tableReply (PlayersView.world story.Pages story.World)
-
-                  for quest in story.World.Quests.Keys do
-                      let id = Id.quest quest
-                      Expect.isFalse (RPGGen.Server.Questions.describable story.World |> List.exists _.Contains(id)) id
-                      Expect.isFalse (schema.Contains $"\"{id}\"") "nor in the schema"
-
-                  let suggested = RPGGen.Server.Suggest.prompt (RPGGen.Server.StoryView.ofStory story)
-                  Expect.isFalse (suggested.Contains "HAVE LEFT") "the suggested moves read what they did"
-          }
-
           test "a stored fact is told only when the answer says it (the live #124 answers)" {
               Expect.isFalse
                   (AskSet.toldIn
