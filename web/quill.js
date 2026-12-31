@@ -151,7 +151,7 @@ export class Quill {
         form.querySelector(".quill-row")?.after(this.note);
         form.append(this.list);
         this.moves = new SuggestedMoves(form, input);
-        this.table = new TableTalk(hooks.tableCard, input);
+        this.table = new TableTalk(hooks.tableCard, hooks.send);
         input.setAttribute("role", "combobox");
         input.setAttribute("aria-autocomplete", "list");
         input.setAttribute("aria-controls", this.list.id);

@@ -49,6 +49,8 @@ export interface QuillHooks {
   storyId: () => string | undefined;
   /** The card beside the book where the DM's answers go (#120). */
   tableCard: HTMLElement;
+  /** Send a button's command, past the words in the quill. */
+  send: (command: string) => void;
   /** A page can be written now: none is being written, and the last one is not being torn out. */
   mayWrite: () => boolean;
   /** The DM answered (not code): the answer is stored as an aside on the latest page. */
@@ -186,7 +188,7 @@ export class Quill {
     form.querySelector(".quill-row")?.after(this.note);
     form.append(this.list);
     this.moves = new SuggestedMoves(form, input);
-    this.table = new TableTalk(hooks.tableCard, input);
+    this.table = new TableTalk(hooks.tableCard, hooks.send);
     input.setAttribute("role", "combobox");
     input.setAttribute("aria-autocomplete", "list");
     input.setAttribute("aria-controls", this.list.id);
