@@ -61,7 +61,7 @@ let tests =
               Expect.isSome (lacks (with' "Priest's Pack") "holy avenger") "nor holy water a sword"
               Expect.isSome (lacks (with' "Burglar's Pack") "enchanted crowbar") "nor anything more than ordinary"
 
-              match Commands.parse (with' "Burglar's Pack") bram "/use crowbar" with
+              match Commands.parse (with' "Burglar's Pack") bram.Id "/use crowbar" with
               | Ok [ used ] -> Expect.equal used.Intent "Bram uses the crowbar from the Burglar's Pack" "a command"
               | other -> failtestf "%A" other
           }
