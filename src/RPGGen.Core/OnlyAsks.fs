@@ -13,6 +13,24 @@ let isSure (odds: Map<string, float> option list) = Odds.allAtLeast threshold wo
 /// The words only ask about a price. `Of`: who is asked, when the reader found them.
 type Price = { Of: CharacterId option }
 
+/// Whom the members' rolls try to sway; None for a roll that names nobody.
+let private swayed (world: World) (actions: PlannedAction list) =
+    actions
+    |> List.filter (fun action -> List.contains action.Actor world.Party)
+    |> List.choose (fun action ->
+        match action.Kind with
+        | Check(_, SkillCheck(Persuasion | Deception | Intimidation), _, _, target) ->
+            Some(target |> Option.map (fun (ObstacleId id) -> CharacterId id))
+        | Contest(SkillCheck(Persuasion | Deception | Intimidation), opponent, _) -> Some(Some opponent)
+        | _ -> None)
+
+/// Who is asked for the price: the one person whom a roll tries to sway, else `person`, whom the reader found. "Would she take less?" was read as
+/// the widow who owes a reward, and the haggle was with the chandler (gold-03).
+let whom (world: World) (person: CharacterId option) (actions: PlannedAction list) =
+    match swayed world actions |> List.choose id |> List.distinct with
+    | [ one ] when Asked.company world |> List.exists (fun other -> other.Id = one) -> Some one
+    | _ -> person
+
 /// The words may ask about a price: somebody here can answer, and the reader found that the party wants something of `person`, or a
 /// member tries to sway somebody. Not when that person owes the party a reward: a word about its sum is no word about a price.
 let mayAsk (world: World) (want: Asked.Want option) (person: CharacterId option) (actions: PlannedAction list) =
@@ -21,17 +39,8 @@ let mayAsk (world: World) (want: Asked.Want option) (person: CharacterId option)
         | Some(Asked.Want.Thing | Asked.Want.Deed | Asked.Want.Reward) -> true
         | _ -> false
 
-    let swayed =
-        actions
-        |> List.filter (fun action -> List.contains action.Actor world.Party)
-        |> List.choose (fun action ->
-            match action.Kind with
-            | Check(_, SkillCheck(Persuasion | Deception | Intimidation), _, _, target) ->
-                Some(target |> Option.map (fun (ObstacleId id) -> CharacterId id))
-            | Contest(SkillCheck(Persuasion | Deception | Intimidation), opponent, _) -> Some(Some opponent)
-            | _ -> None)
-
-    let people = Option.toList person @ List.choose id swayed
+    let swayed = swayed world actions
+    let people = Option.toList (whom world person actions) @ List.choose id swayed
 
     let isOwed = Promises.opened world |> List.exists (fun promise -> List.contains promise.From people)
 
@@ -42,7 +51,7 @@ let private endsOrPays (op: Op) = op.IsCompleteQuest || op.IsKeepPromise || op.I
 /// The answer without a deal that its page only asked about, and what went: the coin, and what is handed over for it (whatever a hero is given: the
 /// answer may name another hero's sword for the one on the counter). A deal: the party's
 /// coin goes out, somebody outside the party gains coin, a member's thing goes out and coin comes in, or the person who names a sum in `reply` hands
-/// a hero a thing of theirs. Any other answer stays whole: a thing given with no price in the talk, coin between heroes, and one that ends a quest or
+/// a hero a thing of theirs, or that very sum. Any other answer stays whole: a thing given with no price in the talk, coin between heroes, and one that ends a quest or
 /// pays a promise, but for care that the party pays for.
 let withoutDeal (world: World) (reply: Reply option) (ops: Op list) : Op list * Op list =
     let inParty who = List.contains who world.Party
@@ -67,6 +76,15 @@ let withoutDeal (world: World) (reply: Reply option) (ops: Op list) : Op list * 
         match op, reply with
         | TransferItem(item, toward), Some { Who = ReplierId who; Says = says } ->
             toMember toward && holder (Id.item item) = Some(CharacterId who) && not (Text.sums says).IsEmpty
+        | _ -> false
+
+    // "Two gold for the lantern", and the answer gave the hero her two gold: a price, no gift (hag-05).
+    let isPriceTaken op =
+        match op, reply with
+        | ChangeGold(who, gold), Some { Who = ReplierId seller; Says = says } ->
+            not (inParty (CharacterId seller))
+            && inParty who = (gold > 0)
+            && (Text.sums says).Contains(abs gold)
         | _ -> false
 
     let coin =
@@ -97,12 +115,15 @@ let withoutDeal (world: World) (reply: Reply option) (ops: Op list) : Op list * 
             | TransferItem(_, toward) -> not (isHandedOver op || toMember toward)
             | _ -> true)
     // The ware alone, with what is made for a hero: another thing that changes hands is no part of it. A new job's thing is no ware.
-    elif ops |> List.exists isPriced && not (ops |> List.exists _.IsStartQuest) then
+    elif
+        ops |> List.exists (fun op -> isPriced op || isPriceTaken op)
+        && not (ops |> List.exists _.IsStartQuest)
+    then
         ops
         |> List.partition (fun op ->
             match op with
             | CreateItem item -> not (toMember item.Destination)
-            | _ -> not (isPriced op))
+            | _ -> not (isPriced op || isPriceTaken op))
     else
         ops, []
 
