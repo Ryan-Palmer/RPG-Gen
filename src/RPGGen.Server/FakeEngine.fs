@@ -511,7 +511,7 @@ let private plain
                 use turn = Telemetry.span "turn"
                 turn.Tag("rpggen.input", input)
                 let world = Evolve.ofPages pages
-                let players = PlayersView.world pages world
+                let players = Strangers.known pages world
 
                 // The DM's question, once (#224, #297); words for the sheets get the same reply each time (#525).
                 let question =

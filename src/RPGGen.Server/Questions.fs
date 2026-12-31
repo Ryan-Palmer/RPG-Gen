@@ -81,7 +81,7 @@ let prompt (story: Store.Story) (question: string) =
         (view.Journal |> List.map _.Summary)
         latestPage
         (told story.Pages)
-        (describable (PlayersView.world story.Pages story.World))
+        (describable (Strangers.known story.Pages story.World))
         question
 
 /// The question from a request body (any leading `/ask` dropped), or why it is refused.
@@ -163,7 +163,7 @@ let private fromTheDm stories (backend: Backend.Backend) id question : HttpHandl
                     | Ok latest when lostOpening latest -> return! problem 409 tellNoOpening next ctx
                     | Ok latest ->
                         let page = latest.Pages.Length - 1
-                        let schema = Schema.tableReply (PlayersView.world latest.Pages latest.World)
+                        let schema = Schema.tableReply (Strangers.known latest.Pages latest.World)
 
                         match! backend.Ask schema (prompt latest question) ctx.RequestAborted with
                         | Error error -> return! problem 502 (Failures.ofError "no answer" error) next ctx

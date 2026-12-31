@@ -1,0 +1,257 @@
+/// Somebody whom a page shows and whose name no page has told (#582, Core/Strangers.fs): nothing that the players are sent
+/// holds the name, and they are found by their look.
+module RPGGen.Server.Tests.StrangersTests
+
+open System
+open Expecto
+open RPGGen.Core
+open RPGGen.Engine
+open RPGGen.Server
+
+let private silas = CharacterId "silas-marrow"
+
+let private anybody =
+    Fixture.story.World.Characters.Values |> Seq.find (fun character -> character.Kind = NonPlayer)
+
+let private someone name visual : Character =
+    { anybody with
+        Id = silas
+        Name = name
+        Visual = visual
+        Description = visual
+        Concept = "a smuggler"
+        StatBlock = Some "commoner"
+        Class = None
+        Kind = NonPlayer
+        Attitude = Indifferent
+        Life = Alive
+        Tags = Set.empty
+        Location = Fixture.story.World.PartyLocation }
+
+let private marrow =
+    { someone "Silas Marrow" "A gaunt man in a soaked wool coat, clutching a sack." with
+        Description = "Silas is a gaunt man who counts his fingers." }
+
+let private someQuest = Fixture.story.World.Quests.Values |> Seq.head
+
+let private quest: Quest =
+    { someQuest with
+        Id = QuestId "sack"
+        Title = "Silas Marrow's Sack"
+        Goal = "Find out what Silas carries."
+        Status = Active
+        Notes = [ "Marrow looks at the sea." ] }
+
+/// One more page, on which he comes.
+let private lastPage = List.last Fixture.story.Pages
+
+let private meeting (input: string) (narration: string) (events: Event list) : Page =
+    { lastPage with
+        Number = Fixture.story.Pages.Length
+        Input = input
+        Actions = []
+        Rolls = [ Refused(silas, "Silas Marrow cannot act: Silas is afraid") ]
+        Summary = "Silas Marrow steps out of the dark. The party meets Silas."
+        Narration = narration
+        Shot =
+            Some
+                { Shot = "Silas Marrow by the door"
+                  Mood = "dim" }
+        Chronicle = None
+        Asides = None
+        Arced = None
+        Plotted = None
+        Counter = None
+        Events = events }
+
+let private lantern: Item =
+    { (Fixture.story.World.Items.Values |> Seq.head) with
+        Id = ItemId "lantern"
+        Name = "Silas's Lantern"
+        Holder = HeldBy Fixture.story.World.Party.Head }
+
+let private comes = [ CharacterCreated marrow; QuestStarted quest; ItemCreated lantern ]
+let private unnamed = "A gaunt man in a wet coat steps out of the dark. \"Leave the sack,\" he says."
+
+let private storyOf (pages: Page list) : Store.Story =
+    { Fixture.story with
+        Pages = Fixture.story.Pages @ pages }
+
+let private next (narration: string) (events: Event list) (page: Page) =
+    { page with
+        Number = page.Number + 1
+        Input = "We look at him"
+        Rolls = []
+        Summary = "They look."
+        Shot = None
+        Narration = narration
+        Events = events }
+
+let private met = meeting "I open the door" unnamed comes
+let private calledIn (story: Store.Story) = (Strangers.ofPages story.Pages).Called.TryFind silas
+
+let private leaks (text: string) =
+    [ "Silas"; "Marrow" ] |> List.filter (fun name -> text.Contains(name, StringComparison.Ordinal))
+
+let private looks =
+    [ "A gaunt man in a soaked wool coat, clutching a sack.", "the gaunt man in a soaked wool coat"
+      "A middle-aged man, sturdy, short, dark brown hair, heavy wool tunic.", "the middle-aged man"
+      // A comma between two words for one thing: the thing is left out, not half told.
+      "A man in dark, rain-slicked clothing, partially obscured by the fog.", "the man"
+      "A pale, trembling young man with wide, terrified eyes", "the pale, trembling young man"
+      "a chimney sweep as thin as his brush", "the chimney sweep"
+      "the head digger, white to the eyelashes", "the head digger"
+      "A long, rusted blade hovering inches above the floor.", "the long, rusted blade"
+      "scarred mercenary captain in a dented breastplate", "the scarred mercenary captain in a dented breastplate"
+      "Three men in heavy, dark coats with faces obscured.", "the three men"
+      "His eyes are wide and bloodshot", "the stranger"
+      "", "the stranger" ]
+
+[<Tests>]
+let tests =
+    testList
+        "strangers (#582)"
+        [ test "a look makes a short name" {
+              for visual, called in looks do
+                  Expect.equal (Strangers.look (someone "Silas" visual)) called visual
+          }
+
+          test "nothing the players are sent tells a name that no page told" {
+              let story = storyOf [ met ]
+              let view = StoryView.ofStory story
+              let world = Strangers.known story.Pages story.World
+
+              for what, sent in
+                  [ "the view", Json.serialize view
+                    "the page as it comes",
+                    Json.serialize (StoryView.eventForPlayers Fixture.story.Pages (Shared.PageReady met))
+                    "the dice as they fall",
+                    Json.serialize (StoryView.eventForPlayers story.Pages (Shared.Rolled "Silas Marrow is hit"))
+                    "a refusal",
+                    Json.serialize (StoryView.eventForPlayers story.Pages (Shared.Failed "Silas is not here"))
+                    "the quill", Json.serialize (Commands.completions world)
+                    "the asker's prompt", Questions.prompt story "Who is he?"
+                    "the suggester's prompt", Suggest.prompt view
+                    "the bound book", Bound.served "." view ] do
+                  Expect.equal (leaks sent) [] what
+
+              let person = view.People |> List.find (fun person -> person.Id = Id.character silas)
+              Expect.equal person.Name "The gaunt man in a soaked wool coat" "his look stands for him"
+
+              let page = List.last view.Pages
+
+              Expect.equal
+                  page.Summary
+                  "The gaunt man in a soaked wool coat steps out of the dark. The party meets the gaunt man in a soaked wool coat."
+                  "in a sentence, and at the start of one"
+          }
+
+          test "the page tells the name, and everything has it" {
+              let told = storyOf [ met; met |> next "\"Silas,\" he says. \"Silas Marrow.\"" [] ]
+              Expect.isNone (calledIn told) "told"
+              let view = StoryView.ofStory told
+              let person = view.People |> List.find (fun person -> person.Id = Id.character silas)
+              Expect.equal person.Name "Silas Marrow" "his name"
+              Expect.stringContains (view.Pages[met.Number]).Summary "Silas Marrow" "on the pages before it too"
+          }
+
+          test "a rumour of a name does not say who has it" {
+              let rumour = meeting "I listen" "\"Silas Marrow has your sack,\" says the ferryman." []
+              let story = storyOf [ rumour; { met with Number = rumour.Number + 1 } ]
+              Expect.isSome (calledIn story) "this man has not said who he is"
+              // What was read is not taken back.
+              let view = StoryView.ofStory story
+              Expect.exists view.Quests (fun quest -> quest.Title = "Silas Marrow's Sack") "the quest keeps the name"
+              Expect.equal (leaks (List.last view.Pages).Summary) [] "but the page he is on does not say so"
+              let dice = (List.last view.Dice).Rolls
+              Expect.all dice (fun roll -> leaks $"{roll.Who} {roll.Reason}" = []) "the dice do not say that it is he"
+          }
+
+          test "whom the players know is no stranger" {
+              let hired =
+                  storyOf
+                      [ met
+                        met |> next "He nods and follows them." [ CompanionJoined { marrow with Class = Some "rogue" } ] ]
+
+              Expect.isNone (calledIn hired) "one of the party"
+
+              Expect.isNone
+                  (calledIn (
+                      storyOf
+                          [ { met with
+                                Input = "I look for my old friend Silas Marrow" } ]
+                  ))
+                  "the player's own words brought him in"
+
+              let guessed =
+                  storyOf
+                      [ met
+                        { next "He says nothing." [] met with
+                            Input = "\"Are you Silas?\"" } ]
+
+              Expect.isSome (calledIn guessed) "a guess is not answered"
+
+              for name, visual, block in
+                  [ "Harbour Guard", "A man in mail.", "guard"
+                    "Pig Trainer", "a pig trainer with a black smear", "commoner"
+                    "Skitter-Claw", "A giant, pale spider", "wolf" ] do
+                  let one =
+                      { someone name visual with
+                          StatBlock = Some block }
+
+                  let story = storyOf [ meeting "I wait" "Something comes." [ CharacterCreated one ] ]
+                  Expect.isNone (calledIn story) $"{name} says what they are"
+          }
+
+          test "two of one look are told apart" {
+              let other =
+                  { marrow with
+                      Id = CharacterId "odo"
+                      Name = "Odo Pell" }
+
+              let story =
+                  storyOf
+                      [ { met with
+                            Events = CharacterCreated other :: comes } ]
+
+              Expect.equal
+                  ((Strangers.ofPages story.Pages).Called |> Map.toList)
+                  [ CharacterId "odo", "the gaunt man in a soaked wool coat"
+                    silas, "the second gaunt man in a soaked wool coat" ]
+                  "in the order they came"
+          }
+
+          test "a stranger is found by the look, and not by the name" {
+              let story = storyOf [ met ]
+              let world = Strangers.known story.Pages story.World
+
+              let saysTo (whom: string) =
+                  match Commands.ofInput world $"/recruit {whom}" with
+                  | Some(Ok [ action ]) -> Ok action.Intent
+                  | Some(Error reason) -> Error reason
+                  | other -> Error $"{other}"
+
+              for typed in
+                  [ "the gaunt man in a soaked wool coat"; "gaunt man"; "the man"; "man in a soaked wool coat" ] do
+                  let intent = Expect.wantOk (saysTo typed) typed
+                  Expect.stringContains intent "the gaunt man in a soaked wool coat" typed
+                  Expect.equal (leaks intent) [] typed
+
+              Expect.isError (saysTo "Odo") "nobody"
+
+              // Each choice the quill offers is read back as the same person.
+              let verbs = (Commands.completions world).Actors.Head.Verbs
+
+              for verb in [ "recruit"; "attack"; "say" ] do
+                  let choices =
+                      verbs
+                      |> List.filter (fun one -> one.Verb = verb)
+                      |> List.collect _.Arguments
+                      |> List.truncate 1
+                      |> List.collect _.Choices
+                      |> List.filter (fun choice -> choice.Id = Some(Id.character silas))
+
+                  for choice in choices do
+                      let line = if verb = "say" then $"/say {choice.Value} \"Well?\"" else $"/{verb} {choice.Value}"
+                      Expect.isTrue (Commands.ofInput world line |> Option.exists Result.isOk) line
+          } ]

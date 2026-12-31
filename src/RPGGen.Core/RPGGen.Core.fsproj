@@ -108,6 +108,7 @@
     <Compile Include="Rules/OneThing.fs" />
     <Compile Include="Rules/Arrival.fs" />
     <Compile Include="Creatures.fs" />
+    <Compile Include="Strangers.fs" />
     <Compile Include="Rules/Handed.fs" />
     <Compile Include="Rules/OneOfMany.fs" />
     <Compile Include="Rules/Trade.fs" />

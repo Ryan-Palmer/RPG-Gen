@@ -21,6 +21,7 @@ let private withPage (events: Event list) : Store.Story =
             fixture.Pages
             @ [ { last with
                     Number = last.Number + 1
+                    Narration = Fixture.naming events
                     Events = events } ] }
 
 [<Tests>]

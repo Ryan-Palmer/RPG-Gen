@@ -219,11 +219,11 @@ let tests =
 
               for sent in
                   [ RPGGen.Engine.Json.serialize view
-                    RPGGen.Engine.Json.serialize (StoryView.eventForPlayers (Shared.PageReady page)) ] do
+                    RPGGen.Engine.Json.serialize (StoryView.eventForPlayers [] (Shared.PageReady page)) ] do
                   Expect.isFalse (sent.Contains "companionasked") "no timing of a question"
 
               Expect.equal
-                  (StoryView.eventForPlayers (Shared.Resolved("beat", "summary", 2, None)))
+                  (StoryView.eventForPlayers [] (Shared.Resolved("beat", "summary", 2, None)))
                   (Shared.Resolved("", "summary", 0, None))
                   "no beat and no count"
           }
@@ -801,7 +801,7 @@ let tests =
 
                   StoryView.ofStory story,
                   [ Json.serialize (StoryView.ofStory story)
-                    Json.serialize (StoryView.eventForPlayers (Shared.PageReady page)) ]
+                    Json.serialize (StoryView.eventForPlayers [] (Shared.PageReady page)) ]
 
               let few, _ = after [ place "zsight" []; way "zsight" [] ]
 

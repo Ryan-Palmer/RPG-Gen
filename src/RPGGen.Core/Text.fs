@@ -14,6 +14,9 @@ let private wordToken = Regex(@"[a-z']*[a-z][a-z']*", RegexOptions.CultureInvari
 /// The lower-cased words of a text: letters and apostrophes, either kind ("mira's", "don't"). A quote mark alone is no word.
 let words (text: string) = wordToken.Matches(straighten (text.ToLowerInvariant())) |> Seq.map _.Value |> Seq.toArray
 
+/// The words with a capital first letter, as a sentence begins.
+let capital (words: string) = if words = "" then "" else words.Substring(0, 1).ToUpperInvariant() + words.Substring 1
+
 /// "SleightOfHand" -> "Sleight of Hand": a case's name as words.
 let spaced (caseName: string) =
     let words =

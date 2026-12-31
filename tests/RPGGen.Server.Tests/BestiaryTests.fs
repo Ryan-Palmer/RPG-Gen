@@ -24,6 +24,7 @@ let private withPages (pages: Event list list) : Store.Story =
                    { last with
                        Number = last.Number + 1 + index
                        Rolls = []
+                       Narration = Fixture.naming events
                        Events = events })) }
 
 /// A new non-player character, made from Old Tam: alive, somewhere, with tags.
@@ -269,7 +270,7 @@ let tests =
                                   { page with
                                       Narration = fst later[index - before - 1] }) }
                   |> people
-                  |> List.filter (fun person -> person.Name = "Mirelle Voss")
+                  |> List.filter (fun person -> person.Id = "mirelle-voss")
                   |> List.map (fun person -> person.Met, person.Fate)
 
               Expect.equal (told [ "Still rain.", []; "Mirelle Voss looks up.", [] ]) [ 11, "here" ] "met when told"
@@ -283,7 +284,7 @@ let tests =
 
               let story = withPages [ [ CharacterCreated(stranger "gull" "Gull" (LocationId "far-off") []) ]; come ]
 
-              let gull = people story |> named "Gull"
+              let gull = people story |> List.find (fun person -> person.Id = "gull")
               Expect.equal gull.Fate "parted" "the party left him"
               Expect.isFalse (gull.Notes |> List.exists (fun note -> note.Text = "Left the party's sight")) "not he"
           } ]
