@@ -69,7 +69,7 @@ the +2 and +1 on the two highest. The character keeps their shape.
 
 **Someone who joined (#224)** can be kept too: they have a class.
 
-**Kept again and still the same** (#582): the file that is there is given back, and no second one is made.
+**Kept again and still the same** (#582): the file that is there is given back, with the portrait if it had none, and no second one is made.
 
 ## 4. People of the world (#331)
 

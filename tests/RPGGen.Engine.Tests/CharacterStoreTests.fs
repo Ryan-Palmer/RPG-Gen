@@ -264,7 +264,13 @@ let tests =
 
                   Store.writeWhole (Path.Combine(Store.folder stories "first", Portraits.original who)) (png 7uy)
                   let drawn = keep ()
-                  Expect.notEqual drawn id "a face is new"
+                  Expect.equal drawn id "the face goes to the one who is there"
+
+                  Expect.equal
+                      (Expect.wantOk (CharacterStore.load root id) "there").Character.Talk
+                      (Some "slowly")
+                      "who talks as before"
+
                   Expect.isTrue (File.Exists(Path.Combine(folder, drawn + ".png"))) "and is kept"
                   Expect.equal (keep ()) drawn "once"
 
@@ -273,8 +279,46 @@ let tests =
                           Looks = "an old woman with white hair" }
 
                   Expect.isOk (CharacterStore.save root drawn { one.Character with Hero = aged }) "changed there"
-                  Expect.isOk (CharacterStore.delete root id) "and the other is gone"
-                  Expect.notEqual (keep ()) drawn "the one of the library is somebody else now")
+                  Expect.notEqual (keep ()) drawn "the one of the library is somebody else now"
+                  Expect.hasLength (ids root) 2 "both are there")
+          }
+
+          test "a hero made in the library, played and kept is the one of the library, however the form was filled in" {
+              within (fun folder root stories ->
+                  // Constitution 13 + 1 and Dexterity 14 is also Constitution 14 and Dexterity 13 + 1.
+                  let made =
+                      { tamsin with
+                          Hero =
+                              { tamsin.Hero with
+                                  Concept = ""
+                                  Skills = List.rev tamsin.Hero.Skills } }
+
+                  let id = Expect.wantOk (CharacterStore.create root made) "made"
+                  let spec = Expect.wantOk (Creation.pc made.Hero) "the rules take them"
+                  let story, _ = begun stories "first" "woodcut" [ spec ]
+                  let who = story.World.Party.Head
+                  Store.writeWhole (Path.Combine(Store.folder stories "first", Portraits.original who)) (png 7uy)
+                  Expect.equal (CharacterStore.keep root stories story who) (Ok id) "the same"
+
+                  Expect.isSome
+                      (CharacterStore.load root id |> Result.toOption |> Option.bind (CharacterStore.portrait root))
+                      "with a face"
+
+                  // A picture that is there already is the player's.
+                  let id =
+                      Expect.wantOk
+                          (CharacterStore.create
+                              root
+                              { made with
+                                  Hero = { made.Hero with Concept = "another" } })
+                          "made"
+
+                  File.WriteAllText(Path.Combine(folder, id + ".png"), "mine")
+                  let spec = { spec with Concept = "another" }
+                  let story, _ = begun stories "second" "woodcut" [ spec ]
+                  Store.writeWhole (Path.Combine(Store.folder stories "second", Portraits.original who)) (png 7uy)
+                  Expect.notEqual (CharacterStore.keep root stories story who) (Ok id) "so it is another file"
+                  Expect.equal (File.ReadAllText(Path.Combine(folder, id + ".png"))) "mine" "and theirs is as it was")
           }
 
           test "someone picked for a new story's arc has their portrait waiting there" {

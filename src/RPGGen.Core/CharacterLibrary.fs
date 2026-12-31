@@ -123,10 +123,10 @@ let faults (character: LibraryCharacter) : string list =
 
 /// The ones the player picked as people of a new story (#331), copied from their files: each has every field on one line, so
 /// a file cannot add lines to a request. Or every reason they cannot be: no more than a brief's people, all with sound
-/// files, and nobody with a name that is `taken` (the start place, the brief's people and places), nor the name or the first
-/// name of one of the `party` or of another picked: "Tamsin looks" would be either (#594).
+/// files, and nobody with a name that is `taken` (the start place, the brief's places), nor the name or the first
+/// name of one of the `others` (the party, the brief's people) or of another picked: "Tamsin looks" would be either (#594).
 let people
-    (party: string list)
+    (others: string list)
     (taken: string list)
     (picked: LibraryCharacter list)
     : Result<GivenPerson list, string list> =
@@ -154,15 +154,15 @@ let people
               for problem in problems one do
                   $"mend {one.Hero.Name} in the character library first: {problem}"
           for index, one in List.indexed given do
-              let others = party @ (given |> List.truncate index |> List.map _.Name)
+              let others = others @ (given |> List.truncate index |> List.map _.Name)
 
               if
                   (taken @ others)
                   // As ids, which their portrait goes by: "Zoë" and "Zoé" are one.
-                  |> List.exists (fun name -> Slug.ofName name = Slug.ofName one.Name)
+                  |> List.exists (fun name -> Slug.ofName name = Slug.ofName one.Name || Slug.samePlace name one.Name)
               then
                   $"{one.Name} is in this tale already: choose one of them"
               elif others |> List.exists (Creation.isCalledAs one.Name) then
-                  $"another than {one.Name}: somebody in this tale has the same first name already" ]
+                  $"somebody other than {one.Name}: one in this tale has the same first name already" ]
 
     if reasons.IsEmpty then Ok given else Error reasons

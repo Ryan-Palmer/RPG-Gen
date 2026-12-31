@@ -210,14 +210,42 @@ let keep (root: LibraryRoot) (stories: Store.StoriesRoot) (story: Store.Story) (
                           Pronouns = character.Hero.Pronouns
                           ArtStyle = world.Bible.ArtStyle }) }
 
-        let isSame (one: Kept) =
-            one.Character.Hero = character.Hero
-            && (picture.IsNone || (one.Character.Portrait = character.Portrait && (portrait root one).IsSome))
+        // By the sheet they make: one sheet can be written in the form in several ways.
+        let sheet (hero: Creation.PcChoice) =
+            Creation.pc
+                { hero with
+                    Skills = List.sort hero.Skills
+                    Expertise = List.sort hero.Expertise
+                    Pronouns = hero.Pronouns |> Option.orElse (Some Pronouns.They) }
+            |> Result.map (fun spec -> { spec with Pronouns = hero.Pronouns })
+            |> Result.mapError (fun _ -> hero)
+
+        let same = list root |> fst |> List.filter (fun one -> sheet one.Character.Hero = sheet character.Hero)
+
+        let hasFace (one: Kept) = one.Character.Portrait = character.Portrait && (portrait root one).IsSome
+
+        let faceless = same |> List.tryFind (fun one -> not (File.Exists(pictureOf root one.Id)))
 
         return!
-            match list root |> fst |> List.tryFind isSame with
-            | Some one -> Ok one.Id
-            | None -> add root character picture
+            match same |> List.tryFind (fun one -> picture.IsNone || hasFace one), picture, faceless with
+            | Some one, _, _ -> Ok one.Id
+            | None, Some drawn, Some one ->
+                result {
+                    let! path = fileOf root one.Id
+
+                    do!
+                        onDisk "the character could not be written" (fun () ->
+                            Store.writeWhole (pictureOf root one.Id) (File.ReadAllBytes drawn)
+
+                            Store.writeWhole
+                                path
+                                (bytesOf
+                                    { one.Character with
+                                        Portrait = character.Portrait }))
+
+                    return one.Id
+                }
+            | _ -> add root character picture
     }
 
 /// Give the characters a new story makes, and those given to its arc (#331), the portraits the library has of them: drawn
