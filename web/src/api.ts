@@ -215,6 +215,7 @@ export interface ChronicleView {
 
 export interface JournalEntry {
   Number: number;
+  /** What the player wrote for the page, a command in words. */
   Input: string;
   Summary: string;
   /** Questions asked at the table while this was the latest page (#120), oldest first. */
@@ -869,12 +870,20 @@ export interface CommandVerb {
   Verb: string;
   Usage: string;
   Help: string;
+  /** A class power: offered for every hero who has it, by name. */
+  Power?: boolean;
   Arguments: CommandArgument[];
+}
+
+export interface ActorCommands {
+  Actor: string;
+  Name: string;
+  Verbs: CommandVerb[];
 }
 
 export interface Completions {
   Default?: string;
-  Actors: { Actor: string; Name: string; Verbs: CommandVerb[] }[];
+  Actors: ActorCommands[];
 }
 
 export const getCommands = (id: string) => getJson<Completions>(`${storyAddress(id)}/commands`);

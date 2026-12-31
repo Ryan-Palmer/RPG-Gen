@@ -37,10 +37,10 @@ test("a storyteller who says nothing for long is told of, and a reload gives the
 });
 
 test("the library names a story that cannot be opened", async ({ page }) => {
-  await page.route("**/api/unlisted-stories", (route) => route.fulfill({ json: [{ Folder: "20261209-the-lost-one", Reason: "its story.json is damaged (its pages are still in its folder)" }] }));
+  await page.route("**/api/unlisted-stories", (route) => route.fulfill({ json: [{ Folder: "20261209-the-lost-one", Reason: "its title page is damaged (its pages are still in its folder)" }] }));
   await open(page, `/#/${story}`);
   await page.click("#library");
-  await expect(page.locator("[data-unlisted]")).toContainText("20261209-the-lost-one: its story.json is damaged (its pages are still in its folder).");
+  await expect(page.locator("[data-unlisted]")).toContainText("20261209-the-lost-one: its title page is damaged (its pages are still in its folder).");
 });
 
 test("a page whose picture never comes says so", async ({ page, request }) => {

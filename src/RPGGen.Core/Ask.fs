@@ -445,6 +445,8 @@ let comeBack (recharge: Recharge) =
 
 let private poolText (name: string) (character: Character) =
     match character.Resources.TryFind name with
+    | Some _ when Features.poolName Features.WildShape = Some name ->
+        Some $"This game has no rules for Wild Shape, so {character.Name} has no use of it to spend."
     | Some pool ->
         Some(
             $"{character.Name} has {pool.Current} of {pool.Max} uses of {poolWords name} left. {comeBack pool.Recharge}"

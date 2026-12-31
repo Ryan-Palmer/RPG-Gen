@@ -6,6 +6,7 @@
 module RPGGen.Core.Commands
 
 open System
+open System.Text.RegularExpressions
 open FsToolkit.ErrorHandling
 
 // ---------- Matching words to things ----------
@@ -223,7 +224,7 @@ let verbs =
 let fightVerbs =
     [ { Verb = "dodge"
         Usage = "/dodge"
-        Help = "take the Dodge action: attacks against you have Disadvantage this round" }
+        Help = "take the Dodge action: attacks against you have Disadvantage until your next turn" }
       { Verb = "flee"
         Usage = "/flee <exit>"
         Help = "the whole party breaks off and leaves by an exit" }
@@ -241,7 +242,10 @@ let private payVerb =
 /// the words for what the hero does.
 let private powerBlows =
     [ for key, verb, help, said in
-          [ "action-surge", "surge", "attack twice in one turn, once until the next rest", "surges and strikes again"
+          [ "action-surge",
+            "surge",
+            "attack again in the same turn, once until the next rest",
+            "surges and strikes again"
             "stunning-strike", "stun", "a blow that may stun, for a Focus Point", "strikes to stun"
             "reckless-attack",
             "reckless",
@@ -310,7 +314,7 @@ let typedFor (character: Character) (feature: Features.Feature) =
     | [], [] -> ""
     | [], own when feature = Features.MonksFocus -> $"""In a fight, type {String.concat " or " own}."""
     | [], own -> $"""Type {String.concat " or " own}."""
-    | blows, _ -> $"""In a fight, type {String.concat " or " blows}."""
+    | blows, _ -> $"""In a fight, type {String.concat " or " blows} and a foe's name."""
 
 /// Whether this hero has what the command uses.
 let private canGive (world: World) (character: Character) (verb: Verb) =
@@ -938,12 +942,16 @@ let private runsOn (argument: string) =
     let outside = Cues.outsideQuotes argument
     Text.RegularExpressions.Regex.IsMatch(outside, @"[^\s:/;]+:\s*/")
 
+/// Why somebody outside the party does nothing that the player's words have them do.
+let onlyTheParty = "only the party acts on the player's word"
+
 /// Parse a command for `actor` (a party member). `/check ... for <character>` acts for someone else; a rest is the
 /// whole party's. Ok: the actions, as the Interpreter would give them; Error: why the command does not fit.
 let parse (world: World) (actor: CharacterId) (input: string) : Result<PlannedAction list, string> =
     let verb, argument = verbAndArgument input
     let available = verbsFor world
     let known = available |> List.map (fun verb -> $"/{verb.Verb}") |> String.concat ", "
+    let forBook = bookVerbs |> List.map (fun verb -> $"/{verb}") |> String.concat ", "
 
     let usage verb =
         payVerb :: (powerBlows |> List.map (fun (_, verb, _) -> verb)) @ powerVerb :: fightVerbs @ verbs
@@ -958,7 +966,7 @@ let parse (world: World) (actor: CharacterId) (input: string) : Result<PlannedAc
 
     match world.Characters.TryFind actor with
     | None -> Error $"no character '{Id.character actor}'"
-    | Some _ when not (world.Party |> List.contains actor) -> Error "only the party acts on the player's word"
+    | Some _ when not (world.Party |> List.contains actor) -> Error onlyTheParty
     | Some character ->
         match verb with
         | "" -> Error $"type a command after the slash: {known}"
@@ -995,7 +1003,7 @@ let parse (world: World) (actor: CharacterId) (input: string) : Result<PlannedAc
                 Error $"nobody in the party has a power for /power to use now; {ownWords}"
             | None, None ->
                 Error
-                    $"there is no /{verb} command; the commands are {known}, and /ask for a question to the DM; or {ownWords}, with no slash"
+                    $"there is no /{verb} command; the commands are {known}, and /ask for a question to the DM; for the book, {forBook}; or {ownWords}, with no slash"
         | _ when verb <> "say" && verb <> "yield" && runsOn argument ->
             Error(
                 if world.Combat.IsSome then
@@ -1192,7 +1200,8 @@ let ofInput (world: World) (input: string) : Result<PlannedAction list, string> 
                 | _ -> order world actor input
 
         match defaultActor world, world.Party with
-        | _ when World.partyDead world -> Some(Error "the whole party is dead; tear out a page or fork to go back")
+        | _ when World.partyDead world ->
+            Some(Error "the whole party is dead; tear out the last page, or tell it another way from an earlier one")
         | Some actor, _ -> Some(run actor)
         // Nobody can act, but a rest needs nobody to act (Mechanics.settleRest picks who); the rest is refused.
         | None, first :: _ -> Some(run first)
@@ -1268,9 +1277,19 @@ let pageSaid (world: World) (page: Page) =
         let words = if isOrder world page.Input then said page.Actions else page.Input
         wordsFor world (Mechanics.shownActs world page) page.Actions words
 
+/// What the player wrote for a page, as the book shows it: a command in words ("Bram makes a Stealth check"), and their own
+/// words as they are. `world`: the world before the page.
+let inWords (world: World) (input: string) =
+    match ofInput world input with
+    | Some(Ok actions) when not actions.IsEmpty ->
+        // The models read "makes a Athletics check" as it is.
+        Regex.Replace((said actions).TrimEnd '.', @"\bmakes a (?=[AEIOU])", "makes an ")
+    | _ -> input
+
 // ---------- Completions ----------
 
-/// One choice for an argument: the words to insert and, for a skill, whether the character is proficient.
+/// One choice for an argument: the words to insert and, for a skill, whether the character is proficient, or for a way out,
+/// where it leads.
 type Choice =
     { Value: string
       Id: string option
@@ -1284,10 +1303,14 @@ type Argument =
       Choices: Choice list }
 
 type VerbChoices =
-    { Verb: string
-      Usage: string
-      Help: string
-      Arguments: Argument list }
+    {
+        Verb: string
+        Usage: string
+        Help: string
+        /// Some true for a class power, which the quill offers for every hero who has it, by name.
+        Power: bool option
+        Arguments: Argument list
+    }
 
 /// For one party member: each verb and its arguments' current choices.
 type ActorChoices =
@@ -1353,7 +1376,19 @@ let private forActor (world: World) (actor: Character) =
 
     let holding = held world actor.Id
     let having = holding @ Lookup.packed world actor.Id
-    let ways = List.map (fun exit -> exit.Label, Id.location exit.To) >> byName
+
+    // A way out with the place it leads to ("the way back": Harrow Mill), unless its own words name that place.
+    let ways (exits: Exit list) =
+        let leadsTo (exit: Exit) =
+            world.Locations.TryFind exit.To
+            |> Option.map _.Name
+            |> Option.filter (fun name -> not ((normal exit.Label).Contains(normal name)))
+
+        List.map2
+            (fun (choice: Choice) exit -> { choice with Note = leadsTo exit })
+            (exits |> List.map (fun exit -> exit.Label, Id.location exit.To) |> byName)
+            exits
+
     let party = world.Party |> List.choose world.Characters.TryFind
 
     let skills =
@@ -1416,6 +1451,14 @@ let private forActor (world: World) (actor: Character) =
             { Verb = verb.Verb
               Usage = verb.Usage
               Help = verb.Help
+              Power =
+                if
+                    verb.Verb = powerVerb.Verb
+                    || powerBlows |> List.exists (fun (_, power, _) -> power.Verb = verb.Verb)
+                then
+                    Some true
+                else
+                    None
               Arguments = arguments verb.Verb }) }
 
 let completions (world: World) : Completions =

@@ -84,8 +84,10 @@
     <Compile Include="ThrownOffFightTests.fs" />
     <Compile Include="CalmedStruckTests.fs" />
     <Compile Include="RansomTurnTests.fs" />
+    <Compile Include="TypedCheckTurnTests.fs" />
     <Compile Include="StaysTurnTests.fs" />
     <Compile Include="YesToPriceTests.fs" />
+    <Compile Include="AnswerSlipsTurnTests.fs" />
     <Compile Include="JobPageTests.fs" />
     <Compile Include="TakenBackPageTests.fs" />
     <Compile Include="JobTellingTests.fs" />

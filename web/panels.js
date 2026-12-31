@@ -57,7 +57,7 @@ function powers({ Name, Powers: { Spells, Features } }) {
             : []),
         ...(Spells.length
             ? [
-                el("section", { class: "powers", "aria-label": `${Name}'s spells` }, el("h4", { text: "Spells" }), el("p", { class: "powers-note", text: `Where no dice or saving throw is named, the story tells what the spell does.${back ? ` A spell above a cantrip spends a slot. ${back}` : ""}` }), ...Spells.flatMap(({ Title, Slots, Spells }) => [
+                el("section", { class: "powers", "aria-label": `${Name}'s spells` }, el("h4", { text: "Spells" }), el("p", { class: "powers-note", text: `The story tells the effect of most spells that name no dice, number or saving throw.${back ? ` A spell above a cantrip spends a slot, unless its line says otherwise. ${back}` : ""} Most lasting spells need their caster's mind: a second one ends the first.` }), ...Spells.flatMap(({ Title, Slots, Spells }) => [
                     el("h5", {}, el("span", { text: Title }), Slots?.Uses ? el("span", { class: "slots" }, `${Slots.Name} `, usesLeft(Slots.Uses)) : null),
                     el("ul", {}, ...Spells.map(powerRow)),
                 ])),
@@ -170,7 +170,7 @@ function galleryPlate(page, view, actions) {
             loading: "lazy",
         })
         : el("span", { class: "gallery-empty" }, el("span", { class: "gallery-shot", text: page.Shot?.Shot ?? (opening ? view.Header.Title : "No shot was set down for this plate.") }), view.PlateToCome && page === view.Pages.at(-1) ? el("span", { class: "gallery-note", text: "Plate to be drawn" }) : null);
-    const open = button({ class: "gallery-button", "data-page": page.Number, title: openPage(page.Number) }, () => actions.goToPage(page.Number), el("span", { class: "gallery-frame" }, picture), el("span", { class: "gallery-caption" }, el("span", { class: "gallery-number", text: opening ? "Frontispiece" : `Plate ${roman(page.Number)} · page ${page.Number}` }), el("span", { class: "gallery-action", text: opening ? view.Header.Title : page.Input })));
+    const open = button({ class: "gallery-button", "data-page": page.Number, title: openPage(page.Number) }, () => actions.goToPage(page.Number), el("span", { class: "gallery-frame" }, picture), el("span", { class: "gallery-caption" }, el("span", { class: "gallery-number", text: opening ? "Frontispiece" : `Plate ${roman(page.Number)} · page ${page.Number}` }), el("span", { class: "gallery-action", text: opening ? view.Header.Title : (view.Journal.find((entry) => entry.Number === page.Number)?.Input ?? page.Input) })));
     return el("li", { class: page.Image ? "gallery-plate drawn" : "gallery-plate", "data-number": page.Number }, open);
 }
 /** Every plate of the story in one view, then the party's portraits. */
@@ -192,10 +192,10 @@ const fates = {
     fallen: "Fallen",
     fled: "Fled",
     went: "Went away",
-    here: "With the party",
+    here: "Here",
     bound: "Bound",
     waiting: "Waiting for the party",
-    parted: "Parted",
+    parted: "Elsewhere",
 };
 /** A page reference that opens the page. */
 const pageLink = (number, actions, text = number === 0 ? "opening" : `p. ${number}`) => button({ class: "page-link", "data-page": number, title: openPage(number), text }, () => actions.goToPage(number));
@@ -208,7 +208,7 @@ function askToJoin(person, view, actions) {
     const [verb, asks, ways] = person.Ask.Animal
         ? ["Win over", "tries with", ["Animal Handling", "Food"]]
         : ["Ask to join", "asks with", ["Persuasion", "Deception", "Intimidation", "Food"]];
-    const choice = (label, options) => el("select", { "aria-label": label, disabled: barred !== undefined }, ...options.map((option) => el("option", { value: option, text: option })));
+    const choice = (label, options) => el("select", { "aria-label": label, disabled: barred !== undefined }, ...options.map((option) => el("option", { value: option, text: option === "Food" && !person.Ask?.Animal ? "Food (for an animal)" : option })));
     const how = choice("How to ask", ways);
     const by = choice("Who asks", view.Party.filter((member) => member.Life === "alive" && !member.Animal).map((member) => member.Name));
     const ask = el("button", { type: "submit", disabled: barred !== undefined, "aria-label": `${verb}: ${person.Name}` }, verb);
@@ -280,7 +280,7 @@ function library({ stories, unlisted }, tales, currentId, actions) {
         }, () => actions.openStory(story.Id), tome(story), beside
             ? el("span", {
                 class: "volume-parent",
-                text: story.Parent ? `Another telling of ${beside.Title}, from page ${story.Parent.Page}` : `Goes on from ${beside.Title}`,
+                text: story.Parent ? `Another telling of ${beside.Title}, from ${story.Parent.Page ? `page ${story.Parent.Page}` : "the opening"}` : `Goes on from ${beside.Title}`,
             })
             : null, el("span", { class: "volume-date", text: new Date(story.Created).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" }) }));
         return el("li", {}, volume, story.MayFollow ? button({ class: "plain-button volume-next", "data-next": story.Id, text: "Begin the next book" }, () => actions.sequel(story.Id)) : null);

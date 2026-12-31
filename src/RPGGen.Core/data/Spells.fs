@@ -1328,6 +1328,9 @@ let castable (known: Set<string>) = known.Remove "revivify"
 /// What a `Narrated` spell does, in one plain line for the hero's sheet (#595): each that code can prepare. Numbers only
 /// where code plays them (`CastSpell.laid`, #610). The Resolver and the power question are not sent these.
 let told: Map<string, string> =
+    // What a fight's dice know nothing of.
+    let story text = text + " The story tells the rest: it changes no dice."
+
     Map.ofList
         [ "druidcraft", "A small sign of nature: a flower opens, a breeze stirs, the sky hints at tomorrow."
           "guidance", "Adds 1d4 to one friend's ability checks for a minute."
@@ -1338,12 +1341,12 @@ let told: Map<string, string> =
           "thaumaturgy", "A small wonder: a booming voice, a trembling floor, flames that change colour."
           "prestidigitation", "A small trick: light a candle, clean a coat, chill a drink."
           "mending", "Joins a break or a tear in one thing."
-          "resistance", "A touch that helps a friend to shrug off harm."
+          "resistance", story "A touch that helps a friend to shrug off harm."
           "bless", "For a minute, three friends add 1d4 to their attacks and saving throws."
-          "command", "One word that a creature must obey."
+          "command", story "One word that a creature must obey."
           "detect-magic", "Shows where there is magic close by."
           "faerie-fire", "Outlines in light all who fail a Dexterity saving throw: attacks on them have Advantage."
-          "fog-cloud", "A bank of thick fog that hides all inside it."
+          "fog-cloud", story "A bank of thick fog that hides all inside it."
           "goodberry", "A handful of berries, each a day's food."
           "heroism",
           "Fills a friend with courage: for a minute, each of their turns in a fight begins with a few temporary hit points."
@@ -1353,26 +1356,29 @@ let told: Map<string, string> =
           "Marks one quarry: each hit by the ranger does 1d6 more harm. When it falls, the next one hit is marked."
           "identify", "Tells what a magic thing is and how to use it."
           "mage-armor", "For eight hours, adds 3 to the Armour Class of somebody who wears no armour."
-          "sanctuary", "A ward that makes attackers turn aside from one creature."
+          "sanctuary",
+          "For a minute, a foe must pass a Wisdom saving throw to attack one friend, or it turns to another. It ends when that friend attacks, does harm or casts a spell."
           "shield-of-faith", "For ten minutes, adds 2 to one creature's Armour Class."
           "speak-with-animals", "Talk with beasts, and understand them."
           "aid", "Gives three friends 5 temporary hit points; one who has fallen gets up."
           "barkskin", "For an hour, one creature's Armour Class is at least 17."
-          "darkness", "Magical darkness that no common light can pierce."
-          "find-steed", "Calls a loyal spirit in the shape of a steed."
-          "invisibility", "Makes a creature unseen, until it attacks or casts a spell."
+          "darkness", story "Magical darkness that no common light can pierce."
+          "find-steed", story "Calls a loyal spirit in the shape of a steed."
+          "invisibility",
+          "For an hour, one friend is unseen: attacks on them have Disadvantage, and their own has Advantage. It ends when they attack, do harm or cast a spell."
           "knock", "Opens what is locked, barred or stuck, with a loud knock."
           "lesser-restoration", "Ends one ill effect: blinded, paralysed, poisoned or deafened."
-          "levitate", "Lifts a creature or a thing slowly into the air."
-          "magic-weapon", "Makes a plain weapon magical for a time."
-          "misty-step", "A step through silver mist to a place in sight."
+          "levitate", story "Lifts a creature or a thing slowly into the air."
+          "magic-weapon", "For an hour, one friend's weapon adds 1 to its attacks and its damage."
+          "misty-step", story "A step through silver mist to a place in sight."
           "pass-without-trace", "For an hour, adds 10 to the party's Stealth checks."
-          "spike-growth", "Turns the ground into hidden thorns."
-          "suggestion", "A reasonable-sounding idea that a creature feels it must follow."
-          "conjure-animals", "Calls a pack of spirit animals to help."
-          "dispel-magic", "Ends a spell that is at work on a creature or a thing."
-          "fly", "Gives a creature flight."
-          "haste", "Makes a creature quick."
+          "spike-growth", story "Turns the ground into hidden thorns."
+          "suggestion", story "A reasonable-sounding idea that a creature feels it must follow."
+          "conjure-animals", story "Calls a pack of spirit animals to help."
+          "dispel-magic", story "Ends a spell that is at work on a creature or a thing."
+          "fly", story "Gives a creature flight."
+          "haste",
+          "For a minute, adds 2 to one friend's Armour Class, gives Advantage on Dexterity saving throws, and adds a second blow to the attack of one who has none."
           "tiny-hut", "A dome of force that shelters the party for the night." ]
 
 /// The spell is aimed against its targets (#119): a spell attack, a forced save, darts or a blow. Healing and narrated spells

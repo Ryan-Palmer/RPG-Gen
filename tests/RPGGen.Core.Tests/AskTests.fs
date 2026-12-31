@@ -74,6 +74,28 @@ let tests =
                   "none"
           }
 
+          test "Wild Shape has no rules here, so no uses are told, as on the Party page" {
+              let druid =
+                  { world.Characters[mira] with
+                      Class = Some "druid"
+                      Level = 2
+                      Resources =
+                          Map
+                              [ "wild-shape",
+                                { Current = 2
+                                  Max = 2
+                                  Recharge = OneOnShortRest } ] }
+
+              Expect.equal
+                  (Ask.answer
+                      ({ world with
+                          Characters = world.Characters.Add(mira, druid) })
+                      (Some mira)
+                      "how many uses of wild shape are left?")
+                  (Some "This game has no rules for Wild Shape, so Mira has no use of it to spend.")
+                  "no count"
+          }
+
           test "spell slots on a level-1 caster, from Setup" {
               let text = Expect.wantSome (Ask.answer casters None "how many spell slots are left?") "answered"
               Expect.equal text "Wren has 2 of 2 1st-level slots left." "only the caster answers"

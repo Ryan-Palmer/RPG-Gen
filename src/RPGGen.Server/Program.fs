@@ -763,7 +763,8 @@ let fork (services: Services) (id: string) : HttpHandler =
                         match Store.fork services.Stories id page seed DateTimeOffset.UtcNow with
                         | Ok header -> return! (setStatusCode 201 >=> json (shelved services header)) next ctx
                         | Error error ->
-                            return! problem 400 (Failures.ofError "the story could not be forked" error) next ctx
+                            return!
+                                problem 400 (Failures.ofError "the other telling could not be written" error) next ctx
                     finally
                         Scribe.release scribe claim
         }
@@ -1033,7 +1034,12 @@ let main args =
                 Log.started $"Fake engine: canned pages from {folder} (pace {settings.FakePace}); no model calls."
 
                 FakeEngine.createWith campaigns known canned.Header.Title canned.Pages settings.FakePace,
-                FakeEngine.closing stories (plots FakeEngine.plotter),
+                // The real notes take some seconds: a moment here too, so that a turn sent meanwhile is seen to wait.
+                (fun header pages ->
+                    task {
+                        do! Task.Delay(TimeSpan.FromSeconds settings.FakePace)
+                        return! FakeEngine.closing stories (plots FakeEngine.plotter) header pages
+                    }),
                 FakeEngine.plotter,
                 Voice.fakeWho
             | Error error -> failwith $"fake engine: {error}"
