@@ -117,8 +117,7 @@ let private attemptWith
     let world, rested = mechanics.World, mechanics.Rested
 
     // First aid gives no hit points (#582), and the page says so: the answer may have them wake.
-    let cared, careless, patients =
-        Rulings.dropStable world mechanics.Events mechanics.Played mechanics.Rolls input raw.Ops
+    let cared, careless, patients = Rulings.dropStable world mechanics.Played mechanics.Rolls input raw.Ops
 
     let raw =
         patients
