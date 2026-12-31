@@ -42,3 +42,18 @@ NONE now says that the hero may fight on as before, and that a general warning i
 |---|---|
 | D. `act` | none of 24 is read as only spoken to |
 | E. `words` | at least 18 of 24 are |
+
+## Result (31 December)
+
+On the seen lines the second wording read 21 of 28 `words` lines as only spoken to (the first: 19), and none of the 30 `act` and `hold` lines. A third wording, with more warnings as examples, got 20. The second is in.
+
+| Mark | Result |
+|---|---|
+| D | **passes**: 0 of 24 |
+| E | **fails**: 14 of 24 |
+
+**What it misses.** Mostly warnings in the form of an order: "mind your footing" (0.50 and 0.92), "watch your left", "stay sharp", "show him what you're made of". The friend's check then stands, as today. No bar separates these: "calls a joke down to Hilde, who is already backing up to bind her arm" is a true act and reads 0.88 and 0.58. So the bar stays at 0.9 and the misses stay.
+
+Lines in small letters with no comma by the name ("when this is over pip you're buying") are not asked about at all.
+
+Not played as whole pages: the orders and the question only. 501 seconds of the model in all.
