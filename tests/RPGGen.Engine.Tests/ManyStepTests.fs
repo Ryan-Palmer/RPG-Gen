@@ -293,21 +293,21 @@ let tests =
                               Kind = NoRoll "ordinary" } ]
 
                       let! _, (page: Page), _ = playingOn told acts "They speak of the price." "GONE" ops
-                      return coinOf page
+                      return coinOf page, page.Summary
                   }
 
               let price = ChangeGold(jorn.Id, 2)
-              let! here = played [ CharacterCreated jorn ] [ price ]
+              let! here, _ = played [ CharacterCreated jorn ] [ price ]
               Expect.equal here [ jorn.Id, 2 ] "he is here"
 
               let away =
                   { jorn with
                       Location = LocationId "far-away" }
 
-              let! gone = played [ CharacterCreated away ] [ price ]
+              let! gone, _ = played [ CharacterCreated away ] [ price ]
               Expect.isEmpty gone "he is not"
 
-              let! paid =
+              let! paid, told =
                   played
                       [ CharacterCreated jorn; PromiseMade owed ]
                       [ TransferItem(pile, Destination "jorn")
@@ -315,6 +315,7 @@ let tests =
                         ChangeGold(giver, -14) ]
 
               Expect.equal paid [ giver, 14 ] "the pay is not taken back"
+              Expect.stringContains told "keep the whole of their pay" "and the story knows"
           }
 
           testTask "the number written as gold too is no payment, and the pile is asked about (#611)" {

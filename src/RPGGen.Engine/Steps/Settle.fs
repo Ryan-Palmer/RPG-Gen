@@ -627,6 +627,12 @@ let settle
         let filled = Payments.fill world undealt
         let written = CoinOnce.payCharged world filled
 
+        let resolution =
+            if written.Length < filled.Length then
+                telling "The heroes keep the whole of their pay." resolution
+            else
+                resolution
+
         let parts =
             resolution.Ops
             |> List.filter (function

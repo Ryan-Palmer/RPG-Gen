@@ -1348,14 +1348,14 @@ module World =
     let isAnimal (character: Character) = character.StatBlock |> Option.exists animals.Contains
 
     /// Who keeps no shop, whatever they are asked about (docs/design/who-pays.md): what is called "it", an animal, and the danger behind
-    /// an act of the plan that is not over.
+    /// any act of the plan, or a creature of its cast.
     let isNoKeeper (world: World) (person: Character) =
         let isDanger (arc: Arc) =
-            let owners = arc.Acts |> List.filter _.Ended.IsNone |> List.choose _.Front.Owner
+            let owners = arc.Acts |> List.choose _.Front.Owner
 
             arc.Cast
             |> List.exists (fun entry ->
-                List.contains entry.Key owners
+                (entry.Kind = CastCreature || List.contains entry.Key owners)
                 && entry.Bound |> Option.exists (fst >> (=) (EntityRef.Character person.Id)))
 
         person.Pronouns = Some Pronouns.It || isAnimal person || world.Arc |> Option.exists isDanger

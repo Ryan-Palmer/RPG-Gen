@@ -798,7 +798,22 @@ let private newShops =
                   { boundTo jorn with
                       Acts = arc.Acts |> List.map (fun act -> { act with Ended = Some 9 }) }
 
-              Expect.equal (keeps { world with Arc = Some over }) (true, true, true) "their act is over"
+              Expect.equal (keeps { world with Arc = Some over }) none "a danger of an act that is over"
+
+              let beast =
+                  { arc with
+                      Cast =
+                          arc.Cast
+                          |> List.map (fun entry ->
+                              if entry.Key = owner then
+                                  { entry with
+                                      Key = CastKey "c99"
+                                      Kind = CastCreature
+                                      Bound = Some(EntityRef.Character jorn, 0) }
+                              else
+                                  entry) }
+
+              Expect.equal (keeps { world with Arc = Some beast }) none "a creature of the plan"
           }
 
           test "one piece of a kit's stack is named in the singular" {
