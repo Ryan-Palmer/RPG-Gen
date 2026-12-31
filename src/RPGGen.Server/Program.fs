@@ -152,7 +152,7 @@ let bookFolder (services: Services) (id: string) : HttpHandler =
         | Error error -> problem 404 error next ctx
 
 /// Events as players see them (StoryView.eventForPlayers: no committed events, raw ops or beat).
-let private forPlayers (emit: Shared.TurnEvent -> unit) = StoryView.eventForPlayers >> emit
+let private forPlayers (before: Page list) (emit: Shared.TurnEvent -> unit) = StoryView.eventForPlayers before >> emit
 
 /// The request asks for the DM screen's events on its stream (#212: `?screen=1`, sent while the tab is open).
 let private screenWanted (ctx: HttpContext) = ctx.Request.Query["screen"].ToString() = "1"
@@ -166,7 +166,7 @@ let private forPlayersAndScreen
     (show: DmScreen.Screen -> unit)
     (event: Shared.TurnEvent)
     =
-    forPlayers emit event
+    forPlayers before emit event
 
     match event with
     | Shared.PageReady page when watched ->
@@ -658,7 +658,7 @@ let takeTurn (services: Services) (id: string) : HttpHandler =
                                                     services.Stories
                                                     story.Header
                                                     story.Pages
-                                                    (forPlayers emit)
+                                                    (forPlayers story.Pages emit)
 
                                             // Its plot step may have moved the world, or closed the book.
                                             let! story =
@@ -797,7 +797,7 @@ let makeMissed (services: Services) (id: string) : HttpHandler =
                                         number
                                         missed
                                         (fun () -> Scribe.release scribe claim)
-                                        (forPlayers emit))
+                                        (forPlayers story.Pages emit))
 
                             return Some ctx
                     finally

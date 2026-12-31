@@ -37,6 +37,7 @@ let private pages =
     |> List.map (fun page ->
         if page.Number = last.Number then
             { page with
+                Narration = "Hesper Pell opens her shop."
                 Events = page.Events @ FakeTrader.events world "We go to Hesper Pell's shop" }
         else
             page)
