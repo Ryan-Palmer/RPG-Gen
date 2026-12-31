@@ -73,6 +73,16 @@ let private neededPeople (world: World) (arc: Arc) (moment: OpenMoment) : Charac
     |> Option.defaultValue []
     |> List.filter (fun id -> not (List.contains id world.Party))
 
+/// A thing that the moment is about is still there to act on.
+let private thingWaits (world: World) (arc: Arc) (moment: OpenMoment) : bool =
+    StoryArc.tryBeat moment.Beat arc
+    |> Option.map (fun beat -> beat.Needs |> List.choose (fun key -> StoryArc.tryCast key arc))
+    |> Option.defaultValue []
+    |> List.exists (fun entry ->
+        match StoryArc.entityOf entry with
+        | Some(EntityRef.Item _) -> not (StoryArc.gone world entry)
+        | _ -> false)
+
 /// The moment is before the heroes: they stand where it was told. The last act's goes with them: it waits however long that takes,
 /// its people may walk off and its thing be carried away, and where it needs only a place there may be nothing left there to act on.
 let private isBefore (world: World) (isLast: bool) (moment: OpenMoment) = isLast || StoryArc.isAtMoment world moment
@@ -284,6 +294,13 @@ let private asTry (world: World) (fight: Ended) : (int * bool * Faced) option =
         let isAboutIt =
             match atLarge with
             | Some owner -> fight.Foes.Contains owner.Id
+            | None when facing.IsLast ->
+                // A foe whom the event names may fall while the thing at stake is as it was.
+                let waits =
+                    Option.map2 (thingWaits fight.Start) fight.Start.Arc fight.Start.Moment
+                    |> Option.defaultValue false
+
+                isAgainstOwner || isAgainstNeeded && not waits
             | None -> isAgainstOwner || isAgainstNeeded
 
         let isHere (foe: CharacterId) =

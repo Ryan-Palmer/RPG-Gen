@@ -529,7 +529,23 @@ let private fightTests =
                           arc.Beats
                           |> List.map (fun beat -> if beat.Key = turn then { beat with Needs = [ helper ] } else beat) }
 
-              let fought before =
+              let relic = ItemId "relic"
+              let thing = CastKey "k98"
+
+              let withThing =
+                  { story with
+                      Cast =
+                          { story.Cast.Head with
+                              Key = thing
+                              Name = "The Relic"
+                              Bound = Some(Item relic, 1) }
+                          :: story.Cast
+                      Beats =
+                          story.Beats
+                          |> List.map (fun beat ->
+                              if beat.Key = turn then { beat with Needs = [ helper; thing ] } else beat) }
+
+              let foughtIn story before =
                   [ page
                         0
                         (setupEvents
@@ -543,7 +559,26 @@ let private fightTests =
                             FightEnded FightEnd.Won ] with
                         Round = Some 1 } ]
 
+              let fought = foughtIn story
+              let fallen = [ CharacterMoved(oriel, away); LifeChanged(oriel, Dead) ]
+
+              let some = (arcWorld ()).Items.Values |> Seq.head
+
+              let made =
+                  ItemCreated
+                      { some with
+                          Id = relic
+                          Name = "The Relic"
+                          Tags = Set.empty
+                          Holder = InLocation here }
+
               Expect.isNone (verdict (fought [])) "Oriel is at large"
+              Expect.isNone (verdict (foughtIn withThing (made :: fallen))) "the relic is as it was"
+
+              Expect.isSome
+                  (verdict (foughtIn withThing (made :: TagSet(Item relic, "destroyed") :: fallen)))
+                  "nothing else is left"
+
               Expect.isSome (verdict (fought [ CharacterMoved(oriel, away); LifeChanged(oriel, Dead) ])) "Oriel is dead"
           }
 

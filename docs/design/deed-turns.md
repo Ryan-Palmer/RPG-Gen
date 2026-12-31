@@ -332,3 +332,22 @@ roll, and nothing was asked. They are not stuck: the event still waits at its pl
 
 **Marks for the second play of the whole acts, written before it** (the same nine stories and lines, so a check of the mends and no fresh evidence for the question): none ended by a beside line or a helper's
 fall; every last page after a deed that came off tells a win, and after a price a loss; none says "never learned" after a deed.
+
+**Whole last acts, second play** (nine stories, the same lines, build of 4b59e4822; seen lines, so a check of the mends alone). Eight of nine books closed:
+
+| Ended | First play | Second play |
+|---|---|---|
+| By a deed that settles it, which came off | 3 | 3 |
+| At a price, after three failed tries at what settles it | 2 | 4 |
+| By something that does not settle it | 1 (a helper's fall) | 1 (the same) |
+| Still open when the lines were spent | 3 | 1 (a hero fell and the other fled) |
+| A won act that settles it, not counted | 1 (the limit above) | 0 |
+
+No beside line ended a book in either play. The helper's fall went on because the danger's owner was dead by then, and the event names the helper. **Mended:** in the last act the fall of a foe whom the
+event names ends it only when no thing that the event names is left to act on. Tested in `DeedsTests`; that story alone was played once more after it (below).
+
+**Last pages of the second play:** all 8 say what the heroes did, none "never learned". After a deed that came off 3 of 3 tell a win; after a price 3 of 4 tell a loss. The fourth tells
+a win, because the player's last try, on the last page, came off: the note asks for something small, and the page gave more. Left as it is.
+
+**The next book's first page (8e), eight books, read by the builder and not blind:** no danger or owner has the name of its own old one (met). One of 8 is near the old danger to a reader: a
+fog that takes souls after a book about a mist (met, at most 1 in 6).
