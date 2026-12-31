@@ -1,6 +1,6 @@
 # A bug read of the heroes before page one (#582)
 
-31 December 2026. The character library and its files, the new-story form, the player's own heroes in a tale, a land and a campaign, a hero kept from a story, and the numbers of a level 1 to 5 sheet. Code, saved stories and a fake server: no model, no play, and the page's own code was read, not clicked through. `StartsTests` and `srd-audit.md` are not repeated.
+31 December 2026. The character library and its files, the new-story form, the player's own heroes in a tale, a land and a campaign, a hero kept from a story, and the numbers of a level 1 to 5 sheet. Code, saved stories and a fake server: no model, no play, and the page's own code was read first and clicked through later (below). `StartsTests` and `srd-audit.md` are not repeated.
 
 ## Checked
 
@@ -8,7 +8,7 @@ The scripts are in `spikes/read-heroes/`.
 
 - **The sheet of each of the 12 classes, one build of each, made by the form's rules and raised to level 5** (`sheets.fsx`), read by eye against the SRD: scores, hit points, hit dice, Armour Class, saves, attack bonus and dice, spell attack and save DC, slots, uses, cantrips and prepared spells. One number differs, a cut listed already (`rules-cuts.md`, "a caster may know more"): a bard, cleric or druid at level 3, a wizard at 3 to 5 and a ranger at 5 know one spell more than the table's number.
 - **11,823 heroes kept from the last page of a saved story and built again** (`kept.fsx`): each is a sound character. They are only 71 different heroes, for most runs have the same samples. 318 were at level 3 to 5. For 4,602 the form could have made the scores they began with, and every one of those comes back with them; the others are laid out in the same order, as `character-library.md` says. None of the heroes has other skills, Expertise, looks or back story than at the start, but for people who joined, who had no class then.
-- **34 odd files** (`files.fsx`): fields missing, null or of the wrong kind, a comma too many, another text encoding, a level written in. One bad file never hides the others, and each that cannot be read has its reason. A level in a file is ignored. One file in an old Windows encoding is read with a broken letter in the name ("Zo�"), and nothing is said of it.
+- **34 odd files** (`files.fsx`): fields missing, null or of the wrong kind, a comma too many, another text encoding, a level written in. One bad file never hides the others, and each that cannot be read has its reason. A level in a file is ignored.
 - **Over HTTP, on the fake server:** files with `#`, `%`, `+`, dots and accents in their names are changed, copied and deleted; two library heroes begin a tale, our campaign and a land.
 - **A world and heroes made from a line of words** ("Surprise me"): read, not run. The answer has the form's own shape, Core checks it, and the form is filled and checked again. What the form cannot hold (scores that are not the array, a skill off the list) falls back without a word, as its comment says.
 - The player's own files (a copy, counted only): 36, all sound.
@@ -25,11 +25,17 @@ Each has a test, and each row failed before its mend; The Raven was seen to pass
 | A file with `"Class": "Ranger"` was faulty, and Edit silently made a Barbarian of it | a class by its name is that class; the file is left as it is |
 | Pressing "Keep in the character library" again, which the page offers once it is drawn again, made a second file of the same hero | the one there is given back, unless the hero, or their portrait, is another now. One without a picture is given the new one. So a hero made in the library, played and kept is one file. How they talk, which only the library has, stays |
 
-## To decide, worst for a player first
+## Decided, and mended (31 December, later)
 
-1. **A person of the talk about the tale may have a hero's first name** ("Tamsin Vole" beside Tamsin Reed). Only the whole name is refused there. The talk's people often come from the model, so a refusal would be for a name that the player did not choose.
-2. **A hero may be called "You", "Everyone", "Nobody" or "The Party".** Only "Here" is refused.
-3. **The reasons for an unreadable file are the parser's** ("Unknown case for union type RPGGen.Core.Skill: Animal Handling"). They name the field, in a programmer's words. A file with no `Concept` or `Expertise`, which the form may leave empty, or with `"she"`, cannot be read either, though such a file could be taken as it is meant.
+Three things were left to decide. Each decision's test was seen to fail with its mend taken out.
+
+| What a player met | Now |
+|---|---|
+| Somebody of the talk about the tale could have a hero's first name, and one with the whole name stopped the tale, though the model had picked the name | code gives them another first name from the name tables, in the whole brief, and so in the plan, without a word (`NewNames.brief`). The same for one called as somebody picked from the library or as a place is, and for a place called as a hero is. Only a name that the player typed in the talk is refused, with what to change; the page sends what was typed (`Said`). The heroes that "Roll a world" makes have names of their own by the same rule (`NewNames.world`) |
+| A hero could be "You", "Everyone", "Nobody" or "The Party" | refused, with the reason (`Creation.isNoName`) |
+| A file written by hand was refused for a missing `Concept`, "she" or a comma too many, in a programmer's words | read as it is meant (`CharacterFile.fs`): pronouns, skills and abilities as people write them, comments, commas, numbers in quotation marks, the old Windows encoding. What cannot be read is told with its line: `line 11: "juggling" is no skill` |
+
+**Clicked through** on the fake engine, at 1024 x 768 and as a phone: the library with a file by hand and a broken one, Edit (with "You" refused, then saved), "Surprise me" with its own heroes and with two brought from the library, Keep twice (one file), and a talk with a clash of names, typed (refused) and not (another name in the saved story). Nothing was wrong on the pages. The talk was clicked at desktop size only; Copy and Delete were not clicked.
 
 ## Traced and found right
 
