@@ -177,6 +177,7 @@ let ofWords (engine: Engine) (world: World) (pages: Page list) (sent: PlayerTurn
 
             let meant =
                 match swayed with
+                | _ when Recruit.asksWhatIsThere input -> []
                 | _ :: _ -> swayed |> List.map (fun (person, check) -> person, Some check)
                 | [] ->
                     read.Reading

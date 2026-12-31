@@ -116,6 +116,23 @@ let tests =
               Expect.isEmpty (missed scene [ at ] [ other ]) "refused for another reason"
           }
 
+          test "a prisoner beside the heroes is no foe who was found, unless the words name them" {
+              let made, _ = apply scene [ npc "Corin Sallow" (Some "bandit") ]
+              let corin = CharacterId "corin-sallow"
+
+              let current =
+                  made
+                  |> update corin (fun one ->
+                      { one with
+                          Attitude = Hostile
+                          Tags = one.Tags.Add "captive" })
+
+              let other = blow bram corin "Bram hacks at the masked raider"
+              Expect.equal (missed current [ other ] [ other ]) [ 0, other ] "somebody else is meant"
+              let named = blow bram corin "Bram hacks at Corin Sallow"
+              Expect.isEmpty (missed current [ named ] [ named ]) "the prisoner is meant"
+          }
+
           test "a harmful spell counts, one for a friend or for a place does not" {
               let cast spell targets =
                   { at with
@@ -246,6 +263,31 @@ let tests =
               match bring scene "ogre" with
               | Some(events, _) -> Expect.equal (foeOf events).StatBlock (Some "brown-bear") "too strong: a weaker one"
               | None -> failtest "nobody came"
+
+              // Another hero's spell at it, which the model put on its own caster or on a companion.
+              let burn targets intent =
+                  { Actor = mira
+                    Intent = intent
+                    Kind = Cast(SpellId "burning-hands", targets) }
+
+              let besideBlow spell =
+                  bringNew 7UL 1 Moderate pages scene missedBlows [ at; spell ] (op "wolf")
+                  |> Option.map (fun (events, struck) -> (foeOf events).Id, struck[1])
+
+              for targets, intent in
+                  [ [ mira ], "Mira burns the bloated thing"
+                    [ mira; bram ], "Mira sends fire into the creature"
+                    [ bram ], "Mira burns the crawling monster" ] do
+                  match besideBlow (burn targets intent) with
+                  | Some(foe, spell) -> Expect.equal spell.Kind (Cast(SpellId "burning-hands", [ foe ])) intent
+                  | None -> failtest intent
+
+              for left in
+                  [ burn [ mira ] "Mira burns the old barrel"
+                    burn [ bram ] "Mira burns Bram and the creature"
+                    { burn [ mira ] "Mira shields herself from the creature" with
+                        Kind = Cast(SpellId "shield", [ mira ]) } ] do
+                  Expect.equal (besideBlow left |> Option.map snd) (Some left) left.Intent
 
               let bear, _ = apply scene [ npc "Brown Bear" (Some "brown-bear") ]
               let crowded = bear |> update (CharacterId "brown-bear") (fun one -> { one with Attitude = Hostile })

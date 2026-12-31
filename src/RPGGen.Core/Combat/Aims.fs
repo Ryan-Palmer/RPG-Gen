@@ -100,7 +100,7 @@ let speaker
         foes
         |> List.filter (fun foe ->
             foe.Life = Alive && Sheet.canAct foe && Srd.talks foe.StatBlock && before.FoeAims.ContainsKey foe.Id)
-        |> List.sortByDescending (fun foe -> Xp.foeXp after foe.Id)
+        |> List.sortByDescending (fun foe -> Xp.foeXp after foe.Id, World.leadsBand after foe.Id)
 
     let able =
         // Where the round began: the party may have left.

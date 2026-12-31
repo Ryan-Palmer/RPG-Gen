@@ -32,6 +32,13 @@ let isSameThing (first: string) (second: string) = thingKey first <> "" && thing
 /// A name's words ignoring case, numbers, "the"/"a"/"an" and order: "The Chapel Keeper 2" -> "chapel keeper".
 let nameKey (name: string) = Text.words name |> withoutArticles |> Seq.sort |> String.concat " "
 
+/// Is this person's name the same as `name`, or the one their band had together ("The Toll-Takers" is its leader now,
+/// docs/design/gangs.md)?
+let answersTo (world: World) (person: Character) (name: string) =
+    nameKey person.Name = nameKey name
+    || world.Bands
+       |> List.exists (fun band -> band.Leader = person.Id && nameKey band.Called = nameKey name)
+
 let private deathWords =
     set [ "dead"; "slain"; "fallen"; "lifeless"; "body"; "corpse"; "carcass"; "remains"; "of" ]
 
@@ -55,6 +62,46 @@ let isBodyOf (earlier: string) (name: string) =
     || (Text.words name |> withoutArticles |> Seq.tryHead |> Option.exists deathWords.Contains
         && body <> nameKey name
         && Set.isSubset (words body) (words (nameKey earlier)))
+
+/// Words that tell how somebody looks, or where they are from, and not who they are.
+let private looks =
+    set
+        [ "old"
+          "young"
+          "dread"
+          "dreadful"
+          "shadowy"
+          "shadowed"
+          "shadows"
+          "wet"
+          "pale"
+          "grey"
+          "gray"
+          "black"
+          "hooded"
+          "veiled"
+          "black-veiled"
+          "watchful"
+          "scraping"
+          "scavenging"
+          "drowned"
+          "cave"
+          "woods"
+          "salt"
+          "silent"
+          "weary"
+          "grizzled"
+          "large"
+          "small"
+          "lean"
+          "hungry"
+          "quiet"
+          "weathered"
+          "lone"
+          "lost" ]
+
+/// Is this word (lower case) only about a look or a place?
+let isLook (word: string) = looks.Contains word
 
 /// Words that describe a kind, a role or a look, not a person (docs/evals.md, Recreations, 9 Dec, #58): the keys and
 /// names of the stat blocks on offer, plus the creature, role and descriptor words the saved dev runs use in names.
@@ -129,43 +176,9 @@ let private genericWords =
           "villager"
           "merchant"
           "sailor"
-          "dockworker"
-          // looks and places
-          "old"
-          "young"
-          "dread"
-          "dreadful"
-          "shadowy"
-          "shadowed"
-          "shadows"
-          "wet"
-          "pale"
-          "grey"
-          "gray"
-          "black"
-          "hooded"
-          "veiled"
-          "black-veiled"
-          "watchful"
-          "scraping"
-          "scavenging"
-          "drowned"
-          "cave"
-          "woods"
-          "salt"
-          "silent"
-          "weary"
-          "grizzled"
-          "large"
-          "small"
-          "lean"
-          "hungry"
-          "quiet"
-          "weathered"
-          "lone"
-          "lost" ]
+          "dockworker" ]
 
-    set (statBlockWords @ listed)
+    set (statBlockWords @ listed) + looks
 
 /// Is this word (lower case, singular) a kind, a role or a look, and no name?
 let isGeneric (word: string) = genericWords.Contains word

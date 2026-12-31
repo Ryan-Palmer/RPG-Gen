@@ -545,6 +545,15 @@ let tests =
               Expect.isEmpty (Rulings.tiedXp out asleep success []) "tied in his sleep"
           }
 
+          test "a won look does not calm a foe whom a plea could not (#582)" {
+              let calmed, _ = apply hostile [ SetAttitude(wolfId, Indifferent) ]
+              let look = Checked(miraId, SkillCheck Perception, 15, d20 18, true)
+              let plea success = Checked(bramId, SkillCheck Persuasion, 15, d20 9, success)
+              Expect.isEmpty (Rulings.overcome hostile calmed [ plea false; look ]) "the plea was lost"
+              Expect.equal (Rulings.overcome hostile calmed [ plea true; look ]) [ wolfId ] "the plea was won"
+              Expect.equal (Rulings.overcome hostile calmed [ look ]) [ wolfId ] "what she found calmed it"
+          }
+
           test "a hostile foe killed with no fight on pays; in a fight, the fight pays" {
               let wolf = wolf hostile
 

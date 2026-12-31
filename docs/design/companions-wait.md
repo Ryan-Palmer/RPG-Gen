@@ -42,7 +42,7 @@ A rehearsal could not send "The Silent Ferryman" home. "Go home and rest", said 
 - **Called in two sentences:** "Ferryman, on your feet! Come here, come to us!" brings one who waits next door. The first must begin or end with the name, the second must hold only the call.
 - **"We go back to the ferryman"** walks to where he waits, if no other in the story ends in that word.
 
-The saved pages 43, 44, 47 and 55 were read again by the code only; on page 44 he comes to the party, still Prone. The `stays` sets ask about the same people as before. What Gemma answers to the parting question on pages 47 and 55 is not measured.
+The saved pages 43, 44, 47 and 55 were read again by the code only; on page 44 he comes to the party, still Prone. The `stays` sets ask about the same people as before. Gemma was then asked the parting question on them, three times each (`spikes/half-a-name/goodbye.fsx`, 31 December). None failed: page 47 and the fork's page 55 YES, 6 of 6; page 37 ("go with Fenn") and page 55 ("come along with us") NO, 6 of 6; no answer below 0.998. Four lines of one story: no measure of other wordings.
 
 ## 4. Played
 

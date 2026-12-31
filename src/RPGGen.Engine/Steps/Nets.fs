@@ -100,6 +100,8 @@ let all: Net list =
       acts "whom" (count "whomasked") (seconds "whomcheck") (count "whomnew")
       // A blow at a foe whom the page's own answer made (section 7 there): the page is played again. The seconds are the first try's.
       acts "lateFoe" None (seconds "firsttry") (count "latefoe")
+      // The others of a band that is struck at (docs/design/gangs.md, `Combat.gathering`).
+      acts "band" None None (count "band")
       // The walk that the player's words begin with, made as the page begins (#574, `PartyMove.walkFor`).
       acts "walkFirst" None None (count "walkedfirst")
       // A place that the words name and nobody has told of (#502): it is made, or it cannot be here.

@@ -68,8 +68,15 @@ let interpretRequest (world: World) (view: View) (input: string) =
 let ordersRequest (world: World) (fight: Combat) (view: View) (input: string) =
     let seenIds = Schema.Ids.ofSeen view.Seen
 
+    let inFight = Schema.Ids.forFight PartySide world fight
+
+    // A prisoner, only when the player's words mean one.
+    let spent = RightTarget.spentMeant view.Seen.World input |> List.map Id.character
+
     let fightIds =
-        { Schema.Ids.forFight PartySide world fight with
+        { inFight with
+            Targets = List.distinct (inFight.Targets @ spent)
+            Fighters = List.distinct (inFight.Fighters @ spent)
             Characters = seenIds.Characters
             Items = seenIds.Items
             Locations = seenIds.Locations
@@ -132,6 +139,7 @@ let withStruck (view: View) (actions: PlannedAction list) =
 /// The named-target check on the view (#132), with the foe of a blow next door here (`withStruck`).
 let refuseAbsent (view: View) (input: string) (actions: PlannedAction list) =
     actions
+    |> List.map (Bands.standIn view.Seen.World input)
     |> List.collect (fun action -> Targets.refuseAbsent (withStruck view [ action ]) view.Whole input [ action ])
 
 /// The code checks on the Interpreter's actions that read only the words and the state, in order: `dropUnasked`, the

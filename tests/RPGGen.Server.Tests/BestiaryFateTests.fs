@@ -21,6 +21,7 @@ let private withPages (pages: Event list list) : Store.Story =
                    { last with
                        Number = last.Number + 1 + index
                        Rolls = []
+                       Narration = Fixture.naming events
                        Events = events })) }
 
 let private stranger (id: string) (name: string) =

@@ -48,7 +48,8 @@ let private isMissed (world: World) (actor: Character) (intent: string) (target:
         other.Attitude = Hostile || not (Cues.namesSomeone other.Name (Id.character other.Id) intent)
     | Some other ->
         other.Kind = NonPlayer
-        && other.Attitude <> Hostile
+        // A prisoner is an enemy, and no enemy who fights.
+        && (other.Attitude <> Hostile || World.isCaptive other)
         && not (Cues.namesSomeone other.Name (Id.character other.Id) intent)
 
 /// A living enemy is with the heroes, seen or not: the page may show that one, so nobody else is looked for.
@@ -278,46 +279,6 @@ let private struckAt storySeed page (world: World) missed (actions: PlannedActio
     else
         None
 
-/// The new creature is made by the rules for the storyteller's own, the encounter budget too, and the missed blows are at it.
-let bringNew storySeed page (tier: XpAward) (pages: Page list) (world: World) missed actions (op: Op) =
-    let context =
-        { Decide.unchecked (Rng.forKey storySeed page "whomblow") with
-            Budget = Decide.budgetFor tier pages }
-
-    let _, events, rejected = Decide.applyOps context world [ op ]
-
-    if not rejected.IsEmpty then
-        None
-    else
-        events
-        |> List.tryPick (function
-            | CharacterCreated foe -> Some foe
-            | _ -> None)
-        |> Option.bind (fun foe -> struckAt storySeed page world missed actions foe events)
-
-/// A foe whom the page's own answer made, whom a refused blow or spell was for (section 7).
-type Late =
-    {
-        Foe: Character
-        /// What makes them, with what they carry: first on the page that is played again.
-        Events: Event list
-        /// The page's acts, each refused one that names the foe at them now.
-        Struck: PlannedAction list
-        /// The places of those acts.
-        At: Set<int>
-    }
-
-/// The answer's events that make this person, with what they hold.
-let private making (foe: CharacterId) (events: Event list) =
-    events
-    |> List.filter (function
-        | CharacterCreated made -> made.Id = foe
-        | ItemCreated item -> item.Holder = HeldBy foe
-        | Equipped(who, _)
-        | TookUp(who, _)
-        | ArmorClassSet(who, _) -> who = foe
-        | _ -> false)
-
 /// The heroes' harmful spells that found nobody in another way than `missed` knows, each as a cast: code refused it because
 /// nobody was here yet; or the model, with no enemy to pick, put it on the caster, or on a companion whom the act does not name.
 let private astray (world: World) (actions: PlannedAction list) =
@@ -344,6 +305,62 @@ let private astray (world: World) (actions: PlannedAction list) =
                       ->
                       index, action
                   | _ -> () ]
+
+/// Words for a foe that is not named. Only for a spell beside a blow that has brought the one foe here.
+let private ofTheFoe =
+    Cues.wholeWords
+        [ "(?:the|this|that)(?: [\\w-]+)? (?:creature|monster|beast|horror|foe|enemy|attacker|intruder|assailant)s?|(?:the|these|those) enemies" ]
+
+/// The other heroes' spells at the foe whom a blow has brought: with nobody to pick, the model put them on their own caster.
+let private besides (world: World) missed actions (foe: Character) =
+    let taken = missed |> List.map fst
+
+    astray world actions
+    |> List.filter (fun (index, act) ->
+        not (List.contains index taken)
+        && (Cues.namesSomeone foe.Name (Id.character foe.Id) act.Intent || ofTheFoe.IsMatch act.Intent))
+
+/// The new creature is made by the rules for the storyteller's own, the encounter budget too, and the missed blows are at it,
+/// with the spells that other heroes cast at it.
+let bringNew storySeed page (tier: XpAward) (pages: Page list) (world: World) missed actions (op: Op) =
+    let context =
+        { Decide.unchecked (Rng.forKey storySeed page "whomblow") with
+            Budget = Decide.budgetFor tier pages }
+
+    let _, events, rejected = Decide.applyOps context world [ op ]
+
+    if not rejected.IsEmpty then
+        None
+    else
+        events
+        |> List.tryPick (function
+            | CharacterCreated foe -> Some foe
+            | _ -> None)
+        |> Option.bind (fun foe ->
+            struckAt storySeed page world (missed @ besides world missed actions foe) actions foe events)
+
+/// A foe whom the page's own answer made, whom a refused blow or spell was for (section 7).
+type Late =
+    {
+        Foe: Character
+        /// What makes them, with what they carry: first on the page that is played again.
+        Events: Event list
+        /// The page's acts, each refused one that names the foe at them now.
+        Struck: PlannedAction list
+        /// The places of those acts.
+        At: Set<int>
+    }
+
+/// The answer's events that make this person, with what they hold.
+let private making (foe: CharacterId) (events: Event list) =
+    events
+    |> List.filter (function
+        | CharacterCreated made -> made.Id = foe
+        | ItemCreated item -> item.Holder = HeldBy foe
+        | Equipped(who, _)
+        | TookUp(who, _)
+        | ArmorClassSet(who, _) -> who = foe
+        | _ -> false)
 
 /// A blow with a thing that the hero does not hold is one with nothing named: the rules would refuse it, and the weapon is asked
 /// about afterwards.

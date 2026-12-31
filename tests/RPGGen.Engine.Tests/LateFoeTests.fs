@@ -252,6 +252,29 @@ let tests =
                   Expect.equal (dice played).Length 1 "one set of dice"
           }
 
+          testTask "a band that the answer makes is several on the page that is played again" {
+              let gang =
+                  match creature "The Toll-Takers" with
+                  | CreateCharacter spec ->
+                      CreateCharacter
+                          { spec with
+                              Pronouns = None
+                              Concept = "a gang who take a toll"
+                              Visual = "rough men in leather aprons"
+                              Description = "rough men in leather aprons"
+                              StatBlock = Some "bandit" }
+                  | other -> other
+
+              let input = "Mira stabs the nearest of the toll-takers"
+              let! played = turn input [ act input (Attack(tam.Id, None)) ] [ None ] [ plain [ gang ]; round ]
+              let page = Expect.wantOk played.Page "played"
+              let after = Evolve.ofPages (pages @ [ page ])
+              let others = (Expect.wantSome (List.tryHead after.Bands) "a band").Others
+              Expect.isNonEmpty others "with others"
+              Expect.equal page.Timings["band"] (float others.Length) "each came once"
+              Expect.equal page.Timings["latefoe"] 1.0 "played again once"
+          }
+
           testTask "a turn that breaks between the two tries writes nothing, and sent again it is one page" {
               let! broken = stabbed [ plain [ creature "Marsh Wolf" ]; None ]
               Expect.isError broken.Page "it failed"

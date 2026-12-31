@@ -103,3 +103,7 @@ Joined with #604: a living person of the party who is not named stays, so the li
 The reader's second look: a climb, scramble, descent or swim is no walk, and neither is a way that holds a difficulty of its own (a door that a try failed at); "here", "keeps watch" and "while Bram ..." after the name say that somebody stays. Each had a test that failed first.
 
 So W2 as it stands now is 19 of 40, one under its mark: the price of these guards, not mended by more words. Two of the 17 goings that were played go as they did before: S01-1, whose way holds a difficulty, and S05-2, a climb. The play was not done again.
+
+## The walk to where a long road begins (31 December)
+
+"We go down to the town and set out on the long road": the walk was made, and then the page counted it as something that the journey's page would lose. So nobody set out, and the eight hours of the journey passed in the town. Now a walk to a place that the journey goes through is its first steps (`PartyMove.overRoad`), and the journey's page tells the whole way, with a prisoner or whoever else goes along. Not when they did more there than pass it (a talk, a roll, anything that the answer writes down): that page stays, and says that they have not set out yet. What is told in prose alone ("we look around") goes with the page. When the page keeps something else and they do stay, the time of a journey (`Travel`) is ten minutes. An answer that writes that time as `Hours` still counts: they may be honest work. Three other saved pages in 51,302 have words that did not set out.

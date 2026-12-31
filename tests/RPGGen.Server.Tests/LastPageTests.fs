@@ -41,9 +41,9 @@ let private withStopped
                 drawn story number ct
 
         let plotter: Plots.Plotter =
-            fun header pages ->
+            fun header pages writing ->
                 order.Enqueue $"plot {(List.last pages).Number}"
-                plotted stories header pages
+                plotted stories header pages writing
 
         let backend =
             { canned with
@@ -103,7 +103,7 @@ let tests =
 
               do!
                   withStopped
-                      (fun _ _ _ ->
+                      (fun _ _ _ _ ->
                           task {
                               begun.TrySetResult() |> ignore
                               do! release.Task
@@ -179,6 +179,40 @@ let tests =
                       })
           }
 
+          test "an act about to be written is told, and nothing else of the plot step is" {
+              let told = ConcurrentQueue<int>()
+
+              // A writer with no model behind it (`byCodeAlone`): the fake plotter has none.
+              let engine = Shared.create (new Net.Http.HttpClient()) Llm.defaults
+
+              let calls =
+                  PlotStep.byCodeAlone
+                      { FakeEngine.plotter with
+                          Arc = Some(ArcStep.writer engine) }
+
+              let writer = (Plots.telling (fun () -> told.Enqueue 1) calls).Arc |> Option.get
+
+              let ct = Threading.CancellationToken.None
+              writer.Routes [] [] "" ct |> ignore
+              writer.Nights [] [] "" ct |> ignore
+              Expect.equal told.Count 0 "the ways in and the events in the night are short"
+              writer.Detail 1 "" ct |> ignore
+              writer.Act 2 [] "" ct |> ignore
+              Expect.equal told.Count 2 "both ways an act is written"
+          }
+
+          testTask "the reader is told when the next turn waits for an act being written" {
+              do!
+                  withStopped (fun _ _ _ writing -> task { writing () }) (fun services id _ ->
+                      task {
+                          let! told = turn services id
+                          let _, afterPage = told.Split("event: PageReady") |> Array.splitAt 1
+                          let before = told.Split("event: PageReady")[0]
+                          Expect.stringContains before "planning" "while the page the server stopped after is noted"
+                          Expect.stringContains (String.concat "" afterPage) "planning" "and after a new page"
+                      })
+          }
+
           testTask "a plot step that fails again does not stop the turn" {
               do!
                   withStopped (fun _ _ _ -> failwith "no plot step") (fun services id order ->
@@ -216,7 +250,7 @@ let tests =
 
           testTask "a last page that closes the book closes it before the next turn, which is refused" {
               let closes (stories: Store.StoriesRoot) : Plots.Plotter =
-                  fun header pages ->
+                  fun header pages _ ->
                       task {
                           let number = (List.last pages).Number
 
@@ -260,9 +294,16 @@ let tests =
                                               Pictures.fake services.Stories TimeSpan.Zero story number ct
 
                                   let plotter: Plots.Plotter =
-                                      fun header pages ->
+                                      fun header pages writing ->
                                           order.Enqueue $"plot {(List.last pages).Number}"
-                                          Plots.recorder FakeEngine.plotter services.Stories ignore header pages
+
+                                          Plots.recorder
+                                              FakeEngine.plotter
+                                              services.Stories
+                                              ignore
+                                              header
+                                              pages
+                                              writing
 
                                   let services =
                                       { services with

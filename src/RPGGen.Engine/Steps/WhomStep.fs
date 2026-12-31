@@ -81,15 +81,30 @@ let private rearmed
                 task {
                     match action.Kind with
                     | Attack(foe, _) when Set.contains index blows ->
-                        let! asked, calls = SideQuestions.askAttack engine world input action ct
+                        let isCasting =
+                            struck |> List.exists (fun other -> other.Actor = action.Actor && other.Kind.IsCast)
 
-                        return
-                            (match asked.Kind with
-                             | Attack(target, weapon) when target = foe ->
-                                 { action with
-                                     Kind = Attack(foe, weapon) }
-                             | _ -> action),
-                            calls
+                        // "Casts Burning Hands at the robbers" can be read as a blow, and the cast question was asked when
+                        // nobody was there for the spell. No story: the foe who is meant has just come.
+                        let! cast, castCalls =
+                            if isCasting then
+                                System.Threading.Tasks.Task.FromResult([ action ], [])
+                            else
+                                SideQuestions.askCasts engine world "" input [ action ] [ action ] ct
+
+                        match cast with
+                        | [ { Kind = Cast(_, targets) } as cast ] when List.contains foe targets ->
+                            return cast, castCalls
+                        | _ ->
+                            let! asked, calls = SideQuestions.askAttack engine world input action ct
+
+                            return
+                                (match asked.Kind with
+                                 | Attack(target, weapon) when target = foe ->
+                                     { action with
+                                         Kind = Attack(foe, weapon) }
+                                 | _ -> action),
+                                castCalls @ calls
                     | _ -> return action, []
                 })
             |> TaskSeq.toListAsync
@@ -197,41 +212,19 @@ let settle
                       Said = said }
     }
 
-/// The acts of a page that is played again with the foe whom its own answer made (`WhomBlow.late`). A spell that the words name
-/// and that found nobody to be cast on was read as a blow, so the cast question comes first, then the weapon's.
-/// `world`: with the foe in it; `story`: what the storyteller reads of it.
-let strikeLate
-    engine
-    storySeed
-    page
-    (world: World)
-    (story: string)
-    (input: string)
-    answer
-    before
-    (late: WhomBlow.Late)
-    ct
-    =
+/// The acts of a page that is played again with the foe whom its own answer made (`WhomBlow.late`), each blow at them with the
+/// cast and the weapon asked about again. `world`: with the foe in it.
+/// Marker: "latefoe".
+let strikeLate engine storySeed page (world: World) (input: string) before (late: WhomBlow.Late) ct =
     task {
-        /// The foe is still struck, and nobody else's act has changed.
-        let holds (acts: PlannedAction list) =
-            acts.Length = late.Struck.Length
-            && List.zip acts late.Struck
-               |> List.indexed
-               |> List.forall (fun (index, (now, was)) -> now = was || late.At.Contains index)
-            && Combat.partyAttacks storySeed page world acts |> List.exists (fun (id, _) -> id = late.Foe.Id)
-
-        let! cast, castCalls = SideQuestions.askCasts engine world story input answer late.Struck ct
-        let struck = if holds cast then cast else late.Struck
-
         let isStruck acts =
             Combat.partyAttacks storySeed page world acts |> List.exists (fun (id, _) -> id = late.Foe.Id)
 
-        let! armed, weaponCalls = rearmed engine isStruck world input before late.At struck ct
+        let! armed, calls = rearmed engine isStruck world input before late.At late.Struck ct
 
         return
             { Events = late.Events
               Actions = armed
-              Calls = castCalls @ weaponCalls @ [ marker "latefoe" ]
+              Calls = calls @ [ marker "latefoe" ]
               Said = None }
     }

@@ -119,7 +119,7 @@ interface State {
   /** The page shown whose picture is still being drawn (the quill is free meanwhile). */
   engraving?: { storyId: string; number: number };
   /** What the server still does for the last page, beside its picture: the next turn waits for it. The reading is not waited for. */
-  finishing?: { storyId: string; number: number; step: "covering" | "noting" };
+  finishing?: { storyId: string; number: number; step: "covering" | "noting" | "planning" };
   /** The turn sent waits for that, as far as is known: the server has told nothing of it yet. */
   held: boolean;
   panel?: PanelName;
@@ -588,7 +588,7 @@ function longWait(words: string): { heard: (event: TurnEvent) => void; stop: () 
   within(180);
   const heard = (event: TurnEvent) => {
     if (statusLine.textContent === alarm) say(before);
-    within(event.kind === "Stage" && ["waiting", "noting"].includes(event.name) ? 180 : 90);
+    within(event.kind === "Stage" && ["waiting", "noting", "planning"].includes(event.name) ? 180 : 90);
   };
   return { heard, stop };
 }
@@ -656,7 +656,7 @@ function pageInHandDone(): void {
 }
 
 /** The server is at this step of page `number`, or (none) has done all that the next turn waits for. */
-function finishing(storyId: string, number: number, step?: "covering" | "noting"): void {
+function finishing(storyId: string, number: number, step?: "covering" | "noting" | "planning"): void {
   if (step) state.finishing = { storyId, number, step };
   else if (state.finishing?.storyId === storyId && state.finishing.number <= number) state.finishing = undefined;
   showHeld();
@@ -681,7 +681,7 @@ function onPicture(storyId: string, number: number, event: TurnEvent): void {
   } else if (event.kind === "Stage" && event.name === "undrawn") {
     pictureDone(storyId, number);
     if (state.view?.Header.Id === storyId) goesWithout(noPicture(number));
-  } else if (event.kind === "Stage" && (event.name === "covering" || event.name === "noting")) {
+  } else if (event.kind === "Stage" && (event.name === "covering" || event.name === "noting" || event.name === "planning")) {
     finishing(storyId, number, event.name);
   } else if (event.kind === "Stage" && event.name === "noted") {
     finishing(storyId, number);

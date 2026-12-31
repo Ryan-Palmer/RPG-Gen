@@ -27,12 +27,12 @@ let ofPages (pages: Page list) (chapters: Chapters.ChapterView list) : RecapView
     | _ :: earlier, Some chapter ->
         let recalled =
             earlier
-            |> List.filter (fun page -> not (System.String.IsNullOrWhiteSpace page.Summary))
+            |> List.filter (fun page -> not (System.String.IsNullOrWhiteSpace(BookCaption.ofSummary page.Summary)))
             |> List.truncate maxPages
             |> List.rev
             |> List.map (fun page ->
                 { Number = page.Number
-                  Summary = page.Summary.Trim() })
+                  Summary = (BookCaption.ofSummary page.Summary).Trim() })
 
         if recalled.IsEmpty then None else Some { Chapter = chapter; Pages = recalled }
     | _ -> None

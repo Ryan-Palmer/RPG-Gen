@@ -34,23 +34,32 @@ type Reply =
         Skill: string option
     }
 
-/// What was told at the table before (the latest `TablePrompts.tableHistory` answers): each question and answer, and the
-/// facts and lore it set. Told to the players, so theirs to know. Not a description: its event holds all that was written of the
+/// What was told at the table before (the latest `TablePrompts.tableHistory` answers): the facts and lore that each set, and
+/// the question and answer themselves when they were asked on the latest page or say how somebody or something looks. Any other
+/// older answer tells of a page long past ("you have not yet followed the trail"), and was told again as if it were so now
+/// (#582). What is older has its page's number: a fact may be where they were then. Told to the players, so theirs to know. Not a description's own text: its event holds all that was written of the
 /// person before, which the players may not know, and the answer says the new detail.
 let told (pages: Page list) =
-    pages
-    |> List.collect (fun page -> page.Asides |> Option.defaultValue [])
+    let last = pages |> List.tryLast |> Option.map _.Number
+
+    [ for page in pages do
+          for aside in page.Asides |> Option.defaultValue [] do
+              page.Number, aside ]
     |> fun asides -> asides |> List.skip (max 0 (asides.Length - TablePrompts.tableHistory))
-    |> List.collect (fun aside ->
-        [ $"- Asked: {TablePrompts.tidyQuestion aside.Question} Answered: {aside.Answer.Trim()}"
+    |> List.collect (fun (number, aside) ->
+        let isNow = Some number = last
+        let on = if isNow then "" else $" (page {number})"
+
+        [ if isNow || aside.Events |> List.exists _.IsDescriptionUpdated then
+              $"- Asked{on}: {TablePrompts.tidyQuestion aside.Question} Answered: {aside.Answer.Trim()}"
           for event in aside.Events do
               match event with
-              | FactSet(key, value) -> $"  Fact: {key} = {value}"
-              | LoreAdded text -> $"  Lore: {text}"
+              | FactSet(key, value) -> $"  Fact{on}: {key} = {value}"
+              | LoreAdded text -> $"  Lore{on}: {text}"
               | _ -> () ])
 
 /// What a table answer may describe, as "id: name": the visible people, items and quests (Ask.visible), the same ids
-/// as the asker's schema (Schema.tableIds). `world` is the players' view (PlayersView.world), as the schema's is.
+/// as the asker's schema (Schema.tableIds). `world`: `describedIn`, as the schema's is.
 let describable (world: World) =
     let characters, items, quests = Ask.visible world
 
@@ -72,7 +81,8 @@ let jobs (isKnown: CharacterId -> bool) (pages: Page list) =
     JobOffer.heard pages
     |> List.map (fun job ->
         let asker = if isKnown job.Who then job.Asker else "Somebody whose name they do not know"
-        $"- {asker}: {job.Goal} {job.Pay}")
+        let veil = Strangers.veil (Strangers.ofPages pages)
+        $"- {asker}: {veil job.Goal} {veil job.Pay}")
 
 /// Whom the party has met, companions apart: the page's own list, so nobody is named whom the players do not know.
 let private metIn (story: Store.Story) (view: StoryView.StoryView) : AskKnown.Met list =
@@ -85,27 +95,47 @@ let private metIn (story: Store.Story) (view: StoryView.StoryView) : AskKnown.Me
           IsHere = person.Fate = "here" || (person.Fate = "bound" && person.Ask.IsSome)
           IsDead = person.Life = "dead" })
 
+/// The players' world for the ids above, with no strangers in it (#582): the id of one is made from the name.
+let describedIn (story: Store.Story) =
+    let strangers = Strangers.ofStory story.Pages story.World
+    let world = Strangers.known story.Pages story.World
+
+    { world with
+        Characters = world.Characters |> Map.filter (fun id _ -> not (strangers.Called.ContainsKey id)) }
+
 /// The asker's prompt, built only from the players' view (StoryView): the players' sheet, the people with the party,
-/// the journal's summaries, the latest page's words, what was told at the table, what may be described, and the
+/// the story so far (written from what they read), the latest page's words, what was told at the table, what may be described, and the
 /// question. Never the model's state slice, the DM's notebook, facts or lore the Resolver set, hidden places, the
 /// Resolver's beat or the dice seed, so an answer cannot give a secret away.
 let prompt (story: Store.Story) (question: string) =
     let view = StoryView.ofStory story
     let latestPage = view.Pages |> List.tryLast |> Option.map _.Narration |> Option.defaultValue ""
 
+    // The captions as the book has them: code's notes in them are for the storyteller.
+    let asTold =
+        story.Pages
+        |> List.map (fun page ->
+            { page with
+                Summary = BookCaption.ofSummary page.Summary })
+
     TablePrompts.askUser
         view.TableSheet
         (Suggest.present view)
-        (view.Journal |> List.map _.Summary)
+        (Slice.storySoFar (Slice.withShortAccount asTold)
+         |> List.map (Strangers.veil (Strangers.ofPages story.Pages)))
         latestPage
         (jobs (AskKnown.isKnown story.World (metIn story view)) story.Pages)
-        (told story.Pages)
-        (describable (PlayersView.world story.Pages story.World))
+        (told story.Pages |> List.map (Strangers.veil (Strangers.ofPages story.Pages)))
+        (describable (describedIn story))
         question
 
 /// What code answers of the question, and what is left for the DM (Core's AskKnown).
 let known (story: Store.Story) (question: string) : AskKnown.Answered =
-    AskKnown.answer story.Pages (metIn story (StoryView.ofStory story)) question
+    let veil = Strangers.veil (Strangers.ofPages story.Pages)
+    let answered = AskKnown.answer story.Pages (metIn story (StoryView.ofStory story)) question
+
+    { answered with
+        Parts = answered.Parts |> List.map (fun (part, answer) -> part, veil answer) }
 
 /// The question from a request body (any leading `/ask` dropped), or why it is refused.
 let questionOf (body: string) : Result<string, string> =
@@ -195,7 +225,7 @@ let private fromTheDm
                     | Ok latest when lostOpening latest -> return! problem 409 tellNoOpening next ctx
                     | Ok latest ->
                         let page = latest.Pages.Length - 1
-                        let schema = Schema.tableReply (PlayersView.world latest.Pages latest.World)
+                        let schema = Schema.tableReply (describedIn latest)
 
                         match! backend.Ask schema (prompt latest question) ctx.RequestAborted with
                         | Error error -> return! problem 502 (Failures.ofError "no answer" error) next ctx

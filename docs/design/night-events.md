@@ -116,6 +116,20 @@ the Narrator is told "the party sleeps until morning", never how many hours, whe
 
 The refusal of a second long rest gives the time left and no longer says from what it counts.
 
+**To bed in the evening (31 December).** In the evening rehearsal two of four nights were refused: one party lay down at 17:00, when the
+almanac says evening and the rule said day, and one, after a night on the road that ended at 11:05, at 19:10 in an inn. Now:
+
+- One function says what part of the day it is (`World.dayPart`), for the almanac and for the rule. Evening begins at 17:00.
+- Whoever lies down from the evening until 05:00 gets their night. If 16 hours have not passed since the last one, they sit up until they
+  have (`Rest.waitUp`), and the clock runs on. From an hour of that, the page's account says so.
+- The rule stays: one long rest in 24 hours. Every night still ends at least a day after the last (test). By day a second one is refused,
+  and the refusal gives the time until the evening when that is less.
+- A night event comes in their sleep, not while they sit up. If they would sleep only by day, it waits for another night.
+
+Cost: a party that woke at 11:05 wakes at 11:05 again after each night, for no bed can begin its sleep before 03:05. One that slept by day (its first long rest begun at 10:00, say) and goes to bed at 19:00 sits up all night and wakes at
+18:00, evening after evening, until a rest begins later. The page's account says that they sleep by day. No dream comes to them, for those come in the dark. In 51,302 different saved turns outside
+a fight, 3 nights were refused, all by day: play that is not scripted seldom gets there, so the evidence is the rehearsal and the tests.
+
 Hour-counted things see one night, not two: the two sleeps together are one night (tests: conditions and the clock,
 against a quiet night). The game counts no food or light. A server stopped between the night's page and the morning reads
 the same night back from the log (test).
