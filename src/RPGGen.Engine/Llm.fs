@@ -138,6 +138,57 @@ let private modelState (http: HttpClient) (settings: Settings) (ct: Cancellation
         | _ -> return Unknown
     }
 
+/// The least context that a page is played with: scripts/dev.ps1 loads the model with it (play mode).
+let private leastContext = 12288
+
+/// Why no page can be written now, for the reader, with what to do; None when the model is there, or when LM Studio cannot tell.
+/// It only reads the model list: a chat request would make LM Studio load the model with settings of its own.
+let waiting (http: HttpClient) (settings: Settings) (ct: CancellationToken) : Task<string option> =
+    task {
+        use limit = CancellationTokenSource.CreateLinkedTokenSource ct
+        limit.CancelAfter(TimeSpan.FromSeconds 5.0)
+        let start = "pwsh -File scripts/dev.ps1 up"
+
+        try
+            use! response = http.GetAsync(modelStateUrl settings, limit.Token)
+            let! text = response.Content.ReadAsStringAsync limit.Token
+
+            if not response.IsSuccessStatusCode then
+                return None
+            else
+                use document = JsonDocument.Parse text
+
+                let ours =
+                    document.RootElement.GetProperty("data").EnumerateArray()
+                    |> Seq.filter (fun model -> model.GetProperty("id").GetString() = settings.Model)
+                    |> Seq.toList
+
+                let loaded = ours |> List.filter (fun model -> model.GetProperty("state").GetString() = "loaded")
+
+                let small (model: JsonElement) =
+                    match model.TryGetProperty "loaded_context_length" with
+                    | true, length -> length.GetInt32() < leastContext
+                    | _ -> false
+
+                return
+                    match ours, loaded with
+                    | [], _ -> None
+                    | _, [] ->
+                        Some
+                            $"The storyteller's model is not loaded yet. If {start} is still at work, wait for it; if not, run it."
+                    | _ when loaded |> List.forall small ->
+                        Some
+                            "The storyteller's model is loaded with too little room for a page. To load it again as it should be, run pwsh -File scripts/dev.ps1 mode play."
+                    | _ -> None
+        with
+        | _ when ct.IsCancellationRequested -> return None
+        | :? HttpRequestException
+        | :? OperationCanceledException ->
+            return Some $"LM Studio is not answering, so no page can be written yet. To start it, run {start}."
+        // A list of another shape says nothing of the model.
+        | _ -> return None
+    }
+
 let rec private pollForModel
     (http: HttpClient)
     (settings: Settings)

@@ -513,6 +513,47 @@ async function loadLibrary(): Promise<void> {
 const notWritten = (error: string) =>
   `The page was not written: ${error.replace(/[.\s]+$/, "")}. Your words are kept${error.startsWith("the storyteller") ? ": send them again, or say it another way" : ""}.`;
 
+/** What the server says of a model that is not there begins so. */
+const forWantOfStoryteller = (failure: string | undefined) => failure?.startsWith("the storyteller") ?? false;
+
+/** What stands before the notice of a missing storyteller, after a page or an opening failed for want of it. */
+let failedBefore: string | undefined;
+let looking = false;
+
+/** Is the storyteller's model there? If not, say so at the quill (and on the open panel) with what to do, and say when it is. Asked as
+ *  the page is opened, and after a failure (`failed` says what failed); then every few seconds until it is there. At the start another
+ *  notice that is on show stays until it has gone. */
+async function lookForStoryteller(failed?: string): Promise<void> {
+  if (failed !== undefined) failedBefore = failed;
+  if (looking) return;
+  looking = true;
+  let told: string | undefined;
+  let prefix = "";
+  try {
+    for (;;) {
+      const answer = await api.getReady().catch(() => undefined); // the server itself is gone: each request says so
+      const shown = statusLine.textContent ?? "";
+      if (answer && !answer.Waiting) {
+        if (told !== undefined && shown === told && !state.writing) say("The storyteller is ready.");
+        return;
+      }
+      if (!answer && told === undefined) return;
+      if (answer?.Waiting && !state.writing && (failedBefore !== undefined || !shown || shown === told)) {
+        prefix = failedBefore ?? (shown ? prefix : "");
+        failedBefore = undefined;
+        const notice = prefix + answer.Waiting;
+        // Said once: a screen reader would read it out at each asking.
+        if (shown !== notice || (state.panel && panelNote.textContent !== notice)) say(notice, true);
+        told = notice;
+      }
+      await pause(4000);
+    }
+  } finally {
+    looking = false;
+    failedBefore = undefined;
+  }
+}
+
 /** Tell the reader when nothing has come for much longer than a page ever takes (#594): the server waits for its model far longer
  *  than anybody would. `heard` is for each event that comes, and takes the alarm back; `stop` when the page is there or the stream
  *  is over. Longer before the first event and while the server waits: the last page's picture, reading and notes come first. */
@@ -1003,7 +1044,10 @@ async function play(typed: string, answer?: api.Answer, toward?: string): Promis
   if (heard.shown) {
     await heard.shown;
     await pageDone(storyId, page.Number, dropped, unread);
-  } else await takeBack(view, page.Number, typed, heard.failure !== undefined, question, toward);
+  } else {
+    await takeBack(view, page.Number, typed, heard.failure !== undefined, question, toward);
+    if (forWantOfStoryteller(heard.failure)) void lookForStoryteller("The page was not written; your words are kept. ");
+  }
 }
 
 /** Begin a story from a tale or a written world. True once it has begun. */
@@ -1164,6 +1208,7 @@ async function begin(
     updateControls();
   }
   focusUnlessMoved(state.view ? quillOrEnd() : byId("new-story"));
+  if (forWantOfStoryteller(heard.failure)) void lookForStoryteller("The story could not begin. ");
   return false;
 }
 
@@ -1566,6 +1611,7 @@ async function start(): Promise<void> {
     await tellLeftOpening();
   } finally {
     ready(asNamed);
+    void lookForStoryteller();
   }
 }
 
