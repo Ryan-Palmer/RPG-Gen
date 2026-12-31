@@ -289,9 +289,16 @@ A sale in words still cost the seller on 2 pages of 3: "gives the crossbow to Ni
 
 **The count:** some 13,000 saved turns, 9,700 of them play. The wider sale question is asked on 2 more pages, the pile question on 2: one of the evening and one with a dead man's things. Both new sale pages are sales.
 
-**Coin written for one side** (`CoinKept.oneSided`). "He lays the coin on the bar" gave the innkeeper 1 and cost the hero nothing; "we pay you a gold piece a day" cost the *companion* 1. When the only coin
-of the answer is somebody else's, up or down, and one hero acts on the page, the coin question that is in play is asked of that hero, word for word. A clear GONE (0.9 in both orders) has them pay it to that person. Anything else leaves
-the answer as written. one-sided-gold.md advised against a rule without a question: it would have been wrong on 8 pages of 14.
+**Coin written for the taker alone** (`CoinKept.oneSided`). "He lays the coin on the bar" gave the innkeeper 1 and cost the hero nothing. When the only coin of the answer comes to somebody who is no hero, and one hero alone
+acts on the page, the coin question that is in play is asked of that hero, word for word. A clear GONE (0.9 in both orders) has them pay it. Anything else leaves the answer as written.
+one-sided-gold.md advised against a rule without a question: it would have been wrong on 8 pages of 14.
+
+**Coin that somebody else pays and nobody gets** goes nowhere (`CoinOnce.toNobody`): "we pay you a gold piece a day" cost the one who was hired 1. No question: on some pages the hero gives that coin, on others they ask for it or win it.
+So the wage itself is still not paid.
+
+**What a fresh reader broke, before any run.** The first form asked about both signs, and a hero who won a wager would have paid it. Now it also stays silent when a companion acts too, when a hero paid that sum on the
+last two pages, and for a mule. Where coin moves, a pile still goes whole if it is treasure (one worth for the stack: five rubies could be sold five times for the price of all), if it goes to two people, or if code priced it whole
+(an unpaid sale). **Left:** a companion may pay any price they have the coin for; a treasure stack given away in parts copies its worth, as it did before.
 
 ## 18. Marks (committed before any run)
 

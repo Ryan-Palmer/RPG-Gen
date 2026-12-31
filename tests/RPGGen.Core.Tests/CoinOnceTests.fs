@@ -200,6 +200,9 @@ let tests =
                             Mood = Plain
                             Haggled = None }
                       ) ]
+                    "he hands over his purse too",
+                    away,
+                    [ GoldChanged(tobias, -2); ItemTransferred(ItemId "purse", HeldBy miraId) ]
                     "a share of what the heroes get", away, [ price; GoldChanged(miraId, 2) ]
                     "they go to where he is", away, [ PartyMoved(LocationId "far-away", [ miraId; bramId ]); price ]
                     "he comes to them", away, [ CharacterMoved(tobias, before.PartyLocation); price ] ] do

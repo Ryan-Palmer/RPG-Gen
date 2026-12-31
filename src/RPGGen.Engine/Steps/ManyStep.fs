@@ -33,12 +33,30 @@ let private judge (engine: Engine) (world: World) (input: string) (beat: string)
     }
 
 /// The parts of piles that an answer takes, and the calls and counts. A purchase counts its own things (`TypedDeal`) and leaves the parts out.
-let settle (engine: Engine) (world: World) (input: string) (resolution: Resolution) ct =
+/// Where coin moves, a pile goes whole if a part could not be priced: treasure has one worth for the stack, a pile may go to two people, and a
+/// price that code counted (not in `written`, the Resolver's own ops) is the whole pile's.
+let settle (engine: Engine) (world: World) (input: string) (written: Op list) (resolution: Resolution) ct =
     task {
+        let sums ops =
+            ops
+            |> List.choose (function
+                | ChangeGold(_, gold) -> Some(abs gold)
+                | _ -> None)
+
+        let coin = sums resolution.Ops
+        let isCounted = coin |> List.exists (fun sum -> not (List.contains sum (sums written)))
+
+        let mayPart (piles: (Op * Item) list) (_, pile: Item) =
+            coin.IsEmpty
+            || not isCounted
+               && not pile.Kind.IsTreasure
+               && (piles |> List.filter (fun (_, other) -> other.Id = pile.Id)).Length = 1
+
         let piles =
             resolution.Ops
             |> List.distinct
             |> List.choose (fun op -> OneOfMany.asked world op |> Option.map (fun pile -> op, pile))
+            |> fun piles -> piles |> List.filter (mayPart piles)
 
         let! answers =
             piles

@@ -60,7 +60,9 @@ let asked (world: World) (input: string) (ops: Op list) : Sale option =
             | TransferItem(_, Destination target) -> holderOf world target |> Option.exists (_.Id >> (=) payee)
             | _ -> false
 
-        let mayBuy (buyer: Character) = buyer.Id = payee && (not (inParty world buyer) || buyer.Joined.IsSome)
+        let mayBuy (buyer: Character) =
+            buyer.Id = payee
+            && (not (inParty world buyer) || (buyer.Joined.IsSome && not (World.isAnimal buyer)))
 
         match goods |> List.filter (fun op -> isForPayee op || not (isWithin world op)) with
         | [ handover ] -> handedTo mayBuy world input handover |> Option.filter (fun sale -> sale.Seller.Id = payer)

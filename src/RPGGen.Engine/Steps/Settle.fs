@@ -292,9 +292,17 @@ let private judgeCoinTaken (engine: Engine) (world: World) (input: string) (told
 
 /// Coin written for one side only (Core/CoinKept.fs `oneSided`): the coin question, asked of the hero whose page it is. A clear GONE has them
 /// pay it. Public for the set (spikes/sales-wide), so it measures this code.
-let judgeOneSided (engine: Engine) (world: World) (actions: PlannedAction list) (input: string) (ops: Op list) ct =
+let judgeOneSided
+    (engine: Engine)
+    (world: World)
+    (pages: Page list)
+    (actions: PlannedAction list)
+    (input: string)
+    (ops: Op list)
+    ct
+    =
     task {
-        match CoinKept.oneSided world actions ops with
+        match CoinKept.oneSided world pages actions ops with
         | None -> return ops, None, []
         | Some(payer, gold, paid) ->
             let! odds, isGone, calls =
@@ -722,7 +730,7 @@ let settle
         let! afterCoin, takenCalls = judgeCoinTaken engine world input beat afterCoin ct
         // After the coin question: what a hero keeps goes to nobody.
         let afterCoin = CoinOnce.toCompanion world actions afterCoin
-        let! afterCoin, _, sideCalls = judgeOneSided engine world actions input afterCoin ct
+        let! afterCoin, _, sideCalls = judgeOneSided engine world pages actions input afterCoin ct
         let! afterSales, _, saleCalls = judgeSale engine world input afterCoin ct
 
         let unpaid = { resolution with Ops = afterSales }

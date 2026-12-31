@@ -120,10 +120,10 @@ let odds (found: Map<string, float> option list) =
 let judged kind world input beat ops =
     match kind with
     | "side" ->
-        let ops', found, _ = wait (Settle.judgeOneSided engine.Value world [ act hero ] input ops CancellationToken.None)
+        let ops', found, _ = wait (Settle.judgeOneSided engine.Value world [] [ act hero ] input ops CancellationToken.None)
         (if ops' = ops then "not" else "given"), odds (Option.defaultValue [] found)
     | "pile" ->
-        let parts, _ = wait (ManyStep.settle engine.Value world input (resolution ops beat) CancellationToken.None)
+        let parts, _ = wait (ManyStep.settle engine.Value world input ops (resolution ops beat) CancellationToken.None)
         (match parts with
          | [ part ] -> string part.Pieces
          | _ -> "all"),
@@ -141,7 +141,7 @@ let isAsked (line: Line) =
     let world, ops = scene line
 
     match line.Kind with
-    | "side" -> (CoinKept.oneSided world [ act hero ] ops).IsSome
+    | "side" -> (CoinKept.oneSided world [] [ act hero ] ops).IsSome
     | "pile" -> ops |> List.exists (OneOfMany.asked world >> Option.isSome)
     | _ -> (Sales.asked world line.Input ops).IsSome
 
@@ -161,8 +161,8 @@ match args with
                   let pages = told.Pages |> List.sortBy (fun (page: Page) -> page.Number)
                   let worlds = pages |> List.scan (fun world page -> Evolve.fold world (Evolve.pageEvents page)) Evolve.empty
 
-                  for page, before in List.zip pages (List.truncate pages.Length worlds) |> List.skip 1 do
-                      { Run = "evening6"; Story = Path.GetFileName story; IsPlay = true; Page = page; Before = before; Earlier = [] }
+                  for index, (page, before) in List.zip pages (List.truncate pages.Length worlds) |> List.indexed |> List.skip 1 do
+                      { Run = "evening6"; Story = Path.GetFileName story; IsPlay = true; Page = page; Before = before; Earlier = List.truncate index pages }
               | Error why -> failwith why ]
 
     let isShut (turn: Turn) =
@@ -181,8 +181,8 @@ match args with
                   if ops |> List.exists _.IsChangeGold && ops |> List.exists (OneOfMany.asked world >> Option.isSome) then
                       row "pile" (judged "pile" world input turn.Page.Beat ops)
 
-                  if (CoinKept.oneSided world turn.Page.Actions ops).IsSome then
-                      let ops', found, _ = wait (Settle.judgeOneSided engine.Value world turn.Page.Actions input ops CancellationToken.None)
+                  if (CoinKept.oneSided world turn.Earlier turn.Page.Actions ops).IsSome then
+                      let ops', found, _ = wait (Settle.judgeOneSided engine.Value world turn.Earlier turn.Page.Actions input ops CancellationToken.None)
                       row "side" ((if ops' = ops then "not" else "given"), odds (Option.defaultValue [] found)) ]
         |> List.distinct
 

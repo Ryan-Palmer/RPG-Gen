@@ -140,6 +140,17 @@ let tests =
               Expect.stringContains (question market.Characters[ilse]) "Chandler Ilse is not in the party." "as before"
               Expect.isFalse ((question joined.Characters[ilse]).Contains "is not in the party") "she is"
 
+              let mule =
+                  { joined with
+                      Characters =
+                          joined.Characters.Add(
+                              ilse,
+                              { joined.Characters[ilse] with
+                                  StatBlock = Some "mule" }
+                          ) }
+
+              Expect.isNone (Sales.asked mule line (gift :: sellerPaid)) "a mule buys nothing"
+
               // Heroes of the player's share as they like.
               let hero =
                   [ TransferItem(ItemId "fenn-dagger", Destination "ysolde")

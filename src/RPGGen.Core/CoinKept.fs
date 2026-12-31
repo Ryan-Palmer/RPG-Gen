@@ -34,28 +34,44 @@ let asked (world: World) (ops: Op list) (op: Op) : (Character * int) option =
         world.Characters.TryFind who |> Option.map (fun payer -> payer, -gold)
     | _ -> None
 
-/// The only coin of the answer is somebody else's, up or down, with nothing to say who is on the other side: "he lays a gold piece on the bar".
-/// The hero whose page it is, who may have given it, and the answer with their side written.
-let oneSided (world: World) (actions: PlannedAction list) (ops: Op list) : (Character * int * Op list) option =
-    let isHero (person: Character) =
-        List.contains person.Id world.Party && person.Joined.IsNone && not (World.isAnimal person)
+/// The only coin of the answer comes to somebody who is no hero, and nobody pays it: "he lays a gold piece on the bar". The hero who alone acts
+/// on the page and may have given it, and the answer with their side written. Not when a hero paid that sum on the last two pages (`pages`): the
+/// other half may come late. Coin that somebody else pays is not asked about: it may be a wager that the hero wins.
+let oneSided (world: World) (pages: Page list) (actions: PlannedAction list) (ops: Op list) =
+    let isIn (person: Character) = List.contains person.Id world.Party
+    let isHero (person: Character) = isIn person && person.Joined.IsNone && not (World.isAnimal person)
 
-    let isHere (person: Character) = person.Location = world.PartyLocation || List.contains person.Id world.Party
+    let isTaker (person: Character) =
+        not (isHero person)
+        && not (World.isAnimal person)
+        && (isIn person || person.Location = world.PartyLocation)
 
     let actors =
         actions
         |> List.map _.Actor
         |> List.distinct
         |> List.choose world.Characters.TryFind
-        |> List.filter isHero
+        |> List.filter isIn
+
+    let hasPaid gold =
+        pages
+        |> List.skip (max 0 (pages.Length - 2))
+        |> List.collect Evolve.pageEvents
+        |> List.exists (function
+            | GoldChanged(who, paid) -> paid = -gold && List.contains who world.Party
+            | _ -> false)
 
     match ops |> List.filter (fun op -> Sales.exchanges op || op.IsKeepPromise || op.IsCompleteQuest), actors with
-    | [ ChangeGold(who, gold) as written ], [ payer ] when gold <> 0 && world.Combat.IsNone && world.Ransom.IsNone ->
-        world.Characters.TryFind who
-        |> Option.filter (fun taker -> not (isHero taker) && isHere taker && abs gold <= payer.Purse)
-        |> Option.map (fun _ ->
-            let others = ops |> List.filter ((<>) written)
-            payer, abs gold, others @ [ ChangeGold(payer.Id, -(abs gold)); ChangeGold(who, abs gold) ])
+    | [ ChangeGold(who, gold) ], [ payer ] when
+        gold > 0
+        && gold <= payer.Purse
+        && isHero payer
+        && world.Characters.TryFind who |> Option.exists isTaker
+        && not (hasPaid gold)
+        && world.Combat.IsNone
+        && world.Ransom.IsNone
+        ->
+        Some(payer, gold, ops @ [ ChangeGold(payer.Id, -gold) ])
     | _ -> None
 
 let isGone (odds: Map<string, float> option list) = Odds.allAtLeast Sales.threshold answers "GONE" odds
