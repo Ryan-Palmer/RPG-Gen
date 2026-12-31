@@ -293,6 +293,17 @@ let private here (world: World) =
 /// Space-separated lower-case words, padded, for phrase search.
 let private flat (text: string) = " " + Regex.Replace(text.ToLowerInvariant(), "[^a-z0-9]+", " ").Trim() + " "
 
+/// In a fight, one who stands by and takes no part (a companion or a villager) is here as well, and is not named as
+/// absent unless the words aim a blow at them: "we all run down to the landing with Old Tam".
+let private standsBy (world: World) (voice: string) (mention: Mention) =
+    let before = Regex.Match(voice.Substring(0, mention.Start), @"(\S+)\s*$").Value
+
+    world.Combat.IsSome
+    && not (aimed.IsMatch before)
+    && World.present world
+       |> List.exists (fun character ->
+           character.Life <> Dead && not (character.Tags.Contains "hidden") && answers character mention)
+
 /// The mentions that name nobody here. One that no known character answers to and that the story text (`story`,
 /// the state slice the call saw) already uses is a title from an earlier page, not clearly absent.
 let absent (world: World) (story: string) (input: string) =
@@ -303,6 +314,7 @@ let absent (world: World) (story: string) (input: string) =
     mentions world input
     |> List.filter (fun mention ->
         not (present |> List.exists (fun character -> answers character mention))
+        && not (standsBy world (Cues.outsideQuotes input) mention)
         && (known |> List.exists (fun character -> answers character mention)
             || not (told.Contains(" " + mention.Phrase + " "))))
 

@@ -124,6 +124,30 @@ let tests =
               Expect.isFalse (refused scene "" "Bram drives it back toward Ledge Cave." wolfId) "a known place"
           }
 
+          test "somebody who stands beside the fight is here, though a blow at them is not one at a foe" {
+              let fight =
+                  { scene with
+                      Combat =
+                          Some
+                              { Round = 1
+                                Order =
+                                  [ { Id = greyId
+                                      Side = FoeSide
+                                      Initiative = 10
+                                      Zone = Some Close } ]
+                                Timers = []
+                                StartedOnPage = 1
+                                Fled = None
+                                Edges = None } }
+
+              for input in
+                  [ "Bram covers us, and we all run down to the landing with Old Tam."
+                    "Mira shouts to Tam to get back." ] do
+                  Expect.isFalse (refused fight "" input greyId) input
+
+              Expect.isTrue (refused fight "" "Bram strikes Old Tam with his longsword." greyId) "not the wolf"
+          }
+
           test "a title the story already uses is not clearly absent" {
               let story = "Summary: the goblin chief's lookout watches the gate."
               Expect.isFalse (refused scene story "Mira stabs the goblin chief." lookoutId) ""

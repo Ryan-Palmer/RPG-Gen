@@ -560,11 +560,13 @@ let askLack (engine: Engine) (hero: string) (carries: string list) (intent: stri
 
 /// The object check (Core/Objects.fs): the player gave the actor something nobody has. The words are copied by their
 /// own call; inside the Interpreter the extra field shifted roll choices (DECISIONS 8 Dec). Returns the checked
-/// actions and the calls (the copier, then the owner questions). `ids`: what the copier's schema may name.
+/// actions and the calls (the copier, then the owner questions). `ids`: what the copier's schema may name. `shown`: the words of
+/// the page before.
 let checkObjects
     (engine: Engine)
     (world: World)
     (ids: Schema.Ids)
+    (shown: string)
     (input: string)
     (actions: PlannedAction list)
     (ct: CancellationToken)
@@ -576,7 +578,7 @@ let checkObjects
         let mayRefuse =
             Objects.mayCue input
             && open'
-               |> List.exists (fun action -> Objects.mayRefuse world world.Characters[action.Actor] input action)
+               |> List.exists (fun action -> Objects.mayRefuse shown world world.Characters[action.Actor] input action)
 
         let! copied, objectsCall =
             if not mayRefuse then
@@ -659,7 +661,10 @@ let checkObjects
                     let words = copied.TryFind action.Actor
 
                     let refusal =
-                        if action.Kind.IsImpossible then None else Objects.checkAction world actor input action words
+                        if action.Kind.IsImpossible then
+                            None
+                        else
+                            Objects.checkAction shown world actor input action words
 
                     match refusal, words with
                     | Some reason, Some words when Objects.asksLack actor words reason ->

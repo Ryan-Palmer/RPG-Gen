@@ -15,7 +15,7 @@ let private refused who input words =
           Intent = input
           Kind = Check("", SkillCheck Perception, Medium, Normal, None) }
 
-    Expect.isTrue (Objects.mayRefuse world world.Characters[act.Actor] input act) $"should copy: {input}"
+    Expect.isTrue (Objects.mayRefuse "" world world.Characters[act.Actor] input act) $"should copy: {input}"
 
 let private allowed who input words = Expect.isNone (check who input (Some words)) $"should allow: {input} [{words}]"
 
@@ -31,6 +31,34 @@ let objects =
               refused "bram" "Bram drinks the antidote from his belt pouch." "antidote"
           }
 
+          test "a thing that the words give to somebody else is not the hero's to have" {
+              // The one named by what they hold, a thing somebody is helped with, or one that is dealt with.
+              allowed "bram" "Bram slips past the tall man with the scimitar." "scimitar"
+              allowed "bram" "Mira whispers to Bram to keep an eye on the one with the sceptre." "sceptre"
+              allowed "mira" "Mira throws a net over the bandit with the crossbow." "crossbow"
+              allowed "bram" "Bram hurries over to help her with the snagged nets." "snagged nets"
+              allowed "mira" "Mira asks them what they intend to do with the relic." "relic"
+              // Ours would be "our boat", and Bram is named only after the rope.
+              allowed "bram" "We search their boat." "boat"
+              allowed "bram" "We take our prisoner back down on his halter, Bram first." "halter"
+
+              refused "bram" "Bram strikes the bandit with the silver dagger." "silver dagger"
+              refused "mira" "Mira treats the wound with the healing salve." "healing salve"
+              refused "bram" "We hold the line and Bram fires his crossbow." "crossbow"
+          }
+
+          test "a thing that the page before shows is there to be used" {
+              let mira shown input words =
+                  Objects.checkShown shown world world.Characters[CharacterId "mira"] input (Some words)
+
+              let page = "The hulking thing drops its crate, and a sceptre rolls out across the floor."
+              let bars = "Mira bars the door with the crate."
+              Expect.isSome (mira "" bars "crate") "no page shows a crate"
+              Expect.isNone (mira page bars "crate") "the page does"
+              Expect.isNone (mira page "Mira shoots the hulking thing with the crate." "crate") "whosever it is"
+              Expect.isSome (mira page "Mira raises her sceptre." "sceptre") "said to be hers, and it is not"
+          }
+
           test "the copy call is skipped only where no copy could refuse" {
               let may input =
                   let act: PlannedAction =
@@ -38,7 +66,7 @@ let objects =
                         Intent = input
                         Kind = Check("", SkillCheck Perception, Medium, Normal, None) }
 
-                  Objects.mayRefuse world world.Characters[act.Actor] input act
+                  Objects.mayRefuse "" world world.Characters[act.Actor] input act
 
               Expect.isTrue (may "Mira uses her healing potion on Bram.") "nobody has a potion"
               Expect.isTrue (may "Mira opens the chest with the master key.") "nobody has a key"
@@ -358,7 +386,7 @@ let objects =
                         Intent = input
                         Kind = Attack(CharacterId "wolf", None) }
 
-                  Objects.checkAction world (world.Characters[CharacterId who]) input action None
+                  Objects.checkAction "" world (world.Characters[CharacterId who]) input action None
 
               Expect.isSome (attack "bram" "Bram fires his crossbow at the wolf.") "crossbow"
               Expect.isNone (attack "bram" "Bram swings his longsword at the wolf.") "longsword is held"
@@ -373,7 +401,7 @@ let objects =
                         Intent = input
                         Kind = Attack(CharacterId "wolf", None) }
 
-                  Objects.checkAction world (world.Characters[CharacterId who]) input action None
+                  Objects.checkAction "" world (world.Characters[CharacterId who]) input action None
 
               Expect.isNone (attack "mira" "Mira ducks his axe and stabs the wolf.") "the foe's axe"
               Expect.isNone (attack "mira" "Mira ducks under his axe and stabs the wolf.") "under the foe's axe"
@@ -484,6 +512,7 @@ let thrownGear =
         [ test "an attack with thrown SRD gear needs no possessive to be checked" {
               let attack who input =
                   Objects.checkAction
+                      ""
                       world
                       (world.Characters[CharacterId who])
                       input
@@ -504,6 +533,7 @@ let thrownGear =
           test "a check that throws SRD gear needs it held too (#129)" {
               let asChecked who input copied =
                   Objects.checkAction
+                      ""
                       world
                       (world.Characters[CharacterId who])
                       input
@@ -543,6 +573,7 @@ let thrownGear =
           test "a thrown-gear check refuses only the thrower and still checks the copied words (#129)" {
               let checkFor (current: World) who input copied =
                   Objects.checkAction
+                      ""
                       current
                       current.Characters[CharacterId who]
                       input
@@ -601,6 +632,7 @@ let wholeWordTests =
 
     let thrown (current: World) =
         Objects.checkAction
+            ""
             current
             current.Characters[CharacterId "bram"]
             "Bram throws a flask of oil at the wolf."

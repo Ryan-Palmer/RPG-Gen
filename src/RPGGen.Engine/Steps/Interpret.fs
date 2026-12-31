@@ -19,6 +19,8 @@ type View =
         Seen: PlayersView.Seen
         Slice: string
         Whole: string
+        /// The words of the page just read.
+        Shown: string
         /// The foes that a page made next door and told as here (`Combat.madeNextDoor`, #541): a blow at one is at somebody here.
         NextDoor: CharacterId list
         /// The page just read has a word of rest: it may offer one (`RestBeside.unsaid`, #587).
@@ -40,6 +42,7 @@ let view (world: World) (pages: Page list) =
     { Seen = seen'
       Slice = Slice.playersState seen' pages
       Whole = Slice.playersSlice seen' pages
+      Shown = pages |> List.tryLast |> Option.map _.Narration |> Option.defaultValue ""
       NextDoor = Combat.madeNextDoor pages world |> List.map _.Id
       OffersRest = List.tryLast pages |> Option.exists (_.Narration >> Cues.rest.IsMatch)
       Gone = NotHere.gone pages (List.ofSeq seen'.World.Characters.Values) }
@@ -248,7 +251,7 @@ let interpret (engine: Engine) (world: World) (view: View) (input: string) ct =
             span.Tag("rpggen.dcchanged", dcChanged)
 
             let! checkedActions, objectCalls =
-                checkObjects engine world (Schema.Ids.ofSeen view.Seen) input actions ct
+                checkObjects engine world (Schema.Ids.ofSeen view.Seen) view.Shown input actions ct
 
             let trace = { Answer = answer; Guards = guards }
 
@@ -392,7 +395,7 @@ let interpretOrders (engine: Engine) (world: World) (fight: Combat) (view: View)
                 let bodyCalls = kickCalls @ bodyCalls
 
                 let! checkedActions, objectCalls =
-                    checkObjects engine world (Schema.Ids.ofSeen view.Seen) input actions ct
+                    checkObjects engine world (Schema.Ids.ofSeen view.Seen) view.Shown input actions ct
 
                 let trace = { Answer = raw; Guards = guards }
 
