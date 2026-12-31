@@ -42,6 +42,7 @@
     <Compile Include="Portraits.fs" />
     <Compile Include="Clips.fs" />
     <Compile Include="Pitch.fs" />
+    <Compile Include="OtherBuilds.fs" />
     <Compile Include="TurnedBit.fs" />
     <Compile Include="Store.fs" />
     <Compile Include="CharacterFile.fs" />

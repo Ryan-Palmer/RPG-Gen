@@ -601,7 +601,7 @@ let tests =
                           Expect.equal (fst (opened stories)).Pages.Length (count + 1) "is there")
                   }
 
-          test "the same letter other on two pages is no turned bit: the story stays closed" {
+          test "the same letter other on two pages is no turned bit: they are lost, and the story opens" {
               withStory (fun stories ->
                   harm
                       (pathOf stories "pages.jsonl")
@@ -609,7 +609,14 @@ let tests =
                           if at < 2 then line.Replace("\"Narration\"", "\"Narratinn\"") else line)
                        >> ended)
 
-                  Expect.isError (Store.load stories id) "of another build")
+                  let story, missing = opened stories
+
+                  Expect.equal
+                      (story.Pages |> List.filter Store.isLost |> List.map _.Number)
+                      [ 0; 1 ]
+                      "pages without words"
+
+                  Expect.isNonEmpty missing "the reader is told")
           }
 
           test "the notes of a torn-out page are forgotten also when a bit was turned in their number" {
@@ -625,7 +632,8 @@ let tests =
           }
 
           for name in [ "TideTurned"; "PartyMovd"; "PartyWent" ] do
-              test $"an event of another build on one page ({name}): the story stays closed, and no file is touched" {
+              test
+                  $"an event of another build on one page ({name}) is stepped over: the story opens and goes on, and the file keeps it" {
                   withStory (fun stories ->
                       let path = pathOf stories "pages.jsonl"
 
@@ -649,31 +657,78 @@ let tests =
                       let files () = Directory.GetFiles(Store.folder stories id) |> Array.sort
                       let had = files ()
 
-                      Expect.stringContains
-                          (Expect.wantError (Store.load stories id) "it does not open")
-                          "is from a much older build"
-                          "in plain words"
+                      let said = Collections.Concurrent.ConcurrentQueue<string>()
+
+                      let story = Expect.wantOk (Store.loadWith (Log.text >> said.Enqueue) stories id) "it opens"
+
+                      Expect.isEmpty story.Pages[count].Events "without the event"
+                      Expect.equal story.Pages[count].Narration next.Narration "the page has its words"
+                      Expect.equal story.Pages.Length (count + 2) "and the page after it is there"
+
+                      Expect.exists
+                          said
+                          (fun line ->
+                              line.Contains $"pages.jsonl line {count + 1}" && line.Contains $"Events: {name}")
+                          "the log says which"
 
                       Expect.equal (File.ReadAllBytes path) before "nothing is cut or written"
-                      Expect.equal (files ()) had "and no copy made")
+                      Expect.equal (files ()) had "and no copy made"
+                      Expect.isTrue (Store.hasUnknown stories id) "so no picture is thrown away with a page"
+
+                      let isStart (whole: byte array) =
+                          Expect.equal (Array.truncate before.Length whole) before "every line as it was"
+
+                      Expect.isOk (Store.append stories id { next with Number = count + 2 }) "a page after it"
+                      isStart (File.ReadAllBytes path)
+                      Expect.isOk (Store.tearOut stories id) "torn out"
+                      Expect.equal (File.ReadAllBytes path) before "every line as it was, after a tear-out"
+
+                      let fork =
+                          Expect.wantOk (Store.fork stories id (count + 1) 7UL DateTimeOffset.UnixEpoch) "forked"
+
+                      Expect.equal
+                          (File.ReadAllBytes(Path.Combine(Store.folder stories fork.Id, "pages.jsonl")))
+                          before
+                          "and in another telling")
               }
 
-          test "a line of another build is no damage: no page is written over what a newer build may read" {
+          test
+              "a last line of another build with no newline is no torn line: it is kept, and the next page comes after it" {
+              withStory (fun stories ->
+                  let path = pathOf stories "pages.jsonl"
+
+                  let strange =
+                      (File.ReadAllLines path |> Array.last)
+                          .Replace("\"Events\":[", "\"Events\":[{\"TideTurned\":{\"by\":2}},")
+
+                  Expect.stringContains strange "TideTurned" "an event of another build"
+                  let whole = File.ReadAllLines path
+
+                  File.WriteAllText(
+                      path,
+                      String.concat "\n" (Array.append (Array.truncate (whole.Length - 1) whole) [| strange |])
+                  )
+
+                  Expect.isOk (Store.append stories id next) "the next page"
+                  Expect.equal (File.ReadAllLines path |> Array.item (count - 1)) strange "the line as it was"
+                  Expect.equal (fst (opened stories)).Pages.Length (count + 1) "and both are there")
+          }
+
+          test "a line of another build of which nothing is known costs its page alone, and stays in the file" {
               withStory (fun stories ->
                   let foreign = """{"Number":2,"Page":"of another build"}"""
                   let notebook = pathOf stories "notebook.jsonl"
                   harm notebook (List.mapi (fun at line -> if at = 1 then foreign else line) >> ended)
-                  Expect.isOk (Store.load stories id) "it opens"
-                  Expect.isError (Store.append stories id next) "no page is written"
+                  Expect.isOk (Store.append stories id next) "the next page"
+                  Expect.contains (File.ReadAllLines notebook) foreign "the line is kept"
 
                   harm
                       (pathOf stories "pages.jsonl")
                       (List.mapi (fun at line -> if at = 2 then foreign else line) >> ended)
 
-                  Expect.stringContains
-                      (Expect.wantError (Store.load stories id) "it does not open")
-                      "line 3 of its pages.jsonl is from a much older build"
-                      "in plain words")
+                  let story, _ = opened stories
+                  Expect.equal (story.Pages |> List.filter Store.isLost |> List.map _.Number) [ 2 ] "page 2 is lost"
+                  Expect.equal story.Pages.Length (count + 1) "the others are there")
           } ]
 
 /// One at a time: the process has one scribe for a story's id.
@@ -707,6 +762,35 @@ let playedTests =
 
                   Expect.all kept File.Exists "all are kept"
               }
+
+          testTask
+              "a story with an event of another build is played on: a turn is written, and a page torn out takes no portrait" {
+              use folder = new Fixture.Stories()
+              let stories = folder.Root
+              Fixture.store stories { Fixture.story.Header with Id = id } canned
+              let path = pathOf stories "pages.jsonl"
+
+              harm
+                  path
+                  (List.mapi (fun at line ->
+                      if at = 2 then line.Replace("\"Events\":[", "\"Events\":[{\"TideTurned\":{\"by\":2}},") else line)
+                   >> ended)
+
+              let before = File.ReadAllText path
+              Expect.stringContains before "TideTurned" "an event of another build"
+              let services = Fixture.services stories (FakeEngine.create "canned" Fixture.story.Pages 0.0)
+              let! status, _ = Http.send (Program.getStory services id) "GET" ""
+              Expect.equal status 200 "it opens"
+              let! _ = Http.send (Program.takeTurn services id) "POST" """{"Input":"We wait a while"}"""
+              Expect.equal (fst (opened stories)).Pages.Length (count + 1) "a page more"
+
+              let face = Path.Combine(Store.folder stories id, "portraits", "nobody-known.png")
+              Store.writeWhole face [| 1uy |]
+              let! status, _ = Http.send (Program.undo services id) "POST" "{}"
+              Expect.equal status 200 "torn out"
+              Expect.isTrue (File.Exists face) "whose face it is may be in what is not known"
+              Expect.equal (File.ReadAllText path) before "every page as it was"
+          }
 
           testTask "the book shows a lost page as lost, says so, and a turn is written after it" {
               use folder = new Fixture.Stories()

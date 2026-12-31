@@ -31,7 +31,17 @@ let private making (secrets: Set<EntityRef>) (world: World) : Event list =
       yield! world.Quests.Values |> Seq.map QuestStarted
       yield! world.Facts |> Map.toList |> List.map FactSet
       yield! world.Lore |> List.map LoreAdded
-      yield! world.Promises |> List.map PromiseMade
+      // With the part paid of it, so that the rest still settles the whole (Promises.paidFrom).
+      for promise in world.Promises do
+          match world.PaidHere.TryFind promise.Id with
+          | Some paid ->
+              yield
+                  PromiseMade
+                      { promise with
+                          Amount = promise.Amount + paid }
+
+              yield PromisePaid(promise.Id, paid)
+          | None -> yield PromiseMade promise
       yield! world.Judged |> Map.toList |> List.map PlaceJudged
       yield! world.Hubs |> Map.toList |> List.map HubJudged
       yield! world.Kinds |> Map.toList |> List.map KindJudged
@@ -69,6 +79,8 @@ type Sequel =
         Finished: Arc
         /// The party members who died in it: each one's name, and that of the place they lie.
         Fallen: (string * string) list
+        /// Whom the party had left tied up as it ended, by name. They are free by now (the ropes hold a night).
+        Freed: string list
         /// The finished book in short, a line of lore each. Page 0 adds them after its words are written, so the later
         /// pages know them and nothing that shapes the new story does (§9).
         Tale: string list
@@ -304,6 +316,13 @@ let private carried (title: string) (pages: Page list) : World * Set<EntityRef> 
     // The tales of the books before this one began their lore as this one's will the next's.
     let earlier, lore = written.Lore |> List.partition _.StartsWith(taleOf)
 
+    let promises =
+        Promises.opened world
+        |> List.filter (fun promise ->
+            not (unmet.Contains(Character promise.From))
+            && promise.Item |> Option.forall (fun item -> not (unmet.Contains(Item item)))
+            && tells promise.For)
+
     let next =
         { Evolve.empty with
             Bible = world.Bible
@@ -352,12 +371,9 @@ let private carried (title: string) (pages: Page list) : World * Set<EntityRef> 
                 |> List.filter (_.Places.IsEmpty >> not)
             // Not those of the first book, for the dead of it are not carried over.
             Residents = Residents.unmet world
-            Promises =
-                Promises.opened world
-                |> List.filter (fun promise ->
-                    not (unmet.Contains(Character promise.From))
-                    && promise.Item |> Option.forall (fun item -> not (unmet.Contains(Item item)))
-                    && tells promise.For)
+            Promises = promises
+            PaidHere =
+                world.PaidHere |> Map.filter (fun id _ -> promises |> List.exists (fun promise -> promise.Id = id))
             Factions = world.Factions
             // As they were left, but a week's trade has put a new shop's least in the till. Nobody who was not met tells of one.
             Shops =
@@ -448,6 +464,10 @@ let ofBook (title: string) (pages: Page list) : Result<Sequel, string> =
                 |> List.map (fun id ->
                     let who = finished.Characters[id]
                     who.Name, World.placeName finished who.Location)
+              Freed =
+                [ for who in finished.Characters.Values do
+                      if World.isBound finished who && world.Characters.ContainsKey who.Id then
+                          who.Name ]
               Tale = tale
               Known = pages |> List.tryHead |> Option.bind pickedOn |> Option.map List.Cons |> Option.defaultValue []
               Others = [] }
@@ -851,13 +871,16 @@ let heldDetail (picks: Picks) (sequel: Sequel) (detail: ArcDraft.Detail) : ArcDr
 
 // ---------- The first page (§9) ----------
 
-/// The words code writes at the top of the first page: that a week has passed, and who died and where they lie.
+/// The words code writes at the top of the first page: that a week has passed, who died and where they lie, and that whoever
+/// was tied up is free.
 let recall (sequel: Sequel) : string =
     String.concat
         " "
         [ yield $"A week had gone by since the events of \"{sequel.Title}\"."
           for name, place in sequel.Fallen do
-              yield $"{name} had not lived to see them end, and lay buried at {place}." ]
+              yield $"{name} had not lived to see them end, and lay buried at {place}."
+          if not sequel.Freed.IsEmpty then
+              yield $"The ropes on {Names.joinAnd sequel.Freed} had not held for so long." ]
 
 /// What the storyteller of the first page is shown of `world`: the place, those who are there, and the errand if one
 /// comes back. Not the places, people, promises and quests of the earlier books.

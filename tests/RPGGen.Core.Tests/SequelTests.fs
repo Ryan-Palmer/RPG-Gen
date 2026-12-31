@@ -982,6 +982,40 @@ let tests =
               Expect.equal (shown.Locations.Keys |> Seq.toList) [ begun.PartyLocation ] "and the new place"
           }
 
+          test "whoever was left tied up is free in the next book, and the first page says so" {
+              let tied = [ BoundSet(tam, true) ]
+              let sequel = sequelOf (closedBook tied "" [])
+              Expect.isFalse (World.isBound sequel.World sequel.World.Characters[tam]) "free"
+
+              Expect.equal
+                  (Sequel.recall sequel)
+                  "A week had gone by since the events of \"Mill Ford\". The ropes on Old Tam had not held for so long."
+                  "code tells of it"
+
+              let freed = sequelOf (closedBook (tied @ [ BoundSet(tam, false) ]) "" [])
+              Expect.isFalse ((Sequel.recall freed).Contains "ropes") "nothing of somebody set free before"
+          }
+
+          test
+              "a promise half paid keeps the part paid, so the rest takes the purse of the whole sum in the next book too (#354)" {
+              let promise =
+                  { Id = Promises.nextId world tam
+                    From = tam
+                    Amount = 20
+                    Item = None
+                    For = "for the wolf's death"
+                    Made = world.Clock
+                    Open = true }
+
+              let sequel = sequelOf (closedBook [ PromiseMade promise; PromisePaid(promise.Id, 8) ] "" [])
+              let owed = sequel.World.Promises |> List.exactlyOne
+              Expect.equal owed.Amount 12 "the rest is owed"
+              Expect.equal (sequel.World.PaidHere.TryFind promise.Id) (Some 8) "and the part paid is known"
+              Expect.equal (Evolve.fold Evolve.empty sequel.Setup) sequel.World "fold is state"
+              let settled = Evolve.fold sequel.World [ PromiseKept owed.Id ]
+              Expect.equal (settled.PaidHere.TryFind promise.Id) (Some 20) "the whole sum, as the purse holds"
+          }
+
           test "a stop on the road back does not put the new book's first place in the old land (#365)" {
               let land =
                   RegionOpened
