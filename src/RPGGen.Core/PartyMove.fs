@@ -957,6 +957,45 @@ let goingFor (pages: Page list) (world: World) (input: string) : LocationId opti
             && mayPress world input place
             && leadsToSomebody pages world input true place))
 
+/// What somebody does with their hands or says to another, which a journey's own page would lose. Few verbs, so that a line which only
+/// sets out is never held back: an act that is missed here is lost, as it was. Not tying somebody up, which the journey keeps (`Prisoners.beforeRoad`).
+let private act =
+    let road =
+        "(?:road|path|way|track|trail|streets?|lane|bridge|stairs?|steps|ferry|boat|leave|river|coast|route|cart|train)"
+
+    Regex(
+        $@"(?<!\b(?:not|never|to|can|could|will|would) )\b(?:takes? (?!(?:the|our|a|an|that|this) (?:[\w-]+ )?{road}\b|(?:heart|care|turns?|off|us|them)\b|[\w' -]+? to )|picks? up|grabs?|collects?|gathers?|pockets?|packs? (?!up\b)|buys?|sells?|pays?|gives? (?!up\b)|hands? |puts? |lays? |bur(?:y|ies) |fills? |lights? |bandages? |unties? |frees? |kiss(?:es)? |hugs? |thanks? |asks? |tells? |promises? |shows? |drinks? |eats? |returns? (?:the|his|her|their|its|our) [\w' -]+? to |leaves? (?:the|his|her|their|its|our|a|an|some) [\w' -]+? (?:with|behind)\b)",
+        RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
+    )
+
+/// Do the words have somebody do something before the going: "Pell takes the slippers along. Then we go on to the mill"? So does what
+/// they say aloud, unless it is only the call to go.
+let private doesMoreFirst (world: World) (input: string) : bool =
+    let words = Escorted.afterOrders world input
+
+    let going =
+        Regex(
+            @"\b(?:go|goes|walk|walks|head|heads|travel|travels|return|returns|journey|journeys|ride|rides|march|marches|press on|presses on|set out|sets out|set off|sets off|leave for|leaves for|start for|make for|follow|follows|hike|hikes|move on|moves on)\b",
+            RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
+        )
+
+    // Of the same length, so that a place in the one is that place in the other.
+    let unspoken =
+        Regex.Replace(words, "\"[^\"]*\"|“[^”]*”", fun (quote: Match) -> String('_', quote.Length))
+
+    match going.Matches unspoken |> Seq.tryLast with
+    | None -> false
+    | Some last ->
+        let before = unspoken[.. last.Index - 1]
+
+        let isCallToGo =
+            has @"\b(?:go|going|come on|come along|let['’]?s|off|move|onward|onwards|on our way|the road|ready|time)\b"
+
+        act.IsMatch before
+        || before.Contains '?'
+        || (Cues.insideQuotes words[.. last.Index - 1] <> ""
+            && not (isCallToGo (Cues.insideQuotes words[.. last.Index - 1])))
+
 /// An answer that takes the party over a road of days (#365).
 type Far =
     /// A journey's own page tells it, in place of this one.
@@ -967,10 +1006,12 @@ type Far =
 /// Whether the answer takes the party more than a day's march, whatever brings it about: the player's words, somebody who
 /// leads them, or a new place made at the other end. They set out when nothing bars it and the page holds nothing else that the
 /// journey's page would lose. `events`: the page's dice.
-/// A foe that this page's acts answered lets them go, but not on this page: the journey's would lose the answer (#492).
+/// A foe that this page's acts answered lets them go, but not on this page: the journey's would lose the answer (#492). Nor when the
+/// player's words do something before the going.
 let overRoad
     (pages: Page list)
     (world: World)
+    (input: string)
     (actions: PlannedAction list)
     (rolls: RollResult list)
     (events: Event list)
@@ -1047,7 +1088,7 @@ let overRoad
         | Some why, _ -> Some(Stays $"They do not get to {name}: {why}.")
         | None, _ when inTheWay.IsSome -> Some(Stays $"They do not get to {name}: {inTheWay.Value.Name} is in the way.")
         // They set out for the place where this march ends: the map can take them on to that one after a stop.
-        | None, Some journey when isQuiet && not isAnswered ->
+        | None, Some journey when isQuiet && not isAnswered && not (doesMoreFirst world input) ->
             Some(
                 SetsOut
                     { journey with

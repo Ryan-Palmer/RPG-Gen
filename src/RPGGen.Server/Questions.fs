@@ -50,7 +50,7 @@ let told (pages: Page list) =
               | _ -> () ])
 
 /// What a table answer may describe, as "id: name": the visible people, items and quests (Ask.visible), the same ids
-/// as the asker's schema (Schema.tableIds). `world` is the players' view (PlayersView.world), as the schema's is.
+/// as the asker's schema (Schema.tableIds). `world`: `describedIn`, as the schema's is.
 let describable (world: World) =
     let characters, items, quests = Ask.visible world
 
@@ -72,7 +72,8 @@ let jobs (isKnown: CharacterId -> bool) (pages: Page list) =
     JobOffer.heard pages
     |> List.map (fun job ->
         let asker = if isKnown job.Who then job.Asker else "Somebody whose name they do not know"
-        $"- {asker}: {job.Goal} {job.Pay}")
+        let veil = Strangers.veil (Strangers.ofPages pages)
+        $"- {asker}: {veil job.Goal} {veil job.Pay}")
 
 /// Whom the party has met, companions apart: the page's own list, so nobody is named whom the players do not know.
 let private metIn (story: Store.Story) (view: StoryView.StoryView) : AskKnown.Met list =
@@ -84,6 +85,14 @@ let private metIn (story: Store.Story) (view: StoryView.StoryView) : AskKnown.Me
           Place = person.LastSeenAt
           IsHere = person.Fate = "here" || (person.Fate = "bound" && person.Ask.IsSome)
           IsDead = person.Life = "dead" })
+
+/// The players' world for the ids above, with no strangers in it (#582): the id of one is made from the name.
+let describedIn (story: Store.Story) =
+    let strangers = Strangers.ofStory story.Pages story.World
+    let world = Strangers.known story.Pages story.World
+
+    { world with
+        Characters = world.Characters |> Map.filter (fun id _ -> not (strangers.Called.ContainsKey id)) }
 
 /// The asker's prompt, built only from the players' view (StoryView): the players' sheet, the people with the party,
 /// the journal's summaries, the latest page's words, what was told at the table, what may be described, and the
@@ -99,13 +108,17 @@ let prompt (story: Store.Story) (question: string) =
         (view.Journal |> List.map _.Summary)
         latestPage
         (jobs (AskKnown.isKnown story.World (metIn story view)) story.Pages)
-        (told story.Pages)
-        (describable (PlayersView.world story.Pages story.World))
+        (told story.Pages |> List.map (Strangers.veil (Strangers.ofPages story.Pages)))
+        (describable (describedIn story))
         question
 
 /// What code answers of the question, and what is left for the DM (Core's AskKnown).
 let known (story: Store.Story) (question: string) : AskKnown.Answered =
-    AskKnown.answer story.Pages (metIn story (StoryView.ofStory story)) question
+    let veil = Strangers.veil (Strangers.ofPages story.Pages)
+    let answered = AskKnown.answer story.Pages (metIn story (StoryView.ofStory story)) question
+
+    { answered with
+        Parts = answered.Parts |> List.map (fun (part, answer) -> part, veil answer) }
 
 /// The question from a request body (any leading `/ask` dropped), or why it is refused.
 let questionOf (body: string) : Result<string, string> =
@@ -195,7 +208,7 @@ let private fromTheDm
                     | Ok latest when lostOpening latest -> return! problem 409 tellNoOpening next ctx
                     | Ok latest ->
                         let page = latest.Pages.Length - 1
-                        let schema = Schema.tableReply (PlayersView.world latest.Pages latest.World)
+                        let schema = Schema.tableReply (describedIn latest)
 
                         match! backend.Ask schema (prompt latest question) ctx.RequestAborted with
                         | Error error -> return! problem 502 (Failures.ofError "no answer" error) next ctx

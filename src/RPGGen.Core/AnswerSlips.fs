@@ -10,6 +10,71 @@ let private isId =
 /// "osgar-rope" -> "osgar rope", for the players read it. The id that code makes of it stays the same.
 let words (name: string) = if isId.IsMatch(name.Trim()) then name.Trim().Replace('-', ' ').Replace('_', ' ') else name
 
+/// What a living person has and nobody can hold.
+let private ofBody =
+    Regex(
+        @"^(-s)?-(gasp|throat|voice|gaze|scream|laugh|laughter|smile|sigh|whisper|heartbeat)$",
+        RegexOptions.CultureInvariant
+    )
+
+let private slug (name: string) =
+    let slug = Slug.ofName name
+    if slug.StartsWith "the-" then slug[4..] else slug
+
+/// Is this name a part of one of these people: "The Frantic Man's Gasp"?
+let private isPartOf (people: string list) (name: string) =
+    let name = slug name
+
+    people
+    |> List.exists (fun person ->
+        name.StartsWith(person, System.StringComparison.Ordinal) && ofBody.IsMatch(name[person.Length ..]))
+
+/// The answer without the things that are none: somebody made with their own throat, themselves or another person among what they
+/// carry, and a thing made of a living person's gasp. A name in words that only happens to be somebody's stays, unless a hero has it.
+let private withoutNoThings (world: World) (ops: Op list) =
+    let living =
+        world.Characters.Values
+        |> Seq.filter (fun person -> person.Life <> Dead)
+        |> Seq.map (_.Name >> slug)
+        |> List.ofSeq
+
+    let people =
+        living
+        @ (ops
+           |> List.choose (function
+               | CreateCharacter spec -> Some(slug spec.Name)
+               | _ -> None))
+
+    let ids = world.Characters.Keys |> Seq.map (Id.character >> slug) |> Set.ofSeq
+    // A name of one word may be a bird's or a weapon's: Wren, Pike.
+    let heroes = World.heroes world |> List.map (_.Name >> slug) |> List.filter _.Contains('-')
+
+    let isNobodys (spec: NewCharacter) (carried: string) =
+        let name = slug carried
+
+        name = slug spec.Name
+        || List.contains name heroes
+        || (isId.IsMatch(carried.Trim()) && (ids.Contains name || List.contains name people))
+        || isPartOf [ slug spec.Name ] carried
+
+    let gone =
+        ops
+        |> List.choose (function
+            | CreateItem spec when isPartOf people spec.Name -> Some(Slug.ofName spec.Name)
+            | _ -> None)
+
+    ops
+    |> List.choose (function
+        | CreateItem spec when isPartOf people spec.Name -> None
+        | TransferItem(id, _) when List.contains (Id.item id) gone -> None
+        | CreateCharacter spec when spec.Carrying |> List.exists (isNobodys spec) ->
+            Some(
+                CreateCharacter
+                    { spec with
+                        Carrying = spec.Carrying |> List.filter (isNobodys spec >> not) }
+            )
+        | op -> Some op)
+
 /// The names that the answer gives new things, people and places, and what somebody is hurt by, with no id among them.
 let private named (op: Op) =
     match op with
@@ -72,4 +137,4 @@ let private withParty (world: World) (ops: Op list) =
     | _ -> ops
 
 /// The answer as the rules judge it.
-let mend (world: World) (ops: Op list) : Op list = ops |> List.map named |> withParty world
+let mend (world: World) (ops: Op list) : Op list = ops |> withoutNoThings world |> List.map named |> withParty world
