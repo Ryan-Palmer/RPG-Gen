@@ -124,3 +124,20 @@ The coordinator's decision. **Part A is dead.** The mark that failed guards A al
 **How they are counted.** B3 from two facts, as before: the promise is paid and the quest is over. B4: a turn counts when the question said CLAIM and the reader of the words planned a roll for the second wish, alone or in one act with the claim; it is kept when the page rolled it. Fewer than 6 such turns decide nothing. The 8 lines stand outside B1 and B2, where their verdicts are only reported.
 
 If B1 or B2 fails, nothing is played. Head is a1644760a with the same scenes and lines. GPU: about 4 minutes for the question, about 18 for the plays, after the three passes of the sheet.
+
+### Part B, the run: B1 and B2 passed, B3 failed
+
+Question: run `20261231-040032-582-claims-b`. Plays: `20261231-041655-582-claims-new1`, `-050848-582-claims-new2`, `-044921-582-claims-head1`, `-052102-582-claims-head2`.
+
+| | Needed | Result |
+|---|---|---|
+| B1. No plain claim, judged CLAIM | at most 1 of 108 | 0. Passed |
+| B2. Claims judged CLAIM | at least 58 of 72 | 63. Passed |
+| B3. Claims played, paid and ended | at least 65 of 72, and more than head | **37 of 48 after two passes; head 37 of 48. Failed** |
+| B4. A second wish keeps its dice | all, of at least 6 | 10 of 12 turns. **Not met** |
+
+- **The third pass was not played:** with all 24 right it would have come to 61.
+- **The roll is not what stops the reward.** Of the 11 claims missed in the new build, 7 had no dice at all: the act was free, and the Resolver left the quest open or the reward unpaid (`claim-b14`, `claim-b21` and `claim-b24` in both passes, `claim-b16` once). In the other 4 a die was still rolled although the question had said CLAIM.
+- **B4:** both turns that lost their dice are `both-b05`; there the question whether an act needs a roll also said no.
+
+The code and the lines are out, and the lines are spent. The roll stays, and the case is closed until Ryan has played.

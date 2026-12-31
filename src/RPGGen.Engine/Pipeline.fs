@@ -1065,14 +1065,9 @@ let private talkStage (turn: Turn) (play: RoundPlay option) ct =
 
             not actions.IsEmpty && actions |> List.forall cannotAct
 
-        // A plain claim of a reward that is owed needs no roll, so the one who owes it may answer (#582).
-        let! actions, claimCalls =
-            if isOrdinary && not isCommand && not (isUnable turn.Heard.Actions) then
-                ClaimStep.judge engine before pages said turn.Heard.Actions ct
-            else
-                Threading.Tasks.Task.FromResult(turn.Heard.Actions, [])
-
         let! joining =
+            let actions = turn.Heard.Actions
+
             match Commands.recruit turn.Players input with
             | _ when not isOrdinary -> Threading.Tasks.Task.FromResult(JoinStep.nothing actions)
             | Some ask -> JoinStep.ofCommand engine before pages ask ct
@@ -1163,7 +1158,7 @@ let private talkStage (turn: Turn) (play: RoundPlay option) ct =
               Truth = truth
               Closed = closed
               Telling = telling
-              Calls = claimCalls @ obeyCalls @ truthCalls @ hidesCalls @ termCalls }
+              Calls = obeyCalls @ truthCalls @ hidesCalls @ termCalls }
     }
 
 /// The page once the dice have fallen.

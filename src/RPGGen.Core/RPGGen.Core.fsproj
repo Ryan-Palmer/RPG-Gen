@@ -149,7 +149,6 @@
     <Compile Include="DealTalk.fs" />
     <Compile Include="PricedPromise.fs" />
     <Compile Include="OnlyAsks.fs" />
-    <Compile Include="OwedReward.fs" />
     <Compile Include="LetGo.fs" />
     <Compile Include="CountAsGold.fs" />
     <Compile Include="BetweenHeroes.fs" />
