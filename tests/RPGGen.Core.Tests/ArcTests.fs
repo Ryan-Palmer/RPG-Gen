@@ -2232,6 +2232,25 @@ let typedGoingTests =
 
               Expect.isSome (PartyMove.walkFor [] withCorin "We walk to the Old Mill and knock.") "without"
 
+              // Only the going: the map's button. Anything more is planned where they come to.
+              let isOnly words = walking words |> Option.map (PartyMove.isOnlyGoing world words)
+
+              for words in
+                  [ "We go to the Old Mill."
+                    "Off to the Old Mill!"
+                    "We quickly go back down the stairs to the Old Mill together"
+                    $"{all} walk to the Old Mill." ] do
+                  Expect.equal (isOnly words) (Some true) words
+
+              for words in
+                  [ "We go to the Old Mill and look around."
+                    "We go to the Old Mill. We hide behind the wheel."
+                    "We creep to the Old Mill."
+                    "We follow the trail of scuffs and drag marks back toward the Old Mill."
+                    "We go quietly to the Old Mill."
+                    "We go to the Old Mill to see who burned the Old Mill." ] do
+                  Expect.equal (isOnly words) (Some false) words
+
               // Neither a companion alone nor the hero alone is everybody; "I" is the player, who takes the companion along.
               let withCompanion =
                   { withCorin with
