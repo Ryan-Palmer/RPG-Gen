@@ -319,6 +319,16 @@ let nobodyActed = "Nobody in the party could act."
 /// 16 of 20 live pages.
 let undone = "Whatever they had meant to do, nobody was left standing to do it."
 
+/// The first line of a page whose walk an event stopped, written by code: the storyteller told the event, and on two of three pages
+/// never that it is what kept them from the place they named. None on any other page.
+let stoppedLine (world: World) (walked: PartyMove.Press option) =
+    let inSentence = World.placeName world >> WayClue.inSentence
+
+    match walked with
+    | Some(PartyMove.Stopped(_, stop, goal, PartyMove.heldByEvent, _)) ->
+        Some $"On the way to {inSentence goal}, at {inSentence stop}, something stopped them."
+    | _ -> None
+
 /// For the Interpreter, on a page that begins with the walk that the words ask for (#574).
 let cameNote (world: World) (from: LocationId) (toward: LocationId) =
     let name = World.placeName world toward

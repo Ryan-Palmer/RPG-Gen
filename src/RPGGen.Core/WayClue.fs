@@ -33,7 +33,7 @@ let private saidBack: (string -> string -> string) list =
       fun name place -> $"\"I saw lights moving back at {place},\" {name} said." ]
 
 /// A name inside a sentence: "the Gutter-Rat".
-let private inSentence (name: string) =
+let inSentence (name: string) =
     if name.StartsWith("The ", StringComparison.Ordinal) then "the " + name.Substring 4
     elif name.StartsWith("A ", StringComparison.Ordinal) then "a " + name.Substring 2
     else name

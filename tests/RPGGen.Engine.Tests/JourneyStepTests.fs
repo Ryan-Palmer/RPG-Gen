@@ -1326,6 +1326,59 @@ let tests =
                   Expect.equal (requests.Head.Contains beat.What) isTold words
           }
 
+          testTask "an event that waits on the way stops the walk, and code says so above the storyteller's words" {
+              let opening, beat, _ = ArcStepTests.placedPages ()
+              let before = Evolve.ofPages [ opening ]
+              let place = before.PartyLocation
+              let far = LocationId "far-chapel"
+
+              // The story begins in the cave, so that they have never been where the event waits.
+              let opening =
+                  { opening with
+                      Events =
+                          opening.Events
+                          |> List.map (function
+                              | StoryBegan(bible, _) -> StoryBegan(bible, cave)
+                              | event -> event) }
+
+              let left =
+                  { blank 1 with
+                      Narration = $"Beyond {World.placeName before place} stands the Far Chapel."
+                      Events =
+                          caveBeside place before.Locations[place]
+                          @ [ LocationCreated
+                                  { before.Locations[place] with
+                                      Id = far
+                                      Name = "The Far Chapel"
+                                      Exits = [] }
+                              ExitAdded(
+                                  place,
+                                  { To = far
+                                    Label = "on"
+                                    Tags = Set.empty }
+                              )
+                              PartyMoved(cave, before.Party) ] }
+
+              let! (page: Page), _, (requests: string list), _ =
+                  playedFrom [ opening; left ] (NoRoll "a look") "We go to the Far Chapel." false [ [ MoveParty far ] ]
+
+              let line = "On the way to the Far Chapel, at "
+              Expect.equal (Evolve.ofPages [ opening; left; page ]).PartyLocation place "they stand where it waits"
+              Expect.stringContains requests.Head beat.What "the event is told"
+              Expect.stringStarts page.Narration line "and what stopped them"
+
+              // A walk that nothing stops says nothing of it.
+              let! (page: Page), _, _, _ =
+                  playedFrom
+                      [ opening; left ]
+                      (NoRoll "a look")
+                      $"We go to {World.placeName before place}."
+                      false
+                      [ [] ]
+
+              Expect.isFalse (page.Narration.Contains "something stopped them") "nothing stopped them"
+          }
+
           testTask "whom the party escorts walks with it, unless the line before told them to wait (#574, #604)" {
               let job =
                   QuestStarted

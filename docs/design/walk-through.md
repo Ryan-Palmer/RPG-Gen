@@ -59,4 +59,20 @@ The scenes are `spikes/where-we-are/walks.tsv`; the hard way is a climb put into
 | 3. Use: the log ends at the named place, 15 of 15 | **15 of 15, held** |
 | 4. How they came, or what stopped them, at least 20 of 24 | **21 of 24, held:** the three Fish Market pages begin there without a word of the way |
 
-Weak, though no mark asks it: where an event stops the walk, two of three pages tell the event and never say that it is what keeps them from the alcove, and one says that they "turned away" from it.
+Weak, though no mark asks it: where an event stops the walk, two of three pages tell the event and never say that it is what keeps them from the alcove, and one says that they "turned away" from it. So code says it above the storyteller's words: "On the way to the alcove, at the Chasm-Stair, something stopped them." (`Prompts.stoppedLine`; not run with the model).
+
+## The long evening of 31 December (evening5.md), replayed without the model
+
+Read now, where the log stayed or went elsewhere: 12, 13, 29 and 71, and with 71 the scene of 72 to 76, which was told in a place where the log never had them. Left:
+
+| Page | Line | Why |
+|---|---|---|
+| 56 | "We walk on up the rails to where they begin" | names no place; the only way from there went down, and the answer took it |
+| 31 | `/go` to a place one way off | the command is planned as an act and the answer must write the move: it is not the map's button |
+| 4 | "We go out through the gates to the Tasting Strips" | "through the gates" is no way that the rule knows |
+| 11 | "We go to the beast healer's room", after something said | no page had told them of the place yet |
+| 39 | "go to the splitting sheds and wait politely until ..." | "wait" puts a going off |
+| 74, 75 | "go back up Bess's Incline", "we climb the rest of the way" | no "to" before the name; a climb is no going |
+| 83 | "go down to Railfoot and set out on the long road to ..." | the walk is made, the journey after it is not |
+| 89 | "Tired or not, we go to the Breaking Beach" | words before the going |
+| 20 | "We go back to the flood mound" | a foe stood there: right |

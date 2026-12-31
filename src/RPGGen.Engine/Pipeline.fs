@@ -1713,7 +1713,11 @@ let private tellStage (turn: Turn) (diced: Diced) (resolverStep: Resolved) (ende
                 ""
 
         // Code's own words on what the player wrote (#389), above the storyteller's.
-        let above = if turn.Fallen.IsSome then Prompts.undone + "\n\n" else ""
+        let above =
+            if turn.Fallen.IsSome then Some Prompts.undone else Prompts.stoppedLine before turn.Walked
+            |> Option.map (fun line -> line + "\n\n")
+            |> Option.defaultValue ""
+
         show emit above
 
         // What the beat does not know, or has wrong: code settled it after the beat was written (#582).

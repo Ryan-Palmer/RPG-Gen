@@ -692,6 +692,10 @@ let private isOpposed (pages: Page list) (world: World) =
     || (JobVisit.speaker world pages []).IsSome
     || world.Party |> List.choose world.Characters.TryFind |> List.exists isStuck
 
+/// Why a walk stops where an event waits.
+[<Literal>]
+let heldByEvent = "what waits there holds them"
+
 /// Where the walk over this path stops before its end, and why: at a way that asks for a roll, a foe, or an event that waits at a place
 /// where they have not been. Only a hard way stops them on the way back to a place where they have been.
 let private walkStop (pages: Page list) (world: World) (path: LocationId list) : (LocationId * string) option =
@@ -711,7 +715,7 @@ let private walkStop (pages: Page list) (world: World) (path: LocationId list) :
             not (been.Contains place)
             && StoryArc.atParty there |> List.exists (StoryArc.awaited there pages >> List.isEmpty)
         then
-            Some(place, "what waits there holds them")
+            Some(place, heldByEvent)
         else
             None
 
