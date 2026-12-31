@@ -57,7 +57,7 @@ let casesOf run (line: string) =
           Fate = fate; Final = final |> Option.map (text [ "Kind" ]) |> Option.defaultValue "(gone or reworded)" })
 
 let files =
-    Directory.GetDirectories runs
+    (Directory.GetDirectories runs |> Array.filter (fun run -> not (run.Contains "sheet-2-")))
     |> Array.filter (fun folder -> String.CompareOrdinal(Path.GetFileName folder, "20261220") >= 0)
     |> Array.sort
     |> Array.collect (fun folder ->

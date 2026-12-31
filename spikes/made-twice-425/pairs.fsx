@@ -173,7 +173,7 @@ let pairsOf run story (pages: Page list) =
     pages |> List.mapFold step (Evolve.empty, Set.empty, Map.empty, "") |> fst |> List.concat
 
 let stories =
-    Directory.GetDirectories fsi.CommandLineArgs[2]
+    (Directory.GetDirectories fsi.CommandLineArgs[2] |> Array.filter (fun run -> not (run.Contains "sheet-2-")))
     |> Array.sort
     |> Array.filter (fun folder -> string (Path.GetFileName folder) >= since)
     |> Array.Parallel.collect (fun folder ->

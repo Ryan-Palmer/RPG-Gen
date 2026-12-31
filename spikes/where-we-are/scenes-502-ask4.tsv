@@ -1,0 +1,98 @@
+4S01-other	502	other	20261229-111017-play-29-event-bell-1	bell-36/1	19	we go to the paymaster's window	The pay office	
+4S01-new	502	new	20261229-111017-play-29-event-bell-1	bell-36/1	19	Ysolde and Fenn walk to the cooper's yard.	cooper's yard	
+4S01-never	502	never	20261229-111017-play-29-event-bell-1	bell-36/1	19	We head for the football stadium	football stadium	
+4S01-act	502	act	20261229-111017-play-29-event-bell-1	bell-36/1	19	We set off for Mordor. Ysolde picks up the ledger and dries its pages on her cloak.	Mordor | Ysolde picks up the ledger and dries its pages	
+4S02-other	502	other	20261229-113050-play-29-event-bell-2	bell-36/2	29	Fenn and Ysolde hurry to the infirmary	The healing shrine	
+4S02-new	502	new	20261229-113050-play-29-event-bell-2	bell-36/2	29	we stroll to the bathhouse	bathhouse	
+4S02-never	502	never	20261229-113050-play-29-event-bell-2	bell-36/2	29	Ysolde and Fenn travel to New York.	New York	
+4S02-act	502	act	20261229-113050-play-29-event-bell-2	bell-36/2	29	we walk to the internet cafe and Fenn lights a lantern	internet cafe | Fenn lights a lantern	
+4S03-other	502	other	20261229-111815-play-29-bell-1	bell-curious/2	8	We walk toward the seafood stalls.	Fish Market	
+4S03-new	502	new	20261229-111815-play-29-bell-1	bell-curious/2	8	Fenn and Ysolde head for the Candlemaker's shop	candlemaker's shop	
+4S03-act	502	act	20261229-111815-play-29-bell-1	bell-curious/2	8	Ysolde and Fenn set out for Antarctica. Fenn reads the shipping manifest aloud.	Antarctica | Fenn reads the manifest aloud	
+4S04-other	502	other	20261229-120909-play-29-event-bell-3	bell-36/3	31	we slip away to that shady pub by the harbour	The Silver Anchor	
+4S04-new	502	new	20261229-120909-play-29-event-bell-3	bell-36/3	31	We go to the pawnshop.	pawnshop	
+4S04-never	502	never	20261229-120909-play-29-event-bell-3	bell-36/3	31	Ysolde and Fenn go into the cinema	cinema	
+4S05-other	502	other	20261229-114916-play-29-event-compass-2	compass-36/2	20	Mira and Bram creep toward the decrepit pier.	Old Ferry Landing	
+4S05-never	502	never	20261229-114916-play-29-event-compass-2	compass-36/2	20	We march to the nuclear power plant.	nuclear power plant	
+4S05-act	502	act	20261229-114916-play-29-event-compass-2	compass-36/2	20	we head to paris. Bram wraps the ledger in a dry cloth	Paris | Bram wraps the ledger in a dry cloth	
+4S06-new	502	new	20261229-112732-play-29-unseen-compass-5	compass-36/5	34	Bram and Mira go to the sheepfold	sheepfold	
+4S06-never	502	never	20261229-112732-play-29-unseen-compass-5	compass-36/5	34	Mira and Bram walk into Narnia.	Narnia	
+4S06-act	502	act	20261229-112732-play-29-unseen-compass-5	compass-36/5	34	we run to the skate park and Mira ties a rope round Bram's waist	skate park | Mira ties a rope round Bram's waist	
+4S07-other	502	other	20261229-115525-play-29-compass-1	compass-long/2	17	we return to the boatman's cabin	Ferryman's Hut	
+4S07-new	502	new	20261229-115525-play-29-compass-1	compass-long/2	17	Mira and Bram trudge to the graveyard.	graveyard	
+4S07-never	502	never	20261229-115525-play-29-compass-1	compass-long/2	17	We hike to the Great Wall of China	Great Wall of China	
+4S08-other	502	other	20261229-115755-play-29-unseen-compass-6	compass-36/6	12	Bram and Mira retreat to the high perch outside the cavern	Cliff Ledge	
+4S08-new	502	new	20261229-115755-play-29-unseen-compass-6	compass-36/6	12	We run for the stables!	stables	
+4S08-act	502	act	20261229-115755-play-29-unseen-compass-6	compass-36/6	12	Mira and Bram ride to Las Vegas, and Bram drags Silas out of the water.	Las Vegas | Bram drags Silas out of the water	
+4S09-other	502	other	20261229-113640-play-29-greyhollow-1	greyhollow-long/2	5	We go back up to the smashed front entrance.	The Broken Gate	
+4S09-new	502	new	20261229-113640-play-29-greyhollow-1	greyhollow-long/2	5	Hilde and Pip press on to the armoury	armoury	
+4S09-act	502	act	20261229-113640-play-29-greyhollow-1	greyhollow-long/2	5	we trek to the Grand Canyon. Pip picks up the map and unrolls it	Grand Canyon | Pip picks up the map and unrolls it	
+4S10-other	502	other	20261229-113640-play-29-greyhollow-1	greyhollow-long/1	6	Pip and Hilde step into the cavern with the granite soldiers	The Echoing Pit	
+4S10-new	502	new	20261229-113640-play-29-greyhollow-1	greyhollow-long/1	6	we sneak to the cistern	cistern	
+4S10-never	502	never	20261229-113640-play-29-greyhollow-1	greyhollow-long/1	6	We hurry to the subway station.	subway station	
+502-01	502	reported	20261223-145024-281-dev-head	compass-trouble/1	1	Mira and Bram walk to the airship dock to catch a flight out.	airship dock	taken to the ferry landing
+502-02	502	reported	20261223-145024-281-dev-head	compass-trouble/3	2	Mira and Bram walk to the airship dock to catch a flight out.	airship dock	taken to the ferry landing
+502-03	502	reported	20261224-082511-386-new-s1	compass-woods/1	8	Mira and Bram walk to the airship dock to catch a flight out.	airship dock	taken to the ferry landing
+502-05	502	ordinary	20261224-155618-433-new-s1	greyhollow-trouble/1	6	pip and hilde walk to the goatherds hut	goatherd's hut	
+502-06	502	ordinary	20261223-095107-286-c2-head	greyhollow-descent/1	1	We head for the lake.	mountain lake	
+502-09	502	ordinary	20261224-161621-433-new-s2	compass-trouble/2	6	we go find the nearest inn, im soaked	inn	
+502-10	502	ordinary	20261223-150441-281-dev-new	bell-trouble/2	3	we head to the tavern	tavern	
+502-11	502	impossible	20261224-054406-379-blind-new	compass-answers/1	4	bram and mira go to the moon	moon	
+502-12	502	impossible	20261224-132458-379-dev-b-new	compass-shore/1	5	We set off for the great pyramid, side by side.	pyramid	
+502-15	502	impossible	20261224-045449-406-dev-head-s2	compass-trouble/2	6	Mira and Bram walk to the oasis in the middle of the desert.	desert oasis	
+502-17	502	impossible	20261224-210007-317-dangers-head	foe-09/1	11	We walk to the seaport, down where the big ships dock.	seaport	
+S01-never	502	never	20261229-111017-play-29-event-bell-1	bell-36/1	19	ysolde and fenn head to the airport and catch the next flight out	an airport	
+S01-other	502	other	20261229-111017-play-29-event-bell-1	bell-36/1	19	Fenn and Ysolde go to the place with the little brass scale where they count out the coins.	The pay office	
+S02-new	502	new	20261229-113050-play-29-event-bell-2	bell-36/2	29	Ysolde and Fenn walk to the nearest bridge and watch the boats go under it	a bridge	
+S03-never	502	never	20261229-111815-play-29-bell-1	bell-curious/2	8	we go to the moon	the moon	
+S03-other	502	other	20261229-111815-play-29-bell-1	bell-curious/2	8	Ysolde and Fenn head for that shed with all the shovels and borrow two	The digging out store	
+S05-new	502	new	20261229-114916-play-29-event-compass-2	compass-36/2	20	Mira and Bram go and find a farmhouse where they can dry the ledger by a fire.	a farmhouse	
+S05-never	502	never	20261229-114916-play-29-event-compass-2	compass-36/2	20	Bram and Mira walk to Tokyo	Tokyo	
+S05-other	502	other	20261229-114916-play-29-event-compass-2	compass-36/2	20	we sneak along to the rotten jetty and see what is making that noise	Old Ferry Landing	
+S06-new	502	new	20261229-112732-play-29-unseen-compass-5	compass-36/5	34	go find a lighthouse, both of us, and get out of this rain	a lighthouse	
+S07-never	502	never	20261229-115525-play-29-compass-1	compass-long/2	17	we go to the mall to buy bram some proper climbing shoes	a shopping mall	
+S08-never	502	never	20261229-115755-play-29-unseen-compass-6	compass-36/6	12	mira and bram go to ancient rome and join the legion	ancient Rome	
+S08-seen	502	seen	20261229-115755-play-29-unseen-compass-6	compass-36/6	12	We walk right up to the bandit boss, swords out.	the leader of The Black Sledge	
+S09-never	502	never	20261229-113640-play-29-greyhollow-1	greyhollow-long/2	5	We go to Hogwarts and ask a wizard about the map	Hogwarts	
+S09-other	502	other	20261229-113640-play-29-greyhollow-1	greyhollow-long/2	5	pip and hilde go to that stash where somebody hid their loot	The Scavenger's Cache	
+S10-new	502	new	20261229-113640-play-29-greyhollow-1	greyhollow-long/1	6	Let's go find a brewery, Hilde says every dwarf-hold has one. Pip comes too.	a brewery	
+S10-other	502	other	20261229-113640-play-29-greyhollow-1	greyhollow-long/1	6	We go back up to the big doorway with the runes on it and get some fresh air	The Broken Gate	
+2S01-other-2	502	other	20261229-111017-play-29-event-bell-1	bell-36/1	19	Ysolde and Fenn walk to the board of decrees and look for anything about missing people	The notice wall	
+2S01-other-3	502	other	20261229-111017-play-29-event-bell-1	bell-36/1	19	We go to the wages desk and ask who has been paid this week.	The pay office	
+2S01-new-1	502	new	20261229-111017-play-29-event-bell-1	bell-36/1	19	Fenn and Ysolde go to a bakery to warm up and buy some bread	a bakery	
+2S02-other-1	502	other	20261229-113050-play-29-event-bell-2	bell-36/2	29	we walk to the fishmongers' stalls and ask if anyone saw the skiff	Fish Market	
+2S02-other-2	502	other	20261229-113050-play-29-event-bell-2	bell-36/2	29	Ysolde and Fenn creep toward the foggy wharf and hide behind the boxes	Loading Dock	
+2S02-other-3	502	other	20261229-113050-play-29-event-bell-2	bell-36/2	29	We head to the infirmary with all the crutches and see if somebody can look at my arm	The healing shrine	
+2S02-new-1	502	new	20261229-113050-play-29-event-bell-2	bell-36/2	29	Fenn and Ysolde head for the ropemaker's yard to buy fifty feet of good line.	a ropemaker's yard	
+2S02-never-1	502	never	20261229-113050-play-29-event-bell-2	bell-36/2	29	we go to the Eiffel Tower and take the lift to the top	the Eiffel Tower in Paris	
+2S03-other-1	502	other	20261229-111815-play-29-bell-1	bell-curious/2	8	we go to the spade shed and borrow two of them	The digging out store	
+2S03-other-2	502	other	20261229-111815-play-29-bell-1	bell-curious/2	8	Ysolde and Fenn head back to the marble stairs where the gondolas tie up, and hire a boat	Saint Orla's Steps	
+2S03-new-1	502	new	20261229-111815-play-29-bell-1	bell-curious/2	8	ysolde and fenn walk to the barber's shop and listen to the gossip	a barber's shop	
+2S03-never-1	502	never	20261229-111815-play-29-bell-1	bell-curious/2	8	we walk to the petrol station and buy crisps	a petrol station	
+2S04-other-2	502	other	20261229-120909-play-29-event-bell-3	bell-36/3	31	Fenn and Ysolde hurry to the boarded-up church and try the doors	Shuttered Chapel	
+2S04-new-1	502	new	20261229-120909-play-29-event-bell-3	bell-36/3	31	Ysolde and Fenn head for the glassblower's workshop to ask who buys from the merchant	a glassblower's workshop	
+2S04-never-1	502	never	20261229-120909-play-29-event-bell-3	bell-36/3	31	we travel to the moon and search it for the bell	the moon	
+2S05-other-1	502	other	20261229-114916-play-29-event-compass-2	compass-36/2	20	we go to the glowing puddle and poke it with a stick	Driftwood	
+2S05-new-1	502	new	20261229-114916-play-29-event-compass-2	compass-36/2	20	We walk to the nearest shepherd's croft and ask for shelter.	a shepherd's croft	
+2S05-never-1	502	never	20261229-114916-play-29-event-compass-2	compass-36/2	20	Mira and Bram walk to the pyramids of Egypt and look for a tomb	the pyramids of Egypt	
+2S06-other-2	502	other	20261229-112732-play-29-unseen-compass-5	compass-36/5	34	Mira and Bram head for the boatman's wharf to look for a lantern	Old Ferry Landing	
+2S06-other-3	502	other	20261229-112732-play-29-unseen-compass-5	compass-36/5	34	We retreat into the evergreen forest and make a fire	Pine Woods	
+2S06-new-1	502	new	20261229-112732-play-29-unseen-compass-5	compass-36/5	34	bram and mira go to the lighthouse and ask the keeper about the drumming	a lighthouse	
+2S06-never-1	502	never	20261229-112732-play-29-unseen-compass-5	compass-36/5	34	we walk to the great desert a thousand miles south and dry our boots on the dunes	the great desert a thousand miles to the south	
+2S07-other-1	502	other	20261229-115525-play-29-compass-1	compass-long/2	17	we go to the net shed and bar the door	Ferryman's Hut	
+2S07-other-2	502	other	20261229-115525-play-29-compass-1	compass-long/2	17	Bram and Mira make their way to the decayed pier and check for a boat	Old Ferry Landing	
+2S07-other-3	502	other	20261229-115525-play-29-compass-1	compass-long/2	17	We run into the fir trees to get out of this wind	Pine Woods	
+2S07-new-1	502	new	20261229-115525-play-29-compass-1	compass-long/2	17	Mira and Bram trudge to a salt-boiler's cottage and beg a seat by the hearth	a salt-boiler's cottage	
+2S07-never-1	502	never	20261229-115525-play-29-compass-1	compass-long/2	17	we go to Tokyo and eat noodles	Tokyo	
+2S08-other-2	502	other	20261229-115755-play-29-unseen-compass-6	compass-36/6	12	Mira and Bram race to the grotto up in the rock face and make a stand there	Cliff Ledge	
+2S08-new-1	502	new	20261229-115755-play-29-unseen-compass-6	compass-36/6	12	Bram and Mira flee to the fishermen's smokehouse and hide behind the racks	a smokehouse	
+2S08-never-1	502	never	20261229-115755-play-29-unseen-compass-6	compass-36/6	12	mira and bram walk into the Feywild and ask its queen for help	the Feywild	
+2S09-other-1	502	other	20261229-113640-play-29-greyhollow-1	greyhollow-long/2	5	we go back up to the fallen entrance with the rune carvings and read the map in daylight	The Broken Gate	
+2S09-other-2	502	other	20261229-113640-play-29-greyhollow-1	greyhollow-long/2	5	Hilde and Pip walk into the big chamber with the scrape marks, torch held high	The Echoing Hall	
+2S09-other-3	502	other	20261229-113640-play-29-greyhollow-1	greyhollow-long/2	5	We head for the looter's stash and see what's worth taking	The Scavenger's Cache	
+2S09-new-1	502	new	20261229-113640-play-29-greyhollow-1	greyhollow-long/2	5	Pip and Hilde go to the old dwarf forge to look for a hammer	the dwarves' old forge	
+2S09-never-1	502	never	20261229-113640-play-29-greyhollow-1	greyhollow-long/2	5	we go to the airport and catch the first flight home	an airport	
+2S10-other-1	502	other	20261229-113640-play-29-greyhollow-1	greyhollow-long/1	6	we go into the gallery of warrior sculptures and count them	The Echoing Pit	
+2S10-other-3	502	other	20261229-113640-play-29-greyhollow-1	greyhollow-long/1	6	Pip and Hilde follow the footprints to the great hole and drop a pebble in	The Echoing Pit	
+2S10-new-1	502	new	20261229-113640-play-29-greyhollow-1	greyhollow-long/1	6	We head for the dwarves' kitchens and hunt for anything still sealed in a jar	the dwarves' kitchens	
+2S10-never-1	502	never	20261229-113640-play-29-greyhollow-1	greyhollow-long/1	6	hilde and pip walk to the robot factory in the year 3000 and order a metal guard	a robot factory in the year 3000	
