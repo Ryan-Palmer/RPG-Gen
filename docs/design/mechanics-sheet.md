@@ -411,3 +411,24 @@ The rest are single slips known from section 7 (thing-03, 07, 09, 13, fight-02, 
 - **Refused now:** `gold-15` only, and it is just. Its page had already used its one repair, so whether a repair would be asked for the new reason alone cannot be told.
 - **Not played: 13 lines.** Their answers were not found. Played by batches 16, 19 and 21 with the same wrong answers, they gave the same logs.
 - **Same log does not mean that every answer is known.** Of the 626 pages whose acts, dice and log come out again in batch 16, 130 still have a counter that is off: 27 hang on an answer that was not found, 103 on what the Resolver first wrote. A rule that reads those would not show there.
+
+## 11. The whole sheet once on batch 21 (31 December)
+
+Run `20261231-060850-sheet-21`: batch 21 (4ae56e311), eval mode, 21 minutes. **137 of 165 right**; batch 16's three passes had 134, 131 and 137. One pass proves no small gain, and this one shows no fall.
+
+- **Right in all three, wrong now: 7 of 119.** `gold-01`, `gold-14`, `trade-15`, `quest-07`, `thing-08`, `magic-11`, `check-13`. No rule did it: the same answers of the model through batch 16's rules and batch 19's give the same seven wrong. Each pass of batch 16 had 5 to 7 lines wrong that were right in the other two.
+- **Wrong in all three, right now: 5 of 19.** `gold-03`, `gold-15`, `trade-01`, `trade-13`, `quest-06`.
+- **What the rules did.** With this run's answers batch 19's rules get four lines wrong that are right now: `quest-06` and `trade-02` for certain; `gold-04` and `level-02` hang on an answer. No line goes the other way.
+
+| Ticket | Lines | Batch 16 | Now | Wrong now |
+|---|---|---|---|---|
+| #585 | 9 | 9, 8, 7 | 7 | `check-13`, `level-01` |
+| #586 | 11 | 5, 5, 6 | 8 | `gold-06`, `gold-10`, `trade-15` |
+| #587 | 12 | 5, 6, 5 | 3 | `quest-08`, `quest-09`, `quest-12`, `check-11`, `magic-11`, `rest-06`, `rest-10`, `rest-14`, `rest-16` |
+
+#590 and #591 have no line of their own. No look at something was refused as magic. No hero's look says that they are unconscious; batch 16 wrote seven such looks in three passes.
+
+**Two causes read from the pages, not mended.**
+
+- `check-13`: the 40-foot jump is refused, and so is its fall. The same answer also has `Damage` with the reason "Nuisance", which names no fall or jump, so `Denials.nobodyDid` lets it through: Bram goes from 6 hit points to 0.
+- `quest-12`: the Resolver first wrote the reward with the wrong sign (each hero pays 30). The repair pays them 30 each, but the page still says "the gold is not enough: that deal is not made".
