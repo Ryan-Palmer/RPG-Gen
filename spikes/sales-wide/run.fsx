@@ -101,6 +101,7 @@ let resolution ops beat : Resolution =
     { Beat = beat
       Summary = ""
       Ops = ops
+      Illustration = { Shot = ""; Mood = "" }
       Reply = None
       Time = Moments 30 }
 
