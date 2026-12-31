@@ -1111,6 +1111,23 @@ let private talkStage (turn: Turn) (play: RoundPlay option) ct =
             |> Option.map (fun truth -> Truths.withoutRoll before truth actions)
             |> Option.defaultValue actions
 
+        // A question that nothing keeps somebody from answering needs no roll, and gets its answer (docs/design/people-tell.md).
+        // Before the question about what they hide, which may put a roll back. Not beside what is settled above.
+        let! plain, plainCalls =
+            if
+                isRead
+                && truth.IsNone
+                && asked.Answer.IsNone
+                && asked.Price.IsNone
+                && turn.Sent.Toward.IsNone
+                && not (isUnable actions)
+            then
+                TruthStep.plain (askSecretOdds engine) before pages actions said ct
+            else
+                Threading.Tasks.Task.FromResult([], [])
+
+        let actions = Truths.withPlain before plain actions
+
         // What somebody here hides, asked for with no roll planned or left: the dice decide (#444). What the party has earned
         // goes first. After a lost roll today it stays closed until tomorrow: no roll at all.
         let! pressedFor, hidesCalls =
@@ -1152,24 +1169,6 @@ let private talkStage (turn: Turn) (play: RoundPlay option) ct =
 
         let! actions, termCalls = TermsStep.actions engine pages before said actions ct
 
-        // A question that nothing keeps somebody from answering needs no roll, and gets its answer. Not beside anything that
-        // is settled above for this page's answer.
-        let! plain, plainCalls =
-            if
-                isRead
-                && truth.IsNone
-                && pressedFor.IsNone
-                && asked.Answer.IsNone
-                && asked.Price.IsNone
-                && telling.Offer.IsNone
-                && not (isUnable actions)
-            then
-                TruthStep.plain (askSecretOdds engine) before pages actions said ct
-            else
-                Threading.Tasks.Task.FromResult([], [])
-
-        let actions = Truths.withPlain before plain actions
-
         emit (Interpreted actions)
 
         return
@@ -1177,7 +1176,8 @@ let private talkStage (turn: Turn) (play: RoundPlay option) ct =
               Joining = joining
               Truth = truth
               Closed = closed
-              Plain = plain
+              // Nor whoever turns out to be asked for what they hide, or for work.
+              Plain = if pressedFor.IsSome || telling.Offer.IsSome then [] else plain
               Telling = telling
               Calls = obeyCalls @ truthCalls @ hidesCalls @ termCalls @ plainCalls }
     }

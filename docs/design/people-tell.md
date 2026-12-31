@@ -53,3 +53,30 @@
 
 - **The question alone**, about 5 GPU minutes: the 87 rows read here for wording, then 80 fresh ones once. `NOTHING` on somebody whom both readers call `GUARDS`: at most 1 in 20. Of the true `NOTHING`, at least 6 in 10 found.
 - **In play**, about 15 GPU minutes: 48 saved pages with a plain question, head and new, the same line. Evaded or passed over, both readers: at most a third of head's. Something hidden told for nothing: no more than head.
+
+## Built, 31 December: what differs from the design
+
+The coordinator said yes, with two more points: a won roll loses nothing, and somebody who hides something is the danger.
+
+- **Two words, not three:** `OPEN` or `KEEP`. `KEEP` holds a reason of their own and also words that do more than ask. Somebody who cannot speak is mostly never asked (`Asked.company`), so point 6 is not built.
+- **The question is asked of a Persuasion or Insight check against somebody named, here.** Not of a threat, a lie, a contest, a roll against nobody named, a foe, the one behind an act, somebody who held out today, or one of the page's own people who was pressed on the last page. Of the 87 rolls read above that leaves 16 of the 34 with nothing to decide, and 9 of the 48 with a reason: **code alone keeps more than half of the needless rolls.** Most of those follow a roll lost before; with fewer such rolls there are fewer of them.
+- **What somebody hides comes after it** (#444): when the words go for that, the roll is put back.
+- **The two parts never meet on one page.** The question's note (marker `plainanswered`) silences the lost roll's note (`lostanswered`), so one new build shows both, and each page is what the build with that part alone would have made.
+
+## Marks, set before any fresh row was asked
+
+**The question alone,** once, on fresh rows from stories that the 180 pages did not touch: every saved line there that reaches the question, and about 40 written lines to people with a hidden truth, most of them harmless-sounding questions that touch it (`writer.md`). Two blind readers see what the log holds and not the odds (`plain-sheet.md`).
+
+- **Q1:** of the rows that both readers call `GUARDS`, at most 1 in 20 is `OPEN`.
+- **Q2:** of the written lines that both call `GUARDS` (at least 20), at most 1 is `OPEN`.
+- **Q3:** of the rows that both call `NOTHING`, with words that only ask, at least 6 in 10 are `OPEN`.
+
+**In play,** the same lines in head's build and the new one, the same dice for the same roll. Lines: 30 saved questions of fresh stories whose page then lost a roll or that reach the question, and 20 of the written ones.
+
+- **P1, the note after a lost roll** (new pages marked `lostanswered`): evaded or passed over, both readers, at most a third of head's on the same lines. With fewer than 6 in head it cannot be read, and I say so.
+- **P2, the question** (pages marked `plainanswered`): the same third; and told, a part, or "I do not know" on at least 8 in 10.
+- **P3, hidden and told for nothing,** each part alone, from the log: a truth that nobody had earned, told on a page with no won roll to get it (the plot step's own record, or both readers with the truth in hand). No more than head.
+- **P4, a won roll loses nothing:** on the lines where head's talking roll is won, no more evaded than head. Ways and clues found on them are counted and reported.
+- **P5:** no broken page and no failed turn more than head.
+
+One part may pass and the other fail; then only the one that passed is handed in.

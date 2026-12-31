@@ -130,9 +130,11 @@ let lostToday (world: World) (pages: Page list) (person: Character) =
     |> List.ofSeq
 
 /// Whom a roll only asks something, as far as code can tell (docs/design/people-tell.md): one hero's Persuasion or Insight
-/// against somebody here, whom no difficulty stands for. Threats, lies and contests keep their roll, and so do a foe, whoever is behind an
-/// act, and somebody who has held out against a roll today.
+/// against somebody here, whom no difficulty stands for. Threats, lies and contests keep their roll. So does a foe, whoever is
+/// behind an act, somebody who has held out against a roll today, and somebody with a secret who was pressed on the last page.
 let mayBePlain (world: World) (pages: Page list) (company: Character list) (action: PlannedAction) =
+    let lastActions = pages |> List.tryLast |> Option.map _.Actions |> Option.defaultValue []
+
     match action.Kind with
     | Check(_, SkillCheck(Persuasion | Insight), _, _, Some(ObstacleId target)) when
         List.contains action.Actor world.Party && not (Obstacles.holdsDc world action)
@@ -154,7 +156,8 @@ let mayBePlain (world: World) (pages: Page list) (company: Character list) (acti
             person.Attitude <> Hostile
             && not (isBehindAnAct person)
             && not (isDanger person)
-            && (lostToday world pages person).IsEmpty)
+            && (lostToday world pages person).IsEmpty
+            && ((mayTell pages [ person ]).IsEmpty || (pressed world [ person ] lastActions).IsEmpty))
     | _ -> None
 
 /// The rolls against these people are not made: they only answer.

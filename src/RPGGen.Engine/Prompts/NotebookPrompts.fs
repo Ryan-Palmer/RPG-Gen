@@ -297,6 +297,25 @@ let plainOrders = [ plainWords; List.rev plainWords ]
 let plainRule =
     "You help run a D&D 5e storybook game. A hero speaks to somebody. The dice are rolled only when that person has a reason of their own to hold back what the hero asks, or when the hero does more than ask. To be frightened, hurt, sad, gruff, busy or a stranger is no reason to hold something back."
 
+/// What this person wants, by the notes and the story's arc.
+let wantsOf (world: World) (person: Character) =
+    Option.toList (world.Notebook.Agendas.TryFind person.Id)
+    @ (world.Arc
+       |> Option.map _.Cast
+       |> Option.defaultValue []
+       |> List.filter (fun entry -> StoryArc.entityOf entry = Some(EntityRef.Character person.Id))
+       |> List.choose _.Wants)
+    |> List.distinct
+
+/// The truths nobody has earned that name this person, or that they hold a clue to.
+let hiddenOf (world: World) (person: Character) =
+    world.Notebook.Secrets
+    |> List.filter (fun secret ->
+        not (Notebook.earned secret)
+        && (secret.Truth.Contains(person.Name, StringComparison.OrdinalIgnoreCase)
+            || secret.Clues |> List.exists (fun clue -> clue.Site = WithPerson person.Id)))
+    |> List.map _.Truth
+
 let plainQuestion
     (world: World)
     (person: Character)
@@ -307,24 +326,7 @@ let plainQuestion
     =
     let name = person.Name
 
-    let wants =
-        Option.toList (world.Notebook.Agendas.TryFind person.Id)
-        @ (world.Arc
-           |> Option.map _.Cast
-           |> Option.defaultValue []
-           |> List.filter (fun entry -> StoryArc.entityOf entry = Some(EntityRef.Character person.Id))
-           |> List.choose _.Wants)
-        |> List.distinct
-
     let lastPage = page.ReplaceLineEndings " "
-
-    let hidden =
-        world.Notebook.Secrets
-        |> List.filter (fun secret ->
-            not (Notebook.earned secret)
-            && (secret.Truth.Contains(name, StringComparison.OrdinalIgnoreCase)
-                || secret.Clues |> List.exists (fun clue -> clue.Site = WithPerson person.Id)))
-        |> List.map _.Truth
 
     let options =
         Map
@@ -339,9 +341,9 @@ let plainQuestion
           ""
           $"{name}: {person.Concept}"
           $"{name} towards the heroes: {person.Attitude}"
-          for want in wants do
+          for want in wantsOf world person do
               $"{name} wants: {want}"
-          for truth in hidden do
+          for truth in hiddenOf world person do
               $"The players do not know this, and {name} may: {truth}"
           ""
           $"The player writes: {said}"
