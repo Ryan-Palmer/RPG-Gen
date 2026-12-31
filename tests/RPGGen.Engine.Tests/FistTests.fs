@@ -226,6 +226,34 @@ let tests =
                       $"{replies}: counted"
           }
 
+          testTask "a hero who is only spoken to loses the order made up for them (docs/design/spoken-to.md)" {
+              let looks: PlannedAction =
+                  { Actor = mira
+                    Intent = "Mira looks to her left"
+                    Kind = Check("a try", SkillCheck Perception, Medium, Normal, None) }
+
+              for replies, stays in
+                  [ [ "NONE"; "NONE" ], false; [ "NONE"; "ACT" ], true; [ "ACT" ], true; [ "" ], true ] do
+                  let server = new Server(replies)
+                  let engine = Shared.create (new HttpClient(server)) Llm.defaults
+                  let orders = [ blow (Some longsword); looks ]
+
+                  let! (left: PlannedAction list), calls =
+                      SideQuestions.dropSpokenTo
+                          engine
+                          world
+                          "Bram strikes. \"Mira, watch your left!\""
+                          orders
+                          CancellationToken.None
+
+                  Expect.equal left (if stays then orders else [ orders.Head ]) $"{replies}"
+
+                  Expect.equal
+                      (server.Asked.Length, count "spokenonly" calls)
+                      (replies.Length, (if stays then 0 else 1))
+                      $"{replies}: counted"
+          }
+
           testTask "in any doubt a later round's order stands (#558)" {
               for replies in
                   [ [ "OPEN" ]
