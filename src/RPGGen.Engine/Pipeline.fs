@@ -1607,6 +1607,10 @@ let private withCodeWords (turn: Turn) (diced: Diced) (resolverStep: Resolved) (
               $"{person.Name} stands in the party's way, and will not have it."
           | _ -> ()
           yield! met turn diced ended (writing answered)
+
+          if Rest.isNightRefused ended.Mechanics.Rolls then
+              "But nobody gets a night's sleep: it is too soon after the last one."
+
           yield! words.Sights |> List.map _.Says
           yield! words.Undone ]
 
