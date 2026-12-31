@@ -212,7 +212,7 @@ let rec private untilOver (heard: Channels.ChannelReader<Voice.Message>) (sounds
         | Voice.Said said -> return said, sounds
     }
 
-let private noPlot: Plots.Plotter = fun _ _ -> Task.FromResult()
+let private noPlot: Plots.Plotter = fun _ _ _ -> Task.FromResult()
 
 [<Tests>]
 let tests =
@@ -616,7 +616,7 @@ let tests =
                               let voice = Voice.start slow nobody stories logged.Enqueue
                               let _, heard = Voice.listen (Voice.relayOf voice)
                               let noted = ConcurrentQueue<string>()
-                              let plotter: Plots.Plotter = fun _ _ -> task { noted.Enqueue "plot" }
+                              let plotter: Plots.Plotter = fun _ _ _ -> task { noted.Enqueue "plot" }
 
                               let page =
                                   { written with
@@ -863,7 +863,7 @@ let tests =
 
                           let order = ConcurrentQueue<string>()
                           let voice = Voice.start (recording order) nobody stories ignore
-                          let plotter: Plots.Plotter = fun _ _ -> task { order.Enqueue "plot" }
+                          let plotter: Plots.Plotter = fun _ _ _ -> task { order.Enqueue "plot" }
 
                           let tell (event: Shared.TurnEvent) =
                               match event with
@@ -911,7 +911,7 @@ let tests =
 
                           // The look is only on disk, as Plots.recorder leaves it.
                           let plotter: Plots.Plotter =
-                              fun header pages ->
+                              fun header pages _ ->
                                   task {
                                       order.Enqueue "plot"
                                       let look = LookWritten(EntityRef.Character anna.Id, anna.Visual, "someone new")

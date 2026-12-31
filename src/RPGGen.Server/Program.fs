@@ -1035,10 +1035,11 @@ let main args =
 
                 FakeEngine.createWith campaigns known canned.Header.Title canned.Pages settings.FakePace,
                 // The real notes take some seconds: a moment here too, so that a turn sent meanwhile is seen to wait.
-                (fun header pages ->
+                (fun header pages writing ->
                     task {
                         do! Task.Delay(TimeSpan.FromSeconds settings.FakePace)
-                        return! FakeEngine.closing stories (plots FakeEngine.plotter) header pages
+                        let notes header pages = plots FakeEngine.plotter header pages writing
+                        return! FakeEngine.closing stories notes header pages
                     }),
                 FakeEngine.plotter,
                 Voice.fakeWho

@@ -254,7 +254,7 @@ let tests =
                   withStory (fun stories id ->
                       task {
                           let plotting = TaskCompletionSource<unit>()
-                          let pictures = Pictures.none () |> Pictures.withPlotter (fun _ _ -> plotting.Task)
+                          let pictures = Pictures.none () |> Pictures.withPlotter (fun _ _ _ -> plotting.Task)
                           let header = (load stories id).Header
                           let last = Pictures.finishLastPage pictures stories header pages ignore
 

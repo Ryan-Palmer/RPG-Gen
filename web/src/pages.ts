@@ -361,6 +361,8 @@ const stageWords: Record<string, string> = {
   // The same, once that picture is done: what the server still does for the last page.
   covering: "The illustrator draws the book's cover…",
   noting: "The storyteller notes down the last page…",
+  // That takes long when the next part of the tale is written there (now and then).
+  planning: "The storyteller plans the next part of the tale. This can take a minute…",
 };
 
 /** The words for a turn's stage. */
