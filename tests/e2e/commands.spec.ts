@@ -10,7 +10,7 @@ async function verbs(request: APIRequestContext) {
   expect(response.ok()).toBeTruthy();
   const completions = (await response.json()) as {
     Default?: string;
-    Actors: { Actor: string; Verbs: { Verb: string; Arguments: { Choices: { Value: string }[] }[] }[] }[];
+    Actors: { Actor: string; Verbs: { Verb: string; Arguments: { Choices: { Value: string; Note?: string }[] }[] }[] }[];
   };
   const actor = completions.Actors.find((candidate) => candidate.Actor === completions.Default) ?? completions.Actors[0];
   return actor!.Verbs;
@@ -53,11 +53,13 @@ test.describe("slash commands in the quill", () => {
     await expect(quill(page)).toHaveValue("/rest ");
 
     // An argument completes from the story: the exits from here, as the server lists them.
-    const exits = (await verbs(request)).find((verb) => verb.Verb === "go")!.Arguments[0]!.Choices.map((choice) => choice.Value);
+    const ways = (await verbs(request)).find((verb) => verb.Verb === "go")!.Arguments[0]!.Choices;
+    const exits = ways.map((choice) => choice.Value);
     expect(exits.length).toBeGreaterThan(0);
+    expect(ways.some((way) => way.Note)).toBe(true); // where it leads
     await quill(page).fill("");
     await quill(page).pressSequentially("/go ");
-    await expect(options(page)).toHaveText(exits);
+    await expect(options(page)).toHaveText(ways.map((way) => way.Value + (way.Note ?? "")));
     await quill(page).press("Enter"); // accepts the first exit; the page is not turned
     await expect(quill(page)).toHaveValue(`/go ${exits[0]} `);
     await expect(popup(page)).toBeHidden();
@@ -72,6 +74,7 @@ test.describe("slash commands in the quill", () => {
     await expect(page.locator("#book")).toHaveAttribute("data-page", String(count));
     await expect(quill(page)).toBeEnabled();
     await expect(quill(page)).toHaveValue("");
+    await expect(page.locator("#right-page .action")).toHaveText("The party rests for about an hour"); // in words
     expect(await pageCount(request)).toBe(count + 1);
     const pages = ((await (await request.get(`/api/stories/${story}`)).json()) as { Pages: { Input: string }[] }).Pages;
     expect(pages.at(-1)!.Input).toBe("/rest short");

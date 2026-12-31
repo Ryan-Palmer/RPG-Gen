@@ -748,7 +748,7 @@ let askTargets (engine: Engine) (world: World) (input: string) (actions: Planned
 let partyOnly (world: World) (action: PlannedAction) =
     if not (world.Party |> List.contains action.Actor) then
         { action with
-            Kind = Impossible "only the party acts on the player's word" }
+            Kind = Impossible Commands.onlyTheParty }
     else
         action
 

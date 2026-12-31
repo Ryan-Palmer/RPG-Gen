@@ -146,6 +146,7 @@
     <Compile Include="JobPaid.fs" />
     <Compile Include="JobDeal.fs" />
     <Compile Include="Slips.fs" />
+    <Compile Include="AnswerSlips.fs" />
     <Compile Include="Sales.fs" />
     <Compile Include="TypedDeal.fs" />
     <Compile Include="CoinKept.fs" />
