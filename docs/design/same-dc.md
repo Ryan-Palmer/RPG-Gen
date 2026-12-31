@@ -63,7 +63,7 @@ Sleight of Hand and Medicine are left out** as the other skills against people a
 | left alone (20) | 2 of 17 | 1 of 14 |
 
 So the rule finds the same act without fail, and about one time in seven the page has made it harder in the meantime: the calf is at the cliff's edge now, the
-men have gone, the light goes. The two readers differ on 8 of the 60; one alone saw a reason on 8, the other on 16. By section 3 **nothing is built**. The answers are in
+men have gone, the light goes. The two readers differ on 8 of the 60; one saw a reason on 8, the other on 16. By section 3 **nothing is built**. The answers are in
 `spikes/same-dc/draw-1.tsv` and `draw-2.tsv`.
 
 **What the rule would do:** of 26,413 different rolls on saved pages it changes 179 (0.7%), nearly all by one step. Of the evening's four finds it mends one, the climb on page 75.
