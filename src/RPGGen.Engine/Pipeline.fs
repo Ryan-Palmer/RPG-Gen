@@ -2186,7 +2186,7 @@ let journeyOf (pages: Page list) (sent: PlayerTurn) : Result<Road.Journey option
         let world = Evolve.ofPages pages
         // As the map has it (`Chart.ofPages`), so that nothing it offers is refused.
         let seen = PlayersView.seenOnMap pages world
-        let visited = pages |> Seq.collect _.Events |> Evolve.visited
+        let visited = pages |> Seq.collect Evolve.pageEvents |> Evolve.visited
 
         match Travel.maySetOut seen visited toward with
         | Ok() -> Ok(Road.alone pages world toward)
@@ -2215,7 +2215,7 @@ let private playSent
         // The map's button goes only to the next places. Typed words go to any place that the players know, on foot (docs/design/walk-through.md).
         let mayGo, mayWalk =
             let seen = PlayersView.seenOnMap pages world
-            let visited = pages |> Seq.collect _.Events |> Evolve.visited
+            let visited = pages |> Seq.collect Evolve.pageEvents |> Evolve.visited
             let known = Road.known pages world
 
             let mayGo toward = (Travel.maySetOut seen visited toward).IsOk
@@ -2379,12 +2379,16 @@ let turnOrAsk
     ct
     =
     task {
-        let here = SheetTalk.namesHere (Evolve.ofPages pages)
+        let world = Evolve.ofPages pages
+        let here = SheetTalk.namesHere world
 
         // Before anything reads them: a question about a place is no setting out for it.
         let! put =
             if sent.Toward.IsSome || not (SheetTalk.speaksToDm here sent.Input) then
                 Threading.Tasks.Task.FromResult None
+            // Code answers these (#589), so nothing is asked of the model.
+            elif (AlreadyThere.read pages world sent.Input).IsSome then
+                Threading.Tasks.Task.FromResult(Some(SheetTalk.whole sent.Input))
             else
                 emit (Stage "interpreting")
                 Interpret.putToDm engine here sent.Input ct

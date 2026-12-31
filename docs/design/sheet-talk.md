@@ -103,3 +103,5 @@ Not changed: a question that does not name the DM ("how much gold have we got on
 **Seen, not a gate:** the 0.9 and the single order were chosen on the odds in the table, from a tuning set and a spent blind set. Fresh blind lines are still to be written and run.
 
 **Not run on the model:** the evening's lines with this build, and what the DM answers to a true slip (it must not say that the gold is on the sheet now). Their odds are saved ones; only the DM's answers would be new.
+
+**Where the party is** ("GM, we are already at the mill"): code answers before any question is asked, and sets the place (#589, `already-there.md`).

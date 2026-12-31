@@ -214,6 +214,12 @@ let tests =
               Expect.equal (events |> List.map shape) [ "Stage interpreting" ] "nothing rolled, no page"
           }
 
+          testTask "where the player says that they are is put to the DM (#589)" {
+              let sent = Shared.PlayerTurn.first "GM, we are already at Cliff Foot."
+              let! asked, _ = record (instant.Turn Fixture.story.Header [ canned.Head ] sent)
+              Expect.equal asked (Ok(Shared.AsksDm(SheetTalk.whole sent.Input))) "the DM's"
+          }
+
           testTask "an opening streams narration then the canned opening page" {
               let! outcome, events =
                   record (instant.Opening (Backend.FromTale "canned") Sequel.noneTold Fixture.story.Header)

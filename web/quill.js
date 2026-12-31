@@ -281,8 +281,9 @@ export class Quill {
             await play(typed);
         }
     }
-    /** Ask the DM: the answer goes on the card beside the book, the quill is cleared, and no page is turned. */
-    async ask(question) {
+    /** Ask the DM: the answer goes on the card beside the book, the quill is cleared, and no page is turned.
+     *  `at`: the place where the reader says that the party is (#589). */
+    async ask(question, at) {
         const id = this.hooks.storyId();
         if (!id || this.checking || this.asking.has(id))
             return;
@@ -294,7 +295,7 @@ export class Quill {
         this.say("");
         this.table.pending(question);
         try {
-            const answer = await api.ask(id, question);
+            const answer = await api.ask(id, question, at);
             // The reader opened another story meanwhile: this answer is not about it (its card was cleared).
             if (this.hooks.storyId() !== id)
                 return;
@@ -444,5 +445,9 @@ export class Quill {
             default:
                 return;
         }
+    }
+    /** The trade screen covers the quill (true), or has gone. */
+    rest(resting) {
+        this.moves.rest(resting);
     }
 }

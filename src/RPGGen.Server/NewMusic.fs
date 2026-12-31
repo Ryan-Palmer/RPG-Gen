@@ -223,7 +223,7 @@ let during (maker: Maker) (request: unit -> Task) : Task =
     }
 
 /// Whether a request may use the GPU: the quill's suggestions, and all that change or ask something but those known to
-/// be code alone (the music's votes, the character library, a trader's counter, the checks of words and forms). Dictation
+/// be code alone (the music's votes, the character library, a trader's counter but not the portrait painted there, the checks of words and forms). Dictation
 /// counts: a turn follows it. A turn's request lasts until its page is finished: picture, reading, chronicle and plot step.
 let usesGpu (request: HttpRequest) =
     let path = request.Path.Value |> Option.ofObj |> Option.defaultValue ""

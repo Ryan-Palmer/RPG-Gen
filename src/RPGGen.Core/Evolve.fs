@@ -1168,6 +1168,10 @@ let pageEvents (page: Page) =
     @ (page.Counter |> Option.defaultValue [] |> CounterEntry.standing |> List.collect _.Events)
     @ (page.Asides |> Option.defaultValue [] |> List.collect _.Events)
 
+/// A page's own events and its asides': where the players say that the party is may be told there (#589). Without what the plot
+/// step made behind the page.
+let toldEvents (page: Page) = page.Events @ (page.Asides |> Option.defaultValue [] |> List.collect _.Events)
+
 /// The world after a list of pages (the whole story, or up to the page being viewed).
 let ofPages (pages: Page seq) = pages |> Seq.collect pageEvents |> fold empty
 

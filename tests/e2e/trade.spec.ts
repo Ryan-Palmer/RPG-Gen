@@ -2,7 +2,7 @@
 // test plays its own telling of the canned story, so no other test's purses change.
 import { expect, test } from "@playwright/test";
 import type { APIRequestContext, Page as BrowserPage } from "@playwright/test";
-import { mkdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { face, fork, newStory, shot, write } from "./helpers.js";
@@ -357,15 +357,25 @@ for (const [device, viewport] of [["desktop", { width: 1440, height: 900 }], ["p
     };
   };
 
-  test(`${device}: without portraits the drawings stand at the counter`, async ({ page, request }) => {
+  test(`${device}: a trader without a portrait is painted while the reader looks round, once`, async ({ page, request }) => {
     await page.setViewportSize(viewport);
+    let asked = 0;
+    page.on("request", (sent) => (asked += sent.url().endsWith("/counter/portrait") ? 1 : 0));
     await meetHesper(page, request);
-    await parts(page).open.click();
+    const { trade, good, verdict, open } = parts(page);
+    await open.click();
     const { keeper, hero, packs } = faces(page);
     await expect(keeper.locator("svg")).toBeVisible();
+    await good("Rope").first().click();
+    await expect(verdict).toHaveText("A fair price");
+    await expect(keeper.locator("img")).toHaveAttribute("src", /portraits\/hesper-pell\.png\?v=/, { timeout: 15_000 });
+    await expect(verdict).toHaveText("A fair price"); // what lies on the scales stays
     await packs();
-    for (const name of ["Mira", "Bram"]) await expect(hero(name).locator("svg")).toBeVisible();
-    await expect(page.locator("#trade img")).toHaveCount(0);
+    for (const name of ["Mira", "Bram"]) await expect(hero(name).locator("svg")).toBeVisible(); // only the trader is painted
+    await trade.getByRole("button", { name: "Leave" }).click();
+    await open.click();
+    await expect(keeper.locator("img")).toBeVisible();
+    expect(asked).toBe(1);
   });
 
   test(`${device}: a portrait drawn while the counter is open takes the drawing's place, and stays`, async ({ page, request }) => {
@@ -389,7 +399,7 @@ for (const [device, viewport] of [["desktop", { width: 1440, height: 900 }], ["p
     await page.goto(`/#/${id}`);
     await expect(page.locator("#input")).toBeEnabled();
     await write(page, "We go into Hesper Pell's shop");
-    const { good, slider, trade } = parts(page);
+    const { good, slider, trade, verdict } = parts(page);
     await parts(page).open.click();
     const { keeper, hero, packs } = faces(page);
     await expect(keeper.locator("svg")).toBeVisible();
@@ -402,7 +412,9 @@ for (const [device, viewport] of [["desktop", { width: 1440, height: 900 }], ["p
     // The same picture through a press and the slider, which draw the rest anew.
     const image = await keeper.locator("img").elementHandle();
     await good("Rope").first().click();
-    await slider.press("ArrowLeft");
+    await expect(verdict).toHaveText("A fair price"); // the slider can be moved now
+    await slider.press("ArrowRight");
+    await expect(verdict).not.toHaveText("A fair price");
     expect(await keeper.locator("img").evaluate((now, then) => now === then, image)).toBe(true);
 
     await packs();
@@ -412,3 +424,120 @@ for (const [device, viewport] of [["desktop", { width: 1440, height: 900 }], ["p
     await expect(hero("Mira").locator("img")).toBeVisible();
   });
 }
+
+test("a trader whose counter is left before the painter begins is not painted", async ({ page, request }) => {
+  await meetHesper(page, request);
+  const { trade, open } = parts(page);
+  const id = page.url().split("#/")[1]!.split("/")[0]!;
+  await open.click();
+  await expect(trade).toBeVisible();
+  await trade.getByRole("button", { name: "Leave" }).click();
+  const finished = async () => !(await (await request.get(`/api/stories/${id}`)).json()).Unfinished;
+  await expect.poll(finished, { timeout: 15_000 }).toBe(true);
+  await page.waitForTimeout(3_500); // longer than the fake painter takes
+  expect(existsSync(path.join(stories, id, "portraits", "hesper-pell.png"))).toBe(false);
+});
+
+test("no moves are suggested behind the counter, where a portrait may be painted", async ({ page, request }) => {
+  await meetHesper(page, request);
+  await dry(page);
+  await page.getByRole("button", { name: "Settings" }).click();
+  await page.getByLabel("Offer three moves when I pause").check();
+  await page.keyboard.press("Escape");
+  let asked = 0;
+  page.on("request", (sent) => (asked += sent.url().endsWith("/suggestions") ? 1 : 0));
+  const { trade, open } = parts(page);
+  await open.click();
+  await expect(trade).toBeVisible();
+  await page.waitForTimeout(7_000); // longer than the pause before they are asked for
+  expect(asked).toBe(0);
+  await trade.getByRole("button", { name: "Leave" }).click();
+  await expect.poll(() => asked, { timeout: 10_000 }).toBe(1);
+});
+
+test("with pictures off the drawing stays, and nobody is asked to paint", async ({ page, request }) => {
+  let asked = false;
+  page.on("request", (sent) => (asked ||= sent.url().endsWith("/counter/portrait")));
+  const off = (view: any) => (view.Draws = false);
+  (await changing(page, request, off, off))();
+  await write(page, "We go into Hesper Pell's shop");
+  const { trade, open } = parts(page);
+  await open.click();
+  await dry(page);
+  await expect(trade.locator('[data-part="cameo"] svg')).toBeVisible();
+  await expect(trade.locator("img")).toHaveCount(0);
+  expect(asked).toBe(false);
+});
+
+/** A story of its own, whose reader sees `first` made of it with Hesper there, and `later` once `opened` is called. */
+async function changing(page: BrowserPage, request: APIRequestContext, first: (view: any) => void, later: (view: any) => void, before = async (_: string) => {}) {
+  let opened = () => {};
+  const open = new Promise<void>((resolve) => (opened = resolve));
+  let read = 0;
+  await page.route(/\/api\/stories\/[^/]+$/, async (route) => {
+    if (route.request().method() !== "GET") return route.fallback();
+    const response = await route.fetch();
+    const view = await response.json();
+    if (view.Pages.length === 2) {
+      if (read++) await open.then(() => later(view));
+      else first(view);
+    }
+    await route.fulfill({ response, json: view });
+  });
+  const id = await fork(request, 0);
+  await before(id);
+  await page.goto(`/#/${id}`);
+  await expect(page.locator("#input")).toBeEnabled();
+  return opened;
+}
+
+const hesper = (view: any) => view.People.find((person: { Id: string }) => person.Id === "hesper-pell");
+
+test("an older portrait that loads late does not take the newer one's place", async ({ page, request }) => {
+  const portrait = (name: string) => (view: any) => (hesper(view).Portrait = `portraits/${name}.png`);
+  let release = () => {};
+  const held = new Promise<void>((resolve) => (release = resolve));
+  await page.route("**/portraits/older.png*", (route) => held.then(() => route.fulfill({ contentType: "image/png", body: face })));
+  await page.route("**/portraits/newer.png*", (route) => route.fulfill({ contentType: "image/png", body: face }));
+  const opened = await changing(page, request, portrait("older"), portrait("newer"));
+  await write(page, "We go into Hesper Pell's shop");
+  const { trade, open } = parts(page);
+  await open.click();
+  opened();
+  const image = trade.locator('[data-part="cameo"] img');
+  await expect(image).toHaveAttribute("src", /newer/);
+  const late = page.waitForResponse(/older\.png/);
+  release();
+  await (await late).finished();
+  await page.waitForTimeout(300); // it is loaded by now
+  await expect(image).toHaveAttribute("src", /newer/);
+});
+
+test("a tab reloaded while the picture is drawn shows the portraits at the counter too", async ({ page, request }) => {
+  const drying = (view: any) => (view.Unfinished = true); // all the while: only the picture has come
+  const opened = await changing(
+    page,
+    request,
+    (view) => {
+      drying(view);
+      delete view.Pages[1].Image;
+      delete hesper(view).Portrait;
+    },
+    (view) => {
+      drying(view);
+      view.Pages[1].Image = "pages/1.png";
+      hesper(view).Portrait = "portraits/hesper-pell.png";
+    },
+    async (id) => {
+      drawPortraits(id, "hesper-pell");
+      const turn = await request.post(`/api/stories/${id}/turns`, { data: { Input: "We go into Hesper Pell's shop" } });
+      expect(turn.ok()).toBeTruthy();
+      await turn.body();
+    },
+  );
+  const { trade, open } = parts(page);
+  await open.click();
+  await expect(trade.locator('[data-part="cameo"] svg')).toBeVisible();
+  opened();
+  await expect(trade.locator('[data-part="cameo"] img')).toHaveAttribute("src", /hesper-pell/);
+});

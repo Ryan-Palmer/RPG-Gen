@@ -117,7 +117,7 @@ let tell
                 | Location place -> Some place
                 | _ -> None)
 
-        let visited = pages |> Seq.collect _.Events |> Evolve.visited
+        let visited = pages |> Seq.collect Evolve.pageEvents |> Evolve.visited
 
         let farRoad (own: CastEntry) = placeFor own |> Option.bind (CastMade.roadBetween world world.PartyLocation)
 
