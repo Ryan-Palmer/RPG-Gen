@@ -1643,15 +1643,6 @@ let private withCodeWords (turn: Turn) (diced: Diced) (resolverStep: Resolved) (
           if Rest.isNightRefused ended.Mechanics.Rolls then
               "But nobody gets a night's sleep: it is too soon after the last one."
 
-          // They lay down for the night before another long rest may begin.
-          if ended.Mechanics.Events |> List.exists _.IsLongRestEnded && Rest.waitUp turn.Before >= 60 then
-              let asleep = GameTime(World.minutes turn.Before.Clock + Rest.waitUp turn.Before)
-
-              if World.untilEvening asleep = 0 then
-                  "They do not sleep at once: they sit up for a good while first, and only then lie down."
-              else
-                  "It is too soon to sleep: they sit up until it is day, and sleep only then."
-
           yield! words.Sights |> List.map _.Says
           yield! words.Undone
           yield! words.NotComing ]
@@ -1672,7 +1663,13 @@ let private withCodeWords (turn: Turn) (diced: Diced) (resolverStep: Resolved) (
 
     { answered with
         Beat =
-            (if words.Wanting = "" then answered.Beat else $"{words.Wanting} {answered.Beat}")
+            [ if words.Wanting <> "" then
+                  words.Wanting
+              // They lay down for the night before another long rest may begin.
+              if ended.Mechanics.Events |> List.exists _.IsLongRestEnded then
+                  yield! Rest.sitsUp turn.Before |> Option.toList
+              answered.Beat ]
+            |> String.concat " "
             |> Replies.toldAfter line
             |> withJob
             // Not in the summary: it is stale once they are taken, and the Resolver reads what a body carries.

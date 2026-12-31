@@ -849,6 +849,49 @@ let tests =
                        | _ -> false))
                   "and the prisoner is on the road too"
 
+              // Something stops the walk on its way to where the road begins: they do not get past it by the road.
+              let nook = LocationId "nook"
+
+              let climbs =
+                  [ LocationCreated
+                        { world.Locations[here] with
+                            Id = nook
+                            Name = "Old Nook"
+                            Exits = [] }
+                    ExitAdded(
+                        cave,
+                        { To = nook
+                          Label = "in"
+                          Tags = Set.empty }
+                    )
+                    ExitAdded(
+                        nook,
+                        { To = cave
+                          Label = "out"
+                          Tags = Set.empty }
+                    ) ]
+
+              let fromNook hard =
+                  pagesWith (
+                      caveBeside here world.Locations[here]
+                      @ climbs
+                      @ [ road 40; PartyMoved(cave, world.Party); PartyMoved(nook, world.Party) ]
+                      @ [ if hard then
+                              DcSet
+                                  { Against = Obstacles.way cave here
+                                    Check = SkillCheck Athletics
+                                    Difficulty = Hard } ]
+                  )
+
+              let! (page: Page), _, _, _ = playedTaking day (fromNook false) look words false [ [ MoveParty ford ] ]
+              Expect.isTrue (page.Events |> List.exists _.IsRoadTaken) "two places on the way, and the road"
+
+              let! (page: Page), isAtCave, _, _ =
+                  playedTaking day (fromNook true) look words false [ [ MoveParty ford ] ]
+
+              Expect.isTrue isAtCave "the climb down stops them"
+              Expect.isFalse (page.Events |> List.exists _.IsRoadTaken) "and no road takes them past it"
+
               // What they do on the way is not lost: a roll, a thing learnt, a talk.
               let tracks = Check("tracks", SkillCheck Survival, Medium, Normal, None)
               let! (rolled: Page), _, _, _ = playedTaking day atCave tracks words false [ [ MoveParty ford ] ]

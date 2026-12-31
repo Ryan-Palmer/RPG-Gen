@@ -76,6 +76,12 @@ let tests =
               // Sleep begins at 01:40.
               let! (page: Page) = bed 8 1
               Expect.isTrue (page.Events |> List.exists _.IsLongRestEnded) "had"
+
+              Expect.stringStarts
+                  page.Beat
+                  "When they lie down for the night it is too soon to sleep"
+                  "before the account"
+
               Expect.stringContains page.Beat "they sit up for a good while first" "for the storyteller"
 
               // They woke at 17:40 and lie down an hour later: sleep begins at 09:40.

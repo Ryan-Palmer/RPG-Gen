@@ -54,6 +54,21 @@ let private untilNext (world: World) =
 /// The minutes that a party which lies down now sits up first, until another long rest may start. None in a night broken off.
 let waitUp (world: World) = if World.nightLeft world > 0 then 0 else untilNext world
 
+/// What the page is told of a night that begins with an hour or more of sitting up. It goes before the page's account, which may end in the
+/// middle of the night (#338). `before`: the world as they lie down.
+let sitsUp (before: World) : string option =
+    let wait = waitUp before
+
+    if wait < 60 then
+        None
+    else
+        let first = "When they lie down for the night it is too soon to sleep: they sit up"
+
+        if World.untilEvening (GameTime(World.minutes before.Clock + wait)) = 0 then
+            Some $"{first} for a good while first."
+        else
+            Some $"{first} until it is day, and sleep only then."
+
 /// When a long rest that starts now has had its eight hours; a night broken off and taken up again keeps its own (#338). The
 /// next long rest counts from here, however long the party sleeps on. In a bed taken before another may start, the eight hours
 /// begin as soon as they may (`waitUp`), as in a camp on the road.

@@ -1023,7 +1023,7 @@ let overRoad
     // with whoever goes along. Not when they did more at the place than pass it: a talk, a roll, or anything the answer writes down.
     let isOnlyPassing =
         reply.IsNone
-        && not (rolls |> List.exists _.IsChecked)
+        && rolls |> List.forall _.IsUnrolled
         && ops |> List.forall (fun op -> op.IsMoveParty || isMemberMove world op)
 
     let isOnTheWay (place: LocationId) =
