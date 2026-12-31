@@ -23,6 +23,9 @@ let private change who (update: Character -> Character) (current: World) =
     { current with
         Characters = current.Characters.Add(who, update current.Characters[who]) }
 
+/// Tam as one of the guard: he has the whole kit of his class.
+let private armed (current: World) = change tam (fun who -> { who with StatBlock = Some "guard" }) current
+
 let private arcOf (update: Arc -> Arc) (current: World) =
     { current with
         Arc = current.Arc |> Option.map update }
@@ -59,7 +62,7 @@ let tests =
                 }
 
                 test "at level 1 the sheet is the class's own: full hit points, its kit worn, no coin" {
-                    let after, _ = joinTam "fighter" world
+                    let after, _ = joinTam "fighter" (armed world)
                     let tam' = tamIn after
                     Expect.equal (tam'.Class, tam'.Level, tam'.Xp) (Some "fighter", 1, 0) "class and level"
                     Expect.equal tam'.Hp { Current = 11; Max = 11; Temp = 0 } "10 + Con 1"
@@ -107,8 +110,15 @@ let tests =
 
                     let joined, _ = joinTam "rogue" secret
                     let left, _ = leaveTam Friendly joined
-                    Expect.equal (tamIn joined).Concept "someone who joined the party" "neither the role nor the class"
-                    Expect.equal (tamIn left).Concept (tamIn joined).Concept "still"
+                    Expect.equal (tamIn joined).Concept "the smuggler's eyes" "the log keeps who he is (#582)"
+                    Expect.equal (tamIn left).Concept "the smuggler's eyes" "still"
+
+                    for current in [ joined; left ] do
+                        Expect.equal
+                            (PlayersView.asKnown current [] (tamIn current)).Concept
+                            PlayersView.joined
+                            "but no player reads it"
+
                     Expect.equal joined.Arc secret.Arc "the arc keeps the role"
 
                     let unbound =
@@ -120,9 +130,63 @@ let tests =
                     let joined, _ = joinTam "rogue" unbound
 
                     Expect.equal
-                        (tamIn joined).Concept
+                        (PlayersView.asKnown joined [] (tamIn joined)).Concept
                         "someone who joined the party"
                         "nor before a plot step has bound them"
+                }
+
+                test
+                    "a person with a trade keeps it: their own clothes, a simple weapon and what their work taught them (#582)" {
+                    let as' concept current = current |> change tam (fun who -> { who with Concept = concept })
+                    let reader = "A hull reader who has gone deaf to all but the ship"
+                    let after, _ = world |> as' reader |> joinTam "cleric"
+                    let tam' = tamIn after
+
+                    let made =
+                        World.itemsHeldBy tam after |> List.filter (fun item -> not (world.Items.ContainsKey item.Id))
+
+                    Expect.equal tam'.Concept reader "who he is"
+                    Expect.equal tam'.Class (Some "cleric") "with a class beside it"
+                    Expect.equal (made |> List.map _.Name) [ "Quarterstaff" ] "no mail, no shield, no holy symbol"
+                    Expect.equal tam'.Equipped (made |> List.map _.Id |> Set.ofList) "in his hand"
+                    Expect.equal tam'.ArmorClass 9 "his own clothes"
+
+                    Expect.equal
+                        tam'.SkillProficiencies
+                        (set [ History; Investigation ])
+                        "one skill of his work, one of the class"
+
+                    Expect.equal (Invariants.check world after) [] "invariants"
+
+                    let kitOf concept =
+                        let after, _ = world |> as' concept |> joinTam "fighter"
+                        World.itemsHeldBy tam after |> List.exists _.Kind.IsArmor
+
+                    Expect.isTrue (kitOf "a retired soldier with a limp") "a soldier has a soldier's gear"
+                    Expect.isFalse (kitOf "a baker who hates the guard") "a baker has not"
+                    Expect.isFalse (kitOf "the guard's sister") "nor has a guard's sister"
+
+                    // A secret work is on no sheet, and neither is somebody else's.
+                    for concept in
+                        [ "a spy of the Reed Hand"; "a smuggler posing as a priest"; "a widow who fears the hunter" ] do
+                        let plain, _ = joinTam "fighter" world
+                        let after, _ = world |> as' concept |> joinTam "fighter"
+                        Expect.equal (tamIn after).SkillProficiencies (tamIn plain).SkillProficiencies concept
+
+                    let own =
+                        Evolve.fold
+                            world
+                            [ ItemCreated
+                                  { Id = ItemId "boat-hook"
+                                    Name = "Boat Hook"
+                                    Kind = Weapon "spear"
+                                    Description = ""
+                                    Holder = HeldBy tam
+                                    Quantity = 1
+                                    Tags = Set.empty } ]
+
+                    let after, _ = own |> as' "a ferryman" |> joinTam "fighter"
+                    Expect.equal (tamIn after).Equipped (set [ ItemId "boat-hook" ]) "his own thing, and no staff"
                 }
 
                 test "somebody the arc did not make stays who they are, whatever class they get (#494)" {
@@ -238,7 +302,7 @@ let tests =
 
                     Expect.isTrue (tam'.Equipped.Contains(ItemId "old-mace")) "their own mace in hand"
                     Expect.isTrue (tam'.Equipped.Contains(ItemId "chain-shirt")) "their own shirt on"
-                    let alone, _ = joinTam "cleric" world
+                    let alone, _ = joinTam "cleric" (armed world)
                     Expect.equal tam'.ArmorClass (tamIn alone).ArmorClass "as good as the kit's"
                     Expect.equal (Invariants.check own after) [] "invariants"
 
@@ -318,7 +382,7 @@ let tests =
                     let arrived, _ =
                         apply world [ for name in [ "Pole"; "Net"; "Lamp"; "Pipe" ] -> gear name "old-tam" ]
 
-                    let joined, _ = joinTam "fighter" arrived
+                    let joined, _ = joinTam "fighter" (armed arrived)
 
                     let idOf (current: World) name =
                         (current.Items.Values |> Seq.find (fun item -> item.Name = name)).Id
@@ -401,7 +465,7 @@ let tests =
                 }
 
                 test "armour taken back lowers its wearer's Armour Class, and a sold thing stays sold" {
-                    let joined, _ = joinTam "fighter" world
+                    let joined, _ = joinTam "fighter" (armed world)
 
                     let armour = World.itemsHeldBy tam joined |> List.find (fun item -> item.Kind.IsArmor)
 
@@ -611,7 +675,7 @@ let tests =
                 }
 
                 test "a betrayer is a hostile foe who strikes with their own weapons" {
-                    let joined, _ = joinTam "fighter" world
+                    let joined, _ = joinTam "fighter" (armed world)
                     let betrayed, _ = leaveTam Hostile joined
                     let tam' = tamIn betrayed
                     let lines = tam'.Attacks |> List.map _.Name
