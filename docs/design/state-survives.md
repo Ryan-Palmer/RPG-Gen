@@ -40,7 +40,7 @@ Each has a test that failed before it.
 
 Saved stories hold three waits and no prisoner, so for these two only the twelve stories speak.
 
-Those 254 closed their stories until 31 December. Now all of them open (next section).
+Such pages closed their stories until 31 December. Now all of them open (next section).
 
 ## A story of another build always opens
 
@@ -59,12 +59,19 @@ Counted on copies (`spikes/state-survives/old-stories.fsx`): each story is opene
 | | Before | Now |
 |---|---|---|
 | The shelf, 38 stories | 35 open | 38 |
-| Saved stories of eval runs with such a page | 0 of 97 | 97 |
-| Saved pages that did not read | 0 of 254 | 254, in part |
+| Saved stories of eval runs with such a page | 0 of 111 | 111 |
+| Saved pages that did not read | 0 of 279 | 279, in part |
 
-Then a real turn on each through the server, with a stand-in for the model (`old-turns.mjs`): 38 of 38 and 97 of 97 gave a page, the old lines unchanged. A page that the reader tears out goes with all that was in it, as any page does.
+Then a real turn on each through the server, with a stand-in for the model (`old-turns.mjs`): 38 of 38 and 111 of 111 gave a page, the old lines unchanged. A page that the reader tears out goes with all that was in it, as any page does.
 
-On the shelf nothing of the world was lost: only the record of orders and asked-for ops did not read, which the DM screen alone shows. In the eval runs events went too: a danger settled (47 pages), an alarm (23), a foe's aim (16), a purse taken or given back (18), a part met (7), and the plan's `TakenAsked` (88). So such a world is without them: a robber who left with a purse is still in the fight, and the purse is still the hero's. In 3 of the 97 a foe "fights from elsewhere" for this reason.
+On the shelf nothing of the world was lost: only the record of orders and asked-for ops did not read, which the DM screen alone shows. In the eval runs events went too: a danger settled (47 pages), an alarm (23), a foe's aim (16), a purse taken or given back (18), a ransom met (4), a fighter gone (5), a part met (7), and the plan's `TakenAsked` (88). So such a world is without them: a robber who left with a purse is still in the fight, and the purse is still the hero's. In 3 of the 111 a foe "fights from elsewhere" for this reason.
+
+**Joined on the evening of 31 December** with the bands, the spells and the strangers of that day, and all of it counted again: the numbers above are these. Nothing else moved: 171 stories that both builds open (35 of the shelf, 136 saved on that day) give the same world and the same page view to the letter. Two things came of the join, each with a test:
+
+- The first page of the next book named a prisoner whom no page had named. It calls them by their look now (`Strangers`).
+- A band was several in the next book's world, but its first page did not write so, and it was forgotten from then on. Not of this work, but the same kind of fault.
+
+**The other way round: does batch 20 open a story of this build?** Batch 20 has the old rule, so one event that it does not know closes the story. It lacks four events and an edit of the plan: `BoundSet` (batch 21), `BandGathered` (26), `TwoDice` and `ConcentrationTried` (after 26), and `HandBeat`. A story without them opens and takes a page: 132 of the 136 saved that day, and the 35 of the shelf after a turn of this build. One with them does not open: the 4 others, with somebody tied, and all 8 stories with a band. Nothing is deleted, and this build opens it again. Going back to this build, or to any later one, closes no story.
 
 ## To decide, worst for a player first
 
