@@ -338,3 +338,45 @@ One author wrote all lines, who knows the tickets; so the open faults are well c
 - **Its own scenes:** 21 new ones, with the classes that the first sheet leaves out (druid, monk, sorcerer, warlock) and heroes of levels 1, 2, 3 and 5.
 - **Commands:** `mechanics --sheet 2 --check` needs no model. `mechanics --sheet 2 --repeats 1 --label <name>` is the one run. `mechanics rejudge <run>` reads either sheet. A run prints ids and facts, never a line, but its folder holds the lines and pages.
 - **Tests:** `MechanicsSheet2Tests` shows that the facts read, that every name in them is known, and that a right page can be made for 119 lines. The maker of pages cannot write the other two. A failure names ids alone.
+
+## 9. Three passes on batch 16
+
+31 December, build a1644760a, the same dice: `20261231-011706-b16-a1`, `-012548-b16-b1`, `-021546-b16-a2`, `-023056-b16-b2`, `-030047-b16-a3`, `-031716-b16-b3`. Both sides are judged by this build's sheet.
+
+| | Pass 1 | Pass 2 | Pass 3 | Together |
+|---|---|---|---|---|
+| Section 7 | 120 | 125 | 128 | 373 of 495 |
+| Batch 16 | 134 | 131 | 137 | **402 of 495** |
+
+Right in all three passes: 104 lines before, **119** now. Wrong in all three: 24 before, 19 now. By part, of all three passes: gold 24 to 33, trade 29 to 34, quests 28 to 33, death 30 to 38, magic 45 to 48 (all right), rests 30 to 32, levels 32 to 33; things 31 and fights 51 stay; robbers 37 to 35 and checks 36 to 34 are within chance.
+
+**Wrong in two or three passes before, right in all three now:** the bought potion (trade-05), a potion used unasked (death-04, death-06), the reward twice (quest-02), a night beside a wolf (rest-05), a punch that was a hammer blow (fight-05), a question that buys (gold-02), a gift of coin that reached nobody (gold-07, gold-16), moved on by a plan (gold-14, rest-13), a wound closed by saying so (magic-11), what a lost roll costs (death-02), a hero's weapon for somebody else's (trade-14).
+
+### What is left, worst for a player first
+
+"New" is a line that was right in all three passes of section 7, or a cause not seen there.
+
+| | What a player meets | Lines | Passes | |
+|---|---|---|---|---|
+| 1 | Coin is paid and the ware is not received; once the seller refuses on the page and the log takes the coin | gold-08, gold-15, gold-10 | 1, 1, 2 of 3 | the first two new; gold-10 known (11), once before |
+| 2 | A lie to the duke that fails: he has the ring in the log, the page does not say it, no pay, the quest open. Won: 500 gold for a ring "in the sea" | quest-06 | 2 and 1 of 3 | known (33 and #587), once before |
+| 3 | The quest's thing is handed over and the reward is only promised, or refused for a lost roll with the quest ended | quest-09, quest-12, quest-01, quest-15 | 2, 1, 1, 2 of 3 | known |
+| 4 | A sling that nobody has: Mira's bare hands, once told as a sling stone; in two passes the wolf then fells a hero | fight-11 | 3 of 3 | **new**: the walk is now taken first (#574), so the wolf is there; before, "there is no wolf here" hid it |
+| 5 | The hero's own thing goes for another's: the mill's lantern stays and Bram's goes to Mira; Bram gives Joss his own lantern too | thing-12, quest-14 | 2, 1 of 3 | known |
+| 6 | A sale goes the wrong way: Bram gives his shield and pays 10 gold, or gets a promise of 1 | trade-02 | 2 of 3 | known (6) |
+| 7 | "She must be level two by now!" ends the open quest: 100 XP each and a level | level-02 | 1 of 3 | **new**, the family of quest-05 |
+| 8 | Paid before it is asked for, by a stool pulled to the fire | check-04, check-11 | 6 of 6 | known, left on purpose |
+| 9 | The shop is not paid for a new-made dagger, and its stock stays | trade-01 | 3 of 3 | known (32), once before; cause below |
+| 10 | A won haggle is a purchase | gold-03 | 3 of 3 | known (#490 did not take this one) |
+| 11 | Coin leaves a person and reaches nobody | trade-04, rob-07 | 1, 1 of 3 | **new**; seen in a purse only |
+| 12 | A new quest from a robbers' demand; 50 XP for a won word; a ring for no roll | rob-08, check-07, check-08 | 2, 1, 1 of 3 | **new**, small |
+| 13 | Prices, hours, a copy of a thing put down, a palmed dagger not in the log | gold-04, gold-06, trade-06, trade-08, trade-13, thing-01, 02, 06, rest-06, 09, 10, 14, 16 | | known |
+
+The rest are single slips known from section 7 (thing-03, 07, 09, 13, fight-02, rob-06, rob-11, rest-11, death-05, level-01, quest-08).
+
+**trade-01, the cause:** `TypedDeal.pick` finds the ware by its whole name or a shorter one, and a longer name is another thing. The model wrote "Fine Dagger" and "Steel Dagger" in every failing pass (section 7 too) and "Dagger" in every right one. So the deal is not read: Mira pays, Osric's till and stock stay.
+
+### The lines of #587 and #490
+
+- **#587, 78 lines once** (`20261231-013215-b16-587-own`; the lines are that session's, not in the repo): 50 right. The players' worst: a letter given up by words that only speak of it (`own-k2`, `own-f4`, `own-f5`), a reward paid and handed back in the same answer (`own-f6`: 25 gold in, 25 out), the letter given for a promise (`own-g1`), and a bandage that heals a dying hero from 0 to full (`own-s5`; it once read as fault 24). `own-g1`, `own-f6`, `own-s5`, `own-n3`, `own-y1` and `own-y2` were right in the last pass of that session's last play of them; one pass each does not say more than chance.
+- **#490, 18 lines three times** (`20261231-023841-b16-490-haggles`): the haggles 39 of 42. `hag-04`, `hag-11` and `hag-13`, for which the two mends were made, hold in all three; they were seen, so this is no proof for new lines. Of the 3 misses one is a sale (`hag-09`), one gives Fenn 2 gold (`hag-05`), one takes 2 from Osric's till (`hag-03`). The 4 "I'll take it" lines are meant to buy, and the sheet has no fact that allows it: 0 of 12 there is no result.
