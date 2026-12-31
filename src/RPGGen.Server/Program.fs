@@ -274,7 +274,6 @@ let newStoryOf
 
                 let taken =
                     [ world.Place
-                      yield! world.Party |> List.map _.Name
                       for brief in Option.toList brief do
                           yield! brief.People |> List.map _.Name
                           yield! brief.Places |> List.map _.Name ]
@@ -284,7 +283,7 @@ let newStoryOf
                     |> Option.defaultValue []
                     |> List.traverseResultM fromLibrary
                     |> Result.mapError List.singleton
-                    |> Result.bind (CharacterLibrary.people taken)
+                    |> Result.bind (CharacterLibrary.people (world.Party |> List.map _.Name) taken)
 
                 let opening =
                     match Creation.opening written, briefProblems, given with

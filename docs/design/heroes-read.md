@@ -1,0 +1,39 @@
+# A bug read of the heroes before page one (#582)
+
+31 December 2026. The character library and its files, the new-story form, the player's own heroes in a tale, a land and a campaign, a hero kept from a story, and the numbers of a level 1 to 5 sheet. Code, saved stories and a fake server: no model, no play, and the page's own code was read, not clicked through. `StartsTests` and `srd-audit.md` are not repeated.
+
+## Checked
+
+The scripts are in `spikes/read-heroes/`.
+
+- **The sheet of each of the 12 classes, made by the form's rules and raised to level 5** (`sheets.fsx`), read by eye against the SRD: scores, hit points, hit dice, Armour Class, saves, attack bonus and dice, spell attack and save DC, slots, uses, cantrips and prepared spells. One number differs: decision 1.
+- **11,811 heroes kept from the last page of a saved story and built again** (`kept.fsx`): each is a sound character. 310 were at level 3 to 5. Most of these stories have the sample heroes, whose scores the form could not make; those are laid out in the same order, as `character-library.md` says. None of the heroes has other skills, Expertise, looks or back story than at the start, but for people who joined, who had no class then.
+- **34 odd files** (`files.fsx`): fields missing, null or of the wrong kind, a comma too many, another text encoding, a level written in. One bad file never hides the others, each has its reason, and a level in a file is ignored.
+- **Over HTTP, on the fake server:** files with `#`, `%`, `+`, dots and accents in their names are changed, copied and deleted; two library heroes begin a tale, our campaign and a land.
+- The player's own files (a copy, counted only): 36, all sound.
+
+## Mended
+
+Each has a test that failed before it.
+
+| What a player met | Mend |
+|---|---|
+| In a world of their own, a hero could have the name of the place where the tale begins, so "we go to Mill Ford" was either. A ready tale refused it already | refused, with a reason that asks for another name |
+| "Who may turn up" took somebody with a hero's first name ("Tamsin" beside Tamsin Reed), or two with one first name, though two heroes like that are refused | refused, by the same rule. A last name may be shared |
+| A file with `"Class": "Ranger"` was faulty, and Edit silently made a Barbarian of it | a class by its name is that class; the file is left as it is |
+| Pressing "Keep in the character library" again, which the page offers once it is drawn again, made a second file of the same hero | the one there is given back, unless the hero, or their portrait, is another now. How they talk, which only the library has, does not count |
+
+## To decide, worst for a player first
+
+1. **Some casters know one spell more than their table says.** A bard, cleric, druid or wizard who comes to level 3 gets both new spells of level 2, and keeps the one of level 1 that the picks for level 3 leave out. For the first three it is even again at level 4; a wizard has one too many at levels 3 to 5. It favours the player. A mend would take a spell away, or give a weaker one.
+2. **A hero kept without a portrait, and again when one is drawn, is there twice.** The older one could be given the picture instead.
+3. **A hero may be called "You", "Everyone", "Nobody" or "The Party".** Only "Here" is refused.
+4. **The reasons for an unreadable file are the parser's** ("Unknown case for union type RPGGen.Core.Skill: Animal Handling"). They name the field, in a programmer's words.
+
+## Traced and found right
+
+- **Another level than the story wants cannot happen.** No tale, land or campaign asks for a level, and every hero begins at 1 with the class's kit and coin. The library page says so.
+- **What a kept hero brings:** name, pronouns, look, back story, class, scores without what levels added, skills. Level, experience, gear, coin, wounds, conditions, spent slots and uses stay behind, by design.
+- **The same hero twice in one party** is refused, a copy ("Tamsin Reed (copy)") too, with the reason. "Zoë" and "Zoé" count as one name, since their ids are the same.
+- **A hero who is somebody of a known land's list of people** takes that person's place there: the page is not offered them as a stranger.
+- **Bringing somebody with something to mend** is refused with what it is. Pronouns that an older file lacks are asked for in the form.

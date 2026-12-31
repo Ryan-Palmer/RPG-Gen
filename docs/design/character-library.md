@@ -39,6 +39,7 @@ The fake engine uses `.run/fake-characters`.
 - `Talk` is how they talk, for when they are somebody the party meets (section 4). It may be left out. A hero's story does not read it.
 - `Portrait` is written by the app: the look, the pronouns and the art style that the picture beside the file (`<name>.png`) was drawn from.
 - **No level, gear, coin or experience is in the file.** So no purse can go out of date when coins change (#329).
+- `Class` may be written as its name (`"Ranger"`) too (#582).
 - The file's name is the character's id. Any name will do. A new character is never written over an old one (`tamsin-reed.json`, then `tamsin-reed-2.json`).
 
 **A bad or old file** is listed on the library page with the reason, and skipped. It is never changed or deleted. A file that reads but breaks a rule (a score of
@@ -68,6 +69,8 @@ the +2 and +1 on the two highest. The character keeps their shape.
 
 **Someone who joined (#224)** can be kept too: they have a class.
 
+**Kept again and still the same** (#582): the file that is there is given back, and no second one is made.
+
 ## 4. People of the world (#331)
 
 The player ticks up to three people from the library under "Who may turn up" in the new-story form. The arc gives each a part. It works with and without a quest brief.
@@ -76,7 +79,7 @@ The player ticks up to three people from the library under "Who may turn up" in 
 
 | Step | What happens |
 |---|---|
-| The form | sends the ids of the ticked files. The server reads the files. A name already in the tale (a hero, the start place, the brief), a faulty file, no pronouns, or a fourth person is refused with a reason |
+| The form | sends the ids of the ticked files. The server reads the files. A name already in the tale (a hero, the start place, the brief), the first name of a hero or of another picked (#582), a faulty file, no pronouns, or a fourth person is refused with a reason |
 | Page 0 | one event, `PeopleGiven`, holds a copy: name, pronouns, role, look, talk (`GivenPerson`, kept as `World.Given`). The file may change or go; the story does not |
 | The arc writer | reads them in the list of who is "already in the cast". The first draft reads the role only: the back story with the class. A later draft reads the story's state, as it does for everyone, and so the look and the talk of whoever is there |
 | The page | whoever makes them (the arc, or a page), they get the file's back story, look and pronouns. Their line in the story's state also says how they talk. The storyteller may read their back story, as the player wrote it: it is not the arc's secret |

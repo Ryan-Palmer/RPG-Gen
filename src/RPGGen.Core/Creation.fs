@@ -361,7 +361,10 @@ let private firstName (name: string) =
     |> Option.filter (fun word ->
         not (PlayersView.address.Contains word || Names.isGeneric word || openers.Contains word))
 
-/// The heroes who are called as one before them is (#594): "Mira looks" would be either of them.
+/// Whether these two have one first name (#594): "Mira looks" would be either of them.
+let isCalledAs (one: string) (other: string) = (firstName one).IsSome && firstName one = firstName other
+
+/// The heroes who are called as one before them is.
 let private calledAlike (names: string list) =
     names
     |> List.indexed
@@ -369,7 +372,7 @@ let private calledAlike (names: string list) =
         let before = List.truncate index names
 
         not (before |> List.exists (fun other -> Slug.ofName other = Slug.ofName name))
-        && before |> List.exists (fun other -> (firstName name).IsSome && firstName other = firstName name))
+        && before |> List.exists (isCalledAs name))
     |> List.map snd
 
 /// A party of the player's own: how many, no name twice, no first name twice, and every character's sheet; every reason together.
@@ -405,7 +408,11 @@ let opening (choice: WorldChoice) : Validation<Setup.OpeningSpec, string> =
                 @ text "the starting place's description" maxLine choice.PlaceDescription
                 @ text "the starting place's looks" maxLine choice.PlaceLooks
                 @ optionalText "the weather" maxLine choice.Weather
-                @ [ choice.StartHour >= 0 && choice.StartHour <= 23, "the starting hour is 0 to 23" ]
+                @ [ choice.StartHour >= 0 && choice.StartHour <= 23, "the starting hour is 0 to 23"
+                    // As a ready tale does (Backend.withHeroes): "we go to X" must not name a hero too.
+                    for hero in choice.Party do
+                        not (Slug.samePlace hero.Name choice.Place),
+                        $"another name for {hero.Name.Trim()}: the tale begins in a place of that name" ]
             )
 
         and! party = party choice.Party

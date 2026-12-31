@@ -36,12 +36,24 @@ let private onDisk (failure: string) (work: unit -> 'a) : Result<'a, string> =
 
 let private idOf (path: string) = Path.GetFileNameWithoutExtension path
 
+/// A class written by hand as its name is: "Ranger" is the ranger.
+let private withClassKey (character: LibraryCharacter) =
+    let written = character.Hero.Class.Trim()
+
+    Srd.classes
+    |> List.tryFind (fun data -> System.String.Equals(data.Name, written, System.StringComparison.OrdinalIgnoreCase))
+    |> Option.map (fun data ->
+        { character with
+            Hero = { character.Hero with Class = data.Key } })
+    |> Option.defaultValue character
+
 let private read (path: string) : Result<LibraryCharacter, string> =
     onDisk "it cannot be read just now" (fun () -> File.ReadAllText path)
     |> Result.bind (
         Json.deserialize<LibraryCharacter>
         >> Result.mapError (fun error -> $"it is not a character: {error}")
     )
+    |> Result.map withClassKey
 
 let private files (LibraryRoot root) =
     if Directory.Exists root then
@@ -170,7 +182,8 @@ let delete (root: LibraryRoot) (id: string) : Result<unit, string> =
                 File.Delete(pictureOf root id))
     }
 
-/// Keep a hero of a story as they stand there (CharacterLibrary.fromStory), with the portrait of their look: their id.
+/// Keep a hero of a story as they stand there (CharacterLibrary.fromStory), with the portrait of their look: their id. One
+/// who is in the library already, and the same, is kept once.
 let keep (root: LibraryRoot) (stories: Store.StoriesRoot) (story: Store.Story) (who: CharacterId) =
     result {
         let world = story.World
@@ -188,17 +201,23 @@ let keep (root: LibraryRoot) (stories: Store.StoriesRoot) (story: Store.Story) (
             |> Option.map (fun path -> Path.Combine(Store.folder stories story.Header.Id, path))
             |> Option.filter Store.isWholePng
 
+        let character =
+            { character with
+                Portrait =
+                    picture
+                    |> Option.map (fun _ ->
+                        { Look = character.Hero.Looks.Trim()
+                          Pronouns = character.Hero.Pronouns
+                          ArtStyle = world.Bible.ArtStyle }) }
+
+        let isSame (one: Kept) =
+            one.Character.Hero = character.Hero
+            && (picture.IsNone || (one.Character.Portrait = character.Portrait && (portrait root one).IsSome))
+
         return!
-            add
-                root
-                { character with
-                    Portrait =
-                        picture
-                        |> Option.map (fun _ ->
-                            { Look = character.Hero.Looks.Trim()
-                              Pronouns = character.Hero.Pronouns
-                              ArtStyle = world.Bible.ArtStyle }) }
-                picture
+            match list root |> fst |> List.tryFind isSame with
+            | Some one -> Ok one.Id
+            | None -> add root character picture
     }
 
 /// Give the characters a new story makes, and those given to its arc (#331), the portraits the library has of them: drawn

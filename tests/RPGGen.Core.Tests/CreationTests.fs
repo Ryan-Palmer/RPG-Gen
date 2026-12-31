@@ -311,6 +311,16 @@ let tests =
               Expect.isOk (opening (world [ choiceFor "Zoë" "rogue" ])) "a name with some plain letters is fine"
           }
 
+          test "a hero with the name of the place where the tale begins is asked for another, as in a ready tale (#594)" {
+              for name in [ "Mill Ford"; "The mill ford" ] do
+                  Expect.equal
+                      (errorsOf (opening (world [ choiceFor "Odo" "rogue"; choiceFor name "fighter" ])))
+                      [ $"another name for {name}: the tale begins in a place of that name" ]
+                      "'we go to Mill Ford' would be either"
+
+              Expect.isOk (opening (world [ choiceFor "Mill" "rogue" ])) "a part of it is no such name"
+          }
+
           test "a hero needs pronouns, and keeps the ones chosen (#311)" {
               let wren pronouns =
                   opening (
