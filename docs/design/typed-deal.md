@@ -181,7 +181,7 @@ of 48. trade-05, gold-07 and gold-16 3 of 3; trade-14 2 of 3 (the third is a wro
 
 ## Where the faults of #586 stand (31 December)
 
-Three passes of the 77 lines of the mechanics sheet with these faults in them, on batch 16 (`20261231-011706-b16-a1`, `20261231-021546-b16-a2`, `20261231-030047-b16-a3`), and what was mended after them. Not played again as a whole on batch 20.
+Three passes of 77 of the 165 lines of the mechanics sheet on batch 16 (`20261231-011706-b16-a1`, `20261231-021546-b16-a2`, `20261231-030047-b16-a3`), and what was mended after them. Not played again as a whole on batch 20.
 
 | Fault | Lines, right of 3 on batch 16 | Now |
 |---|---|---|
