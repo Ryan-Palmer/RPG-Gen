@@ -1,0 +1,228 @@
+/// A character's file as a person may write it by hand (#330, #582): what is plain is taken as it is meant, and what cannot
+/// be read is told in the player's words, with its line. The app's own files are read the same way.
+module RPGGen.Engine.CharacterFile
+
+open System
+open System.Text
+open System.Text.Json
+open FsToolkit.ErrorHandling
+open RPGGen.Core
+open RPGGen.Core.CharacterLibrary
+
+/// Trailing commas and comments are a hand's; neither changes what is said.
+let private lenient =
+    JsonDocumentOptions(AllowTrailingCommas = true, CommentHandling = JsonCommentHandling.Skip)
+
+/// "Sleight of Hand" and "sleightofhand": the letters alone.
+let private letters (text: string) = text.ToLowerInvariant() |> String.filter Char.IsLetter
+
+/// The file's text. One saved in the old Windows encoding is no UTF-8 as soon as it has an accent.
+let textOf (bytes: byte[]) =
+    let isUtf16 =
+        bytes.Length >= 2
+        && (bytes[0], bytes[1]) |> fun mark -> mark = (0xFFuy, 0xFEuy) || mark = (0xFEuy, 0xFFuy)
+
+    let text =
+        if isUtf16 then
+            (if bytes[0] = 0xFFuy then Encoding.Unicode else Encoding.BigEndianUnicode).GetString bytes
+        else
+            try
+                UTF8Encoding(false, true).GetString bytes
+            with :? DecoderFallbackException ->
+                Encoding.Latin1.GetString bytes
+
+    text.TrimStart '\uFEFF'
+
+/// The first line with `sought` in it, for a reason: "line 4: ", or nothing.
+let private at (text: string) (sought: string) =
+    text.Split '\n'
+    |> Array.tryFindIndex _.Contains(sought, StringComparison.OrdinalIgnoreCase)
+    |> Option.map (fun index -> $"line {index + 1}: ")
+    |> Option.defaultValue ""
+
+let private field (name: string) (from: JsonElement) : JsonElement option =
+    from.EnumerateObject()
+    |> Seq.filter (fun one ->
+        String.Equals(one.Name.Trim(), name, StringComparison.OrdinalIgnoreCase)
+        && one.Value.ValueKind <> JsonValueKind.Null)
+    |> Seq.map _.Value
+    |> Seq.tryLast
+
+let private abilities = [ Strength; Dexterity; Constitution; Intelligence; Wisdom; Charisma ]
+
+/// "Dexterity", "dex": the ability.
+let private abilityOf (words: string) =
+    abilities
+    |> List.tryFind (fun ability ->
+        let whole = letters (string ability)
+        letters words = whole || letters words = whole.Substring(0, 3))
+
+let private pronounsOf (words: string) =
+    match letters words with
+    | "she"
+    | "her"
+    | "sheher"
+    | "shehers"
+    | "sheherhers" -> Some Pronouns.She
+    | "he"
+    | "him"
+    | "hehim"
+    | "hehis"
+    | "hehimhis" -> Some Pronouns.He
+    | "they"
+    | "them"
+    | "theythem"
+    | "theytheir"
+    | "theythemtheirs" -> Some Pronouns.They
+    | "it"
+    | "its"
+    | "itits" -> Some Pronouns.It
+    | _ -> None
+
+let private hero (text: string) (from: JsonElement) : Validation<Creation.PcChoice, string> =
+    let line name = at text $"\"{name}\""
+
+    /// The words of a field; none when it is not there.
+    let words (name: string) =
+        match field name from with
+        | None -> Ok None
+        | Some value when value.ValueKind = JsonValueKind.String -> Ok(Some(nonNull (value.GetString())))
+        | Some _ -> Error [ $"{line name}{name} is words between quotation marks" ]
+
+    let needed (name: string) (what: string) =
+        words name |> Result.bind (Result.requireSome [ $"there is no \"{name}\": {what}" ])
+
+    /// Every one of a list that `read` knows.
+    let several (name: string) (what: string) (read: string -> 'a option) =
+        match field name from with
+        | None -> Ok []
+        | Some value when value.ValueKind = JsonValueKind.Array ->
+            value.EnumerateArray()
+            |> Seq.toList
+            |> List.traverseResultM (fun one ->
+                match one.ValueKind with
+                | JsonValueKind.String ->
+                    let said = nonNull (one.GetString())
+                    let line = at text $"\"{said}\""
+                    read said |> Result.requireSome [ $"{line}\"{said}\" is no {what}" ]
+                | _ -> Error [ $"{line name}{name} is a list of words" ])
+        | Some _ -> Error [ $"{line name}{name} is a list: [ ... ]" ]
+
+    let skill (said: string) = Srd.allSkills |> List.tryFind (fun one -> letters (string one) = letters said)
+
+    let ability (name: string) =
+        needed name "say the ability it goes to"
+        |> Result.bind (fun said ->
+            abilityOf said
+            |> Result.requireSome [ $"{line name}\"{said}\" is no ability; one is \"Dexterity\"" ])
+
+    let arrayLine, pronounsLine = line "Array", line "Pronouns"
+
+    let scores =
+        match field "Array" from with
+        | Some value when value.ValueKind = JsonValueKind.Object ->
+            abilities
+            |> List.traverseValidationA (fun ability ->
+                let short = (string ability).Substring(0, 3)
+
+                value.EnumerateObject()
+                |> Seq.filter (fun one -> abilityOf one.Name = Some ability)
+                |> Seq.map _.Value
+                |> Seq.tryLast
+                |> Result.requireSome [ $"{arrayLine}the Array has no {short}" ]
+                |> Result.bind (fun score ->
+                    match score.ValueKind, Int32.TryParse(score.ToString()) with
+                    | (JsonValueKind.Number | JsonValueKind.String), (true, number) -> Ok(ability, number)
+                    | _ -> Error [ $"{arrayLine}{short} is a whole number" ]))
+            |> Result.map (
+                List.fold
+                    (fun scores (ability, number) -> Sheet.increase ability number scores)
+                    { Str = 0
+                      Dex = 0
+                      Con = 0
+                      Int = 0
+                      Wis = 0
+                      Cha = 0 }
+            )
+        | Some _ -> Error [ $"{arrayLine}the Array is a score for each ability: {{ \"Str\": 15, ... }}" ]
+        | None -> Error [ "there is no \"Array\": the six scores" ]
+
+    validation {
+        let! name = needed "Name" "who is it?"
+
+        and! pronouns =
+            words "Pronouns"
+            |> Result.bind (function
+                | None -> Ok None
+                | Some said when said.Trim() = "" -> Ok None
+                | Some said ->
+                    pronounsOf said
+                    |> Option.map Some
+                    |> Result.requireSome [ $"{pronounsLine}\"{said}\" is none of she, he, they and it" ])
+        // The form tells of a blank one, where it can be mended.
+        and! concept = words "Concept"
+        and! looks = words "Looks"
+        and! className = needed "Class" "one is \"ranger\""
+        and! scores = scores
+        and! plus2 = ability "Plus2"
+        and! plus1 = ability "Plus1"
+        and! skills = several "Skills" "skill; one is \"Perception\"" skill
+        and! expertise = several "Expertise" "skill; one is \"Perception\"" skill
+
+        let key =
+            Srd.classes |> List.tryFind (fun data -> letters data.Name = letters className) |> Option.map _.Key
+
+        return
+            { Name = name
+              Pronouns = pronouns
+              Concept = concept |> Option.defaultValue ""
+              Looks = looks |> Option.defaultValue ""
+              Class = key |> Option.defaultValue className
+              Array = scores
+              Plus2 = plus2
+              Plus1 = plus1
+              Skills = skills
+              Expertise = expertise }
+    }
+
+let private character (text: string) (root: JsonElement) : Validation<LibraryCharacter, string> =
+    match root.ValueKind with
+    | JsonValueKind.Object ->
+        // The hero alone, without the braces around them.
+        match field "Hero" root |> Option.orElse (field "Name" root |> Option.map (fun _ -> root)) with
+        | Some value when value.ValueKind = JsonValueKind.Object ->
+            validation {
+                let! hero = hero text value
+
+                and! talk =
+                    match field "Talk" root with
+                    | None -> Ok None
+                    | Some value when value.ValueKind = JsonValueKind.String -> Ok(Some(nonNull (value.GetString())))
+                    | Some _ ->
+                        let line = at text "\"Talk\""
+                        Error [ $"{line}Talk is words between quotation marks" ]
+
+                return
+                    { Hero = hero
+                      Talk = talk
+                      // The app's own record: a broken one costs the picture alone.
+                      Portrait =
+                        field "Portrait" root
+                        |> Option.bind (_.GetRawText() >> Json.deserialize<Likeness> >> Option.ofResult) }
+            }
+        | _ -> Error [ "there is no \"Hero\" in it: { \"Hero\": { ... } }" ]
+    | _ -> Error [ "a character is one { ... }, and this is something else" ]
+
+/// The character that a file's text tells of, or why not, for the player.
+let read (text: string) : Result<LibraryCharacter, string> =
+    if text.Trim() = "" then
+        Error "the file is empty"
+    else
+        try
+            use document = JsonDocument.Parse(text, lenient)
+            character text document.RootElement |> Result.mapError (String.concat "; ")
+        with :? JsonException as error ->
+            let line = error.LineNumber |> Option.ofNullable |> Option.map ((+) 1L) |> Option.defaultValue 1L
+
+            Error
+                $"line {line} cannot be read: look there and just before for a comma, a bracket or a quotation mark that is missing, or is one too many"

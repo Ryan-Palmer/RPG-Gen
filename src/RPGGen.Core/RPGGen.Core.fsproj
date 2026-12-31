@@ -165,6 +165,7 @@
     <Compile Include="MusicMoods.fs" />
     <Compile Include="Brief.fs" />
     <Compile Include="CharacterLibrary.fs" />
+    <Compile Include="NewNames.fs" />
     <Compile Include="LostPages.fs" />
     <Compile Include="Sequel.fs" />
     <Compile Include="Invariants.fs" />

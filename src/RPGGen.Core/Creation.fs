@@ -252,6 +252,62 @@ let private text (label: string) (limit: int) (value: string) =
 let private optionalText (label: string) (limit: int) (value: string) =
     [ value.Length <= limit, $"{label} is longer than {limit} characters" ]
 
+/// Words that mean the player, everybody or nobody (#582): "Everyone looks up" would be a hero's own act.
+let private noNames =
+    set
+        [ "i"
+          "me"
+          "myself"
+          "we"
+          "us"
+          "ourselves"
+          "you"
+          "yourself"
+          "he"
+          "him"
+          "she"
+          "her"
+          "it"
+          "they"
+          "them"
+          "all"
+          "all-of-us"
+          "both"
+          "everyone"
+          "everybody"
+          "everything"
+          "anyone"
+          "anybody"
+          "someone"
+          "somebody"
+          "something"
+          "no-one"
+          "noone"
+          "nobody"
+          "nothing"
+          "none"
+          "nowhere"
+          "anywhere"
+          "everywhere"
+          "party"
+          "whole-party"
+          "group"
+          "others"
+          "other"
+          "hero"
+          "heroes"
+          "player"
+          "players"
+          "narrator"
+          "storyteller"
+          "dm"
+          "gm"
+          "dungeon-master"
+          "game-master" ]
+
+/// Whether a hero's name is no name but such a word, "The Party" too.
+let isNoName (name: string) = noNames.Contains(Slug.ofPlace name)
+
 /// A name becomes an id (Slug.ofName): it needs a letter or digit a-z / 0-9, and "here" is the party's place in ops.
 /// A blank name is already reported by `text`.
 let private nameRules (label: string) (value: string) =
@@ -280,7 +336,9 @@ let pc (choice: PcChoice) : Validation<Setup.PcSpec, string> =
                 @ nameRules $"{label}'s name" choice.Name
                 @ optionalText $"{label}'s concept" maxLine choice.Concept
                 @ text $"{label}'s looks" maxLine choice.Looks
-                @ [ choice.Pronouns.IsSome, $"{label}: choose their pronouns"
+                @ [ not (isNoName choice.Name),
+                    $"a name of their own for {label}: the tale uses that word for you, for everybody or for nobody"
+                    choice.Pronouns.IsSome, $"{label}: choose their pronouns"
                     List.sort (values choice.Array) = List.sort standardArray,
                     $"""{label}: the scores must be the Standard Array ({standardArray |> List.map string |> String.concat ", "}), each used once"""
                     choice.Plus2 <> choice.Plus1, $"{label}: the +2 and the +1 go to different abilities"
@@ -360,7 +418,7 @@ let private openers =
           "le" ]
 
 /// The name's first word, unless it is a title, a kind or a look ("Sir Bram": none): then two may well share it.
-let private firstName (name: string) =
+let firstName (name: string) =
     name.Trim().Split(' ')
     |> Array.head
     |> Slug.ofName

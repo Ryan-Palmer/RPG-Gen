@@ -36,24 +36,9 @@ let private onDisk (failure: string) (work: unit -> 'a) : Result<'a, string> =
 
 let private idOf (path: string) = Path.GetFileNameWithoutExtension path
 
-/// A class written by hand as its name is: "Ranger" is the ranger.
-let private withClassKey (character: LibraryCharacter) =
-    let written = character.Hero.Class.Trim()
-
-    Srd.classes
-    |> List.tryFind (fun data -> System.String.Equals(data.Name, written, System.StringComparison.OrdinalIgnoreCase))
-    |> Option.map (fun data ->
-        { character with
-            Hero = { character.Hero with Class = data.Key } })
-    |> Option.defaultValue character
-
 let private read (path: string) : Result<LibraryCharacter, string> =
-    onDisk "it cannot be read just now" (fun () -> File.ReadAllText path)
-    |> Result.bind (
-        Json.deserialize<LibraryCharacter>
-        >> Result.mapError (fun error -> $"it is not a character: {error}")
-    )
-    |> Result.map withClassKey
+    onDisk "it cannot be read just now" (fun () -> File.ReadAllBytes path)
+    |> Result.bind (CharacterFile.textOf >> CharacterFile.read)
 
 let private files (LibraryRoot root) =
     if Directory.Exists root then

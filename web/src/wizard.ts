@@ -13,7 +13,7 @@ export interface WizardActions extends Omit<TalkActions, "rollFrom"> {
   /** Check the world without beginning it: every reason it would be refused. */
   check: (written: Written) => Promise<string[]>;
   /** A whole world and party from one line (#42); throws with the reason when none came. */
-  roll: (line: string) => Promise<RolledWorld>;
+  roll: (line: string, taken: string[]) => Promise<RolledWorld>;
   back: () => void;
   /** Everyone in the character library (#330), read each time it is asked for. */
   library: () => Promise<LibraryCharacter[]>;
@@ -444,9 +444,10 @@ export function createWizard(offer: CreationView, actions: WizardActions, kept?:
   hour.value = "9";
 
   // Who is ticked is read from the list itself; the server says who cannot come, and why.
-  const ticked = (): string[] => [...meet.picks.querySelectorAll<HTMLInputElement>("input:checked")].map((box) => box.value);
+  const boxes = () => [...meet.picks.querySelectorAll<HTMLInputElement>("input:checked")];
+  const ticked = (): string[] => boxes().map((box) => box.value);
   const meet = fromLibrary(actions.library, "Choose from the library", (one) => {
-    const box = el("input", { type: "checkbox", name: "may-turn-up", value: one.Id });
+    const box = el("input", { type: "checkbox", name: "may-turn-up", value: one.Id, "data-name": one.Hero.Name });
     box.checked = ticked().includes(one.Id);
     return el("li", {}, el("label", { class: "choice" }, box, `${one.Hero.Name}, ${one.ClassName}`));
   });
@@ -472,6 +473,7 @@ export function createWizard(offer: CreationView, actions: WizardActions, kept?:
     Style: style.value,
     Difficulty: difficulty.value as Difficulty,
     Brief: talk.brief(), // no talk: left out of the request
+    Said: talk.said(),
     People: ticked(),
   });
 
@@ -490,9 +492,11 @@ export function createWizard(offer: CreationView, actions: WizardActions, kept?:
     surpriseStatus.textContent = "Rolling a world…";
     surpriseStatus.scrollIntoView({ block: "center" }); // the news of it, and the title it fills, are in view
     try {
-      const rolled = await actions.roll(from);
-      fill(rolled.World);
       const asked = talk.brief();
+      // The names that no rolled hero may have.
+      const taken = [...(asked ? [...asked.People, ...asked.Places] : []).map((one) => one.Name), ...boxes().map((box) => box.dataset.name ?? "")];
+      const rolled = await actions.roll(from, taken);
+      fill(rolled.World);
       surpriseStatus.textContent =
         asked && asked.Premise !== from
           ? "Here is a world. The tale you asked for above still goes with it: leave it out if it no longer fits."

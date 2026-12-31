@@ -11,25 +11,30 @@ open RPGGen.Engine
 open RPGGen.Server.Replies // after Giraffe: its json is ours
 
 /// The request's body: the reader's line; missing, null or blank leaves the world to the roller.
-type Request = { Line: string option }
+/// `Taken`: the names that the form has already, of the talk's people and places and of who was picked from the library.
+type Request =
+    { Line: string option
+      Taken: string list option }
 
 /// What the page gets: the world to fill the form with, and every reason Core refuses it (none when it would begin).
 type Reply =
     { World: Creation.WorldChoice
       Reasons: string list }
 
-/// The reply for a rolled world: Core's check (Creation.opening) beside it.
-let reply (world: Creation.WorldChoice) =
+/// The reply for a rolled world: heroes with names of their own (NewNames.world), and Core's check (Creation.opening) beside it.
+let reply (taken: string list) (world: Creation.WorldChoice) =
+    let world = NewNames.world taken world
+
     { World = world
       Reasons =
         match Creation.opening world with
         | Ok _ -> []
         | Error reasons -> reasons }
 
-/// The reader's line from a request body, or why it is refused: unreadable JSON or a line over `Creation.maxLine`.
-let lineOf (body: string) : Result<string, string> =
+/// The reader's line from a request body and the names it says are taken, or why it is refused: unreadable JSON or a line over `Creation.maxLine`.
+let lineOf (body: string) : Result<string * string list, string> =
     if String.IsNullOrWhiteSpace body then
-        Ok ""
+        Ok("", [])
     else
         Json.deserialize<Request> body
         |> Result.mapError (fun error ->
@@ -42,7 +47,7 @@ let lineOf (body: string) : Result<string, string> =
             if line.Length > Creation.maxLine then
                 Error $"the line is longer than {Creation.maxLine} characters"
             else
-                Ok line)
+                Ok(line, request.Taken |> Option.defaultValue []))
 
 /// POST /api/creation/roll: a world for the wizard's form. 200 with the world and Core's reasons (a refused world is
 /// still an answer: the reader edits the form), 400 for an unreadable request or a long line, 502 when the model gave
@@ -55,12 +60,12 @@ let roll (backend: Backend.Backend) (pictures: Pictures.Engraver) : HttpHandler 
 
             match lineOf body with
             | Error reason -> return! problem 400 reason next ctx
-            | Ok line ->
+            | Ok(line, taken) ->
                 let rolled: HttpHandler =
                     fun next ctx ->
                         task {
                             let! world = backend.RollWorld (TablePrompts.rollWorldUser line) ctx.RequestAborted
-                            return! Asking.answered "no world was rolled" (Result.map reply world) next ctx
+                            return! Asking.answered "no world was rolled" (Result.map (reply taken) world) next ctx
                         }
 
                 return! Asking.afterPictures pictures "no world was rolled" rolled next ctx

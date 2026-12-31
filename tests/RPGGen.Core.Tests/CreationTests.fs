@@ -260,6 +260,16 @@ let tests =
               | Error reasons -> failtest $"{reasons}"
           }
 
+          test "a hero is not called by a word for the player, everybody or nobody (#582)" {
+              let errors name = errorsOf (opening (world [ choiceFor name "rogue" ])) |> String.concat " | "
+
+              for name in [ "You"; "everyone"; "NOBODY"; "No one"; "No-One"; "The Party"; " me "; "Someone" ] do
+                  Expect.stringContains (errors name) "a name of their own" name
+
+              for name in [ "Yousef"; "Nemo"; "Hero Vane"; "Mee"; "Will"; "Al" ] do
+                  Expect.isOk (opening (world [ choiceFor name "rogue" ])) name
+          }
+
           test "names must make ids: a plain letter or digit, not \"here\", distinct as ids (issue #66)" {
               let errors choice = errorsOf (opening choice) |> String.concat " | "
 

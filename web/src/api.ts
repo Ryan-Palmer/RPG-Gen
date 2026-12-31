@@ -768,9 +768,9 @@ export interface WorldChoice {
 
 /**
  * A world written in the wizard, with its art style preset (#10; a `StyleView` key, whose prompt replaces ArtStyle) and
- * the quest builder's brief, if there was a talk (#222). People: the library ids of those who may turn up (#331).
+ * the quest builder's brief, if there was a talk (#222), with what the reader typed in it (Said, #582). People: the library ids of those who may turn up (#331).
  */
-export type Written = { World: WorldChoice; Style: string; Difficulty: Difficulty; Brief?: QuestBrief; People?: string[] };
+export type Written = { World: WorldChoice; Style: string; Difficulty: Difficulty; Brief?: QuestBrief; Said?: string[]; People?: string[] };
 
 /** What a new story begins from: one of the tales or a land that the server draws, with the player's own `Party` or the heroes
  *  who come with it (#577); or a world written in the wizard. */
@@ -824,7 +824,8 @@ export interface RolledWorld {
 }
 
 /** Ask the world roller for a whole world and party from one line ("Surprise me"). `signal` aborts it. */
-export const rollWorld = (line: string, signal?: AbortSignal) => getJson<RolledWorld>("/api/creation/roll", posted({ Line: line }, signal));
+export const rollWorld = (line: string, taken: string[], signal?: AbortSignal) =>
+  getJson<RolledWorld>("/api/creation/roll", posted({ Line: line, Taken: taken }, signal));
 
 /** One answer of the quest builder's talk, read by the storyteller. `signal` aborts the request (and the model call). */
 export const answerTopic = (topic: string, words: string, signal: AbortSignal) =>

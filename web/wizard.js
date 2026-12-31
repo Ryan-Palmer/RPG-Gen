@@ -335,9 +335,10 @@ export function createWizard(offer, actions, kept) {
     const hour = select({ name: "start-hour" }, Array.from({ length: 24 }, (_, value) => [String(value), hourName(value)]));
     hour.value = "9";
     // Who is ticked is read from the list itself; the server says who cannot come, and why.
-    const ticked = () => [...meet.picks.querySelectorAll("input:checked")].map((box) => box.value);
+    const boxes = () => [...meet.picks.querySelectorAll("input:checked")];
+    const ticked = () => boxes().map((box) => box.value);
     const meet = fromLibrary(actions.library, "Choose from the library", (one) => {
-        const box = el("input", { type: "checkbox", name: "may-turn-up", value: one.Id });
+        const box = el("input", { type: "checkbox", name: "may-turn-up", value: one.Id, "data-name": one.Hero.Name });
         box.checked = ticked().includes(one.Id);
         return el("li", {}, el("label", { class: "choice" }, box, `${one.Hero.Name}, ${one.ClassName}`));
     });
@@ -362,6 +363,7 @@ export function createWizard(offer, actions, kept) {
         Style: style.value,
         Difficulty: difficulty.value,
         Brief: talk.brief(), // no talk: left out of the request
+        Said: talk.said(),
         People: ticked(),
     });
     // "Surprise me" (#42): one line asks for a whole world and party, which fills the form to be changed at will.
@@ -382,9 +384,11 @@ export function createWizard(offer, actions, kept) {
         surpriseStatus.textContent = "Rolling a world…";
         surpriseStatus.scrollIntoView({ block: "center" }); // the news of it, and the title it fills, are in view
         try {
-            const rolled = await actions.roll(from);
-            fill(rolled.World);
             const asked = talk.brief();
+            // The names that no rolled hero may have.
+            const taken = [...(asked ? [...asked.People, ...asked.Places] : []).map((one) => one.Name), ...boxes().map((box) => box.dataset.name ?? "")];
+            const rolled = await actions.roll(from, taken);
+            fill(rolled.World);
             surpriseStatus.textContent =
                 asked && asked.Premise !== from
                     ? "Here is a world. The tale you asked for above still goes with it: leave it out if it no longer fits."
