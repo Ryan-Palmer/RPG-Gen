@@ -175,6 +175,14 @@ let tests =
                       [ ChangeGold(miraId, -60); ChangeGold(tobias, -60); ChangeGold(bramId, 60) ]
 
               Expect.equal debt[1] 60 "Tobias has paid him, whatever his purse in the log"
+
+              let own, _ =
+                  play
+                      []
+                      "Mira pays Tobias five and gives Bram forty."
+                      [ ChangeGold(miraId, -5); ChangeGold(tobias, 5); ChangeGold(miraId, -40); ChangeGold(bramId, 40) ]
+
+              Expect.equal (own[0], own[3]) (-5, 5) "her two payments are not one in shares"
           }
 
           test "a proof that is handed in stays handed in when the reward is written twice" {

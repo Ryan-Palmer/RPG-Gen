@@ -50,12 +50,13 @@ let refused (accepted: (int * Op * World) list) (rejected: Op list) : (int * str
                 |> List.filter (fun (_, other, sum) ->
                     sum = -gold && other <> who && isOnly gold && isOnly sum && mayPair who other))
 
-        /// One pays for all, or one gets it all, and a payer is refused.
+        /// One pays for all, or one gets it all, and a payer is refused. Not when a sum has its own other side: those are payments apart.
         let isShared =
             let sideOf isTheirs = all |> List.filter (snd >> isTheirs) |> List.distinctBy fst |> List.length
 
             (sideOf (fun gold -> gold < 0L) = 1 || sideOf (fun gold -> gold > 0L) = 1)
             && List.sumBy snd all = 0L
+            && not (all |> List.exists (fun (_, gold) -> all |> List.exists (snd >> (=) -gold)))
             && not out.IsEmpty
             && out.Length = written.Length
             && out |> List.forall (fun (_, gold) -> gold < 0L)

@@ -13,7 +13,8 @@ It acts only where the answer wrote both sides and the log knows both people. Wh
 
 - Two sides belong together when their sums are equal and no other coin in the answer, standing or refused, has that sum. With two deals of
   the same sum nobody can tell whose side was refused.
-- A payment in shares belongs together when one person pays for all or gets it all, everything adds up to nothing, and a payer is refused.
+- A payment in shares belongs together when one person pays for all or gets it all, everything adds up to nothing, no
+  sum has an exact other side of its own, and a payer is refused.
 - What still stands adds up to nothing: it is whole, and stays.
 - Two heroes: only when theirs is the only coin, and nothing is sold on the page. The price of a sale is often written for the wrong hero.
 - **Somebody outside the party who cannot pay.** Their purse in the log starts empty, for the log does not say what they own. So a refusal
@@ -48,7 +49,8 @@ little coin for the share, so now neither side stands (6 answers); before, the o
 
 ## Known limits
 
-- With two deals of one sum a payment can stay half, as before.
+- With two deals of one sum a payment can stay half, as before; so can a gift between heroes beside other coin.
+- A refused payment and two finds that happen to add up to it look like shares: the finds go back to be written again.
 - A shop that is too poor for a price, but gets as much in the same answer afterwards, is refused, and so is the sale.
 - A thing bought stays free when its coin is refused and the hero also sells something on the page, as before.
 - Change given back after a refused payment ("fifty, and forty back") stands.
