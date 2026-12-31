@@ -67,9 +67,11 @@ let private companion (world: World) (character: Character) =
     character.Kind = PlayerCharacter || List.contains character.Id world.Party
 
 /// An attack on this target passes the exploration guards in `Mechanics.act`: here, alive, not the actor, not a
-/// companion, and hostile or named in the intent.
-let private lawful (world: World) (actor: Character) (intent: string) (target: Character) =
+/// companion, and hostile or named in the intent. Somebody beaten or tied up must be meant by the player's own words
+/// (`input`): the intent names whoever is here.
+let private lawful (world: World) (input: string) (actor: Character) (intent: string) (target: Character) =
     target.Id <> actor.Id
+    && not (RightTarget.isUnsaid world input intent target)
     && target.Location = actor.Location
     && target.Life <> Dead
     && not (companion world target)
@@ -78,6 +80,9 @@ let private lawful (world: World) (actor: Character) (intent: string) (target: C
 /// The refusal for an attack aimed at nobody here. It says no attack is made: a bare reason was once told as done
 /// (`Mechanics.featureRefusal`, #119).
 let nobodyReason (intent: string) = $"no attack is made: nobody here is its target ({intent})"
+
+/// Is this a reason of `nobodyReason`'s?
+let isNobodyReason (reason: string) = reason.StartsWith "no attack is made"
 
 /// The weapon answer as the attack's weapon. A held weapon offered is used; UNARMED is none. IMPROVISED keeps the
 /// Interpreter's item when the actor holds it and it is not a weapon (`Sheet.attackWith` improvises with it: 1d4, no
@@ -96,28 +101,6 @@ let private weaponOf (world: World) (actor: Character) (asked: ItemId option) (a
         | Some item -> Some item.Id
         | None -> asked
 
-/// A word of a name as it is, for many and for one: "Guard" and "Guards", "Watchers" and "Watcher" (#478). "Boss" is one already.
-let private oneOrMany (word: string) =
-    [ word
-      word + "s"
-      if word.EndsWith 's' && not (word.EndsWith "ss") then
-          word[.. word.Length - 2] ]
-
-/// Do the player's own words give this person's name (#477): the whole name in any case ("kaelen"), or one of its identifying
-/// words written as the name writes it ("Tam" for Old Tam), for one or many ("the Watcher" for Watchers in the Dark, #478)?
-/// Stricter than `Cues.namesSomeone`: "the boy" does not name Lost Boy, whom "defends the boy" would otherwise have
-/// struck, nor "the nearest gull" the gang called The Gulls.
-let private givesName (input: string) (target: Character) =
-    let inWords options (words: string) = Regex.IsMatch(input, Cues.boundedPattern @"\p{L}0-9" words, options)
-    let whole = Regex.Replace(target.Name, @"^(the|an?)\s+", "", RegexOptions.IgnoreCase)
-
-    inWords RegexOptions.IgnoreCase whole
-    || Cues.ownNamingWords target.Name |> List.collect oneOrMany |> List.exists (inWords RegexOptions.None)
-
-/// The intent with this person's name added, which every later guard reads.
-let private withName (action: PlannedAction) (other: Character) =
-    $"{action.Intent.TrimEnd().TrimEnd('.')} (at {other.Name})"
-
 /// The foe who gave up that this blow may be meant for (#588): the Interpreter aims at somebody whom the party has beaten
 /// (`PaidFoes`) and who is no friend since, the attack question names them too or says NOBODY, and code would refuse the blow
 /// because no words name them ("Hilde kills him anyway"). They are asked about by name (`yieldedWords`).
@@ -126,11 +109,10 @@ let yieldedTarget (world: World) (input: string) (action: PlannedAction) (answer
     | Attack(target, _), Some actor when asks world action && (answer = Nobody || answer = Id.character target) ->
         world.Characters.TryFind target
         |> Option.filter (fun other ->
-            world.PaidFoes.Contains other.Id
-            && other.Attitude <> Friendly
-            && not (lawful world actor action.Intent other)
-            && lawful world actor (withName action other) other
-            && not (givesName input other))
+            RightTarget.isSpent world other
+            && not (lawful world input actor action.Intent other)
+            && lawful world input actor (RightTarget.withName action other) other
+            && not (RightTarget.givesName input other))
     | _ -> None
 
 /// The answers of the question whether a blow is meant for that foe.
@@ -142,13 +124,13 @@ let isAtYielded (odds: Map<string, float> option list) = Odds.allAtLeast 0.8 yie
 /// The blow with that foe's name in it, which `settle` and every later guard read.
 let atYielded (action: PlannedAction) (foe: Character) =
     { action with
-        Intent = withName action foe }
+        Intent = RightTarget.withName action foe }
 
 /// The answer applied to one action (`asks` must hold; any other action is returned as it is).
 /// - A target offered: the attack is on them, unless code would refuse them (a companion, or someone not hostile and
 ///   not named) while the Interpreter's own target is lawful: then the Interpreter's stays. Code never turns a lawful
 ///   attack into a refused one on the question's word.
-/// - The Interpreter's own target, whom only the player's words name (`givesName`), not its rewording of them: the attack is
+/// - The Interpreter's own target, whom only the player's words name (`RightTarget.givesName`), not its rewording of them: the attack is
 ///   on them, and the intent is given their name, which every later guard reads (#477). A name alone moves no attack to
 ///   somebody else: the words may name them for another reason, such as to protect them (#526).
 /// - NOBODY: when the Interpreter's target is here and alive but code would refuse them (the attacker, a companion, or
@@ -164,7 +146,7 @@ let settle (world: World) (input: string) (action: PlannedAction) (target: strin
             { action with
                 Kind = Attack(targetId, weaponOf world actor held weapon) }
 
-        let isLawful = lawful world actor action.Intent
+        let isLawful = lawful world input actor action.Intent
         let interpreters = world.Characters.TryFind asked
 
         if target = Nobody then
@@ -178,10 +160,19 @@ let settle (world: World) (input: string) (action: PlannedAction) (target: strin
             | Some chosen when isLawful chosen -> attack chosen.Id
             | Some _ when interpreters |> Option.exists isLawful -> attack asked
             | Some chosen when
-                chosen.Id = asked && givesName input chosen && lawful world actor (withName action chosen) chosen
+                chosen.Id = asked
+                && RightTarget.givesName input chosen
+                && lawful world input actor (RightTarget.withName action chosen) chosen
                 ->
                 { attack chosen.Id with
-                    Intent = withName action chosen }
+                    Intent = RightTarget.withName action chosen }
+            // The question offers only those here, so it picks the prisoner when the blow is at somebody who is away.
+            | Some chosen when RightTarget.isUnsaid world input action.Intent chosen ->
+                if chosen.Id = asked then
+                    { action with
+                        Kind = Impossible(nobodyReason action.Intent) }
+                else
+                    attack asked
             | Some chosen -> attack chosen.Id
             | None -> attack asked
     | _ -> action
@@ -190,14 +181,18 @@ let settle (world: World) (input: string) (action: PlannedAction) (target: strin
 /// is given its name, so that it lands as on a hostile one. Applied after the attack question: a NOBODY stays refused.
 /// Any other action, and an attack that code would refuse for another reason, is returned as it is.
 let atCalmed (calmed: Set<CharacterId>) (world: World) (action: PlannedAction) =
+    // The player's words are not needed: nobody has beaten or tied up a calmed creature.
+    let input = ""
+
     match action.Kind, world.Characters.TryFind action.Actor with
     | Attack(target, _), Some actor when asks world action && calmed.Contains target ->
         match world.Characters.TryFind target with
         | Some other when
-            not (lawful world actor action.Intent other) && lawful world actor (withName action other) other
+            not (lawful world input actor action.Intent other)
+            && lawful world input actor (RightTarget.withName action other) other
             ->
             { action with
-                Intent = withName action other }
+                Intent = RightTarget.withName action other }
         | _ -> action
     | _ -> action
 
@@ -328,9 +323,13 @@ let mayBeBare (world: World) =
             | _ -> false)
         world
 
+/// Words that take hold of somebody.
+let private holds =
+    Cues.wholeWords [ @"grappl\w+|wrestl\w+|pins?|pinning|restrain\w*|holds? (?:him|her|them|it)" ]
+
 /// The contests that the player's words may make a plain blow (#613, docs/design/fight-lines.md): "I kick him in the shin"
-/// is often read as Athletics against him, which does no harm. Only against somebody hostile, for a blow at anybody else may be
-/// sport or a jest, and would start a fight. Not a threat, a trick or a theft, though a slap goes with it; not a held hero's,
+/// is often read as Athletics against him, which does no harm. Not when the act takes hold of him
+/// too, for a hold must not kill. Only against somebody hostile, for a blow at anybody else may be sport or a jest, and would start a fight. Not a threat, a trick or a theft, though a slap goes with it; not a held hero's,
 /// who breaks free by it; and not one of two, which may not be the kick.
 let mayBeKick (world: World) (voice: string) (actions: PlannedAction list) =
     let isOnly (action: PlannedAction) =
@@ -341,6 +340,7 @@ let mayBeKick (world: World) (voice: string) (actions: PlannedAction list) =
             match action.Kind, world.Characters.TryFind action.Actor with
             | Contest((OfStrength | SkillCheck Acrobatics | AbilityCheck Dexterity), opponent, _), Some hero ->
                 isOnly action
+                && not (holds.IsMatch action.Intent)
                 && List.contains hero.Id world.Party
                 && not (List.contains opponent world.Party)
                 && not (Sheet.held hero)

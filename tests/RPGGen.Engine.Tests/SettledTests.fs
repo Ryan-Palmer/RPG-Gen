@@ -243,6 +243,25 @@ let tests =
               Expect.stringContains note "Bram strikes nobody on this page" "none"
               Expect.isFalse (note.Contains "no wolf") "the pages before may have one"
 
+              let away = world.Characters.Values |> Seq.tryFind (fun one -> one.Location <> world.PartyLocation)
+
+              for one in Option.toList away do
+                  let blow = act bramId "goes for them" (Attack(one.Id, None)), [ Refused(bramId, "they are not here") ]
+                  Expect.stringContains (noteOf world [] [] [ blow ] "") "Bram strikes nobody" "somebody elsewhere"
+
+              let unmeant = AttackChoice.nobodyReason "Bram goes for the first bandit"
+              let refused = act bramId "goes" (Impossible unmeant), [ Refused(bramId, unmeant) ]
+              Expect.stringContains (noteOf world [] [] [ refused ] "") "Bram strikes nobody" "not the prisoner"
+
+              let corpse =
+                  { world with
+                      Characters =
+                          world.Characters
+                          |> Map.map (fun id one -> if id = miraId then { one with Life = Dead } else one) }
+
+              let sure = act bramId "makes sure" (Attack(miraId, None)), [ Refused(bramId, "she is already dead") ]
+              Expect.equal (noteOf corpse [] [] [ sure ] "") "" "a cut at a corpse here is done"
+
               let fall =
                   Damaged(
                       miraId,

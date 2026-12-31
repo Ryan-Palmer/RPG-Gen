@@ -357,6 +357,7 @@ let tests =
               Expect.equal
                   fired
                   [ "dropUnasked", 0
+                    "rightTarget", 0
                     "refuseUnknown", 0
                     "refuseBeyond", 0
                     Interpret.absentGuard, 1
@@ -364,7 +365,8 @@ let tests =
                     "partyOnly", 1
                     "unheard", 0
                     "withBlow", 0
-                    "falseRefusal", 0 ]
+                    "falseRefusal", 0
+                    "lostTying", 0 ]
                   "the hidden lurker is absent; Old Tam is not the party's to move"
 
               Expect.isTrue (guards |> List.forall (fun verdict -> verdict.Asked = 2)) "each saw both actions"
