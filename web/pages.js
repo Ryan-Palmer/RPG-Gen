@@ -63,8 +63,8 @@ export function diceBadge(roll) {
     const against = roll.Against ? ` against ${roll.Against}` : "";
     return el("div", {
         class: `badge outcome-${roll.Outcome} ${natural}${side}`,
-        title: `${roll.Who}: ${roll.What}. Rolled ${sum}${against}. ${verdict}${damage}.`,
-    }, el("div", { class: "seal" }, el("span", { class: "seal-number", text: String(roll.Kept) })), el("div", { class: "badge-text" }, el("span", { class: "badge-who", text: roll.Who }), el("span", { class: "badge-what", text: roll.What }), el("span", { class: "badge-sum" }, faces, faces ? " " : null, roll.Against ? `${sum} · ${roll.Against}` : sum), faces ? why : null, el("span", { class: "badge-verdict", text: verdict + damage })));
+        title: `${roll.Who}: ${roll.What}. Rolled ${sum}${against}. ${verdict}${damage}.${roll.Reason ? ` ${roll.Reason}.` : ""}`,
+    }, el("div", { class: "seal" }, el("span", { class: "seal-number", text: String(roll.Kept) })), el("div", { class: "badge-text" }, el("span", { class: "badge-who", text: roll.Who }), el("span", { class: "badge-what", text: roll.What }), el("span", { class: "badge-sum" }, faces, faces ? " " : null, roll.Against ? `${sum} · ${roll.Against}` : sum), faces ? why : null, roll.Reason ? el("span", { class: "badge-sum", text: roll.Reason }) : null, el("span", { class: "badge-verdict", text: verdict + damage })));
 }
 /** A round's rolls in runs of one turn each, in the order rolled (initiative order); initiative is its own run. */
 function turnRuns(rolls) {

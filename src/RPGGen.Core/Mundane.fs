@@ -42,8 +42,7 @@ let isPlainLook (input: string) (intent: string) =
 
 /// The question is asked about this action: an ability or skill check (not a save), when the player's words cast no
 /// SRD spell by its full name (Spellcasting.namesACast). Nor when the act could be the cast of a spell the actor knows
-/// whose name alone offers none (`Spellcasting.everydayNames`, #404: "uses Entangle"): "has no spell for it" would be
-/// false. Nor of a plain look (`isPlainLook`). Never a Cast, an Attack, a feature, a rest, NoRoll or a refusal.
+/// whose name alone offers none (`Spellcasting.everydayNames`, #404: "uses Entangle"): that is the cast question's. Nor of a plain look (`isPlainLook`). Never a Cast, an Attack, a feature, a rest, NoRoll or a refusal.
 let asked (world: World) (input: string) (action: PlannedAction) =
     let mayBeCast =
         lazy
@@ -64,7 +63,10 @@ let asked (world: World) (input: string) (action: PlannedAction) =
 let needsMagic (odds: Map<string, float> option list) = Odds.allAtLeast threshold words "NO" odds
 
 /// The reason shown for a refusal.
-let private refusal (actor: string) = $"only magic could do that, and {actor} has no spell for it"
+let private refusal (actor: string) = $"only magic could do that, and {actor} casts no spell for it"
+
+/// Refused for this and nothing else.
+let isRefusal (reason: string) = reason.StartsWith "only magic could do that"
 
 /// The action after its answer: Impossible when it needs magic, otherwise as it was. `actorName` names the actor.
 let settle (actorName: string) (action: PlannedAction) (odds: Map<string, float> option list) =
