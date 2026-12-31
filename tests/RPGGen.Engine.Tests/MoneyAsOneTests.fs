@@ -972,7 +972,18 @@ let private owedAfter (words: string) (ops: Op list) =
               Till = 0
               Things = [] }
 
-        let! (written: Resolve.Resolved), _ = played [ isHandedOver; isMet ] scene
+        let cat =
+            { world.Quests[openQuest] with
+                Id = QuestId "the-cat"
+                Title = "The Cat"
+                Goal = "Find Marta's cat" }
+
+        let pages =
+            story
+            @ [ { NotebookPromptTests.blank 2 with
+                    Events = [ thing marta "garnet" "Garnet" (Treasure 12) 1; QuestStarted cat ] } ]
+
+        let! (written: Resolve.Resolved), _ = playedAfter pages [ isHandedOver; isMet ] scene
 
         return
             Promises.opened written.World
@@ -1001,13 +1012,25 @@ let partPaidTests =
                   ChangeGold(hesper, -2) ],
                 5
                 "she buys something of theirs", move "handaxe" marta :: pays 12, 20
-                "coin that somebody else pays", [ ChangeGold(mira, 12); ChangeGold(rook, -12) ], 20 ] do
+                "coin that somebody else pays", [ ChangeGold(mira, 12); ChangeGold(rook, -12) ], 20
+                "pay for her other quest", [ CompleteQuest(QuestId "the-cat", "The cat is found.") ] @ pays 8, 20
+                "a hero buys something else on the page",
+                [ locket; done' ] @ [ ChangeGold(mira, 15); ChangeGold(mira, -3); ChangeGold(hesper, 3) ],
+                5
+                "paid in part with a thing of worth", [ move "garnet" mira ], 8
+                "her coin goes to somebody else, and a hero's sale brings coin",
+                [ move "handaxe" hesper
+                  ChangeGold(mira, 5)
+                  ChangeGold(hesper, -5)
+                  ChangeGold(marta, -5)
+                  ChangeGold(hesper, 5) ],
+                20 ] do
               testTask name {
                   let words =
-                      if name.StartsWith "she buys" then
-                          "Mira sells Marta her handaxe."
-                      else
-                          "Mira hands Marta the silver locket."
+                      if name.StartsWith "she buys" then "Mira sells Marta her handaxe."
+                      elif name.StartsWith "paid in part" then "Marta gives Mira her garnet."
+                      elif name.StartsWith "her coin" then "Mira sells Hesper her handaxe."
+                      else "Mira hands Marta the silver locket."
 
                   let! owed = owedAfter words ops
                   Expect.equal owed left name
