@@ -6,7 +6,16 @@ open RPGGen.Core.Tests.Fixture
 
 let private check who input words = Objects.check world (world.Characters[CharacterId who]) input words
 
-let private refused who input words = Expect.isSome (check who input (Some words)) $"should refuse: {input} [{words}]"
+/// A refusal, which also says that the copy call is made for this text: `mayRefuse` may not miss it.
+let private refused who input words =
+    Expect.isSome (check who input (Some words)) $"should refuse: {input} [{words}]"
+
+    let act: PlannedAction =
+        { Actor = CharacterId who
+          Intent = input
+          Kind = Check("", SkillCheck Perception, Medium, Normal, None) }
+
+    Expect.isTrue (Objects.mayRefuse world world.Characters[act.Actor] input act) $"should copy: {input}"
 
 let private allowed who input words = Expect.isNone (check who input (Some words)) $"should allow: {input} [{words}]"
 

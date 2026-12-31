@@ -1,41 +1,44 @@
 # What the closed questions cost before the text (31 December)
 
-From saved story runs of 29 to 31 December: 2,600 turn pages with call records, 58 runs. No model, no GPU.
-`count.fsx` makes the tables, `skip.fsx` the object-copy figure. All these runs are eval mode (parallel 2), so
-their seconds are high. Play-mode runs of 22 to 25 December (older builds, 288 pages): questions before the text
-0.8 s at p50, 1.3 s at p95.
+From saved story runs of 29 to 31 December: 2,358 turn pages with call records. No model, no GPU. `count.fsx` makes
+the tables, `skip.fsx` the object-copy figure. All these runs are eval mode (parallel 2), so their seconds are high.
+There is no play-mode run of these builds. The play-mode runs of 22 to 25 December (older builds, 288 pages) give:
+questions before the text 0.8 s at p50 and 1.3 s at p95; "Side questions" 0.66 / 1.41 s against its budget of 1.5;
+First text 4.3 / 6.4 s against 9.5. The eval-mode pages give Side questions 1.44 / 3.06 s.
 
-| Page | Pages | Questions before the text, p50 / p95 | Their seconds, p50 / p95 | First text, p50 / p95 (budget 9.5) |
+| Page | Pages | Questions before the text, p50 / p95 | Their seconds, p50 / p95 | First text, p50 / p95 (eval mode) |
 |---|---:|---:|---:|---:|
-| all | 2600 | 5 / 11 | 1.1 / 2.9 | 7.6 / 12.4 |
-| talk or act | 1861 | 6 / 11 | 1.3 / 2.9 | 8.0 / 12.4 |
-| walk | 626 | 0 / 8 | 0.0 / 1.7 | 6.2 / 12.6 |
-| fight round | 109 | 5 / 10 | 2.5 / 5.0 | 7.2 / 12.1 |
-| trade or pay | 3 | 12 / 13 | 1.7 / 4.1 | 9.6 / 11.5 |
-| quest end | 1 | 10 / 10 | 2.7 / 2.7 | 9.8 / 9.8 |
+| all | 2358 | 5 / 11 | 1.2 / 3.0 | 7.6 / 12.2 |
+| talk or act | 1710 | 6 / 12 | 1.3 / 2.9 | 8.0 / 12.4 |
+| walk | 540 | 4 / 9 | 0.4 / 1.8 | 5.9 / 10.9 |
+| fight round | 103 | 5 / 10 | 2.6 / 5.0 | 7.2 / 12.1 |
+| trade or pay | 3 | too few | | |
+| quest end | 2 | too few | | |
 
 | Question | Per 100 pages | s per page | Changed the page |
 |---|---:|---:|---|
-| targets (which thing is the check made against) | 105 | 0.36 | DC kept 107 times, DC changed 24, of 3,124 asked |
-| objects (copy of the player's things) | 26 | 0.21 | 21 refusals |
-| asked (who is asked for what) | 27 | 0.12 | 126 asks found (not all change the page) |
-| magiccheck | 99 | 0.10 | 20 of 2,909 |
-| fight orders | 3 | 0.07 | they are the foes' acts |
-| rollcheck | 53 | 0.06 | 170 of 1,457 |
-| spokencheck | 43 | 0.06 | 565 of 819 |
-| all the others | - | under 0.02 each | |
+| targets (which thing is the check made against) | 117 | 0.40 | DC kept 105 times, DC changed 24, of 2,751 asked |
+| objects (copy of the player's things) | 29 | 0.23 | 21 refusals |
+| asked (who is asked for what) | 31 | 0.14 | 117 asks found (not all change the page) |
+| magiccheck | 111 | 0.12 | 18 of 2,578 |
+| fight orders | 3 | 0.08 | they are the foes' acts |
+| spokencheck | 50 | 0.07 | 456 of 679 |
+| rollcheck | 59 | 0.07 | 150 of 1,238 |
+| all the others | | under 0.04 each | |
 
-Never changed anything: hidesRolled (347 asked), hidesClosed (115), handed (53), hostile (25), price (14), join
-(no yes). These are guards against lines that the story bot seldom types.
+Never changed a page: hidesRolled (299 asked), hidesClosed (100), handed (50), rest (37), hostile (18), price (17),
+join (34 s of calls, no yes). They are guards against lines that the story bot seldom types.
 
-After the text, the next turn still waits: settingcheck 0.40 s per page, scenecheck 0.23, castcheck 0.22,
+After the text, where the next turn still waits: settingcheck 0.42 s per page, castcheck 0.25, scenecheck 0.23,
 cluecheck 0.19, toldcheck 0.14, eventcheck 0.11.
 
-`latency` counts the "setting" question in First text, but it starts about 0.45 s after the narration ends
-(run 20261231-000520-380-head), so First text reads about 0.4 s high. Not changed here.
+`latency` counts the "setting" question in First text and in Side questions, but where the Narrator writes the page
+it starts after the narration ends (p50 0.41 s after), so both read high. Not changed here.
 
 ## Done: the object copy only where it can matter
 
-The object check refuses only words that stand in the player's text, so code now tries every phrase of the text
-(to 8 words) first (`Objects.mayRefuse`). Of 674 recorded pages with a copy call, 329 could not refuse, about
-0.1 s a page. The check takes 8 ms at p50, 71 ms at p95 (loaded machine). All 18 recorded object refusals pass it.
+The object check refuses only words that stand in the player's text, so code now tries the phrases of the text first
+(`Objects.mayRefuse`), and makes no copy call when none could refuse. No outcome changes for a copy of up to 8 words
+that begins and ends on a letter or digit of the text. Of 677 recorded pages with a copy call, 331 could not refuse,
+about 0.1 s a page. The check takes 9 ms at p50, 91 ms at p95 and 475 ms at most (loaded machine). All 18 recorded
+object refusals pass it.

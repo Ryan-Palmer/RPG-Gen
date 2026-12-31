@@ -91,3 +91,5 @@ SRD text: `.run/srd/srd.txt` (if missing, extract it again with `.run/tools/Scri
 - Secrets and scenes: does a secret come too early, on a mere smell or sound (#303)? Do scenes still get their answer without the clocks, 16 against 24 in the test (#339)?
 - Fights: does a clever act feel worth it (#398)? Do near foes strike fairly as the party leaves (#397)? Does it matter that one hero left out of a fight line is not noticed (#318)?
 - Pages: are the evenings you write played (#338, #436)? Does a page repeat the page before it almost word for word, as 1 of 411 did after the same failed act (#393)? Does the next book feel like a repeat (#223)?
+
+- Question cost (31 Dec, `claude/question-cost`): the object copy runs only where it can refuse; count and open proposals in `spikes/question-cost/README.md`.

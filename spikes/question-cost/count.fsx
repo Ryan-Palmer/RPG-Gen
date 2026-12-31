@@ -98,7 +98,8 @@ let pagesOf (run: string) =
         found
         |> List.choose (fun (_, number, kind, timings) ->
             calls.TryFind number
-            |> Option.filter (fun _ -> number > 0)
+            // A story played on from a saved one holds old pages whose number has only the calls behind them.
+            |> Option.filter (fun calls -> number > 0 && calls |> List.exists (fun call -> call.Stage = "turn"))
             |> Option.map (fun calls ->
                 { Kind = kind
                   Timings = timings
@@ -124,7 +125,15 @@ let before (page: Page) =
             call.Run = narrate.Run
             && call.Started < shown
             && not (List.contains call.Stage [ "turn"; "mechanics"; "narrate"; "interpret"; "resolve"; "repair" ]))
-    | _ -> []
+    | _ ->
+        // Code told the page: the text comes when the turn ends.
+        match page.Calls |> List.tryFind (fun call -> call.Stage = "turn") with
+        | Some turn ->
+            page.Calls
+            |> List.filter (fun call ->
+                call.Run = turn.Run
+                && not (List.contains call.Stage [ "turn"; "mechanics"; "narrate"; "interpret"; "resolve"; "repair" ]))
+        | None -> []
 
 /// The seconds that these calls took as they ran: overlapping ones counted once.
 let wall (calls: Call list) =
@@ -218,6 +227,32 @@ after
         stage
         (100.0 * float found.Length / float pages.Length)
         (List.sumBy _.Seconds found / float pages.Length))
+
+// How long after the narration ends the picture's "setting" question starts, which `latency` counts in First text.
+let settingAfter =
+    pages
+    |> List.collect (fun page ->
+        page.Calls
+        |> List.filter (fun call -> call.Stage = "narrate")
+        |> List.collect (fun narrate ->
+            page.Calls
+            |> List.filter (fun call -> call.Run = narrate.Run && call.Stage = "settingcheck")
+            |> List.map (fun call -> (call.Started - narrate.Started).TotalSeconds - narrate.Seconds)))
+
+printfn "settingcheck starts after the narration ends, p50 %.2f s, p10 %.2f" (percentile 0.5 settingAfter) (percentile 0.1 settingAfter)
+
+printfn
+    "pages with no narrate span (code told them): %d"
+    (pages |> List.filter (fun page -> page.Calls |> List.forall (fun call -> call.Stage <> "narrate"))).Length
+
+let sideSeconds =
+    pages
+    |> List.map (fun page ->
+        Nets.secondsKeys
+        |> List.except [ "attacker"; "magiccheck"; "companioncheck" ]
+        |> List.sumBy (fun name -> page.Timings.TryFind name |> Option.defaultValue 0.0))
+
+printfn "Side questions as latency sums them, p50 %.2f, p95 %.2f (budget 1.5)" (percentile 0.5 sideSeconds) (percentile 0.95 sideSeconds)
 
 for name in [ "dckept"; "dcchanged"; "objectrefused"; "setting" ] do
     printfn "%s, all pages: %.1f" name (pages |> List.sumBy (fun page -> page.Timings.TryFind name |> Option.defaultValue 0.0))

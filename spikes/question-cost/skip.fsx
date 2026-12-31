@@ -77,4 +77,8 @@ printfn "%d could refuse" (count (fun (_, may, _) -> may))
 printfn "%d with an action already refused, whatever for" (count (fun (refused, may, _) -> refused && not may))
 
 if not times.IsEmpty then
-    printfn "milliseconds p50 %.1f, p95 %.1f" times[times.Length / 2] times[times.Length * 95 / 100]
+    printfn
+        "milliseconds p50 %.1f, p95 %.1f, most %.1f"
+        times[times.Length / 2]
+        times[times.Length * 95 / 100]
+        (List.last times)
