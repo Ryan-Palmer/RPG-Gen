@@ -355,51 +355,86 @@ let longestRequest = 32000
 /// The most letters of the state in any request. The Resolver's rules and notes come beside it.
 let longestState = 23000
 
-/// The story so far keeps this many letters of its newest sentences until places and lore have been cut: as many as a
-/// chronicler's own entry may have.
+/// The newest letters of the story so far that stay whole while its older sentences are thinned out: as many as a chronicler's
+/// own entry may have.
 let private storyKept = 1600
 
 let private betweenSentences = Regex(@"(?<=[.!?…][""”’']?)\s+")
 
-/// The newest sentences of `text` in `limit` letters, and always the last.
+/// What is dropped of `things`, in order: every other one from the oldest on, then every other one of those left, until only
+/// the first is left.
 [<TailCall>]
-let rec newest (limit: int) (text: string) =
-    match betweenSentences.Split(text, 2) with
-    | [| _; newer |] when text.Length > limit -> newest limit newer
-    | _ -> text
+let rec private everyOther (dropped: 'thing list) (things: 'thing list) =
+    match things with
+    | []
+    | [ _ ] -> dropped
+    | _ ->
+        let kept, gone = things |> List.indexed |> List.partition (fun (index, _) -> index % 2 = 0)
+
+        everyOther (dropped @ List.map snd gone) (List.map snd kept)
+
+/// `account` shorter and shorter, a sentence at a time. Its newest `storyKept` letters stay whole, and of what is older every
+/// stretch keeps something, its beginning most of all: with the oldest sentences dropped first, a story of 400 pages told only
+/// its last hundred (docs/design/long-stories.md).
+let private thinner (account: string) : string list =
+    let sentences = betweenSentences.Split account |> List.ofArray |> List.indexed
+
+    let old =
+        sentences
+        |> List.rev
+        |> List.scan (fun letters (_, sentence) -> letters + sentence.Length + 1) 0
+        |> List.tail
+        |> List.rev
+        |> List.zip sentences
+        |> List.filter (fun (_, lettersFromHere) -> lettersFromHere > storyKept)
+        |> List.map (fst >> fst)
+
+    everyOther [] old
+    |> List.scan (fun gone index -> Set.add index gone) Set.empty
+    |> List.tail
+    |> List.map (fun gone ->
+        sentences
+        |> List.filter (fun (index, _) -> not (gone.Contains index))
+        |> List.map snd
+        |> String.concat " ")
+
+let private withAccount (account: string) (pages: Page list) =
+    match latestChronicle pages with
+    | None -> pages
+    | Some(chronicled, chronicle) ->
+        pages
+        |> List.map (fun page ->
+            if page.Number = chronicled.Number then
+                { page with
+                    Chronicle = Some { chronicle with WholeStory = account } }
+            else
+                page)
 
 /// The most letters of the account that a request holds beside other things than the state (`within` cuts the state itself).
 let longestAccount = 10000
 
-/// The pages with the account of the story so far cut to its newest `longestAccount` letters, for a request that is not cut as a state is. What is
+/// The pages with the account of the story so far thinned to `longestAccount` letters, for a request that is not cut as a state is. What is
 /// saved is always the whole (#608).
 let withShortAccount (pages: Page list) =
     match latestChronicle pages with
-    | Some(chronicled, chronicle) when chronicle.WholeStory.Length > longestAccount ->
-        let kept =
-            { chronicled with
-                Chronicle =
-                    Some
-                        { chronicle with
-                            WholeStory = newest longestAccount chronicle.WholeStory } }
+    | Some(_, chronicle) when chronicle.WholeStory.Length > longestAccount ->
+        let shorter = thinner chronicle.WholeStory
 
-        pages |> List.map (fun page -> if page.Number = kept.Number then kept else page)
+        shorter
+        |> List.tryFind (fun account -> account.Length <= longestAccount)
+        |> Option.orElse (List.tryLast shorter)
+        |> Option.map (fun account -> withAccount account pages)
+        |> Option.defaultValue pages
     | _ -> pages
 
-/// The story so far without its oldest sentence, while it is longer than `least`. With no chronicle entry: without its
-/// oldest page.
-let private shorterStory (least: int) (pages: Page list) =
+/// The story so far without its oldest sentence, and always with its last. With no chronicle entry: without its oldest page.
+let private withoutOldestSentence (pages: Page list) =
     match latestChronicle pages with
     | None when pages.Length > 8 -> Some(List.tail pages)
     | None -> None
-    | Some(chronicled, chronicle) ->
+    | Some(_, chronicle) ->
         match betweenSentences.Split(chronicle.WholeStory, 2) with
-        | [| _; newer |] when chronicle.WholeStory.Length > least ->
-            let kept =
-                { chronicled with
-                    Chronicle = Some { chronicle with WholeStory = newer } }
-
-            Some(pages |> List.map (fun page -> if page.Number = kept.Number then kept else page))
+        | [| _; newer |] -> Some(withAccount newer pages)
         | _ -> None
 
 /// What each page's events say of `choose`'s things, as the last page that has each.
@@ -409,15 +444,21 @@ let private lastPages (choose: Event -> 'thing option) (pages: Page list) =
               for thing in page.Events |> List.choose choose do
                   thing, page.Number ]
 
-/// The page of the latest of each thing that a cut chooses by, read once: a long state takes hundreds of cuts.
+/// What a cut chooses by, read once: a long state takes hundreds of cuts. The page of the latest of each thing, and the
+/// story so far, shorter and shorter (`thinner`).
 type private LastPages =
-    { Ended: Map<QuestId, int>
+    { Accounts: string list
+      Ended: Map<QuestId, int>
       Made: Map<LocationId, int>
       Visited: Map<LocationId, int>
       Set: Map<string, int> }
 
 let private lastPagesOf (pages: Page list) =
-    { Ended =
+    { Accounts =
+        latestChronicle pages
+        |> Option.map (fun (_, chronicle) -> thinner chronicle.WholeStory)
+        |> Option.defaultValue []
+      Ended =
         pages
         |> lastPages (function
             | QuestEnded(quest, _) -> Some quest
@@ -508,21 +549,41 @@ let private withoutOldestFact (last: LastPages) (world: World) =
         { world with
             Facts = world.Facts.Remove key })
 
+/// The letters of the facts that stay while anything else can still give. Without this bound a story of 400 pages with a new fact
+/// every second or third page sent 126 facts, no lore and two pages of its story (docs/design/long-stories.md).
+let private factsKept = 8000
+
+/// The same, while the facts hold more than `factsKept` letters.
+let private withoutOldestOfManyFacts (last: LastPages) (world: World) =
+    let letters = world.Facts |> Seq.sumBy (fun fact -> fact.Key.Length + fact.Value.Length)
+
+    if letters <= factsKept then None else withoutOldestFact last world
+
 /// The world and the pages without the line that is oldest and least needed: the notes of finished quests, the looks of places
-/// left behind, most of what earlier books told, the old story down to its newest sentences, the looks of the other places, old lore, more of the old story, old facts. None when nothing is left to give: the
+/// left behind, most of what earlier books told, most of many facts, every other sentence of the old story, the looks of the other places, old lore, more of the old story, old facts. None when nothing is left to give: the
 /// party, who and what is here, quests, promises, every name and every id always stay.
 let private shorter (last: LastPages) (world: World, pages: Page list) =
-    let ofStory least = shorterStory least pages |> Option.map (fun pages -> world, pages)
+    let ofStory = Option.map (fun pages -> world, pages)
+
+    let thinnerStory () =
+        match latestChronicle pages with
+        | None -> withoutOldestSentence pages
+        | Some(_, chronicle) ->
+            last.Accounts
+            |> List.tryFind (fun account -> account.Length < chronicle.WholeStory.Length)
+            |> Option.map (fun account -> withAccount account pages)
+
     let ofWorld = Option.map (fun world -> world, pages)
 
     withoutEndedNotes last world
     |> ofWorld
     |> Option.orElseWith (fun () -> plainerPlace true last world |> ofWorld)
     |> Option.orElseWith (fun () -> withoutOldestTale world |> ofWorld)
-    |> Option.orElseWith (fun () -> ofStory storyKept)
+    |> Option.orElseWith (fun () -> withoutOldestOfManyFacts last world |> ofWorld)
+    |> Option.orElseWith (thinnerStory >> ofStory)
     |> Option.orElseWith (fun () -> plainerPlace false last world |> ofWorld)
     |> Option.orElseWith (fun () -> withoutOldestLore world |> ofWorld)
-    |> Option.orElseWith (fun () -> ofStory 0)
+    |> Option.orElseWith (fun () -> withoutOldestSentence pages |> ofStory)
     |> Option.orElseWith (fun () -> withoutOldestFact last world |> ofWorld)
 
 /// `render` over the world and the pages, in `room` letters: the whole when it fits, else with as few lines taken out

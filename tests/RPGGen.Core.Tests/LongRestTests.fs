@@ -154,6 +154,13 @@ let tests =
               Expect.equal outcome.World.Clock hurtAgain.Clock "no time passes"
           }
 
+          test "code never orders a refused night as one slept through" {
+              let intent world = (Mechanics.settleRest world (Some LongRest) [] |> fst |> List.exactlyOne).Intent
+
+              Expect.stringContains (intent hurt) "sleeps through the night" "a night they get"
+              Expect.isFalse ((intent rested).Contains "sleeps") "one they do not"
+          }
+
           test "a bed an evening or two after a late one is a night's rest: it begins as soon as it may" {
               // To bed at 00:40, up at 08:40; the next long rest may start at 00:40.
               let late = (rest LongRest (later (7 * 60) hurt)).World

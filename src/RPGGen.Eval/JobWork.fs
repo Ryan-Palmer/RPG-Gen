@@ -19,9 +19,10 @@ let load (path: string) : Line list =
     |> Result.defaultWith (fun error -> failwith $"{path}: {error}")
     |> _.items
 
-let private each = 20
+/// The two sets: `work`, and `work-places`, whose lines all go to a place or speak of one.
+let each (set: string) = if set = "work-places" then 12 else 20
 
-let problems (lines: Line list) =
+let problems (each: int) (lines: Line list) =
     [ for key, uses in lines |> List.countBy _.Key do
           if uses > 1 then
               $"{key}: used twice"
@@ -42,5 +43,5 @@ let private mark name wanted (outcomes: JobSets.HubOutcome list) : JobSets.Mark 
       Found = $"{wrong.Length} of {asked |> List.distinctBy _.Key |> List.length}" }
 
 let marks (outcomes: JobSets.HubOutcome list) : JobSets.Mark list =
-    [ mark "W1 lines that look for work and get a no, at most 1 of 20" true outcomes
-      mark "W2 lines that do not and get a yes, at most 1 of 20" false outcomes ]
+    [ mark "W1 lines that look for work and get a no, at most 1" true outcomes
+      mark "W2 lines that do not and get a yes, at most 1" false outcomes ]

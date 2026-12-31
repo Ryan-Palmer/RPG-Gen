@@ -169,7 +169,8 @@ let tests =
               Expect.stringContains state "note-of-2." "nor those of an open one"
               Expect.isFalse (state.Contains "look-of-1.") "a place left behind"
               Expect.stringContains state "On page 395 it rained." "the newest of the story"
-              Expect.isFalse (state.Contains "On page 0 it rained.") "the oldest of the story"
+              Expect.isFalse (state.Contains "On page 1 it rained.") "every other sentence of the old story"
+              Expect.stringContains state "On page 0 it rained." "but never how it began"
               Expect.stringContains state "look-of-50" "a place where the party has not been"
               Expect.stringContains state "lore-4." "lore"
               Expect.isGreaterThan state.Length (Slice.longestState - 100) "a line at a time"
@@ -209,6 +210,56 @@ let tests =
               Expect.stringContains state "on page 300, it snowed" "the end of the last"
               Expect.isFalse (state.Contains "on page 1, it snowed") "not its beginning"
               Expect.stringContains state "lore-of-here" "nor any other lore"
+          }
+
+          test "a long account loses every other old sentence, never its beginning and never what is new" {
+              let account =
+                  String.concat
+                      " "
+                      [ for page in 0..399 ->
+                            $"On page {page} it rained, and they went on along the road to the sea, which nobody had seen yet." ]
+
+              let own =
+                  [ for page in List.truncate 396 told ->
+                        { page with
+                            Events = if page.Number = 0 then page.Events else []
+                            Chronicle =
+                                page.Chronicle |> Option.map (fun chronicle -> { chronicle with WholeStory = account }) } ]
+
+              let toldOf (request: string) =
+                  [ for page in 0..399 do
+                        if request.Contains $"On page {page} it rained" then
+                            page ]
+
+              for name, request in
+                  [ "resolver", Slice.resolversState false world own
+                    "chronicler", TablePrompts.chronicleUser "One" [ "Mira" ] own ] do
+                  let kept = toldOf request
+                  Expect.isLessThan kept.Length 400 $"{name}: too long to send whole"
+                  Expect.equal kept.Head 0 $"{name}: how it began"
+                  Expect.equal (kept |> List.filter (fun page -> page >= 385)) [ 385..399 ] $"{name}: all that is new"
+                  let gaps = kept |> List.pairwise |> List.map (fun (one, next) -> next - one)
+                  Expect.isLessThanOrEqual (List.max gaps) 8 $"{name}: no stretch is lost"
+
+              // The state is cut a line at a time.
+              Expect.isGreaterThan
+                  (Slice.resolversState false world own).Length
+                  (Slice.longestState - 200)
+                  "no more than must"
+          }
+
+          test "old facts never push out the story and the lore" {
+              // 390 facts of some 45 letters each: 18,000 in all.
+              let many =
+                  { world with
+                      Facts = late.Facts
+                      Lore = [ "lore-of-here" ] }
+
+              let state = Slice.resolversState false many told
+              Expect.stringContains state "On page 0 it rained." "how it began"
+              Expect.stringContains state "lore-of-here" "lore"
+              Expect.stringContains state "fact-601 =" "the newest fact"
+              Expect.isFalse (state.Contains "fact-996 =") "the oldest"
           }
 
           test "a state that fits is sent as it is" {

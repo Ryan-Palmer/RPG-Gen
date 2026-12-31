@@ -108,6 +108,41 @@ let mayBeTaken (pages: Page list) (input: string) (hook: Hook) =
            |> Option.exists (fun page -> Cues.namesSomeone world.Characters[who].Name (Id.character who) page.Beat)
     | _ -> true
 
+/// A job that the party was told of and has not taken, as the players heard it.
+type Heard =
+    {
+        Asker: string
+        Goal: string
+        /// As it was told: the pay goes by the party's level, and they may have gained one since.
+        Pay: string
+    }
+
+/// The jobs that the players know of and have not taken, oldest first: one that is taken stands among the quests, with its pay.
+let heard (pages: Page list) : Heard list =
+    let now = Evolve.ofPages pages
+
+    pages
+    |> List.scan (fun world page -> Evolve.fold world (Evolve.pageEvents page)) Evolve.empty
+    |> List.tail
+    |> List.zip pages
+    |> List.collect (fun (page, after) ->
+        Evolve.pageEvents page
+        |> List.choose (function
+            | JobTold key ->
+                now.Hooks
+                |> List.tryFind (fun hook -> hook.Key = key && hook.Taken.IsNone)
+                |> Option.bind (fun hook ->
+                    match hook.Holder with
+                    | ContactPerson who ->
+                        World.tryCharacter who now
+                        |> Option.map (fun asker ->
+                            { Asker = asker.Name
+                              Goal = hook.Goal
+                              Pay = SideQuests.payWords after hook.Pay })
+                    | ContactPlace _ -> None)
+            | _ -> None))
+    |> List.distinct
+
 /// The jobs told before whose asker is elsewhere in the log, when the words name them or tell the goal: the page may have had them shout it
 /// after a party that was leaving, and the party then says yes to them, or simply does the job (story of 31 Dec: agreed, done and paid, and never a quest).
 let answeredAway (world: World) (page: int) (input: string) : Hook list =
