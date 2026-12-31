@@ -908,7 +908,7 @@ let waysOnTests =
                     " has "
                     "say which"
                     "write anything"
-                    "tear out a page"
+                    "tear out the last page"
                     "alone"
                     "once it is over"
                     "in the party already"

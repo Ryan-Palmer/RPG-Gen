@@ -152,7 +152,7 @@ let tests =
                       [ { Folder = "damaged"
                           Reason = "its title page is damaged (its pages are still in its folder)" }
                         { Folder = "missing"
-                          Reason = "its story.json is missing or cannot be read (its pages are still in its folder)" } ]
+                          Reason = "its title page is missing or cannot be read (its pages are still in its folder)" } ]
                       "the two others, and why"
 
                   let why = Expect.wantError (Store.load stories damaged.Id) "it does not open"
