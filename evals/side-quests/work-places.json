@@ -1,0 +1,28 @@
+{
+  "items": [
+    {"Key":"py01","Party":["Ysolde","Fenn"],"Input":"We go to the notice wall to look for work.","Looks":true},
+    {"Key":"pn01","Party":["Mira","Bram"],"Input":"We go to the notice board.","Looks":false},
+    {"Key":"py02","Party":["Ysolde","Fenn"],"Input":"Fenn walks down to the harbour office and asks the clerk whether they need hands today.","Looks":true},
+    {"Key":"pn02","Party":["Ysolde","Fenn"],"Input":"We go to the hiring hall.","Looks":false},
+    {"Key":"py03","Party":["Mira","Bram"],"Input":"We head for the guildhall. Maybe somebody there pays for a day of honest labour.","Looks":true},
+    {"Key":"pn03","Party":["Sela","Hadrik"],"Input":"Everybody runs for the pay office before the roof comes down.","Looks":false},
+    {"Key":"py04","Party":["Mira","Bram"],"Input":"Bram goes to the pay office and asks how one gets onto the list for paid work.","Looks":true},
+    {"Key":"pn04","Party":["Mira","Bram"],"Input":"Mira walks to the workhouse and looks at the building from across the street.","Looks":false},
+    {"Key":"py05","Party":["Mira","Bram"],"Input":"Mira reads the job board at the mill, hoping for something that two people can do.","Looks":true},
+    {"Key":"pn05","Party":["Ysolde","Fenn"],"Input":"We walk to the job market.","Looks":false},
+    {"Key":"py06","Party":["Mira","Bram"],"Input":"Off to the hiring fair! We want to earn some coin.","Looks":true},
+    {"Key":"pn06","Party":["Mira","Bram"],"Input":"Bram hides behind the notice wall and waits for the thief.","Looks":false},
+    {"Key":"py07","Party":["Ysolde","Fenn"],"Input":"Ysolde stops at the watch house and offers their swords to the sergeant.","Looks":true},
+    {"Key":"pn07","Party":["Mira","Bram"],"Input":"Let us meet at the labour exchange at sunset.","Looks":false},
+    {"Key":"py08","Party":["Sela","Hadrik"],"Input":"We go back to the tavern and ask the cook if he has an errand for us.","Looks":true},
+    {"Key":"pn08","Party":["Ysolde","Fenn"],"Input":"Ysolde leads the horses past the workshop to the well.","Looks":false},
+    {"Key":"py09","Party":["Sela","Hadrik"],"Input":"Sela goes to the labour exchange and puts their names down.","Looks":true},
+    {"Key":"pn09","Party":["Sela","Hadrik"],"Input":"We go into the guildhall to get out of the rain.","Looks":false},
+    {"Key":"py10","Party":["Sela","Hadrik"],"Input":"Hadrik crosses the square to the workshop and asks the foreman to take them on for the week.","Looks":true},
+    {"Key":"pn10","Party":["Ysolde","Fenn"],"Input":"Fenn goes to the harbour office and asks who owns the black ship.","Looks":false},
+    {"Key":"py11","Party":["Sela","Hadrik"],"Input":"We visit the temple and ask if there is anything we can do for the sick.","Looks":true},
+    {"Key":"pn11","Party":["Ysolde","Fenn"],"Input":"The party leaves the errand boys' yard and climbs the hill.","Looks":false},
+    {"Key":"py12","Party":["Fenn","Mira"],"Input":"Fenn and Mira go to the notice board. Is there a task on it for us?","Looks":true},
+    {"Key":"pn12","Party":["Sela","Hadrik"],"Input":"Sela follows the clerk to the wages office and listens at the door.","Looks":false}
+  ]
+}

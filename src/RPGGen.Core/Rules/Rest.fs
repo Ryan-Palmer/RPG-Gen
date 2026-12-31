@@ -72,6 +72,16 @@ let sleepBeside (people: Character list) : Event list =
               if person.Conditions.ContainsKey Prone && not (person.Conditions.ContainsKey Unconscious) then
                   ConditionRemoved(person.Id, Prone) ]
 
+/// How the refusal of a long rest begins (`restRefusal`).
+let private tooSoon = "the party cannot take another long rest yet"
+
+/// Whether a long rest was refused on a page with these rolls, because it comes too soon after the last one.
+let isNightRefused (rolls: RollResult list) =
+    rolls
+    |> List.exists (function
+        | Refused(_, reason) -> reason.StartsWith tooSoon
+        | _ -> false)
+
 /// Rests for the whole party (SRD). Short rest: one hour; spend Hit Dice (rolled, plus Con) while at least
 /// half a die's worth of HP is missing; short-rest pools refill. Long rest: eight hours; full HP, all Hit Dice,
 /// every pool, one level of Exhaustion removed, and any spell code prepares that the caster lacks (#404).
@@ -194,6 +204,6 @@ let restRefusal (world: World) (kind: RestKind) =
     let early = if isBedtime then earlyBed else 0
 
     if kind = LongRest && World.nightLeft world = 0 && left > early then
-        Some $"the party cannot take another long rest yet ({duration left} left)"
+        Some $"{tooSoon} ({duration left} left)"
     else
         None

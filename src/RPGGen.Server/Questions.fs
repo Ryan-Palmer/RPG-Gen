@@ -67,6 +67,9 @@ let describable (world: World) =
           | Some quest -> $"- {Id.quest id}: {quest.Title}"
           | None -> () ]
 
+/// The jobs the players heard of and have not taken, each with its pay as it was told: the page that told it may be long past.
+let jobs (pages: Page list) = JobOffer.heard pages |> List.map (fun job -> $"- {job.Asker}: {job.Goal} {job.Pay}")
+
 /// The asker's prompt, built only from the players' view (StoryView): the players' sheet, the people with the party,
 /// the journal's summaries, the latest page's words, what was told at the table, what may be described, and the
 /// question. Never the model's state slice, the DM's notebook, facts or lore the Resolver set, hidden places, the
@@ -80,6 +83,7 @@ let prompt (story: Store.Story) (question: string) =
         (Suggest.present view)
         (view.Journal |> List.map _.Summary)
         latestPage
+        (jobs story.Pages)
         (told story.Pages)
         (describable (PlayersView.world story.Pages story.World))
         question
