@@ -74,6 +74,8 @@ export class Voice {
   /** The live sentences begun so far, and whether anything of the last was played. */
   private sentences = 0;
   private begun = false;
+  /** The saved sound that plays ends at its next pause: what comes live is heard after it. */
+  private ending = false;
   /** The page that was not read because the storyteller was muted. */
   private leftMuted?: OnView;
   /** Bumped by every stop: a saved file that arrives after a stop is not played. */
@@ -228,6 +230,7 @@ export class Voice {
     this.liveRate = undefined;
     this.liveOver = false;
     this.live = undefined;
+    this.ending = false;
     this.heard = 0;
     this.setState("idle");
   }
@@ -260,8 +263,10 @@ export class Voice {
     const [sound] = this.sounds;
     const { buffer } = sound?.source ?? {};
     const pause = sound && buffer ? nextPause(buffer.getChannelData(0), buffer.sampleRate, Math.max(0, this.audio().context.currentTime - sound.from)) : undefined;
-    if (sound && pause !== undefined) sound.source.stop(sound.from + pause);
-    else this.stop();
+    if (!sound || pause === undefined) return this.stop();
+    sound.source.stop(sound.from + pause);
+    sound.until = this.nextAt = sound.from + pause;
+    this.ending = true;
   }
 
   private play(buffer: AudioBuffer, at: number, state: PlayState, page: number | undefined): void {
@@ -325,11 +330,11 @@ export class Voice {
         break;
       case "sentence":
         // Live only for the page on view, and not over its saved audio being read.
-        if (this.onView(said.story, said.page) && this.root.dataset.state !== "saved") {
+        if (this.onView(said.story, said.page) && (this.root.dataset.state !== "saved" || this.ending)) {
           this.liveRate = said.rate;
           this.live = { storyId: said.story, page: said.page };
           this.sentences++;
-          this.begun = false;
+          this.begun = this.ending = false;
           this.liveOver = false;
         } else {
           this.finishLive(); // the page before was read on for a moment, before the server heard of the reader's words

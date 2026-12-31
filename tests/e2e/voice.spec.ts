@@ -144,6 +144,45 @@ test("a reader who writes on hears the sentence to its end and no other", async 
   await expect(voice).toHaveAttribute("data-state", "idle", { timeout: 6_000 });
 });
 
+test("the DM's question is heard after a saved reading that is ending", async ({ page, request }) => {
+  const id = await newStory(request, {}); // its opening has saved sound
+  let say: (said: object | Buffer) => void = () => {};
+  await page.routeWebSocket(/\/api\/voice$/, (socket) => {
+    say = (said) => socket.send(Buffer.isBuffer(said) ? said : JSON.stringify(said));
+    say({ kind: "hello", on: true });
+  });
+  // Page 0 as saved: sound to 4 s, then a pause, then sound to 30 s.
+  const rate = 8000;
+  const samples = Int16Array.from({ length: 30 * rate }, (_, index) => (index >= 4 * rate && index < 5 * rate ? 0 : 3000));
+  const header = Buffer.alloc(44);
+  header.write("RIFF", 0);
+  header.writeUInt32LE(36 + samples.byteLength, 4);
+  header.write("WAVEfmt ", 8);
+  header.writeUInt32LE(16, 16);
+  header.writeUInt16LE(1, 20);
+  header.writeUInt16LE(1, 22);
+  header.writeUInt32LE(rate, 24);
+  header.writeUInt32LE(rate * 2, 28);
+  header.writeUInt16LE(2, 32);
+  header.writeUInt16LE(16, 34);
+  header.write("data", 36);
+  header.writeUInt32LE(samples.byteLength, 40);
+  await page.route("**/voice/0.wav", (route) => route.fulfill({ contentType: "audio/wav", body: Buffer.concat([header, Buffer.from(samples.buffer)]) }));
+  await page.goto(`/#/${id}`);
+  const voice = page.locator("#voice");
+  await page.getByRole("button", { name: "Read again" }).click();
+  await expect(voice).toHaveAttribute("data-state", "saved");
+  await write(page, "We wait for the tide to turn");
+  await expect(book(page)).toHaveAttribute("data-page", "1");
+  await expect(voice).toHaveAttribute("data-state", "saved"); // on to its pause
+
+  say({ kind: "sentence", story: id, index: 0, text: "", rate });
+  say(Buffer.alloc(rate * 2, 1));
+  await expect(voice).toHaveAttribute("data-state", "live");
+  say({ kind: "silent", story: id });
+  await expect(voice).toHaveAttribute("data-state", "idle", { timeout: 8_000 });
+});
+
 test("a page whose reader has written on is left unread, and is read when asked for", async ({ page, request }) => {
   const id = await fork(request, 0);
   await page.goto(`/#/${id}`);

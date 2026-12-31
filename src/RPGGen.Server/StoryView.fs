@@ -876,6 +876,15 @@ let playersSheet
       yield! section "QUESTS:" (quests |> List.map questLine) ]
     |> String.concat "\n"
 
+/// What the player wrote for a page, a command in words. Read as play read it, from the players' view of the world before
+/// the page: nobody the pages had not named is named here.
+let private headingOf (pages: Page list) (before: World) (page: Page) =
+    if Commands.isOrder before page.Input then
+        let earlier = pages |> List.takeWhile (fun earlier -> earlier.Number < page.Number)
+        Commands.inWords (PlayersView.world earlier before) page.Input
+    else
+        page.Input
+
 /// The story as the book shows it; `portraitsOf` gives a character's drawn portraits, oldest first (none: not drawn).
 let ofStoryWithPortraits (portraitsOf: CharacterId -> string list) (story: Store.Story) : StoryView =
     let world = story.World
@@ -903,7 +912,7 @@ let ofStoryWithPortraits (portraitsOf: CharacterId -> string list) (story: Store
                         | Some was, Some now -> Powers.brought was now
                         | _ -> None)
 
-                (pageDice world before page, gained, Commands.inWords before page.Input), after)
+                (pageDice world before page, gained, headingOf story.Pages before page), after)
             Evolve.empty
         |> fst
         |> List.unzip3

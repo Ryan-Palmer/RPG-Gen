@@ -244,13 +244,14 @@ let private fileOf (root: Store.StoriesRoot) story (relative: string) =
 
 /// Say one line: in a person's voice (their clip and its path), or the narrator's. A clip that fails costs only the
 /// voice: the narrator says the line, and the person's others on this page. When the narrator could, the fault is the
-/// clip's and not the speaker's, so the clip is deleted: their next page makes a new one.
-let private say (voice: Voice) (reader: Reader) story page (recording: Recording) (text: string, voiced) =
+/// clip's and not the speaker's, so the clip is deleted: their next page makes a new one. Neither once `stop` is asked for.
+let private say (voice: Voice) (reader: Reader) story page stop (recording: Recording) (text: string, voiced) =
     task {
         match voiced with
         | Some(path, clip: Speech.Clip) when not (recording.Failed.Contains path) ->
             match! speak voice reader story (Some page) recording text (Some clip) with
             | Ok recording -> return Ok recording
+            | Error error when (stop: CancellationToken).IsCancellationRequested -> return Error error
             | Error error ->
                 reader.Log(Log.because $"story {story}, page {page}: the narrator speaks for {path}" error)
 
@@ -488,7 +489,7 @@ let private readLines (voice: Voice) (reader: Reader) story (page: Page) (stop: 
                 match ending with
                 | Whole _ when stop.IsCancellationRequested -> return LeftOff
                 | Whole recording ->
-                    match! say voice reader story page.Number recording line with
+                    match! say voice reader story page.Number stop recording line with
                     | Ok recording -> return Whole recording
                     | Error error -> return Broken error
                 | ended -> return ended

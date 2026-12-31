@@ -457,7 +457,8 @@ async function awaitLastSteps(id: string): Promise<void> {
   for (let look = 0; look < 100; look++) {
     await pause(3000);
     const view = await api.getStory(id).catch(() => undefined);
-    if (state.view?.Header.Id !== id || state.writing || latest() !== number) return;
+    if (state.view?.Header.Id !== id) return finishing(id, number); // not known any more
+    if (state.writing || latest() !== number) return;
     if (!view || state.engraving) continue; // an earlier page's picture, which the reader asked for
     if (view.Pages[number]?.Image && !state.pages[number]?.Image) await refresh(id).catch(() => undefined);
     if (!view.Unfinished) {
@@ -725,6 +726,7 @@ async function drawMissed(storyId: string, number: number): Promise<void> {
   }
   await learnPage(storyId, number);
   pictureDone(storyId, number);
+  finishing(storyId, number);
   pageInHandDone();
   if (focused && document.activeElement === document.body)
     (byId("book").querySelector<HTMLElement>(".plate-draw") ?? (input.disabled ? latestButton : input)).focus({ preventScroll: true });
