@@ -55,6 +55,10 @@ let tests =
               Expect.isFalse (PlayersView.named "Bo" "Bob crosses it") "a whole word"
               Expect.isTrue (PlayersView.named "Zoë" "Zoë and Mira cross the bridge") "an accent"
               Expect.isTrue (names "Zoë" "I follow zoë") "typed small"
+              Expect.isTrue (PlayersView.named "Vane's Clerk" "Vane’s clerk sold the key") "the whole name, in any case"
+              Expect.isTrue (names "Old Bo" "I ask Bo") "Old Bo is Bo"
+              Expect.isFalse (names "Old Bo" "we climb the old tree") "and no old tree"
+              Expect.isFalse (names "Al" "we buy two ales") "nor is Al an ale"
           }
 
           test "namesSomeone sees O’Hara however it is typed" {

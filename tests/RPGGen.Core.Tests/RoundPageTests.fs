@@ -113,6 +113,17 @@ let startTests =
               Expect.equal (Combat.partyAttacks 7UL 3 arena [ miraStrikes wolfId "wolf" ]) [ wolfId, Close ] "the wolf"
           }
 
+          test "a captive who is still Hostile is no foe of the next fight; one asleep wakes, one struck joins (#582)" {
+              let tagged tag = Evolve.fold arena [ TagSet(EntityRef.Character greyId, tag) ]
+
+              let foes current target = Combat.startingFoes current [ target, Close ] |> List.map fst
+
+              Expect.equal (foes (tagged "tied-up") wolfId) [ wolfId ] "tied"
+              Expect.equal (foes (tagged "prisoner") wolfId) [ wolfId ] "a prisoner"
+              Expect.equal (foes (tagged "asleep") wolfId) [ wolfId; greyId ] "the noise wakes it"
+              Expect.equal (foes (tagged "tied-up") greyId) [ greyId; wolfId ] "whoever is struck"
+          }
+
           test "no attack, or a refused one, starts nothing" {
               Expect.isEmpty
                   (Combat.partyAttacks 7UL 3 arena [ act miraId "Mira looks around" (NoRoll "looks") ])

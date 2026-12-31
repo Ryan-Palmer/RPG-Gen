@@ -92,7 +92,7 @@ let rest =
           "beds" ]
 
 /// The words of a text, lower case: runs of letters and digits ("Guard's" gives "guard" and "s").
-let words (text: string) = Regex.Matches(text.ToLowerInvariant(), "[a-z0-9]+") |> Seq.map _.Value |> Set.ofSeq
+let words (text: string) = Regex.Matches(text.ToLowerInvariant(), @"[\p{L}0-9]+") |> Seq.map _.Value |> Set.ofSeq
 
 /// Words of a name that never name anyone on their own ("The Chapel Keeper" is not named by every "the").
 let private notNaming = set [ "the"; "and"; "of" ]
@@ -149,17 +149,29 @@ let wordPattern (word: string) = boundedPattern "a-z0-9-" word
 let hasWord (word: string) (lower: string) = Regex.IsMatch(lower, wordPattern word)
 
 /// The words of a name that identify it, as the name writes them: 3+ letters, not "the", "and" or "of", and not a
-/// describing word ("Old" Tam) unless the name has nothing else ("Salt Ledger" gives "Salt" and "Ledger").
+/// describing word ("Old" Tam) unless the name has nothing else ("Salt Ledger" gives "Salt" and "Ledger"). A name with no
+/// other word that long keeps its short ones ("Bo", "Old Bo").
 let namingWords (name: string) =
     let written =
-        Regex.Matches(name, "[A-Za-z0-9]+")
+        Regex.Matches(name, @"[\p{L}0-9]+")
         |> Seq.map _.Value
-        |> Seq.filter (fun word -> word.Length >= 3 && not (notNaming.Contains(word.ToLowerInvariant())))
+        |> Seq.filter (fun word -> not (notNaming.Contains(word.ToLowerInvariant())))
         |> List.ofSeq
 
     let distinctive = written |> List.filter (fun word -> not (modifiers.Contains(word.ToLowerInvariant())))
+    let naming = if distinctive.IsEmpty then written else distinctive
+    let long = naming |> List.filter (fun word -> word.Length >= 3)
 
-    if distinctive.IsEmpty then written else distinctive
+    if long.IsEmpty then naming else long
+
+/// Whose it is, in a name: "Fenn's Quarterstaff" is named by "quarterstaff", never by "Fenn".
+let owner = Regex(@"\b\w+['’]s\b", RegexOptions.CultureInvariant)
+
+/// `namingWords` without the owner's: "Vane's Clerk" is named by "Clerk", for Vane is somebody else.
+let ownNamingWords (name: string) =
+    match namingWords (owner.Replace(name, " ")) with
+    | [] -> namingWords name
+    | own -> own
 
 /// Does the text name someone with this name and id: the id, or a name word of 3+ letters as a whole word, or
 /// its plural ("the guards" names a Customs Guard)? Whole words, so "old" in "told" or "rat" in "crate" names
@@ -170,11 +182,11 @@ let namesSomeone (name: string) (id: string) (text: string) =
 
     // The id as a whole token ("old-tam", not "pip" in "pipe").
     hasWord id (text.ToLowerInvariant())
-    || namingWords (name.ToLowerInvariant())
-       |> List.exists (fun word -> found.Contains word || found.Contains(word + "s") || found.Contains(word + "es"))
-
-/// Whose it is, in a thing's name: "Fenn's Quarterstaff" is named by "quarterstaff", never by "Fenn".
-let private owner = Regex(@"\b\w+['’]s\b", RegexOptions.CultureInvariant)
+    || ownNamingWords (name.ToLowerInvariant())
+       |> List.exists (fun word ->
+           found.Contains word
+           // Al is no ale.
+           || (word.Length >= 3 && (found.Contains(word + "s") || found.Contains(word + "es"))))
 
 /// A thing's name without its owner's.
 let ownName (item: Item) = owner.Replace(item.Name, " ")

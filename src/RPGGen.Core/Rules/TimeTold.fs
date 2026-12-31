@@ -21,7 +21,9 @@ let private goingBack =
 let private isMeant (world: World) (input: string) (place: LocationId) =
     goingBack.IsMatch input
     || world.Locations.TryFind place
-       |> Option.exists (fun goal -> Cues.namesSomeone goal.Name (Id.location place) input)
+       |> Option.exists (fun goal ->
+           // "Marta's" is short for Marta's Mill.
+           Cues.namesSomeone (Text.straighten(goal.Name).Replace("'s", "")) (Id.location place) input)
 
 /// The measured ways that the answer takes the party along: the one that joins the two places, else those of the shortest walk
 /// to a place that the player means.

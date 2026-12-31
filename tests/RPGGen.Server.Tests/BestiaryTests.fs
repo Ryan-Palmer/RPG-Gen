@@ -245,15 +245,14 @@ let tests =
 
               Expect.equal (told [ "Still rain.", []; "Mirelle Voss looks up.", [] ]) [ 11, "here" ] "met when told"
               Expect.isEmpty (told [ "They go.", [ away ]; "The letter names Mirelle Voss.", [] ]) "only heard of"
+              // A page may show her without her name; the story's own view hides whom no page has named.
+              Expect.equal (told [ "A hooded woman nods.", [] ]) [ 9, "here" ] "shown and never named"
           }
 
           test "somebody who comes to the party, which then walks on, has not fled (#582)" {
-              let come =
-                  [ CharacterMoved(CharacterId "gull", landing)
-                    PartyMoved(cliffFoot, fixture.World.Party) ]
+              let come = [ CharacterMoved(CharacterId "gull", landing); PartyMoved(cliffFoot, fixture.World.Party) ]
 
-              let story =
-                  withPages [ [ CharacterCreated(stranger "gull" "Gull" (LocationId "far-off") []) ]; come ]
+              let story = withPages [ [ CharacterCreated(stranger "gull" "Gull" (LocationId "far-off") []) ]; come ]
 
               let gull = people story |> named "Gull"
               Expect.equal gull.Fate "parted" "the party left him"

@@ -116,12 +116,15 @@ let makesForArc (page: Page) (event: Event) =
     | None -> false
 
 /// Does `text` mean someone or something the players know as `name` (for a secret name see `opens`)? One of its identifying
-/// words (Cues.namingWords) as a whole word, written as the name writes it: "Wenna" or "Saltgrave" names Wenna Saltgrave; "a
+/// words (Cues.ownNamingWords) as a whole word, written as the name writes it: "Wenna" or "Saltgrave" names Wenna Saltgrave; "a
 /// common seal" does not name the Brass Seal (Illustrate's shot rule takes a name's last word in any case, but a thing's or a
 /// place's last word is often a common noun), nor "Ann" "annual".
 let named (name: string) (text: string) =
-    Cues.namingWords name
-    |> List.exists (fun word -> Regex.IsMatch(text, Cues.boundedPattern "A-Za-z0-9" word))
+    Cues.ownNamingWords name
+    |> List.exists (fun word -> Regex.IsMatch(text, Cues.boundedPattern @"\p{L}0-9" word))
+    // "Vane's clerk" is Vane's Clerk, though "the clerk" may be anybody's.
+    || (Cues.owner.IsMatch name
+        && Regex.IsMatch(text, Cues.boundedPattern @"\p{L}0-9" name, RegexOptions.IgnoreCase))
 
 /// The page's narration without what code wrote about the last book at the top of a sequel's first page (#223): "The
 /// Drowned Bell" there does not name this book's Drowned Ledger.

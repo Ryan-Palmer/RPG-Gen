@@ -940,3 +940,4 @@ Phase 0 is done (go given by Ryan, 7 Dec); its record is `docs/phase0-findings.m
 - 30 Dec: batch 12: travel, camp and searching read (`travel-read.md`), five mends. A thing handed over no longer doubled (a slip of batch 11). #579 and #580 parked: the new act lines made plans more alike.
 - 30 Dec: batch 13: #430 (a promise paid once: 0 of 42 honest lines refused), what settled is told to the storyteller (`told-facts.md`: a small gain, its second half out), #602 and #603, #606 and #607, #611 (5 of 9 blind turns). #605 failed twice, #412 once: Backlog. Both cassettes recorded anew.
 - 30 Dec: #613 plain kicks and punches written as contests do harm; in a brawl an unmentioned hero keeps to the fists (`fight-lines.md`).
+- 30 Dec: #582 people and talk read for faults: twelve mended, twelve decisions listed (`people-read.md`).

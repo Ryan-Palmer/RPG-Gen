@@ -777,8 +777,18 @@ let sightTests =
                   { world with
                       Characters =
                           world.Characters
-                          |> Map.add tam.Id { tam with Name = "Guard"; Life = Dead }
-                          |> Map.add (CharacterId "guard-2") { tam with Id = CharacterId "guard-2"; Name = "Guard" } }
+                          |> Map.remove tam.Id
+                          |> Map.add
+                              (CharacterId "guard")
+                              { tam with
+                                  Id = CharacterId "guard"
+                                  Name = "Guard"
+                                  Life = Dead }
+                          |> Map.add
+                              (CharacterId "guard-2")
+                              { tam with
+                                  Id = CharacterId "guard-2"
+                                  Name = "Guard" } }
 
               let item = (World.itemsHeldBy mira world).Head
               Expect.isOk (Commands.parse withDead mira $"/give {item.Name} to guard") "the living one"
@@ -796,4 +806,20 @@ let sightTests =
                   (Commands.parse alone mira $"/give {item.Name} to guard")
                   (Error "Guard is dead")
                   "and the reason when there is no other"
+
+              let tamsin =
+                  { world with
+                      Characters =
+                          world.Characters
+                          |> Map.add tam.Id { tam with Life = Dead }
+                          |> Map.add
+                              (CharacterId "tamsin")
+                              { tam with
+                                  Id = CharacterId "tamsin"
+                                  Name = "Tamsin" } }
+
+              Expect.equal
+                  (Commands.parse tamsin mira $"/give {item.Name} to tam")
+                  (Error "Old Tam is dead")
+                  "nobody else is meant"
           } ]

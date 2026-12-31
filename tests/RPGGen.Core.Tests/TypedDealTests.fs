@@ -605,6 +605,43 @@ let private stands =
                   Expect.equal (deal |> Option.get |> coinOf mira) -10 "the list price"
           }
 
+          test "a shop is talked down once a day, in words too, and not while it is cool (#582)" {
+              let ops = [ move "battleaxe" mira; ChangeGold(mira, -6) ]
+              let first = settle [] true "Mira talks her down." ops |> Option.get
+              Expect.equal (coinOf mira first) -6 "the first time"
+
+              let after, events, _ = Decide.applyOps (Fixture.ctx [ 4 ]) market first.Ops
+              let after = Evolve.fold after (TypedDeal.after after events first)
+              let again = [ gear "Mace" mira; ChangeGold(mira, -3) ]
+              let talked = "Mira talks her down on the mace."
+              Expect.equal (settleIn after [] true talked again |> Option.get |> coinOf mira) -5 "the list price"
+
+              Expect.equal
+                  (settleIn after [ "Hesper says: three gold for the mace." ] true talked again
+                   |> Option.get
+                   |> coinOf mira)
+                  -3
+                  "a price that she named stands"
+
+              let named = settle [] true "Mira talks her down to six gold." ops |> Option.get
+              Expect.isTrue named.IsBargain "a sum in the words is the day's bargain too"
+
+              let cool =
+                  Evolve.fold
+                      market
+                      [ ShopSet(
+                            hesper,
+                            { market.Shops[hesper] with
+                                Mood = Cool 99 }
+                        ) ]
+
+              Expect.equal (settleIn cool [] true "Mira talks her down." ops |> Option.get |> coinOf mira) -10 "cool"
+              let paid = settle [] false "Mira buys the battleaxe." [ move "battleaxe" mira; ChangeGold(mira, -10) ]
+              let after, events, _ = Decide.applyOps (Fixture.ctx [ 4 ]) market paid.Value.Ops
+              let after = Evolve.fold after (TypedDeal.after after events paid.Value)
+              Expect.isNone after.Shops[hesper].Haggled "a plain purchase leaves the day's bargain"
+          }
+
           test "one thing's price told is no price for two different things" {
               let deal =
                   settle

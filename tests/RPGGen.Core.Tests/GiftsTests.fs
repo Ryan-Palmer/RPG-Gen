@@ -118,6 +118,11 @@ let tests =
                       [ op ]
                       "another"
 
+                  Expect.equal
+                      (refused (told >> after (SkillCheck Insight) (Some tam) true) [ op ])
+                      [ op ]
+                      "to read him is to win nothing of him (#582)"
+
                   Expect.equal (refused (told >> after (SkillCheck Perception) None true) [ op ]) [ op ] "a look round"
           }
 

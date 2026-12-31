@@ -55,7 +55,8 @@ let private spoke (visit: Visit) =
     let sinceWalkingIn = visit.Pages |> List.skipWhile (fun (_, _, ended) -> not ended)
     sinceWalkingIn.Length > 1
 
-/// Can they stand in the way: able to act, not one of the party, and at the place or with the party?
+/// Can they stand in the way: able to act and held by nobody, not one of the party, not beaten by it, and at the place or
+/// with the party? Whoever is up in arms again after a beating can.
 let private canStand (world: World) (visit: Visit) =
     let isNear (person: Character) =
         person.Location = visit.Place.At
@@ -64,7 +65,11 @@ let private canStand (world: World) (visit: Visit) =
     not visit.Place.Stood
     && not (List.contains visit.Place.Against world.Party)
     && World.tryCharacter visit.Place.Against world
-       |> Option.exists (fun person -> isNear person && Sheet.canAct person)
+       |> Option.exists (fun person ->
+           isNear person
+           && Sheet.canAct person
+           && not (Sheet.held person)
+           && (person.Attitude = Hostile || not (world.PaidFoes.Contains person.Id)))
 
 /// The job's thing is with the party or with the asker: they may have fetched it before they took the job. Only where bringing it
 /// is the whole job: papers still to sign or a chest for somebody else are not done by having them.
