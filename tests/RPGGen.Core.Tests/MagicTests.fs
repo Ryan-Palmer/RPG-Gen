@@ -253,7 +253,12 @@ let tests =
           test "Hex and Hunter's Mark are not laid on a companion, nor on somebody nobody named" {
               let world = worldOf "warlock" 1
               keepsSlot world (cast "Cass hexes Bram" "hex" [ "bram" ]) "a companion"
-              keepsSlot world (cast "Cass hexes the robber" "hex" [ "nan" ]) "no such foe here"
+
+              keepsSlot
+                  world
+                  (cast "Cass hexes the robber" "hex" [ "nan" ])
+                  "nobody here is its target (Cass hexes the robber)"
+
               let marked = spendsOne world (cast "Cass hexes the wolf" "hex" [ "wolf" ])
               Expect.isTrue (Active.isUnder "hex" marked.World.Characters[CharacterId "wolf"]) "the wolf"
           }
@@ -559,7 +564,7 @@ let tests =
               keepsSlot
                   (calm "bard" 3)
                   (cast "Cass casts Shatter on the lock and the guard looks away" "shatter" [ "guard"; "nan" ])
-                  "Nan is not hostile"
+                  "nobody here is its target"
 
               // Nothing says at what: not the guard, and the slot is kept.
               keepsSlot
@@ -648,6 +653,31 @@ let tests =
                   (worldOf "warlock" 1)
                   (cast "Cass casts Hex on the merchant while the wolf watches" "hex" [])
                   toAim
+          }
+
+          test "a spell at something that is nobody here does not name whom the words leave out" {
+              let world = worldOf "wizard" 1
+              let nan = world.Characters.Values |> Seq.find (fun person -> person.Name = "Nan")
+
+              let away =
+                  Evolve.fold
+                      world
+                      [ LocationCreated
+                            { world.Locations[world.PartyLocation] with
+                                Id = LocationId "far-shed"
+                                Exits = [] }
+                        CharacterMoved(nan.Id, LocationId "far-shed") ]
+
+              for current in [ world; away ] do
+                  keepsSlot
+                      current
+                      (cast "Cass throws a Fire Bolt at the creature" "fire-bolt" [ Id.character nan.Id ])
+                      "nobody here is its target (Cass throws a Fire Bolt at the creature)"
+
+              keepsSlot
+                  away
+                  (cast "Cass throws a Fire Bolt at Nan" "fire-bolt" [ Id.character nan.Id ])
+                  "Nan is not here"
           }
 
           test "a spell for the caster alone is refused for a friend outside the party" {
