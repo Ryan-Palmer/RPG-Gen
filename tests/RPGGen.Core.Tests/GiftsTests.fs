@@ -67,7 +67,47 @@ let private promise = PromiseReward(tam, 5, None, "a job")
 let tests =
     testList
         "gifts with nothing behind them (#261)"
-        [ test "goods that a hero cannot pay for are not made for them (#597)" {
+        [ test "a hero who is paid in a repair is not told that they cannot pay (quest-12)" {
+              let bram = CharacterId "bram"
+
+              let share who = made "Share" ItemCategory.Treasure (Some 30) (Id.character who)
+
+              let applied short ops =
+                  Decide.applyInOrder
+                      { ctx [ 4 ] with
+                          Denials =
+                              Some
+                                  { Denials.ofPage beach [] with
+                                      Short = short } }
+                      beach
+                      ops
+
+              let wrongWay = applied [] [ ChangeGold(mira, -30); ChangeGold(bram, -30); share mira; share bram ]
+
+              let short = Gifts.short beach wrongWay.Rejected
+              Expect.equal short [ mira; bram ] "each hero pays 30 that they do not have"
+
+              let paid = applied short [ ChangeGold(mira, 30); ChangeGold(bram, 30); share mira; share bram ]
+
+              let purse who = paid.World.Characters[who].Purse - beach.Characters[who].Purse
+              Expect.equal (List.map purse [ mira; bram ]) [ 30; 30 ] "paid"
+              Expect.equal (paid.Rejected |> List.map _.Op) [ share mira; share bram ] "and only once"
+              Expect.isFalse (paid.Rejected |> List.exists (_.Errors >> Gifts.isTooDear)) "nobody bought anything"
+
+              let tooDear ops =
+                  (applied short ops).Rejected
+                  |> List.exists (fun refused -> refused.Op.IsCreateItem && Gifts.isTooDear refused.Errors)
+
+              Expect.isTrue (tooDear [ ChangeGold(mira, 5); gear "Kit" "mira" ]) "a small sale beside goods unpaid for"
+              Expect.isTrue (tooDear [ ChangeGold(mira, 5); share mira ]) "a gem worth more than she got"
+              Expect.isTrue (tooDear [ ChangeGold(bram, 30); share mira ]) "another hero is paid"
+
+              Expect.isTrue
+                  (tooDear [ ChangeGold(mira, 30); ChangeGold(mira, -90); share mira ])
+                  "she still pays more than she has"
+          }
+
+          test "goods that a hero cannot pay for are not made for them (#597)" {
               let kit = gear "Tam's Bundle" "mira"
               let purse = beach.Characters[mira].Purse
               let dear = ChangeGold(mira, -(purse + 15))

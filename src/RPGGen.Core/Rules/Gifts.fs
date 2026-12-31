@@ -95,13 +95,15 @@ let unearned (denials: Denials.Denials) (accepted: (int * Op * World) list) (rej
 
         let unpaid = denials.Short @ (rejected |> List.choose payer)
 
+        let gainedBy who =
+            accepted
+            |> List.sumBy (function
+                | _, ChangeGold(taker, gold), _ when taker = who && gold > 0 -> int64 gold
+                | _ -> 0L)
+
         /// More than the hero's purse holds, also with what the answer gives them.
         let isShort who =
-            let gained =
-                accepted
-                |> List.sumBy (function
-                    | _, ChangeGold(taker, gold), _ when taker = who && gold > 0 -> int64 gold
-                    | _ -> 0L)
+            let gained = gainedBy who
 
             List.contains who denials.Short
             || rejected
@@ -109,6 +111,15 @@ let unearned (denials: Denials.Denials) (accepted: (int * Op * World) list) (rej
                    | ChangeGold(payer, gold) ->
                        payer = who && int64 start.Characters[who].Purse + gained + int64 gold < 0L
                    | _ -> false)
+
+        /// A repair pays the hero whom the first answer charged by mistake, and makes a purse of the same sum as well (quest-12): they buy
+        /// nothing, and the coin is the pay. With the purse in its place, a thing handed over later would be paid again (`QuestTerms.paidOnce`).
+        let isPaidTwice who op =
+            match op with
+            | CreateItem { Category = ItemCategory.Treasure
+                           Worth = Some worth } ->
+                worth > 0 && int64 worth = gainedBy who && not (List.contains who (List.choose payer rejected))
+            | _ -> false
 
         /// The member the op puts something in the hands or pack of.
         let receiver (world: World) op =
@@ -154,7 +165,10 @@ let unearned (denials: Denials.Denials) (accepted: (int * Op * World) list) (rej
                     match from, receiver world op with
                     | Some who, _ -> reason world who op
                     | None, Some taker when op.IsCreateItem && party start taker && isShort taker ->
-                        Some $"{name taker} {tooDear}"
+                        if isPaidTwice taker op then
+                            Some $"{name taker} gets this sum in coin already: leave the CreateItem out"
+                        else
+                            Some $"{name taker} {tooDear}"
                     | _ -> None
 
                 why |> Option.map (fun why -> index, why))

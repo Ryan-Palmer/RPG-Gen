@@ -195,6 +195,28 @@ let tests =
               Expect.equal dear.Resolution.Summary $"summary {words}" "and what later pages read"
               Expect.equal dear.World.Items world.Items "nothing is made"
               Expect.equal (sold purse).Resolution.Beat "beat" "a deal that is paid"
+
+              // The first answer charged her the reward; the repair pays it, and makes a purse of it too (quest-12).
+              let repair =
+                  { onPage with
+                      Denials =
+                          Some
+                              { Denials.ofPage world [] with
+                                  Short = [ mira ] } }
+
+              let share =
+                  CreateItem
+                      { Name = "Mira's Share"
+                        Description = "a pouch"
+                        Category = ItemCategory.Treasure
+                        SrdKey = None
+                        Worth = Some 30
+                        Destination = Destination "mira"
+                        Quantity = 1 }
+
+              let paid = attempt repair world false (answer [ ChangeGold(mira, 30); share ])
+              Expect.equal paid.Resolution.Beat "beat" "she was paid, so no deal failed"
+              Expect.equal paid.World.Characters[mira].Purse (purse + 30) "and once"
           }
 
           test "resampled counts the repair call too" {
