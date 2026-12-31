@@ -154,6 +154,9 @@ let private isOnTheWay (check: CheckKind) =
 type Press =
     /// They go: the Resolver is told so, and code makes the move if the answer does not.
     | Goes of toward: LocationId
+    /// Nobody goes anywhere on this page: the player's words say that they stay (`staysHere`), or it tells the event that waits here.
+    /// The answer's moves of the party go.
+    | Remains
     /// They stay here, for this reason: the Resolver is told so.
     | Kept of toward: LocationId * why: string
     /// They walked here from there as the page began, by the player's own words (`walkFor`): the move is made, and the Resolver is
@@ -512,11 +515,65 @@ let private plain (input: string) =
     |> without @"^\W*(?:ok|okay|all ?right|right|well|yes)(?: then)?,\s*"
     |> without @",?\s+(?:(?:right|straight) away|immediately)(?=[\s.!]*$)"
 
+/// The words without a short remark before them that nobody does anything in: "Enough of this place. We walk back to the mill."
+let private withoutRemark (world: World) (input: string) =
+    let remark = Regex.Match(input, @"^\W*[^.!?""“”:;]+[.!]+\s+(?=\S)")
+
+    let people =
+        World.present world
+        |> List.collect (fun person -> List.ofArray (person.Name.Split ' '))
+        |> List.filter (fun name -> name.Length > 2 && name.ToLowerInvariant() <> "the")
+        |> List.map Regex.Escape
+
+    let anyone = "we" :: "I" :: "us" :: people |> String.concat "|"
+    let isSomebodys = has $@"\b(?:{anyone})\b"
+
+    if
+        remark.Success
+        && (remark.Value.Split(' ', StringSplitOptions.RemoveEmptyEntries)).Length <= 6
+        && not (isSomebodys remark.Value)
+        && not (holding.IsMatch remark.Value)
+    then
+        input.Substring remark.Length
+    else
+        input
+
+/// Do the player's words say plainly that the party stays where it is: "We stay here at the Sluice."? Then no answer moves them.
+/// Not when the words go on after it, or put it off: "We wait here until dawn, then go to the mill."
+let staysHere (world: World) (input: string) : bool =
+    let names =
+        (World.placeName world world.PartyLocation |> StoryArc.bareName).Split ' '
+        |> fun words -> [ String.concat " " words; Array.last words ]
+        |> List.map Regex.Escape
+        |> String.concat "|"
+
+    let party =
+        if (Harm.livingHeroes world).Length = 1 then
+            "we|I|the party"
+        else
+            "we|the party|(?:both|all|the two) of us"
+
+    input.Split([| '.'; '!'; ';' |], StringSplitOptions.RemoveEmptyEntries)
+    |> Array.exists (fun sentence ->
+        not (sentence.Contains '"')
+        && has
+            $@"^\W*(?:{party}|let us|let's)(?: both| all)?(?: will|'ll|’ll)? (?:stay|remain|wait)s?(?: right| put| on)? (?:here|where we are|(?:at|in|by) (?:the )?(?:{names}))\b"
+            sentence)
+    && not (input.Contains '?')
+    && not (has @"\b(until|till|then|before|after\w*|later|next|first|but|unless|if|while)\b" input)
+
+/// The known place that the party has been to and that the player's words go back to: over a road that takes hours the page begins
+/// there too, with the march counted, as for a place near by. Not over a road of days, whose journey has a page of its own.
+let private isBack (pages: Page list) (world: World) (place: LocationId) =
+    (pages |> Seq.collect _.Events |> Evolve.visited).Contains place
+    && (Road.longMarch pages world place).IsNone
+    && (Road.alone pages world place).IsSome
+
 /// The known place near by that the player's words walk to first (#574, #544, docs/design/walk-first.md): the page begins there,
 /// and what else the words do is judged there. None when something here may stop them: a fight, a foe, captors, a danger,
 /// somebody who stands in the way of a job, a hero who cannot walk, or a way that has asked for a roll. Then the page tells the going, as it did.
 let walkFor (pages: Page list) (world: World) (input: string) : LocationId option =
-    let input = plain (Escorted.afterOrders world input)
+    let input = Escorted.afterOrders world input |> plain |> withoutRemark world
 
     let isOpposed =
         world.Combat.IsSome
@@ -550,7 +607,9 @@ let walkFor (pages: Page list) (world: World) (input: string) : LocationId optio
         |> Seq.map _.Id
         |> Seq.filter (fun place -> place <> world.PartyLocation && leadsTo world input place)
         |> Seq.tryFind (fun place ->
-            Road.isNear pages world place && not (Road.asksForRoll pages world place) && not (takesAlong place))
+            (Road.isNear pages world place || isBack pages world place)
+            && not (Road.asksForRoll pages world place)
+            && not (takesAlong place))
 
 /// Are words that walk to this place (`walkFor`) the going and nothing more? Then there is nothing to plan or roll for there, and
 /// they press the map's button. A manner ("we creep to the mill") may be rolled for, and so may the following of tracks, so they
@@ -560,7 +619,7 @@ let isOnlyGoing (world: World) (input: string) (place: LocationId) : bool =
 
     let before =
         Regex.Match(
-            plain input,
+            plain input |> withoutRemark world,
             $@"^((?:(?!\b{name}\b)[^.!;:])*)\b{name}(?: again| now| at once| together)?[\s.!]*$",
             RegexOptions.IgnoreCase
         )

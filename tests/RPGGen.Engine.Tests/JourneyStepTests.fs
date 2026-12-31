@@ -987,6 +987,70 @@ let tests =
                       "the answer's own move"
           }
 
+          testTask "words that go back over a road of hours always arrive, and the march is counted" {
+              let pages =
+                  pagesWith [ road 8 ]
+                  @ [ { blank 1 with
+                          Events = [ PartyMoved(ford, world.Party) ] } ]
+
+              let name = World.placeName world here
+              let minutes pages = let (GameTime now) = (Evolve.ofPages pages).Clock in now
+
+              for words in
+                  [ $"We walk back to {name}, find the smith, and ask for our eight gold."
+                    $"Enough of this place. We walk back to {name}, find the smith, and ask for our eight gold." ] do
+                  let! (page: Page), _, (requests: string list), _ =
+                      playedFrom pages (NoRoll "a question") words false [ [] ]
+
+                  Expect.equal (Evolve.ofPages (pages @ [ page ])).PartyLocation here words
+                  Expect.isGreaterThanOrEqual (minutes (pages @ [ page ]) - minutes pages) 160 "eight miles"
+                  Expect.stringContains requests.Head $"they are at {name} now" "the Resolver was told"
+          }
+
+          testTask "words that say they stay here move nobody, whatever the answer has" {
+              let pages = pagesWith [ road 8 ]
+              let name = World.placeName world here
+
+              let newPlace =
+                  CreateLocation
+                      { Name = "Lower Docks"
+                        Description = "Wet planks."
+                        Visual = "Planks over grey water."
+                        ConnectTo = Some(Place "here")
+                        WayThere = "down"
+                        WayBack = "up"
+                        PartyEntersNow = true }
+
+              for words in [ $"We stay here at {name}. Somebody looks over the rail."; "We wait here and look around." ] do
+                  for answer in [ [ MoveParty ford ]; [ newPlace ] ] do
+                      let! (page: Page), _, _, _ = playedFrom pages (NoRoll "a look") words false [ answer ]
+                      let after = Evolve.ofPages (pages @ [ page ])
+                      Expect.equal after.PartyLocation here words
+
+                      Expect.isLessThan
+                          (let (GameTime late), (GameTime early) = after.Clock, (Evolve.ofPages pages).Clock in
+                           late - early)
+                          60
+                          "no march"
+          }
+
+          testTask "a page that tells the event waiting here ends here, whatever the answer has" {
+              let opening, beat, _ = ArcStepTests.placedPages ()
+              let before = Evolve.ofPages [ opening ]
+              let place = before.PartyLocation
+
+              let due =
+                  { blank 1 with
+                      Events = caveBeside place before.Locations[place] @ [ BeatDue(beat.Key, 1) ] }
+
+              for words, isTold in [ "We look over the rail.", true; "We look for the cave.", true ] do
+                  let! (page: Page), isThere, (requests: string list), _ =
+                      playedFrom [ opening; due ] (NoRoll "a look") words false [ [ MoveParty cave ] ]
+
+                  Expect.equal (requests.Head.Contains beat.What) isTold "the event is told"
+                  Expect.isFalse isThere words
+          }
+
           testTask "an event that waits where the words walk to is held on the page that rests there (#574)" {
               let opening, beat, _ = ArcStepTests.placedPages ()
               let before = Evolve.ofPages [ opening ]
