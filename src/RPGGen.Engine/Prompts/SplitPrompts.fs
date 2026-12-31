@@ -8,7 +8,8 @@ let rule =
     "You help run a D&D storybook game. The heroes have a purse or a heap of coin. You read what the player wrote and say whether its coin is taken out now, and who gets it."
 
 let question (world: World) (input: string) (purse: Item) (order: string list) =
-    let heroes = SplitPurse.sharers world |> List.map _.Name |> String.concat ", "
+    let sharers = SplitPurse.sharers world |> List.map _.Name
+    let heroes = String.concat ", " sharers
 
     let where =
         match World.keeperOf world purse with
@@ -17,9 +18,11 @@ let question (world: World) (input: string) (purse: Item) (order: string list) =
 
     let options =
         Map
-            [ "EVERY", "the heroes share the coin between all of them now, in equal parts, and nobody else gets any"
+            [ "EVERY",
+              $"the coin is shared out now in {sharers.Length} equal parts, one each for {heroes}, and nobody else gets any"
               "ONE", "one hero takes all the coin out now, for themselves"
-              "OTHER", "somebody who is not one of the heroes gets a part of the coin, or all of it"
+              "OTHER",
+              $"anybody other than {heroes} gets some of the coin or all of it, also when the heroes share the rest or everybody gets the same"
               "NO",
               "anything else: they only count it, look at it, keep it shut or carry it, talk of sharing it or will do it later, or share it between only some of them" ]
 
