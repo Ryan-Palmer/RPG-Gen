@@ -1,6 +1,6 @@
 # A great moment waits for a deed
 
-31 December. **Approved with one change (section 2, the last act); being built.** Asked for after evening 5: all three acts ended because the party
+31 December. **Approved with one change (section 2, the last act); built on `claude/deed-turns`, not in v2 yet; measured in section 5.** Asked for after evening 5: all three acts ended because the party
 arrived somewhere, and the last page said that the mystery stays unsolved.
 
 **In short.** The event is told on arrival, as today. What moves is the *end of the act*: from the arrival to what the heroes
@@ -171,6 +171,29 @@ the table says; all 16 left open still lead back to the moment.
 open after the one redraft, evening 5's among them, and 2 kept their sentence. By my own reading three or four more lean to an answer and pass. Two of the new
 sentences tell a threat that stands rather than something that happens.
 
+**Bot stories** (mark 3, nine of about 23 pages for each build): act 1 ended in 2 of 9 with head (`20261231-124831-deed-head`) and in 2 of 9 with the new
+rules (`20261231-140633-deed-new`). **Met, but it says little**: one story would have been enough. Each build told two great moments. With the new rules a
+deed ended both, one page after the telling, and none stood open at the end. No second act ended in either build, and no last act was reached.
+
+**Evening 5's last act, played twice from page 91 with the player's own words** (real server and model; before the last planned event was told, so what
+stood before the heroes was the danger itself):
+
+| Play | What ended the act | The last page |
+|---|---|---|
+| 1 | Three failed tries, on 92, 93 and 94: at a price | 95: both rolls won. It tells a half win, though the log says that the act was lost |
+| 2 | A won deed on 92 | 93: tells the deed, the danger draws back |
+
+Both last pages say what the heroes did, and neither says "never learned". The heroes caused both ends; in the evening itself it was their arrival. Two things to know:
+- **The question called a deed what section 3 does not**: calming an animal that the danger holds, YES at 0.83 to 0.90. In play 2 that ended the book. It can be
+  read either way. The question is not reworded for one line: the blind set is spent, and 0 of its 15 lines beside the point ended an act.
+- **A won roll on the last page after a lost act gives a mixed answer.** The note says that what failed is answered badly; the page gave the win its due all the same.
+
+**Not measured:** marks 4 to 6 as written (six last acts beside head with a blind reader, their last pages, six next books). Two plays of one evening are no
+rate. The next book's rules have tests only.
+
+**The question's time** (mark 7, at most 0.6 s at the median): 0.31, 0.36, 0.44, 0.47, 0.51 and 0.90 s on the six pages that asked, with a second run on the
+card. **Met** (median 0.46), on few pages.
+
 **What an outside reader of the code found, and the rule now** (31 December, each with a test in `DeedsTests`):
 - The next room of the same place is not leaving (`StoryArc.isAtMoment`), and a new room is asked about while a moment is open.
 - The last act's moment goes with the people it is about, if they walk away, and with the party if it was told on the open road. One gap stays: an event that
@@ -187,7 +210,8 @@ sticks; none of the old acts that were over opens again, `sweep.fsx`):
 
 **Joined with `real-dangers.md`** (31 December; whole turns in `ActsAndDangersTests`). The danger turns as the moment is told, so it can be met there.
 - Experience: an act that ends at its moment pays each hero a High award once, won or at a price, and also when nothing was left to act on. Only leaving pays nothing.
-- Whom a deed settled strikes nobody afterwards and does not turn later (`StoryArc.dealtWith`, which `Menaces` reads too).
+- Whom a deed settled strikes nobody, on that page or later, and does not turn later (`StoryArc.dealtWith`, which `Menaces` reads too). They stay
+  Hostile: code does not know what became of them. No other foe at their side strikes either, and they join a fight that the heroes begin there.
 - Whoever turned and was beaten after their act was over counts as beaten, for the last act and for the next book.
 - The last moment told on the open road goes with the party. A fight elsewhere ends it only when it is with those whom it is about.
 

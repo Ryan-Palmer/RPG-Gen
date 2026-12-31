@@ -1044,7 +1044,12 @@ let main args =
                     task {
                         do! Task.Delay(TimeSpan.FromSeconds settings.FakePace)
                         let notes header pages = plots FakeEngine.plotter header pages writing
-                        return! FakeEngine.closing stories notes header pages
+
+                        let planning () =
+                            writing ()
+                            Task.Delay(TimeSpan.FromSeconds(12.0 * settings.FakePace))
+
+                        return! FakeEngine.closing stories planning notes header pages
                     }),
                 FakeEngine.plotter,
                 Voice.fakeWho

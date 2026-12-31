@@ -1495,6 +1495,13 @@ let resolveWith
                     Truth = StoryArc.withPlace before asked.Truth })
             |> NotebookPrompts.askedForNote
 
+        // A danger that the heroes' own deed settles does not attack: the deed's note tells of it.
+        let asBefore =
+            match asBefore.Notebook.Danger, deeds with
+            | Some danger, Some verdict when Deeds.settles danger.Foe verdict ->
+                { asBefore with Notebook.Danger = None }
+            | _ -> asBefore
+
         let requestWith =
             requestFor fight told engine asBefore mechanics pages said actions answer joining repliers
 

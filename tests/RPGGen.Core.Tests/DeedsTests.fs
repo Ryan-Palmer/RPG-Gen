@@ -484,6 +484,19 @@ let private fightTests =
 
               Expect.isSome (Deeds.facing (Evolve.ofPages (before tam))) "it goes with them"
               Expect.isNone (verdict (fought tam)) "strangers on the road"
+
+              // Where it was told, whoever the page made is what stands before them.
+              let there =
+                  List.truncate 2 (before tam)
+                  @ [ { page
+                            6
+                            [ FightBegan
+                                  { fight with
+                                      Order = [ { fight.Order.Head with Id = tam } ] }
+                              FightEnded FightEnd.Won ] with
+                          Round = Some 1 } ]
+
+              Expect.equal (Expect.wantSome (verdict there) "read").End (Some Deeds.CameOff) "they have not moved"
               Expect.isSome (verdict (fought oriel)) "Oriel"
           }
 

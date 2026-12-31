@@ -77,8 +77,10 @@ test("words refused for another tab's page: it is said so, that page gets its pi
     if (!written) view.Pages.splice(1);
     await route.fulfill({ response, json: view });
   });
+  // The server has taken it before the first tab writes: a tab sends its words only once the leaf has turned.
+  const taken = second.waitForResponse((response) => response.url().endsWith("/turns"));
   await write(second, "page one, from the second tab");
-  await expect(second.locator("#where")).toHaveText("Writing the next page…");
+  expect((await taken).status()).toBe(200);
   await write(first, "page one, from the first tab");
   await expect(first.locator("#input")).toBeEnabled();
   await expect(first.locator("#book")).toHaveAttribute("data-page", "0");

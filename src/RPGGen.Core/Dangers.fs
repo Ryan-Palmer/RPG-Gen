@@ -423,6 +423,8 @@ let private mayAnswer (world: World) (foe: CharacterId) (events: Event list) (ev
             | _ -> false)
 
     match event with
+    // Their own deed at an act's great moment has settled it (docs/design/deed-turns.md).
+    | MomentFaced(_, _, Faced.Deed(_, _, Some who, true)) -> who = foe
     | ConditionAdded(who, _, _)
     | TagSet(Character who, _)
     | ItemTransferred(_, HeldBy who) -> who = foe

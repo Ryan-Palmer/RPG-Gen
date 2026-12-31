@@ -68,14 +68,14 @@ let private recorded (rule: string) =
 let tests =
     testList
         "skirmish (cassette)"
-        [ testTask "nobody is asked whom a blow is at on the recording" {
-              // A miss reads as "no odds" and changes nothing, so an asked question would go unseen here.
+        [ testTask "whom a blow is at that finds nobody is answered on the recording" {
+              // A miss reads as "no odds" and changes nothing, so a question with no recording would go unseen here.
               let! (pages: Page list) = playAll ()
 
-              Expect.equal
+              Expect.isGreaterThanOrEqual
+                  (float (recorded WhomPrompts.rule))
                   (pages.Tail |> List.sumBy (fun page -> page.Timings["whomasked"]))
-                  0.0
-                  "re-record skirmish once one is asked"
+                  "re-record skirmish after a change to the question"
           }
 
           testTask "no companion question is asked on the recording (#224)" {

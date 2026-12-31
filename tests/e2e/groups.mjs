@@ -14,6 +14,7 @@ const seconds = {
   "music.spec.ts": 76,
   "trade.spec.ts": 66,
   "web-walk.spec.ts": 60,
+  "web-walk-2.spec.ts": 60,
   "review.spec.ts": 59,
   "fight.spec.ts": 54,
   "quick-reader.spec.ts": 46,

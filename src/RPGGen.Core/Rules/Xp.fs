@@ -116,15 +116,15 @@ let awardFightXp (world: World) (defeated: CharacterId list) =
     | 0 -> []
     | amount -> grantXp world amount @ [ FoesPaid owed ]
 
-/// The XP for a fight that ends, however it ends (#360): for every foe in the order that is Down, Dead or no longer
-/// Hostile, and every foe that fled (#136). None for a foe still up and hostile.
+/// The XP for a fight that ends, however it ends (#360): for every foe in the order that is Down, Dead, no longer
+/// Hostile or tied up, and every foe that fled (#136). None for a foe still up and hostile.
 let endOfFight (world: World) (fight: Combat) =
     let beaten =
         fight.Order
         |> List.filter (fun combatant ->
             combatant.Side = FoeSide
             && world.Characters.TryFind combatant.Id
-               |> Option.exists (fun foe -> foe.Life <> Alive || foe.Attitude <> Hostile))
+               |> Option.exists (fun foe -> foe.Life <> Alive || foe.Attitude <> Hostile || World.isBound world foe))
         |> List.map _.Id
 
     awardFightXp world (beaten @ (fight.Fled |> Option.defaultValue []))
