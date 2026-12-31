@@ -707,6 +707,12 @@ let evolve (world: World) (event: Event) : World =
                     { character.HitDice with
                         Current = remaining } })
     | QuantitySet(id, count) -> world |> updateItem id (fun item -> { item with Quantity = count })
+    // Logs written before the rule open shops for beasts and dangers. One that is open keeps its books: coin goes into its till.
+    | ShopSet(trader, _) when
+        not (world.Shops.ContainsKey trader)
+        && world.Characters.TryFind trader |> Option.exists (World.isNoKeeper world)
+        ->
+        world
     | ShopSet(trader, shop) ->
         { world with
             Shops = world.Shops.Add(trader, shop) }

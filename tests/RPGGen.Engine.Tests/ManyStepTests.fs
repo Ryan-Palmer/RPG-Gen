@@ -264,6 +264,59 @@ let tests =
               Expect.isEmpty toOthers "and no more"
           }
 
+          testTask "coin that nobody pays goes to nobody far off, and a hero keeps the pay for what they bring" {
+              let jorn =
+                  { start.Characters[giver] with
+                      Id = CharacterId "jorn"
+                      Name = "Jorn"
+                      Kind = NonPlayer
+                      Attitude = Friendly }
+
+              let owed =
+                  { Id = PromiseId "jorn-1"
+                    From = jorn.Id
+                    Amount = 14
+                    Item = None
+                    For = "the daggers"
+                    Made = start.Clock
+                    Open = true }
+
+              let played events ops =
+                  task {
+                      let told =
+                          { opening with
+                              Events = opening.Events @ events }
+
+                      let acts =
+                          [ { Actor = giver
+                              Intent = "speak with Jorn"
+                              Kind = NoRoll "ordinary" } ]
+
+                      let! _, (page: Page), _ = playingOn told acts "They speak of the price." "GONE" ops
+                      return coinOf page
+                  }
+
+              let price = ChangeGold(jorn.Id, 2)
+              let! here = played [ CharacterCreated jorn ] [ price ]
+              Expect.equal here [ jorn.Id, 2 ] "he is here"
+
+              let away =
+                  { jorn with
+                      Location = LocationId "far-away" }
+
+              let! gone = played [ CharacterCreated away ] [ price ]
+              Expect.isEmpty gone "he is not"
+
+              let! paid =
+                  played
+                      [ CharacterCreated jorn; PromiseMade owed ]
+                      [ TransferItem(pile, Destination "jorn")
+                        PayPromise(owed.Id, giver, 14, [])
+                        ChangeGold(giver, -14) ]
+
+              Expect.equal paid [ giver, 14 ] "the pay is not taken back"
+          }
+
           testTask "the number written as gold too is no payment, and the pile is asked about (#611)" {
               let ops = [ give; ChangeGold(giver, -1) ]
               let! (piles: (Holder * int) list), (page: Page), asked = playing "1 of the 2" ops

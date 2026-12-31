@@ -738,6 +738,69 @@ let private newShops =
               Expect.equal (asked angry) [ hesper; tam ] "nobody buys from an enemy"
           }
 
+          test "no person, no shop: a thing called it, an animal, and the danger that the plan names" {
+              let world, _ = Fixture.apply Fixture.world [ Fixture.npc "Hesper Pell" None; Fixture.npc "Jorn" None ]
+
+              let with' who change (world: World) =
+                  { world with
+                      Characters = world.Characters.Add(who, change world.Characters[who]) }
+
+              let keeps world =
+                  let opened =
+                      Evolve.fold world [ Trade.answered (Rng.seeded 1UL) world world.Characters[jorn] (Some General) ]
+
+                  let isAsked = Trade.unasked [] world |> List.exists (fun person -> person.Id = jorn)
+                  isAsked, opened.Shops.ContainsKey jorn, Result.isOk (Trade.shopOf opened jorn)
+
+              Expect.equal (keeps world) (true, true, true) "a man"
+              let none = false, false, false
+
+              Expect.equal
+                  (keeps (world |> with' jorn (fun one -> { one with Pronouns = Some Pronouns.It })))
+                  none
+                  "a fog"
+
+              Expect.equal (keeps (world |> with' jorn (fun one -> { one with StatBlock = Some "goat" }))) none "a goat"
+
+              let arc = Expect.wantOk (StoryArc.ofSpine world world.PartyLocation 0 ArcTests.spine) "an arc"
+              let owner = Expect.wantSome arc.Acts.Head.Front.Owner "somebody is behind the first act"
+
+              let boundTo who =
+                  { arc with
+                      Cast =
+                          arc.Cast
+                          |> List.map (fun entry ->
+                              if entry.Key = owner then
+                                  { entry with
+                                      Bound = Some(EntityRef.Character who, 0) }
+                              else
+                                  entry) }
+
+              Expect.equal (keeps { world with Arc = Some(boundTo jorn) }) none "the danger of the tale"
+
+              Expect.equal
+                  (keeps
+                      { world with
+                          Arc = Some(boundTo hesper) })
+                  (true, true, true)
+                  "somebody else is the danger"
+
+              // The plan may name them after they have opened.
+              let opened =
+                  Evolve.fold world [ Trade.answered (Rng.seeded 1UL) world world.Characters[jorn] (Some General) ]
+
+              let shut = { opened with Arc = Some(boundTo jorn) }
+              Expect.isError (Trade.shopOf shut jorn) "their shop is shut"
+              let paid = { opened.Shops[jorn] with Till = 99 }
+              Expect.equal (Evolve.fold shut [ ShopSet(jorn, paid) ]).Shops[jorn] paid "coin paid to them is not lost"
+
+              let over =
+                  { boundTo jorn with
+                      Acts = arc.Acts |> List.map (fun act -> { act with Ended = Some 9 }) }
+
+              Expect.equal (keeps { world with Arc = Some over }) (true, true, true) "their act is over"
+          }
+
           test "one piece of a kit's stack is named in the singular" {
               let sold count =
                   let world = Evolve.fold market [ make mira "Handaxes" (Weapon "handaxe") 4; ShopSet(hesper, shop) ]

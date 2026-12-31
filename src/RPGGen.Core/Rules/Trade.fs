@@ -231,7 +231,7 @@ let shopOf (world: World) (trader: CharacterId) : Result<Character * Shop, strin
     | Some person, Some shop when
         world.Combat.IsNone
         && person.Attitude <> Hostile
-        && not (World.isBound world person)
+        && not (World.isBound world person || World.isNoKeeper world person)
         && List.contains person (Asked.company world)
         && (talker world).IsSome
         ->
@@ -809,7 +809,7 @@ let unasked (pages: Page list) (world: World) =
     |> List.map (fun person -> known.Characters[person.Id])
     |> List.filter (fun person ->
         person.Attitude <> Hostile
-        && not (World.isBound world person)
+        && not (World.isBound world person || World.isNoKeeper world world.Characters[person.Id])
         && not (List.contains (EntityRef.Character person.Id) plain)
         && not (world.Shops.ContainsKey person.Id || world.Shopless.Contains person.Id))
     |> List.truncate askedAtOnce

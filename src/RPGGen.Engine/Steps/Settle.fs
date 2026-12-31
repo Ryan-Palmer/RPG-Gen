@@ -624,7 +624,8 @@ let settle
     =
     task {
         let! undealt, _, dealCalls = judgeDeal engine world (Trade.settledSince pages) input resolution.Ops ct
-        let written = Payments.fill world undealt
+        let filled = Payments.fill world undealt
+        let written = CoinOnce.payCharged world filled
 
         let parts =
             resolution.Ops
@@ -637,7 +638,11 @@ let settle
         // The words of the person spoken to (#379) may hold what these checks look for.
         let beat = Replies.heard world resolution
         let once = Care.once written
-        let repeated = markers "caredropped" (written.Length - once.Length)
+
+        let repeated =
+            markers "caredropped" (written.Length - once.Length)
+            @ markers "moneydropped" (filled.Length - written.Length)
+
         let! afterHostile, _, hostileCalls = settleOps engine (hostileCheck actions beat) once ct
 
         let deeds = Completion.withoutDeed world actions afterHostile
