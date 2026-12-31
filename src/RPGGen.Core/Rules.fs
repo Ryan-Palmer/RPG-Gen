@@ -76,6 +76,13 @@ type Advantage =
     | Advantage
     | Disadvantage
 
+type D20 =
+    { Faces: int list // one die, or two with advantage/disadvantage
+      Kept: int
+      Modifier: int
+      Total: int
+      Advantage: Advantage }
+
 /// An NPC's attitude toward the party (SRD social interaction).
 type Attitude =
     | Hostile

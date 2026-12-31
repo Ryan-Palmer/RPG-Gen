@@ -82,7 +82,7 @@ let private noMagic (actor: Character) (action: PlannedAction) (reason: string) 
         | Some spell, spells ->
             Some
                 $"""{actor.Name} does not know the spell {spell.Name}. {actor.Name} knows only these spells: {String.concat ", " spells}."""
-        | None, _ -> Some $"it would take magic, and {actor.Name} has no spell for it."
+        | None, _ -> Some $"it would take magic, and {actor.Name} casts no spell for it."
 
 /// Those whom the words name and who have left (#622), or whom a spell was meant for and refused as they are elsewhere (#624). `mayMeet`: the
 /// Resolver may still bring them together, with an op for it.

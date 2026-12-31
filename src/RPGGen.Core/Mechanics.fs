@@ -39,12 +39,22 @@ let hasSneaked (actor: Character) (events: Event list) =
         | Damaged(_, _, _, reason, _) -> reason.StartsWith $"{actor.Name}'s " && reason.Contains sneakMark
         | _ -> false)
 
+/// What a weapon too heavy for them does to a blow.
+let tooHeavy (world: World) (actor: Character) (weapon: ItemId option) =
+    if Sheet.heavyHampers world actor weapon then
+        Some(Disadvantage, "the weapon is too heavy to handle well")
+    else
+        None
+
 /// The roll with `line`, the damage on a hit with the attacker's trait that knocks the target down (#346), and an NPC
 /// target turned Hostile. `extraOn`: more damage for a roll that hit (Sneak Attack).
 let private land rng (world: World) (actor: Character) (target: Character) (line: AttackProfile) sources extraOn =
     let roll, damageType = Checks.attackWithLine rng world actor target line sources
 
-    let after = CastSpell.provoked world target @ Spellcasting.unwarded world actor.Id
+    let after =
+        CastSpell.swayed world actor target line sources
+        @ CastSpell.provoked world target
+        @ Spellcasting.unwarded world actor.Id
 
     match roll with
     | Attacked(attacker, struck, name, d20, armorClass, true, critical, amount) ->
@@ -98,7 +108,7 @@ let private strikeBy
     (actor: Character)
     (target: Character)
     (blow: Throws.Blow)
-    (sources: Advantage list)
+    (sources: (Advantage * string) list)
     =
     // A weapon, or any other held object as an improvised weapon (SRD); none means unarmed.
     let weaponHeld =
@@ -114,10 +124,7 @@ let private strikeBy
 
     weaponHeld
     |> Result.map (fun () ->
-        let sources =
-            [ yield! sources
-              if Sheet.heavyHampers world actor blow.Weapon then
-                  Disadvantage ]
+        let sources = sources @ (tooHeavy world actor blow.Weapon |> Option.toList)
 
         let wielder =
             match ability |> Option.map (Sheet.score actor.Abilities) with
@@ -490,23 +497,23 @@ let strikeFor
 
 /// Extra Attack (SRD 5.2.1, level 5): "You can attack twice instead of once whenever you take the Attack action". The one
 /// weapon that a hero threw is gone after the first blow; of a stack there is another. A crossbow or a firearm (Loading) shoots
-/// once in an action. Haste gives the second blow to one who has none, once in a turn (`isFirst`). No spell but a smite, a Bonus Action
+/// once in an action. Haste gives one blow more, once in a turn (`isFirst`). `struck`: the blows of this action so far. No spell but a smite, a Bonus Action
 /// beside the attack, is part of that action.
-let hasSecondBlow isFirst carried (world: World) (actor: Character) (blow: Throws.Blow) =
+let hasNextBlow struck isFirst carried (world: World) (actor: Character) (blow: Throws.Blow) =
     let isAttackAction =
         carried
         |> Option.forall (fun (spell: Spells.SpellData, _: Spells.HitSpell) -> spell.CastingTime = Spells.BonusAction)
 
     let canRepeat =
         match blow.Weapon |> Option.bind world.Items.TryFind with
-        | Some item when blow.IsThrown -> item.Quantity > 1
+        | Some item when blow.IsThrown -> item.Quantity > struck
         | Some { Kind = Weapon key } ->
             not (Srd.tryWeapon key |> Option.exists (fun weapon -> weapon.Properties |> List.contains "loading"))
         | _ -> true
 
-    (Sheet.hasFeature actor Features.ExtraAttack || isFirst && Active.isUnder "haste" actor)
-    && isAttackAction
-    && canRepeat
+    let more = [ Sheet.hasFeature actor Features.ExtraAttack; isFirst && Active.isUnder "haste" actor ]
+
+    struck <= (more |> List.filter id |> List.length) && isAttackAction && canRepeat
 
 /// The spell carried by a blow, once the blow is rolled (#405). A hit that left the target standing casts it: the slot
 /// goes and the spell lands. The attack's roll names both, with the damage of both; then the spell's own rolls. A miss, or
@@ -612,6 +619,18 @@ let castSpell
                 with
                 | Some _ -> Error(Cues.nobodyMeant order.Intent)
                 | None -> Ok()
+
+    // A spell aimed at nobody it could strike, by one with no slot left: that is the reason told.
+    let guarded =
+        guarded
+        |> Result.mapError (fun reason ->
+            match Spells.tryFind (Id.spell spell) with
+            | Some spell when
+                (freeUse actor spell.Key).IsNone
+                && not (actor.Concentration |> Option.exists (fun held -> held.Spell = spell.Key))
+                ->
+                CastSpell.slotRefusal actor spell |> Option.defaultValue reason
+            | _ -> reason)
 
     let request: CastSpell.Cast =
         { Caster = actor.Id
@@ -987,6 +1006,19 @@ let settleTrivial (world: World) (action: PlannedAction) =
     | AbilityOrSkillCheck(reason, _, VeryEasy) ->
         { action with
             Kind = NoRoll $"very easy, no roll needed ({reason})" }
+    | _ -> action
+
+let noScrolls = "this game has no rule for spell scrolls, so it is not read and not used up"
+
+/// A spell scroll is no weapon, and the game has no rule that casts from one (evening4, find 8): the players are told so.
+let settleScroll (world: World) (action: PlannedAction) =
+    match action.Kind with
+    | Attack(_, Some weapon) when
+        world.Items.TryFind weapon
+        |> Option.exists (fun item -> not item.Kind.IsWeapon && Cues.hasWord "scroll" (item.Name.ToLowerInvariant()))
+        ->
+        { action with
+            Kind = Impossible noScrolls }
     | _ -> action
 
 /// The acts that pour a potion lose their roll (`isPouring`). Not beside an attack, a spell or a feature: that may begin a fight,
