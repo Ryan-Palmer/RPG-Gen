@@ -1144,6 +1144,21 @@ let pays (input: string) =
         isCommand command && fst (verbAndArgument command) = "pay"
     | _ -> false
 
+/// The hero who alone did something on the last page, for a command that names nobody.
+let lastDoer (pages: Page list) : CharacterId option =
+    pages
+    |> List.tryLast
+    |> Option.bind (fun page ->
+        let party =
+            page.Actions
+            |> List.filter (fun action -> not action.Kind.IsDodge)
+            |> List.map _.Actor
+            |> List.distinct
+
+        match party with
+        | [ one ] -> Some one
+        | _ -> None)
+
 /// Who gives a command that names nobody: the default actor, or for a power that they lack the one hero who has it (#614).
 let private giver (world: World) (defaultActor: CharacterId) (input: string) =
     let verb, argument = verbAndArgument input
@@ -1258,6 +1273,24 @@ let ofInput (world: World) (input: string) : Result<PlannedAction list, string> 
         // Nobody can act, but a rest needs nobody to act (Mechanics.settleRest picks who); the rest is refused.
         | None, first :: _ -> Some(run first)
         | None, [] -> Some(Error "there is no party")
+
+/// `ofInput`, in which a thing that is used with nobody named is that of the hero who acted last, if they have it: "/use oil" takes
+/// their own oil and not the first hero's.
+let ofInputAfter (last: CharacterId option) (world: World) (input: string) : Result<PlannedAction list, string> option =
+    let own =
+        last
+        |> Option.filter (fun who ->
+            isCommand input
+            && fst (verbAndArgument input) = "use"
+            && world.Combat.IsNone
+            && List.contains who world.Party
+            && Sheet.canAct world.Characters[who])
+        |> Option.bind (fun who ->
+            match parse world who input with
+            | Ok actions -> Some(Ok actions)
+            | Error _ -> None)
+
+    own |> Option.orElseWith (fun () -> ofInput world input)
 
 /// Where a `/go` turn leads, when it is one and fits: the place and its name.
 let goesTo (world: World) (input: string) : (LocationId * string) option =

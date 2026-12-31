@@ -1009,3 +1009,4 @@ Phase 0 is done (go given by Ryan, 7 Dec); its record is `docs/phase0-findings.m
 - 31 Dec: a purse too short for the price makes no deal (`true-price.md`): gold-06 right on five replayed passes; the page’s own words after the refusal wait for a model run
 - 31 Dec: a camp for the night made by day lasts until the morning, and a morning line is no second rest (`camp-by-day.md`); the page’s own words wait for a model run
 - 31 Dec: who joins the party stays who they are (evening 7, number 9): concept kept in the log, a skill of their work, and a class's armour only for somebody who went armed (`companions.md` sections 3 and 5)
+- 31 Dec: what a pack holds is given by itself, "takes it out and lights it" is counted, own things go first, and no answer writes over a pack (`pack-counts.md`, from evening 7).

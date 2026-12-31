@@ -132,6 +132,21 @@ let tests =
               Expect.isTrue (isRefused refused) "nothing else to do"
           }
 
+          testTask "caltrops go from hand to hand without the pack, and none are given twice" {
+              let line = "Bram takes the caltrops out of his pack and hands them to Mira."
+              let! (first: Page list) = turn [ opening ] line
+              let world = Evolve.ofPages first
+              Expect.equal world.Items[pack].Holder (HeldBy bram) "the pack is Bram's"
+
+              Expect.exists
+                  (World.itemsHeldBy (CharacterId "mira") world)
+                  (fun item -> item.Name = "Caltrops")
+                  "Mira has them"
+
+              let! (second: Page list) = turn first line
+              Expect.isTrue (isRefused second) "none is left"
+          }
+
           testTask "in a fight too" {
               let line = "Bram throws a flask of oil down the stair."
               let before = Evolve.ofPages [ opening ]

@@ -910,6 +910,10 @@ let private told (world: World) (op: Op) : string list =
     | UpdateDescription(Character id, _) when not (List.contains id characters) -> [ "the party cannot see them" ]
     | UpdateDescription(Item id, _) when not (List.contains id items) -> [ "the party cannot see it" ]
     // A quest's description is its goal: the story sets it, never a table answer.
+    | UpdateDescription(Item id, _) when
+        world.Items.TryFind id |> Option.exists (fun item -> not (Srd.packContents item.Name).IsEmpty)
+        ->
+        [ "what a pack holds is counted by the rules" ]
     | UpdateDescription(Quest _, _) -> [ "a quest's goal is the story's to change" ]
     | UpdateDescription _ -> []
     | _ -> [ "a table answer may only set facts, lore or a description" ]

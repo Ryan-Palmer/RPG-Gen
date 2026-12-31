@@ -130,7 +130,8 @@ let private attemptWith
 
     let intents = mechanics.Played |> List.map (fst >> _.Intent)
     let plan = raw.Beat :: Replies.named world raw @ intents
-    let told, taken = LetGo.dropUntold world input plan raw.Ops
+    let kept, packs = Packs.keepPacks world mechanics.Events input raw.Ops
+    let told, taken = LetGo.dropUntold world input plan kept
     let told, handedOver = BetweenHeroes.dropUntold world input plan told
 
     let told, doneAlready, held =
@@ -148,7 +149,7 @@ let private attemptWith
             told, [], []
 
     let told, looks = Looks.dropRewritten world mechanics.Events told
-    let untold = taken @ handedOver @ held @ looks
+    let untold = packs @ taken @ handedOver @ held @ looks
     let unstarted, startsDropped = SideQuests.dropStarts world told
     let signs, unsigned = unstarted |> List.partition (WayClue.isSignMade mechanics.Events)
     let afterFall, fallDropped = Mechanics.fallDamage unsigned
