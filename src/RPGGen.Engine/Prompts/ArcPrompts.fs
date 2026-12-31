@@ -888,6 +888,24 @@ let openQuestion (ending: string) (what: string) (order: string list) =
 let rewordUser (ending: string) (what: string) =
     $"One event of a D&D story's plan has to be written again.\n\nTHE QUESTION THAT THE STORY'S END ANSWERS: {ending}\nTHE EVENT: {what}\n\nThe event says how the question goes, so nothing is left for the party to do. WRITE NOW: What, one sentence of at most 25 words. The same people and things in the same place, stopped at the point where the question can still go either way: the danger and what is at stake are there before the party. Do not say how it goes, and never what the party does."
 
+/// Whoever owns an act's danger and died before the party at another time than its great moment, so that no deed there says so: the
+/// page, in its own summary. Without it a book whose danger the heroes killed early closed as if they had never learned the end.
+let private diedEarly (world: World) (arc: Arc) (pages: Page list) (act: Act) : string option =
+    act.Front.Owner
+    |> Option.bind (StoryArc.characterOf arc)
+    |> Option.filter (fun owner -> not ((Deeds.beaten world).Contains owner))
+    |> Option.bind (fun owner -> World.tryCharacter owner world)
+    |> Option.filter (fun owner -> owner.Life = Dead)
+    |> Option.bind (fun owner ->
+        pages
+        |> List.tryFindBack (_.Events >> List.contains (LifeChanged(owner.Id, Dead)))
+        |> Option.filter (fun page ->
+            // Not one who died where the party was not: no page has told that.
+            let there = pages |> List.takeWhile (fun other -> other.Number <= page.Number) |> Evolve.ofPages
+
+            World.tryCharacter owner.Id there |> Option.exists (fun dead -> dead.Location = there.PartyLocation))
+        |> Option.map (fun page -> $"{owner.Name}, the danger of this act, died on page {page.Number}: {page.Summary}"))
+
 /// The last note of the Resolver's request on the book's last page (#569, docs/design/last-page.md), empty on every other: the
 /// story's question, and what the log knows of it: what the heroes did at each act's great moment and what came of it
 /// (docs/design/deed-turns.md), and in the players' own words the summary of the page that settled it, never the plan's words for the
@@ -903,8 +921,10 @@ let lastPageNote (world: World) (pages: Page list) =
 
         let lines =
             arc.Acts
-            |> List.choose (fun act ->
-                Deeds.told world act.Number |> Option.map (fun line -> $"\n- Act {act.Number}: {line}"))
+            |> List.collect (fun act ->
+                [ Deeds.told world act.Number; diedEarly world arc pages act ]
+                |> List.choose id
+                |> List.map (fun line -> $"\n- Act {act.Number}: {line}"))
 
         let deeds =
             if lines.IsEmpty then

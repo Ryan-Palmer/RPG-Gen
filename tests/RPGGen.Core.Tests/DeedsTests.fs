@@ -159,6 +159,24 @@ let private rulesTests =
               Expect.isTrue ((World.spentLeads ended).Contains lead) "an earlier act's is spent as it ends"
           }
 
+          test "who tried, failed and then went away is not said to have left it as it was" {
+              let left (world: World) =
+                  Evolve.fold world [ PartyMoved(away, world.Party) ]
+                  |> fun world -> Evolve.fold world (Deeds.without world 8)
+
+              Expect.equal
+                  (Deeds.told (left (told (arcWorld ()))) 1)
+                  (Some "The party went away and left it as it was.")
+                  "left"
+
+              let failed = told (arcWorld ()) |> after 6 [ deed false ] |> left
+
+              Expect.equal
+                  (Deeds.told failed 1)
+                  (Some "Mira holds the bell fast (Mira). It failed, and then the party went away.")
+                  "tried"
+          }
+
           test "the next room is not leaving: a part of the place, the whole of it, and another part" {
               let cellar = LocationId "cellar"
               let world = arcWorld ()

@@ -191,6 +191,16 @@ sticks; none of the old acts that were over opens again, `sweep.fsx`):
 - Whoever turned and was beaten after their act was over counts as beaten, for the last act and for the next book.
 - The last moment told on the open road goes with the party. A fight elsewhere ends it only when it is with those whom it is about.
 
+**A third outside reader, of the joined tree** (31 December; whole turns in `OddWaysTests`, worst first):
+- The People panel said "Hostile" and "Turned hostile" of the plan's danger as soon as the page that told the moment was written, one page before anything could warn.
+  It now says so from the next page on (`Bestiary.turnedWhenTold`).
+- A danger that the heroes killed before its moment left the book's last page with nothing about it but "they never learned it". The note now has the page of the
+  death and its summary (`ArcPrompts.diedEarly`). Killed early, it still ends no act and pays nothing: another event becomes the great one.
+- Heroes who tried, failed and then left were told of as having "left it as it was". Now it failed, and then they went away.
+- Held: a danger who joined the party can do the deed itself; a lost fight, with the page of the fall after it, counts once and pays nothing; the DM's panel hides
+  the moment, its end and both questions, live and stored.
+- Not tried, as only the model can say: whether "I send her to break the seal" is taken for the hero's deed.
+
 ## 6. For the builder: where "told" and "over" are one thing today
 
 From a second reader of the code. I checked that each name exists, and read some of them; the builder reads them all first.

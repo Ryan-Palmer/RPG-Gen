@@ -400,7 +400,8 @@ let told (world: World) (act: int) : string option =
 
     match met |> List.filter isOver, met |> List.filter isFailed, List.tryLast met with
     | (_ :: _ as over), _, _ -> Some $"{line over}. It came off."
-    | [], _, Some Faced.Left -> Some "The party went away and left it as it was."
+    | [], [], Some Faced.Left -> Some "The party went away and left it as it was."
+    | [], failed, Some Faced.Left -> Some $"{line failed}. It failed, and then the party went away."
     | [], [], Some Faced.NothingLeft -> Some "It was over before the party did anything about it."
     | [], (_ :: _ as failed), _ when isEnded -> Some $"{line failed}. It failed, and that had its price."
     | _ -> None

@@ -98,6 +98,7 @@
     <Compile Include="DangerStepTests.fs" />
     <Compile Include="MenaceStepTests.fs" />
     <Compile Include="ActsAndDangersTests.fs" />
+    <Compile Include="OddWaysTests.fs" />
     <Compile Include="CampaignTurnTests.fs" />
     <Compile Include="ShopStepTests.fs" />
     <Compile Include="AfterPageWordsTests.fs" />
