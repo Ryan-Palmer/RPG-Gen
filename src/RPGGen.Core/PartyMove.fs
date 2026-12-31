@@ -402,10 +402,14 @@ let private goingWhere (world: World) (input: string) (words: string) (there: st
         $@"{lead}(?:go|head|set out|set off)(?:s|es)?(?: out| off)?(?: and| to)? (?:find|look for|seek|search for)s?(?= (?:an?|some|the (?:nearest|closest)) )"
 
     let going =
-        $@"(?:{lead}{verb}(?: for|{way})|{lead}{short}|{lead}(?:visit|enter)s?|{bare}|{seeking}) {there}"
+        $@"(?:{lead}{verb}(?: for|{way})|{lead}{verb}(?: again| back)*(?<climb> up| down)|{lead}{short}|{lead}(?:visit|enter)s?|{bare}|{seeking}) {there}"
 
     let found =
-        Regex.Match(words, $@"^\s*(?:{subject} ?)?{going}", RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant)
+        Regex.Match(
+            words,
+            $@"^\s*(?:(?<lead>(?:[\w'’-]+ ){{0,4}}[\w'’-]+), (?={subject} ))?(?:{subject} ?)?{going}",
+            RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
+        )
 
     // "Go to the mill, Tam, and warn them", "Go to the mill, lad": one is sent, and the others stay.
     let isCalled (after: string) =
@@ -422,24 +426,36 @@ let private goingWhere (world: World) (input: string) (words: string) (there: st
         has $@"^\s*,\s*(?:{people}|{another})\s*(?:[,.!]|$)" after
         || (people <> "" && has $@",\s*(?:{people})\W*$" after)
 
+    let isPutOff =
+        has
+            @"^\W*(after|before|first|if|when|unless|until|next|at (dawn|dusk|noon|midnight|night|nightfall|sun\w+|first light)|in the (morning|afternoon|evening)|(as soon as|once) (?!(?:(?:we|they)(?: are|['’]re| get| come)? )?(?:there|inside|in|arriv\w*|reach\w*)\b))\b"
+
+    // "Tired or not, we go to the mill" is a going; "Tam bars the door, we go to the mill" and "Taking the key, we ..." do something here first.
+    let isAct = has $@"\b(?:we|i|they|he|she|tomorrow|tonight|later|soon|\w+ing|{any})\b"
+
+    // "Up the stair to the hall" is a going to the hall, where the hall is a place that the story has.
+    let leadsOn (after: string) =
+        world.Locations.Values
+        |> Seq.exists (fun place ->
+            has $@"^\s+(?:to|into|toward|towards) (?:the )?{Regex.Escape(StoryArc.bareName place.Name)}\b" after)
+
     // What comes before the name must be the plain going; after it, only what puts the going off or leaves somebody here.
     let after = words.Substring found.Length + input.Substring first.Length
 
     let isPlain =
         found.Success
+        && not (found.Groups["climb"].Success && leadsOn after)
         && not (input.Contains '?')
-        && not (holding.IsMatch found.Value)
+        && not (holding.IsMatch(found.Value.Replace(" or not,", ",")))
         && not (
             has
                 @"\b(tomorrow|tonight|later|soon|but|stays?|staying|waits?|waiting|remains?|leaves?|leaving|alone|here|keeps (?:\w+ )?(?:watch|guard))\b"
                 after
             || has $@"\bwhile (?:{any})\b" after
         )
-        && not (
-            has
-                @"^\W*(after|before|first|if|when|unless|until|next|at (dawn|dusk|noon|midnight|night|nightfall|sun\w+|first light)|in the (morning|afternoon|evening)|(as soon as|once) (?!(?:(?:we|they)(?: are|['’]re| get| come)? )?(?:there|inside|in|arriv\w*|reach\w*)\b))\b"
-                after
-        )
+        && not (isPutOff after)
+        && not (isPutOff found.Groups["lead"].Value)
+        && not (isAct found.Groups["lead"].Value)
         // There and back again: where that ends is the storyteller's.
         && not (has @"^\W*(?:and|then|and then) (?:straight |right )?back\b" after)
         // An order to one hero: "Go to the mill, Fenn."

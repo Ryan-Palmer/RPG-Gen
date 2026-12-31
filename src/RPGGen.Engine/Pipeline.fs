@@ -2099,8 +2099,8 @@ let journeyOf (pages: Page list) (sent: PlayerTurn) : Result<Road.Journey option
         | Ok() -> Ok(Road.alone pages world toward)
         | Error _ -> Error "the party cannot set out for there now"
 
-/// `turnOrAsk` for words that are to be played.
-let private playOrAsk
+/// `playOrAsk` with a command to go made the button.
+let private playSent
     (engine: Engine)
     (header: StoryHeader)
     (pages: Page list)
@@ -2242,6 +2242,38 @@ let private playOrAsk
                     journeyPage engine header pages sent.Input kept journey (stays, staysCalls) emit ct
                     |> TaskResult.map Written
     }
+
+/// A turn played with `/go <exit>` as the map's button, in the button's own words; the page is kept with the words as typed.
+let withGo
+    (pages: Page list)
+    (sent: PlayerTurn)
+    (emit: TurnEvent -> unit)
+    (play: PlayerTurn -> (TurnEvent -> unit) -> Threading.Tasks.Task<Result<Turned, string>>)
+    =
+    let world = Evolve.ofPages pages
+
+    match Commands.goesTo (PlayersView.world pages world) sent.Input with
+    | Some(toward, name) when sent.Toward.IsNone ->
+        let asTyped (page: Page) = { page with Input = sent.Input }
+
+        let emit =
+            function
+            | PageReady page -> emit (PageReady(asTyped page))
+            | event -> emit event
+
+        play
+            { sent with
+                Input = $"We go to {name}."
+                Toward = Some toward }
+            emit
+        |> TaskResult.map (function
+            | Written page -> Written(asTyped page)
+            | other -> other)
+    | _ -> play sent emit
+
+/// `turnOrAsk` for words that are to be played.
+let private playOrAsk engine header pages sent emit ct =
+    withGo pages sent emit (fun sent emit -> playSent engine header pages sent emit ct)
 
 /// Take a turn on a story: the finished page (not yet stored), or with nothing rolled the DM's question to the player (#224:
 /// whether they mean to ask someone into the party; #297: what the heroes do in a fight) or the player's to the DM.
