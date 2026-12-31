@@ -53,6 +53,37 @@ let private outcomes (world: World) (person: Character) (actions: PlannedAction 
                 Some actorWins
             | _ -> None))
 
+/// Did the party try to get an answer out of this person on this page and win no such roll? Not Insight, which reads
+/// them: what they say is still theirs.
+let heldOut (world: World) (actions: PlannedAction list) (rolls: RollResult list) (person: Character) =
+    let isInsight (action: PlannedAction) =
+        match action.Kind with
+        | Check(_, SkillCheck Insight, _, _, _)
+        | Contest(SkillCheck Insight, _, _) -> true
+        | _ -> false
+
+    let results = outcomes world person (actions |> List.filter (isInsight >> not)) rolls
+    not results.IsEmpty && not (List.contains true results)
+
+/// What the party failed to notice, find, recall or read in somebody on this page: the acts whose roll was lost.
+let ownLosses (world: World) (actions: PlannedAction list) (rolls: RollResult list) =
+    let isOwn =
+        function
+        | SkillCheck(Insight | Perception | Investigation | History | Arcana | Religion | Nature | Medicine | Survival) ->
+            true
+        | _ -> false
+
+    actions
+    |> List.filter (fun action ->
+        List.contains action.Actor world.Party
+        && match action.Kind with
+           | Check(_, check, _, _, _) when isOwn check ->
+               rolls
+               |> List.exists (function
+                   | Checked(actor, rolled, _, _, false) -> actor = action.Actor && rolled = check
+                   | _ -> false)
+           | _ -> false)
+
 /// Were this person's own rolls won: at least one, and every one of them.
 let wonFrom (world: World) (actions: PlannedAction list) (rolls: RollResult list) (person: Character) =
     match outcomes world person actions rolls with
@@ -97,6 +128,47 @@ let lostToday (world: World) (pages: Page list) (person: Character) =
     |> Seq.filter isLost
     |> Seq.takeWhile isToday
     |> List.ofSeq
+
+/// Whom a roll only asks something, as far as code can tell (docs/design/people-tell.md): one hero's Persuasion or Insight
+/// against somebody here, whom no difficulty stands for. Threats, lies and contests keep their roll, and so do a foe, whoever is behind an
+/// act, and somebody who has held out against a roll today.
+let mayBePlain (world: World) (pages: Page list) (company: Character list) (action: PlannedAction) =
+    match action.Kind with
+    | Check(_, SkillCheck(Persuasion | Insight), _, _, Some(ObstacleId target)) when
+        List.contains action.Actor world.Party && not (Obstacles.holdsDc world action)
+        ->
+        let isBehindAnAct (person: Character) =
+            world.Arc
+            |> Option.exists (fun arc ->
+                arc.Acts
+                |> List.choose _.Front.Owner
+                |> List.choose (fun owner -> StoryArc.tryCast owner arc)
+                |> List.exists (fun entry -> StoryArc.entityOf entry = Some(EntityRef.Character person.Id)))
+
+        let isDanger (person: Character) =
+            Dangers.live pages world |> Option.exists (fun danger -> danger.Foe = person.Id)
+
+        company
+        |> List.tryFind (fun person -> person.Id = CharacterId target)
+        |> Option.filter (fun person ->
+            person.Attitude <> Hostile
+            && not (isBehindAnAct person)
+            && not (isDanger person)
+            && (lostToday world pages person).IsEmpty)
+    | _ -> None
+
+/// The rolls against these people are not made: they only answer.
+let withPlain (world: World) (plain: Character list) (actions: PlannedAction list) =
+    actions
+    |> List.map (fun action ->
+        match action.Kind with
+        | Check(_, SkillCheck(Persuasion | Insight), _, _, Some(ObstacleId target)) when
+            List.contains action.Actor world.Party
+            && plain |> List.exists (fun person -> person.Id = CharacterId target)
+            ->
+            { action with
+                Kind = NoRoll "a plain question, no roll needed" }
+        | _ -> action)
 
 /// The page's actions with a roll to get out of this person what the words go for (#444), when none is there: a Persuasion
 /// check at Medium in place of the asker's act without a roll. `planned`: the Interpreter's own answer, which says whether it was a threat or a lie,

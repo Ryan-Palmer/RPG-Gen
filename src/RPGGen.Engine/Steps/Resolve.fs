@@ -1205,6 +1205,7 @@ let resolveWith
     (leaving: CharacterId list)
     (truth: Truths.Asked option)
     (closed: Character option)
+    (plain: Character list)
     (dealing: bool)
     (price: OnlyAsks.Price option)
     (telling: JobOffer.Offer option)
@@ -1358,6 +1359,28 @@ let resolveWith
             |> Option.filter (fun person -> mayAnswer |> List.exists (fun other -> other.Id = person.Id))
             |> NotebookPrompts.closedNote
 
+        // Whoever is asked answers, whatever the dice say (docs/design/people-tell.md). Nothing beside what code has settled
+        // for this page's answer already.
+        let lostNote =
+            if
+                round.IsSome
+                || speaker.IsSome
+                || truth.IsSome
+                || telling.IsSome
+                || answer.IsSome
+                || joining.IsSome
+                || closed.IsSome
+                || price.IsSome
+                // Theirs is an answer with no roll, whatever else was lost.
+                || not plain.IsEmpty
+            then
+                ""
+            else
+                match repliers |> List.filter (Truths.heldOut before actions mechanics.Rolls) with
+                | [] when won.IsEmpty ->
+                    NotebookPrompts.ownLossNote (Truths.ownLosses before actions mechanics.Rolls) repliers
+                | heldOut -> NotebookPrompts.heldOutNote heldOut
+
         let! event =
             // A pressed button (#435) takes the party away: nothing is told at the place left, only at the one come to.
             match press with
@@ -1428,6 +1451,10 @@ let resolveWith
             + askedForNote truth
             + (round |> Option.map (speaksNote before mechanics) |> Option.defaultValue "")
             + closedNote repliers
+            + lostNote
+            + NotebookPrompts.plainNote (
+                plain |> List.filter (fun person -> repliers |> List.exists (fun other -> other.Id = person.Id))
+            )
             + CompanionPrompts.leavingNote mechanics.World leaving
             + Prompts.goingNote mechanics.World press
             + afterGoing
@@ -1491,7 +1518,8 @@ let resolveWith
             let pass = passFrom turn settled judged answered
 
             { pass with
-                Calls = spokenCalls @ refusalCalls @ pass.Calls }
+                Calls =
+                    spokenCalls @ refusalCalls @ markers "lostanswered" (if lostNote = "" then 0 else 1) @ pass.Calls }
 
         let rejected = first.Attempt.Rejected
         tagFirst span first
@@ -1647,6 +1675,7 @@ let resolveStep engine before mechanics pages input actions rng emit ct =
         []
         None
         None
+        []
         false
         None
         None

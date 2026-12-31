@@ -288,6 +288,109 @@ let closedNote (person: Character option) =
     | Some person ->
         $"\n\nASKED AGAIN TODAY: {person.Name} [{Id.character person.Id}]. The party pressed them for this earlier today and did not get it, and their mind is made up for today, whoever asks. They do not tell it, not a part and not a hint. Says makes plain, in their own words, that they will not speak of it any more today, so that the player sees that asking on is no use now and that another day may be different. The Beat tells the same. No word of rules, dice, rolls or tries."
 
+/// Is this only a question, and does nothing keep the one who is asked from answering it (docs/design/people-tell.md)? Asked
+/// before the dice, of a roll that code may take away (`Truths.mayBePlain`). It sees what the players do not know of them.
+let plainWords = [ "OPEN"; "KEEP" ]
+
+let plainOrders = [ plainWords; List.rev plainWords ]
+
+let plainRule =
+    "You help run a D&D 5e storybook game. A hero speaks to somebody. The dice are rolled only when that person has a reason of their own to hold back what the hero asks, or when the hero does more than ask. To be frightened, hurt, sad, gruff, busy or a stranger is no reason to hold something back."
+
+let plainQuestion
+    (world: World)
+    (person: Character)
+    (page: string)
+    (intent: string)
+    (said: string)
+    (order: string list)
+    =
+    let name = person.Name
+
+    let wants =
+        Option.toList (world.Notebook.Agendas.TryFind person.Id)
+        @ (world.Arc
+           |> Option.map _.Cast
+           |> Option.defaultValue []
+           |> List.filter (fun entry -> StoryArc.entityOf entry = Some(EntityRef.Character person.Id))
+           |> List.choose _.Wants)
+        |> List.distinct
+
+    let lastPage = page.ReplaceLineEndings " "
+
+    let hidden =
+        world.Notebook.Secrets
+        |> List.filter (fun secret ->
+            not (Notebook.earned secret)
+            && (secret.Truth.Contains(name, StringComparison.OrdinalIgnoreCase)
+                || secret.Clues |> List.exists (fun clue -> clue.Site = WithPerson person.Id)))
+        |> List.map _.Truth
+
+    let options =
+        Map
+            [ "OPEN",
+              $"the words only ask {name} to tell something, and {name} would tell it, or would say that they do not know it"
+              "KEEP",
+              $"{name} hides something in this matter, would harm themself or their own by telling, is against the heroes, or is paid or sworn to be silent; or the words do more than ask: they want something given, done or allowed, they threaten, trick, bargain or comfort, or the hero watches {name} for a lie" ]
+
+    String.Join(
+        "\n",
+        [ $"The last page: {lastPage}"
+          ""
+          $"{name}: {person.Concept}"
+          $"{name} towards the heroes: {person.Attitude}"
+          for want in wants do
+              $"{name} wants: {want}"
+          for truth in hidden do
+              $"The players do not know this, and {name} may: {truth}"
+          ""
+          $"The player writes: {said}"
+          $"What the hero does: {intent}"
+          $"Is this only a question that {name} would answer?"
+          yield! QuestionPrompts.optionLines options order
+          QuestionPrompts.oneWord order ]
+    )
+
+/// The end of the Resolver's request when somebody was asked such a question.
+let plainNote (plain: Character list) =
+    if plain.IsEmpty then
+        ""
+    else
+        let people =
+            plain
+            |> List.map (fun person -> $"{person.Name} [{Id.character person.Id}]")
+            |> String.concat " and "
+
+        $"\n\nASKED A PLAIN QUESTION: {people}. Nothing keeps them from an answer, so no roll was needed. They answer what the player's words ask of them on this page, aloud: what somebody with their life would know of it, or plainly that they do not know. Says holds that answer, and the Beat tells the same. What they hide, and what the DM NOTES hold back, they still keep to themselves."
+
+/// The end of the Resolver's request when the party asked somebody and lost the roll (docs/design/people-tell.md): the
+/// player hears where that person stands, never nothing. `heldOut`: whom the party did not win over.
+let heldOutNote (heldOut: Character list) =
+    if heldOut.IsEmpty then
+        ""
+    else
+        let people =
+            heldOut
+            |> List.map (fun person -> $"{person.Name} [{Id.character person.Id}]")
+            |> String.concat ", "
+
+        $"\n\nASKED, AND THE ROLL IS LOST: {people}. If the player's words ask them for something, they do not give it on this page, and they still answer: they understand the words and say aloud that they will not, with the reason they give for it, which need not be the true one. So the player learns where they stand in this. Says holds that answer, and the Beat tells the same."
+
+/// The same when the lost roll was the heroes' own: what they looked for, tried to recall, or made of somebody. It decides
+/// nothing about what a person who is asked says.
+let ownLossNote (lost: PlannedAction list) (asked: Character list) =
+    if lost.IsEmpty || asked.IsEmpty then
+        ""
+    else
+        let acts = lost |> List.map (fun action -> $"- {action.Intent}") |> String.concat "\n"
+
+        let people =
+            asked
+            |> List.map (fun person -> $"{person.Name} [{Id.character person.Id}]")
+            |> String.concat " or "
+
+        $"\n\nTHE LOST ROLL IS THE HEROES' OWN, about what they themselves find, know or make of somebody:\n{acts}\nIt does not decide what others say. If the player's words ask {people} something, they answer it aloud: what they would know of it, or plainly that they do not know, or that they will not say. Says holds that answer, and the Beat tells the same. What they hide they still keep to themselves."
+
 /// Did the page tell a truth that waited (#507)? Asked behind the page.
 let toldRule =
     "You help run a D&D 5e storybook game. The player knows only what the pages say. A page tells a hidden truth when a reader who did not know it now does: somebody says it, or the telling states it, in any words. A hint, a sign or a part of it does not tell it."

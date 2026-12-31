@@ -1043,6 +1043,8 @@ type private Talked =
         Truth: Truths.Asked option
         /// Who will not tell what the words go for until tomorrow (#444).
         Closed: Character option
+        /// Whom a hero only asks something that nothing keeps them from telling: no roll (docs/design/people-tell.md).
+        Plain: Character list
         /// The job that somebody here tells the party of (#334).
         Telling: JobTelling.Outcome
         /// Of the questions about truths alone: `diceStage` adds the others'.
@@ -1150,6 +1152,24 @@ let private talkStage (turn: Turn) (play: RoundPlay option) ct =
 
         let! actions, termCalls = TermsStep.actions engine pages before said actions ct
 
+        // A question that nothing keeps somebody from answering needs no roll, and gets its answer. Not beside anything that
+        // is settled above for this page's answer.
+        let! plain, plainCalls =
+            if
+                isRead
+                && truth.IsNone
+                && pressedFor.IsNone
+                && asked.Answer.IsNone
+                && asked.Price.IsNone
+                && telling.Offer.IsNone
+                && not (isUnable actions)
+            then
+                TruthStep.plain (askSecretOdds engine) before pages actions said ct
+            else
+                Threading.Tasks.Task.FromResult([], [])
+
+        let actions = Truths.withPlain before plain actions
+
         emit (Interpreted actions)
 
         return
@@ -1157,8 +1177,9 @@ let private talkStage (turn: Turn) (play: RoundPlay option) ct =
               Joining = joining
               Truth = truth
               Closed = closed
+              Plain = plain
               Telling = telling
-              Calls = obeyCalls @ truthCalls @ hidesCalls @ termCalls }
+              Calls = obeyCalls @ truthCalls @ hidesCalls @ termCalls @ plainCalls }
     }
 
 /// The page once the dice have fallen.
@@ -1297,6 +1318,7 @@ let private answerStage (turn: Turn) (talked: Talked) (diced: Diced) ct =
                     diced.Leaving
                     talked.Truth
                     talked.Closed
+                    talked.Plain
                     (AskPerson.dealing before asked)
                     asked.Price
                     talked.Telling.Offer
