@@ -109,6 +109,282 @@ let private waitingThere () =
 
     pages, { world with Arc = Some arc }, place, regionOf events
 
+/// Act 1 is over and act 2 has begun in the new land; the party is still in the first one. `also`: more in the plot step.
+let private crossing (also: World -> Event list) =
+    let pages, events = opened bog
+    let begun = pages.Head.Arced.Value @ [ ActEnded(1, 0); ActBegan(2, 0) ]
+
+    let withThis arced = [ { pages.Head with Arced = Some arced } ]
+
+    let world = Evolve.ofPages (withThis begun)
+    let gate = (CastMade.longRoad world (Seq.head (regionOf events).Places)).Value.Gate
+    withThis (begun @ also world), gate
+
+/// Somebody of the story, at this place.
+let private somebody (world: World) (id: string) (place: LocationId) =
+    { world.Characters[world.Party.Head] with
+        Id = CharacterId id
+        Name = "Wenna Tallow"
+        Kind = NonPlayer
+        Attitude = Friendly
+        Location = place }
+
+let private wenna = CharacterId "wenna-tallow"
+
+let private wennaAt (place: World -> LocationId) (world: World) =
+    [ CharacterCreated(somebody world "wenna-tallow" (place world)) ]
+
+let private moved number (place: LocationId) (world: World) =
+    { NotebookPromptTests.blank number with
+        Events = [ PartyMoved(place, world.Party) ] }
+
+/// Quiet pages, up to and with page `last`.
+let private quiet (pages: Page list) last =
+    pages @ [ for number in pages.Length .. last -> NotebookPromptTests.blank number ]
+
+/// Act 2 has a night event of this kind, ready, with Wenna of the land they leave.
+let private nightWith (kind: CastKey -> NightKind) (world: World) =
+    let arc = world.Arc.Value
+    let needed = StoryArc.turnOf 2 arc |> Option.map _.Needs |> Option.defaultValue []
+
+    let who =
+        arc.Cast |> List.find (fun entry -> entry.Kind = CastPerson && not (List.contains entry.Key needed))
+
+    let night =
+        { Key = NightKey "n1"
+          Kind = kind who.Key
+          After = Met who.Key
+          Moment = OnWaking
+          What = "something comes"
+          Ready = Some 0
+          Told = None }
+
+    wennaAt _.PartyLocation world
+    @ [ CastBound(who.Key, Character wenna, 0); NightsWritten(2, [ night ]) ]
+
+/// A scene about Wenna, and a secret whose clues are with her and where the party is.
+let private leftOpen (world: World) =
+    let clue text site =
+        { Text = text
+          Site = site
+          FoundOn = None }
+
+    let secret =
+        { Truth = "The mill burns at night"
+          Clues =
+            [ clue "ash" (WithPerson wenna)
+              clue "smoke" (AtPlace world.PartyLocation)
+              clue "talk" (Anywhere "") ]
+          EarnedOn = None
+          ToldOn = None }
+
+    wennaAt _.PartyLocation world
+    @ [ NotebookUpdated
+            { world.Notebook with
+                Secrets = [ secret ]
+                Scene =
+                    Some
+                        { Question = "Will Wenna open the mill?"
+                          Endings = []
+                          Began = 0 } } ]
+
+/// Two lands are apart until the party has taken the road between them.
+[<Tests>]
+let apart =
+    testList
+        "nothing of one land is in the other"
+        [ test "nobody and nowhere of the land they left is brought back in the new one" {
+              let pages, gate = crossing (wennaAt _.PartyLocation)
+              let world = Evolve.ofPages pages
+              let nextDoor = world.Locations[world.PartyLocation].Exits.Head.To
+              Expect.isSome (StoryArc.callback (quiet (pages @ [ moved 1 nextDoor world ]) 16)) "met in this land"
+              let away = pages @ [ moved 1 gate world; moved 2 nextDoor world ]
+
+              // The gate itself is the only thing known in the new land, and the party has just been in it.
+              let there = quiet (pages @ [ moved 1 gate world ]) 16
+              Expect.isNone (StoryArc.callback there) "days away"
+              Expect.isSome (StoryArc.callback (quiet away 16)) "and again once they are back"
+          }
+
+          test "whoever knows of the next act's event is not made in the land they are about to leave" {
+              let entry =
+                  { Key = CastKey "far-voice"
+                    Kind = CastPerson
+                    Name = "Idle Tom"
+                    Pronouns = None
+                    Role = "somebody who saw it"
+                    Wants = None
+                    Safe = true
+                    Hub = None
+                    Bound = None }
+
+              let pages, gate = crossing (fun _ -> [])
+              let world = Evolve.ofPages pages
+              let arc = world.Arc.Value
+              let first = StoryArc.beatsOf 2 arc |> List.head
+
+              let beat =
+                  { first with
+                      Turn = false
+                      Needs = []
+                      Opened = None
+                      Routes =
+                          [ { Text = "a word"
+                              Via = Some entry.Key } ] }
+
+              let away =
+                  { world with
+                      Arc =
+                          Some
+                              { arc with
+                                  Cast = arc.Cast @ [ entry ]
+                                  Beats = [ beat ] } }
+
+              let toms (world: World) =
+                  (Evolve.fold world (ArcStep.siteRoutes world 1)).Characters.Values
+                  |> Seq.filter (fun who -> who.Name = "Idle Tom")
+                  |> Seq.map _.Location
+                  |> Seq.toList
+
+              Expect.isEmpty (toms away) "nobody here"
+              Expect.equal (toms { away with PartyLocation = gate }) [ gate ] "made there, once they are"
+
+              // The page of a turning point earns the next event's lead, so it is opened before they set out.
+              let opened =
+                  { away with
+                      PartyLocation = gate
+                      Arc =
+                          away.Arc
+                          |> Option.map (fun arc ->
+                              { arc with
+                                  Beats = [ { beat with Opened = Some 0 } ] }) }
+
+              Expect.equal (toms opened) [ gate ] "for an event opened on the way too"
+          }
+
+          test "a night event of the next act waits for its land" {
+              let sign, gate = crossing (nightWith (fun _ -> Sign))
+              let world = Evolve.ofPages sign
+              Expect.isNone (Night.due world) "not before the road"
+              Expect.isSome (Night.due (Evolve.ofPages (sign @ [ moved 1 gate world ]))) "there"
+          }
+
+          test "an act whose land was never made has its nights where they are" {
+              let visit, _ = crossing (nightWith Comes)
+              let world = Evolve.ofPages visit
+
+              let gone =
+                  { world with
+                      Regions = [ world.Regions.Head ] }
+
+              Expect.isSome (Night.due gone) "she comes"
+          }
+
+          test "nobody walks into the camp from another land" {
+              let visit, gate = crossing (nightWith Comes)
+              let there = moved 1 gate (Evolve.ofPages visit)
+              Expect.isNone (Night.due (Evolve.ofPages (visit @ [ there ]))) "she lives days away"
+
+              let along =
+                  { there with
+                      Events = there.Events @ [ CharacterMoved(wenna, gate) ] }
+
+              Expect.isSome (Night.due (Evolve.ofPages (visit @ [ along ]))) "but not if she came too"
+          }
+
+          test "a scene of the land they left is over in the new one, and the first page after the road is told so" {
+              let pages, gate = crossing leftOpen
+              let world = Evolve.ofPages pages
+              let step pages = Notebook.advance pages Notebook.noAnswers
+              Expect.isSome (step (quiet pages 1)).Scene "it goes on here"
+
+              let marched (page: Page) =
+                  { page with
+                      Events = page.Events @ [ RoadTaken([], 480) ] }
+
+              let arrived = marched (moved 1 gate world)
+              let after = step (pages @ [ arrived ])
+              Expect.isNone after.Scene "over"
+              Expect.equal after.Pending [ SceneOver "Will Wenna open the mill?" ] "told"
+
+              // Another page that code writes: nobody has read the note yet.
+              let next = marched (NotebookPromptTests.blank 2)
+
+              Expect.equal
+                  (step (pages @ [ { arrived with Plotted = Some after }; next ])).Pending
+                  after.Pending
+                  "it waits"
+          }
+
+          test "a secret of the land they left takes no room in the new one, and waits for them" {
+              let pages, gate = crossing leftOpen
+              let world = Evolve.ofPages pages
+
+              let openAfter pages =
+                  let world = Evolve.ofPages pages
+                  Notebook.openSecrets (World.parked world) world.Notebook
+
+              Expect.hasLength (openAfter pages) 1 "open here"
+              let there = pages @ [ moved 1 gate world ]
+              Expect.isEmpty (openAfter there) "it takes no room there"
+              let long = Notebook.advance (quiet there 12) Notebook.noAnswers
+
+              Expect.isTrue (long.Secrets |> List.forall (_.Clues >> List.exists _.Site.IsAtPlace)) "nor turns up there"
+
+              Expect.hasLength (openAfter (there @ [ moved 2 world.PartyLocation world ])) 1 "it waits where it was"
+          }
+
+          test "the road to the land is not the way to the event in it" {
+              let pages, world, place, _ = waitingThere ()
+
+              let words, events =
+                  Expect.wantSome (WayClue.tell world pages (looked world) None) "told"
+                  |> fun (events, words) -> words, events
+
+              Expect.stringContains words "the long road" "the road"
+              let gate = (CastMade.longRoad world place.Id).Value.Gate
+
+              let there =
+                  { Evolve.fold world events with
+                      PartyLocation = gate }
+
+              let told =
+                  pages
+                  @ [ { NotebookPromptTests.blank 1 with
+                          Narration = $"{words} {place.Name}."
+                          Events = events } ]
+
+              let _, near = Expect.wantSome (WayClue.tell there told (looked there) None) "told again, there"
+              Expect.stringContains near place.Name "the place itself"
+          }
+
+          test "a land whose first place has another name in its file now still has a road on" {
+              let pages, events = opened bog
+              let first = (Evolve.ofPages pages).Regions.Head
+
+              let renamed =
+                  pages
+                  |> List.map (fun page ->
+                      { page with
+                          Events =
+                              page.Events
+                              |> List.map (function
+                                  | LocationCreated location when location.Name = (placesIn first.Name).Head ->
+                                      LocationCreated { location with Name = "Another Name" }
+                                  | event -> event) })
+
+              let world = Evolve.ofPages renamed
+              let act = actOf world 2
+
+              let bare =
+                  { world with
+                      Regions = [ world.Regions.Head ] }
+
+              let made = NextLand.opened [] renamed bare act
+              Expect.isTrue (made |> List.exists _.IsWayMeasured) "a road"
+              Expect.isNonEmpty events "as before"
+          } ]
+
 [<Tests>]
 let tests =
     testList

@@ -318,7 +318,7 @@ module Notebook =
     ///   turn up anywhere from now on (`stranded`).
     /// - A clock whose owner is dead stops. Nothing else moves one (#339): no count of pages, no stall.
     /// - An agenda is kept only while its owner has a running clock (#164).
-    /// - An answered scene is closed.
+    /// - An answered scene is closed, and so is one from another land than the party is in now (#365).
     /// The pending notes are replaced, but wait through a journey's page (#348): code writes it, so no Resolver read them. After a round page nothing moves: a fight is not judged, and the notes wait.
     let advance (pages: Page list) (answers: Answers) : DmNotebook =
         let world = Evolve.ofPages pages
@@ -337,9 +337,14 @@ module Notebook =
                     | Some owner when running clock && not (alive world owner) -> { clock with Stopped = true }
                     | _ -> clock)
 
+            // What a scene of the land they left asked is not answered in this one.
+            let isBehind (scene: Scene) =
+                world.Regions.Length > 1
+                && (Evolve.ofPages (List.truncate (scene.Began + 1) pages)).Land <> world.Land
+
             let scene, over =
                 match marked.Scene with
-                | Some scene when answers.SceneAnswered -> None, [ SceneOver scene.Question ]
+                | Some scene when answers.SceneAnswered || isBehind scene -> None, [ SceneOver scene.Question ]
                 | scene -> scene, []
 
             let planning (owner: CharacterId) =

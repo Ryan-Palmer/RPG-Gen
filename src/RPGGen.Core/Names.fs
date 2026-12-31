@@ -17,8 +17,20 @@ let joinAnd = joinWith "and"
 
 let private fillers = set [ "the"; "a"; "an" ]
 
+/// A name's words that are no article: "the" of "The Salt Cask" is no part of what it is called.
+let withoutArticles (words: seq<string>) = words |> Seq.filter (fillers.Contains >> not)
+
+/// A thing's name as an id has it, without its article: "The Salt Cask" -> "salt-cask".
+let thingKey (name: string) =
+    match (Slug.ofName name).Split '-' |> withoutArticles |> String.concat "-" with
+    | "" -> Slug.ofName name
+    | key -> key
+
+/// The one rule for two names of one thing (#510): capitals, marks and an article do not count; numbers and the words' order do.
+let isSameThing (first: string) (second: string) = thingKey first <> "" && thingKey first = thingKey second
+
 /// A name's words ignoring case, numbers, "the"/"a"/"an" and order: "The Chapel Keeper 2" -> "chapel keeper".
-let nameKey (name: string) = Text.words name |> Seq.filter (fillers.Contains >> not) |> Seq.sort |> String.concat " "
+let nameKey (name: string) = Text.words name |> withoutArticles |> Seq.sort |> String.concat " "
 
 let private deathWords =
     set [ "dead"; "slain"; "fallen"; "lifeless"; "body"; "corpse"; "carcass"; "remains"; "of" ]

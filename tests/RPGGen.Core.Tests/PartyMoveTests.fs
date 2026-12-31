@@ -66,8 +66,8 @@ let tests =
               Expect.isTrue (PartyMove.isStopped dropped) "they stop"
               Expect.isFalse (PartyMove.isStopped [ foe "Old Tam" ]) "only a person made twice"
 
-              Expect.isTrue (PartyMove.isAway fled) "they got away"
-              Expect.isFalse (PartyMove.isAway [ FightEnded FightEnd.Won ]) "they won"
+              Expect.isTrue (PartyMove.isAway world fled) "they got away"
+              Expect.isFalse (PartyMove.isAway world [ FightEnded FightEnd.Won ]) "they won"
 
               Expect.equal (PartyMove.afterFlight world world [ FightEnded FightEnd.Won ] ops) (ops, []) "a won fight"
 
@@ -75,6 +75,10 @@ let tests =
 
               let onTo = [ MoveParty beach; foe "Rask" ]
               Expect.equal (PartyMove.afterFlight world after fled onTo) (onTo, []) "on to a place that is there"
+
+              // The walk that the page began with is no getting away (#574): `after` is where they walked to.
+              let walked = [ PartyMoved(cave, world.Party); FightEnded FightEnd.Won ]
+              Expect.equal (PartyMove.afterFlight after after walked ops) (ops, []) "walked there, then fought"
 
               let elsewhere =
                   { world with

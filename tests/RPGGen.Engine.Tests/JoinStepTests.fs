@@ -364,6 +364,39 @@ let tests =
               Expect.isFalse (isIn left) "without him"
               Expect.equal left.After.Characters[tam].Location start.PartyLocation "he is where they left him"
 
+              // Words that walk him there first part with him there (#574).
+              let besideMill =
+                  let way toward label : Exit =
+                      { To = toward
+                        Label = label
+                        Tags = Set.empty }
+
+                  let world = Evolve.ofPages pages
+
+                  pagesWith (
+                      Expect.wantOk (Companions.join world "ranger" world.Characters[tam]) "joins"
+                      @ [ LocationCreated
+                              { start.Locations[start.PartyLocation] with
+                                  Id = onward
+                                  Name = "Old Mill"
+                                  Exits = [] }
+                          ExitAdded(start.PartyLocation, way onward "a path")
+                          ExitAdded(onward, way start.PartyLocation "the path back") ]
+                  )
+
+              let! (parted: Played) =
+                  playAfter
+                      besideMill
+                      "They walk to the Old Mill, thank Old Tam and send him home."
+                      talk
+                      Asked.Want.Nothing
+                      [ sentAway, "YES" ]
+                      []
+
+              Expect.equal parted.After.PartyLocation onward "they walked first"
+              Expect.isFalse (isIn parted) "he is sent home"
+              Expect.equal parted.After.Characters[tam].Location onward "and parts where they came to"
+
               let! (joins: Played) = play "/recruit Old Tam" talk Asked.Want.Nothing ((sentAway, "YES") :: eager) []
 
               Expect.isTrue (isIn joins) "nobody who joins on the page is sent away by it"

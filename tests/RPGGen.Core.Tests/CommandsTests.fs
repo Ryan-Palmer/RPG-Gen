@@ -502,11 +502,11 @@ let tests =
           test "an unknown verb names the commands" {
               refused
                   "/dance"
-                  "there is no /dance command; the commands are /rest, /go, /attack, /use, /give, /check, /say, /recruit, /power, and /ask for a question to the DM"
+                  "there is no /dance command; the commands are /rest, /go, /attack, /spare, /use, /give, /check, /say, /recruit, /power, and /ask for a question to the DM"
 
               refused
                   "/"
-                  "type a command after the slash: /rest, /go, /attack, /use, /give, /check, /say, /recruit, /power"
+                  "type a command after the slash: /rest, /go, /attack, /spare, /use, /give, /check, /say, /recruit, /power"
           }
 
           test "a party member who cannot act is refused; the turn's actor is the first who can" {
@@ -571,7 +571,7 @@ let tests =
 
               Expect.equal
                   (miras.Verbs |> List.map _.Verb)
-                  [ "rest"; "go"; "attack"; "use"; "give"; "check"; "say"; "recruit" ]
+                  [ "rest"; "go"; "attack"; "spare"; "use"; "give"; "check"; "say"; "recruit" ]
                   "verbs"
 
               Expect.equal (values (arguments "go").Head) [ "up the slick rock" ] "the exit"

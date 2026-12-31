@@ -144,7 +144,7 @@ let private attemptWith
 
     // What is no such deal still has its prices put right, but not when a hero's thing may be part of the price.
     let priced, priceFixed =
-        if deal.IsSome || not (TypedDeal.handedOut world shaped).IsEmpty then
+        if deal.IsSome || TypedDeal.mayBePrice world shaped then
             shaped, []
         else
             Rulings.fixPrices world (Rulings.lastTold pages) mechanics.Played input shaped
@@ -286,6 +286,8 @@ let private attemptWith
     // Whom an event of the night brought goes on to the bed with the party.
     let followed = Night.follow world mechanics.Events paid.World
 
+    let healed = Road.sleepBeside before mechanics.Events paid.Events paid.World
+
     let copies, idle =
         paid.Idle |> List.map snd |> List.partition (fun refused -> refused.Errors = [ FoundTwice.reason ])
 
@@ -341,8 +343,8 @@ let private attemptWith
             telling "But no potion is used: it stays closed where it was, and it heals nobody." resolution
         else
             resolution
-      World = Evolve.fold paid.World (poured @ shop @ unlocked @ followed)
-      Events = time @ paid.Events @ poured @ paid.OvercomeXp @ shop @ unlocked @ followed
+      World = Evolve.fold paid.World (poured @ shop @ unlocked @ followed @ healed)
+      Events = time @ paid.Events @ poured @ paid.OvercomeXp @ shop @ unlocked @ followed @ healed
       Rejected = paid.Rejected
       MustGo =
         isPaidAgain
@@ -713,10 +715,10 @@ type private Turn =
         Told: RoundTurns.Round option
         /// The party wants something of a person here (#449).
         Dealing: bool
-        /// The words only ask about a price (#490).
-        Price: OnlyAsks.Price option
         /// Whom the player's words send away (#604).
         Leaving: CharacterId list
+        /// The words only ask about a price (#490).
+        Price: OnlyAsks.Price option
         /// The jobs that the party says it will not do.
         Refusing: JobWords.Refusing list
         Context: Decide.Context
@@ -797,7 +799,7 @@ let private settleAll (turn: Turn) (press: PartyMove.Press option) known (raw: R
             CareStep.judge engine world turn.Pages (turn.Context.Denials |> Option.bind _.Answer) input owed ct
 
         // A party that got away from the fight is where it ran to: a place made beside that is not asked about (#585).
-        let isAway = turn.Fight.IsSome && PartyMove.isAway turn.Mechanics.Events
+        let isAway = turn.Fight.IsSome && PartyMove.isAway turn.Before turn.Mechanics.Events
 
         let! settled, slipDropped, moveCheck, calls =
             settle engine world turn.Pages press isAway turn.Actions input owed ct
@@ -930,7 +932,14 @@ let private judgedJobs (turn: Turn) (isPressed: bool) (raw: Resolution) ct =
         let refused = Set.ofSeq unshown.Keys + heldQuests
 
         let paid =
-            JobPaid.settle now (JobPayment.terms pages) refused input (JobCoin.isWonByHand now.Party rolls) ops
+            JobPaid.settle
+                now
+                (JobPayment.terms pages)
+                refused
+                input
+                $"{raw.Beat} {raw.Summary}"
+                (JobCoin.isWonByHand now.Party rolls)
+                ops
 
         let! finished, paidCalls =
             match context.Denials with
@@ -962,6 +971,7 @@ let private judgedJobs (turn: Turn) (isPressed: bool) (raw: Resolution) ct =
                                         denials.Puppeted
                                 Unshown = unshown
                                 Claimed = claimed
+                                CodePaid = paid.Paid
                                 Finished = finished
                                 Unwanted = unwanted
                                 Unspent = isUnspent }) }
@@ -1157,8 +1167,9 @@ let arriving
 let coming (world: World) (pages: Page list) (press: PartyMove.Press) (inTheWay: bool) =
     match press with
     | PartyMove.Kept _ -> None
-    | PartyMove.Goes toward when inTheWay || Arrival.busy pages world -> None
-    | PartyMove.Goes toward ->
+    | _ when inTheWay || Arrival.busy pages world -> None
+    | PartyMove.Goes toward
+    | PartyMove.Came(_, toward, _) ->
         let there = Evolve.fold world [ PartyMoved(toward, world.Party) ]
 
         StoryArc.atParty there
@@ -1351,7 +1362,19 @@ let resolveWith
             // A pressed button (#435) takes the party away: nothing is told at the place left, only at the one come to.
             match press with
             | _ when round.IsSome -> Threading.Tasks.Task.FromResult None
-            | Some press -> Threading.Tasks.Task.FromResult(coming mechanics.World pages press standing.IsSome)
+            | Some press ->
+                // Words that walked there first may ask somebody something there: that is answered first. And nothing happens
+                // on the page that rests.
+                let isTaken =
+                    press.IsCame
+                    && (answer.IsSome
+                        || joining.IsSome
+                        || truth.IsSome
+                        || telling.IsSome
+                        || not won.IsEmpty
+                        || actions |> List.exists _.Kind.IsTakeRest)
+
+                Threading.Tasks.Task.FromResult(coming mechanics.World pages press (standing.IsSome || isTaken))
             | None ->
                 let moment: Arrival.Moment =
                     { Answered = answer.IsSome || telling.IsSome || not handing.IsEmpty || not refusing.IsEmpty
@@ -1429,8 +1452,8 @@ let resolveWith
               Fight = fight
               Told = told
               Dealing = dealing && round.IsNone
-              Price = price
               Leaving = leaving
+              Price = price
               Refusing = refusing
               Context = contextFor difficulty rng before mechanics pages input actions round answer gift joining }
 

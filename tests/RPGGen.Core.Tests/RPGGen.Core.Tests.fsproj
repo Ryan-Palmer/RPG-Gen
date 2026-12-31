@@ -44,6 +44,7 @@
     <Compile Include="EvolveTests.fs" />
     <Compile Include="CombatTests.fs" />
     <Compile Include="CombatRoundTests.fs" />
+    <Compile Include="SpareTests.fs" />
     <Compile Include="OneActTests.fs" />
     <Compile Include="CreatureAbilityTests.fs" />
     <Compile Include="DragonBreathTests.fs" />
@@ -54,6 +55,7 @@
     <Compile Include="SrdAuditTests.fs" />
     <Compile Include="FeaturePlayTests.fs" />
     <Compile Include="SmiteTests.fs" />
+    <Compile Include="MagicTests.fs" />
     <Compile Include="RoundPageTests.fs" />
     <Compile Include="DeathSaveTests.fs" />
     <Compile Include="DifficultyTests.fs" />

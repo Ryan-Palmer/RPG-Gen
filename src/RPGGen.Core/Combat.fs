@@ -427,7 +427,36 @@ module Combat =
                     playBegun answers difficulty streamOf begun fight lastRound (OneAct.keepBlows begun orders)
 
                 let finish = finishing difficulty storySeed page streamOf (Evolve.fold played.World coming) all
-                let last = if finish.IsEmpty then coming else finish
+
+                // Those whom the heroes' last blows would kill: whom a player's melee order strikes is asked about, and one who is to live is not
+                // struck down so (#546).
+                let finished =
+                    finish
+                    |> List.choose (function
+                        | LifeChanged(foe, Dead) -> Some foe
+                        | _ -> None)
+
+                let isSpared = finished |> List.exists (Spare.wanted answers).Contains
+                let last = if finish.IsEmpty || isSpared then coming else finish
+
+                let asked =
+                    if isSpared then
+                        []
+                    else
+                        all
+                        |> List.choose (fun order ->
+                            match order.Kind with
+                            | Attack(foe, _) when
+                                List.contains foe finished
+                                && List.contains order.Actor world.Party
+                                && Spare.isMelee begun order
+                                ->
+                                Some(order, foe)
+                            | _ -> None)
+
+                let played =
+                    { played with
+                        Felled = played.Felled @ asked }
 
                 let last =
                     let ended = Evolve.fold played.World last

@@ -170,6 +170,9 @@ let verbs =
       { Verb = "attack"
         Usage = "/attack <target> [with <weapon>]"
         Help = "attack someone here" }
+      { Verb = "spare"
+        Usage = "/spare <target> [with <weapon>]"
+        Help = "attack in melee, and knock them out if the blow would kill" }
       { Verb = "use"
         Usage = "/use <item> [on <target>]"
         Help = "use something held or lying here" }
@@ -398,7 +401,15 @@ let private attack (world: World) (actor: Character) (phrase: string) =
         |> List.map characterCandidate
 
     let target (said: string) =
-        match find said foes with
+        // One who lies knocked out (#546) is meant only when nobody else fits.
+        let upright = foes |> List.filter (fun foe -> not (Spare.isKnockedOut world foe.Value))
+
+        let found =
+            match find said upright with
+            | NotFound -> find said foes
+            | found -> found
+
+        match found with
         | Found id -> Ok world.Characters[id]
         | Ambiguous _ as several -> required "" said several |> Result.map (fun id -> world.Characters[id])
         | NotFound ->
@@ -647,6 +658,7 @@ let parse (world: World) (actor: CharacterId) (input: string) : Result<PlannedAc
         | "go" -> go world character argument
         | "flee" -> flee world character argument
         | "attack" -> attack world character argument
+        | "spare" -> attack world character argument |> Result.bind (List.traverseResultM (Spare.typed world))
         | "power" ->
             let said = argument.Trim()
 
@@ -937,6 +949,7 @@ let private forActor (world: World) (actor: Character) =
         | "yield" -> [ argument "words" None true [] ]
         | "power" -> [ argument "name" None false (ownPowers world actor |> List.map (_.Name >> plain)) ]
         | "attack"
+        | "spare"
         | "surge"
         | "stun"
         | "reckless"

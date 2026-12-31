@@ -72,6 +72,8 @@ type Denials =
         Unwanted: string option
         /// What the open jobs pay (#334, `JobAdvance`).
         Jobs: JobPayment.Terms list
+        /// The jobs that code pays on this page, and the coin it wrote for them (`JobPaid`).
+        CodePaid: QuestId list * Op list
         /// What each purse gained or lost on each of the last pages (#538, `TakenBack.recent`).
         Recent: Map<CharacterId, int64> list
         /// The player's words clearly part with no gold (`TakenBack`): asked only where the log suspects a charge.
@@ -102,7 +104,8 @@ let failedLook (party: CharacterId list) (actor: CharacterId) (rolls: RollResult
            | _ -> false)
 
 /// A party member's look failed on the page and the party won nothing (#382): the clues on offer are left out of the
-/// Resolver's request, so none was given, and the plot step does not ask whether one was. They stay on offer.
+/// Resolver's request, and the writers hint at nothing. They stay on offer. One that slips out all the same, or that
+/// something else on the page gave, is still recorded (#303): the reader has it.
 let foundNothing (before: World) (rolls: RollResult list) =
     not (partyWon before rolls)
     && before.Party |> List.exists (fun actor -> failedLook before.Party actor rolls)
@@ -238,6 +241,7 @@ let ofPage (before: World) (played: (PlannedAction * RollResult list) list) : De
       Finished = None
       Unwanted = None
       Jobs = []
+      CodePaid = [], []
       Recent = []
       Unspent = false }
 
@@ -433,7 +437,7 @@ let private refusedByPerson (denials: Denials) (world: World) (op: Op) =
         let itemName item = world.Items.TryFind item |> Option.map _.Name |> Option.defaultValue (Id.item item)
 
         let stays item = $"the {itemName item} stays with them"
-        let sameName item (name: string) = Slug.ofName name = Slug.ofName (itemName item)
+        let sameName item (name: string) = Names.isSameThing name (itemName item)
 
         let isRefused thing item = item = thing || (not (denials.Known.Contains item) && sameName thing (itemName item))
 
@@ -555,3 +559,20 @@ let contradiction (denials: Denials) (world: World) (op: Op) =
     |> Option.orElse (unshown denials op)
     |> Option.orElse (claimed denials world op)
     |> Option.orElse (JobVisit.refused (holderOf world Set.empty) world denials.Held op)
+
+/// An answer without what code wrote of a job's pay, and without the end of that job: none of it is another job's (#612). `accepted`: as
+/// `Promises.duplicates` takes them. Code writes its coin last.
+let withoutPay (denials: Denials) (accepted: (int * Op * World) list) =
+    let quests, coin = denials.CodePaid
+
+    List.foldBack
+        (fun (index, op, world) (kept, coin) ->
+            match List.tryFindIndex ((=) op) coin with
+            | Some found -> kept, List.removeAt found coin
+            | None ->
+                match op with
+                | CompleteQuest(quest, _) when List.contains quest quests -> kept, coin
+                | _ -> (index, op, world) :: kept, coin)
+        accepted
+        ([], coin)
+    |> fst

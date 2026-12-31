@@ -1245,6 +1245,27 @@ module World =
     /// The region a place is in.
     let regionOf (place: LocationId) (world: World) = world.Regions |> List.tryFind _.Places.Contains(place)
 
+    /// How code's words for the road to another land begin (`WayClue.tell`): `WayFound` knows it by them.
+    let farRoad = "the long road from"
+
+    /// Are both places in one land (#365)? In a story with no lands every place is.
+    let isSameLand (world: World) (one: LocationId) (other: LocationId) =
+        (regionOf one world |> Option.map _.Name) = (regionOf other world |> Option.map _.Name)
+
+    /// Where a thing of the story is now, in whatever hands or box.
+    [<TailCall>]
+    let rec whereIs (world: World) (entity: EntityRef) =
+        match entity with
+        | Location place -> Some place
+        | Character who -> world.Characters.TryFind who |> Option.map _.Location
+        | Item id ->
+            match world.Items.TryFind id |> Option.map _.Holder with
+            | Some(InLocation place) -> Some place
+            | Some(HeldBy who) -> whereIs world (Character who)
+            | Some(InContainer container) -> whereIs world (Item container)
+            | None -> None
+        | Quest _ -> None
+
     /// Every place joined to this one, whichever way the ways lead: over all of them, or only over those that are not shut.
     let private joined (openOnly: bool) (world: World) (place: LocationId) : Set<LocationId> =
         let pairs =
@@ -1497,8 +1518,34 @@ module World =
     /// The leads that will never be offered again.
     let overLeads (world: World) = spentLeads world + endedLeads world
 
+    /// The plotter's own secrets of a land that the party has left: each clue still to be found that has a place is with
+    /// somebody or something there. They keep until the party comes back. One whose clues can all turn up anywhere comes along.
+    let private leftBehind (world: World) =
+        let isThere (site: ClueSite) =
+            match site with
+            | Anywhere _ -> None
+            | AtPlace place -> whereIs world (Location place)
+            | WithPerson who ->
+                tryCharacter who world |> Option.filter (fun person -> person.Life <> Dead) |> Option.map _.Location
+            | OnThing thing ->
+                tryItem thing world
+                |> Option.filter (fun item -> not (item.Tags.Contains "destroyed"))
+                |> Option.bind (fun item -> whereIs world (Item item.Id))
+            |> Option.exists (isSameLand world world.PartyLocation >> not)
+
+        [ for secret in world.Notebook.Secrets do
+              let toFind = secret.Clues |> List.filter (fun clue -> clue.FoundOn.IsNone && not clue.Site.IsAnywhere)
+
+              if
+                  secret.EarnedOn.IsNone
+                  && not toFind.IsEmpty
+                  && toFind |> List.forall (_.Site >> isThere)
+                  && (storyOf world secret.Truth).IsNone
+              then
+                  secret.Truth ]
+
     /// The truths of notebook secrets that wait (#272 §3): those of every story the last page did not serve, and the main
-    /// one's while its act is in another land (#365). Also, for good, those that lead to an event that is over, or to one of
+    /// one's while its act is in another land (#365), and those `leftBehind`. Also, for good, those that lead to an event that is over, or to one of
     /// an act that is: the party often walks in on an event before it has found the clues to it. A parked secret keeps its
     /// found clues, but offers none and takes none of the notebook's places.
     let parked (world: World) : Set<string> =
@@ -1516,7 +1563,7 @@ module World =
             |> List.filter (fun beat -> Some beat.Key <> aim)
             |> List.map _.Lead
 
-        Set.ofList (ofMain @ ofSides) + overLeads world
+        Set.ofList (ofMain @ ofSides @ leftBehind world) + overLeads world
 
     /// The tag of a place made by a stop (#348): a spot beside a road, not a place on the map.
     let roadside = "roadside"

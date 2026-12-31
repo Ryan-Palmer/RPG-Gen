@@ -189,6 +189,7 @@ let standing =
         "a thing of the place is made again (#584)"
         [ test "one that lies there is not made a second time" {
               Expect.equal (dropped "We look about." [ made "Lamp" "here" ]) [ made "Lamp" "here" ] "the same lamp"
+              Expect.equal (dropped "We look about." [ made "The Lamp" "here" ]) [ made "The Lamp" "here" ] "with the"
               Expect.isEmpty (dropped "I look for another lamp." [ made "Lamp" "here" ]) "the words ask for more"
               Expect.isEmpty (dropped "We look about." [ made "Brass Lamp" "here" ]) "another name"
               Expect.isEmpty (dropped "We look about." [ made "Lamp" "here"; made "Lamp" "here" ]) "two more"
@@ -256,6 +257,11 @@ let onlyMade =
                   "one knife, and it is hers"
 
               Expect.equal (takenOn beach "I take it." [ made "lamp" "mira" ]) [ 0, take "lamp" "mira" ] "the ground"
+
+              Expect.equal
+                  (takenOn beach "I take it." [ made "A Lamp" "mira" ])
+                  [ 0, take "lamp" "mira" ]
+                  "with an article"
           }
 
           test "from one who is down outside the party, but never from the living or a member" {

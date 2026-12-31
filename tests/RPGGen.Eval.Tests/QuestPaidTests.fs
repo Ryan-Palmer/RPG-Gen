@@ -72,6 +72,20 @@ let tests =
                   "a goal that pays each"
           }
 
+          test "a second thing called The hides no real one from its quest (#510)" {
+              let mine = quay.Items[ItemId "sealed-letter"]
+
+              let second =
+                  { mine with
+                      Id = ItemId "the-sealed-letter"
+                      Name = "The Sealed Letter"
+                      Holder = InLocation quay.PartyLocation }
+
+              let both = Evolve.fold quay [ ItemCreated second ]
+              Expect.contains (QuestPaid.named both (questOf both) |> List.map _.Id) mine.Id "Mira's is meant too"
+              Expect.equal (QuestPaid.goods both (questOf both)) [ mine ] "and is the one that they hold"
+          }
+
           test "a quest's thing handed over is asked about" {
               let halves = [ ChangeGold(mira, 30); ChangeGold(bram, 30) ]
               let held = QuestTerms.asked quay (letter :: finish quay :: halves) |> Option.get

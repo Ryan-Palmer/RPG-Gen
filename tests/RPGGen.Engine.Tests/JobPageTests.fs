@@ -1465,7 +1465,7 @@ let tests =
               Expect.equal (refusedOf given [ gold (sum - part) ]) [ gold (sum - part) ] "the rest too early"
 
               let settle pages refused ops =
-                  JobPaid.settle (Evolve.ofPages pages) (JobPayment.terms pages) refused "" false ops
+                  JobPaid.settle (Evolve.ofPages pages) (JobPayment.terms pages) refused "" "" false ops
 
               let coin (settled: JobPaid.Settled) =
                   settled.Ops
@@ -1521,7 +1521,9 @@ let tests =
               Expect.isEmpty (refusedAs onOffer [ gold part ]) "a part"
               Expect.isEmpty (refusedAs { onOffer with Hooks = [] } [ gold sum ]) "coin where no job is on offer"
 
-              let agreed = JobPaid.settle onOffer [] Set.empty "" false [ PromiseReward(wend, sum, None, "the job") ]
+              let agreed =
+                  JobPaid.settle onOffer [] Set.empty "" "" false [ PromiseReward(wend, sum, None, "the job") ]
+
               Expect.isEmpty agreed.Ops "nor on the page that takes it"
 
               let owing = (JobPayment.after (given @ [ page 5 [ QuestEnded(quest, Completed "done") ] ])).Head
@@ -1753,6 +1755,7 @@ let oddOrder =
                 (JobPayment.terms pages)
                 Set.empty
                 ""
+                ""
                 false
                 [ CompleteQuest(quest, "done") ]
 
@@ -1914,7 +1917,11 @@ let oddOrder =
                     "I ask the potter for the money she promised."
                     "We give the stamp to Wend."
                     "I hand Wend the stamp and ask for our gold."
-                    "\"Here is your stamp, Wend.\"" ] do
+                    "\"Here is your stamp, Wend.\""
+                    "We found the stamp!"
+                    "I find Wend and give her the stamp."
+                    "I hand Wend her purse."
+                    "It is done." ] do
                   Expect.equal (refusedAs start world said [ coins ]) [ coins ] $"but no pay before it: {said}"
 
               let own = [ ChangeGold(CharacterId "wend", -sum); coins ]
@@ -1937,6 +1944,17 @@ let oddOrder =
                       Beat = "Wend and Mira look on." }
 
               Expect.equal (JobPayment.terms (start @ [ found chest ])).Head.Given 0 "no part of the pay"
+
+              // A part given, and then the very sum of the job for something else, which the rules let through.
+              let story number said gold =
+                  { page number [ GoldChanged(miraId, gold) ] with
+                      Input = said
+                      Beat = "Wend and Mira look on." }
+
+              let part = story 2 "Wend, give us some of our pay now." 3
+              let tale = story 3 "Mira tells the room of the sea." sum
+              Expect.equal (JobPayment.terms (start @ [ part ])).Head.Given 3 "a part of the pay"
+              Expect.equal (JobPayment.terms (start @ [ part; tale ])).Head.Given 3 "the room's coin is none of it"
 
               let over = start @ [ page 2 [ QuestEnded(quest, Completed "done"); GoldChanged(miraId, sum) ] ]
 

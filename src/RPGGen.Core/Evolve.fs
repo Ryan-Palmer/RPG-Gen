@@ -929,6 +929,8 @@ let evolve (world: World) (event: Event) : World =
         { world with
             Sides = world.Sides @ [ side ] }
     | QuestServed(side, _) -> { world with Serving = side }
+    // The road to another land is not yet the way to the event there (#365).
+    | WayFound(_, words, _) when words.Contains World.farRoad -> world
     | WayFound(key, _, _) ->
         { world with
             WaysFound = world.WaysFound.Add key }

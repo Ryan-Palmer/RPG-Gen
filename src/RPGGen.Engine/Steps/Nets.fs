@@ -96,6 +96,8 @@ let all: Net list =
       acts "strike" (count "strikeasked") (seconds "strikecheck") (count "strikenone")
       // A blow at a foe that a page made next door, which comes in (#541, `Combat.drawnIn`).
       acts "nextDoor" None None (count "nextdoor")
+      // The walk that the player's words begin with, made as the page begins (#574, `PartyMove.walkFor`).
+      acts "walkFirst" None None (count "walkedfirst")
       // A blow at a creature that only the encounter budget made Indifferent, which lands (#529, `Combat.atCalmed`).
       acts "calmed" None None (count "calmedstruck")
       // A held weapon that the attack question took with no word of a hand or foot (#543).
@@ -104,6 +106,8 @@ let all: Net list =
       acts "body" (count "bodyasked") None (count "bodymade")
       // A blow at a foe who gave up (#588).
       acts "yielded" (count "yieldedasked") (seconds "yieldedcheck") (count "yieldedstruck")
+      // A melee blow that would kill, by one who wants the foe alive (#546).
+      acts "spare" (count "spareasked") (seconds "sparecheck") (count "spared")
       // A blow at a thing (#314).
       acts "blow" (count "blowasked") (seconds "blowcheck") (count "blowplayed")
       net "target" (countOf "targetasked" "targets") (seconds "targets") None None
@@ -199,9 +203,14 @@ let all: Net list =
       // A finished deal charged again (#328).
       acts "dealTalk" (count "dealasked") (seconds "dealcheck") (kept "dealdropped")
       acts "payerGear" (count "gearasked") (seconds "gearcheck") (kept "geardropped")
+      // A thing of a hero's that the words of a sale do not mean (#601).
+      acts "soldGear" (count "soldasked") (seconds "soldcheck") (kept "solddropped")
       // Coin that a hero only counted out and kept, and a thing sold for nothing (#586).
       acts "coinKept" (count "coinasked") (seconds "coincheck") (kept "coinkept")
       acts "unpaidSale" (count "unpaidasked") None (kept "unpaidpaid")
+      acts "coinTaken" (count "cointakenasked") None (kept "cointaken")
+      acts "shopOwed" (count "shopowedasked") (seconds "owedcheck") (kept "shopowed")
+      acts "shopUnsold" None None (kept "shopunsold")
       acts "tradeIn" (count "tradeasked") None (kept "tradecounted")
       // Who has a new thing the answer left on the ground (#449); "handedback": the rules refused it to the member.
       acts "handed" (count "handedasked") (seconds "handedcheck") (kept "handedset")

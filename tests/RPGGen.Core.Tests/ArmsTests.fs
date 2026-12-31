@@ -298,6 +298,8 @@ let tests =
               let others = [ made "Lantern" (Id.character who) 1; made own "here" 1; made own (Id.character who) 2 ]
 
               Expect.equal (Arms.dropMade after (again :: others)) (others, [ again ]) "only that one"
+              let withThe = made $"The {own}" (Id.character who) 1
+              Expect.equal (Arms.dropMade after [ withThe ]) ([], [ withThe ]) "with an article"
               Expect.equal (Arms.dropMade (met person) [ again ]) ([ again ], []) "nothing taken up yet"
           }
 

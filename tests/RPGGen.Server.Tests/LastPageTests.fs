@@ -98,6 +98,29 @@ let tests =
               Expect.isFalse (Pictures.plateToCome drawing [ pages.Head; drawn ]) "it has its picture"
           }
 
+          testTask "a story is unfinished while a page's last steps go on, and no other story is" {
+              let begun, release = TaskCompletionSource(), TaskCompletionSource()
+
+              do!
+                  withStopped
+                      (fun _ _ _ ->
+                          task {
+                              begun.TrySetResult() |> ignore
+                              do! release.Task
+                          })
+                      (fun services id _ ->
+                          task {
+                              Expect.isFalse (Pictures.isUnfinished services.Pictures id) "nothing goes on"
+                              let turning = turn services id
+                              do! begun.Task
+                              Expect.isTrue (Pictures.isUnfinished services.Pictures id) "it is being noted"
+                              Expect.isFalse (Pictures.isUnfinished services.Pictures "another") "not another story"
+                              release.SetResult()
+                              let! _ = turning
+                              Expect.isFalse (Pictures.isUnfinished services.Pictures id) "all is done"
+                          })
+          }
+
           testTask "a page the server stopped after gets its picture and its plot step before the next turn, once" {
               do!
                   withStopped
