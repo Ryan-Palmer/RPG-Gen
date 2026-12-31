@@ -16,7 +16,7 @@
 | The readers differ | 18 | 6 |
 
 - **What was held is seldom what is told.** For 96 questions both readers find nothing held that answers. Pages told 47 of those all the same, by making it up. Of the 35 with an answer held, the page gave it on 9. What was held is mostly a fact or a line of lore; only 2 were an earned truth, so #507's note hardly ever comes into it (one told; one refused though the note said to tell).
-- **On 23 pages both readers say that the player would feel put off without cause.**
+- **On 24 pages both readers say that the player would feel put off without cause.**
 
 ## Why they evade
 
