@@ -945,7 +945,7 @@ let private beginStage
             | Some(PartyMove.Came(from, toward, _)) ->
                 { view with
                     Slice = view.Slice + Prompts.cameNote before from toward }
-            | Some(PartyMove.Stopped(from, stop, goal, why)) ->
+            | Some(PartyMove.Stopped(from, stop, goal, why, _)) ->
                 { view with
                     Slice = view.Slice + Prompts.stoppedNote before from stop goal why }
             | _ -> view

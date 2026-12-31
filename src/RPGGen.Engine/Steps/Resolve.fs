@@ -1205,7 +1205,7 @@ let coming (world: World) (pages: Page list) (press: PartyMove.Press) (inTheWay:
     | _ when inTheWay || Arrival.busy pages world -> None
     | PartyMove.Goes toward
     | PartyMove.Came(_, toward, _)
-    | PartyMove.Stopped(_, toward, _, _) ->
+    | PartyMove.Stopped(_, toward, _, _, _) ->
         let there = Evolve.fold world (Escorted.moves [] world toward)
 
         StoryArc.atParty there
@@ -1401,16 +1401,15 @@ let resolveWith
             match press with
             | _ when round.IsSome -> Threading.Tasks.Task.FromResult None
             | Some press ->
-                // Words that walked there first may ask somebody something there: that is answered first. And nothing happens
-                // on the page that rests.
+                // Words that go there may ask somebody something too: that is answered first. And nothing happens on the page that
+                // rests.
                 let isTaken =
-                    press.IsCame
-                    && (answer.IsSome
-                        || joining.IsSome
-                        || truth.IsSome
-                        || telling.IsSome
-                        || not won.IsEmpty
-                        || actions |> List.exists _.Kind.IsTakeRest)
+                    answer.IsSome
+                    || joining.IsSome
+                    || truth.IsSome
+                    || telling.IsSome
+                    || not won.IsEmpty
+                    || actions |> List.exists _.Kind.IsTakeRest
 
                 Threading.Tasks.Task.FromResult(coming mechanics.World pages press (standing.IsSome || isTaken))
             | None ->

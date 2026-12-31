@@ -1111,11 +1111,20 @@ let tests =
               let beenFar =
                   [ PartyMoved(middle, world.Party); PartyMoved(far, world.Party); PartyMoved(here, world.Party) ]
 
-              let hard one other =
+              let holds check one other =
                   DcSet
                       { Against = Obstacles.way one other
-                        Check = SkillCheck Investigation
+                        Check = SkillCheck check
                         Difficulty = Medium }
+
+              let hard = holds Athletics
+
+              let measured one other miles =
+                  WayMeasured
+                      { One = one
+                        Other = other
+                        Miles = miles
+                        Terrain = Terrain.Open }
 
               let ghoul = person "Pale Ghoul" middle Hostile
               let look = Check("a look", SkillCheck Perception, Easy, Normal, None)
@@ -1132,7 +1141,7 @@ let tests =
                     [ middle ]
                     "nothing stops the way back", beenFar @ [ ghoul ], "We go back to the Far Chapel.", [], far, [ far ]
                     "a way once won is open",
-                    been @ [ hard here middle ],
+                    hard here middle :: been,
                     "We go to the Far Chapel.",
                     [],
                     far,
@@ -1155,6 +1164,34 @@ let tests =
                     [],
                     far,
                     [ far ]
+                    "a river that rose since they came",
+                    beenFar @ [ hard here middle ],
+                    "We go back to the Far Chapel.",
+                    [],
+                    here,
+                    []
+                    "a search made on the way",
+                    beenFar @ [ holds Investigation here middle ],
+                    "We go back to the Far Chapel.",
+                    [],
+                    far,
+                    [ far ]
+                    "others go", beenFar, "We tell the guards of Vane. They go to the Far Chapel.", [], here, []
+                    "only if", beenFar, "If Tam agrees, then we go to the Far Chapel.", [], here, []
+                    "somebody whom no page has shown",
+                    beenFar
+                    @ [ person "Old Reeve" far Friendly
+                        TagSet(EntityRef.Character(CharacterId "old-reeve"), "hidden") ],
+                    "We go to Old Reeve.",
+                    [],
+                    here,
+                    []
+                    "a foe on the way costs the walk to it only",
+                    [ ghoul; measured here middle 3; measured middle far 9 ],
+                    "We go to the Far Chapel.",
+                    [],
+                    middle,
+                    [ middle ]
                     "one is sent", beenFar, "We ask him to pack and go to the Far Chapel.", [], here, [] ] do
                   let! (page: Page), _, _, _ = playedFrom (pages events) look words false [ ops ]
 
@@ -1166,6 +1203,14 @@ let tests =
 
                   Expect.equal ((Evolve.ofPages (pages events @ [ { page with Number = 1 } ])).PartyLocation) ends name
                   Expect.equal (List.last (here :: moved)) ends name
+
+                  if name.StartsWith "a foe on the way costs" then
+                      let minutes events = World.minutes (Evolve.ofPages events).Clock
+                      let before, after = minutes (pages events), minutes (pages events @ [ { page with Number = 1 } ])
+
+                      Expect.isTrue
+                          (after - before >= 60 && after - before < 90)
+                          $"three miles: {after - before} minutes"
 
                   if not moved.IsEmpty then
                       Expect.equal moved moves $"{name}: way by way"

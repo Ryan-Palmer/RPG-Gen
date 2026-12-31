@@ -567,7 +567,7 @@ let private settleMove (engine: Engine) (world: World) press isAway (input: stri
                     Ops = PartyMove.stay world resolution.Ops },
                 None,
                 []
-        | Some(PartyMove.Stopped(_, stop, goal, _)), _ ->
+        | Some(PartyMove.Stopped(_, stop, goal, _, _)), _ ->
             let kept =
                 $"They get no further than {World.placeName world stop} on the way to {World.placeName world goal}."
 

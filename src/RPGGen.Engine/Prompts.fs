@@ -342,10 +342,11 @@ let goingNote (world: World) (press: PartyMove.Press option) =
         let time = if isTimed then " Time is only for what they do there: the walk is counted already." else ""
 
         $"\n\nWHERE THEY ARE (settled): as this page begins the whole party walks from {World.placeName world from} to {name}, as the player wrote, and they are at {name} now. No MoveParty for that. In the beat, first a few words of the way, then what they do at {name}.{time}"
-    | Some(PartyMove.Stopped(from, stop, goal, why)) ->
+    | Some(PartyMove.Stopped(from, stop, goal, why, isTimed)) ->
         let at = World.placeName world stop
+        let time = if isTimed then " Time is only for what they do there: the walk is counted already." else ""
 
-        $"\n\nWHERE THEY ARE (settled): as this page begins the whole party sets out from {World.placeName world from} for {World.placeName world goal} and comes as far as {at}, because {why}. They are at {at} when the page ends, and not at {World.placeName world goal}. No MoveParty. In the beat, first a few words of the way, then what stops them at {at}."
+        $"\n\nWHERE THEY ARE (settled): as this page begins the whole party sets out from {World.placeName world from} for {World.placeName world goal} and comes as far as {at}, because {why}. They are at {at} when the page ends, and not at {World.placeName world goal}. No MoveParty. In the beat, first a few words of the way, then what stops them at {at}.{time}"
     | Some(PartyMove.Kept(toward, why)) ->
         $"\n\nWHERE THEY GO (settled): the party wants to go to {World.placeName world toward} and stays here on this page, because {why}. Tell in the beat that this is what keeps them. No MoveParty."
     | Some PartyMove.Remains ->

@@ -142,14 +142,6 @@ let choose (question: Question) (hasLeft: bool) (whereOdds: Map<string, float> o
     elif question.Created.IsEmpty then GoNew
     else where question whereOdds |> Option.defaultValue Stay
 
-/// A check that getting somewhere asks for: to climb, to swim, to keep one's feet, to bear it, to find the way. One to look, to
-/// know, to talk or to go unseen may be lost by somebody who gets there all the same.
-let private isOnTheWay (check: CheckKind) =
-    match check with
-    | SkillCheck skill -> List.contains skill [ Athletics; Acrobatics; Survival ]
-    | AbilityCheck ability
-    | SavingThrow ability -> List.contains ability [ Strength; Dexterity; Constitution ]
-
 /// What the map's button for a place near by comes to (#435).
 type Press =
     /// They go: the Resolver is told so, and code makes the move if the answer does not.
@@ -164,7 +156,7 @@ type Press =
     /// `isTimed`: the walk's time is counted.
     | Came of from: LocationId * toward: LocationId * isTimed: bool
     /// They walked that way for `goal` and got no further than `stop` (`walkStop`), for this reason.
-    | Stopped of from: LocationId * stop: LocationId * goal: LocationId * why: string
+    | Stopped of from: LocationId * stop: LocationId * goal: LocationId * why: string * isTimed: bool
 
 /// The plan with nothing to roll for.
 let private unrolled (actions: PlannedAction list) =
@@ -205,7 +197,7 @@ let private isStuck (member': Character) = member'.Life <> Dead && (not (Sheet.c
 let press (pages: Page list) (now: World) (actions: PlannedAction list) (rolls: RollResult list) (toward: LocationId) =
     let isLost =
         function
-        | Checked(who, check, _, _, isWon) -> not isWon && isOnTheWay check && List.contains who now.Party
+        | Checked(who, check, _, _, isWon) -> not isWon && Road.isOnTheWay check && List.contains who now.Party
         | Contested(who, _, _, _, isWon) -> not isWon && List.contains who now.Party
         | _ -> false
 
@@ -506,6 +498,13 @@ let private leadsToSomebody
     let first = firstWords input
     let hasBeen = (pages |> Seq.collect _.Events |> Evolve.visited).Contains place
 
+    // Not one whom no page has shown: the walk would tell where they are.
+    let players = lazy (PlayersView.world pages world)
+
+    let isShown (person: Character) =
+        players.Value.Characters.TryFind person.Id
+        |> Option.exists (fun seen -> not (seen.Tags.Contains "hidden"))
+
     let isGoing (name: string) =
         // "Magnus Hall" is a place.
         let words =
@@ -546,8 +545,7 @@ let private leadsToSomebody
     |> List.filter (fun person ->
         person.Location = place
         && not (List.contains person.Id world.Party)
-        && (World.isAway world person
-            || (hasBeen && person.Attitude <> Hostile && not (person.Tags.Contains "hidden"))))
+        && (World.isAway world person || (hasBeen && person.Attitude <> Hostile && isShown person)))
     |> List.collect namesOf
     |> List.exists (fun name -> isOne name && isGoing name)
 
@@ -625,13 +623,14 @@ let staysHere (world: World) (input: string) : bool =
     has stays input && not (has goesOn input)
 
 /// Where the walk over this path stops before its end, and why: at a way that asks for a roll, a foe, or an event that waits at a place
-/// where they have not been. Nothing stops them on the way back to a place where they have been.
+/// where they have not been. Only a hard way stops them on the way back to a place where they have been.
 let private walkStop (pages: Page list) (world: World) (path: LocationId list) : (LocationId * string) option =
     let been = pages |> Seq.collect _.Events |> Evolve.visited
     let goal = List.last path
 
     let awaits place =
-        let there = { world with PartyLocation = place }
+        // With those who go along: an event may need one of them.
+        let there = Evolve.fold world (Escorted.moves [] world place)
 
         if not (Road.enemiesAt world place).IsEmpty then
             let foes = Road.enemiesAt world place |> List.map _.Name |> String.concat " and "
@@ -644,25 +643,23 @@ let private walkStop (pages: Page list) (world: World) (path: LocationId list) :
         else
             None
 
-    if been.Contains goal then
-        None
-    else
-        let hard = Road.asksForRoll pages world path
+    let hard = Road.asksForRoll pages world path
 
-        let before =
-            match hard with
-            | Some(from, _) when from = world.PartyLocation -> []
-            | Some(from, _) -> (path |> List.takeWhile ((<>) from)) @ [ from ]
-            | None -> path
+    let before =
+        match hard with
+        | _ when been.Contains goal -> []
+        | Some(from, _) when from = world.PartyLocation -> []
+        | Some(from, _) -> (path |> List.takeWhile ((<>) from)) @ [ from ]
+        | None -> path
 
-        before
-        |> List.filter ((<>) goal)
-        |> List.tryPick awaits
-        |> Option.orElse (
-            hard
-            |> Option.map (fun (from, next) ->
-                from, $"the way on to {World.placeName world next} is a hard one and must be tried")
-        )
+    before
+    |> List.filter ((<>) goal)
+    |> List.tryPick awaits
+    |> Option.orElse (
+        hard
+        |> Option.map (fun (from, next) ->
+            from, $"the way on to {World.placeName world next} is a hard one and must be tried")
+    )
 
 /// The known place that the player's words walk to first (#574, #544, docs/design/walk-first.md): the page begins there, or where
 /// something stops them on the way (`walkStop`), and what else the words do is judged there. None when something here may stop them: a
@@ -716,22 +713,41 @@ let endsAt (pages: Page list) (world: World) (input: string) : LocationId option
     let spoken = Regex.Replace(Escorted.afterOrders world input, "\"[^\"]*\"|“[^”]*”", " ")
     let sentences = Regex.Split(spoken, @"(?<=[.!?;])\s+") |> List.ofArray
 
+    // Beside "we", "they" are others: "We tell the guards. They go to the mill."
+    let isParty clause =
+        has @"^\W*(?:then )?(?:we|the party)\b" clause
+        || (has @"^\W*(?:then )?they\b" clause && not (has @"\b(?:we|us|our|I|me|my)\b" spoken))
+
+    let namesAnother (text: string) =
+        world.Characters.Values
+        |> Seq.exists (fun person ->
+            not (List.contains person.Id world.Party)
+            && Cues.namesSomeone person.Name (Id.character person.Id) text)
+
     // From each later sentence on, and from each "and" of a sentence whose subject is the party.
     let clauses =
         [ for index, _ in List.indexed sentences do
               let rest = sentences |> List.skip index |> String.concat " "
 
               if index > 0 then
-                  Regex.Replace(rest, @"^\W*(?:and |so |then |now |after that,? )+", "", RegexOptions.IgnoreCase)
+                  let clause =
+                      Regex.Replace(rest, @"^\W*(?:and |so |then |now |after that,? )+", "", RegexOptions.IgnoreCase)
+
+                  if isParty clause || not (has @"^they\b" clause) then
+                      clause
 
               for joint in Regex.Matches(firstWords rest, @",? (?:and then|and|then|so) (?=\w)") do
                   let head, clause = rest.Substring(0, joint.Index), rest.Substring(joint.Index + joint.Length)
 
-                  if has @"^(?:we|they|the party)\b" clause then
+                  // "If Tam agrees, then we go to the mill."
+                  if holding.IsMatch head then
+                      ()
+                  elif isParty clause then
                       clause
                   elif
-                      has @"^\W*(?:then )?(?:we|they|the party)\b" head
-                      && not (has @"\b(?:to|him|her|them|you|who|that|let|if|how)\b" head)
+                      isParty head
+                      && not (has @"\b(?:to|him|her|them|you|who|that|let|how)\b" head)
+                      && not (namesAnother head)
                   then
                       "they " + clause ]
 
@@ -791,7 +807,7 @@ let walk (pages: Page list) (world: World) (input: string) (toward: LocationId) 
         | None -> path
 
     let time =
-        if walked.Length > 1 then
+        if walked.Length > 1 || stop.IsSome then
             TimeTold.marchOver world input walked
         else
             TimeTold.marchTo world input toward
@@ -805,7 +821,7 @@ let walk (pages: Page list) (world: World) (input: string) (toward: LocationId) 
 
     let press =
         match stop with
-        | Some(stop, why) -> Stopped(world.PartyLocation, stop, toward, why)
+        | Some(stop, why) -> Stopped(world.PartyLocation, stop, toward, why, not time.IsEmpty)
         | None -> Came(world.PartyLocation, toward, not time.IsEmpty)
 
     time @ moves, press

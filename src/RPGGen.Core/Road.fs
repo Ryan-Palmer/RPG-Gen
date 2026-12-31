@@ -714,15 +714,39 @@ let walkTo (pages: Page list) (world: World) (goal: LocationId) : LocationId lis
 /// How long the walk over this path from here is, in minutes.
 let walking (world: World) (path: LocationId list) = march world path
 
+/// A check that getting somewhere asks for: to climb, to swim, to keep one's feet, to bear it, to find the way. One to look, to
+/// know, to talk or to go unseen may be lost by somebody who gets there all the same.
+let isOnTheWay (check: CheckKind) =
+    match check with
+    | SkillCheck skill -> List.contains skill [ Athletics; Acrobatics; Survival ]
+    | AbilityCheck ability
+    | SavingThrow ability -> List.contains ability [ Strength; Dexterity; Constitution ]
+
 /// The first place on this path from which the way on has a difficulty of its own, as the stuck door that a try failed at has (#135), and
-/// where that way leads. A way to a place where they have been has none any more: the climb there was made.
+/// where that way leads. A way that they have walked since it was set has none any more: the climb was made. Nor is a look or a search made there one.
 let asksForRoll (pages: Page list) (world: World) (path: LocationId list) =
-    let known = known pages world
+    let isWonSince (way: Obstacle) =
+        let _, isWon =
+            pages
+            |> List.collect _.Events
+            |> List.fold
+                (fun (here, isWon) event ->
+                    match event with
+                    | StoryBegan(_, start) -> Some start, isWon
+                    | DcSet held when held.Against = way && isOnTheWay held.Check -> here, false
+                    | PartyMoved(next, _) ->
+                        Some next, isWon || here |> Option.exists (fun from -> Obstacles.way from next = way)
+                    | _ -> here, isWon)
+                (None, false)
+
+        isWon
 
     steps world.PartyLocation path
     |> List.tryFind (fun (from, next) ->
-        not (known.Been.Contains next)
-        && world.Dcs |> List.exists (fun held -> held.Against = Obstacles.way from next))
+        let way = Obstacles.way from next
+
+        world.Dcs |> List.exists (fun held -> held.Against = way && isOnTheWay held.Check)
+        && not (isWonSince way))
 
 let private enemyAtAnEnd (world: World) (from: LocationId, next: LocationId) =
     not (enemiesAt world from @ enemiesAt world next).IsEmpty
