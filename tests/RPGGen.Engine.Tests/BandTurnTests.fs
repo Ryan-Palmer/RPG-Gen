@@ -154,6 +154,78 @@ let tests =
               Expect.containsAll burned (takers :: others) "each is burned"
           }
 
+          testTask "two heroes whose blows the words set apart strike two of them" {
+              let resolution: RoundResolution =
+                  { Turns = []
+                    Reply = None
+                    Ops = []
+                    Illustration = illustration
+                    Summary = "They struck." }
+
+              let blow who intent =
+                  { Actor = CharacterId who
+                    Intent = intent
+                    Kind = Attack(takers, None) }
+
+              let! (written: Page) =
+                  turn
+                      "Bram strikes at the nearest man, Mira at the one behind him."
+                      [ blow "bram" "Bram strikes at the nearest man"
+                        blow "mira" "Mira strikes at the man behind him" ]
+                      (Json.serialize resolution)
+
+              let targetOf who =
+                  written.Actions
+                  |> List.pick (fun action ->
+                      match action.Kind with
+                      | Attack(target, _) when action.Actor = CharacterId who -> Some target
+                      | _ -> None)
+
+              isSeveral written
+              Expect.equal (targetOf "bram") takers "the nearest"
+              Expect.notEqual (targetOf "mira") takers "the one behind"
+          }
+
+          testTask "a hero strikes one of a band that has given up: the others fight again, and the page is told" {
+              let resolution: RoundResolution =
+                  { Turns = []
+                    Reply = None
+                    Ops = []
+                    Illustration = illustration
+                    Summary = "Mira struck." }
+
+              let met = Evolve.ofPages pages
+              let gathered = Bands.gather None 7UL 1 pages "" met [ takers ]
+              let members = World.bandMembers (Evolve.fold met gathered).Bands.Head
+
+              let gaveUp =
+                  pages
+                  @ [ page
+                          2
+                          (gathered
+                           @ FoesPaid members :: (members |> List.map (fun id -> AttitudeChanged(id, Indifferent))))
+                          "The men throw down their blades." ]
+
+              let! (written: Page) =
+                  turnFrom
+                      gaveUp
+                      "Mira stabs the Toll-Taker Leader."
+                      [ { Actor = CharacterId "mira"
+                          Intent = "Mira stabs the Toll-Taker Leader"
+                          Kind = Attack(takers, None) } ]
+                      (Json.serialize resolution)
+
+              let after = Evolve.ofPages (gaveUp @ [ written ])
+              let fight = Expect.wantSome after.Combat "a fight"
+
+              for id in members.Tail do
+                  Expect.equal after.Characters[id].Attitude Hostile "an enemy again"
+                  Expect.isTrue (fight.Order |> List.exists (fun one -> one.Id = id)) "in the fight"
+                  Expect.stringContains written.Beat after.Characters[id].Name "told by name"
+
+              Expect.stringContains written.Beat "fight again" "the page is told"
+          }
+
           testTask "a blow at the fallen leader reaches one who stands, before any check refuses it" {
               let resolution: Resolution =
                   { Beat = "The men draw their blades."

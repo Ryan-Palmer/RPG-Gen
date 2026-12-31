@@ -1062,7 +1062,8 @@ let private beginStage
               Fallen = fallen
               Heard =
                 { heard with
-                    Actions = whom.Actions |> List.map (Combat.atGathered gathered)
+                    Actions =
+                        whom.Actions |> Bands.spread here sent.Input gathered |> List.map (Combat.atGathered gathered)
                     Extra =
                         snd asked
                         @ heard.Extra
@@ -1725,12 +1726,15 @@ let private withCodeWords (turn: Turn) (diced: Diced) (resolverStep: Resolved) (
 
                 let atEnd = if ofRound.IsEmpty then Bands.told after ended.Events else []
 
+                let roused = if diced.Play.IsSome then Bands.toldRoused turn.Before after ended.Events else []
+
                 String.concat
                     " "
                     (ofRound
                      @ beat :: words.Bodies
                      @ atEnd
                      @ lost
+                     @ roused
                      @ Option.toList ransomNews
                      @ Option.toList ended.GaveWay)
             |> Deaths.toldAfter ended.Died

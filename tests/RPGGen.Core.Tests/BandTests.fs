@@ -639,6 +639,216 @@ let tests =
                   Expect.equal (after kind) kind "as it was"
           }
 
+          testList
+              "blows that the words set apart, on the page where a band gathers"
+              [ let _, events, world = meeting (Some StoryDifficulty.Normal) (partyOf "fighter" 4 1) toll
+                let members = World.bandMembers world.Bands.Head
+
+                /// The place in the band of each hero's target.
+                let targets input intents =
+                    intents
+                    |> List.mapi (fun index intent ->
+                        { Actor = world.Party[index]
+                          Intent = intent
+                          Kind = Attack(takers, None) })
+                    |> Bands.spread world input events
+                    |> List.map (fun action ->
+                        match action.Kind with
+                        | Attack(target, _) -> members |> List.findIndex ((=) target)
+                        | _ -> failtest "a blow")
+
+                for input, intents, wanted in
+                    [ "Bram swings his longsword at the nearest raider, and Mira stabs at the one beside him.",
+                      [ "stab at the raider beside him"; "swing his longsword at the nearest raider" ],
+                      [ 0; 1 ]
+                      "Bram strikes at the nearest watchman, Mira at the one behind him.",
+                      [ "strikes at the watchman behind him with her shortsword"
+                        "strikes at the nearest watchman with his longsword" ],
+                      [ 0; 1 ]
+                      "Mira shoots at the other one, Bram hits the first raider.",
+                      [ "fires an arrow at the other one"; "hits the first raider with his sword" ],
+                      [ 1; 0 ]
+                      "Bram goes for the nearest and Mira for their leader.",
+                      [ "strikes the nearest raider"; "strikes their leader"; "strikes at the leader" ],
+                      [ 1; 0; 0 ]
+                      "I hit the first, Mira the second, Tove the third and Kester the fourth.",
+                      [ "hits the first raider"
+                        "hits the second raider"
+                        "hits the third raider"
+                        "hits the fourth raider" ],
+                      [ 0; 1; 2; 0 ]
+                      // Nobody is set apart.
+                      "We attack the raiders.",
+                      [ "charges to strike a raider"
+                        "fires a shot at the approaching raiders"
+                        "strikes at the nearest raider" ],
+                      [ 0; 0; 0 ]
+                      "We both strike the nearest raider.",
+                      [ "strikes the nearest raider"; "strikes at the nearest raider with her dagger" ],
+                      [ 0; 0 ]
+                      "Bram strikes the nearest raider, Mira stabs the same raider in the leg.",
+                      [ "strikes the nearest raider"; "stabs the same raider in the leg" ],
+                      [ 0; 0 ]
+                      "Bram strikes the nearest raider. Mira shoots an arrow at the raider too.",
+                      [ "strikes the nearest raider"; "shoots an arrow at the raider" ],
+                      [ 0; 0 ]
+                      // One creature under two names, its parts, and another blow (saved lines of real play).
+                      "Bram swings at the creature's torso, while Mira aims at the zombie's head.",
+                      [ "swings at the creature's torso"; "aims at the zombie's head" ],
+                      [ 0; 0 ]
+                      "Bram swings his sword at the staggering lurker, while Mira delivers another heavy strike.",
+                      [ "swings his sword at the staggering lurker"; "delivers another heavy strike" ],
+                      [ 0; 0 ]
+                      "I strike the other one.", [ "strikes the other one" ], [ 0 ] ] do
+                    test input { Expect.equal (targets input intents) wanted "each at their own" }
+
+                test "a spell at one goes as a blow does, and a foe's own order stays" {
+                    let bolt = SpellId "fire-bolt"
+
+                    let acts =
+                        [ { Actor = world.Party[0]
+                            Intent = "strikes the nearest raider"
+                            Kind = Attack(takers, None) }
+                          { Actor = world.Party[1]
+                            Intent = "casts at the one behind him"
+                            Kind = Cast(bolt, [ takers ]) } ]
+
+                    let spread =
+                        Bands.spread
+                            world
+                            "Bram strikes the nearest raider, Mira casts at the one behind him"
+                            events
+                            acts
+
+                    Expect.equal spread[1].Kind (Cast(bolt, [ members[1] ])) "the one behind"
+
+                    Expect.equal
+                        (Bands.spread world "the nearest, the one behind him" [] acts)
+                        acts
+                        "no band has gathered"
+                } ]
+
+          testList
+              "a hero strikes one of a band that has given up"
+              [ let gaveUp () =
+                    let _, _, world = meeting (Some StoryDifficulty.Normal) (partyOf "fighter" 4 1) toll
+                    let ids = World.bandMembers world.Bands.Head
+
+                    let world =
+                        Evolve.fold
+                            world
+                            [ for id in ids do
+                                  AttitudeChanged(id, Indifferent)
+                              FoesPaid ids ]
+
+                    world, ids
+
+                let strike (world: World) target =
+                    let blow: PlannedAction =
+                        { Actor = world.Party.Head
+                          Intent = $"strikes {world.Characters[target].Name}"
+                          Kind = Attack(target, None) }
+
+                    let foes = Combat.partyAttacks 7UL 3 world [ blow ] |> Combat.startingFoes world
+
+                    let play =
+                        Combat.playRoundWith (Some StoryDifficulty.Normal) 7UL 3 world foes [] [ blow ]
+                        |> Option.defaultWith (fun () -> failtest "a round")
+
+                    play, Evolve.fold play.Outcome.World (Combat.close play.Outcome.World)
+
+                let isHostile (world: World) id = world.Characters[id].Attitude = Hostile
+
+                test "the others take up the fight, from the next round on" {
+                    let world, ids = gaveUp ()
+                    let play, after = strike world ids[1]
+                    Expect.all ids (isHostile after) "all of them"
+                    Expect.isSome after.Combat "the fight goes on"
+
+                    let order = after.Combat.Value.Order
+                    Expect.all ids (CombatOrders.inOrder after.Combat.Value) "in the order"
+
+                    Expect.equal
+                        (order |> List.distinctBy (fun (one: Combatant) -> one.Id)).Length
+                        order.Length
+                        "once each"
+
+                    for id in [ ids[0]; ids[2] ] do
+                        Expect.isFalse (play.Orders |> List.exists (fun one -> one.Actor = id)) "no act this round"
+
+                    let next =
+                        Combat.playRoundWith (Some StoryDifficulty.Normal) 7UL 4 after [] play.Orders []
+                        |> Option.defaultWith (fun () -> failtest "a round")
+
+                    Expect.isTrue (next.Orders |> List.exists (fun one -> one.Actor = ids[0])) "and one in the next"
+                    Expect.isEmpty (Invariants.check world after) "a sound world"
+
+                    let told = Bands.toldRoused world after play.Outcome.Events
+                    Expect.equal told.Length 1 "one sentence"
+                    Expect.stringContains told.Head "take up the fight again" "code's words"
+                    Expect.stringContains told.Head world.Characters[ids[2]].Name "who"
+                }
+
+                test "wounds stay, and nobody pays twice" {
+                    let world, ids = gaveUp ()
+                    let foe = world.Characters[ids[0]]
+
+                    let world =
+                        Evolve.fold
+                            world
+                            [ Damaged(foe.Id, 5, Slashing, "a blow", { foe.Hp with Current = foe.Hp.Max - 5 }) ]
+
+                    let _, after = strike world ids[1]
+                    Expect.equal after.Characters[ids[0]].Hp.Current (foe.Hp.Max - 5) "as they were"
+
+                    let over = Evolve.fold after (ids |> List.map (fun id -> LifeChanged(id, Dead)))
+
+                    Expect.isFalse
+                        (Combat.close over
+                         |> List.exists (function
+                             | XpGained _ -> true
+                             | _ -> false))
+                        "no XP"
+                }
+
+                test "not one who is bound, out cold, fallen or gone" {
+                    let world, ids = gaveUp ()
+
+
+                    for keptOut in
+                        [ [ BoundSet(ids[2], true); ConditionAdded(ids[2], Restrained, None) ]
+                          [ ConditionAdded(ids[2], Unconscious, None) ]
+                          [ LifeChanged(ids[2], Dead) ]
+                          [ CharacterMoved(ids[2], LocationId "far-away") ] ] do
+                        let world = Evolve.fold world keptOut
+                        let _, after = strike world ids[1]
+                        Expect.isTrue (isHostile after ids[0]) "one of them stands"
+                        Expect.isFalse (isHostile after ids[2]) $"{keptOut}"
+                }
+
+                test "in a fight that still runs too" {
+                    let world = fighting ()
+                    let ids = World.bandMembers world.Bands.Head
+
+                    let world, _ = apply world [ hostile "Grim Hound" "a black hound" "wolf" ]
+
+                    let world =
+                        Evolve.fold
+                            world
+                            [ CombatantJoined
+                                  { world.Combat.Value.Order.Head with
+                                      Id = CharacterId "grim-hound"
+                                      Side = FoeSide }
+                              for id in ids do
+                                  AttitudeChanged(id, Indifferent) ]
+
+                    let play, after = strike world ids[0]
+                    Expect.all ids.Tail (isHostile after) "the others"
+
+                    for id in ids.Tail do
+                        Expect.isFalse (play.Orders |> List.exists (fun one -> one.Actor = id)) "no act this round"
+                } ]
+
           test "a blow at a fallen one of the band is meant for one who stands, unless the words name the fallen" {
               let world = Evolve.fold (fighting ()) [ felled takers ]
 
