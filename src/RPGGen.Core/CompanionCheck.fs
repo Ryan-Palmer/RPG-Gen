@@ -101,7 +101,9 @@ let asked (after: World) (ops: Op list) (held: Op list) (text: string) : Charact
                 | _ -> false)
 
         Companions.leavable after
-        |> List.filter (fun member' -> Recruit.isNamed text member' || isHeld member')
+        // Whoever stays because they were told to wait does not part (#582).
+        |> List.filter (fun member' ->
+            not (Escorted.isWaiting after member') && (Recruit.isNamed text member' || isHeld member'))
 
 /// The word for a party animal that players use for it ("the mule"), when it has one of the joining animals' blocks.
 let private kindWord (person: Character) =

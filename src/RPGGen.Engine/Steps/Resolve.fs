@@ -1193,7 +1193,7 @@ let coming (world: World) (pages: Page list) (press: PartyMove.Press) (inTheWay:
     | _ when inTheWay || Arrival.busy pages world -> None
     | PartyMove.Goes toward
     | PartyMove.Came(_, toward, _) ->
-        let there = Evolve.fold world [ PartyMoved(toward, world.Party) ]
+        let there = Evolve.fold world (Escorted.moves [] world toward)
 
         StoryArc.atParty there
         |> List.filter (StoryArc.awaited there pages >> List.isEmpty)

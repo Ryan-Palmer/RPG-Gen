@@ -400,7 +400,10 @@ let aftermathNote (after: World) (aftermath: Aftermath.Aftermath option) =
 let private unrolledAct (world: World) (turn: RoundTurns.Told) =
     let name = Slice.name world turn.Who
 
-    let own = turn.Orders |> List.filter (fun order -> not (isBonusFeature order.Kind))
+    let own =
+        turn.Orders
+        |> OneAct.withoutTalk world
+        |> List.filter (fun order -> not (isBonusFeature order.Kind))
 
     // Beside a leaving, the act that was played is not always the first written (#397).
     let played = if own |> List.exists _.Kind.IsFlee then own |> List.sortBy Leaving.rank else own

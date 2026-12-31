@@ -196,7 +196,16 @@ let private refused pages op =
 let tests =
     testList
         "at a job's place (#334)"
-        [ test "whoever is against the goal has the first page that begins there, and no other" {
+        [ test "whoever was beaten there, or is held, stands in nobody's way (#582)" {
+              let orra = CharacterId "orra"
+              let after events = heldOn [ taken true; walkIn 1; page 2 events ]
+              Expect.equal (after []) [ orra ] "she stands there"
+              Expect.isEmpty (after [ FoesPaid [ orra ] ]) "beaten, and gave up"
+              Expect.equal (after [ FoesPaid [ orra ]; AttitudeChanged(orra, Hostile) ]) [ orra ] "up in arms again"
+              Expect.isEmpty (after [ ConditionAdded(orra, Restrained, None) ]) "held"
+          }
+
+          test "whoever is against the goal has the first page that begins there, and no other" {
               let atHome = [ taken true ]
               let arrived = atHome @ [ walkIn 1 ]
 

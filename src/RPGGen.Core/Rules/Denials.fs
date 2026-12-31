@@ -32,7 +32,8 @@ type Denials =
         WonBy: Set<CharacterId>
         /// A member got something by a won look or by skill of hand or body, not by talk: what they gain may be found or taken.
         WonByHand: bool
-        /// The people a party member won a roll against: a contest, a check made against them, a hit.
+        /// The people a party member won something of: a contest or check that takes or sways (`takesOrSways`), a hit. To
+        /// read somebody well (Insight) wins nothing of theirs.
         WonAgainst: Set<CharacterId>
         /// The people a party member lost a roll to while taking from them, slipping past or swaying them (#261): a
         /// failed contest or check of that kind (`takesOrSways`). A missed blow is not one, and the dead lose nothing by it.
@@ -210,7 +211,11 @@ let ofPage (before: World) (played: (PlannedAction * RollResult list) list) : De
       Won = partyWon before rolls
       WonBy = partyWinners before rolls
       WonByHand = JobCoin.isWonByHand before.Party rolls
-      WonAgainst = against |> List.choose (fun (who, _, success) -> if success then Some who else None) |> Set.ofList
+      WonAgainst =
+        against
+        |> List.choose (fun (who, check, success) ->
+            if success && check |> Option.forall takesOrSways then Some who else None)
+        |> Set.ofList
       FailedAgainst =
         against
         |> List.choose (fun (who, check, success) ->
