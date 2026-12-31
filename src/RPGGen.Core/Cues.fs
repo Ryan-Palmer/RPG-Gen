@@ -99,7 +99,8 @@ let rest =
 let words (text: string) = Regex.Matches(text.ToLowerInvariant(), @"[\p{L}0-9]+") |> Seq.map _.Value |> Set.ofSeq
 
 /// Words of a name that never name anyone on their own ("The Chapel Keeper" is not named by every "the").
-let private notNaming = set [ "the"; "and"; "of" ]
+let private notNaming =
+    set [ "the"; "and"; "of"; "a"; "an"; "in"; "on"; "at"; "by"; "to"; "from"; "with"; "for" ]
 
 /// Words of a name that describe, not identify: an age, a size, a colour, a look ("Old" Tam, "Young" Pell). Many
 /// things share them ("the old tree"), so they name someone only when nothing else in the name can (#157).

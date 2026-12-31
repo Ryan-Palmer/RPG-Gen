@@ -59,6 +59,7 @@ let tests =
               Expect.isTrue (names "Old Bo" "I ask Bo") "Old Bo is Bo"
               Expect.isFalse (names "Old Bo" "we climb the old tree") "and no old tree"
               Expect.isFalse (names "Al" "we buy two ales") "nor is Al an ale"
+              Expect.isFalse (names "Old Man in Grey" "we sit in the inn") "a little word names nobody"
           }
 
           test "namesSomeone sees O’Hara however it is typed" {

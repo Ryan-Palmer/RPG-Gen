@@ -21,18 +21,17 @@
 
 ## 2. To decide, worst first
 
-1. **A foe who is talked down gives XP or not by which hand wrote it.** When the Resolver writes that the bandit calms down after a won Persuasion, the party gets his XP. When it leaves that to code (`Dangers.yielded`), they get none, and nothing pays later. I would pay both the same: one call in the closing of the page. Not done, since it gives more XP than play has now.
-2. **A lost roll can warm somebody.** Bram flatters Holt, who said no to joining, and loses; the Resolver may still write "Friendly", which opens the question again. A refusal for a warmer attitude after a lost roll against that same person is a small rule. But a kind loser may please too: that is a matter of taste.
-3. **Any won roll pays the XP for a foe who calms down**, also when the plea to him was lost and somebody else won a look at the bushes. Needs the roll's aim beside the roll; seldom, since the Resolver has to reward a failure first.
-4. **Talk may be tried again without end.** A secret is kept for the day after a lost roll; anything else ("lend us the boat") can be asked again by each hero on each page. A lost sway could close that favour for the day.
-5. **Any won roll of a member lifts somebody's plain no to a deed**, a won Perception too.
-6. **A captive has no mark in the state.** Being tied is the Resolver's own tag, or Restrained, which ends after a minute if no time is given. A real "captive" would settle who may answer, walk off, fight and threaten.
-7. **Tags such as "asleep" do not stop somebody from answering**, trading or being asked along. Conditions do.
-8. **Somebody told of by a look, and named by the state.** The page says "a hooded man", and the people's page has his name at once. And no event renames anybody, so a false name cannot be found out.
-9. **An enemy still pays what he owes.** Promises, trade and care ask for attitude; paying for a finished job does not.
-10. **Two pleas in one line by one hero with one skill** ("persuades Harl, then persuades Tom") are read by hero and skill, so one's luck can count for the other.
-11. **A shop's mood is set when it opens** and does not follow what the party does to the trader later, other than at the counter.
-12. **"Mira asks Hob if he has work"**, when only Marta has a job: Marta answers, and Hob may not. It follows the rule that the person with the job tells of it (#334).
+1. **A lost roll can warm somebody.** Bram flatters Holt, who said no to joining, and loses; the Resolver may still write "Friendly", which opens the question again. A refusal for a warmer attitude after a lost roll against that same person is a small rule. But a kind loser may please too: that is a matter of taste.
+2. **Any won roll pays the XP for a foe who calms down**, also when the plea to him was lost and somebody else won a look at the bushes. Needs the roll's aim beside the roll; seldom, since the Resolver has to reward a failure first.
+3. **Talk may be tried again without end.** A secret is kept for the day after a lost roll; anything else ("lend us the boat") can be asked again by each hero on each page. A lost sway could close that favour for the day.
+4. **Any won roll of a member lifts somebody's plain no to a deed**, a won Perception too.
+5. **A captive has no mark in the state.** Being tied is the Resolver's own tag, or Restrained, which ends after a minute if no time is given. A real "captive" would settle who may answer, walk off, fight and threaten.
+6. **Tags such as "asleep" do not stop somebody from answering**, trading or being asked along. Conditions do.
+7. **Somebody told of by a look, and named by the state.** The page says "a hooded man", and the people's page has his name at once. And no event renames anybody, so a false name cannot be found out.
+8. **An enemy still pays what he owes.** Promises, trade and care ask for attitude; paying for a finished job does not.
+9. **Two pleas in one line by one hero with one skill** ("persuades Harl, then persuades Tom") are read by hero and skill, so one's luck can count for the other.
+10. **A shop's mood is set when it opens** and does not follow what the party does to the trader later, other than at the counter.
+11. **"Mira asks Hob if he has work"**, when only Marta has a job: Marta answers, and Hob may not. It follows the rule that the person with the job tells of it (#334).
 
 ## 3. What the fresh reader changed
 
