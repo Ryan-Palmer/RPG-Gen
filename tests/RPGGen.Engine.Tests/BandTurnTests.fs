@@ -39,7 +39,7 @@ let private coming =
 let private pages =
     [ page 0 setup "The rain falls."; page 1 coming "Five men in leather aprons step out of the rain." ]
 
-let private turn (input: string) (actions: PlannedAction list) (resolution: string) =
+let private turnFrom (pages: Page list) (input: string) (actions: PlannedAction list) (resolution: string) =
     task {
         use http = new HttpClient(new Cassette.Handler(Cassette.Replay "no-such-folder"))
 
@@ -53,6 +53,8 @@ let private turn (input: string) (actions: PlannedAction list) (resolution: stri
         let! written = Pipeline.turn engine PipelineTests.header pages input ignore CancellationToken.None
         return Expect.wantOk written "played"
     }
+
+let private turn = turnFrom pages
 
 let private illustration =
     { Shot = "men in the rain"
@@ -111,6 +113,45 @@ let tests =
               let! (written: Page) = turn "Mira waits." [] (Json.serialize resolution)
               Expect.isNone written.Round "no round page"
               isSeveral written
+          }
+
+          testTask "Burning Hands begin the fight: all who stand there are in the fire" {
+              let spec =
+                  { Samples.compass with
+                      Party = [ Samples.drownedBell.Party[1]; Samples.compass.Party[1] ] }
+
+              let setup = Setup.opening spec |> Result.defaultWith (failwithf "opening: %A")
+
+              let resolution: RoundResolution =
+                  { Turns = []
+                    Reply = None
+                    Ops = []
+                    Illustration = illustration
+                    Summary = "Fenn burned them." }
+
+              let! (written: Page) =
+                  turnFrom
+                      [ page 0 setup "The rain falls."; pages[1] ]
+                      "Fenn casts Burning Hands at the Toll-Takers."
+                      [ { Actor = CharacterId "fenn"
+                          Intent = "Fenn casts Burning Hands at the Toll-Takers"
+                          Kind = Cast(SpellId "burning-hands", [ takers ]) } ]
+                      (Json.serialize resolution)
+
+              let others =
+                  written.Events
+                  |> List.pick (function
+                      | BandGathered band -> Some band.Others
+                      | _ -> None)
+
+              let burned =
+                  written.Events
+                  |> List.choose (function
+                      | Damaged(who, _, Fire, _, _) -> Some who
+                      | _ -> None)
+
+              Expect.isNonEmpty others "several"
+              Expect.containsAll burned (takers :: others) "each is burned"
           }
 
           testTask "a blow at the fallen leader reaches one who stands, before any check refuses it" {

@@ -176,7 +176,33 @@ module Combat =
             partyAttacks storySeed page world actions
             |> startingFoes world
             |> List.map fst
-            |> Bands.gather difficulty storySeed page pages "" world
+            // A monster that this page's blow has made was told of on the page before.
+            |> Bands.gather
+                difficulty
+                storySeed
+                page
+                pages
+                (pages |> List.tryLast |> Option.map _.Narration |> Option.defaultValue "")
+                world
+
+    /// An area spell at a band's leader reaches those who have only now come to stand there.
+    let atGathered (gathered: Event list) (action: PlannedAction) =
+        let bands =
+            gathered
+            |> List.choose (function
+                | BandGathered band -> Some band
+                | _ -> None)
+
+        match action.Kind with
+        | Cast(SpellId key, targets) when
+            Spells.tryFind key |> Option.exists (fun spell -> spell.Targets = Spells.Area && Spells.harms spell)
+            ->
+            let others =
+                bands |> List.filter (fun band -> List.contains band.Leader targets) |> List.collect _.Others
+
+            { action with
+                Kind = Cast(SpellId key, targets @ others |> List.distinct) }
+        | _ -> action
 
     /// Who dodged last round (its orders), still protected until their own turn this round.
     let lastDodgers (lastRound: PlannedAction list) =

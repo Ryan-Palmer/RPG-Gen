@@ -97,6 +97,33 @@ let private fighting () =
 
 let private felled id = LifeChanged(id, Dead)
 
+/// The names of those who stand there once four fighters strike at a monster that only this page has (docs/design/real-monsters.md).
+let private newOnes (change: World -> World) name block text =
+    let page =
+        { NotebookTests.blank with
+            Narration = text }
+
+    let before = partyOf "fighter" 4 1 |> change
+
+    let blow: PlannedAction =
+        { Actor = before.Party.Head
+          Intent = "strikes at it"
+          Kind = Attack(CharacterId "nobody", None) }
+
+    let spec =
+        { WhomBlow.made WhomBlow.NewCreature name (WhomBlow.lookFrom text name) Pronouns.It with
+            StatBlock = Some block }
+
+    let events, acts =
+        WhomBlow.bringNew 7UL 1 Moderate [ page ] before [ 0, blow ] [ blow ] (CreateCharacter spec)
+        |> Option.defaultWith (fun () -> failtest $"{name} is not made")
+
+    let made = Evolve.fold before events
+
+    let after = Evolve.fold made (Combat.gathering (Some StoryDifficulty.Normal) 7UL 1 [ page ] made acts)
+
+    Encounter.foesAt after after.PartyLocation |> List.map _.Name
+
 [<Tests>]
 let tests =
     testList
@@ -532,6 +559,83 @@ let tests =
               Expect.stringContains (again world) "'the-toll-takers'" "they are here"
               let foes = World.bandMembers world.Bands.Head
               Expect.stringContains (again (Evolve.fold world (foes |> List.map felled))) "are dead" "they are beaten"
+          }
+
+          testList
+              "a monster that only the page has"
+              [ for name, block, text in
+                    [ "Pale Lizard", "wolf", "People scream and run as the pale lizard drops from the roof."
+                      "Bloated Thing", "wolf", "Rats scatter as the bloated thing climbs out of the well."
+                      "Masked Duellist", "bandit", "The guards laugh and make way for the masked duellist."
+                      "Pale Lizard", "wolf", "Two wolves howl far away. The pale lizard drops on Una."
+                      "Yellow Eyes", "wolf", "Two yellow eyes open in the dark, and the thing behind them springs." ] do
+                    test $"one: {text}" { Expect.equal (newOnes id name block text) [ name ] "alone" }
+
+                test "the page's own number of it counts, wherever it stands" {
+                    let bulls =
+                        newOnes
+                            id
+                            "Black Bull"
+                            "wolf"
+                            "Dust rose. Down the lane came two black bulls. One lowered its head."
+
+                    Expect.equal bulls.Length 2 "two"
+                    Expect.isTrue (bulls |> List.forall _.EndsWith("Bull")) $"bulls, not wolves: {bulls}"
+
+                    let robbers = newOnes id "Two Robbers with Cudgels" "bandit" "Two robbers with cudgels step out."
+                    Expect.equal robbers.Length 2 "two"
+                    Expect.contains robbers "Robber Leader" "a name to say"
+                    let dogs = newOnes id "Wild Dogs" "wolf" "Three wild dogs come over the snow."
+                    Expect.contains dogs "Largest Dog" "one of them, not all"
+                }
+
+                test "a companion and a prisoner beside the heroes are no part of it" {
+                    let beside (world: World) =
+                        let tam = CharacterId "old-tam"
+
+                        let made, _ =
+                            apply world [ npc "Old Tam" (Some "bandit"); hostile "Bound Man" "a man in ropes" "bandit" ]
+
+                        let made = Evolve.fold made [ TagSet(EntityRef.Character(CharacterId "bound-man"), "captive") ]
+
+                        { made with
+                            Party = made.Party @ [ tam ]
+                            Characters =
+                                made.Characters.Change(
+                                    tam,
+                                    Option.map (fun one ->
+                                        { one with
+                                            Attitude = Friendly
+                                            Joined = Some made.Clock })
+                                ) }
+
+                    let robbers =
+                        newOnes beside "Hooded Robber" "bandit" "From the ditch rise three hooded robbers, and swing."
+
+                    Expect.equal (robbers |> List.except [ "Bound Man" ]).Length 3 $"three robbers: {robbers}"
+                } ]
+
+          test "an area spell at the band reaches those who have just come, a blow or a single spell does not" {
+              let _, events, world = meeting (Some StoryDifficulty.Normal) (partyOf "fighter" 4 1) toll
+
+              let after kind =
+                  (Combat.atGathered
+                      events
+                      { Actor = world.Party.Head
+                        Intent = "at them"
+                        Kind = kind })
+                      .Kind
+
+              Expect.equal
+                  (after (Cast(SpellId "burning-hands", [ takers ])))
+                  (Cast(SpellId "burning-hands", World.bandMembers world.Bands.Head))
+                  "all of them"
+
+              for kind in
+                  [ Cast(SpellId "fire-bolt", [ takers ])
+                    Attack(takers, None)
+                    Cast(SpellId "burning-hands", [ CharacterId "somebody-else" ]) ] do
+                  Expect.equal (after kind) kind "as it was"
           }
 
           test "a blow at a fallen one of the band is meant for one who stands, unless the words name the fallen" {

@@ -1055,7 +1055,7 @@ let private beginStage
               Fallen = fallen
               Heard =
                 { heard with
-                    Actions = whom.Actions
+                    Actions = whom.Actions |> List.map (Combat.atGathered gathered)
                     Extra =
                         snd asked
                         @ heard.Extra
