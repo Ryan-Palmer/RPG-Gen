@@ -1700,6 +1700,12 @@ let tests =
               let page = { blank 2 with Narration = "two" }
               let result = step calls (opening @ [ ready; page ])
               Expect.contains result.Arc (ActEnded(1, 2)) "act 1 ends"
+
+              Expect.equal
+                  (result.Arc |> List.filter _.IsXpGained |> List.length)
+                  (World.heroes (Evolve.ofPages opening)).Length
+                  "every hero is paid once"
+
               Expect.contains result.Arc (ActBegan(2, 2)) "act 2 begins"
               Expect.isTrue (result.Arc |> List.exists (fun event -> event.IsActDetailed)) "act 2 detailed"
               Expect.contains (agents fake) "revise" "the act break revision is asked"

@@ -1268,6 +1268,7 @@ let before (calls: Calls) (pages: Page list) (ct: CancellationToken) : Task<Even
 
             let judged = judged @ hubs
             let world = Evolve.fold world judged
+            let beforeEvents = world
 
             let! reached =
                 // A page that was given an event (#469) had that as the story's turn.
@@ -1317,6 +1318,8 @@ let before (calls: Calls) (pages: Page list) (ct: CancellationToken) : Task<Even
             let! arrived = if turnPage then arrival calls world pages else Task.FromResult []
 
             let world = Evolve.fold world arrived
+            let paid = Xp.turningPointXp beforeEvents (reached @ arrived)
+            let world = Evolve.fold world paid
 
             // Never on a page that could not end the story (#569): a journey by itself, or one that leaves a fight on.
             let closed =
@@ -1397,6 +1400,7 @@ let before (calls: Calls) (pages: Page list) (ct: CancellationToken) : Task<Even
                 @ reached
                 @ parts
                 @ arrived
+                @ paid
                 @ closed
                 @ lost
                 @ ended

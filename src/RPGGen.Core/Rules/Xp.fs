@@ -133,4 +133,20 @@ let endOfFight (world: World) (fight: Combat) =
 /// per Character"), as the design's move 6 says.
 let questXp (world: World) = awardXp world High
 
+/// The XP for an act's turning point, as much as a job's and once (docs/design/real-dangers.md): when these events have it
+/// happen, and `world`, before them, had not. An act that ends without it (#564) pays nothing, nor does a smaller event.
+let turningPointXp (world: World) (events: Event list) =
+    let isTurn key =
+        world.Arc
+        |> Option.bind (StoryArc.tryBeat key)
+        |> Option.exists (fun beat -> beat.Turn && beat.Reached.IsNone)
+
+    let hasTurned =
+        events
+        |> List.exists (function
+            | BeatReached(key, _) -> isTurn key
+            | _ -> false)
+
+    if hasTurned then awardXp world High else []
+
 /// Spend Hit Dice one at a time (rolled, plus Con) while at least half a die's worth of HP is missing.

@@ -393,6 +393,46 @@ let tests =
               Expect.stringContains page.Narration "Lights have been moving" "their words are kept"
           }
 
+          testTask
+              "the page that is given the turning point pays each hero once, and the plot step after it adds nothing" {
+              let opening, beat, _ = ArcStepTests.placedPages ()
+
+              let due =
+                  { opening with
+                      Arced =
+                          Some
+                              [ for other in (Evolve.ofPages [ opening ]).Arc.Value.Beats do
+                                    if other.Act = beat.Act && other.Key <> beat.Key then
+                                        // The turning point comes once the others have happened.
+                                        BeatReached(other.Key, 0)
+                                ArcEdited(MakeTurn beat.Key, BeatLost beat.Key)
+                                BeatDue(beat.Key, 0) ] }
+
+              let wait =
+                  { look with
+                      Kind = NoRoll "nothing to roll" }
+
+              let! page, _ = turnWith saysNo { plain with Beat = beat.What } [ wait ] due 1UL
+              let before = Evolve.ofPages [ due ]
+              Expect.isTrue (page.Events |> List.exists _.IsActEnded) "the act ends on the page"
+
+              Expect.equal
+                  (page.Events
+                   |> List.choose (function
+                       | XpGained(who, amount) -> Some(who, amount)
+                       | _ -> None))
+                  [ for hero in World.heroes before -> hero.Id, 100 ]
+                  "each hero, once"
+
+              let! step =
+                  PlotStep.stepAlone
+                      (ArcStepTests.plotter (fun _ -> false) (ArcStepTests.fakeWriter []))
+                      [ due; page ]
+                      CancellationToken.None
+
+              Expect.isFalse ((step: PlotStep.PlotStep).Arc |> List.exists _.IsXpGained) "the plot step adds nothing"
+          }
+
           testTask "an event whose page leaves it out records nothing and still waits" {
               let opening, beat, _ = ArcStepTests.placedPages ()
 
@@ -407,7 +447,14 @@ let tests =
               let given (beatText: string) =
                   task {
                       let! page, _ = turnWith saysNo { plain with Beat = beatText } [ wait ] due 1UL
-                      return page.Events |> List.exists _.IsBeatGiven
+                      let isGiven = page.Events |> List.exists _.IsBeatGiven
+
+                      Expect.equal
+                          (page.Events |> List.exists _.IsXpGained)
+                          (isGiven && beat.Turn)
+                          "a turning point pays on the page that has it"
+
+                      return isGiven
                   }
 
               let! taken = given beat.What

@@ -1154,6 +1154,31 @@ let private editTests =
               Expect.isTrue (StoryArc.closing (Evolve.fold last (NewTurn.ended last 8))) "the book can close"
           }
 
+          test "an act's turning point pays every hero once, as much as a job" {
+              let world = arcWorld ()
+              let turn = beat "a1" world
+              let happened = StoryArc.reached (arcOf world) 9 turn
+              let paid = Xp.turningPointXp world happened
+
+              Expect.isTrue turn.Turn "act 1's own"
+              // Once an act waits for a deed (docs/design/deed-turns.md), the deed pays and this is not the end.
+              Expect.contains happened (ActEnded(1, 9)) "the act ends with it"
+              Expect.isNonEmpty paid "paid"
+              Expect.equal paid (Xp.questXp world) "as a job"
+
+              Expect.equal
+                  (paid
+                   |> List.choose (function
+                       | XpGained(who, _) -> Some who
+                       | _ -> None))
+                  (World.heroes world |> List.map _.Id)
+                  "each hero"
+
+              Expect.isEmpty (Xp.turningPointXp (Evolve.fold world happened) happened) "once"
+              Expect.isEmpty (Xp.turningPointXp world [ BeatReached(BeatKey "a2", 9) ]) "not a smaller event"
+              Expect.isEmpty (Xp.turningPointXp world [ ActEnded(1, 9) ]) "nor an act that ends without it"
+          }
+
           test "the reviser is asked once about a turning point that code replaced (#486)" {
               let arc, detailed = drafted ()
               let lost = BeatGone(BeatKey "a1", 2)
