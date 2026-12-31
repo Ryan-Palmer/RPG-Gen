@@ -105,6 +105,8 @@ The first two are a word each. A climb ("We climb up to the Cliff Ledge") stays 
 
 ## 6. Advice
 
+Taken on 31 December: points 1 to 3 are built (`already-there.md`).
+
 1. **No rule sets the log right by itself.** Every sign moves the party wrongly more often than rightly. The questions were tried on 25, 27, 30 and 31 December and failed for the same reason: the page does not say.
 2. **Let the player say it.** On the map, for a place near by: **"We are already there"**. It sets the party's place and makes no page, takes no time and no dice. Not in a fight, not with captors, not past a shut or a hard way, and not at a place where an event or a foe waits. It is the only sign that is sure, and it is most use in the long stretches. Today the player must walk to a place where they stand, and gets a page that tells the arrival again; hand players did so 6 times in 5 stories.
    Not measured: whether a player notices that the map is wrong. The map shows where they are, but the page does not say it.

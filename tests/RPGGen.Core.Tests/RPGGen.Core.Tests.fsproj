@@ -82,6 +82,7 @@
     <Compile Include="MundaneTests.fs" />
     <Compile Include="ApostropheTests.fs" />
     <Compile Include="ArcTests.fs" />
+    <Compile Include="AlreadyThereTests.fs" />
     <Compile Include="NoThoughtsTests.fs" />
     <Compile Include="EveningSixTests.fs" />
     <Compile Include="BookCaptionTests.fs" />

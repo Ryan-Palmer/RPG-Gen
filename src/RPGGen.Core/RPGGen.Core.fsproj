@@ -175,6 +175,7 @@
     <Compile Include="Combat/Spare.fs" />
     <Compile Include="Commands.fs" />
     <Compile Include="SheetTalk.fs" />
+    <Compile Include="AlreadyThere.fs" />
     <Compile Include="Ask.fs" />
     <Compile Include="AskKnown.fs" />
     <Compile Include="Powers.fs" />

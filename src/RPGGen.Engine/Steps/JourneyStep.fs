@@ -178,7 +178,7 @@ let private leftBehind (pages: Page list) (before: World) =
 
     let sinceTheyCame =
         pages
-        |> List.tryFindIndexBack (_.Events >> List.exists _.IsPartyMoved)
+        |> List.tryFindIndexBack (Evolve.pageEvents >> List.exists _.IsPartyMoved)
         |> Option.map (fun index -> List.skip index pages)
         |> Option.defaultValue pages
 

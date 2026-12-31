@@ -131,8 +131,9 @@ export const writeBrief = (talk, signal) => getJson("/api/creation/brief", poste
 export const getCommands = (id) => getJson(`${storyAddress(id)}/commands`);
 /** Ask for suggested moves; 409 while a turn is being written. `signal` aborts the request (and the model call). */
 export const getSuggestions = (id, signal) => getJson(`${storyAddress(id)}/suggestions`, { signal });
-/** Ask the DM; 409 while a turn is being written (for a question the model answers). */
-export const ask = (id, question) => getJson(`${storyAddress(id)}/ask`, posted({ Question: question }));
+/** Ask the DM; 409 while a turn is being written (for a question the model answers). `at`: the place where the reader says that
+ *  the party is already (#589): code answers, and sets it. */
+export const ask = (id, question, at) => getJson(`${storyAddress(id)}/ask`, posted({ Question: question, At: at }));
 const counterPost = (id, path, body, signal) => getJson(`${storyAddress(id)}/counter${path}`, posted(body, signal));
 const seen = ({ Trader, Page, Seen }) => ({ Trader, Page, Seen });
 /** Both sides of a trader's counter; refused (409) when the party cannot trade with them now. */

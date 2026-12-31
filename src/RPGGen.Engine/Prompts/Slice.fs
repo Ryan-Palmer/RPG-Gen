@@ -447,7 +447,7 @@ let private withoutOldestSentence (pages: Page list) =
 let private lastPages (choose: Event -> 'thing option) (pages: Page list) =
     Map
         [ for page in pages do
-              for thing in page.Events |> List.choose choose do
+              for thing in Evolve.pageEvents page |> List.choose choose do
                   thing, page.Number ]
 
 /// What a cut chooses by, read once: a long state takes hundreds of cuts. The page of the latest of each thing, and the

@@ -27,6 +27,8 @@ export interface PanelActions {
   command: (typed: string) => void;
   /** Set out for a place by its id (#348). */
   travel: (to: string, name: string, back: boolean) => void;
+  /** The party is at a place near by already, by the reader's word (#589). */
+  already: (at: string, name: string) => void;
 }
 
 const title = (text: string, icon: string) =>

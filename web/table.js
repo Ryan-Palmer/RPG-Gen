@@ -3,6 +3,8 @@ import { button, el, focusUnlessMoved } from "./dom.js";
 export const kept = 3;
 /** "an Insight", "a Perception", or "the" with no skill named. */
 const skillPhrase = (skill) => (skill ? `${/^[aeiou]/i.test(skill) ? "an" : "a"} ${skill}` : "the");
+/** What the reader put to the DM: asked, or said ("We are already at the mill"). */
+const put = (question) => el("p", { class: `table-talk-question${question.includes("?") ? "" : " said"}`, text: question });
 export class TableTalk {
     card;
     send;
@@ -23,7 +25,7 @@ export class TableTalk {
     pending(question) {
         this.list.querySelector(".pending")?.remove();
         this.card.hidden = false; // before its words, so that they are told
-        this.list.prepend(el("li", { class: "table-talk-item pending" }, el("p", { class: "table-talk-question", text: question }), el("p", { class: "table-talk-answer", text: "…" })));
+        this.list.prepend(el("li", { class: "table-talk-item pending" }, put(question), el("p", { class: "table-talk-answer", text: "…" })));
     }
     /** Put an item on the card, above the others, and drop the oldest past `kept`. */
     add(item) {
@@ -36,7 +38,7 @@ export class TableTalk {
     show(answer) {
         this.list.querySelector(".pending")?.remove();
         const check = answer.Check;
-        this.add(el("li", { class: "table-talk-item", "data-source": answer.Source }, el("p", { class: "table-talk-question", text: answer.Question }), el("p", { class: "table-talk-answer", text: answer.Answer }), check && button({ class: "table-talk-check plain-button", "data-check": check, text: `Make ${skillPhrase(answer.Skill)} check${/ for .+$/.exec(check)?.[0] ?? ""}` }, () => this.send(check))));
+        this.add(el("li", { class: "table-talk-item", "data-source": answer.Source }, put(answer.Question), el("p", { class: "table-talk-answer", text: answer.Answer }), check && button({ class: "table-talk-check plain-button", "data-check": check, text: `Make ${skillPhrase(answer.Skill)} check${/ for .+$/.exec(check)?.[0] ?? ""}` }, () => this.send(check))));
     }
     /** The DM asks about the words just sent, with a button for each answer (#224), or none: the answer is written in the
      *  quill (#297). The newest question takes the last

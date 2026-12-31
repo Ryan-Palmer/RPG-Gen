@@ -15,6 +15,7 @@ The storybook can be played in full: pictures, voices, music, fights, spells, tr
 
 ## Open now
 
+- **#589** the log stays behind the page: the player says "GM, we are already at the mill", or presses it on the map, and code sets the place with no page and no time (`already-there.md`). Two more typed goings are walks. **Left:** nobody has played with it.
 - **#288** stories that get stuck: events are told on arrival, and typed words that set out for a told place are the map's button (`typed-go.md`; missed its mark, 9 of 22 unseen wordings, and none moved wrongly). **Left:** the place is reached and nothing comes (`event-due.md`: that design was too weak), one hero goes and the other stays (#574).
 - **#560** a place made inside a place: live for places not entered at once. **Left:** copies that the party enters on the page that makes them (`place-in-place.md`).
 - **#486** another event becomes the turning point when its person dies: live. The dead one's part given to somebody else failed both wordings and is parked (`lost-part.md`).
@@ -72,6 +73,7 @@ Folded on 29 December (closed; the kept ticket has their counts and next steps):
 | #561 the story plan without steps | `plan-steps.md` | A set of plans large enough to tell a small harm |
 | #568 a line after a lost look | `lost-look.md`, `lost-look-reacts.md` | Ryan misses it in play; then "somebody who is there reacts", judged by which page players choose |
 | #574 a roll swallows a walk (91 of 266 going lines) | `swallowed-walk.md` | A question that tells one hero from all; it failed its harm mark twice |
+| #589 a rule that sets the log to where the page is | `log-behind-2.md` | A page that says where it ends. Every sign in code and every question so far was wrong too often |
 
 ## Next step
 

@@ -312,6 +312,7 @@ function about(place, view, actions, look) {
                     ? `The way there leaves from ${listed(open.map((other) => other.Name))}.`
                     : "We cannot set out for it now.";
     const go = button({ class: "map-go", "data-go": place.Id, text: place.State === "visited" ? "Go back there" : "Go there" }, () => actions.travel(place.Id, place.Name, place.State === "visited"));
+    const already = button({ class: "map-page map-already", text: "We are already there" }, () => actions.already(place.Id, place.Name));
     return [
         el("h3", { class: "map-slip-name", text: place.Name }),
         el("p", { class: "map-when" }, ...(place.State === "visited"
@@ -323,6 +324,7 @@ function about(place, view, actions, look) {
             ? el("ul", { class: "map-ways", "aria-label": "Ways out" }, ...place.Ways.map((way) => el("li", {}, el("i", { text: way.Label }), " \u2192 ", drawn(way.To) ? button({ class: "map-page", text: way.ToName }, () => look(way.To)) : way.ToName, way.Shut ? " (shut)" : null)))
             : null,
         place.Here || view.Ended ? null : place.SetOut ? go : el("p", { class: "map-barred", text: barred }),
+        place.Near && !view.Ended ? already : null,
     ];
 }
 // ---------- The panel ----------

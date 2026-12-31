@@ -158,6 +158,8 @@ export interface MapPlace {
   Pages: number[]; // the pages the party was there on
   /** Whether the party may set out for it now. */
   SetOut: boolean;
+  /** They may, and it is so near that the reader may say that they are there already (#589). */
+  Near: boolean;
   /** How far it is from the party, as people say it: only of a journey, to a place that a page has named (#469) or that they may set out for. */
   FarOff?: string;
   /** Something may stop them on the way: the same whether anything will or not (#365). */
@@ -915,9 +917,10 @@ export interface TableAnswer {
   Skill?: string;
 }
 
-/** Ask the DM; 409 while a turn is being written (for a question the model answers). */
-export const ask = (id: string, question: string) =>
-  getJson<TableAnswer>(`${storyAddress(id)}/ask`, posted({ Question: question }));
+/** Ask the DM; 409 while a turn is being written (for a question the model answers). `at`: the place where the reader says that
+ *  the party is already (#589): code answers, and sets it. */
+export const ask = (id: string, question: string, at?: string) =>
+  getJson<TableAnswer>(`${storyAddress(id)}/ask`, posted({ Question: question, At: at }));
 
 // ---------- The trade screen (#328): src/RPGGen.Server/Counter.fs. Everything is in whole gold. ----------
 
