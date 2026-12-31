@@ -169,6 +169,49 @@ let tests =
               Expect.isEmpty (Menaces.rising lost 4) "its event was never told"
           }
 
+          test
+              "one or two of its own stand on the road: a band's by their word, a beast's or the dead's kind, and nobody of one who is alone or at peace" {
+              /// The plan's owner is this one, with these blocks.
+              let owned name role blocks attacks =
+                  Evolve.fold
+                      planned
+                      [ ArcEdited(ReplaceCast(oriel.Key, name, role, None), ActBreak 1)
+                        MenaceJudged(oriel.Key, blocks, attacks) ]
+
+              let threat = Road.threatOn (Rng.seeded 5UL) (Some StoryDifficulty.Hard)
+              let shown world = threat world |> List.map (fun foe -> foe.Name, foe.StatBlock)
+              let band = "The Toll-Takers", "a gang of robbers who hold the bridge"
+
+              Expect.equal
+                  (shown (owned (fst band) (snd band) [] true))
+                  [ "Tall Toll-Taker", Some "bandit"; "Scarred Toll-Taker", Some "bandit" ]
+                  "two of the band"
+
+              Expect.equal
+                  (shown (owned "Old Grey" "a wolf of great size" [ "dire-wolf"; "wolf" ] true))
+                  [ "Grey Wolf", Some "wolf" ]
+                  "one wolf is as much as the limit bears"
+
+              Expect.equal
+                  (shown (owned "The Drowned" "a corpse that walks" [ "ghoul"; "zombie" ] true))
+                  [ "Pale Corpse", Some "zombie" ]
+                  "the dead"
+
+              let road = Road.foes |> List.map (fun (key, _, _, _) -> Some key)
+
+              for name, world in
+                  [ "one person", owned "Voss" "a hard captain" fighter true
+                    "a band that would not attack", owned (fst band) (snd band) [] false
+                    "nobody was asked", planned ] do
+                  Expect.all
+                      (threat world)
+                      (fun foe -> List.contains foe.StatBlock road && not (foe.Name.Contains "Toll"))
+                      name
+
+              let calmed = Evolve.fold risen [ AttitudeChanged((orielIn risen).Id, Indifferent) ]
+              Expect.isNone (Menaces.abroad calmed) "it gave way"
+          }
+
           test "then the rule of every foe is about it" {
               let page =
                   { NotebookTests.blank with

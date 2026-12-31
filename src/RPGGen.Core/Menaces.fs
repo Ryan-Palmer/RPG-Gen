@@ -123,6 +123,21 @@ let rising (world: World) (page: int) : Event list =
               | _ -> () ]
     | _ -> []
 
+/// The danger of the act in play that attacks, for its own people or beasts on a road (`Road`): the plan's words for it and what
+/// it is in a fight. None when it is gone, or has made its peace with the heroes.
+let abroad (world: World) : (CastEntry * Menace) option =
+    world.Arc
+    |> Option.bind StoryArc.current
+    |> Option.bind _.Front.Owner
+    |> Option.bind (fun owner -> entries world |> List.tryFind (fun (entry, _) -> entry.Key = owner))
+    |> Option.filter (fun (entry, menace) ->
+        let atPeace (person: Character) =
+            person.Attitude = Friendly || (person.Attitude = Indifferent && menace.Risen.IsSome)
+
+        menace.Attacks
+        && not (StoryArc.gone world entry)
+        && not (bound world entry |> Option.exists atPeace))
+
 /// Whether this is a danger of the plan that has turned on the heroes: a foe like any other from then on.
 let hasRisen (world: World) (id: CharacterId) =
     entries world

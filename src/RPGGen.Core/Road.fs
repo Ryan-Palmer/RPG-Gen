@@ -544,6 +544,52 @@ let foes =
       "a road robber in patched leather, a cloth over the lower face",
       [ "Tall Bandit"; "Scarred Bandit"; "Young Bandit" ] ]
 
+/// Those whom the act's own danger may have on a road, with a look for each: a band's people, and what its creatures run with.
+let private kin =
+    foes
+    @ [ "goblin-warrior",
+        Pronouns.They,
+        "a goblin in scraps of mail, a notched blade at the belt",
+        [ "Tall Goblin"; "Scarred Goblin" ]
+        "guard", Pronouns.They, "a hired guard in a dented helmet, a spear in hand", [ "Tall Guard"; "Scarred Guard" ]
+        "giant-rat", Pronouns.It, "a rat as big as a dog, its fur wet and matted", [ "Lean Rat"; "Pale Rat" ]
+        "zombie", Pronouns.It, "a dead man on his feet, grey and slack in the jaw", [ "Pale Corpse"; "Crooked Corpse" ]
+        "skeleton",
+        Pronouns.It,
+        "bare bones that walk, a rusted sword in the hand",
+        [ "Pale Skeleton"; "Crooked Skeleton" ] ]
+
+/// The kind of one whom a road brought, by their look: they have names that describe them ("Grey Wolf").
+let kindOf (foe: Character) =
+    kin |> List.tryPick (fun (kind, _, look, _) -> if foe.Concept = look then Some kind else None)
+
+/// The act's own danger on the road (docs/design/real-dangers.md, slice 3): two of its band by their own word ("Tall Toll-Taker"), or
+/// of the beasts or the dead that it is one of. None when it is one person, or a creature that goes alone.
+let private outriders (world: World) =
+    Menaces.abroad world
+    |> Option.bind (fun (entry, menace) ->
+        let inBand = BandWords.block entry.Name entry.Role
+
+        let key =
+            match inBand, menace.Blocks with
+            | Some key, _ -> Some key
+            | None, ("wolf" | "dire-wolf" | "mastiff") :: _ -> Some "wolf"
+            | None, ("giant-rat" | "swarm-of-rats") :: _ -> Some "giant-rat"
+            | None, ("zombie" | "ghoul") :: _ -> Some "zombie"
+            | None, "skeleton" :: _ -> Some "skeleton"
+            | _ -> None
+
+        kin
+        |> List.tryFind (fun (kind, _, _, _) -> Some kind = key)
+        |> Option.map (fun (kind, pronouns, look, names) ->
+            let names =
+                match inBand |> Option.bind (fun _ -> BandWords.noun entry.Name) with
+                | Some noun -> [ $"Tall {noun}"; $"Scarred {noun}" ]
+                | None -> List.truncate 2 names
+
+            kind, pronouns, look, names))
+    |> Option.filter (fun (kind, _, _, _) -> Menaces.suits world (Some kind))
+
 /// How many foes stand at a roadside at most, and how often one is a threat, by the story's difficulty.
 let private threats (difficulty: StoryDifficulty option) =
     match difficulty with
@@ -552,14 +598,15 @@ let private threats (difficulty: StoryDifficulty option) =
     | Some StoryDifficulty.Hard
     | None -> 3
 
-/// The foes that a threat puts at a roadside, by #286's limits for a party that is warned; none when none is fair.
-let private threat (rng: Rng) (difficulty: StoryDifficulty option) (world: World) =
+/// The foes that a threat puts at a roadside, by #286's limits for a party that is warned: the act's own danger's, if it has
+/// any to send, or a road's. None when none is fair.
+let threatOn (rng: Rng) (difficulty: StoryDifficulty option) (world: World) =
     let limit = Dangers.limit world
 
     let most = threats difficulty
 
-    let fair =
-        foes
+    let fairOf kinds =
+        kinds
         |> List.choose (fun (key, pronouns, look, names) ->
             Srd.tryStatBlock key
             |> Option.map (fun block -> min most (limit / block.Xp))
@@ -576,7 +623,12 @@ let private threat (rng: Rng) (difficulty: StoryDifficulty option) (world: World
                         Place = Place "here"
                         Carrying = [] } ]))
 
-    if fair.IsEmpty then [] else fair[rng.Next fair.Length - 1]
+    match outriders world |> Option.toList |> fairOf with
+    | [ theirs ] -> theirs
+    | _ ->
+        match fairOf foes with
+        | [] -> []
+        | fair -> fair[rng.Next fair.Length - 1]
 
 /// The foes at a place who could attack: a prisoner is no danger.
 let enemiesAt (world: World) (place: LocationId) = Encounter.foesAt world place |> List.filter Dangers.mayThreaten
@@ -1062,7 +1114,7 @@ let travel
         let there = Evolve.fold world (marched @ made @ going)
         let waiting = Encounter.foesAt there place
         let enemies = enemiesAt there place
-        let brought = if waiting.IsEmpty then threat rng difficulty there else []
+        let brought = if waiting.IsEmpty then threatOn rng difficulty there else []
         let mayThreaten = Dangers.mayBegin pages there && not (enemies.IsEmpty && brought.IsEmpty)
 
         let kinds =
