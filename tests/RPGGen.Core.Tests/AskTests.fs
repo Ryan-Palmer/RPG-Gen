@@ -112,6 +112,31 @@ let tests =
                   Expect.isNone (Ask.answer casters (Some(CharacterId "wren")) question) question
           }
 
+          test "a question that only speaks of the party beside a sheet's word is the DM's" {
+              for question in
+                  [ "Is our food poisoned?"
+                    "Is my drink poisoned?"
+                    "What condition is our boat in?"
+                    "Can we get the guard poisoned?"
+                    "Is the guard frightened of us?"
+                    "Would we be exhausted if we walked all night?"
+                    "Is there a slot in the wall for our coin?"
+                    "Do the runes on our door look like spells?"
+                    "When do we get our spells back?"
+                    "How many hit points does a healing potion give us?"
+                    "Will the health of the old man fail before we reach him?" ] do
+                  Expect.isNone (Ask.answer casters (Some(CharacterId "wren")) question) question
+
+              for question in
+                  [ "What condition is Bram in?"
+                    "What’s my health right now?"
+                    "What are Wren's conditions?"
+                    "Are any of us still frightened?"
+                    "What healing spells do we have?"
+                    "Tell me how many hit points we have left, please." ] do
+                  Expect.isSome (Ask.answer casters (Some(CharacterId "wren")) question) question
+          }
+
           test "questions about the party or the speaker still answer from the sheet (#145)" {
               let wren = Some(CharacterId "wren")
               let askCasters question = Ask.answer casters wren question

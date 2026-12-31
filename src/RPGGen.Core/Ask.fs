@@ -130,13 +130,43 @@ let private partyWords =
       "everyone"
       "everybody" ]
 
+/// The words of a question that is about the sheets alone, beside the party's names and what is asked about.
+let private sheetWords =
+    set (
+        "how many much what what's which who who's is are am was were do does did has have had any are there tell show list say
+i i'm i've me my mine myself we we're we've us our ours he she they his her their it its the a an of on for in and or to with
+party anyone anybody everyone everybody each every both all one us hero heroes member members
+left got now right still currently remaining total max maximum current today far so really please dm gm ok
+hp hit point points health dice die condition conditions exhaustion exhausted level slot slots
+spell spells cantrip cantrips cast can could use know known knows prepared ready available healing"
+            .Split([| ' '; '\n'; '\r' |], StringSplitOptions.RemoveEmptyEntries)
+    )
+    + set conditionWords
+
+/// Whether each word of the question is one that code knows. "Is our food poisoned?" speaks of the party and of a condition,
+/// and is no question about the sheets: the DM sees those too, so any doubt is the DM's.
+let private isOnlySheets (party: Character list) (text: string) =
+    let names =
+        party
+        |> List.collect (fun character ->
+            Regex.Matches(lower character.Name, @"\p{L}+") |> Seq.map _.Value |> Seq.toList)
+        |> set
+
+    Regex.Matches(text, @"[\p{L}]+(?:'[\p{L}]+)?")
+    |> Seq.map _.Value
+    |> Seq.forall (fun word ->
+        sheetWords.Contains word
+        || names.Contains word
+        || word.EndsWith "'s" && names.Contains(word[.. word.Length - 3]))
+
 /// The topic of a question, from its words; None when it is not a rules question code answers. `aboutParty`: the
 /// question names a party member or speaks of "I" or "we". A topic word alone ("poisoned", "slot", "spells") is a
 /// sheet question only then, so "is the well water poisoned?" and "is there a slot in the door?" stay with the DM
 /// (#145). Phrases only a sheet has ("spell slots", "hit dice") need no one named.
 let private topicOf (party: Character list) (aboutParty: bool) (text: string) =
     let has (words: string list) = words |> List.exists (mentions text)
-    let hasAboutParty (words: string list) = aboutParty && has words
+    let isAboutSheets = aboutParty && isOnlySheets party text
+    let hasAboutParty (words: string list) = isAboutSheets && has words
 
     let pool =
         party
@@ -384,7 +414,7 @@ let private hitDiceText (character: Character) =
 /// party members, it answers for them; "I", "me" or "my" means `speaker`; otherwise the whole party. A question that
 /// names anyone outside the party is the DM's (code never reads another character's sheet).
 let answer (world: World) (speaker: CharacterId option) (question: string) : string option =
-    let text = lower (question.Trim())
+    let text = lower (Text.straighten (question.Trim()))
     let party = world.Party |> List.choose world.Characters.TryFind
 
     let outsiders =

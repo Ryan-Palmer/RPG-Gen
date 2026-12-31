@@ -295,6 +295,8 @@ export interface StoryView {
   Recap?: Recap;
   /** Every player character is dead (#126), or the book has closed (#211): the server refuses new turns. */
   Ended: boolean;
+  /** A fight goes on. */
+  Fighting: boolean;
   /** The last page's picture has still to be drawn (#363); any other plate without one stays without, unless it is asked for. */
   PlateToCome: boolean;
   /** The last page's own steps still go on (its picture, its reading, its notes): what they find is not all told here yet. */
@@ -328,7 +330,7 @@ export interface PersonView {
   Attitude: "hostile" | "indifferent" | "friendly";
   Befriended: boolean;
   Life: "alive" | "down" | "dead";
-  Fate: "slain" | "dead" | "fallen" | "fled" | "here" | "parted";
+  Fate: "slain" | "dead" | "fallen" | "fled" | "went" | "here" | "parted";
   FatePage?: number;
   Met: number;
   MetAt: string;

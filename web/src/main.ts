@@ -890,7 +890,9 @@ async function takeBack(before: StoryView, number: number, typed: string, failed
         }
         if (!question) return;
         const { invites } = question;
-        if (invites === undefined) questioned = `${storyId}/${number}`; // only once the reader is shown it
+        // Only once the reader is shown it, and only in a fight (what do the heroes do?). Outside one the DM has only said that
+        // the sheets stay as they are (#525): the next words are new, and may ask somebody to join the party.
+        if (invites === undefined && before.Fighting) questioned = `${storyId}/${number}`;
         const choices =
           invites === undefined
             ? []
