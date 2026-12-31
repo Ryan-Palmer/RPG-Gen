@@ -6,7 +6,7 @@ open System.Text.RegularExpressions
 open FsToolkit.ErrorHandling
 
 /// The events that make `world` from nothing. `secrets`: what the players do not know. `unnamed`: whose name they do not know.
-let private making (secrets: Set<EntityRef>) (unnamed: Map<CharacterId, bool>) (world: World) : Event list =
+let private making (secrets: Set<EntityRef>) (unnamed: UnnamedPerson list) (world: World) : Event list =
     let party, others =
         world.Characters.Values
         |> Seq.toList
@@ -15,13 +15,7 @@ let private making (secrets: Set<EntityRef>) (unnamed: Map<CharacterId, bool>) (
     [ yield StoryBegan(world.Bible, world.PartyLocation)
       yield SecretsCarried(Set.toList secrets)
       if not unnamed.IsEmpty then
-          yield
-              StrangersCarried(
-                  List.ofSeq unnamed.Keys,
-                  [ for KeyValue(id, isHeard) in unnamed do
-                        if isHeard then
-                            id ]
-              )
+          yield StrangersCarried unnamed
       yield! world.Scale |> Option.map ScaleKept |> Option.toList
       if not world.KeptPeople.IsEmpty then
           yield PeopleKept world.KeptPeople
@@ -84,8 +78,8 @@ type Sequel =
         World: World
         /// What of it the players do not know.
         Secrets: Set<EntityRef>
-        /// Who else of it goes by a look: no page has told whose name it is. Each with whether they have read the name.
-        Unnamed: Map<CharacterId, bool>
+        /// Who else of it goes by a look: no page has told whose name it is.
+        Unnamed: UnnamedPerson list
         /// The finished book's arc: for the question that names its kinds of threat, and nothing else.
         Finished: Arc
         /// The party members who died in it: each one's name, and that of the place they lie.
@@ -526,7 +520,8 @@ let ofBook (title: string) (pages: Page list) : Result<Sequel, string> =
               Secrets = secrets
               Unnamed =
                 Strangers.unnamed pages
-                |> Map.filter (fun id _ -> world.Characters.ContainsKey id && not (secrets.Contains(Character id)))
+                |> List.filter (fun one ->
+                    world.Characters.ContainsKey one.Who && not (secrets.Contains(Character one.Who)))
               Finished = arc
               Fallen =
                 finished.Party
@@ -656,7 +651,7 @@ let private threadOf (sequel: Sequel) : Thread option =
             && not (who.Tags.Contains "hidden")
             && not (sequel.Secrets.Contains(Character who.Id))
             // Nobody they know, for no page has told the name; some were made out of sight.
-            && not (sequel.Unnamed.ContainsKey who.Id))
+            && not (sequel.Unnamed |> List.exists (fun one -> one.Who = who.Id)))
         |> Seq.sortBy (fun who -> who.Attitude <> Friendly)
         |> Seq.tryHead
         |> Option.map (fun who -> Person(who.Id, "whom the party has met"))

@@ -956,6 +956,16 @@ type LinkCause =
     /// `by`, which cannot hold beside it (Links.rivals), came to hold or to be believed: this one gave way.
     | Displaced of by: Link
 
+/// Somebody whose name the players do not know as a book ends (docs/design/three-books.md).
+type UnnamedPerson =
+    {
+        Who: CharacterId
+        /// The party has been with them.
+        Met: bool
+        /// The players have read the name ("Find Silas"), but not whose it is.
+        Heard: bool
+    }
+
 /// A no that holds (#224, docs/design/companions.md section 11): how someone stood when they refused to join the party,
 /// or left it. They can be asked again once their attitude is better than this, or the story has turned (`World.turnsOfStory`).
 type Refusal = { Attitude: Attitude; ActsEnded: int }

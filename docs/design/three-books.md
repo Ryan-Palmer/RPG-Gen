@@ -55,7 +55,7 @@ Each has a test that failed first.
 
 1. **A stranger stays a stranger.** A new event on page 0, `StrangersCarried`, lists whose name the players do not know, and which
    of those names they have read without knowing whose it is ("Find Silas" reads as it did). Somebody who was made out of
-   sight in book 1 is on the list too. A next book begun before today has no such event and shows the names, as before.
+   sight in book 1 is on the list too, and somebody known by name alone keeps it until the party stands before them. A next book begun before today has no such event and shows the names, as before.
 2. **Who a waiting companion is** goes on to book 3.
 3. **Somebody never met** keeps the title of their own book.
 4. **Whoever still owes for the last book pays for a job of this one.** Where they are not there as the job ends, code makes

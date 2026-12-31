@@ -84,7 +84,7 @@ let look (id: string) (pages: Page list) =
               if second.Characters.ContainsKey id && not (two.Secrets.Contains(Character id)) then
                   if (Strangers.ofPages book).Called.ContainsKey id then "a stranger goes on as one" else "book 2: a stranger's name is told"
           match (Sequel.pick 0UL [] two).Thread with
-          | Some(Sequel.Person(id, _)) when two.Unnamed.ContainsKey id -> "the one who comes back has no name yet"
+          | Some(Sequel.Person(id, _)) when two.Unnamed |> List.exists (fun one -> one.Who = id) -> "the one who comes back has no name yet"
           | _ -> ()
           // The portraits and voices that book 2 has a copy of, and what book 3 has of those though book 2 drew none.
           let portraits (pages: Page list) (setup: Event list) =
@@ -102,7 +102,7 @@ let look (id: string) (pages: Page list) =
                   if three.World.Characters.ContainsKey id && again.TryFind id <> Some(Portraits.original id) then "book 3: a portrait is lost"
               if not (Set.isSubset (Clips.carried pages two.Setup) (Clips.carried book three.Setup)) then "book 3: a voice is lost"
               for KeyValue(id, _) in strangers do
-                  if three.World.Characters.ContainsKey id && not (three.Secrets.Contains(Character id)) && not (three.Unnamed.ContainsKey id) then "book 3: a stranger's name is told"
+                  if three.World.Characters.ContainsKey id && not (three.Secrets.Contains(Character id)) && not (three.Unnamed |> List.exists (fun one -> one.Who = id)) then "book 3: a stranger's name is told"
               if List.length (List.distinct three.Tale) < List.length three.Tale then "3: a line of the tale twice"
           | Error _ -> ()
           match three with

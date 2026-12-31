@@ -206,8 +206,8 @@ type Event =
     /// until a page of this book names it (PlayersView).
     | SecretsCarried of secrets: EntityRef list
     /// On a sequel's page 0: the people whose name no page of the earlier books told. They go by their look (Strangers) until a
-    /// page of this book tells it. `heard`: those of them whose name the players have read ("Find Silas"), but not who has it.
-    | StrangersCarried of people: CharacterId list * heard: CharacterId list
+    /// page of this book tells it.
+    | StrangersCarried of people: UnnamedPerson list
     /// On a sequel's page 0 (#223): the kind of threat code picked and the kinds the books before it had, newest first, so
     /// that no later book repeats them; and the words about the last book that code wrote at the top of the page, which
     /// are never read as naming anything of this one (PlayersView).

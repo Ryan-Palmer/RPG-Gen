@@ -1097,6 +1097,30 @@ let tests =
               Expect.equal (Strangers.veil next line) line "and the errand reads as it did"
           }
 
+          test
+              "somebody known by name alone keeps it in the next book, and is a stranger once the party stands before them" {
+              let away =
+                  { person "Oriel Vane" (LocationId "ledge-cave") with
+                      Kind = NonPlayer
+                      Visual = "a tall woman with a grey braid" }
+
+              let first = sequelOf (closedBook [ CharacterCreated away ] "They speak of Oriel Vane in the inn." [])
+              Expect.isEmpty (Strangers.ofPages (nextBook first [] "" [])).Called "they know whom they mean"
+              let third = thirdOf (nextBook first [] "" [])
+              Expect.isEmpty (Strangers.ofPages (nextBook third [] "" [])).Called "and in the third book"
+              let inn = (Sequel.startingAt (Sequel.wayside first) first).World.PartyLocation
+
+              let met =
+                  Strangers.ofPages (nextBook first [ CharacterMoved(away.Id, inn) ] "A tall woman comes in." [])
+
+              Expect.isTrue (met.Called.ContainsKey away.Id) "nobody says that this is she"
+
+              Expect.equal
+                  (Strangers.veil met "Oriel Vane is feared.")
+                  "Oriel Vane is feared."
+                  "the name stays as written"
+          }
+
           test "somebody made out of sight is a stranger when the next book brings them" {
               let away =
                   { person "Oriel Vane" (LocationId "ledge-cave") with
