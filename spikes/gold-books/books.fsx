@@ -41,7 +41,16 @@ let eventsToday (turn: Turn) =
                             Page = $"{turn.Page.Beat} {turn.Page.Summary}"
                             Recent = TakenBack.recent turn.Earlier } }
 
-        let events = (Decide.applyInOrder context turn.Before turn.Page.Requested).Events
+        // A first answer that these rules have nothing against is not repaired now.
+        let first =
+            turn.Page.FirstOps
+            |> Option.map (Decide.applyInOrder context turn.Before)
+            |> Option.filter _.Rejected.IsEmpty
+
+        let events =
+            first
+            |> Option.defaultWith (fun () -> Decide.applyInOrder context turn.Before turn.Page.Requested)
+            |> _.Events
 
         let purses (some: Event list) =
             some |> List.choose (function GoldChanged(who, gold) when List.contains who turn.Before.Party -> Some(who, gold) | _ -> None) |> List.sort
