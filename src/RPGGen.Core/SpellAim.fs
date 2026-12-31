@@ -20,7 +20,7 @@ let private onThings =
           "goodberry" ]
 
 /// Curses that the caster lays on a foe. They only change numbers, so `Spells.harms` does not know them.
-let private curses = set [ "hex"; "hunters-mark" ]
+let curses = set [ "hex"; "hunters-mark" ]
 
 let private ofTheMind = set [ Blinded; Charmed; Frightened; Incapacitated; Paralyzed; Unconscious ]
 

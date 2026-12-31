@@ -296,3 +296,6 @@ Eval mode, once. Whole turns from where each story stood, 20 pages three times e
   a friend stays as it is (c21, c29), c28 is left alone, and code never asks about "fire bolts the rope" (c21 of `blind2`).
 - After a fresh review (31 December): the hero's own spells are not asked about when another act of theirs is a power already, and a spell at somebody who is not here
   no longer takes along a blow that the words strike. Both are later than the run.
+- **Second run**, the build after the review, seven pages three times and `20261231-120516-felt-seen`: Speak with Animals, Detect Magic, Spirit Guardians (two pages) and Burning
+  Hands cast 15 of 15; the laughter let go 3 of 3. `seen`: 15 of 15 casts, and only t31 and t32 become one, so mark 1 passed. B16's Hex fell on the wounded stranger in 2 of
+  3 and cost the pact slot. Mended by code after the run: a curse on somebody who is no foe and whom the words do not name leaves the act as it was.
