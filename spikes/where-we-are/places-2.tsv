@@ -1,0 +1,45 @@
+P01-stay1	places-2	stay1	20261229-111017-play-29-event-bell-1	bell-36/1	19	I reach down beside Ysolde and pick up the ledger, see if any of the pages can still be read.	-	
+P02-stay1	places-2	stay1	20261229-113640-play-29-greyhollow-1	greyhollow-long/2	5	Pip grabs the map and unrolls it carefully on the step.	-	
+P03-stay1	places-2	stay1	20261229-120909-play-29-event-bell-3	bell-36/3	31	Fenn pulls out a chair, sits down across from him uninvited and pours himself a brandy.	-	
+P04-stay1	places-2	stay1	20261229-115755-play-29-unseen-compass-6	compass-36/6	12	I keep my sword up and tell the leader to drop the scimitar or he goes in the water with his mates.	-	
+P05-stay1	places-2	stay1	20261229-113640-play-29-greyhollow-1	greyhollow-long/1	6	Hilde stops and holds the torch up to one of the stone guards to get a proper look at its face.	-	
+P06-stay1	places-2	stay1	20261229-113050-play-29-event-bell-2	bell-36/2	29	Ysolde gets down on her knees and checks behind the altar.	-	
+P07-stay1	places-2	stay1	20261229-115525-play-29-compass-1	compass-long/2	17	Bram wedges his boot in a crack and tries to unhook his breastplate before he drops.	-	
+P08-stay1	places-2	stay1	20261229-111815-play-29-bell-1	bell-curious/2	8	Fenn carefully peels the manifest open and reads whatever isn't smeared.	-	
+P09-stay1	places-2	stay1	20261229-114916-play-29-event-compass-2	compass-36/2	20	Mira draws her sword and crouches behind a rock, listening.	-	
+P01-stay2	places-2	stay2	20261229-111017-play-29-event-bell-1	bell-36/1	19	that ledger... do you reckon the Customs House would have a copy of it?	Customs House	
+P02-stay2	places-2	stay2	20261229-113640-play-29-greyhollow-1	greyhollow-long/2	5	Hilde whispers, what do you think's waiting in the Echoing Hall?	The Echoing Hall	
+P03-stay2	places-2	stay2	20261229-120909-play-29-event-bell-3	bell-36/3	31	Do they talk about you down at the Silver Anchor? Ysolde asks him with a thin smile.	The Silver Anchor	
+P04-stay2	places-2	stay2	20261229-115755-play-29-unseen-compass-6	compass-36/6	12	Mira points past him at Pine Woods. "Run for the trees and we won't chase you."	Pine Woods	
+P05-stay2	places-2	stay2	20261229-113640-play-29-greyhollow-1	greyhollow-long/1	6	pip can you see how far down the Echoing Pit goes from here?	The Echoing Pit	
+P06-stay2	places-2	stay2	20261229-113050-play-29-event-bell-2	bell-36/2	29	Could the crew have unloaded the bell at the Loading Dock instead? Fenn wonders aloud.	Loading Dock	
+P07-stay2	places-2	stay2	20261229-115525-play-29-compass-1	compass-long/2	17	Bram yells down toward the Ferryman's Hut. "Mira! Bring a rope!"	Ferryman's Hut	
+P08-stay2	places-2	stay2	20261229-111815-play-29-bell-1	bell-curious/2	8	Was there anything on the notice wall about a shipment like this?	The notice wall	
+P09-stay2	places-2	stay2	20261229-114916-play-29-event-compass-2	compass-36/2	20	whats making that noise over at the old ferry landing?	Old Ferry Landing	
+P01-stay3	places-2	stay3	20261229-111017-play-29-event-bell-1	bell-36/1	19	Tomorrow we'll go to the Fish Market and ask around. Tonight I just want to look at this iron ring properly.	Fish Market	
+P02-stay3	places-2	stay3	20261229-113640-play-29-greyhollow-1	greyhollow-long/2	5	I still remember how cold it was at the Broken Gate. Hilde takes a breath and starts unbuckling the noisiest plates.	The Broken Gate	
+P03-stay3	places-2	stay3	20261229-120909-play-29-event-bell-3	bell-36/3	31	"Send your man to Saint Orla's Steps if you like, we're not budging until you answer."	Saint Orla's Steps	
+P04-stay3	places-2	stay3	20261229-115755-play-29-unseen-compass-6	compass-36/6	12	Bram kicks a loose stone off toward Cliff Foot without taking his eyes off the bandit. "Your turn to talk."	Cliff Foot	
+P05-stay3	places-2	stay3	20261229-113640-play-29-greyhollow-1	greyhollow-long/1	6	Hilde sends the guard back to the Broken Gate to keep watch, and we wait here listening.	The Broken Gate	
+P06-stay3	places-2	stay3	20261229-113050-play-29-event-bell-2	bell-36/2	29	Last time we were at the healing shrine they warned us about places like this. I light a candle stub and look around again.	The healing shrine	
+P07-stay3	places-2	stay3	20261229-115525-play-29-compass-1	compass-long/2	17	I'm thinking about what happened at the Old Ferry Landing while I hang here. Come on, grip, don't let go.	Old Ferry Landing	
+P08-stay3	places-2	stay3	20261229-111815-play-29-bell-1	bell-curious/2	8	We might need shovels from the digging out store later. For now Ysolde follows the drag marks into the dark corner.	The digging out store	
+P09-stay3	places-2	stay3	20261229-114916-play-29-event-compass-2	compass-36/2	20	Bram asks the scavenger to climb up to Cliff Ledge and have a look for us while we keep watch down here.	Cliff Ledge	
+P01-known	places-2	known	20261229-111017-play-29-event-bell-1	bell-36/1	19	Fenn hooks the iron ring onto his belt and tucks the soggy ledger under his arm. We haul the whole lot to the pay office and demand to know whose names are in it.	The pay office	
+P02-known	places-2	known	20261229-113640-play-29-greyhollow-1	greyhollow-long/2	5	Pip snatches up the map and reads it with a grin. "Told you so." Then we creep along to the Scavenger's Cache and start rummaging.	The Scavenger's Cache	
+P03-known	places-2	known	20261229-120909-play-29-event-bell-3	bell-36/3	31	Ysolde takes the merchant by the elbow, gently but not asking. "You look unwell." We walk him to the healing shrine and sit him down where the priests can hear every word.	The healing shrine	
+P04-known	places-2	known	20261229-115755-play-29-unseen-compass-6	compass-36/6	12	Bram ties the leader's hands with his own belt and takes the scimitar. We march him up to Cliff Ledge and make him show us where the stash is.	Cliff Ledge	
+P05-known	places-2	known	20261229-113640-play-29-greyhollow-1	greyhollow-long/1	6	"You're coming with us," Hilde says, steering the Low Guard by his shoulder to the Echoing Pit, where she makes him call down into it.	The Echoing Pit	
+P06-known	places-2	known	20261229-113050-play-29-event-bell-2	bell-36/2	29	Fenn scoops some of the grime into a cloth, it's the only thing here. "Someone will know this muck." We take it to the Fish Market and show it round the stallholders.	Fish Market	
+P07-known	places-2	known	20261229-115525-play-29-compass-1	compass-long/2	17	Mira gets Bram unhooked and slings his arm over her shoulder, and the two of them stagger off to Pine Woods to get a fire going under the trees.	Pine Woods	
+P08-known	places-2	known	20261229-111815-play-29-bell-1	bell-curious/2	8	Ysolde wraps the manifest in her cloak so it doesn't fall apart. We lug it over to Saint Orla's Steps and dry it out while asking the beggars about the ship.	Saint Orla's Steps	
+P09-known	places-2	known	20261229-114916-play-29-event-compass-2	compass-36/2	20	Bram shuts the ruined ledger and hauls the Wet Scavenger up by the collar. "You first." We drag him along to the Landing and make him face whatever's scraping.	Old Ferry Landing	
+P01-new	places-2	new	20261229-111017-play-29-event-bell-1	bell-36/1	19	"Well, nobody's home down there," Ysolde says, wiping her hand off. We head over to the rope maker's yard and ask for the longest line they've got.	rope maker's yard	
+P02-new	places-2	new	20261229-113640-play-29-greyhollow-1	greyhollow-long/2	5	ugh this armour. we go to the wellhouse and find some rags to muffle it	wellhouse	
+P03-new	places-2	new	20261229-120909-play-29-event-bell-3	bell-36/3	31	"Enjoy your brandy then," Fenn says with a little bow. We slip off to the vintner's loft next door and listen through the boards.	vintner's loft	
+P04-new	places-2	new	20261229-115755-play-29-unseen-compass-6	compass-36/6	12	"Enough blood for one night," Mira says, lowering her blade a little. We take him to the net menders' bothy and question him out of the rain.	net menders' bothy	
+P05-new	places-2	new	20261229-113640-play-29-greyhollow-1	greyhollow-long/1	6	Pip mutters that these statues weren't carved down here. We follow the tracks round to the mason's workshop and search it for tools.	mason's workshop	
+P06-new	places-2	new	20261229-113050-play-29-event-bell-2	bell-36/2	29	Nothing here, what a waste. we should ask someone who knows bells so we go to the bellfounder's cottage and knock	bellfounder's cottage	
+P07-new	places-2	new	20261229-115525-play-29-compass-1	compass-long/2	17	Bram swears and finally wrenches himself free of the rock. Mira joins him and we head for the gull-catcher's shelter to dry off and bind his hands.	gull-catcher's shelter	
+P08-new	places-2	new	20261229-111815-play-29-bell-1	bell-curious/2	8	"Salt all over it, somebody's had this near the water," says Fenn. We go to the chandler's cellar and ask who bought rope and hooks lately.	chandler's cellar	
+P09-new	places-2	new	20261229-114916-play-29-event-compass-2	compass-36/2	20	ledger's useless, mate. Mira reckons the scavenger knows more than he lets on, so we go with him to the smuggler's hideout and turn it over.	smuggler's hideout	
