@@ -904,7 +904,7 @@ let private diedEarly (world: World) (arc: Arc) (pages: Page list) (act: Act) : 
             let there = pages |> List.takeWhile (fun other -> other.Number <= page.Number) |> Evolve.ofPages
 
             World.tryCharacter owner.Id there |> Option.exists (fun dead -> dead.Location = there.PartyLocation))
-        |> Option.map (fun page -> $"{owner.Name}, the danger of this act, died on page {page.Number}: {page.Summary}"))
+        |> Option.map (fun page -> $"{owner.Name} died on page {page.Number}: {page.Summary}"))
 
 /// The last note of the Resolver's request on the book's last page (#569, docs/design/last-page.md), empty on every other: the
 /// story's question, and what the log knows of it: what the heroes did at each act's great moment and what came of it

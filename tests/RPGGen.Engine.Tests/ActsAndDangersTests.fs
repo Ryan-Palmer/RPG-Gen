@@ -171,6 +171,13 @@ let struck isLast : System.Threading.Tasks.Task<Page list> =
         let! pages = plotted [] pages
         let! pages = turn false "looks about" [] pages
         Expect.isTrue ((List.last pages).Events |> List.exists _.IsFightBegan) "it strikes"
+
+        // It turned in the plot step, behind the page (`Bestiary.turnedWhenTold` reads it there).
+        Expect.contains
+            (pages[1].Arced |> Option.defaultValue [])
+            (AttitudeChanged((orielIn (Evolve.ofPages pages)).Id, Hostile))
+            "turned behind the page that told the moment"
+
         return pages
     }
 

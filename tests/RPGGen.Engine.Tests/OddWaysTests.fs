@@ -49,13 +49,25 @@ let private counted (pages: Page list) =
     let events = pages |> List.collect eventsOf
     events |> List.filter _.IsActEnded |> List.length, events |> List.filter _.IsBookClosed |> List.length
 
-/// The story as it stands once the last act's other events are told and it has ended with nothing met.
-let private overWithout (pages: Page list) =
-    let world = Evolve.ofPages pages
+/// The only act, one of its smaller events told, and all that is left of it needs the danger.
+let private allHers () =
+    let first = openingWith true true
+    let arc = (Evolve.ofPages [ first ]).Arc.Value
+    let key = (arc.Cast |> List.find (fun entry -> entry.Name = "Oriel Vane")).Key
+    let smaller = StoryArc.beatsOf 1 arc |> List.filter (fun beat -> not beat.Turn) |> List.map _.Key
+    let needsHer (beat: Beat) = if beat.Key = smaller.Head then beat else { beat with Needs = [ key ] }
 
-    pages
-    @ [ { blank pages.Length with
-            Events = StoryArc.ended world.Arc.Value pages.Length 1 } ]
+    { first with
+        Events =
+            (first.Events
+             |> List.map (function
+                 | ArcDrafted arc ->
+                     ArcDrafted
+                         { arc with
+                             Beats = arc.Beats |> List.map needsHer }
+                 | ActDetailed(act, beats, added) -> ActDetailed(act, beats |> List.map needsHer, added)
+                 | event -> event))
+            @ [ BeatReached(smaller.Head, 0) ] }
 
 [<Tests>]
 let tests =
@@ -77,45 +89,154 @@ let tests =
                   Expect.isEmpty (pages |> List.collect awards) "nothing paid"
           }
 
-          testTask "the last page is told of a danger that the heroes killed early" {
-              let! (pages: Page list) = started true
+          testTask
+              "killed early when all that is left needs it: the book closes once by itself, and its last page is told" {
+              let! (pages: Page list) =
+                  plotted
+                      []
+                      [ allHers ()
+                        { blank 1 with
+                            Narration = "The rain falls." } ]
+
               let oriel = orielIn (Evolve.ofPages pages)
-              let killed = pages |> fight [ oriel.Id ] FightEnd.Won [ LifeChanged(oriel.Id, Dead) ]
 
               let killed =
-                  killed
+                  pages
+                  |> fight [ oriel.Id ] FightEnd.Won [ LifeChanged(oriel.Id, Dead) ]
                   |> List.map (fun page ->
                       { page with
                           Summary = $"summary-of-page-{page.Number}" })
 
-              let death =
-                  (killed |> List.find (fun page -> page.Events |> List.contains (LifeChanged(oriel.Id, Dead)))).Number
-
-              let pages = overWithout killed
-              let note = ArcPrompts.lastPageNote (Evolve.ofPages pages) pages
-
-              Expect.stringContains
-                  note
-                  $"Oriel Vane, the danger of this act, died on page {death}: summary-of-page-{death}"
-                  "told"
-
-              let! (closed: Page list) = toTheEnd 3 pages
-              Expect.equal (counted closed) (1, 1) "ended once, closed once"
+              let death = (killed |> List.find (_.Events >> List.contains (LifeChanged(oriel.Id, Dead)))).Number
+              let! (pages: Page list) = toTheEnd 6 killed
+              Expect.equal (counted pages) (1, 1) "ended once, closed once"
+              Expect.isEmpty (faced pages) "the log has no deed at a great moment"
+              Expect.isEmpty (pages |> List.collect awards) "nothing paid"
+              let earlier = List.truncate (pages.Length - 1) pages
+              let note = ArcPrompts.lastPageNote (Evolve.ofPages earlier) earlier
+              Expect.stringContains note $"Oriel Vane died on page {death}: summary-of-page-{death}" "told"
+              Expect.isFalse (note.Contains "danger of this act") "but not the plan's word for her"
 
               // One who died where the party was not: no page has told that.
               let elsewhere =
-                  killed
+                  earlier
                   |> List.map (fun page ->
                       if page.Number = death then
                           { page with
-                              Events = CharacterMoved(oriel.Id, LocationId "ledge-cave") :: page.Events }
+                              Events = CharacterMoved(oriel.Id, away) :: page.Events }
                       else
                           page)
-                  |> overWithout
 
               Expect.isFalse
                   ((ArcPrompts.lastPageNote (Evolve.ofPages elsewhere) elsewhere).Contains "died on page")
                   "not told"
+          }
+
+          testTask
+              "robbed at the moment by one who runs off with the weapons: nobody is left to try again on, so it ends once, at a price, and pays as section 5 says" {
+              for isLast in [ false; true ] do
+                  let! (pages: Page list) = struck isLast
+
+                  // A way out that the party knows, as it came by it.
+                  let here = (Evolve.ofPages pages).PartyLocation
+
+                  let wayOut =
+                      [ ExitAdded(
+                            here,
+                            { To = away
+                              Label = "the mill road"
+                              Tags = Set.empty }
+                        )
+                        PartyMoved(away, (Evolve.ofPages pages).Party)
+                        PartyMoved(here, (Evolve.ofPages pages).Party) ]
+
+                  let pages =
+                      pages
+                      |> List.map (fun page ->
+                          if page.Number = 0 then
+                              { page with
+                                  Events = page.Events @ wayOut }
+                          else
+                              page)
+
+                  let world = Evolve.ofPages pages
+
+                  let thief =
+                      { orielIn world with
+                          StatBlock = Some "bandit" }
+
+                  let downed = MenaceFitted thief :: [ for hero in world.Party -> LifeChanged(hero, Down) ]
+                  let! (pages: Page list) = round FightEnd.PartyFell downed pages |> look
+                  let robbed = Evolve.ofPages pages
+                  Expect.equal (orielIn robbed).Location away "gone"
+                  Expect.equal robbed.PartyLocation here "the heroes wake where they fell"
+                  let! (pages: Page list) = look pages
+                  let! (pages: Page list) = look pages
+                  Expect.equal (faced pages).Length 1 "one try"
+                  Expect.equal (counted pages) (1, (if isLast then 1 else 0)) "ended once"
+                  Expect.equal (pages |> List.collect awards) (heroes pages) "paid once each"
+
+                  Expect.equal
+                      (Deeds.told (Evolve.ofPages pages) 1)
+                      (Some "they fought Oriel Vane. It failed, and that had its price.")
+                      "told so"
+          }
+
+          testTask
+              "nobody light enough for a small party: the danger never turns, and the moment is told and ended all the same" {
+              for isLast in [ false; true ] do
+                  let first = openingWith false isLast
+                  let arc = (Evolve.ofPages [ first ]).Arc.Value
+                  let key = (arc.Cast |> List.find (fun entry -> entry.Name = "Oriel Vane")).Key
+                  // It would attack, but no block suits this party.
+                  let judged = MenaceJudged(key, [], true)
+
+                  let! (pages: Page list) =
+                      plotted
+                          shown
+                          [ { first with
+                                Events = first.Events @ [ judged ] }
+                            { blank 1 with
+                                Narration = "Oriel Vane bars the way."
+                                Events = [ BeatReached((StoryArc.turnOf 1 arc).Value.Key, 1) ] } ]
+
+                  Expect.equal (orielIn (Evolve.ofPages pages)).Attitude Indifferent "no foe"
+                  let! (pages: Page list) = turn true "Mira breaks the seal" [] pages
+                  Expect.equal (ends pages) 1 "ended"
+                  Expect.equal (awards (List.last pages)) (heroes pages) "paid once each"
+          }
+
+          testTask "won over but not in the party: she never turns, and a deed ends the act" {
+              for isLast in [ false; true ] do
+                  let first = openingWith false isLast
+                  let world = Evolve.ofPages [ first ]
+                  let befriended = AttitudeChanged((orielIn world).Id, Friendly)
+
+                  let! (pages: Page list) =
+                      plotted
+                          shown
+                          [ first
+                            { blank 1 with
+                                Narration = "Oriel Vane waits at the seal."
+                                Events = [ befriended; BeatReached((StoryArc.turnOf 1 world.Arc.Value).Value.Key, 1) ] } ]
+
+                  Expect.equal (orielIn (Evolve.ofPages pages)).Attitude Friendly "still a friend"
+                  let! (pages: Page list) = turn true "Mira breaks the seal" [] pages
+                  Expect.equal (ends pages) 1 "ended"
+          }
+
+          testTask "never going there: the act stays open, and pays nothing" {
+              for isLast in [ false; true ] do
+                  let! (pages: Page list) =
+                      plotted
+                          []
+                          [ openingWith false isLast
+                            { blank 1 with
+                                Events = [ PartyMoved(away, (Evolve.ofPages [ openingWith false isLast ]).Party) ] } ]
+
+                  let! (pages: Page list) = toTheEnd 6 pages
+                  Expect.equal (counted pages) (0, 0) "open"
+                  Expect.isEmpty (pages |> List.collect awards) "unpaid"
           }
 
           testTask "a danger that has joined the party can do the deed itself, and is paid like the others" {
@@ -151,7 +272,7 @@ let tests =
               Expect.equal (awards (List.last pages)).Length 3 "once for each"
           }
 
-          testTask "all fall at the moment: one failed try, unpaid, and it still waits for them" {
+          testTask "all fall at the moment to one who stays: one failed try, unpaid, and it still waits for them" {
               for isLast in [ false; true ] do
                   let! (pages: Page list) = struck isLast
                   let downed = [ for hero in (Evolve.ofPages pages).Party -> LifeChanged(hero, Down) ]
