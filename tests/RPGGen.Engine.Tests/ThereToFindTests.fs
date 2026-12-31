@@ -1,5 +1,5 @@
-/// A thing of the story's plan that lies here unseen (evening 5, docs/design/there-to-find.md): a won search finds it, a lost one does not, and the
-/// page is told not to say that nothing is there. The calls are stubbed.
+/// A thing of the story's plan that lies here unseen (evening 5, docs/design/there-to-find.md): an act that is won may come upon it, which a closed
+/// question says; a lost look tells of no such thing. The calls are stubbed.
 module RPGGen.Engine.Tests.ThereToFindTests
 
 open System.Net.Http
@@ -81,17 +81,21 @@ let private rolled who check success =
         success
     )
 
-let private won = rolled miraId (SkillCheck Investigation) true
-let private lost = rolled miraId (SkillCheck Investigation) false
-let private lever = rolled bramId (SkillCheck Athletics) true
+let private digs who kind : PlannedAction =
+    { Actor = who
+      Intent = "dig in the shingle"
+      Kind = kind }
 
-/// A page on which Mira searches. The dice are fixed by the story and the page, so the page decides what comes of it.
-let private play input isWon beat narration =
+/// An act with the roll it made.
+let private act who check success =
+    digs who (Check("it is buried", check, Medium, Normal, None)), [ rolled who check success ]
+
+/// A page on which Mira searches. The dice are fixed by the story and the page, so the page decides what comes of it. `word`: the answer to
+/// the question whether the act comes upon the thing.
+let private play word input isWon beat narration =
     task {
-        let search: PlannedAction =
-            { Actor = miraId
-              Intent = "search the shingle"
-              Kind = Check("it is buried", SkillCheck Investigation, (if isWon then Easy else Hard), Normal, None) }
+        let search =
+            digs miraId (Check("it is buried", SkillCheck Investigation, (if isWon then Easy else Hard), Normal, None))
 
         let answer: Resolution =
             { ReplyTests.resolutionWith None with
@@ -99,9 +103,9 @@ let private play input isWon beat narration =
                 Summary = "Mira digs." }
 
         let quiet = [ for number in 1 .. (if isWon then 1 else 0) -> page number [] "The rain falls." ]
-        let odds = new Cassette.Handler(Cassette.Replay "no-such-folder")
+        let odds = new ReplyTests.Spoken(word, "come upon The Resonance Stone")
 
-        let! (page: Page), _, resolving, narrating =
+        let! (page: Page), streamed, resolving, narrating =
             ReplyTests.playOn input odds (pages @ quiet) search answer answer narration
 
         let results =
@@ -111,92 +115,112 @@ let private play input isWon beat narration =
                 | _ -> None)
 
         Expect.equal results [ isWon ] "the roll"
-        return page, List.head resolving, List.head narrating
+        Expect.equal streamed page.Narration "what streamed is the page"
+        return page, List.head resolving, List.head narrating, (odds.Asked: string list)
     }
+
+let private told = "The party finds what lies there: the Resonance Stone."
+let private buried = "We dig in the shingle for buried treasure."
 
 [<Tests>]
 let tests =
     testList
         "there to find (evening 5)"
-        [ test "a won search of the place, or a dig, finds the thing that lies there unseen" {
-              let found rolls input = ThereToFind.found pages world rolls input |> Option.map _.Name
-              let theStone = Some stone.Name
-
-              for input in
-                  [ "We dig in the shingle for buried treasure."
-                    "Mira searches the shingle."
-                    "Mira searches the wreck for anything left behind."
-                    "Mira reaches under the kelp to see if anything is hidden there." ] do
-                  Expect.equal (found [ won ] input) theStone input
-                  Expect.isNone (found [ lost ] input) $"lost: {input}"
+        [ test "asked of the acts that were won, each by its own roll" {
+              let acts played = ThereToFind.asked pages world played |> Option.map (snd >> List.map _.Actor)
+              let search = SkillCheck Investigation
+              Expect.equal (acts [ act miraId search true ]) (Some [ miraId ]) "a search"
+              Expect.isNone (acts [ act miraId search false ]) "lost"
 
               Expect.equal
-                  (found
-                      [ lost; lever ]
-                      "Dorrin uses his spear as a lever on the wreck, and we dig all afternoon, stone by stone.")
-                  theStone
-                  "strength won, and it is dug for"
+                  (acts [ act miraId search false; act bramId (SkillCheck Athletics) true ])
+                  (Some [ bramId ])
+                  "Bram's lever was won, Mira's search was not"
 
-              Expect.isNone (found [ lost; lever ] "We search the shingle.") "strength finds nothing that is looked for"
-
-              let look = rolled bramId (SkillCheck Perception) true
-              Expect.isNone (found [ lost; look ] "We dig in the shingle.") "Bram looked at something else"
-
-              for input in
-                  [ "Mira examines the scarf."
-                    "Mira searches for a handhold."
-                    "We search his pockets."
-                    "We search their boat."
-                    "Mira digs in her pack."
-                    "We go down to the cave and search it."
-                    "We do not dig here."
-                    "\"Did you dig here?\" Mira asks." ] do
-                  Expect.isNone (found [ won ] input) input
+              Expect.isNone (acts [ act miraId (SkillCheck Persuasion) true ]) "talk"
+              Expect.isNone (acts [ act (CharacterId "silas") search true ]) "nobody of the party"
           }
 
           test "only an unseen thing of the plan, lying here, and only one" {
-              let dig = "We dig in the shingle."
-              let found pages world = (ThereToFind.found pages world [ won ] dig).IsSome
-              Expect.isTrue (found pages world) "it lies here"
+              let isAsked pages world =
+                  (ThereToFind.asked pages world [ act miraId (SkillCheck Investigation) true ]).IsSome
+
+              Expect.isTrue (isAsked pages world) "it lies here"
 
               let seen = pages @ [ page 1 [] "The Resonance Stone lay in the kelp." ]
-              Expect.isFalse (found seen (Evolve.ofPages seen)) "a page has shown it"
+              Expect.isFalse (isAsked seen (Evolve.ofPages seen)) "a page has shown it"
 
               let held = Evolve.fold world [ ItemTransferred(stone.Id, HeldBy miraId) ]
-              Expect.isFalse (found pages held) "Mira has it"
+              Expect.isFalse (isAsked pages held) "Mira has it"
 
               let plain =
                   [ { pages.Head with
                         Arced = None
                         Events = setup @ [ ItemCreated stone ] } ]
 
-              Expect.isFalse (found plain (Evolve.ofPages plain)) "no thing of the plan"
+              Expect.isFalse (isAsked plain (Evolve.ofPages plain)) "no thing of the plan"
           }
 
-          testTask "a whole page: the search is won, and beat, summary and both writers have the find" {
-              let! (page: Page), resolving, narrating =
-                  play "We dig in the shingle for buried treasure." true "They find only grit." "They dig."
+          test "code's words are left out where a sentence tells of it, and not where one denies it" {
+              let isTold = ThereToFind.isTold stone
+              Expect.isTrue (isTold "Grit flies. Mira lifts the Resonance Stone out.") "told"
+              Expect.isFalse (isTold "They find no trace of the Resonance Stone.") "denied"
+              Expect.isFalse (isTold "Mira lifts a stone.") "some stone"
+          }
 
-              let told = "The party finds what lies there: the Resonance Stone."
+          test "nothing is added once the answer has moved the thing or the party" {
+              let isStill events = ThereToFind.isStillThere world (Evolve.fold world events) stone
+              Expect.isTrue (isStill []) "as it was"
+              Expect.isFalse (isStill [ ItemTransferred(stone.Id, HeldBy miraId) ]) "Mira took it"
+
+              Expect.isFalse
+                  (ThereToFind.isStillThere
+                      world
+                      { world with
+                          PartyLocation = LocationId "crypt" }
+                      stone)
+                  "they went on"
+          }
+
+          testTask "a whole page: the search is won, and beat, summary, page and both writers have the find" {
+              let! (page: Page), resolving, narrating, _ = play "YES" buried true "They find only grit." "They dig."
               Expect.stringContains page.Beat told "the beat"
               Expect.stringContains page.Summary told "the summary, which the recap is made from"
+              Expect.stringContains page.Narration told "the page itself, below the storyteller's words"
               Expect.stringContains resolving told "the Resolver"
               Expect.stringContains narrating told "the storyteller"
 
-              let! (page: Page), _, _ =
-                  play "We dig in the shingle." true "Mira lifts the Resonance Stone out of the grit." "They dig."
+              let after = pages @ [ { page with Number = 1 } ]
 
+              Expect.isNone
+                  (ThereToFind.asked after (Evolve.ofPages after) [ act miraId (SkillCheck Investigation) true ])
+                  "found once"
+
+              let lifts = "Mira lifts the Resonance Stone out of the grit."
+              let! (page: Page), _, _, _ = play "YES" buried true lifts lifts
               Expect.isFalse (page.Beat.Contains told) "the answer told it"
+              Expect.isFalse (page.Narration.Contains told) "the storyteller told it"
           }
 
-          testTask "a whole page: the search is lost, and nobody is told of the thing, nor that nothing is there" {
-              let! (page: Page), resolving, narrating =
-                  play "We dig in the shingle for buried treasure." false "They find only grit." "They dig."
+          testTask "a whole page: the search is won, and the question says that it is for something else" {
+              let! (page: Page), resolving, narrating, asked =
+                  play "NO" "Mira searches the prisoner." true "He has a knife." "She searches."
 
+              Expect.hasLength asked 1 "the first order is short, and settles it"
+              Expect.equal page.Beat "He has a knife." "as written"
+
+              for request in [ resolving; narrating ] do
+                  Expect.isFalse ((request: string).Contains "FINDS THIS") "nobody is told of a find"
+          }
+
+          testTask "a whole page: the search is lost, and nobody is told of a find" {
+              let! (page: Page), resolving, narrating, asked =
+                  play "YES" buried false "They find only grit." "They dig."
+
+              Expect.isEmpty asked "no question"
               Expect.equal page.Beat "They find only grit." "as written"
 
               for request in [ resolving; narrating ] do
-                  Expect.stringContains request "never that there is nothing to find" "told"
                   Expect.stringContains request "no hint that there is something to find" "Ryan's rule stays"
 
               Expect.isFalse (narrating.Contains "Resonance") "the storyteller never hears its name"

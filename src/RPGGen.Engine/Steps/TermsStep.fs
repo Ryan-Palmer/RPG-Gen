@@ -295,3 +295,35 @@ let actions (engine: Engine) (pages: Page list) (world: World) (input: string) (
 
             return (if isBarred then RestBeside.refuse foe actions else actions), calls
     }
+
+/// After the dice: the thing of the plan that lies here unseen, where an act that was won clearly comes upon it (evening 5).
+let found (engine: Engine) (pages: Page list) (world: World) (input: string) (mechanics: Mechanics.Outcome) ct =
+    task {
+        match ThereToFind.asked pages world mechanics.Played with
+        | None -> return None, []
+        | Some(item, acts) ->
+            let! judged =
+                acts
+                |> inOrder (fun action ->
+                    Settle.put
+                        engine
+                        "therecheck"
+                        QuestionPrompts.thereRule
+                        ThereToFind.answers
+                        ThereToFind.isFound
+                        (QuestionPrompts.thereQuestion
+                            world.Locations[world.PartyLocation]
+                            item
+                            (lastOf pages)
+                            input
+                            world.Characters[action.Actor]
+                            action)
+                        QuestionPrompts.yesNoOrders
+                        "thereasked"
+                        "therefound"
+                        1
+                        ct)
+
+            let isFound = judged |> List.exists (fun (_, isSo, _) -> isSo)
+            return (if isFound then Some item else None), judged |> List.collect (fun (_, _, calls) -> calls)
+    }

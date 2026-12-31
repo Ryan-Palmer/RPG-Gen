@@ -87,7 +87,8 @@ let private attemptWith events actions context (world: World) (rested: bool) raw
           Events = events
           Attacked = Set.empty
           Rested = rested
-          Played = [] }
+          Played = []
+          Found = None }
 
     Resolve.attempt context world mechanics [] actions "" raw
 
@@ -1098,7 +1099,8 @@ let tests =
                     Events = []
                     Attacked = Set.empty
                     Rested = false
-                    Played = [] }
+                    Played = []
+                    Found = None }
 
               let! kept =
                   Resolve.resolveStep
@@ -1174,7 +1176,8 @@ let tests =
                     Events = []
                     Attacked = Set.empty
                     Rested = false
-                    Played = [] }
+                    Played = []
+                    Found = None }
 
               let! kept =
                   Resolve.resolveStep

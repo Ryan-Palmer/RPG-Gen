@@ -260,6 +260,7 @@ let tests =
                         Rolls = snd refused
                         Events = []
                         Attacked = Set.empty
+                        Found = None
                         Rested = false
                         Played = [ refused ] }
 

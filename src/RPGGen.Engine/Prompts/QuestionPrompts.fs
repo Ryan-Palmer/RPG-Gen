@@ -1202,6 +1202,37 @@ let restFoeQuestion (foe: Character) (narration: string) (input: string) (order:
           yield oneWord order ]
     )
 
+/// Does an act that is won come upon the thing of the plan that lies here unseen (evening 5, Core/ThereToFind.fs)?
+let thereRule =
+    "You help run a D&D storybook game. A hero's act has just succeeded. You read the last page, what the player wrote and the act, and say whether the act comes upon a thing that nobody has seen yet."
+
+let thereQuestion
+    (place: Location)
+    (item: Item)
+    (last: string)
+    (input: string)
+    (actor: Character)
+    (action: PlannedAction)
+    (order: string list)
+    =
+    let options =
+        Map
+            [ "YES",
+              $"the act searches {place.Name} for whatever is there, or digs or clears something away there, and {item.Name} is a thing that such a search could turn up"
+              "NO",
+              $"anything else: the act searches a person, a body, somebody's things, a book or some other place, looks for somebody or into the distance, looks for some other thing by name, or is no search or dig at all; or {item.Name} is nothing that a search turns up, such as a law, a guild, a smell or an event" ]
+
+    String.Join(
+        "\n",
+        [ yield $"Last page: {last}"
+          yield $"The heroes are at {place.Name}. Unseen there: {item.Name}. {item.Description}"
+          yield $"The player wrote: {input}"
+          yield $"The act that succeeded: {actor.Name}: {action.Intent}"
+          yield $"Does this act come upon {item.Name}?"
+          yield! optionLines options order
+          yield oneWord order ]
+    )
+
 /// Does anything heal this hero (#587, Core/Rules/FirstAid.fs)?
 let healRule =
     "You help run a D&D storybook game. Hit points come back by a potion, a salve, magic, a healer's care, good food or some power of the place. You read what happened and say whether anything of the kind heals a hero."

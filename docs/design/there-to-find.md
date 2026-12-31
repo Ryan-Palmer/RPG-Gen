@@ -16,7 +16,7 @@
 
 | | Pages |
 |---|---|
-| A look won, with such a thing there | 168; the whole name is on the page on 34 |
+| A look won, with such a thing there | 168; the whole name is on the page on 36 |
 | Of these a search by hand (Investigation) won | 53; named on 6 |
 | A look lost, none won, with such a thing there | 98 |
 | The words search the place or dig there, and it is won | 7; named on none |

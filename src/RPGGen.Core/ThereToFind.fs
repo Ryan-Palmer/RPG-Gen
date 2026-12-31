@@ -1,37 +1,17 @@
-/// A thing of the story's plan that lies where the party stands and that no page has shown (evening 5, docs/design/there-to-find.md). A search that is
-/// won finds it. One that is lost does not, and no page may then say that nothing is there.
+/// A thing of the story's plan that lies where the party stands and that no page has shown (evening 5, docs/design/there-to-find.md).
+/// An act that is won may find it: the log says when to ask, and a closed question says whether the act would come upon it.
 module RPGGen.Core.ThereToFind
 
 open System
 open System.Text.RegularExpressions
 
-let private options = RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
+let answers = [ "YES"; "NO" ]
 
-let private digs = Regex(@"\b(?:dig(?:s|ging)?|dug|unearth(?:s|ing)?|excavat(?:e|es|ing))\b", options)
-
-/// A search of the place for whatever it holds. One for something else ("for a handhold", "for the boy") is none.
-let private searches =
-    Regex(
-        @"\b(?:search|ransack|rummag|sift|scour)(?:e|es|s|ing)?\b(?!.*\bfor\b)|\b(?:search|ransack|rummag|sift|scour)(?:e|es|s|ing)?\b.*\bfor (?:anything|something|whatever|treasure|valuables|clues|what (?:is|lies|may))\b|\bif (?:anything|something) (?:is |lies )?(?:hidden|buried)\b|\bwhat(?:ever)? (?:is|lies) (?:hidden|buried|under|beneath)\b",
-        options
-    )
-
-/// Not the place: somebody, their things, one's own pack; nor what is not done, or done elsewhere. These only keep the find away.
-let private elsewhere =
-    Regex(
-        @"\b(?:not|never|without|bod(?:y|ies)|corpses?|pockets?|packs?|bags?|satchels?|heels|memor(?:y|ies)|minds?|crowds?|faces?|eyes|(?:search(?:es|ing)?|ransack(?:s|ing)?|through|in|into|of)\s+(?:him|his|her|them|their)|go(?:es)?|heads?|walks?|return(?:s)?|leaves?|enters?|climbs?|follows?|moves?|travels?|runs?)\b|n['’]t\b",
-        options
-    )
-
-let private quoted = Regex("[“\"][^”\"]*[”\"]")
-
-let private clauses (input: string) =
-    Regex.Split(quoted.Replace(input, " "), @"[.!?;]|,?\s+\b(?:while|but)\b")
-    |> List.ofArray
-    |> List.filter (elsewhere.IsMatch >> not)
+/// Clear in both orders. Not sure: as before.
+let isFound (odds: Map<string, float> option list) = Odds.allAtLeast 0.9 answers "YES" odds
 
 /// The things of the story's plan that lie here unseen. A job's own are told as the party comes (`JobVisit`).
-let unseen (pages: Page list) (world: World) : Item list =
+let private unseen (pages: Page list) (world: World) : Item list =
     let ofJobs =
         world.Hooks
         |> List.choose _.Place
@@ -49,32 +29,32 @@ let unseen (pages: Page list) (world: World) : Item list =
         let seen = PlayersView.seen pages "" world
         things |> List.filter (fun item -> not (PlayersView.showsItem seen item.Id))
 
-/// The one that the party finds on this page: the words search the place or dig there, and such a roll is won. Strength finds what is dug for. A
-/// look round that is won beside a search that is lost was at something else. With two such things code cannot tell which.
-let found (pages: Page list) (world: World) (rolls: RollResult list) (input: string) : Item option =
-    let clauses = clauses input
-    let isDug = clauses |> List.exists digs.IsMatch
-    let isSearched = isDug || clauses |> List.exists searches.IsMatch
+/// The one thing that lies here to be found, and the acts of the party that were won and may have come upon it: a look or a feat of
+/// strength, each with its own rolls. With two such things code cannot tell which.
+let asked (pages: Page list) (world: World) (played: (PlannedAction * RollResult list) list) =
+    let isWon (action: PlannedAction, rolls: RollResult list) =
+        List.contains action.Actor world.Party
+        && rolls
+           |> List.exists (function
+               | Checked(actor,
+                         (SkillCheck(Investigation | Perception | Survival | Athletics) | AbilityCheck Strength),
+                         _,
+                         _,
+                         true) -> actor = action.Actor
+               | _ -> false)
 
-    let has checks isWon =
-        rolls
-        |> List.exists (function
-            | Checked(actor, check, _, _, won) ->
-                won = isWon && List.contains actor world.Party && List.contains check checks
-            | _ -> false)
-
-    let byHand = [ SkillCheck Investigation ]
-
-    let isWon =
-        isSearched && (has byHand true || (has [ SkillCheck Perception ] true && not (has byHand false)))
-        || isDug && has [ SkillCheck Athletics; AbilityCheck Strength ] true
-
-    if world.Combat.IsSome || not isWon then
-        None
-    else
+    match (if world.Combat.IsSome then [] else List.filter isWon played) with
+    | [] -> None
+    | won ->
         match unseen pages world with
-        | [ item ] when PlayersView.mayName pages world None item.Name -> Some item
+        | [ item ] when PlayersView.mayName pages world None item.Name -> Some(item, List.map fst won)
         | _ -> None
+
+/// The thing still lies where the party found it. Else the answer has moved it, or them, and tells its own story.
+let isStillThere (before: World) (after: World) (item: Item) =
+    after.PartyLocation = before.PartyLocation
+    && after.Items.TryFind item.Id
+       |> Option.exists (fun now -> now.Holder = item.Holder && not (now.Tags.Contains "destroyed"))
 
 /// Code's words for it: true whatever the page says.
 let told (item: Item) =
@@ -86,5 +66,14 @@ let told (item: Item) =
 
     $"The party finds what lies there: {name}."
 
-/// Does the text tell of it, by its whole name?
-let isTold (item: Item) (text: string) = Set.isSubset (Objects.words (Cues.ownName item)) (Objects.words text)
+let private denies =
+    Regex(
+        @"\b(?:no|not|nothing|never|neither|nor|without)\b|n['’]t\b",
+        RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
+    )
+
+/// Does the text tell of it, by its whole name and in a sentence that denies nothing?
+let isTold (item: Item) (text: string) =
+    Regex.Split(text, @"(?<=[.!?])\s+")
+    |> Array.exists (fun sentence ->
+        not (denies.IsMatch sentence) && Set.isSubset (Objects.words item.Name) (Objects.words sentence))

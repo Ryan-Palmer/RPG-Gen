@@ -652,7 +652,8 @@ let roundMechanics (play: RoundPlay) : Mechanics.Outcome =
             | _ -> None)
         |> Set.ofList
       Rested = false
-      Played = [] }
+      Played = []
+      Found = None }
 
 /// Stage 2, Mechanics: the page's actions in order, or on a round page every combatant's turn in initiative order
 /// (each from its own dice stream). An aftermath's (#389) are the events code made.
@@ -675,7 +676,8 @@ let private mechanicsStage
               Events = fallen.Events
               Attacked = Set.empty
               Rested = true
-              Played = [] }
+              Played = []
+              Found = None }
         | None, None -> Mechanics.runAnswered header.Difficulty answers rng before actions
         | None, Some play -> roundMechanics play
 
@@ -1288,6 +1290,13 @@ let private diceStage (turn: Turn) (ruled: Ruled) (talked: Talked) ct =
             else
                 Threading.Tasks.Task.FromResult([], [])
 
+        let! found, foundCalls =
+            if isOrdinary turn play then
+                TermsStep.found engine turn.Pages before turn.Input mechanics ct
+            else
+                Threading.Tasks.Task.FromResult(None, [])
+
+        let mechanics = { mechanics with Found = found }
         let way = wayTold turn talked play mechanics
 
         let mechanics =
@@ -1316,7 +1325,14 @@ let private diceStage (turn: Turn) (ruled: Ruled) (talked: Talked) ct =
               JoinAnswer = joinAnswer
               Leaving = leaving
               Way = way
-              Calls = tryCalls @ joining.Asked.Calls @ joining.Calls @ talked.Telling.Calls @ joinCalls @ sentCalls }
+              Calls =
+                tryCalls
+                @ joining.Asked.Calls
+                @ joining.Calls
+                @ talked.Telling.Calls
+                @ joinCalls
+                @ sentCalls
+                @ foundCalls }
     }
 
 /// The Resolver's answer, with one repair pass, and who joins the party or leaves it (#224).
@@ -1590,11 +1606,7 @@ let private codeWords (turn: Turn) (ruled: Ruled) (diced: Diced) (resolverStep: 
         else
             []
       Bodies = if isOrdinary then Fallen.left turn.Players after diced.Said (writing ended.Answered) else []
-      Found =
-        if isOrdinary && after.PartyLocation = before.PartyLocation then
-            ThereToFind.found pages before diced.Mechanics.Rolls diced.Said
-        else
-            None
+      Found = diced.Mechanics.Found |> Option.filter (ThereToFind.isStillThere before after)
       Sights = if isOrdinary then JobVisit.told before pages after diced.Mechanics.Rolls else []
       Undone =
         ended.Doubts
@@ -1777,6 +1789,11 @@ let private tellStage (turn: Turn) (diced: Diced) (resolverStep: Resolved) (ende
             match words.Way, words.WayPlace with
             | Some way, Some place when not (StoryArc.namesPlace place withJob) -> addBelow emit withJob ("\n\n" + way)
             | _ -> withJob
+
+        let withWay =
+            words.Found
+            |> Option.filter (fun item -> not (ThereToFind.isTold item withWay))
+            |> Option.fold (fun text item -> addBelow emit text ("\n\n" + ThereToFind.told item)) withWay
 
         // The storyteller tells a death as an image ("the light left her eyes"): code says it plainly under the page when
         // the page has not (#296), and the voice reads it with the rest.

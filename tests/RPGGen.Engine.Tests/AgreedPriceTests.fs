@@ -27,7 +27,8 @@ let tests =
               Events = []
               Attacked = Set.empty
               Rested = false
-              Played = [] }
+              Played = []
+              Found = None }
 
         let attempt says (narration: string) =
             let page = { blank 1 with Narration = narration }
@@ -67,7 +68,8 @@ let sale =
               Events = []
               Attacked = Set.empty
               Rested = false
-              Played = [] }
+              Played = []
+              Found = None }
 
         let answer =
             { ResolveTests.resolution with
@@ -123,7 +125,8 @@ let shopkeeper =
               Events = []
               Attacked = Set.empty
               Rested = false
-              Played = [] }
+              Played = []
+              Found = None }
 
         let answer =
             { ResolveTests.resolution with
@@ -175,7 +178,8 @@ let shopReply =
                   Events = []
                   Attacked = Set.empty
                   Rested = false
-                  Played = [] }
+                  Played = []
+                  Found = None }
 
             let answer =
                 { ResolveTests.resolution with
@@ -215,7 +219,8 @@ let looseTalk =
               Events = []
               Attacked = Set.empty
               Rested = false
-              Played = [] }
+              Played = []
+              Found = None }
 
         let holder says target =
             let answer =

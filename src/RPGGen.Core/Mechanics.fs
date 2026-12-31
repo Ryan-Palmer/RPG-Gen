@@ -14,6 +14,8 @@ type Outcome =
         /// Each action with the rolls it made, in order (#244: a refusal belongs to the act that drew it). Empty on a
         /// round page, which code plays elsewhere.
         Played: (PlannedAction * RollResult list) list
+        /// The thing of the plan, lying here unseen, that a won act came upon (`ThereToFind`): a question after the dice says so.
+        Found: Item option
     }
 
 let private refuse (outcome: Outcome) actor reason =
@@ -1429,7 +1431,8 @@ let runAnswered
           Events = []
           Attacked = Set.empty
           Rested = false
-          Played = [] }
+          Played = []
+          Found = None }
 
 /// `runAnswered` with no ruling answers.
 let runWith (story: StoryDifficulty option) (rng: Rng) (world: World) (actions: PlannedAction list) =

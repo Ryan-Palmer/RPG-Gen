@@ -82,7 +82,8 @@ let private play (word: string) (input: string) (answers: Resolution list) : Tas
               Events = []
               Attacked = Set.empty
               Rested = false
-              Played = [] }
+              Played = []
+              Found = None }
 
         let! page =
             Resolve.resolveStep

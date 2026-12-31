@@ -113,6 +113,16 @@ let lines =
           $"FOUND told {isTold} | {turn.Run} {turn.Story} p{turn.Page.Number} | {ThereToFind.told item}"
           $"  SAID {turn.Page.Input}"
           $"  BEAT {turn.Page.Beat}"
+          for arc in Option.toList turn.Before.Arc do
+              for entry in arc.Cast do
+                  if entry.Bound |> Option.exists (fun (entity, _) -> entity = Item item.Id) then
+                      let act = StoryArc.current arc |> Option.map _.Number
+                      $"  CAST {entry.Name}: {entry.Role} (now in act {act})"
+                      for beat in arc.Beats do
+                          if List.contains entry.Key beat.Needs then
+                              $"  NEEDED act {beat.Act} turn {beat.Turn} opened {beat.Opened} reached {beat.Reached} lost {beat.Lost}: {beat.What}"
+                          if beat.Routes |> List.exists (fun route -> route.Via = Some entry.Key) then
+                              $"  VIA act {beat.Act} opened {beat.Opened} reached {beat.Reached}: {beat.Lead}"
       $"pages {pages.Length}"
       for key, group in rows |> List.countBy (fun (kind, known, roll, made, _, _) -> kind, known, roll, made) |> List.sort do
           $"{group,5}  {key}"
