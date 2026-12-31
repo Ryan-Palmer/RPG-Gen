@@ -542,7 +542,7 @@ let private succeeded (party: CharacterId list) (rolls: RollResult list) =
         | _ -> false)
 
 /// Foes overcome without a fight between `before` and `after` (#133): NPCs who were Hostile, up and with the party
-/// before, and after are Down or Dead, or no longer Hostile after a party member's success on the page (a check or
+/// before, and after are Down or Dead, or knocked out or no longer Hostile after a party member's success on the page (a check or
 /// contest won, a hit), so a failed plea that the Resolver still rewards pays nothing. None while a fight is on
 /// before or after: a fight pays its own XP (Combat.close, `Xp.awardFightXp`). A foe
 /// calmed, angered again and calmed again is overcome twice and paid for once (`World.PaidFoes`, #360).
@@ -560,7 +560,11 @@ let overcome (before: World) (after: World) (rolls: RollResult list) =
             && foe.Location = before.PartyLocation)
         |> Seq.filter (fun foe ->
             after.Characters.TryFind foe.Id
-            |> Option.exists (fun now -> now.Life <> Alive || (now.Attitude <> Hostile && succeeded)))
+            |> Option.exists (fun now ->
+                let isKnockedOut =
+                    now.Conditions.ContainsKey Unconscious && not (foe.Conditions.ContainsKey Unconscious)
+
+                now.Life <> Alive || ((now.Attitude <> Hostile || isKnockedOut) && succeeded)))
         |> Seq.map _.Id
         |> Seq.toList
 

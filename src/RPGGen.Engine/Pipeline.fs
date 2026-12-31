@@ -340,8 +340,8 @@ let private commandCall = marker "command"
 type private Unwritten =
     | Asks of question: string * invites: CharacterId option
     | Broke of error: string
-    /// They take the party over a road of days (#365), and that is a page of its own.
-    | SetsOut of Road.Journey
+    /// They take the party over a road of days (#365), and that is a page of its own. `kept`: who was tied up or let go first.
+    | SetsOut of journey: Road.Journey * kept: Event list
 
 /// What the player's words come to about the gold that robbers ask for (#531).
 type private Payment =
@@ -1368,7 +1368,8 @@ let private answerStage (turn: Turn) (talked: Talked) (diced: Diced) ct =
                     (mechanics.Events @ CompanionCheck.leaving diced.Leaving)
                     resolverStep.Resolution.Ops
             with
-            | Some(PartyMove.SetsOut journey) when isOrdinary turn diced.Play -> Error(SetsOut journey)
+            | Some(PartyMove.SetsOut journey) when isOrdinary turn diced.Play ->
+                Error(SetsOut(journey, Prisoners.beforeRoad resolverStep.World resolverStep.Events))
             | _ -> Ok()
 
         // Never during a fight.
@@ -1525,7 +1526,8 @@ type private CodeWords =
         /// The way to an event (#469), unless the person who says it has named the place in their reply: once is enough.
         Way: string option
         WayPlace: CastEntry option
-        /// What is seen at a shut way (#567), and that nobody got through it if the answer still has them go.
+        /// What is seen at a shut way (#567), and that nobody got through it if the answer still has them go; and which
+        /// prisoners are gone from where the party left them.
         ShutWays: string list
         /// The arms still on the bodies that the player searches.
         Bodies: string list
@@ -1565,7 +1567,9 @@ let private codeWords (turn: Turn) (ruled: Ruled) (diced: Diced) (resolverStep: 
       WayPlace = wayPlace
       ShutWays =
         if isOrdinary then
-            ShutWays.told pages ended.Events after @ ShutWays.notThrough after resolverStep.Rejected
+            ShutWays.told pages ended.Events after
+            @ ShutWays.notThrough after resolverStep.Rejected
+            @ Prisoners.goneTold before ended.Events
         else
             []
       Bodies = if isOrdinary then Fallen.left turn.Players after diced.Said (writing ended.Answered) else []
@@ -1888,12 +1892,13 @@ let private writeTurn
         return page
     }
 
-/// A page that is only a journey (#348): code makes it, the Narrator tells it.
+/// A page that is only a journey (#348): code makes it, the Narrator tells it. `kept`: what comes first (`Prisoners.beforeRoad`).
 let private journeyPage
     (engine: Engine)
     (header: StoryHeader)
     (pages: Page list)
     (input: string)
+    (kept: Event list)
     (journey: Road.Journey)
     (emit: TurnEvent -> unit)
     (ct: CancellationToken)
@@ -1905,6 +1910,15 @@ let private journeyPage
         span.Tag("rpggen.page", pages.Length)
         span.Tag("rpggen.input", input)
         emit (Stage "rolling")
+        // The journey is made as if the page before had ended with them.
+        let pages =
+            match List.tryLast pages with
+            | Some last when not kept.IsEmpty ->
+                List.truncate (pages.Length - 1) pages
+                @ [ { last with
+                        Events = last.Events @ kept } ]
+            | _ -> pages
+
         let page, note = JourneyStep.draft header pages input journey
         let before = Evolve.ofPages pages
         let arrived = Evolve.fold before page.Events
@@ -1914,7 +1928,8 @@ let private journeyPage
                 Events = page.Events @ ShutWays.opened arrived }
 
         let after = Evolve.fold before page.Events
-        let shutWays = ShutWays.told pages page.Events after
+
+        let shutWays = ShutWays.told pages page.Events after @ Prisoners.goneTold before page.Events
 
         let page =
             { page with
@@ -1986,6 +2001,7 @@ let private journeyPage
 
         let page =
             { page with
+                Events = kept @ page.Events
                 Narration = narration
                 Setting = setting
                 Timings =
@@ -2065,14 +2081,14 @@ let turnOrAsk
         match journey with
         | Error reason -> return Error reason
         | Ok(Some journey) ->
-            return! journeyPage engine header pages sent.Input journey emit ct |> TaskResult.map Written
+            return! journeyPage engine header pages sent.Input [] journey emit ct |> TaskResult.map Written
         | Ok None ->
             match! writeTurn engine header pages sent walkingTo emit ct with
             | Ok page -> return Ok(Written page)
             | Error(Asks(question, invites)) -> return Ok(DmAsks(question, invites))
             | Error(Broke error) -> return Error error
-            | Error(SetsOut journey) ->
-                return! journeyPage engine header pages sent.Input journey emit ct |> TaskResult.map Written
+            | Error(SetsOut(journey, kept)) ->
+                return! journeyPage engine header pages sent.Input kept journey emit ct |> TaskResult.map Written
     }
 
 /// A turn by a player who means what they type (the evals and tests): always a page, or an error.

@@ -1590,6 +1590,27 @@ let resolveWith
                     | None when repair |> Option.exists _.IsKept -> stopped |> List.map _.Job
                     | None -> [] }
 
+        // Who is tied up as the page ends (docs/design/bound.md): asked once, of the answer that stands.
+        let withPrisoners (written: Resolved) =
+            task {
+                // With what the ropes kept from happening.
+                let refused =
+                    written.Dropped |> List.choose (fun (net, op) -> if net = "idledropped" then Some op else None)
+
+                let answer =
+                    { written.Resolution with
+                        Ops = written.Resolution.Ops @ refused }
+
+                let! events, calls =
+                    BoundStep.settle engine turn.Context players pages mechanics written.World said answer ct
+
+                return
+                    { written with
+                        World = Evolve.fold written.World events
+                        Events = written.Events @ events
+                        SettleCalls = written.SettleCalls @ calls }
+            }
+
         // Who steps in only now answers alone, so nobody else is told to tell the truth (#523): it goes on waiting. Nor is
         // the party told to go where the map's button points (#435): they are stopped.
         let repairPrompt =
@@ -1603,7 +1624,7 @@ let resolveWith
             | _ -> prompt
 
         if rejected.IsEmpty then
-            return finished None
+            return! withPrisoners (finished None)
         else
             let repairing =
                 { turn with
@@ -1632,7 +1653,7 @@ let resolveWith
                     emit
                     ct
 
-            return finished (Some repair)
+            return! withPrisoners (finished (Some repair))
     }
 
 /// The page after the whole party falls (#389): code has made its events, so the Resolver writes only the beat, the

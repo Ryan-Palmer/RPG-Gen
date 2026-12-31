@@ -29,7 +29,7 @@ Runs since 15 December, about 33,500 turn pages:
 
 ## Decisions, worst first
 
-1. **A prisoner is only a description.** "They bind him" puts nothing in the log. One who was spared wakes after an hour, free, with what he has. *I suggest:* leave it until Ryan ties somebody up; then one closed question, "is this person bound as the page ends?", with a state that lasts until somebody unties them.
+1. **A prisoner is only a description.** "They bind him" puts nothing in the log. One who was spared wakes after an hour, free, with what he has. *I suggest:* leave it until Ryan ties somebody up; then one closed question, "is this person bound as the page ends?", with a state that lasts until somebody unties them. **Built** (31 December): `bound.md`.
 2. **A prisoner is led along only when the answer moves him.** The rules allow it, whichever is moved first. But when the join question is in doubt, he counts as somebody who did not join, and the move may be refused. No saved page shows it. *I suggest:* leave.
 3. **A thing taken, but laid on the ground by the answer** (`20261231-014003-seams2-a` spared-and-slept-beside p3: two scimitars and a purse). It is there to pick up. The question that would mend it failed twice on unseen lines (`picked-up-put-down.md` section 9). *I suggest:* leave.
 4. **A crossbow made again on the ground**, not for a hero, still stands beside the one on the body (the same page guard-24 p15). *I suggest:* leave; a page may tell of another that lies there.

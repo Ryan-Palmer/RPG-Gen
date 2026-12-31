@@ -238,7 +238,7 @@ let useFeature (rng: Rng) (world: World) (request: UseFeature) : Checked<Feature
 
                     Ok
                         { FeatureOutcome.Rolls = [ save ]
-                          Events = spend :: hurt @ provoked found }
+                          Events = spend :: hurt @ provoked world found }
                 else
                     Ok(only (heal found amount))
             // "each Undead of your choice within 30 feet of you makes a Wisdom saving throw. If the creature fails its save, it has

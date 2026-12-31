@@ -46,6 +46,7 @@ let empty: World =
       Refusals = Map.empty
       Parted = Map.empty
       Waiting = Map.empty
+      Bound = Map.empty
       Brief = None
       Trouble = None
       Given = []
@@ -409,6 +410,20 @@ let evolve (world: World) (event: Event) : World =
     | WaitSet(who, place) ->
         { world with
             Waiting = world.Waiting |> Map.change who (fun _ -> place) }
+    | BoundSet(who, true) ->
+        { world with
+            Bound = world.Bound.Add(who, world.Clock) }
+        |> updateCharacter who (fun character ->
+            { character with
+                Conditions = character.Conditions.Add(Restrained, None) })
+        // The ropes hold now, and not the spell that may have.
+        |> letGo { Bearer = who; Effect = Restrained }
+    | BoundSet(who, false) ->
+        { world with
+            Bound = world.Bound.Remove who }
+        |> updateCharacter who (fun character ->
+            { character with
+                Conditions = character.Conditions.Remove Restrained })
     | JoinRefused(who, refusal) ->
         { world with
             Refusals = world.Refusals.Add(who, refusal) }
@@ -450,6 +465,11 @@ let evolve (world: World) (event: Event) : World =
         { moved with
             Party = world.Party |> List.filter (fun id -> not (List.contains id stays))
             PartyLocation = toward
+            // Nobody watches the prisoners who were there from now on.
+            Bound =
+                world.Bound
+                |> Map.map (fun who since ->
+                    if world.Characters[who].Location = world.PartyLocation then world.Clock else since)
             // Who waited here has them back.
             Waiting =
                 (world.Waiting, stays)
@@ -528,6 +548,12 @@ let evolve (world: World) (event: Event) : World =
         |> updateCharacter who (fun character ->
             { character with
                 Conditions = character.Conditions.Remove condition })
+        |> (fun world ->
+            if condition = Restrained then
+                { world with
+                    Bound = world.Bound.Remove who }
+            else
+                world)
         |> letGo { Bearer = who; Effect = condition }
         |> updateCombat (fun combat ->
             { combat with
