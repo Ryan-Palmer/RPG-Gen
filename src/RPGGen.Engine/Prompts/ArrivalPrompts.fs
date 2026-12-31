@@ -142,8 +142,18 @@ let newLandNote (before: World) (pages: Page list) =
 
         do! if isFirst then Some() else None
 
+        // Read off a page that told it in its own way (`BeatReached` with no `BeatGiven`): only what that page said, for the plan's
+        // words may hold more.
+        let happened =
+            if before.Tellings |> List.exists (fst >> (=) turn.Key) then
+                None
+            else
+                pages |> List.tryFind (fun page -> Some page.Number = turn.Reached) |> Option.map _.Summary
+            |> Option.filter (System.String.IsNullOrWhiteSpace >> not)
+            |> Option.defaultValue turn.What
+
         return
-            $"\n\nTHE PARTY'S FIRST PAGE IN {land}. This is what brought them here, and it is behind them: {turn.What}\nBeside what the party does, one sentence of the Beat has it come back: somebody here has heard of it, or something here puts one of them in mind of it. One sentence, and no summary of what went before."
+            $"\n\nTHE PARTY'S FIRST PAGE IN {land}. This is what brought them here, and it is behind them: {happened}\nBeside what the party does, one sentence of the Beat has it come back: somebody here has heard of it, or something here puts one of them in mind of it. One sentence, and no summary of what went before."
     }
     |> Option.defaultValue ""
 
