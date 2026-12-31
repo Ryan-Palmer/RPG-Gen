@@ -27,9 +27,26 @@ It now reads what the hero's pack holds beside the hero's things. Its text chang
 - **The honest case**, a full Explorer's Pack for each hero, counted down over the whole story: none refused.
 - **Not seen**: what the model copies as the act's thing is not in the log, so refusals by that road could not be played again. The code gives them the same answer as before.
 
+## Read again as a player with a pack (31 December)
+
+A second reader tried 115 lines on a full and on an empty pack, and every saved turn of our runs that names such a thing (`spikes/pack-counts-read/saved.fsx`: 3,409 lines of 85,024 turns, no model). Mended, worst first, each with a test seen to fail:
+
+1. **The next book filled every pack again.** What has gone is now carried (`Sequel`), and a torch that burnt as the last book ended is out.
+2. **An empty pack forbade what was no pack's**, and a full one paid for it: a torch on the wall or lying here, one just found, bought or made, a candle at an altar, the oil of a barrel or out of a lamp, "the oil the smith gave him", writing on "the parchment".
+3. **With no torch left the whole line was refused.** "We light a torch and start down the stair" is now played, and so is "we eat our rations and sleep". The Resolver and the storyteller get one line, only then: "NONE LEFT: the party's torches are used up, so none is lit, and if the place is dark they go on in the dark. The page says so once." (`Packs.lacking`, `OutcomePrompts.note`). A line that only lights a torch, or that needs the flame ("and throws it at the wolf"), is still refused. No model has read the new line yet.
+4. **One ball cost the whole bag**: "rolls a ball bearing down the stair" and "drops three ball bearings" now cost nothing. Nor do caltrops that go back in the pack or into a hand, and oil thrown only "if the wolf comes near".
+5. **A second pack in a bag, or lying here, was not seen** when the hero's own was empty.
+6. **An oil lamp counted as a flask of oil** beside the pack, so that no oil ever left it.
+7. **A pack sold to a shop and bought back at the full price was still empty.** The shop fills it. One that is lent or given to anybody else keeps its count.
+
+Right as it was: more of the same pack bought, a companion's pack, a page torn out (the count is folded from the pages), an old story.
+
 ## What this does not do
 
-- The refusal takes the whole act: at the eleventh torch "We light a torch and start down the stair" stops the going too.
+- "Takes a torch from his pack and lights it" and "pulls out a flask of oil and throws it" take nothing: the thing stands before another verb.
+- With two like packs in one stack and more than one pack's worth used, giving one away takes a full one.
+- An emptied pack sells for the price of a full one.
+
 - "Throws the wolf his ration" takes none: only the thing right behind the verb is read.
 - "We keep fighting" repeats an order without naming the oil, so it takes none.
 - A line that does something and sets out over a road of days is told as the journey, and a torch lit in it costs nothing.

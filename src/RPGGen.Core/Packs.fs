@@ -64,11 +64,18 @@ let private between =
     + Text.number
     + ") ){0,7})"
 
+/// What says, right behind the thing, that it is none of the pack's ("a torch he found", "the oil the smith gave him", "a torch lying
+/// here", "from the barrel", "out of the lamp") or that it goes back in one or into a hand.
+let private elsewhere =
+    @"(?! (?:from (?:the|a|that)\b(?![\w'’ -]*\bpack\b)|(?:that|which|lying|hanging|standing|taken|found|given|bought|stolen|borrowed|made|out of|of the)\b"
+    + @"|(?!(?:and|then)\b)(?:[\w'’-]+ ){1,3}(?:found|bought|gave|took|stole|made|picked|left|dropped|brought|got|sold)\b"
+    + @"|(?:back )?(?:in|into|inside|to) (?:[\w'’-]+ ){0,2}(?:packs?|backpacks?|bags?|hands?|pouch|sack|pockets?|chest|box)\b))"
+
 /// Done, or tried: not what is only wished, planned or denied, and no "light" that is a thing ("by the light of a torch"). Not of
-/// something here: "from the barrel", "that the goblin dropped".
+/// something from elsewhere.
 let private does (verbs: string) (thing: string) =
     Regex(
-        $@"(?<!\b(?:not|never|(?<!\b(?:tr(?:y|ies)|attempts?) )to|can|could|will|would|cannot|or|the|a|his|her|their|its|our|by|casts?) |n['’]t )\b(?:{verbs}) {between}(?:{thing})\b(?! (?:from (?:the|a|that)|that|which)\b)",
+        $@"(?<!\b(?:not|never|(?<!\b(?:tr(?:y|ies)|attempts?) )to|can|could|will|would|cannot|or|the|a|his|her|their|its|our|by|casts?) |n['’]t )\b(?:{verbs}) {between}(?:{thing})\b{elsewhere}",
         options
     )
 
@@ -86,6 +93,31 @@ let private notAgain = @"(?! (?:again|one last time)\b)"
 /// "Lights the torch on the wall": it is the place's.
 let private isOfPlace = Regex(@"^ (?:on|in|along|at|by|beside|around)\b", options)
 
+/// "Lights a torch on the wall": so is this one. "In the dark", "by the door" say only where the hero stands.
+let private isOnFixture =
+    Regex(
+        @"^ (?:on|in|along|at|by|beside|above|near|around) (?:[\w'’-]+ ){1,3}?(?:walls?|sconces?|brackets?|holders?|altars?|shrines?|chandeliers?|candlesticks?|candelabra|pillars?|columns?|statues?|graves?)\b",
+        options
+    )
+
+/// Got by the same line before it is used: "buys a torch and lights a torch".
+let private isGot (called: string) (before: string) =
+    Regex.IsMatch(
+        before,
+        $@"\b(?:buys?|purchases?|finds?|picks? up|steals?|borrows?|makes?|(?:takes?|grabs?)(?=[^.]* (?:from|off) (?:the|a) (?!\w*pack))) [^.]*?{called}",
+        options
+    )
+
+/// Only if something happens: too little is counted rather than too much.
+let private isOnlyIf = Regex(@"\b(?:if|unless|in case|whenever)\b", options)
+
+/// A bag holds some hundreds of balls: one of them, or a few, leave it as good as full.
+let private isOfBag (thing: string) (said: string) (found: string) =
+    List.contains thing [ "caltrops"; "ball bearings" ]
+    && not (Regex.IsMatch(said, @"\bbags?\b", options))
+    && (not (Regex.IsMatch(found, @"(?:caltrops|bearings)\b", options))
+        || Regex.IsMatch(said, $@"(?<![\w-])(?:{Text.number}|handfuls?|few|some|pieces?)(?![\w-])", options))
+
 /// What `/use` writes: "uses the torch from the Explorer's Pack".
 let private fromPack (thing: string) = Regex($@"\buses? {between}(?:{thing}) from the [\w'’ -]*\bpack\b", options)
 
@@ -99,8 +131,8 @@ let private gathers =
 /// The words that use a thing up, and the thing as they name it.
 let private uses: (string * string * Regex list) list =
     [ "oil",
-      @"\boil\b",
-      [ does flings @"oil(?![ -]?(?:lamps?|lanterns?|cloths?|jars?))"
+      @"\boil\b(?![ -]?(?:lamps?|lanterns?|cloths?|jars?|barrels?|casks?|pots?|vats?|paintings?))",
+      [ does flings @"oil(?![ -]?(?:lamps?|lanterns?|cloths?|jars?|barrels?|casks?|pots?|vats?|paintings?))"
         does "fills?|refills?|refuels?" @"\w+ with (?:the |some |her |his |their |our |more )?(?:lamp )?oil" ]
       "caltrops", @"\bcaltrops?\b", [ does strews "caltrops?" ]
       "ball bearings", @"\bball bearings?\b", [ does strews "ball bearings?" ]
@@ -115,7 +147,7 @@ let private uses: (string * string * Regex list) list =
       @"\bparchment\b",
       [ does
             "writes?|draws?|sketch(?:es)?|scribbles?"
-            @"(?:\w+ )?on (?:(?:a|an|some|her|his|their|our|the) )?(?:(?:sheet|piece)s? of )?parchment" ] ]
+            @"(?:\w+ )?on (?:(?:a|an|some|her|his|their|our) )?(?:(?:sheet|piece)s? of )?parchment" ] ]
 
 /// Something that the player's words use up.
 type private Use =
@@ -151,40 +183,67 @@ let private usedIn (world: World) (input: string) : Use list =
     [ for sentence in Regex.Split(unspoken, @"(?<=[.!?;])\s+|\n+") do
           if not (sentence.TrimEnd().EndsWith '?') then
               for thing, called, patterns in uses do
-                  for pattern in fromPack called :: patterns do
-                      for found in pattern.Matches sentence do
-                          let said = found.Groups["said"].Value
+                  // "Uses the oil from the Burglar's Pack" is one use, whichever pattern sees it.
+                  let found = fromPack called :: patterns |> List.collect (_.Matches(sentence) >> List.ofSeq)
 
-                          let named =
-                              Regex.Matches(said, $@"(?<![\w-]){Text.number}(?![\w-])", options)
-                              |> Seq.tryHead
-                              |> Option.bind (_.Value >> Text.numberOf)
+                  for found in found |> List.distinctBy _.Index do
+                      let said = found.Groups["said"].Value
 
-                          let before = sentence[.. found.Index - 1]
+                      let named =
+                          Regex.Matches(said, $@"(?<![\w-]){Text.number}(?![\w-])", options)
+                          |> Seq.tryHead
+                          |> Option.bind (_.Value >> Text.numberOf)
 
-                          let isForAll =
-                              thing = "rations" && found.Value.EndsWith "s" && Regex.IsMatch(before, @"\bwe\b", options)
+                      let before = sentence[.. found.Index - 1]
+                      let after = sentence[found.Index + found.Length ..]
 
-                          let isThe = Regex.IsMatch(said, @"^the\b", options)
+                      let isForAll =
+                          thing = "rations" && found.Value.EndsWith "s" && Regex.IsMatch(before, @"\bwe\b", options)
 
-                          // "The candles" of an altar, "the torch on the wall": they cost nothing.
-                          let isPlaces =
-                              isThe
-                              && List.contains thing [ "torches"; "candles" ]
-                              && (found.Value.EndsWith "s" || isOfPlace.IsMatch(sentence[found.Index + found.Length ..]))
+                      let isThe = Regex.IsMatch(said, @"^the\b", options)
 
-                          if not isPlaces then
-                              { Thing = thing
-                                IsThe = isThe
-                                Count = named |> Option.defaultValue (if isForAll then world.Party.Length else 1)
-                                By = lastNamed world before } ]
+                      // "The candles" of an altar, "the torch on the wall": they cost nothing.
+                      let isPlaces =
+                          isThe
+                          && List.contains thing [ "torches"; "candles" ]
+                          && (found.Value.EndsWith "s" || isOfPlace.IsMatch after)
+                          || List.contains thing [ "torches"; "candles" ]
+                             && (isOnFixture.IsMatch after
+                                 || found.Value.EndsWith "s"
+                                    && Regex.IsMatch(said, @"\bthe\b", options)
+                                    && isOfPlace.IsMatch after)
 
-/// The packs of the party who are here, the user's own first.
+                      if
+                          not isPlaces
+                          && not (isGot called before)
+                          && not (isOnlyIf.IsMatch before)
+                          && not (isOfBag thing said (found.Value.TrimEnd()))
+                      then
+                          { Thing = thing
+                            IsThe = isThe
+                            Count = named |> Option.defaultValue (if isForAll then world.Party.Length else 1)
+                            By = lastNamed world before } ]
+
+/// The packs of the party who are here, in a bag too, the user's own first; then those that lie here.
 let private packsFor (world: World) (user: CharacterId) =
-    user :: (world.Party |> List.except [ user ])
-    |> List.choose world.Characters.TryFind
-    |> List.filter (fun hero -> hero.Location = world.PartyLocation)
-    |> List.collect (fun hero -> World.itemsHeldBy hero.Id world |> List.filter isLive)
+    let packs =
+        world.Items.Values
+        |> Seq.filter (fun item -> isLive item && not (Srd.packContents item.Name).IsEmpty)
+        |> Seq.map (fun pack -> World.keeperOf world pack, pack)
+        |> Seq.toList
+
+    let heroes =
+        user :: (world.Party |> List.except [ user ])
+        |> List.choose world.Characters.TryFind
+        |> List.filter (fun hero -> hero.Location = world.PartyLocation)
+
+    [ for hero in heroes do
+          for keeper, pack in packs do
+              if keeper = Some hero.Id then
+                  pack
+      for _, pack in packs do
+          if pack.Holder = InLocation world.PartyLocation then
+              pack ]
 
 /// One that is no part of a pack: with somebody of the party who is here, in a bag too, or lying here.
 let private isLoose (world: World) (thing: string) =
@@ -265,29 +324,57 @@ let usedUp (world: World) (input: string) (actions: PlannedAction list) (rolls: 
               Count = uses |> List.sumBy _.Count })
     |> List.append gathered
 
-/// Why the hero cannot do this act: it uses up a thing that a pack of the party had, and nobody here has one left. "The torch" may be one that
-/// is here. No other act is refused for what has gone from a pack.
-let refusal (world: World) (actor: Character) (input: string) (action: PlannedAction) : string option =
-    let isOut thing =
-        let packs = packsFor world actor.Id
+/// A pack of the party had this, and nobody here has one left.
+let private isOut (world: World) (user: CharacterId) thing =
+    let packs = packsFor world user
 
-        let had =
-            packs
-            |> List.exists (fun pack ->
-                contents world pack |> List.contains (thing, Some 0)
-                // The last one, lit again.
-                && not (isBurning world pack thing))
+    packs
+    |> List.exists (fun pack ->
+        contents world pack |> List.contains (thing, Some 0)
+        // The last one, lit again.
+        && not (isBurning world pack thing))
+    && not (isLoose world thing)
+    && packs
+       |> List.forall (fun pack ->
+           contents world pack |> List.forall (fun (name, left) -> name <> thing || left = Some 0))
 
-        had
-        && not (isLoose world thing)
-        && packs
-           |> List.forall (fun pack ->
-               contents world pack |> List.forall (fun (name, left) -> name <> thing || left = Some 0))
-
+/// What this act would use up, and nobody has. "The torch" may be one that is here.
+let private lacks (world: World) (input: string) (action: PlannedAction) =
     usedIn world input
-    |> List.tryFind (fun used ->
+    |> List.filter (fun used ->
         not (used.IsThe && List.contains used.Thing [ "torches"; "candles" ])
-        && used.By |> Option.forall ((=) actor.Id)
+        && used.By |> Option.forall ((=) action.Actor)
         && naming used.Thing action.Intent
-        && isOut used.Thing)
-    |> Option.map (fun used -> $"{actor.Name} has no {used.Thing} left")
+        && isOut world action.Actor used.Thing)
+    |> List.map _.Thing
+    |> List.distinct
+
+/// What is done with the light itself: without it there is nothing to do.
+let private needsIt =
+    Regex(
+        @"\b(?:burns?|on fire|sets? fire|alight|ablaze|(?:throws?|hurls?|toss(?:es)?|drops?|gives?|hands?|holds?|waves?|swings?|thrusts?|touch(?:es)?|puts?|uses?|feeds?) (?:it|them|one)|with (?:it|them))\b",
+        options
+    )
+
+/// The line does something else as well, which needs no torch and no food: "and start down the stair", "and sleep". It is played, and
+/// `lacking` tells that the rest is not.
+let private goesOn (input: string) (thing: string) =
+    List.contains thing [ "torches"; "candles"; "rations" ]
+    && not (needsIt.IsMatch input)
+    && Regex.Split(input.Trim(), @"[.!?;,\n]+\s*|\b(?:and|then|before|while|until)\b", options)
+       |> Array.exists (fun part -> Regex.IsMatch(part, @"\b(?!\p{Lu}|\w+ly\b)\w") && not (naming thing part))
+
+/// Why the hero cannot do this act: it uses up a thing that a pack of the party had, and nobody here has one left. No other act is
+/// refused for what has gone from a pack.
+let refusal (world: World) (actor: Character) (input: string) (action: PlannedAction) : string option =
+    lacks world input { action with Actor = actor.Id }
+    |> List.tryFind (goesOn input >> not)
+    |> Option.map (fun thing -> $"{actor.Name} has no {thing} left")
+
+/// What the played acts have not got, though they go on without it: no torch is lit, no food is eaten. `world`: before the page.
+let lacking (world: World) (input: string) (played: PlannedAction list) : string list =
+    played
+    |> List.filter (fun action -> not action.Kind.IsImpossible)
+    |> List.collect (lacks world input)
+    |> List.filter (goesOn input)
+    |> List.distinct

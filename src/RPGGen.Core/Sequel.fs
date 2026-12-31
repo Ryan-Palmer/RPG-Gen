@@ -31,6 +31,10 @@ let private making (secrets: Set<EntityRef>) (unnamed: UnnamedPerson list) (worl
       yield! world.Bands |> List.map BandGathered
       yield! world.Waiting |> Map.toList |> List.map (fun (who, place) -> WaitSet(who, Some place))
       yield! world.Items.Values |> Seq.map ItemCreated
+      yield!
+          world.PackUsed
+          |> Map.toList
+          |> List.map (fun ((pack, thing), used) -> PackUsed(pack, thing, used.Count))
       yield! world.Quests.Values |> Seq.map QuestStarted
       yield! world.Facts |> Map.toList |> List.map FactSet
       yield! world.Lore |> List.map LoreAdded
@@ -444,6 +448,11 @@ let private carried (title: string) (pages: Page list) : World * Set<EntityRef> 
                 |> List.map (fun band ->
                     { band with
                         Others = band.Others |> List.filter (Character >> kept.Contains) })
+            // What has gone from a pack is gone, and what burnt then is out.
+            PackUsed =
+                world.PackUsed
+                |> Map.filter (fun (pack, _) used -> used.Count > 0 && kept.Contains(Item pack))
+                |> Map.map (fun _ used -> { used with At = Evolve.empty.Clock })
             // Each foe pays XP once (#360), in the next book too.
             PaidFoes = world.PaidFoes |> Set.filter (fun id -> kept.Contains(Character id))
             KeptPeople =

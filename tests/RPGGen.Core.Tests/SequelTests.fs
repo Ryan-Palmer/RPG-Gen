@@ -1121,6 +1121,33 @@ let tests =
                   "the name stays as written"
           }
 
+          test "what has gone from a pack is gone in the next books too, and a torch of the last book is out" {
+              let pack: Item =
+                  { Id = ItemId "bram-pack"
+                    Name = "Explorer's Pack"
+                    Description = ""
+                    Kind = Gear
+                    Holder = HeldBy(CharacterId "bram")
+                    Quantity = 1
+                    Tags = Set.empty }
+
+              let first =
+                  sequelOf (
+                      closedBook
+                          [ ItemCreated pack; PackUsed(pack.Id, "torches", 10); PackUsed(pack.Id, "oil", 1) ]
+                          ""
+                          []
+                  )
+
+              Expect.equal (Evolve.fold Evolve.empty first.Setup) first.World "page 0 makes that world"
+              Expect.isFalse (Packs.holds first.World pack |> List.contains "torches") "no torch, and none burns"
+              let third = thirdOf (nextBook first [ PackUsed(pack.Id, "rations", 3) ] "" [])
+              let told = Packs.told third.World pack
+              Expect.isFalse (told |> List.exists _.Contains("torch")) "none in the third"
+              Expect.contains told "oil (1 flask)" "oil"
+              Expect.contains told "7 rations" "rations"
+          }
+
           test "somebody made out of sight is a stranger when the next book brings them" {
               let away =
                   { person "Oriel Vane" (LocationId "ledge-cave") with

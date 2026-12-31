@@ -172,6 +172,14 @@ let note (before: World) (now: World) (mechanics: Mechanics.Outcome) (pages: Pag
         [ yield! refused
           if not refused.IsEmpty then
               "Let the page say once, in the story's own words, why it cannot be done, so that the reader knows the true cause. It is neither done nor a hard try that fades. No talk of levels, classes or rules."
+          for thing in Packs.lacking before said (mechanics.Played |> List.map fst) do
+              let undone =
+                  if thing = "rations" then
+                      "nobody eats any"
+                  else
+                      "none is lit, and if the place is dark they go on in the dark"
+
+              $"NONE LEFT: the party's {thing} are used up, so {undone}. The page says so once. The rest of what they do goes on."
           yield! lookLines before now mechanics pages ]
         |> function
             | [] -> ""
