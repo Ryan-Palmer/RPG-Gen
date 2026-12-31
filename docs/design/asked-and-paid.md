@@ -74,6 +74,10 @@ If mark 1 or 2 fails, both parts are out, with no second wording. GPU: about 3 m
 - B takes away a roll of Persuasion, Performance or plain Charisma. A lie, a threat and a hand in the money box always roll.
 - The lines are `evals/mechanics/claims.json`, in three scenes of `ClaimScenes.fs`. The question's wording was committed (f28e460b5) before anybody here had read them. `claims` asks the question alone; `mechanics --sheet claims` plays them.
 
+**How the plays are counted** (fixed before them): from two facts alone, whether the promise is paid and whether the quest is over. Mark 5 needs both. Mark 3 counts a page where either is so. The command's own right and wrong is not used, for the lines do not name the gold, the proof and the XP that a good page changes. Lines that want more are asked but not played: no mark reads them.
+
+Head is 0ce6c03f6 with the same three scenes and lines.
+
 ## Purchases that charge nobody: counted, no rule
 
 The other side gains coin and no hero pays on 43 of about 300 pages where the other side gains, since 22 December. Those 43 are not clean: some are refused payments, some sales the wrong way round. In the run of 24 deal lines on 30 December (`20261230-200902-490-deal`) three purchases were free, one of them a potion of 50 gold, beside 49 pages where a hero paid.
