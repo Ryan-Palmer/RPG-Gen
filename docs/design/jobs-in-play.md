@@ -968,14 +968,18 @@ Runs `20261231-065710-work-head-places`, `065729-work-head-work`, `065759-work-n
 **Why.** No rule dropped the hand-over: the answer never had one. On page 40 `JobEnd.finish` could not read who took the letters, for the sentence had a "not" in it (about a purse). On the later pages the job was over, and the hand-over question of #602 was asked only for open quests that are no jobs. On page 39 Saelorel was at another place: that is the place's fault.
 
 **The mend** (`QuestTerms.leftOver`). The same question, HAND or KEEP, in the same words and with the same bar, is also asked:
-- when the answer ends a job, its asker is here and a hero still has the thing;
-- when a quest or job is over, a hero still has its thing, the giver is here and the player names it. Not where the words name a sum or the answer moves coin or another thing: that may be a deal.
+- when the answer ends a job that asks only for a thing, its asker is here and a hero still has the thing;
+- when the answer ends again what is over already, a hero still has its thing, the giver is here and the player names it. Not where the words name a sum or the answer moves coin or another thing: that may be a deal.
 
 Only a clear HAND moves the thing, and the page is told. Any other answer changes nothing. Not in a fight.
 
 **Not measured on these pages.** The wording was measured on open quests (#602); no model has run on this new use.
 
 **Tried and out.** A fresh reader broke two rules without a question. (1) The asker has the thing whenever such a job ends: it takes the boots from a hero who says "let me take them back to his grave". (2) Reading past a "but" about something else: "Wend grabs the letters, but Mira does not let go" gave them away.
+
+(3) The question at any page where the quest is over and the player names the thing: it does not see this page's beat, so "Marta closes her fingers round it: keep it" gave the locket away, and so did a loan. On every true hand-over the answer had ended the quest again, so that is now the condition.
+
+**Known and left.** With the hand-over added, a job that only asks for the thing is proven and gets no job question, as with a hand-over that the model writes. So a box that the party emptied before is paid for.
 
 **Counted** (`spikes/letters-leave/count.fsx`; stories played by hand are in it). First table: 9,983 different pages since 27 December.
 
@@ -987,7 +991,7 @@ Only a clear HAND moves the thing, and the page is told. Any other answer change
 | The same, to a giver who has joined the party | 1; not asked, not mended |
 | The same once the quest or job is over | 4: two are asked now; two are not, for coin moves on the page |
 
-The new question would have been asked on 6 of 20,582 pages since 24 December: page 40, two plain hand-overs, and three where the words do something else.
+The new question would have been asked on 4 of 20,582 pages since 24 December: page 40, two plain hand-overs, and one where the words do something else.
 
 There is no rule for gifts in general: it would mend nothing on these pages.
 
