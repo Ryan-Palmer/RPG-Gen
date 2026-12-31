@@ -149,6 +149,11 @@ let tests =
 
               Expect.equal (Menaces.rising reached 4) [ MenaceRisen(oriel.Key, 4); AttitudeChanged(id, Hostile) ] "told"
 
+              Expect.equal
+                  (Menaces.rising (Evolve.fold reached [ AttitudeChanged(id, Hostile) ]) 4)
+                  [ MenaceRisen(oriel.Key, 4) ]
+                  "a page has made her an enemy already"
+
               Expect.isTrue (Menaces.hasRisen risen id) "a foe from now on"
               Expect.isEmpty (Menaces.rising risen 5) "once"
 

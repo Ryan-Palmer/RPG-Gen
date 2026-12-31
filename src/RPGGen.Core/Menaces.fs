@@ -131,13 +131,16 @@ let rising (world: World) (page: int) : Event list =
               | Some person when
                   menace.Attacks
                   && menace.Risen.IsNone
-                  && person.Attitude = Indifferent
+                  && person.Attitude <> Friendly
                   && person.StatBlock <> Some Srd.commoner.Key
                   && not (World.isBound world person)
                   && isOver arc entry
                   ->
                   MenaceRisen(entry.Key, page)
-                  AttitudeChanged(person.Id, Hostile)
+
+                  // A page may have made them an enemy already.
+                  if person.Attitude <> Hostile then
+                      AttitudeChanged(person.Id, Hostile)
               | _ -> () ]
     | _ -> []
 

@@ -264,3 +264,7 @@ Run `20261231-153427-danger-after`, ten pages from the Black Sludge's turn, thre
 | The party falls | no more than 1 of 3 |
 
 **All four hold** (run `20261231-155300-danger-after-2`): shown on the first page after it turned in 3 of 3, about to strike on the next, then fought and beaten in 3 of 3. One hero went down in one fight, nobody died.
+
+## 17. The told set a third time
+
+Run `20261231-160327-danger-told-new-3`, with the line for the storyteller. The Syndicate was judged once more, and this time not to attack: near the line, the answer can go either way. The hound was made by the page, and as an enemy. **It did not turn, and could never strike:** the rule turned only one who bore no ill will, and to `Dangers` an enemy of the story's own who has not turned is one whose part is still written. One hole more, mended: a page's enemy turns too. **Marks before the run**, `danger-dog`, eight pages, two seeds: it turns or is a danger on the first page in 2 of 2, and is shown before any blow in 2 of 2.
