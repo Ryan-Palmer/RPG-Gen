@@ -294,6 +294,21 @@ let tests =
                   Expect.equal (awards last) (heroes pages) "paid"
           }
 
+          testTask "a deed that failed settles nothing: the danger strikes on that page" {
+              let! (pages: Page list) = striking false
+              let world = Evolve.ofPages pages
+              let oriel = orielIn world
+
+              let strikesAfter cameOff =
+                  let how = Faced.Deed(world.Party.Head, "talks her round", Some oriel.Id, cameOff)
+                  let verdict: Deeds.Verdict = { Act = 1; Met = [ how ]; End = None }
+                  Expect.equal (Deeds.settles oriel.Id verdict) cameOff "what the note goes by"
+                  Dangers.attack world [ MomentFaced(1, pages.Length, how) ] |> List.isEmpty |> not
+
+              Expect.isTrue (strikesAfter false) "failed"
+              Expect.isFalse (strikesAfter true) "came off"
+          }
+
           testTask "settled before it could turn: it does not turn on the page where the act ends, nor later" {
               let! (pages: Page list) = notTurned ()
               Expect.isFalse (Evolve.ofPages pages).Menaces.IsEmpty "she would attack"
