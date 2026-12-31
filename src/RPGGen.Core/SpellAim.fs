@@ -110,6 +110,13 @@ let private isAimedAt (actor: Character) (spell: Spells.SpellData) (intent: stri
     isOn actor spell intent person
     || aimedAt spell intent |> List.exists (fun aim -> List.contains (List.last aim) names)
 
+/// The caster is in the list of whom it is cast on: "on Bram and herself".
+let private isWithSelf (actor: Character) (spell: Spells.SpellData) (intent: string) =
+    let own =
+        Cues.words actor.Name + set [ "herself"; "himself"; "themself"; "themselves"; "itself"; "myself" ]
+
+    aimedAt spell intent |> List.exists (fun aim -> own.Contains(List.last aim))
+
 /// Words for somebody, beside the kinds and roles of `Names.isGeneric`.
 let private somebody =
     set
@@ -327,7 +334,9 @@ let aim
                     | _ -> nothingToAimAt
                 | None -> Ok others
     | Spells.Healing _ when targets.IsEmpty -> Ok(inNeed world actor intent spell)
-    | Spells.Healing _ when onOne spell -> Ok(boonFor world actor intent spell targets)
+    // Two whom the act names, or two friends in the answer: whom to leave out is the player's to say.
+    | Spells.Healing _ when onOne spell && others.Length <= 1 && not (isWithSelf actor spell intent) ->
+        Ok(boonFor world actor intent spell targets)
     | _ when not harms -> Ok targets
     // The caster is where the spell comes from, not whom it is for.
     | _ when others.IsEmpty && not targets.IsEmpty ->

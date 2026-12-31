@@ -620,6 +620,17 @@ let tests =
                   let cure = spendsOne cleric (cast "Cass casts Cure Wounds on Bram" "cure-wounds" answer)
                   Expect.equal (healed cure) [ "bram" ] $"{answer}"
 
+              keepsSlot
+                  cleric
+                  (cast "Cass casts Cure Wounds on Bram and Mira" "cure-wounds" [ "bram"; "mira" ])
+                  "at most 1"
+
+              for both in [ "Bram and herself"; "Bram and Cass" ] do
+                  keepsSlot
+                      cleric
+                      (cast $"Cass casts Cure Wounds on {both}" "cure-wounds" [ "bram"; "cass" ])
+                      "at most 1"
+
               let own = spendsOne cleric (cast "Cass casts Shield of Faith on herself" "shield-of-faith" [])
               Expect.isTrue (Active.isUnder "shield-of-faith" own.World.Characters[cass]) "her own"
           }
