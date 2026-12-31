@@ -1,4 +1,4 @@
-import { button as made, el, svg } from "./dom.js";
+import { button as made, el, focusUnlessMoved, svg } from "./dom.js";
 import { icons } from "./icons.js";
 export function createTalk(offer, actions) {
     let answers = [];
@@ -22,6 +22,7 @@ export function createTalk(offer, actions) {
     const waiting = async (what, work) => {
         const { signal } = (call = new AbortController());
         const controls = Array.from(now.querySelectorAll("button:not(.talk-leave), textarea"));
+        const held = controls.find((control) => control === document.activeElement);
         controls.forEach((control) => (control.disabled = true));
         status.textContent = what;
         try {
@@ -34,6 +35,8 @@ export function createTalk(offer, actions) {
                 return;
             status.textContent = `${error.message} Try again, or go on without it.`;
             controls.forEach((control) => (control.disabled = false));
+            if (held)
+                focusUnlessMoved(held); // it lost the focus as it was greyed out
         }
     };
     const start = () => {
@@ -109,6 +112,7 @@ export function createTalk(offer, actions) {
             return;
         }
         show(el("div", { class: "talk-actions" }, button("Write it down", write, true), never()));
+        now.querySelector("button")?.focus({ preventScroll: true });
         write();
     };
     const write = () => void waiting("The storyteller is writing it down…", async (signal) => {
@@ -116,6 +120,9 @@ export function createTalk(offer, actions) {
         return () => {
             brief = made;
             showBrief(made);
+            const [first] = now.querySelectorAll(".talk-actions button");
+            if (first)
+                focusUnlessMoved(first);
         };
     });
     const showBrief = (made) => {

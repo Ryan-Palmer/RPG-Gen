@@ -2,7 +2,7 @@
 // and the scales come from Core (GET /api/creation); the page keeps the answers and sends each one to be read. The
 // talk ends in a brief, which the wizard sends with the new story.
 import type { BriefTalk, CreationView, QuestBrief, StoryScale, TalkAnswer, TopicReply } from "./api.js";
-import { button as made, el, svg } from "./dom.js";
+import { button as made, el, focusUnlessMoved, svg } from "./dom.js";
 import { icons } from "./icons.js";
 
 export interface TalkActions {
@@ -48,6 +48,7 @@ export function createTalk(offer: CreationView, actions: TalkActions): Talk {
   const waiting = async (what: string, work: (signal: AbortSignal) => Promise<() => void>) => {
     const { signal } = (call = new AbortController());
     const controls = Array.from(now.querySelectorAll<HTMLButtonElement | HTMLTextAreaElement>("button:not(.talk-leave), textarea"));
+    const held = controls.find((control) => control === document.activeElement);
     controls.forEach((control) => (control.disabled = true));
     status.textContent = what;
     try {
@@ -57,6 +58,7 @@ export function createTalk(offer: CreationView, actions: TalkActions): Talk {
       if (signal.aborted) return;
       status.textContent = `${(error as Error).message} Try again, or go on without it.`;
       controls.forEach((control) => (control.disabled = false));
+      if (held) focusUnlessMoved(held); // it lost the focus as it was greyed out
     }
   };
 
@@ -161,6 +163,7 @@ export function createTalk(offer: CreationView, actions: TalkActions): Talk {
       return;
     }
     show(el("div", { class: "talk-actions" }, button("Write it down", write, true), never()));
+    now.querySelector("button")?.focus({ preventScroll: true });
     write();
   };
 
@@ -170,6 +173,8 @@ export function createTalk(offer: CreationView, actions: TalkActions): Talk {
       return () => {
         brief = made;
         showBrief(made);
+        const [first] = now.querySelectorAll<HTMLElement>(".talk-actions button");
+        if (first) focusUnlessMoved(first);
       };
     });
 

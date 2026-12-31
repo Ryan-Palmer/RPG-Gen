@@ -1221,8 +1221,12 @@ async function writeOwn() {
                 const form = (state.begun = state.wizard);
                 state.wizard = undefined;
                 void beginStory(written).then((begun) => {
-                    if (!begun && !state.wizard)
+                    // An empty form opened meanwhile gives way to it.
+                    if (!begun && !state.wizard?.written()) {
                         state.wizard = form;
+                        if (state.panel === "wizard")
+                            renderPanel();
+                    }
                     state.begun = undefined;
                 });
                 return [];

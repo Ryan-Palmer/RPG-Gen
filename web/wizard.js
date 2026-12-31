@@ -20,7 +20,7 @@ export function reasonsBox(heading) {
     };
     return { root, show };
 }
-/** Input types Enter moves through (#153): the typed fields, not checkboxes or buttons. */
+/** Input types Enter moves through (#153): the typed fields. On a box or a choice it does nothing. */
 const textTypes = new Set(["text", "search", "number", "email", "url", "tel"]);
 const bonus = (score) => {
     const value = Math.floor((score - 10) / 2);
@@ -37,10 +37,11 @@ export function enterMovesOn(form, apart) {
             return;
         const texts = Array.from(form.querySelectorAll("input, textarea")).filter((field) => !field.disabled && field !== apart && (field instanceof HTMLTextAreaElement || textTypes.has(field.type)));
         const index = texts.indexOf(target);
-        if (index < 0 || index === texts.length - 1)
+        if (index >= 0 && index === texts.length - 1)
             return;
         event.preventDefault();
-        texts[index + 1].focus();
+        if (index >= 0)
+            texts[index + 1].focus();
     });
 }
 const quill = () => svg(icons.quill, "begin-icon");
@@ -375,15 +376,35 @@ export function createWizard(offer, actions, kept) {
             hour.value = String(rolled.StartHour);
         party.fill(rolled.Party);
     };
+    // What the player wrote and a roll wrote over is put aside, and one press brings it back. The world that stood there
+    // then waits its turn behind the others, so nothing is lost by a press either.
+    const aside = [...(kept?.Aside ?? [])];
+    const asMade = JSON.stringify(currentWorld());
+    let asRolled = "";
+    const bringBack = button({ class: "talk-choice", hidden: aside.length === 0, text: "Bring back what was here before" }, () => {
+        const earlier = aside.pop();
+        if (!earlier)
+            return;
+        aside.unshift(currentWorld());
+        fill(earlier);
+        showReasons([]); // they were about the other world
+        surpriseStatus.textContent = "It is as it was before. Press again for the other.";
+    });
     const roll = async (from) => {
         if (surpriseButton.disabled)
             return void (surpriseStatus.textContent = "Still rolling the last world: ask again when it is here.");
-        surpriseButton.disabled = true;
+        const pressed = document.activeElement === surpriseButton;
+        surpriseButton.disabled = bringBack.disabled = true;
         surpriseStatus.textContent = "Rolling a world…";
         surpriseStatus.scrollIntoView({ block: "center" }); // the news of it, and the title it fills, are in view
         try {
             const rolled = await actions.roll(from);
+            const there = currentWorld();
+            if (![asMade, asRolled].includes(JSON.stringify(there)))
+                aside.push(there);
             fill(rolled.World);
+            asRolled = JSON.stringify(currentWorld());
+            bringBack.hidden = aside.length === 0;
             const asked = talk.brief();
             surpriseStatus.textContent =
                 asked && asked.Premise !== from
@@ -396,7 +417,9 @@ export function createWizard(offer, actions, kept) {
             surpriseStatus.textContent = `No world came: ${error.message}`;
         }
         finally {
-            surpriseButton.disabled = false;
+            surpriseButton.disabled = bringBack.disabled = false;
+            if (pressed)
+                focusUnlessMoved(surpriseButton); // which lost the focus as it was greyed out
         }
     };
     // The quest builder (#222): its brief's premise is the line a world is rolled from, when the reader asks for one.
@@ -411,7 +434,7 @@ export function createWizard(offer, actions, kept) {
     const form = el("form", { class: "wizard", novalidate: true }, el("h2", { class: "panel-title" }, svg(icons.quill, "panel-icon"), el("span", { text: "A Tale of Your Own" })), el("p", {
         class: "wizard-intro",
         text: "Choose a world and who travels in it. The words in italics are only examples: write your own, or let “Surprise me” fill everything in.",
-    }), talk.root, el("fieldset", { class: "wizard-section surprise-section" }, el("legend", { text: "Surprise me" }), field("One line", surpriseLine, "A world and party from a line; leave it empty for anything. You can change it all after."), surpriseButton, surpriseStatus), el("fieldset", { class: "wizard-section" }, el("legend", { text: "The world" }), field("Title", world.Title), field("Genre", world.Genre), field("Tone", world.Tone), field("Magic", world.Magic, "How it works and what it costs."), field("Limits", world.Limits, "What never happens in this world."), field("Art style", style, "Every picture of the tale is drawn in this style: portraits, pages and cover."), difficultyField), el("fieldset", { class: "wizard-section" }, el("legend", { text: "Where it begins" }), field("Place", world.Place), field("Description", world.PlaceDescription, "What the party finds there."), field("Looks", world.PlaceLooks, "For the pictures."), field("Weather", world.Weather), field("Hour", hour)), party.root, el("fieldset", { class: "wizard-section" }, el("legend", { text: "Who may turn up" }), el("p", { class: "wizard-hint", text: "Up to three people from your library get a part in the tale, as their page there describes them." }), ...meet.parts), errors, el("div", { class: "wizard-actions" }, button({ class: "wizard-back", text: "Back to the library" }, actions.back), submit));
+    }), talk.root, el("fieldset", { class: "wizard-section surprise-section" }, el("legend", { text: "Surprise me" }), field("One line", surpriseLine, "A world and party from a line; leave it empty for anything. You can change it all after."), surpriseButton, surpriseStatus, bringBack), el("fieldset", { class: "wizard-section" }, el("legend", { text: "The world" }), field("Title", world.Title), field("Genre", world.Genre), field("Tone", world.Tone), field("Magic", world.Magic, "How it works and what it costs."), field("Limits", world.Limits, "What never happens in this world."), field("Art style", style, "Every picture of the tale is drawn in this style: portraits, pages and cover."), difficultyField), el("fieldset", { class: "wizard-section" }, el("legend", { text: "Where it begins" }), field("Place", world.Place), field("Description", world.PlaceDescription, "What the party finds there."), field("Looks", world.PlaceLooks, "For the pictures."), field("Weather", world.Weather), field("Hour", hour)), party.root, el("fieldset", { class: "wizard-section" }, el("legend", { text: "Who may turn up" }), el("p", { class: "wizard-hint", text: "Up to three people from your library get a part in the tale, as their page there describes them." }), ...meet.parts), errors, el("div", { class: "wizard-actions" }, button({ class: "wizard-back", text: "Back to the library" }, actions.back), submit));
     enterMovesOn(form, surpriseLine);
     form.addEventListener("submit", (event) => {
         event.preventDefault();
@@ -441,7 +464,7 @@ export function createWizard(offer, actions, kept) {
         root: form,
         written: () => {
             const written = current();
-            return JSON.stringify(written) === untouched ? undefined : written;
+            return JSON.stringify(written) === untouched && !aside.length ? undefined : { ...written, Aside: aside };
         },
     };
 }
