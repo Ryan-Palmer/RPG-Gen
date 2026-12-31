@@ -33,7 +33,14 @@
 - **One let go may turn on the party** on the same page, in whichever order the answer says it.
 - **XP:** tying a sleeping enemy pays nothing. A won roll that knocks an enemy out off a fight paid nothing either; now it pays as for one who was beaten, once (2 saved turns).
 
-**Known limits.** Somebody who agrees to be tied and was never beaten is not asked about: the log does not know who is willing, and to ask would let words alone tie anybody. The question about people whom nobody names has not been measured with the model. An act that ties a rope and shoves a beaten man in one sentence takes no roll either. The place rule stands on lines of the builder's own and has not been played. The words place it only when they name the place the party has come to. After a long road the players must say again that they let somebody go. A journey's page does not tell the tying. A "he" in the player's line that means a hero still has the one man here asked about; the question then answers it. "Bound" on the page of people is as the party last saw them.
+**After a second outside reader** (31 December, no model; tests seen to fail first):
+
+- **Tied and left, he stays,** also when the party is there for some pages more before it goes. Words that fetch him, or the question, end it.
+- **XP** for an enemy whom a won roll mastered and who yields only as the ropes go on: paid as the page closes, once. Not beside XP that the answer gave itself.
+- **Freed on arrival:** when the answer takes the party to where he was left, he is asked about if the player's words or the acts name him, or speak of ropes and name nobody.
+- **When the party falls** and is captured or robbed, its prisoner there is untied: he stays with the captors, or goes off with the robbers. The page is told. Beasts untie nobody.
+
+**Known limits.** Somebody who was left waits only until the party comes back: from then on he is led again, unless the question says that he is left. Somebody who agrees to be tied and was never beaten is not asked about: the log does not know who is willing, and to ask would let words alone tie anybody. The question about people whom nobody names has not been measured with the model. An act that ties a rope and shoves a beaten man in one sentence takes no roll either. The place rule stands on lines of the builder's own and has not been played. The words place it only when they name the place the party has come to. After a long road the players must say again that they let somebody go. A journey's page does not tell the tying. A "he" in the player's line that means a hero still has the one man here asked about; the question then answers it. "Bound" on the page of people is as the party last saw them.
 
 ## Marks, frozen before any run
 

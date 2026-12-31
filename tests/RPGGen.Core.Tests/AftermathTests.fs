@@ -86,6 +86,38 @@ let tests =
               Expect.equal (mira' after).Purse (mira' world).Purse "coin stays"
           }
 
+          test "the party's prisoner is freed by those who capture or rob it, and is led no more" {
+              let rook = CharacterId "rook"
+
+              let after foe block =
+                  let before = with' [ "Rook", "bandit"; foe, block ] []
+
+                  let bound = Evolve.fold before (AttitudeChanged(rook, Indifferent) :: BoundSet(rook, true) :: stable)
+
+                  Expect.contains (Escorted.along bound |> List.map _.Id) rook "led till now"
+                  let aftermath, after = settled bound
+                  let isLed = Escorted.along after |> List.exists (fun other -> other.Id = rook)
+                  Expect.equal isLed aftermath.Kind.IsLeftForDead "led no more, but by beasts' doing"
+                  aftermath, after, World.isBound after after.Characters[rook]
+
+              let captured, there, isBound = after "Guard" "guard"
+              Expect.isTrue captured.Kind.IsCaptured "captured"
+              Expect.isFalse isBound "free"
+              Expect.equal (place there "rook") there.PartyLocation "with his friends"
+              Expect.equal (captured.Freed |> List.map _.Name) [ "Rook" ] "the page can tell it"
+
+              let robbed, gone, isBound = after "Goblin" "goblin-warrior"
+              Expect.isTrue robbed.Kind.IsRobbed "robbed"
+              Expect.isFalse isBound "free"
+              Expect.equal (place gone "rook") (place gone "goblin") "off with them"
+
+              let beasts, still, isBound = after "Wolfish" "wolf"
+              Expect.isTrue beasts.Kind.IsLeftForDead "beasts"
+              Expect.isTrue isBound "a wolf unties nobody"
+              Expect.isEmpty beasts.Freed "nobody"
+              Expect.equal (place still "rook") still.PartyLocation "still there"
+          }
+
           test "a hidden captor is in sight afterwards, as the page names them" {
               let hiding = TagSet(EntityRef.Character(CharacterId "guard"), "hidden")
               let _, after = settled (with' [ "Guard", "guard" ] (hiding :: stable))
