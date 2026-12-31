@@ -162,6 +162,15 @@ let private lookLines (before: World) (now: World) (mechanics: Mechanics.Outcome
           for shown in JobVisit.inSight before pages do
               $"FOUND NOTHING means nothing more than this, which the party has seen already and still sees: {shown} Never write that it is gone, blank or empty of meaning; only that they cannot tell yet what it means." ]
 
+/// For the Resolver alone: the players have never heard of a thing that lies here (evening 5, Core/ThereToFind.fs).
+let unshownNote (before: World) (mechanics: Mechanics.Outcome) (pages: Page list) =
+    match ThereToFind.here pages before mechanics.Rolls with
+    | None -> ""
+    | Some item ->
+        let name = WayClue.inSentence item.Name
+
+        $"\n\nNOT SHOWN YET: no page has told of {name}, which lies here. An act that is won and that searches this place or digs here finds it: then the Beat and the Summary tell of it by its name. After any other act, and after a search that is lost, the answer neither names it nor hints at it."
+
 /// The note, at the end of the Resolver's request and of the storyteller's: what came of the acts, and the way that code
 /// found on this page (#469). `now`: the world its reader is shown (after the dice, and for the storyteller after the page's
 /// ops too), which says what is in plain sight. `said`: the player's line.
