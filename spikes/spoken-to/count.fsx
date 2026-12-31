@@ -21,6 +21,12 @@ let rest =
 let article = Regex(@"^(?:the|a|an|some|another|one)\s+(?:(?:nearest|first|next|closest)\s+)?", options)
 let wordsOf (text: string) = Regex.Matches(text.ToLowerInvariant(), "[a-z]+") |> Seq.map _.Value |> Set.ofSeq
 
+/// The last word of a trade in our tables: "goods clerk" is a clerk.
+let trades = Tables.Trades.trades |> List.map (fun row -> (row.Trade.Split ' ' |> Array.last).ToLowerInvariant()) |> Set.ofList
+let isMany (noun: string) = noun.EndsWith "s" || noun.EndsWith "men"
+/// Lines that the runs play again and again.
+let scripted = Regex("bribe the guard with money|fishwives about|customs officers about", options)
+
 let storiesOf (file: string) =
     let folder = Path.GetDirectoryName file
     if File.Exists(Path.Combine(folder, "story.json")) then
@@ -48,6 +54,11 @@ let rowsOf file =
                                let later =
                                    [ index + 1 .. min (index + 6) (ordered.Length - 1) ]
                                    |> List.tryFind (fun at -> folded[at + 1].Characters.Values |> Seq.exists (fun person -> not (after.Characters.ContainsKey person.Id) && fits person))
+                               // The proposal: one person by a trade or a role, whom nobody here fits before the page.
+                               let isProposed =
+                                   not (isMany noun)
+                                   && (trades.Contains noun || PlayersView.isRole noun)
+                                   && not (before.Characters.Values |> Seq.exists (fun person -> person.Location = before.PartyLocation && fits person))
                                let isMade = present |> List.exists (fun person -> fits person && not (before.Characters.ContainsKey person.Id))
                                // How many of the next ten pages, in the same place, have the word in the player's line or the page's text.
                                let stays =
@@ -63,7 +74,7 @@ let rowsOf file =
                                      (match later with Some at -> $"made {at - index} later" | None -> "-")
                                      (if (wordsOf next.Input).Contains noun then "asked again" else "-")
                                      (String.concat "; " (present |> List.map _.Name))
-                                     (if PlayersView.isRole noun then "role" else "-")
+                                     (if isProposed then "asked" else "-")
                                      string stays
                                      (string (page.Requested |> List.exists _.IsCreateCharacter))
                                      (page.Requested
@@ -84,3 +95,10 @@ printfn "%d rows, %d different" all.Length rows.Length
 printfn "%d turn pages" (files |> Array.Parallel.sumBy (fun file -> try storiesOf file |> List.sumBy (fun (_, pages) -> pages |> List.filter (fun page -> page.Number > 0) |> List.length) with _ -> 0))
 printfn "%A" (rows |> Array.countBy (fun row -> row[0]))
 File.WriteAllLines(arguments.Head, rows |> Array.map (List.map (fun text -> text.Replace("\r", " ").Replace("\n", " ").Replace("\t", " ")) >> String.concat "\t"))
+
+// What the proposal would ask about, before the page is written.
+let proposed = rows |> Array.filter (fun row -> row[6] = "asked")
+printfn "the line is given on %d rows (%d different), %d of the different scripted" (all |> Array.filter (fun row -> row[6] = "asked")).Length proposed.Length (proposed |> Array.filter (fun row -> scripted.IsMatch row[11])).Length
+let free = proposed |> Array.filter (fun row -> not (scripted.IsMatch row[11]))
+printfn "%d without those: %A" free.Length (free |> Array.countBy (fun row -> row[0]))
+printfn "%A" (free |> Array.countBy (fun row -> row[1]) |> Array.sortByDescending snd)

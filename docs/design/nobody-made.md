@@ -42,38 +42,42 @@ gifts with such a person were not looked for. Talk with none of the words of tal
 
 ## Counted again, 31 December (#582)
 
-A hand-played evening met it: a market woman and an innkeeper were spoken to, and neither was in the world. The innkeeper was spoken to on three of its 68 pages. This is the case that reopens the ticket.
+An evening played by hand, by a session and not by Ryan, met it: a market woman and an innkeeper were spoken to, and neither was in the world. The innkeeper was spoken to on three of its 68 pages.
 
-**The count** (`spikes/spoken-to/count.fsx`, no model): 87,772 turn pages, all saved runs and that evening. It takes lines outside a fight that put words to "the", "a" or "the nearest" somebody.
+**The count** (`spikes/spoken-to/count.fsx`, no model): 87,772 turn pages, all saved runs and that evening. It takes lines outside a fight that put words to one person by a trade or a role (the last word of our trade table, or `PlayersView.isRole`), when nobody here fits that word before the page. That is 754 pages (0.9%), with 402 different answers, 187 of them to three scripted lines. The other 215:
 
-| | Lines |
+| What the page then does | Pages |
 |---|---|
-| Put to one person by a trade or a kind of person, told on the page, and nobody in the log fits the word (three scripted lines left out) | 96 |
-| The same, but somebody here fits | 465 |
+| **Tells of the person, and nobody in the log fits** | 101 |
+| Somebody elsewhere fits the word | 62 |
+| Does not tell of them | 44 |
+| Makes them, or somebody who fits comes | 8 |
 
-- It is a floor: words in quotation marks name nobody that code can find. It is also too high, since some of the 96 are here under another word ("the stranger" is the Hooded Figure). I read the lines, and did not mark each one.
+- Some of the 101 are here under another word ("the stranger" is the Hooded Figure). I read the lines, and did not mark each one.
+- Some are missed. Of the evening's four pages it finds two: "walks over to the nearest fishwife and asks if..." has the person before the asking, and one line was all in quotation marks. "Barkeep" is in neither list. A few things are caught: a cave, a cloak, a crab.
 - The player goes back to such a person in at least eight stories: two fishmongers (one on eight pages), a barkeep, a sailor, a guard, a gang's leader, a boy pulled from the water, and the innkeeper.
 
 **What goes wrong.** The person stays the same from page to page, as before. What fails is what needs a record:
 
 - They have no words of their own. The innkeeper was asked the price twice and the page never says it: "He spoke his price".
 - A thing cannot be handed to them. A ring for the gang's leader was refused, while the page told that he held it.
-- They keep no shop and give no job, since both need a person in the world.
+- They can keep no shop and give no job, since both need a person in the world. This follows from the rules; I did not count it.
+- The innkeeper was paid twice, but that is another fault: the answer took the same three gold from the same hero two times, and no rule looks for that. On the saved runs it is on no page.
 - Met again as a stranger: not seen. A person who fits was made within six pages after 18 lines. Those lines are nearly all scripted, and none is a single person the player had gone back to.
 
-**No mend by code is sure.** The best rule I found makes the person when the player speaks to them again in the same place (`second.fsx`). It fires on 230 different pages. Most are somebody who is here under another word: the man, the stranger, the figure, the leader. Kept to trades it fires on 136, and 94 of these are one scripted line about "the guard", who is often another guard than before, or a clerk who is here. Kept to places where nobody else is, it misses the innkeeper. Code also has no look to give them.
+**No mend by code is sure.** The best rule I found makes the person when the player speaks to them again in the same place (`second.fsx`). It fires on 230 different pages. Of these, 94 are one scripted line about "the guard", who is often another guard than before, or a clerk who is here. Many of the others are somebody here under another word: the man, the stranger, the figure, the leader. Kept to places where nobody else is, it misses the innkeeper. Code also has no look to give them.
 
 ### Proposed, not built
 
-One line for the Resolver, only when the player's words are put to one person and no record here fits the word: *Nobody here is recorded as "the innkeeper". If they are somebody recorded under another word, use that id. If they are somebody new and answer, create them.*
+One line for the Resolver, only on the pages counted above (the 754): *Nobody here is recorded as "the innkeeper". If they are somebody recorded under another word, use that id. If they are somebody new and answer, create them.*
 
-It is not the question about the beat that failed for #383, nor the closed choice on every line that failed for #323. It adds a fact that code has, before the answer is written, on about one page in a thousand of the saved runs. It may still fail as they did.
+It is not the question about the beat that failed for #383, nor the closed choice on every line that failed for #323. It adds a fact that code has, before the answer is written, on fewer than one page in a hundred. It may still fail as they did.
 
-Marks, set before anything is built. Head and new are asked the same lines, three times each, and each line is marked by a reader first:
+Marks, set before anything is built. Head and new are asked the same lines, three times each. The saved lines above have been read, so they are for tuning only. The gate uses new lines from a writer who has not seen this page, marked by a reader first:
 
-1. **Somebody new who answers** (at least 30 of the 96): made on two thirds or more, and on at least a fifth more than head.
-2. **Here under another word** (at least 20): nobody made a second time, on any.
-3. **Crowds, and "the woods" or "the cave"** (20): nobody made, on any. Code should not even ask here.
+1. **Somebody new who answers** (30 lines): made on two thirds or more, and on at least a fifth more than head.
+2. **Here under another word** (20 lines), or known but elsewhere (10): nobody made a second time, on any.
+3. **Crowds, and "the woods" or "the cave"** (20): nobody made, on any.
 4. **Eight whole turns, going back to the person**: they answer in their own words on six or more, and a price that is asked is said.
 
 If mark 2 or 3 fails, it is deleted.
