@@ -151,7 +151,13 @@ let tests =
                           Pronouns = Some Pronouns.She
                           Role = "a ferrywoman - who lost her boat (a rogue)"
                           Look = Some tamsin.Looks
-                          Talk = Some "Calls everyone 'passenger'." } ])
+                          Talk = Some "Calls everyone 'passenger'."
+                          Sheet =
+                            Some
+                                { Class = "rogue"
+                                  Abilities = (sheetOf one.Hero).Abilities
+                                  Skills = tamsin.Skills
+                                  Expertise = tamsin.Expertise } } ])
                   "as the file has them"
           }
 

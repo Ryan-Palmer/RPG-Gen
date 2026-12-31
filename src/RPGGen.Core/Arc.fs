@@ -859,7 +859,8 @@ module StoryArc =
                     Pronouns = person.Pronouns
                     Role = person.Nature
                     Look = Some(person.Nature.TrimEnd '.')
-                    Talk = None }
+                    Talk = None
+                    Sheet = None }
           yield! world.Given ]
 
     /// The person given to the arc, or to an earlier book's (#343), under this name (#331).

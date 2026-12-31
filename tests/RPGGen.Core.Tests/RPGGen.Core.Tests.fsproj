@@ -85,6 +85,7 @@
     <Compile Include="DeedsTests.fs" />
     <Compile Include="NoThoughtsTests.fs" />
     <Compile Include="EveningSixTests.fs" />
+    <Compile Include="PacksTests.fs" />
     <Compile Include="BookCaptionTests.fs" />
     <Compile Include="SoughtTests.fs" />
     <Compile Include="TradeTests.fs" />

@@ -162,7 +162,7 @@ let private attemptWith
         else
             Rulings.fixPrices world (Rulings.lastTold pages) mechanics.Played input shaped
 
-    let sale = if deal.IsSome then None else Sales.capped world won input priced
+    let sale = if deal.IsSome then None else Sales.capped (OneOfMany.pricedIn parts world) won input priced
 
     let sold =
         deal |> Option.map _.Ops |> Option.orElse (sale |> Option.map _.Ops) |> Option.defaultValue priced
@@ -227,13 +227,13 @@ let private attemptWith
             // A thing a new person carries that the answer also makes by itself is one thing (#545).
             |> OneThing.settle timed raw.Beat ops refused
             |> fun events ->
-                if deal.IsSome || sale.IsSome then
+                if deal.IsSome then
                     events
                 else
                     events
                     |> OneOfMany.divide timed parts
                     |> OneOfMany.join timed
-                    |> if context.RoundPage || traded.IsSome then
+                    |> if context.RoundPage || traded.IsSome || sale.IsSome then
                            id
                        else
                            FoundCoin.settle timed input refused >> CoinOnce.strayReward timed >> CoinOnce.toNobody timed
@@ -835,8 +835,10 @@ let private settleAll (turn: Turn) (press: PartyMove.Press option) known (raw: R
 
                 let ops, counted = CountAsGold.drop world earlier input page undropped.Ops
                 let ops, again = CoinOnce.repeated world input page ops
+                let ops, wage = CoinOnce.ofHired turn.Mechanics.Events ops
 
-                { undropped with Ops = ops }, ownDropped @ under "countdropped" counted @ under "moneydropped" again
+                { undropped with Ops = ops },
+                ownDropped @ under "countdropped" counted @ under "moneydropped" (again @ wage)
 
         let! owed, whoCalls = PricedPromiseStep.judgePromises engine world input undropped ct
 
@@ -885,7 +887,7 @@ let private settleAll (turn: Turn) (press: PartyMove.Press option) known (raw: R
             HandedStep.settle engine world turn.Dealing turn.Actions input settled ct
 
         let! traded, tradeCalls = judgeTrade engine world input settled.Ops ct
-        let! parts, partCalls = ManyStep.settle engine world input settled ct
+        let! settled, parts, partCalls = ManyStep.settle engine world input raw.Ops settled ct
 
         return
             { Answer = settled

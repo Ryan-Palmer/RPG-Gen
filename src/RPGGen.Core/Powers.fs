@@ -167,6 +167,14 @@ let growth (before: Character) (after: Character) : string list =
       | [ spell ] -> $"now knows the spell {spell}"
       | spells -> $"now knows the spells {Names.joinAnd spells}" ]
 
+/// Somebody took up a class as they joined the party (#582): their stat block is gone for good, so the page says what they
+/// fight as now. `name`: what the players call them.
+let tookUp (name: string) (before: Character option) (after: Character) : string option =
+    match before |> Option.bind _.Class, after.Class |> Option.bind Srd.tryClass with
+    | None, Some taken when after.Joined.IsSome ->
+        Some $"{name} fights as a {taken.Name.ToLowerInvariant()} of level {after.Level} now."
+    | _ -> None
+
 /// What the levels gained between two states of a hero brought, in a line for the page; None when none was gained.
 let brought (before: Character) (after: Character) : string option =
     let points = raised before after
