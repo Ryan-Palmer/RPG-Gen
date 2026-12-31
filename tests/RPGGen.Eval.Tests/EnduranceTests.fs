@@ -121,4 +121,12 @@ let tests =
                   "a question of one word"
 
               Expect.equal (asked { story with Status = 500 }) [ "request failed" ] "failed"
+
+              Expect.equal
+                  (asked
+                      { story with
+                          Status = 0
+                          Problem = Some "the server hung up" })
+                  [ "the server hung up" ]
+                  "the run killed the server"
           } ]
