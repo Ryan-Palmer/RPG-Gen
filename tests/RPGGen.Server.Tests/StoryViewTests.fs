@@ -41,6 +41,18 @@ let tests =
               | other -> failtest $"one line, not %A{other}"
           }
 
+          test "the Party page lists the spells at work, with the caster and with whom they are on" {
+              let world = Evolve.ofPages fixture.Pages
+              let one, two = world.Party[0], world.Party[1]
+              let haste = FeatureStarted(two, ClassFeatures.lasting world (Spelled("haste", one)) 10)
+              let view = StoryView.ofStory (withPage [ haste ])
+
+              let line =
+                  $"{world.Characters[one].Name}'s Haste is on {world.Characters[two].Name} for 10 more minutes."
+
+              Expect.equal (view.Party |> List.map _.Spells |> List.truncate 2) [ [ line ]; [ line ] ] "both"
+          }
+
           test "a page tells of a boon made ready on it, and of a spell that is over, but not in a fight" {
               let world = Evolve.ofPages fixture.Pages
               let one, two = world.Party[0], world.Party[1]

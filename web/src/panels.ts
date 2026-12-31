@@ -253,6 +253,7 @@ function memberCard(character: MemberView, storyId: string, actions: PanelAction
     likenesses(character, storyId),
     hpBar(character),
     tags(character),
+    character.Spells.length ? el("ul", { class: "spells-on", "aria-label": "Spells at work" }, ...character.Spells.map((line) => el("li", { text: line }))) : null,
     abilities(character),
     character.Skills.length
       ? el(

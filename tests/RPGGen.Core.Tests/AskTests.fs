@@ -63,6 +63,80 @@ let tests =
               Expect.stringContains text "d10" "a fighter's hit die"
           }
 
+          test "which spells are at work, who holds them and for how long (evening4)" {
+              let wren, bram = CharacterId "wren", CharacterId "bram"
+              let now = World.minutes casters.Clock
+
+              let under spell who minutes =
+                  FeatureStarted(who, ClassFeatures.lasting casters (Spelled(spell, wren)) minutes)
+
+              let holding =
+                  Evolve.fold
+                      casters
+                      [ under "mage-armor" wren 480
+                        under "haste" bram 10
+                        ConcentrationStarted(
+                            wren,
+                            { Spell = "haste"
+                              Until = Some(GameTime(now + 10))
+                              EndsAfterRound = None
+                              Holds = [] }
+                        )
+                        TimeAdvanced 3 ]
+
+              let armour = "Wren's Mage Armor is on Wren for about 8 more hours."
+              let haste = "Wren's Haste is on Bram for 7 more minutes, while Wren keeps it in mind."
+              let asked question = Ask.answer holding (Some bram) question
+
+              Expect.equal
+                  (Ask.spellsOn holding |> List.map _.Line |> List.sort)
+                  (List.sort [ armour; haste ])
+                  "both, and one line for what the mind holds"
+
+              for question in
+                  [ "Which spells are lasting on us now?"
+                    "what spells are still active?"
+                    "who is holding the spells?" ] do
+                  let text = asked question |> Option.defaultValue ""
+                  Expect.stringContains text haste question
+                  Expect.stringContains text armour question
+
+              Expect.equal (asked "Is Haste still on Bram?") (Some haste) "one spell"
+              Expect.equal (asked "is bless still on?") (Some "Bless is not at work now.") "one that is not"
+
+              for question in
+                  [ "is the light still on?"
+                    "what spell is on the door?"
+                    "is the old man still holding the spell?" ] do
+                  Expect.isNone (asked question) question
+
+              let mine = Ask.answer holding (Some wren) "which spells can I cast?" |> Option.defaultValue ""
+              Expect.stringContains mine "cantrips" "what they could cast is another question"
+
+              let fight =
+                  { holding with
+                      Combat =
+                          Some
+                              { Round = 3
+                                Order = []
+                                Timers = []
+                                StartedOnPage = 1
+                                Fled = None
+                                Edges = None } }
+
+              let inFight =
+                  Evolve.fold
+                      fight
+                      [ FeatureEnded(bram, Spelled("haste", wren), "over")
+                        ConcentrationEnded(wren, "haste", "over")
+                        FeatureStarted(bram, ClassFeatures.lasting fight (Spelled("bless", wren)) 1) ]
+
+              Expect.contains
+                  (Ask.spellsOn inFight |> List.map _.Line)
+                  "Wren's Bless is on Bram for 1 more minute."
+                  "in a fight a minute is ten rounds"
+          }
+
           test "conditions, and none" {
               let poisoned = Evolve.fold world [ ConditionAdded(mira, Poisoned, None) ]
               let text = Ask.answer poisoned (Some mira) "am I still poisoned?"

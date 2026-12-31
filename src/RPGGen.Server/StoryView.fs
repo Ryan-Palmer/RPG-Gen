@@ -62,6 +62,8 @@ type MemberView =
         /// Spells, slots, features and uses left, in plain words (#595).
         Powers: Powers.Sheet
         Conditions: string list // "Poisoned"
+        /// A line for each spell at work that they cast or that is on them (Ask.spellsOn).
+        Spells: string list
         Exhaustion: int
         /// alive | down | dead
         Life: string
@@ -426,6 +428,10 @@ let memberView (portraitsOf: CharacterId -> string list) (world: World) (charact
         |> Seq.toList
       Powers = Powers.sheet character
       Conditions = character.Conditions |> Map.keys |> Seq.map (string >> Text.spaced) |> Seq.toList
+      Spells =
+        Ask.spellsOn world
+        |> List.filter (fun spell -> spell.Caster = character.Id || List.contains character.Id spell.On)
+        |> List.map _.Line
       Exhaustion = character.Exhaustion
       Life = life character.Life
       Joined = character.Joined |> Option.map clock

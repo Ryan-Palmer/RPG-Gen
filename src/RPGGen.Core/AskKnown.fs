@@ -436,6 +436,13 @@ let private withName (party: Character list) (before: string list) (part: string
     | [ hero ] when hero.Pronouns.IsSome && not (party |> List.exists (fun hero -> isNamed part hero.Name)) ->
         let subject = hero.Pronouns |> Option.map Pronouns.subject |> Option.defaultValue ""
         Regex.Replace(part, $@"\b{subject}\b", hero.Name, RegexOptions.IgnoreCase)
+    // "Which spells are lasting on us, and who is holding them?"
+    | _ when
+        before
+        |> List.tryLast
+        |> Option.exists (fun last -> Regex.IsMatch(last, @"\bspells\b", RegexOptions.IgnoreCase))
+        ->
+        Regex.Replace(part, @"(?<=\b(?:hold|holds|holding|held)\s)them\b", "the spells", RegexOptions.IgnoreCase)
     | _ -> part
 
 /// The part speaks of somebody or something by "she" or "it", so it needs the parts before it to be read.
@@ -489,5 +496,8 @@ let answer (pages: Page list) (met: Met list) (question: string) : Answered =
               Rest = None }
         | None -> { Parts = []; Rest = Some question }
     | rest ->
-        { Parts = answers |> List.choose (fun (part, answer) -> answer |> Option.map (fun answer -> part, answer))
+        { Parts =
+            answers
+            |> List.choose (fun (part, answer) -> answer |> Option.map (fun answer -> part, answer))
+            |> List.distinctBy snd
           Rest = if rest.IsEmpty then None else Some(rest |> List.map (fun part -> $"{part}?") |> String.concat " ") }
