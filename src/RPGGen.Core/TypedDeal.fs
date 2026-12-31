@@ -268,6 +268,21 @@ let private hasEnough (bought: Bought list) =
     |> List.groupBy (fun (item, _) -> item.Id)
     |> List.forall (fun (_, parts) -> parts.Length = 1 || List.sumBy snd parts < (fst parts.Head).Quantity)
 
+/// The sums told on the last pages that may be a price of these goods. Not one in a sentence about somebody else here ("Brother Anselm asks a
+/// gold piece for his trouble"), unless it speaks of the seller or the goods too.
+let private toldFor (world: World) (seller: Character) (goods: Item list) (told: string list) : Set<int> =
+    let others = Asked.company world |> List.filter (fun one -> one.Id <> seller.Id)
+    let names (one: Character) = Cues.namesSomeone one.Name (Id.character one.Id)
+
+    told
+    |> List.collect (fun text -> Regex.Split(text, @"(?<=[.!?;][”""’']?)\s+") |> Array.toList)
+    |> List.filter (fun sentence ->
+        not (others |> List.exists (fun one -> names one sentence))
+        || names seller sentence
+        || goods |> List.exists (Cues.namesThing sentence))
+    |> List.map Text.sums
+    |> Set.unionMany
+
 /// `told`: the words of the last pages, where a price may have been agreed. `won`: a bargaining roll was won on this page.
 /// `traded`: the hero's thing that goes towards the goods, when the sale question said so. When code is not sure, None: the
 /// Resolver's answer stands.
@@ -432,33 +447,42 @@ let settle
 
         let traded = given |> List.sumBy (fun sale -> Trade.givenFor sale.Item |> Option.defaultValue 0)
 
+        let toldSums =
+            toldFor
+                world
+                seller
+                (bought
+                 |> List.choose (fun one ->
+                     match one.From, one.Stock with
+                     | Some(item, _), _ -> Some item
+                     | None, Some name ->
+                         shop
+                         |> Option.bind (Trade.stock >> List.tryFind (fst >> (=) name))
+                         |> Option.map (fun (_, good) -> good.Item)
+                     | _ -> None))
+                told
+
         // The last pages told the price of another thing on the shelf, not of these.
         let isOfAnother =
             written > cost
             && not ((Text.sums input).Contains written)
             && shop |> Option.exists (Trade.stock >> List.exists (fun (_, good) -> good.Asked = written))
 
+        // A sum below the price that only the answer names is no price: when the purse is short, the deal is not made and the page says
+        // what it costs.
         let isAgreed =
             // The words name a sum: for the goods, or with something else in it. What was traded in may be left out of it.
             (Rulings.namesSum input && (given.IsEmpty || written <> cost))
             || (written <> 0
                 && (given.IsEmpty || written <> cost)
                 && not isOfAnother
-                && Rulings.agreed (input :: told |> List.map Text.sums |> Set.unionMany) count written)
-            // They can pay what is written, and not the list price, alone or (nobody named) together.
-            || (match charges with
-                | [ payer, gold ] ->
-                    let purse = world.Characters[payer].Purse
-
-                    gold <= purse && cost - traded > purse && (pooled world input [ payer, cost - traded ]).Length = 1
-                | _ -> false)
+                && Rulings.agreed (Set.union (Text.sums input) toldSums) count written)
 
         // A bargain won never raises the price.
         let isTalkedDown = won && written < cost - traded && shop |> Option.forall (Trade.mayBargain world)
 
         /// It is the day's bargain, unless the sum was agreed on an earlier page.
-        let isBargain =
-            isTalkedDown && not (Rulings.agreed (told |> List.map Text.sums |> Set.unionMany) count written)
+        let isBargain = isTalkedDown && not (Rulings.agreed toldSums count written)
 
         let due = if isAgreed || isTalkedDown then written else cost - traded
         let funds = shop |> Option.map _.Till |> Option.defaultValue seller.Purse
