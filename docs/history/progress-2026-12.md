@@ -977,3 +977,4 @@ Phase 0 is done (go given by Ryan, 7 Dec); its record is `docs/phase0-findings.m
 - 31 Dec: people who are asked and do not tell: counted, two mends built and measured, both out (`people-tell.md`).
 - 31 Dec: somebody who has left is told as gone (#622: no roll for what is asked of them, a note for both writers); a spell on somebody elsewhere is refused for the right reason, but its page still tells it (#624, open) (`not-here.md`)
 - 31 Dec: the dress rehearsal's smaller finds (`rehearsal-small.md`): who is found in a new place is made there, no ids as names, no spell left in a look, sure spells in the dice, no refusal nobody asked for; five left with their counts.
+- 31 Dec, #621 played once (`yes-to-a-price.md` section 5): 0 of 12 other lines taken for a yes; 5 of 6 yeses understood, 4 of those 5 end in the deal.
