@@ -14,7 +14,7 @@ let judged =
           let world = { Evolve.empty with Clock = GameTime(1440 + now) }
           let until = TimeTold.untilSaid world input |> Option.map (fun minutes -> (now + minutes) % 1440)
           let hours = TimeTold.restHours input
-          let isSaid name = not (isNull line[name])
+          let isSaid (name: string) = not (isNull line[name])
           let kind = string line["kind"]
 
           let right =

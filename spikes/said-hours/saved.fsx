@@ -25,7 +25,7 @@ let pagesOf (file: string) =
         let page, key =
             match node["Page"] with
             | null -> node, file
-            | page -> page, $"{file} {node["Scenario"]} {node["Seed"]}"
+            | page -> page, file + string node["Scenario"] + string node["Seed"]
 
         match Json.deserialize<Page>(page.ToJsonString()) with
         | Ok page -> Some(key, page)
