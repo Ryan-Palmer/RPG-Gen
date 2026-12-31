@@ -214,7 +214,16 @@ let private afterBlow (rng: Rng) start (before: State) (attacker: Combatant) tar
 
 /// `attackWithLine` with a blow in hand or thrown (#540). `carried`: the spell that
 /// lands with the blow, if any (#405).
-let private attackCarrying carried (rng: Rng) start (state: State) (attacker: Combatant) targetId (blow: Throws.Blow) =
+let private attackCarrying
+    sneak
+    carried
+    (rng: Rng)
+    start
+    (state: State)
+    (attacker: Combatant)
+    targetId
+    (blow: Throws.Blow)
+    =
     let world = state.Outcome.World
 
     let struck =
@@ -224,7 +233,7 @@ let private attackCarrying carried (rng: Rng) start (state: State) (attacker: Co
             attacker
             targetId
             (Throws.lineOf world world.Characters[attacker.Id] blow)
-            (fun world actor target -> Mechanics.strikeFor carried rng world actor target blow)
+            (fun world actor target -> Mechanics.strikeFor sneak carried rng world actor target blow)
 
     (match carried, List.rev struck.Outcome.Rolls with
      | Some(spell, _), blow :: before ->
@@ -240,7 +249,7 @@ let private attackCarrying carried (rng: Rng) start (state: State) (attacker: Co
     |> afterBlow rng start state attacker targetId blow.Weapon
 
 let private attackTarget rng start state attacker targetId weapon =
-    attackCarrying None rng start state attacker targetId (Throws.inHand weapon)
+    attackCarrying true None rng start state attacker targetId (Throws.inHand weapon)
 
 /// A foe's attacks on its turn (#346), all at one target: at Hard its whole Multiattack (`Sheet.turnAttacks`), else one.
 /// The next is made only after an attack that left the target standing: a foe that spent the turn closing in has no
@@ -279,12 +288,23 @@ let private onGuard (state: State) (attacker: Combatant) =
     { add state (Unrolled attacker.Id) [] with
         Dodgers = state.Dodgers.Add attacker.Id }
 
+let private isWarded (world: World) id = Active.isUnder "sanctuary" world.Characters[id]
+
 /// Sanctuary: "any creature who targets the warded creature with an attack roll ... must succeed on a Wisdom saving throw or
-/// either choose a new target or lose the attack". One save for the whole turn. Whom the foe strikes at: the target, else another
-/// who `counts` and has no ward, else nobody.
-let private pastWard (rng: Rng) start counts (attacker: Combatant) (state: State) (targetId: CharacterId) =
+/// either choose a new target or lose the attack". One save for the whole turn, and none for a turn spent closing in. Whom the
+/// foe strikes at: the target, else another who has no ward, else nobody.
+let private pastWard (rng: Rng) start (attacker: Combatant) weapon (state: State) (targetId: CharacterId) =
     let world = state.Outcome.World
-    let isWarded id = Active.isUnder "sanctuary" world.Characters[id]
+    let combat = currentCombat state start
+    let actor = world.Characters[attacker.Id]
+    let attacker = combatantOf combat attacker.Id |> Option.defaultValue attacker
+
+    let isClosing =
+        not (Sheet.attackWith world actor weapon).Ranged
+        && (match zoneBetween combat attacker targetId with
+            | Far -> true
+            | Near -> state.Stood.Contains attacker.Id
+            | Close -> false)
 
     let ward =
         Active.all world.Characters[targetId]
@@ -294,14 +314,11 @@ let private pastWard (rng: Rng) start counts (attacker: Combatant) (state: State
             | _ -> None)
 
     match ward with
-    | None -> state, Some targetId
-    | Some dc ->
-        match Checks.checkDc rng world world.Characters[attacker.Id] (SavingThrow Wisdom) dc Normal with
+    | Some dc when not isClosing ->
+        match Checks.checkDc rng world actor (SavingThrow Wisdom) dc Normal with
         | Checked(_, _, _, _, true) as held -> add state held [], Some targetId
-        | falters ->
-            let other = foeTargetAmong (fun id -> counts id && not (isWarded id)) world (currentCombat state start)
-
-            add state falters [], other
+        | falters -> add state falters [], foeTargetAmong (isWarded world >> not) world combat
+    | _ -> state, Some targetId
 
 /// A foe's breath (#407, docs/design/dragon-breath.md): it catches every hero standing, or from Far off the turn is spent
 /// coming Near. The damage is rolled once, then a saving throw for each, half on a success; every die is the foe's.
@@ -390,13 +407,21 @@ let private atNextFoe (plan: Plan) (state: State) (attacker: Combatant) act =
 /// rolled: at the same foe while it stands, else at one in reach (Close, or anywhere for a shot or a throw). A smite that the
 /// first blow did not spend goes with the second.
 let private heroBlows carried rng start (state: State) (attacker: Combatant) targetId (blow: Throws.Blow) =
-    let first = attackCarrying carried rng start state attacker targetId blow
+    // An Action Surge's attack comes after another of the same turn.
+    let isFirst =
+        state.Outcome.Rolls
+        |> List.exists (function
+            | Attacked(who, _, _, _, _, _, _, _) -> who = attacker.Id
+            | _ -> false)
+        |> not
+
+    let first = attackCarrying true carried rng start state attacker targetId blow
     let world = first.Outcome.World
     let actor = world.Characters[attacker.Id]
 
     if
         not (rollsSince state first |> List.exists _.IsAttacked)
-        || not (Mechanics.hasSecondBlow carried world actor blow)
+        || not (Mechanics.hasSecondBlow isFirst carried world actor blow)
     then
         first
     else
@@ -411,11 +436,13 @@ let private heroBlows carried rng start (state: State) (attacker: Combatant) tar
                 |> List.tryFind (fun foe ->
                     not (isTurned world foe) && (isShot || zoneBetween combat attacker foe = Close))
 
-        let isSpent =
-            first.Outcome.Events |> List.skip state.Outcome.Events.Length |> List.exists _.IsResourceSet
+        let done' = first.Outcome.Events |> List.skip state.Outcome.Events.Length
+        let isSpent = done' |> List.exists _.IsResourceSet
 
         match next with
-        | Some foe -> attackCarrying (if isSpent then None else carried) rng start first attacker foe blow
+        | Some foe ->
+            let maySneak = not (Mechanics.hasSneaked actor done')
+            attackCarrying maySneak (if isSpent then None else carried) rng start first attacker foe blow
         | None -> first
 
 let private attackTurn
@@ -449,7 +476,7 @@ let private attackTurn
         match aimed with
         | None -> onGuard state attacker
         | Some aimed ->
-            match pastWard rng start (fun _ -> true) attacker turned aimed with
+            match pastWard rng start attacker weapon turned aimed with
             | state, Some target -> foeAttacks rng start state attacker target weapon
             | state, None ->
                 let warded = World.characterName world aimed
@@ -773,13 +800,13 @@ let private leave (streamOf: CharacterId -> Rng) (start: Combat) orders (state: 
                 let world = state.Outcome.World
 
                 let exposed id =
-                    Sheet.canAct world.Characters[id] && not (disengages world orders state.Outcome.Turns id)
+                    // No parting blow at one whom Sanctuary guards: there is no save for it (docs/rules-cuts.md).
+                    Sheet.canAct world.Characters[id]
+                    && not (isWarded world id)
+                    && not (disengages world orders state.Outcome.Turns id)
 
                 match foeTargetAmong exposed world (currentCombat state start) with
-                | Some target ->
-                    match pastWard (streamOf foe.Id) start exposed foe state target with
-                    | state, Some target -> attackTarget (streamOf foe.Id) start state foe target None
-                    | state, None -> state
+                | Some target -> attackTarget (streamOf foe.Id) start state foe target None
                 | None -> state)
             state
 

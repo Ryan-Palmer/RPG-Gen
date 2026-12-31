@@ -221,6 +221,89 @@ let tests =
               Expect.equal (blows world, blows quick) (1, 2) "blows"
           }
 
+          test "Haste gives one blow more in a turn, also beside an Action Surge, and one Sneak Attack" {
+              let count test (outcome: RoundOutcome) = outcome.Events |> List.filter test |> List.length
+
+              let isBy name event =
+                  match event with
+                  | Damaged(who, _, _, reason, _) -> who = wolfId && reason.StartsWith $"{name}'s "
+                  | _ -> false
+
+              let world = withSpells "wizard" 5 [ "haste" ]
+              let quick id = fighting (page world [ cast "haste" [ id ] ])
+              let strike id name = act id $"{name} strikes the wolf" (Attack(wolfId, None))
+
+              let fighter =
+                  let quick = quick bramId
+
+                  let bram =
+                      { quick.Characters[bramId] with
+                          Level = 2 }
+
+                  { quick with
+                      Characters =
+                          quick.Characters.Add(
+                              bramId,
+                              { bram with
+                                  Resources = ClassFeatures.pools "fighter" 2 bram.Abilities }
+                          ) }
+
+              let surged, _ =
+                  round
+                      [ 15 ]
+                      fighter
+                      [ strike bramId "Bram"; act bramId "Bram surges" (UseFeature(FeatureId "action-surge", None)) ]
+
+              Expect.equal (count (isBy "Bram") surged) 3 "the attack, the haste, the surge"
+
+              let isSneak event =
+                  isBy "Mira" event
+                  && (match event with
+                      | Damaged(_, _, _, reason, _) -> reason.Contains "Sneak Attack"
+                      | _ -> false)
+
+              let quickMira = quick miraId
+
+              let armed =
+                  Evolve.fold
+                      quickMira
+                      [ ItemCreated
+                            { Id = ItemId "test-dagger"
+                              Name = "Dagger"
+                              Description = "a dagger"
+                              Kind = Weapon "dagger"
+                              Quantity = 1
+                              Tags = Set.empty
+                              Holder = HeldBy miraId }
+                        Equipped(miraId, ItemId "test-dagger") ]
+
+              let sneaked, _ =
+                  round [ 15 ] armed [ act miraId "Mira stabs the wolf" (Attack(wolfId, Some(ItemId "test-dagger"))) ]
+
+              Expect.equal (count (isBy "Mira") sneaked) 2 "two blows"
+              Expect.equal (count isSneak sneaked) 1 "one Sneak Attack"
+          }
+
+          test "Sanctuary: a foe that only closes in rolls no save" {
+              let warded = fighting (page (withSpells "cleric" 3 [ "sanctuary" ]) [ cast "sanctuary" [ bramId ] ])
+              let far = Evolve.fold warded [ ZoneChanged(wolfId, Far) ]
+              let closed, _ = round [ 2 ] far [ bite bramId ]
+
+              Expect.equal
+                  (closed.Rolls |> List.filter (fun roll -> roll.IsChecked || roll.IsClosed))
+                  [ Closed(wolfId, bramId, Near) ]
+                  "it comes nearer, for no save"
+          }
+
+          test "Magic Weapon cast again leaves the first weapon" {
+              let world = withSpells "paladin" 5 [ "magic-weapon" ]
+
+              let twice = page (page world [ cast "magic-weapon" [ bramId ] ]) [ cast "magic-weapon" [ miraId ] ]
+
+              let isUnder id = Active.isUnder "magic-weapon" twice.Characters[id]
+              Expect.equal (isUnder bramId, isUnder miraId) (false, true) "hers alone"
+          }
+
           test "Magic Weapon: 1 more to the attack and the damage of a weapon, not of a fist" {
               let world = withSpells "paladin" 5 [ "magic-weapon" ]
               let magical = page world [ cast "magic-weapon" [ bramId ] ]

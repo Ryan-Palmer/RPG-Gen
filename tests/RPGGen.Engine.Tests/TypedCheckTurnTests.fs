@@ -35,7 +35,7 @@ let tests =
                 Resolver = DrawnInTests.agent "resolver" (Json.serialize resolution)
                 Narrator = DrawnInTests.agent "narrator" "Mira glares at Rask." }
 
-        let play seed =
+        let play line seed =
             task {
                 let! page =
                     Pipeline.turn
@@ -43,7 +43,7 @@ let tests =
                         { PipelineTests.header with
                             Seed = seed }
                         fight
-                        "/check intimidation"
+                        line
                         ignore
                         CancellationToken.None
 
@@ -62,13 +62,24 @@ let tests =
                 | EdgeWon edge -> Some(edge.On, edge.Kind)
                 | _ -> None)
 
-        let! pages = [ 1UL .. 8UL ] |> List.map play |> System.Threading.Tasks.Task.WhenAll
+        let! pages =
+            [ 1UL .. 8UL ] |> List.map (play "/check intimidation") |> System.Threading.Tasks.Task.WhenAll
 
         for page in pages do
             Expect.equal
                 (edges page)
                 (if isWon page then [ CharacterId "rask", EdgeKind.Open ] else [])
                 "the edge comes with a win"
+
+        let asked = answers.Asked.Length
+        let! looked = play "/check perception" 1UL
+        Expect.isEmpty (edges looked) "a look gives nothing"
+
+        Expect.isFalse
+            (answers.Asked
+             |> List.skip asked
+             |> List.exists (fun body -> body.Contains "what does that do to Rask"))
+            "and is not asked about"
 
         let won = pages |> Array.filter isWon
         Expect.isTrue (won.Length > 0 && won.Length < 8) "some are won and some are lost"

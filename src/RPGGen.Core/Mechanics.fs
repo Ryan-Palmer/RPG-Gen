@@ -32,6 +32,13 @@ let names (character: Character) (text: string) = Cues.namesSomeone character.Na
 /// How a hit that carried Sneak Attack is named in its damage's reason (the Resolver and Narrator read it).
 let private sneakMark = ", a Sneak Attack"
 
+/// Whether these events hold a Sneak Attack of theirs: "once per turn".
+let hasSneaked (actor: Character) (events: Event list) =
+    events
+    |> List.exists (function
+        | Damaged(_, _, _, reason, _) -> reason.StartsWith $"{actor.Name}'s " && reason.Contains sneakMark
+        | _ -> false)
+
 /// The roll with `line`, the damage on a hit with the attacker's trait that knocks the target down (#346), and an NPC
 /// target turned Hostile. `extraOn`: more damage for a roll that hit (Sneak Attack).
 let private land rng (world: World) (actor: Character) (target: Character) (line: AttackProfile) sources extraOn =
@@ -464,19 +471,28 @@ let plainBlow (world: World) (order: PlannedAction) =
     | _ -> None
 
 /// `strike` for the blow that carries a spell, or for a plain attack with none.
-let strikeFor (carried: (Spells.SpellData * Spells.HitSpell) option) rng world (actor: Character) target blow sources =
+let strikeFor
+    sneak
+    (carried: (Spells.SpellData * Spells.HitSpell) option)
+    rng
+    world
+    (actor: Character)
+    target
+    blow
+    sources
+    =
     let ability =
         match carried with
         | Some(_, { Swing = Spells.GuidedWeapon }) -> Sheet.casting actor |> Option.map _.Ability
         | _ -> None
 
-    strikeBy ability true rng world actor target blow sources
+    strikeBy ability sneak rng world actor target blow sources
 
 /// Extra Attack (SRD 5.2.1, level 5): "You can attack twice instead of once whenever you take the Attack action". The one
 /// weapon that a hero threw is gone after the first blow; of a stack there is another. A crossbow or a firearm (Loading) shoots
-/// once in an action. Haste gives the second blow to one who has none. No spell but a smite, a Bonus Action
+/// once in an action. Haste gives the second blow to one who has none, once in a turn (`isFirst`). No spell but a smite, a Bonus Action
 /// beside the attack, is part of that action.
-let hasSecondBlow carried (world: World) (actor: Character) (blow: Throws.Blow) =
+let hasSecondBlow isFirst carried (world: World) (actor: Character) (blow: Throws.Blow) =
     let isAttackAction =
         carried
         |> Option.forall (fun (spell: Spells.SpellData, _: Spells.HitSpell) -> spell.CastingTime = Spells.BonusAction)
@@ -488,7 +504,7 @@ let hasSecondBlow carried (world: World) (actor: Character) (blow: Throws.Blow) 
             not (Srd.tryWeapon key |> Option.exists (fun weapon -> weapon.Properties |> List.contains "loading"))
         | _ -> true
 
-    (Sheet.hasFeature actor Features.ExtraAttack || Active.isUnder "haste" actor)
+    (Sheet.hasFeature actor Features.ExtraAttack || isFirst && Active.isUnder "haste" actor)
     && isAttackAction
     && canRepeat
 
@@ -530,7 +546,15 @@ let private swing rng world (actor: Character) (order: PlannedAction) (spell: Sp
         let! weapon = readySwing world actor order.Intent (spell, hit) targets (Some target)
 
         let! roll, events =
-            strikeFor (Some(spell, hit)) rng world actor world.Characters[target] (Throws.blowOf world order weapon) []
+            strikeFor
+                true
+                (Some(spell, hit))
+                rng
+                world
+                actor
+                world.Characters[target]
+                (Throws.blowOf world order weapon)
+                []
             |> Result.mapError (notCast spell)
 
         let rolls, landed = landSpell rng (Evolve.fold world events) spell roll
@@ -750,11 +774,7 @@ let private act
             refuse outcome actor.Id $"there is no such foe here ({target.Name} is not hostile)"
         | Some target ->
             // Outside a fight a page may hold two attacks by one member: Sneak Attack is for the first that earns it.
-            let sneaked =
-                outcome.Events
-                |> List.exists (function
-                    | Damaged(_, _, _, reason, _) -> reason.StartsWith $"{actor.Name}'s " && reason.Contains sneakMark
-                    | _ -> false)
+            let sneaked = hasSneaked actor outcome.Events
 
             let blow = Throws.blowOf world action weapon
 

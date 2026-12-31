@@ -411,8 +411,15 @@ let private laid (cast: Casting) (state: Resolving) =
     | "shield-of-faith"
     | "barkskin"
     | "sanctuary"
-    | "haste"
-    | "magic-weapon" -> friends 1 |> List.map under
+    | "haste" -> friends 1 |> List.map under
+    // "The spell ends early if you cast it again."
+    | "magic-weapon" ->
+        let effect = Spelled(spell.Key, cast.Caster.Id)
+
+        [ for one in state.World.Characters.Values do
+              if Active.has effect one then
+                  FeatureEnded(one.Id, effect, "it was cast again") ]
+        @ (friends 1 |> List.map under)
     | "invisibility" -> friends (1 + cast.Steps) |> List.map (fun friend -> ConditionAdded(friend.Id, Invisible, None))
     | "hex"
     | "hunters-mark" -> here cast.Aimed |> List.truncate 1 |> List.map under

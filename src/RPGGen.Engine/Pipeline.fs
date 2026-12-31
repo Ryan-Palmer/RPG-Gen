@@ -539,8 +539,10 @@ let private rulingsStage
     ct
     =
     task {
+        let isTyped = (Commands.ofInput players input).IsSome
+
         let! answers, calls =
-            if (Commands.ofInput players input).IsSome then
+            if isTyped then
                 Threading.Tasks.Task.FromResult(RulingAnswers.none, [])
             else
                 askRulings engine before actions ct
@@ -550,7 +552,15 @@ let private rulingsStage
             | Some fight -> Edges.foes before fight
             | None -> arriving |> List.sortBy (fun (_, zone) -> if zone = Close then 0 else 1) |> List.map fst
 
-        let! answers, edgeCalls = askEdges engine before foes answers actions ct
+        // A typed check says no more than its skill: one of the eyes or the mind does nothing to a foe.
+        let isOfTheMind (action: PlannedAction) =
+            match action.Kind with
+            | Check(_, SkillCheck skill, _, _, _) ->
+                List.contains skill [ Perception; Insight; Investigation; History; Arcana; Nature; Religion; Survival ]
+            | _ -> false
+
+        let acts = if isTyped then actions |> List.filter (isOfTheMind >> not) else actions
+        let! answers, edgeCalls = askEdges engine before foes answers acts ct
         return answers, calls @ edgeCalls
     }
 

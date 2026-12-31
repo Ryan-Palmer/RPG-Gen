@@ -134,4 +134,4 @@ Their text is written by code from the numbers it rolls (`Ask.effectText`), so i
 - Harm that the storyteller deals for a hero (a thrown flask told in words) does not end Sanctuary or Invisibility.
 - Foes cast nothing by code, so a "damaging spell" at a warded hero does not come up; a breath is an area, which Sanctuary does not stop.
 - Goodberry's hit point, and a night in the Tiny Hut that nothing may disturb, are the storyteller's.
-- A typed `/check` in a fight is asked what it gives on code's own words, which do not say what was tried. No model has answered it yet.
+- A typed `/check` in a fight is asked what it gives on code's own words, which do not say what was tried. No model has answered it yet. A check of the eyes or the mind (Perception, Insight, Investigation, Survival and the lores) is not asked: it does nothing to a foe.
