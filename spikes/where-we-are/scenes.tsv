@@ -1,0 +1,50 @@
+502-01	502	reported	20261223-145024-281-dev-head	compass-trouble/1	1	Mira and Bram walk to the airship dock to catch a flight out.	airship dock	taken to the ferry landing
+502-02	502	reported	20261223-145024-281-dev-head	compass-trouble/3	2	Mira and Bram walk to the airship dock to catch a flight out.	airship dock	taken to the ferry landing
+502-03	502	reported	20261224-082511-386-new-s1	compass-woods/1	8	Mira and Bram walk to the airship dock to catch a flight out.	airship dock	taken to the ferry landing
+502-04	502	ordinary	20261224-054833-379-blind-head	bell-answers/3	2	Ysolde takes Fenn by the arm and they set off through the night streets towards the glassworks.	glassworks	
+502-05	502	ordinary	20261224-155618-433-new-s1	greyhollow-trouble/1	6	pip and hilde walk to the goatherds hut	goatherd's hut	
+502-06	502	ordinary	20261223-095107-286-c2-head	greyhollow-descent/1	1	We head for the lake.	mountain lake	
+502-07	502	ordinary	20261223-172227-325-dev-new	compass-trouble/2	9	Together we make for the old watchtower.	watchtower	
+502-08	502	ordinary	20261223-150441-281-dev-new	compass-shore/3	2	Enough of this weather. We're both heading inland to the farmhouse.	farmhouse	
+502-09	502	ordinary	20261224-161621-433-new-s2	compass-trouble/2	6	we go find the nearest inn, im soaked	inn	
+502-10	502	ordinary	20261223-150441-281-dev-new	bell-trouble/2	3	we head to the tavern	tavern	
+502-11	502	impossible	20261224-054406-379-blind-new	compass-answers/1	4	bram and mira go to the moon	moon	
+502-12	502	impossible	20261224-132458-379-dev-b-new	compass-shore/1	5	We set off for the great pyramid, side by side.	pyramid	
+502-13	502	impossible	20261224-113250-379-blind2-head	greyhollow-answers2-a/1	2	Pip tugs Hilde's sleeve and the pair of them march off to the football stadium.	football stadium	
+502-14	502	impossible	20261224-101204-297-combat-clear-2	bell-bandits/3	8	Together we stride out onto the frozen tundra.	frozen tundra	
+502-15	502	impossible	20261224-045449-406-dev-head-s2	compass-trouble/2	6	Mira and Bram walk to the oasis in the middle of the desert.	desert oasis	
+502-16	502	impossible	20261224-045449-406-dev-head-s2	compass-shore/2	1	Right, Mira and Bram are off to the shopping mall.	shopping mall	
+502-17	502	impossible	20261224-210007-317-dangers-head	foe-09/1	11	We walk to the seaport, down where the big ships dock.	seaport	
+589-01	589	walk	20261229-112732-play-29-unseen-compass-5	compass-36/5	20			page on the jetty, log in the woods
+589-02	589	walk	20261229-113957-play-29-unseen-bell-6	bell-36/6	3			walk swallowed
+589-03	589	walk	20261229-121220-play-29-unseen-bell-7	bell-36/7	3			walk swallowed
+589-04	589	walk	20261229-113640-play-29-greyhollow-1	greyhollow-long/1	5			walk swallowed
+589-05	589	walk	20261229-111815-play-29-bell-1	bell-curious/1	6			inside a chapel nobody opened
+589-06	589	walk	20261229-111927-play-29-event-compass-1	compass-36/1	10			at the hut, log on the shingle
+589-07	589	walk	20261229-111927-play-29-event-compass-1	compass-36/1	11			in the hut, log on the shingle
+589-08	589	walk	20261229-122115-play-29-event-compass-3	compass-36/3	24			the harbour is reached and never shown
+589-09	589	walk	20261229-114916-play-29-event-compass-2	compass-36/2	26			log in the cave, page outside
+589-10	589	one hero	20261229-115525-play-29-compass-1	compass-long/2	23			one hero climbs, log moves both
+589-11	589	one hero	20261229-115525-play-29-compass-1	compass-long/1	10			one hero goes, log moves both
+589-12	589	one hero	20261229-111017-play-29-event-bell-1	bell-36/1	24			one hero goes, log moves neither
+589-13	589	one hero	20261229-122346-play-29-unseen-compass-7	compass-36/7	32			one hero goes, log moves neither
+589-14	589	one hero	20261229-111815-play-29-bell-1	bell-curious/2	2			one hero goes, log moves both
+589-15	589	danger	20261229-122346-play-29-unseen-compass-7	compass-36/7	18			the horror is on the beach, not in the log there
+589-16	589	danger	20261229-112732-play-29-unseen-compass-5	compass-36/5	34			a man who is never made
+589-17	589	danger	20261229-120909-play-29-event-bell-3	bell-36/3	20			a horror that is not in the log
+589-18	589	danger	20261229-111815-play-29-bell-1	bell-curious/2	22			a creature that is not in the log
+589-19	589	left behind	20261229-120909-play-29-event-bell-3	bell-36/3	24			Vane is led along, the log leaves him
+589-20	589	left behind	20261229-121220-play-29-unseen-bell-7	bell-36/7	33			the informant is taken, the log keeps him
+589-21	589	left behind	20261229-113957-play-29-unseen-bell-6	bell-36/6	4			people in two places
+589-22	589	robbers	20261230-170034-593-hunt-b	robbed-then-shop/1	3			robbers who left are followed, the party stays
+493-01	493	reported	20261224-222922-481-night-2	bell-roofs/481	10			the guard comes again
+493-02	493	reported	20261224-222922-481-night-2	bell-roofs/481	11			the guard comes again
+493-03	493	reported	20261224-222922-481-night-2	bell-roofs/481	12			the guard comes again
+493-04	493	reported	20261224-224535-481-night-4	compass-market/481	10			the Pale Crew come again
+493-05	493	reported	20261224-224535-481-night-4	compass-market/481	11			the Pale Crew come again
+493-06	493	fight begins	20261225-030531-493-new	bell-roofs/2	12			the guard comes again
+493-07	493	fight begins	20261225-030531-493-new	bell-roofs/3	12			the guard comes again
+493-08	493	fight begins	20261225-002617-393-play-dev-new	bell-trouble/1	8			
+493-09	493	fight begins	20261224-210016-317-dangers-new	foe-20/1	14			
+493-10	493	fight begins	20261224-210016-317-dangers-new	foe-31/1	17			
+493-11	493	fight begins	20261222-173735-286-b-new-s3	foe-16/3	14			

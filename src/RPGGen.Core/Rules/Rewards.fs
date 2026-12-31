@@ -165,7 +165,7 @@ let repeated (accepted: (int * Op * World) list) : (int * string) list =
     | _ -> []
 
 /// What Core keeps of a reward paid without a promise's own payment, as events that move no coin. The promise of that sum
-/// that was open before the answer is kept: that of the one who took the goods or, with no goods, the only one owed by
+/// that was open before the answer is kept, and the purse of the same worth used up: that of the one who took the goods or, with no goods, the only one owed by
 /// somebody here. Else one is recorded as made and kept, by whoever wrote the dropped promise (`dropped`: the ops that
 /// `repeated` took out as `paidHere`) or by the one who took the goods. Nothing when code cannot tell whose the reward is
 /// (`rewarded`) or none is paid. A job's payer is its asker. `after`: the world the answer leaves.
@@ -220,7 +220,18 @@ let kept (accepted: (Op * World) list) (dropped: Op list) (after: World) : Event
                 && from |> Option.map (fun who -> promise.From = who) |> Option.defaultValue (isHere promise.From))
 
         match debts, from with
-        | [ debt ], _ -> [ PromiseKept debt.Id ]
+        | [ debt ], _ ->
+            // The coin came out of the giver's purse (#354). What was handed over on this page is no purse.
+            let purse =
+                Promises.paidFrom after debt (List.sum payments)
+                |> Option.filter (fun purse -> Promises.holds start debt.From purse.Id)
+
+            [ yield!
+                  purse
+                  |> Option.map (fun purse ->
+                      Lookup.spilled after purse @ [ ItemDestroyed(purse.Id, Promises.paidOut) ])
+                  |> Option.defaultValue []
+              PromiseKept debt.Id ]
         // A debt of another sum is still owed, and one person has one open promise at a time.
         | _, Some from when open' |> List.forall (fun promise -> promise.From <> from) ->
             let id = Promises.nextId after from

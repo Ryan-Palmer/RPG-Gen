@@ -457,6 +457,29 @@ let private honest =
                 [ created "Silvered Mace" ItemCategory.Weapon (Some "mace") mira 1; ChangeGold(mira, -40) ] ] do
               test $"in doubt, so as written: {input}" { Expect.isNone (settle [] false input ops) "code keeps out" }
 
+          test "a longer name that only the answer gives is the one ware of its kind (#582)" {
+              let fine = created "Fine Steel Mace" ItemCategory.Weapon (Some "mace") mira 1
+              let deal, after = played "Mira buys one of the maces." [ fine; ChangeGold(mira, -5) ]
+              Expect.equal (after.Shops[hesper].Till, after.Shops[hesper].Stock["mace"]) (45, 1) "paid, and one less"
+              Expect.equal deal.Coin 5 "the list price"
+
+              for input, name in [ "Mira buys the fine mace.", "Fine Mace"; "Mira buys three maces.", "Three Maces" ] do
+                  let ops = [ created name ItemCategory.Weapon (Some "mace") mira 1; ChangeGold(mira, -5) ]
+                  Expect.isNone (settle [] false input ops) $"{name}: another thing, or more than one"
+
+              let silver = Evolve.fold market [ make hesper "Silver Mace" (Weapon "mace") 1 ]
+
+              let two =
+                  { silver with
+                      Shops =
+                          silver.Shops
+                          |> Map.map (fun _ shop ->
+                              { shop with
+                                  Goods = ItemId "silver-mace" :: shop.Goods }) }
+
+              Expect.isNone (settleIn two [] false "Mira buys a mace." [ fine; ChangeGold(mira, -5) ]) "two of the kind"
+          }
+
           for input, coin in
               [ "Mira buys the battleaxe and tips Hesper five gold.", 15
                 "I pay the 20 gold I owe her and take the battleaxe.", 30 ] do
@@ -711,6 +734,44 @@ let private unpaid =
                 "for a promise", [ move "handaxe" hesper; PromiseReward(hesper, 5, None, "the axe") ]
                 "between heroes", [ move "handaxe" bram ] ] do
               test $"no question when it is {name}" { Expect.isNone (sale "Mira hands over the handaxe." ops) "" }
+
+          test "a promise of no more than the price is the price, said another way" {
+              let answer promise = [ move "handaxe" hesper; promise; ChangeGold(mira, -2); ChangeGold(hesper, 2) ]
+              let paid = [ move "handaxe" hesper; ChangeGold(mira, 2); ChangeGold(hesper, -2) ]
+
+              for promise in
+                  [ PromiseReward(hesper, 1, None, "a hot meal")
+                    PromiseReward(hesper, 2, None, "the axe")
+                    PromiseReward(hesper, 0, Some(ItemId "handaxe"), "she buys it") ] do
+                  let _, _, ops = Expect.wantSome (sale "Mira sells the handaxe." (answer promise)) "asked"
+                  Expect.equal ops paid "paid now, and nothing is owed"
+
+              for name, promise in
+                  [ "more than the price", PromiseReward(hesper, 5, None, "the axe")
+                    "another thing", PromiseReward(hesper, 0, Some(ItemId "battleaxe"), "the axe")
+                    "a favour", PromiseReward(hesper, 0, None, "a passage on her boat")
+                    "somebody else's", PromiseReward(jorn, 1, None, "news") ] do
+                  Expect.isNone (sale "Mira sells the handaxe." (answer promise)) name
+
+              let twice = [ PromiseReward(hesper, 1, None, "the axe"); PromiseReward(hesper, 2, None, "news") ]
+              Expect.isNone (sale "Mira sells the handaxe." (move "handaxe" hesper :: twice)) "more in all"
+
+              let job = StartQuest("The Cellar", "Clear the cellar.")
+              let reward = PromiseReward(hesper, 1, None, "clearing the cellar")
+              Expect.isNone (sale "Mira sells the handaxe." [ move "handaxe" hesper; job; reward ]) "a job's pay"
+
+              let box =
+                  Evolve.fold
+                      market
+                      [ ItemCreated
+                            { market.Items[ItemId "handaxe"] with
+                                Id = ItemId "ruby"
+                                Name = "Ruby"
+                                Holder = InContainer(ItemId "crowbar") } ]
+
+              let ops = [ ChangeGold(mira, -2); TransferItem(ItemId "crowbar", Destination "here") ]
+              Expect.equal (ShopSlip.takenUp box "Mira pays for the crowbar." ops) ops "a thing with something in it"
+          }
 
           test "coin that came to the party on the last two pages may be the price" {
               let page events =
@@ -1265,6 +1326,43 @@ let private slips =
 
               let _, after = played "Bram buys the crowbar." (own "Jorn hands it over.")
               Expect.equal (purse after jorn - 8, purse after bram - 4) (2, -2) "the coin is his"
+          }
+
+          test "what the seller only puts down is the payer's, once" {
+              let down = TransferItem(ItemId "crowbar", Destination "here")
+              let up = move "crowbar"
+              let after input ops = ShopSlip.takenUp market input ops
+              let input = "We share the cost of the crowbar, one from Mira and one from Bram."
+
+              for name, ops, wanted in
+                  [ "shared", [ coin mira -1; coin bram -1; down ], [ coin mira -1; coin bram -1; up mira ]
+                    "written twice", [ coin bram -2; down; down ], [ coin bram -2; up bram ]
+                    "made as well", [ coin mira -2; down; gear "Jorn's Crowbar" bram ], [ coin mira -2; up bram ]
+                    "the seller has the coin",
+                    [ coin mira -2; coin jorn 2; down ],
+                    [ coin mira -2; coin jorn 2; up mira ] ] do
+                  Expect.equal (after input ops) wanted name
+
+              let deal = settle [] false input (after input [ coin mira -1; coin bram -1; down ]) |> Option.get
+              Expect.equal (coinOf jorn deal) 2 "and Jorn has the price"
+
+              for name, words, ops in
+                  [ "nobody pays", input, [ down ]
+                    "less than its price", input, [ coin mira -1; down ]
+                    "more than its price: to put it down", input, [ coin mira -5; coin jorn 5; down ]
+                    "something else is bought", input, [ coin mira -2; down; gear "Rope" mira ]
+                    "a copy each", input, [ coin mira -2; down; gear "Crowbar" mira; gear "Crowbar" bram ]
+                    "part of a pile", input, [ coin mira -2; down; created "Crowbar" ItemCategory.Gear None mira 2 ]
+                    "handed over already", input, [ up bram; coin mira -2; down ]
+                    "somebody else is paid", input, [ coin mira -2; coin hesper 2; down ]
+                    "the words name no such thing", "Mira pays Jorn to put down what he holds.", [ coin mira -2; down ]
+                    "a hero's own thing",
+                    "Mira pays and lays down her handaxe.",
+                    [ coin mira -9; move "handaxe" hesper ]
+                    "into a chest",
+                    input,
+                    [ coin mira -2; TransferItem(ItemId "crowbar", Destination "the-iron-chest") ] ] do
+                  Expect.equal (after words ops) ops $"as written: {name}"
           }
 
           test "the price of another thing on the shelf is not agreed for this one" {

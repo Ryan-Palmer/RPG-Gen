@@ -29,6 +29,7 @@
     <Compile Include="Starts.fs" />
     <Compile Include="BackendTests.fs" />
     <Compile Include="StartsTests.fs" />
+    <Compile Include="FinishTests.fs" />
     <Compile Include="SettingsTests.fs" />
     <Compile Include="StoreTests.fs" />
     <Compile Include="SseTests.fs" />

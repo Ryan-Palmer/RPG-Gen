@@ -169,6 +169,24 @@ let tests =
               Expect.equal (owed (apply [] debt [ bell; finish; ChangeGold(bram, 40) ]).World) [ 9 ] "still owed"
           }
 
+          test
+              "coin that settles a promise leaves the giver no purse of the same worth to give again (the second seam hunt)" {
+              let hasPurse (world: World) =
+                  world.Items.Values
+                  |> Seq.exists (fun item -> item.Name = "Leather Purse" && not (item.Tags.Contains "destroyed"))
+
+              let promised = (apply [] crowded [ promise 40 ]).World
+              let paid = (apply [] promised [ bell; finish; ChangeGold(bram, 40) ]).World
+              Expect.isEmpty (owed paid) "closed"
+              Expect.isFalse (hasPurse paid) "its coin paid the promise"
+
+              // What was handed over on this very page is no purse, whatever it is worth.
+              let purse = crowded.Items.Values |> Seq.find (fun item -> item.Name = "Leather Purse")
+              let brought = Evolve.fold promised [ ItemTransferred(purse.Id, HeldBy mira) ]
+              let given = TransferItem(purse.Id, Destination "abbess-oda")
+              Expect.isTrue (hasPurse (apply [] brought [ bell; given; finish; ChangeGold(bram, 40) ]).World) "brought"
+          }
+
           test "a reward brought down is kept as the sum paid" {
               let after = (apply [] gate [ bell; finish; ChangeGold(bram, 10_000); promise 10_000 ]).World
               Expect.isEmpty (owed after) "nothing more is owed"
