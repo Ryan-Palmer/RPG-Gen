@@ -204,6 +204,36 @@ module Combat =
                 Kind = Cast(SpellId key, targets @ others |> List.distinct) }
         | _ -> action
 
+    /// The rest of a band that had given up, as a hero strikes one of them: hostile again as the round ends, so that they act from
+    /// the next one on. Whoever is not in the fight rolls for their place in it. No more than there is room for.
+    let private rousing storySeed page (before: World) (events: Event list) (world: World) =
+        match world.Combat with
+        | None -> [], []
+        | Some fight ->
+            let ids = Bands.roused before events
+            let within, outside = ids |> List.partition (inOrder fight)
+            let free = max 0 (Bands.maxCombatants - fight.Order.Length)
+            let angry = within @ (outside |> List.truncate free)
+
+            let joined, rolls =
+                angry
+                |> List.choose (fun id ->
+                    join
+                        storySeed
+                        page
+                        world
+                        fight
+                        { Id = id
+                          Side = FoeSide
+                          Zone = Some Near })
+                |> List.unzip
+
+            (angry |> List.map (fun id -> AttitudeChanged(id, Hostile)))
+            @ joined
+            @ freshBreaths world (outside |> List.filter (fun id -> List.contains id angry))
+            @ Arms.takeUp world angry,
+            rolls
+
     /// Who dodged last round (its orders), still protected until their own turn this round.
     let lastDodgers (lastRound: PlannedAction list) =
         lastRound
@@ -402,14 +432,44 @@ module Combat =
         | Some fight when decided difficulty storySeed page world lastRound -> overcome streamOf world fight
         | _ -> []
 
+    /// The heroes who won their hiding on the page before the fight's first round, and have not rested since: they are still
+    /// hidden as it begins ("hides behind a pine", and on the next page "shoots from her hiding place").
+    let hidBefore (pages: Page list) (world: World) : CharacterId list =
+        match List.tryLast pages, world.Combat with
+        | Some last, fight when
+            last.Round.IsNone
+            && fight |> Option.forall (fun fight -> fight.Round = 1)
+            && not (last.Actions |> List.exists _.Kind.IsTakeRest)
+            ->
+            let contests who =
+                last.Actions
+                |> List.exists (fun action ->
+                    match action.Kind with
+                    | Contest(SkillCheck Stealth, _, _) -> action.Actor = who
+                    | _ -> false)
+
+            last.Rolls
+            |> List.choose (function
+                | Checked(who, SkillCheck Stealth, _, _, true) -> Some who
+                | Contested(who, _, _, _, true) when contests who -> Some who
+                | _ -> None)
+            |> List.distinct
+            |> List.filter (fun who ->
+                List.contains who world.Party
+                && world.Characters.TryFind who
+                   |> Option.exists (fun hero -> hero.Location = world.PartyLocation && Sheet.canAct hero))
+        | _ -> []
+
     /// Play a round page: on round 1 (`world` has no fight and `foes` is not empty) the fight starts first, with
     /// initiative; then every combatant without an order gets code's default (`withDefaults`; `lastRound` is the
     /// previous round page's Actions) and the round runs. A check that only leads into a blow gives way to it
     /// (`OneAct.keepBlows`, #562). `wants`: the aims chosen for the foes on this page (#399), if any.
     /// `pays`: the party pays the robbers in this round (`Ransom.paying` wrote the orders), and who by the player's words. The robbers ask for their gold
     /// as the round ends in which the aims were chosen, if the fight goes on.
+    /// `hidden`: the heroes who hid on the page before the fight's first round (`hidBefore`).
     /// None if there is no fight to play.
-    let playRoundAnswered
+    let playRoundFrom
+        (hidden: CharacterId list)
         (pays: Ransom.Payer option)
         (wants: (CharacterId * FoeAim) list)
         (answers: RulingAnswers)
@@ -445,6 +505,15 @@ module Combat =
             let startEvents =
                 startEvents @ List.map FoeAimed wants @ (pays |> Option.map (_.Named >> RansomMet) |> Option.toList)
 
+            let startEvents =
+                startEvents
+                @ [ for who in hidden do
+                        EdgeWon
+                            { On = who
+                              Kind = EdgeKind.Hidden
+                              By = who
+                              EndsAfterRound = 1 } ]
+
             let begun = Evolve.fold world startEvents
 
             begun.Combat
@@ -455,7 +524,20 @@ module Combat =
                 let all, defaulted, played, coming =
                     playBegun answers difficulty streamOf begun fight lastRound (OneAct.keepBlows begun orders)
 
-                let finish = finishing difficulty storySeed page streamOf (Evolve.fold played.World coming) all
+                let roused, places = rousing storySeed page world (startEvents @ played.Events) played.World
+
+                let played =
+                    { played with
+                        World = Evolve.fold played.World roused
+                        Events = played.Events @ roused
+                        Rolls = played.Rolls @ places }
+
+                // Those who have just taken up the fight again do not lose it in the same breath.
+                let finish =
+                    if roused.IsEmpty then
+                        finishing difficulty storySeed page streamOf (Evolve.fold played.World coming) all
+                    else
+                        []
 
                 // Those whom the heroes' last blows would kill: whom a player's melee order strikes is asked about, and one who is to live is not
                 // struck down so (#546).
@@ -520,6 +602,10 @@ module Combat =
                     { outcome with
                         Rolls = initiative @ outcome.Rolls
                         Events = startEvents @ outcome.Events } }))
+
+    /// `playRoundFrom` with nobody in hiding.
+    let playRoundAnswered pays wants answers difficulty storySeed page world foes lastRound orders =
+        playRoundFrom [] pays wants answers difficulty storySeed page world foes lastRound orders
 
     /// `playRoundAnswered` with no aims and no answers: the rulings' words decide (#181).
     let playRoundWith difficulty storySeed page world foes lastRound orders =

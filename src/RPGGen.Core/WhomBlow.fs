@@ -78,6 +78,13 @@ let missed (world: World) (answer: PlannedAction list) (actions: PlannedAction l
                     answer
                     |> List.tryFind (fun first ->
                         first.Actor = action.Actor && first.Intent = action.Intent && (targetsOf first).IsSome)
+                // The cast question was asked first, and found nobody for the spell.
+                | Impossible _, _ ->
+                    CastChoice.refusedForNobody action
+                    |> Option.filter (fun cast ->
+                        match cast.Kind with
+                        | Cast(spell, _) -> RightTarget.harms spell
+                        | _ -> false)
                 | _ -> None
                 |> Option.map (fun blow -> index, blow)
             | _ -> None)

@@ -13,6 +13,8 @@ type Topic =
     | Conditions
     | Slots
     | KnownSpells
+    /// The spells at work now.
+    | Lasting
     | HitDice
     /// One SRD spell, by key.
     | SpellRules of string
@@ -20,8 +22,18 @@ type Topic =
     | Uses of string
 
 /// The `/check` command the quill offers when a question needs a roll ("is he lying?" -> `/check insight`). Code
-/// writes it, never the model, so it always parses (Commands.parse).
-let checkOffer (skill: Skill) = $"/check {(Commands.skillName skill).ToLowerInvariant()}"
+/// writes it, never the model, so it always parses (Commands.parse). For the one hero whom the question names, else for whoever acts:
+/// a press makes it at once.
+let checkOffer (world: World) (question: string) (skill: Skill) =
+    let who =
+        match
+            World.heroes world
+            |> List.filter (fun hero -> Cues.namesSomeone hero.Name (Id.character hero.Id) question)
+        with
+        | [ one ] -> $" for {one.Name}"
+        | _ -> ""
+
+    $"/check {(Commands.skillName skill).ToLowerInvariant()}{who}"
 
 let private lower (text: string) = text.ToLowerInvariant()
 
@@ -175,6 +187,99 @@ let private isOfOurSpells (text: string) =
     Regex.IsMatch(text, @"\b(?:how many|what|which|any|my|our|list) (?:\S+ ){0,3}?(?:spells|cantrips|slots?)\b")
     && not (Regex.IsMatch(text, @"^(?:when|why|where)\b"))
 
+/// Words of a question about the spells at work now, beside those of `sheetWords`.
+let private lastingWords =
+    set
+        [ "who"
+          "who's"
+          "lasting"
+          "lasts"
+          "last"
+          "active"
+          "running"
+          "up"
+          "still"
+          "effect"
+          "work"
+          "working"
+          "hold"
+          "holds"
+          "holding"
+          "held"
+          "concentrating"
+          "concentration"
+          "keeping"
+          "it"
+          "them"
+          "over"
+          "long"
+          "longer"
+          "more" ]
+
+/// The spells that a question names, those with a plain word for a name only beside "spell".
+let private spellsNamed (text: string) =
+    Spells.spells
+    |> List.filter (fun spell ->
+        mentions text (lower spell.Name)
+        && (not (Spellcasting.plainWordSpells.Contains spell.Key || Spellcasting.everydayNames.Contains spell.Key)
+            || mentions text "spell"))
+
+/// The question asks which spells are at work now, who holds them or whether one is still on (evening4, find 5). Every word
+/// must be known, so "is the light still on?" and "what spell is on the door?" are the DM's.
+let private isOfLasting (party: Character list) (text: string) =
+    let spells = spellsNamed text
+
+    let rest =
+        (text,
+         party
+         |> List.collect namesOf
+         |> List.append (spells |> List.map (_.Name >> lower))
+         |> List.sortByDescending _.Length)
+        ||> List.fold (fun text name ->
+            Regex.Replace(text, $@"(?<!\p{{L}}){Regex.Escape name}(?:'s|')?(?!\p{{L}})", " "))
+
+    // Without the names: "hold" in Hold Person asks for nothing.
+    let has (words: string list) = words |> List.exists (mentions rest)
+
+    // "How does the Bless spell work?", "what is Haste?": its rules.
+    let isOfRules =
+        Regex.IsMatch(text, @"^\s*(?:how\s+(?:do|does)|what\s+(?:do|does|level))\b")
+        && not (has [ "still"; "now"; "on"; "left" ])
+
+    let isKnown =
+        Regex.Matches(rest, @"\b\p{L}+(?:'\p{L}+)?")
+        |> Seq.forall (fun word -> sheetWords.Contains word.Value || lastingWords.Contains word.Value)
+
+    // What they could cast, and how long a spell lasts by its rules, are other questions. "Are there any spells on us?" may mean a
+    // curse of somebody else's, of which code does not speak.
+    let isOther =
+        has [ "there"; "cast"; "can"; "could"; "ready"; "know"; "known"; "prepared"; "slot"; "slots" ]
+        || has [ "how long" ] && not (has [ "still"; "left"; "more"; "longer" ])
+
+    isKnown
+    && not isOther
+    && not isOfRules
+    && (has [ "concentrating" ]
+        || (not spells.IsEmpty || has [ "spell"; "spells" ])
+           && has
+               [ "on"
+                 "lasting"
+                 "active"
+                 "running"
+                 "up"
+                 "still"
+                 "effect"
+                 "work"
+                 "working"
+                 "hold"
+                 "holds"
+                 "holding"
+                 "held"
+                 "concentration"
+                 "keeping"
+                 "left"
+                 "longer" ])
+
 /// The topic of a question, from its words; None when it is not a rules question code answers. `aboutParty`: the
 /// question names a party member or speaks of "I" or "we". A topic word alone ("poisoned", "slot", "spells") is a
 /// sheet question only then, so "is the well water poisoned?" and "is there a slot in the door?" stay with the DM
@@ -212,6 +317,7 @@ let private topicOf (party: Character list) (aboutParty: bool) (text: string) =
         |> List.tryFind (fun name -> mentions text (poolWords name) || mentions text $"{poolWords name}s")
 
     match spellAsked text with
+    | _ when isOfLasting party text -> Some Lasting
     | Some key -> Some(SpellRules key)
     | None ->
         if
@@ -341,7 +447,12 @@ let private spellText (party: Character list) (key: string) =
             match spell.Duration with
             | Spells.Instantaneous -> "instantaneous"
             | Spells.UntilDispelled -> "until dispelled"
-            | Spells.For span -> (if spell.Concentration then "Concentration, up to " else "") + spanText span
+            | Spells.For span ->
+                let ready = span = Spells.Minutes 1 && not (Spells.harms spell)
+
+                (if spell.Concentration then "Concentration, up to " else "")
+                + spanText span
+                + (if ready then " (ten when it is cast before a fight)" else "")
 
         let knowers =
             party
@@ -375,6 +486,87 @@ let private spellText (party: Character list) (key: string) =
 
         Some
             $"{spell.Name} is {level}. Casting time {castingText spell.CastingTime}, range {rangeText spell.Range}, duration {duration}. {effect}{grows}{ritual} {who}"
+
+/// A spell at work now that one of the party cast, or that lies on one of them.
+type SpellOn =
+    {
+        Caster: CharacterId
+        Key: string
+        On: CharacterId list
+        /// "Cora's Bless is on Bram and Mira for 9 more minutes, while Cora keeps it in mind."
+        Line: string
+    }
+
+/// The spells at work now (evening4, find 5), for the Party page and the table. One that only the story tells is among them
+/// while its caster concentrates on it; whom it is on is then not known.
+let spellsOn (world: World) : SpellOn list =
+    let laid =
+        [ for bearer in world.Characters.Values do
+              for held in Active.all bearer do
+                  match held.Feature with
+                  | Spelled(key, caster) when bearer.Life <> Dead ->
+                      caster, key, [ bearer.Id ], (held.Ends, held.EndsAfterRound), false
+                  | _ -> ()
+          for caster in world.Characters.Values do
+              match caster.Concentration with
+              | Some held ->
+                  let bearers =
+                      held.Holds
+                      |> List.map _.Bearer
+                      |> List.distinct
+                      |> List.filter (fun id ->
+                          world.Characters.TryFind id |> Option.exists (fun bearer -> bearer.Life <> Dead))
+
+                  caster.Id, held.Spell, bearers, (held.Until, held.EndsAfterRound), true
+              | None -> () ]
+
+    let left (ends: GameTime option, lastRound: int option) =
+        match world.Combat, lastRound, ends with
+        | Some combat, Some last, _ when last <= combat.Round -> " until the end of this round"
+        | Some combat, Some last, _ when last - combat.Round < 10 -> $" until the end of round {last}"
+        | _, _, Some(GameTime at) ->
+            match max 1 (at - World.startMinute world) with
+            | minutes when minutes < 60 -> $""" for {plural minutes "more minute" "more minutes"}"""
+            | minutes -> $""" for about {plural ((minutes + 30) / 60) "more hour" "more hours"}"""
+        | _ -> ""
+
+    laid
+    |> List.groupBy (fun (caster, key, _, _, _) -> caster, key)
+    |> List.choose (fun ((casterId, key), parts) ->
+        let on = parts |> List.collect (fun (_, _, on, _, _) -> on) |> List.distinct
+        let isOurs = casterId :: on |> List.exists (fun id -> List.contains id world.Party)
+
+        match world.Characters.TryFind casterId, Spells.tryFind key with
+        | Some caster, Some spell when isOurs ->
+            // The mind's hold says how long, where there is one.
+            let _, _, _, ends, _ = parts |> List.last
+            let isHeld = parts |> List.exists (fun (_, _, _, _, isHeld) -> isHeld)
+            let names = on |> List.map (fun id -> world.Characters[id].Name) |> Names.joinAnd
+            let where = if on.IsEmpty then "at work" else $"on {names}"
+            let hold = if isHeld then $", while {caster.Name} keeps it in mind" else ""
+
+            Some
+                { Caster = casterId
+                  Key = key
+                  On = on
+                  Line = $"{caster.Name}'s {spell.Name} is {where}{left ends}{hold}." }
+        | _ -> None)
+
+let private lastingText (world: World) (heroes: Character list) (text: string) =
+    let named = spellsNamed text
+
+    let on =
+        spellsOn world
+        |> List.filter (fun spell -> named.IsEmpty || named |> List.exists (fun other -> other.Key = spell.Key))
+        |> List.filter (fun spell ->
+            heroes.IsEmpty
+            || heroes |> List.exists (fun hero -> hero.Id = spell.Caster || List.contains hero.Id spell.On))
+
+    match on, named, heroes with
+    | [], [ spell ], _ -> $"{spell.Name} is not at work now."
+    | [], _, [] -> "No spell of the party's is at work now."
+    | [], _, _ -> $"""No spell is known to be at work on {heroes |> List.map _.Name |> Names.joinAnd} now."""
+    | on, _, _ -> on |> List.map _.Line |> String.concat " "
 
 let private slotsText (character: Character) =
     let pools =
@@ -506,6 +698,7 @@ let answer (world: World) (speaker: CharacterId option) (question: string) : str
         | Some Conditions -> each conditionsText
         | Some HitDice -> each hitDiceText
         | Some Slots -> slotsText |> eachCaster (_.Resources >> Map.exists (fun name _ -> Spellcasting.isSlotPool name))
+        | Some Lasting -> Some(lastingText world namedMembers text)
         | Some KnownSpells -> spellsText |> eachCaster _.Spells.IsSome
         | Some(Uses name) -> having _.Resources.ContainsKey(name) |> List.choose (poolText name) |> say
 

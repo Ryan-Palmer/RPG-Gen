@@ -106,7 +106,7 @@ let tests =
           test "settle refuses with the reason, or keeps the action" {
               Expect.equal
                   (Mundane.settle "Hilde" strength [ odds 0.05 0.95; odds 0.05 0.95 ]).Kind
-                  (Impossible "only magic could do that, and Hilde has no spell for it")
+                  (Impossible "only magic could do that, and Hilde casts no spell for it")
                   "refused"
 
               Expect.equal (Mundane.settle "Hilde" strength [ odds 0.5 0.5; odds 0.05 0.95 ]) strength "kept"

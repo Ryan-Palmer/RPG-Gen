@@ -145,7 +145,7 @@ let refuseAbsent (view: View) (input: string) (actions: PlannedAction list) =
 /// The code checks on the Interpreter's actions that read only the words and the state, in order: `dropUnasked`, the
 /// spell check (#125), the jump check (#129), the
 /// named-target check (#132, on the view: whom the players can see and the slice the call read), nobody against themself
-/// (#542), the party only, and a false refusal of one plain spell (#614).
+/// (#542) nor against nobody (`NotHere.unopposed`), the party only, and a false refusal of one plain spell (#614).
 let private answerSteps (world: World) (view: View) (input: string) : Check list =
     [ "dropUnasked", Mechanics.dropUnasked world input
       "rightTarget", RightTarget.settle view.Seen.World view.NextDoor input
@@ -153,6 +153,7 @@ let private answerSteps (world: World) (view: View) (input: string) : Check list
       "refuseBeyond", Jumps.refuseBeyond world input
       absentGuard, refuseAbsent view input
       "againstSelf", List.map Mechanics.notAgainstSelf
+      "unopposed", NotHere.unopposed view.Seen.World view.NextDoor input
       "partyOnly", List.map (partyOnly world)
       "unheard", NotHere.unheard view.Seen.World view.Gone input
       "withBlow", Mechanics.withBlow world
@@ -174,7 +175,7 @@ let private orderSteps (world: World) (view: View) (input: string) : Check list 
       "falseRefusal", BonusActs.mendRefusal view.Seen.World input
       "againstSelf", List.map Mechanics.notAgainstSelf
       "partyOnly", List.map (partyOnly world)
-      "settleTrivial", List.map (Mechanics.settleTrivial world) ]
+      "settleTrivial", List.map (Mechanics.settleTrivial world >> Mechanics.settleScroll world) ]
 
 /// The verdicts of checks that ran as steps.
 let private verdicts (steps: (string * PlannedAction list * PlannedAction list) list) =
@@ -266,7 +267,10 @@ let interpret (engine: Engine) (world: World) (view: View) (input: string) ct =
             let settledDcs, dcKept, dcChanged = Obstacles.settle world (List.map fst skilled)
             let targetCalls = targetCalls @ (skilled |> List.collect snd)
 
-            let actions = settledDcs |> Mechanics.settlePouring world |> List.map (Mechanics.settleTrivial world)
+            let actions =
+                settledDcs
+                |> Mechanics.settlePouring world
+                |> List.map (Mechanics.settleTrivial world >> Mechanics.settleScroll world)
 
             span.Tag("rpggen.actions.interpreted", Json.serialize actions)
             span.Tag("rpggen.dckept", dcKept)
@@ -367,7 +371,21 @@ let interpret (engine: Engine) (world: World) (view: View) (input: string) ct =
                 @ markers "magicasked" magicAsked.Length
                 @ markers "magicrefused" (changedBy final (answered |> List.map fst))
 
-            let final = answered |> List.map fst
+            // One after another, each judged with the acts as they are by then: a hero has one power a turn.
+            let! final, ownCalls =
+                List.indexed final
+                |> TaskSeq.ofList
+                |> TaskSeq.foldAsync
+                    (fun (current: PlannedAction list, calls) (index, before) ->
+                        task {
+                            let! own, asked =
+                                askOwnMagic engine view.Seen.World view.Slice input current (before, current[index]) ct
+
+                            return List.updateAt index own current, calls @ asked
+                        })
+                    (List.map fst answered, [])
+
+            let magicCalls = magicCalls @ ownCalls
 
             span.Tag("rpggen.actions", Json.serialize final)
 
