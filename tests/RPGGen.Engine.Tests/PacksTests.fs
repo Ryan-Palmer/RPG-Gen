@@ -48,7 +48,13 @@ let private opening =
 let private agent client name = Llm.agent client name "" 0.0f
 let private answering text = CampaignTurnTests.answering (ConcurrentQueue()) text
 
-let private turn (pages: Page list) (input: string) =
+/// A turn, with its requests: to the Resolver in `asked`, to the storyteller in `narrator`.
+let private turnTelling
+    (asked: ConcurrentQueue<string>)
+    (narrator: NarrationTests.StubChat)
+    (pages: Page list)
+    (input: string)
+    =
     task {
         let planned: Interpretation =
             { Actions =
@@ -76,14 +82,17 @@ let private turn (pages: Page list) (input: string) =
             { Shared.create (new HttpClient(new Silent())) Llm.defaults with
                 Interpreter = agent (answering (Json.serialize planned)) "interpreter"
                 Orders = agent (answering (Json.serialize orders)) "orders"
-                Resolver = agent (answering (resolved (Json.serialize resolution))) "resolver"
-                Narrator = agent (new NarrationTests.StubChat([ "It is done." ])) "narrator" }
+                Resolver = agent (CampaignTurnTests.answering asked (resolved (Json.serialize resolution))) "resolver"
+                Narrator = agent narrator "narrator" }
 
         let! outcome = Pipeline.turn engine PipelineTests.header pages input ignore CancellationToken.None
 
         let page: Page = Expect.wantOk outcome "played"
         return pages @ [ page ]
     }
+
+let private stub () = new NarrationTests.StubChat([ "It is done." ])
+let private turn pages input = turnTelling (ConcurrentQueue()) (stub ()) pages input
 
 let private isRefused (pages: Page list) = (List.last pages).Actions |> List.exists _.Kind.IsImpossible
 
@@ -101,6 +110,26 @@ let tests =
               let! (third: Page list) = turn second line
               Expect.isTrue (isRefused third) "there is no third"
               Expect.isFalse ((List.last third).Events |> List.exists _.IsPackUsed) "and nothing goes"
+          }
+
+          testTask "with no torch left they go down in the dark, and both writers are told" {
+              let empty =
+                  { opening with
+                      Events = opening.Events @ [ PackUsed(pack, "torches", 10); TimeAdvanced 90 ] }
+
+              let asked = ConcurrentQueue()
+              let narrator = stub ()
+
+              let! (pages: Page list) =
+                  turnTelling asked narrator [ empty ] "We light a torch and start down the stair."
+
+              Expect.isFalse (isRefused pages) "they go"
+              Expect.isFalse ((List.last pages).Events |> List.exists _.IsPackUsed) "nothing goes"
+              let words = "NONE LEFT: the party's torches are used up"
+              Expect.isTrue (asked |> Seq.exists _.Contains(words)) "the Resolver"
+              Expect.stringContains narrator.Asked words "the storyteller"
+              let! (refused: Page list) = turn [ empty ] "Bram lights a torch."
+              Expect.isTrue (isRefused refused) "nothing else to do"
           }
 
           testTask "in a fight too" {
@@ -138,6 +167,15 @@ let tests =
               Expect.contains (List.last thrown).Events (PackUsed(pack, "oil", 1)) "one gone"
               let! (none: Page list) = turn [ fight [ PackUsed(pack, "oil", 2) ] ] line
               Expect.isTrue (isRefused none) "none left"
+
+              let dark = fight [ PackUsed(pack, "torches", 10); TimeAdvanced 90 ]
+              let asked, narrator = ConcurrentQueue(), stub ()
+              let! (pages: Page list) = turnTelling asked narrator [ dark ] "Bram lights a torch and attacks Rook."
+              Expect.isSome (List.last pages).Round "a round"
+              Expect.isFalse (isRefused pages) "he strikes"
+              let words = "NONE LEFT: the party's torches are used up"
+              Expect.isTrue (asked |> Seq.exists _.Contains(words)) "the Resolver"
+              Expect.stringContains narrator.Asked words "the storyteller"
           }
 
           testTask "the \"has no\" question sees what the pack holds" {

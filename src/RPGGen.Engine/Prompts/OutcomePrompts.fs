@@ -162,6 +162,19 @@ let private lookLines (before: World) (now: World) (mechanics: Mechanics.Outcome
           for shown in JobVisit.inSight before pages do
               $"FOUND NOTHING means nothing more than this, which the party has seen already and still sees: {shown} Never write that it is gone, blank or empty of meaning; only that they cannot tell yet what it means." ]
 
+/// The light or the food that the party's acts go on without, for none is left (docs/design/pack-counts.md). In a fight too.
+let noneLeft (before: World) (played: PlannedAction list) (said: string) =
+    Packs.lacking before said played
+    |> List.map (fun thing ->
+        let undone =
+            if thing = "rations" then
+                "nobody eats any"
+            else
+                "none is lit, and if the place is dark they go on in the dark"
+
+        $"\n\nNONE LEFT: the party's {thing} are used up, so {undone}. The page says so once. The rest of what they do goes on.")
+    |> String.concat ""
+
 /// The note, at the end of the Resolver's request and of the storyteller's: what came of the acts, and the way that code
 /// found on this page (#469). `now`: the world its reader is shown (after the dice, and for the storyteller after the page's
 /// ops too), which says what is in plain sight. `said`: the player's line.

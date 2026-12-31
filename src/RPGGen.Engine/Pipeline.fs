@@ -297,7 +297,7 @@ let sequelWith
         let following =
             { Picks = picks
               Recall = recall
-              Told = SequelBegan(picks.Threat, picks.Earlier, recall) :: List.map LoreAdded sequel.Tale }
+              Told = Sequel.began picks recall sequel }
 
         let held = ArcStep.holding picks sequel writer
         return! openingFrom (Some held) engine sequel.Setup (Some following) emit ct
@@ -1356,7 +1356,7 @@ let private diceStage (turn: Turn) (ruled: Ruled) (talked: Talked) ct =
 
         // For the reader, while the page is written: without the Interpreter's reasons, which the Resolver reads.
         let played = ruled.Play |> Option.map _.Orders |> Option.defaultValue talked.Actions
-        turn.Emit(Rolled(Slice.rolls mechanics.World (Refusals.told before turn.Input played mechanics.Rolls)))
+        turn.Emit(Rolled(Slice.rollsShown mechanics.World (Refusals.told before turn.Input played mechanics.Rolls)))
 
         // What a hero's try at something other than a blow came to, in code's own lines (#400).
         let! play, mechanics, tryCalls = triesStage engine before ruled.Answers ruled.Play mechanics ct
@@ -1819,6 +1819,7 @@ let private tellStage (turn: Turn) (diced: Diced) (resolverStep: Resolved) (ende
                 + ArrivalPrompts.landTold before ended.Answered.Beat resolverStep.Events
             else
                 ""
+            + OutcomePrompts.noneLeft before diced.Played diced.Said
 
         // Code's own words on what the player wrote (#389), above the storyteller's.
         let above =

@@ -258,9 +258,7 @@ let sequelOpening (canned: Page list) (sequel: Sequel.Sequel) : Page =
     let recall = Sequel.recall sequel
 
     { canned.Head with
-        Events =
-            sequel.Setup
-            @ SequelBegan(picks.Threat, picks.Earlier, recall) :: (sequel.Tale |> List.map LoreAdded)
+        Events = sequel.Setup @ Sequel.began picks recall sequel
         Summary = $"The new book began at {place} with {party}."
         Narration = $"{recall}\n\n{party} came rested to {place}, and a new story was about to find them." }
 
@@ -654,7 +652,13 @@ let private plain
                         let rolling = Telemetry.span "mechanics"
                         do! pause pauses.Roll cancel
                         (rolling :> IDisposable).Dispose()
-                        emit (Shared.Rolled(Slice.rolls named (Refusals.told named page.Input page.Actions page.Rolls)))
+
+                        emit (
+                            Shared.Rolled(
+                                Slice.rollsShown named (Refusals.told named page.Input page.Actions page.Rolls)
+                            )
+                        )
+
                         emit (Shared.Stage "resolving")
                         let resolving = Telemetry.span "resolve"
                         do! pause pauses.Resolve cancel

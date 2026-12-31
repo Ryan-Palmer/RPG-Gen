@@ -245,6 +245,14 @@ let private dealsIn (input: string) (thing: string) =
       $@"\b{number}\s+{coin}\s+for\s+{whose}{named}\b" ]
     |> List.exists (fun pattern -> Regex.IsMatch(input, pattern, RegexOptions.IgnoreCase))
 
+/// Words for no thing in particular, which nobody could lack: "Bram takes his things from the saddlebags". Not "his
+/// lockpicking things" (docs/design/honest-noes.md).
+let private namesNothing (given: string) =
+    let thing = Regex.Split(given, @"\s+(?:from|in|inside|out of)\s+", RegexOptions.IgnoreCase)[0]
+
+    [ "thing"; "things"; "belongings"; "stuff" ]
+    |> List.contains ((bare thing).ToLowerInvariant().Replace("own ", ""))
+
 /// The object is an ordinary garment or bag, and the player does not deal in it. "The antidote from his pouch" is the
 /// antidote: a bag never vouches for what is in it.
 let private ordinaryClothing (input: string) (given: string) =
@@ -505,7 +513,11 @@ let private checkCued
                 | Assumed -> None
                 | Money -> if actor.Purse > 0 then None else Some $"{actor.Name} has no money"
                 | Ammunition -> if ranged () then None else Some $"{actor.Name} has no weapon that shoots {bare given}"
-                | Gear -> if ordinaryClothing input given then None else Some $"{actor.Name} has no {bare given}"
+                | Gear ->
+                    if ordinaryClothing input given || namesNothing given then
+                        None
+                    else
+                        Some $"{actor.Name} has no {bare given}"
 
         if wordsGiven.IsEmpty then None else lacked () |> Option.filter (fun _ -> isCued given)
 

@@ -14,8 +14,7 @@ let private ours (names: string list) =
     let who = names |> List.map Regex.Escape |> String.concat "|" |> sprintf "(%s)"
     let words = @"[^\s.;,:]+( [^\s.;,:]+){0,5}"
 
-    [ Regex.Escape Commands.onlyTheParty
-      Regex.Escape Mechanics.noScrolls
+    [ Regex.Escape Mechanics.noScrolls
       // `Mundane`, `Objects`
       $"only magic could do that, and {who} casts no spell for it"
       $"{who} has no {words}"
@@ -87,12 +86,15 @@ let private aimedAtNobody (actions: PlannedAction list) (who: CharacterId) (reas
 
 /// The rolls as the players read them, live and on the page: a refusal that is an act's own reason in the words that are for them.
 /// An act that hangs on an "if" of theirs, with nobody there to do it to, is no act, and has no ✕ (docs/design/evening6-small.md).
+/// That somebody outside the party does not act has no ✕ either: the Interpreter had them act, and on saved pages the player
+/// was speaking to them or paying them (docs/design/honest-noes.md).
 /// The page keeps what was written, for the DM screen and the storyteller.
 let told (world: World) (input: string) (actions: PlannedAction list) (rolls: RollResult list) =
     let names = world.Characters |> Map.toList |> List.map (fun (_, person) -> person.Name)
 
     rolls
     |> List.filter (function
+        | Refused(_, reason) when reason = Commands.onlyTheParty -> false
         | Refused(who, reason) ->
             not (isAlone world)
             || aimedAtNobody actions who reason |> Option.forall (hangsOnIf names input >> not)

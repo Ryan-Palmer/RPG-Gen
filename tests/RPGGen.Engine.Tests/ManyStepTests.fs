@@ -162,7 +162,7 @@ let tests =
           testTask "a pile is asked about when coin moves too" {
               let! (piles: (Holder * int) list), (_: Page), asked = playing "1 of the 2" [ give; ChangeGold(giver, 1) ]
               Expect.equal piles (List.sort [ HeldBy giver, 1; HeldBy taker, 1 ]) "one each"
-              Expect.equal asked 4 "asked, and whether the other hero buys it"
+              Expect.equal asked 2 "asked, and nobody asks whether the other hero buys it"
           }
 
           testTask "found coin shared out is not on the floor as well" {
