@@ -770,6 +770,11 @@ let private settleAll (turn: Turn) (press: PartyMove.Press option) known (raw: R
     task {
         let engine, world, input = turn.Engine, turn.Mechanics.World, turn.Input
 
+        // First of all, so that every step and the rules read the same ops.
+        let raw =
+            { raw with
+                Ops = AnswerSlips.mend world raw.Ops }
+
         // Before anything reads a purchase in it (#490, #586).
         let ops, undealt =
             if turn.Price.IsSome then OnlyAsks.withoutDeal world raw.Reply raw.Ops else raw.Ops, []

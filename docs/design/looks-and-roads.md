@@ -12,6 +12,7 @@ The storyteller's answer wrote passing states over how a hero looks: "is no long
 - **Lost:** a lasting change that the story itself makes, such as a scar. The player has to tell the DM.
 - **The player's own words may do it too** (hair cut off, a dyed cloak, a disguise): then the page tells it and the sheet does not. I searched the players' lines on the pages with a rewrite for such words (`asked.fsx`): 90 different rewrites, all read. None is such a change; the nearest is a dead guard's helmet put on as a trophy. But most saved lines are fixed or written by a model, so this says little about a person at play. If it is missed in play, that is the case to take up.
 - A companion's look may still change, as they often join in a passing state.
+- The rule that kept a spell just begun out of a look (`rehearsal-small.md`) is taken out, for this one covers every hero. A companion under a new spell is not covered any more; nobody has counted that.
 
 ## 2. The look of the dead
 
