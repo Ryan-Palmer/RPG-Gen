@@ -501,7 +501,7 @@ let askMove
 
         let! goneAnswers =
             if PartyMove.allAway stillOdds then
-                ask "movecheck" PartyMove.goneWords (QuestionPrompts.goneQuestion hereName input beat)
+                ask "movecheck" PartyMove.goneWords (QuestionPrompts.goneQuestion hereName going input beat)
             else
                 Threading.Tasks.Task.FromResult []
 
@@ -510,7 +510,7 @@ let askMove
 
         let! whereAnswers =
             if hasLeft && not question.Created.IsEmpty then
-                ask "movecheck" question.WhereWords (QuestionPrompts.whereQuestion hereName input beat question)
+                ask "movecheck" question.WhereWords (QuestionPrompts.whereQuestion hereName going input beat question)
             else
                 Threading.Tasks.Task.FromResult []
 

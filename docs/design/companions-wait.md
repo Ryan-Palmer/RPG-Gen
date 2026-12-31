@@ -75,6 +75,19 @@ Also mended: whoever waits here does not count when the page asks if any member 
 
 If 1 or 2 fails, the question does not go in.
 
+### Results, 31 December
+
+Tuning set, one run, first wording but for the mend from the reader: 43 of 44. Blind set, run once, three repeats, all alike (`20261231-051529-582-stays-blind`); the last column is code alone, before the question:
+
+| Mark | Allowed | Got | Code alone |
+|---|---|---|---|
+| 1. Left behind though nobody said so | 1 of 30 | 1 | 0 |
+| 2. Taken along though told to wait | 1 of 16 | 1 (by code, with no question asked) | 1 |
+| 3. Told to stay | 19 of 24 | 20 | 2 |
+| 4. Comes along again | 16 of 20 | 20 | 2 |
+
+The question is asked on 224 of 459 saved lines out of a fight with a companion there (since 20 December, `spikes/stays-582/count.fsx`), mostly of one person and in one order, for the first answer ends it.
+
 ### The question whether the party has gone
 
 Mark 5 failed at the first run (`20261231-050147-582-moves-staying`): 0 of 6 pages on which the party goes were moved, with the line about who was told to wait or without it. So the fault is real, and the line did nothing. With somebody told to wait, the question now asks about the others by name: "is Mira or Bram still at the mill?" Without, its words are as they were. A second blind set of 20 items (12 go, 8 stay) by an agent that saw neither, marks before the run: 10 of 12 moved, and 1 of the 8 at most moved wrongly, each in the majority of three repeats.

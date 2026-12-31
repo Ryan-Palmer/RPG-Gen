@@ -429,7 +429,14 @@ let stillHereQuestion (here: string) (going: string list) (input: string) (beat:
     )
 
 /// The second (#188 section 13), asked when every member is away: have they gone, or only planned, arranged or tried?
-let goneQuestion (here: string) (input: string) (beat: string) (order: string list) =
+/// "The party", or by name those who were not told to wait (`stillHereQuestion`).
+let private away whole (going: string list) =
+    match going with
+    | [] -> whole
+    | [ one ] -> $"{one} is"
+    | names -> String.concat " and " names + " are"
+
+let goneQuestion (here: string) (going: string list) (input: string) (beat: string) (order: string list) =
     let options =
         Map
             [ PartyMove.gone, "they have set off or got there"
@@ -439,7 +446,7 @@ let goneQuestion (here: string) (input: string) (beat: string) (order: string li
         "\n",
         [ yield! moveLines here input beat
           yield
-              $"Every member of the party is away from {here}. Have they actually gone, or have they only planned, arranged or tried to go?"
+              $"""{away "Every member of the party is" going} away from {here}. Have they actually gone, or have they only planned, arranged or tried to go?"""
           yield! order |> List.map (fun word -> $"{word}: {options[word]}")
           yield answerLine order ]
     )
@@ -474,7 +481,14 @@ let staysQuestion (name: string) (here: string) (isWaiting: bool) (input: string
           yield answerLine order ]
     )
 
-let whereQuestion (here: string) (input: string) (beat: string) (question: PartyMove.Question) (order: string list) =
+let whereQuestion
+    (here: string)
+    (going: string list)
+    (input: string)
+    (beat: string)
+    (question: PartyMove.Question)
+    (order: string list)
+    =
     let options =
         Map
             [ PartyMove.somewhereNew, "somewhere else: on the way, or a place not named here"
@@ -483,7 +497,9 @@ let whereQuestion (here: string) (input: string) (beat: string) (question: Party
     String.Join(
         "\n",
         [ yield! moveLines here input beat
-          yield $"The whole party has left {here}. Where is it at the end of this?"
+          match going with
+          | [] -> yield $"The whole party has left {here}. Where is it at the end of this?"
+          | names -> yield $"""{String.concat " and " names} left {here}. Where are they at the end of this?"""
           // #188 change 2: at compass-shore s1 p1 it entered a place the party was still walking toward (section 10).
           yield
               $"Choose a place only if what happened says the party got there. If it is still on its way, choose {PartyMove.somewhereNew}."

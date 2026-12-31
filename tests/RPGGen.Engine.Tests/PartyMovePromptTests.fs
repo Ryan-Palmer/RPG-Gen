@@ -34,6 +34,11 @@ let tests =
                   "named"
 
               Expect.isFalse (question.Contains "member") "nobody else is meant"
+
+              Expect.stringContains
+                  (QuestionPrompts.goneQuestion "The Mill" [ "Mira"; "Bram" ] "We go." "They go." [ "PLANNED"; "GONE" ])
+                  "\nMira and Bram are away from The Mill. Have they actually gone"
+                  "nor does the next say that he is away"
           }
 
           test "the still question asks whether any member is still here, here being that place only (#188)" {
@@ -63,7 +68,8 @@ let tests =
           }
 
           test "the gone question asks gone or only planned (#188)" {
-              let question = QuestionPrompts.goneQuestion "The Cliff Foot" "We go." "They go." [ "PLANNED"; "GONE" ]
+              let question =
+                  QuestionPrompts.goneQuestion "The Cliff Foot" [] "We go." "They go." [ "PLANNED"; "GONE" ]
 
               let lines = question.Split('\n')
               Expect.equal lines[0] "The party was at: The Cliff Foot" "the place first"
@@ -80,7 +86,7 @@ let tests =
 
           test "the second question names the places made" {
               let question =
-                  QuestionPrompts.whereQuestion "The Cliff Foot" "We go." "They go." made [ "NEW"; "TWO"; "ONE" ]
+                  QuestionPrompts.whereQuestion "The Cliff Foot" [] "We go." "They go." made [ "NEW"; "TWO"; "ONE" ]
 
               let lines = question.Split('\n')
 

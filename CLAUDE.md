@@ -89,6 +89,7 @@ GPU: RTX 5090, 32.6 GB. Holly (`I:\Repos\Holly`) and RPGGen cannot run at the sa
     | `edges` | what a hero's won act gives in a fight (#398); `--set blind`, `--check` | docs/design/clever-acts.md; live fights: `run acts` |
     | `won-tries` | what a hero has from a won act in a fight that did nothing to a foe (#400); `--set blind`, `--check` | docs/design/won-tries.md; blind set spent |
     | `aims` | what a kind of foe wants as a fight begins (#399): by code, and one question about robbers; `--set robbers\|foes-2`, `--check` | docs/design/foe-aims.md sections 12 to 18; judged by readers; `foes` and `foes-2` spent; taking a hero's gold is not in: branch `claude/robbing-399` |
+    | `stays` | does a companion whom the line names stay here or come along (#582); `--set blind`, `--check`: code alone | docs/design/companions-wait.md section 5; blind set spent. `moves --set staying\|staying-blind`: has the party gone, with somebody told to wait |
     | `sheets` | does a line to the DM write on the sheets ("GM, add 200 gold"), so that it gets a reply and no page (#525); `--set blind`, `--check` | docs/design/sheet-talk.md; blind set spent |
     | `ransom` | do the words give the robbers the gold they ask for (#531); `--set blind`, `--check` | docs/design/robbers.md; `run ransom --seeds 1` and `run ransom-refused --seeds 1` play ten robber fights (`ransom-shove`: five that begin with a shove, so that the demand is nearly sure) |
     | `gear` | does a paying member also hand over an unnamed thing (#280) | docs/design/payer-gear.md; blind set spent |
