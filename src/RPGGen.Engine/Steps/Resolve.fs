@@ -226,7 +226,10 @@ let private attemptWith
                 if deal.IsSome || sale.IsSome then
                     events
                 else
-                    events |> OneOfMany.divide timed parts |> OneOfMany.join timed
+                    events
+                    |> OneOfMany.divide timed parts
+                    |> OneOfMany.join timed
+                    |> if context.RoundPage || traded.IsSome then id else FoundCoin.settle timed input refused
             // A weapon thrown with no fight on is in hand again as the next page begins (#554).
             |> Throws.marked timed actions
 
@@ -859,20 +862,13 @@ let private settleAll (turn: Turn) (press: PartyMove.Press option) known (raw: R
         let! traded, tradeCalls = judgeTrade engine world input settled.Ops ct
         let! parts, partCalls = ManyStep.settle engine world input settled ct
 
-        // Found coin leaves where it lay. After the questions, which read the answer as it was written.
-        let found =
-            if turn.Fight.IsSome || traded.IsSome then settled.Ops else FoundCoin.settle world input settled.Ops
-
         return
-            { Answer = { settled with Ops = found }
+            { Answer = settled
               Handed = handed
               Traded = traded
               Parts = parts
               SlipDropped = under "slipdropped" slipDropped
-              OwnDropped =
-                under Nets.askingDropped undealt
-                @ ownDropped
-                @ under "coinfound" (found |> List.except settled.Ops |> List.truncate 1)
+              OwnDropped = under Nets.askingDropped undealt @ ownDropped
               MoveCheck = moveCheck
               Calls =
                 termCalls

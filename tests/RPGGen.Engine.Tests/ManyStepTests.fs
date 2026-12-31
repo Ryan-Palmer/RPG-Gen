@@ -169,7 +169,7 @@ let tests =
 
               Expect.equal coin [ giver, 8; taker, 7 ] "all 15"
               Expect.isFalse (Evolve.pageEvents page |> List.exists _.IsItemCreated) "nothing on the floor"
-              Expect.equal page.Timings["coinfound"] 1.0 "counted"
+              Expect.isEmpty page.Rejected "nothing refused"
           }
 
           testTask "the number written as gold too is no payment, and the pile is asked about (#611)" {

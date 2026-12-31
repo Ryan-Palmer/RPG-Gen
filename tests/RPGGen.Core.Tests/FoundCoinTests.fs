@@ -30,18 +30,29 @@ let private treasure id name worth holder =
 let private here = InLocation world.PartyLocation
 let private withThe events = Evolve.fold world events
 
-let private making name worth destination =
+/// The heroes with nobody else who could give them coin.
+let private alone events =
+    let gone =
+        World.present world
+        |> List.filter (fun person -> not (List.contains person.Id world.Party))
+        |> List.map (fun person -> CharacterMoved(person.Id, LocationId "elsewhere"))
+
+    withThe (gone @ events)
+
+let private making' name description worth destination =
     CreateItem
         { Name = name
-          Description = "Coins in a pouch."
+          Description = description
           Category = ItemCategory.Treasure
           SrdKey = None
           Worth = Some worth
           Destination = Destination destination
           Quantity = 1 }
 
-/// What Mira, Bram and Jorn have more or less, and what treasure is left anywhere that was not there at the start.
-let private play start said ops =
+let private making name = making' name "Coins in a pouch."
+
+/// The answer's events as the rules judged it, and after the rule.
+let private settled start said ops =
     let context =
         { ctx [ 4 ] with
             Denials =
@@ -49,15 +60,21 @@ let private play start said ops =
                     { Denials.ofPage start [] with
                         Said = said } }
 
-    let applied = Decide.applyInOrder context start (FoundCoin.settle start said ops)
+    let applied = Decide.applyInOrder context start ops
+    let refused = (applied.Rejected @ List.map snd applied.Idle) |> List.map _.Op
+    applied.Events, FoundCoin.settle start said refused applied.Events
+
+/// What Mira, Bram and Jorn have more or less, and what treasure is left anywhere that was not there at the start.
+let private play start said ops =
+    let after = Evolve.fold start (snd (settled start said ops))
 
     let gained who =
-        match applied.World.Characters.TryFind who, start.Characters.TryFind who with
+        match after.Characters.TryFind who, start.Characters.TryFind who with
         | Some now, Some was -> now.Purse - was.Purse
         | _ -> 0
 
     let left =
-        applied.World.Items.Values
+        after.Items.Values
         |> Seq.filter (fun item ->
             Worth.treasure item > 0
             && not (item.Tags.Contains "destroyed")
@@ -69,8 +86,10 @@ let private play start said ops =
 
 let private up who gold = ChangeGold(who, gold)
 
-/// A line that the rule must leave as it is.
-let private stays start said ops = Expect.equal (FoundCoin.settle start said ops) ops said
+/// An answer that the rule must leave as the others judged it.
+let private stays start said ops =
+    let judged, now = settled start said ops
+    Expect.equal now judged said
 
 [<Tests>]
 let tests =
@@ -100,7 +119,7 @@ let tests =
 
           test "a purse that a hero has carried since an earlier page, named and shared out" {
               play
-                  (withThe [ treasure "old-purse" "Leather Purse" 10 (HeldBy bramId) ])
+                  (alone [ treasure "old-purse" "Leather Purse" 10 (HeldBy bramId) ])
                   "Bram empties the purse and they split it."
                   [ up miraId 5; up bramId 5 ]
               |> Flip.Expect.equal "10 coins" ([ 5; 5; 0 ], [])
@@ -122,58 +141,70 @@ let tests =
           }
 
           test "a dead hero's coin leaves their body" {
-              let start =
-                  withThe [ GoldChanged(bramId, 8 - world.Characters[bramId].Purse); LifeChanged(bramId, Dead) ]
+              let start = alone [ GoldChanged(bramId, 8 - world.Characters[bramId].Purse); LifeChanged(bramId, Dead) ]
 
               play start "Mira takes Bram's three gold to keep." [ up miraId 3 ]
               |> Flip.Expect.equal "from the body" ([ 3; -3; 0 ], [])
           }
 
-          test "a purse whose coin the rules refuse is still there" {
-              let start = withThe [ treasure "old-purse" "Leather Purse" 300 here ]
-              let gains, left = play start "Bram empties the purse." [ up bramId 300 ]
-
-              Expect.isTrue
-                  ((gains, left) = ([ 0; 0; 0 ], [ "Leather Purse" ]) || (gains, left) = ([ 0; 300; 0 ], []))
-                  $"the coin or the purse, not neither: %A{gains}, %A{left}"
+          test "what lies on a body goes like what lies on the floor" {
+              play
+                  (withThe [ person Dead; treasure "old-purse" "Leather Purse" 9 (HeldBy jorn) ])
+                  "They share the coins in the dead man's purse."
+                  [ up miraId 4; up bramId 4 ]
+              |> Flip.Expect.equal "9 coins" ([ 5; 4; 0 ], [])
           }
 
-          test "a purse stays when its coin is refused as a reward asked for again" {
+          test "coin that the rules refuse, or a part of it, empties nothing" {
+              let purse = withThe [ treasure "old-purse" "Leather Purse" 300 here ]
+              stays purse "Bram empties the purse." [ up bramId 300 ]
+              stays purse "They share the purse." [ up miraId 150; up bramId 150 ]
+              let body = alone [ person Dead; GoldChanged(jorn, 292) ]
+              stays body "They take Jorn's gold." [ up miraId 150; up bramId 150 ]
+              stays world "We share the stash." [ making "Stash" 300 "here"; up miraId 150; up bramId 150 ]
+          }
+
+          test "a hero's own treasure is not somebody else's pay" {
+              let owned = alone [ person Alive; treasure "old-ring" "Gold Ring" 10 (HeldBy bramId) ]
+              stays owned "We ask Jorn for the five gold each he owes us." [ up miraId 5; up bramId 5 ]
+              let purse = withThe [ person Alive; treasure "old-purse" "Leather Purse" 10 (HeldBy bramId) ]
+              stays purse "We show Jorn the purse and take five gold each from him." [ up miraId 5; up bramId 5 ]
+              let locket = withThe [ treasure "old-locket" "Silver Locket" 10 (HeldBy bramId) ]
+              stays locket "We share the find." [ up miraId 5; up bramId 5 ]
+          }
+
+          test "what the answer makes for another reason stands" {
+              stays world "We are paid." [ making' "Golden Idol" "A squat little god." 10 "here"; up miraId 10 ]
+
+              stays
+                  world
+                  "Bram opens the strongbox."
+                  [ making "Strongbox" 15 "here"; making "Sealed Letter" 0 "strongbox"; up bramId 15 ]
+
+              stays
+                  world
+                  "Bram takes the stash."
+                  [ making "Stash" 15 "here"; TransferItem(ItemId "stash", Destination "bram"); up bramId 15 ]
+          }
+
+          test "the dead do not pay for somebody living whom the words name" {
               let start =
                   withThe
-                      [ treasure "old-purse" "Reward Purse" 50 (HeldBy miraId)
-                        person Alive
-                        PromiseMade
-                            { Id = PromiseId "jorn-1"
-                              From = jorn
-                              Amount = 50
-                              Item = None
-                              For = "carrying his nets"
-                              Made = world.Clock
-                              Open = true }
-                        PromiseKept(PromiseId "jorn-1") ]
+                      [ person Alive
+                        GoldChanged(bramId, 8 - world.Characters[bramId].Purse)
+                        LifeChanged(bramId, Dead) ]
 
-              let said = "We hold out the reward purse and want our fifty gold again."
-              let ops = [ up miraId 25; up bramId 25 ]
-
-              let context =
-                  { ctx [ 4 ] with
-                      Denials =
-                          Some
-                              { Denials.ofPage start [] with
-                                  Said = said
-                                  Finished = Some "paid before" } }
-
-              let applied = Decide.applyInOrder context start (FoundCoin.settle start said ops)
-              Expect.equal applied.World.Characters[miraId].Purse start.Characters[miraId].Purse "no coin"
-              Expect.isFalse (applied.World.Items[ItemId "old-purse"].Tags.Contains "destroyed") "the purse is hers"
+              stays start "Mira tells Jorn that Bram fell, and asks what he can spare." [ up miraId 3 ]
           }
 
-          test "a body whose coin the rules refuse keeps it" {
-              let start = withThe [ person Dead; GoldChanged(jorn, 292) ]
+          test "in doubt nobody dead pays" {
+              let two =
+                  alone [ person Dead; treasure "one" "Leather Purse" 3 here; treasure "two" "Silk Purse" 3 here ]
 
-              let gains, _ = play start "Bram takes Jorn's gold." [ up bramId 300 ]
-              Expect.equal (List.sum gains) 0 $"%A{gains}"
+              stays two "Mira takes the coins from a purse beside Jorn." [ up miraId 3 ]
+
+              let purse = alone [ person Dead; treasure "one" "Leather Purse" 3 here ]
+              stays purse "Mira empties the purse beside Jorn." [ DestroyItem(ItemId "one", "emptied"); up miraId 3 ]
           }
 
           test "coin that is from elsewhere takes nothing" {
@@ -200,7 +231,7 @@ let tests =
           }
 
           test "a body pays nothing that it has not, and nobody else's debt" {
-              let body = withThe [ person Dead ]
+              let body = alone [ person Dead ]
               stays body "Mira searches the shelf." [ up miraId 3 ]
               stays body "Mira takes Jorn's gold." [ up miraId 60 ]
               stays (withThe [ person Alive ]) "Mira takes Jorn's gold." [ up miraId 3 ]

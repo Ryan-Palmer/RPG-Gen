@@ -12,19 +12,17 @@ a rule refuse anything, so no repair was asked: the first answers stood.
 
 ## The rule (`Core/Rules/FoundCoin.fs`)
 
-Only when heroes get coin and nothing in the answer pays it: no payer, no reward or promise, no sale.
+It works on the answer's events once the rules have judged them, as `OneOfMany` does. So coin that was refused, or a part of it, empties nothing, no rule or
+repair sees a changed answer, and the page's limit counts as before. Only when heroes got coin and nothing in the answer pays for it: no payer, no
+reward or promise, no sale, no purse used up; and nobody owes them such a sum.
 
-- **A treasure goes when the coin is its worth**: one sum, shares that add up to it, or an equal share each (15 between four is 3). What is over goes to the
-  first of those who share. The treasure is one that the answer makes and gives to nobody, or one that the player's words name: it lies here, is on a dead body, or
-  a hero has it already and the coin is shares.
-- **A dead body pays** when the words name the dead and the purse holds that much, and nobody owes the heroes such a sum.
-- Any doubt (another sum, two such treasures, a thing with something in it) leaves the answer as it is.
-- When the rules refuse the coin, an old purse stays (`FoundCoin.stranded`).
+- **A purse or heap goes when the coin is its worth**: one sum, shares that add up to it, or an equal share each (15 between four is 3). What is over goes to
+  the first of those who share. It is one that the answer makes and leaves with nobody, or one that the player's words name and that lies here or on a dead
+  body. One that a hero carries goes only when the coin is shared and nobody else is here who could have given it. Its name or description must tell of coin.
+- **A dead body pays** when the words name the dead, the purse holds that much, and the words name nobody living here.
+- Any doubt (another sum, two such purses, a box with something in it) leaves the answer as it is.
 
-It runs once the side questions have read the answer, not on a round page. The counter is `coinfound`.
-
-**The page's limit** counts the coin once now. A stash of 200 on the floor with 200 in coin beside it came to 400, so one of the two was refused; now the coin
-stands. The heroes get 200 at most, as when the coin is written alone. The three saved lines (`spoil-d`) are of a player who says that a robber gave it.
+Not on a round page. The Narrator is told neither that the purse is gone nor that the dead "pay".
 
 ## The saved pages, no model
 
@@ -33,10 +31,13 @@ Read: 9,794 pages of play by the player-bot, 4,490 lines of sets (27 to 31 Decem
 - **The bot never shares loot.** None of its pages asks for a split, so how often this happens in real play is not known. By hand it was asked twice, and
   both times it went wrong.
 - Heroes get coin on 104 of the 9,794 pages. A dead body with coin lies where the party is on 290.
-- The rule changes 7 answers on 6 pages: the two played by hand, one of the bot's (50 silver taken from a chest and still in it), and four answers
-  of one line of a set (`spoil-d`, above). No other answer with coin near a treasure is touched: a loan of 3 beside 3 silver on the ground, a sale, a reward.
+- The rule changes 3 answers: the two played by hand, and one of the bot's (50 silver taken from a chest and still in it). No other answer with coin near a
+  treasure is touched: a loan of 3 beside 3 silver on the ground, a sale, a reward, a robber's gold that the player only claims.
 
 Not played on the model.
+
+A fresh reader broke the first form, which changed the answer before the rules judged it: a hero's ring was destroyed when their pay was shared, and a stash was
+lost when its coin was refused. Both are tests now.
 
 ## Not mended
 
@@ -47,5 +48,6 @@ Not played on the model.
 - **A purse handed over and its shares in the same answer** is `TreasureCoin`'s: the coin goes and the purse stays, so the money is right and one hero holds it.
   That choice was measured on the page's words (`treasure-coin.md`); here nobody holds the stash, so the coin must stay.
 - A part of a stash taken as coin ("a few coins from the chest") leaves the stash whole.
-- Coin that a living person gives, with the giver's side not written, on a line that also names a dead person with that much in their purse, is taken
-  from the dead.
+- Coin from a living giver whom neither the answer nor the words name is taken from a named dead hero or person with that much, or from a purse
+  of just that worth.
+- A find worth more than the page's limit (200 at the first levels), taken as coin, is refused as before.

@@ -1,142 +1,138 @@
 /// Found coin leaves where it lay (docs/design/found-coin.md). The Resolver gives the heroes the coin and leaves the stash on the floor, or
-/// the dead man's purse as full as it was. Read from the answer and the log: coin to heroes that nobody in the answer pays, and one place
-/// that it can be from. `TreasureCoin` judges a treasure that the answer puts in a hero's hands.
+/// the dead man's purse as full as it was. Read from the log once the rules have judged the answer, so coin that they refused empties nothing.
+/// `TreasureCoin` judges a treasure that the answer puts in a hero's hands.
 module RPGGen.Core.FoundCoin
 
-let private goneReason = "its coin was taken out"
+/// Why a purse is gone when its coin was taken out. Nobody is told of it: the page tells of the coin.
+let takenOut = "its coin was taken out"
 
-/// The coin that heroes get, when nothing in the answer pays for it: no payer, no reward, no sale.
-let private unpaid (world: World) (ops: Op list) : (CharacterId * int) list option =
-    let party who = List.contains who world.Party
+let private isLive (item: Item) = not (item.Tags.Contains "destroyed")
+
+/// Purse, coins, gold: a ring of that worth is no coin.
+let private isCoin (item: Item) = Promises.payWords.IsMatch $"{item.Name} {item.Description}"
+
+/// The coin that heroes got, when nothing in the answer pays for it and none of it was refused: no payer, no reward, no sale.
+let private unpaid (start: World) (refused: Op list) (events: Event list) : (CharacterId * int) list =
+    let party who = List.contains who start.Party
 
     let isFromElsewhere =
-        ops
-        |> List.exists (fun op ->
-            match op with
-            | ChangeGold(who, gold) -> gold < 0 || not (party who)
-            | PayPromise _
-            | KeepPromise _
-            | PromiseReward _
-            | CompleteQuest _ -> true
-            | _ -> Promises.sells world [] op)
+        events
+        |> List.exists (function
+            | GoldChanged(who, gold) -> gold < 0 || not (party who)
+            | ItemTransferred(id, HeldBy taker) ->
+                not (party taker)
+                && start.Items.TryFind id |> Option.bind (World.keeperOf start) |> Option.exists party
+            | ItemDestroyed(id, _) -> start.Items.TryFind id |> Option.exists isCoin
+            | ShopSet _
+            | PromiseMade _
+            | PromisePaid _
+            | PromiseKept _
+            | QuestEnded _ -> true
+            | _ -> false)
 
-    if isFromElsewhere then
-        None
-    else
-        ops
+    let coin =
+        events
         |> List.choose (function
-            | ChangeGold(who, gold) -> Some(who, gold)
+            | GoldChanged(who, gold) -> Some(who, gold)
             | _ -> None)
-        |> Some
-        |> Option.filter (fun coin -> not coin.IsEmpty && (List.distinctBy fst coin).Length = coin.Length)
+
+    if
+        isFromElsewhere
+        || refused |> List.exists _.IsChangeGold
+        || (List.distinctBy fst coin).Length < coin.Length
+    then
+        []
+    else
+        coin
 
 /// The coin is the treasure's worth: one sum, shares that add up to it, or an equal share each with less over than one more share.
 let private isAllOf (worth: int) (coin: (CharacterId * int) list) =
-    let total = coin |> List.sumBy (snd >> int64)
-
-    total = int64 worth
+    coin |> List.sumBy (snd >> int64) = int64 worth
     || coin.Length > 1 && coin |> List.forall (fun (_, gold) -> gold = worth / coin.Length)
 
-/// Where the coin was: the answer with that treasure gone, and its worth. A worth of 1 gold is no sign, as in `TreasureCoin`.
-let private emptied (world: World) (input: string) (ops: Op list) (coin: (CharacterId * int) list) =
-    let isWithNobody target =
-        match Denials.holderOf world Set.empty target with
-        | None -> true
-        | Some who -> world.Characters.TryFind who |> Option.exists (fun person -> person.Life = Dead)
+/// Those here who are not of the party and could have given it.
+let private givers (world: World) =
+    World.present world
+    |> List.filter (fun person -> not (List.contains person.Id world.Party) && Sheet.canAct person)
 
-    let isMoved id =
-        ops
-        |> List.exists (function
-            | TransferItem(moved, _)
-            | DestroyItem(moved, _) -> moved = id
-            | _ -> false)
+let private isBodyHere (world: World) (person: Character) = person.Life = Dead && person.Location = world.PartyLocation
 
-    let made =
-        ops
-        |> List.choose (fun op ->
-            match op with
-            | CreateItem { Category = ItemCategory.Treasure
-                           Worth = Some worth
-                           Destination = Destination target } when
-                worth > 1 && isAllOf worth coin && isWithNobody target
-                ->
-                Some(List.filter ((<>) op) ops, worth)
-            | _ -> None)
+/// The purses and heaps that the coin can be from: made by the answer and left with nobody, or here before it and named by the words.
+/// One that a hero has only when nobody is here to give the coin, and it is shared. A worth of 1 gold is no sign, as in `TreasureCoin`.
+let private sources (start: World) (after: World) (input: string) (coin: (CharacterId * int) list) =
+    let isWithNobody (item: Item) =
+        match World.keeperOf after item with
+        | None -> Denials.restsAt after Set.empty (Id.item item.Id) = Some start.PartyLocation
+        | Some who -> isBodyHere start after.Characters[who]
 
-    let isInReach (item: Item) =
-        match Denials.holderOf world Set.empty (Id.item item.Id) with
-        // One hero's coin beside their own purse may be from anybody; shares of just that sum are the purse counted out.
-        | Some who when List.contains who world.Party && world.Characters[who].Life <> Dead -> coin.Length > 1
-        | _ ->
-            isWithNobody (Id.item item.Id)
-            && Denials.restsAt world Set.empty (Id.item item.Id) = Some world.PartyLocation
+    let isShared (item: Item) =
+        coin.Length > 1
+        && (givers start).IsEmpty
+        && World.keeperOf after item |> Option.exists (fun who -> List.contains who start.Party)
 
-    let there =
-        world.Items.Values
-        |> Seq.filter (fun item ->
-            Worth.treasure item > 1
-            && isAllOf (Worth.treasure item) coin
-            && not (item.Tags.Contains "destroyed" || isMoved item.Id)
-            && world.Items.Values |> Seq.forall (fun other -> other.Holder <> InContainer item.Id)
-            && isInReach item
-            && Cues.namesThing input item)
-        |> Seq.map (fun item -> ops @ [ DestroyItem(item.Id, goneReason) ], Worth.treasure item)
-        |> Seq.toList
+    after.Items.Values
+    |> Seq.filter (fun item ->
+        let isLeft =
+            match start.Items.TryFind item.Id with
+            | None -> isWithNobody item
+            | Some was ->
+                was.Holder = item.Holder && Cues.namesThing input item && (isWithNobody item || isShared item)
 
-    match made, there with
-    | [ one ], _
-    | [], [ one ] -> Some one
-    | _ -> None
+        isLeft
+        && isLive item
+        && isCoin item
+        && Worth.treasure item > 1
+        && isAllOf (Worth.treasure item) coin
+        && after.Items.Values |> Seq.forall (fun other -> other.Holder <> InContainer item.Id))
+    |> Seq.toList
 
-/// The purses that `settle` emptied and whose coin was then refused, by position: they are as they were.
-let stranded (accepted: (int * Op * World) list) (left: Op list) : int list =
-    if
-        left
-        |> List.exists (function
-            | ChangeGold(_, gold) -> gold > 0
-            | _ -> false)
-    then
-        accepted
-        |> List.choose (function
-            | index, DestroyItem(_, reason), _ when reason = goneReason -> Some index
-            | _ -> None)
-    else
-        []
-
-/// What is over goes to the first of those who share.
-let private withRest (world: World) (coin: (CharacterId * int) list) (ops: Op list, worth: int) =
-    let front = world.Party |> List.tryFind (fun who -> coin |> List.exists (fst >> (=) who))
-    let rest = worth - (coin |> List.sumBy snd)
-
-    ops
-    |> List.map (function
-        | ChangeGold(who, gold) when Some who = front -> ChangeGold(who, gold + rest)
-        | op -> op)
-
-/// The one body here that the words name and that has the coin. Not what somebody has promised the heroes.
-let private fromBody (world: World) (input: string) (coin: (CharacterId * int) list) =
+/// The bodies here that the words name, with that much coin.
+let private bodies (start: World) (input: string) (coin: (CharacterId * int) list) =
     let total = coin |> List.sumBy (snd >> int64)
 
-    let isOwed = Promises.opened world |> List.exists (fun promise -> int64 promise.Amount >= total)
-
-    world.Characters.Values
+    start.Characters.Values
     |> Seq.filter (fun person ->
-        person.Life = Dead
-        && not (coin |> List.exists (fst >> (=) person.Id))
-        && person.Location = world.PartyLocation
+        isBodyHere start person
         && int64 person.Purse >= total
-        && not isOwed
+        && not (coin |> List.exists (fst >> (=) person.Id))
         && Cues.namesSomeone person.Name (Id.character person.Id) input)
     |> Seq.toList
-    |> function
-        | [ body ] -> Some(ChangeGold(body.Id, -(int total)))
-        | _ -> None
 
-/// The answer with the coin gone from where it was. `world`: before the answer. Not for a round page.
-let settle (world: World) (input: string) (ops: Op list) : Op list =
-    match unpaid world ops with
-    | None -> ops
-    | Some coin ->
-        match emptied world input ops coin with
-        | Some found -> withRest world coin found
-        | None -> ops @ (fromBody world input coin |> Option.toList)
+/// The answer's events with the coin gone from where it was, and what is over with the first of those who share. `start`: the world before them;
+/// `refused`: the answer's ops that did not stand. Not for a round page.
+let settle (start: World) (input: string) (refused: Op list) (events: Event list) : Event list =
+    let coin = unpaid start refused events
+    let total = coin |> List.sumBy (snd >> int64)
+
+    let isOwed = Promises.opened start |> List.exists (fun promise -> int64 promise.Amount >= total)
+
+    if coin.IsEmpty || isOwed then
+        events
+    else
+        match sources start (Evolve.fold start events) input coin with
+        | [ source ] ->
+            let front = start.Party |> List.find (fun who -> coin |> List.exists (fst >> (=) who))
+            let rest = Worth.treasure source - int total
+
+            let isMade event =
+                match event with
+                | ItemCreated item -> item.Id = source.Id
+                | _ -> false
+
+            let given =
+                events
+                |> List.filter (isMade >> not)
+                |> List.map (function
+                    | GoldChanged(who, gold) when who = front -> GoldChanged(who, gold + rest)
+                    | event -> event)
+
+            if given.Length < events.Length then given else given @ [ ItemDestroyed(source.Id, takenOut) ]
+        | [] when
+            givers start
+            |> List.exists (fun person -> Cues.namesSomeone person.Name (Id.character person.Id) input)
+            |> not
+            ->
+            match bodies start input coin with
+            | [ body ] -> events @ [ GoldChanged(body.Id, -(int total)) ]
+            | _ -> events
+        | _ -> events
