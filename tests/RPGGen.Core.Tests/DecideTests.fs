@@ -48,6 +48,9 @@ let tests =
                     "a fresh scar across the brow"
                     "bruised and shaken from the creature's dying blow"
                     "watches the dead wolf, wary"
+                    "no longer unconscious, but shaken"
+                    "awake again after being knocked out"
+                    "was unconscious, now on his feet"
                     "dead tired" ] do
                   Expect.equal (look bram text) (Ok [ DescriptionUpdated(bram, text) ]) text
 

@@ -214,4 +214,5 @@ No model. The question is left out when all of these hold (`Mundane.isPlainLook`
 - Of the 56 plain seen lines 7 are let go, the three of the rehearsal (s087, s088, s089) among them. Of the 145 seen lines that ask for magic and the 45 open ones: none (`spikes/refusals-590/plain.fsx`). The rule was written with these lines in view, so this shows that it does no harm there, not how often it helps.
 - The blind lines have no act beside them, so they cannot be used: 6 of the 30 magic ones have a word of looking and none of the others on my first list ("watches last night's murder happen again"). They are held only by the second half, that the act itself must be a look for traces.
 - s087 was refused once more on 31 December (`20261231-000520-380-head`), so the fault was live.
-- **Stays:** the other 49 plain lines are asked about as before. Most are other acts than a look.
+- **Stays:** the other 49 plain lines are asked about as before: in 46 the act is no look for traces, in 3 the player's line has no word of looking.
+- **Not run:** no model, and no cheat set (`exploits`). Nobody has read a page where such an act is played; it keeps the purpose that the reading invented, so a hero may roll to find magic that nobody asked about.
