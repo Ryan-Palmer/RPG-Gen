@@ -805,19 +805,26 @@ let private recruiting (world: World) (actor: Character) (phrase: string) =
               Names = [ shown ] })
 
     let withSkill (by: Character) (phrase: string) =
-        firstSplit "with" phrase (fun (whoSaid, skillSaid) ->
-            find skillSaid ways
-            |> required
-                "ask with persuasion, deception or intimidation, or win an animal over with animal handling or food"
-                skillSaid
-            |> Result.bind (fun way -> ask way by whoSaid))
-        |> Option.defaultWith (fun () -> ask (snd recruitWays.Head) by phrase)
+        splitOr
+            "with"
+            phrase
+            (fun (whoSaid, skillSaid) ->
+                find skillSaid ways
+                |> required
+                    "ask with persuasion, deception or intimidation, or win an animal over with animal handling or food"
+                    skillSaid
+                |> Result.bind (fun way -> ask way by whoSaid))
+            // "The woman with frantic eyes": her look, and no way to ask her.
+            (ask (snd recruitWays.Head) by)
 
-    firstSplit "by" phrase (fun (said, bySaid) ->
-        memberOrSelf world actor bySaid
-        |> Result.bind (able world)
-        |> Result.bind (fun by -> withSkill by said))
-    |> Option.defaultWith (fun () -> able world actor |> Result.bind (fun actor -> withSkill actor phrase))
+    splitOr
+        "by"
+        phrase
+        (fun (said, bySaid) ->
+            memberOrSelf world actor bySaid
+            |> Result.bind (able world)
+            |> Result.bind (fun by -> withSkill by said))
+        (fun phrase -> able world actor |> Result.bind (fun actor -> withSkill actor phrase))
 
 /// A command offered to one hero: it names them, since one that names nobody is the first hero's.
 let private offered (world: World) (hero: Character) (command: string) =

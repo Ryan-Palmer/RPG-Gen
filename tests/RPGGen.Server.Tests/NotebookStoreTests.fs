@@ -302,7 +302,9 @@ let stepTests =
 
               // Nothing of the notebook is in what the players are sent.
               let sent =
-                  events |> Seq.map (RPGGen.Server.StoryView.eventForPlayers >> Json.serialize) |> String.concat "\n"
+                  events
+                  |> Seq.map (RPGGen.Server.StoryView.eventForPlayers [] >> Json.serialize)
+                  |> String.concat "\n"
 
               Expect.isFalse (sent.Contains "fake engine's") "no notebook text in the stream"
               Expect.isFalse (sent.Contains "Plotted\":{") "no notebook on a page"
@@ -355,7 +357,7 @@ let stepTests =
               let plotted = Collections.Concurrent.ConcurrentQueue<Page list>()
 
               let plotter: RPGGen.Server.Plots.Plotter =
-                  fun _ pages ->
+                  fun _ pages _ ->
                       plotted.Enqueue pages
                       task { return () }
 

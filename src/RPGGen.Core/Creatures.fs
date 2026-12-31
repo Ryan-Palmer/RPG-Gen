@@ -81,6 +81,9 @@ let within (kind: Kind) =
 let private peoplesBlocks =
     set [ "commoner"; "bandit"; "bandit-captain"; "cultist"; "guard"; "noble"; "priest-acolyte"; "scout" ]
 
+/// Is this a block that people have?
+let isPeoples (block: string) = peoplesBlocks.Contains block
+
 /// Someone new as the story will hold them: with the look the player asked for (#222) and the pronouns the arc gave
 /// them (#311), as `Decide.newNpc` makes them.
 let private asMade (world: World) (spec: NewCharacter) =
