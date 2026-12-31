@@ -156,6 +156,12 @@ let tests =
                     "Mira runs after Tam",
                     NoRoll "running",
                     [ NoRoll "running" ]
+                    "gone after and asked",
+                    left,
+                    "Mira runs after Tam and asks Tam for the locket.",
+                    "Mira persuades Tam",
+                    persuade,
+                    [ persuade ]
                     "another act on the page", left, asks, "Mira looks about", NoRoll "looking", [ NoRoll "looking" ] ] do
                   Expect.equal (asked pages input intent kind) expected name
           }
