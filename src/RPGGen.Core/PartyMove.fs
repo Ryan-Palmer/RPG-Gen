@@ -402,10 +402,14 @@ let private goingWhere (world: World) (input: string) (words: string) (there: st
         $@"{lead}(?:go|head|set out|set off)(?:s|es)?(?: out| off)?(?: and| to)? (?:find|look for|seek|search for)s?(?= (?:an?|some|the (?:nearest|closest)) )"
 
     let going =
-        $@"(?:{lead}{verb}(?: for|{way})|{lead}{short}|{lead}(?:visit|enter)s?|{bare}|{seeking}) {there}"
+        $@"(?:{lead}{verb}(?: for|{way})|{lead}{verb}(?: again| back)*(?<climb> up| down)|{lead}{short}|{lead}(?:visit|enter)s?|{bare}|{seeking}) {there}"
 
     let found =
-        Regex.Match(words, $@"^\s*(?:{subject} ?)?{going}", RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant)
+        Regex.Match(
+            words,
+            $@"^\s*(?:(?<lead>(?:[\w'’-]+ ){{0,4}}[\w'’-]+), (?={subject} ))?(?:{subject} ?)?{going}",
+            RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
+        )
 
     // "Go to the mill, Tam, and warn them", "Go to the mill, lad": one is sent, and the others stay.
     let isCalled (after: string) =
@@ -422,24 +426,36 @@ let private goingWhere (world: World) (input: string) (words: string) (there: st
         has $@"^\s*,\s*(?:{people}|{another})\s*(?:[,.!]|$)" after
         || (people <> "" && has $@",\s*(?:{people})\W*$" after)
 
+    let isPutOff =
+        has
+            @"^\W*(after|before|first|if|when|unless|until|next|at (dawn|dusk|noon|midnight|night|nightfall|sun\w+|first light)|in the (morning|afternoon|evening)|(as soon as|once) (?!(?:(?:we|they)(?: are|['’]re| get| come)? )?(?:there|inside|in|arriv\w*|reach\w*)\b))\b"
+
+    // "Tired or not, we go to the mill" is a going; "Tam bars the door, we go to the mill" and "Taking the key, we ..." do something here first.
+    let isAct = has $@"\b(?:we|i|they|he|she|tomorrow|tonight|later|soon|\w+ing|{any})\b"
+
+    // "Up the stair to the hall" is a going to the hall, where the hall is a place that the story has.
+    let leadsOn (after: string) =
+        world.Locations.Values
+        |> Seq.exists (fun place ->
+            has $@"^\s+(?:to|into|toward|towards) (?:the )?{Regex.Escape(StoryArc.bareName place.Name)}\b" after)
+
     // What comes before the name must be the plain going; after it, only what puts the going off or leaves somebody here.
     let after = words.Substring found.Length + input.Substring first.Length
 
     let isPlain =
         found.Success
+        && not (found.Groups["climb"].Success && leadsOn after)
         && not (input.Contains '?')
-        && not (holding.IsMatch found.Value)
+        && not (holding.IsMatch(found.Value.Replace(" or not,", ",")))
         && not (
             has
                 @"\b(tomorrow|tonight|later|soon|but|stays?|staying|waits?|waiting|remains?|leaves?|leaving|alone|here|keeps (?:\w+ )?(?:watch|guard))\b"
                 after
             || has $@"\bwhile (?:{any})\b" after
         )
-        && not (
-            has
-                @"^\W*(after|before|first|if|when|unless|until|next|at (dawn|dusk|noon|midnight|night|nightfall|sun\w+|first light)|in the (morning|afternoon|evening)|(as soon as|once) (?!(?:(?:we|they)(?: are|['’]re| get| come)? )?(?:there|inside|in|arriv\w*|reach\w*)\b))\b"
-                after
-        )
+        && not (isPutOff after)
+        && not (isPutOff found.Groups["lead"].Value)
+        && not (isAct found.Groups["lead"].Value)
         // There and back again: where that ends is the storyteller's.
         && not (has @"^\W*(?:and|then|and then) (?:straight |right )?back\b" after)
         // An order to one hero: "Go to the mill, Fenn."
@@ -957,6 +973,45 @@ let goingFor (pages: Page list) (world: World) (input: string) : LocationId opti
             && mayPress world input place
             && leadsToSomebody pages world input true place))
 
+/// What somebody does with their hands or says to another, which a journey's own page would lose. Few verbs, so that a line which only
+/// sets out is never held back: an act that is missed here is lost, as it was. Not tying somebody up, which the journey keeps (`Prisoners.beforeRoad`).
+let private act =
+    let road =
+        "(?:road|path|way|track|trail|streets?|lane|bridge|stairs?|steps|ferry|boat|leave|river|coast|route|cart|train)"
+
+    Regex(
+        $@"(?<!\b(?:not|never|to|can|could|will|would) )\b(?:takes? (?!(?:the|our|a|an|that|this) (?:[\w-]+ )?{road}\b|(?:heart|care|turns?|off|us|them)\b|[\w' -]+? to )|picks? up|grabs?|collects?|gathers?|pockets?|packs? (?!up\b)|buys?|sells?|pays?|gives? (?!up\b)|hands? |puts? |lays? |bur(?:y|ies) |fills? |lights? |bandages? |unties? |frees? |kiss(?:es)? |hugs? |thanks? |asks? |tells? |promises? |shows? |drinks? |eats? |returns? (?:the|his|her|their|its|our) [\w' -]+? to |leaves? (?:the|his|her|their|its|our|a|an|some) [\w' -]+? (?:with|behind)\b)",
+        RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
+    )
+
+/// Do the words have somebody do something before the going: "Pell takes the slippers along. Then we go on to the mill"? So does what
+/// they say aloud, unless it is only the call to go.
+let private doesMoreFirst (world: World) (input: string) : bool =
+    let words = Escorted.afterOrders world input
+
+    let going =
+        Regex(
+            @"\b(?:go|goes|walk|walks|head|heads|travel|travels|return|returns|journey|journeys|ride|rides|march|marches|press on|presses on|set out|sets out|set off|sets off|leave for|leaves for|start for|make for|follow|follows|hike|hikes|move on|moves on)\b",
+            RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
+        )
+
+    // Of the same length, so that a place in the one is that place in the other.
+    let unspoken =
+        Regex.Replace(words, "\"[^\"]*\"|“[^”]*”", fun (quote: Match) -> String('_', quote.Length))
+
+    match going.Matches unspoken |> Seq.tryLast with
+    | None -> false
+    | Some last ->
+        let before = unspoken[.. last.Index - 1]
+
+        let isCallToGo =
+            has @"\b(?:go|going|come on|come along|let['’]?s|off|move|onward|onwards|on our way|the road|ready|time)\b"
+
+        act.IsMatch before
+        || before.Contains '?'
+        || (Cues.insideQuotes words[.. last.Index - 1] <> ""
+            && not (isCallToGo (Cues.insideQuotes words[.. last.Index - 1])))
+
 /// An answer that takes the party over a road of days (#365).
 type Far =
     /// A journey's own page tells it, in place of this one.
@@ -967,13 +1022,17 @@ type Far =
 /// Whether the answer takes the party more than a day's march, whatever brings it about: the player's words, somebody who
 /// leads them, or a new place made at the other end. They set out when nothing bars it and the page holds nothing else that the
 /// journey's page would lose. `events`: the page's dice.
-/// A foe that this page's acts answered lets them go, but not on this page: the journey's would lose the answer (#492).
+/// `reply`: somebody's answer to the heroes on this page.
+/// A foe that this page's acts answered lets them go, but not on this page: the journey's would lose the answer (#492). Nor when the
+/// player's words do something before the going.
 let overRoad
     (pages: Page list)
     (world: World)
+    (input: string)
     (actions: PlannedAction list)
     (rolls: RollResult list)
     (events: Event list)
+    (reply: Reply option)
     (ops: Op list)
     : Far option =
     // One who already gave way before this page holds nobody.
@@ -1017,6 +1076,19 @@ let overRoad
         | Cast(spell, _) -> Spells.rituals.Contains(Id.spell spell)
         | _ -> false
 
+    // The walk that the page opened with (`walkFor`) is the road's first steps: the journey starts where the page did, and goes there
+    // with whoever goes along. Not when they did more at the place than pass it: a talk, a roll, or anything the answer writes down.
+    let isOnlyPassing =
+        reply.IsNone
+        && rolls |> List.forall _.IsUnrolled
+        && ops |> List.forall (fun op -> op.IsMoveParty || isMemberMove world op)
+
+    let isOnTheWay (place: LocationId) =
+        isOnlyPassing
+        && toward
+           |> Option.bind (Road.alone pages (Evolve.ofPages pages))
+           |> Option.exists (fun journey -> List.contains place journey.Path)
+
     let isQuiet =
         not (List.exists isRitual actions)
         && ops |> List.forall isLight
@@ -1029,7 +1101,11 @@ let overRoad
                || event.IsDcSet
                || event.IsWaitSet
                || event.IsWayFound
-               || event.IsExitAdded)
+               || event.IsExitAdded
+               || (match event with
+                   | PartyMoved(place, _)
+                   | CharacterMoved(_, place) -> isOnTheWay place
+                   | _ -> false))
 
     match
         toward
@@ -1047,7 +1123,7 @@ let overRoad
         | Some why, _ -> Some(Stays $"They do not get to {name}: {why}.")
         | None, _ when inTheWay.IsSome -> Some(Stays $"They do not get to {name}: {inTheWay.Value.Name} is in the way.")
         // They set out for the place where this march ends: the map can take them on to that one after a stop.
-        | None, Some journey when isQuiet && not isAnswered ->
+        | None, Some journey when isQuiet && not isAnswered && not (doesMoreFirst world input) ->
             Some(
                 SetsOut
                     { journey with

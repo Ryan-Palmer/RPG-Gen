@@ -12,7 +12,7 @@ open RPGGen.Server.Replies // after Giraffe: its json is ours
 let commands (stories: Store.StoriesRoot) (id: string) : HttpHandler =
     fun next ctx ->
         match opened stories id with
-        | Ok story -> json (Commands.completions (PlayersView.world story.Pages story.World)) next ctx
+        | Ok story -> json (Commands.completions (Strangers.known story.Pages story.World)) next ctx
         | Error error -> problem 404 error next ctx
 
 /// The body of a command check: the quill's words.
@@ -34,7 +34,7 @@ let check (stories: Store.StoriesRoot) (id: string) : HttpHandler =
             | Error error, _ -> return! problem 404 error next ctx
             | Ok _, None -> return! problem 400 "say what the party does" next ctx
             | Ok story, Some input ->
-                match Commands.ofInput (PlayersView.world story.Pages story.World) input with
+                match Commands.ofInput (Strangers.known story.Pages story.World) input with
                 | Some(Error reason) -> return! problem 400 reason next ctx
                 | _ -> return! json {| ok = true |} next ctx
         }

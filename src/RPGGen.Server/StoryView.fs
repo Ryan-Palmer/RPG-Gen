@@ -361,20 +361,18 @@ let private life =
     | Dead -> "dead"
 
 /// "Day 2, early morning"
-let clock (GameTime minutes) =
-    let day = minutes / 1440 + 1
-    let hour = (minutes % 1440) / 60
-
+let clock (time: GameTime) =
     let part =
-        if hour < 5 then "deep night"
-        elif hour < 8 then "early morning"
-        elif hour < 12 then "morning"
-        elif hour < 14 then "midday"
-        elif hour < 17 then "afternoon"
-        elif hour < 20 then "evening"
-        else "night"
+        match World.dayPart time with
+        | DayPart.DeepNight -> "deep night"
+        | DayPart.EarlyMorning -> "early morning"
+        | DayPart.Morning -> "morning"
+        | DayPart.Midday -> "midday"
+        | DayPart.Afternoon -> "afternoon"
+        | DayPart.Evening -> "evening"
+        | DayPart.Night -> "night"
 
-    $"Day {day}, {part}"
+    $"Day {World.minutes time / 1440 + 1}, {part}"
 
 let private animalView (world: World) (character: Character) : AnimalView option =
     if not (World.isAnimal character) then
@@ -579,7 +577,7 @@ let private rollViewsIn
     let name id = world.Characters.TryFind id |> Option.map _.Name |> Option.defaultValue (Id.character id)
 
     let rolled (who: string) what (roll: D20) against outcome damage =
-        { Who = who
+        { Who = Strangers.heading who
           What = what
           Faces = roll.Faces
           Kept = roll.Kept
@@ -724,7 +722,7 @@ let private withSureCasts (before: World) (page: Page) (rolls: RollResult list) 
 /// The page's rolls as the players see them. That somebody outside the party cannot act on the player's word is told only when the
 /// words name them: the Interpreter had them act by itself, and nobody asked it to. "Up to the Mill" goes to a place
 /// and does not name the Mill-Warden. The DM screen lists every refusal.
-let private toldRolls (before: World) (page: Page) =
+let private toldRolls (rename: string -> string) (before: World) (page: Page) =
     let words (text: string) =
         Text.RegularExpressions.Regex.Matches(text.ToLowerInvariant(), @"\p{L}{2,}")
         |> Seq.map (fun found -> found.Value.TrimEnd 's')
@@ -749,6 +747,10 @@ let private toldRolls (before: World) (page: Page) =
         | Refused(who, reason) when reason = Commands.onlyTheParty -> isAsked who
         | _ -> true)
     |> Refusals.told before page.Actions
+    |> List.map (function
+        | Refused(who, reason) -> Refused(who, rename reason)
+        | Skipped(who, reason) -> Skipped(who, rename reason)
+        | roll -> roll)
     |> withSureCasts before page
 
 /// unhurt | hurt | bloodied | down | dead: how someone looks, never their numbers.
@@ -797,11 +799,11 @@ let private byCode (page: Page) (who: CharacterId) =
 /// One page's dice, given the world before it (for the fight as it ran on that page) and `world`, the story's latest
 /// world (for names). On a round page, the order of battle is the fight's order during the page (its last state, so
 /// a fight won on this page still shows), each with their health as the page ends; hidden combatants are left out.
-let pageDice (world: World) (before: World) (page: Page) : PageDice =
+let pageDice (rename: string -> string) (world: World) (before: World) (page: Page) : PageDice =
     match page.Round with
     | None ->
         { Number = page.Number
-          Rolls = rollViewsIn false world None (fun _ -> None) (sureHits before page) (toldRolls before page)
+          Rolls = rollViewsIn false world None (fun _ -> None) (sureHits before page) (toldRolls rename before page)
           Round = None
           Order = None }
     | Some _ ->
@@ -817,12 +819,14 @@ let pageDice (world: World) (before: World) (page: Page) : PageDice =
             |> Option.map _.Side
             |> Option.orElse (Some(if List.contains id before.Party then PartySide else FoeSide)) // left the fight
 
+        let name id = world.Characters.TryFind id |> Option.map _.Name |> Option.defaultValue (Id.character id)
+
         let view (combatant: Combatant) =
             after.Characters.TryFind combatant.Id
             |> Option.filter (fun character -> not (character.Tags.Contains "hidden"))
             |> Option.map (fun character ->
                 { Id = Id.character combatant.Id
-                  Name = character.Name
+                  Name = Strangers.heading (name combatant.Id)
                   Side = sideWord combatant.Side
                   Health = healthWord character
                   Zone = combatant.Zone |> Option.filter (fun _ -> character.Life <> Dead) |> Option.map Zone.words
@@ -831,7 +835,7 @@ let pageDice (world: World) (before: World) (page: Page) : PageDice =
         let isWarding = worlds |> List.exists (_.Characters.Values >> Seq.exists (Active.isUnder "sanctuary"))
 
         { Number = page.Number
-          Rolls = rollViewsIn isWarding world page.Round sideOf (sureHits before page) (toldRolls before page)
+          Rolls = rollViewsIn isWarding world page.Round sideOf (sureHits before page) (toldRolls rename before page)
           Round = page.Round
           Order = combat |> Option.map (fun combat -> combat.Order |> List.choose view) }
 
@@ -860,9 +864,19 @@ let private versionOf (prompt: string) =
 /// exits (everything the page needs from them is in the view's other fields), and without the Resolver's raw
 /// answer (its ops, the rules' rejections, the first attempt's, and the beat, which plans what the players have not
 /// yet seen), and without its timings: which questions a page asked can give away the arc (#224), and only the DM
-/// screen reads them.
-let forPlayers (page: Page) : Page =
+/// screen reads them. What code and the Resolver wrote of its `strangers` tells no name (#582).
+let forPlayers (strangers: Strangers.Strangers) (page: Page) : Page =
+    let veil = Strangers.veilPage strangers page.Number
+
     { page with
+        Summary = page.Summary |> veil |> BookCaption.ofSummary
+        Shot = page.Shot |> Option.map (fun shot -> { shot with Shot = veil shot.Shot })
+        Chronicle =
+            page.Chronicle
+            |> Option.map (fun chronicle ->
+                { chronicle with
+                    ThesePages = Strangers.veil strangers chronicle.ThesePages
+                    WholeStory = "" })
         // The page shows its deals from the journal (`JournalEntry.Deals`).
         Counter = None
         // The Interpreter's reading and its reasons (`Refusals`): the page draws its dice from the view's own.
@@ -894,17 +908,33 @@ let forPlayers (page: Page) : Page =
             ) }
 
 /// A turn's event as the players may see it: the finished page through `forPlayers`, the Resolver's beat and the
-/// count of refused ops left out.
-let eventForPlayers (event: Shared.TurnEvent) : Shared.TurnEvent =
+/// count of refused ops left out. `before`: the pages that the turn follows.
+let eventForPlayers (before: Page list) (event: Shared.TurnEvent) : Shared.TurnEvent =
+    let rename words = Strangers.rename (Strangers.ofPages before) words
+
     match event with
-    | Shared.PageReady page -> Shared.PageReady(forPlayers page)
+    | Shared.PageReady page ->
+        let pages = (before |> List.filter (fun one -> one.Number < page.Number)) @ [ page ]
+        Shared.PageReady(forPlayers (Strangers.ofPages pages) page)
     | Shared.PictureReady picture ->
         Shared.PictureReady
             { picture with
                 ImagePrompt = versionOf picture.ImagePrompt
                 Timings = Map.empty }
+    // The pipeline has veiled these: only it knows whom the page brings.
+    | Shared.Resolved(_, summary, _, shot) -> Shared.Resolved("", BookCaption.ofSummary summary, 0, shot)
+    | Shared.Rolled words -> Shared.Rolled(rename words)
+    | Shared.Questioned(question, invites) -> Shared.Questioned(rename question, invites)
+    | Shared.Failed why -> Shared.Failed(rename why)
+    // The page asks the story again for these: their words go nowhere.
     | Shared.Interpreted _ -> Shared.Interpreted []
-    | Shared.Resolved(_, summary, _, shot) -> Shared.Resolved("", summary, 0, shot)
+    | Shared.ChronicleReady line ->
+        Shared.ChronicleReady
+            { line with
+                Chronicle =
+                    { line.Chronicle with
+                        ThesePages = ""
+                        WholeStory = "" } }
     | other -> other
 
 /// The ids of what the DM's arc made (#211) that no page has named yet (PlayersView.unrevealed, #238): the players do
@@ -997,17 +1027,24 @@ let playersSheet
 let private headingOf (pages: Page list) (before: World) (page: Page) =
     if Commands.isOrder before page.Input then
         let earlier = pages |> List.takeWhile (fun earlier -> earlier.Number < page.Number)
-        Commands.inWords (PlayersView.world earlier before) page.Input
+        Commands.inWords (Strangers.known earlier before) page.Input
     else
         page.Input
 
 /// The story as the book shows it; `portraitsOf` gives a character's drawn portraits, oldest first (none: not drawn).
 let ofStoryWithPortraits (portraitsOf: CharacterId -> string list) (story: Store.Story) : StoryView =
-    let world = story.World
+    let strangers = Strangers.ofStory story.Pages story.World
+    let world = Strangers.hide strangers story.World
+    let shown = story.Pages |> List.map (forPlayers strangers)
     let visited = story.Pages |> Seq.collect _.Events |> Evolve.visited
     let unnamed = unnamedArcMade story.Pages story.World
     let hiddenPlaces = PlayersView.unfound world visited
-    let chapters = Chapters.ofPages story.Pages
+
+    let chapters =
+        Chapters.ofPages story.Pages
+        |> List.map (fun chapter ->
+            { chapter with
+                Title = Strangers.veil strangers chapter.Title })
 
     let people =
         Bestiary.people (portraitsOf >> List.tryLast) story.Pages
@@ -1028,7 +1065,8 @@ let ofStoryWithPortraits (portraitsOf: CharacterId -> string list) (story: Store
                         | Some was, Some now -> Powers.brought was now
                         | _ -> None)
 
-                (pageDice world before page, gained, headingOf story.Pages before page), after)
+                (pageDice (Strangers.rename strangers) world before page, gained, headingOf story.Pages before page),
+                after)
             Evolve.empty
         |> fst
         |> List.unzip3
@@ -1036,7 +1074,7 @@ let ofStoryWithPortraits (portraitsOf: CharacterId -> string list) (story: Store
     let party =
         world.Party
         |> List.choose (fun id -> World.tryCharacter id world)
-        |> List.map (PlayersView.asKnown world story.Pages >> memberView portraitsOf world)
+        |> List.map (Strangers.asKnown strangers world story.Pages >> memberView portraitsOf world)
 
     let quests =
         world.Quests.Values
@@ -1061,7 +1099,7 @@ let ofStoryWithPortraits (portraitsOf: CharacterId -> string list) (story: Store
     { Header =
         { headerView story.Header with
             MayFollow = Sequel.mayFollow world }
-      Pages = story.Pages |> List.map forPlayers
+      Pages = shown
       TableSheet = playersSheet story.Header.Title (clock world.Clock) world.Weather party places quests
       Party = party
       Quests = quests
@@ -1078,14 +1116,14 @@ let ofStoryWithPortraits (portraitsOf: CharacterId -> string list) (story: Store
         |> Option.bind (fun ransom ->
             Ransom.speaker world ransom
             |> Option.map (fun robber ->
-                { By = robber.Name
+                { By = Strangers.heading robber.Name
                   Sum = Gold.words ransom.Sum }))
       Journal =
-        List.zip3 story.Pages gained headings
-        |> List.map (fun (page, gained, heading) ->
+        List.zip3 story.Pages shown (List.zip gained headings)
+        |> List.map (fun (page, shown, (gained, heading)) ->
             { Number = page.Number
               Input = heading
-              Summary = page.Summary
+              Summary = BookCaption.ofSummary shown.Summary
               Asides =
                 page.Asides
                 |> Option.defaultValue []
@@ -1099,18 +1137,18 @@ let ofStoryWithPortraits (portraitsOf: CharacterId -> string list) (story: Store
                 |> List.choose (fun entry ->
                     entry.Line
                     |> Option.map (fun line ->
-                        { Trader = world.Characters[entry.Trader].Name
-                          Line = line }))
+                        { Trader = Strangers.heading world.Characters[entry.Trader].Name
+                          Line = Strangers.rename strangers line }))
               Gained = gained
               Lasts = Powers.lastsAMinute world page
               Chronicle =
-                page.Chronicle
+                shown.Chronicle
                 |> Option.map (fun chronicle ->
                     { From = chronicle.From
                       Through = page.Number
                       Text = chronicle.ThesePages }) })
       Chapters = chapters
-      Recap = Recap.ofPages story.Pages chapters
+      Recap = Recap.ofPages shown chapters
       Ended = World.partyDead world || StoryArc.closed world
       Fighting = world.Combat.IsSome
       PlateToCome = false

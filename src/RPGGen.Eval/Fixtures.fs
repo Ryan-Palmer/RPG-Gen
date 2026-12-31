@@ -475,7 +475,7 @@ let private viewPage (number: int) (events: Event list) (narration: string) (arc
 let told (narration: string) = viewPage 0 [] narration []
 
 /// The events these ops make on `world` (every one must be accepted).
-let private decided (world: World) (ops: Op list) =
+let decided (world: World) (ops: Op list) =
     let context: Decide.Context =
         { Rng = Rng.seeded 7UL
           AttackedThisPage = Set.empty

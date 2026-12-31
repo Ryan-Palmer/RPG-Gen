@@ -1,6 +1,6 @@
 # The page meets someone and the state does not know them (#415)
 
-Status: counted again on 31 December, when a hand-played evening met it; a proposal with marks waits for a decision ("Counted again"). Parked on 24 December: it was rare in play and no harm was found, so no design, marks or sets were made then. Reopen it if a real story loses somebody the player goes back to, or
+Status: counted again on 31 December, when a hand-played evening met it; a line for the Resolver was tried and deleted ("Counted again"). Parked on 24 December: it was rare in play and no harm was found, so no design, marks or sets were made then. Reopen it if a real story loses somebody the player goes back to, or
 wants to trade with or be given something by.
 
 ## The 43 answers of #323
@@ -81,6 +81,24 @@ Marks, set before anything is built. Head and new are asked the same lines, thre
 4. **Eight whole turns, going back to the person**: they answer in their own words on six or more, and a price that is asked is said.
 
 If mark 2 or 3 fails, it is deleted.
+
+### Tried and deleted (31 December)
+
+The line was built, asked once for each line of a new set, head and new side by side (`20261231-104818-415-spoken-head`, `20261231-105456-415-spoken-new`), and **deleted: marks 1 and 2 fail**.
+
+| Mark | Lines | Somebody made: head | new | Asked for |
+|---|---|---|---|---|
+| **1. Somebody new: fails** | 29 | 0 | 3 | 20 or more |
+| **2. Known but elsewhere: fails** | 9 | 1 | 4 | 0 |
+| 2. Here under another word | 19 | 0 | 0 | 0 |
+| 3. A crowd or a thing | 15 | 0 | 0 | 0 |
+
+- One repeat, not three: two marks were missed by so much that more repeats could not save it. Mark 4 was not run, and its scenes are gone.
+- The line was given on 15 of the 29, since six trades are in no table of ours and in eight lines no word of talk stands before the person. Where it was given, 3 of 15 were made. So the rule that finds the person is not what fails: the model does not follow the line.
+- Of the four made while the person was elsewhere, three had the line and one had not. Three were a second Toll Keeper by that very name.
+- **What the answers do instead**: on most of the 29 lines somebody on record answers in place of the one asked. Old Tam answers for the woodcutter, the shepherd and the hermit. On a few the page says that nobody of the kind is there. That is head too, so it is the fault as it stands. These places have one or two people on record; a busier place may do otherwise.
+
+The code is in the history at `63dd96de0`. The set stays, and has been read: `resolver-spoken.json`, 72 lines by a blind writer, marked by a second reader before the run. That is the third wording to fail here, after #323 and #383. Do not try a fourth line in the Resolver's request.
 
 ## What else touches it
 

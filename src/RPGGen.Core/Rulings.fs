@@ -541,6 +541,19 @@ let private succeeded (party: CharacterId list) (rolls: RollResult list) =
         | Attacked(actor, _, _, _, _, true, _, _) -> List.contains actor party
         | _ -> false)
 
+/// The rolls that may have calmed a foe (#582): where a roll to talk them round was lost, a won look did not.
+let private mayCalm (party: CharacterId list) (rolls: RollResult list) =
+    let lostPlea =
+        rolls
+        |> List.exists (function
+            | Checked(actor, check, _, _, false) -> List.contains actor party && Denials.sways check
+            | _ -> false)
+
+    rolls
+    |> List.filter (function
+        | Checked(_, (SkillCheck Perception | SkillCheck Investigation), _, _, _) -> not lostPlea
+        | _ -> true)
+
 /// Foes overcome without a fight between `before` and `after` (#133): NPCs who were Hostile, up and with the party
 /// before, and after are Down or Dead, or knocked out or no longer Hostile after a party member's success on the page (a check or
 /// contest won, a hit), so a failed plea that the Resolver still rewards pays nothing. None while a fight is on
@@ -550,7 +563,7 @@ let overcome (before: World) (after: World) (rolls: RollResult list) =
     if before.Combat.IsSome || after.Combat.IsSome then
         []
     else
-        let succeeded = succeeded before.Party rolls
+        let succeeded = mayCalm before.Party rolls |> succeeded before.Party
 
         before.Characters.Values
         |> Seq.filter (fun foe ->

@@ -560,7 +560,7 @@ function longWait(words) {
     const heard = (event) => {
         if (statusLine.textContent === alarm)
             say(before);
-        within(event.kind === "Stage" && ["waiting", "noting"].includes(event.name) ? 180 : 90);
+        within(event.kind === "Stage" && ["waiting", "noting", "planning"].includes(event.name) ? 180 : 90);
     };
     return { heard, stop };
 }
@@ -655,7 +655,7 @@ function onPicture(storyId, number, event) {
         if (state.view?.Header.Id === storyId)
             goesWithout(noPicture(number));
     }
-    else if (event.kind === "Stage" && (event.name === "covering" || event.name === "noting")) {
+    else if (event.kind === "Stage" && (event.name === "covering" || event.name === "noting" || event.name === "planning")) {
         finishing(storyId, number, event.name);
     }
     else if (event.kind === "Stage" && event.name === "noted") {

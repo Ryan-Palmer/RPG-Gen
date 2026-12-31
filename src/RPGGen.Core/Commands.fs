@@ -805,19 +805,26 @@ let private recruiting (world: World) (actor: Character) (phrase: string) =
               Names = [ shown ] })
 
     let withSkill (by: Character) (phrase: string) =
-        firstSplit "with" phrase (fun (whoSaid, skillSaid) ->
-            find skillSaid ways
-            |> required
-                "ask with persuasion, deception or intimidation, or win an animal over with animal handling or food"
-                skillSaid
-            |> Result.bind (fun way -> ask way by whoSaid))
-        |> Option.defaultWith (fun () -> ask (snd recruitWays.Head) by phrase)
+        splitOr
+            "with"
+            phrase
+            (fun (whoSaid, skillSaid) ->
+                find skillSaid ways
+                |> required
+                    "ask with persuasion, deception or intimidation, or win an animal over with animal handling or food"
+                    skillSaid
+                |> Result.bind (fun way -> ask way by whoSaid))
+            // "The woman with frantic eyes": her look, and no way to ask her.
+            (ask (snd recruitWays.Head) by)
 
-    firstSplit "by" phrase (fun (said, bySaid) ->
-        memberOrSelf world actor bySaid
-        |> Result.bind (able world)
-        |> Result.bind (fun by -> withSkill by said))
-    |> Option.defaultWith (fun () -> able world actor |> Result.bind (fun actor -> withSkill actor phrase))
+    splitOr
+        "by"
+        phrase
+        (fun (said, bySaid) ->
+            memberOrSelf world actor bySaid
+            |> Result.bind (able world)
+            |> Result.bind (fun by -> withSkill by said))
+        (fun phrase -> able world actor |> Result.bind (fun actor -> withSkill actor phrase))
 
 /// A command offered to one hero: it names them, since one that names nobody is the first hero's.
 let private offered (world: World) (hero: Character) (command: string) =
@@ -1207,6 +1214,15 @@ let ofInput (world: World) (input: string) : Result<PlannedAction list, string> 
         | None, first :: _ -> Some(run first)
         | None, [] -> Some(Error "there is no party")
 
+/// Where a `/go` turn leads, when it is one and fits: the place and its name.
+let goesTo (world: World) (input: string) : (LocationId * string) option =
+    let command = addressed input |> Option.map snd |> Option.defaultValue input
+
+    match verbAndArgument command, ofInput world input with
+    | ("go", phrase), Some(Ok _) when isCommand command ->
+        wayOut world phrase |> Result.toOption |> Option.map (fun (exit, name) -> exit.To, name)
+    | _ -> None
+
 /// The ask of a `/recruit` turn (#224), when it is one and fits.
 let recruit (world: World) (input: string) : Recruit.Ask option =
     let command, actor =
@@ -1269,14 +1285,6 @@ let private wordsFor (world: World) (shown: PlannedAction list) (actions: Planne
 let turnSaid (world: World) (outcome: Mechanics.Outcome) (actions: PlannedAction list) (words: string) =
     wordsFor world (Mechanics.hideUnable world outcome actions |> fst) actions words
 
-/// The words the Narrator read for a stored page (#408), for the questions asked after it. `world`: the world before it.
-let pageSaid (world: World) (page: Page) =
-    match page.Round with
-    | Some _ -> roundSaid world page.Actions
-    | None ->
-        let words = if isOrder world page.Input then said page.Actions else page.Input
-        wordsFor world (Mechanics.shownActs world page) page.Actions words
-
 /// What the player wrote for a page, as the book shows it: a command in words ("Bram makes a Stealth check"), and their own
 /// words as they are. `world`: the world before the page.
 let inWords (world: World) (input: string) =
@@ -1285,6 +1293,20 @@ let inWords (world: World) (input: string) =
         // The models read "makes a Athletics check" as it is.
         Regex.Replace((said actions).TrimEnd '.', @"\bmakes a (?=[AEIOU])", "makes an ")
     | _ -> input
+
+/// The words the Narrator read for a stored page (#408), for the questions asked after it. `world`: the world before it.
+let pageSaid (world: World) (page: Page) =
+    match page.Round with
+    | Some _ -> roundSaid world page.Actions
+    | None ->
+        let words =
+            // A march has no acts.
+            if isOrder world page.Input && not page.Actions.IsEmpty then
+                said page.Actions
+            else
+                inWords world page.Input
+
+        wordsFor world (Mechanics.shownActs world page) page.Actions words
 
 // ---------- Completions ----------
 

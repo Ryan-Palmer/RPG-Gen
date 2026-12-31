@@ -41,7 +41,8 @@ let private sets =
       "resolver-conditions"
       "resolver-conditions-blind"
       "resolver-people"
-      "resolver-people-blind" ]
+      "resolver-people-blind"
+      "resolver-spoken" ]
 
 let private setPath (name: string) = Path.Combine(Context.repoRoot, "evals", "labelled", name + ".json")
 
@@ -57,7 +58,8 @@ let private outcome
           Actions = []
           Dice = []
           Labels = results |> List.map fst
-          Told = None }
+          Told = None
+          Gone = None }
       Repeat = 1
       Beat = ""
       Ops = []
