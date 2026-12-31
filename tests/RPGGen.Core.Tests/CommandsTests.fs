@@ -184,7 +184,7 @@ let fightTests =
               for prose in [ "Bram: hold them off!"; "Bram shouts: /dodge"; "Old Tam: /dodge"; "we wait" ] do
                   Expect.isNone (Commands.ofInput fight prose) prose
 
-              Expect.isNone (Commands.ofInput world "bram: /check stealth") "only in a fight"
+              Expect.isNone (Commands.ofInput fight "a sign: /keep out") "no hero's name"
               Expect.isTrue (Commands.pays "bram: /pay") "whoever holds the purse out"
               Expect.isFalse (Commands.pays "Bram: we will pay") "words"
           }
@@ -334,7 +334,36 @@ let fightTests =
 let tests =
     testList
         "commands"
-        [ test "free text is not a command" {
+        [ test "a command after a hero's name is that hero's, outside a fight too (#582)" {
+              let actors input =
+                  Expect.wantOk (Expect.wantSome (Commands.ofInput world input) input) input |> List.map _.Actor
+
+              let bram = CharacterId "bram"
+              Expect.equal (actors "bram: /check stealth") [ bram ] "Bram's"
+              Expect.equal (actors "Bram: /attack wolf") [ bram ] "a capital"
+              Expect.equal (actors "mira: /rest long") (actors "/rest long") "a rest is everybody's"
+
+              Expect.equal
+                  (Commands.recruit world "bram: /recruit tam" |> Option.map _.By)
+                  (Some bram)
+                  "he is the one who asks"
+
+              Commands.ofInput world "bram: /dance"
+              |> Option.get
+              |> isRefusedFor "there is no /dance command" "refused"
+
+              Expect.isTrue (Commands.isOrder world "bram: /check stealth") "an order"
+
+              for words in [ "Bram: we go north"; "a sign: /keep out"; "Bram climbs" ] do
+                  Expect.isNone (Commands.ofInput world words) words
+                  Expect.isFalse (Commands.isOrder world words) words
+
+              Commands.ofInput world "bram: /check stealth; mira: /check stealth"
+              |> Option.get
+              |> isRefusedFor "outside a fight a command stands alone" "one at a time"
+          }
+
+          test "free text is not a command" {
               Expect.isNone (Commands.ofInput world "Mira climbs the cliff") "no slash"
               Expect.isSome (Commands.ofInput world "  /rest short") "a slash after spaces"
           }

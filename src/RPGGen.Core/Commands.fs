@@ -483,7 +483,7 @@ let private unable (world: World) (who: Character) =
     let instead =
         match others with
         | _ :: _ when world.Combat.IsSome -> $"""{few "and" others} can, as in: {normal others.Head}: /dodge"""
-        | _ :: _ -> $"""{few "and" others} can"""
+        | _ :: _ -> $"""{few "and" others} can, as in: {normal others.Head}: /check stealth"""
         | [] -> "nor can anybody else in the party: write anything with no slash, and the story goes on"
 
     $"{who.Name} cannot act right now; {instead}"
@@ -1183,14 +1183,14 @@ let private fightLine (world: World) (defaultActor: CharacterId) (input: string)
                 | None -> Ok actions
     }
 
+/// The words are a command, for whoever acts or for a hero they name first (`bram: /check stealth`, #582).
+let isOrder (world: World) (input: string) =
+    isCommand input || (addressed input |> Option.exists (fst >> memberNamed world >> Result.isOk))
+
 /// A turn's input as actions, when it is a command: None for free text (the Interpreter reads it); Some Error when
 /// the command does not fit the world or nobody can act. The actor is `defaultActor` (part B may let the quill pick).
 let ofInput (world: World) (input: string) : Result<PlannedAction list, string> option =
-    // The first order of a fight line may name its member as the others do (#582).
-    let isAddressed =
-        world.Combat.IsSome && (addressed input |> Option.exists (fst >> memberNamed world >> Result.isOk))
-
-    if not (isCommand input || isAddressed) then
+    if not (isOrder world input) then
         None
     else
         let run (actor: CharacterId) =
@@ -1200,8 +1200,8 @@ let ofInput (world: World) (input: string) : Result<PlannedAction list, string> 
                 match parts input with
                 | _ :: others when others |> List.exists (fun part -> isCommand part || (addressed part).IsSome) ->
                     Error $"outside a fight a command stands alone; for more than one act, {ownWords}"
-                | [ only ] -> parse world (giver world actor only) only
-                | _ -> parse world (giver world actor input) input
+                | [ only ] -> order world actor only
+                | _ -> order world actor input
 
         match defaultActor world, world.Party with
         | _ when World.partyDead world -> Some(Error "the whole party is dead; tear out a page or fork to go back")
@@ -1212,9 +1212,13 @@ let ofInput (world: World) (input: string) : Result<PlannedAction list, string> 
 
 /// The ask of a `/recruit` turn (#224), when it is one and fits.
 let recruit (world: World) (input: string) : Recruit.Ask option =
-    match verbAndArgument input, defaultActor world with
-    | ("recruit", argument), Some actor when isCommand input ->
-        recruiting world world.Characters[actor] argument |> Result.toOption
+    let command, actor =
+        match addressed input with
+        | Some(who, command) -> command, memberNamed world who |> Result.toOption
+        | None -> input, defaultActor world |> Option.map (fun id -> world.Characters[id])
+
+    match verbAndArgument command, actor with
+    | ("recruit", argument), Some actor when isCommand command -> recruiting world actor argument |> Result.toOption
     | _ -> None
 
 /// The words the Resolver and Narrator read for a command turn: the actions' intents, as prose.
@@ -1273,7 +1277,7 @@ let pageSaid (world: World) (page: Page) =
     match page.Round with
     | Some _ -> roundSaid world page.Actions
     | None ->
-        let words = if isCommand page.Input then said page.Actions else page.Input
+        let words = if isOrder world page.Input then said page.Actions else page.Input
         wordsFor world (Mechanics.shownActs world page) page.Actions words
 
 // ---------- Completions ----------
