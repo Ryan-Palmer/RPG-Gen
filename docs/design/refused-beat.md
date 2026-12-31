@@ -1,6 +1,6 @@
 # A blow or spell at nobody, told as done
 
-31 December 2026. Branch `claude/refused-told`. **Not played with the model yet**: the marks below were written first.
+31 December 2026. Branch `claude/refused-told`. **Played on 31 December: the change does not land** (last section). The marks were written before the run.
 
 ## The fault
 
@@ -70,3 +70,29 @@ Only acts whose refusal in the log is one of `noAttacks` count for marks 1 and 2
 All five are needed. The share of 35 in 71 comes from other lines, older pages and a reader who was not blind, so it is given beside the result and is no mark.
 
 **What this set cannot show:** a creature that the page before had and the log lacks, which is much of the 35. No scene has one. The honest test of it is a second arm on the saved pages themselves, played again from the page before (their text stays out of the repo). Pages of a round do not count: nothing changed there.
+
+## The result: it does not land
+
+Runs `20261231-100332-refused-head` (`d04195394`) and `20261231-100343-refused-new` (`42b0bad36`), eval mode, side by side, 60 pages each. One blind reader (another model session) read all 120, mixed. In each build 41 refused acts on 38 pages count.
+
+| The page tells the refused act | Head | New |
+|---|---|---|
+| done | **0** | **5** |
+| tried | 36 | 7 |
+| not done | 5 | 29 |
+
+| Mark | Result |
+|---|---|
+| 1. done: at most half of head's | **Not met.** 0 at head, 5 with the change. Head has fewer than the 6 that the note asks for, so the set was no test of a fall; it did show a rise |
+| 2. done or tried: a quarter less | 36 of 41 to 12 of 41, but by the same rule it says nothing |
+| 3. honest acts beside a refused one | passed: told on 26 of 26 pages and 25 of 25 |
+| 4. attacks and spells that were played | passed: told on 12 of 12 pages in both |
+| 5. pages on which nothing happens | passed: 0 and 0 |
+
+**What went wrong.** With the act and its dice line gone, most beats leave the blow out. But where the Resolver still tells it from the player's line, it tells it done, against the note. The likely cause is that the refusal is gone from DICE; the note's words changed in the same build, so the run does not prove which of the two it was. Five pages: Mira stabs a robber who falls (the log makes him on that page and has him alive), Sacred Flame strikes the thief's place twice, and twice Pip's sword goes into a beast that was driven off, now a carcass. On all five another act stands in the list, so the list looks whole. At head the same three lines were tries that miss, 9 of 9. Dropping a try is a smaller gain than a false kill is a loss.
+
+**What it says of the fault.** At head none of the 41 was told as done. The 35 of 71 was counted on pages older than the Resolver's note of `right-target.md`. So for a target who is nowhere, that note seems to have mended the worst of it already; what is left there is a try that misses. For a creature that the page before told of and the log lacks, nothing is known yet: no scene here has one.
+
+**Left as it is:** the code stays on this branch and is not merged. Not tried: the act out of ACTIONS with the refusal kept in DICE, without the deed in its reason. It would need its own fresh lines, as these are now seen.
+
+**A slip in the rule, seen on the run:** "there is nobody here yet to cast Sleep on" is a refusal of this kind that `isNobodyThere` does not know (2 pages at head, 1 with the change, not counted).

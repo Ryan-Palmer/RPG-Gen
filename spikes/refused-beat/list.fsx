@@ -57,7 +57,6 @@ let rows =
                       {| Run = run; Page = page.Number; Round = page.Round.IsSome; Input = clean page.Input; Beat = clean page.Beat
                          Narration = page.Narration; Before = before
                          Hurt = page.Events |> List.exists (fun event -> event.IsDamaged || event.IsLifeChanged)
-                         Settled = (if page.Round.IsSome then [] else SettledPrompts.noBlow world page.Events (page.Actions |> List.map (fun action -> action, page.Rolls |> List.filter (function Refused(who, _) -> who = action.Actor | roll -> roll.IsAttacked))))
                          Refused =
                           [ for who, reason in refused do
                                 let acts = page.Actions |> List.filter (fun action -> action.Actor = who)
