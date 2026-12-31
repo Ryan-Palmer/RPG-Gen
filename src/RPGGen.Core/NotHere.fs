@@ -57,14 +57,9 @@ let gone (pages: Page list) (people: Character list) : Character list =
                 |> Option.bind (fun last -> List.tryItem (last + 1) ends)
                 |> Option.exists (fun (parting, _) -> parting.Events |> List.exists (hasGone person)))
 
-/// Words put to nobody but one who has gone (`gone`): what is asked of them, with a roll or without, is refused, as a blow at somebody
-/// absent is (`Targets.refuseAbsent`). A won roll would be told as won over them (#622). `players`: the world as the players know it.
-let refuseAsked
-    (players: World)
-    (gone: Character list)
-    (input: string)
-    (actions: PlannedAction list)
-    : PlannedAction list =
+/// Words put to nobody but one who has gone (`gone`): what is asked of them gets no roll, and the act says that they are not here. A won
+/// roll would be told as won over them (#622). Nothing is refused: the words may call them back. `players`: the world as the players know it.
+let unheard (players: World) (gone: Character list) (input: string) (actions: PlannedAction list) : PlannedAction list =
     let missing =
         lazy
             (let company =
@@ -88,8 +83,12 @@ let refuseAsked
         if gone.IsEmpty || not (isTalk action.Kind) then
             action
         else
-            match missing.Value |> List.filter (fun person -> PlayersView.named person.Name action.Intent) with
+            match
+                missing.Value
+                |> List.filter (fun person -> Cues.namesSomeone person.Name (Id.character person.Id) action.Intent)
+            with
             | [] -> action
             | person :: _ ->
                 { action with
-                    Kind = Impossible $"{person.Name} is not here" })
+                    Intent = $"{action.Intent.TrimEnd('.')}, but {person.Name} is not here to answer"
+                    Kind = NoRoll $"{person.Name} is not here" })

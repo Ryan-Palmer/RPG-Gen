@@ -117,7 +117,7 @@ let tests =
               Expect.equal (goneOn (pages @ [ hidden ]) "Mira asks Tam.") [] "hidden"
           }
 
-          test "what is asked of one who has gone, and of nobody else, is refused" {
+          test "what is asked of one who has gone, and of nobody else, gets no roll and says so" {
               let asked pages input intent kind =
                   let world = Evolve.ofPages pages
                   let view = Interpret.view world pages
@@ -125,7 +125,7 @@ let tests =
                   result |> List.map _.Kind
 
               let persuade = Check("he hides it", SkillCheck Persuasion, Easy, Normal, None)
-              let refused = [ Impossible "Tam is not here" ]
+              let refused = [ NoRoll "Tam is not here" ]
               let left = [ met; joined; left ]
               let asks = "Mira asks Tam for the locket."
 

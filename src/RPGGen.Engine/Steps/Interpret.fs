@@ -140,7 +140,7 @@ let private answerSteps (world: World) (view: View) (input: string) : Check list
       absentGuard, refuseAbsent view input
       "againstSelf", List.map Mechanics.notAgainstSelf
       "partyOnly", List.map (partyOnly world)
-      "refuseAsked", NotHere.refuseAsked view.Seen.World view.Gone input
+      "unheard", NotHere.unheard view.Seen.World view.Gone input
       "withBlow", Mechanics.withBlow world
       "falseRefusal", BonusActs.mendRefusal view.Seen.World input ]
 
