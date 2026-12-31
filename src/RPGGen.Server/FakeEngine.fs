@@ -525,7 +525,7 @@ let private plain
                         |> Option.map (fun question -> question, None)
                         |> Option.orElseWith (fun () ->
                             FakeCompanion.offers players input
-                            |> Option.filter (fun _ -> not (Commands.isCommand input))
+                            |> Option.filter (fun _ -> not (Commands.isOrder players input))
                             |> Option.map (fun who -> CompanionPrompts.offer players.Characters[who].Name, Some who))
 
                 // A slash command is parsed as in the real pipeline: refused with its reason (no page), or the
