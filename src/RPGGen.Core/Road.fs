@@ -714,13 +714,55 @@ let calledBack (pages: Page list) (world: World) (input: string) : Event list =
     |> List.map (fun person -> CharacterMoved(person.Id, world.PartyLocation))
     |> Escorted.reunited world
 
-/// Has a way on the path there a difficulty of its own, as the stuck door that a try failed at has (#135)?
-let asksForRoll (pages: Page list) (world: World) (goal: LocationId) =
-    journey (knownTo goal pages world) world goal
-    |> Option.exists (fun found ->
-        steps world.PartyLocation found.Path
-        |> List.exists (fun (from, next) ->
-            world.Dcs |> List.exists (fun held -> held.Against = Obstacles.way from next)))
+/// The walk to a place that the player types, whether they have been there or not: over places they have been to if there is such a way,
+/// else over places they know of, and to one near by over any. None: no such way, or a road of days, whose journey has its own page.
+let walkTo (pages: Page list) (world: World) (goal: LocationId) : LocationId list option =
+    let known = knownTo goal pages world
+
+    if goal = world.PartyLocation || (longMarch pages world goal).IsSome then
+        None
+    else
+        [ known.Been.Contains; throughKnown known ]
+        |> List.tryPick (fun through -> route world known through goal)
+        |> Option.orElseWith (fun () ->
+            if isNear pages world goal then journey known world goal |> Option.map _.Path else None)
+
+/// How long the walk over this path from here is, in minutes.
+let walking (world: World) (path: LocationId list) = march world path
+
+/// A check that getting somewhere asks for: to climb, to swim, to keep one's feet, to bear it, to find the way. One to look, to
+/// know, to talk or to go unseen may be lost by somebody who gets there all the same.
+let isOnTheWay (check: CheckKind) =
+    match check with
+    | SkillCheck skill -> List.contains skill [ Athletics; Acrobatics; Survival ]
+    | AbilityCheck ability
+    | SavingThrow ability -> List.contains ability [ Strength; Dexterity; Constitution ]
+
+/// The first place on this path from which the way on has a difficulty of its own, as the stuck door that a try failed at has (#135), and
+/// where that way leads. A way that they have walked since it was set has none any more: the climb was made. Nor is a look or a search made there one.
+let asksForRoll (pages: Page list) (world: World) (path: LocationId list) =
+    let isWonSince (way: Obstacle) =
+        let _, isWon =
+            pages
+            |> List.collect _.Events
+            |> List.fold
+                (fun (here, isWon) event ->
+                    match event with
+                    | StoryBegan(_, start) -> Some start, isWon
+                    | DcSet held when held.Against = way && isOnTheWay held.Check -> here, false
+                    | PartyMoved(next, _) ->
+                        Some next, isWon || here |> Option.exists (fun from -> Obstacles.way from next = way)
+                    | _ -> here, isWon)
+                (None, false)
+
+        isWon
+
+    steps world.PartyLocation path
+    |> List.tryFind (fun (from, next) ->
+        let way = Obstacles.way from next
+
+        world.Dcs |> List.exists (fun held -> held.Against = way && isOnTheWay held.Check)
+        && not (isWonSince way))
 
 let private enemyAtAnEnd (world: World) (from: LocationId, next: LocationId) =
     not (enemiesAt world from @ enemiesAt world next).IsEmpty
