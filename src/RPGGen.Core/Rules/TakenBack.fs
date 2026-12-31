@@ -31,7 +31,10 @@ let private isBought (world: World) (op: Op) =
     | CreateItem { Destination = Destination target
                    Category = category } -> category <> ItemCategory.Treasure && toMember target
     | TransferItem(item, Destination target) ->
-        toMember target && world.Items.TryFind item |> Option.forall (fun item -> not item.Kind.IsTreasure)
+        // What a member already holds is not bought: Bram takes his sword off the mule (#586).
+        toMember target
+        && not (toMember (Id.item item))
+        && world.Items.TryFind item |> Option.forall (fun item -> not item.Kind.IsTreasure)
     | _ -> false
 
 let reason = "the heroes were given this just now, and nobody takes it back"

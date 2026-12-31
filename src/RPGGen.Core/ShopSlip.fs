@@ -255,6 +255,8 @@ let forNothing (world: World) (pages: Page list) (input: string) (ops: Op list) 
         world.Combat.IsNone
         && isTheirSum sum
         && not (ops |> List.exists (comes world))
+        // A thing given beside the coin would go for nothing.
+        && (TypedDeal.handedOut world ops).IsEmpty
         && not (cameLately world pages)
         && not (holdsIt ())
         ->

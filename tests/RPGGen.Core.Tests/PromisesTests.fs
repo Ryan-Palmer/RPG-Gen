@@ -163,29 +163,32 @@ let tests =
               Expect.contains events (PromiseKept lampOwed) "kept"
           }
 
-          test "a delivered thing is no purse, whatever it is worth; a purse is used up (#619)" {
-              let gone name worth =
-                  let holds = fst (apply world [ treasure name worth "old-tam"; promise ])
-                  Expect.exists holds.Items.Values (fun item -> item.Name = name) "he holds it"
-                  let half who = PayPromise(owedId, who, 10, [])
-                  let after, _ = apply holds [ half miraId; half bramId ]
+          test "a delivered thing is no purse: not for a share, nor when the promise was for it (#619)" {
+              let gone (name, worth) reason shares =
+                  let holds =
+                      fst (apply world [ treasure name worth "old-tam"; PromiseReward(tamId, 20, None, reason) ])
+
+                  let after, _ = apply holds (shares |> List.map (fun (who, gold) -> PayPromise(owedId, who, gold, [])))
+
+                  Expect.isEmpty (Promises.opened after) "paid"
 
                   not (
                       after.Items.Values
                       |> Seq.exists (fun item -> item.Name = name && Promises.holds after tamId item.Id)
                   )
 
-              for name, worth in [ "Salt Cask", 10; "Salt Cask", 20; "Silver Ring", 20; "Golden Idol", 20 ] do
-                  Expect.isFalse (gone name worth) $"{name} worth {worth} stays"
+              let halves, whole = [ miraId, 10; bramId, 10 ], [ miraId, 20 ]
+              Expect.isFalse (gone ("Salt Cask", 10) "his salt" halves) "worth one share"
 
-              for name in
-                  [ "Reward Purse"
-                    "Marta's Reward"
-                    "Nerio's Strongbag"
-                    "Pouch of Silver"
-                    "Bag of Gold"
-                    "Old Coins" ] do
-                  Expect.isTrue (gone name 20) $"{name} paid it"
+              Expect.isFalse
+                  (gone ("Salt Cask", 20) "bringing the salt cask to his hall" whole)
+                  "worth it all, and asked for"
+
+              Expect.isFalse (gone ("Strongbox", 20) "bringing the strongbox back" halves) "whatever it is called"
+
+              for name in [ "Reward Purse"; "Oriel's Coffer"; "Hearth Fund" ] do
+                  Expect.isTrue (gone (name, 20) "bringing the salt cask to his hall" whole) $"{name}, at once"
+                  Expect.isTrue (gone (name, 20) "bringing the salt cask to his hall" halves) $"{name}, in shares"
           }
 
           test "a part payment leaves the rest owed; the rest closes the promise" {
