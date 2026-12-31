@@ -301,6 +301,64 @@ let tests =
               check "no sale" after (2, 0, 0, 0) has
           }
 
+          testTask "the last of a kit's pile is sold under its name in the singular" {
+              let last = thing "axe" "Handaxes" (Weapon "handaxe") 1 mira
+              let line = "Mira sells Jorn the handaxe for 2 gold."
+              let ops = [ m -2; j 2; toWhom jorn "axe" ]
+
+              for buyer in [ friend 9; stranger 9 ] do
+                  let! (after: After) = playing [ last; buyer ] [ sale "SELL" ] [ act mira ] line ops
+                  check "sold" after (2, 0, -2, 0) []
+
+              let! after = playing [ last; stranger 9 ] [ sale "PAY" ] [ act mira ] line ops
+              check "to be mended" after (-2, 0, 2, 0) []
+          }
+
+          testTask "a present from another hero in the same line does not hide the sale" {
+              let hers = thing "ring" "Silver Ring" (Treasure 20) 1 bram
+              let line = "Mira sells Jorn the handaxe for 2 gold, and Bram gives him the silver ring for nothing."
+              let ops = [ m -2; j 2; toWhom jorn "axe"; toWhom jorn "ring" ]
+              let has = [ jornHas "Handaxe"; jornHas "Silver Ring" ]
+
+              for buyer in [ friend 9; stranger 9 ] do
+                  let! (after: After) = playing [ axe; hers; buyer ] [ sale "SELL" ] [ act mira; act bram ] line ops
+                  check "sold" after (2, 0, -2, 0) has
+
+              let! after =
+                  playing
+                      [ axe; hers; friend 9 ]
+                      [ sale "PAY" ]
+                      [ act mira; act bram ]
+                      "Mira gives Jorn the handaxe and 2 gold, and Bram gives him the silver ring."
+                      ops
+
+              check "presents, and coin with one of them" after (-2, 0, 2, 0) has
+
+              // What the buyer hands over himself may be his side of a swap.
+              let his = thing "lamp" "Odd Lamp" Gear 1 jorn
+              let swap = ops @ [ toWhom mira "lamp" ]
+              let world = Evolve.fold start [ axe; hers; his; stranger 9 ]
+              Expect.isNone (Sales.askedWider world (line + " He gives her the odd lamp.") swap) "a swap"
+          }
+
+          testTask "the last of a kit's pile is sold, and some of another hero's pile given, in one line (evening 7)" {
+              let! (after: After) =
+                  playing
+                      [ thing "axe" "Handaxes" (Weapon "handaxe") 1 mira
+                        thing "hammers" "Light Hammers" (Weapon "light-hammer") 8 bram
+                        friend 9 ]
+                      [ sale "SELL"; many "2" ]
+                      [ act mira; act bram ]
+                      "Mira sells Jorn the handaxe for 2 gold: \"You should have something sharp.\" And Bram gives Jorn two of his light hammers, for nothing."
+                      [ m -2; j 2; toWhom jorn "axe"; toWhom jorn "hammers" ]
+
+              check "the coin goes against the thing" after (2, 0, -2, 0) []
+              let moved = after.Page.Events |> List.filter _.IsItemTransferred |> List.length
+              Expect.equal moved 2 "both things go"
+
+              Expect.contains after.Page.Events (QuantitySet(ItemId "hammers", 2)) "two of the hammers, and six stay"
+          }
+
           testTask "a sale costs nobody of the party anything, whoever's the thing is" {
               let brams = thing "axe" "Handaxe" (Weapon "handaxe") 1 bram
               let line = "Mira sells Jorn Bram's handaxe."
