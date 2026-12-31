@@ -15,7 +15,7 @@ So it is a small hole, and the fix is small.
 
 ## The rule (`Promises.paidFrom`)
 
-When a promise is paid in coin and its giver holds a treasure worth exactly that coin, or, when the coin settles the promise, all that was promised, the
+When coin settles a promise and its giver holds a treasure worth all that was promised (not the thing it was made for, #619), the
 coin came out of that purse. The purse is used up with the payment (`ItemDestroyed`).
 
 - **The player is refused nothing**, and no question is asked. The page and the state now agree: the page tells of the giver handing over the purse.
