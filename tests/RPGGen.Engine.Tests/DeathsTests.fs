@@ -265,18 +265,7 @@ let tests =
 
           testTask "a member healed on the page does not die on it, whatever the die would have said" {
               let heal = Heal(miraId, "a healing potion", HealSize.Light)
-
-              let potion =
-                  CreateItem
-                      { Name = "Potion of Healing"
-                        Description = "A small red bottle."
-                        Category = ItemCategory.Gear
-                        SrdKey = None
-                        Worth = None
-                        Destination = Destination "here"
-                        Quantity = 1 }
-
-              let! (page: Page), _ = turn (seedWhere Dead) [ potion; heal ]
+              let! (page: Page), _ = turn (seedWhere Dead) [ heal ]
               let after = Evolve.ofPages (dying @ [ page ])
               Expect.equal after.Characters[miraId].Life Alive "awake"
               Expect.isFalse (page.Summary.Contains "is dead") "not told as dead"

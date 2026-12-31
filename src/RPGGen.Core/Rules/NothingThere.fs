@@ -96,7 +96,7 @@ let refused (denials: Denials.Denials) (accepted: (int * Op * World) list) (afte
         let told = $"{denials.Said} {denials.Page}"
 
         /// A thing that a living person outside the party has and a hero gets, though neither the words nor the answer name that person: money,
-        /// or a thing that is not named either.
+        /// or a thing that is not named either. A thing of a job or of the story's plan has rules of its own.
         let untold item =
             let owner =
                 Denials.holderOf start Set.empty (Id.item item)
@@ -106,6 +106,7 @@ let refused (denials: Denials.Denials) (accepted: (int * Op * World) list) (afte
             match start.Items.TryFind item, owner with
             | Some thing, Some owner when
                 denials.Page <> ""
+                && not (World.plannedThings start |> List.exists (fun planned -> planned.Id = thing.Id))
                 && owner.Life <> Dead
                 && Denials.holderOf after Set.empty (Id.item item) |> Option.exists (party start)
                 && not (Cues.namesSomeone owner.Name (Id.character owner.Id) told)
