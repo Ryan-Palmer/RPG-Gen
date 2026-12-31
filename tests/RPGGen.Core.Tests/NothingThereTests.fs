@@ -118,6 +118,10 @@ let tests =
 
               let rest = Heal(mira, "a warm meal", Light)
               Expect.isEmpty (refusals (here []) "" [] [ rest ]) "no potion is told"
+
+              let foes = Heal(mira, "Captain Roe's healing potion", Full)
+              let hostile = here [ AttitudeChanged(roe, Hostile) ]
+              Expect.isEmpty (refusals hostile "She drinks." [] [ foes ]) "a foe's, by the reason alone"
           }
 
           test "a potion drunk at the counter is paid for and gone, hurt or not" {
