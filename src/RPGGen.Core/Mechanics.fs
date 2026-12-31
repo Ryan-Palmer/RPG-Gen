@@ -200,13 +200,13 @@ let featureReady (actor: Character) (entry: Features.Usable) =
 /// hostile must be named, since the id enum forces some target even when the words name nobody here.
 let private harmGuard (actor: Character) (intent: string) (ally: Character -> bool) (target: Character) =
     if target.Location <> actor.Location then
-        Error $"{target.Name} is not here"
+        Error(if names target intent then $"{target.Name} is not here" else Cues.nobodyMeant intent)
     elif target.Life = Dead then
         Error $"{target.Name} is already dead"
     elif ally target then
         Error $"{actor.Name} will not attack {target.Name}, a companion"
     elif target.Attitude <> Hostile && not (names target intent) then
-        Error $"there is no such foe here ({target.Name} is not hostile)"
+        Error(Cues.nobodyMeant intent)
     else
         Ok()
 
@@ -556,6 +556,11 @@ let castSpell
         match aimed with
         | Error reason -> Error reason
         | Ok _ when not harmful -> Ok()
+        | Ok _ when
+            found
+            |> List.exists (fun target -> target.Location <> actor.Location && not (names target order.Intent))
+            ->
+            Error(Cues.nobodyMeant order.Intent)
         | Ok _ ->
             match found |> List.tryFind ally with
             | Some companion -> Error $"{actor.Name} will not turn a spell on {companion.Name}, a companion"
@@ -565,7 +570,7 @@ let castSpell
                     |> List.tryFind (fun target ->
                         target.Attitude <> Hostile && target.Life <> Dead && not (names target order.Intent))
                 with
-                | Some target -> Error $"there is no such foe here ({target.Name} is not hostile)"
+                | Some _ -> Error(Cues.nobodyMeant order.Intent)
                 | None -> Ok()
 
     let request: CastSpell.Cast =
@@ -720,6 +725,8 @@ let private act
     | Attack(targetId, weapon) ->
         match world.Characters.TryFind targetId with
         | None -> refuse outcome actor.Id "no such target"
+        | Some target when target.Location <> actor.Location && not (names target action.Intent) ->
+            refuse outcome actor.Id (AttackChoice.nobodyReason action.Intent)
         | Some target when target.Location <> actor.Location -> refuse outcome actor.Id $"{target.Name} is not here"
         | Some target when target.Life = Dead -> refuse outcome actor.Id $"{target.Name} is already dead"
         // Nobody attacks themself (#180): the attack question never offers the actor, so this is the Interpreter's
@@ -732,7 +739,7 @@ let private act
         // Same cause, other victim: "attack the wolf" with no wolf present lands on whoever is here. Attacking
         // someone who is not hostile must name them.
         | Some target when target.Attitude <> Hostile && not (names target action.Intent) ->
-            refuse outcome actor.Id $"there is no such foe here ({target.Name} is not hostile)"
+            refuse outcome actor.Id (AttackChoice.nobodyReason action.Intent)
         | Some target ->
             // Outside a fight a page may hold two attacks by one member: Sneak Attack is for the first that earns it.
             let sneaked =

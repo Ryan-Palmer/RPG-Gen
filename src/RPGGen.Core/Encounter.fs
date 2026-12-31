@@ -101,6 +101,28 @@ let alternatives (refused: string) (left: int) =
 
     kin @ others |> List.truncate 4
 
+/// Those who stand in for a foe too strong for the party (docs/design/real-monsters.md), strongest first: a person for a
+/// person, a beast for anything else. None is a thing that only one creature is: the story's own name and look stay.
+let private people, private beasts = [ "scout"; "bandit" ], [ "brown-bear"; "zombie"; "giant-rat" ]
+
+/// The strongest stat block that a foe may have instead of its own, when the party could not meet its own even alone
+/// (`oneOver`, `over`: how the budget turned it away). `isIt`: the storyteller calls it "it", or says nothing; an ogre who
+/// is a he, a she or a they is a person as often as not. None: its own is not too strong, only one too many here, or
+/// nothing weaker fits.
+let standIn (oneOver: bool) (over: Over) (isIt: bool) (refused: string) : string option =
+    let own = Srd.tryStatBlock refused |> Option.defaultValue Srd.commoner
+    let isPerson = own.Talks && not (isIt && own.Key = "ogre")
+
+    let tooStrong = over.Xp > left oneOver { over with Spent = 0 }
+    let left = left oneOver over
+
+    (if not tooStrong then []
+     elif isPerson then people
+     else beasts)
+    |> List.choose Srd.tryStatBlock
+    |> List.tryFind (fun block -> block.Xp < own.Xp && block.Xp <= left)
+    |> Option.map _.Key
+
 /// How every refusal by the budget begins (`refusal`): Eval's rejection kinds and `calmed` read it on a saved page.
 let private refusedFor = "over the encounter budget"
 

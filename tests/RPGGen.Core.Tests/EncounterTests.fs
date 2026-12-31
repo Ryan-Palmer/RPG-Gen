@@ -62,6 +62,16 @@ let private page number requested events : Page =
       Audio = None
       Timings = Map.empty }
 
+/// What the rules make of a Hostile arrival: the stat block it comes with, or None when it is refused.
+let private comesAs (budget: Decide.Budget) (current: World) (statBlock: string) =
+    match Decide.decide (budgetCtx budget) current (hostile "The Thing" (Some statBlock)) with
+    | Ok events ->
+        events
+        |> List.tryPick (function
+            | CharacterCreated made -> made.StatBlock
+            | _ -> None)
+    | Error _ -> None
+
 /// A page on which `ops` are decided (all accepted) against the story so far.
 let private played (pages: Page list) (ops: Op list) =
     let before = pages |> List.fold (fun current page -> Evolve.fold current page.Events) Evolve.empty
@@ -144,21 +154,26 @@ let tests =
                       let strict = errorsOf (Decide.Budget.Strict tier) scouted arrival
                       let oneOver = errorsOf (Decide.Budget.OneOver tier) scouted arrival
 
+                      let came =
+                          [ Decide.Budget.Strict tier; Decide.Budget.OneOver tier ]
+                          |> List.map (fun budget -> comesAs budget scouted key)
+
                       let got =
-                          match strict, oneOver with
-                          | [], [] -> fits
-                          | _ :: _, [] -> boss
+                          match came with
+                          | [ Some one; Some other ] when one = key && other = key -> fits
+                          | [ _; Some other ] when other = key -> boss
                           | _ -> refused
 
                       Expect.equal got outcome $"{difficulty}: a {key} with the scout"
 
-                      if outcome <> fits then
+                      // One that is too strong even alone comes weaker instead, and then there is no text.
+                      if outcome <> fits && not strict.IsEmpty then
                           Expect.stringContains
                               strict[0]
                               $"may total {budget} XP"
                               $"{difficulty}: names the tier's budget"
 
-                      if outcome = refused then
+                      if outcome = refused && not oneOver.IsEmpty then
                           Expect.stringContains
                               oneOver[2]
                               $"to {Encounter.ceiling budget} XP at most"
@@ -173,17 +188,24 @@ let tests =
               // Low's 100 and its 150 ceiling.
               let bear = hostile "Brown Bear" (Some "brown-bear")
               Expect.isEmpty (errorsOf (Decide.Budget.Strict High) world bear) "High"
-              let errors = errorsOf (Decide.Budget.Strict Moderate) world bear
-              Expect.stringContains errors[0] "may total 150 XP" "Moderate's budget"
+
+              Expect.equal
+                  (comesAs (Decide.Budget.Strict Moderate) world "brown-bear")
+                  (Some "zombie")
+                  "too strong for Moderate"
+
               Expect.isEmpty (errorsOf (Decide.Budget.OneOver Moderate) world bear) "within Moderate's 225 ceiling"
-              Expect.isNonEmpty (errorsOf (Decide.Budget.OneOver Low) world bear) "over Low's 150 ceiling"
+
+              Expect.equal
+                  (comesAs (Decide.Budget.OneOver Low) world "brown-bear")
+                  (Some "zombie")
+                  "over Low's 150 ceiling"
           }
 
           test
               "a bandit captain (450 XP) against two level-1 PCs is over; the refusal names the budget and smaller foes" {
-              let captain = hostile "Hooded Watchman" (Some "bandit-captain")
-              let errors = errorsOf (Decide.Budget.Strict High) world captain
-              Expect.isNonEmpty errors "refused"
+              let captain = Encounter.Created("Hooded Watchman", "bandit-captain")
+              let errors = Encounter.refusal false captain (overBy 200 0 450)
               Expect.stringContains errors[0] "may total 200 XP" "the budget"
               Expect.stringContains errors[0] "this one is 450 XP" "its XP"
               Expect.stringContains errors[1] "fits in 200 XP" "what is left"
@@ -238,12 +260,12 @@ let tests =
                           $"{label}: the limit"
 
                       Expect.equal
-                          lines
-                          (errorsOf
+                          (comesAs
                               (if oneOver then Decide.Budget.OneOver tier else Decide.Budget.Strict tier)
                               world
-                              (hostile "Hooded Figure" (Some "bandit-captain")))
-                          $"{label}: Decide refuses with the same text"
+                              "bandit-captain")
+                          (Some "scout")
+                          $"{label}: Decide has a weaker one come"
           }
 
           test "the refusal with nothing left offers no stat block; foes already over the budget close the place (#169)" {
@@ -293,6 +315,57 @@ let tests =
                   "the advice"
           }
 
+          test "a foe too strong for the party comes with the strongest weaker block that fits, as the story tells it" {
+              let strict = Decide.Budget.Strict Moderate
+
+              let made pronouns block =
+                  let op =
+                      match hostile "the Drowned Thing" (Some block) with
+                      | CreateCharacter spec -> CreateCharacter { spec with Pronouns = pronouns }
+                      | other -> other
+
+                  let after, _, rejected = Decide.applyOps (budgetCtx strict) world [ op ]
+                  Expect.isEmpty rejected "nothing is refused"
+                  after.Characters.Values |> Seq.find (fun person -> person.Name = "the Drowned Thing")
+
+              let thing = made None "ogre"
+              Expect.equal thing.StatBlock (Some "zombie") "a monster stays a monster"
+
+              Expect.equal
+                  (thing.Attitude, thing.Visual)
+                  (Hostile, "the Drowned Thing")
+                  "its look and its will are the story's"
+
+              Expect.equal (made (Some Pronouns.He) "ogre").StatBlock (Some "scout") "he is a person"
+              Expect.equal (made (Some Pronouns.It) "bandit-captain").StatBlock (Some "scout") "a captain always is"
+
+              Expect.equal
+                  (comesAs (Decide.Budget.OneOver Moderate) world "ogre")
+                  (Some "brown-bear")
+                  "as the chapter's one foe over"
+
+              Expect.equal (comesAs Decide.Budget.Unchecked world "ogre") (Some "ogre") "setup is not checked"
+          }
+
+          test "one too many is refused as before, and so is one too strong where nothing weaker fits" {
+              let strict = Decide.Budget.Strict High
+
+              let beside foes =
+                  let after, _, rejected =
+                      foes
+                      |> List.map (fun key -> hostile key (Some key))
+                      |> Decide.applyOps (budgetCtx Decide.Budget.Unchecked) world
+
+                  Expect.isEmpty rejected "they are there"
+                  after
+
+              Expect.equal (comesAs strict (beside [ "brown-bear" ]) "brown-bear") None "a second bear"
+              Expect.equal (comesAs strict (beside [ "scout"; "wolf" ]) "scout") None "a scout too many"
+              Expect.equal (comesAs strict (beside [ "scout" ]) "bandit-captain") (Some "scout") "what is left counts"
+              Expect.equal (comesAs strict (beside [ "scout"; "wolf" ]) "bandit-captain") (Some "bandit") "and less"
+              Expect.equal (comesAs strict (beside [ "brown-bear" ]) "bandit-captain") None "nothing left"
+          }
+
           test "under budget, not Hostile, or unchecked: accepted" {
               Expect.isEmpty
                   (errorsOf (Decide.Budget.Strict High) world (hostile "Cutpurse" (Some "bandit")))
@@ -333,9 +406,14 @@ let tests =
           test "the chapter's one foe over the budget may go up to 1.5 times it, not above (Ryan, 10 Dec)" {
               Expect.equal (Encounter.ceiling 200) 300 "1.5 times 200"
 
-              // A captain alone (450 XP) is over the 300 ceiling: refused even as the chapter's first.
+              // A captain alone (450 XP) is over the 300 ceiling: never as he is, even as the chapter's first.
+              Expect.equal
+                  (comesAs (Decide.Budget.OneOver High) world "bandit-captain")
+                  (Some "scout")
+                  "a weaker one comes"
+
               let errors =
-                  errorsOf (Decide.Budget.OneOver High) world (hostile "Hooded Watchman" (Some "bandit-captain"))
+                  Encounter.refusal true (Encounter.Created("Hooded Watchman", "bandit-captain")) (overBy 200 0 450)
 
               Expect.stringContains errors[0] "may total 200 XP" "the budget"
               Expect.stringContains errors[1] "fits in 300 XP" "what is left, up to the ceiling"

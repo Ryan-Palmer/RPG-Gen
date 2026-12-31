@@ -1660,6 +1660,37 @@ let tests =
               | other -> failtestf "naming him allows it: %A" other
           }
 
+          test "a refused blow tells what was aimed at, never somebody whom the words do not name" {
+              let tam = CharacterId "old-tam"
+
+              let away =
+                  Evolve.fold
+                      world
+                      [ LocationCreated
+                            { world.Locations[world.PartyLocation] with
+                                Id = LocationId "far-shed"
+                                Exits = [] }
+                        CharacterMoved(tam, LocationId "far-shed") ]
+
+              let reason current intent =
+                  let blow =
+                      { Actor = bramId
+                        Intent = intent
+                        Kind = Attack(tam, None) }
+
+                  match (Mechanics.run (Rng.fixedRolls [ 15 ]) current [ blow ]).Rolls with
+                  | [ Refused(_, reason) ] -> reason
+                  | other -> failtestf "%A" other
+
+              for current in [ world; away ] do
+                  Expect.equal
+                      (reason current "Bram hacks at the roots")
+                      "no attack is made: nobody here is its target (Bram hacks at the roots)"
+                      "Old Tam was not aimed at"
+
+              Expect.equal (reason away "Bram punches Old Tam") "Old Tam is not here" "he was"
+          }
+
           test "a destroyed weapon gives no attack line, and an attack with it is refused (#84)" {
               let sword = ItemId "bram-longsword"
               let rope = ItemId "mira-rope"
