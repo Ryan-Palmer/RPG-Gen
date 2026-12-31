@@ -42,3 +42,21 @@ An order with no roll can be more than words ("hands Bram the key", in a fight's
 | E. Whole pages of `both`, once | the blow is struck, and the page does not say that it was not; the words are among the orders that the storyteller reads |
 
 If A shows that the orders often hold the words alone, the rest needs a closed question: ask the coordinator first.
+
+## Result (31 December)
+
+**How often it happens.** On the build before, `orders.fsx` asked the orders call for each new line three times:
+
+| Lines | The words are an order of their own before the blow |
+|---|---|
+| 12 with talk that is only colour | 0 of 36: the call puts the shout into the blow |
+| 3 with a demand and a blow in one breath ("Yield, Cob!" ... and she swings) | **9 of 9: the blow was lost each time** |
+
+So colour is safe already. The fault comes when the words are said to the foe and ask something of them, as in the line that began this.
+
+| Mark | Result |
+|---|---|
+| A | 0 of the 36 plays had words before the act, so `both` never met the rule. The 3 demand lines do, 9 of 9; `OneActTests` plays that shape |
+| B | no order changes: none of these lines has words before an act of the same hero |
+| C | 1 turn on 5,218 saved round pages of stories (a dagger drawn, then a look round): the check is rolled on 20 of 20 seeds. The other 2 turns of the count are in `mechanics` runs, whose pages `replay.fsx` does not read. They are the line that mark E plays |
+| D | after the merge with batch 16 all suites pass, both recorded stories included: Core 2,369, Engine 1,042, Eval 859, Server 570. No new recording is needed |
