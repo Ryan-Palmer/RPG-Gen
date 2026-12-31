@@ -4,6 +4,8 @@
 
 ## What is open
 
+- **Since the evening of 31 December code's own account has at most 1,600 letters** (`chronicle.md`). The tables below were made before that, when it was saved whole.
+
 - **No model has read a thinned account** (below). It reads like the old one with gaps. Whether pages get better or worse is not known.
 - **At 800 pages little of the story itself is left:** its first sentence and its newest dozen pages. In one of the four (words) that is so at 400 too: without its account its world takes about 22,000 of the 23,000 letters, so no bound on the account can help.
 - **Nobody has shown that an old fact is needed less than an old sentence.** That order is a choice (change 2 below).

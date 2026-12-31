@@ -30,8 +30,8 @@ caption that says something was bought, so that one can go.
 - After "Still in plain view" only the news that `BookCaption.news` names is kept. A foe who gives way on the same page would be lost
   from the caption; no saved page has it.
 - The Journal feeds `/ask` and the suggestions, and the captions feed the next book's tale, so these requests no longer hold the notes. Their words are the same; the effect is not measured.
-- `claude/recap-holds` reads `page.Summary` itself in two new places: `Questions.prompt` and `TablePrompts.foldedChronicle` ("In brief" in the Journal). Whichever branch lands second puts
-  `BookCaption.ofSummary` round both.
+- `Questions.prompt` (the story so far for `/ask`) and `TablePrompts.foldedChronicle` (code's recap, "In brief" in the Journal) take each caption through
+  `BookCaption.ofSummary` too. Never the joined recap: "Still in plain view" would take all that follows. So a recap that code wrote before this keeps its notes until it is thinned or told again.
 
 ## 2. "Ask Quorwick to join the party?"
 
