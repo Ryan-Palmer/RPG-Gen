@@ -194,6 +194,23 @@ let atCalmed (calmed: Set<CharacterId>) (world: World) (action: PlannedAction) =
             { action with
                 Intent = RightTarget.withName action other }
         | _ -> action
+    // A spell at it, too: else the page's creature is looked for, and made a second time (`WhomBlow`).
+    | Cast(spell, targets), Some actor when
+        RightTarget.harms spell
+        && List.contains actor.Id world.Party
+        && not targets.IsEmpty
+        && targets |> List.forall calmed.Contains
+        ->
+        targets
+        |> List.choose world.Characters.TryFind
+        |> List.filter (fun other ->
+            not (lawful world input actor action.Intent other)
+            && lawful world input actor (RightTarget.withName action other) other)
+        |> List.fold
+            (fun act other ->
+                { act with
+                    Intent = RightTarget.withName act other })
+            action
     | _ -> action
 
 /// The blow question's answers (#314): what a blow with no target in the list is meant for.
