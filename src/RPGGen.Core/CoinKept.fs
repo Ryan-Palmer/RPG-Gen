@@ -34,8 +34,8 @@ let asked (world: World) (ops: Op list) (op: Op) : (Character * int) option =
         world.Characters.TryFind who |> Option.map (fun payer -> payer, -gold)
     | _ -> None
 
-/// The only coin of the answer comes to somebody who is no hero, and nobody pays it: "he lays a gold piece on the bar". The hero who alone acts
-/// on the page and may have given it, and the answer with their side written. Not when a hero paid that sum on the last two pages (`pages`): the
+/// The only coin of the answer comes to somebody who is no hero, and nobody pays it: "he lays a gold piece on the bar", or a thing comes to the
+/// party for it, which would then be free. The hero who alone acts on the page and may have given it, and the answer with their side written. Not when a hero paid that sum on the last two pages (`pages`): the
 /// other half may come late. Coin that somebody else pays is not asked about: it may be a wager that the hero wins.
 let oneSided (world: World) (pages: Page list) (actions: PlannedAction list) (ops: Op list) =
     let isIn (person: Character) = List.contains person.Id world.Party
@@ -61,10 +61,48 @@ let oneSided (world: World) (pages: Page list) (actions: PlannedAction list) (op
             | GoldChanged(who, paid) -> paid = -gold && List.contains who world.Party
             | _ -> false)
 
-    match ops |> List.filter (fun op -> Sales.exchanges op || op.IsKeepPromise || op.IsCompleteQuest), actors with
+    let holder place = Denials.holderOf world Set.empty place
+    let isMember who = List.contains who world.Party
+
+    /// What moves within the party, or stays where it is, is not what the coin is for.
+    let isWithin =
+        function
+        | TransferItem(id, Destination target) ->
+            holder (Id.item id) |> Option.exists isMember && holder target |> Option.exists isMember
+        | _ -> false
+
+    let coin, goods =
+        ops
+        |> List.filter (fun op -> (Sales.exchanges op || op.IsKeepPromise || op.IsCompleteQuest) && not (isWithin op))
+        |> List.partition _.IsChangeGold
+
+    let isBoughtOf seller =
+        function
+        | CreateItem { Destination = Destination target } -> holder target |> Option.exists isMember
+        | TransferItem(id, Destination target) ->
+            holder (Id.item id) = Some seller && holder target |> Option.exists isMember
+        | _ -> false
+
+    /// Of several who act, the one who gets what is bought: the other stands watch.
+    let payers =
+        let getters =
+            goods
+            |> List.choose (function
+                | CreateItem { Destination = Destination target }
+                | TransferItem(_, Destination target) -> holder target
+                | _ -> None)
+            |> List.distinct
+
+        match actors, getters with
+        | _ :: _ :: _, [ getter ] -> actors |> List.filter (fun actor -> actor.Id = getter)
+        | _ -> actors
+
+    match coin, payers with
     | [ ChangeGold(who, gold) ], [ payer ] when
         gold > 0
-        && gold <= payer.Purse
+        && goods |> List.forall (isBoughtOf who)
+        // What they cannot pay for they do not get: the rules refuse it.
+        && (gold <= payer.Purse || not goods.IsEmpty)
         && isHero payer
         && world.Characters.TryFind who |> Option.exists isTaker
         && not (hasPaid gold)

@@ -123,7 +123,7 @@ let judged kind world input beat ops =
         let ops', found, _ = wait (Settle.judgeOneSided engine.Value world [] [ act hero ] input ops CancellationToken.None)
         (if ops' = ops then "not" else "given"), odds (Option.defaultValue [] found)
     | "pile" ->
-        let parts, _ = wait (ManyStep.settle engine.Value world input ops (resolution ops beat) CancellationToken.None)
+        let _, parts, _ = wait (ManyStep.settle engine.Value world input ops (resolution ops beat) CancellationToken.None)
         (match parts with
          | [ part ] -> string part.Pieces
          | _ -> "all"),

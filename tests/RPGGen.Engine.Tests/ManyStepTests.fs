@@ -162,7 +162,7 @@ let tests =
           testTask "a pile is asked about when coin moves too" {
               let! (piles: (Holder * int) list), (_: Page), asked = playing "1 of the 2" [ give; ChangeGold(giver, 1) ]
               Expect.equal piles (List.sort [ HeldBy giver, 1; HeldBy taker, 1 ]) "one each"
-              Expect.equal asked 2 "asked"
+              Expect.equal asked 4 "asked, and whether the other hero buys it"
           }
 
           testTask "found coin shared out is not on the floor as well" {
@@ -414,7 +414,7 @@ let tests =
               Expect.equal after.Shops[CharacterId "jorn"].Till 29 "for one"
           }
 
-          testTask "a pile with one worth, one that goes to two people and one that code has priced go as they did" {
+          testTask "a pile with one worth, and one that goes to two people, go as they did" {
               let jorn =
                   { start.Characters[giver] with
                       Id = CharacterId "jorn"
@@ -460,7 +460,7 @@ let tests =
               let! (piles: int), asked = played Gear (gift :: sold :: coin)
               Expect.equal (piles, asked) (1, 0) "whose piece the price is for is not known"
               let! (piles: int), _ = playedAs "Light Hammer" (Weapon "light-hammer") [ sold ]
-              Expect.equal piles 1 "code paid for them all"
+              Expect.equal piles 2 "one goes, and code pays for one (SaleReadTests)"
           }
 
           testTask "coin written for the taker alone is the hero's who gives it, when the words say that it goes" {

@@ -144,6 +144,83 @@ let awaited (world: World) (sale: Sale) =
     Promises.opened world |> List.exists (fun promise -> promise.From = sale.Buyer.Id)
     || QuestPaid.isAwaited world sale.Buyer.Id sale.Item
 
+let private coinOf (ops: Op list) =
+    ops
+    |> List.choose (function
+        | ChangeGold(who, gold) -> Some(who, gold)
+        | _ -> None)
+
+/// The sales that `asked` does not know (docs/design/sale-direction.md section 20), each to be asked about, and the answer when all of them
+/// are sales. Several things go from one member to one buyer, and only that member pays; or a member sells to another member, and
+/// the answer charges the seller, or has only one of the two sides. A stranger's own side is not filled in: nobody sees that purse.
+let askedWider (world: World) (input: string) (ops: Op list) : (Sale list * Op list) option =
+    let isBuyer (buyer: Character) = not (World.isAnimal buyer)
+
+    let goods, others =
+        ops
+        |> List.filter (fun op -> exchanges op || op.IsKeepPromise || op.IsCompleteQuest)
+        |> List.partition _.IsTransferItem
+
+    let charges, gains = coinOf others |> List.partition (fun (_, gold) -> gold < 0)
+    let sum coin = coin |> List.sumBy (snd >> int64 >> abs)
+
+    let salesTo buyer goods =
+        goods
+        |> List.distinct
+        |> List.traverseOptionM (handedTo (fun one -> one.Id = buyer && isBuyer one) world input)
+        |> Option.filter (fun sales ->
+            (sales |> List.distinctBy _.Seller.Id).Length = 1 && not (sales |> List.exists (awaited world)))
+
+    /// What the party passes among themselves is no part of a sale to somebody else.
+    let toBuyer buyer =
+        goods
+        |> List.filter (function
+            | TransferItem(_, Destination target) as op ->
+                not (isWithin world op) || holderOf world target |> Option.exists (_.Id >> (=) buyer)
+            | _ -> true)
+
+    let one coin = coin |> List.map fst |> List.distinct
+
+    if others |> List.exists (_.IsChangeGold >> not) then
+        None
+    else
+        match one charges, one gains with
+        | [ payer ], [ payee ] when sum charges = sum gains && payer <> payee ->
+            toBuyer payee
+            |> salesTo payee
+            // More sums than things: one of them is for something else.
+            |> Option.filter (fun sales ->
+                sales.Head.Seller.Id = payer && max charges.Length gains.Length <= sales.Length)
+            |> Option.map (fun sales ->
+                sales,
+                ops
+                |> List.map (function
+                    | ChangeGold(who, gold) -> ChangeGold(who, -gold)
+                    | op -> op))
+        | [ who ], []
+        | [], [ who ] when others.Length = 1 && List.contains who world.Party ->
+            // Whoever of the two it is written for.
+            goods
+            |> List.filter (isWithin world)
+            |> List.choose (handedTo isBuyer world input)
+            |> List.distinctBy _.Item.Id
+            |> function
+                | [ sale ] when
+                    goods |> List.forall (isWithin world)
+                    && sale.Seller.Id <> sale.Buyer.Id
+                    && inParty world sale.Buyer
+                    && List.contains who [ sale.Seller.Id; sale.Buyer.Id ]
+                    ->
+                    let price = int (sum (charges @ gains))
+
+                    Some(
+                        [ sale ],
+                        (ops |> List.filter (_.IsChangeGold >> not))
+                        @ [ ChangeGold(sale.Seller.Id, price); ChangeGold(sale.Buyer.Id, -price) ]
+                    )
+                | _ -> None
+        | _ -> None
+
 /// Whether coin came to the party on one of the last two pages, not the opening's own: the sale may be paid already, and the
 /// thing handed over now.
 let paidLately (world: World) (pages: Page list) =
@@ -211,7 +288,8 @@ let unpaid (world: World) (input: string) (ops: Op list) : (Sale * int * Op list
         let others =
             ops
             |> List.filter (function
-                | ChangeGold(who, _) -> not (List.contains who [ sale.Seller.Id; payee; sale.Buyer.Id ])
+                // Another member's charge too: a sale costs nobody of the party anything.
+                | ChangeGold _ -> false
                 | PromiseReward _ -> false
                 | _ -> true)
 
@@ -236,6 +314,10 @@ let unpaid (world: World) (input: string) (ops: Op list) : (Sale * int * Op list
         | Some 0 -> Some(sale, 0, others |> List.filter (handedOver world input >> Option.isNone))
         | Some price -> Some(sale, price, others @ [ ChangeGold(payee, price); ChangeGold(sale.Buyer.Id, -price) ])
     | _ -> None
+
+/// What the page is told of a sale that code has priced.
+let soldFor (world: World) (sale: Sale) (price: int) =
+    $"{sale.Buyer.Name} takes the {sale.Item.Name} and pays {world.Characters[payee world sale.Seller].Name} {Gold.words price} for it."
 
 /// Listed gear sold in words brings at most its list price (#329, docs/design/gold-only.md section 5), so buying a thing
 /// and selling it again never makes a profit, whatever was said or rolled. A larger sum is brought down, never refused.

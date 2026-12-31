@@ -885,7 +885,7 @@ let private settleAll (turn: Turn) (press: PartyMove.Press option) known (raw: R
             HandedStep.settle engine world turn.Dealing turn.Actions input settled ct
 
         let! traded, tradeCalls = judgeTrade engine world input settled.Ops ct
-        let! parts, partCalls = ManyStep.settle engine world input raw.Ops settled ct
+        let! settled, parts, partCalls = ManyStep.settle engine world input raw.Ops settled ct
 
         return
             { Answer = settled

@@ -113,6 +113,7 @@
     <Compile Include="ClipsTests.fs" />
     <Compile Include="PitchTests.fs" />
     <Compile Include="ManyStepTests.fs" />
+    <Compile Include="SaleReadTests.fs" />
     <Compile Include="BoundStepTests.fs" />
     <Compile Include="MoneyAsOneTests.fs" />
     <Compile Include="JobsReadTests.fs" />

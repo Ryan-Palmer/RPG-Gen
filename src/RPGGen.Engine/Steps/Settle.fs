@@ -340,24 +340,42 @@ let judgeSale (engine: Engine) (world: World) (input: string) (ops: Op list) ct 
             |> Option.map (fun sale -> sale, Sales.turn ops)
             |> Option.orElse (Pay.asked world input ops)
 
+        let found =
+            found
+            |> Option.map (fun (sale, settled) -> [ sale ], settled)
+            |> Option.orElse (Sales.askedWider world input ops)
+
         match found with
         | None -> return Sales.toHeroes world ops, None, repeated
-        | Some(sale, settled) ->
-            let! odds, sold, calls =
-                put
-                    engine
-                    "salecheck"
-                    QuestionPrompts.saleRule
-                    Sales.answers
-                    Sales.isSale
-                    (QuestionPrompts.saleQuestion sale input)
-                    QuestionPrompts.saleOrders
-                    "saleasked"
-                    "saleturned"
-                    1
-                    ct
+        | Some(sales, settled) ->
+            // Of several things each is asked about: all of them are sold, or the answer stands.
+            let! answers =
+                sales
+                |> untilShort (List.forall snd) (fun sale ->
+                    task {
+                        let! odds, isSold, calls =
+                            put
+                                engine
+                                "salecheck"
+                                QuestionPrompts.saleRule
+                                Sales.answers
+                                Sales.isSale
+                                (QuestionPrompts.saleQuestion sale input)
+                                QuestionPrompts.saleOrders
+                                "saleasked"
+                                "saleturned"
+                                1
+                                ct
 
-            return Sales.toHeroes world (if sold then settled else ops), Some odds, calls
+                        return (odds, isSold), calls
+                    })
+
+            let isSold = answers |> List.forall (fst >> snd)
+
+            return
+                Sales.toHeroes world (if isSold then settled else ops),
+                Some(answers |> List.collect (fst >> fst)),
+                answers |> List.collect snd
     }
 
 /// The kept-coin check (Core/CoinKept.fs, #586): a charge that nothing on the page was bought with.
@@ -426,13 +444,11 @@ let private judgeUnpaid (engine: Engine) (world: World) (input: string) (resolut
                     ct
 
             if isSold then
-                let payee = world.Characters[Sales.payee world sale.Seller].Name
-
                 let told =
                     if price = 0 then
                         $"{sale.Buyer.Name} does not buy it: {sale.Seller.Name} still has the {sale.Item.Name}, and no gold is paid."
                     else
-                        $"{sale.Buyer.Name} takes the {sale.Item.Name} and pays {payee} {Gold.words price} for it."
+                        Sales.soldFor world sale price
 
                 return
                     { telling told resolution with

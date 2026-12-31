@@ -330,3 +330,27 @@ A part whose honest mark (0) fails is taken out, by itself. A part that misses o
 - **Saved pages** (seen): both sales of evening 6 are turned (SELL 1.00) and one dagger of the two goes; the coin for the stew is charged (GONE 1.00). Of 7 pages with coin for the taker alone, 3 are charged and 4 are not. All 3 are
   right. One of the 4 is a miss: a gold piece offered to a notary has 0.72 in the first order. The other 3 are right.
 - The set is one author's and is spent. Each line got an answer that code wrote in the known shape; whole pages were not played again.
+
+## 20. A second fresh reader (31 Dec): what still cost a hero gold
+
+Whole turns with answers written by hand (`SaleReadTests`), and 15,056 saved pages counted by shape (`spikes/sales-read/shapes.fsx`, no model). **None of the mends has had a model run.**
+
+| Found | On saved pages | Now |
+|---|---|---|
+| One hero sells the other's thing: the one who acts is charged, the owner is paid | 1 (15 gold lost) | a sale costs nobody of the party anything (`Sales.unpaid`) |
+| A thing is bought, and only the seller's coin is written: it is free | 2 (a potion of 50 gold each time) | the coin question of section 17, also where the thing comes to the party (`CoinKept.oneSided`); of two who act, the one who gets it is asked about. At a shop `TypedDeal` then sets the price |
+| Two things sold in one line, coin the wrong way: the hero loses both things and the price | 0 | the sale question for each thing; all must be sales (`Sales.askedWider`) |
+| A sale to a companion with one side of the coin only: gold is made or lost, in a purse that the player sees | 0 | the same question; the other side is written |
+| A sale from hero to hero, coin the wrong way or on one side | 0 | the same question, with one line that says that the buyer is in the party too |
+| One of a pile sold with no coin written: code sold and priced the whole pile | 0 | the number is asked, and the price is for that number |
+
+**Tried, and it held:** a present with a coin of thanks, a buyer without the coin (both sides are refused), a till that is empty or short, more gold than a hero has, a price for one of a pile in a shop or by a stranger.
+
+**Looked at and not mended:**
+
+- Coin for the other member alone while one member acts: 6 saved pages, and none of them is a gift from the one who acts. So nobody is asked.
+- Coin that moves though the thing named stays: 3 saved pages, all of them a job's pay. No page of a price that was only named.
+- A sale between two people who both see their purses, with two sums that differ: stands as written. No saved page.
+- A present and a sale to the same buyer, with the coin the wrong way: stands, as in section 17.
+- A thing that the buyer is owed, or that a quest has them get, is no sale: nothing wider is asked.
+- Who is hired and whose coin a hero gets: it may be a passenger's fare. No saved page.
