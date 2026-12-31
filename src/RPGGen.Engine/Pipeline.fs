@@ -1486,6 +1486,8 @@ type private CodeWords =
         WayPlace: CastEntry option
         /// What is seen at a shut way (#567), and that nobody got through it if the answer still has them go.
         ShutWays: string list
+        /// The arms still on the bodies that the player searches.
+        Bodies: string list
         /// What gives the trouble away at a job's place (#334), and who stood in the way if the page has no words of theirs.
         Sights: JobVisit.Told list
         /// What a job that is not done still wants.
@@ -1525,6 +1527,7 @@ let private codeWords (turn: Turn) (ruled: Ruled) (diced: Diced) (resolverStep: 
             ShutWays.told pages ended.Events after @ ShutWays.notThrough after resolverStep.Rejected
         else
             []
+      Bodies = if isOrdinary then Fallen.left turn.Players after diced.Said (writing ended.Answered) else []
       Sights = if isOrdinary then JobVisit.told before pages after diced.Mechanics.Rolls else []
       Undone =
         ended.Doubts
@@ -1584,7 +1587,9 @@ let private withCodeWords (turn: Turn) (diced: Diced) (resolverStep: Resolved) (
             (if words.Wanting = "" then answered.Beat else $"{words.Wanting} {answered.Beat}")
             |> Replies.toldAfter line
             |> withJob
-            |> fun beat -> String.concat " " (beat :: lost @ Option.toList ransomNews @ Option.toList ended.GaveWay)
+            // Not in the summary: it is stale once they are taken, and the Resolver reads what a body carries.
+            |> fun beat ->
+                String.concat " " (beat :: words.Bodies @ lost @ Option.toList ransomNews @ Option.toList ended.GaveWay)
             |> Deaths.toldAfter ended.Died
         Summary =
             String.concat
