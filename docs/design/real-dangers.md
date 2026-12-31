@@ -54,7 +54,7 @@ So 75 of 120 should have a real block, and 41 are rightly commoners. The reader 
 **Whose fights the 315 were:** 236 with somebody whom a page or the opening made, 44 with others of the plan, 28 with an act's danger, 7 with a threat on the road.
 
 **Roads:** 111 stops on the way, 16 of them a threat (one in seven).
-**Nights:** 681 long rests. A rest has no way to bring a foe: `Night.fs` tells events, and none of them is an attack.
+**Nights:** 681 long rests. A rest has no way to bring a foe: a night event is never an attack, by a written decision (`night-events.md` section 2).
 **The long evening story:** 98 pages, 13 nights, 2 stops on the road, no threat, no fight.
 
 ## 3. Where it is decided
@@ -92,11 +92,18 @@ Points 1 to 3 are one fault. **A better block alone would bring no more fights**
 | ghoul (200) | 100% | 70% | 48% | 6% |
 | dire wolf (200) | 98% | 65% | 46% | 6% |
 | bandit captain (450) | 100% | 93% | 80% | 46% |
+| animated armour (200) | 100% | 93% | 86% | 40% |
+| specter (200) | 100% | 95% | 75% | 55% |
+| shadow (100) | 98% | 53% | 26% | 0% |
 | Level 2: ghoul (200) | 98% | 36% | 16% | 0% |
 | goblin boss (200) | 91% | 30% | 3% | 0% |
+| animated armour (200) | 98% | 78% | 53% | 0% |
+| specter (200) | 100% | 78% | 46% | 1% |
 | bandit captain (450) | 98% | 85% | 63% | 1% |
 
-For a pair at level 1, 100 XP is already hard and 200 is too much. For four, 200 is fair and 450 is not. That is the SRD's **Low budget** of the party: 50 for each hero at level 1, 100 at level 2, 150 at level 3. A stray foe may weigh half of it today (`Dangers.limit`).
+For a pair at level 1, 100 XP is already hard and 200 is too much. For four, 200 is fair for a ghoul or a wolf and 450 is not. That is the SRD's **Low budget** of the party: 50 for each hero at level 1, 100 at level 2, 150 at level 3. A stray foe may weigh half of it today (`Dangers.limit`).
+
+**XP alone is not enough.** A specter and an animated armour take little harm from weapons, and beat parties that a ghoul of the same XP does not. So they weigh double here, and a shadow one and a half. Of the ten blocks tried, those the rule would then pick are lost to by no more than about four in ten (cleric and wizard apart), and by four heroes in no more than 6%.
 
 The cleric and the wizard lose to everything here. A real fight with their spells must be played before their number means anything.
 
@@ -104,19 +111,20 @@ The cleric and the wizard lose to everything here. A real fight with their spell
 
 **Slice 1. The danger is somebody.** One change, in three parts that need each other.
 
-- **What it is**, asked when the act is written, in the plot step, so no turn waits. For the owner of a front, and for each creature of the plan. A closed question in both orders, from name, role and wants: CREATURE, FIGHTER, MAGIC, NO FIGHTER, NO BODY. A creature gets #406's two questions next. Bands stay with the word rule. Unsure: today's commoner.
-- **How strong**, by code, when it is made and not when it is planned: the strongest block of its kind that weighs no more than the party's Low budget. Ladders: a fighter is a bandit, scout or tough, bandit captain; magic is a cultist, priest acolyte, cultist fanatic; a creature has its own list with weaker stand-ins already. When the party has gained a level since, and nobody has fought it yet, it is fitted again. The encounter budget holds as it does now.
-- **What it wants of the heroes**, a second closed question: ATTACKS THEM, ONLY IF CROSSED, NEVER. A sure ATTACKS makes it Hostile. Then the rule that exists does the rest: a page shows the threat, the player answers, and only then does it strike. The other two stay Indifferent.
+- **What it is**, asked when the act is written, in the plot step, so no turn waits. For the owner of a front, and for each creature of the plan. A closed question in both orders, from name, role and wants: a creature, a fighter, one with magic, no fighter, nothing with a body. The answers are letters, since the odds are read from the first token. A creature gets #406's two questions next. Bands stay with the word rule. Unsure: today's commoner.
+- **How strong**, by code, when it is made and not when it is planned: the strongest block of its kind that weighs no more than the party's Low budget, with the weights of section 5. Ladders: a fighter is a bandit, scout or tough, bandit captain; magic is a cultist, priest acolyte, cultist fanatic; a creature has its own list with weaker stand-ins already. When the party has gained a level since, and nobody has fought it yet, it is fitted again. The encounter budget holds as it does now.
+- **What it wants of the heroes**, a second closed question, in letters too: attacks them, only if crossed, never. Then the rule that exists does the rest: a page shows the threat, the player answers, and only then does it strike. The other two answers stay Indifferent.
+- **When it turns Hostile:** not when it is made. The plan's people are made where the party stands at that moment (`ArcStep.siteRoutes`), in full view, so a Hostile one would threaten there and then. It turns when the event that needs it opens, at that event's place. So the danger waits there, however slowly the player explores. Four in five owners are needed by an event (824 of 1,027, one more run being saved by then), 760 by the turning point itself. The other fifth never turns by code; a page may still turn them.
 
 The 41 of 120 who are no fighters stay commoners, and that is right: a clerk is beaten by finding him out.
 
-**Slice 2. A turning point pays.** The end of an act pays each hero a High award, once, as a job does. Three acts are then 300, which is level 2. By code, no model. Events before the turning point pay nothing, so that there is one rule to know.
+**Slice 2. A turning point pays.** The end of an act pays each hero a High award, once, as a job does. Three acts are then 300, which is level 2. By code, no model. In the evening's story the acts ended by arriving somewhere, so there it would have paid for walking: the fault is in how those events end, and not a reason to pay nothing, but it should be known. Events before the turning point pay nothing, so that there is one rule to know.
 
-**Slice 3. The road.** When the act's danger is a band or a beast that attacks, a threat on the road is one or two of theirs, by the same limit as today. And a threat weighs more after each long stretch with no fight: twice at 20 pages, three times at 40. It is still a throw of the dice on a march that the player chose, with a warning first.
+**Slice 3. The road.** When the act's danger is a band or a beast that attacks, a threat on the road is one or two of theirs, by the same limit as today. **Not in it, a question for Ryan:** a threat could weigh more after a long stretch with no fight. That is a kind of clock, and the rule is no forced clocks. Without it a story with two stops has no threat about seven times in ten.
 
-**Slice 4. Nights: ask Ryan first.** Our rule is that resting is never punished (`night-events.md` section 7), and an attack in the night breaks it. My advice: only in a camp on the march or in the wild, once an act at most, with a warning on the page, and the long rest still counts once the foe is dealt with. In a bed under a roof, never.
+**Slice 4. Nights: ask Ryan first.** "No attack" in the night is a written decision, and so is that resting is never punished (`night-events.md` sections 2 and 7). A foe at night breaks both. My advice: only in a camp on the march or in the wild, once an act at most, with a warning on the page, and the long rest still counts once the foe is dealt with. In a bed under a roof, never.
 
-**Order:** 1, 2, 3; 4 waits. Slice 2 is small and can go in at once.
+**Order:** 1, 2, 3; 4 and the question in 3 wait for Ryan. Slice 2 is small and can go in at once.
 
 ## 7. Marks to set before slice 1 runs
 
@@ -129,4 +137,5 @@ The 41 of 120 who are no fighters stay commoners, and that is right: a clerk is 
 
 - One reader sorted the dangers, not two, and nobody has checked the labels.
 - I did not read the 197 dangers that never fought page by page, so I cannot say how often the page told of a blow that the log did not have.
+- Why 31 of the 39 jobs never closed.
 - No model was used, and neither question has been asked of Gemma.

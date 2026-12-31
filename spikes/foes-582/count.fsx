@@ -54,7 +54,9 @@ type Cast =
       Met: int
       Dead: bool
       Act: int
-      ByPlan: bool }
+      ByPlan: bool
+      InEvent: bool
+      InTurn: bool }
 
 type Told =
     { Name: string
@@ -181,6 +183,8 @@ let read (name: string, pages: Page list) =
                           |> List.tryFind (fun act -> act.Front.Owner = Some entry.Key)
                           |> Option.map _.Number
                           |> Option.defaultValue 0
+                        InEvent = arc.Beats |> List.exists (fun beat -> List.contains entry.Key beat.Needs)
+                        InTurn = arc.Beats |> List.exists (fun beat -> beat.Turn && List.contains entry.Key beat.Needs)
                         ByPlan = made |> Option.exists (fun one -> one.Concept = entry.Role) } ]
 
     cast,
@@ -353,6 +357,9 @@ let part title (some: Told list) =
 
     for source, amounts in some |> List.collect _.Xp |> List.groupBy fst do
         printfn $"  XP from {source}: {amounts.Length} times, {amounts |> List.sumBy snd} for a hero in all"
+
+printfn
+    $"\nOf the owners an event needs {cast |> List.filter (fun one -> one.OwnsFront && one.InEvent) |> List.length}, a turning point {cast |> List.filter (fun one -> one.OwnsFront && one.InTurn) |> List.length}"
 
 part "All" told
 part "By hand" (told |> List.filter _.Name.StartsWith("by hand"))
