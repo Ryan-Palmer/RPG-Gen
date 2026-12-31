@@ -241,7 +241,7 @@ test.describe("the quest builder", () => {
     await expect(talk(page).locator(".talk-words")).toHaveText(["a cold coast"]);
   });
 
-  test("a brief's person cannot be one of the party", async ({ page }) => {
+  test("a brief's person who has a hero's name stops nobody: code gives that person another", async ({ page }) => {
     await openTalk(page);
     await press(page, "Talk it over");
     await say(page, "a cold coast");
@@ -249,7 +249,8 @@ test.describe("the quest builder", () => {
     await press(page, "Roll a world from this");
     await expect(page.locator(".surprise-status")).toContainText("Change anything");
     await page.locator(".character-card").first().locator("[name=name]").fill("Oriel Vane");
+    const title = await page.locator(".wizard [name=title]").inputValue();
     await page.getByRole("button", { name: "Begin this tale" }).click();
-    await expect(page.locator(".wizard-errors li").filter({ hasText: "Oriel Vane is in the party" })).toHaveCount(1);
+    await expect(page.locator("#story-title")).toHaveText(title);
   });
 });
