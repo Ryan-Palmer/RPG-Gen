@@ -555,7 +555,7 @@ let private decideCreateItem (world: World) (spec: NewItem) : Checked<Event list
         return
             [ ItemCreated
                   { Id = ItemId id
-                    Name = spec.Name
+                    Name = Slug.toWords spec.Name
                     Kind = kind
                     Description = spec.Description
                     Holder = newHolder

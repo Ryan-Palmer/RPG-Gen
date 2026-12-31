@@ -281,6 +281,17 @@ let onlyMade =
                   "with an article"
           }
 
+          test "sketches that are looked for are no likeness made" {
+              let lamp = [ made "Lamp" "mira" ]
+
+              Expect.equal
+                  (takenOn beach "Mira turns the lamp over to see if it has any sketches or notes on it." lamp)
+                  [ 0, take "lamp" "mira" ]
+                  "any sketches"
+
+              Expect.isEmpty (takenOn beach "Mira sketches the lamp." lamp) "she draws it"
+          }
+
           test "from one who is down outside the party, but never from the living or a member" {
               let down = beach |> withTam (fun tam -> { tam with Life = Down })
               let knife = [ made "Fishing Knife" "mira" ]
