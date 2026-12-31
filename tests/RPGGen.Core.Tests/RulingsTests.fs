@@ -475,9 +475,10 @@ let tests =
           test "a hero's conditions are not the Resolver's to give; a foe's are (#281)" {
               let onHero = [ AddCondition(bramId, Poisoned, Some 60); AddCondition(miraId, Prone, None) ]
               let others = [ AddCondition(wolfId, Restrained, Some 60); RemoveCondition(bramId, Poisoned) ]
-              let kept, dropped = Rulings.dropHeroConditions world (onHero @ others)
+              let kept, rounds, dropped = Combat.dropConditions world None [] [] (onHero @ others)
+              Expect.isEmpty rounds "no fight"
               Expect.equal kept others "a foe tied up, and a hero cured"
-              Expect.equal (dropped |> List.map _.Op) onHero "the heroes'"
+              Expect.equal dropped onHero "the heroes'"
           }
 
           test "what a spell would do is dropped when it was not cast: its caster fell first, or was refused" {

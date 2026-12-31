@@ -262,34 +262,43 @@ module Combat =
         let xp, kept = rest |> List.partition _.IsAwardXp
         kept, harm, xp
 
-    /// The Resolver's Prone a round page does not take (#117), dropped and counted, never rejected: code owns Prone in
-    /// a fight. A combatant falls Prone when they go down (Harm.damage) and stands as part of their turn
-    /// (Mechanics.standUp); a hit does not knock anyone down. Kept only for one who lost a contest this round (a won
-    /// shove may knock them down). A foe on whom an act won an edge this round (#398) gets no condition beside it.
-    /// Returns the kept ops and those dropped.
-    let dropResolverProne (fight: Combat) (rolls: RollResult list) (events: Event list) (ops: Op list) =
-        let losers =
+    /// The conditions that the storyteller's answer may not give, for code plays what causes them: any on a hero (#281, #293,
+    /// docs/design/condition-sources.md), and in a round Prone on a combatant who lost no contest (#117), and any on a foe on
+    /// whom an act won an edge (#398). Anyone else keeps theirs: a foe tied up or knocked out is the players' doing.
+    /// Returns the ops to apply, those that the round drops, and the heroes' others.
+    let dropConditions
+        (world: World)
+        (fight: Combat option)
+        (rolls: RollResult list)
+        (events: Event list)
+        (ops: Op list)
+        =
+        let lostContest who =
             rolls
-            |> List.choose (function
-                | Contested(_, _, opponent, _, true) -> Some opponent
-                | _ -> None)
-            |> Set.ofList
-
-        let edged =
-            events
-            |> List.choose (function
-                | EdgeWon edge when edge.Kind <> EdgeKind.Hidden -> Some edge.On
-                | _ -> None)
-            |> Set.ofList
-
-        let prone, kept =
-            ops
-            |> List.partition (function
-                | AddCondition(who, _, _) when edged.Contains who -> true
-                | AddCondition(who, Prone, _) -> inOrder fight who && not (losers.Contains who)
+            |> List.exists (function
+                | Contested(_, _, opponent, _, true) -> opponent = who
                 | _ -> false)
 
-        kept, prone
+        let isEdged who =
+            events
+            |> List.exists (function
+                | EdgeWon edge -> edge.On = who && edge.Kind <> EdgeKind.Hidden
+                | _ -> false)
+
+        let isRounds op =
+            match fight, op with
+            | Some fight, AddCondition(who, condition, _) ->
+                isEdged who || (condition = Prone && inOrder fight who && not (lostContest who))
+            | _ -> false
+
+        let isOnHero op =
+            match op with
+            | AddCondition(who, _, _) -> List.contains who world.Party
+            | _ -> false
+
+        let rounds, rest = ops |> List.partition isRounds
+        let heroes, kept = rest |> List.partition isOnHero
+        kept, rounds, heroes
 
     /// How the fight has ended, if it has (§3.2). While a foe in the order is alive, Hostile and here, the fight goes
     /// on unless no party member is alive and here (PartyFell: D3, Ryan's call). Every foe gone from the order (they

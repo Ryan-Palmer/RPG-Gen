@@ -181,10 +181,26 @@ let castChoice odds (world: World) (shot: string) (ct: CancellationToken) =
         return chosen, seconds
     }
 
+/// What an earlier page answered of a place that looked the same: is the look under the open sky? The question reads the look's
+/// words alone, so it is asked again only when they change: not at night, nor in another season. The world is the one that the page
+/// was asked with, before its plot step (which may write a look). None: no earlier page had a sure answer.
+let private lookBefore (pages: Page list) (look: string) =
+    let before = Evolve.empty :: Pacing.worldsOf pages |> List.truncate pages.Length
+
+    List.zip before pages
+    |> List.tryPick (fun (world, page) ->
+        page.Setting
+        |> Option.bind (fun setting ->
+            let world = Evolve.fold world page.Events
+
+            World.tryLocation world.PartyLocation world
+            |> Option.filter (fun place -> place.Visual = look)
+            |> Option.map (fun _ -> setting.LookFits = setting.UnderSky)))
+
 /// Where the picture is set (#373, #374): the setting question about the shot, then the look question about the place's
-/// look (a place without one has nothing to disagree). An answer stands when both orders give it at least 0.8 of the odds; None when
+/// look (a place without one has nothing to disagree). A look is asked about once in a story (`lookBefore`). An answer stands when both orders give it at least 0.8 of the odds; None when
 /// either question has none: the prompt then says no more than the look.
-let askSetting odds (world: World) (shot: string) (ct: CancellationToken) =
+let askSetting odds (pages: Page list) (world: World) (shot: string) (ct: CancellationToken) =
     let place = World.tryLocation world.PartyLocation world
 
     let ask question =
@@ -196,7 +212,10 @@ let askSetting odds (world: World) (shot: string) (ct: CancellationToken) =
 
         let! lookUnderSky =
             match place |> Option.map _.Visual |> Option.filter (String.IsNullOrWhiteSpace >> not) with
-            | Some look -> ask (QuestionPrompts.lookQuestion look)
+            | Some look ->
+                match lookBefore pages look with
+                | Some known -> TaskOption.some known
+                | None -> ask (QuestionPrompts.lookQuestion look)
             | None -> TaskOption.some underSky
 
         return

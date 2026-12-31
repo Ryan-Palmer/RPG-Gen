@@ -266,11 +266,11 @@ let wonActs =
               let blind = AddCondition(banditId, Blinded, None)
 
               Expect.equal
-                  (Combat.dropResolverProne fight [] [ edge EdgeKind.Hindered ] [ blind ])
-                  ([], [ blind ])
+                  (Combat.dropConditions oneBandit (Some fight) [] [ edge EdgeKind.Hindered ] [ blind ])
+                  ([], [ blind ], [])
                   "dropped"
 
-              Expect.equal (Combat.dropResolverProne fight [] [] [ blind ]) ([ blind ], []) "kept"
+              Expect.equal (Combat.dropConditions oneBandit (Some fight) [] [] [ blind ]) ([ blind ], [], []) "kept"
 
               let d20 =
                   { Faces = [ 20 ]

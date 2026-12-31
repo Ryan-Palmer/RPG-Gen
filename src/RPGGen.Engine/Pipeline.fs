@@ -215,7 +215,7 @@ let private openingFrom
                 ct
 
         // The shot of an opening page is code's (Illustrate.shotOf).
-        let! setting = askSetting (settingOdds engine) world (Illustrate.shotOf draft world).Shot ct
+        let! setting = askSetting (settingOdds engine) [] world (Illustrate.shotOf draft world).Shot ct
 
         let page =
             { draft with
@@ -1966,7 +1966,7 @@ let private writeTurn
 
         // Where the picture is set (#373, #374), for its weather and its walls.
         let settingClock = Stopwatch.StartNew()
-        let! setting = askSetting (settingOdds engine) seen resolution.Illustration.Shot ct
+        let! setting = askSetting (settingOdds engine) pages seen resolution.Illustration.Shot ct
 
         let count isSo = if isSo then 1.0 else 0.0
 
@@ -2146,7 +2146,7 @@ let private journeyPage
         let seen =
             PlayersView.worldWith pages page.Events (String.concat "\n" [ narration; page.Summary; shot ]) after
 
-        let! setting = askSetting (settingOdds engine) seen shot ct
+        let! setting = askSetting (settingOdds engine) pages seen shot ct
 
         let page =
             { page with

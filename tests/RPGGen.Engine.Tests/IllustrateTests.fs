@@ -917,7 +917,7 @@ let tests =
                   let odds _ (question: string list -> string) _ =
                       Threading.Tasks.Task.FromResult(answer (question [ "YES"; "NO" ]))
 
-                  (SideQuestions.askSetting odds world "Mira on the shore" CancellationToken.None)
+                  (SideQuestions.askSetting odds [] world "Mira on the shore" CancellationToken.None)
                       .GetAwaiter()
                       .GetResult()
 
@@ -944,6 +944,63 @@ let tests =
                   (ask bare (fun question -> if ofLook question then [ None ] else [ no; no ]))
                   (Some { UnderSky = false; LookFits = true })
                   "nothing to disagree"
+          }
+
+          test "a place's look is asked about once, and again when its words change" {
+              let yes = [ Some(Map [ "YES", 0.9; "NO", 0.1 ]); Some(Map [ "YES", 0.9; "NO", 0.1 ]) ]
+              let no = [ Some(Map [ "YES", 0.1; "NO", 0.9 ]); Some(Map [ "YES", 0.1; "NO", 0.9 ]) ]
+
+              // The people stand under the sky; the look, when it is asked, shows a room.
+              let ask pages world =
+                  let mutable looks = 0
+
+                  let odds _ (question: string list -> string) _ =
+                      if (question [ "YES"; "NO" ]).StartsWith "A place in the book" then
+                          looks <- looks + 1
+                          Threading.Tasks.Task.FromResult no
+                      else
+                          Threading.Tasks.Task.FromResult yes
+
+                  let setting =
+                      (SideQuestions.askSetting odds pages world "Mira on the shore" CancellationToken.None)
+                          .GetAwaiter()
+                          .GetResult()
+
+                  setting |> Option.map _.LookFits, looks
+
+              let first setting =
+                  { pageOf 0 openingEvents None with
+                      Setting = setting }
+
+              let answered underSky fits = first (Some { UnderSky = underSky; LookFits = fits })
+
+              Expect.equal (ask [] opened) (Some false, 1) "the first page asks"
+              Expect.equal (ask [ first None ] opened) (Some false, 1) "no sure answer yet"
+              Expect.equal (ask [ answered true false ] opened) (Some false, 0) "a room, seen from the open air"
+              Expect.equal (ask [ answered false true ] opened) (Some false, 0) "a room, seen from inside it"
+              Expect.equal (ask [ answered true true ] opened) (Some true, 0) "the open air"
+
+              let place = opened.Locations[opened.PartyLocation]
+              let written = LookWritten(EntityRef.Location place.Id, "Only ash is left.", "It burnt.")
+
+              Expect.equal
+                  (ask [ answered true true ] (Evolve.fold opened [ written ]))
+                  (Some false, 1)
+                  "new words for the look"
+
+              // The plot step writes a look after the page was asked: that answer is of the old words.
+              let plotted =
+                  { answered true true with
+                      Arced = Some [ written ] }
+
+              Expect.equal (ask [ plotted ] (Evolve.fold opened [ written ])) (Some false, 1) "written after the answer"
+
+              let night =
+                  { opened with
+                      Clock = GameTime(23 * 60)
+                      Weather = "snow" }
+
+              Expect.equal (ask [ answered true true ] night) (Some true, 0) "night and snow change no words"
           }
 
           test "a page's cast answer survives the page log and reaches the picture's cast (#183)" {

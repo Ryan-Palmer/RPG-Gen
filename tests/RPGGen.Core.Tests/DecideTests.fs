@@ -178,6 +178,8 @@ let tests =
               let shape ops = Mechanics.shapeMoves world ops |> fun (keep, dropped, _) -> keep, dropped |> List.map _.Op
 
               Expect.equal (shape [ MoveParty beach ]) ([], [ MoveParty beach ]) "MoveParty to where the party is"
+              // The rules would refuse it, and a refusal costs a repair.
+              Expect.isNonEmpty (Decide.applyInOrder (ctx [ 4 ]) world [ MoveParty beach ]).Rejected "refused"
               Expect.equal (shape [ MoveParty cave ]) ([ MoveParty cave ], []) "a real move is kept"
 
               Expect.equal

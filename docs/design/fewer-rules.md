@@ -1,7 +1,7 @@
 # Fewer rules: what can go between the typed line and the stored page
 
-31 Dec 2026. No model and no GPU. One thing is built: the drafted side quest is gone (section 1). The rest is a list for
-a decision.
+31 Dec 2026. No model and no GPU. Three things are built: the drafted side quest is gone (section 1), the look of a
+place is asked about once, and one rule says who may get a condition from the storyteller (section 7). The rest is a list for a decision.
 
 ## In short
 
@@ -71,7 +71,7 @@ Counts are single calls (each option order is one). "Changed" is pages or acts w
 | Question | Calls | Answer | Changed | If it went |
 |---|---|---|---|---|
 | **Look of the place** (half of `settingcheck`) | 28,774 | the same as before at that place in all but 42 of 21,514 repeats | - | **Keep, but ask once for each place and look.** Saves three of four calls. No loss |
-| Target and difficulty (`targets`) | 26,361 | not one word | difficulty changed 212 times, kept 568 | Keep. .28 s a page, before the first words. It changes something in 3 of 100 calls, so it is the one to study next: could code ask only when the difficulty is a doubt? |
+| Target and difficulty (`targets`) | 26,361 | not one word | difficulty changed 212 times, kept 568 | Keep. .28 s a page, before the first words. Studied since: `target-question.md` |
 | Magic (`magiccheck`) | 18,885 | YES 98% | 161 of 21,187 acts refused | Keep. It stops acts that the world does not allow. Asking only when the words are not a plain act would save most of the .09 s a page, but that needs a word list, which we do not want |
 | Things used (`objects`) | 8,733 pages | refused 157 | 1.8% of the pages asked | Keep. It stops things that nobody has |
 | Said aloud (`spokencheck`) | 8,161 | NO 84% | - | Keep |
@@ -98,7 +98,7 @@ where the model itself changed its mind.
 |---|---|---|---|---|
 | A move that Core refuses takes no march (`Resolve.attemptWith`, 8 lines) | 26 | 1 | The time told is mostly the same without the move | Keep. The one page is the fault it was made for (#587): hours pass for a road not taken |
 | The second going of a walk (`settleMove`, 6 lines) | 40 | 0 in the log | Core refuses it as "already there" | Keep. Without it each such page pays a repair call (1.6 s) |
-| A move to where the party is (`shapeMoves`, its first half) | 8 | 0 | Core does nothing for it either | **Could go**, about 10 lines. The second half, for companions and one member who walks, must stay |
+| A move to where the party is (`shapeMoves`, its first half) | 8 | 0 in the log | Core refuses it as "already there" | **Keep. This row was wrong**: it said that Core does nothing. Core refuses the move, and a refusal costs a repair (1.6 s), as for the row above |
 | Prone in a round (`dropResolverProne`) | 41 | 22 | For a hero: `dropHeroConditions`, on the same page | See section 4 |
 | Names in an answer (`AnswerSlips.named`) | 610 | 81 | Core reads most of these names itself | Keep. Of 155 looked at again, 25 differ in the log and 24 in the calls, mostly a repair |
 | A deal by the typed words (`TypedDeal.settle`, 594 lines) | 44, all in scenes | 26 | On 18 the model had written the same deal | Keep. The model is right in four of ten, not in all |
@@ -140,12 +140,36 @@ run the same count on those stories: a rule older than a month with no act, whos
 
 | Step | What goes | Risk |
 |---|---|---|
-| 1. Ask the look once for each place | about 0.12 s a page, 1.2 calls a page | none seen |
-| 2. Set pieces out | 865 lines and one eval command | none for play; its frozen sets stay in git's history |
-| 3. The first half of `shapeMoves`; one rule for conditions | about 30 lines | low, a replay shows it |
-| 4. One ledger for coin | about 200 of 330 lines | middle: a design with marks, and a run on the GPU |
+| 1. Ask the look once for each place. **Built** | about 0.12 s a page, 1.2 calls a page | none seen |
+| 2. Set pieces out. Waits for Ryan | 865 lines and one eval command | none for play; its frozen sets stay in git's history |
+| 3. One rule for conditions. **Built**. `shapeMoves` stays whole | about none | low, a replay shows it |
+| 4. One ledger for coin. Designed: `coin-ledger.md` | about 120 of 330 lines | middle: a design with marks, and a run on the GPU |
 
 Not looked at: the questions of the plot step, which run behind the page.
 
 About twenty old spikes read `Sides`, `Serving`, `StoryArc.waits` or a job's list by its page, and no longer build. They are
 history: mend one before it runs again.
+
+## 7. Built after this list
+
+**A look is asked about once in a story** (`SideQuestions.lookBefore`). An earlier page at a place with the same look has the answer already: its `Setting` says
+whether the look agreed with the open sky. No new state, and older stories gain at once.
+
+*When it is asked again:* only when the words of the look change, for the question reads nothing else.
+
+| What happens | Asked again? | Why |
+|---|---|---|
+| Night, another season, other weather | No | The question is about walls and sky. The hour and the weather are added to the picture from the clock and the world |
+| The plot step writes the place a new look | Yes, once | The words are others |
+| The place burns down | No | Core gives the place a tag ("burned") and keeps its look. The picture was drawn from the old look before this change, and is so still. That is a fault of its own, not mended here. A rule that writes a new look would have the question asked again by itself |
+| No earlier page had a sure answer | Yes | There is nothing to keep |
+
+**Checked** on 9,477 saved pages of 1,080 stories, by the code itself with the saved answers: asked on 1,856 pages, kept on 7,621 (80%), and every page gets the `Setting` that it had.
+Reading the earlier pages takes 70 ms at the most, for the longest story. The seconds saved are reckoned from the calls, not measured. It is 19 lines **more** code.
+
+**One rule for conditions** (`Combat.dropConditions`, in place of `dropHeroConditions` and `dropResolverProne`): the storyteller gives no condition to a hero, and in a round no Prone to
+one who lost no contest, and none to a foe on whom an act won an edge. The counters stay as they were.
+
+It is 1 line less in `src`, so the gain is one place to read, not size.
+**Checked:** `mechanics replay` on 8 runs of planted scenes gives the same report to the byte, counters and refusals too. The rule for a round had acted 35 times on the runs in the list. 4 more
+runs are of other sheets and were not replayed.

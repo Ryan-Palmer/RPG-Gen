@@ -100,10 +100,11 @@ let private under (name: string) (ops: Op list) = ops |> List.map (fun op -> nam
 /// When a finished quest's reward was brought down (#312, PageLimit.lowered), the beat is followed by the sum that was paid,
 /// and code writes the summary, so no later page reads the larger one.
 /// `before`: the world before the page's mechanics; `pages`: the story before the page (an agreed price, #324).
-/// `actions`: the page's; on a round page every order played, where `mechanics.Played` is empty.
+/// `fight`: a round page's. `actions`: the page's; on a round page every order played, where `mechanics.Played` is empty.
 /// `traded`: the hero's thing that goes towards what is bought (`judgeTrade`, #586). `parts`: the piles of which only a part goes
 /// (`ManyStep`, #582).
 let private attemptWith
+    (fight: Combat option)
     (traded: ItemId option)
     (parts: OneOfMany.Part list)
     (context: Decide.Context)
@@ -176,7 +177,9 @@ let private attemptWith
     let dealTold =
         deal |> Option.map _.Told |> Option.orElse (sale |> Option.map _.Told) |> Option.defaultValue ""
 
-    let sourced, conditionsDropped = Rulings.dropHeroConditions world sold
+    let sourced, roundsDropped, heroesDropped =
+        Combat.dropConditions world fight mechanics.Rolls mechanics.Events sold
+
     let sourced, uncastDropped = Rulings.dropUncast mechanics.Events actions sourced
     let unapplied, appliedDropped = Rulings.dropApplied world mechanics.Events mechanics.Played sourced
     let earned, xpDropped = Rulings.dropXp before world mechanics.Rolls unapplied
@@ -390,12 +393,13 @@ let private attemptWith
         under "falldropped" (fallDropped |> List.map _.Op)
         @ under "shapedropped" (signs @ (shapeDropped |> List.map _.Op))
         @ under "companionheld" companionHeld
+        @ under Nets.proneDropped roundsDropped
         @ under
             "ruledropped"
             (startsDropped
              @ doneAlready
-             @ (careless @ conditionsDropped @ uncastDropped @ appliedDropped @ careDropped @ xpDropped
-                |> List.map _.Op))
+             @ heroesDropped
+             @ (careless @ uncastDropped @ appliedDropped @ careDropped @ xpDropped |> List.map _.Op))
         @ under "pricefixed" (priceFixed @ resold)
         @ under "idledropped" idle
         @ under "moneydropped" twice
@@ -411,7 +415,7 @@ let private attemptWith
             && raw.Reply |> Option.exists (_.Says >> Replies.namesSum)) }
 
 let attempt context before mechanics pages actions input raw =
-    attemptWith None [] context before mechanics pages actions input raw
+    attemptWith None None [] context before mechanics pages actions input raw
 
 /// Keep the repair if the rules accepted at least as many of its ops (an empty repair must not replace a mostly
 /// valid answer); on a tie in accepted ops, fewer rejections wins. A repair that no longer has a refused blow, a reward paid again (#430) or a potion nobody asked for (#585) is
@@ -611,7 +615,7 @@ let private contextFor
       // The tier is the story's difficulty's (#154).
       Budget = Decide.budgetFor (Encounter.tierFor difficulty) pages }
 
-/// On a round page, drop the answer's harm, XP and Prone (the dice and code own them), and its orders for the gold that
+/// On a round page, drop the answer's harm and XP (the dice and code own them), and its orders for the gold that
 /// robbers ask for (#531): the answer and the dropped ops.
 let private dropFight
     (fight: Combat option)
@@ -624,11 +628,10 @@ let private dropFight
     | None -> resolution, []
     | Some fight ->
         let unharmed, harm, xp = Combat.dropResolverOps fight resolution.Ops
-        let kept, prone = Combat.dropResolverProne fight mechanics.Rolls mechanics.Events unharmed
 
         let kept, paid =
             let mayStop = Combat.stopCauses mechanics.World actions mechanics.Rolls
-            Ransom.dropGold before mechanics.World mechanics.Events mayStop kept
+            Ransom.dropGold before mechanics.World mechanics.Events mayStop unharmed
 
         let kept, onward = PartyMove.afterFlight before mechanics.World mechanics.Events kept
 
@@ -643,7 +646,6 @@ let private dropFight
         { resolution with Ops = kept },
         under Nets.harmDropped harm
         @ under Nets.xpDropped xp
-        @ under Nets.proneDropped prone
         @ under Nets.ransomDropped paid
         @ under Nets.onwardDropped onward
 
@@ -1046,6 +1048,7 @@ let private judgedJobs (turn: Turn) (isPressed: bool) (raw: Resolution) ct =
 let private passFrom (turn: Turn) (settled: Settled) (judged: JudgedJobs) (answer: Resolution) : Pass =
     let tryOut =
         attemptWith
+            turn.Fight
             settled.Traded
             settled.Parts
             judged.Context
@@ -1248,7 +1251,7 @@ let coming (world: World) (pages: Page list) (press: PartyMove.Press) (inTheWay:
 
 /// Resolve the rolled actions: one Resolver call, then one repair pass if the rules rejected any ops. `round`: the
 /// round a round page plays (#99), which tells the turns (#210: one line each, joined into the beat), adds the combat
-/// note and drops the answer's harm and XP (Combat.dropResolverOps) and Prone (Combat.dropResolverProne, #117)
+/// note and drops the answer's harm and XP (Combat.dropResolverOps) and Prone (Combat.dropConditions, #117)
 /// before the side questions; None on every other page, where nothing differs. `answer`: what the person asked said
 /// (#263), a fact for the request's end and for the rules. `gift`: whose gift the player's words told (#261), for the rules. `joining`: what came of an ask to join the party (#224), the
 /// same way. `leaving`: whom the player's words send away (#604), who go when the answer has been applied. `truth`: the earned truth the words ask for (#507), and who tells it. `closed`: who will not tell what the

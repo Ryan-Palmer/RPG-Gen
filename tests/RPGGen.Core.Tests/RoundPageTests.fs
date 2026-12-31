@@ -290,11 +290,12 @@ let endTests =
               let shoved = Contested(miraId, d20, wolfId, d20, true)
               let held = Contested(bramId, d20, greyId, d20, false)
               let ops = [ wolfDown; bramDown; tamDown; poisoned ]
-              let kept, prone = Combat.dropResolverProne fight [ shoved; held ] [] ops
-              Expect.equal kept [ wolfDown; tamDown; poisoned ] "the shoved wolf, a bystander, another condition"
+              let kept, prone, heroes = Combat.dropConditions world (Some fight) [ shoved; held ] [] ops
+              Expect.equal kept [ wolfDown; tamDown ] "the shoved wolf, a bystander"
+              Expect.equal heroes [ poisoned ] "a hero's other condition"
               Expect.equal prone [ bramDown ] "Bram was only hit"
-              let keptNone, proneAll = Combat.dropResolverProne fight [] [] ops
-              Expect.equal keptNone [ tamDown; poisoned ] "no contest: no Prone in the fight"
+              let keptNone, proneAll, _ = Combat.dropConditions world (Some fight) [] [] ops
+              Expect.equal keptNone [ tamDown ] "no contest: no Prone in the fight"
               Expect.equal proneAll [ wolfDown; bramDown ] "both dropped"
           }
 
@@ -952,7 +953,7 @@ let ambushTests =
           } ]
 
 /// A won shove or grapple on a round page (#133): code adds the condition in the contest turn (a grapple with a round
-/// timer), and the Resolver's copy, kept by `dropResolverProne` for a contest loser, is then dropped by
+/// timer), and the Resolver's copy, kept by `dropConditions` for a contest loser, is then dropped by
 /// `Rulings.dropApplied`.
 let contestTests =
     let won (play: RoundPlay) =
@@ -975,7 +976,11 @@ let contestTests =
               for play in shoves do
                   Expect.contains play.Outcome.Events (ConditionAdded(wolfId, Prone, None)) "Prone by rule"
                   let prone = AddCondition(wolfId, Prone, None)
-                  let kept, _ = Combat.dropResolverProne play.Fight play.Outcome.Rolls play.Outcome.Events [ prone ]
+                  let outcome = play.Outcome
+
+                  let kept, _, _ =
+                      Combat.dropConditions outcome.World (Some play.Fight) outcome.Rolls outcome.Events [ prone ]
+
                   Expect.equal kept [ prone ] "kept for a contest loser"
 
                   let unapplied, dropped = Rulings.dropApplied play.Outcome.World play.Outcome.Events [] kept

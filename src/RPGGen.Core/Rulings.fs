@@ -793,19 +793,6 @@ let dropStable
 
     keep, drop |> List.map (dropped "first aid makes them stable and gives no hit points"), patients
 
-/// The Resolver's conditions on heroes (#281, #293, docs/design/condition-sources.md): a hero's condition comes only from
-/// what code plays (a fall that hurts, 0 hp, a spell, a won shove or grapple). Asked for the state a failure leaves, the
-/// model names one whether or not anything on the page causes it. Anyone else keeps theirs: a foe tied up or knocked
-/// out is the players' doing. Returns the ops to apply and the dropped ones, each with the reason.
-let dropHeroConditions (world: World) (ops: Op list) =
-    let drop, keep =
-        ops
-        |> List.partition (function
-            | AddCondition(who, _, _) -> List.contains who world.Party
-            | _ -> false)
-
-    keep, drop |> List.map (dropped "a hero's conditions come from what code plays")
-
 /// Words of a blow that puts somebody out.
 let private knocksOut =
     Cues.wholeWords [ @"knock\w*\b.*\b(?:out|cold|senseless|unconscious)"; "pommel" ]
