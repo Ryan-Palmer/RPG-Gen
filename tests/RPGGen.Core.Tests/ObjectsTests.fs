@@ -6,6 +6,14 @@ open RPGGen.Core.Tests.Fixture
 
 let private check who input words = Objects.check world (world.Characters[CharacterId who]) input words
 
+/// "His things" names nothing that anybody could lack (docs/design/honest-noes.md).
+[<Tests>]
+let placeholderTests =
+    testList
+        "a thing that is no thing"
+        [ for words in [ "his things"; "his belongings"; "his stuff" ] do
+              test words { Expect.isNone (check "bram" $"Bram takes {words} from the saddlebags." (Some words)) words } ]
+
 /// A refusal, which also says that the copy call is made for this text: `mayRefuse` may not miss it.
 let private refused who input words =
     Expect.isSome (check who input (Some words)) $"should refuse: {input} [{words}]"

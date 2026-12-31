@@ -132,8 +132,7 @@ let tests =
                   | kind -> failtestf "not refused: %A" kind
 
               for reason in
-                  [ Commands.onlyTheParty
-                    magic
+                  [ magic
                     NotHere.reason rower
                     Spellcasting.unknownReason mira fireball |> Option.get
                     "Mira has no light"

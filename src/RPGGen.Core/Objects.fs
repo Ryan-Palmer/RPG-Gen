@@ -130,6 +130,9 @@ let private body =
           "throat"
           "thumb" ]
 
+/// Words that name no thing that anybody could lack: "Bram takes his things from the saddlebags" (docs/design/honest-noes.md).
+let private unnamed = set [ "thing"; "things"; "belongings"; "stuff" ]
+
 /// Hurts are never missing gear either: "pays Sister Maud to dress his wound" (#249).
 let private hurts = set [ "wound"; "gash"; "cut"; "injury"; "bruise"; "scratch"; "burn"; "bite" ]
 
@@ -483,7 +486,7 @@ let private checkCued
         let (|Assumed|Money|Ammunition|Gear|) (headWords: Set<string>) =
             let is (category: Set<string>) = not (Set.intersect headWords category).IsEmpty
 
-            if is everyday || is body || is hurts then Assumed
+            if is everyday || is body || is hurts || is unnamed then Assumed
             elif is coins then Money
             elif is (ammunition - ammunitionOrNot) then Ammunition
             elif is ammunitionOrNot then (if shooting.IsMatch input then Ammunition else Assumed)

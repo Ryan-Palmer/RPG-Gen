@@ -531,7 +531,7 @@ type Again =
       Asked: (Call * string * JsonNode option) list }
 
 /// `known`: the answer to a call; None is one that nobody knows, and is `unsure`.
-let private playPage
+let playPage
     (wrapped: HttpMessageHandler -> HttpMessageHandler)
     header
     (pages: Page list)
@@ -634,7 +634,7 @@ let recorded header (pages: Page list) (page: Page) =
     }
 
 /// How far a page is from the saved one, and in what: what was played, then the dice, the log, the counters.
-let private distance (saved: Page) (again: Again) =
+let distance (saved: Page) (again: Again) =
     match again.Made with
     | Error _ when saved.Beat.StartsWith "(no page" -> 0, []
     | Error error -> 100000, [ "no page: " + error.Split('\n')[0] ]
@@ -717,7 +717,7 @@ let rec private climb page nearer further (left: int) (answers: Map<string, stri
     }
 
 /// Answers that bring the saved page's log back: from no sure answer, one question at a time, keeping what comes nearer.
-let private search header pages (page: Page) =
+let search header pages (page: Page) =
     let play (answers: Map<string, string>) =
         playPage id header pages page (fun call _ -> answers.TryFind call.Question)
 
