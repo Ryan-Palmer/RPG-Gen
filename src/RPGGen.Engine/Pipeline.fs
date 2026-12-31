@@ -2012,16 +2012,17 @@ let turnOrAsk
 
         let isTyped = sent.Toward.IsNone && named.IsNone
 
-        // A typed going to a known place near by, which nothing stands against: the page begins there (#574).
-        let walkingTo =
-            if isTyped then PartyMove.walkFor pages world sent.Input |> Option.filter mayGo else None
+        // A typed going to a known place near by, which nothing stands against: the page begins there (#574), when the words have
+        // more to do there. Words that are only the going are the button too, and so is a going to a place that a way was told to
+        // (#288), where the button would take them.
+        let walkingTo, going =
+            let near = if isTyped then PartyMove.walkFor pages world sent.Input |> Option.filter mayGo else None
 
-        // Any other to a place a way was told to is the button too, where the button would take them (#288).
-        let going =
-            if isTyped && walkingTo.IsNone then
-                PartyMove.goingFor pages world sent.Input |> Option.filter mayGo
-            else
-                None
+            match near with
+            | Some toward when PartyMove.isOnlyGoing world sent.Input toward -> None, near
+            | Some _ -> near, None
+            | None when isTyped -> None, PartyMove.goingFor pages world sent.Input |> Option.filter mayGo
+            | None -> None, None
 
         let sent =
             { sent with
