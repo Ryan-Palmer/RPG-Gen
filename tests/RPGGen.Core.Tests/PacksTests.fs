@@ -43,6 +43,8 @@ let tests =
                     "Burglar's Pack", "Bram pours two flasks of oil over the stairs.", "oil", 2
                     "Dungeoneer's Pack", "Bram throws one of his two flasks of oil at the wolf.", "oil", 1
                     "Explorer's Pack", "Bram lights one of his ten torches.", "torches", 1
+                    "Explorer's Pack", "Bram lights a torch in the dark.", "torches", 1
+                    "Explorer's Pack", "Bram lights the torch and goes in.", "torches", 1
                     "Dungeoneer's Pack", "Bram scatters the caltrops behind them.", "caltrops", 1
                     "Burglar's Pack", "Bram drops his ball bearings on the stair.", "ball bearings", 1
                     "Explorer's Pack", "We light a torch and start down the stair.", "torches", 1
@@ -72,6 +74,7 @@ let tests =
                     "Bram rolls past the caltrops and stabs the goblin."
                     "Bram lights the fire using his torch."
                     "Bram lights the torches on the wall."
+                    "Bram lights the torch on the wall."
                     "Bram lights the torch again."
                     "Bram fills his lantern with oil from the barrel." ] do
                   Expect.equal (spent "Dungeoneer's Pack" input) [] input
@@ -114,6 +117,31 @@ let tests =
 
               Expect.equal (ruled (without "Dungeoneer's Pack" "oil" 1)) None "one left"
               Expect.isSome (ruled (without "Dungeoneer's Pack" "oil" 2)) "none left"
+          }
+
+          test "/use counts, and says no when none is left" {
+              for said, thing in [ "oil", "oil"; "torch", "torches"; "caltrops", "caltrops" ] do
+                  let world = kitted "Dungeoneer's Pack"
+
+                  let action =
+                      match Commands.parse world bram $"/use {said}" with
+                      | Ok [ action ] -> action
+                      | other -> failtestf "%s: %A" said other
+
+                  Expect.equal
+                      (Packs.usedUp world action.Intent [ action ] [])
+                      [ PackUsed(pack, thing, 1) ]
+                      action.Intent
+          }
+
+          test "a comrade's empty pack is empty for a hero without one, and light is still theirs" {
+              let world =
+                  Evolve.fold (without "Dungeoneer's Pack" "oil" 2) [ PackUsed(pack, "torches", 10); TimeAdvanced 90 ]
+
+              let line = "Mira throws a flask of oil at the wolf."
+              let check line words = Objects.checkAction "" world world.Characters[mira] line (act mira line) words
+              Expect.isSome (check line None) "none left"
+              Expect.equal (check "Mira holds her light high." (Some "her light")) None "her light"
           }
 
           test "nothing else is refused for what has gone" {

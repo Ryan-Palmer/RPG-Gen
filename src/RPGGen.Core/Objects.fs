@@ -442,7 +442,7 @@ let private partyLight (world: World) (actor: Character) (objectWords: string) =
         |> List.filter (fun hero -> hero.Location = actor.Location)
         |> List.collect (fun hero -> World.itemsHeldBy hero.Id world)
         |> List.filter live
-        |> List.collect (fun item -> item.Name :: Packs.holds world item)
+        |> List.collect (fun item -> item.Name :: (Srd.packContents item.Name |> List.map fst))
         |> List.exists lightWords.IsMatch
     | _ -> false
 

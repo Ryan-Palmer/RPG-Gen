@@ -80,8 +80,14 @@ let private strews =
 
 let private lights = "lights?|kindles?|ignites?"
 
-/// "Lights the torches on the wall": they are the place's. "Again": it is the same one.
-let private notHere = @"(?! (?:on|in|along|at|by|beside|around|again|one last time)\b)"
+/// "Again": it is the same one.
+let private notAgain = @"(?! (?:again|one last time)\b)"
+
+/// "Lights the torch on the wall": it is the place's.
+let private isOfPlace = Regex(@"^ (?:on|in|along|at|by|beside|around)\b", options)
+
+/// What `/use` writes: "uses the torch from the Explorer's Pack".
+let private fromPack (thing: string) = Regex($@"\buses? {between}(?:{thing}) from the [\w'’ -]*\bpack\b", options)
 
 /// Taken up again, as the SRD lets them be.
 let private gathers =
@@ -100,9 +106,9 @@ let private uses: (string * string * Regex list) list =
       "ball bearings", @"\bball bearings?\b", [ does strews "ball bearings?" ]
       "torches",
       @"\btorch(?:es)?\b",
-      [ does lights $@"torch(?:es)?{notHere}"
+      [ does lights $@"torch(?:es)?{notAgain}"
         Regex(@"\bstrikes? (?:a|another|one) (?:new |fresh )?torch\b", options) ]
-      "candles", @"\bcandles?\b", [ does lights $"candles?{notHere}" ]
+      "candles", @"\bcandles?\b", [ does lights $"candles?{notAgain}" ]
       "rations", @"\brations?\b", [ does "eats?|shares?|chews?|feeds?|throws?|toss(?:es)?" "rations?" ]
       "holy water", @"\bholy water\b", [ does flings "holy water" ]
       "parchment",
@@ -144,8 +150,8 @@ let private usedIn (world: World) (input: string) : Use list =
 
     [ for sentence in Regex.Split(unspoken, @"(?<=[.!?;])\s+|\n+") do
           if not (sentence.TrimEnd().EndsWith '?') then
-              for thing, _, patterns in uses do
-                  for pattern in patterns do
+              for thing, called, patterns in uses do
+                  for pattern in fromPack called :: patterns do
                       for found in pattern.Matches sentence do
                           let said = found.Groups["said"].Value
 
@@ -161,10 +167,13 @@ let private usedIn (world: World) (input: string) : Use list =
 
                           let isThe = Regex.IsMatch(said, @"^the\b", options)
 
-                          // "The candles" of an altar cost nothing.
-                          if
-                              not (isThe && List.contains thing [ "torches"; "candles" ] && found.Value.EndsWith "s")
-                          then
+                          // "The candles" of an altar, "the torch on the wall": they cost nothing.
+                          let isPlaces =
+                              isThe
+                              && List.contains thing [ "torches"; "candles" ]
+                              && (found.Value.EndsWith "s" || isOfPlace.IsMatch(sentence[found.Index + found.Length ..]))
+
+                          if not isPlaces then
                               { Thing = thing
                                 IsThe = isThe
                                 Count = named |> Option.defaultValue (if isForAll then world.Party.Length else 1)
@@ -256,14 +265,14 @@ let usedUp (world: World) (input: string) (actions: PlannedAction list) (rolls: 
               Count = uses |> List.sumBy _.Count })
     |> List.append gathered
 
-/// Why the hero cannot do this act: it uses up a thing that a pack of theirs had, and nobody here has one left. "The torch" may be one that
+/// Why the hero cannot do this act: it uses up a thing that a pack of the party had, and nobody here has one left. "The torch" may be one that
 /// is here. No other act is refused for what has gone from a pack.
 let refusal (world: World) (actor: Character) (input: string) (action: PlannedAction) : string option =
     let isOut thing =
         let packs = packsFor world actor.Id
 
         let had =
-            World.itemsHeldBy actor.Id world
+            packs
             |> List.exists (fun pack ->
                 contents world pack |> List.contains (thing, Some 0)
                 // The last one, lit again.

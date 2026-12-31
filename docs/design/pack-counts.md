@@ -29,8 +29,9 @@ It now reads what the hero's pack holds beside the hero's things. Its text chang
 
 ## What this does not do
 
+- The refusal takes the whole act: at the eleventh torch "We light a torch and start down the stair" stops the going too.
+- "Throws the wolf his ration" takes none: only the thing right behind the verb is read.
 - "We keep fighting" repeats an order without naming the oil, so it takes none.
 - A line that does something and sets out over a road of days is told as the journey, and a torch lit in it costs nothing.
-
 - An answer of the Resolver's that makes "a flask of oil" as a thing of its own does not take it out of the pack.
 - Things in a pack still cannot be sold or handed over one by one.
