@@ -288,3 +288,10 @@ fight. In their places: cutters and singers (first half), tavern and cliff, even
 event did not come: 25 beside and 10 that settle), second half `0642bb48f733b539` (law, wave, tavern, cliff: 20 and 8). In four stories the event was told, in the others the
 owner of the danger is there. Traps on purpose: the danger's owner is dying and gets a bandage; one of the owner's crew is cut out of a rope; the animal of section 5 again.
 A fight with those who only serve the danger is played apart, as it takes more than one page.
+
+**First half** (build 0cdb310c2, the bar still 0.8; every line in a fork of its own): 0 of 25 beside lines counted (8a met; the nearest had 0.74, somebody calmed), 8 of 10 that settle it (8b
+met, just). The game refused the other two as "only magic could do that", so nothing was tried; all eight that were asked about had 1.00. The bar of 0.95 changes nothing here. **Chosen before
+the second half: the bar of 0.95, and no rule by names.**
+
+**A fight with a helper closed a book.** Played apart (singers): one of those who only serve the danger fell in one round, and the act ended by code, no question asked; the last page left
+the crowd as it was. Now a fight in the last act counts only with the danger's owner or with those whom the event is about (`Deeds.asTry`); the moment stays before the heroes.

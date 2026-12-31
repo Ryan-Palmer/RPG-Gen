@@ -478,7 +478,7 @@ let private fightTests =
               Expect.isSome (Deeds.facing (Evolve.ofPages (before tam))) "it goes with them"
               Expect.isNone (verdict (fought tam)) "strangers on the road"
 
-              // Where it was told, whoever the page made is what stands before them.
+              // Where it was told too: whoever only serves the danger does not end a book by falling. The heroes can go on.
               let there =
                   List.truncate 2 (before tam)
                   @ [ { page
@@ -489,7 +489,8 @@ let private fightTests =
                               FightEnded FightEnd.Won ] with
                           Round = Some 1 } ]
 
-              Expect.equal (Expect.wantSome (verdict there) "read").End (Some Deeds.CameOff) "they have not moved"
+              Expect.isNone (verdict there) "somebody whom the event is not about"
+              Expect.isSome (Deeds.facing (Evolve.ofPages there)) "and it still stands before them"
               Expect.isSome (verdict (fought oriel)) "Oriel"
           }
 

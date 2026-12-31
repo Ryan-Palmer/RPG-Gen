@@ -23,7 +23,10 @@ let port =
 let address = $"http://127.0.0.1:{port}"
 let root = DirectoryInfo(args[1]).FullName
 let http = new HttpClient(BaseAddress = Uri address, Timeout = TimeSpan.FromMinutes 15.0)
-let say (line: string) = File.AppendAllText(args[3], line + "\n")
+/// Shared, so that the counts can be read while it runs.
+let say (line: string) =
+    use file = new StreamWriter(new FileStream(args[3], FileMode.Append, FileAccess.Write, FileShare.ReadWrite))
+    file.WriteLine line
 
 let server =
     let start = ProcessStartInfo(Path.Combine(DirectoryInfo(args[0]).FullName, "RPGGen.Server.exe"))

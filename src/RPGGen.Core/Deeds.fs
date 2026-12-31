@@ -281,7 +281,8 @@ let private asTry (world: World) (fight: Ended) : (int * bool * Faced) option =
         // The last moment may have gone with the party (`isBefore`): whom they meet on the way has nothing to do with it either.
         let isThere = fight.Start.Moment |> Option.exists (StoryArc.isAtMoment fight.Start)
 
-        if not isAboutIt && (fight.How.IsBoughtOff || not isThere) then
+        // Whoever only serves the danger does not end a book by falling.
+        if not isAboutIt && (facing.IsLast || fight.How.IsBoughtOff || not isThere) then
             None
         else
             Some(
