@@ -21,11 +21,11 @@ Runs since 15 December, about 33,500 turn pages:
 
 **The sentence about the body** comes only when plain words search a body or a person who is dead or beaten and unconscious, and the answer names none of their arms. Never a hidden thing, nor one that the plan or a job waits for. It is true whether they searched or not.
 
-**Replayed** (`replay.fsx`, 29,790 different pages off a round, saved answers): the sentence comes on 24 pages, each read, and all 24 search a body. The first form came on 31, seven of them wrong (a ledge, a chamber, a warehouse, "their share of the loot"), so the words were made narrower; that also lost one true search, of a heap that was a foe. The crossbows: 1 page changes, the one in the table. The third mend has a test only.
+**Replayed** (`replay.fsx`, 29,790 different pages off a round, saved answers): the sentence comes on 24 pages, each read, and all 24 search a body. The first form came on 31, seven of them wrong (a ledge, a chamber, a warehouse, "their share of the loot"), so the words were made narrower; that also lost two true searches, of heaps that were a foe. The crossbows: 1 page changes, the one in the table, counted with arms on the ground too. The third mend has a test only.
 
 **Not known:** how the storyteller uses the sentence. No model has read it. It is not put under the page when the storyteller leaves it out. The Resolver reads on every page what a body there carries.
 
-**The fresh reader** found eight faults in the first form; all are mended, with a test for the first six. The worst: a crossbow from a chest in the next place was changed for that of a bandit left behind; the wrong body gave up its crossbow; a gift or "another" was taken from the dead; "we leave the dead behind" counted as a search; a lock on an unconscious man's belt opened with no roll. The summary no longer holds the sentence, for it is stale once the arms are taken.
+**The fresh reader** found eight faults in the first form; all are mended. The first six have a test, written with the mend; the reader had seen those faults by script. The last two have none (the summary, below, is looked at in the page test; a thing hidden from the players only is not). The worst: a crossbow from a chest in the next place was changed for that of a bandit left behind; the wrong body gave up its crossbow; a gift or "another" was taken from the dead; "we leave the dead behind" counted as a search; a lock on an unconscious man's belt opened with no roll. The summary no longer holds the sentence, for it is stale once the arms are taken.
 
 ## Decisions, worst first
 
@@ -39,10 +39,12 @@ Runs since 15 December, about 33,500 turn pages:
 
 ## Traced and found right
 
-- **Experience, once:** killed, spared, driven off, talked down, fled. One who was spared and is then killed on a later page is not paid for again. Robbers who are paid off give none, as decided (`robbers.md`); beaten later, they pay once. A fight that the party loses pays for those who were beaten in it.
+With a test here or before, unless it says "read only".
+
+- **Experience, once:** killed, spared, driven off, talked down, fled. One who was spared and is then killed on a later page is not paid for again. Robbers who are paid off give none, as decided (`robbers.md`); beaten later, they pay once (read only). A fight that the party loses pays for those who were beaten in it (read only).
 - **Gold of a robber who was paid:** it comes back once, to those who paid, if the robber still has it.
 - **Captors after a lost fight** are no longer hostile and pay nothing for that. Beaten later, they pay once.
 - **One who fled** goes to a next place with all that they hold, also a thing of the party's, and can be found there.
 - **Bodies** and what lies on them are there when the party comes back.
-- **Nobody asks an unconscious foe** for their purse or their word.
+- **Nobody asks an unconscious foe** for their purse or their word (read only).
 - **Thrown weapons:** `thrown-weapons.md`, `lost-weapons.md`.

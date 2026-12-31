@@ -202,6 +202,66 @@ let tests =
               Expect.equal (xpOf (Xp.endOfFight again again.Combat.Value)) 0 "not twice"
           }
 
+          test "captors are paid for only once they are beaten" {
+              let down id =
+                  [ LifeChanged(id, Down)
+                    ConditionAdded(id, Unconscious, None)
+                    DeathSaveRolled(id, DeathSaves.stable) ]
+
+              let guarded = fst (apply world [ npc "Guard" (Some "guard") ])
+              let guardId = CharacterId "guard"
+
+              let lost =
+                  Evolve.fold guarded (AttitudeChanged(guardId, Hostile) :: List.collect down [ miraId; bramId ])
+
+              let aftermath = Expect.wantSome (Aftermath.after (fun _ -> true) 7UL 3 lost) "an aftermath"
+              let taken = Evolve.fold lost aftermath.Events
+              Expect.isTrue aftermath.Kind.IsCaptured "captured"
+              Expect.equal taken.Characters[guardId].Attitude Indifferent "no longer fighting"
+              Expect.equal (xpOf aftermath.Events + xpOf (Rulings.overcomeXp lost taken [])) 0 "nothing for that"
+              Expect.isFalse (taken.PaidFoes.Contains guardId) "still to be paid for"
+
+              let beaten = fightOver (update guardId dead taken) [ guardId ]
+              Expect.isGreaterThan (xpOf (Xp.endOfFight beaten beaten.Combat.Value)) 0 "beaten later"
+          }
+
+          test "one who fled is paid for once, and what they hold stays theirs where they went" {
+              let away = LocationId "ledge-cave"
+              let sword = World.itemsHeldBy bramId met |> List.find _.Kind.IsWeapon |> _.Id
+              let robbed = Evolve.fold met [ ItemTransferred(sword, HeldBy firstId); CharacterMoved(firstId, away) ]
+              let current = fightOver robbed []
+
+              let fight =
+                  { current.Combat.Value with
+                      Fled = Some [ firstId ] }
+
+              let first = Xp.endOfFight current fight
+              Expect.isGreaterThan (xpOf first) 0 "paid"
+              Expect.equal robbed.Items[sword].Holder (HeldBy firstId) "still theirs"
+
+              let caught =
+                  Evolve.fold current (first @ [ PartyMoved(away, [ miraId; bramId ]) ]) |> update firstId dead
+
+              let again = fightOver caught [ firstId ]
+              Expect.equal (xpOf (Xp.endOfFight again again.Combat.Value)) 0 "not twice"
+              Expect.isTrue (World.present caught |> List.exists (fun one -> one.Id = firstId)) "found there"
+              let back = settledOn caught "Bram takes back his longsword." [ TransferItem(sword, Destination "bram") ]
+              Expect.equal back.Items[sword].Holder (HeldBy bramId) "had back"
+          }
+
+          test "bodies and what is on them are there when the party comes back" {
+              let away = settledOn fallen "We climb up to the cave." [ MoveParty(LocationId "ledge-cave") ]
+              let back = settledOn away "We go back down." [ MoveParty fallen.PartyLocation ]
+
+              for foe in fought do
+                  Expect.equal back.Characters[foe].Location back.PartyLocation "there"
+
+                  Expect.equal
+                      (World.itemsHeldBy foe back |> List.map _.Id)
+                      (World.itemsHeldBy foe fallen |> List.map _.Id)
+                      "with their things"
+          }
+
           test "somebody who lies knocked out keeps nothing from open hands" {
               let out =
                   met

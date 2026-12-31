@@ -40,24 +40,28 @@ let taken =
                   RoundPage = false
                   Budget = Decide.Budget.Unchecked }
             let applied = Decide.applyInOrder context turn.Before turn.Page.Requested
+            // Arms alike in the party's reach, on somebody or lying there.
+            let isHere (item: Item) =
+                match item.Holder with
+                | HeldBy who -> turn.Before.Characters[who].Location = turn.Before.PartyLocation
+                | InLocation place -> place = turn.Before.PartyLocation
+                | InContainer _ -> false
             let several (_, op) =
                 match op with
                 | TransferItem(id, _) ->
                     turn.Before.Items.TryFind id
                     |> Option.exists (fun item ->
-                        turn.Before.Items.Values
-                        |> Seq.filter (fun other -> Names.isSameThing other.Name item.Name && other.Holder <> item.Holder)
-                        |> Seq.exists (fun other ->
-                            match other.Holder with
-                            | HeldBy who -> turn.Before.Characters[who].Life = Dead && turn.Before.Characters[who].Location = turn.Before.PartyLocation
-                            | _ -> false))
+                        (item.Kind.IsWeapon || item.Kind.IsArmor)
+                        && (turn.Before.Items.Values
+                            |> Seq.filter (fun other -> Names.isSameThing other.Name item.Name && isHere other)
+                            |> Seq.length) > 1)
                 | _ -> false
             match applied.Taken |> List.filter several with
             | [] -> None
             | swaps -> Some(turn, swaps)
         else None)
 
-printfn "%d pages off a round; told %d; taken from one of several dead %d" pages.Length told.Length taken.Length
+printfn "%d pages off a round; told %d; one of several alike taken %d" pages.Length told.Length taken.Length
 let report = new StreamWriter(args[1])
 for turn, said in told do
     fprintfn report "\nTOLD %s\nINPUT %s\nBEAT %s\nCODE %s" (where turn) turn.Page.Input turn.Page.Beat (String.concat " " said)
