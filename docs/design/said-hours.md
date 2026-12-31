@@ -60,14 +60,14 @@ No list of plans, threats or questions is needed: on those the answer takes minu
 - **The words alone are no safe rule:** 22 of 40 plans, threats, requests, memories and facts are read as lasting. All depends on the answer's own time. On saved pages that guard held: the 13 lines that only speak of an
   hour took 5 minutes at the most. But 13 lines are few.
 - **How often an answer takes an hour or more at all:** on 38 of 19,677 other pages with no rest and no move (0.2%), most of them with a hero on the ground. So the guard is narrow.
-- **Replay** (`mechanics replay`, 8 runs of planted scenes): only rest-06 changes, wrong before and right now in every pass. Nothing that was right turns wrong.
+- **Replay** (`mechanics replay`, 8 runs of planted scenes, this build against `joined/mechanics`): only rest-06 changes, wrong before and right now in each of the four whole passes.
 
 ## 5. What follows from the time
 
 - All of it goes through `Clock.advanceTime`: spells, conditions, Concentration and class features end at their time (test).
 - **A day limit of a job:** there is none in the code. A quest holds no time.
 - **Slots** come back only by a rest, so a wait gives none back; a spell that is on ends when its time is up.
-- **What else reads the clock,** after a jump of up to fourteen hours or so (sitting up all night, eleven): a new day begins only past midnight. Then a cool trader is civil again, one who would not answer may be asked again, and a sum paid today counts as another day's. A prisoner left tied up elsewhere
+- **What else reads the clock,** after a jump of up to eighteen hours (from noon until dawn): a new day begins only past midnight. Then a cool trader is civil again, one who would not answer may be asked again, and a sum paid today counts as another day's. A prisoner left tied up elsewhere
   may get away, and the people of a stop on the road move on, each after its own patience. A companion who left more than eight hours ago, with a morning between, has slept. All of that is what the time means.
 - **Sleep due:** nothing makes a hero tired who stays awake. Ryan has said no to a cold night's Exhaustion (`cold-nights.md`), so none is added. After a wait until dark the party may lie down at once.
 - **An event in the night** comes only in a sleep (`night-events.md`). Sitting up all night brings none.
