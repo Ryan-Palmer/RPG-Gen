@@ -32,14 +32,15 @@ let private replyOf (text: string) =
 let tests =
     testList
         "roll a world"
-        [ test "the fake engine's world passes Core's rules, and its twins do not" {
+        [ test "the fake engine's world passes Core's rules; its twins are given a name each" {
               Expect.isOk (Creation.opening FakeEngine.rolledWorld) "the canned world begins"
-              Expect.equal (Roll.reply FakeEngine.rolledWorld).Reasons [] "no reasons"
+              Expect.equal (Roll.reply [] FakeEngine.rolledWorld).Reasons [] "no reasons"
 
-              Expect.contains
-                  (Roll.reply (FakeEngine.rollWorld "a pair of twins")).Reasons
-                  "two characters share a name"
-                  "the twins are refused by Core"
+              let twins = Roll.reply [ "Lio Marsh" ] (FakeEngine.rollWorld "a pair of twins")
+              let names = twins.World.Party |> List.map _.Name
+              Expect.equal (List.distinct names) names "the twins are given a name each (#582)"
+              Expect.isFalse (names |> List.exists (Creation.isCalledAs "Lio Marsh")) "none that is taken"
+              Expect.isNonEmpty twins.Reasons "Core's reasons still come"
           }
 
           testTask "one call with the reader's line; the world comes back with no reasons" {
@@ -80,7 +81,7 @@ let tests =
                   (reply.Reasons |> List.exists (fun reason -> reason.Contains "Standard Array"))
                   "each character's reason"
 
-              Expect.equal reply.Reasons (Roll.reply broken).Reasons "Core's reasons"
+              Expect.equal reply.Reasons (Roll.reply [] broken).Reasons "Core's reasons"
           }
 
           testTask "an empty body or line leaves the world to the roller" {

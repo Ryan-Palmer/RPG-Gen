@@ -98,6 +98,7 @@
     <Compile Include="SequelTests.fs" />
     <Compile Include="TruthStepTests.fs" />
     <Compile Include="CharacterStoreTests.fs" />
+    <Compile Include="CharacterFileTests.fs" />
     <Compile Include="RegionStoreTests.fs" />
     <Compile Include="KnownActsTests.fs" />
     <Compile Include="MusicTests.fs" />

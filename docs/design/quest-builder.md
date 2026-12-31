@@ -43,7 +43,8 @@ The talk is a section at the top of the "A Tale of Your Own" form. When it ends,
 form stays as it is. "Roll a world from this" sends the premise as the line of the existing world roll (#42, call
 unchanged), which fills the form. The player may change the form, write their own, or leave the brief out. The tale does
 not begin while a world is being rolled. `POST /api/stories` carries the brief beside the world. The server keeps nothing between
-questions; the page holds the answers.
+questions; the page holds the answers, and sends what was typed with the brief (`Said`, #582): a name of the model's own that a hero has
+already is replaced by code, and only a typed one is refused.
 
 The storyteller writes in the brief only what the party could know as the tale begins, so showing it gives nothing away.
 What the arc adds (secrets, fronts, turning points) is never shown.

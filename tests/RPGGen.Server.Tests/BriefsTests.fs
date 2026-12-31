@@ -116,6 +116,7 @@ let tests =
                         Style = None
                         Difficulty = None
                         Brief = brief
+                        Said = None
                         People = None }
                       : Program.NewStoryRequest
                   )
@@ -160,9 +161,41 @@ let tests =
                           FakeEngine.rolledWorld.Party
                           |> List.mapi (fun index pc -> if index = 1 then { pc with Name = "Aldo Brine" } else pc) }
 
+              let typed =
+                  (request (Some clash) named).Replace("\"Brief\"", "\"Said\":[\"we meet Aldo Brine\"],\"Brief\"")
+
+              Expect.equal
+                  (newStoryOf [] typed)
+                  (Error
+                      [ "the premise is empty"
+                        "another name for your hero Aldo Brine: you told the storyteller of aldo brine, and the tale could mean either" ])
+                  "both reasons"
+
               Expect.equal
                   (newStoryOf [] (request (Some clash) named))
-                  (Error
-                      [ "the premise is empty"; "aldo brine is in the party and in the tale you asked for: rename one" ])
-                  "both reasons"
+                  (Error [ "the premise is empty" ])
+                  "a name that the model picked stops nobody (#582)"
+
+              let full =
+                  let start = "Aldo Brine is feared, and Aldo Brine is loved. "
+
+                  { clash with
+                      Premise = start + String.replicate (StoryArc.maxLine - start.Length) "a"
+                      People =
+                          [ { clash.People.Head with
+                                Name = "Aldo Brine" } ] }
+
+              Expect.isOk (newStoryOf [] (request (Some full) named)) "a longer name of ours stops nobody"
+
+              let sound =
+                  { clash with
+                      Premise = "Aldo is feared on this coast."
+                      People =
+                          [ { clash.People.Head with
+                                Name = "Aldo Brine" } ] }
+
+              let given = (briefOf (request (Some sound) named)).Value
+              let name = given.People.Head.Name
+              Expect.isFalse (Creation.isCalledAs name "Aldo Brine") name
+              Expect.isFalse (given.Premise.Contains "Aldo") given.Premise
           } ]

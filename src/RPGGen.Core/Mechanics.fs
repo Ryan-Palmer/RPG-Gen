@@ -351,6 +351,13 @@ let useFeature
 
         played |> Result.mapError (featureRefusal entry)
 
+/// The weapon a hero has in hand; None: bare hands.
+let weaponInHand (world: World) (actor: Character) =
+    World.itemsHeldBy actor.Id world
+    |> List.tryFind (fun item ->
+        item.Kind.IsWeapon && actor.Equipped.Contains item.Id && not (item.Tags.Contains "destroyed"))
+    |> Option.map _.Id
+
 /// A feature used with a blow, given with no act beside it, is that blow too (#610): "Kai strikes the wolf to stun it" may come
 /// as the feature alone. With the weapon in hand, or a monk's bare hands.
 let withBlow (world: World) (actions: PlannedAction list) =
@@ -361,20 +368,14 @@ let withBlow (world: World) (actions: PlannedAction list) =
 
         match action.Kind, world.Characters.TryFind action.Actor with
         | UseFeature(_, Some foe), Some actor when isWithBlow action.Kind && isAlone ->
-            let weapon =
-                World.itemsHeldBy actor.Id world
-                |> List.tryFind (fun item ->
-                    item.Kind.IsWeapon && actor.Equipped.Contains item.Id && not (item.Tags.Contains "destroyed"))
-                |> Option.map _.Id
-
             [ action
               { action with
-                  Kind = Attack(foe, weapon) } ]
+                  Kind = Attack(foe, weaponInHand world actor) } ]
         | _ -> [ action ])
 
 /// The feature's pool that pays for this spell in place of a slot, while it has a use left: Favored Enemy and Paladin's
 /// Smite (#360).
-let private freeUse (actor: Character) (spell: string) =
+let freeUse (actor: Character) (spell: string) =
     Spellcasting.featurePool actor spell
     |> Option.filter (fun pool -> actor.Resources.TryFind pool |> Option.exists (fun uses -> uses.Current > 0))
 
@@ -593,17 +594,20 @@ let castSpell
                 (if outcome.Rolls.IsEmpty then [ Unrolled actor.Id ] else outcome.Rolls), outcome.Events))
         |> Result.mapError (fun reason -> $"no {spellName} is cast: {reason}")
 
-/// Whether Core would play this cast or feature use as things stand (#588): tried on dice that count for nothing. True for
+/// Whether Core would play this cast or feature use as things stand (#588), or why not: tried on dice that count for nothing. Ok for
 /// any other act.
-let isUsable (world: World) (order: PlannedAction) =
+let tried (world: World) (order: PlannedAction) : Result<unit, string> =
     let ally (other: Character) = other.Kind = PlayerCharacter || List.contains other.Id world.Party
     let dice = Rng.seeded 0UL
 
     match order.Kind, world.Characters.TryFind order.Actor with
-    | Cast(spell, targets), Some actor -> castSpell Set.empty dice world actor order ally spell targets |> Result.isOk
+    | Cast(spell, targets), Some actor ->
+        castSpell Set.empty dice world actor order ally spell targets |> Result.map ignore
     | UseFeature(feature, target), Some actor ->
-        useFeature dice world actor order.Intent ally feature target |> Result.isOk
-    | _ -> true
+        useFeature dice world actor order.Intent ally feature target |> Result.map ignore
+    | _ -> Ok()
+
+let isUsable (world: World) (order: PlannedAction) = tried world order |> Result.isOk
 
 /// A Prone character who can act stands up as part of their next action (#87, Ryan 9 Dec: as in the rules): the
 /// event to emit before the action, so its roll is made standing. Not for a rest (the rest stands them up), an

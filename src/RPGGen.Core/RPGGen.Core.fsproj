@@ -152,6 +152,7 @@
     <Compile Include="PricedPromise.fs" />
     <Compile Include="OnlyAsks.fs" />
     <Compile Include="LetGo.fs" />
+    <Compile Include="BonusActs.fs" />
     <Compile Include="CountAsGold.fs" />
     <Compile Include="BetweenHeroes.fs" />
     <Compile Include="PartyMove.fs" />
@@ -167,6 +168,7 @@
     <Compile Include="MusicMoods.fs" />
     <Compile Include="Brief.fs" />
     <Compile Include="CharacterLibrary.fs" />
+    <Compile Include="NewNames.fs" />
     <Compile Include="LostPages.fs" />
     <Compile Include="Sequel.fs" />
     <Compile Include="Invariants.fs" />

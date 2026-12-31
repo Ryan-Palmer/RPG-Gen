@@ -846,8 +846,212 @@ let private featureTests =
               Expect.isError (cast (knowing |> fight [ "wolf", Near ])) "not in a round"
           } ]
 
+/// A spell of a Bonus Action and the act beside it (#610, docs/design/bonus-acts.md).
+let private besideTests =
+    let armed =
+        party
+        |> arm "longbow" "rhea"
+        |> knows "eldritch-blast" "wren"
+        |> knows "hex" "wren"
+        |> knows "healing-word" "lyra"
+        |> fight [ "wolf", Near; "scout", Near ]
+
+    let shot = order "rhea" (Attack(id "wolf", Some(ItemId "longbow")))
+    let mark = Cast(SpellId "hunters-mark", [ id "wolf" ])
+    let quiet names = [ for name in names -> order name (NoRoll "waits") ]
+
+    let stream name faces =
+        [ for one in [ "bram"; "mira"; "rhea"; "wren"; "lyra"; "pell"; "wolf"; "scout" ] ->
+              one, (if one = name then faces else []) ]
+
+    testList
+        "a spell beside a blow"
+        [ test "a false refusal of one plain spell gives way to it" {
+              let refused who why = order who (Impossible why)
+              let count = "only one spell in one round"
+
+              let mend who why words = BonusActs.mendRefusal armed words [ refused who why ] |> List.map _.Kind
+
+              for who, words, key, target in
+                  [ "wren", "Wren hexes the wolf", "hex", "wolf"
+                    "wren", "I cast Hex on the scout!", "hex", "scout"
+                    "wren", "Hex the wolf", "hex", "wolf"
+                    "rhea", "Rhea casts hunters mark on the wolf.", "hunters-mark", "wolf"
+                    "rhea", "I mark the wolf", "hunters-mark", "wolf"
+                    "lyra", "Lyra: healing word on Bram", "healing-word", "bram"
+                    "lyra", "I speak a healing word to myself", "healing-word", "lyra" ] do
+                  Expect.equal (mend who count words) [ Cast(SpellId key, [ id target ]) ] words
+
+              Expect.equal
+                  (mend "wren" "Wren does not have the hex spell" "Wren hexes the wolf")
+                  [ Cast(SpellId "hex", [ id "wolf" ]) ]
+                  "he has it"
+
+              Expect.equal
+                  (mend "lyra" count "Lyra casts healing word on herself")
+                  [ Cast(SpellId "healing-word", [ id "lyra" ]) ]
+                  "herself"
+
+              for words in
+                  [ "Lyra casts healing word on me"; "Healing word on me"; "Lyra casts healing word on myself" ] do
+                  Expect.isTrue (mend "lyra" count words).Head.IsImpossible $"whose \"me\": {words}"
+
+              let two = [ refused "wren" count; refused "wren" "Wren has already used his action" ]
+              Expect.hasLength (BonusActs.mendRefusal armed "Wren hexes the wolf" two) 1 "two refusals make one cast"
+          }
+
+          test "a refusal stands for any other line, any other reason and what Core would refuse" {
+              let stands current who why words =
+                  let given = [ order who (Impossible why) ]
+                  Expect.equal (BonusActs.mendRefusal current words given) given $"{who}: {words} ({why})"
+
+              let count = "only one spell in one round"
+
+              for who, words in
+                  [ "wren", "Wren hexes the wolf and blasts it"
+                    "wren", "Wren hexes the dragon"
+                    "wren", "Wren hexes"
+                    "wren", "Wren hexes the wolf tomorrow"
+                    "wren", "Does Wren hex the wolf?"
+                    "wren", "Wren does not hex the wolf"
+                    "wren", "The old hex on the wolf still holds"
+                    "wren", "Wren hexes Bram"
+                    "wren", "\"Hex the wolf\""
+                    "wren", "Rhea hexes the wolf"
+                    "wren", "Wren hexes it"
+                    "wren", "The hex."
+                    "rhea", "My mark"
+                    "lyra", "Lyra casts healing word"
+                    "lyra", "Lyra's healing word saved Bram"
+                    "mira", "Mira hexes the wolf" ] do
+                  stands armed who count words
+
+              for why in
+                  [ "his mouth is gagged"
+                    "Wren has no line of sight to the wolf, so Hex fails"
+                    "Wren is gagged and has no voice for Hex"
+                    "Hex cannot be cast: Wren does not have the wolf in view"
+                    "the wolf cannot be reached in one round" ] do
+                  stands armed "wren" why "Wren hexes the wolf"
+
+              let both = [ order "wren" (Impossible count); order "wren" (Impossible "his mouth is gagged") ]
+              Expect.equal (BonusActs.mendRefusal armed "Wren hexes the wolf" both) both "one of them is true"
+
+              let change name with' (current: World) =
+                  { current with
+                      Characters = current.Characters.Change(id name, Option.map with') }
+
+              let hidden =
+                  armed
+                  |> change "scout" (fun wolf ->
+                      { wolf with
+                          Tags = wolf.Tags.Add "hidden" })
+
+              stands hidden "wren" count "Wren hexes the scout"
+              let tame = armed |> change "wolf" (fun wolf -> { wolf with Attitude = Friendly })
+              stands tame "wren" count "Wren hexes the wolf"
+
+              let held =
+                  armed
+                  |> change "wren" (fun wren ->
+                      { wren with
+                          Concentration =
+                              Some
+                                  { Spell = "hex"
+                                    Holds = []
+                                    Until = None
+                                    EndsAfterRound = None } })
+
+              stands held "wren" count "Wren hexes the wolf"
+              stands (armed |> knows "hex" "rhea") "wren" count "I hex the wolf"
+
+              let spent =
+                  armed |> set [ for pool in (who "wren" armed).Resources.Keys -> ResourceSet(id "wren", pool, 0) ]
+
+              stands spent "wren" count "Wren hexes the wolf"
+
+              let beside = [ order "wren" (Impossible count); order "wren" (Attack(id "wolf", None)) ]
+              Expect.equal (BonusActs.mendRefusal armed "Wren hexes the wolf" beside) beside "he acts already"
+          }
+
+          test "my Hex, a spell the hero knows, is no thing to hold" {
+              let refused who =
+                  let cast = order who (Cast(SpellId "hex", [ id "wolf" ]))
+                  Objects.checkAction armed armed.Characters[id who] "I curse the wolf with my Hex" cast (Some "my Hex")
+
+              Expect.isNone (refused "wren") "known"
+              Expect.isSome (refused "mira") "not known"
+              let shoots = order "rhea" (Attack(id "wolf", None))
+
+              let aim =
+                  Objects.checkAction armed armed.Characters[id "rhea"] "I steady my aim and loose at the wolf" shoots
+
+              Expect.isNone (aim (Some "my aim")) "an aim is no thing"
+          }
+
+          test "the round plays both, the Mark first, and its die is on the arrow" {
+              let outcome =
+                  round
+                      (stream "rhea" [ 15; 4; 6 ])
+                      Set.empty
+                      (order "rhea" mark :: shot :: quiet [ "bram"; "mira"; "wren"; "lyra"; "pell"; "wolf"; "scout" ])
+                      armed
+
+              Expect.isFalse (outcome.Rolls |> List.exists _.IsRefused) "nothing refused"
+
+              Expect.exists
+                  outcome.Rolls
+                  (function
+                  | Attacked(who, _, _, _, _, true, _, damage) -> who = id "rhea" && damage = 4 + 3 + 6
+                  | _ -> false)
+                  "the bow's 4, Dexterity 3 and the Mark's 6"
+          }
+
+          test "a spell that cannot be cast costs no blow, and one slot is the turn's limit" {
+              let raw = armed |> knows "cure-wounds" "lyra"
+
+              let play faces orders current =
+                  let others = [ "bram"; "mira"; "rhea"; "wren"; "pell"; "wolf"; "scout" ]
+                  round (stream "lyra" faces) Set.empty (orders @ quiet others) current
+
+              let refusals (outcome: RoundOutcome) =
+                  outcome.Rolls
+                  |> List.choose (function
+                      | Refused(_, why) -> Some why
+                      | _ -> None)
+
+              let mend = order "lyra" (Cast(SpellId "healing-word", [ id "bram" ]))
+              let cut = order "lyra" (Attack(id "wolf", None))
+              let empty = raw |> set [ ResourceSet(id "lyra", Spellcasting.slotPool 1, 0) ]
+              let bare = play [ 15; 1 ] [ mend; cut ] empty
+              Expect.hasLength (refusals bare) 1 "the spell"
+              Expect.exists bare.Rolls _.IsAttacked "the blow is struck"
+
+              let both = play [ 4; 4 ] [ mend; order "lyra" (Cast(SpellId "cure-wounds", [ id "pell" ])) ] raw
+
+              Expect.equal
+                  (refusals both)
+                  [ "no Healing Word is cast: one spell slot per turn" ]
+                  "the act keeps the slot"
+
+              let slots (current: World) = (who "lyra" current).Resources[Spellcasting.slotPool 1].Current
+              Expect.equal (slots both.World) (slots raw - 1) "one slot"
+
+              let beyond = raw |> knows "fireball" "lyra"
+              let kept = play [ 4; 4 ] [ mend; order "lyra" (Cast(SpellId "fireball", [ id "wolf" ])) ] beyond
+              Expect.hasLength (refusals kept) 1 "only the spell with no slot"
+              Expect.isLessThan (slots kept.World) (slots beyond) "the Healing Word is cast"
+          } ]
+
 [<Tests>]
 let tests =
     testList
         "the SRD audit (#360)"
-        [ weaponTests; closeQuartersTests; conditionTests; roundTests; startTests; xpTests; featureTests ]
+        [ weaponTests
+          closeQuartersTests
+          conditionTests
+          roundTests
+          startTests
+          besideTests
+          xpTests
+          featureTests ]
