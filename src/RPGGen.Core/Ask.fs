@@ -217,7 +217,6 @@ let private spellsNamed (text: string) =
 /// The question asks which spells are at work now, who holds them or whether one is still on (evening4, find 5). Every word
 /// must be known, so "is the light still on?" and "what spell is on the door?" are the DM's.
 let private isOfLasting (party: Character list) (text: string) =
-    let has (words: string list) = words |> List.exists (mentions text)
     let spells = spellsNamed text
 
     let rest =
@@ -228,6 +227,14 @@ let private isOfLasting (party: Character list) (text: string) =
          |> List.sortByDescending _.Length)
         ||> List.fold (fun text name ->
             Regex.Replace(text, $@"(?<!\p{{L}}){Regex.Escape name}(?:'s|')?(?!\p{{L}})", " "))
+
+    // Without the names: "hold" in Hold Person asks for nothing.
+    let has (words: string list) = words |> List.exists (mentions rest)
+
+    // "How does the Bless spell work?", "what is Haste?": its rules.
+    let isOfRules =
+        Regex.IsMatch(text, @"^\s*(?:how\s+(?:do|does)|what\s+(?:do|does|level))\b")
+        && not (has [ "still"; "now"; "on"; "left" ])
 
     let isKnown =
         Regex.Matches(rest, @"\b\p{L}+(?:'\p{L}+)?")
@@ -241,6 +248,7 @@ let private isOfLasting (party: Character list) (text: string) =
 
     isKnown
     && not isOther
+    && not isOfRules
     && (has [ "concentrating" ]
         || (not spells.IsEmpty || has [ "spell"; "spells" ])
            && has

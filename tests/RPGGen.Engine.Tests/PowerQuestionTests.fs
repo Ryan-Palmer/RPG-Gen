@@ -206,7 +206,7 @@ let tests =
               let noMagic = "only magic could do that, and Mira casts no spell for it"
               let knowing = worldOf "cleric" [ "bless"; "light"; "fog-cloud" ] false |> withPool "spell-slots-1" 2
 
-              let own input reason replies =
+              let ownBeside others input reason replies =
                   task {
                       let server = new Server(replies)
                       let engine = Shared.create (new HttpClient(server)) Llm.defaults
@@ -217,14 +217,23 @@ let tests =
                               knowing
                               ""
                               input
+                              others
                               (before, refused reason)
                               CancellationToken.None
 
                       return act.Kind, String.concat "" server.Bodies
                   }
 
+              let own input = ownBeside [] input
               let blesses = says "bless" [ "bram"; "mira" ]
               let line = "Mira blesses them all."
+
+              let cast =
+                  { before with
+                      Kind = Cast(SpellId "bless", []) }
+
+              let! (kind: ActionKind), _ = ownBeside [ cast ] line noMagic [ blesses; blesses ]
+              Expect.equal kind (Impossible noMagic) "one power a turn"
               let! (kind: ActionKind), (bodies: string) = own line noMagic [ blesses; blesses ]
               Expect.equal kind (Cast(SpellId "bless", [ friend; hero ])) "the spell"
               Expect.stringContains bodies "add 1d4 to their attacks" "what a told spell does"

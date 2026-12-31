@@ -1436,6 +1436,21 @@ let harms (spell: SpellData) =
     | Healing _
     | Narrated -> false
 
+/// Told spells that are cast against somebody.
+let private toldHarms =
+    set
+        [ "bane"
+          "bestow-curse"
+          "calm-emotions"
+          "enthrall"
+          "heat-metal"
+          "phantasmal-force"
+          "ray-of-enfeeblement"
+          "slow" ]
+
+/// Cast for the party, and not against somebody.
+let isBoon (spell: SpellData) = not (harms spell || toldHarms.Contains spell.Key)
+
 /// The spell of this key, when it lands with a weapon's hit (#405).
 let (|Carried|_|) (key: string) =
     tryFind key

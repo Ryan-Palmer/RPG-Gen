@@ -73,7 +73,7 @@ let lasting (world: World) (page: Page) : string list =
         |> Option.bind (fun (spell, name) ->
             if not isOn then
                 Some $"{name} is over."
-            elif page.Round.IsNone && spell.Duration = Spells.For(Spells.Minutes 1) && not (Spells.harms spell) then
+            elif page.Round.IsNone && spell.Duration = Spells.For(Spells.Minutes 1) && Spells.isBoon spell then
                 Some $"{name} will hold for ten minutes, or through a fight that begins in them."
             else
                 None))

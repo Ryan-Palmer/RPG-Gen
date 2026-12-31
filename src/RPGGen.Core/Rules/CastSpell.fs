@@ -384,7 +384,7 @@ let braced (character: Character) (amount: int) =
 /// How long a boon holds (`Spellcasting.readied`). A spell against somebody holds its own minute.
 let private boonMinutes (world: World) (spell: Spells.SpellData) (span: Spells.Span) =
     let minutes = Spellcasting.minutesOf span
-    if Spells.harms spell then minutes else Spellcasting.readied world minutes
+    if Spells.isBoon spell then Spellcasting.readied world minutes else minutes
 
 /// What a spell that only changes numbers does (#610, docs/rules-cuts.md): it stays at work on whoever it is cast on, for
 /// `Checks`, `Spellcasting.marked` and the round to read, or it does its one thing now. With nobody named, a boon is

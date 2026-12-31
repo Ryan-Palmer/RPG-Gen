@@ -499,7 +499,7 @@ let hasNextBlow struck isFirst carried (world: World) (actor: Character) (blow: 
 
     let canRepeat =
         match blow.Weapon |> Option.bind world.Items.TryFind with
-        | Some item when blow.IsThrown -> item.Quantity > 1
+        | Some item when blow.IsThrown -> item.Quantity > struck
         | Some { Kind = Weapon key } ->
             not (Srd.tryWeapon key |> Option.exists (fun weapon -> weapon.Properties |> List.contains "loading"))
         | _ -> true
@@ -618,7 +618,10 @@ let castSpell
         guarded
         |> Result.mapError (fun reason ->
             match Spells.tryFind (Id.spell spell) with
-            | Some spell when (freeUse actor spell.Key).IsNone ->
+            | Some spell when
+                (freeUse actor spell.Key).IsNone
+                && not (actor.Concentration |> Option.exists (fun held -> held.Spell = spell.Key))
+                ->
                 CastSpell.slotRefusal actor spell |> Option.defaultValue reason
             | _ -> reason)
 

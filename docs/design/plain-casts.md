@@ -294,4 +294,5 @@ Eval mode, once. Whole turns from where each story stood, 20 pages three times e
   save asks is no roll of the body.
 - Casts read: `acts` 12 of 12, `blind` 28 of 30, `blind2` 26 of 30. The four lost beside c09 of `blind2` and c04 of `blind` are lost by older rules: Sleep on a companion or
   a friend stays as it is (c21, c29), c28 is left alone, and code never asks about "fire bolts the rope" (c21 of `blind2`).
-
+- After a fresh review (31 December): the hero's own spells are not asked about when another act of theirs is a power already, and a spell at somebody who is not here
+  no longer takes along a blow that the words strike. Both are later than the run.

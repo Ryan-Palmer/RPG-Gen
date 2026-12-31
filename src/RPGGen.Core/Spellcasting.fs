@@ -309,64 +309,47 @@ let concentrationSave (rng: Rng) (world: World) (who: CharacterId) (amount: int)
             []
     | _ -> []
 
-let private verbs = "drop(?:s|ping)?|end(?:s|ing)?|dismiss(?:es|ing)?|stop(?:s|ping)?|cease(?:s|ing)?"
-
 let private refusing =
     Regex(@"\b(?:not|never|cannot|before|unless|until|if|without)\b|n't\b", RegexOptions.IgnoreCase)
 
-/// The spells that the player's own words let go (evening4, find 13): "Corin lets the laughter go", "she drops the spell". SRD
-/// 5.2.1: "You can end Concentration at any time (no action required)". By its name, by the last word of it when nobody of the party
-/// carries a thing so called, or as "the spell" when only one is held. `before`: the world before the page; a spell that the
-/// page itself replaced or broke is gone from `world` already.
+/// Spells whose name is also an everyday word: only "the Silence spell" lets one go.
+let private everydayHolds =
+    set [ "darkness"; "entangle"; "fear"; "fly"; "heroism"; "silence"; "sleep"; "web" ]
+
+/// The spells that the player's own words let go (evening4, find 13): "Corin lets the laughter go", "Cora drops the spell". SRD
+/// 5.2.1: "You can end Concentration at any time (no action required)". The words must have the caster do it, and say the
+/// spell's name, "the spell" or their concentration; the last word of the name counts only in "lets the laughter go".
+/// `before`: the world before the page; a spell that the page itself replaced or broke is gone from `world` already.
 let letGo (before: World) (world: World) (input: string) : Event list =
-    let voice = Cues.outsideQuotes input
-
-    let held =
-        before.Party
-        |> List.choose before.Characters.TryFind
-        |> List.choose (fun caster -> caster.Concentration |> Option.map (fun spell -> caster, spell))
-
-    let isCarried (word: string) =
-        before.Items.Values
-        |> Seq.exists (fun item ->
-            match item.Holder with
-            | HeldBy who -> List.contains who before.Party && Cues.hasWord word (item.Name.ToLowerInvariant())
-            | _ -> false)
-
-    let words (spell: Spells.SpellData) =
-        let name = spell.Name.ToLowerInvariant()
-        let last = name.Split ' ' |> Array.last
-
-        [ name
-          if last <> name && last.Length > 3 && not (isCarried last) then
-              last
-          if held.Length = 1 then
-              "spell"
-              "concentration" ]
-        |> List.map Regex.Escape
-        |> String.concat "|"
-
     let isLetGo (caster: Character) (spell: Spells.SpellData) =
-        let it = $@"(?:the\s+|h(?:is|er)\s+|their\s+|my\s+|that\s+)?(?:{words spell})\b"
+        let name = spell.Name.ToLowerInvariant()
+        let isEveryday = everydayHolds.Contains spell.Key
+        let named = if isEveryday then $"{Regex.Escape name} spell" else Regex.Escape name + "(?: spell)?"
+        let it = $@"(?:(?:the|h(?:is|er)|their|my)\s+)?(?:{named}|spell|concentration)"
+        let last = if isEveryday then named else Regex.Escape(name.Split ' ' |> Array.last)
+        let called = Regex.Escape(caster.Name.Split ' ' |> Array.head)
 
         let pattern =
-            $@"\blet(?:s|ting)?\s+(?:go\s+of\s+{it}|{it}[^.,;!?]{{0,25}}?\b(?:go|end|drop|fade|lapse)\b)"
-            + $@"|\b(?:{verbs})\s+(?:concentrating\s+on\s+)?{it}"
+            // Who does it, and nobody else between: "Cora steps back and drops ...".
+            $@"\b(?:{called}|I)\b(?:[^.;!?]*(?:,|\band|\bthen))?(?:\s+(?:then|now|\w+ly))*\s+"
+            + $@"(?:lets?\s+(?:go\s+of\s+{it}|(?:{it}|(?:the|that)\s+{last})\s+(?:go|end|drop|fade|lapse)(?!\s+(?:on|out|off)\b))"
+            + $@"|stops?\s+concentrating\s+on\s+{it}|(?:drop|end|stop|dismisse?|cease)s?\s+{it})"
+            // Not "stops the spell the hag is weaving".
+            + @"(?=\s*(?:$|[.,;:!?]|(?:and|on|from|as|so|at|to|now|then)\b))"
 
-        let isOnlyHolder = held |> List.filter (fun (_, other) -> other.Spell = spell.Key) |> List.length = 1
+        (Cues.outsideQuotes (Text.straighten input)).Split([| '.'; '!'; '?'; ';' |])
+        |> Array.exists (fun sentence ->
+            let found = Regex.Match(sentence, pattern, RegexOptions.IgnoreCase)
+            found.Success && not (refusing.IsMatch(sentence.Substring(0, found.Index + found.Length))))
 
-        let found = Regex.Match(voice, pattern, RegexOptions.IgnoreCase)
-        let clause = voice.Substring(0, found.Index).Split([| '.'; ','; ';'; '!'; '?' |]) |> Array.last
-
-        found.Success
-        && not (refusing.IsMatch clause)
-        && (isOnlyHolder || Cues.namesSomeone caster.Name (Id.character caster.Id) clause)
-
-    held
-    |> List.filter (fun (caster, spell) ->
-        Spells.tryFind spell.Spell |> Option.exists (isLetGo caster)
-        && (world.Characters.TryFind caster.Id |> Option.bind _.Concentration) = Some spell)
-    |> List.map (fun (caster, _) -> caster, "let it go")
+    before.Party
+    |> List.choose before.Characters.TryFind
+    |> List.filter (fun caster ->
+        caster.Concentration
+        |> Option.exists (fun held ->
+            Spells.tryFind held.Spell |> Option.exists (isLetGo caster)
+            && (world.Characters.TryFind caster.Id |> Option.bind _.Concentration) = Some held))
+    |> List.map (fun caster -> caster, "let it go")
     |> endConcentrations world
 
 /// A spell a character can cast without preparing it: a class feature's free cast (Favored Enemy's Hunter's Mark,

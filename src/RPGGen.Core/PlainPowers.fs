@@ -36,13 +36,18 @@ let private spellsOf (isNamed: Spells.SpellData -> bool) (hero: Character) =
 
 let private spells = spellsOf (fun _ -> false)
 
+let private isSpent (actions: PlannedAction list) (actor: CharacterId) =
+    actions
+    |> List.exists (fun other -> other.Actor = actor && (other.Kind.IsCast || other.Kind.IsUseFeature))
+
 /// The spells of this act's hero, for an act that only magic could do (`Mundane.needsMagic`): then it is one of them, or refused. A
-/// cantrip that the story tells costs nothing; any other told spell only when the player's words name it.
-let ofMagic (world: World) (input: string) (action: PlannedAction) =
+/// cantrip that the story tells costs nothing; any other told spell only when the player's words name it. None when another act of
+/// the hero (`actions`) is a power already.
+let ofMagic (world: World) (input: string) (actions: PlannedAction list) (action: PlannedAction) =
     let named = Spellcasting.namedSpells (Cues.outsideQuotes input)
 
     match world.Characters.TryFind action.Actor with
-    | Some hero when List.contains hero.Id world.Party ->
+    | Some hero when List.contains hero.Id world.Party && not (isSpent actions hero.Id) ->
         hero
         |> spellsOf (fun spell -> spell.Level = 0 || named.Contains spell.Key)
         |> List.map Spell
@@ -96,15 +101,11 @@ let private isNamed (input: string) (actions: PlannedAction list) (action: Plann
 /// Empty for anything else, a hero who only stands on guard or has fallen included; when the words name a spell or a feature; and when
 /// another act of the hero is one already, since the turn has one such act (`actions`: all the acts, as they are now).
 let offered (world: World) (input: string) (actions: PlannedAction list) (action: PlannedAction) =
-    let isSpent =
-        actions
-        |> List.exists (fun other -> other.Actor = action.Actor && (other.Kind.IsCast || other.Kind.IsUseFeature))
-
     match world.Characters.TryFind action.Actor with
     | Some hero when
         List.contains hero.Id world.Party
         && hero.Hp.Current > 0
-        && not isSpent
+        && not (isSpent actions hero.Id)
         && not (isNamed input actions action)
         ->
         let powers = (spells hero |> List.map Spell) @ (features hero |> List.map Feature)

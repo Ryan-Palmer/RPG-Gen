@@ -206,14 +206,8 @@ let secondsOf (time: TimePassed) =
         let journey = Srd.travelMinutes (min 1000 miles) pace terrain
         max shortestPageSeconds (min longestPageMinutes journey * 60)
 
-/// The Resolver's time without the minutes that these events have passed already: it counts a ritual's ten too.
-let beside (events: Event list) (time: TimePassed) =
-    let passed =
-        events
-        |> List.sumBy (function
-            | TimeAdvanced minutes -> minutes
-            | _ -> 0)
-
+/// The Resolver's time without the minutes that the page's own acts have passed already: it counts a ritual's ten too.
+let beside (passed: int) (time: TimePassed) =
     match time with
     | Minutes count when passed > 0 && count > passed -> Minutes(count - passed)
     | Minutes _ when passed > 0 -> Moments shortestPageSeconds

@@ -733,14 +733,13 @@ let tests =
               let outcome = asRitual world (cast "Cass casts Detect Magic" "detect-magic" [])
               let ends = outcome.World.Characters[cass].Concentration |> Option.bind _.Until
               Expect.equal ends (Some(GameTime(World.minutes world.Clock + 20))) "ten minutes left"
-              let events = [ TimeAdvanced 10 ]
 
               Expect.equal
-                  ([ Minutes 10; Minutes 25; Moments 30; Hours 2 ] |> List.map (Clock.beside events))
+                  ([ Minutes 10; Minutes 25; Moments 30; Hours 2 ] |> List.map (Clock.beside 10))
                   [ Moments 6; Minutes 15; Moments 30; Hours 2 ]
                   "the storyteller's time counts the ritual once"
 
-              Expect.equal (Clock.beside [] (Minutes 10)) (Minutes 10) "no ritual"
+              Expect.equal (Clock.beside 0 (Minutes 10)) (Minutes 10) "no ritual"
           }
 
           test "Spirit Guardians circle the caster: foes here are struck, and no friend, whoever is listed" {
@@ -824,6 +823,7 @@ let tests =
                   [ "Cass lets the laughter go and steps back."
                     "Cass lets go of Hideous Laughter."
                     "Cass drops the spell, and Bram runs in."
+                    "Cass steps back and drops her concentration."
                     "Cass stops concentrating on Hideous Laughter." ] do
                   Expect.isTrue (lets laughing line) line
                   Expect.isFalse (lets world line) $"{line} (nothing held)"
@@ -833,8 +833,26 @@ let tests =
                     "Cass lets the wolf go."
                     "\"Let the spell go!\" says Bram."
                     "Bram laughs, and the laughter goes on."
-                    "Cass drops her sword and lets out a laugh." ] do
+                    "Cass drops her sword and lets out a laugh."
+                    "Cass doesn’t drop the spell."
+                    "Cass refuses to drop the spell."
+                    "Cass grits her teeth instead of dropping the spell."
+                    "Bram tries to stop the spell the hag is weaving."
+                    "Cass stops the spell the hag is weaving."
+                    "Cass hits the witch so that she drops the spell." ] do
                   Expect.isFalse (lets laughing line) line
+
+              for spell, line in
+                  [ "spiritual-weapon", "Cass drops her weapon and raises her hands."
+                    "flame-blade", "Cass drops her blade."
+                    "faerie-fire", "Cass stops the fire from spreading."
+                    "hold-person", "Cass stops the person at the gate."
+                    "silence", "Cass lets the silence go on."
+                    "silence", "Cass ends the silence with a cough."
+                    "bless", "Cass lets the bless go on." ] do
+                  Expect.isFalse (lets (holding spell world) line) line
+
+              Expect.isTrue (lets (holding "silence" world) "Cass ends the Silence spell.") "a plain word with 'spell'"
 
               let shield =
                   { (Seq.head world.Items.Values) with

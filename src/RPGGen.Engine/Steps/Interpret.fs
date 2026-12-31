@@ -371,7 +371,7 @@ let interpret (engine: Engine) (world: World) (view: View) (input: string) ct =
 
             let! owned =
                 List.zip final (List.map fst answered)
-                |> inOrder (fun acts -> askOwnMagic engine view.Seen.World view.Slice input acts ct)
+                |> inOrder (fun acts -> askOwnMagic engine view.Seen.World view.Slice input final acts ct)
 
             let final = List.map fst owned
             let magicCalls = magicCalls @ List.collect snd owned

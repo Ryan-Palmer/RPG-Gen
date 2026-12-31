@@ -105,6 +105,14 @@ let tests =
               Expect.equal (asked "is bless still on?") (Some "Bless is not at work now.") "one that is not"
 
               for question in
+                  [ "What is Hold Person?"
+                    "What does Hold Person do?"
+                    "What level is Hold Person?"
+                    "How does the Bless spell work?" ] do
+                  let text = asked question |> Option.defaultValue ""
+                  Expect.isFalse (text.Contains "at work now") $"{question} asks for its rules"
+
+              for question in
                   [ "is the light still on?"
                     "what spell is on the door?"
                     "is the old man still holding the spell?" ] do

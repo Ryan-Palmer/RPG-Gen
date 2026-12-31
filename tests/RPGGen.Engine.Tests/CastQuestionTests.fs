@@ -330,6 +330,25 @@ let tests =
                   Expect.equal kinds expected input
           }
 
+          testTask "a curse on somebody who is not here takes no blow that the words strike" {
+              let hexing = Evolve.fold world [ SpellsSet(bram, Set [ "hex" ]) ]
+
+              let blow =
+                  { does "Bram stabs Mira" with
+                      Kind = Attack(CharacterId "mira", None) }
+
+              let absent = [ says "OnAbsent"; says "OnAbsent" ]
+              let input = "Bram puts a Hex on the shaman and stabs Mira."
+
+              let! (kinds: ActionKind list), _, (_: string list) =
+                  askIn hexing input [ blow ] (absent @ [ AttackChoice.Strike ])
+
+              Expect.equal kinds [ blow.Kind ] "the blow"
+              let no = AttackChoice.NoStrike
+              let! (kinds: ActionKind list), _, (_: string list) = askIn hexing input [ blow ] (absent @ [ no; no ])
+              Expect.isTrue (kinds |> List.forall _.IsImpossible) "the curse alone"
+          }
+
           testTask "a thing or a place is a cast on nobody; of two acts, the one that says yes is the cast" {
               let! (kinds: ActionKind list), counts, (_: string list) =
                   ask

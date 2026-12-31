@@ -1451,6 +1451,7 @@ let askOwnMagic
     (world: World)
     (story: string)
     (input: string)
+    (actions: PlannedAction list)
     (before: PlannedAction, action: PlannedAction)
     ct
     =
@@ -1458,7 +1459,7 @@ let askOwnMagic
         let offered =
             match action.Kind with
             | Impossible reason when not before.Kind.IsImpossible && Mundane.isRefusal reason ->
-                PlainPowers.ofMagic world input action
+                PlainPowers.ofMagic world input actions action
             | _ -> []
 
         if offered.IsEmpty then
@@ -1561,6 +1562,14 @@ let askCasts
                     task {
                         let! struck, asked = askStrike engine world input was ct
                         return (if struck.Kind.IsAttack then List.insertAt (index + 1) was next else next), asked
+                    }
+                // "Puts a Hex on the shaman", who is not here, "and stabs the wolf": the blow is not lost with the spell.
+                | Some(_, (was, { Kind = Impossible _ })) when
+                    was.Kind.IsAttack && spell.CastingTime = Spells.BonusAction
+                    ->
+                    task {
+                        let! struck, asked = askStrike engine world input was ct
+                        return (if struck.Kind.IsAttack then current else next), asked
                     }
                 | _ -> Task.FromResult(next, [])
 
