@@ -189,7 +189,10 @@ let private paidOver (steps: (Page * World * World) list) (who: CharacterId) (qu
                 | GoldChanged(id, gold) when isTheirs id -> gold
                 | _ -> 0)
 
-        ended = [ quest ] && -(gold ((=) who)) > sum && gold (fun id -> List.contains id before.Party) > sum)
+        ended = [ quest ]
+        && -(gold ((=) who)) > sum
+        && -(gold (fun id -> not (List.contains id before.Party))) > sum
+        && gold (fun id -> List.contains id before.Party) > sum)
 
 /// The promises of pay that the jobs call for after the last of `pages`. Read from the whole story, so one that a lost step
 /// left out is made after the next page. Somebody in the party pays as the job ends (`JobPaid`); if they were elsewhere, they owe it once they have left.

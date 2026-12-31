@@ -1006,7 +1006,10 @@ let partPaidTests =
                 "coin that no purse gave", [ locket; done'; ChangeGold(mira, 5) ], 20
                 "she buys something of theirs", move "handaxe" marta :: pays 12, 20
                 "coin that somebody else pays", [ ChangeGold(mira, 12); ChangeGold(rook, -12) ], 20
-                "paid in part with a thing of worth", [ move "garnet" mira ], 8
+                "their coin goes to a third, and a hero has coin from nobody",
+                [ ChangeGold(marta, -10); ChangeGold(hesper, 10); ChangeGold(mira, 10) ],
+                20
+                "a thing of theirs put in a hero's hands", [ move "garnet" mira ], 20
                 "her coin goes to somebody else, and a hero's sale brings coin",
                 [ move "handaxe" hesper
                   ChangeGold(mira, 5)
