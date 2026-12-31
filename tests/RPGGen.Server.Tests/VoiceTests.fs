@@ -572,9 +572,10 @@ let tests =
                           })
           }
 
-          testTask "a player who goes on does not wait for the reading: the sentence being said is the last (#14)" {
-              // The player comes while the second sentence is said, then the third, which is the page's last.
-              for during in [ 2; 3 ] do
+          testTask "a player who goes on does not wait for the reading, and no more sound of it is made (#14)" {
+              // The player comes while the second sentence is said, then the third, which is the page's last; the speaker
+              // stops when told to, or does not hear of it.
+              for during, stops in List.allPairs [ 2; 3 ] [ true; false ] do
                   do!
                       withStory (fun stories header ->
                           task {
@@ -601,7 +602,13 @@ let tests =
                                                                       taskSeq {
                                                                           yield [| 1uy; 1uy |]
                                                                           begun.TrySetResult() |> ignore
-                                                                          do! finish.Task
+
+                                                                          do!
+                                                                              if stops then
+                                                                                  finish.Task.WaitAsync ct
+                                                                              else
+                                                                                  finish.Task
+
                                                                           yield [| 2uy; 2uy |]
                                                                       } })
                                               } }
@@ -619,16 +626,18 @@ let tests =
                               let engraver, turn = storedWith voice plotter stories header page
                               do! begun.Task.WaitAsync(TimeSpan.FromSeconds 10.0)
 
-                              // The sentence is not over, and the player's turn begins.
+                              // The sentence is not over, and the player's turn begins. A speaker that stops needs no telling.
                               do! (Pictures.settled engraver).WaitAsync(TimeSpan.FromSeconds 10.0)
                               let! _ = turn
                               Expect.equal (List.ofSeq noted) [ "plot" ] "the page's other steps are done first"
-                              finish.SetResult()
+
+                              if not stops then
+                                  finish.SetResult()
 
                               let! last, sounds = untilOver heard []
                               Expect.stringContains last "unread" "told as unread, which is no fault"
-                              Expect.equal sounds.Head [| 2uy; 2uy |] "the sentence is said to its end"
-                              Expect.equal order.Count during "and no other"
+                              Expect.equal sounds.Head [| 1uy; 1uy |] "nothing is heard of what came later"
+                              Expect.equal order.Count during "and no other sentence"
                               Expect.isEmpty logged "nothing to log"
                               let stored = Expect.wantOk (Store.load stories header.Id) "loads"
                               Expect.isNone (List.last stored.Pages).Audio "nothing is saved"
