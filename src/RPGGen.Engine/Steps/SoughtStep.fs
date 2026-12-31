@@ -52,6 +52,8 @@ let judge (engine: Engine) (pages: Page list) (world: World) (input: string) ct 
             let! sought, more =
                 match answers |> List.map fst |> Sought.read name with
                 | Some sought -> System.Threading.Tasks.Task.FromResult(Some sought, [])
+                // To be walked to, the going must be the first thing; so it is not asked for (one question for a page).
+                | None when PartyMove.isLater input name -> System.Threading.Tasks.Task.FromResult(None, [])
                 | None -> which engine page players input name ct
 
             return
