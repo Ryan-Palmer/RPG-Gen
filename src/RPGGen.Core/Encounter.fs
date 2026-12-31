@@ -102,8 +102,8 @@ let alternatives (refused: string) (left: int) =
     kin @ others |> List.truncate 4
 
 /// Those who stand in for a foe too strong for the party (docs/design/real-monsters.md), strongest first: a person for a
-/// person, a beast for anything else. None is a thing that only one creature is: the story's own name and look stay.
-let private people, private beasts = [ "scout"; "bandit" ], [ "brown-bear"; "zombie"; "giant-rat" ]
+/// person, a beast for anything else. No undead: it could be turned, and the story's thing may be none.
+let private people, private beasts = [ "scout"; "bandit" ], [ "brown-bear"; "wolf"; "giant-rat" ]
 
 /// The strongest stat block that a foe may have instead of its own, when the party could not meet its own even alone
 /// (`oneOver`, `over`: how the budget turned it away). `isIt`: the storyteller calls it "it", or says nothing; an ogre who

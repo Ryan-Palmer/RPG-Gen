@@ -436,13 +436,12 @@ let private attackTurn
 
             match world.Characters.TryFind targetId with
             | None -> refuse "no such target"
-            | Some target when target.Location <> actor.Location ->
-                refuse (
-                    if Cues.namesSomeone target.Name (Id.character target.Id) order.Intent then
-                        $"{target.Name} is not here"
-                    else
-                        AttackChoice.nobodyReason order.Intent
-                )
+            | Some target when
+                (target.Location <> actor.Location || target.Life = Dead)
+                && not (Cues.namesSomeone target.Name (Id.character target.Id) order.Intent)
+                ->
+                refuse (AttackChoice.nobodyReason order.Intent)
+            | Some target when target.Location <> actor.Location -> refuse $"{target.Name} is not here"
             | Some target when target.Life = Dead -> refuse $"{target.Name} is already dead"
             | Some target when target.Kind = PlayerCharacter || isOn combat PartySide targetId ->
                 refuse $"{actor.Name} will not attack {target.Name}, a companion"

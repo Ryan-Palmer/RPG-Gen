@@ -19,7 +19,7 @@ let namesUnmentioned (world: World) (input: string) (intent: string) (reason: st
         && not (Cues.namesSomeone person.Name (Id.character person.Id) (input + " " + intent)))
 
 let isAbsent (reason: string) =
-    reason.Contains "is not here" || reason.Contains "no such foe here" || reason.Contains "nobody here is its target"
+    reason.Contains "is not here" || reason.Contains "is already dead" || reason.Contains "no such foe here" || reason.Contains "nobody here is its target"
 
 let rows =
     Saved.stories runs

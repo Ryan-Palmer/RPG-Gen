@@ -202,7 +202,7 @@ let private harmGuard (actor: Character) (intent: string) (ally: Character -> bo
     if target.Location <> actor.Location then
         Error(if names target intent then $"{target.Name} is not here" else Cues.nobodyMeant intent)
     elif target.Life = Dead then
-        Error $"{target.Name} is already dead"
+        Error(if names target intent then $"{target.Name} is already dead" else Cues.nobodyMeant intent)
     elif ally target then
         Error $"{actor.Name} will not attack {target.Name}, a companion"
     elif target.Attitude <> Hostile && not (names target intent) then
@@ -558,7 +558,8 @@ let castSpell
         | Ok _ when not harmful -> Ok()
         | Ok _ when
             found
-            |> List.exists (fun target -> target.Location <> actor.Location && not (names target order.Intent))
+            |> List.exists (fun target ->
+                (target.Location <> actor.Location || target.Life = Dead) && not (names target order.Intent))
             ->
             Error(Cues.nobodyMeant order.Intent)
         | Ok _ ->
@@ -725,7 +726,7 @@ let private act
     | Attack(targetId, weapon) ->
         match world.Characters.TryFind targetId with
         | None -> refuse outcome actor.Id "no such target"
-        | Some target when target.Location <> actor.Location && not (names target action.Intent) ->
+        | Some target when (target.Location <> actor.Location || target.Life = Dead) && not (names target action.Intent) ->
             refuse outcome actor.Id (AttackChoice.nobodyReason action.Intent)
         | Some target when target.Location <> actor.Location -> refuse outcome actor.Id $"{target.Name} is not here"
         | Some target when target.Life = Dead -> refuse outcome actor.Id $"{target.Name} is already dead"

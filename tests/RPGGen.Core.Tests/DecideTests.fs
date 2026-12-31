@@ -1682,13 +1682,16 @@ let tests =
                   | [ Refused(_, reason) ] -> reason
                   | other -> failtestf "%A" other
 
-              for current in [ world; away ] do
+              let dead = Evolve.fold world [ LifeChanged(tam, Dead) ]
+
+              for current in [ world; away; dead ] do
                   Expect.equal
                       (reason current "Bram hacks at the roots")
                       "no attack is made: nobody here is its target (Bram hacks at the roots)"
                       "Old Tam was not aimed at"
 
               Expect.equal (reason away "Bram punches Old Tam") "Old Tam is not here" "he was"
+              Expect.equal (reason dead "Bram punches Old Tam") "Old Tam is already dead" "and here"
           }
 
           test "a destroyed weapon gives no attack line, and an attack with it is refused (#84)" {

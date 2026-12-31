@@ -191,14 +191,14 @@ let tests =
 
               Expect.equal
                   (comesAs (Decide.Budget.Strict Moderate) world "brown-bear")
-                  (Some "zombie")
+                  (Some "wolf")
                   "too strong for Moderate"
 
               Expect.isEmpty (errorsOf (Decide.Budget.OneOver Moderate) world bear) "within Moderate's 225 ceiling"
 
               Expect.equal
                   (comesAs (Decide.Budget.OneOver Low) world "brown-bear")
-                  (Some "zombie")
+                  (Some "wolf")
                   "over Low's 150 ceiling"
           }
 
@@ -329,7 +329,7 @@ let tests =
                   after.Characters.Values |> Seq.find (fun person -> person.Name = "the Drowned Thing")
 
               let thing = made None "ogre"
-              Expect.equal thing.StatBlock (Some "zombie") "a monster stays a monster"
+              Expect.equal thing.StatBlock (Some "wolf") "a monster stays a monster"
 
               Expect.equal
                   (thing.Attitude, thing.Visual)
@@ -345,6 +345,24 @@ let tests =
                   "as the chapter's one foe over"
 
               Expect.equal (comesAs Decide.Budget.Unchecked world "ogre") (Some "ogre") "setup is not checked"
+          }
+
+          test "one that comes weaker is the chapter's one foe over the budget only when its new block is over it" {
+              let after budget =
+                  let _, events, rejected =
+                      Decide.applyOps (budgetCtx budget) world [ hostile "the Drowned Thing" (Some "ogre") ]
+
+                  Expect.isEmpty rejected "it comes"
+
+                  Decide.budgetFor
+                      Moderate
+                      [ page 0 [] setupEvents; page 1 [ hostile "the Drowned Thing" (Some "ogre") ] events ]
+
+              Expect.isTrue
+                  (after (Decide.Budget.OneOver Moderate)).IsStrict
+                  "a bear, 200 XP of 150: the allowance is used"
+
+              Expect.isTrue (after (Decide.Budget.Strict Moderate)).IsOneOver "a wolf, 50 XP: it is not"
           }
 
           test "one too many is refused as before, and so is one too strong where nothing weaker fits" {
