@@ -2241,6 +2241,9 @@ let missedCasts =
 
               stays casters "Cora casts cure wounds on the boy." "cure-wounds" []
               stays peaceful "Cora casts fire bolt at the thief." "fire-bolt" [ bandit ]
+              stays peaceful "Cora sends a hex at the thing that scrapes." "hex" [ bandit ]
+              let cursed = "Cora casts hex on " + (who "bandit" casters).Name
+              Expect.isTrue (settled peaceful cursed "hex" [ bandit ]).Kind.IsCast "a curse on somebody named"
 
               Expect.equal
                   (settled casters "Cora casts light on her shield." "light" []).Kind

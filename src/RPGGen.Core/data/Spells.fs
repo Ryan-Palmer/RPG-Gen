@@ -1436,6 +1436,9 @@ let harms (spell: SpellData) =
     | Healing _
     | Narrated -> false
 
+/// Curses that the caster lays on a foe. They only change numbers, so `harms` does not know them.
+let curses = set [ "hex"; "hunters-mark" ]
+
 /// Told spells that are cast against somebody.
 let private toldHarms =
     set

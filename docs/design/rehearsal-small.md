@@ -25,3 +25,10 @@ Code only: no prompt or schema changes, and the cassettes replay green. The side
 ## Not tested with the model
 
 Nothing here was played. 56 of the 88 people are hostile, and now stand with the party where before they were left behind. The saved answers of the 248 pages that the mend changes were judged again as written and as mended: no page has a refusal or a fight that it had not before. What the next pages make of such a foe is not known.
+
+## A foe comes in, and a report (31 December)
+
+Counted on 3,715 saved pages since 24 December:
+- **A new hostile put elsewhere:** about 16 pages. On some the heroes face them (one fight was lost: cultists "surged into the room" and were made 45 minutes away); on others they wait in a yard or an alley that the page names. **Mend** (`AnswerSlips.facing`): a new hostile at a known place of which neither the typed words nor the beat have a word is put where the party stands. It changes 7 saved pages. Words of the reply count too; the plan's cast and a named person whom the story knows stay. Not in a fight, on a page that moves the party, or for somebody the story already knows. A foe of whom the page names the place wrongly stays there.
+- **A walk held back by a report:** "We go back to Niskel and ask for our five gold: Veshey has signed." did not walk, for Veshey was there and named, and so might have come along. The party stayed, and the page told the other place. A report ("has signed") no longer counts, unless the words also speak of going together.
+- **Not mended:** "The Tavern Floor" made beside the tavern. New places that are parts of the one left are mostly right (a ledge, a cellar), and words alone do not tell this one apart.

@@ -310,3 +310,6 @@ An outside read of section 10 together with `claude/foes-read`, no model. What b
 
 What held: every SRD spell cast by every casting class at five sets of targets (`SpellsReadTests`): one slot at most and none for a refusal, a ritual or a free use; one
 Concentration; nothing left on anybody a day later; a ritual in a fight costs its slot or is refused, and no ten minutes pass.
+- **Second run**, the build after the review, seven pages three times and `20261231-120516-felt-seen`: Speak with Animals, Detect Magic, Spirit Guardians (two pages) and Burning
+  Hands cast 15 of 15; the laughter let go 3 of 3. `seen`: 15 of 15 casts, and only t31 and t32 become one, so mark 1 passed. B16's Hex fell on the wounded stranger in 2 of
+  3 and cost the pact slot. Mended by code after the run: a curse on somebody who is no foe and whom the words do not name leaves the act as it was.

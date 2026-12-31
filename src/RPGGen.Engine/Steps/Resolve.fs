@@ -236,7 +236,7 @@ let private attemptWith
                     |> if context.RoundPage || traded.IsSome then
                            id
                        else
-                           FoundCoin.settle timed input refused >> CoinOnce.strayReward timed
+                           FoundCoin.settle timed input refused >> CoinOnce.strayReward timed >> CoinOnce.toNobody timed
             // A weapon thrown with no fight on is in hand again as the next page begins (#554).
             |> Throws.marked timed actions
 
@@ -785,9 +785,11 @@ let private settleAll (turn: Turn) (press: PartyMove.Press option) known (raw: R
         let engine, world, input = turn.Engine, turn.Mechanics.World, turn.Input
 
         // First of all, so that every step and the rules read the same ops.
+        let said = raw.Reply |> Option.fold (fun _ reply -> reply.Says) ""
+
         let raw =
             { raw with
-                Ops = AnswerSlips.mend world raw.Ops }
+                Ops = raw.Ops |> AnswerSlips.facing world $"{input} {raw.Beat} {said}" |> AnswerSlips.mend world }
 
         // Before anything reads a purchase in it (#490, #586).
         let ops, undealt =
