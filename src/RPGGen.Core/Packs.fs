@@ -116,7 +116,7 @@ let private isOfBag (thing: string) (said: string) (found: string) =
     List.contains thing [ "caltrops"; "ball bearings" ]
     && not (Regex.IsMatch(said, @"\bbags?\b", options))
     && (not (Regex.IsMatch(found, @"(?:caltrops|bearings)\b", options))
-        || Regex.IsMatch(said, $@"(?<![\w-])(?:{Text.number}|handfuls?|few|some|pieces?)(?![\w-])", options))
+        || Regex.IsMatch(said, $@"(?<![\w-])(?:{Text.number}|handfuls?|few|pieces?)(?![\w-])", options))
 
 /// What `/use` writes: "uses the torch from the Explorer's Pack".
 let private fromPack (thing: string) = Regex($@"\buses? {between}(?:{thing}) from the [\w'’ -]*\bpack\b", options)
@@ -356,10 +356,12 @@ let private needsIt =
         options
     )
 
+let private isBySide (thing: string) = List.contains thing [ "torches"; "candles"; "rations" ]
+
 /// The line does something else as well, which needs no torch and no food: "and start down the stair", "and sleep". It is played, and
 /// `lacking` tells that the rest is not.
 let private goesOn (input: string) (thing: string) =
-    List.contains thing [ "torches"; "candles"; "rations" ]
+    isBySide thing
     && not (needsIt.IsMatch input)
     && Regex.Split(input.Trim(), @"[.!?;,\n]+\s*|\b(?:and|then|before|while|until)\b", options)
        |> Array.exists (fun part -> Regex.IsMatch(part, @"\b(?!\p{Lu}|\w+ly\b)\w") && not (naming thing part))
@@ -371,10 +373,11 @@ let refusal (world: World) (actor: Character) (input: string) (action: PlannedAc
     |> List.tryFind (goesOn input >> not)
     |> Option.map (fun thing -> $"{actor.Name} has no {thing} left")
 
-/// What the played acts have not got, though they go on without it: no torch is lit, no food is eaten. `world`: before the page.
-let lacking (world: World) (input: string) (played: PlannedAction list) : string list =
+/// What the played acts of the heroes have not got, though they go on without it: no torch is lit, no food is eaten. An act that needs
+/// it was refused. `world`: before the page.
+let lacking (world: World) (said: string) (played: PlannedAction list) : string list =
     played
-    |> List.filter (fun action -> not action.Kind.IsImpossible)
-    |> List.collect (lacks world input)
-    |> List.filter (goesOn input)
+    |> List.filter (fun action -> not action.Kind.IsImpossible && List.contains action.Actor world.Party)
+    |> List.collect (lacks world said)
+    |> List.filter isBySide
     |> List.distinct

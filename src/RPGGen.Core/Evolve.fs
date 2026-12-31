@@ -521,17 +521,7 @@ let evolve (world: World) (event: Event) : World =
             | _, InLocation _, _ -> world.Lying
             | _ -> world.Lying.Remove id
 
-        // A shop fills the pack that it buys: whoever buys it back pays for a full one.
-        let used =
-            match holder with
-            | HeldBy who when not world.PackUsed.IsEmpty && world.Shops.ContainsKey who ->
-                world.PackUsed |> Map.filter (fun (pack, _) _ -> pack <> id)
-            | _ -> world.PackUsed
-
-        { world with
-            Lying = lying
-            PackUsed = used }
-        |> updateItem id (fun item -> { item with Holder = holder })
+        { world with Lying = lying } |> updateItem id (fun item -> { item with Holder = holder })
     | ItemDestroyed(id, _) ->
         world
         |> updateItem id (fun item ->

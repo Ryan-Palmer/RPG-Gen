@@ -167,6 +167,15 @@ let tests =
               Expect.contains (List.last thrown).Events (PackUsed(pack, "oil", 1)) "one gone"
               let! (none: Page list) = turn [ fight [ PackUsed(pack, "oil", 2) ] ] line
               Expect.isTrue (isRefused none) "none left"
+
+              let dark = fight [ PackUsed(pack, "torches", 10); TimeAdvanced 90 ]
+              let asked, narrator = ConcurrentQueue(), stub ()
+              let! (pages: Page list) = turnTelling asked narrator [ dark ] "Bram lights a torch and attacks Rook."
+              Expect.isSome (List.last pages).Round "a round"
+              Expect.isFalse (isRefused pages) "he strikes"
+              let words = "NONE LEFT: the party's torches are used up"
+              Expect.isTrue (asked |> Seq.exists _.Contains(words)) "the Resolver"
+              Expect.stringContains narrator.Asked words "the storyteller"
           }
 
           testTask "the \"has no\" question sees what the pack holds" {

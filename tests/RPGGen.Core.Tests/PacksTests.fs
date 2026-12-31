@@ -46,6 +46,7 @@ let tests =
                     "Explorer's Pack", "Bram lights a torch in the dark.", "torches", 1
                     "Explorer's Pack", "Bram lights the torch and goes in.", "torches", 1
                     "Dungeoneer's Pack", "Bram scatters the caltrops behind them.", "caltrops", 1
+                    "Dungeoneer's Pack", "Bram scatters some caltrops behind them.", "caltrops", 1
                     "Burglar's Pack", "Bram drops his ball bearings on the stair.", "ball bearings", 1
                     "Explorer's Pack", "We light a torch and start down the stair.", "torches", 1
                     "Burglar's Pack", "Bram lights three candles.", "candles", 3
@@ -173,23 +174,40 @@ let tests =
               Expect.equal (Packs.usedUp world line [ act bram line ] []) [ PackUsed(pack, "oil", 1) ] "from the pack"
           }
 
-          test "given away and taken back it holds what it held, and one that a shop has bought is filled again" {
-              let trader = CharacterId "old-tam"
+          test "given away and taken back it holds what it held, and another one bought is full" {
+              let tam = CharacterId "old-tam"
               let used = without "Explorer's Pack" "torches" 4
-              let there = [ ItemTransferred(pack, HeldBy trader) ]
-              let back = [ ItemTransferred(pack, HeldBy bram) ]
-              let told world = Packs.told world world.Items[pack]
-              Expect.contains (told (Evolve.fold used (there @ back))) "6 torches" "lent"
+              let told world id = Packs.told world world.Items[id]
+              let back = Evolve.fold used [ ItemTransferred(pack, HeldBy tam); ItemTransferred(pack, HeldBy bram) ]
+              Expect.contains (told back pack) "6 torches" "lent"
 
-              let shop: Shop =
-                  { Stock = Map.empty
-                    Goods = []
-                    Till = 50
-                    Mood = TradeMood.Plain
-                    Haggled = None }
+              // Bought into the same stack, as the counter does it, and as a thing of its own.
+              Expect.contains (told (Evolve.fold used [ QuantitySet(pack, 2) ]) pack) "16 torches" "one stack"
 
-              let open' = Evolve.fold used [ ShopSet(trader, shop) ]
-              Expect.contains (told (Evolve.fold open' (there @ back))) "10 torches" "bought new"
+              let second =
+                  { used.Items[pack] with
+                      Id = ItemId "second" }
+
+              let two = Evolve.fold used [ ItemCreated second; PackUsed(pack, "torches", 5) ]
+              let line = "Bram lights three torches."
+
+              Expect.equal
+                  (Packs.usedUp two line [ act bram line ] [] |> List.sort)
+                  [ PackUsed(pack, "torches", 1); PackUsed(second.Id, "torches", 2) ]
+                  "the last of the one, then the other"
+          }
+
+          test "a companion lights their own torch, and a hero without a pack one of theirs" {
+              let tam = CharacterId "old-tam"
+              let _, joined = apply world [ JoinParty(tam, "fighter") ]
+
+              // They join with a pack of their own.
+              let world = Evolve.fold world joined
+              let theirs = World.itemsHeldBy tam world |> List.find _.Name.EndsWith("Pack")
+              Expect.contains world.Party tam "he has joined"
+
+              for who, line in [ tam, "Old Tam lights a torch."; mira, "Mira lights a torch." ] do
+                  Expect.equal (Packs.usedUp world line [ act who line ] []) [ PackUsed(theirs.Id, "torches", 1) ] line
           }
 
           test "an act that was not played, or is another's, uses nothing up" {

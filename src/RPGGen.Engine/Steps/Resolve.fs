@@ -505,6 +505,7 @@ let private requestFor
             + OutcomePrompts.note before mechanics.World mechanics pages input
             + OutcomePrompts.notHere true mechanics.World mechanics pages input
             + SettledPrompts.noBlowNote before mechanics)
+        |> fun note -> note + OutcomePrompts.noneLeft before actions input
 
     let pacing =
         match fight with

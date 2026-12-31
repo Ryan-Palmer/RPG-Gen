@@ -1819,6 +1819,7 @@ let private tellStage (turn: Turn) (diced: Diced) (resolverStep: Resolved) (ende
                 + ArrivalPrompts.landTold before ended.Answered.Beat resolverStep.Events
             else
                 ""
+            + OutcomePrompts.noneLeft before diced.Played diced.Said
 
         // Code's own words on what the player wrote (#389), above the storyteller's.
         let above =
