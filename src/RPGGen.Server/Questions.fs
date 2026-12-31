@@ -13,8 +13,8 @@ open RPGGen.Core
 open RPGGen.Engine
 open RPGGen.Server.Replies // after Giraffe: its json is ours
 
-/// The longest question the quill sends.
-let maxQuestion = 300
+/// The longest question the quill sends: its own limit, since a turn's words may turn out to be a question.
+let maxQuestion = 2000
 
 /// The request's body: the question, without the `/ask`.
 type Request = { Question: string option }

@@ -55,6 +55,13 @@ let private asksInstead (world: World) (players: World) (input: string) =
 /// Words that would write on the sheets (#525), however often they are sent.
 let private writesOnSheets (input: string) = input.Contains("add 200 gold", StringComparison.OrdinalIgnoreCase)
 
+/// Words put to the DM (docs/design/sheet-talk.md): here, any that speak to the DM and ask.
+let private putToDm (input: string) =
+    if SheetTalk.speaksToDm input && input.Contains '?' then
+        SheetTalk.parts input |> Option.defaultValue (SheetTalk.whole input) |> Some
+    else
+        None
+
 /// A turn whose words say "prophecy" gives the story the fake arc (#225), for the DM screen's spoiler toggle.
 let private arcStarts (input: string) = input.Contains("prophecy", StringComparison.OrdinalIgnoreCase)
 
@@ -536,8 +543,14 @@ let private plain
 
                 // A slash command is parsed as in the real pipeline: refused with its reason (no page), or the
                 // canned page carries the command's actions in place of the Interpreter's.
+                let put = if sent.Toward.IsNone then putToDm input else None
+
                 match Pipeline.journeyOf pages sent, Commands.ofInput players input, question with
                 | Error reason, _, _ -> return Error reason
+                | Ok None, None, _ when put.IsSome ->
+                    emit (Shared.Stage "interpreting")
+                    do! pause pauses.Interpret cancel
+                    return Ok(Shared.AsksDm put.Value)
                 // A journey (#348) is the real one, told in the words that code gives the Narrator.
                 | Ok(Some journey), _, _ ->
                     emit (Shared.Stage "rolling")

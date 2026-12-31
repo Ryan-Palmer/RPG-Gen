@@ -467,6 +467,32 @@ let writesOnSheets (engine: Engine) (input: string) ct =
                 return alone (booking |> List.map fst), answers @ booking
     }
 
+/// What the player's words put to the DM (docs/design/sheet-talk.md section 6): the whole line, or the question in it beside an
+/// act. The sheet question's OTHER says so, nearly alone, in its first order: a line that is stopped by mistake is answered and
+/// can be sent again in other words, while one played by mistake costs a round. None: all of it is played. No odds: played.
+let putToDm (engine: Engine) (input: string) ct =
+    task {
+        let isTalk words =
+            task {
+                let order = QuestionPrompts.sheetOrders.Head
+                let question = QuestionPrompts.sheetQuestion words order
+                let! odds, _ = askOdds engine "sheettalk" QuestionPrompts.sheetRule question order ct
+                return Odds.allAtLeast 0.9 order "OTHER" [ odds ]
+            }
+
+        if not (SheetTalk.speaksToDm input) then
+            return None
+        else
+            let! all = isTalk input
+
+            match all, SheetTalk.parts input with
+            | true, _ -> return Some(SheetTalk.whole input)
+            | false, None -> return None
+            | false, Some put ->
+                let! talks = isTalk put.Question
+                return if talks then Some put else None
+    }
+
 /// Do the player's words give the robbers the gold they ask for (#531)? Only when YES holds nearly all the odds in both
 /// orders: gold that nobody meant to give is worse than a payment said twice. With each order's odds and call.
 let paysRansom (engine: Engine) (world: World) (ransom: RansomDemand) (input: string) ct =

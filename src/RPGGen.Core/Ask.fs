@@ -157,9 +157,13 @@ let private isOnlySheets (party: Character list) (text: string) =
     |> Seq.forall (fun word -> sheetWords.Contains word.Value)
     && not (Regex.IsMatch(text, $@"\b(?:have|has|had|did) \S+ (?:{deeds})\b"))
 
-/// The question asks about somebody else, whom it does not name: "how many hit dice does the old wizard have?"
-let private isOfSomebodyElse (text: string) =
-    [ @"\b(?:he|she|they)\b"
+/// The question asks about somebody else, whom it does not name: "how many hit dice does the old wizard have?" A "they" is nobody
+/// else when it can be a hero whom the question names.
+let private isOfSomebodyElse (party: Character list) (text: string) =
+    let heroes = party |> List.filter (named text) |> List.choose _.Pronouns |> List.map Pronouns.subject
+    let others = [ "he"; "she"; "they" ] |> List.except heroes |> String.concat "|"
+
+    [ $@"\b(?:{others})\b"
       @"\bon (?:us|me)\b"
       @"\b(?:is|are|was|were|do|does|did|can|could|will|would) (?:the|that|this|these|those|a|an|his|her|their) (?!party|group|hero|spell|cantrip|slot|hit|other|names? of|rest of)" ]
     |> List.exists (fun pattern -> Regex.IsMatch(text, pattern))
@@ -176,7 +180,7 @@ let private isOfOurSpells (text: string) =
 /// (#145). Phrases only a sheet has ("spell slots", "hit dice") need no one named.
 let private topicOf (party: Character list) (aboutParty: bool) (text: string) =
     let has (words: string list) = words |> List.exists (mentions text)
-    let isOurs = not (isOfSomebodyElse text)
+    let isOurs = not (isOfSomebodyElse party text)
     let isAboutSheets = aboutParty && isOurs && isOnlySheets party text
     let hasAboutParty (words: string list) = isAboutSheets && has words
     let isAboutSpells = isAboutSheets || aboutParty && isOurs && isOfOurSpells text
@@ -192,7 +196,7 @@ let private topicOf (party: Character list) (aboutParty: bool) (text: string) =
 
         let asks (words: string list) = words |> List.exists (mentions around)
 
-        not (isOfSomebodyElse around)
+        not (isOfSomebodyElse party around)
         && (asks [ "left"; "remaining"; "uses"; "how many" ]
             || aboutParty && asks [ "use"; "used"; "have"; "has"; "got"; "can"; "ready"; "again"; "back" ]
             || isOnlySheets

@@ -72,6 +72,32 @@ test("words that write on the sheets: the DM's card, no page, and the quill keep
   await expect(says.locator(".table-talk-answer")).toHaveText("Ask Wren to join the party?", { timeout: 20_000 });
 });
 
+// A line put to the DM is answered as `/ask` answers it, without the command; an act beside it is played alone.
+test("words put to the DM are answered and turn no page; an act beside them turns its page", async ({ page, request }) => {
+  const id = await fork(request, 0);
+  await page.goto(`/#/${id}`);
+  await still(page, 0);
+  await write(page, "DM, how far is the tower?");
+  await expect(answers(page).first()).toContainText("half a day's walk north", { timeout: 20_000 });
+  await expect(quill(page)).toHaveValue("");
+  await expect(quill(page)).toBeEnabled();
+  await expect(page.locator("#book")).toHaveAttribute("data-page", "0");
+  expect((await viewOf<{ Pages: unknown[] }>(request, id)).Pages).toHaveLength(1);
+
+  await write(page, "DM, wait, how far is the tower? Mira climbs the cliff path.");
+  await expect(page.locator("#book")).toHaveAttribute("data-page", "1", { timeout: 20_000 });
+  await still(page, 1);
+  await expect(answers(page)).toHaveCount(2);
+  await expect(quill(page)).toHaveValue("");
+  const pages = (await viewOf<{ Pages: { Input: string }[] }>(request, id)).Pages;
+  expect(pages.map((one) => one.Input)).toEqual(["", "Mira climbs the cliff path."]);
+
+  await write(page, "Bram follows her. DM, how far is the tower now?");
+  await expect(page.locator("#book")).toHaveAttribute("data-page", "2", { timeout: 20_000 });
+  await expect(answers(page)).toHaveCount(3, { timeout: 30_000 });
+  await expect(answers(page).first()).toContainText("how far is the tower now?");
+});
+
 test.describe("ask the DM", () => {
   test("the popup offers /ask", async ({ page, request }) => {
     await openLatest(page, request);

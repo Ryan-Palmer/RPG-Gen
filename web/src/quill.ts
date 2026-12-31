@@ -292,7 +292,7 @@ export class Quill {
   }
 
   /** Ask the DM: the answer goes on the card beside the book, the quill is cleared, and no page is turned. */
-  private async ask(question: string): Promise<void> {
+  async ask(question: string): Promise<void> {
     const id = this.hooks.storyId();
     if (!id || this.checking || this.asking.has(id)) return;
     if (!question) {
@@ -309,7 +309,7 @@ export class Quill {
       this.table.show(answer);
       if (answer.Source === "dm") this.hooks.answered();
       // The reader may have written something else meanwhile: clear only the question they sent.
-      if (askOf(this.input.value) === question) this.input.value = "";
+      if (askOf(this.input.value) === question || this.input.value.trim() === question) this.input.value = "";
     } catch (error) {
       if (this.hooks.storyId() !== id) return;
       this.table.failed();

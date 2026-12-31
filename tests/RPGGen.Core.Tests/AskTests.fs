@@ -150,6 +150,22 @@ let tests =
                   Expect.isSome (Ask.answer casters (Some(CharacterId "wren")) question) question
           }
 
+          test "a pronoun of the hero whom the question names is that hero's" {
+              let withPronouns pronouns =
+                  { casters with
+                      Characters =
+                          casters.Characters
+                          |> Map.map (fun id one ->
+                              if id = CharacterId "wren" then { one with Pronouns = Some pronouns } else one) }
+
+              let asked =
+                  "Hey DM, Wren cast Burning Hands and you had them swing a book. Do they still have both their spell slots?"
+
+              let text = Ask.answer (withPronouns Pronouns.They) None asked
+              Expect.equal text (Some "Wren has 2 of 2 1st-level slots left.") "Wren is they"
+              Expect.isNone (Ask.answer (withPronouns Pronouns.She) None asked) "they are not Wren"
+          }
+
           test "a question about somebody else is never answered from the heroes' sheets" {
               let raging =
                   { casters with
