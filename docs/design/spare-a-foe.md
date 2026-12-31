@@ -193,3 +193,5 @@ A wording passes with at least 23 of 24 and 0 of 40 on `lines` and on `lines-2`,
 All three spare 24 of 24, 23 of 24 and 4 of 4 of those to spare (runs `20261230-235711-546-narrow-second`, `-235755-546-narrow-drop`, `-235840-546-narrow-short`). The fault is real: with "stunned" in YES, one Stunning Strike that was to kill left the foe alive.
 
 **This is no blind result.** `short` was chosen on these lines. The only blind one is the second round's, 24 of 24 and 0 of 40, for the wording before it. There is no further wording after this.
+
+**It passes narrowly.** `kill-34`, where the player changes their mind ("we don't need his answers"), stands at 0.894 with `short`, just under the bar of 0.9. The next kill is at 0.69.
