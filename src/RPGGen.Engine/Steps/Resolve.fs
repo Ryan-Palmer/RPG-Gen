@@ -1285,11 +1285,7 @@ let resolveWith
         let company = if round.IsSome then [] else Asked.company players |> Recruit.mayReply joining
 
         // The words without the acts of those who cannot act (#385): what the question and the Resolver read.
-        let said =
-            if round.IsSome then
-                input
-            else
-                Commands.turnSaid before mechanics actions input |> SettledPrompts.saidWithout before mechanics
+        let said = if round.IsSome then input else Commands.turnSaid before mechanics actions input
 
         // At a job's place whoever is against the goal answers first, and once more when the party does well (#334).
         let held =

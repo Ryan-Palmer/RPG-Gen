@@ -181,10 +181,12 @@ let private isNobodyThere (reason: string) =
     || reason.Contains "nobody here is its target"
     || reason.Contains "there is no such foe here" // claude/spells-keep-promises words it so
     || reason.Contains " is not here"
+    || reason.Contains "needs a creature here to work on"
+    || reason.Contains "it needs somebody or something to aim at"
     || reason.EndsWith " is dead"
 
 /// The attacks of heroes, by hand, weapon or magic, that code refused as nobody is there to be struck or was meant: each act with its
-/// refusals. No die fell for them. Not a cut at a corpse here, which is done, nor an act of a hero who made another attack on the page.
+/// refusals. No die fell for them. Not a cut at a corpse here, which is done.
 let noAttacks (before: World) (played: (PlannedAction * RollResult list) list) =
     let isParty who = List.contains who before.Party && before.Characters.TryFind who |> Option.exists Sheet.canAct
 
@@ -192,31 +194,37 @@ let noAttacks (before: World) (played: (PlannedAction * RollResult list) list) =
         before.Characters.TryFind target
         |> Option.forall (fun person -> person.Location <> before.PartyLocation)
 
-    let refused =
-        played
-        |> List.filter (fun (action, rolls) ->
-            isParty action.Actor
-            && not rolls.IsEmpty
-            && rolls
-               |> List.forall (function
-                   | Refused(who, reason) when who = action.Actor ->
-                       match action.Kind with
-                       | Attack(target, _) ->
-                           isAway target || Targets.isNobodyHere reason || AttackChoice.isNobodyReason reason
-                       | Cast(SpellId key, _) ->
-                           Spells.tryFind key |> Option.exists Spells.harms && isNobodyThere reason
-                       | _ -> Targets.isNobodyHere reason || AttackChoice.isNobodyReason reason
-                   | _ -> false))
+    played
+    |> List.filter (fun (action, rolls) ->
+        isParty action.Actor
+        && not rolls.IsEmpty
+        && rolls
+           |> List.forall (function
+               | Refused(who, reason) when who = action.Actor ->
+                   match action.Kind with
+                   | Attack(target, _) ->
+                       isAway target || Targets.isNobodyHere reason || AttackChoice.isNobodyReason reason
+                   | Cast(SpellId key, _) -> Spells.tryFind key |> Option.exists Spells.harms && isNobodyThere reason
+                   | _ -> Targets.isNobodyHere reason || AttackChoice.isNobodyReason reason
+               | _ -> false))
 
-    let attacks (action: PlannedAction, rolls: RollResult list) =
-        (action.Kind.IsAttack || action.Kind.IsCast) && not (rolls |> List.exists _.IsRefused)
+/// The heroes to say it of: not one who made another attack on the page, a shove or a power among them.
+let private withNoAttack (before: World) (played: (PlannedAction * RollResult list) list) =
+    let isMade hero (action: PlannedAction, rolls: RollResult list) =
+        action.Actor = hero
+        && not (rolls |> List.exists _.IsRefused)
+        && match action.Kind with
+           | Attack _
+           | Contest _
+           | UseFeature _ -> true
+           | Cast(SpellId key, _) -> Spells.tryFind key |> Option.exists Spells.harms
+           | _ -> false
 
-    refused
-    |> List.filter (fun (action, _) ->
-        not (played |> List.exists (fun other -> (fst other).Actor = action.Actor && attacks other)))
-
-let private heroesOf (before: World) (refused: (PlannedAction * RollResult list) list) =
-    refused |> List.map (fun (action, _) -> Slice.name before action.Actor) |> List.distinct
+    noAttacks before played
+    |> List.map (fun (action, _) -> action.Actor)
+    |> List.distinct
+    |> List.filter (fun hero -> not (played |> List.exists (isMade hero)))
+    |> List.map (Slice.name before)
 
 /// The acts and the dice that the Resolver is shown, without the attacks that were not made (`noAttacks`): under ACTIONS they read as
 /// done, their dice line told the deed again, and the beat told it (docs/design/refused-beat.md).
@@ -227,26 +235,14 @@ let withoutRefused before (mechanics: Mechanics.Outcome) (actions: PlannedAction
     actions |> List.filter (fun action -> not (List.contains action acts)),
     rolls |> List.filter (fun roll -> not (List.contains roll refusals))
 
-/// The words that both writers read, without the refused attacks of heroes who do nothing else on the page.
-let saidWithout (before: World) (mechanics: Mechanics.Outcome) (words: string) =
-    let refused = noAttacks before mechanics.Played |> List.map fst
-
-    refused
-    |> List.map _.Actor
-    |> List.distinct
-    |> List.filter (fun hero ->
-        mechanics.Played
-        |> List.forall (fun (action, _) -> action.Actor <> hero || List.contains action refused))
-    |> List.fold (CastChoice.withoutDeed before) words
-
 /// What stands in their place, for the Resolver, whose beat the page follows.
 let noAttackNote (before: World) (mechanics: Mechanics.Outcome) =
-    match heroesOf before (noAttacks before mechanics.Played) with
+    match withNoAttack before mechanics.Played with
     | [] -> ""
     | heroes ->
         let make = if heroes.Length = 1 then "makes" else "make"
 
-        $"\n\nNO ATTACK IS MADE (true, whatever the player's words say): {Names.joinAnd heroes} {make} no attack on this page, by hand, weapon or magic. What it was meant for stays out of reach. The Beat tells no blow, shot or spell from them, not even as a try that fails or hits nothing: they only make ready. The rest of what the player's words ask still happens."
+        $"\n\nNO ATTACK IS MADE (true, whatever the player's words say): {Names.joinAnd heroes} {make} no attack on this page, by hand, weapon or magic. The Beat tells no blow, shot or attack spell from them, not even as a try that fails or hits nothing. At most they make ready for one. Everything else stands as the ACTIONS and the DICE have it."
 
 /// The note at the end of the storyteller's request. `words`: the player's line and the beat.
 let note
@@ -259,13 +255,16 @@ let note
     (words: string)
     =
     let refused = rejected |> List.map _.Op
-    let noAttack = noAttacks before played
+    let noAttack = withNoAttack before played
+
+    /// Refused as aimed at nobody, and told below.
+    let isTold act =
+        List.contains act (noAttacks before played)
+        && List.contains (Slice.name before (fst act).Actor) noAttack
 
     match
-        ruledOut before after (played |> List.filter (fun act -> not (List.contains act noAttack)))
-        @ (heroesOf before noAttack
-           |> List.map (fun hero ->
-               $"{hero} makes no attack on this page, by hand, weapon or magic, and what it was meant for is out of reach"))
+        ruledOut before after (played |> List.filter (isTold >> not))
+        @ (noAttack |> List.map (fun hero -> $"{hero} makes no attack on this page, by hand, weapon or magic"))
         @ coinRefused after events refused words
         @ thingRefused seen before after refused words
         @ stayed before after refused

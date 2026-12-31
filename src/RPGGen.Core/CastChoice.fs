@@ -48,52 +48,6 @@ let private told (world: World) (input: string) =
           for (from, who), (upTo, _) in List.pairwise cuts do
               who, sentence[from .. upTo - 1] ]
 
-/// The player's line without this member's deed that was refused: "Pell comes up and throws fire at them" is "Pell comes up and makes
-/// ready". Whoever read the deed told it (docs/design/refused-beat.md). Of several deeds in a row the last goes, as the ones before lead
-/// up to it. The line stays as it was when the member has no part of their own ("Bram and Mira strike") or more than one, or when a
-/// quote stands in it.
-let withoutDeed (world: World) (input: string) (actor: CharacterId) =
-    let namesOf id =
-        world.Characters.TryFind id
-        |> Option.map (fun person -> Cues.namingWords person.Name |> Seq.map Regex.Escape |> String.concat "|")
-        |> Option.filter ((<>) "")
-
-    let isMatch (pattern: string) (text: string) =
-        Regex.IsMatch(text, pattern, RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant)
-
-    let lead = @"[\s,]*(?:(?:and|then|but|while|as)\s+)?"
-    let parts = told world input
-
-    /// Another member's bare name just before: the deed is theirs too.
-    let isShared =
-        parts
-        |> List.pairwise
-        |> List.exists (function
-            | (Member other, words), (Member id, _) when id = actor ->
-                namesOf other |> Option.exists (fun names -> isMatch $@"^{lead}(?:{names})[\s,]*$" words)
-            | _ -> false)
-
-    match namesOf actor, parts |> List.filter (fun (who, _) -> who = Member actor) with
-    | Some names, [ _, words ] when
-        not isShared && input.IndexOf words >= 0 && input.IndexOf words = input.LastIndexOf words
-        ->
-        // The last "and" that joins two deeds, not two things ("at the goblin and the ogre").
-        let whole =
-            Regex.Match(
-                words,
-                $@"^(?<name>{lead}(?:{names}))\b(?<first>.*\w.*\b(?:and|then)(?=\s+(?!(?:the|an?|his|her|their|my|its|all|both|any)\b)(?-i:[a-z])))?.*\w.*?(?<after>[\s,]*)$",
-                RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant ||| RegexOptions.Singleline
-            )
-
-        if whole.Success then
-            input.Replace(
-                words,
-                $"""{whole.Groups["name"].Value}{whole.Groups["first"].Value} makes ready{whole.Groups["after"].Value}"""
-            )
-        else
-            input
-    | _ -> input
-
 /// The player's words say outright that this member casts this spell: "Fenn casts mage hand", "I cast light" (#441).
 let saysCast (world: World) (input: string) (spell: Spells.SpellData) (actor: CharacterId) =
     let name =

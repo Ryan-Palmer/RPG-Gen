@@ -881,7 +881,10 @@ let resolveUser
     (mechanicsFacts: string list)
     =
     let acts =
-        actions |> List.map (fun action -> $"- {action.Intent}") |> fun lines -> String.Join("\n", lines)
+        if actions.IsEmpty then
+            "- none"
+        else
+            actions |> List.map (fun action -> $"- {action.Intent}") |> fun lines -> String.Join("\n", lines)
 
     $"{slice}\nTHE PLAYER WROTE:\n{input}\n\nACTIONS:\n{acts}\n\nDICE:\n{rollText}{appliedBlock mechanicsFacts}"
 

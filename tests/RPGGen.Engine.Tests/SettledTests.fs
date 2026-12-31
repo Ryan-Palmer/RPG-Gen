@@ -276,58 +276,66 @@ let tests =
               Expect.equal (noteOf corpse [] [] [ sure ] "") "" "a cut at a corpse here is done"
           }
 
-          testTask "a refused attack is in neither writer's request; the other acts and words are" {
-              let input =
-                  "Then we go up to them. Bram charges up the stairs and cuts at the first bandit, and Mira follows with her shield up. \"Stay close!\""
+          testTask "a refused attack is no act and no dice line for the Resolver, whatever kind it was read as" {
+              let opening = Samples.drownedBell |> Setup.opening |> Expect.wantOk <| "opens"
 
-              let gone = AttackChoice.nobodyReason "Bram cuts at the first bandit"
-
-              let! _, resolve, narrate, _ =
-                  FallenWordsTests.turnOn
-                      []
+              let start =
+                  Evolve.ofPages
                       [ { NotebookPromptTests.blank 0 with
-                            Events = Setup.opening Samples.compass |> Expect.wantOk <| "opens"
-                            Narration = "The rain falls." } ]
-                      input
-                      [ act bramId "Bram cuts at the first bandit" (Impossible gone)
-                        act miraId "Mira follows with her shield up" (NoRoll "ordinary") ]
-                      ignore
+                            Events = opening } ]
 
-              for request: string in [ resolve; narrate ] do
-                  Expect.isFalse (request.Contains "cuts at") "the deed is told nowhere"
+              let fenn, ysolde = CharacterId "fenn", CharacterId "ysolde"
 
-                  Expect.stringContains
-                      request
-                      "Then we go up to them. Bram charges up the stairs and makes ready, and Mira follows with her shield up. \"Stay close!\""
-                      "the rest of the line"
+              let away = LocationId "back-alley"
 
-                  Expect.stringContains request "Bram makes no attack on this page" "what is so"
+              let alley =
+                  LocationCreated
+                      { start.Locations[start.PartyLocation] with
+                          Id = away
+                          Name = "Back Alley"
+                          Exits = [] }
 
-              Expect.stringContains resolve "- Mira follows with her shield up" "Mira's act"
-              Expect.isFalse (resolve.Contains "cannot do this") "no dice line of it"
+              let cutpurse = CharacterId "cutpurse"
+
+              let gone =
+                  CharacterCreated
+                      { start.Characters[fenn] with
+                          Id = cutpurse
+                          Name = "Cutpurse"
+                          Attitude = Hostile
+                          Location = away }
+
+              for kind in
+                  [ Attack(cutpurse, None)
+                    Cast(SpellId "fire-bolt", [ cutpurse ])
+                    Impossible(AttackChoice.nobodyReason "Fenn burns the runaway") ] do
+                  let! (page: Page), (resolve: string), (narrate: string), _ =
+                      FallenWordsTests.turnOn
+                          []
+                          [ { NotebookPromptTests.blank 0 with
+                                Events = opening @ [ alley; gone ]
+                                Narration = "The rain falls." } ]
+                          "Fenn burns the runaway and Ysolde lights a lamp."
+                          [ act fenn "Fenn burns the runaway" kind
+                            act ysolde "Ysolde lights a lamp" (NoRoll "ordinary") ]
+                          ignore
+
+                  let isRefused =
+                      page.Rolls
+                      |> List.exists (function
+                          | Refused(who, _) -> who = fenn
+                          | _ -> false)
+
+                  Expect.isTrue isRefused $"{kind} is refused"
+                  let acts = resolve.Substring(resolve.IndexOf "ACTIONS:")
+                  Expect.isFalse (acts.Contains "burns the runaway") $"{kind}: no act and no dice line"
+                  Expect.isFalse (acts.Contains "cannot do this") $"{kind}: no refusal to read as a try"
+                  Expect.stringContains acts "Ysolde lights a lamp" "her act stays"
+                  Expect.stringContains acts "Fenn makes no attack on this page" "the Resolver is told"
+                  Expect.stringContains narrate "Fenn makes no attack on this page" "the storyteller is told"
           }
 
-          test "only the one deed of a hero who did nothing else goes from the line" {
-              let cut = CastChoice.withoutDeed world
-
-              Expect.equal
-                  (cut "If he is there, Bram shoots at him." bramId)
-                  "If he is there, Bram makes ready."
-                  "a condition"
-
-
-              for hero in [ bramId; miraId ] do
-                  Expect.equal (cut "Bram and Mira hold the gap." hero) "Bram and Mira hold the gap." "two in one deed"
-
-              Expect.equal
-                  (cut "Bram throws fire at the goblin and the ogre, and Mira waits." bramId)
-                  "Bram makes ready, and Mira waits."
-                  "two things, one deed"
-
-              Expect.equal (cut "We hit the wolf." bramId) "We hit the wolf." "nobody named"
-              let twice = "Bram kicks the door. Bram hits the wolf."
-              Expect.equal (cut twice bramId) twice "two parts"
-
+          test "whom no attack is said of" {
               let gone = "there is no wolf here to attack"
               let blow = act bramId "Bram hits the wolf" (Impossible gone), [ Refused(bramId, gone) ]
 
@@ -339,24 +347,28 @@ let tests =
                     Rested = false
                     Played = played }
 
-              let line = "Bram climbs up and hits the wolf."
+              let noteOn played = SettledPrompts.noAttackNote world (outcome played)
               let climbs = act bramId "Bram climbs up" (NoRoll "easy"), [ Unrolled bramId ]
+              Expect.stringContains (noteOn [ climbs; blow ]) "Bram makes no attack" "beside a climb"
 
-              Expect.equal
-                  (SettledPrompts.saidWithout world (outcome [ blow ]) line)
-                  "Bram climbs up and makes ready."
-                  "alone"
+              let athletics = SkillCheck Athletics
 
-              Expect.equal (SettledPrompts.saidWithout world (outcome [ climbs; blow ]) line) line "beside a climb"
+              for kind in [ Attack(miraId, None); Contest(athletics, miraId, athletics) ] do
+                  let made = act bramId "Bram goes for Mira" kind, [ Unrolled bramId ]
+                  Expect.equal (noteOn [ made; blow ]) "" "another attack or a shove was made"
 
-              // Shot once and refused once: no word that Bram made no attack.
-              let shot = act bramId "Bram shoots Mira" (Attack(miraId, None)), [ Unrolled bramId ]
-              Expect.equal (SettledPrompts.noAttackNote world (outcome [ shot; blow ])) "" "another attack was made"
+                  let acts, rolls =
+                      let outcome = outcome [ made; blow ]
+                      SettledPrompts.withoutRefused world outcome [ fst made; fst blow ] outcome.Rolls
+
+                  Expect.equal acts [ fst made ] "the refused one still goes"
+                  Expect.equal rolls (snd made) "and its dice line"
+
               // A thing he has not got is another matter (#382).
               let bow =
                   act bramId "Bram shoots" (Impossible "Bram has no bow"), [ Refused(bramId, "Bram has no bow") ]
 
-              Expect.equal (SettledPrompts.noAttackNote world (outcome [ bow ])) "" "no bow"
+              Expect.equal (noteOn [ bow ]) "" "no bow"
           }
 
           test "a promise paid is told with its sum" {

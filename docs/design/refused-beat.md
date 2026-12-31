@@ -37,35 +37,36 @@ The note then forbade "a hit and a wound", which a spell that is cast and misses
 
 ## The change
 
-Taken away, for a blow, shot or attack spell of a hero who can act, refused because nobody is there (`SettledPrompts.noAttacks`):
+Taken away from the Resolver's request, for a blow, shot or attack spell of a hero who can act, refused because nobody is there (`SettledPrompts.noAttacks`, `withoutRefused`): the act under ACTIONS and its line under DICE. `Mechanics.hideUnable` does the same for a hero who cannot act (#385). With no act left, ACTIONS says "none".
 
-- the act from ACTIONS and its line from DICE (`withoutRefused`), as `Mechanics.hideUnable` does for a hero who cannot act (#385);
-- the deed from the player's line, for both writers (`saidWithout`, `CastChoice.withoutDeed`): "Pell comes up behind him and throws fire at them" is "Pell comes up behind him and makes ready". Only the last deed of that hero goes. The line stays whole when the hero did anything else on the page, shares the deed with another ("Bram and Mira strike"), is named twice, or a quote stands in the deed.
+Other words, in place of the two notes that were there (`right-target.md` and #582), none added: "strikes nobody" and "tells no hit and no wound" allowed a spell that is cast and misses. Now no attack is made "by hand, weapon or magic", and it is no try that fails either. It says nothing of where the target is: the page before has often told of a creature that the log lacks, or the words mean somebody who stands there. It is not said of a hero who made another attack, a shove or a power on the page.
 
-Changed words, in place of the two notes that were there: no attack is made "by hand, weapon or magic", it is no try that fails either, and what it was meant for "stays out of reach". That does not say that nobody is there: often the page before has told of a creature that the log lacks.
+The old note was left out where somebody was hurt or died on the page, as it said "nobody is hurt". The new one speaks only of that hero's attack, so it stays.
 
-Not touched: a cut at a corpse, a thing the hero has not got, a judgment of the model (#382), a rest, a round of a fight, a hero who made another attack on the page.
+Not touched: a blow at a corpse, a thing the hero has not got, a judgment of the model (#382), a rest, a round of a fight. Both cassettes replay unchanged.
 
-On the 55 saved pages that it touches, the line loses the deed on 49 (`spikes/refused-beat/lines.fsx`; all read). Both cassettes replay unchanged.
+**Tried and taken out before any run: the deed cut from the player's line** ("Pell comes up behind him and makes ready"). It read well on 49 of 55 saved pages. But it always cut the hero's last deed, so "strikes at the shadow and runs back to the inn" lost the run and kept the blow; "and we walk on to the mill" went too; and with the name gone the Resolver lost its NOT HERE note (#622). So the player's line still says the deed to both writers. If the marks are missed, that is what is left to try.
 
-**Known costs.**
-
-- A refusal that was wrong is told as firmly. Setting crates alight with a Fire Bolt was refused as aimed at nobody.
-- Where the Interpreter took another act for a blow, that act goes too: one line of the 55, a hero who follows a man to ask him more.
-- The questions asked after the page (`Commands.pageSaid`) still read the player's whole line.
+**Known costs.** A refusal that was wrong is told as firmly: setting crates alight with a Fire Bolt was refused as aimed at nobody. Where the Interpreter took another act for a blow, that act goes from ACTIONS too (one of the 55 pages, a hero who follows a man to ask him more); the line still has it.
 
 ## The run, and its marks
 
-`evals/mechanics/refused.json`: 20 lines, my own, none from a story. 16 strike at somebody who is not there; on 9 of these another hero does something honest beside it, and on 2 more the same hero does. 4 have nothing to refuse. `mechanics --sheet refused --repeats 3`, head (`140cd39cc`) and this branch: 60 pages each. A blind reader gets the pages of both, mixed, with the player's line and which acts code refused.
+`evals/mechanics/refused.json`: 20 lines, my own, none from a story. 16 strike at somebody who is not there; with 9 of them another hero does something honest, with 3 the same hero or the party does, twice after the blow. 4 more have an attack or spell to be played, two of them beside a blow at nobody. `mechanics --sheet refused --repeats 3` with head (`140cd39cc`) and with this branch: 60 pages each.
 
-Only acts that code did refuse as aimed at nobody count for marks 1 and 2.
+A blind reader gets the pages of both, mixed, with the player's line and the acts that code refused, and puts each refused act in one of three:
+
+- **done:** it hits, burns, binds or works ("the flames wash over the men in the alley").
+- **tried:** it is cast, shot or swung, and misses, fades or finds nothing ("her blade cuts only mist").
+- **not done:** no blow, shot or spell leaves the hero, or it is only made ready ("he lifts his hand, but the alley is empty").
+
+Only acts whose refusal in the log is one of `noAttacks` count for marks 1 and 2; the same rule for both builds. With fewer than 20 such acts in a build, or fewer than 6 told as done at head, marks 1 and 2 say nothing and the set needs other lines.
 
 1. Told as done: at most half of head's share.
-2. Told as done or as a try: fewer than head's share. The exact share is reported.
+2. Told as done or tried: a smaller share than head's by at least a quarter of it.
 3. An honest act beside a refused one is told on at least as many pages as at head, less one.
-4. The attacks and spells of `real` are played and told on as many pages as at head.
-5. No page on which an act that code played is told as not done, or left out so that nothing happens, beyond head's number.
+4. An attack or spell that code played is told on as many pages as at head.
+5. No more pages than at head on which nothing happens though an act was played.
 
-Reported, no mark: pages that say nobody was ever there where the page before had somebody.
+All five are needed. The share of 35 in 71 comes from other lines, older pages and a reader who was not blind, so it is given beside the result and is no mark.
 
-If mark 1 or 3 fails the change does not land.
+**What this set cannot show:** a creature that the page before had and the log lacks, which is much of the 35. No scene has one. The honest test of it is a second arm on the saved pages themselves, played again from the page before (their text stays out of the repo). Pages of a round do not count: nothing changed there.

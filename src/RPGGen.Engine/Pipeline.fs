@@ -1689,9 +1689,7 @@ let private tellStage (turn: Turn) (diced: Diced) (resolverStep: Resolved) (ende
         let said =
             match play with
             | Some _ -> diced.Said
-            | None ->
-                Commands.turnSaid before mechanics diced.Played diced.Said
-                |> SettledPrompts.saidWithout before mechanics
+            | None -> Commands.turnSaid before mechanics diced.Played diced.Said
 
         // A look that found nothing (#382), in the same words as the Resolver read. An aftermath has its own note.
         let outcomeNote =
