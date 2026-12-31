@@ -54,6 +54,18 @@ let run name question =
               line.wanted, said ]
     for (wanted, said), found in judged |> List.countBy id |> List.sort do
         printfn "%s: wanted %s, said %s: %d" name wanted said found
+    List.zip lines judged |> List.filter (fun (_, (wanted, said)) -> said <> "unsure" && said <> wanted) |> List.map fst |> set
 
-if which <> "new" then run "old" before
-if which <> "old" then run "new" QuestionPrompts.goodsQuestion
+// The wording is the only difference: put back, the two questions are the same.
+let isSameBut =
+    let page, held = heldIn "ex-duke-ring"
+    let keep (text: string) = text.Split '\n' |> Array.filter (_.StartsWith("KEEP:") >> not)
+    keep (before held page.Narration "a line" QuestTerms.answers) = keep (QuestionPrompts.goodsQuestion held page.Narration "a line" QuestTerms.answers)
+
+if not isSameBut then failwith "the old question is not the old question"
+
+let old = if which <> "new" then run "old" before else Set.empty
+
+// Fails where the new wording clearly reads a line the wrong way and the old did not: then the blind set is not run.
+if which <> "old" then
+    exit (if (run "new" QuestionPrompts.goodsQuestion - old).IsEmpty then 0 else 1)

@@ -16,6 +16,37 @@ let tests =
               Expect.isNone (Completion.completes (SetFact("bell", "stolen"))) "another op"
           }
 
+          test "a page on which nothing could be done ends no quest" {
+              let act kind =
+                  { Actor = CharacterId "hilde"
+                    Intent = "Hilde feels stronger."
+                    Kind = kind }
+
+              let boast = act (Impossible "A level is no act.")
+              let ending = CompleteQuest(quest, "success")
+              let note = SetFact("camp", "cold")
+
+              let without actions ops =
+                  Completion.withoutDeed
+                      { Evolve.empty with
+                          Party = [ CharacterId "hilde" ] }
+                      actions
+                      ops
+
+              Expect.equal (without [ boast; boast ] [ ending; note ]) [ note ] "only the end goes"
+
+              for actions, ops in
+                  [ [ boast; act (NoRoll "She looks over the bodies.") ], [ ending ]
+                    [], [ ending ]
+                    [ boast
+                      { boast with
+                          Actor = CharacterId "joss" } ],
+                    [ ending ]
+                    [ boast ], [ ending; ChangeGold(CharacterId "hilde", 50) ]
+                    [ boast ], [ ending; PayPromise(PromiseId "reeve-1", CharacterId "hilde", 60, []) ] ] do
+                  Expect.equal (without actions ops) ops $"%A{ops}"
+          }
+
           test "kept open, the outcome becomes a progress note" {
               Expect.equal
                   (Completion.keepOpen (CompleteQuest(quest, "tracks by the nets")))

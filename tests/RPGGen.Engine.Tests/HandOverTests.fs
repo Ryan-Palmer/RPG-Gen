@@ -62,6 +62,41 @@ let private play (word: string option) first repair =
         { stub with Ops = repair }
         "They talk."
 
+/// The two questions: HAND it over, and whether the goal is met.
+type private Answering(isMet: string) =
+    inherit System.Net.Http.HttpMessageHandler()
+
+    let ask word question = new System.Net.Http.HttpMessageInvoker(new ReplyTests.Spoken(word, question))
+    let goods = ask "HAND" "What do they do with the"
+    let quest = ask isMet "goal met?"
+
+    override _.SendAsync(request, ct) =
+        task {
+            let! body =
+                match request.Content with
+                | null -> System.Threading.Tasks.Task.FromResult ""
+                | content -> content.ReadAsStringAsync ct
+
+            return! (if body.Contains "What do they do with the" then goods else quest).SendAsync(request, ct)
+        }
+
+let private playWith odds kind beat words ops =
+    let answer =
+        { ReplyTests.resolutionWith None with
+            Ops = ops
+            Beat = beat }
+
+    ReplyTests.playOn
+        words
+        odds
+        pages
+        { Actor = mira
+          Intent = words
+          Kind = kind }
+        answer
+        answer
+        "They talk."
+
 /// What the heroes have more than before, whether Tam has the letter, and whether the quest is open.
 let private after (page: Page) =
     let world = Evolve.ofPages (pages @ [ page ])
@@ -121,6 +156,55 @@ let tests =
                   page.Beat
                   "Mira hands the Sealed Letter to Tam."
                   "told where the answer moves it too"
+          }
+
+          testTask "a thing that only code moved goes back where the quest stays open and nothing is paid (quest-06)" {
+              let words = "Mira tells Tam that his letter went into the sea, and holds out her hand for the reward."
+              let ending = CompleteQuest(quest, "success")
+
+              // The beat names the letter, so that the move went untold.
+              for beat in [ "Tam looks from the letter to Mira's face."; "Tam looks at Mira's face." ] do
+                  let playing isMet ops = playWith (new Answering(isMet)) (NoRoll "talking") beat words ops
+
+                  let! (page: Page), _, _, _ = playing "NO" [ ending ]
+                  Expect.equal (after page) (0, false, true) beat
+                  Expect.stringContains page.Beat "Mira keeps the Sealed Letter." "told"
+                  Expect.isFalse (page.Beat.Contains "hands the Sealed Letter") "not told as handed over"
+                  Expect.isFalse (page.Events |> List.exists _.IsQuestNoted) "no note that it is done"
+
+                  let! (page: Page), _, _, _ = playing "YES" [ ending ]
+                  Expect.equal (after page) (0, true, false) "a quest that is met keeps the move"
+
+                  let! (page: Page), _, _, _ = playing "NO" (ending :: pay 30)
+                  Expect.equal (after page) (60, true, true) "and so does one that is paid"
+
+                  let promise = PromiseReward(tam, 60, None, "for the letter")
+                  let! (page: Page), _, _, _ = playing "NO" [ ending; promise ]
+                  let _, isMoved, _ = after page
+                  Expect.isTrue isMoved "or promised"
+
+                  // The answer's own hand-over is the story's.
+                  let! (page: Page), _, _, _ = playing "NO" [ hand; ending ]
+                  Expect.equal (after page) (0, true, true) "the answer's own"
+          }
+
+          testTask "a wish about the sheet ends no quest (level-02)" {
+              let playing kind =
+                  playWith
+                      (new Answering "YES")
+                      kind
+                      "Mira stands tall."
+                      "She must be level two by now!"
+                      [ hand; CompleteQuest(quest, "success") ]
+
+              let! (page: Page), _, _, _ = playing (Impossible "A level is no act.")
+              let _, _, isOpen = after page
+              Expect.isTrue isOpen "open"
+              Expect.isFalse (page.Events |> List.exists _.IsXpGained) "no XP"
+
+              let! (page: Page), _, _, _ = playing (NoRoll "She looks around.")
+              let _, _, isOpen = after page
+              Expect.isFalse isOpen "an act that is played leaves it to the question"
           }
 
           testTask "a letter that clearly stays is not paid for, where the quest stays open" {
