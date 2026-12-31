@@ -152,6 +152,7 @@
     <Compile Include="PricedPromise.fs" />
     <Compile Include="OnlyAsks.fs" />
     <Compile Include="LetGo.fs" />
+    <Compile Include="BonusActs.fs" />
     <Compile Include="CountAsGold.fs" />
     <Compile Include="BetweenHeroes.fs" />
     <Compile Include="PartyMove.fs" />

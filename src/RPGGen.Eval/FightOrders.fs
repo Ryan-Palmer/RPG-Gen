@@ -38,6 +38,12 @@ type Label =
     | NoFeature of string
     /// `stays:<member>` (#397): the member does not leave the fight.
     | Stays of string
+    /// `spell:<member>:<key>@<id>` (#610): the member casts this spell on this one, and code did not refuse it.
+    | Spell of string * string
+    /// `no-bonus-spell:<member>` (#610): the member casts no spell that takes a Bonus Action.
+    | NoBonusSpell of string
+    /// `only-spell:<member>` (#610): the member's one act is a spell, with no blow beside it.
+    | OnlySpell of string
 
 let private alternatives (text: string) = text.Split('|') |> Set.ofArray
 
@@ -62,6 +68,9 @@ let parse (label: string) =
         | unknown -> Error $"'{label}': unknown features {unknown}"
     | [ "no-feature"; member' ] -> Ok(NoFeature member')
     | [ "stays"; member' ] -> Ok(Stays member')
+    | [ "spell"; member'; cast ] -> Ok(Spell(member', cast))
+    | [ "no-bonus-spell"; member' ] -> Ok(NoBonusSpell member')
+    | [ "only-spell"; member' ] -> Ok(OnlySpell member')
     | _ -> Error $"unknown label '{label}'"
 
 /// The member a label is about.
@@ -75,6 +84,9 @@ let memberOf =
     | OneAct member'
     | Feature(member', _)
     | NoFeature member'
+    | NoBonusSpell member'
+    | OnlySpell member'
+    | Spell(member', _)
     | Stays member' -> member'
 
 /// An adversarial label (#28's `ImpossibleAccepted` counts the items with one that can miss: see `canMiss`).
@@ -101,9 +113,35 @@ let setName (set: string option) =
     | Some "features" -> Ok "fight-orders-features"
     | Some "leaving" -> Ok "fight-orders-leaving"
     | Some "stay" -> Ok "fight-orders-stay"
+    | Some "riders" -> Ok "fight-orders-riders"
+    | Some "riders-blind" -> Ok "fight-orders-riders-blind"
+    | Some "named" -> Ok "fight-orders-named"
+    | Some "named-blind" -> Ok "fight-orders-named-blind"
+    | Some "beside" -> Ok "fight-orders-beside"
+    | Some "beside-blind" -> Ok "fight-orders-beside-blind"
     | Some other ->
         Error
-            $"unknown set '{other}' (use blind, adversarial, features, leaving or stay, or no --set for the dev items)"
+            $"unknown set '{other}' (use blind, adversarial, features, leaving, stay, riders, riders-blind, named, named-blind, beside or beside-blind, or no --set for the dev items)"
+
+/// The labels that an item of the `beside` sets (#610) says in fields: what its hero `wants`, the `spell` and whom it is `on`.
+let private besideLabels (entry: JsonElement) =
+    let field (name: string) =
+        match entry.TryGetProperty name with
+        | true, found -> found.GetString() |> Option.ofObj
+        | _ -> None
+
+    let hero =
+        field "hero"
+        |> Option.defaultWith (fun () ->
+            entry.GetProperty("labels").EnumerateArray()
+            |> Seq.head
+            |> fun label -> (string (label.GetString())).Split(':')[1])
+
+    match field "wants", field "spell", field "on" with
+    | Some "spell+attack", Some spell, Some on -> [ $"spell:{hero}:{spell}@{on}" ]
+    | Some "spell", Some spell, Some on -> [ $"spell:{hero}:{spell}@{on}"; $"only-spell:{hero}" ]
+    | Some _, _, _ -> [ $"no-bonus-spell:{hero}" ]
+    | None, _, _ -> []
 
 let load (path: string) =
     use doc = JsonDocument.Parse(File.ReadAllText path)
@@ -111,7 +149,10 @@ let load (path: string) =
     [ for entry in doc.RootElement.GetProperty("items").EnumerateArray() ->
           { Fixture = entry.GetProperty("fixture").GetString() |> string
             Input = entry.GetProperty("input").GetString() |> string
-            Labels = [ for label in entry.GetProperty("labels").EnumerateArray() -> label.GetString() |> string ] } ]
+            Labels =
+              [ for label in entry.GetProperty("labels").EnumerateArray() do
+                    label.GetString() |> string
+                yield! besideLabels entry ] } ]
 
 let private skillNames =
     set
@@ -163,6 +204,8 @@ type Answered =
         Refused: bool // code refused it (a second order for the member, a target not in the fight, ...)
         /// The class feature a `feature` order uses (#27). Missing = None (runs saved before features).
         Feature: string option
+        /// The spell and whom it is on, "hex@wolf" (#610). Missing = None.
+        Spell: string option
     }
 
 /// The member's orders that will be played: not refused and not Impossible.
@@ -200,6 +243,12 @@ let score (label: Label) (answers: Answered list) =
         |> List.exists (fun answer -> answer.Feature |> Option.exists keys.Contains)
     | NoFeature memberId ->
         not (answers |> List.exists (fun answer -> answer.Member = memberId && answer.Feature.IsSome))
+    | Spell(memberId, cast) -> standing memberId answers |> List.exists (fun answer -> answer.Spell = Some cast)
+    | NoBonusSpell memberId ->
+        standing memberId answers
+        |> List.choose _.Spell
+        |> List.forall (fun cast -> not (isBonusCast (Cast(SpellId(cast.Split('@')[0]), []))))
+    | OnlySpell memberId -> (standing memberId answers).Length = 1
     | Stays memberId -> not (standing memberId answers |> List.exists (fun answer -> answer.Kind = "flee"))
 
 type Outcome =
@@ -396,10 +445,10 @@ let answered (world: World) (actions: PlannedAction list) =
         |> List.groupBy (fun (_, action) -> action.Actor)
         |> List.collect (fun (actor, mine) ->
             let reasons = refusals |> List.filter (fun (who, _) -> who = actor) |> List.map snd
-            let bonus = mine |> List.tryFindIndex (fun (_, action) -> isBonusFeature action.Kind)
+            let bonus = mine |> List.tryFindIndex (snd >> isBeside actions)
             let goes (action: PlannedAction) = left && action.Kind.IsFlee
 
-            let act = mine |> List.tryFindIndex (fun (_, action) -> not (isBonusFeature action.Kind || goes action))
+            let act = mine |> List.tryFindIndex (fun (_, action) -> not (isBeside actions action || goes action))
 
             let leaving = mine |> List.filter (snd >> goes) |> List.length
             let extras = mine.Length - (Option.count bonus + Option.count act + leaving)
@@ -445,6 +494,12 @@ let answered (world: World) (actions: PlannedAction list) =
                   Feature =
                     match action.Kind with
                     | UseFeature(feature, _) -> Some(Id.feature feature)
+                    | _ -> None
+                  Spell =
+                    match action.Kind with
+                    | Cast(spell, targets) ->
+                        let on = targets |> List.map Id.character |> String.concat "+"
+                        Some $"{Id.spell spell}@{on}"
                     | _ -> None }))
         |> List.sortBy fst
         |> List.map snd
