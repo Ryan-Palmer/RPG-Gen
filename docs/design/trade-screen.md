@@ -283,7 +283,10 @@ By guess 350 lines of Core with tables, 250 of server and store, 800 of web, and
 - The Trade button is only beside a person who already has a shop. In a real story nobody has one until 1b asks its question, so 1a changes nothing there.
 - After a lost bargain or an insult the goods stay on the counter, at her price.
 - Only general goods. The other kinds come with the question.
-- The face on the screen is one drawing for every trader; the story's own portraits are not used yet.
+- The faces are the newest portraits, as on the Party and People pages: the trader and every hero (31 December). A drawing stands where nobody has been drawn yet, and a portrait that comes while the screen is open takes its place.
+  A drawn trader's face follows the offer; a portrait's does not, so there only the words under the name tell the mood.
+- A trader has a portrait only if a page's picture has shown them. When the button first shows, that is so for 96 of 284 traders in the saved stories (10 of 26 in those played by hand). `spikes/trade-portraits/count.fsx` counts it, no model.
+  To have it always: draw the trader's portrait after the plot step that opens the shop, when they have none. That is about 11 s of GPU by the old estimate, and the next turn waits for it. Not built.
 - Handaxes and arrows in a starting kit are one item with no count, so they sell as one piece. Mended in 1b, for new heroes.
 - Treasure for gear is refused as soon as it is laid down.
 - A thing bought and then described by the DM (`/ask`) on the same page loses that description on a reload, as asides fold before deals. Text only.

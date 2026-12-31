@@ -739,6 +739,7 @@ async function reread(storyId: string, news: (view: StoryView) => Partial<StoryV
   const view = await api.getStory(storyId).catch(() => undefined);
   if (!view || state.view?.Header.Id !== storyId) return;
   state.view = { ...state.view, ...news(view) };
+  trade.faces();
   renderPanel();
 }
 
@@ -761,6 +762,7 @@ async function refreshAfter(storyId: string): Promise<void> {
   const page = state.pages[latest()];
   if (page) redrawTraders(byId("book"), page, context(page));
   showPlateOnView(); // no picture came: it can be asked for now
+  trade.faces();
   renderPanel();
 }
 

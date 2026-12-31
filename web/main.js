@@ -721,6 +721,7 @@ async function reread(storyId, news) {
     if (!view || state.view?.Header.Id !== storyId)
         return;
     state.view = { ...state.view, ...news(view) };
+    trade.faces();
     renderPanel();
 }
 /** A picture drew portraits (a first look or a changed one, #44): the cameos show them now rather than after the next page. */
@@ -743,6 +744,7 @@ async function refreshAfter(storyId) {
     if (page)
         redrawTraders(byId("book"), page, context(page));
     showPlateOnView(); // no picture came: it can be asked for now
+    trade.faces();
     renderPanel();
 }
 /** The engraver is done with page `number` (its picture arrived, or the stream ended without one). */
