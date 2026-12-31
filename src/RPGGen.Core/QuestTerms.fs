@@ -169,7 +169,13 @@ let private toHero (world: World) op =
 /// The answer ends the quest or pays its whole reward, and leaves its one thing with the hero before the one giver (#602): the words are
 /// asked whether they hand it over. With two things or two givers, code does not know which. A hero may first get it on this page.
 let unmoved (world: World) (ops: Op list) : Held option =
-    let isMoved (held: Held) = ops |> List.exists (fun op -> moves held.Item op && not (toHero world op))
+    // Broken or burnt on this page, it cannot be handed over any more, and nobody "still has" it.
+    let isMoved (held: Held) =
+        ops
+        |> List.exists (fun op ->
+            match op with
+            | DestroyItem(id, _) -> id = held.Item.Id
+            | _ -> moves held.Item op && not (toHero world op))
 
     let fetched =
         ops
@@ -599,10 +605,14 @@ let unpaid
         // Only the promise itself is judged where something else may be going on.
         let isNarrow = not stay.IsSure || spent > 0
 
-        // They may owe the party for something else too.
+        // They may owe the party for something else too, a second job: that pay stands though this thing is kept.
         let isForIt = held.Promise |> Option.exists (fun promise -> Cues.namesThing promise.For held.Item)
 
-        let isPay (op: Op) = pays world held op && (not isNarrow || ((op.IsPayPromise || op.IsKeepPromise) && isForIt))
+        let isPay (op: Op) =
+            pays world held op && (if op.IsPayPromise || op.IsKeepPromise then isForIt else not isNarrow)
+
+        /// Less than they owe for it is a part ahead, though the goal names that sum: "30 gold for each of you", and 30 of the 60 now.
+        let isPart (ops: Op list) = isForIt && owed held |> Option.exists (fun owed -> gained world held ops < owed)
 
         /// Another's coin for the heroes' own, in the words' sum.
         let isTheirDeal op =
@@ -630,7 +640,12 @@ let unpaid
 
         let ops = ops |> List.filter (isEndNote >> not)
 
-        if not won && not (ops |> List.exists isOther) && isWhole world held (List.filter isPay ops) then
+        if
+            not won
+            && not (ops |> List.exists isOther)
+            && isWhole world held (List.filter isPay ops)
+            && not (isPart (List.filter isPay ops))
+        then
             let line =
                 if stay.IsSure then
                     $"{held.Giver.Name} pays nothing on this page."
