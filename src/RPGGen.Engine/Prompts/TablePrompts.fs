@@ -148,7 +148,7 @@ let maxThesePages = 700
 let private maxWholeStory = 1600
 
 /// What code writes or shortens is shorter than an entry may be, so that the next answer has room: after it 15 of 19 next answers
-/// fitted, and 7 of 19 after one of up to 1,600 letters (`spikes/recap-holds/asked.fsx`). Only eight long summaries make it
+/// fitted, and 7 of 19 after one of up to 1,600 letters (`docs/design/chronicle.md`). Only eight long summaries make it
 /// longer.
 let private codesWholeStory = 1200
 

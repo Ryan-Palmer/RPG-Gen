@@ -47,9 +47,11 @@ This is a count, not a trial. The trial (`spikes/recap-holds/asked.fsx`, 31 Dece
 | Next answers that fit, of 19 | 15 | 7 |
 | Names of the old story left after that answer, of 299 | 219 | 202 |
 
-So the short account loses more at the failure and keeps more after the next answer. The same request does not always get the same answer: one pair had equal requests, and one answer fitted.
+Two of the 19 were no new test: one is the fork of another, and one had equal accounts. Without them it is 13 or 14 against 6 of 17. The 202 is from before point 4: with it the full account keeps 216, so of the old story the two keep the same. What the short one buys is answers that need no thinning. What it costs is old sentences until the next answer: after one failure 50% of them are left (median of 29), and 86% after the full one. The same request can get another answer: it did for the fork.
 
-**The answer that is too long.** Of the 14 in that run, thinned as in 4, the names of the old story left were 169 of 226, and 155 with code's own entry; of the new pages 78 of 102 either way. It is in the past tense and holds none of code's notes.
+**An old heap.** After an account of more than 2,700 letters 2 of 15 answers fitted (the first run, on `f25b2ef71`). The next failure cuts the heap to about 1,150, and the next answer then has the chance of the table.
+
+**The answer that is too long.** Of the 14 in that run, thinned as in 4 (old and new together, for the answer does not part them), the names of the old story left were 169 of 226, and 155 with code's own entry; of the new pages 78 of 102 either way. It is in the past tense and holds none of code's notes.
 
 **Replayed with the saved answers** (`spikes/recap-holds/replay.fsx`):
 
