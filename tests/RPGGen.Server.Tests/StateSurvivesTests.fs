@@ -204,7 +204,7 @@ let private written (pages: Page list) (act: Act) : Page =
     let said input =
         { page with
             Input = input
-            Events = Escorted.waiting pages world input }
+            Events = Escorted.waiting pages world input [] }
 
     let told events =
         { page with
