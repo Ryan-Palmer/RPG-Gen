@@ -173,7 +173,8 @@ let private rulesTests =
               Expect.isSome (Deeds.facing (go here (asLast inPart))) "and deeds count there"
           }
 
-          test "the last act's moment goes with the people it is about" {
+          test
+              "the last act's moment goes with the heroes, wherever its people are; a fight on the way has nothing to do with it" {
               let world = withOriel (arcWorld ())
               let arc = arcOf world
               let key = arc.Cast |> List.find (fun entry -> entry.Name = "Oriel") |> _.Key
@@ -190,9 +191,19 @@ let private rulesTests =
                                               if beat.Turn then { beat with Needs = [ key ] } else beat) } }
 
               let gone = Evolve.fold (told needing) [ PartyMoved(away, world.Party) ]
-              Expect.isNone ((Deeds.facing gone) |> Option.bind _.Told) "Oriel stayed there"
-              let met = Evolve.fold gone [ CharacterMoved(oriel, away) ]
-              Expect.isSome (Expect.wantSome (Deeds.facing met) "Oriel is here").Told "so is the moment"
+              Expect.isSome (Expect.wantSome (Deeds.facing gone) "Oriel stayed there").Told "the moment did not"
+              // One that needs only a place, where nothing may be left to act on.
+              let bare = Evolve.fold (told (asLast (arcWorld ()))) [ PartyMoved(away, world.Party) ]
+              Expect.isSome (Expect.wantSome (Deeds.facing bare) "needs nobody").Told "this one too"
+              let earlier = Evolve.fold (told (arcWorld ())) [ PartyMoved(away, world.Party) ]
+              Expect.isNone (Deeds.facing earlier) "an earlier act's stays where it was told"
+          }
+
+          test "a deed that ends a whole book must be surer than one that ends an earlier act" {
+              let odds yes = [ Some(Map [ "YES", yes; "NO", 1.0 - yes ]); Some(Map [ "YES", 0.99; "NO", 0.01 ]) ]
+              Expect.isTrue (Deeds.isDeed false (odds 0.9)) "earlier"
+              Expect.isFalse (Deeds.isDeed true (odds 0.9)) "the last"
+              Expect.isTrue (Deeds.isDeed true (odds 0.96)) "sure"
           }
 
           test "an act that a deed has ended is not opened again by its event" {

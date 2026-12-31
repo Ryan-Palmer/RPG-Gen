@@ -270,3 +270,13 @@ the rule is chosen.
 **Order.** The question as it is, on the first half. If 8a fails, a rule by code, chosen on the first half and on the spent sets: in the last act a deed counts only when it
 is on a person, thing or place that the last event or the story's question names, or on the danger's owner. Then the second half. Another wording only if no
 rule by code meets both marks, and then with a new blind set. The question's words do not change on these lines.
+
+**The first candidate, written down before any of these lines is played:** the question must be surer in the last act, 0.95 in both orders in place of 0.8
+(`Deeds.sureOfTheEnd`). From the saved answers of the two spent sets (`20261231-110027-deeds-tune`, `20261231-111821-deeds-blind`): every last-act line that was
+to end it had 0.98 or more, every other 0.79 or less, but for the two about helping another hero, which code leaves out. The animal of section 5 had 0.83 to 0.90.
+The rule by names above is the second candidate. Both can be read from the same answers.
+
+**A last event with nothing left to act on.** Before: the heroes had to go back to where it was told, or meet a danger's owner; with nothing left there and no owner
+about, no deed was asked about anywhere, and the book could not close. A thing carried away and broken elsewhere did not count either. Now the last act's moment goes
+with the heroes wherever they are (`Deeds.isBefore`). A fight on the way still counts only with those whom the story is about. It costs the question, about
+0.3 s, on each page with an act while the last moment is open.

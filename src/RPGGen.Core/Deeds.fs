@@ -8,7 +8,12 @@ let words = [ "YES"; "NO" ]
 /// be opened again.
 let sure = 0.8
 
-let isDeed (odds: Map<string, float> option list) = Odds.allAtLeast sure words "YES" odds
+/// In the last act, where a deed ends the whole book. On the two spent sets every line that was to end it had 0.98 or more, and the
+/// highest of the others 0.79; in play, calming an animal that the danger held had 0.83 to 0.90 and closed a book.
+let sureOfTheEnd = 0.95
+
+let isDeed (isLast: bool) (odds: Map<string, float> option list) =
+    Odds.allAtLeast (if isLast then sureOfTheEnd else sure) words "YES" odds
 
 /// The pages of failed deeds after which the moment ends at a price. Tries count, never pages: whoever looks round loses nothing.
 let tries = 3
@@ -71,17 +76,9 @@ let private neededPeople (world: World) (arc: Arc) (moment: OpenMoment) : Charac
     |> Option.defaultValue []
     |> List.filter (fun id -> not (List.contains id world.Party))
 
-/// The moment is before the heroes: they stand where it was told. The last act's also goes with the people it is about, as it waits
-/// however long that takes, and one told on the open road, to which nobody comes back, goes with the party.
-let private isBefore (world: World) (arc: Arc) (isLast: bool) (moment: OpenMoment) =
-    let isHere (id: CharacterId) =
-        World.tryCharacter id world
-        |> Option.exists (fun person ->
-            person.Life <> Dead && person.Location = world.PartyLocation && not (person.Tags.Contains "hidden"))
-
-    StoryArc.isAtMoment world moment
-    || isLast
-       && (World.isRoadside world moment.Place || neededPeople world arc moment |> List.exists isHere)
+/// The moment is before the heroes: they stand where it was told. The last act's goes with them: it waits however long that takes,
+/// its people may walk off and its thing be carried away, and where it needs only a place there may be nothing left there to act on.
+let private isBefore (world: World) (isLast: bool) (moment: OpenMoment) = isLast || StoryArc.isAtMoment world moment
 
 /// What stands before the heroes that a deed may settle: the act's great moment where it was told, and in the last act, once
 /// all but one of its smaller events are over, whoever owns a danger, wherever they are. None in a campaign file's story.
@@ -94,7 +91,7 @@ let facing (world: World) : Facing option =
 
             let told =
                 world.Moment
-                |> Option.filter (fun moment -> moment.Act = act.Number && isBefore world arc isLast moment)
+                |> Option.filter (fun moment -> moment.Act = act.Number && isBefore world isLast moment)
                 |> Option.bind (fun moment -> StoryArc.tryBeat moment.Beat arc)
 
             let smaller = StoryArc.beatsOf act.Number arc |> List.filter (fun beat -> not beat.Turn)

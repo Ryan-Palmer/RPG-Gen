@@ -79,7 +79,7 @@ let settle
 
                         let! odds, asked = SideQuestions.askDeed engine moment said actor action.Intent ct
                         asked |> List.iter calls.Enqueue
-                        return Deeds.isDeed odds
+                        return Deeds.isDeed facing.IsLast odds
                     }
 
                 let acting = mechanics.Played |> List.map (fun (action, _) -> action.Actor)
