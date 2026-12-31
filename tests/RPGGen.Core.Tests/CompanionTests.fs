@@ -155,6 +155,23 @@ let tests =
                     Expect.equal after.Pronouns before.Pronouns "their pronouns (#311)"
                 }
 
+                test "a spell that was on them is on them still, whatever class they take up (#582)" {
+                    let shielded: ActiveFeature =
+                        { Feature = Spelled("shield-of-faith", CharacterId "bram")
+                          Ends = Some(GameTime(World.minutes world.Clock + 10))
+                          EndsAfterRound = None }
+
+                    let after, _ =
+                        world
+                        |> change tam (fun who -> { who with Active = Some [ shielded ] })
+                        |> joinTam "cleric"
+
+                    let tam' = tamIn after
+                    Expect.equal tam'.Active (Some [ shielded ]) "the hero's spell is not lost"
+                    Expect.equal (Checks.armorClass after tam') (tam'.ArmorClass + 2) "it counts on the new sheet"
+                    Expect.equal (Invariants.check world after) [] "invariants"
+                }
+
                 test "what they held stays theirs, and what they promised the party is still owed" {
                     let promised, _ =
                         apply
