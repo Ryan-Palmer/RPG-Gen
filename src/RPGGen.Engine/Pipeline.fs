@@ -370,7 +370,8 @@ type private Heard =
 /// nobody anything to do stop the turn with the DM's question (#297), and so does a command that leaves a hero out, whose
 /// line can hold an order for each (`/attack wolf; bram: /dodge`). Once asked, the words are played: code's defaults act
 /// for those left out (`CombatOrders.withDefaults`), as they do for a hero whom other words leave out.
-/// The Interpreter's DCs then take the story's bias (#154, `Mechanics.biasDc`); a command's fixed Medium is kept.
+/// An act tried again here is no harder than it was (`Retried.settle`). The Interpreter's DCs then take the story's bias (#154,
+/// `Mechanics.biasDc`); a command's fixed Medium is kept.
 /// While robbers ask for gold (#531), whether the words pay it is asked first: they need give nobody another act.
 /// The trace is the Interpreter's raw answer with its checks' verdicts (#259; None for a command).
 let private interpretStage
@@ -385,7 +386,9 @@ let private interpretStage
     (emit: TurnEvent -> unit)
     ct
     =
-    let biased = List.map (Mechanics.biasDc header.Difficulty before)
+    let biased =
+        Retried.settle header.Difficulty pages before
+        >> List.map (Mechanics.biasDc header.Difficulty before)
 
     // Words that would write on the sheets get the DM's reply and no page (#525), however often they are sent.
     let unlessForSheets read =

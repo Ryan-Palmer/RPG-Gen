@@ -138,6 +138,7 @@
     <Compile Include="Replies.fs" />
     <Compile Include="Rules/JobOffer.fs" />
     <Compile Include="Mechanics.fs" />
+    <Compile Include="Retried.fs" />
     <Compile Include="PlainPowers.fs" />
     <Compile Include="Truths.fs" />
     <Compile Include="Hostility.fs" />
