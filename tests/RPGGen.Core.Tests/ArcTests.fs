@@ -2239,8 +2239,18 @@ let typedGoingTests =
                   [ "We go to the Old Mill."
                     "Off to the Old Mill!"
                     "We quickly go back down the stairs to the Old Mill together"
+                    "OK, we go to the Old Mill"
+                    "Okay then, let's go to the Old Mill."
+                    "We go to the Old Mill right away."
+                    "We go straight to the Old Mill, immediately!"
                     $"{all} walk to the Old Mill." ] do
                   Expect.equal (isOnly words) (Some true) words
+
+              // A night there is more than the way, and these are no going of theirs.
+              Expect.equal (isOnly "We go to the Old Mill for the night.") (Some false) "a rest"
+
+              for words in [ "Right, the miller goes to the Old Mill."; "OK, Tam, go to the Old Mill." ] do
+                  Expect.isNone (walking words) words
 
               for words in
                   [ "We go to the Old Mill and look around."
