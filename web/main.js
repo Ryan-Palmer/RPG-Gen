@@ -56,9 +56,12 @@ const trade = new TradeScreen(() => state.view, (dealt, refusal) => {
         void refresh(id).then(showDeal, sayError);
     else
         back();
-});
+}, (id) => void refreshPortraits(id));
 /** Everything under the trade screen out of reach while it is open. */
-const rest = (resting) => document.querySelectorAll("body > :is(header, main, footer)").forEach((part) => (part.inert = resting));
+const rest = (resting) => {
+    document.querySelectorAll("body > :is(header, main, footer)").forEach((part) => (part.inert = resting));
+    quill.rest(resting);
+};
 async function openTrade(trader) {
     if (state.writing)
         return say(wait, true);
@@ -368,6 +371,7 @@ function showStory(view, index) {
     quill.setStory(view.Header.Id, view.Pages.length);
     byId("almanac").textContent = [view.Clock, view.Weather].filter(Boolean).join(" · ");
     book.show(spreadAt(index));
+    trade.faces();
 }
 /** What was last said to be missing from a story, because a file of it was damaged (#599). */
 let missing = "";

@@ -446,4 +446,8 @@ export class Quill {
                 return;
         }
     }
+    /** The trade screen covers the quill (true), or has gone. */
+    rest(resting) {
+        this.moves.rest(resting);
+    }
 }

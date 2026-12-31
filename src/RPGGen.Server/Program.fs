@@ -607,7 +607,12 @@ let private claimDrawn (services: Services) (ctx: HttpContext) scribe =
         if ctx.RequestAborted.IsCancellationRequested then
             return Error Scribe.Busy
         else
-            return! Scribe.claim scribe
+            let! claim = Scribe.claim scribe
+
+            if claim.IsOk then
+                do! Pictures.painted services.Pictures
+
+            return claim
     }
 
 let takeTurn (services: Services) (id: string) : HttpHandler =
@@ -840,6 +845,9 @@ let endpoints (services: Services) =
                 "/api/stories/%s/ask"
                 (Replies.storyId (Questions.ask services.Stories services.Backend services.Pictures))
             routef "/api/stories/%s/counter" (Replies.storyId (Counter.look services.Stories))
+            routef
+                "/api/stories/%s/counter/portrait"
+                (Replies.storyId (Counter.portrait services.Pictures services.Stories))
             routef "/api/stories/%s/counter/terms" (Replies.storyId (Counter.terms services.Stories))
             routef "/api/stories/%s/counter/offer" (Replies.storyId (Counter.offer services.Pictures services.Stories))
             routef "/api/stories/%s/counter/undo" (Replies.storyId (Counter.undo services.Pictures services.Stories))
@@ -1062,8 +1070,11 @@ let main args =
             Log.started
                 $"Pictures: ComfyUI at {address} (each page is shown first; its picture follows, or is logged as missing)."
 
-            let pages, covers = Pictures.comfy stories address
-            Pictures.engraver pages (Log.write "Pictures") |> Pictures.withCovers covers
+            let pages, covers, portraits = Pictures.comfy stories address
+
+            Pictures.engraver pages (Log.write "Pictures")
+            |> Pictures.withCovers covers
+            |> Pictures.withPortraits portraits
         | FakePlates ->
             Log.started
                 "Pictures: the fake plate, a few seconds after each page, and a fake cover after a story's first (no GPU)."
@@ -1072,6 +1083,7 @@ let main args =
 
             Pictures.engraver (Pictures.fake stories pause) (Log.write "Pictures")
             |> Pictures.withCovers (Pictures.fakeCover stories pause)
+            |> Pictures.withPortraits (Pictures.fakePortrait stories pause)
 
     // The rolling chronicle (#29): after each stored page (behind its picture), an entry when one is due.
     let pictures =
