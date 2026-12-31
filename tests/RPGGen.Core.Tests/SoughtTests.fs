@@ -106,6 +106,22 @@ let tests =
 
               Expect.isTrue ((Sought.known [] (behind Set.empty)).Locations.ContainsKey there.Id) "an open way shows it"
           }
+          test "a page that does not name the place that is not there gets the sentence" {
+              let below text = Sought.leftOut text (Some(Sought.NotHere "the skate park"))
+
+              Expect.equal
+                  (below "Mira ties the rope.")
+                  [ "There is no such place as the skate park here, and nobody here knows of one." ]
+                  "left out"
+
+              Expect.isEmpty (below "No park of any kind stands on this cliff.") "the page says it"
+
+              Expect.isEmpty
+                  (Sought.leftOut "Mira ties the rope." (Some(Sought.MayBeNear "the mill")))
+                  "a place that is made"
+
+              Expect.isEmpty (Sought.leftOut "Mira ties the rope." None) "no such name"
+          }
           test "what an earlier page told of such a place goes into the question" {
               let page text = { blank with Narration = text }
               let pages = [ page "Gulls cry. A broken tower stands on the hill. Rain falls."; page "The tide turns." ]

@@ -236,3 +236,16 @@ No plays. The first failure stays in the record. The lines of before, and 14 fre
 | P4 | M2 at least 12 of 14, M3 at least 7 of 9, M5 at most 1 | all |
 
 P2 was written otherwise at first, and changed before the run, when code (no model) showed the four lines: every word of "Saltmarsh" and "The Scavenger's Cache" has stood in those stories already, so the check does not speak at all there. No question, nothing given away, the page of today. The refusal "no such place" is for a name that no word was told of; a test holds it.
+
+## Asked again (31 December, 05:25 to 05:27, 162 questions, no plays)
+
+| # | Result |
+|---|---|
+| P1 | 6 of 7 SAME, met ("the equipment lockup" NEW) |
+| P2 | 0 given away, met |
+| P3 | M1 **9 of 9**, M4 **0 worse**, both met |
+| P4 | M2 14 of 14, M3 9 of 9, M5 0, met |
+
+The first run's two failures stay above as they are.
+
+**The page that keeps silent (3 of 7 `act` pages):** not mend 4's doing. The beat said "no such place" on all seven; the storyteller left it out of three. Now code puts the plain sentence below a page that does not name the kind of place (`Sought.leftOut`, as for a job's pay). Tested with a fake storyteller, not played.

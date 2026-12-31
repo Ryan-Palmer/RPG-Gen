@@ -1697,7 +1697,9 @@ let private tellStage (turn: Turn) (diced: Diced) (resolverStep: Resolved) (ende
         // What gives a job's trouble away (#334): later pages take it as told.
         // What a job still wants is there word for word: a page that repeats the party's claim has most of its words.
         let withJob =
-            met turn diced ended withReply
+            // They set out for a place that is not there (#502): the page may tell only what else they did.
+            Sought.leftOut withReply turn.Sought
+            @ met turn diced ended withReply
             @ JobVisit.leftOut withReply words.Sights
             @ ShutWays.leftOut withReply words.ShutWays
             @ (words.Undone |> List.filter (withReply.Contains >> not))

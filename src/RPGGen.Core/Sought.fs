@@ -61,9 +61,12 @@ let isUndiscovered (pages: Page list) (world: World) (name: string) : bool =
     |> Seq.map (_.Name >> stems)
     |> Seq.exists (fun own -> not own.IsEmpty && Set.isSubset own asked)
 
+/// What a name says that the place is: "tower", of "the ruined tower".
+let private kind (name: string) = Regex.Match(name.ToLowerInvariant(), @"[a-z'’]+\W*$").Value |> stems
+
 /// The last thing that the pages before the last one told of such a place: "a broken tower", for "the ruined tower".
 let toldBefore (pages: Page list) (name: string) : string option =
-    let last = Regex.Match(name.ToLowerInvariant(), @"[a-z'’]+\W*$").Value |> stems
+    let last = kind name
 
     let sentences (page: Page) = Regex.Split(page.Narration, @"(?<=[.!?])\s+") |> List.ofArray
 
@@ -84,3 +87,10 @@ let read (name: string) (odds: Map<string, float> option list) : Sought option =
     |> Option.filter (List.forall (fun order -> order "SAME" < 0.5))
     |> Option.map (fun orders ->
         if orders |> List.forall (fun order -> order "NO" >= 0.5) then NotHere name else MayBeNear name)
+
+/// The player is told in plain words that the place is not there, when the page's text does not name it.
+let leftOut (text: string) (sought: Sought option) : string list =
+    match sought with
+    | Some(NotHere name) when kind name |> Set.isEmpty || not (Set.isSubset (kind name) (stems text)) ->
+        [ $"There is no such place as {name} here, and nobody here knows of one." ]
+    | _ -> []
