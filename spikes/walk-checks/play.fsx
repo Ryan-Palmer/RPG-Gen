@@ -34,7 +34,7 @@ for time in 1..times do
               Created = DateTimeOffset.UnixEpoch
               Parent = None
               Style = None
-              Difficulty = Some Normal
+              Difficulty = Some StoryDifficulty.Normal
               Follows = None }
 
         let engine = Shared.create (new HttpClient(Timeout = TimeSpan.FromMinutes 5.0)) Llm.defaults
