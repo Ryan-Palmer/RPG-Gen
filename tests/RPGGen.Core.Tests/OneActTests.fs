@@ -24,6 +24,9 @@ let private binds = act miraId "Mira presses on her wound and strikes the wolf" 
 
 let private blow = act miraId "Mira strikes the wolf with her blade" (Attack(wolfId, None))
 
+let private shouts =
+    act miraId "Mira shouts a threat at the wolf and strikes" (NoRoll "\"Come on, then!\"")
+
 let private give condition who (current: World) = Evolve.fold current [ ConditionAdded(who, condition, None) ]
 
 let private fighting (current: World) =
@@ -149,4 +152,49 @@ let tests =
                   (play.Orders |> List.filter (fun order -> order.Actor = miraId))
                   [ blow ]
                   "the page keeps the act that was played"
+          } ]
+
+let private keepsWords current orders reason = Expect.equal (OneAct.withoutTalk current orders) orders reason
+
+[<Tests>]
+let talkTests =
+    testList
+        "a few words take no turn"
+        [ test "a shout gives way to the hero's own act after it" {
+              Expect.equal (OneAct.withoutTalk world [ shouts; blow ]) [ blow ] "a blow"
+              Expect.equal (OneAct.withoutTalk world [ shouts; shouts; blow ]) [ blow ] "two shouts"
+              let guards = act miraId "Mira keeps her shield up" (Dodge "she only defends")
+              Expect.equal (OneAct.withoutTalk world [ shouts; guards ]) [ guards ] "a guard"
+              Expect.equal (OneAct.withoutTalk world [ shouts; rises ]) [ rises ] "a check"
+          }
+
+          test "talk that is the act stays the act" {
+              keepsWords world [ shouts ] "words alone"
+              let demands = act miraId "Mira orders the wolf to yield" (check (SkillCheck Intimidation) None)
+              keepsWords world [ demands; blow ] "a demand with a roll"
+              keepsWords world [ shouts; { blow with Actor = bramId } ] "another hero's blow"
+
+              keepsWords
+                  world
+                  [ shouts
+                    { shouts with
+                        Intent = "Mira calls to Bram" } ]
+                  "more words"
+
+              keepsWords world [ shouts; act miraId "Mira throws fire" (Impossible "no such spell") ] "a forbidden act"
+              keepsWords world [ blow; shouts ] "after the blow, as before"
+              let dead = Evolve.fold world [ LifeChanged(wolfId, Dead) ]
+              keepsWords dead [ shouts; blow ] "nobody there to strike"
+          }
+
+          test "in the round the blow is struck, and nothing is refused" {
+              let play = Combat.playRoundWith None 4UL 4 (fighting world) [] [] [ shouts; blow ]
+              let rolls = play.Value.Outcome.Turns |> List.filter (fst >> (=) miraId) |> List.collect snd
+              Expect.exists rolls _.IsAttacked "she strikes"
+              Expect.isFalse (rolls |> List.exists _.IsRefused) "no order of hers is refused"
+              Expect.contains play.Value.Orders shouts "the storyteller still reads the shout"
+
+              let after = Combat.playRoundWith None 4UL 4 (fighting world) [] [] [ blow; shouts ]
+              let rolls = after.Value.Outcome.Turns |> List.filter (fst >> (=) miraId) |> List.collect snd
+              Expect.exists rolls _.IsRefused "words after the blow, as before"
           } ]

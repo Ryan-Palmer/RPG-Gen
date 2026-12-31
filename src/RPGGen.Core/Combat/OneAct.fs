@@ -1,4 +1,5 @@
-/// A blow that the player asked for beside a check that is only the way into it (#562, docs/design/kept-blow.md).
+/// The one act that a hero's orders in a round are about: the blow beside a check that is only the way into it (#562,
+/// docs/design/kept-blow.md), and the act beside a few words (docs/design/shout-and-strike.md).
 module RPGGen.Core.OneAct
 
 open System.Text.RegularExpressions
@@ -36,6 +37,13 @@ let private isNeedless (world: World) (actor: Character) (order: PlannedAction) 
     | Check(_, SkillCheck Medicine, _, _, _) -> (Harm.dyingNear world actor).IsEmpty
     | _ -> false
 
+/// The orders without each one that `isIdle` finds beside the later ones.
+let private withoutIdle isIdle (orders: PlannedAction list) =
+    orders
+    |> List.indexed
+    |> List.filter (fun (index, order) -> not (isIdle order (List.skip (index + 1) orders)))
+    |> List.map snd
+
 /// The orders of a round without each check that only leads into the same hero's blow, so that the blow is the act. A hero
 /// who is held keeps the check, for getting free takes the action; and so does one whose foe is not here to strike.
 let keepBlows (world: World) (orders: PlannedAction list) =
@@ -50,7 +58,20 @@ let keepBlows (world: World) (orders: PlannedAction list) =
                 | _ -> false)
         | _ -> false
 
-    orders
-    |> List.indexed
-    |> List.filter (fun (index, order) -> not (leadsIntoBlow order (List.skip (index + 1) orders)))
-    |> List.map snd
+    withoutIdle leadsIntoBlow orders
+
+/// The orders of a round that ask for a turn: without the words, or another free thing, that come before the same hero's act
+/// (a shout, then a blow). They stay in the round's orders, where the storyteller reads them. Words that ask for a roll are a
+/// check, and so an act. What comes after the act is refused as before.
+let withoutTalk (world: World) (orders: PlannedAction list) =
+    let isBesideAct (order: PlannedAction) (later: PlannedAction list) =
+        order.Kind.IsNoRoll
+        && later
+           |> List.exists (fun act ->
+               act.Actor = order.Actor
+               && Leaving.takesAction act
+               && match act.Kind with
+                  | Attack(target, _) -> CombatOrders.standing world target
+                  | _ -> true)
+
+    withoutIdle isBesideAct orders
