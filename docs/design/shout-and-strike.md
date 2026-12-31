@@ -60,3 +60,6 @@ So colour is safe already. The fault comes when the words are said to the foe an
 | B | no order changes: none of these lines has words before an act of the same hero |
 | C | 1 turn on 5,218 saved round pages of stories (a dagger drawn, then a look round): the check is rolled on 20 of 20 seeds. The other 2 turns of the count are in `mechanics` runs, whose pages `replay.fsx` does not read. They are the line that mark E plays |
 | D | after the merge with batch 16 all suites pass, both recorded stories included: Core 2,369, Engine 1,042, Eval 859, Server 570. No new recording is needed |
+| E | **changed after orders were counted:** `both` never meets the rule, so its pages were not played. In its place the line that began this, four times (run `20261231-014606-shout-p04`): the blow is played in 4 of 4 (0 of 2 before), with no refusal and no page that denies it. The shout is on 2 of the 4 pages; the storyteller had it all four times |
+
+**What the plays also showed, and this does not mend:** the line is "You'll live to regret this, lad, and I do mean live!", and Cob dies in 4 of 4, three times by Hilde's blow and once by Pip's arrow. The question of #546 was asked each time and did not say that he is to live. Before, the lost blow hid this. So the facts of `spare-p04` stay red.
