@@ -263,28 +263,29 @@ Run `20261231-153427-danger-after`, ten pages from the Black Sludge's turn, thre
 | It is fought, driven off, talked down or fled from | 3 of 3 |
 | The party falls | no more than 1 of 3 |
 
-**All four hold** (run `20261231-155300-danger-after-2`): shown on the first page after it turned in 3 of 3, about to strike on the next, then fought and beaten in 3 of 3. One hero went down in one fight, nobody died.
+**All four hold, on the story and the seeds that the line was written for** (run `20261231-155300-danger-after-2`; it has been seen in no other story): shown on the first page after it turned in 3 of 3, about to strike on the next, then fought and beaten in 3 of 3. One hero went down in one fight, nobody died.
 
 ## 17. The told set a third time
 
 Run `20261231-160327-danger-told-new-3`, with the line for the storyteller. The Syndicate was judged once more, and this time not to attack: near the line, the answer can go either way. The hound was made by the page, and as an enemy. **It did not turn, and could never strike:** the rule turned only one who bore no ill will, and to `Dangers` an enemy of the story's own who has not turned is one whose part is still written. One hole more, mended: a page's enemy turns too. **Marks before the run**, `danger-dog`, eight pages, two seeds: it turns or is a danger on the first page in 2 of 2, and is shown before any blow in 2 of 2.
 
-**Both hold** (run `20261231-173958-danger-dog`): the hound turned on page 38 in 2 of 2, the page had shown it, and the first blow by the dice came on page 40 and 41. It was driven off once and killed once. It never became a warned danger, because Mira lay unconscious: no danger strikes of itself then, an older rule. In both the player struck at it.
+**Both hold** (run `20261231-173958-danger-dog`): the hound turned on page 38 in 2 of 2, the page had shown it, and the first blow by the dice came on page 40 and 41. It was driven off once and killed once. This does not test the line for the storyteller: with Mira unconscious no danger rises (an older rule), so the note was not sent. The hound was then neither announced nor a warned danger. In both the player struck at it.
 
-## 18. Eight long stories: nothing worse, and little more to fight
+## 18. Eight long stories: none of the plan's dangers turned, and three parties fell
 
 Runs `20261231-122153-danger-long-head` and `20261231-160317-danger-long-new-2`: two openings, four seeds each, 40 pages, the player-bot, Normal.
 
 | | Head | New | Mark |
 |---|---|---|---|
 | Acts ended by their turning point | 11 | 12 | no fewer than head less one: **holds** |
-| Fights | 5 | 6 | no more than one in 12 pages of a story: **holds** |
+| Fights | 4 | 6 | no more than one in 12 pages of a story: **holds** |
+| **Parties that fell** | **0** | **3** | none was set |
 | A hero felled by a danger no page had shown | - | 0 | 0: **holds** |
 | Dangers that turned on the heroes | - | 0 | at least half of them fought: **cannot be judged** |
 
-**No danger turned in 320 pages.** Seven dangers were judged, and one of them attacks: the Saltwater Husk. A page made it, code gave it the zombie of its plan, and the heroes beat it on page 20. The rest are a toll-master, an inspector, a sea-witch, a mist, a surge: their acts turn on talk, theft and choice. So the slice makes a monster of the plan real where the plan has one. It does not bring fights to a story whose plan has none. That is for the plan's writer, not for this rule.
+**No danger turned in 320 pages.** Eight dangers were judged, and one of them attacks: the Saltwater Husk. A page made it, code gave it the zombie of its plan, and the heroes beat it on page 20. The rest are a toll-master, an inspector, a sea-witch, a mist, a surge: their acts turn on talk, theft and choice. So the slice makes a monster of the plan real where the plan has one. It does not bring fights to a story whose plan has none. That is for the plan's writer, not for this rule.
 
-Two parties fell in the Bell stories and one in the Compass ones, none to a danger that had turned: a guard whom a page made an enemy, two bandits the heroes attacked, and a zombie shown two pages before. The guard is one foe of 25 XP. It killed the cleric, who tried twice to cast and never did (section 19).
+**Three parties fell, and none with the head build.** None fell to a danger of the plan: a guard whom a page made an enemy; two bandits the heroes attacked; and the Pursuer, a zombie that a page made and showed two pages before. Its block came from the older question about creatures, not from this slice. So by the logs no fall is this slice's. But the new build also had the later `joined/mechanics` in it and head had not, and four fights against six are few: **what made the difference is not known.** The guard is one foe of 25 XP. It killed the cleric, who tried twice to cast and never did (section 19).
 
 ## 19. Seen beside it, not mended here
 

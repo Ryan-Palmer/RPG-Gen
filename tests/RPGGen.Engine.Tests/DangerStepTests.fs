@@ -275,6 +275,51 @@ let tests =
               Expect.isFalse ((noteFor "wolf" true).Contains "asked") "nor there"
           }
 
+          test "the page after the plan's danger has turned is told to show it, and not while a hero is down (#582)" {
+              let noteFor (change: World -> World) =
+                  let pages = pagesWith setup full @ [ turnPage 1 ]
+                  let world = Evolve.ofPages pages
+                  let wolf = CastKey "wolf"
+
+                  let entry: CastEntry =
+                      { Key = wolf
+                        Kind = CastCreature
+                        Name = "Grey Wolf"
+                        Role = "a hungry wolf"
+                        Wants = None
+                        Bound = Some(Character foeId, 0)
+                        Safe = false
+                        Hub = None
+                        Pronouns = None }
+
+                  let arc = Expect.wantOk (StoryArc.ofSpine world world.PartyLocation 0 ArcStepTests.spine) "an arc"
+
+                  let turned =
+                      { world with
+                          Arc = Some { arc with Cast = entry :: arc.Cast }
+                          Menaces =
+                              Map
+                                  [ wolf,
+                                    { Blocks = [ "wolf" ]
+                                      Attacks = true
+                                      Risen = Some 1 } ] }
+
+                  NotebookPrompts.notebookNote (change turned) pages false false false
+
+              Expect.stringContains (noteFor id) "has turned on the party" "told"
+
+              let hurt (world: World) =
+                  { world with
+                      Characters =
+                          world.Characters
+                          |> Map.map (fun who one -> if who = world.Party.Head then { one with Life = Down } else one) }
+
+              Expect.isFalse ((noteFor hurt).Contains "has turned") "a hero is down"
+
+              let calm (world: World) = { world with Menaces = Map.empty }
+              Expect.isFalse ((noteFor calm).Contains "has turned") "a wolf that is no danger of the plan"
+          }
+
           testTask "a danger that ends: the page tells that the foe gives way, and it does (#570)" {
               let! (page: Page), (asked: string) = turn (withDanger (DangerStage.GivingWay 1)) []
               let told = "hangs back and comes no closer."
