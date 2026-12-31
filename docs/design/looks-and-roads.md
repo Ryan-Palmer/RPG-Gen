@@ -10,6 +10,7 @@ The storyteller's answer wrote passing states over how a hero looks: "is no long
 - **Now** (`Looks.dropRewritten`): the answer never rewrites a hero's look. The op is dropped with its reason on the DM screen, and asks for no repair.
 - **What the player tells the DM still works** ("Mira has a scar now"): that goes another way (`Ask`).
 - **Lost:** a lasting change that the story itself makes, such as a scar. The player has to tell the DM.
+- **The player's own words may do it too** (hair cut off, a dyed cloak, a disguise): then the page tells it and the sheet does not. I searched the players' lines on the pages with a rewrite for such words (`asked.fsx`): 90 different rewrites, all read. None is such a change; the nearest is a dead guard's helmet put on as a trophy. But most saved lines are fixed or written by a model, so this says little about a person at play. If it is missed in play, that is the case to take up.
 - A companion's look may still change, as they often join in a passing state.
 
 ## 2. The look of the dead
@@ -36,6 +37,6 @@ The stair was measured: seven miles of rough land, before the first page. The pl
 
 ## 5. The recorded fight
 
-Its answers rewrite a hero's look twice, so later recorded requests no longer matched. The four requests were mended by hand: her own words put back in three, and the rewritten look taken out of the facts in two. The recorded answers are untouched. Nothing was asked of a model; the next real recording replaces this.
+Its answers rewrite a hero's look twice, so later recorded requests no longer matched. Four of the 161 requests were mended by hand, and a request that changes gets a new file name. In three, her line had "Now:" and the rewritten look, and has her own words again. In two (one of them also among the three), the rewritten look was a line of the facts, and is gone. No prompt's own words changed, and the recorded answers are untouched, so those four answers were given to slightly other requests. Nothing was asked of a model; the next real recording replaces this.
 
 The sample heroes begin with a passing state ("soaked to the skin and grumbling about it"), which now stays. To change it means to record both cassettes again.
