@@ -211,13 +211,35 @@ let saidTests =
 
               // The first hour has passed already.
               Expect.equal (rest (at 9 0) "We sleep for four hours and walk on in the dark." ShortRest) 180 "four hours"
-              Expect.equal (rest (at 18 0) "We rest until nightfall" ShortRest) 120 "until nightfall"
+
+              Expect.equal
+                  (rest (at 15 0) "We camp and sleep until morning" ShortRest)
+                  0
+                  "no night passes for an hour's healing"
+
               Expect.equal (rest (at 9 0) "We rest. The ferry leaves in four hours." ShortRest) 0 "not the rest"
               Expect.equal (rest (at 9 0) "We rest for an hour" ShortRest) 0 "an hour is what it has"
               Expect.equal (rest (at 3 0) "We sleep until morning" LongRest) 0 "a night has its own time"
           }
 
-          test "a night that was refused, and a fight, keep their time" {
+          test "a journey is long by itself, so the words are not believed" {
+              let input = "We go to the cave. Bram means to dig until dark."
+
+              Expect.equal
+                  (walk
+                      { far with
+                          Clock = GameTime(1440 + 9 * 60) }
+                      input
+                      false
+                      [ MoveParty cave ]
+                      (Hours 2))
+                  120
+                  "a walk"
+
+              Expect.equal (walk (at 9 0) input false [] (Travel(6, Pace.Normal, Terrain.Open))) 120 "a journey"
+          }
+
+          test "a night that was refused keeps its time" {
               Expect.equal
                   (TimeTold.pageTime (at 14 0) "We sleep until morning" false (Some LongRest) [] (Hours 8) |> minutesOf)
                   480

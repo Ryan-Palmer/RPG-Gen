@@ -153,15 +153,26 @@ let restHours (input: string) : int option =
     | _ -> None
 
 /// How long the page lasts at the least by the player's words; None on a page whose own answer does not say that the act is long: then the
-/// words are a plan, a threat or something told. `rest`: the rest that the page's acts ask for; a night has its own time.
-let private saidTime (world: World) (input: string) (rested: bool) (rest: RestKind option) (time: TimePassed) =
+/// words are a plan, a threat or something told. A journey is long by itself, so it proves nothing. `rest`: the rest that the page's acts ask for;
+/// a night has its own time.
+let private saidTime
+    (world: World)
+    (input: string)
+    (rested: bool)
+    (rest: RestKind option)
+    (ops: Op list)
+    (time: TimePassed)
+    =
+    let isLong =
+        Clock.secondsOf time >= 60 * 60
+        && not time.IsTravel
+        && not (ops |> List.exists (Decide.goesTo world >> _.IsSome))
+
     match rest with
     | Some LongRest -> None
     | _ when world.Combat.IsSome -> None
-    | _ when rested ->
-        untilSaid world input
-        |> Option.orElse (restHours input |> Option.map (fun hours -> (hours - 1) * 60))
-    | _ -> untilSaid world input |> Option.filter (fun _ -> Clock.secondsOf time >= 60 * 60)
+    | _ when rested -> restHours input |> Option.map (fun hours -> (hours - 1) * 60)
+    | _ -> untilSaid world input |> Option.filter (fun _ -> isLong)
 
 /// The page's time. `rested`: the party rested on the page, `rest`: the rest that its acts ask for. A walk over a measured way takes its march:
 /// a time shorter than the SRD's fast pace is brought up to the normal one. An act that lasts takes until the hour that the words say. A longer
@@ -179,7 +190,7 @@ let pageTime (world: World) (input: string) (rested: bool) (rest: RestKind optio
             |> Option.map (fun at -> at Pace.Normal)
 
     let said =
-        saidTime world input rested rest time
+        saidTime world input rested rest ops time
         |> Option.filter (fun minutes -> rested || Clock.secondsOf time < minutes * 60)
 
     match max march said with

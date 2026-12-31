@@ -47,11 +47,18 @@ let judged (world: World) (page: Page) =
         |> List.sortBy _.IsShortRest
         |> List.tryHead
 
-    let rested = rest = Some ShortRest && took >= 60
+    // A party that is down rests with no act of its own.
+    let healed =
+        page.Events
+        |> List.exists (function
+            | HitDiceSet _ -> true
+            | _ -> false)
+
+    let rested = (rest = Some ShortRest || (rest.IsNone && healed)) && took >= 60
     let passed = if rested then 60 else 0
     let now = { world with Clock = GameTime(World.minutes world.Clock + passed) }
     // Without the ways: the march is not what is judged.
-    let time ways = TimeTold.pageTime { now with Ways = ways } page.Input rested rest [] (Minutes(max 1 (took - passed))) |> minutesOf
+    let time ways = TimeTold.pageTime { now with Ways = ways } page.Input rested rest page.Requested (Minutes(max 1 (took - passed))) |> minutesOf
     let made = passed + time []
     if made > max took 1 then Some(page.Input, World.minutes world.Clock % 1440, took, made) else None
 

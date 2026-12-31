@@ -27,8 +27,10 @@ Of the sheet's four lines two hold a said length: rest-06 (four hours) and rest-
 
 Code reads an hour of the day after "until", "till" or "wait for", "all night" and its like, and "for N hours", outside quotes. **It believes them only where the page's own answer says that this act is long:**
 
-- the answer takes an hour or more: the page then lasts until the said hour of the day, never shorter than the answer;
-- the page has a short rest: it lasts until the said hour, or the said number of hours.
+- the answer takes an hour or more, and nobody goes anywhere: the page then lasts until the said hour of the day, never shorter than the answer;
+- the page has a short rest: it lasts the said number of hours. Not until an hour of the day: a night must not pass for one hour's healing.
+
+A journey does not count as long: 266 of 2,401 pages with a move take an hour or more by the walk alone, and would so prove nothing about the words.
 
 No list of plans, threats or questions is needed: on those the answer takes minutes, and nothing changes. Nothing changes either in a fight, on a page with a night's sleep, where a night was refused, or when it is already that time of day.
 
@@ -45,19 +47,18 @@ No list of plans, threats or questions is needed: on those the answer takes minu
 
 ## 4. Result
 
-**One mark failed.** The rule was committed (`425a7a78b`) before the blind lines were run, once. They are spent; neither the rule nor a mark was changed after.
+**One mark failed.** The rule was committed (`425a7a78b`) before the blind lines were run, once. They are spent; no mark was changed after. After the run a reviewer found two holes, and the rule got narrower: not on a journey, and a rest reads no hour of the day. The reader that the blind lines test is the same.
 
 | Mark | Bar | Result |
 |---|---|---|
 | Blind, the act lasts: read right | 28 of 40 | **24: failed** |
 | Saved pages: waits that end in the dark | 40 of 45 | 44 |
-| Saved pages: any other page changed wrongly | 0 | 0; 1 other page changed, see below |
+| Saved pages: any other page changed wrongly | 0 | 0: no other page changes |
 | Reported: the 40 other blind lines, read as lasting by the words alone | none | 22 |
 
 - **All 16 misses leave the time as it is today.** No hour was read wrong. They say it another way: "at 2 o'clock", "until cockcrow", "a couple of hours", "the evening bell".
 - **The words alone are no safe rule:** 22 of 40 plans, threats, requests, memories and facts are read as lasting. All depends on the answer's own time. On saved pages that guard held: the 13 lines that only speak of an
   hour took 5 minutes at the most. But 13 lines are few.
-- **The other page:** they camp "until the morning" at 15:03, and the answer has only a short rest. The clock now goes to 06:00, as the words say; they still heal as after one hour. The wrong rest is an old fault.
 - **How often an answer takes an hour or more at all:** on 38 of 19,677 other pages with no rest and no move (0.2%), most of them with a hero on the ground. So the guard is narrow.
 - **Replay** (`mechanics replay`, 8 runs of planted scenes): only rest-06 changes, wrong before and right now in every pass. Nothing that was right turns wrong.
 
@@ -65,6 +66,9 @@ No list of plans, threats or questions is needed: on those the answer takes minu
 
 - All of it goes through `Clock.advanceTime`: spells, conditions, Concentration and class features end at their time (test).
 - **A day limit of a job:** there is none in the code. A quest holds no time.
+- **Slots** come back only by a rest, so a wait gives none back; a spell that is on ends when its time is up.
+- **What else reads the clock,** after a jump of up to fourteen hours or so (sitting up all night, eleven): a new day begins only past midnight. Then a cool trader is civil again, one who would not answer may be asked again, and a sum paid today counts as another day's. A prisoner left tied up elsewhere
+  may get away, and the people of a stop on the road move on, each after its own patience. A companion who left more than eight hours ago, with a morning between, has slept. All of that is what the time means.
 - **Sleep due:** nothing makes a hero tired who stays awake. Ryan has said no to a cold night's Exhaustion (`cold-nights.md`), so none is added. After a wait until dark the party may lie down at once.
 - **An event in the night** comes only in a sleep (`night-events.md`). Sitting up all night brings none.
 - **The page** is written after the time has passed, so its hour, picture and next page agree with the dark that it tells of.
