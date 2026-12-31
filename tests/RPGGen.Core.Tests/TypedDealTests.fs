@@ -887,6 +887,22 @@ let private slips =
               Expect.isTrue (stays jorn []) "nothing comes"
           }
 
+          test "a thing that goes with other things is asked about when the answer writes no pay (#601)" {
+              let op = move "handaxe" jorn
+              let isAsked input ops = (PayerGear.sold market [] input (op :: ops) op).IsSome
+
+              Expect.isTrue
+                  (isAsked "Mira sells the mule and her load." [ move "spear" jorn ])
+                  "the lantern beside the breastplate"
+
+              Expect.isFalse (isAsked "Mira gives him a present." []) "alone: a gift"
+              Expect.isFalse (isAsked "Mira sells the mule and her load." [ move "spear" hesper ]) "to somebody else"
+
+              Expect.isFalse
+                  (isAsked "Mira gives him the spear and a thing for the road." [ move "spear" jorn ])
+                  "the words name the other"
+          }
+
           test "a lantern does not go with the delivery on the page that ends the quest (#601)" {
               let op = move "handaxe" jorn
 
