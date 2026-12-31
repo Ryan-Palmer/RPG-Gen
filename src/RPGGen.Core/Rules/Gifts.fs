@@ -155,7 +155,7 @@ let unearned (denials: Denials.Denials) (accepted: (int * Op * World) list) (rej
 /// The coin the members pay, and the seller gets, for a thing that was refused (#465), by position, each with its reason: nothing
 /// is bought, so nothing is paid. Only in an answer of which nothing but this coin stands: whatever else it does, a passage
 /// or a promise, may be what was paid for. So too in a repair, when the goods were refused before it because the hero's purse is too
-/// light (`Denials.Short`), and it holds only what that hero has left ("Fenn has 5 gold, and pays them", #586). `accepted` and `rejected`: as `unearned` takes them.
+/// light (`Denials.Short`), and it holds only the last coin of that hero ("Fenn has 5 gold, and pays them", #586), with what tells of it. `accepted` and `rejected`: as `unearned` takes them.
 let paidForNothing (denials: Denials.Denials) (accepted: (int * Op * World) list) (rejected: Op list) =
     match accepted with
     | [] -> []
@@ -170,12 +170,27 @@ let paidForNothing (denials: Denials.Denials) (accepted: (int * Op * World) list
 
         let isLastCoin (_, op, _) =
             match op with
-            | ChangeGold(who, gold) -> gold < 0 && List.contains who denials.Short
+            | ChangeGold(who, gold) ->
+                gold < 0 && List.contains who denials.Short && int64 start.Characters[who].Purse + int64 gold = 0L
             | _ -> false
 
-        if not sellers.IsEmpty && List.forall isPrice accepted || List.forall isLastCoin accepted then
+        /// It tells of the page, and gives nothing that coin could be for.
+        let isOnlyTold (_, op, _) =
+            match op with
+            | AddLore _
+            | SetTag _
+            | SetFact _
+            | UpdateDescription _ -> true
+            | _ -> false
+
+        if not sellers.IsEmpty && List.forall isPrice accepted then
             accepted
             |> List.map (fun (index, _, _) ->
                 index, "the thing this pays for was refused, so no coin changes hands: write both or neither")
+        elif accepted |> List.forall (fun one -> isLastCoin one || isOnlyTold one) then
+            accepted
+            |> List.filter isLastCoin
+            |> List.choose (fun (index, op, _) ->
+                Op.payer op |> Option.map (fun who -> index, $"{start.Characters[who].Name} {tooDear}"))
         else
             []

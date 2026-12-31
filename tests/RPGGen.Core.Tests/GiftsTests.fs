@@ -105,7 +105,23 @@ let tests =
               // The goods are left out, and what she has goes all the same (#586).
               let rest = ChangeGold(mira, -purse)
               Expect.equal (refused repaired [ rest ]) [ rest ] "her last coin buys nothing"
+              let note = AddLore "Tam sells kits."
+              Expect.equal (refused repaired [ rest; note ]) [ rest ] "beside a line that only tells"
+              Expect.isEmpty (refused repaired [ ChangeGold(mira, -1) ]) "an ale that she can pay"
               Expect.isEmpty (refused id [ rest ]) "a payment where no goods were refused"
+
+              let why =
+                  (Decide.applyInOrder
+                      { ctx [ 4 ] with
+                          Denials = Some(repaired (Denials.ofPage beach [])) }
+                      beach
+                      [ rest ])
+                      .Rejected
+
+              Expect.isTrue
+                  (why |> List.forall (_.Errors >> Gifts.isTooDear))
+                  "the page is told that she has too little"
+
               Expect.isEmpty (refused repaired [ ChangeGold(CharacterId "bram", -1) ]) "another hero's coin"
               Expect.isEmpty (refused repaired [ rest; ChangeGold(tam, purse) ]) "somebody has it"
               Expect.isEmpty (refused repaired [ rest; gear "Shell" "mira" ]) "a smaller thing for a smaller price"
