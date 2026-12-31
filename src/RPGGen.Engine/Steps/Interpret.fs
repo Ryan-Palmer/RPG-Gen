@@ -359,7 +359,12 @@ let interpret (engine: Engine) (world: World) (view: View) (input: string) ct =
                 @ markers "magicasked" magicAsked.Length
                 @ markers "magicrefused" (changedBy final (answered |> List.map fst))
 
-            let final = answered |> List.map fst
+            let! owned =
+                List.zip final (List.map fst answered)
+                |> inOrder (fun acts -> askOwnMagic engine view.Seen.World view.Slice input acts ct)
+
+            let final = List.map fst owned
+            let magicCalls = magicCalls @ List.collect snd owned
 
             span.Tag("rpggen.actions", Json.serialize final)
 

@@ -64,18 +64,27 @@ let saysCast (world: World) (input: string) (spell: Spells.SpellData) (actor: Ch
     told world input
     |> List.exists (fun (who, words) -> (who = Speaker || who = Member actor) && cast.IsMatch words)
 
-/// The player's words name this spell where this member acts, whatever the verb: "shoots a Fire Bolt at the marauder's hat". Only for a spell
-/// that harms and whose name is no plain word.
-let namesHarm (world: World) (input: string) (spell: Spells.SpellData) (actor: CharacterId) =
-    Spells.harms spell
-    && not (Spellcasting.plainWordSpells.Contains spell.Key)
+/// The player's words name this spell where this member acts, whatever the verb: "puts a Hex on them". Not one whose name is a plain word.
+let private names (world: World) (input: string) (spell: Spells.SpellData) (actor: CharacterId) =
+    not (Spellcasting.plainWordSpells.Contains spell.Key || Spellcasting.everydayNames.Contains spell.Key)
     && told world input
        |> List.exists (fun (who, words) ->
            (who = Speaker || who = Member actor) && (Spellcasting.namedSpells words).Contains spell.Key)
 
+/// `names`, for a spell that harms: "shoots a Fire Bolt at the marauder's hat".
+let namesHarm (world: World) (input: string) (spell: Spells.SpellData) (actor: CharacterId) =
+    Spells.harms spell && names world input spell actor
+
 /// A refusal whose reason is about this spell by its name: "Pip does not have the Cure Wounds spell" (#588). Asked only of a
 /// spell the hero knows (`missedCasts`), so such a reason is false or for Core to judge.
 let private isDenied (spell: Spells.SpellData) (reason: string) = (Spellcasting.namedSpells reason).Contains spell.Key
+
+/// A roll of the body: a leap or a climb beside the cast is a deed of its own.
+let private isOfBody check =
+    match check with
+    | SkillCheck(Athletics | Acrobatics | SleightOfHand | Stealth)
+    | AbilityCheck(Strength | Dexterity | Constitution) -> true
+    | _ -> false
 
 /// The act is a roll whose own words are the cast ("casting sleep"): Arcana, Religion or a saving throw of the hero's own for any spell,
 /// Medicine for one that heals, and any check but one of the body for one that harms, when the player's words say outright that they cast it.
@@ -91,9 +100,7 @@ let isRolledCast (world: World) (input: string) (spell: Spells.SpellData) (actio
         | SkillCheck(Arcana | Religion)
         | SavingThrow _ -> true
         | SkillCheck Medicine when spell.Effect.IsHealing -> true
-        // A leap or a climb beside the cast is a deed of its own.
-        | SkillCheck(Athletics | Acrobatics | SleightOfHand | Stealth)
-        | AbilityCheck(Strength | Dexterity | Constitution) -> false
+        | check when isOfBody check -> false
         | _ -> Spells.harms spell && saysCast world input spell action.Actor
     | _ -> false
 
@@ -130,8 +137,21 @@ let canBeCast (world: World) (input: string) (spell: Spells.SpellData) (action: 
        | Attack _ -> Spells.harms spell
        | _ -> false
 
+/// The other acts that a missed cast was written as, when the player's words cast the spell or name it as this member's
+/// (docs/design/plain-casts.md section 10): any roll but one of the body, a contest ("casts Charm Person on Nan" as Deception against
+/// Insight), a blow for a spell that does no harm ("puts a Hex on them"). Asked about only when no act of
+/// `canBeCast` is the cast: beside a better one, such an act is a deed of its own.
+let mayBeCast (world: World) (input: string) (spell: Spells.SpellData) (action: PlannedAction) =
+    not (canBeCast world input spell action)
+    && (saysCast world input spell action.Actor || names world input spell action.Actor)
+    && match action.Kind with
+       | Check(_, check, _, _, _)
+       | Contest(check, _, _) -> not (isOfBody check)
+       | Attack _ -> true
+       | _ -> false
+
 /// The spells to ask about, each with the member who may be casting it: they know it, the player's words name it outside
-/// quotes, they do not hold it already, none of their acts casts it, and one of their acts could be it (`canBeCast`).
+/// quotes, they do not hold it already (or the words cast it anew), none of their acts casts it, and one of their acts could be it (`canBeCast`, `mayBeCast`).
 let missedCasts (world: World) (input: string) (actions: PlannedAction list) =
     let named = Spellcasting.namedSpells (Cues.outsideQuotes input)
 
@@ -144,7 +164,9 @@ let missedCasts (world: World) (input: string) (actions: PlannedAction list) =
             |> Set.toList
             |> List.choose Spells.tryFind
             |> List.filter (fun spell ->
-                let isHeld = actor.Concentration |> Option.exists (fun held -> held.Spell = spell.Key)
+                let isHeld =
+                    actor.Concentration |> Option.exists (fun held -> held.Spell = spell.Key)
+                    && not (saysCast world input spell id)
 
                 let isCast =
                     own
@@ -153,7 +175,11 @@ let missedCasts (world: World) (input: string) (actions: PlannedAction list) =
                         | Cast(cast, _) -> Id.spell cast = spell.Key
                         | _ -> false)
 
-                not isHeld && not isCast && own |> List.exists (canBeCast world input spell))
+                not isHeld
+                && not isCast
+                && own
+                   |> List.exists (fun action ->
+                       canBeCast world input spell action || mayBeCast world input spell action))
             |> List.map (fun spell -> id, spell)
         | _ -> []
 
@@ -167,9 +193,10 @@ let private castOn (world: World) (spell: Spells.SpellData) (people: Character l
         Intent = $"{caster} casts {spell.Name}{aimed}: {action.Intent}"
         Kind = Cast(SpellId spell.Key, people |> List.map _.Id) }
 
-/// A spell that only gives a condition: Sleep.
+/// A spell that only gives a condition: Sleep. Not a charm, which angers nobody.
 let private givesOnlyCondition (spell: Spells.SpellData) =
     match spell.Effect with
+    | Spells.ForcedSave { OnFail = [ Charmed ] } -> false
     | Spells.ForcedSave { Damage = None } -> true
     | _ -> false
 
@@ -185,7 +212,7 @@ let onNobody (spell: Spells.SpellData) (action: PlannedAction) =
 ///   refuses ("fire bolt at the wolf", with no wolf here; `story` is the slice that check reads);
 /// - a spell that only gives a condition (Sleep), aimed at a companion or a friend: the rules would refuse it or make
 ///   them hostile;
-/// - an attack on a foe, unless the cast is on a foe.
+/// - an attack on a foe, unless the cast is on a foe or the spell does no harm.
 let settle
     (world: World)
     (story: string)
@@ -206,7 +233,7 @@ let settle
 
     let losesAttack =
         match action.Kind with
-        | Attack(target, _) ->
+        | Attack(target, _) when Spells.harms spell ->
             world.Characters.TryFind target |> Option.exists isFoe && not (people |> List.exists isFoe)
         | _ -> false
 
@@ -214,11 +241,10 @@ let settle
         (givesOnlyCondition spell && isFriend person)
         || (Spells.harms spell && (isUnnamed person || (Targets.refusal world story input person.Id).IsSome))
 
-    // The foes among them, when there are any: a companion counted in would have the whole cast refused.
+    // Those it can be meant for, when there are any: a companion or a stranger counted in would have the whole cast refused.
     let people =
-        match people |> List.filter (fun person -> isFoe person && not (isDoubted person)) with
-        | foes when Spells.harms spell && spell.Targets = Spells.Area && not foes.IsEmpty ->
-            people |> List.filter (fun person -> not (isDoubted person || List.contains person.Id world.Party))
+        match people |> List.filter (fun person -> not (isDoubted person || List.contains person.Id world.Party)) with
+        | meant when Spells.harms spell && spell.Targets = Spells.Area && not meant.IsEmpty -> meant
         | _ -> people
 
     let isDoubtful =

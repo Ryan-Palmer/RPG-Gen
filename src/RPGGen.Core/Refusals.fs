@@ -16,7 +16,7 @@ let private ours (names: string list) =
 
     [ Regex.Escape Commands.onlyTheParty
       // `Mundane`, `Objects`
-      $"only magic could do that, and {who} has no spell for it"
+      $"only magic could do that, and {who} casts no spell for it"
       $"{who} has no {words}"
       // `Targets`, `AttackChoice` (without the act, in the Interpreter's words), `NotHere`
       $"there is no {words} here to attack"

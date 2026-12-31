@@ -1326,7 +1326,7 @@ let rituals = set [ "speak-with-animals" ]
 let castable (known: Set<string>) = known.Remove "revivify"
 
 /// What a `Narrated` spell does, in one plain line for the hero's sheet (#595): each that code can prepare. Numbers only
-/// where code plays them (`CastSpell.laid`, #610). The Resolver and the power question are not sent these.
+/// where code plays them (`CastSpell.laid`, #610). The Resolver is not sent these.
 let told: Map<string, string> =
     // What a fight's dice know nothing of.
     let story text = text + " The story tells the rest: it changes no dice."
@@ -1380,6 +1380,26 @@ let told: Map<string, string> =
           "haste",
           "For a minute, adds 2 to one friend's Armour Class, gives Advantage on Dexterity saving throws, and adds a second blow to the attack of one who has none."
           "tiny-hut", "A dome of force that shelters the party for the night." ]
+
+/// Told spells whose work code does (`CastSpell.laid`): a boon, a curse, a mending.
+let played =
+    set
+        [ "aid"
+          "barkskin"
+          "bless"
+          "guidance"
+          "haste"
+          "heroism"
+          "hex"
+          "hunters-mark"
+          "invisibility"
+          "lesser-restoration"
+          "mage-armor"
+          "magic-weapon"
+          "pass-without-trace"
+          "sanctuary"
+          "shield-of-faith"
+          "spare-the-dying" ]
 
 /// The spell is aimed against its targets (#119): a spell attack, a forced save, darts or a blow. Healing and narrated spells
 /// are not (a narrated spell's harm, if any, is the story's).

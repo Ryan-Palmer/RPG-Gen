@@ -822,7 +822,9 @@ let powersUser
     let answers =
         [ for power in offered do
               match power with
-              | PlainPowers.Spell spell -> $"- {spell.Key}: the spell {spell.Name}. {Ask.effectText spell.Effect}"
+              | PlainPowers.Spell spell ->
+                  let told = if spell.Effect.IsNarrated then Spells.told.TryFind spell.Key else None
+                  $"- {spell.Key}: the spell {spell.Name}. {told |> Option.defaultValue (Ask.effectText spell.Effect)}"
               | PlainPowers.Feature entry -> $"- {entry.Key}: {entry.Name}, {featureLook entry}"
           $"- {PlainPowers.NoPower}: {actor.Name} uses a weapon, bare hands, a skill or a thing they carry, or only speaks, warns or gives an order; or the act may be any of these; or it is magic that is not in this list; or somebody else does it; or it is not done now" ]
         |> turned

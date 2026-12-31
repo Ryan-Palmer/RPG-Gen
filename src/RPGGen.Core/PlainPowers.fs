@@ -23,16 +23,31 @@ let keyOf power =
 let private showing = set [ "bardic-inspiration"; "lay-on-hands" ]
 
 /// The spells this hero knows whose effect code plays, but for one held already and those that land with a weapon's blow
-/// (`CastChoice.smites`). What only the story tells of (`Narrated`) is too easily taken for an ordinary act.
-let private spells (hero: Character) =
+/// (`CastChoice.smites`). What only the story tells of is too easily taken for an ordinary act: only one that `isNamed`.
+let private spellsOf (isNamed: Spells.SpellData -> bool) (hero: Character) =
     hero.Spells
     |> Option.defaultValue Set.empty
     |> Set.toList
     |> List.choose Spells.tryFind
     |> List.filter (fun spell ->
         not spell.Effect.IsOnHit
-        && not spell.Effect.IsNarrated
+        && (not spell.Effect.IsNarrated || Spells.played.Contains spell.Key || isNamed spell)
         && not (hero.Concentration |> Option.exists (fun held -> held.Spell = spell.Key)))
+
+let private spells = spellsOf (fun _ -> false)
+
+/// The spells of this act's hero, for an act that only magic could do (`Mundane.needsMagic`): then it is one of them, or refused. A
+/// cantrip that the story tells costs nothing; any other told spell only when the player's words name it.
+let ofMagic (world: World) (input: string) (action: PlannedAction) =
+    let named = Spellcasting.namedSpells (Cues.outsideQuotes input)
+
+    match world.Characters.TryFind action.Actor with
+    | Some hero when List.contains hero.Id world.Party ->
+        hero
+        |> spellsOf (fun spell -> spell.Level = 0 || named.Contains spell.Key)
+        |> List.map Spell
+        |> List.sortBy keyOf
+    | _ -> []
 
 let private features (hero: Character) =
     Features.usable

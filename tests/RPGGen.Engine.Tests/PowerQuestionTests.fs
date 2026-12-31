@@ -196,6 +196,50 @@ let tests =
                   Expect.equal counts (replies.Length, 0) "asked, nothing changed"
           }
 
+          testTask "an act that only magic could do is one of the hero's own spells before it is refused" {
+              let before =
+                  does
+                      (Check("faith", SkillCheck Religion, Medium, Normal, None))
+                      "Mira calls light down on her friends"
+
+              let refused reason = { before with Kind = Impossible reason }
+              let noMagic = "only magic could do that, and Mira casts no spell for it"
+              let knowing = worldOf "cleric" [ "bless"; "light"; "fog-cloud" ] false |> withPool "spell-slots-1" 2
+
+              let own input reason replies =
+                  task {
+                      let server = new Server(replies)
+                      let engine = Shared.create (new HttpClient(server)) Llm.defaults
+
+                      let! act, _ =
+                          SideQuestions.askOwnMagic
+                              engine
+                              knowing
+                              ""
+                              input
+                              (before, refused reason)
+                              CancellationToken.None
+
+                      return act.Kind, String.concat "" server.Bodies
+                  }
+
+              let blesses = says "bless" [ "bram"; "mira" ]
+              let line = "Mira blesses them all."
+              let! (kind: ActionKind), (bodies: string) = own line noMagic [ blesses; blesses ]
+              Expect.equal kind (Cast(SpellId "bless", [ friend; hero ])) "the spell"
+              Expect.stringContains bodies "add 1d4 to their attacks" "what a told spell does"
+              Expect.isFalse (bodies.Contains "fog-cloud") "a slot for a told spell only by its name"
+
+              let! (kind: ActionKind), (bodies: string) =
+                  own "Mira hides them in a fog cloud." noMagic [ says "NONE" [ "NOBODY" ] ]
+
+              Expect.equal kind (Impossible noMagic) "none of them: refused as it was"
+              Expect.stringContains bodies "fog-cloud" "named"
+
+              let! (kind: ActionKind), _ = own line "Bram is not here" []
+              Expect.equal kind (Impossible "Bram is not here") "another reason: not asked"
+          }
+
           testTask "orders that name some of the same people: the spell is cast at those" {
               let! (kinds: ActionKind list), _ =
                   ask

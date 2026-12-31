@@ -2099,23 +2099,34 @@ let missedCasts =
               for input, kind, expected in
                   [ light, check Arcana Easy, [ "light" ]
                     light, check Religion VeryEasy, [ "light" ]
-                    light, check Medicine Easy, []
+                    light, check Medicine Easy, [ "light" ]
+                    light, check SleightOfHand Easy, [ "light" ]
+                    light, check SleightOfHand Medium, []
                     cure, check Medicine Easy, [ "cure-wounds" ]
                     light, check Perception Easy, [ "light" ]
                     light, Impossible "no", [ "light" ]
                     "Cora works her light.", Impossible "no", []
                     light, Dodge "on guard", []
                     light, Check("ordinary", AbilityCheck Wisdom, Easy, Normal, None), [ "light" ]
-                    light, Check("ordinary", SavingThrow Wisdom, Easy, Normal, None), []
-                    light, check Perception Medium, []
+                    light, Check("ordinary", SavingThrow Wisdom, Easy, Normal, None), [ "light" ]
+                    light, check Perception Medium, [ "light" ]
+                    light, check Athletics Medium, []
                     "I cast my light over the door.", check Perception Easy, [ "light" ]
                     "Bram waits. Cora casts light.", check Perception Easy, [ "light" ]
                     "Wren casts light, and Cora listens.", check Perception Easy, []
                     "After casting light, Cora listens.", check Perception Easy, []
                     "Cora searches by the light of a lantern.", check Perception Easy, []
-                    light, check Religion Medium, []
+                    light, check Religion Medium, [ "light" ]
+                    "Cora reads by the light.", check Religion Medium, []
                     "Cora casts sacred flame at him.", blow, [ "sacred-flame" ]
-                    light, blow, [] ] do
+                    light, blow, [ "light" ]
+                    "Cora lays a bless on Bram.", blow, [ "bless" ]
+                    "Cora lays a bless on Bram.", check Persuasion Hard, [ "bless" ]
+                    "Cora lays a bless on Bram.", check Acrobatics Hard, []
+                    "Bram fights on with the bless on him, and Cora waits.", check Persuasion Hard, []
+                    "Cora casts bless on Bram.",
+                    Contest(SkillCheck Deception, CharacterId "bandit", SkillCheck Insight),
+                    [ "bless" ] ] do
                   Expect.equal (asked input kind) expected $"{input} %A{kind}"
           }
 
@@ -2130,13 +2141,10 @@ let missedCasts =
                           Kind = Check("ordinary", SkillCheck skill, difficulty, Normal, None) }
 
               for skill, difficulty in [ Nature, Medium; AnimalHandling, Easy ] do
-                  Expect.equal
-                      (asked skill difficulty)
-                      [ "entangle" ]
-                      $"%A{skill}: not bless, whose name alone is offered"
+                  Expect.equal (asked skill difficulty) [ "bless"; "entangle" ] $"%A{skill}"
 
-              Expect.isEmpty (asked Nature Hard) "a hard check is a deed of its own"
-              Expect.isEmpty (asked Survival Easy) "another skill only when the words say 'casts'"
+              Expect.equal (asked Nature Hard) [ "bless" ] "a hard check is no Entangle"
+              Expect.equal (asked Survival Easy) [ "bless" ] "another skill only when the words say 'casts'"
           }
 
           test "not asked about an act that drinks a potion, unless the spell heals; nor about stabilising" {
@@ -2182,6 +2190,10 @@ let missedCasts =
 
               Expect.isNonEmpty (asked casters) "not held"
               Expect.isEmpty (asked holding) "held"
+
+              Expect.isNonEmpty
+                  (askedFor holding "Cora casts bless on Bram again." (easy "cora" "prays"))
+                  "held, and cast anew"
           }
 
           test "settled: in doubt the act stays as it was" {
