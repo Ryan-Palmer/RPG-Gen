@@ -202,6 +202,18 @@ let tests =
               Expect.isNonEmpty (refused thing (give "here")) "the ground at their feet"
               Expect.isNonEmpty (refused thing (PromiseReward(tamId, 0, Some lantern, "a job"))) "a promise of it"
 
+              let another name =
+                  CreateItem
+                      { Name = name
+                        Description = "a lantern"
+                        Category = ItemCategory.Gear
+                        SrdKey = None
+                        Worth = None
+                        Destination = Destination "mira"
+                        Quantity = 1 }
+
+              Expect.isNonEmpty (refused thing (another "The Lantern")) "one made, with an article"
+
               Expect.isTrue
                   (refused thing (give "mira") |> List.forall Denials.isDenial)
                   "the reason goes to the repair as a denial"

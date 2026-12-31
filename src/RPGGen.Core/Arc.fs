@@ -673,10 +673,10 @@ module StoryArc =
         | CastThing, Item _ -> true
         | _ -> false
 
-    /// Is this one person or creature by name? "The", "a" and "an" do not count (#537): a page made the plan's "The Iron
-    /// Sentry" as "Iron Sentry", so the plan called for it again after its death. Numbers and the words' order count.
-    let private sameBeing (first: string) (second: string) =
-        let words name = nameWords name |> List.filter (fun word -> not (List.contains word [ "the"; "a"; "an" ]))
+    /// Is this one person, creature or thing by name? "The", "a" and "an" do not count (#537, #510): a page made the plan's "The Iron
+    /// Sentry" as "Iron Sentry", so the plan called for it again after its death, and "The Salt Cask" was made beside the Salt Cask. Numbers and the words' order count.
+    let private isSameEntity (first: string) (second: string) =
+        let words name = nameWords name |> Names.withoutArticles |> Seq.toList
 
         not (words first).IsEmpty && words first = words second
 
@@ -686,7 +686,7 @@ module StoryArc =
         | CastPerson
         | CastCreature ->
             world.Characters.Values
-            |> Seq.tryFind (fun character -> character.Kind = NonPlayer && sameBeing character.Name name)
+            |> Seq.tryFind (fun character -> character.Kind = NonPlayer && isSameEntity character.Name name)
             |> Option.map (fun character -> Character character.Id)
         | CastPlace ->
             world.Locations.Values
@@ -694,7 +694,7 @@ module StoryArc =
             |> Option.map (fun location -> Location location.Id)
         | CastThing ->
             world.Items.Values
-            |> Seq.tryFind (fun item -> sameName item.Name name)
+            |> Seq.tryFind (fun item -> isSameEntity item.Name name)
             |> Option.map (fun item -> Item item.Id)
 
     let private partyMember (world: World) (name: string) =
@@ -1256,7 +1256,7 @@ module StoryArc =
         |> List.map HubJudged
 
     /// The entries of `cast` that `events` bring in (§6): an unbound entry whose name has the same words as something
-    /// they created, of its kind (a being's or a place's but for "the"). A place of the writer's own carries its `choices`.
+    /// they created, of its kind (but for "the"). A place of the writer's own carries its `choices`.
     let private bindIn (page: int) (world: World) (events: Event list) (cast: CastEntry list) : Event list =
         created events
         |> List.fold
@@ -1267,10 +1267,10 @@ module StoryArc =
                         entry.Bound.IsNone
                         && kindMatches entry.Kind entity
                         && (match entry.Kind with
-                            | CastPerson
-                            | CastCreature -> sameBeing entry.Name name
                             | CastPlace -> Slug.samePlace entry.Name name
-                            | CastThing -> sameName entry.Name name)
+                            | CastPerson
+                            | CastCreature
+                            | CastThing -> isSameEntity entry.Name name)
                         && not (matched |> List.exists (fun (held, _) -> held.Key = entry.Key)))
                 with
                 | Some entry -> matched @ [ entry, entity ]
