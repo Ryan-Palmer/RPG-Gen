@@ -37,9 +37,9 @@
 | 1 | "Bess waits here. We go into the yard and Bram knocks the wolf out." The page does it all. The log leaves the party in the hall: no wolf is struck, and every later line is judged in the wrong place | often | 2 of 3 lines of this kind | **mended** |
 | 2 | They ask a price, hear "one gold", say "yes, do that, please", and the page tells of something else | often | 1 of 1; 9 of 15 very short answers in #490 | #621 |
 | 3 | A promised reward is rolled for and lost | often | 2 | #605, known |
-| 4 | They take a beaten robber's blade and purse, and both stay on the floor of the barn | often, now that foes are spared | 1 of 1 | #625 |
+| 4 | They take a beaten robber's blade and purse, and both stay on the floor of the barn | often, now that foes are spared | 1 of 1 | #625; known (`after-fight-read.md`, point 3) |
 | 5 | The page hands them the locket that Tobin took home. The log does not | sometimes | 1 of 2 | #622 |
-| 6 | The quest is paid and ended, though Tobin has the locket at home | sometimes, after 5 | 2 of 2 | **mended** |
+| 6 | The quest ends with its XP, though Tobin has the locket at home; once the 40 gold came too | sometimes, after 5 | 2 of 2 | **mended** |
 | 7 | They sleep ten hours beside a dire wolf that has just come at them | sometimes | 1 of 1 | **mended** |
 | 8 | The reeve pays sixty in coin. Asked for a little more, he also gives the purse that held the sixty: 130 gold in all, and the page tells of 70 | sometimes | 1 of 1 | **mended** |
 | 9 | A spell on somebody who is not there: told as healed, or refused with "has no spell for it" | sometimes | 2 | #624 |
@@ -55,6 +55,10 @@
 - **A quest's thing that went home** (`QuestTerms.isUndelivered`). A companion kept it when they parted, and the words of that page do not name the giver: then #602's question is asked, and nothing is paid. An op that hands it over from another place no longer counts as bringing it, since the rules refuse that op.
 - **A foe that has just come** (`RestBeside.standing`). It counts as shown on the page that brings it, though the page says only "the great beast". The question of #587 still decides.
 - **The giver's purse** (`Rewards.kept`). #354 uses up a purse when `PayPromise` pays its coin. Plain coin that settles the same promise now does so too. A thing that was handed over on this page is no purse (#619's fault cannot come in this way).
+
+**Checked with no model on the merged build.** Both typed lines that failed (Bess in the hall, Elderberry on the road) now walk in their own worlds, and Bess stays behind. The 120 lines of `walk-and-act-574` that are no going of everybody: 0 move. The goings seen are the same as before the mend (26, 19 and 4). On 17,961 saved pages since 27 December the rest question is newly asked on one and the question about the thing on two: the pages of rows 6 and 7.
+
+The tickets tell what was seen on batch 16. The branch has batch 19 merged since, and nothing was played on it.
 
 ## 4. Limits
 

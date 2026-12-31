@@ -404,6 +404,7 @@ let private firstSentence = Regex @"^[^.!;?]*[.!;]\s*"
 
 /// The player's words after the sentences they begin with that only tell somebody here to wait: "Weaver, wait here. We go into the
 /// barn" goes into the barn. "While we search" tells of an act too, so it stays.
+[<TailCall>]
 let rec afterOrders (world: World) (input: string) : string =
     let first = firstSentence.Match input
     let here = besideParty world |> List.map namesOf |> Set.unionMany
