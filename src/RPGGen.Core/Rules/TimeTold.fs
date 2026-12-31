@@ -29,11 +29,7 @@ let private isMeant (world: World) (input: string) (place: LocationId) =
 /// to a place that the player means.
 /// None for ways that nobody has measured, a move there and back, or a new way that the answer itself makes between the two.
 let private waysOf (world: World) (input: string) (ops: Op list) =
-    let moves =
-        ops
-        |> List.choose (function
-            | MoveParty place -> Some place
-            | _ -> None)
+    let moves = ops |> List.choose (Decide.goesTo world)
 
     let isNew place =
         ops

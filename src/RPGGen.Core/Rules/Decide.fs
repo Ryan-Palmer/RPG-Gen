@@ -589,7 +589,9 @@ let private isPlannedPlace (world: World) (name: string) =
 
 /// The place a CreateLocation names that is already there (#368): the same name but for case and "the". Two inns may
 /// each have a Common Room, so the name is enough only for the place it is to be joined to (the party's when it names
-/// none) or one right beside that; farther off the description must be word for word the same too.
+/// none) or one at most two ways from that; farther off the description must be word for word the same too, or begin with the
+/// same six words, or nothing is told yet of the one there. Two ways off or known by its words only in the same land: each land
+/// may have a pay office (#626, docs/design/twin-places.md).
 /// So is the inside of the joint or of one beside it (#560, docs/design/place-in-place.md): "The Gull Interior" is the Gull,
 /// where what waits for the party waits. The edge or the doorway only of the place where the party is. But a place that the
 /// plan has by that name is made.
@@ -604,6 +606,23 @@ let private placeNamed (world: World) (spec: NewLocation) (connect: LocationId o
     let toldTheSame (location: Location) =
         spec.Description.Trim() <> "" && location.Description.Trim() = spec.Description.Trim()
 
+    let sameLand (location: Location) = World.isSameLand world joint location.Id
+
+    let twoWaysOff (location: Location) =
+        world.Locations.TryFind joint
+        |> Option.exists (
+            _.Exits
+            >> List.exists (fun way -> world.Locations.TryFind way.To |> Option.exists (leadsTo location.Id))
+        )
+
+    let firstWords (text: string) = (Slug.ofName text).Split '-' |> Array.truncate 6
+
+    let begunTheSame (location: Location) =
+        Slug.ofName location.Description <> ""
+        && firstWords location.Description = firstWords spec.Description
+
+    let isUntold (location: Location) = Slug.samePlace location.Description location.Name
+
     let named =
         world.Locations.Values
         |> Seq.filter (fun location -> Slug.samePlace spec.Name location.Name)
@@ -616,7 +635,13 @@ let private placeNamed (world: World) (spec: NewLocation) (connect: LocationId o
             && (Slug.isInsideOf location.Name spec.Name
                 || location.Id = world.PartyLocation && Slug.isEdgeOf location.Name spec.Name))
 
-    [ (fun (location: Location) -> location.Id = joint); beside; toldTheSame ]
+    let known location = sameLand location && (begunTheSame location || isUntold location)
+
+    [ (fun (location: Location) -> location.Id = joint)
+      beside
+      toldTheSame
+      fun location -> twoWaysOff location && sameLand location
+      known ]
     |> List.tryPick (fun isIt -> named |> List.tryFind isIt)
     |> Option.orElseWith (fun () -> if isPlannedPlace world spec.Name then None else whole ())
 
@@ -628,6 +653,19 @@ let newPlaceAt (world: World) (spec: NewLocation) =
     match joint |> Option.map (Option.defaultValue world.PartyLocation) with
     | Some at when (placeNamed world spec (Some at)).IsNone && not (isPlannedPlace world spec.Name) ->
         world.Locations.TryFind at
+    | _ -> None
+
+/// The known place that an op takes the party to: by a move, or by a "new" place that is there already (#626).
+let goesTo (world: World) (op: Op) : LocationId option =
+    match op with
+    | MoveParty toward -> Some toward
+    | CreateLocation spec when spec.PartyEntersNow ->
+        spec.ConnectTo
+        |> Option.traverseResult (place world)
+        |> Result.toOption
+        |> Option.bind (placeNamed world spec)
+        |> Option.map _.Id
+        |> Option.filter ((<>) world.PartyLocation)
     | _ -> None
 
 /// Whether this is the name of a whole land (#365): of a map, or of the one where an act to come happens. A place of that
@@ -713,7 +751,8 @@ let private decideCreateLocation (ctx: Context) (world: World) (spec: NewLocatio
                         Exits = []
                         Tags = Set.empty }
               match connect with
-              | Some from when from <> id ->
+              // A known place that one can walk to from there needs no new way: its own may be long.
+              | Some from when from <> id && not (known.IsSome && reachable world from id) ->
                   yield! way from id spec.WayThere
                   yield! way id from spec.WayBack
               | _ -> ()
