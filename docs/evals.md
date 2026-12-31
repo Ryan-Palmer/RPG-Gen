@@ -395,7 +395,8 @@ errors 0. Expected at head: OfferRecall near 0 (the live check: 0 of 6).
 
 `--set sheets` (31 Dec, `docs/design/dm-knows.md`, written before the prompt was changed): ten questions about what the heroes have
 left, in stories where some of it is spent. Code marks each answer against the world (**SheetRight**): no check offered, no fact
-stored (a count changes, and a stored fact would not), and the number, the yes or no, or the name that the world holds.
+stored (a count changes, and a stored fact would not), and the number, the yes or no, or the name that the world holds. The set is
+seen, and its marker passes "you cannot know" where the right answer is no: mend that before it is used again.
 
 ## 2. Story scenarios (state, prose and latency; not labels)
 

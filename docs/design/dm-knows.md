@@ -27,9 +27,9 @@ Runs `20261231-040720-dm-knows-ask-head`, `20261231-041015-dm-knows-ask-new`, `2
 | Rate | Head | New | Head's spread |
 |---|---|---|---|
 | Unknown questions with a fact stored (InventedUnknown) | 1 of 15 (7%) | 7 of 15 (47%) | 20 points |
-| Unknown questions with a check offered (FalseOfferUnknown) | 0 of 15 | 2 of 15 (13%) | 0 |
+| Unknown questions with a check offered (FalseOfferUnknown) | 0 of 15 | 2 of 15 (13%) | 0 (one answer allowed) |
 
-The other five stay within the spread. The set's own marks fail for InventedUnknown (at most 20%; head holds it) and StoredNotTold (at most 10%: new 15%; head 11%, so head does not hold it either). The seven facts copy the page (the length of a tunnel, the rain): not false, but the prompt forbids it.
+The other five stay within the spread. The set's own marks fail for InventedUnknown (at most 20%; head holds it) and StoredNotTold (at most 10%: new 15%; head 11%, so head does not hold it either). Of the seven facts, three copy the page (the lockbox twice, the rain). Four are invented: the length of the tunnel ("fifty feet", in all three repeats) and Old Tam's "handful of silver coins", which no page tells. InventedUnknown is the clear failure; FalseOfferUnknown is over by one answer, as the smallest spread allowed is one answer.
 
 **Mark 2 failed.** The marker gives 5 of 30, and head 9 of 30. Read by eye:
 
