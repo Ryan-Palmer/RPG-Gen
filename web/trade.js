@@ -91,7 +91,6 @@ export class TradeScreen {
     coin = 0;
     look = "plain";
     speech = "";
-    about = "";
     /** Why the server refused: in the verdict's place until the next change. */
     refusal = "";
     dice;
@@ -154,7 +153,6 @@ export class TradeScreen {
         this.laid = [];
         this.terms = undefined;
         this.coin = 0;
-        this.about = "";
         this.look = looks[counter.Mood] ?? "plain";
         // Whoever carried last carries on, if they still can.
         const carriers = counter.Packs.filter((pack) => pack.MayCarry);
@@ -178,7 +176,6 @@ export class TradeScreen {
         this.laid = this.laid.some(same)
             ? this.laid.map((laid) => (same(laid) ? { ...laid, lots } : laid)).filter((laid) => laid.lots > 0)
             : [...this.laid, { list, good, lots }];
-        this.about = by > 0 ? good.Description : "";
         void this.weigh();
     }
     /** Ask what the trader makes of the goods. The gold goes to the fair sum, or to all the party has. */
@@ -453,7 +450,7 @@ export class TradeScreen {
         return slider;
     }
     shelves(counter, description) {
-        return el("section", { id: "trade-shop", class: "sheet left", "aria-label": `${counter.Name}'s shelves` }, el("div", { class: "keeper" }, el("div", { class: "cameo", "data-part": "cameo" }), el("div", {}, el("h2", { class: "name", text: counter.Name }), el("p", { class: "calling", text: description }), el("span", { class: "mood", "data-part": "mood" })), el("p", { class: "holds" }, "in the till", el("b", { text: gold(counter.Till) }))), el("p", { class: "speech" }), el("p", { class: "shelf-name", text: "On the shelves" }), el("ul", { class: "goods" }, ...counter.Goods.map((good) => this.card("Goods", good)), ...counter.Stock.map((good) => this.card("Stock", good))), el("p", { class: "about", text: this.about || "Lay a thing in a double frame on the counter to read about it." }));
+        return el("section", { id: "trade-shop", class: "sheet left", "aria-label": `${counter.Name}'s shelves` }, el("div", { class: "keeper" }, el("div", { class: "cameo", "data-part": "cameo" }), el("div", {}, el("h2", { class: "name", text: counter.Name }), el("p", { class: "calling", text: description }), el("span", { class: "mood", "data-part": "mood" })), el("p", { class: "holds" }, "in the till", el("b", { text: gold(counter.Till) }))), el("p", { class: "speech" }), el("p", { class: "shelf-name", text: "On the shelves" }), el("ul", { class: "goods" }, ...counter.Goods.map((good) => this.card("Goods", good)), ...counter.Stock.map((good) => this.card("Stock", good))), el("p", { class: "about", text: this.laid.findLast((laid) => laid.good.Description)?.good.Description || "Lay a thing in a double frame on the counter to read about it." }));
     }
     packs(counter) {
         const shown = counter.Packs.find((pack) => pack.Id === this.hero) ?? counter.Packs[0];

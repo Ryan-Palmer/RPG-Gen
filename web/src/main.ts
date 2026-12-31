@@ -959,6 +959,19 @@ async function pageDone(storyId: string, number: number, dropped: boolean, unrea
   await refreshAfter(storyId);
 }
 
+/** A turn was refused because page `number` is another tab's: show that page once it is written, with its picture. */
+async function awaitOthersPage(id: string, number: number): Promise<void> {
+  for (let look = 0; look < 100 && state.view?.Header.Id === id && !state.writing; look++) {
+    if (state.pages.length > number) {
+      say("The story has moved on in another tab. Your words are kept.", true);
+      return awaitLastSteps(id);
+    }
+    await pause(3000);
+    const view = await api.getStory(id).catch(() => undefined);
+    if (view && view.Pages.length > number && !state.tearing && !trade.visible && state.view?.Header.Id === id) await refresh(id, true).catch(() => undefined);
+  }
+}
+
 /** A turn that left no page: `failed`, or the DM asked first (`question`). The book goes back to its last page, and the
  *  words stay in the quill. Still writing until the story is reloaded: no other story is opened under the refresh. */
 async function takeBack(before: StoryView, number: number, typed: string, failed: boolean, question?: { question: string; invites?: string }, toward?: string): Promise<void> {
@@ -973,11 +986,6 @@ async function takeBack(before: StoryView, number: number, typed: string, failed
           wordsWritten(typed);
           void awaitLastSteps(storyId);
           return;
-        }
-        if (failed && state.view?.Header.Id === storyId && state.pages.length > number) {
-          // Another tab's page came first: it is shown now, and this tab hears nothing of its picture.
-          say("The story has moved on in another tab. Your words are kept.", true);
-          void awaitLastSteps(storyId);
         }
         const sent = sentWords();
         // The DM asks for more of them, or they may be sent again.
@@ -1071,6 +1079,7 @@ async function play(typed: string, answer?: api.Answer, toward?: string): Promis
     );
   let taken = false; // a turn that is refused has no events
   let dropped = false;
+  let refused = false;
   // The DM screen's events only while it is open (they carry what the players never see).
   const watched = state.panel === "screen";
   const quiet = longWait("This page takes much longer than usual. To stop waiting, reload: your words are kept.");
@@ -1101,6 +1110,7 @@ async function play(typed: string, answer?: api.Answer, toward?: string): Promis
     }
   } catch (error) {
     dropped = taken;
+    refused = (error as { status?: number }).status === 409;
     if (!heard.shown && taken && heard.failure === undefined && (await storedAnyway())) heard.shown = show();
     else if (!heard.shown) {
       heard.failure = (error as Error).message;
@@ -1118,6 +1128,7 @@ async function play(typed: string, answer?: api.Answer, toward?: string): Promis
     await pageDone(storyId, page.Number, dropped, unread);
   } else {
     await takeBack(view, page.Number, typed, heard.failure !== undefined, question, toward);
+    if (refused) void awaitOthersPage(storyId, page.Number);
     if (put && heard.failure === undefined) await askDm(storyId, typed, put);
     if (forWantOfStoryteller(heard.failure)) void lookForStoryteller("The page was not written; your words are kept. ");
   }

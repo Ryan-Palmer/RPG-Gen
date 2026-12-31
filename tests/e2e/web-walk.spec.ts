@@ -37,6 +37,7 @@ test("a deal the trader cannot make: the button and the trader say so, and a not
   await expect(trade.locator("[data-part=verdict]")).toContainText("not for gear");
   await expect(trade.locator(".act.offer")).toHaveText("No deal");
   await expect(trade.locator(".sheet.left .speech")).not.toContainText("Shake on it");
+  await expect(about).toContainText("One lens is cracked"); // it is on the counter still
   await trade.locator(".chip", { hasText: "Pilot's Glass" }).click();
   await expect(about).toContainText("Lay a thing in a double frame");
 });
@@ -68,9 +69,20 @@ test("words refused for another tab's page: it is said so, that page gets its pi
   const id = await fork(request, 0);
   const [first, second] = [await context.newPage(), await context.newPage()];
   for (const tab of [first, second]) await open(tab, `/#/${id}`, 0);
+  // A page takes the real storyteller far longer than the first tab's look after the refusal.
+  let written = false;
+  await first.route(`**/api/stories/${id}`, async (route) => {
+    const response = await route.fetch();
+    const view = await response.json();
+    if (!written) view.Pages.splice(1);
+    await route.fulfill({ response, json: view });
+  });
   await write(second, "page one, from the second tab");
   await expect(second.locator("#where")).toHaveText("Writing the next page…");
   await write(first, "page one, from the first tab");
+  await expect(first.locator("#input")).toBeEnabled();
+  await expect(first.locator("#book")).toHaveAttribute("data-page", "0");
+  written = true;
   await expect(first.locator(status)).toHaveText("The story has moved on in another tab. Your words are kept.");
   await still(first, 1);
   await expect(first.locator("#input")).toHaveValue("page one, from the first tab");

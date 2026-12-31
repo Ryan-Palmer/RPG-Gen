@@ -502,9 +502,10 @@ export const getArc = (id: string) => getJson<{ Arc?: StoryArc }>(`${storyAddres
 /** Where the server keeps a story: every request about it begins with this. */
 export const storyAddress = (id: string) => `/api/stories/${encodeURIComponent(id)}`;
 
-async function failure(response: Response): Promise<Error> {
+/** The server's refusal, with its `status`. */
+async function failure(response: Response): Promise<Error & { status: number }> {
   const body = (await response.json().catch(() => ({}))) as { error?: string };
-  return new Error(body.error ?? response.statusText);
+  return Object.assign(new Error(body.error ?? response.statusText), { status: response.status });
 }
 
 const unanswered = "The storybook's server is not answering. To start it, run pwsh -File scripts/dev.ps1 up, then reload this page.";

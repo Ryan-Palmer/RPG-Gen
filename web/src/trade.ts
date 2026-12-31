@@ -117,7 +117,6 @@ export class TradeScreen {
   private coin = 0;
   private look: Look = "plain";
   private speech = "";
-  private about = "";
   /** Why the server refused: in the verdict's place until the next change. */
   private refusal = "";
   private dice?: api.RollView;
@@ -185,7 +184,6 @@ export class TradeScreen {
     this.laid = [];
     this.terms = undefined;
     this.coin = 0;
-    this.about = "";
     this.look = looks[counter.Mood] ?? "plain";
     // Whoever carried last carries on, if they still can.
     const carriers = counter.Packs.filter((pack) => pack.MayCarry);
@@ -212,7 +210,6 @@ export class TradeScreen {
     this.laid = this.laid.some(same)
       ? this.laid.map((laid) => (same(laid) ? { ...laid, lots } : laid)).filter((laid) => laid.lots > 0)
       : [...this.laid, { list, good, lots }];
-    this.about = by > 0 ? good.Description : "";
     void this.weigh();
   }
 
@@ -529,7 +526,7 @@ export class TradeScreen {
         ...counter.Goods.map((good) => this.card("Goods", good)),
         ...counter.Stock.map((good) => this.card("Stock", good)),
       ),
-      el("p", { class: "about", text: this.about || "Lay a thing in a double frame on the counter to read about it." }),
+      el("p", { class: "about", text: this.laid.findLast((laid) => laid.good.Description)?.good.Description || "Lay a thing in a double frame on the counter to read about it." }),
     );
   }
 
