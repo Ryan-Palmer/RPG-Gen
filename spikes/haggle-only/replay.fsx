@@ -9,14 +9,20 @@ open RPGGen.Core
 open RPGGen.Engine
 open RPGGen.Eval
 
-for run in List.tail (List.ofArray fsi.CommandLineArgs |> List.tail) do
+for run in Array.skip 2 fsi.CommandLineArgs do
     for line in File.ReadLines(Path.Combine(fsi.CommandLineArgs[1], run, "outcomes.jsonl")) do
         let outcome = JsonDocument.Parse(line).RootElement
         let id = outcome.GetProperty("Id").GetString()
 
         if id = "gold-03" || id.StartsWith("hag-") || id.StartsWith("take-") then
-            let world = Evolve.ofPages [ (MechanicsScenes.scene (outcome.GetProperty("Scene").GetString())).Page ]
-            let page = Json.deserialize<Page> ((outcome.GetProperty "Pages")[0].GetRawText())
+            let scene = outcome.GetProperty("Scene").GetString()
+            let world = Evolve.ofPages [ (MechanicsScenes.scene scene).Page ]
+            let pages = outcome.GetProperty "Pages"
+
+            let page =
+                match Json.deserialize<Page> (pages[0].GetRawText()) with
+                | Ok page -> page
+                | Error error -> failwith error
 
             // As read for gold-03: a reward, of the widow. Of the others only the roll counts here.
             let want, person =
