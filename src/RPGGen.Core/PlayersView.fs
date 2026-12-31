@@ -223,7 +223,10 @@ let asKnown (world: World) (pages: Page list) : Character -> Character =
                 first.Events
                 |> List.exists (function
                     | CharacterCreated one ->
-                        one.Id = person.Id && one.Concept = person.Concept && one.Kind = PlayerCharacter
+                        // A companion who waits somewhere is made as nobody of the party (#582).
+                        one.Id = person.Id
+                        && one.Concept = person.Concept
+                        && (one.Kind = PlayerCharacter || one.Joined.IsSome)
                     | _ -> false)))
 
     fun person ->

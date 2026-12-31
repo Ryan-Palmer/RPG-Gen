@@ -177,7 +177,7 @@ const portrait = (character: Sitter, storyId: string) =>
 
 export function cameo(character: Omit<Sitter, "Portrait">, url: string | undefined): HTMLElement {
   if (!url)
-    return el("div", { class: "portrait", title: character.Visual }, svg(bust), el("span", { class: "portrait-initial", text: character.Name.slice(0, 1) }));
+    return el("div", { class: "portrait", title: character.Visual }, svg(bust), el("span", { class: "portrait-initial", text: bare(character.Name).slice(0, 1).toUpperCase() }));
   return el(
     "a",
     { class: "portrait drawn", href: url, target: "_blank", rel: "noopener", title: `${character.Name}: ${character.Visual}` },
@@ -201,9 +201,13 @@ function likenesses(character: MemberView, storyId: string): HTMLElement | null 
   );
 }
 
+/** The heroes kept from this page, as they were: the card is drawn anew when a picture or a note comes, and says so still. */
+const keptHeroes = new Set<string>();
+
 /** Keep this hero for other stories (#330). */
-function keepButton(character: MemberView, actions: PanelActions): HTMLElement | null {
+function keepButton(character: MemberView, storyId: string, actions: PanelActions): HTMLElement | null {
   if (!character.ClassName) return null;
+  const hero = JSON.stringify([storyId, { ...character, Portrait: undefined, EarlierPortraits: undefined }]); // a new portrait does not undo it
   const words = "Keep in the character library";
   // Not `disabled`, which would drop the keyboard's place (#480).
   const rest = (resting: boolean) => keep.setAttribute("aria-disabled", String(resting));
@@ -212,14 +216,25 @@ function keepButton(character: MemberView, actions: PanelActions): HTMLElement |
     rest(true);
     void actions.keep(character.Id).then(
       () => {
-        keep.textContent = "Kept in the character library";
-        keep.removeAttribute("aria-label");
+        keptHeroes.add(hero);
+        isKept();
       },
       () => rest(false),
     );
   });
+  const isKept = () => {
+    keep.textContent = "Kept in the character library";
+    keep.removeAttribute("aria-label");
+  };
+  if (keptHeroes.has(hero)) {
+    rest(true);
+    isKept();
+  }
   return keep;
 }
+
+/** A name or a look without its article: "the gaunt man", "a gaunt man". */
+const bare = (words: string) => words.replace(/^(an?|the) /i, "");
 
 function memberCard(character: MemberView, storyId: string, actions: PanelActions): HTMLElement {
   const animal = character.Animal;
@@ -268,7 +283,7 @@ function memberCard(character: MemberView, storyId: string, actions: PanelAction
       : null,
     ...powers(character),
     inventory(character),
-    keepButton(character, actions),
+    keepButton(character, storyId, actions),
   );
 }
 
@@ -524,7 +539,8 @@ function personCard(person: PersonView, view: StoryView, actions: PanelActions):
           el("li", { class: "tag attitude", text: mood }),
           el("li", { class: "tag fate", title: fatePage !== undefined ? `On page ${fatePage}` : "" }, fate, fatePage !== undefined ? ` · p. ${fatePage}` : ""),
         ),
-        el("p", { class: "person-description", text: person.Description }),
+        // Somebody without a name is called by their look: said once.
+        bare(person.Name) === bare(person.Description) ? null : el("p", { class: "person-description", text: person.Description }),
       ),
     ),
     el(

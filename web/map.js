@@ -245,6 +245,14 @@ function broken(name) {
     }, []);
 }
 const known = { visited: "we have been here", sight: "we have not been there", heard: "we have heard of it" };
+/** How far to slide the sheet sideways, a third of the pane at most, so that its edges cut the fewest names. */
+function aside(pane) {
+    const { left, right, top, bottom } = pane.getBoundingClientRect();
+    const names = [...pane.querySelectorAll(".map-label")].map((label) => label.getBoundingClientRect()).filter((name) => name.width && name.bottom > top && name.top < bottom);
+    const cut = (by) => names.filter((name) => [left, right].some((edge) => name.left - by < edge && name.right - by > edge)).length;
+    const slides = Array.from({ length: Math.floor((right - left) / 24) }, (_, step) => [step * 8, step * -8]).flat();
+    return slides.reduce((best, by) => (cut(by) < cut(best) ? by : best), 0);
+}
 /** A place's name and the ground a click may fall on. */
 function spot(place) {
     const group = svg(`<svg><g class="map-spot" role="button" tabindex="0" transform="translate(${place.At.X} ${place.At.Y})"><rect x="-76" y="-66" width="152" height="118"/><ellipse class="map-ring" cx="0" cy="-8" rx="84" ry="58"/><text class="map-label" y="42"></text></g></svg>`).firstElementChild;
@@ -464,6 +472,7 @@ export function mapPanel(view, actions) {
         show(here.Id);
         const unit = map.getBoundingClientRect().width / WIDTH;
         pane.scrollTo({ left: here.At.X * unit - pane.clientWidth / 2, top: here.At.Y * unit - pane.clientHeight / 2 });
+        pane.scrollLeft += aside(pane);
     });
     return [root];
 }

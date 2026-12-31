@@ -96,13 +96,26 @@ Joining while dead, hidden, in a fight or with five already; kits, levels and Hi
 | Refused | A blow at one of the party, with the reason |
 | While they wait | Not on the Party page; the people's page says "Waiting for the party" (read in the code) |
 
-**Left, worst first:**
+**Mended after it** (each with a test, no request to the model changed):
 
-1. **Somebody who is not named only guards,** also a healer beside a dying hero. It is the rule for heroes too (D1), so it is Ryan's to change.
-2. **On the page where a person joins, the storyteller is told that they ready their kit:** "Pella readies Chain Shirt", "readies Shield", "readies Mace", of a village healer who had none. The Resolver also reads "there is Chain Shirt:" with nothing after it. `companions.md` says that nothing is told as news. Not mended: it changes what the model is sent, and wants a look with the GPU.
-3. **A strong person becomes an ordinary one.** The mage goes from 81 hit points and Armour Class 15 to 26 and 11, and the page says nothing of it. Decided (`companions.md` section 2), but a player may wonder.
-4. **The DM and the storyteller are not told an animal's attack.** "What can Rusk do?" goes to the DM, who reads that it is an animal, its scores, hit points and Armour Class, and no bite. The Party page shows it.
-5. **A library character who joins gets their class's standard scores and kit,** not those of their file, and the model picks the class from their words. Read in the code, not played.
-6. **Some things are there twice.** The acolyte has two maces and two chain shirts, the scout two longbows and two shortswords: their own and the kit's. All of it can be sold.
-7. **"/attack ogre with bite" is refused,** since a bite is nothing that is held. "/attack ogre" bites.
-8. **Someone told to wait before six in the morning of the first day,** and fetched before six the next, gets no night's rest (`Companions.hasSlept` divides a negative number). Read in the code.
+- **Somebody from the library joins with the scores, skills and class of their file.** `GivenPerson.Sheet` keeps them on page 0, and the model is not asked for the class. In a story begun before this they join as they did.
+- **What a person holds already is not made a second time.** Their own mace is in their hand and their own chain shirt on them. A set needs as many as the kit has, and a broken thing takes no place.
+- **"/attack ogre with bite"** bites, for an animal, with its block's first attack.
+- **A wait begun before six in the morning of the first day** has its night.
+- **The page on which somebody takes up a class says so,** in code's line under the page where a level gained is told: "Osric fights as a wizard of level 4 now." It does not say that they had more hit points before.
+
+**Left:** somebody who is not named only guards, also a healer beside a dying hero. It is the rule for heroes too (D1), so it is Ryan's to change.
+
+### Wording for the next recording (not built)
+
+Both change a request, so they go in with a new recording of the cassettes and a look at some pages with the model.
+
+**1. The kit is not told as news** (`Slice.factsWith`). On a page with `CompanionJoined`, the lines of the `ItemCreated` and `Equipped` events that follow it for the same person are left out: "there is Chain Shirt: ", "Pella readies Chain Shirt". The Narrator's line stays "Pella joins the party and goes with them from now on" and nothing takes the others' place. The Resolver gets one line more, so that it makes none of it again:
+
+> Pella has with them, from before this page: Chain Shirt, Shield, Mace, Holy Symbol, Priest's Pack
+
+**2. An animal's attack** (`Slice.sheet`, so the storyteller and `/ask` both read it). For "an animal: it cannot talk":
+
+> an animal: it cannot talk; it fights with its Bite (+3 to hit, 1d6+1 piercing)
+
+The words come from `Sheet.attackWith`, as on the Party page. It has no other attack in this game, and the line does not say so.

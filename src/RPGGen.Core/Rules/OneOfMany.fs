@@ -72,6 +72,21 @@ let pieces (orders: (Count list * Map<string, float> option) list) : int option 
         | [ Count.Some number ] -> Some number
         | _ -> None)
 
+/// The world as a price is counted in: of each pile that the parts hand over, only the pieces that go.
+let pricedIn (parts: Part list) (world: World) : World =
+    let goes (items: Map<ItemId, Item>) part =
+        match part.Op with
+        | TransferItem(id, _) when items.ContainsKey id ->
+            items.Add(
+                id,
+                { items[id] with
+                    Quantity = part.Pieces }
+            )
+        | _ -> items
+
+    { world with
+        Items = parts |> List.fold goes world.Items }
+
 /// The companions who brought the thing.
 let private ownersOf (world: World) id =
     world.Characters.Values

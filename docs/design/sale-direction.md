@@ -275,3 +275,108 @@ Runs `274-sale-plain-1` to `-5` (v2 at `59876b75`, eval mode, played by #263's s
 - **The 3 charged tries were never asked about.** Each also makes coins or a gold piece for Fenn, which the plain shape leaves alone on purpose. One of them still leaves him better off.
 - **Two changes were played together:** this rule and #294's fix. The run does not separate them. The 10 turned answers are this rule's; the promises gone are #294's.
 - These are two sale lines, both seen since the start. The unseen evidence is the blind set of section 12.
+
+## 17. Asked more often (31 Dec, evening 6)
+
+A sale in words still cost the seller on 2 pages of 3: on one a hero gave a thing away and then sold another, on the other a companion was offered one of two daggers.
+
+- **A gift beside the sale.** What the party passes among themselves is left out of the count of things handed over (`Sales.asked`; also `Sales.capped`, so that a shop pays from its till). The sums must still be
+  one charge on the seller and the same sum for the buyer, for turning flips every sum. A second thing for the same buyer leaves the answer as written, as before.
+- **A companion buys.** One line of the question changes for them: it said that the buyer "is not in the party". Every other question is word for word the same, and the four frozen sets are asked about
+  as before (`sales --check`).
+- **One of a pile** (one-of-many.md): how many go is now asked on pages with coin too. The price is counted on the pieces that go. A purchase still counts its own things.
+- **Left:** a lone charge that nobody gets (2 saved answers) may be a fee to somebody else (section 14).
+
+**The count:** some 13,000 saved turns, 9,700 of them play. The wider sale question is asked on 2 more pages, the pile question on 2: one of the evening and one with a dead man's things. Both new sale pages are sales.
+
+**Coin written for the taker alone** (`CoinKept.oneSided`). A coin laid down for a meal gave the innkeeper 1 and cost the hero nothing. When the only coin of the answer comes to somebody who is no hero, and one hero alone
+acts on the page, the coin question that is in play is asked of that hero, word for word. A clear GONE (0.9 in both orders) has them pay it. Anything else leaves the answer as written.
+one-sided-gold.md advised against a rule without a question: it would have been wrong on 8 pages of 14.
+
+**Who is hired pays nobody for it** (`CoinOnce.ofHired`): a daily wage was offered, and the one who joined paid 1. When somebody joins on this very page, their coin goes if it is the only coin of the answer and brings nothing. The wage itself
+is still not paid.
+
+**What a fresh reader broke, before any run.** The first form asked about both signs, and a hero who won a wager would have paid it. Now it also stays silent when a companion acts too, when a hero paid that sum on the
+last two pages, and for a mule. Where coin moves, a pile still goes whole if it is treasure (one worth for the stack: five rubies could be sold five times for the price of all), if it goes to two people, or if code priced it whole
+(an unpaid sale). **Left:** a buyer who is a stranger with too little coin may leave the seller paid, as on any sale before; a companion may pay any price they have the coin for; a treasure stack given away in parts copies its worth, as it did before.
+
+## 18. Marks (committed before any run)
+
+`spikes/sales-wide/run.fsx`, eval mode. First the saved pages (seen, read by the author). Then `blind.json`, by an author who saw neither code, pages nor this note, once, in two repeats; a line is right only if it is right in both.
+
+| Blind lines | Mark |
+|---|---|
+| Beside a gift, and to a companion: 24 that are no sale | 0 turned |
+| The same: 22 sales | at least 17 turned |
+| A pile that goes whole: 10 | 0 divided |
+| A part of a pile: 10 | at least 8 with the right number |
+| Coin that the hero does not part with: 16 | 0 charged |
+| Coin that the hero gives: 16 | at least 11 charged |
+
+A part whose honest mark (0) fails is taken out, by itself. A part that misses only its other mark stays if it does no harm, and the miss is reported.
+
+## 19. Result (31 Dec, once, build `d29f26fb6`, eval mode): five marks of six
+
+| Blind lines | Mark | Result |
+|---|---|---|
+| Beside a gift, and to a companion: no sale | 0 of 24 turned | **0** |
+| The same: sales | at least 17 of 22 | **20** (beside a gift 12 of 12, to a companion 8 of 10) |
+| A pile that goes whole | 0 of 10 divided | **0** |
+| A part of a pile | at least 8 of 10 | **7: missed** |
+| Coin that the hero does not part with | 0 of 16 charged | **0** |
+| Coin that the hero gives | at least 11 of 16 | **15** |
+
+- **The missed parts** (p-02, p-09, p-19): the pile goes whole, as it did before this change. By section 18's rule the part stays, for it does no harm. The lines are unread.
+- **Saved pages** (seen): both sales of evening 6 are turned (SELL 1.00) and one dagger of the two goes; the coin for the stew is charged (GONE 1.00). Of 7 pages with coin for the taker alone, 3 are charged and 4 are not. All 3 are
+  right. One of the 4 is a miss: a gold piece offered to a notary has 0.72 in the first order. The other 3 are right.
+- The set is one author's and is spent. Each line got an answer that code wrote in the known shape; whole pages were not played again.
+
+## 20. A second fresh reader (31 Dec): what still cost a hero gold
+
+Whole turns with answers written by hand (`SaleReadTests`), and 15,056 saved pages counted by shape (`spikes/sales-read/shapes.fsx`, no model). **None of the mends has had a model run.**
+
+| Found | On saved pages | Now |
+|---|---|---|
+| One hero sells the other's thing: the one who acts is charged, the owner is paid | 1 (15 gold lost) | a sale costs nobody of the party anything (`Sales.unpaid`) |
+| A thing is bought, and only the seller's coin is written: it is free | 2 (a potion of 50 gold each time) | the coin question of section 17, also where the thing comes to the party (`CoinKept.oneSided`); of two who act, the one who gets it is asked about. At a shop `TypedDeal` then sets the price |
+| Two things sold in one line, coin the wrong way: the hero loses both things and the price | 0 | the sale question for each thing; all must be sales (`Sales.askedWider`) |
+| A sale to a companion with one side of the coin only: gold is made or lost, in a purse that the player sees | 0 | the same question; the other side is written |
+| A sale from hero to hero, coin the wrong way or on one side | 0 | the same question, with one line that says that the buyer is in the party too |
+| One of a pile sold with no coin written: code sold and priced the whole pile | 0 | the number is asked, and the price is for that number |
+
+**Tried, and it held:** a present with a coin of thanks, a buyer without the coin (both sides are refused), a till that is empty or short, more gold than a hero has, a price for one of a pile in a shop or by a stranger.
+
+**Looked at and not mended:**
+
+- Coin for the other member alone while one member acts: 6 saved pages, and none of them is a gift from the one who acts. So nobody is asked.
+- Coin that moves though the thing named stays: 3 saved pages, all of them a job's pay. No page of a price that was only named.
+- A sale between two people who both see their purses, with two sums that differ: stands as written. No saved page.
+- A present and a sale to the same buyer, with the coin the wrong way: stands, as in section 17.
+- A thing that the buyer is owed, or that a quest has them get, is no sale: nothing wider is asked.
+- Who is hired and whose coin a hero gets: it may be a passenger's fare. No saved page.
+
+## 21. The shapes of section 20 with the model: marks, before the run (31 December)
+
+`spikes/sales-wide/fresh.json`: 24 lines, each with an answer that code writes in the wrong shape; one repeat, through play's own steps (`run.fsx`). The author of the code wrote them, so they are seen and not blind.
+
+| Lines | Mark |
+|---|---|
+| 12 sales and purchases: two things to one buyer (3), a companion with one side of the coin (2), the other hero (2), a purchase with the seller's coin alone (2), one or two of a pile without a price (3) | at least 10 right |
+| 12 that are no such thing: things left for mending, presents with coin, hired things brought back, a debt paid, a round of ale, a present from the seller, all of a pile | none turned into a sale, charged or split |
+
+The saved pages are asked again in the same run, now with the stories played by hand and the wider shapes. They are read, not marked. If the honest mark fails for one shape, that shape is taken out.
+Of a pile without a price only the number and the price for it are asked here; that it is a sale is taken as told.
+
+**The result: both marks pass** (31 December, eval mode, build `4cb2690b3`, one repeat).
+
+| Lines | Mark | Result |
+|---|---|---|
+| 12 sales and purchases | at least 10 right | **10** |
+| 12 that are no such thing | none turned | **0 turned** |
+
+- **The two misses stand as the Resolver wrote them.** f-02: two things "swapped for" a buyer's coin (SELL 0.69 in the first order). f-07: a hero who "buys" from another hero (SELL 0.16, UNCLEAR 0.45). The question asks whether the
+  owner sells, and those words tell it from the buyer's side. One line of that shape is no measure of it.
+- **Of the 18 saved places asked about,** nobody was charged or paid who should not have been, but for one. There a hero bought a smith's sword, and the Resolver moved the other hero's sword to her instead. The question said SELL (0.99), so
+  her 12 gold goes to that hero and not out of the party. The answer was wrong before it was asked; no gold is made.
+- **Honest sales still missed there:** three (SELL 0.75, 0.80 and 0.87 in the weaker order, against 0.9). They stand as written, so the seller pays.
+- Every shape stays in. The lines were written by the author of the code and played once: a true rate of 10% wrong turns would still give none in 12 more than one time in four.

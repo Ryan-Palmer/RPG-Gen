@@ -108,7 +108,7 @@ Never fewer than the one asked for. A pair of casters alone gets one, as `Danger
 - **As one:** a changed attitude, a move of the leader, a yielding, a flight and the demand for gold go for the whole band. Morale is one save for all, by the leader or the first who can: when the leader falls, when half are down, or when the party demands it. A scratch on one breaks nobody.
 - **The leader** keeps id, part, purse and clue. The others carry their block's gear and no coins.
 - **Stays one:** a foe who has fought before or is hurt, a prisoner, a swarm, children, one of several whom the page made one by one, and any fight already going in an old save.
-- **A blow at a fallen one** goes to one who stands (`Bands.standIn`), unless the player gives the fallen one's whole name.
+- **A blow at a fallen one** goes to one who stands (`RightTarget.settle`, [targets-together.md](targets-together.md)), unless the player gives the fallen one's whole name.
 
 | Mark | Result |
 |---|---|
