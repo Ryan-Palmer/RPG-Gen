@@ -41,14 +41,16 @@ Mark 2 is looser than section 6's (2 missed of 30, which failed at 4): the quest
 | 2. Magic acts refused | at least 22 of 30 | **24** (today's alone: 26) |
 | 3. Evening 7's four refused acts, with that story's Magic line | all let go | **4 of 4** (today's alone: none) |
 
-The set's own plain lines drew few refusals from today's question, so they say little about how often the fault happens: evening 7 and the seen lines show that. The six magic acts let go are walking through a locked door, going unseen, floating up, seeing through a wall, taking another face and stepping from shadow to shadow, each told in everyday words.
+The set's own plain lines drew few refusals from today's question, so they say little about how often the fault happens: evening 7 and the seen lines show that. The six magic acts let go are walking through a locked door, going unseen, floating up, seeing through a wall, taking another face and stepping from shadow to shadow, each told in everyday words. Two of the six are new with the second question (floating up and the face); the other four the first question let pass too.
+
+**As play sends it** (report only, the 105 seen lines with the Magic line of evening 7's story): magic kept 66 of 81, plain refused 0 of 24; today's question alone: 77 and 15. The Magic line moves the first question a great deal (evening 7's four: none refused with the sample world's line, all four with their own).
 
 ## A refused act and the other act's result
 
-The second half of the fault: "pry it loose" was refused and "carry it" was won, and code let no new item reach that hero's hands. A no-magic refusal no longer does that when the same hero won a roll of their own (`Denials.madeFor`). A thing that the hero said they had ("has no grappling hook") is barred as before, and so is one brought by somebody else's roll. On every saved page since 28 December this changes one item: evening 7's.
+The second half of the fault: "pry it loose" was refused and "carry it" was won, and code let no new item reach that hero's hands. A no-magic refusal no longer does that when the same hero won a roll of their own (`Denials.madeFor`). A thing that the hero said they had ("has no grappling hook") is barred as before, and so is one brought by somebody else's roll. On the saved pages since 28 December (`hands.fsx`, 947 stories) one item was ever barred this way: evening 7's. No other reason barred the item of a hero who had won a roll, so the rule stays narrow. Page 30 played again with the saved answers: the Heart moves to Halda.
 
 **What it can let through:** a hero who claims magic and also wins a roll on the same page may receive an item that the storyteller makes for them. The storyteller is still told that the magic act failed.
 
 ## Not covered
 
-One act on a page is asked as before. What the Interpreter may invent is not changed (#440).
+One act on a page is asked as before, and so are fights. What the Interpreter may invent is not changed (#440): an act let go keeps the invented purpose, so a hero may still roll Religion to listen. No exploit or hunt run was played on this build. Mark 1 says little by itself: 27 of its 30 lines passed without the mend.

@@ -60,6 +60,8 @@ her thieves' tools into the lock", "Bram roars and casts fear into the wolf" (#1
 "Fenn leafs through his spellbook", and sometimes "Hilde casts bless" (a named cast, so not asked) and "Bram tells
 Old Tam about his brother".
 
+**Since 31 December:** on a page with several acts a no is asked again of the player's own words (`only-magic.md`).
+
 ## 3. Gate (written 16 Dec, before any run)
 
 **Arms:** one build (this branch's tip), switch off ("off") and on ("on", `labelled --magic`). Eval mode
