@@ -167,6 +167,10 @@ an act that helps another hero who acts on the same page is not asked about (`De
 **The rules on saved moments** (mark 2, `spikes/deed-turns/replay.fsx`, a reader's labels as the question's answers): 60 of the 63 found again; each ends as
 the table says; all 16 left open still lead back to the moment.
 
+**The plan's last moment** (`spikes/deed-turns/open-end.fsx`, Gemma, the newest 61 saved plans): 9 settled the question by themselves, 7 of them were
+open after the one redraft, evening 5's among them, and 2 kept their sentence. By my own reading three or four more lean to an answer and pass. Two of the new
+sentences tell a threat that stands rather than something that happens.
+
 **What an outside reader of the code found, and the rule now** (31 December, each with a test in `DeedsTests`):
 - The next room of the same place is not leaving (`StoryArc.isAtMoment`), and a new room is asked about while a moment is open.
 - The last act's moment goes with the people it is about, if they walk away, and with the party if it was told on the open road. One gap stays: an event that
