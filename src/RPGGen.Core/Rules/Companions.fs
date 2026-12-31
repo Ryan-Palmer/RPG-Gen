@@ -238,6 +238,8 @@ let join (world: World) (key: string) (person: Character) : Checked<Event list> 
                       Current = max 1 (raised.Hp.Max - wounds)
                       Temp = person.Hp.Temp }
                 Conditions = person.Conditions
+                // A hero's spell on them, or a die that a Bard gave (#582).
+                Active = person.Active
                 Exhaustion = person.Exhaustion
                 Attitude = Friendly
                 Purse = person.Purse
