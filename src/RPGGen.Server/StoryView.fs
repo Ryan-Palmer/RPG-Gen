@@ -871,7 +871,7 @@ let forPlayers (strangers: Strangers.Strangers) (page: Page) : Page =
     let veil = Strangers.veilPage strangers page.Number
 
     { page with
-        Summary = veil page.Summary
+        Summary = page.Summary |> veil |> BookCaption.ofSummary
         Shot = page.Shot |> Option.map (fun shot -> { shot with Shot = veil shot.Shot })
         Chronicle =
             page.Chronicle
@@ -891,7 +891,6 @@ let forPlayers (strangers: Strangers.Strangers) (page: Page) : Page =
         FirstOps = None
         FirstRejected = None
         Beat = ""
-        Summary = BookCaption.ofSummary page.Summary
         // The DM's notebook after the page (#30) is never the players'.
         Plotted = None
         Arced = None
