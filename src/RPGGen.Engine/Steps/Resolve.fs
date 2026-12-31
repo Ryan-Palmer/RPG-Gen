@@ -77,7 +77,7 @@ type Attempt =
         /// Code changed a sum the reply (#379) may speak of: a quest's reward brought down (#312), or a price put right
         /// or a sale brought down (#329) while the reply names one; or a shop did not take a thing sold (#328).
         SumChanged: bool
-        /// The ops that take a hero's thing nobody spoke of (#284, `LetGo.dropUntold`; #457, `BetweenHeroes.dropUntold`) or someone else's (#618, `OthersThings`), or a hero's weapon in a
+        /// The ops that take a hero's thing nobody spoke of (#284, `LetGo.dropUntold`; #457, `BetweenHeroes.dropUntold`), or a hero's weapon in a
         /// fight (`LetGo.dropWeapons`; #535, `Throws.dropMoved`), left out before the rules see them. No repair is asked for them; on the page they stand with the rejected ops, so the DM screen says which and why.
         Untold: Rejection list
     }
@@ -119,7 +119,6 @@ let private attemptWith
     let plan = raw.Beat :: Replies.named world raw @ intents
     let told, taken = LetGo.dropUntold world input plan raw.Ops
     let told, handedOver = BetweenHeroes.dropUntold world input plan told
-    let told, others, othersTold = OthersThings.dropUntold world input plan told
 
     let told, doneAlready, held =
         // A party that gives up may lose its arms.
@@ -135,7 +134,7 @@ let private attemptWith
         else
             told, [], []
 
-    let untold = taken @ handedOver @ others @ held
+    let untold = taken @ handedOver @ held
     let unstarted, startsDropped = SideQuests.dropStarts world told
     let afterFall, fallDropped = Mechanics.fallDamage unstarted
     let shaped, shapeDropped, companionHeld = Mechanics.shapeMoves world afterFall
@@ -241,8 +240,7 @@ let private attemptWith
             let kept = tried |> List.map (fun (index, op) -> taken.TryFind index |> Option.defaultValue op)
 
             // The sum the Resolver told was brought down: the page and later ones read what was paid.
-            // So is a thing that no hero has (#618).
-            let told text = [ text; dealTold; othersTold ] |> List.filter ((<>) "") |> String.concat " " |> _.Trim()
+            let told text = if dealTold = "" then text else $"{text} {dealTold}".Trim()
 
             // The summary may tell of the op that was left out, and later pages read it (#468).
             let still =

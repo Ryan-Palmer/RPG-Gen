@@ -13,8 +13,6 @@ let private unnamed =
         RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
     )
 
-let mayMeanIt (input: string) = unnamed.IsMatch input
-
 /// The living hero who holds the thing, the thing, and the other hero it goes to. Never treasure: a purse is often told as "half".
 let private handedOver (world: World) (op: Op) =
     let hero who = if List.contains who world.Party then world.Characters.TryFind who else None
@@ -54,7 +52,7 @@ let dropUntold (world: World) (input: string) (texts: string list) (ops: Op list
                     [ $"nothing on this page says that {giver.Name} gave {item.Name} to {taker.Name}; it stays with {giver.Name}" ] }
         | _ -> None
 
-    if mayMeanIt input then
+    if unnamed.IsMatch input then
         ops, []
     else
         ops |> List.filter (untold >> Option.isNone), ops |> List.choose untold

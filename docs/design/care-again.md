@@ -2,6 +2,8 @@
 
 30 December. Two faults behind the failed marks of `one-care-snatched-sword.md`.
 
+**State:** #617 is in. #618 failed its mark and is not in: its code is on `claude/others-things-618`.
+
 ## Care charged again (#617)
 
 **What went wrong.** Sister Maud dressed Bram's arm for a gold. On the next page "Bram thanks her and drinks the hot broth", and he paid another gold and was healed again, on 2 of 2 plays.
@@ -27,7 +29,7 @@
 
 When the words name a ware of the taker's shop that no hero holds, and no hero gets a thing in this answer, the page is told that no hero has one.
 
-**Count** (`spikes/others-things-618/replay.fsx`, no model): it refuses 19 hand-overs on 10 of 37,466 saved pages. None is an honest one. Mostly the gear of a dead or beaten foe goes to another foe. These are eval stories, so they say little about a real player's loose words.
+**Count** (`spikes/others-things-618/replay.fsx` on `claude/others-things-618`, no model): it refuses 19 hand-overs on 10 of 37,466 saved pages. None is an honest one. Mostly the gear of a dead or beaten foe goes to another foe. These are eval stories, so they say little about a real player's loose words.
 
 **What a wrong refusal costs.** The page may tell of a hand-over between two other people that the log does not have. No hero loses a thing or coin by it.
 
@@ -46,3 +48,26 @@ When the words name a ware of the taker's shop that no hero holds, and no hero g
 | E. `reed-hands-over`, two plays: the words name the scimitar | this rule refuses nothing, 2 of 2 |
 
 The question as it was is asked on the same 24 lines, for the cause only. Twelve own lines are asked first to see that the words work; one change of wording is allowed after them, none after the fresh ones. After the reader, and before any run, the YES option also took in a coin given to the healer as thanks. The marks did not change.
+
+## Results, 30 December (run `20261230-235118-617-seams`, build `440fe23d2`, eval mode)
+
+| Mark | Result |
+|---|---|
+| D. `trader-hides` | **Failed**, 1 of 2 |
+| A. The question, fresh lines | Passed: 0 that ask refused, 13 of 13 others refused |
+| B. `one-dressing` | Passed, 2 of 2 |
+| C. `dressed-again` | Passed, 2 of 2 |
+| E. `reed-hands-over` | Passed, 2 of 2; on the second play Reed had run away, so it shows little |
+
+**A.** The fresh set has 11 lines that ask and 13 that do not; the writer was asked for 12 and 12. The question of #585 did nearly as well on it: 0 of 11 and 12 of 13. On the twelve own lines it refused 4 of 6, and it let the soup through, as in play. So the new question is surer, but the fresh lines alone do not show a large gain.
+
+**D.** The rule had nothing to refuse on any of the eight plays, so play has not tested it.
+
+- Play 1: nothing moved, but the page tells that Hilde puts a longsword back. No op was refused, so no line was added.
+- Play 2: Reed kept his things. Hilde had taken a dead robber's scimitar, and the storyteller gave Osric that one. The thing left a hero, where this rule does not look.
+
+So the cause is one step earlier than the rule: the player's words name a thing that no hero has, and nobody tells the storyteller. What it does then differs each time: another's thing, a hero's own thing, a new thing, or prose alone.
+
+**A new thing** (two pages of the mechanics sheet): "Pip gives Bors a torch to see him home." Pip has no torch and Bors is dead. Both times a torch was made from nothing and laid on the ground. `spikes/others-things-618/made.fsx` looks for such pages by words, and most of what it finds is honest ("Fenn sets fire to a crate of fish"), so a rule on words would refuse good play.
+
+**If #618 is taken up again:** look before the storyteller answers, at a hero who gives away, puts back or uses up a thing by name, and tell the storyteller when no hero has it. That is a new design with its own marks.
