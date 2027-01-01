@@ -187,18 +187,43 @@ let tests =
               | other -> failtest $"unexpected calls: {other}"
           }
 
-          test "a page is cut at the quotes with a voice, and a quote of one word stays with the narrator (#46)" {
+          test "a page is cut at the quotes with a voice, one of a single word too (#46, #659)" {
               let page = "The keeper turns. \"Halt!\" he cries. \"The bell is gone. Go home,\" he adds, and sits."
               let voiced = Speakers.quotes page |> List.map (fun quote -> quote, "keeper")
 
               Expect.equal
                   (Speech.lines voiced page)
                   [ "The keeper turns.", None
-                    "\"Halt!\" he cries.", None
+                    "\"Halt!\"", Some "keeper"
+                    "he cries.", None
                     "\"The bell is gone.", Some "keeper"
                     "Go home,\"", Some "keeper"
                     "he adds, and sits.", None ]
                   "narrator and keeper in turn"
+          }
+
+          test "a word said alone is sent with more after it, and cut at the pause (#659)" {
+              Expect.equal (Speech.withMore "“GUYS!”") "“GUYS! Listen to me now, please.”" "it ends by itself"
+              Expect.equal (Speech.withMore "\"Yes,\"") "“Yes. Listen to me now, please.”" "a comma would make no pause"
+              Expect.isTrue (Speech.isOneWord "“GUYS!”") "one"
+              Expect.isFalse (Speech.isOneWord "“Oh no!”") "two"
+
+              let sound (hundredths: int) (level: int16) =
+                  Array.init (hundredths * 10) (fun index -> if index % 2 = 0 then level else -level)
+
+              let pcm parts =
+                  parts |> Array.concat |> Array.collect (fun (sample: int16) -> BitConverter.GetBytes sample)
+              // A word with a stop of 0.08 s in it, a pause of 0.4 s, then the rest.
+              let word = [ sound 20 9000s; sound 8 0s; sound 20 9000s ]
+              let said = pcm ([ sound 50 0s ] @ word @ [ sound 40 0s; sound 90 9000s; sound 30 0s ])
+
+              Expect.equal
+                  (Speech.untilPause 1000 said)
+                  (Some(pcm ([ sound 12 0s ] @ word @ [ sound 12 0s ])))
+                  "the word with a breath on each side"
+
+              Expect.isNone (Speech.untilPause 1000 (pcm word)) "no pause"
+              Expect.isNone (Speech.untilPause 1000 [||]) "no sound"
           }
 
           test "a word left alone at the end of a person's line or of the page goes with the words before it (#308)" {

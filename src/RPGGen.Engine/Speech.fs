@@ -149,12 +149,8 @@ let sentences (text: string) = cutWhole Int32.MaxValue text
 
 /// The narration as it is read aloud (#46): cut at each quote that has a voice (`voiced`, in the page's order), and
 /// each part into sentences, with each sentence's voice (None: the narrator). The words are those of `sentences`, in
-/// order. The page's first sentence may end at a clause break (the voice starts sooner). A quote of fewer words than
-/// `MinWords` stays with the narrator: VoxCPM2 mumbles a word said alone.
+/// order. The page's first sentence may end at a clause break (the voice starts sooner).
 let lines (voiced: (Speakers.Quote * 'voice) list) (narration: string) : (string * 'voice option) list =
-    let voiced =
-        voiced |> List.filter (fun (quote, _) -> words (Speakers.text narration quote) >= chunker.MinWords)
-
     // Where each voiced quote ends: the narrator's next part begins there.
     let ends = 0 :: (voiced |> List.map (fun (quote, _) -> quote.Start + quote.Length))
     let starts = (voiced |> List.map (fun (quote, _) -> quote.Start)) @ [ narration.Length ]
@@ -203,6 +199,45 @@ let wholeSamples (carried: byte array) (chunk: byte array) : byte array * byte a
     let joined = Array.append carried chunk
     let whole = joined.Length - joined.Length % bytesPerSample
     joined[.. whole - 1], joined[whole..]
+
+// ---------- A word said alone ----------
+
+/// VoxCPM2 mumbles a word said alone (#308), and says it well with more speech after it (#659). So a person's line of one
+/// word is sent with a sentence after it, which `untilPause` cuts off again.
+let isOneWord (text: string) = words text = 1
+
+let withMore (word: string) =
+    let bare = word.Trim().Trim('"', '“', '”').TrimEnd(',', ';', ':', '-', '–', '—')
+    let ended = if Regex.IsMatch(bare, "[.!?…]$") then bare else bare + "."
+    $"“{ended} Listen to me now, please.”"
+
+/// The sound up to its first real pause, with a breath of the quiet around it; None when it never pauses.
+let untilPause (rate: int) (pcm: byte array) : byte array option =
+    let window = rate / 100
+
+    let loudness =
+        [| for start in 0 .. window * bytesPerSample .. pcm.Length - window * bytesPerSample ->
+               Seq.init window (fun index -> float (BitConverter.ToInt16(pcm, start + index * bytesPerSample)))
+               |> Seq.averageBy (fun sample -> sample * sample)
+               |> sqrt |]
+
+    if Array.isEmpty loudness then
+        None
+    else
+        let quiet = 0.06 * (Array.sort loudness)[loudness.Length * 95 / 100]
+        // Hundredths of a second. The stops inside a word are shorter than a pause.
+        let pause, breath = 20, 12
+
+        loudness
+        |> Array.indexed
+        |> Array.filter (snd >> (<) quiet)
+        |> Array.map fst
+        |> Array.pairwise
+        |> Array.tryFind (fun (last, next) -> next - last > pause)
+        |> Option.map (fun (last, _) ->
+            let first = loudness |> Array.findIndex ((<) quiet)
+            let from = max 0 (first - breath)
+            pcm[from * window * bytesPerSample .. (last + 1 + breath) * window * bytesPerSample - 1])
 
 // ---------- The speaker ----------
 
@@ -338,6 +373,23 @@ let sidecar (http: HttpClient) (address: Uri) : Speaker =
                 return Error $"the voice at {address} did not answer: {error.Message}"
         }
 
+    /// A person's line of one word: said with more after it, and cut. As it is when the voice made no pause.
+    let speakWord (word: string) (clip: Clip option) (first: bool) (ct: CancellationToken) =
+        task {
+            match! speak (withMore word) clip first ct with
+            | Error error -> return Error error
+            | Ok said ->
+                let! chunks = said.Pcm |> TaskSeq.toArrayAsync
+
+                match untilPause said.Rate (Array.concat chunks) with
+                | Some pcm ->
+                    return
+                        Ok
+                            { said with
+                                Pcm = taskSeq { yield pcm } }
+                | None -> return! speak word clip first ct
+        }
+
     let design (description: string) (words: string) (ct: CancellationToken) =
         task {
             use content =
@@ -348,6 +400,6 @@ let sidecar (http: HttpClient) (address: Uri) : Speaker =
             return! post http address "/design" content _.ReadAsByteArrayAsync(ct) ct
         }
 
-    { Speak = speak
+    { Speak = fun text clip -> (if clip.IsSome && isOneWord text then speakWord else speak) text clip
       Design = design
       Park = fun ct -> post http address "/park" null (fun _ -> Task.FromResult()) ct }

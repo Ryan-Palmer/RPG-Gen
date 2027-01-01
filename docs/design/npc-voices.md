@@ -330,6 +330,8 @@ left at the end of a line cut after dots or a stop (`"It sounds... wrong,"`): it
 **Seen on the way (cured in section 14):** the narrator leaves out a single word after a dash at the end of a sentence ("...left to say — run."): 33 of 35
 such lines, and people's voices 1 of 17. After a comma it says the word (17 of 17). One sentence in the 12,985 pages has that shape and one more is close to it.
 
+**Since 1 January (#659)** a quote of one word is said by its speaker: with more speech after it, cut off at the pause.
+
 ## 14. The last word after a dash (#447, 24 Dec)
 
 **It is the voice, not our text.** The cutter hands over the whole sentence, dash and last word included. #291's saved recordings,

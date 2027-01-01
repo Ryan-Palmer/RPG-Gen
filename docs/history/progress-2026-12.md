@@ -1049,3 +1049,4 @@ Phase 0 is done (go given by Ryan, 7 Dec); its record is `docs/phase0-findings.m
 - 1 January, batch 58: a card in the library says how somebody sounds, and a hero with such words speaks their own lines (#654).
 - 1 January: a new narrator, chosen by ear, without the old one's whistle (#657).
 - 1 January, batch 59: what a hero says in quotation marks is on the page in the player's words (#658).
+- 1 January, batch 60: a line of one word is said by its speaker, not by the narrator (#659).
