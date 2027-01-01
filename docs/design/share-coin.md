@@ -65,3 +65,8 @@ answer stands. The other can lose no more than they have.
 On a page with no roll (two tries of a throw of dice) the answer still takes the hero's stake and gives it to nobody: left.
 
 The three lines of the sheet, by the saved answers: gold-07 11 and 11 (was 22 and 0); gold-11 the winner has 5 more (was 5 less); thing-07 no coin moves (was 3 less).
+
+## "We split our gold" (the same day, from play by hand on batch 37)
+
+"We split our gold evenly between us", with 7 and 4, gave 4 and 7: no purse and no gain, so the answer's sum stood. Where the line has the heroes share **our** gold ("our coin", "the gold we have") and none
+was found or paid just now, their own purses become even: the total is kept, the odd coin is with who had more, and a companion's purse is their own. That page is now 6 and 5; of 81,273 saved pages none changed.

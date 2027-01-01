@@ -120,6 +120,44 @@ let tests =
                   "each keeps their own"
           }
 
+          test "our gold, neither found nor paid just now: the purses become even, the odd coin with who had more" {
+              let said = "We split our gold evenly between us."
+              let has one other = start [ GoldChanged(mira, one - 10); GoldChanged(bram, other - 10) ]
+              let written = [ GoldChanged(mira, -3); GoldChanged(bram, 3) ]
+
+              Expect.equal (purses (shared (has 7 4) said written)) (6, 5) "not 4 and 7"
+              Expect.equal (purses (shared (has 4 7) "We share out all the gold we have." [])) (5, 6) "nothing written"
+              Expect.equal (purses (shared (has 7 4) said [ GoldChanged(mira, -3) ])) (6, 5) "no coin is lost"
+              Expect.equal (purses (shared (has 6 5) said written)) (6, 5) "even already"
+              Expect.equal (ShareCoin.settle (has 6 6) [] [] said []) [] "nothing moves"
+
+              let third isCompanion =
+                  let before = has 7 4
+
+                  { before with
+                      Party = before.Party @ [ jorn ]
+                      Characters =
+                          before.Characters.Add(
+                              jorn,
+                              { before.Characters[bram] with
+                                  Id = jorn
+                                  Name = "Jorn"
+                                  Purse = 0
+                                  Joined = if isCompanion then Some before.Clock else None }
+                          ) }
+
+              let all (world: World) = [ mira; bram; jorn ] |> List.map (fun who -> world.Characters[who].Purse)
+              Expect.equal (all (shared (third false) said written)) [ 5; 3; 3 ] "three heroes"
+              Expect.equal (all (shared (third true) said written)) [ 6; 5; 0 ] "a companion's purse is their own"
+
+              let paid = has 27 4
+              let after = Evolve.fold paid (ShareCoin.settle paid (paidLately 20) [] said [])
+              Expect.equal (purses after) (17, 14) "what was paid just now is what they share"
+
+              let asked = "We split ten of our gold evenly."
+              Expect.equal (ShareCoin.settle (has 7 4) [] [] asked written) written "another sum: the answer stands"
+          }
+
           for said in
               [ "We'll split the purse at the inn."
                 "Bram wants to split the purse."

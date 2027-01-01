@@ -31,6 +31,11 @@ let private elsewhere =
 
 let private quoted = words "[\"“][^\"”]*[\"”]"
 
+/// All that the heroes have in their own purses: "our gold", "the gold we have".
+let private ours =
+    words
+        @"\bour\s+(?:own\s+)?(?:gold|coins?|money|cash)\b|\b(?:gold|coins?|money|cash)\s+(?:that\s+)?we(?:\s+have|['’]ve)(?:\s+got)?(?=\s*(?:[.,;!]|$|between|evenly|equally|out|among))"
+
 /// The sentences of the player's line that order a share, without what somebody says in them.
 let private orders (input: string) =
     Regex.Split(quoted.Replace(input, " "), @"(?<=[.!?;])\s+")
@@ -229,6 +234,7 @@ let settle
                 |> List.map (fun item -> item, taker.Id)
 
         let lately = gotLately start pages
+        let own = heroes |> List.choose (fun hero -> start.Characters.TryFind hero.Id)
 
         let purse =
             let isMoved (item: Item, _) =
@@ -257,6 +263,21 @@ let settle
             @ paid (
                 divided heroes who sum
                 |> List.map (fun (hero, gold) -> hero, (if hero = who then gold - sum else gold))
+            )
+        // Neither found nor paid just now: their own purses become even, whatever sums the answer made up.
+        | None, _, None when
+            orders input |> List.exists ours.IsMatch
+            && isOurs
+            && moved |> List.sumBy snd <= 0
+            && not (hasSource events)
+            && fits input heroes (List.sumBy _.Purse own)
+            ->
+            let richest = own |> List.maxBy _.Purse
+
+            others
+            @ paid (
+                List.zip own (divided own richest.Id (own |> List.sumBy _.Purse))
+                |> List.map (fun (hero, (who, gold)) -> who, gold - hero.Purse)
             )
         | None, _, _ ->
             match moved |> List.filter (fst >> isHero) with
