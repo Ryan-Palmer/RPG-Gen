@@ -246,7 +246,6 @@ let plotter (answer: string -> bool) (fake: Fake) : PlotStep.Plotter =
       Looks = None
       Shops = None
       Ways = None
-      Place = None
       Beside = None
       Menaces = None }
 

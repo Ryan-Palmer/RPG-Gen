@@ -503,7 +503,7 @@ let private lastPagesOf (pages: Page list) =
             | _ -> None)
       Visited =
         pages
-        |> lastPagesIn Evolve.pageEvents (function
+        |> lastPagesIn Evolve.toldEvents (function
             | PartyMoved(toward, _) -> Some toward
             | _ -> None)
       Set =

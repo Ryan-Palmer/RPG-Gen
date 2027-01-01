@@ -58,7 +58,6 @@ let private fake (answer: string -> string -> Map<string, float> option) (planne
           Looks = None
           Shops = None
           Ways = None
-          Place = None
           Beside = None
           Menaces = None } }
 
@@ -456,7 +455,6 @@ let tests =
                     Looks = None
                     Shops = None
                     Ways = None
-                    Place = None
                     Beside = None
                     Menaces = None }
 

@@ -1,4 +1,5 @@
 /// Saved pages on which the player's words go somewhere and the log stayed (PagePlace.goal). No model.
+/// Needs the code of commit d9b12106c (PagePlace, PagePlaceStep): the question is parked and its code is not in the app.
 ///   dotnet fsi spikes/page-place-2/goes.fsx <evening folders root | runs folder | whole> <out.tsv, holds story text: keep it in .run>
 #load "items.fsx"
 open System

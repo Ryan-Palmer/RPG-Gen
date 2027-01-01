@@ -1,4 +1,5 @@
 /// Every saved move by which the plot step put somebody beside the party (#573), and whether PagePlace would be asked there. No model.
+/// Needs the code of commit d9b12106c (PagePlace, PagePlaceStep): the question is parked and its code is not in the app.
 ///   dotnet fsi spikes/page-place-2/comes.fsx <evening folders root | runs folder> <out.tsv, holds story text: keep it in .run>
 #load "items.fsx"
 open System

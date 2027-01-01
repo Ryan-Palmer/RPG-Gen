@@ -810,7 +810,7 @@ let asksForRoll (pages: Page list) (world: World) (path: LocationId list) =
     let isWonSince (way: Obstacle) =
         let _, isWon =
             pages
-            |> List.collect Evolve.pageEvents
+            |> List.collect Evolve.toldEvents
             |> List.fold
                 (fun (here, isWon) event ->
                     match event with

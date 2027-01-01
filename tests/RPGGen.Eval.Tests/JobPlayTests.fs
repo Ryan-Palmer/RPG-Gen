@@ -64,7 +64,6 @@ let private plotter: PlotStep.Plotter =
       Looks = None
       Shops = None
       Ways = None
-      Place = None
       Beside = None
       Menaces = None }
 

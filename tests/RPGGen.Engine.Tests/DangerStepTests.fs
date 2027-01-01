@@ -84,7 +84,6 @@ let private fake (sayYes: string -> bool) =
           Looks = None
           Shops = None
           Ways = None
-          Place = None
           Beside = None
           Menaces = None } }
 

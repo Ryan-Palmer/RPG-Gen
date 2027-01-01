@@ -35,8 +35,6 @@ type Plotter =
         Shops: ShopStep.Ask option
         /// The questions about the ways a page made (#348, RoadStep). None: they stay short walks (fakes, older tests).
         Ways: (CancellationToken -> RoadStep.Ask) option
-        /// The question where the page leaves the party (docs/design/page-place-2.md). None: it is not asked (fakes, older tests).
-        Place: BesideStep.Ask option
         /// The question where somebody is whom the log has elsewhere (#573). None: nobody is asked about (fakes, older tests).
         Beside: BesideStep.Ask option
         /// The questions what the plan's dangers are in a fight (docs/design/real-dangers.md). None: nobody is asked about, and
@@ -70,7 +68,6 @@ let plotter (engine: Engine) : Plotter =
                 let! odds, _ = askSecretOdds engine agent rule question words ct
                 return odds
             })
-      Place = Some(PagePlaceStep.asker engine)
       Beside = Some(BesideStep.asker engine)
       Menaces = Some(MenaceStep.asker engine) }
 
@@ -97,9 +94,7 @@ let private lookDeadline = TimeSpan.FromSeconds 45.0
 /// The plot step after the last of `pages` (#30): the DM's notebook moved on by one page.
 /// 1. After a turn page with a notebook in play, two narrow questions about the page (the scene answered, each clue
 ///    that was on offer found); YES needs both option orders (Notebook.yes), and any failure answers no.
-/// 1a. First of all: the player's words went to a place and the log stayed, but the page surely has them there: the log moves too
-///    (docs/design/page-place-2.md, PagePlaceStep).
-/// 1b. Then somebody whom the page has with the heroes while the log has them elsewhere is moved (#573, BesideStep).
+/// 1b. First of all: somebody whom the page has with the heroes while the log has them elsewhere is moved (#573, BesideStep).
 /// 2. Code moves the notebook (Notebook.advance): no model, no dice.
 ///    Then each earned truth that waits is asked about: did the page tell it (#507)? Told, it goes into the lore.
 ///    Then the danger on its way to the party moves (#286, DangerStep): at most two questions.
@@ -174,34 +169,21 @@ let plotStepWithin (planDeadline: TimeSpan) (calls: Plotter) (pages: Page list) 
                         fun agent rule question -> ask (Odds.allAtLeast 0.9 [ "YES"; "NO" ] "YES") agent rule question
                       Writer = writer })
 
-            // A question on the page just written. A fault in it moves nobody.
-            let movesOf
-                (step: BesideStep.Ask -> Page list -> CancellationToken -> Threading.Tasks.Task<Event list>)
-                what
-                call
-                pages
-                =
-                match call with
+            // Who the page has with the heroes though the log has them elsewhere (#573): before the arc, whose event may wait
+            // for just that person. A fault leaves them where they were.
+            let! beside, besideProblem =
+                match calls.Beside with
                 | Some ask ->
                     task {
                         try
-                            let! moves = (step ask pages ct).WaitAsync ct
+                            let! moves = (BesideStep.step ask pages ct).WaitAsync ct
                             return moves, None
                         with
                         | :? OperationCanceledException when ct.IsCancellationRequested ->
                             return raise (OperationCanceledException ct)
-                        | error -> return [], Some $"{what} was not asked: {error.Message}"
+                        | error -> return [], Some $"who is with the heroes was not asked: {error.Message}"
                     }
                 | None -> Threading.Tasks.Task.FromResult([], None)
-
-            // Where the page has the party, when the player's words went there and the log did not. Before the next question, which asks
-            // who is with them.
-            let! place, placeProblem = movesOf PagePlaceStep.step "where the party is" calls.Place pages
-            let pages = withArc place pages
-
-            // Who the page has with the heroes though the log has them elsewhere (#573): before the arc, whose event may wait
-            // for just that person.
-            let! beside, besideProblem = movesOf BesideStep.step "who is with the heroes" calls.Beside pages
 
             let pages = withArc beside pages
 
@@ -401,17 +383,7 @@ let plotStepWithin (planDeadline: TimeSpan) (calls: Plotter) (pages: Page list) 
             let pages = withArc (ways @ shops) pages
 
             let arcEvents =
-                place
-                @ beside
-                @ arcBefore
-                @ toldLore
-                @ arcAfter
-                @ revised
-                @ nights
-                @ menaces
-                @ dangerEvents
-                @ ways
-                @ shops
+                beside @ arcBefore @ toldLore @ arcAfter @ revised @ nights @ menaces @ dangerEvents @ ways @ shops
 
             let world = Evolve.ofPages pages
             let wanted = Notebook.needs (World.parked world) advanced
@@ -477,8 +449,7 @@ let plotStepWithin (planDeadline: TimeSpan) (calls: Plotter) (pages: Page list) 
                 arcProblems
                 @ List.choose
                     id
-                    [ placeProblem
-                      besideProblem
+                    [ besideProblem
                       reviseProblem
                       nightProblem
                       menaceProblem
@@ -548,7 +519,6 @@ let byCodeAlone (calls: Plotter) : Plotter =
       Looks = None
       Shops = None
       Ways = None
-      Place = None
       Beside = None
       Menaces = None }
 

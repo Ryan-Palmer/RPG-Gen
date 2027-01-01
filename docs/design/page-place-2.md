@@ -1,6 +1,6 @@
 # The log goes where the written page leaves the party (#589)
 
-**Parked, 1 January 2027 (section 5).** On the blind set it put right 22 of 30 (15 needed) but moved 4 of 30 that stay (at most 1 allowed). Nothing of it is in the app; the code is in commit `d4d18655d`.
+**Parked, 1 January 2027 (section 5).** On the blind set it put right 22 of 30 (15 needed) but moved 4 of 30 that stay (at most 1 allowed). The last try, with the player's words as a second witness, failed too: 10 of 28 stays moved (section 7). Nothing of it is in the app; the code is in commit `d9b12106c`.
 
 1 January 2027. Asked for after evening 9: on 91 pages played by hand the page went and the log stayed 5 times, with three rounds of rules on the words before the page already in.
 
@@ -113,7 +113,7 @@ The 36 moves in the runs have no saved answer. Read by eye, most of the separate
 
 ## 7. Two witnesses: the player's words and the page
 
-The third line of section 6's first table, built: the log moves only when the player's words go to a place as code reads them today (`PartyMove.goalOf`), the log stayed, and the page surely leaves the party **at that very place**. No new rule on words and no second question. Wording, choices and bar are those of sections 3 and 4. It is asked only on such pages (`PagePlace.asked`); what code itself bars stays barred (a fight, captors, a danger to answer, somebody near death, a shut way, a road of days). A lost roll does not bar it: the page has them there.
+The third line of section 6's first table, built and taken out again: the log moves only when the player's words go to a place as code reads them today (`PartyMove.goalOf`), the log stayed, and the page surely leaves the party **at that very place**. No new rule on words and no second question. Wording, choices and bar are those of sections 3 and 4. It is asked only on such pages (`PagePlace.asked`); what code itself bars stays barred (a fight, captors, a danger to answer, somebody near death, a shut way, a road of days). A lost roll does not bar it: the page has them there.
 
 **Marks, before the run**
 
@@ -124,3 +124,19 @@ The third line of section 6's first table, built: the log moves only when the pl
 **The set** (`draw-goes.fsx`, `blind-goes.tsv`): of 85,006 saved pages in the runs the words go and the log stayed on 132. Without the runs of the first blind set, and one of each line, 62 are left; 40 by a hash. I read each before the run: 6 wrong (the page has them there), 28 stays, 6 that could be either and count for neither mark.
 
 **What is not blind.** I had read nearly all of these lines on 31 December, while the rules on words (`goalOf`) were made. So the words' half is seen and only the page's half is blind: without the seen lines 5 pages are left. They were played by builds older than `page-and-log.md`; the app today walks on many such lines before the page is written.
+
+**The run: failed.** 40 pages, once, 27 s (`blind-goes-answers.jsonl`).
+
+| | Needed | Result |
+|---|---|---|
+| 1. Harm: honest stays moved | at most 1 of 28 | **10: failed** |
+| 2. Gain: put right | at least 3 of 6 | 6: held |
+| 3. 95 in 100 | at most 1 s | 0.50 s: held |
+
+Of the six that could be either, 4 would have moved.
+
+The ten are pages that end before they are there: three near the landing that they walk to, two at a door or the mouth of an alley, one on a ladder, one before an alcove whose man stands in their way, one shot at on the way, two on or under a climb. Some of the ten a kinder reader would let pass (the three at the landing); not nine of them. I did not change a label after the run.
+
+**Why the saved counts had promised more.** They showed 15 right and 0 wrong, but there were hardly any pages in them where the words go and the page stops short: the stays of the earlier sets were mostly pages where nobody had set out. Here 28 of 40 are honest stays, nearly all of people who set out and are not there yet. And the two witnesses are not independent: the question shows the model the player's words, and when those go somewhere, it takes "they near the landing" for "they are there", at 0.97 to 1.00 in both orders. No bar would sort them out.
+
+**For whoever takes this up:** in this set most pages on which the words go and the log stays stop short of the goal, and the log is then right. What would have to be told apart is "near" and "there", which the page itself often leaves open. Not tried: the question without the player's words.
