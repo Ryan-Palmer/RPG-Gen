@@ -248,7 +248,7 @@ for (const [width, height] of [[1920, 1080], [1280, 640], [390, 844], [844, 390]
 }
 
 // Ryan's wish (#645): a wide window has the quill at the left of the book, and the DM's answer under it.
-for (const [width, height] of [[1280, 640], [1920, 1080], [2000, 1010], [5120, 1300]] as const) {
+for (const [width, height] of [[1280, 640], [1920, 1080], [2000, 1010], [5120, 1300], [3840, 2040]] as const) {
   test(`the quill stands beside the book at ${width} by ${height}, and nothing lies over the book`, async ({ page }) => {
     await page.setViewportSize({ width, height });
     await page.goto(`/#/${story}`);
@@ -259,7 +259,7 @@ for (const [width, height] of [[1280, 640], [1920, 1080], [2000, 1010], [5120, 1
     expect(quill.x + quill.width).toBeLessThanOrEqual(book.x);
     const gap = book.x - quill.x - quill.width; // near its edge, however wide the window, and never against it
     expect(gap).toBeGreaterThan(15);
-    expect(gap).toBeLessThan(60);
+    expect(gap).toBeLessThan(width === 3840 ? 75 : 60); // all is a quarter larger on a television
     if (width < 3000) expect(Math.abs(gap - quill.x)).toBeLessThan(8); // the same room at both sides
     expect(height - book.y - book.height).toBeGreaterThan(18); // and the book clear of the bottom
     expect(quill.height).toBeGreaterThan(book.height * 0.45);

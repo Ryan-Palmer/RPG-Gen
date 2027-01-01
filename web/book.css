@@ -51,6 +51,8 @@
 * { box-sizing: border-box; }
 html, body { height: 100%; }
 :root { --bar-size: clamp(1rem, min(0.3rem + 0.4375vw, 1.25vh), 1.6rem); }
+/* A television is read from a chair: all but the words of the book, which grow with the book, is a quarter larger. */
+@media (min-width: 3000px) and (min-height: 1700px) { :root { font-size: 125%; --bar-size: 1.5rem; --tabs: 1.5rem; } }
 body {
   margin: 0;
   display: grid;
@@ -172,7 +174,7 @@ a:focus-visible, summary:focus-visible, input:not([type="text"]):focus-visible, 
   height: var(--book-height);
   aspect-ratio: 1.52 / 1;
   max-width: calc(100vw - 14rem);
-  font-size: clamp(13px, calc(1.05 * (0.55vw + 0.62vh)), 21px);
+  font-size: clamp(13px, calc(1.05 * (0.55vw + 0.62vh)), var(--tabs, 21px));
   container-type: size;
 }
 
@@ -743,7 +745,7 @@ a:focus-visible, summary:focus-visible, input:not([type="text"]):focus-visible, 
   box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55), 0 2px 6px rgba(0, 0, 0, 0.35), inset 0 0 60px rgba(120, 84, 40, 0.22);
   transform: rotate(-0.35deg);
   animation: panel-in 320ms cubic-bezier(.2, .9, .3, 1);
-  font-size: clamp(max(13px, calc(13px * var(--text-scale))), calc(1.95cqh * var(--text-scale)), calc(18px * var(--text-scale)));
+  font-size: clamp(max(13px, calc(13px * var(--text-scale))), calc(1.95cqh * var(--text-scale)), calc(1.125rem * var(--text-scale)));
 }
 .panel:focus { outline: none; } /* it takes the focus when it opens; its frame already shows where it is */
 @keyframes panel-in { from { transform: translateY(-3%) rotate(-1.2deg); opacity: 0; } to { transform: rotate(-0.35deg); opacity: 1; } }
