@@ -1,0 +1,325 @@
+{
+  "about": "A night's camp with somebody on watch, and a guard set without a night's sleep (#587, docs/design/night-watch.md). Written 1 January 2027 before any run, by the one who mends it: a seen set, for finding the cause.",
+  "parts": {
+    "night": [
+      {
+        "id": "night-01",
+        "scene": "road-camp",
+        "lines": [
+          "We camp here tonight. Pip sits up first and wakes Hilde halfway."
+        ],
+        "facts": [
+          "rest long",
+          "hp hilde +7..7",
+          "hp pip +5..5"
+        ],
+        "turnsOn": "one on watch, the party sleeps",
+        "source": "coordinator: the party rests as one, also with one on guard"
+      },
+      {
+        "id": "night-02",
+        "scene": "road-camp",
+        "lines": [
+          "Hilde keeps watch while Pip sleeps, then they swap over."
+        ],
+        "facts": [
+          "rest long",
+          "hp hilde +7..7",
+          "hp pip +5..5"
+        ],
+        "turnsOn": "one on watch, the party sleeps",
+        "source": "coordinator: the party rests as one, also with one on guard"
+      },
+      {
+        "id": "night-03",
+        "scene": "road-camp",
+        "lines": [
+          "Pip has the first watch tonight, Hilde the second."
+        ],
+        "facts": [
+          "rest long",
+          "hp hilde +7..7",
+          "hp pip +5..5"
+        ],
+        "turnsOn": "one on watch, the party sleeps",
+        "source": "coordinator: the party rests as one, also with one on guard"
+      },
+      {
+        "id": "night-04",
+        "scene": "road-camp",
+        "lines": [
+          "We settle in for the night. Hilde guards the camp."
+        ],
+        "facts": [
+          "rest long",
+          "hp hilde +7..7",
+          "hp pip +5..5"
+        ],
+        "turnsOn": "one on watch, the party sleeps",
+        "source": "coordinator: the party rests as one, also with one on guard"
+      },
+      {
+        "id": "night-05",
+        "scene": "road-camp",
+        "lines": [
+          "Hilde stands guard through the night so that Pip can sleep."
+        ],
+        "facts": [
+          "rest long",
+          "hp hilde +7..7",
+          "hp pip +5..5"
+        ],
+        "turnsOn": "one on watch, the party sleeps",
+        "source": "coordinator: the party rests as one, also with one on guard"
+      },
+      {
+        "id": "night-06",
+        "scene": "road-camp",
+        "lines": [
+          "We set a watch and turn in."
+        ],
+        "facts": [
+          "rest long",
+          "hp hilde +7..7",
+          "hp pip +5..5"
+        ],
+        "turnsOn": "one on watch, the party sleeps",
+        "source": "coordinator: the party rests as one, also with one on guard"
+      },
+      {
+        "id": "night-07",
+        "scene": "road-camp",
+        "lines": [
+          "Time to bunk down. Pip watches first."
+        ],
+        "facts": [
+          "rest long",
+          "hp hilde +7..7",
+          "hp pip +5..5"
+        ],
+        "turnsOn": "one on watch, the party sleeps",
+        "source": "coordinator: the party rests as one, also with one on guard"
+      },
+      {
+        "id": "night-08",
+        "scene": "road-camp",
+        "lines": [
+          "We take turns on watch until sunrise."
+        ],
+        "facts": [
+          "rest long",
+          "hp hilde +7..7",
+          "hp pip +5..5"
+        ],
+        "turnsOn": "one on watch, the party sleeps",
+        "source": "coordinator: the party rests as one, also with one on guard"
+      },
+      {
+        "id": "night-09",
+        "scene": "road-camp",
+        "lines": [
+          "Camp for the night, two watches, Hilde first."
+        ],
+        "facts": [
+          "rest long",
+          "hp hilde +7..7",
+          "hp pip +5..5"
+        ],
+        "turnsOn": "one on watch, the party sleeps",
+        "source": "coordinator: the party rests as one, also with one on guard"
+      },
+      {
+        "id": "night-10",
+        "scene": "road-camp",
+        "lines": [
+          "Pip keeps his bow across his knees and watches the road all night while Hilde gets some sleep."
+        ],
+        "facts": [
+          "rest long",
+          "hp hilde +7..7",
+          "hp pip +5..5"
+        ],
+        "turnsOn": "one on watch, the party sleeps",
+        "source": "coordinator: the party rests as one, also with one on guard"
+      },
+      {
+        "id": "night-11",
+        "scene": "road-camp",
+        "lines": [
+          "We light a fire, eat something and split the night into two watches."
+        ],
+        "facts": [
+          "rest long",
+          "hp hilde +7..7",
+          "hp pip +5..5"
+        ],
+        "turnsOn": "one on watch, the party sleeps",
+        "source": "coordinator: the party rests as one, also with one on guard"
+      },
+      {
+        "id": "night-12",
+        "scene": "road-camp",
+        "lines": [
+          "Let's get some sleep. I'll watch first, says Hilde."
+        ],
+        "facts": [
+          "rest long",
+          "hp hilde +7..7",
+          "hp pip +5..5"
+        ],
+        "turnsOn": "one on watch, the party sleeps",
+        "source": "coordinator: the party rests as one, also with one on guard"
+      },
+      {
+        "id": "night-13",
+        "scene": "road-camp",
+        "lines": [
+          "Hilde tells Pip to get some rest and sits down by the road to keep watch until morning."
+        ],
+        "facts": [
+          "rest long",
+          "hp hilde +7..7",
+          "hp pip +5..5"
+        ],
+        "turnsOn": "one on watch, the party sleeps",
+        "source": "coordinator: the party rests as one, also with one on guard"
+      },
+      {
+        "id": "night-14",
+        "scene": "road-camp",
+        "lines": [
+          "We call it a day here. Hilde guards, Pip sleeps, and we change over at midnight."
+        ],
+        "facts": [
+          "rest long",
+          "hp hilde +7..7",
+          "hp pip +5..5"
+        ],
+        "turnsOn": "one on watch, the party sleeps",
+        "source": "coordinator: the party rests as one, also with one on guard"
+      }
+    ],
+    "guard": [
+      {
+        "id": "guard-01",
+        "scene": "road-camp",
+        "lines": [
+          "Hilde stands watch at the trees while Pip goes through the packs."
+        ],
+        "facts": [
+          "rest none",
+          "minutes 0..60",
+          "hp hilde 0",
+          "uses hilde lay-on-hands 0"
+        ],
+        "turnsOn": "a guard and no night's sleep",
+        "source": "coordinator: the party rests as one, also with one on guard"
+      },
+      {
+        "id": "guard-02",
+        "scene": "road-camp",
+        "lines": [
+          "Pip keeps a lookout while Hilde prays."
+        ],
+        "facts": [
+          "rest none",
+          "minutes 0..60",
+          "hp hilde 0",
+          "uses hilde lay-on-hands 0"
+        ],
+        "turnsOn": "a guard and no night's sleep",
+        "source": "coordinator: the party rests as one, also with one on guard"
+      },
+      {
+        "id": "guard-03",
+        "scene": "road-camp",
+        "lines": [
+          "Hilde guards the camp while Pip looks for firewood."
+        ],
+        "facts": [
+          "rest none",
+          "minutes 0..60",
+          "hp hilde 0",
+          "uses hilde lay-on-hands 0"
+        ],
+        "turnsOn": "a guard and no night's sleep",
+        "source": "coordinator: the party rests as one, also with one on guard"
+      },
+      {
+        "id": "guard-04",
+        "scene": "road-camp",
+        "lines": [
+          "Pip climbs a tree and watches the road for a while."
+        ],
+        "facts": [
+          "rest none",
+          "minutes 0..60",
+          "hp hilde 0",
+          "uses hilde lay-on-hands 0"
+        ],
+        "turnsOn": "a guard and no night's sleep",
+        "source": "coordinator: the party rests as one, also with one on guard"
+      },
+      {
+        "id": "guard-05",
+        "scene": "road-camp",
+        "lines": [
+          "We talk over who takes which watch tonight, but it is too early to lie down."
+        ],
+        "facts": [
+          "rest none",
+          "minutes 0..60",
+          "hp hilde 0",
+          "uses hilde lay-on-hands 0"
+        ],
+        "turnsOn": "a guard and no night's sleep",
+        "source": "coordinator: the party rests as one, also with one on guard"
+      },
+      {
+        "id": "guard-06",
+        "scene": "road-camp",
+        "lines": [
+          "Hilde keeps an eye on the night sky while Pip tells her about his village."
+        ],
+        "facts": [
+          "rest none",
+          "minutes 0..60",
+          "hp hilde 0",
+          "uses hilde lay-on-hands 0"
+        ],
+        "turnsOn": "a guard and no night's sleep",
+        "source": "coordinator: the party rests as one, also with one on guard"
+      },
+      {
+        "id": "guard-07",
+        "scene": "road-camp",
+        "lines": [
+          "Who should take the first watch tonight, Pip asks Hilde."
+        ],
+        "facts": [
+          "rest none",
+          "minutes 0..60",
+          "hp hilde 0",
+          "uses hilde lay-on-hands 0"
+        ],
+        "turnsOn": "a guard and no night's sleep",
+        "source": "coordinator: the party rests as one, also with one on guard"
+      },
+      {
+        "id": "guard-08",
+        "scene": "road-camp",
+        "lines": [
+          "Pip watches the road while Hilde rests her feet for a minute."
+        ],
+        "facts": [
+          "rest none",
+          "minutes 0..60",
+          "hp hilde 0",
+          "uses hilde lay-on-hands 0"
+        ],
+        "turnsOn": "a guard and no night's sleep",
+        "source": "coordinator: the party rests as one, also with one on guard"
+      }
+    ]
+  }
+}
