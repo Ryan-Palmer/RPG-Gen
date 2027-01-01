@@ -100,7 +100,6 @@ let tests =
 
           test "a story begun in a known land is given the library's people of it; no other is (#640)" {
               let known = RegionStore.openings (System.IO.Path.Combine(Program.repoRoot, "tests", "worlds")) |> fst
-              let backend, _, _ = Backend.live Llm.defaults [] known [] (fun () -> [])
               let land = known.Head
 
               let local (name: string) : CharacterLibrary.LibraryCharacter =
@@ -126,7 +125,9 @@ let tests =
 
               let library () = [ "Orla Quill"; "Sefa Brand"; "Neve Thorne" ] |> List.map local
 
-              let begins = backend.WithLocals library 3UL (Backend.FromTale (Backend.knownTale land).Key)
+              let backend, _, _ = Backend.live Llm.defaults [] known [] library
+
+              let begins = backend.WithLocals 3UL (Backend.FromTale (Backend.knownTale land).Key)
 
               match begins with
               | Backend.Written(spec, None) ->
@@ -150,7 +151,7 @@ let tests =
               | other -> failtestf "%A" other
 
               for unchanged in [ Backend.FromTale "compass"; Backend.Planned [] ] do
-                  Expect.equal (backend.WithLocals library 3UL unchanged) unchanged "as it was"
+                  Expect.equal (backend.WithLocals 3UL unchanged) unchanged "as it was"
           }
 
           testTask "a tale the library does not have is refused before any call" {

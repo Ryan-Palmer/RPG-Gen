@@ -241,7 +241,8 @@ A story in a land of a known world takes its people from the library, so that th
 - Who fits (`Core/Locals.fs`, no model): somebody to meet, with a sound file, whose `Home` names the land or a safe place
   of it in whole words (no case, no accents, no leading "the"; place names under 4 letters and plain ones such as "Market"
   do not count). A home that names only places that are not safe leaves them out. One who died before the land's year is
-  left out; no other date counts. Nobody with a hero's name.
+  left out; no other date counts. Nobody with a hero's name, and nobody whom a region file lists at a place that is not
+  safe. A land named "Town and the Moor" is named by either part.
 - All who fit join the land's residents; the region file's own row wins for the place and the trade. Their cards are kept in
   the story (`PeopleKept`), so that whoever makes one gets the look, talk, class and pronouns. The portrait is copied when a
   page makes them. No card is sent to a model whole.

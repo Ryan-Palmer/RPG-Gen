@@ -484,7 +484,7 @@ let private plain
       Lands = Backend.lands @ List.map knownTale known
       // The canned story is the compass's.
       WithHeroes = fun key -> Backend.withHeroes campaigns known (if key = "canned" then "compass" else key)
-      WithLocals = Backend.withLocals known
+      WithLocals = Backend.withLocals known (fun () -> [])
       Opening =
         fun beginning _ _ emit cancel ->
             task {

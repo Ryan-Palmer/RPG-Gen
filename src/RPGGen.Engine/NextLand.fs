@@ -195,10 +195,13 @@ let opened (known: StoryLand list) (pages: Page list) (world: World) (act: Act) 
         [ yield! made
           match land.Spec.Land with
           | Some said ->
-              let heroes = world.Party |> List.choose (fun id -> World.tryCharacter id world) |> List.map _.Name
+              // The heroes and the brief's people: nobody of the library has their names.
+              let taken =
+                  (world.Party |> List.choose (fun id -> World.tryCharacter id world) |> List.map _.Name)
+                  @ (world.Brief |> Option.map _.People |> Option.defaultValue [] |> List.map _.Name)
 
               let residents, cards =
-                  now |> Option.map land.PeopleIn |> Option.defaultValue [] |> land.Joined now heroes
+                  now |> Option.map land.PeopleIn |> Option.defaultValue [] |> land.Joined now taken
 
               yield!
                   { said with

@@ -50,7 +50,7 @@ type Backend =
         /// The tale or land with this key, with these heroes in place of its own (#577); or every reason why not.
         WithHeroes: string -> Setup.PcSpec list -> Result<Beginning, string list>
         /// A new story's beginning with the library's people of its land (`withLocals`), by the story's seed (#640).
-        WithLocals: (unit -> CharacterLibrary.LibraryCharacter list) -> uint64 -> Beginning -> Beginning
+        WithLocals: uint64 -> Beginning -> Beginning
         /// Write the opening page (page 0) of a new story, given the stories already told in its world (#482; a next book
         /// has its own way) and the story's header.
         Opening: Beginning -> Sequel.Told -> StoryHeader -> Emit -> CancellationToken -> Task<Result<Page, string>>
@@ -223,7 +223,7 @@ let live
         @ List.map knownTale known
       Lands = lands @ List.map knownTale known
       WithHeroes = withHeroes campaigns known
-      WithLocals = withLocals known
+      WithLocals = withLocals known library
       Opening =
         ChapterTitles.opening titler (fun beginning told header emit ct ->
             match beginning with

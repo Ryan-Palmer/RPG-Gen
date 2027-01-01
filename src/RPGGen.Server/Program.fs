@@ -375,8 +375,8 @@ let checkBeginning (services: Services) : HttpHandler =
         }
 
 /// Everyone in the character library, for the people of a land (#640). A file that does not read is left out.
-let private libraryOf (characters: CharacterStore.LibraryRoot) () =
-    CharacterStore.list characters |> fst |> List.map _.Character
+let private libraryOf (characters: CharacterStore.LibraryRoot) (foes: string list) () =
+    CharacterStore.list characters |> fst |> List.map _.Character |> Locals.without foes
 
 /// What the header of a story about to begin holds, besides its id and seed.
 type private NewStory =
@@ -416,7 +416,7 @@ let private beginStory
             | Error error -> return! problem 500 (Failures.ofError "a story could not be begun" error) next ctx
             | Ok header ->
                 // With the library's people of its land, if it begins in one (#640).
-                let beginning = services.Backend.WithLocals (libraryOf services.Characters) header.Seed story.Beginning
+                let beginning = services.Backend.WithLocals header.Seed story.Beginning
 
                 prepare header beginning
                 ctx.Response.Headers["X-Story-Id"] <- header.Id
@@ -1054,7 +1054,7 @@ let main args =
                     campaigns
                     known
                     (CampaignStore.published settings.RegionsFolder)
-                    (libraryOf characters)
+                    (libraryOf characters (RegionStore.foes settings.RegionsFolder))
 
             backend, plots calls, calls, who
         | Some folder ->

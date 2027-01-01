@@ -1,4 +1,4 @@
-/// The people of the character library whose home a known land is (#640, docs/design/character-library.md section 7): who
+/// The people of the character library whose home a known land is (#640, docs/design/character-library.md section 8): who
 /// fits, by code alone, and what a story is given of them.
 module RPGGen.Core.Locals
 
@@ -12,7 +12,6 @@ let private generic =
           "chasm"
           "citadel"
           "city"
-          "downfall"
           "harbor"
           "harbour"
           "inn"
@@ -24,9 +23,7 @@ let private generic =
           "tower"
           "town"
           "underside"
-          "veil"
-          "village"
-          "wide" ]
+          "village" ]
 
 /// The most of a concept that stands for a trade.
 let private tradeLength = 90
@@ -53,13 +50,16 @@ let private whereabouts (land: Setup.KnownLand) (home: string) : string option o
 
     let places = land.Places |> List.filter (_.Name >> isNamed)
 
+    // A land of two names is named by either: "Town and the Moor".
+    let isLand = land.Name :: List.ofArray (land.Name.Split " and ") |> List.exists isNamed
+
     match
         places
         |> List.filter _.Safe
         |> List.sortByDescending (_.Name >> placeWords >> String.concat " " >> String.length)
     with
     | exact :: _ -> Some(Some exact.Name)
-    | [] when places.IsEmpty && isNamed land.Name -> Some None
+    | [] when places.IsEmpty && isLand -> Some None
     | [] -> None
 
 /// Those to meet whose home is in this land and whose file is sound, each with where they are found. Only the known dead are
@@ -84,6 +84,12 @@ let fitting (land: Setup.KnownLand) (year: int option) (library: LibraryCharacte
             | _ -> found)
         []
     |> List.rev
+
+/// The library without whoever a region file lists at a place that is not safe: mostly foes, whose names could give a story
+/// away.
+let without (foes: string list) (library: LibraryCharacter list) =
+    library
+    |> List.filter (fun character -> not (foes |> List.exists (Residents.isSame character.Hero.Name)))
 
 let private trade (character: LibraryCharacter) =
     match character.From |> Option.bind _.Work |> Option.map Text.oneLine with

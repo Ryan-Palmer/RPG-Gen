@@ -24,18 +24,26 @@ let private silent =
           "an"
           "and"
           "at"
+          "about"
           "for"
           "former"
+          "from"
           "her"
           "his"
           "in"
           "man"
           "master"
           "of"
+          "into"
           "old"
           "on"
+          "some"
+          "that"
           "the"
           "their"
+          "them"
+          "they"
+          "this"
           "to"
           "who"
           "with"
@@ -68,6 +76,9 @@ let private told (text: string) =
         alike |> List.tryFind (List.contains one) |> Option.map List.head |> Option.defaultValue one)
     |> Set.ofSeq
 
+/// The words that may be a kind of work: a shorter one than this says too little.
+let private work (text: string) = told text |> Set.filter (fun word -> word.Length >= 4)
+
 /// The unmet of the land where the party is, while it is somewhere safe, six at most: whoever `said` names, then those of
 /// the work it asks for here, those here, those of that work elsewhere, and the rest. Where a group is too long for the room,
 /// each `page` takes the next of it, so that the same few do not stand there for ever. A place not judged yet is safe if
@@ -92,7 +103,7 @@ let near (page: int) (said: string) (world: World) : Resident list =
             let isNamed =
                 not (Set.intersect words (told (String.concat " " (PlayersView.ownNames resident.Name)))).IsEmpty
 
-            let isAsked = not (Set.intersect words (told resident.Trade)).IsEmpty
+            let isAsked = not (Set.intersect words (work resident.Trade)).IsEmpty
 
             match isNamed, isAsked, isHere resident with
             | true, _, _ -> 0

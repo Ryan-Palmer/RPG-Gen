@@ -125,6 +125,23 @@ let tests =
               Expect.isEmpty (at "Elsewhere") "no home here"
           }
 
+          test "a land of two names is named by either, and a region file's foe is left out" {
+              let two =
+                  { land with
+                      Name = "Brightwell and the Long Moor" }
+
+              let found home = (Locals.fitting two None [ local "Orla Quill" home ]).Length
+              Expect.equal (found "Brightwell", found "Long Moor", found "Moorside") (1, 1, 0) "either"
+              let library = [ local "Orla Quill" "The Vale"; local "Neve Thorne" "The Vale" ]
+              let kept = Locals.without [ "Orla" ] library
+              Expect.equal (kept |> List.map _.Hero.Name) [ "Neve Thorne" ] "the foe is out"
+          }
+
+          test "a short word asks for nothing" {
+              let pair = [ resident "Bo" "cooper" None; resident "Ada" "keeps a net" None ]
+              Expect.equal (near 0 "Is the net dry?" pair) [ "Bo"; "Ada" ] "as listed"
+          }
+
           test "only somebody to meet with a sound file, and one entry for one person" {
               let one = local "Orla Quill" "The Vale"
               let hero = { one with Meet = None }
