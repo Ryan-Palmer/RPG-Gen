@@ -124,6 +124,8 @@ export const askFaces = (ids, wanted) => getJson("/api/characters/faces", {
 });
 /** Keep a new character, or change the one with this id: no reasons when it is done, else every reason it is refused. */
 export const saveCharacter = (character, id) => refusals(id === undefined ? "/api/characters" : `/api/characters/${encodeURIComponent(id)}`, character);
+/** Have the looks in the form painted, for somebody who need not be saved or whole yet: the address of the picture. `signal` calls it off. */
+export const sketchCharacter = (character, signal) => getJson("/api/characters/sketch", posted(character, signal));
 export const changeLibrary = (id, what) => getJson(`/api/characters/${encodeURIComponent(id)}/${what}`, { method: "POST" });
 /** Keep a hero of a story in the library, as they stand there. */
 export const keepCharacter = (story, who) => getJson(`${storyAddress(story)}/characters/${encodeURIComponent(who)}/keep`, { method: "POST" });

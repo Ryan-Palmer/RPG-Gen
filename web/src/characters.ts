@@ -1,6 +1,6 @@
 // The character library (#330, docs/design/character-library.md): characters kept outside the stories, to find, see, make,
 // change, copy and delete. Its form is the new-story wizard's own character card; the rules are the server's.
-import { changeLibrary, characterFile, askFaces, getCharacters, saveCharacter } from "./api.js";
+import { changeLibrary, characterFile, askFaces, getCharacters, saveCharacter, sketchCharacter } from "./api.js";
 import type { CharacterLibrary, CreationView, LibraryCharacter, PcChoice } from "./api.js";
 import { button as made, el, focusUnlessMoved, svg } from "./dom.js";
 import { icons } from "./icons.js";
@@ -25,7 +25,18 @@ export interface WrittenCharacter {
   Hero: PcChoice;
   Talk?: string;
   Meet?: boolean;
+  /** Their portrait in the library as the form was opened, and what it was painted from. */
+  Face?: Painted;
 }
+
+interface Painted {
+  File: string;
+  Looks: string;
+  Pronouns?: string;
+}
+
+/** What makes one picture differ from another: the looks, whatever their white space, and the pronouns. */
+const sitting = (looks: string, pronouns?: string) => JSON.stringify([looks.trim().split(/\s+/).join(" "), pronouns ?? ""]);
 
 /** `moved`: the form was opened or left. `kept`: someone written before a reload, put back in the form. */
 export function createCharacters(offer: CreationView, moved: () => void, kept?: WrittenCharacter): CharactersPage {
@@ -75,6 +86,14 @@ export function createCharacters(offer: CreationView, moved: () => void, kept?: 
   const pronounsOf = (one: LibraryCharacter) => offer.Pronouns.find((choice) => choice.Key === one.Hero.Pronouns)?.Name ?? "pronouns not chosen yet";
   const face = (one: LibraryCharacter) =>
     cameo({ Name: one.Hero.Name, Visual: one.Hero.Looks }, one.Portrait && characterFile(one.Portrait, one.Hero.Looks));
+  const writingOf = (one: LibraryCharacter): WrittenCharacter => ({
+    Id: one.Id,
+    Name: one.Hero.Name,
+    Hero: one.Hero,
+    Talk: one.Talk,
+    Meet: one.Meet,
+    Face: one.Portrait ? { File: one.Portrait, Looks: one.Hero.Looks, Pronouns: one.Hero.Pronouns } : undefined,
+  });
   const card = (one: LibraryCharacter) =>
     el(
       "li",
@@ -94,7 +113,7 @@ export function createCharacters(offer: CreationView, moved: () => void, kept?: 
         el(
           "div",
           { class: "library-character-actions" },
-          button("Edit", () => showForm({ Id: one.Id, Name: one.Hero.Name, Hero: one.Hero, Talk: one.Talk, Meet: one.Meet }), undefined, one.Hero.Name),
+          button("Edit", () => showForm(writingOf(one)), undefined, one.Hero.Name),
           button("Copy", () => change(one, "copy"), undefined, one.Hero.Name),
           button("Delete", () => change(one, "delete"), undefined, one.Hero.Name),
         ),
@@ -220,7 +239,56 @@ export function createCharacters(offer: CreationView, moved: () => void, kept?: 
     let id = one?.Id;
     const now = (): WrittenCharacter => ({ Id: id, Name: one?.Name, Hero: sheet.choice(), Talk: talk.value, Meet: meet.checked });
     const opened = again ? "" : JSON.stringify(now());
-    written = () => (JSON.stringify(now()) === opened ? undefined : now());
+    written = () => (JSON.stringify(now()) === opened ? undefined : { ...now(), Face: one?.Face });
+
+    // The picture at the head of the form: the portrait as it was opened, or a sketch of the looks as they are now.
+    const own = one?.Face;
+    const ownKey = own && sitting(own.Looks, own.Pronouns);
+    const ownPicture = own && characterFile(own.File, own.Looks);
+    const picture = el("div", { class: "library-sitting-picture" });
+    let shown: string | undefined;
+    const show = (url: string | undefined, key: string | undefined) => {
+      const { Name, Looks } = sheet.choice();
+      shown = key;
+      picture.replaceChildren(cameo({ Name, Visual: Looks }, url));
+    };
+    let painting: { key: string; stop: AbortController } | undefined;
+    const callOff = () => {
+      painting?.stop.abort();
+      painting = undefined;
+      picture.classList.remove("painting");
+      status.textContent = "";
+    };
+    /** Paint the looks, if the picture shown is of others. Never in the way of the form: a failure is a line, and no more. */
+    const paint = () => {
+      const { Looks, Pronouns } = sheet.choice();
+      const key = sitting(Looks, Pronouns);
+      if (painting?.key === key) return;
+      callOff();
+      if (key === ownKey) return show(ownPicture, ownKey);
+      if (key === shown || !Looks.trim() || Looks.length > offer.MaxLine) return;
+      const stop = new AbortController();
+      painting = { key, stop };
+      picture.classList.add("painting");
+      status.textContent = "Painting...";
+      void sketchCharacter({ Hero: sheet.choice() }, stop.signal).then(
+        (sketch) => {
+          if (stop.signal.aborted) return;
+          callOff();
+          show(sketch.File, key);
+        },
+        () => {
+          if (stop.signal.aborted) return;
+          callOff();
+          status.textContent = "No picture just now.";
+        },
+      );
+    };
+    show(ownPicture, ownKey);
+    sheet.root.addEventListener("change", (event) => {
+      const changed = (event.target as HTMLInputElement).name;
+      if (changed === "looks" || changed === "pronouns") paint();
+    });
     /** Whoever is being changed was deleted meanwhile, in another tab: they can still be kept, as somebody new. */
     const gone = async (): Promise<boolean> => {
       if (id === undefined) return false;
@@ -231,6 +299,7 @@ export function createCharacters(offer: CreationView, moved: () => void, kept?: 
       return true;
     };
     const close = () => {
+      callOff();
       writing = false;
       written = () => undefined;
       back = undefined;
@@ -254,8 +323,8 @@ export function createCharacters(offer: CreationView, moved: () => void, kept?: 
     const form = el(
       "form",
       { novalidate: true },
-      title,
-      again && el("p", { class: "wizard-hint characters-status", text: "This is as you left it." }),
+      el("div", { class: "library-sitting" }, picture, el("div", { class: "library-sitting-name" }, title, status)),
+      again && el("p", { class: "wizard-hint characters-again", text: "This is as you left it." }),
       el(
         "div",
         { class: "library-meet" },
@@ -286,6 +355,8 @@ export function createCharacters(offer: CreationView, moved: () => void, kept?: 
         });
     });
     root.replaceChildren(form);
+    // Looks that were changed before a reload: their sketch again.
+    if (again && one && sitting(one.Hero.Looks, one.Hero.Pronouns) !== ownKey) paint();
     if (root.parentElement) root.parentElement.scrollTop = 0;
     form.querySelector<HTMLInputElement>("[name=name]")?.focus();
     moved();

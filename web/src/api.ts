@@ -839,6 +839,10 @@ export const askFaces = (ids: string[], wanted: string[]) =>
 export const saveCharacter = (character: { Hero: PcChoice; Talk: string; Meet?: boolean }, id?: string) =>
   refusals(id === undefined ? "/api/characters" : `/api/characters/${encodeURIComponent(id)}`, character);
 
+/** Have the looks in the form painted, for somebody who need not be saved or whole yet: the address of the picture. `signal` calls it off. */
+export const sketchCharacter = (character: { Hero: PcChoice }, signal: AbortSignal) =>
+  getJson<{ File: string }>("/api/characters/sketch", posted(character, signal));
+
 export const changeLibrary = (id: string, what: "copy" | "delete") =>
   getJson<{ Id: string }>(`/api/characters/${encodeURIComponent(id)}/${what}`, { method: "POST" });
 

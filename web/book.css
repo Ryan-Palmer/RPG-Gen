@@ -1434,6 +1434,8 @@ textarea:disabled { opacity: 0.55; cursor: not-allowed; }
   .abilities { font-size: min(1em, 4.4vw); }
   .wizard-field { grid-template-columns: minmax(0, 1fr); }
   .wizard select { max-width: 100%; }
+  .library-sitting { flex-direction: column; gap: 0.4em; }
+  .library-sitting-name { flex: none; width: 100%; }
   /* The character card fits a phone: a fieldset is as wide as its widest part unless told otherwise. */
   .wizard-section, .wizard .choices { min-width: 0; padding-left: 0.6em; padding-right: 0.6em; }
   .party-cards { grid-template-columns: minmax(0, 1fr); }
@@ -1804,6 +1806,13 @@ dl.screen-tree dd { margin: 0 0 0.2em 0.8em; }
 .wizard .library-search { display: block; width: min(24em, 100%); margin: 0.6em 0; }
 .wizard .library-search[hidden], .library-more[hidden] { display: none; }
 .library-more { margin: 0.6em 0; }
+/* The picture at the head of the form, beside the name. */
+.library-sitting { display: flex; align-items: center; gap: 1.2em; margin-bottom: 0.9em; }
+.library-sitting-picture { flex: none; }
+.library-sitting .portrait { width: 140px; height: 176px; }
+.library-sitting-picture.painting { opacity: 0.45; }
+.library-sitting-name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.characters-again { text-align: center; }
 .library-meet { margin: 0 0 0.9em; }
 .library-meet .wizard-hint { display: block; }
 .library-fold { margin: 1.4em 0 0.4em; }

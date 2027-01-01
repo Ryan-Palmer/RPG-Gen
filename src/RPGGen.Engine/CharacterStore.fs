@@ -144,7 +144,8 @@ let private add (root: LibraryRoot) (character: LibraryCharacter) (picture: stri
 
     /// The new file for `id`, open and empty; None when the name is taken.
     let claim (id: string) =
-        if File.Exists(pictureOf root id) then
+        // "sketch" and "faces" are routes of the library, which a character of that id could not be saved past.
+        if id = "sketch" || id = "faces" || File.Exists(pictureOf root id) then
             None
         else
             try
@@ -282,6 +283,26 @@ let giveFace (root: LibraryRoot) (id: string) (drawn: Likeness) (picture: string
                     File.Delete(pictureOf root id)
                     Store.writeWhole path text
                     Store.writeWhole (pictureOf root id) bytes)
+        }
+
+/// `giveFace` with a picture that the reader has seen on the form (a sketch): not over one of this very look and pronouns,
+/// nor over a picture that a hand put beside the file.
+let takeFace (root: LibraryRoot) (id: string) (drawn: Likeness) (picture: string) : Result<unit, string> =
+    lock changing
+    <| fun () ->
+        result {
+            let! one = load root id
+
+            let isHeld =
+                (portrait root one).IsSome
+                && one.Character.Portrait
+                   |> Option.exists (fun held ->
+                       Text.oneLine held.Look = Text.oneLine drawn.Look && held.Pronouns = drawn.Pronouns)
+
+            let isOwn = one.Character.Portrait.IsNone && File.Exists(pictureOf root id)
+
+            if not (isHeld || isOwn) then
+                do! giveFace root id drawn picture
         }
 
 /// Keep a hero of a story as they stand there (CharacterLibrary.fromStory), with the portrait of their look: their id. One

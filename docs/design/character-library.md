@@ -216,6 +216,8 @@ Whoever has no portrait of their look gets one, in the style a new story starts 
 
 **Not tried:** the real ComfyUI. The tests use the fake painter and a ComfyUI that answers by rote.
 
+**The sketch on the form** (`Server/Sketches.fs`). The form shows the portrait at its head. When the reader leaves the looks, or changes the pronouns, the server paints them at once (`POST /api/characters/sketch`), also for somebody not saved or not whole. A newer change calls the sketch off. It is painted like a trader at a counter: when no picture is being drawn, and a turn sent meanwhile waits. Sketches are kept outside the library, six at most (`.run/sketches`). A save with that look and those pronouns makes the sketch the portrait, so the painter paints no other. It does not replace a portrait of that look, or a picture put there by hand.
+
 ## 7. Heroes to play, and people to meet (#635)
 
 `"Meet": true` beside `Talk` makes somebody one to meet. Without it they are a hero to play, as every older file is.
