@@ -27,7 +27,7 @@ Changed on 1 January (section 8): the player has read the page and is believed.
 - What waits at the place is met there, on the next page.
 - **A foe left at the old place does not hold them.** A danger that the page has told, and that must be answered, does: else these words would be a way out of it.
 
-**Who comes along** (`moves`): the party and those who always go with them; and whom the words name as with them ("with Old Tam"). Whom the plot step took to the log's place since the party last moved goes back to where they were: the page had the party with them.
+**Who comes along** (`moves`): the party and those who always go with them; and whom the words name as with them ("with Old Tam"). Whom the plot step took from that very place to the log's, since the party last moved, is there again: the page had the party with them. Taken from a third place, they stay: on evening 8 the page had met them where the log has the party.
 
 ## 3. Which words (`AlreadyThere.read`, `put`, `begins`)
 
@@ -53,16 +53,16 @@ A move could only be in a page's own events before. What asks where they have be
 
 ## 6. How often it helps
 
-Counted under the first rule, which refused foes, events, hard ways and long walks. The 102 pages behind of `log-behind-2.md`, with the place that the reader named (`spikes/log-behind/pressed.fsx`, no model):
+The 102 pages behind of `log-behind-2.md`, with the place that the reader named (`spikes/log-behind/pressed.fsx`, no model):
 
-| The player's word | Pages |
-|---|---|
-| sets the place | 55 |
-| "you have yet to go there": a foe or an event waits, the way is hard or shut, or it is not near | 32 |
-| a danger, somebody near death, or nobody who can walk | 8 |
-| a fight is on | 7 |
+| The player's word | First rule | Since 1 January |
+|---|---|---|
+| sets the place | 55 | 87 |
+| refused for what waits, the way, or the distance | 32 | 0 |
+| a danger to answer (4), somebody near death (3), nobody who can walk (1) | 8 | 8 |
+| a fight is on | 7 | 7 |
 
-On 21 of the 32 the map shows the button all the same, as section 2 has it. There the player must still go: "We go to the mill" begins the next page there, or plays what waits.
+The map shows its button by nearness alone, so on 14 of the 87 only the words do it.
 
 ## 7. Not known
 
@@ -73,9 +73,14 @@ On 21 of the 32 the map shows the button all the same, as section 2 has it. Ther
 
 On pages 15 and 66 the player typed "We are already at ..." and the log stayed. Two causes, on both:
 
-1. **It was not heard.** The line went on ("..., at the gate, with Kim. Ann kneels ...") and had no "GM" in it, so it was played as any other. The sentence that the DM's own answer tells the player to say was heard only after "GM".
+1. **It was not heard.** The line went on ("..., at the mouth, with Old Tam. Mira feels the sand.") and had no "GM" in it, so it was played as any other. The sentence that the DM's own answer tells the player to say was heard only after "GM".
 2. **It would have been refused.** The place was half an hour or more away, and on page 66 behind a hard climb.
 
-Since then, on the saved pages with no model (`spikes/log-behind/said.fsx`): of 85,335 saved lines the app takes two as said so, these two, and both set the place, with the person named or taken along. After pages 13, 39 and 76 of evening 9 and 13 to 15 of evening 8, "Where are we?" names the page's place, and the sentence that it gives sets it.
+Since then, on the saved pages with no model (`spikes/log-behind/said.fsx`): of 85,335 saved lines the app takes two as said so, these two, and both set the place, with the person named or taken along. "Where are we?" names another place after 110 of 333 pages of the evenings, among them pages 13, 39 and 76 of evening 9 and 13 to 15 of evening 8, and each time the sentence that it gives sets that place (`where.fsx`).
+
+Limits:
+
+- Two places that fit, with an act in the same sentence: the line is played from the old place, and nobody asks which.
+- The fake engine answers the plain sentence, but plays a line with an act without the move.
 
 Not known: how the page reads that begins there. No model has played one.

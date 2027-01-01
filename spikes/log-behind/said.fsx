@@ -17,17 +17,21 @@ let stories =
             if [ "heldout"; "n0"; "going-blind"; "sheet-2" ] |> List.forall (run.Contains >> not) then
                 $"{run} {story.Scenario}/{story.Seed}", (story.Pages |> List.indexed |> List.takeWhile (fun (index, page) -> index = page.Number) |> List.map snd)
     }
-let mutable lines = 0
-for name, pages in stories do
-    for index in 1 .. pages.Length - 1 do
-        lines <- lines + 1
-        let input = pages[index].Input
-        if input.Contains("already", System.StringComparison.OrdinalIgnoreCase) then
-            let told = List.truncate index pages
-            let world = Evolve.ofPages told
-            let isToDm = SheetTalk.speaksToDm (SheetTalk.namesHere world) input
-            match AlreadyThere.put told world isToDm input, AlreadyThere.begins told world input with
-            | None, None -> printfn "played    %s %d | %s" name index input
-            | Some put, _ -> printfn "TO THE DM %s %d | %s | %A" name index input (AlreadyThere.read told world put.Question)
-            | _, Some said -> printfn "THERE     %s %d | %s | %s %A" name index input said.Answer said.Events
-printfn "%d lines" lines
+let lines =
+    [ for name, pages in stories do
+          for index in 1 .. pages.Length - 1 do
+              let input = pages[index].Input
+
+              if input.Contains("already", System.StringComparison.OrdinalIgnoreCase) then
+                  let told = List.truncate index pages
+                  let world = Evolve.ofPages told
+                  let isToDm = SheetTalk.speaksToDm (SheetTalk.namesHere world) input
+
+                  match AlreadyThere.put told world isToDm input, AlreadyThere.begins told world input with
+                  | None, None -> printfn "played    %s %d | %s" name index input
+                  | Some put, _ -> printfn "TO THE DM %s %d | %s | %A" name index input (AlreadyThere.read told world put.Question)
+                  | _, Some said -> printfn "THERE     %s %d | %s | %s %A" name index input said.Answer said.Events
+
+              index ]
+
+printfn "%d lines" lines.Length

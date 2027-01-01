@@ -224,18 +224,15 @@ let private taken (pages: Page list) (world: World) : Map<CharacterId, LocationI
         Evolve.fold before (Evolve.pageEvents page), found)
     |> snd
 
-/// The party at the place, with those who always go along and whom the player's words name as with them. Whom the plot step took from
-/// their own place goes back to it. `words`: the player's, as far as they say where they are.
+/// The party at the place, with those who always go along and whom the player's words name as with them. Whom the plot step took
+/// from that very place is there again; from another, they stay, for the page may have met them where the log has the party. `words`: the player's, as far as they say where they are.
 let private moves (pages: Page list) (world: World) (words: string) (place: LocationId) : Event list =
     let party = Escorted.moves [] world place
     let taken = taken pages world
     let named = Regex.Match(words, @"\bwith\s.*$", options).Value
 
     let goes (person: Character) =
-        if Cues.namesSomeone person.Name (Id.character person.Id) named then
-            Some place
-        else
-            taken.TryFind person.Id
+        Cues.namesSomeone person.Name (Id.character person.Id) named || taken.TryFind person.Id = Some place
 
     let isMoved (person: Character) =
         party
@@ -251,11 +248,9 @@ let private moves (pages: Page list) (world: World) (words: string) (place: Loca
            && person.Life <> Dead
            && person.Attitude <> Hostile
            && not (Sheet.held person)
-           && not (isMoved person))
-       |> List.choose (fun person ->
-           goes person
-           |> Option.filter ((<>) world.PartyLocation)
-           |> Option.map (fun toward -> CharacterMoved(person.Id, toward))))
+           && not (isMoved person)
+           && goes person)
+       |> List.map (fun person -> CharacterMoved(person.Id, place)))
 
 /// The DM's answer to a place, with what it changes: nothing when the party cannot be there. `words`: the player's.
 let answer (pages: Page list) (world: World) (words: string) (place: LocationId) : Aside =

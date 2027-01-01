@@ -271,7 +271,7 @@ let tests =
                   | None -> failtest words
           }
 
-          test "whom the plot step took to the old place goes back to their own, and whom the words name comes along" {
+          test "whom the plot step took from the place is there again, and whom the words name comes along" {
               let tam = CharacterId "old-tam"
 
               // The page has the party with Tam in the cave; the log has them on the beach, and the plot step took him there.
@@ -288,6 +288,22 @@ let tests =
 
               let world = after pages "We are already at the cave." cave
               Expect.equal (world.PartyLocation, world.Characters[tam].Location) (cave, cave) "back"
+
+              // Taken from a third place, they were met where the log has the party: they stay.
+              let elsewhere =
+                  pages
+                  |> List.map (fun page ->
+                      if page.Number = 0 then
+                          { page with
+                              Events =
+                                  page.Events
+                                  @ beside cave "nook" "Nook" []
+                                  @ [ CharacterMoved(tam, LocationId "nook") ] }
+                      else
+                          page)
+
+              let world = after elsewhere "We are already at the cave." cave
+              Expect.equal (world.PartyLocation, world.Characters[tam].Location) (cave, beach) "stays"
 
               let named = after (storyOf []) "We are already at the cave, with Old Tam." cave
               Expect.equal named.Characters[tam].Location cave "named"
