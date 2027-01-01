@@ -129,6 +129,12 @@ let tests =
               Expect.equal (purses (shared (has 4 7) "We share out all the gold we have." [])) (5, 6) "nothing written"
               Expect.equal (purses (shared (has 7 4) said [ GoldChanged(mira, -3) ])) (6, 5) "no coin is lost"
               Expect.equal (purses (shared (has 6 5) said written)) (6, 5) "even already"
+              // As the storyteller wrote it on 1 January: both take their shares, and nobody gives.
+              let made = [ GoldChanged(mira, -3); GoldChanged(mira, 3); GoldChanged(bram, 3); GoldChanged(bram, 1) ]
+              Expect.equal (purses (shared (has 7 4) said made)) (6, 5) "no coin is made"
+              Expect.equal (purses (shared (has 7 4) "Mira and Bram split our gold evenly." made)) (6, 5) "two named"
+              let found = "We search the chest and split our gold evenly."
+              Expect.equal (ShareCoin.settle (has 7 4) [] [] found made) made "a find may be in it: the answer stands"
               Expect.equal (ShareCoin.settle (has 6 6) [] [] said []) [] "nothing moves"
 
               let third isCompanion =

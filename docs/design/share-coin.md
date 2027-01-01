@@ -70,3 +70,5 @@ The three lines of the sheet, by the saved answers: gold-07 11 and 11 (was 22 an
 
 "We split our gold evenly between us", with 7 and 4, gave 4 and 7: no purse and no gain, so the answer's sum stood. Where the line has the heroes share **our** gold ("our coin", "the gold we have") and none
 was found or paid just now, their own purses become even: the total is kept, the odd coin is with who had more, and a companion's purse is their own. That page is now 6 and 5; of 81,273 saved pages none changed.
+
+**The same line once more, by hand on batch 38:** the storyteller wrote both shares and nobody who gives (-3, +3, +3, +1), so 4 gold came from nothing and the rule stood aside, for a gain may be a find. Where the line orders the share and nothing else it cannot be one, and the purses become even then too (`isOnlyShare`).

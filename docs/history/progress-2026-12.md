@@ -1029,4 +1029,4 @@ Phase 0 is done (go given by Ryan, 7 Dec); its record is `docs/phase0-findings.m
 - 1 Jan: #288 closed: in six long evenings by hand act 1 ended each time, and one book was played to its end. Left for the play test: an act that ends as the party walks away is told by no page.
 - 1 Jan: a plain order to split coin is done by code, and a won bet pays the winner (`share-coin.md`): gold-07 and gold-11 of the unseen sheet mended, thing-07 half.
 - 1 Jan: batch 37, two hours on money before Ryan plays: a plain order to split coin and a won bet (`share-coin.md`: 19 of 24 tries; 0 of 81,273 saved pages moved unasked), a purchase in words is paid by who buys, also by two together (`bought-unpaid.md`: 17 of 24 fresh lines, 9 before; nobody charged wrongly), and a line that only buys or sells opens the counter (`trade-screen.md`, last section; Ryan).
-- 1 Jan: batch 38: "We split our gold evenly" makes the heroes' purses even (`share-coin.md`; found by hand on batch 37).
+- 1 Jan: batch 38: "We split our gold evenly" makes the heroes' purses even (`share-coin.md`; found by hand on batch 37; batch 39: also when the answer makes coin from nothing).

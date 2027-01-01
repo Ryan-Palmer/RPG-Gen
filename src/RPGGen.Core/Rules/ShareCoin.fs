@@ -42,6 +42,17 @@ let private orders (input: string) =
     |> Array.filter shares.IsMatch
     |> Array.toList
 
+/// The line orders the share and nothing else, so no coin of the answer can be a find.
+let private isOnlyShare (input: string) =
+    orders input = [ input ]
+    && not (
+        Regex.IsMatch(
+            Regex.Replace(input, @"^\s*[\w'’-]+\s+and\s+[\w'’-]+\s", ""),
+            @"[,;:]|\b(?:and|then|while|after|before)\b",
+            RegexOptions.IgnoreCase
+        )
+    )
+
 /// Whom it is shared with, where that is no hero by name.
 let private among =
     words
@@ -268,7 +279,7 @@ let settle
         | None, _, None when
             orders input |> List.exists ours.IsMatch
             && isOurs
-            && moved |> List.sumBy snd <= 0
+            && (moved |> List.sumBy snd <= 0 || isOnlyShare input)
             && not (hasSource events)
             && fits input heroes (List.sumBy _.Purse own)
             ->
