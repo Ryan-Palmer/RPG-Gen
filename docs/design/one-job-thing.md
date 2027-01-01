@@ -69,4 +69,6 @@ Page 73's shape is also a test as a whole turn, with the game's own rules on wha
 
 ## The replays
 
-REPLAYS
+Four saved mechanics runs, played again through the last build with their saved answers (no model): right then, wrong now **0** in all four. Wrong then, right now: 3 (`sheet-21`), 5, 6 and 5 (`b16-a1`, `a2`, `a3`), as before this change.
+
+The first try of `sheet-21` on the last build gave no result: the .NET runtime stopped with an access violation (0xC0000005) near the end. The second try, same build, ran to its end. The cause is not known.
