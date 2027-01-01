@@ -80,6 +80,8 @@ export class Voice {
   private ending = false;
   /** The page that was not read because the storyteller was muted. */
   private leftMuted?: OnView;
+  /** What the reader stopped while it was read live: the rest of it still comes, and is not heard. */
+  private stopped?: { storyId: string; page?: number };
   /** Bumped by every stop: a saved file that arrives after a stop is not played. */
   private generation = 0;
   private muted = localStorage.getItem(storageKey) === "muted";
@@ -111,7 +113,7 @@ export class Voice {
     private readonly replayButton: HTMLButtonElement,
   ) {
     muteButton.addEventListener("click", () => this.setMuted(!this.muted));
-    replayButton.addEventListener("click", () => this.replay());
+    replayButton.addEventListener("click", () => (this.reading ? this.stopReading() : this.replay()));
     // Browsers start sound only after a gesture: every click or key lets the context run.
     const unlock = () => void this.context?.resume();
     document.addEventListener("pointerdown", unlock, true);
@@ -147,13 +149,34 @@ export class Voice {
     this.offerReading();
   }
 
-  /** The button reads the page on view again; or, when it was never read (the voice was down), for the first time. */
+  /** The storyteller is heard, or would be but for the microphone. */
+  private get reading(): boolean {
+    return this.root.dataset.state !== "idle" && !this.muted;
+  }
+
+  /** The button stops what is read. When nothing is, it reads the page on view again; or, when that was never read (the
+   *  voice was down), for the first time. */
   offerReading(): void {
-    const first = this.view !== undefined && !this.view.audio && this.root.dataset.on === "true";
-    this.replayButton.disabled = first ? this.wanted || !this.mayAsk() || this.root.dataset.state === "live" : !this.view?.audio;
-    this.replayButton.title = first ? "Read this page aloud" : "Read this page aloud again";
-    this.replayButton.querySelector("span")!.textContent = first ? "Read aloud" : "Read again";
+    const { reading, view, stopped } = this;
+    const first = view !== undefined && !view.audio && this.root.dataset.on === "true";
+    const coming = stopped !== undefined && stopped.storyId === view?.storyId && stopped.page === view.number;
+    const notYet = first ? this.wanted || coming || !this.mayAsk() || this.root.dataset.state === "live" : !view?.audio;
+    const [word, title] = reading
+      ? ["Stop reading", "Stop reading aloud"]
+      : first
+        ? ["Read aloud", "Read this page aloud"]
+        : ["Read again", "Read this page aloud again"];
+    this.replayButton.disabled = !reading && notYet;
+    this.replayButton.dataset.does = reading ? "stop" : "read";
+    this.replayButton.title = title;
+    this.replayButton.querySelector("span")!.textContent = word;
     this.readLeft();
+  }
+
+  /** The reader has heard enough: of this page, or of the DM's question. The next page is read as ever. */
+  private stopReading(): void {
+    if (this.root.dataset.state === "live" && !this.liveOver) this.stopped = this.live;
+    this.stop();
   }
 
   /** The sound is on again, on the page that was not read for want of it: it is read now, or once it may be asked for. */
@@ -193,7 +216,7 @@ export class Voice {
     this.muteButton.setAttribute("aria-pressed", String(muted));
     this.muteButton.title = muted ? "The storyteller is muted: new pages are not read" : "Mute the storyteller";
     this.tellMuted();
-    this.readLeft();
+    this.offerReading();
   }
 
   /** The server reads no new page that nobody hears. */
@@ -346,6 +369,7 @@ export class Voice {
         this.lost = false;
         break;
       case "sentence":
+        if (this.stopped?.storyId === said.story && this.stopped.page === said.page) break;
         // Live only for the page on view, and not over its saved audio being read.
         if (this.onView(said.story, said.page) && (this.root.dataset.state !== "saved" || this.ending)) {
           this.liveRate = said.rate;
@@ -379,6 +403,10 @@ export class Voice {
 
   /** Nothing more comes of this page, or of the DM's question. */
   private finishPage(story: string, page?: number): void {
+    if (this.stopped?.storyId === story && this.stopped.page === page) {
+      this.stopped = undefined;
+      this.offerReading();
+    }
     if (this.live?.storyId === story && this.live.page === page) this.finishLive();
   }
 
@@ -406,6 +434,7 @@ export class Voice {
     // The server went away (or let a slow page go): try again a little later.
     socket.addEventListener("close", () => {
       this.lost = true;
+      this.stopped = undefined;
       this.finishLive(); // the rest of the page will not come
       window.setTimeout(() => this.connect(), 3000);
     });

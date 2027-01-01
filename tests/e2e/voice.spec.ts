@@ -250,3 +250,35 @@ test("the server answers the browser's close: the socket closes cleanly (#153)",
   );
   expect(closed).toEqual({ code: 1000, clean: true });
 });
+
+test("the reader stops a reading, live or saved, and the rest of it is not heard", async ({ page, request }) => {
+  const id = await fork(request, 0);
+  await page.goto(`/#/${id}`);
+  const voice = page.locator("#voice");
+  const button = page.locator("#voice-replay");
+  await write(page, "We wait for the tide to turn");
+  await expect(voice).toHaveAttribute("data-state", "live");
+  await expect(button).toHaveText("Stop reading");
+  await button.click();
+  await expect(voice).toHaveAttribute("data-state", "idle");
+  // The rest of the page comes and is saved, unheard.
+  await voice.evaluate((root) =>
+    new MutationObserver(() => root.dataset.state !== "idle" && (document.documentElement.dataset.again = "true")).observe(root, { attributeFilter: ["data-state"] }),
+  );
+  await expect.poll(() => audioOf(request, id, 1), { timeout: 20_000 }).toBe("voice/1.wav");
+  await expect(button).toHaveText("Read again");
+  await expect(button).toBeEnabled();
+  expect(await page.evaluate(() => document.documentElement.dataset.again)).toBeUndefined();
+
+  await button.click();
+  await expect(voice).toHaveAttribute("data-state", "saved");
+  await expect(button).toHaveText("Stop reading");
+  await button.click();
+  await expect(voice).toHaveAttribute("data-state", "idle");
+  await expect(button).toHaveText("Read again");
+
+  // The next page is read as ever.
+  await write(page, "We climb to the cave");
+  await expect(voice).toHaveAttribute("data-page", "2");
+  await expect(voice).toHaveAttribute("data-state", "live");
+});

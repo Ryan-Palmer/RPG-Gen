@@ -1,7 +1,7 @@
 // Where things sit on the desk (#342), against the fake engine: faults found by walking the page as a new player.
 import { expect, test } from "@playwright/test";
 import type { Page as BrowserPage } from "@playwright/test";
-import { newStory, open, still, write } from "./helpers.js";
+import { newStory, open, still, story, write } from "./helpers.js";
 
 const phone = { width: 390, height: 844 };
 
@@ -227,3 +227,22 @@ test("with no story in the address the library is open and no story is; a reload
   await still(page);
   await expect(page.locator("#panel")).toBeHidden();
 });
+
+// The pictures are painted 4:3: a frame of another shape cut the people at their sides off (#643).
+for (const [width, height] of [[1920, 1080], [1280, 640], [390, 844], [844, 390]] as const) {
+  test(`the frame has the shape of the picture at ${width} by ${height}, and the words of a picture to come fit in it`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto(`/#/${story}`);
+    await still(page);
+    const empty = page.locator("#left-page .plate-placeholder");
+    await expect(empty).toBeVisible();
+    const box = (await page.locator("#left-page .plate").boundingBox())!;
+    expect(box.width / box.height).toBeCloseTo(4 / 3, 1);
+    // The longest shots of saved stories are about 200 letters.
+    const over = await empty.evaluate((plate) => {
+      plate.querySelector(".plate-shot")!.textContent = "word ".repeat(40);
+      return plate.querySelector(".plate-vignette")!.getBoundingClientRect().height - plate.getBoundingClientRect().height;
+    });
+    expect(over).toBeLessThanOrEqual(0);
+  });
+}

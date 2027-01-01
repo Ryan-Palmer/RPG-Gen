@@ -95,7 +95,7 @@ button { font: inherit; color: inherit; }
   box-shadow: inset 0 0 0 2px rgba(0, 0, 0, 0.25);
 }
 #new-story { justify-self: end; }
-/* The storyteller's voice (#14): mute (pressed: muted) and read again. */
+/* The storyteller's voice (#14): mute (pressed: muted), and read again or stop. */
 .voice { display: flex; gap: 0.6rem; }
 .voice .voice-cross { display: none; }
 #voice-mute[aria-pressed="true"] .voice-waves { display: none; }
@@ -103,6 +103,9 @@ button { font: inherit; color: inherit; }
 #voice-mute[aria-pressed="true"] { background: rgba(194, 154, 69, 0.2); }
 .voice[data-state="live"] #voice-mute, .voice[data-state="saved"] #voice-mute { color: #fff0cc; }
 #voice-replay:disabled { opacity: 0.45; cursor: default; }
+#voice-replay:not([data-does="stop"]) .voice-stop, #voice-replay[data-does="stop"] .voice-again { display: none; }
+/* As wide as its longest words, so that the buttons beside it stay where they are. */
+@media (min-width: 1351px) { #voice-replay span { min-width: 6.1em; text-align: left; } }
 .masthead-button svg { width: 1.15rem; height: 1.15rem; }
 /* The voice's buttons are icons where their words would push the title aside (the words stay for screen readers). */
 @media (max-width: 1350px) {
@@ -217,11 +220,11 @@ a:focus-visible, summary:focus-visible, input:not([type="text"]):focus-visible, 
 
 /* ---------- Left page: the plate ---------- */
 
-.plate-page { padding: 6.5% 9% 4.5% 8%; }
+/* The frame takes the shape of the picture (4:3), so that nothing of it is cut off; frame and caption stand in the middle of the page. */
+.plate-page { padding: 6.5% 6.5% 4.5% 5.5%; justify-content: center; }
 .plate-frame {
   position: relative;
-  flex: 1;
-  min-height: 0;
+  flex: none;
   padding: 3.2%;
   border: 1.5px solid var(--ink);
   outline: 1px solid rgba(43, 29, 20, 0.6);
@@ -240,7 +243,8 @@ a:focus-visible, summary:focus-visible, input:not([type="text"]):focus-visible, 
 .plate-corner.bottom-right { bottom: -0.55em; right: -0.55em; transform: scale(-1, -1); }
 .plate {
   margin: 0;
-  height: 100%;
+  aspect-ratio: 4 / 3;
+  container-type: size;
   border: 1px solid var(--ink);
   overflow: hidden;
   position: relative;
@@ -273,9 +277,9 @@ a:focus-visible, summary:focus-visible, input:not([type="text"]):focus-visible, 
 @keyframes burin { 0% { top: 10%; opacity: 0; } 12% { opacity: 0.5; } 88% { opacity: 0.5; } 100% { top: 90%; opacity: 0; } }
 .plate-vignette {
   position: relative;
-  width: 72%;
+  width: 88%;
   text-align: center;
-  padding: 1.2em 1.4em;
+  padding: 0.4em 1em;
 }
 .plate-vignette::before, .plate-vignette::after {
   content: "";
@@ -286,7 +290,8 @@ a:focus-visible, summary:focus-visible, input:not([type="text"]):focus-visible, 
   background: linear-gradient(90deg, transparent, var(--ink), transparent);
 }
 .plate-vignette::after { margin: 0.9em auto 0; }
-.plate-shot { margin: 0; font-style: italic; font-size: 1.04em; line-height: 1.5; color: var(--ink-soft); }
+/* Smaller in a small frame, so that a long one fits. */
+.plate-shot { margin: 0; font-style: italic; font-size: min(1.04em, max(4.6cqw, 10px)); line-height: 1.4; color: var(--ink-soft); }
 .plate-mood { margin: 0.6em 0 0; font-size: 0.82em; font-variant: small-caps; letter-spacing: 0.08em; color: var(--woad); }
 /* It lies on the plate's own light. */
 .plate-draw { margin-top: 0.9em; }
@@ -1297,7 +1302,7 @@ textarea:disabled { opacity: 0.55; cursor: not-allowed; }
   .page-content { position: relative; min-height: inherit; }
   .gutter, .leaf { display: none; }
   .ribbons { position: relative; left: auto; top: auto; z-index: 2; flex-direction: row; flex-wrap: wrap; justify-content: center; margin: 0 0 0.6rem; }
-  .plate-frame { flex: none; height: 46vh; }
+  .plate-frame { width: 100%; max-width: max(61vh, 23rem); margin: 0 auto; } /* not much over 46vh high */
   .ribbon { min-width: 0; padding: 0 1.3em 0 0.9em; }
   .panel { position: fixed; inset: 1rem; z-index: 11; font-size: calc(15px * var(--text-scale)); } /* over the quill */
   /* What the panel holds, then the note under it: the note takes its own room and lies over nothing. */
