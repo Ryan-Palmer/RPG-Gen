@@ -135,6 +135,94 @@ test("a file dropped into the folder appears; one that breaks a rule says what t
   await expect(page.locator(".library-mend")).toHaveCount(0);
 });
 
+test("whoever has no portrait is painted while the page is open, and keeps the rest of their file (#634)", async ({ page }) => {
+  drop("tamsin.json", JSON.stringify({ ...tamsin, Notes: "a hand's own" }));
+  drop("odo.json", JSON.stringify({ Hero: { ...tamsin.Hero, Name: "Odo Marsh", Looks: "a stout old man with a white beard" } }));
+  await openCharacters(page);
+  await expect(someone(page, "tamsin").locator(".portrait-initial")).toHaveText("T");
+  await someone(page, "odo").getByRole("button", { name: "Edit" }).focus();
+  for (const id of ["tamsin", "odo"])
+    await expect.poll(() => someone(page, id).locator("img").evaluate((image: HTMLImageElement) => image.naturalWidth), { timeout: 20_000 }).toBe(32);
+  await expect(someone(page, "odo").getByRole("button", { name: "Edit" })).toBeFocused(); // the page was not drawn again
+  await shot(page, "characters-painted");
+  const file = JSON.parse(readFileSync(path.join(folder, "tamsin.json"), "utf8"));
+  expect(file.Notes).toBe("a hand's own");
+  expect(file.Portrait.Look).toBe(tamsin.Hero.Looks);
+  const { IsPainting } = await (await page.request.post("/api/characters/faces", { data: { Ids: ["tamsin"], Wanted: [] } })).json();
+  expect(IsPainting).toBe(false);
+
+  // A look that is changed is painted anew.
+  await someone(page, "odo").getByRole("button", { name: "Edit" }).click();
+  await page.fill("[name=looks]", "a stout old man, newly shaven");
+  await page.getByRole("button", { name: "Save" }).click();
+  await expect(someone(page, "odo").locator(".portrait-initial")).toHaveText("O");
+  await expect(someone(page, "odo").locator("img")).toBeVisible({ timeout: 20_000 });
+});
+
+test("people to meet are apart from heroes to play, and a list of 1,500 stays quick (#635)", async ({ page }) => {
+  drop("tamsin.json", JSON.stringify(tamsin));
+  for (let number = 1; number <= 1500; number++) {
+    const Hero = { Name: `Villager ${number}`, Pronouns: "They", Concept: number === 1234 ? "a keeper of bées" : "a farmhand", Looks: `a farmhand with ${number} freckles` };
+    drop(`villager-${String(number).padStart(4, "0")}.json`, JSON.stringify({ Hero, Meet: true }));
+  }
+  await openCharacters(page);
+  await expect(page.locator(".library-group")).toHaveText(["Heroes to play (1)", "People to meet (1500)"]);
+  await expect(page.locator("[data-character]")).toHaveCount(25);
+  await expect(someone(page, "villager-0001").locator(".member-class")).toHaveText("they/them");
+  await page.getByRole("button", { name: "Show more (1476 left)" }).click();
+  await expect(page.locator("[data-character]")).toHaveCount(49);
+  await shot(page, "characters-many");
+  const search = page.getByRole("searchbox", { name: "Search by name or concept" });
+  const took = await search.evaluate((input: HTMLInputElement) => {
+    const begun = performance.now();
+    input.value = "BEES villager";
+    input.dispatchEvent(new Event("input"));
+    return performance.now() - begun;
+  });
+  expect(took).toBeLessThan(500);
+  await expect(page.locator("[data-character]")).toHaveCount(1);
+  // Only the one on the screen is painted, not the whole list.
+  await expect(someone(page, "villager-1234").locator("img")).toBeVisible({ timeout: 30_000 });
+  expect(existsSync(path.join(folder, "villager-0900.png"))).toBe(false);
+  await search.fill("nobody at all");
+  await expect(page.locator(".characters")).toContainText("Nobody has those words");
+  await search.fill("");
+
+  // Made in the form: a person without a class, then a hero after all.
+  await page.getByRole("button", { name: "Make a character" }).click();
+  await expect(page.locator(".abilities-table")).toBeVisible();
+  await page.getByLabel("Somebody to meet").check();
+  await page.locator("[name=class]").selectOption("");
+  await expect(page.locator(".abilities-table")).toBeHidden();
+  await shot(page, "characters-meet-form");
+  await page.fill("[name=name]", "Ilse Brand");
+  await page.locator("[name=pronouns]").selectOption("She");
+  await page.fill("[name=concept]", "a baker");
+  await page.fill("[name=looks]", "a tall woman in a white apron");
+  await page.getByRole("button", { name: "Save" }).click();
+  await expect(page.locator(".library-group").nth(1)).toHaveText("People to meet (1501)");
+  await search.fill("ilse");
+  await someone(page, "ilse-brand").getByRole("button", { name: "Edit" }).click();
+  await expect(page.getByLabel("Somebody to meet")).toBeChecked();
+  await expect(page.locator("[name=class]")).toHaveValue("");
+  await page.getByRole("button", { name: "Leave it" }).click();
+
+  // The pickers: no person to meet among the heroes; those who may turn up are found by words, and a tick stays.
+  await writeOwn(page);
+  const form = page.locator("form.wizard");
+  await form.getByRole("button", { name: "Bring one from the library" }).click();
+  await expect(form.locator(".library-picks button")).toHaveText(["Tamsin Reed, Fighter"]);
+  await form.getByRole("button", { name: "Choose from the library" }).click();
+  await expect(form.locator("[name=may-turn-up]")).toHaveCount(24);
+  await form.getByRole("searchbox").last().fill("ilse");
+  await form.getByRole("checkbox", { name: "Ilse Brand" }).check();
+  await form.getByRole("searchbox").last().fill("tamsin");
+  await expect(form.getByRole("checkbox", { name: "Ilse Brand" })).toBeChecked();
+  await expect(form.getByRole("checkbox", { name: "Tamsin Reed, Fighter" })).toBeVisible();
+  await expect(form.locator("[name=may-turn-up]")).toHaveCount(2);
+  await shot(page, "characters-meet-picker");
+});
+
 test("a form left open is back after a reload, and is gone once it is saved", async ({ page }) => {
   drop("tamsin.json", JSON.stringify(tamsin));
   await openCharacters(page);

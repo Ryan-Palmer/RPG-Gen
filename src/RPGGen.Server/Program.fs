@@ -1063,18 +1063,19 @@ let main args =
                 Voice.fakeWho
             | Error error -> failwith $"fake engine: {error}"
 
-    let pictures =
+    let pictures, faceArtist =
         match settings.Pictures with
-        | NoPictures -> Pictures.none ()
+        | NoPictures -> Pictures.none (), None
         | ComfyAt address ->
             Log.started
                 $"Pictures: ComfyUI at {address} (each page is shown first; its picture follows, or is logged as missing)."
 
-            let pages, covers, portraits = Pictures.comfy stories address
+            let pages, covers, portraits, faces = Pictures.comfy stories address
 
             Pictures.engraver pages (Log.write "Pictures")
             |> Pictures.withCovers covers
-            |> Pictures.withPortraits portraits
+            |> Pictures.withPortraits portraits,
+            Some faces
         | FakePlates ->
             Log.started
                 "Pictures: the fake plate, a few seconds after each page, and a fake cover after a story's first (no GPU)."
@@ -1083,7 +1084,8 @@ let main args =
 
             Pictures.engraver (Pictures.fake stories pause) (Log.write "Pictures")
             |> Pictures.withCovers (Pictures.fakeCover stories pause)
-            |> Pictures.withPortraits (Pictures.fakePortrait stories pause)
+            |> Pictures.withPortraits (Pictures.fakePortrait stories pause),
+            Some(Pictures.fakeFace pause)
 
     // The rolling chronicle (#29): after each stored page (behind its picture), an entry when one is due.
     let pictures =
@@ -1131,15 +1133,29 @@ let main args =
 
     // The shared music library (#47): `RPGGen.Eval music draw` and the maker fill it; the fake engine has placeholder
     // tones. The maker (#320) makes a clip the reader asked for while no request needs the GPU.
-    let music, maker =
+    let music, composer =
         let folder = RPGGen.Engine.Music.libraryFolder repoRoot
 
         match settings.Fake, settings.Pictures with
         | Some _, _ -> Music.FakeTones, None
-        | None, ComfyAt address ->
-            let log = Log.write "Music"
-            Music.Library folder, Some(NewMusic.maker (NewMusic.comfy voice address folder log) log)
+        | None, ComfyAt address -> Music.Library folder, Some(NewMusic.comfy voice address folder (Log.write "Music"))
         | None, _ -> Music.Library folder, None
+
+    // The same maker paints the character library's missing portraits (#634): one thing at a time in the quiet.
+    let easel: Faces.Easel option =
+        faceArtist
+        |> Option.map (fun artist ->
+            let log = Log.write "Between turns"
+            let noClip: NewMusic.Composer = fun _ _ _ -> Task.FromResult(NewMusic.Failed "there is no composer")
+
+            let wanted = Collections.Concurrent.ConcurrentDictionary<string, unit>()
+
+            { Maker =
+                NewMusic.maker (composer |> Option.defaultValue noClip) log
+                |> NewMusic.withPainter (Faces.painter characters voice artist wanted.ContainsKey log)
+              Wanted = wanted })
+
+    let maker = easel |> Option.map _.Maker
 
     // Is the storyteller's model there? The page asks before a word is typed.
     let look: Storyteller.Look =
@@ -1195,11 +1211,13 @@ let main args =
         .UseGiraffe(
             endpoints services
             @ Storyteller.endpoints look
-            @ Characters.endpoints characters stories
+            @ Characters.endpoints characters stories easel
             @ Dictation.endpoints ears (Log.write "Dictation")
-            @ Music.endpoints music maker
+            @ Music.endpoints music (composer |> Option.bind (fun _ -> maker))
         )
     |> ignore
+
+    maker |> Option.iter NewMusic.seekFaces
 
     app.Run(settings.Urls)
     0

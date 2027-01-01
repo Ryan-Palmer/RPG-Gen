@@ -1422,6 +1422,25 @@ let tests =
                   Expect.equal steps [ "words", []; "room", []; "draw", [ "portrait" ]; "free", [] ] "and nothing else"
                   Expect.isTrue (File.Exists bram) "written"
 
+                  // The same person in the character library (#634): the same words in the default style, and nobody is waited for after.
+                  let shown = new FakeComfy(comfy)
+                  let idle = Threading.Tasks.TaskCompletionSource()
+                  let file = Path.Combine(root, "kept.png")
+
+                  let sitter =
+                      (Evolve.fold Evolve.empty (Evolve.pageEvents story.Pages.Head)).Characters[CharacterId "bram"]
+
+                  let! kept =
+                      Illustrate.face (clientOf shown) idleGpu file sitter (idle.SetResult) CancellationToken.None
+
+                  Expect.equal
+                      (Expect.wantOk kept "painted").Prompt
+                      (Illustrate.portraitPrompt Illustrate.defaultStyle.Prompt sitter)
+                      "a portrait's own prompt"
+
+                  Expect.isTrue (Store.isWholePng file && idle.Task.IsCompleted) "where it was asked for"
+                  Expect.equal (shown.Seen |> List.last |> _.Path) "/free" "and the card is freed"
+
                   // The words are of one picture here, so their file has another name, as every request has its own ids; the rest is the same.
                   let nameless (prompt: string) = Regex.Replace(prompt, "[0-9a-f-]{32,}", "id")
 

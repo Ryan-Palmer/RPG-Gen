@@ -96,7 +96,8 @@ let private pronounsOf (words: string) =
     | "itits" -> Some Pronouns.It
     | _ -> None
 
-let private hero (text: string) (from: JsonElement) : Validation<Creation.PcChoice, string> =
+/// `isToMeet`: somebody to meet, who needs no class, scores or skills (#635).
+let private hero (isToMeet: bool) (text: string) (from: JsonElement) : Validation<Creation.PcChoice, string> =
     let line name = at text $"\"{name}\""
 
     /// The words of a field; none when it is not there.
@@ -133,9 +134,18 @@ let private hero (text: string) (from: JsonElement) : Validation<Creation.PcChoi
             abilityOf said
             |> Result.requireSome [ $"{line name}\"{said}\" is no ability; one is \"Dexterity\"" ])
 
+    let hasNoSheet =
+        isToMeet
+        && match words "Class" with
+           | Ok said -> String.IsNullOrWhiteSpace(Option.defaultValue "" said)
+           | Error _ -> false
+
+    /// What a sheet needs, or nothing for somebody without one.
+    let ofSheet (nothing: 'a) (read: unit -> Result<'a, string list>) = if hasNoSheet then Ok nothing else read ()
+
     let arrayLine, pronounsLine = line "Array", line "Pronouns"
 
-    let scores =
+    let scores () =
         match field "Array" from with
         | Some value when value.ValueKind = JsonValueKind.Object ->
             abilities
@@ -179,12 +189,22 @@ let private hero (text: string) (from: JsonElement) : Validation<Creation.PcChoi
         // The form tells of a blank one, where it can be mended.
         and! concept = words "Concept"
         and! looks = words "Looks"
-        and! className = needed "Class" "one is \"ranger\""
-        and! scores = scores
-        and! plus2 = ability "Plus2"
-        and! plus1 = ability "Plus1"
-        and! skills = several "Skills" "skill; one is \"Perception\"" skill
-        and! expertise = several "Expertise" "skill; one is \"Perception\"" skill
+        and! className = ofSheet "" (fun () -> needed "Class" "one is \"ranger\"")
+
+        and! scores =
+            ofSheet
+                { Str = 10
+                  Dex = 10
+                  Con = 10
+                  Int = 10
+                  Wis = 10
+                  Cha = 10 }
+                scores
+
+        and! plus2 = ofSheet Strength (fun () -> ability "Plus2")
+        and! plus1 = ofSheet Constitution (fun () -> ability "Plus1")
+        and! skills = ofSheet [] (fun () -> several "Skills" "skill; one is \"Perception\"" skill)
+        and! expertise = ofSheet [] (fun () -> several "Expertise" "skill; one is \"Perception\"" skill)
 
         let key =
             Srd.classes |> List.tryFind (fun data -> letters data.Name = letters className) |> Option.map _.Key
@@ -208,8 +228,18 @@ let private character (text: string) (root: JsonElement) : Validation<LibraryCha
         // The hero alone, without the braces around them.
         match field "Hero" root |> Option.orElse (field "Name" root |> Option.map (fun _ -> root)) with
         | Some value when value.ValueKind = JsonValueKind.Object ->
+            let meet =
+                match field "Meet" root with
+                | None -> Ok None
+                | Some value when value.ValueKind = JsonValueKind.True -> Ok(Some true)
+                | Some value when value.ValueKind = JsonValueKind.False -> Ok None
+                | Some _ ->
+                    let line = at text "\"Meet\""
+                    Error [ $"{line}Meet is true or false, without quotation marks" ]
+
             validation {
-                let! hero = hero text value
+                let! hero = hero (meet = Ok(Some true)) text value
+                and! meet = meet
 
                 and! talk =
                     match field "Talk" root with
@@ -222,6 +252,7 @@ let private character (text: string) (root: JsonElement) : Validation<LibraryCha
                 return
                     { Hero = hero
                       Talk = talk
+                      Meet = meet
                       // The app's own record: a broken one costs the picture alone.
                       Portrait =
                         field "Portrait" root
@@ -247,3 +278,30 @@ let read (text: string) : Result<LibraryCharacter, string> =
         | :? InvalidOperationException ->
             // Half of a pair, as in "\ud83d": it stands for no letter.
             Error "a \\u in it stands for no letter: write the letter itself"
+
+/// A character's file with what their new portrait was drawn from, and every other word of it as it stands: a hand's own
+/// fields and comments are kept. None when that cannot be done surely.
+let withPortrait (text: string) (drawn: Likeness) : string option =
+    let record = Json.serialize drawn
+
+    option {
+        let! before = read text |> Option.ofResult
+        use document = JsonDocument.Parse(text, lenient)
+        let fields = document.RootElement.EnumerateObject() |> Seq.toList
+
+        // The app's own record, else the last field, which it is put behind.
+        let old = fields |> List.tryFindBack (fun one -> one.Name = "Portrait")
+        let! last = old |> Option.orElse (List.tryLast fields)
+        let words = last.Value.GetRawText()
+        let start = text.LastIndexOf(words, StringComparison.Ordinal)
+        let behind = start + words.Length
+
+        let written =
+            if old.IsSome then
+                text.Substring(0, start) + record + text.Substring behind
+            else
+                text.Insert(behind, $",\n  \"Portrait\": {record}")
+
+        // The words may stand in a comment too: then it is not this one's.
+        if read written = Ok { before with Portrait = Some drawn } then return written else return! None
+    }

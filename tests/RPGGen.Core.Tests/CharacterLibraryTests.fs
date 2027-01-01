@@ -104,6 +104,7 @@ let tests =
                   problems
                       { Hero = hero
                         Talk = None
+                        Meet = None
                         Portrait = None }
 
               Expect.isNonEmpty
@@ -142,6 +143,7 @@ let tests =
                       { tamsin with
                           Concept = "a ferrywoman\n- who lost her boat." }
                     Talk = Some "Calls everyone\r\n'passenger'."
+                    Meet = None
                     Portrait = None }
 
               Expect.equal
@@ -159,6 +161,43 @@ let tests =
                                   Skills = tamsin.Skills
                                   Expertise = tamsin.Expertise } } ])
                   "as the file has them"
+          }
+
+          test "somebody to meet needs no class, scores or skills; a hero to play does (#635)" {
+              let classless =
+                  { kept (sheetOf tamsin) with
+                      Hero =
+                          { tamsin with
+                              Class = ""
+                              Skills = []
+                              Expertise = [] }
+                      Meet = Some true }
+
+              Expect.isEmpty (problems classless) "nothing to mend"
+              Expect.isNonEmpty (problems { classless with Meet = None }) "a hero has a class"
+
+              Expect.isNonEmpty
+                  (problems
+                      { classless with
+                          Hero = { classless.Hero with Looks = "" } })
+                  "a look all the same"
+
+              Expect.isNonEmpty
+                  (problems
+                      { classless with
+                          Hero = { classless.Hero with Class = "dragon" } })
+                  "no such class"
+
+              let given = Expect.wantOk (people [] [] [ classless ]) "given" |> List.exactlyOne
+              Expect.isNone given.Sheet "none of their own"
+              Expect.equal given.Role (tamsin.Concept.TrimEnd '.') "and none is told"
+
+              let classed =
+                  { kept (sheetOf tamsin) with
+                      Meet = Some true }
+
+              let given = Expect.wantOk (people [] [] [ classed ]) "given" |> List.exactlyOne
+              Expect.isSome given.Sheet "a class that is in the file counts"
           }
 
           test "a person is refused for a name in the tale already, a faulty file, or being one too many" {

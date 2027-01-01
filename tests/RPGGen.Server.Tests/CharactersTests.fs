@@ -23,7 +23,11 @@ let private odo: Creation.PcChoice =
       Expertise = [] }
 
 let private body (hero: Creation.PcChoice) (talk: string option) =
-    let request: Characters.CharacterRequest = { Hero = hero; Talk = talk }
+    let request: Characters.CharacterRequest =
+        { Hero = hero
+          Talk = talk
+          Meet = None }
+
     Json.serialize request
 
 [<Tests>]

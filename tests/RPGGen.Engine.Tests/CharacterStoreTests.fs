@@ -21,6 +21,7 @@ let private tamsin: LibraryCharacter =
           Skills = [ Athletics; Perception ]
           Expertise = [] }
       Talk = Some "Calls everyone 'passenger'."
+      Meet = None
       Portrait = None }
 
 /// The smallest file that counts as a whole PNG: its start and its end, with `mark` between.
@@ -388,6 +389,91 @@ let tests =
                       "a tear-out leaves it, though they are not in the story yet"
 
                   Expect.isTrue ((Portraits.allPaths kept).Contains "portraits/tamsin-reed.png") "and a fork takes it")
+          }
+
+          test "whoever has no portrait of their look is given one, and a new story of that style carries it (#634)" {
+              within (fun folder root stories ->
+                  let write (name: string) (text: string) = File.WriteAllText(Path.Combine(folder, name), text)
+                  let text (name: string) = File.ReadAllText(Path.Combine(folder, name))
+
+                  let sitters () =
+                      CharacterStore.faceless root (fun _ -> false)
+                      |> List.choose (fun one -> CharacterStore.sitter one |> Option.map (fun _ -> one.Id))
+
+                  let likeness =
+                      { Look = tamsin.Hero.Looks
+                        Pronouns = tamsin.Hero.Pronouns
+                        ArtStyle = "woodcut" }
+
+                  Directory.CreateDirectory folder |> ignore
+                  let plain = (Json.serialize tamsin).TrimEnd '}'
+                  // A hand's own: a comment, a field of theirs and a comma too many.
+                  write "byhand.json" (plain + ", // my own\n \"Notes\": \"ask about the boat\",\n}")
+                  write "broken.json" "{"
+
+                  write
+                      "faulty.json"
+                      (Json.serialize
+                          { tamsin with
+                              Hero = { tamsin.Hero with Skills = [] } })
+
+                  write "ownpicture.json" (Json.serialize tamsin)
+                  Store.writeWhole (Path.Combine(folder, "ownpicture.png")) (png 1uy)
+                  Expect.equal (sitters ()) [ "byhand" ] "one is to be painted"
+                  let character = CharacterStore.faceless root (fun _ -> false) |> List.pick CharacterStore.sitter
+                  Expect.equal (Portraits.looks character) tamsin.Hero.Looks "by their own look"
+
+                  let painted = Path.Combine(stories |> (fun (Store.StoriesRoot path) -> path), "painted.png")
+                  Store.writeWhole painted (png 9uy)
+                  let give = CharacterStore.giveFace root "byhand" likeness
+                  let before = text "byhand.json"
+
+                  Expect.isError
+                      (CharacterStore.giveFace root "byhand" { likeness with Look = "a tall man" } painted)
+                      "changed while it was painted"
+
+                  Expect.equal (text "byhand.json") before "and nothing is written"
+                  Expect.isOk (give painted) "given"
+                  Expect.isEmpty (sitters ()) "everybody has one"
+
+                  for words in [ "// my own"; "\"Notes\": \"ask about the boat\"" ] do
+                      Expect.stringContains (text "byhand.json") words "the rest of the file stands"
+
+                  let hero = (Expect.wantOk (CharacterStore.load root "byhand") "loads").Character.Hero
+                  let spec = Expect.wantOk (Creation.pc hero) "a hero"
+                  let _, setup = begun stories "first" "woodcut" [ spec ]
+                  CharacterStore.carryPortraits (Log.text >> failwith) root stories "first" setup
+
+                  Expect.equal
+                      (File.ReadAllBytes(Path.Combine(Store.folder stories "first", "portraits", "tamsin-reed.png")))
+                      (png 9uy)
+                      "carried"
+
+                  // A look that is changed in the form wants a new one, whose record takes the old one's place.
+                  let changed =
+                      { tamsin with
+                          Hero =
+                              { tamsin.Hero with
+                                  Looks = "a broad woman with short hair" } }
+
+                  Expect.isOk (CharacterStore.save root "byhand" changed) "changed"
+                  Expect.equal (sitters ()) [ "byhand" ] "again"
+
+                  let likeness =
+                      { likeness with
+                          Look = changed.Hero.Looks }
+
+                  Expect.isOk (CharacterStore.giveFace root "byhand" likeness painted) "given"
+
+                  Expect.equal
+                      (Expect.wantOk (CharacterStore.load root "byhand") "loads").Character.Portrait
+                      (Some likeness)
+                      "the new record"
+
+                  Expect.equal ((text "byhand.json").Split("\"Portrait\"").Length) 2 "once"
+                  Expect.isOk (CharacterStore.delete root "byhand") "gone"
+                  Expect.isError (CharacterStore.giveFace root "byhand" likeness painted) "nobody's"
+                  Expect.isFalse (File.Exists(Path.Combine(folder, "byhand.png"))) "no picture is left")
           }
 
           test "a picture dropped in is never written over, and a failed write leaves nothing" {

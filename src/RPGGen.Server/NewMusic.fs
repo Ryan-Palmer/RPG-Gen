@@ -1,5 +1,6 @@
 /// New music between turns (#320, docs/design/music-refresh.md): a reader who asks for another tune also asks for one new
-/// clip of that mood. It is made while no request needs the GPU, and a request that does stops it at once.
+/// clip of that mood. It is made while no request needs the GPU, and a request that does stops it at once. The character
+/// library's portraits (#634, `Faces`) are painted in the same quiet, one at a time, behind any clip.
 module RPGGen.Server.NewMusic
 
 open System
@@ -23,6 +24,10 @@ type Outcome =
 /// Make one clip of a mood. `idle` is called once the GPU computes nothing for it, though its memory may still be
 /// coming back.
 type Composer = MusicMood -> (unit -> unit) -> CancellationToken -> Task<Outcome>
+
+/// Paint the portrait of the next one in the character library who has none: what came of it, or None when everybody has one.
+/// Its `Failed` is for that one alone, whom it does not try again. `idle` as a composer's.
+type Painter = (unit -> unit) -> CancellationToken -> Task<Outcome option>
 
 /// ComfyUI at `address`, saving into `folder`. The voice stays parked and no picture begins until the memory is back.
 let composer
@@ -94,16 +99,29 @@ let comfy (voice: Voice.Voice) (address: Uri) (folder: string) (log: Log.Note ->
     Comfy.free client CancellationToken.None |> ignore
     composer voice client Gpu.used folder log
 
-/// The clip being made: what stops it, and done once the GPU computes nothing for it.
+/// The clip or portrait being made: what stops it, and done once the GPU computes nothing for it.
 type private Making =
-    { Stop: CancellationTokenSource
+    { IsFace: bool
+      Stop: CancellationTokenSource
       Idle: TaskCompletionSource }
+
+/// The portraits that the library lacks.
+type private Faces =
+    /// Everybody has one.
+    | Seen
+    /// Somebody may have none.
+    | Sought
+    /// The painter is at it, and nobody has asked since.
+    | AtWork
+    /// The painter could not begin: again after the next request.
+    | Later
 
 type private State =
     {
         /// Requests under way that may use the GPU.
         Requests: int
         Wanted: MusicMood option
+        Faces: Faces
         Making: Making option
     }
 
@@ -111,17 +129,23 @@ type private State =
 type Maker =
     private
         { Composer: Composer
+          Painter: Painter option
           Log: Log.Note -> unit
           State: State ref }
 
 let maker (composer: Composer) (log: Log.Note -> unit) =
     { Composer = composer
+      Painter = None
       Log = log
       State =
         ref
             { Requests = 0
               Wanted = None
+              Faces = Sought
               Making = None } }
+
+/// The maker, also painting the library's portraits. `seekFaces` begins it.
+let withPainter (painter: Painter) (maker: Maker) = { maker with Painter = Some painter }
 
 /// The state before `change`.
 let private update (maker: Maker) (change: State -> State) =
@@ -130,20 +154,69 @@ let private update (maker: Maker) (change: State -> State) =
         maker.State.Value <- change before
         before)
 
-/// Begin the wanted clip if nothing needs the GPU and none is being made.
+/// Begin the wanted clip, or else the next portrait, if nothing needs the GPU and nothing is being made.
 let rec private begin' (maker: Maker) : unit =
-    let making =
-        { Stop = new CancellationTokenSource()
+    let making isFace =
+        { IsFace = isFace
+          Stop = new CancellationTokenSource()
           Idle = TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously) }
 
-    let begins (state: State) = state.Requests = 0 && state.Making.IsNone && state.Wanted.IsSome
+    let isQuiet (state: State) = state.Requests = 0 && state.Making.IsNone
+    let clip, face = making false, making true
+    let paints (state: State) = state.Wanted.IsNone && state.Faces = Sought && maker.Painter.IsSome
 
     let before =
-        update maker (fun state -> if begins state then { state with Making = Some making } else state)
+        update maker (fun state ->
+            if not (isQuiet state) then
+                state
+            elif state.Wanted.IsSome then
+                { state with Making = Some clip }
+            elif paints state then
+                { state with
+                    Making = Some face
+                    Faces = AtWork }
+            else
+                state)
 
-    match before.Wanted with
-    | Some mood when begins before -> Task.Run(Func<Task>(fun () -> compose maker mood making)) |> ignore
+    match before.Wanted, maker.Painter with
+    | Some mood, _ when isQuiet before -> Task.Run(Func<Task>(fun () -> compose maker mood clip)) |> ignore
+    | None, Some painter when isQuiet before && paints before ->
+        Task.Run(Func<Task>(fun () -> paint maker painter face)) |> ignore
     | _ -> ()
+
+and private paint (maker: Maker) (painter: Painter) (making: Making) =
+    task {
+        let! outcome =
+            task {
+                try
+                    return! painter (making.Idle.TrySetResult >> ignore) making.Stop.Token
+                with error ->
+                    return Some(NotNow error.Message)
+            }
+
+        making.Idle.TrySetResult() |> ignore
+
+        let next =
+            match outcome with
+            | _ when making.Stop.IsCancellationRequested -> Sought
+            | None -> Seen
+            | Some(NotNow _) -> Later
+            | Some(Made | Failed _) -> Sought
+
+        update maker (fun state ->
+            { state with
+                Making = None
+                Faces = if state.Faces = AtWork then next else state.Faces })
+        |> ignore
+
+        begin' maker
+
+        // Nobody is told of one that could not begin: ComfyUI may just be off.
+        match outcome with
+        | Some(Failed reason) when not making.Stop.IsCancellationRequested ->
+            maker.Log(Log.because "no portrait for somebody in the character library" reason)
+        | _ -> ()
+    }
 
 and private compose (maker: Maker) (mood: MusicMood) (making: Making) =
     task {
@@ -174,8 +247,9 @@ and private compose (maker: Maker) (mood: MusicMood) (making: Making) =
                 Wanted = state.Wanted |> Option.filter (fun _ -> not outcome.IsMade && (stopped || outcome.IsNotNow)) })
         |> ignore
 
-        // The request that stopped it may be over already.
-        if stopped then
+        // The request that stopped it may be over already, and a portrait may have waited for it. A clip that could not begin waits
+        // for the next request.
+        if stopped || not outcome.IsNotNow then
             begin' maker
 
         match outcome with
@@ -186,12 +260,25 @@ and private compose (maker: Maker) (mood: MusicMood) (making: Making) =
     }
 
 /// The reader would like a new clip of this mood. One is wanted at a time: a press while it is made adds nothing, and one
-/// before that changes the mood.
+/// before that changes the mood. A portrait being painted gives way to it.
 let want (mood: MusicMood) (maker: Maker) =
-    update maker (fun state -> if state.Making.IsSome then state else { state with Wanted = Some mood })
-    |> ignore
+    let before =
+        update maker (fun state ->
+            if state.Making |> Option.exists (_.IsFace >> not) then state else { state with Wanted = Some mood })
+
+    before.Making |> Option.filter _.IsFace |> Option.iter _.Stop.Cancel()
 
     begin' maker
+
+/// The library may have somebody without a portrait: look, in the next quiet time.
+let seekFaces (maker: Maker) =
+    update maker (fun state -> { state with Faces = Sought }) |> ignore
+    begin' maker
+
+/// Is a portrait on its way, once it is quiet?
+let isPainting (maker: Maker) =
+    let faces = lock maker.State (fun () -> maker.State.Value.Faces)
+    maker.Painter.IsSome && (faces = Sought || faces = AtWork)
 
 /// The longest a request waits for a clip to stop: Comfy's own limit for that, and a little.
 let private longestWait = TimeSpan.FromSeconds 6.0
@@ -216,7 +303,8 @@ let during (maker: Maker) (request: unit -> Task) : Task =
         finally
             update maker (fun state ->
                 { state with
-                    Requests = state.Requests - 1 })
+                    Requests = state.Requests - 1
+                    Faces = if state.Faces = Later then Sought else state.Faces })
             |> ignore
 
             begin' maker

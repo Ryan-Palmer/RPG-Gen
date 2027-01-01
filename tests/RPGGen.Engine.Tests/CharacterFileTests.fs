@@ -97,6 +97,23 @@ let tests =
                   Expect.equal (read |> Result.map _.Hero.Name) (Ok "Zoë Marsh") encoding.WebName
           }
 
+          test "somebody to meet may have a name, a look and little else (#635)" {
+              let file (meet: string) =
+                  $"""{{ "Hero": {{ "Name": "Ilse", "Pronouns": "she", "Concept": "a baker", "Looks": "a tall woman in white" }}{meet} }}"""
+
+              let ilse = Expect.wantOk (CharacterFile.read (file ", \"Meet\": true")) "read"
+              Expect.isTrue (CharacterLibrary.hasNoSheet ilse) "no class"
+              Expect.isEmpty (CharacterLibrary.faults ilse) "nothing to mend"
+              Expect.equal (CharacterFile.read (Json.serialize ilse)) (Ok ilse) "the app's own file of her"
+              Expect.isError (CharacterFile.read (file "")) "a hero needs a class"
+              Expect.isError (CharacterFile.read (file ", \"Meet\": false")) "said outright"
+
+              Expect.stringContains
+                  (Expect.wantError (CharacterFile.read (file ", \"Meet\": \"maybe\"")) "refused")
+                  "Meet is true or false"
+                  "told"
+          }
+
           test "the app's own file reads back whole" {
               let hero = (Expect.wantOk (CharacterFile.read byHand) "read").Hero
 
@@ -104,6 +121,7 @@ let tests =
                   let kept: CharacterLibrary.LibraryCharacter =
                       { Hero = { hero with Name = name }
                         Talk = Some "slowly\nand low"
+                        Meet = None
                         Portrait = None }
 
                   Expect.equal (CharacterFile.read (Json.serialize kept)) (Ok kept) name

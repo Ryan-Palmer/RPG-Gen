@@ -1,6 +1,8 @@
+import { askFaces } from "./api.js";
 import { createTalk } from "./builder.js";
 import { button, el, focusUnlessMoved, keepFocus, svg } from "./dom.js";
 import { icons } from "./icons.js";
+import { found, partedList, searchField } from "./longlist.js";
 export function field(label, control, hint) {
     return el("label", { class: "wizard-field" }, el("span", { class: "wizard-label", text: label }), control, hint ? el("span", { class: "wizard-hint", text: hint }) : null);
 }
@@ -62,6 +64,8 @@ export class CharacterCard {
     skills;
     expertise;
     about;
+    /** All that a class brings; hidden for somebody without one. */
+    sheet;
     remove;
     chosenClass;
     scores = {};
@@ -85,7 +89,8 @@ export class CharacterCard {
         this.about = el("p", { class: "class-about" });
         this.remove = button({ class: "remove-character", "aria-label": "Remove this character" }, () => onRemove(this), svg(icons.cross, "remove-icon"));
         this.name.addEventListener("input", () => this.headed());
-        this.root = el("li", { class: "character-card" }, el("header", { class: "character-top" }, this.heading, this.remove), field("Name", this.name), field("Pronouns", this.pronouns, "The story, the pictures and the voices use them."), field("Concept", this.concept, "Who they are, in a line."), field("Looks", this.looks, "Drawn from this every time: keep it to what a painter needs."), field("Class", this.classSelect), this.about, el("p", { class: "wizard-label", text: "Abilities" }), el("p", { class: "wizard-hint", text: "The Standard Array, placed as the class suggests: change a score to swap it with another. Then +2 and +1 from a background." }), this.abilities, this.skills, this.expertise);
+        this.sheet = el("div", {}, this.about, el("p", { class: "wizard-label", text: "Abilities" }), el("p", { class: "wizard-hint", text: "The Standard Array, placed as the class suggests: change a score to swap it with another. Then +2 and +1 from a background." }), this.abilities, this.skills, this.expertise);
+        this.root = el("li", { class: "character-card" }, el("header", { class: "character-top" }, this.heading, this.remove), field("Name", this.name), field("Pronouns", this.pronouns, "The story, the pictures and the voices use them."), field("Concept", this.concept, "Who they are, in a line."), field("Looks", this.looks, "Drawn from this every time: keep it to what a painter needs."), field("Class", this.classSelect), this.sheet);
         this.setClass(this.chosenClass.Key);
     }
     /** The heading, and which character the cross takes away. */
@@ -98,10 +103,24 @@ export class CharacterCard {
     focus() {
         this.name.focus();
     }
+    /** Somebody to meet needs no class of their own (#635): offer that, or take it back. */
+    offerNoClass(isOffered) {
+        const none = this.classSelect.querySelector("option[value='']");
+        if (isOffered && !none)
+            this.classSelect.prepend(el("option", { value: "", text: "None: they fight if they must" }));
+        if (!isOffered && none) {
+            const hadNone = this.classSelect.value === "";
+            none.remove();
+            if (hadNone)
+                this.setClass(this.offer.Classes[0].Key);
+        }
+    }
     /** A new class: its suggested array, the increase on its two best abilities, no skills chosen yet. */
     setClass(key) {
+        const hasNone = key === "" && this.classSelect.querySelector("option[value='']") !== null;
         this.chosenClass = this.offer.Classes.find((view) => view.Key === key) ?? this.offer.Classes[0];
-        this.classSelect.value = this.chosenClass.Key;
+        this.classSelect.value = hasNone ? "" : this.chosenClass.Key;
+        this.sheet.hidden = hasNone;
         this.scores = { ...this.chosenClass.Suggested };
         const best = [...this.offer.Abilities].sort((first, second) => this.scores[second.Field] - this.scores[first.Field]);
         this.plus2 = best[0].Key;
@@ -230,7 +249,7 @@ export class CharacterCard {
             Pronouns: (this.pronouns.value || undefined),
             Concept: this.concept.value,
             Looks: this.looks.value,
-            Class: this.chosenClass.Key,
+            Class: this.classSelect.value, // "" for none
             Array: { ...this.scores },
             Plus2: this.plus2,
             Plus1: this.plus1,
@@ -239,19 +258,44 @@ export class CharacterCard {
         };
     }
 }
-/** A button that shows the character library (#330), read each time it is pressed: heroes to bring, or people who may turn up (#331). */
-function fromLibrary(library, label, pick) {
+/** Name and class, as the pickers show somebody. */
+const called = (one) => [one.Hero.Name, one.ClassName].filter(Boolean).join(", ");
+/**
+ * A button that shows the character library (#330), read each time it is pressed: heroes to bring, or people who may turn up (#331).
+ * `offered`: who of it is; `isKept`: who stays in the list whatever is searched for.
+ */
+function fromLibrary(library, label, offered, isKept, pick) {
     const status = el("p", { class: "wizard-hint", role: "status" });
-    const picks = el("ul", { class: "library-picks" });
+    const { list: picks, more, show } = partedList({ class: "library-picks" }, pick);
+    let all = [];
+    const draw = () => {
+        const kept = all.filter(isKept);
+        const others = found(all, search.value, (one) => [one.Hero.Name, one.Hero.Concept]).filter((one) => !kept.includes(one));
+        show([...kept, ...others]);
+        status.textContent = all.length && !others.length && search.value.trim() ? "Nobody in the library has those words in their name or concept." : "";
+    };
+    const search = searchField("Search by name or concept", draw);
+    /** Nobody is offered any more, until the button is pressed again. */
+    const close = () => {
+        all = [];
+        search.value = "";
+        search.hidden = true;
+        show([]);
+    };
+    search.hidden = true;
     const open = button({ class: "add-character", text: label }, () => {
         status.textContent = "";
         void library().then((people) => {
-            picks.replaceChildren(...people.map(pick));
+            all = offered(people);
+            search.hidden = all.length < 2;
+            draw();
             if (!people.length)
                 status.textContent = "The character library is empty. Make someone there, or keep a hero from a story.";
+            else if (!all.length)
+                status.textContent = "The character library has only people to meet. Make a hero to play there, or keep one from a story.";
         }, (error) => (status.textContent = error.message));
     });
-    return { picks, parts: [open, status, picks] };
+    return { close, parts: [open, search, status, picks, more] };
 }
 /** `showReasons`: tells why somebody of the library cannot come. */
 export function createParty(offer, library, showReasons) {
@@ -280,8 +324,9 @@ export function createParty(offer, library, showReasons) {
     };
     characters.push(new CharacterCard(offer, remove));
     refresh();
-    const bring = fromLibrary(library, "Bring one from the library", (one) => {
-        const pick = button({ class: "plain-button", text: `${one.Hero.Name}, ${one.ClassName}` }, () => {
+    const heroes = (people) => people.filter((one) => !one.Meet);
+    const bring = fromLibrary(library, "Bring one from the library", heroes, () => false, (one) => {
+        const pick = button({ class: "plain-button", text: called(one) }, () => {
             if (one.Problems.length)
                 return showReasons([`${one.Hero.Name || one.Id} mended in the character library first: ${one.Problems.join("; ")}`]);
             const empty = characters.find((card) => card.blank());
@@ -291,7 +336,7 @@ export function createParty(offer, library, showReasons) {
             if (!empty)
                 characters.push(card);
             card.fill(one.Hero);
-            bring.picks.replaceChildren();
+            bring.close();
             refresh();
             card.focus();
         });
@@ -336,13 +381,27 @@ export function createWizard(offer, actions, kept) {
     const { input: difficulty, field: difficultyField } = createDifficulty(offer); // kept when a world is rolled
     const hour = select({ name: "start-hour" }, Array.from({ length: 24 }, (_, value) => [String(value), hourName(value)]));
     hour.value = "9";
-    // Who is ticked is read from the list itself; the server says who cannot come, and why.
-    const boxes = () => [...meet.picks.querySelectorAll("input:checked")];
-    const ticked = () => boxes().map((box) => box.value);
-    const meet = fromLibrary(actions.library, "Choose from the library", (one) => {
-        const box = el("input", { type: "checkbox", name: "may-turn-up", value: one.Id, "data-name": one.Hero.Name });
-        box.checked = ticked().includes(one.Id);
-        return el("li", {}, el("label", { class: "choice" }, box, `${one.Hero.Name}, ${one.ClassName}`));
+    /** Who is ticked: the name of each by their id. The server says who cannot come, and why. */
+    const chosen = new Map();
+    /** People to meet first: they are here for this. */
+    const turningUp = (people) => {
+        for (const id of chosen.keys())
+            if (!people.some((one) => one.Id === id))
+                chosen.delete(id); // deleted meanwhile
+        return [...people.filter((one) => one.Meet), ...people.filter((one) => !one.Meet)];
+    };
+    const meet = fromLibrary(actions.library, "Choose from the library", turningUp, (one) => chosen.has(one.Id), (one) => {
+        const box = el("input", { type: "checkbox", name: "may-turn-up", value: one.Id });
+        box.checked = chosen.has(one.Id);
+        box.addEventListener("change", () => {
+            if (!box.checked)
+                return void chosen.delete(one.Id);
+            chosen.set(one.Id, one.Hero.Name);
+            // Their portrait may be painted before the tale needs it (#635); without one it is drawn there.
+            if (!one.Portrait)
+                void askFaces([], [one.Id]).catch(() => undefined);
+        });
+        return el("li", {}, el("label", { class: "choice" }, box, called(one)));
     });
     const { root: errors, show: showReasons } = reasonsBox("Not yet. First:");
     const party = createParty(offer, actions.library, showReasons);
@@ -366,7 +425,7 @@ export function createWizard(offer, actions, kept) {
         Difficulty: difficulty.value,
         Brief: talk.brief(), // no talk: left out of the request
         Said: talk.said(),
-        People: ticked(),
+        People: [...chosen.keys()],
     });
     // "Surprise me" (#42): one line asks for a whole world and party, which fills the form to be changed at will.
     const surpriseLine = line("surprise", offer.MaxLine, "a heist in a city of canals");
@@ -403,7 +462,7 @@ export function createWizard(offer, actions, kept) {
         try {
             const before = talk.brief();
             // The names that no rolled hero may have.
-            const taken = [...(before ? [...before.People, ...before.Places] : []).map((one) => one.Name), ...boxes().map((box) => box.dataset.name ?? "")];
+            const taken = [...(before ? [...before.People, ...before.Places] : []).map((one) => one.Name), ...chosen.values()];
             const rolled = await actions.roll(from, taken);
             const there = currentWorld();
             if (![asMade, asRolled].includes(JSON.stringify(there)))

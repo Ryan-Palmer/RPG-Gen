@@ -802,16 +802,16 @@ let private portraitOf (style: string) (storyId: string) (character: Character) 
       Height = height
       References = [] }
 
-/// Draw a picture of `people` as they look on page `number` (#44) into `relative`: the words read first (`readWords`),
+/// Draw a picture of `people` by their `looks` (#44: those on a page) into `relative`: the words read first (`readWords`),
 /// then their missing portraits made, then the picture with their portraits as references, in cast order. `compose` gives
 /// it without references, from the cast as drawn; its seconds, those of reading the words included, are under `stage`.
 let private paint
     (client: Client)
     (gpuUsed: GpuReading)
     (folder: string)
-    (story: Store.Story)
+    (storyId: string)
+    (looks: Map<CharacterId, string * Portraits.Look>)
     (style: string)
-    (number: int)
     (people: Character list)
     (relative: string)
     (stage: string)
@@ -820,9 +820,6 @@ let private paint
     ct
     =
     taskResult {
-        let storyId = story.Header.Id
-        let looks = Portraits.at story.Pages number
-
         let sitters =
             people
             |> List.map (fun character ->
@@ -908,7 +905,20 @@ let private illustrate client gpuUsed (folder: string) (story: Store.Story) (num
               Height = height
               References = [] }
 
-        return! paint client gpuUsed folder story style number people (pagePath number) "page" compose before ct
+        return!
+            paint
+                client
+                gpuUsed
+                folder
+                story.Header.Id
+                (Portraits.at story.Pages number)
+                style
+                people
+                (pagePath number)
+                "page"
+                compose
+                before
+                ct
     }
 
 /// Where a story's cover is drawn, relative to its folder (#38).
@@ -937,7 +947,20 @@ let private drawCover client gpuUsed (folder: string) (story: Store.Story) befor
               Height = height
               References = [] }
 
-        return! paint client gpuUsed folder story style opening (coverCast world) coverPath "cover" compose before ct
+        return!
+            paint
+                client
+                gpuUsed
+                folder
+                story.Header.Id
+                (Portraits.at story.Pages opening)
+                style
+                (coverCast world)
+                coverPath
+                "cover"
+                compose
+                before
+                ct
     }
 
 /// Somebody's portrait alone, as they look on the last page and as the players know them: the same picture that a page's drawing makes of
@@ -953,7 +976,7 @@ let private drawPortrait client gpuUsed (folder: string) (story: Store.Story) (w
 
         let style = styleFor story.Header.Style world.Bible
         let compose _ = portraitOf style story.Header.Id (Portraits.drawn look character)
-        return! paint client gpuUsed folder story style last [] path "portrait" compose before ct
+        return! paint client gpuUsed folder story.Header.Id Map.empty style [] path "portrait" compose before ct
     }
 
 /// The longest one picture may take: `longestDrawing` for a portrait alone.
@@ -1042,4 +1065,44 @@ let portrait
         client
         gpuUsed
         (fun before -> drawPortrait client gpuUsed (Store.folder root story.Header.Id) story who before ct)
+        ct
+
+/// Draw a portrait of somebody in no story (#634: the character library) into `file`, with a portrait's own prompt and the default
+/// style, then evict FLUX.3 (`evicting`). `idle` is called once the GPU computes nothing for it, though its memory may still
+/// be coming back.
+let face
+    (client: Client)
+    (gpuUsed: GpuReading)
+    (file: string)
+    (character: Character)
+    (idle: unit -> unit)
+    (ct: CancellationToken)
+    =
+    let folder = Path.GetDirectoryName file |> Option.ofObj |> Option.defaultValue "."
+    let name = Path.GetFileName file
+    let compose _ = portraitOf defaultStyle.Prompt "library" character
+
+    evicting
+        client
+        gpuUsed
+        (fun before ->
+            task {
+                let! made =
+                    paint
+                        client
+                        gpuUsed
+                        folder
+                        "library"
+                        Map.empty
+                        defaultStyle.Prompt
+                        []
+                        name
+                        "portrait"
+                        compose
+                        before
+                        ct
+
+                idle ()
+                return made
+            })
         ct

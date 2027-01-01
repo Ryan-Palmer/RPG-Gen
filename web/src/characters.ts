@@ -1,9 +1,10 @@
-// The character library (#330, docs/design/character-library.md): characters kept outside the stories, to see, make, change,
-// copy and delete. Its form is the new-story wizard's own character card; the rules are the server's.
-import { changeLibrary, characterFile, getCharacters, saveCharacter } from "./api.js";
+// The character library (#330, docs/design/character-library.md): characters kept outside the stories, to find, see, make,
+// change, copy and delete. Its form is the new-story wizard's own character card; the rules are the server's.
+import { changeLibrary, characterFile, askFaces, getCharacters, saveCharacter } from "./api.js";
 import type { CharacterLibrary, CreationView, LibraryCharacter, PcChoice } from "./api.js";
 import { button as made, el, focusUnlessMoved, svg } from "./dom.js";
 import { icons } from "./icons.js";
+import { found, partedList, searchField } from "./longlist.js";
 import { cameo } from "./panels.js";
 import { CharacterCard, enterMovesOn, field, lines, reasonsBox } from "./wizard.js";
 
@@ -21,6 +22,7 @@ export interface WrittenCharacter {
   Name?: string;
   Hero: PcChoice;
   Talk?: string;
+  Meet?: boolean;
 }
 
 /** `kept`: someone written before a reload, put back in the form. */
@@ -68,16 +70,18 @@ export function createCharacters(offer: CreationView, kept?: WrittenCharacter): 
   };
 
   const pronounsOf = (one: LibraryCharacter) => offer.Pronouns.find((choice) => choice.Key === one.Hero.Pronouns)?.Name ?? "pronouns not chosen yet";
+  const face = (one: LibraryCharacter) =>
+    cameo({ Name: one.Hero.Name, Visual: one.Hero.Looks }, one.Portrait && characterFile(one.Portrait, one.Hero.Looks));
   const card = (one: LibraryCharacter) =>
     el(
       "li",
       { class: "library-character", "data-character": one.Id },
-      cameo({ Name: one.Hero.Name, Visual: one.Hero.Looks }, one.Portrait && characterFile(one.Portrait, one.Hero.Looks)),
+      face(one),
       el(
         "div",
         { class: "library-character-about" },
         el("h3", { class: "member-name", text: one.Hero.Name }),
-        el("p", { class: "member-class", text: `${one.ClassName}, ${pronounsOf(one)}` }),
+        el("p", { class: "member-class", text: [one.ClassName, pronounsOf(one)].filter(Boolean).join(", ") }),
         el("p", { class: "member-concept", text: one.Hero.Concept }),
         el("p", { class: "member-description", text: one.Hero.Looks }),
         one.Talk ? el("p", { class: "member-description", text: `Talks: ${one.Talk}` }) : null,
@@ -87,12 +91,79 @@ export function createCharacters(offer: CreationView, kept?: WrittenCharacter): 
         el(
           "div",
           { class: "library-character-actions" },
-          button("Edit", () => showForm({ Id: one.Id, Name: one.Hero.Name, Hero: one.Hero, Talk: one.Talk }), undefined, one.Hero.Name),
+          button("Edit", () => showForm({ Id: one.Id, Name: one.Hero.Name, Hero: one.Hero, Talk: one.Talk, Meet: one.Meet }), undefined, one.Hero.Name),
           button("Copy", () => change(one, "copy"), undefined, one.Hero.Name),
           button("Delete", () => change(one, "delete"), undefined, one.Hero.Name),
         ),
       ),
     );
+
+  /** Those drawn without a portrait, and the people to meet among them who came on the screen since the painter was last asked (#635). */
+  const faceless = new Map<string, LibraryCharacter>();
+  let seen: string[] = [];
+  let looking = 0;
+  /** Each face that is painted while the page is open takes its place (#634), until none is on its way. */
+  const look = (after: number) => {
+    window.clearTimeout(looking);
+    looking = window.setTimeout(async () => {
+      if (writing || !root.isConnected || !faceless.size) return;
+      const wanted = seen;
+      seen = [];
+      const answer = await askFaces([...faceless.keys()], wanted).catch(() => undefined);
+      if (writing || !answer) return;
+      for (const [id, file] of Object.entries(answer.Portraits)) {
+        const one = faceless.get(id);
+        if (one) root.querySelector(`[data-character="${CSS.escape(id)}"] .portrait`)?.replaceWith(face({ ...one, Portrait: file }));
+        faceless.delete(id);
+      }
+      if (answer.IsPainting || seen.length) look(3000);
+    }, after);
+  };
+  const onScreen = new IntersectionObserver((entries) => {
+    const come = entries.filter((entry) => entry.isIntersecting).map((entry) => entry.target as HTMLElement);
+    if (!come.length) return;
+    come.forEach((shown) => onScreen.unobserve(shown));
+    seen.push(...come.map((shown) => shown.dataset.character ?? ""));
+    look(300);
+  });
+  const drawn = (one: LibraryCharacter) => {
+    const shown = card(one);
+    if (!one.Portrait) {
+      faceless.set(one.Id, one);
+      if (one.Meet) onScreen.observe(shown);
+      else look(3000);
+    }
+    return shown;
+  };
+
+  const groups = [
+    { title: "Heroes to play", meet: false, ...partedList({ class: "library-characters-list" }, drawn), heading: el("h3", { class: "library-group" }) },
+    { title: "People to meet", meet: true, ...partedList({ class: "library-characters-list" }, drawn), heading: el("h3", { class: "library-group" }) },
+  ];
+  let all: LibraryCharacter[] = [];
+  const nobody = el("p", { class: "panel-empty", text: "Nobody has those words in their name or concept." });
+  const draw = () => {
+    faceless.clear();
+    seen = [];
+    onScreen.disconnect();
+    const some = found(all, search.value, (one) => [one.Hero.Name, one.Hero.Concept]);
+    for (const group of groups) {
+      const people = some.filter((one) => one.Meet === group.meet);
+      group.heading.textContent = `${group.title} (${people.length})`;
+      group.heading.hidden = people.length === 0;
+      group.show(people);
+    }
+    nobody.hidden = some.length > 0;
+  };
+  const search = searchField("Search by name or concept", draw);
+  /** Everybody, heroes to play apart from people to meet. */
+  const everybody = (characters: LibraryCharacter[]) => {
+    all = characters;
+    search.hidden = all.length < 2;
+    if (search.hidden) search.value = "";
+    draw();
+    return el("div", {}, search, nobody, ...groups.flatMap((group) => [group.heading, group.list, group.more]));
+  };
 
   const showLibrary = (library: CharacterLibrary) =>
     root.replaceChildren(
@@ -104,7 +175,7 @@ export function createCharacters(offer: CreationView, kept?: WrittenCharacter): 
       el("div", { class: "wizard-actions" }, button("Make a character", () => showForm(), "begin")),
       status,
       library.Characters.length
-        ? el("ul", { class: "library-characters-list" }, ...library.Characters.map(card))
+        ? everybody(library.Characters)
         : el("p", { class: "panel-empty", text: "Nobody yet. Make someone, or keep a hero from a story's Party page." }),
       library.Unread.length
         ? el(
@@ -120,12 +191,16 @@ export function createCharacters(offer: CreationView, kept?: WrittenCharacter): 
     writing = true;
     status.textContent = "";
     const sheet = new CharacterCard(offer, () => undefined);
+    const meet = el("input", { type: "checkbox", name: "meet" });
+    meet.checked = one?.Meet === true;
+    sheet.offerNoClass(meet.checked);
     if (one) sheet.fill(one.Hero);
+    meet.addEventListener("change", () => sheet.offerNoClass(meet.checked));
     const talk = lines("talk", offer.MaxLine, "short sentences; calls everyone 'passenger'", one?.Talk);
     const refused = reasonsBox("Not yet. First:");
     const title = heading(one?.Id ? `Changing ${one.Name}` : "A New Character");
     let id = one?.Id;
-    const now = (): WrittenCharacter => ({ Id: id, Name: one?.Name, Hero: sheet.choice(), Talk: talk.value });
+    const now = (): WrittenCharacter => ({ Id: id, Name: one?.Name, Hero: sheet.choice(), Talk: talk.value, Meet: meet.checked });
     const opened = again ? "" : JSON.stringify(now());
     written = () => (JSON.stringify(now()) === opened ? undefined : now());
     /** Whoever is being changed was deleted meanwhile, in another tab: they can still be kept, as somebody new. */
@@ -149,6 +224,12 @@ export function createCharacters(offer: CreationView, kept?: WrittenCharacter): 
       { novalidate: true },
       title,
       again && el("p", { class: "wizard-hint characters-status", text: "This is as you left it." }),
+      el(
+        "div",
+        { class: "library-meet" },
+        el("label", { class: "choice" }, meet, "Somebody to meet, not a hero to play"),
+        el("span", { class: "wizard-hint", text: "They are offered only under \"Who may turn up\" in a new tale, and need no class. A hero to play may turn up too." }),
+      ),
       el("ol", { class: "party-cards alone" }, sheet.root),
       field("How they talk", talk, "For when they turn up in a tale as somebody the party meets."),
       refused.root,
@@ -158,7 +239,7 @@ export function createCharacters(offer: CreationView, kept?: WrittenCharacter): 
     form.addEventListener("submit", (event) => {
       event.preventDefault();
       save.disabled = leaveIt.disabled = true;
-      const character = { Hero: sheet.choice(), Talk: talk.value };
+      const character = { Hero: sheet.choice(), Talk: talk.value, Meet: meet.checked };
       void saveCharacter(character, id)
         .catch((error: Error) => [error.message])
         .then(async (reasons) => {

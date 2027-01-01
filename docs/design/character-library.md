@@ -190,3 +190,44 @@ The first round's mark 7 stays a fail; this round is the one new wording the des
 
 A portrait is matched by what it was drawn from, the look and the style, as portraits already are in a story (#44). So the new-story form sends nothing about where a hero came from,
 and a hero whose look was changed in the form is drawn again.
+
+## 6. Portraits painted for the library (#634)
+
+Whoever has no portrait of their look gets one, in the style a new story starts with (`Illustrate.defaultStyle`), with a portrait's own prompt. So a new story in that style copies it (`carryPortraits`).
+
+| Question | Answer |
+|---|---|
+| When | One at a time in the quiet between requests, by the maker that makes new music clips (`Server/NewMusic.fs`). A request that may use the card stops it and goes first. A wanted tune goes first too |
+| What starts it | The server's start, a look at the characters page (so a dropped file, a new character and a changed look), and keeping a hero from a story |
+| Who | The heroes to play first. Of the people to meet (section 7) only those whose card was on the screen or who were ticked for a tale, never the whole list |
+| ComfyUI off, or no room on the card | Nothing happens and nothing is logged. It is tried again after the next request that may use the card, or at the next visit |
+| A painting that fails | One line in the server's log, without a name. That look is tried again when the server next starts |
+| Changed or deleted while it is painted | The picture is thrown away, and a new look is painted |
+| The file | Only the `Portrait` record is put in. A hand's own fields and comments stay |
+| The page | asks every 3 seconds while a portrait is on its way, and puts each face in its place |
+
+**Left out:**
+
+- A file with something to mend, until it is mended.
+- Somebody with a portrait in another style, from a story: they keep it.
+- A `.png` dropped in beside a file that says nothing of it: it is a hand's own, and is not written over.
+
+**No pronouns chosen yet:** the portrait is painted from the look's own words and stays when pronouns are chosen.
+
+**Not tried:** the real ComfyUI. The tests use the fake painter and a ComfyUI that answers by rote.
+
+## 7. Heroes to play, and people to meet (#635)
+
+`"Meet": true` beside `Talk` makes somebody one to meet. Without it they are a hero to play, as every older file is.
+
+| | A hero to play | Somebody to meet |
+|---|---|---|
+| "Bring one from the library" | yes | no |
+| "Who may turn up" | yes, after the people to meet | yes |
+| Class, scores and skills | needed | may be left out of the file, or "None" chosen in the form |
+
+- **Without a class** the arc reads the back story alone as their role. If they join the party, their class is asked from their words, as for anybody the story made (#224).
+- The smallest file: `{ "Hero": { "Name": "Ilse", "Pronouns": "She", "Concept": "a baker", "Looks": "a tall woman in white" }, "Meet": true }`. When the form saves it, scores are written that say nothing.
+- **The characters page** shows the two apart, 24 at a time, with a search by name and concept (every word, accents and capitals apart). The pickers have the same search, and whoever is ticked stays in the list.
+- **Quick with 1,500 files:** what a file said is kept until the file changes (`CharacterStore.listed`).
+- An outside request that sends somebody to meet as a hero is not refused: the setting says what is offered, and is no rule.

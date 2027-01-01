@@ -3,6 +3,8 @@
 /// nothing earned in a story (level, gear, coin) is in it.
 module RPGGen.Core.CharacterLibrary
 
+open System
+
 /// What a kept portrait was drawn from: it is this character's picture only while they look so, in that style.
 type Likeness =
     {
@@ -22,9 +24,28 @@ type LibraryCharacter =
         Hero: Creation.PcChoice
         /// How they talk, for when they are somebody the party meets (`people`). A hero's story does not read it.
         Talk: string option
+        /// Some true: somebody to meet (#635), who may turn up in a tale and is never offered as a hero. Else a hero to play, who may do both.
+        Meet: bool option
         /// None: no portrait is kept beside the file.
         Portrait: Likeness option
     }
+
+let isToMeet (character: LibraryCharacter) = character.Meet = Some true
+
+/// Somebody to meet may have no class of their own (""): then their scores and skills say nothing.
+let hasNoSheet (character: LibraryCharacter) = isToMeet character && String.IsNullOrWhiteSpace character.Hero.Class
+
+/// The character with any sound sheet: what is left to check, and to draw, of somebody who has none.
+let withSomeSheet (hero: Creation.PcChoice) : Creation.PcChoice =
+    let fighter = Srd.classes |> List.find (fun data -> data.Key = "fighter")
+
+    { hero with
+        Class = fighter.Key
+        Array = Creation.suggested fighter.Key |> Option.defaultValue hero.Array
+        Plus2 = Strength
+        Plus1 = Constitution
+        Skills = List.truncate fighter.SkillCount fighter.SkillChoices
+        Expertise = [] }
 
 /// Scores as the form makes them: the Standard Array placed, a +2 and a +1. Scores that no such choice gives are laid
 /// out in their own order instead, the highest first, with the +2 and the +1 on the two highest.
@@ -92,12 +113,13 @@ let fromStory (character: Character) : LibraryCharacter option =
                 |> List.filter character.Expertise.Contains
                 |> List.truncate (Creation.expertiseCount classData.Key) }
           Talk = None
+          Meet = None
           Portrait = None })
 
 /// Every reason the rules for a new character, or the form's limits, refuse them.
 let problems (character: LibraryCharacter) : string list =
     let hero =
-        match Creation.pc character.Hero with
+        match Creation.pc (if hasNoSheet character then withSomeSheet character.Hero else character.Hero) with
         | Error reasons -> reasons
         | Ok spec ->
             match Setup.newPc Evolve.empty spec (LocationId "start") with
@@ -140,7 +162,7 @@ let people
 
         { Name = Text.oneLine hero.Name
           Pronouns = hero.Pronouns
-          Role = $"{concept} (a {hero.Class})"
+          Role = if hasNoSheet character then concept else $"{concept} (a {hero.Class})"
           Look = Some(Text.oneLine hero.Looks)
           Talk = character.Talk |> Option.map Text.oneLine |> Option.filter ((<>) "")
           Sheet =
@@ -151,7 +173,7 @@ let people
                       Abilities = spec.Abilities
                       Skills = spec.Skills
                       Expertise = spec.Expertise }
-            // Refused below, with the reasons.
+            // No class of their own, or refused below with the reasons.
             | Error _ -> None }
 
     let given = picked |> List.map person
