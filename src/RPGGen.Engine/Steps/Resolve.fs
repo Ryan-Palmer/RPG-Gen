@@ -488,6 +488,8 @@ type Resolved =
         KeptSettleCalls: Llm.CallRecord list
         /// Who stood in the way of a job's goal on the page (#334, `JobVisit`).
         InTheWay: CharacterId option
+        /// They had the page and stopped nothing: the party won its try (docs/design/won-told-lost.md).
+        GaveWay: bool
         /// The jobs whose goal somebody stopped the party from meeting.
         Stopped: HookKey list
         /// The jobs that an answer ended though they are not done (`JobDone`): the first answer's and the repair's.
@@ -625,7 +627,7 @@ let private contextFor
                     SparesSlips = StoryDifficulty.sparesSlips difficulty
                     Answer = answer
                     Told = gift
-                    Held = JobVisit.held before pages
+                    Held = JobVisit.held before pages |> JobVisit.heldAfter mechanics.World mechanics.Rolls
                     Jobs = JobPayment.terms pages
                     Recent = TakenBack.recent pages
                     Outside =
@@ -755,6 +757,7 @@ let private resolvedFrom
       TurnGaps = turnGaps
       KeptSettleCalls = kept.Calls
       InTheWay = None
+      GaveWay = false
       Stopped = []
       Doubts = passes |> List.collect _.Doubts |> List.distinctBy _.Job }
 
@@ -1363,9 +1366,15 @@ let resolveWith
         // The words without the acts of those who cannot act (#385): what the question and the Resolver read.
         let said = if round.IsSome then input else Commands.turnSaid before mechanics actions input
 
-        // At a job's place whoever is against the goal answers first, and once more when the party does well (#334).
+        // At a job's place whoever is against the goal answers first, and once more when the party does well (#334). They stop
+        // no try that the party won.
         let held =
-            if round.IsSome then [] else JobVisit.held mechanics.World pages |> JobVisit.inFront mechanics.World
+            if round.IsSome then
+                []
+            else
+                JobVisit.held mechanics.World pages
+                |> JobVisit.inFront mechanics.World
+                |> JobVisit.heldAfter mechanics.World mechanics.Rolls
 
         // A yes that would meet the goal waits: whoever is against it says what they want instead.
         let isWaiting = answer |> Option.exists (JobVisit.isHeldYes held)
@@ -1384,7 +1393,8 @@ let resolveWith
                     |> Option.map (fun held ->
                         { Job = held.Job
                           Person = held.By
-                          IsLast = true })
+                          IsLast = true
+                          GivesWay = false })
                 )
                 |> Option.filter (_.Person >> person >> Option.isSome)
 
@@ -1393,14 +1403,29 @@ let resolveWith
         let telling = if speaker.IsSome then None else telling
 
         // Whoever stops the party keeps it here, wherever the map's button points (#435).
-        let isLast = standing |> Option.exists _.IsLast
-        let press = if isLast then None else press
+        let isStopped = standing |> Option.exists JobVisit.stopsParty
+        let press = if isStopped then None else press
 
         // On a round page, the foe who says a line (#399).
         let foe = round |> Option.bind _.Speaks |> Option.map (fun (foe, _) -> mechanics.World.Characters[foe])
 
         let standsNote =
             match standing with
+            | Some { GivesWay = true; IsLast = isLast } ->
+                let tries =
+                    JobVisit.wonTries mechanics.World mechanics.Rolls
+                    |> List.map (fun (who, check) ->
+                        let intent =
+                            actions
+                            |> List.tryPick (fun action ->
+                                match action.Kind with
+                                | Check(_, asked, _, _, _) when action.Actor = who && asked = check ->
+                                    Some action.Intent
+                                | _ -> None)
+
+                        Slice.name mechanics.World who, intent |> Option.defaultValue "what they tried")
+
+                NotebookPrompts.givesWayNote isLast tries
             | Some { IsLast = true } -> NotebookPrompts.standsLastNote
             | _ -> NotebookPrompts.standsNote
 
@@ -1638,7 +1663,7 @@ let resolveWith
         // Whoever stops the party does it here: nobody is on the way home while they stand in front of them.
         let stopper =
             standing
-            |> Option.filter _.IsLast
+            |> Option.filter JobVisit.stopsParty
             |> Option.map _.Person
             |> Option.orElse (answered.Ops |> List.collect stoppedBy |> List.tryHead |> Option.map _.By)
             |> Option.map (Slice.name mechanics.World)
@@ -1709,10 +1734,11 @@ let resolveWith
                     @ (if settles then markers "deedends" 1 else [])
                     @ (given |> Option.map (fun (_, path) -> markers path 1) |> Option.defaultValue [])
                 InTheWay = speaker |> Option.map _.Id |> Option.orElse (stopped |> List.tryHead |> Option.map _.By)
-                // Their first page is not the stop, and a repair that failed has told of none.
+                GaveWay = standing |> Option.exists _.GivesWay
+                // Their first page is not the stop, and a repair that failed has told of none. Whoever gave way stops nobody after it.
                 Stopped =
                     match standing with
-                    | Some standing -> if standing.IsLast then [ standing.Job ] else []
+                    | Some standing -> if standing.IsLast || standing.GivesWay then [ standing.Job ] else []
                     | None when repair |> Option.exists _.IsKept -> stopped |> List.map _.Job
                     | None -> [] }
 

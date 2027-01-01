@@ -1,7 +1,7 @@
 /// What code sees to at the place of an open job (#334, docs/design/jobs-in-play.md section 3a), read from the pages since the
 /// party took it. Somebody there stands in the way of its goal: the first page that begins at the place is theirs to
-/// answer, and so is the first after it on which the party wins a roll there or tries for the goal: that try fails. What gives the trouble away is told by code, and a failed
-/// look never hides it.
+/// answer, and so is the first after it on which the party wins a roll there or tries for the goal: a try with no roll won fails. A won
+/// roll is never stopped (docs/design/won-told-lost.md). What gives the trouble away is told by code, and a failed look never hides it.
 module RPGGen.Core.JobVisit
 
 open System.Text.RegularExpressions
@@ -102,6 +102,12 @@ let held (world: World) (pages: Page list) : Held list =
           Thing = visit.Place.Thing |> Option.bind world.Items.TryFind
           By = visit.Place.Against })
 
+/// The held jobs whose people are in front of the party, so that trying for the goal now makes them stand in the way.
+let inFront (world: World) (held: Held list) =
+    held
+    |> List.filter (fun held ->
+        world.Hooks |> List.exists (fun hook -> hook.Key = held.Job && World.isAtJob world hook))
+
 let private isLook =
     function
     | SkillCheck(Perception | Investigation) -> true
@@ -115,12 +121,45 @@ let private hasWon (world: World) (rolls: RollResult list) =
         | Checked(who, check, _, _, true) -> not (isLook check) && List.contains who world.Party
         | _ -> false)
 
+/// The tries that the party won on a page, looks apart: who, and by which check. None when one of theirs was lost beside them: then no
+/// roll speaks for the page as a whole.
+let wonTries (world: World) (rolls: RollResult list) : (CharacterId * CheckKind) list =
+    let isLost =
+        rolls
+        |> List.exists (function
+            | Checked(who, check, _, _, false) -> not (isLook check) && List.contains who world.Party
+            | Contested(who, _, _, _, false) -> List.contains who world.Party
+            | _ -> false)
+
+    if isLost then
+        []
+    else
+        // A won contest brings nobody forward (`hasWon`).
+        rolls
+        |> List.choose (function
+            | Checked(who, check, _, _, true) when not (isLook check) && List.contains who world.Party ->
+                Some(who, check)
+            | _ -> None)
+
+/// The held jobs that can still stop the party once the page's dice have fallen: nobody in front of it stops a try that it won.
+/// A job whose place it has never seen stays held.
+let heldAfter (world: World) (rolls: RollResult list) (held: Held list) : Held list =
+    if (wonTries world rolls).IsEmpty then
+        held
+    else
+        let front = inFront world held
+        held |> List.filter (fun job -> not (List.contains job front))
+
 /// Whoever is against a job's goal and has the page. `IsLast`: they were heard before, and after this page the party does
-/// as it likes.
+/// as it likes. `GivesWay`: the party won its try on this page, so they speak and stop nothing.
 type Speaker =
     { Job: HookKey
       Person: CharacterId
-      IsLast: bool }
+      IsLast: bool
+      GivesWay: bool }
+
+/// Do they stop the party on this page, so that it goes nowhere?
+let stopsParty (speaker: Speaker) = speaker.IsLast && not speaker.GivesWay
 
 /// Who answers the party on the next page, whoever they speak to: it is the first to begin at a job's place, or the party
 /// has won a roll there since. Nobody in a fight. `rolls`: the page's.
@@ -137,13 +176,8 @@ let speaker (world: World) (pages: Page list) (rolls: RollResult list) : Speaker
         |> Option.map (fun visit ->
             { Job = visit.Hook.Key
               Person = visit.Place.Against
-              IsLast = spoke visit })
-
-/// The held jobs whose people are in front of the party, so that trying for the goal now makes them stand in the way.
-let inFront (world: World) (held: Held list) =
-    held
-    |> List.filter (fun held ->
-        world.Hooks |> List.exists (fun hook -> hook.Key = held.Job && World.isAtJob world hook))
+              IsLast = spoke visit
+              GivesWay = not (wonTries world rolls).IsEmpty })
 
 /// A yes that would meet a held goal, from the one who is against it or about the job's thing: it has to wait.
 let isHeldYes (held: Held list) (answer: Asked.Answer) =

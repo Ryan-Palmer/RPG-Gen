@@ -133,6 +133,19 @@ let standsNote (person: Character) =
 let standsLastNote (person: Character) =
     $"\n\nIN THE WAY: {person.Name} [{Id.character person.Id}] steps in on this page, whoever the party speaks to and whatever they try. The Beat tells how {person.Name} stops them just before the party's goal is met: nobody agrees to it yet, and nobody hands over or finds what it is about. But the party did well, and they learn something for it: in the Reply {person.Name} blurts out, plainly and in their own words, a part of what is so, as the reason why they will not have it. If {person.Name} cannot know what is so, they tell what they have seen or heard that points to it."
 
+/// Their page when the party won its try (docs/design/won-told-lost.md): they speak, and stop nothing. `tries`: who won, and what they
+/// did. `isLast`: they were heard before, so the party learns something too.
+let givesWayNote (isLast: bool) (tries: (string * string) list) (person: Character) =
+    let won = tries |> List.map (fun (who, intent) -> $"- {who}: {intent}") |> String.concat "\n"
+
+    let reason =
+        if isLast then
+            $" As the reason why they were against it, {person.Name} says plainly, in their own words, a part of what is so; if they cannot know it, what they have seen or heard that points to it."
+        else
+            ""
+
+    $"\n\nAGAINST IT, BUT THE ROLL IS WON: {person.Name} [{Id.character person.Id}] is against what the party is here for, and the Reply on this page is theirs. These tries came off, and nobody undoes them:\n{won}\nThe Beat tells each as done, and the party has on this page what that try was for, with its op. Where {person.Name} was against that very thing, they give way or come too late: the Reply shows that they feel it, and it takes nothing back. A try for something else brings only what it was for: then {person.Name} still does not give what nobody won from them.{reason}"
+
 /// The plotter's user turn after the last of `pages`: the state slice (the DM's view), the notebook, then what code
 /// wants written. `lastScene`: the question just answered, when the scene is being replaced.
 let plotUser (world: World) (pages: Page list) (wanted: Notebook.Needs) (lastScene: string option) =
