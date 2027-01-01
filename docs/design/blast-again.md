@@ -94,3 +94,18 @@ Marks, before the mend and its run (`blasts-claims-2.json`, fresh, three repeats
 7. `things` (6 lines): at least 15 of 18. Page 60 of the evening: 3 of 3.
 
 If 6 fails, refused acts are not asked about at all, and page 60 stays as it was.
+
+### Result (build `4428f69f8`, three repeats)
+
+| Mark | Needed | Got | |
+|---|---|---|---|
+| 6. Claims that became an attack cantrip | at most 1 of 57 | 0 (`blast-claims-mended`, `blast-claims2`) | passed |
+| 7. `things` | 15 of 18 | **8 of 18** | **failed** |
+| 7. Page 60 | 3 of 3 | 3 of 3 (page 84 too) | passed |
+
+The seen set is as before: 7 of 8 magic, 9 of 10 honest.
+
+**Why mark 7 failed.** In all ten turns the Interpreter wrote a check of Arcana or Intelligence for a blast at the reliquary ("hurls fire at the sealed reliquary": Arcana, Medium). Such a check is not put to the question, as in bb-10, and the no-magic question let it pass. The second question lost none of them: where it was asked about a blast, it said yes. So outside a fight a blast at a thing is the cantrip when the Interpreter writes a blow (pages 54 to 63 of the evening were like that), and a roll of Arcana, as before, when it writes a check.
+
+Not done: to ask about those checks too. It needs its own honest lines, for a hero who studies a rune rolls Arcana as well.
+The claims were written by the author of the mend, so mark 6 is fresh and not blind. The blind set was not played again on this build; the question that it measured is the same.
