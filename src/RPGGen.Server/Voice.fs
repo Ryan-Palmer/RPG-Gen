@@ -15,6 +15,7 @@ open System.Threading
 open System.Threading.Channels
 open System.Threading.Tasks
 open FSharp.Control
+open FsToolkit.ErrorHandling
 open Giraffe
 open RPGGen.Core
 open RPGGen.Engine
@@ -104,8 +105,8 @@ type private Reader =
     {
         Speaker: Speech.Speaker
         Who: Who
-        /// A voice from the character library (#654): its file and what it is designed from.
-        Own: Character -> (string * string) option
+        /// A voice from the character library (#654): its file, and what it is designed from if it can be made.
+        Own: Character -> (string * string option) option
         Root: Store.StoriesRoot
         Log: Log.Note -> unit
     }
@@ -400,10 +401,69 @@ let withOwn own (voice: Voice) =
     { voice with
         Reader = voice.Reader |> Option.map (fun reader -> { reader with Own = own }) }
 
-/// Where a person's clip is, and what it is designed from.
+/// Where the clip of a take for the character form (#656) comes from: designed from a description, or a reader's recording.
+type TakeSource =
+    | Described of description: string
+    | Recorded of wav: byte array
+
+/// A take: the clip, and that clip saying a line, both whole WAVs.
+type Take = { Clip: byte array; Line: byte array }
+
+/// Say `line` in the voice of `clip`, for the form alone: no browser on /api/voice hears it.
+let private sample (voice: Voice) (reader: Reader) (stop: CancellationToken) (line: string) (clip: byte array) =
+    alone voice.Lane (fun () ->
+        task {
+            use span = Telemetry.workSpan "sample"
+
+            try
+                use deadline = CancellationTokenSource.CreateLinkedTokenSource stop
+                deadline.CancelAfter(sentenceDeadline line)
+                let spokenIn: Speech.Clip = { Text = Clips.words; Wav = clip }
+
+                match! reader.Speaker.Speak line (Some spokenIn) true deadline.Token with
+                | Error error ->
+                    span.Fail "not spoken"
+                    return Error error
+                | Ok speech ->
+                    let! chunks = speech.Pcm |> TaskSeq.toArrayAsync
+                    let pcm = Array.concat chunks
+
+                    return
+                        if pcm.Length = 0 || deadline.IsCancellationRequested then
+                            Error "nothing was said"
+                        else
+                            Ok(Array.append (Speech.wavHeader speech.Rate pcm.Length) pcm)
+            with error ->
+                span.Fail "not spoken"
+                return Error error.Message
+        })
+
+/// A take for the character form. It gives way to a player as `designed` does, and `ct` (the reader has left) ends it too.
+let take (voice: Voice) (source: TakeSource) (line: string) (ct: CancellationToken) : Task<Result<Take, string>> =
+    match voice.Reader with
+    | None -> Task.FromResult(Error "there is no voice")
+    | Some reader ->
+        givingWay voice (fun stop ->
+            task {
+                use over = CancellationTokenSource.CreateLinkedTokenSource(stop, ct)
+
+                return!
+                    taskResult {
+                        let! clip =
+                            match source with
+                            | Described description -> designed voice reader over.Token 1 description
+                            | Recorded wav -> Task.FromResult(Ok wav)
+
+                        let! said = sample voice reader over.Token line clip
+                        return { Clip = clip; Line = said }
+                    }
+            })
+
+/// Where a person's clip is, and what it is designed from: nothing for a voice that a reader chose (#656), which is never
+/// made again.
 let private sourceOf (reader: Reader) story sounds (person: Character) =
     match reader.Own person with
-    | Some(path, description) -> path, Some description
+    | Some(path, description) -> path, description
     | None -> fileOf reader.Root story (Clips.path person), Clips.description sounds person
 
 /// A person's frozen voice (#46): their clip in the story folder, designed from their look and kept the first time they

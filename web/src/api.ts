@@ -819,6 +819,9 @@ export interface LibraryCharacter {
   Voice?: string;
   /** Somebody to meet, never offered as a hero (#635). */
   Meet: boolean;
+  /** The clip of their own voice, under /character-files (#654). */
+  VoiceFile?: string;
+  VoiceRecorded: boolean;
   /** "" for somebody to meet without a class of their own. */
   ClassName: string;
   /** Under /character-files, while they still look as it shows them. */
@@ -831,6 +834,8 @@ export interface CharacterLibrary {
   Characters: LibraryCharacter[];
   /** Files that are no character. */
   Unread: { File: string; Reason: string }[];
+  /** What to read aloud to record a voice (#655). */
+  VoiceScript: string;
 }
 
 export const getCharacters = () => getJson<CharacterLibrary>("/api/characters");
@@ -844,12 +849,20 @@ export const askFaces = (ids: string[], wanted: string[]) =>
   });
 
 /** Keep a new character, or change the one with this id: no reasons when it is done, else every reason it is refused. */
-export const saveCharacter = (character: { Hero: PcChoice; Talk: string; Voice?: string; Meet?: boolean }, id?: string) =>
+export const saveCharacter = (character: { Hero: PcChoice; Talk: string; Voice?: string; Meet?: boolean; Take?: string; DropVoice?: boolean }, id?: string) =>
   refusals(id === undefined ? "/api/characters" : `/api/characters/${encodeURIComponent(id)}`, character);
 
 /** Have the looks in the form painted, for somebody who need not be saved or whole yet: the address of the picture. `signal` calls it off. */
 export const sketchCharacter = (character: { Hero: PcChoice }, signal: AbortSignal) =>
   getJson<{ File: string }>("/api/characters/sketch", posted(character, signal));
+
+/** A take of a voice made from the words for it: `File` is where its clip is heard. */
+export const makeVoice = (character: { Hero: PcChoice; Voice: string }, signal: AbortSignal) =>
+  getJson<{ Id: string; File: string }>("/api/characters/voices", posted(character, signal));
+
+/** The same from the reader's own recording, a WAV. */
+export const sendVoice = (wav: ArrayBuffer, signal: AbortSignal) =>
+  getJson<{ Id: string; File: string }>("/api/characters/voices/recorded", { method: "POST", headers: { "Content-Type": "audio/wav" }, body: wav, signal });
 
 export const changeLibrary = (id: string, what: "copy" | "delete") =>
   getJson<{ Id: string }>(`/api/characters/${encodeURIComponent(id)}/${what}`, { method: "POST" });

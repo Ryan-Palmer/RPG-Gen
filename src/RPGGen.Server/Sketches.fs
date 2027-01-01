@@ -47,8 +47,8 @@ let private prune (desk: Desk) =
     |> Array.filter (fun (index, _) -> index >= most)
     |> Array.iter (snd >> _.Delete())
 
-/// Who stands for a sketch: the looks, pronouns and concept of the form, with any sound sheet and, for want of one, a name.
-let private sitterOf (character: LibraryCharacter) : Character option =
+/// Who stands for a sketch, or for a voice: the looks, pronouns and concept of the form, with any sound sheet and, for want of one, a name.
+let sitterOf (character: LibraryCharacter) : Character option =
     let hero = character.Hero
 
     let standing (name: string) =

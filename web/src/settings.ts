@@ -2,6 +2,7 @@
 // (#43, off by default) and music (#47, off by default). Saved in localStorage and applied as data attributes on <html>, which book.css reads.
 // Loaded by its own script tag so main.ts stays untouched.
 
+import { deviceGroups } from "./devices.js";
 import { el } from "./dom.js";
 
 type Setting = "size" | "contrast" | "motion" | "suggest" | "music";
@@ -77,6 +78,7 @@ apply(settings);
 
 const button = document.getElementById("settings-button") as HTMLButtonElement | null;
 if (button) {
+  const devices = deviceGroups();
   const panel = el(
     "div",
     { id: "settings", class: "settings-panel", hidden: true, role: "group", "aria-label": "Reader settings" },
@@ -91,17 +93,20 @@ if (button) {
         ),
       ),
     ),
+    ...devices.groups,
   );
   panel.addEventListener("input", (event) => {
     const input = event.target as HTMLInputElement;
     const changed = offered.find(({ name }) => name === input.name);
-    if (changed) settings = { ...settings, [changed.setting]: input.value };
+    if (!changed) return; // the devices keep their own
+    settings = { ...settings, [changed.setting]: input.value };
     save(settings);
   });
   button.after(panel);
   button.disabled = false; // it needs only the script (#268)
 
   const toggle = (open: boolean) => {
+    if (open) devices.opened();
     panel.hidden = !open;
     button.setAttribute("aria-expanded", String(open));
   };

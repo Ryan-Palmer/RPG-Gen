@@ -126,6 +126,10 @@ export const askFaces = (ids, wanted) => getJson("/api/characters/faces", {
 export const saveCharacter = (character, id) => refusals(id === undefined ? "/api/characters" : `/api/characters/${encodeURIComponent(id)}`, character);
 /** Have the looks in the form painted, for somebody who need not be saved or whole yet: the address of the picture. `signal` calls it off. */
 export const sketchCharacter = (character, signal) => getJson("/api/characters/sketch", posted(character, signal));
+/** A take of a voice made from the words for it: `File` is where its clip is heard. */
+export const makeVoice = (character, signal) => getJson("/api/characters/voices", posted(character, signal));
+/** The same from the reader's own recording, a WAV. */
+export const sendVoice = (wav, signal) => getJson("/api/characters/voices/recorded", { method: "POST", headers: { "Content-Type": "audio/wav" }, body: wav, signal });
 export const changeLibrary = (id, what) => getJson(`/api/characters/${encodeURIComponent(id)}/${what}`, { method: "POST" });
 /** Keep a hero of a story in the library, as they stand there. */
 export const keepCharacter = (story, who) => getJson(`${storyAddress(story)}/characters/${encodeURIComponent(who)}/keep`, { method: "POST" });

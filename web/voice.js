@@ -8,6 +8,7 @@
 //
 // The player's state is on #voice for tests and styles: data-state (idle, live or saved), data-page (the page
 // playing), data-heard (sound chunks played since it began) and data-on (the server has a voice).
+import { followSpeakers } from "./devices.js";
 import { louder } from "./loud.js";
 import { storyFile } from "./api.js";
 const storageKey = "rpggen.voice";
@@ -28,6 +29,12 @@ export function nextPause(samples, rate, from) {
 }
 /** Sent on the document while the reader speaks (dictate.ts), with whether they are. */
 export const listeningEvent = "rpggen:listening";
+/** Sent on the document while a voice is recorded (voice-maker.ts), with whether it is: the music stops too. */
+export const recordingEvent = "rpggen:recording";
+/** Sent on the document for the storyteller to stop: something else is to be heard. */
+export const hushEvent = "rpggen:hush";
+/** Sent on the document as the storyteller is heard. */
+export const readingEvent = "rpggen:reading";
 /** How long a sentence that is not said to its end takes to fade out. */
 const fadeSeconds = 0.4;
 export class Voice {
@@ -91,6 +98,7 @@ export class Voice {
             this.listening = event.detail;
             this.setVolume();
         });
+        document.addEventListener(hushEvent, () => this.reading && this.stopReading());
         muteButton.disabled = false; // it needs only the script (#268)
         this.setState("idle");
         this.connect();
@@ -220,6 +228,7 @@ export class Voice {
             this.gain = this.context.createGain();
             this.setVolume();
             this.gain.connect(louder(this.context, this.context.destination));
+            followSpeakers(this.context);
         }
         void this.context.resume();
         return { context: this.context, gain: this.gain };
@@ -299,6 +308,8 @@ export class Voice {
         };
         this.sounds.push({ source, sentence: this.sentences, from: at, until: at + buffer.duration });
         source.start(at);
+        if (!this.muted && !this.listening)
+            document.dispatchEvent(new Event(readingEvent));
         this.heard++;
         this.setState(state, page);
     }

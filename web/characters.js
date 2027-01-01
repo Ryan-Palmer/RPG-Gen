@@ -5,6 +5,7 @@ import { button as made, el, focusUnlessMoved, svg } from "./dom.js";
 import { icons } from "./icons.js";
 import { found, partedList, searchField } from "./longlist.js";
 import { cameo } from "./panels.js";
+import { voiceMaker } from "./voice-maker.js";
 import { CharacterCard, enterMovesOn, field, lines, reasonsBox } from "./wizard.js";
 /** What makes one picture differ from another: the looks, whatever their white space, and the pronouns. */
 const sitting = (looks, pronouns) => JSON.stringify([looks.trim().split(/\s+/).join(" "), pronouns ?? ""]);
@@ -54,6 +55,7 @@ export function createCharacters(offer, moved, kept) {
         Talk: one.Talk,
         Voice: one.Voice,
         Meet: one.Meet,
+        VoiceFile: one.VoiceFile,
         Face: one.Portrait ? { File: one.Portrait, Looks: one.Hero.Looks, Pronouns: one.Hero.Pronouns } : undefined,
     });
     const card = (one) => el("li", { class: "library-character", "data-character": one.Id }, face(one), el("div", { class: "library-character-about" }, el("h3", { class: "member-name", text: one.Hero.Name }), el("p", { class: "member-class", text: [one.ClassName, pronounsOf(one)].filter(Boolean).join(", ") }), el("p", { class: "member-concept", text: one.Hero.Concept }), el("p", { class: "member-description", text: one.Hero.Looks }), one.Talk ? el("p", { class: "member-description", text: `Talks: ${one.Talk}` }) : null, one.Voice ? el("p", { class: "member-description", text: `Sounds: ${one.Voice}` }) : null, one.Problems.length
@@ -170,9 +172,12 @@ export function createCharacters(offer, moved, kept) {
         const refused = reasonsBox("Not yet. First:");
         const title = heading(one?.Id ? `Changing ${one.Name}` : "A New Character");
         let id = one?.Id;
-        const now = () => ({ Id: id, Name: one?.Name, Hero: sheet.choice(), Talk: talk.value, Voice: voice.value, Meet: meet.checked });
+        // A take does not outlast a reload; a voice to be removed does.
+        const maker = voiceMaker({ words: () => voice.value, hero: () => sheet.choice(), file: one?.VoiceFile, dropped: one?.DropVoice });
+        voice.addEventListener("input", maker.refresh);
+        const now = () => ({ Id: id, Name: one?.Name, Hero: sheet.choice(), Talk: talk.value, Voice: voice.value, Meet: meet.checked, ...maker.choice() });
         const opened = again ? "" : JSON.stringify(now());
-        written = () => (JSON.stringify(now()) === opened ? undefined : { ...now(), Face: one?.Face });
+        written = () => (JSON.stringify(now()) === opened ? undefined : { ...now(), Face: one?.Face, VoiceFile: one?.VoiceFile, DropVoice: maker.removing() });
         // The picture at the head of the form: the portrait as it was opened, or a sketch of the looks as they are now.
         const own = one?.Face;
         const ownKey = own && sitting(own.Looks, own.Pronouns);
@@ -237,6 +242,7 @@ export function createCharacters(offer, moved, kept) {
         };
         const close = () => {
             callOff();
+            maker.leave();
             writing = false;
             written = () => undefined;
             back = undefined;
@@ -261,12 +267,12 @@ export function createCharacters(offer, moved, kept) {
         };
         const leaveIt = button("Leave it", giveUp, "wizard-back");
         const save = el("button", { type: "submit", class: "begin", text: "Save" });
-        const form = el("form", { novalidate: true }, el("div", { class: "library-sitting" }, picture, el("div", { class: "library-sitting-name" }, title, status)), again && el("p", { class: "wizard-hint characters-again", text: "This is as you left it." }), el("div", { class: "library-meet" }, el("label", { class: "choice" }, meet, "Somebody to meet, not a hero to play"), el("span", { class: "wizard-hint", text: "They turn up in tales set where they live, or picked under \"Who may turn up\" in a new tale, and need no class. A hero to play may be picked too." })), el("ol", { class: "party-cards alone" }, sheet.root), field("How they talk", talk, "For when they turn up in a tale as somebody the party meets."), field("How they sound", voice, "With this they speak their own lines aloud, in a voice made from it. Without it the storyteller reads a hero's lines."), refused.root, el("div", { class: "wizard-actions" }, leaveIt, save));
+        const form = el("form", { novalidate: true }, el("div", { class: "library-sitting" }, picture, el("div", { class: "library-sitting-name" }, title, status)), again && el("p", { class: "wizard-hint characters-again", text: "This is as you left it." }), el("div", { class: "library-meet" }, el("label", { class: "choice" }, meet, "Somebody to meet, not a hero to play"), el("span", { class: "wizard-hint", text: "They turn up in tales set where they live, or picked under \"Who may turn up\" in a new tale, and need no class. A hero to play may be picked too." })), el("ol", { class: "party-cards alone" }, sheet.root), field("How they talk", talk, "For when they turn up in a tale as somebody the party meets."), field("How they sound", voice, "With this they speak their own lines aloud, in a voice made from it. Without it the storyteller reads a hero's lines."), maker.root, refused.root, el("div", { class: "wizard-actions" }, leaveIt, save));
         enterMovesOn(form);
         form.addEventListener("submit", (event) => {
             event.preventDefault();
             save.disabled = leaveIt.disabled = true;
-            const character = { Hero: sheet.choice(), Talk: talk.value, Voice: voice.value, Meet: meet.checked };
+            const character = { Hero: sheet.choice(), Talk: talk.value, Voice: voice.value, Meet: meet.checked, ...maker.choice() };
             void saveCharacter(character, id)
                 .catch((error) => [error.message])
                 .then(async (reasons) => {

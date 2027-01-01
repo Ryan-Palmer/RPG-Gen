@@ -66,6 +66,7 @@
     <Compile Include="FacesTests.fs" />
     <Compile Include="KeepsakesTests.fs" />
     <Compile Include="SketchesTests.fs" />
+    <Compile Include="VoiceTakesTests.fs" />
     <Compile Include="StorytellerTests.fs" />
     <Compile Include="CrossSiteTests.fs" />
     <Compile Include="TextsTests.fs" />

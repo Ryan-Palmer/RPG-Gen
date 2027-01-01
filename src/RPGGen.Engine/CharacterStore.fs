@@ -131,6 +131,19 @@ let portraits (root: LibraryRoot) (ids: string list) : Map<string, string> =
         |> Option.map (fun picture -> idOf path, picture))
     |> Map.ofList
 
+/// The voices a reader chose on the form (#656), beside the card: one of the two at most.
+let private keptVoice (LibraryRoot folder) (id: string) = Path.Combine(folder, $"{id}.voice-kept.wav")
+
+let private recordedVoice (LibraryRoot folder) (id: string) = Path.Combine(folder, $"{id}.voice-recorded.wav")
+
+/// A reader's own recording before a made one.
+let private chosenVoice (root: LibraryRoot) (id: string) =
+    [ recordedVoice root id; keptVoice root id ] |> List.tryFind File.Exists
+
+/// How the card says they sound.
+let private wordsOf (character: LibraryCharacter) =
+    character.Voice |> Option.map Text.oneLine |> Option.filter ((<>) "")
+
 /// Keep a new character, with the picture at `picture` as their portrait: their id. Never over an existing file, a
 /// picture with no character beside it included. A failed write leaves nothing behind.
 let private add (root: LibraryRoot) (character: LibraryCharacter) (picture: string option) : Result<string, string> =
@@ -144,8 +157,14 @@ let private add (root: LibraryRoot) (character: LibraryCharacter) (picture: stri
 
     /// The new file for `id`, open and empty; None when the name is taken.
     let claim (id: string) =
-        // "sketch" and "faces" are routes of the library, which a character of that id could not be saved past.
-        if id = "sketch" || id = "faces" || File.Exists(pictureOf root id) then
+        // "sketch", "faces" and "voices" are routes of the library, which a character of that id could not be saved past.
+        if
+            id = "sketch"
+            || id = "faces"
+            || id = "voices"
+            || File.Exists(pictureOf root id)
+            || (chosenVoice root id).IsSome
+        then
             None
         else
             try
@@ -205,12 +224,20 @@ let copy (root: LibraryRoot) (id: string) : Result<string, string> =
         let name = character.Hero.Name.Trim()
         let name = name.Substring(0, min name.Length (Creation.maxName - ending.Length)).TrimEnd() + ending
 
-        return!
+        let! made =
             add
                 root
                 { character with
                     Hero = { character.Hero with Name = name } }
                 (Some(pictureOf root id))
+
+        // A failure costs only the voice.
+        for voiceOf in [ keptVoice; recordedVoice ] do
+            if File.Exists(voiceOf root id) then
+                onDisk "the voice could not be copied" (fun () -> File.Copy(voiceOf root id, voiceOf root made, true))
+                |> ignore
+
+        return made
     }
 
 /// Every voice made for a character (`voice`), of their words as they are or as they were.
@@ -232,20 +259,82 @@ let delete (root: LibraryRoot) (id: string) : Result<unit, string> =
                         File.Delete clip)
         }
 
-/// The voice of somebody in a story whose name is on a card that says how they sound (#654): the file of their clip, made or
-/// not, and what it is designed from. Kept beside the card, for every story; other words are another file.
-let voice (root: LibraryRoot) (person: Character) : (string * string) option =
+/// The file of a voice designed from `description`: other words are another file.
+let private madeName (id: string) (description: string) = $"{id}.voice-{Portraits.hashOf description}.wav"
+
+/// The voice of somebody in a story whose name is on a card with a voice (#654): the file of their clip, made or not, and
+/// what it is designed from; nothing for one that a reader chose (#656). Kept beside the card, for every story.
+let voice (root: LibraryRoot) (person: Character) : (string * string option) option =
     let (LibraryRoot folder) = root
     let name = Names.nameKey person.Name
 
     fst (list root)
     |> List.tryPick (fun one ->
-        one.Character.Voice
-        |> Option.map Text.oneLine
-        |> Option.filter (fun words -> words <> "" && Names.nameKey one.Character.Hero.Name = name)
-        |> Option.map (fun words ->
-            let description = Clips.sounding person words
-            Path.Combine(folder, $"{one.Id}.voice-{Portraits.hashOf description}.wav"), description))
+        if Names.nameKey one.Character.Hero.Name <> name then
+            None
+        else
+            match chosenVoice root one.Id with
+            | Some path -> Some(path, None)
+            | None ->
+                wordsOf one.Character
+                |> Option.map (fun words ->
+                    let description = Clips.sounding person words
+                    Path.Combine(folder, madeName one.Id description), Some description))
+
+/// The names of the voice files there are: listed once for the whole library.
+let voiceFiles (LibraryRoot folder) : Set<string> =
+    if Directory.Exists folder then
+        Directory.GetFiles(folder, "*.voice-*.wav") |> Array.map (Path.GetFileName >> string) |> Set.ofArray
+    else
+        Set.empty
+
+/// The name, among `files`, of the voice the card has now, and whether it is the reader's own recording. `sitter` is who
+/// stands for them in a story, asked only when a designed voice may be theirs.
+let voiceNow (files: Set<string>) (one: Kept) (sitter: unit -> Character option) : (string * bool) option =
+    let there (name: string) = Some name |> Option.filter files.Contains
+    let recorded, kept = $"{one.Id}.voice-recorded.wav", $"{one.Id}.voice-kept.wav"
+
+    match there recorded, there kept with
+    | Some name, _ -> Some(name, true)
+    | None, Some name -> Some(name, false)
+    | None, None ->
+        wordsOf one.Character
+        |> Option.filter (fun _ -> files |> Seq.exists _.StartsWith($"{one.Id}.voice-"))
+        |> Option.bind (fun words ->
+            sitter () |> Option.bind (fun person -> there (madeName one.Id (Clips.sounding person words))))
+        |> Option.map (fun name -> name, false)
+
+/// The clip at `clip` becomes the voice of the card `id`, made or recorded; the other goes.
+let keepVoice (root: LibraryRoot) (id: string) (isRecorded: bool) (clip: string) : Result<unit, string> =
+    lock changing
+    <| fun () ->
+        result {
+            let! _ = fileOf root id
+
+            let target, other =
+                if isRecorded then
+                    recordedVoice root id, keptVoice root id
+                else
+                    keptVoice root id, recordedVoice root id
+
+            do!
+                onDisk "the voice could not be written" (fun () ->
+                    Store.writeWhole target (File.ReadAllBytes clip)
+                    File.Delete other)
+        }
+
+/// Take back the voice that a reader chose for the card `id`, made or recorded.
+let dropVoice (root: LibraryRoot) (id: string) : Result<unit, string> =
+    lock changing
+    <| fun () ->
+        result {
+            let! _ = fileOf root id
+
+            do!
+                onDisk "the voice could not be deleted" (fun () ->
+                    File.Delete(keptVoice root id)
+                    File.Delete(recordedVoice root id))
+        }
 
 /// Those without a portrait of their look (#634), for the painter: the heroes to play, then those of the people to meet who are
 /// `wanted` (#635). Left out: a picture beside a file that says nothing of it, which is a hand's own.

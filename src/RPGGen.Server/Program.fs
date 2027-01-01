@@ -1210,6 +1210,18 @@ let main args =
               Engraver = services.Pictures
               Log = Log.write "Characters" })
 
+    // The voices of the character form, kept beside the library until a save. The fake engine has a folder of its own.
+    let takes: VoiceTakes.Desk =
+        let folder =
+            match settings.Voice with
+            | FakeVoice -> "fake-voice-takes"
+            | NoVoice
+            | SidecarAt _ -> "voice-takes"
+
+        { Folder = Path.Combine(repoRoot, ".run", folder)
+          Voice = voice
+          Log = Log.write "Characters" }
+
     // Is the storyteller's model there? The page asks before a word is typed.
     let look: Storyteller.Look =
         match settings.Fake with
@@ -1268,7 +1280,7 @@ let main args =
                 POST
                     [ routef "/api/stories/%s/things/%s/paint" (Keepsakes.again stories things)
                       routef "/api/stories/%s/things/%s/handle" (PackMenu.handle services.Pictures stories) ] ]
-            @ Characters.endpoints characters stories easel desk
+            @ Characters.endpoints characters stories easel desk takes
             @ Dictation.endpoints ears (Log.write "Dictation")
             @ Music.endpoints music (composer |> Option.bind (fun _ -> maker))
         )

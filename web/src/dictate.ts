@@ -5,6 +5,7 @@
 //
 // The state is on #dictate for tests and styles: data-state (idle, asking, recording or hearing).
 import { byId, el, focusUnlessMoved } from "./dom.js";
+import { openMicrophone, refusal, release, toWav } from "./microphone.js";
 import { listeningEvent } from "./voice.js";
 
 const talkKey = "F2";
@@ -75,19 +76,6 @@ function rest(text: string): void {
 
 const holdHint = `Hold ${talkKey}, or the Speak button, while you speak.`;
 
-/** Why the microphone could not be opened, in the reader's words. */
-function refusal(error: unknown): string {
-  const name = error instanceof DOMException ? error.name : "";
-  if (name === "NotAllowedError" || name === "SecurityError")
-    return "The book may not use your microphone. Allow it for this page in the browser, then try again.";
-  if (name === "NotFoundError") return "No microphone was found.";
-  return "The microphone could not be opened.";
-}
-
-function release(stream: MediaStream): void {
-  stream.getTracks().forEach((track) => track.stop());
-}
-
 async function press(): Promise<void> {
   if (state !== "idle") return;
   if (input.disabled) return say("The quill is resting: speak when it is ready for you.");
@@ -101,7 +89,7 @@ async function press(): Promise<void> {
   say("");
   let stream: MediaStream;
   try {
-    stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    stream = await openMicrophone();
   } catch (error) {
     if (mine !== ticket) return;
     return rest(refusal(error));
@@ -181,38 +169,11 @@ function cancel(): void {
   rest("");
 }
 
-/** The recording as the server takes it: 16 kHz, one channel, 16-bit PCM behind a 44-byte header. */
-async function toWav(blob: Blob): Promise<ArrayBuffer> {
-  // Decoding in a context of this rate resamples to it.
-  const audio = await new OfflineAudioContext(1, 1, rate).decodeAudioData(await blob.arrayBuffer());
-  const channels = Array.from({ length: audio.numberOfChannels }, (_, index) => audio.getChannelData(index));
-  const wav = new DataView(new ArrayBuffer(44 + audio.length * 2));
-  const ascii = (at: number, text: string) => [...text].forEach((char, index) => wav.setUint8(at + index, char.charCodeAt(0)));
-  ascii(0, "RIFF");
-  wav.setUint32(4, 36 + audio.length * 2, true);
-  ascii(8, "WAVE");
-  ascii(12, "fmt ");
-  wav.setUint32(16, 16, true);
-  wav.setUint16(20, 1, true); // PCM
-  wav.setUint16(22, 1, true); // mono
-  wav.setUint32(24, rate, true);
-  wav.setUint32(28, rate * 2, true);
-  wav.setUint16(32, 2, true);
-  wav.setUint16(34, 16, true);
-  ascii(36, "data");
-  wav.setUint32(40, audio.length * 2, true);
-  for (let index = 0; index < audio.length; index++) {
-    const mixed = channels.reduce((sum, channel) => sum + channel[index]!, 0) / channels.length;
-    wav.setInt16(44 + index * 2, Math.round(Math.max(-1, Math.min(1, mixed)) * 32767), true);
-  }
-  return wav.buffer;
-}
-
 async function hear(blob: Blob, mine: number): Promise<void> {
   const controller = new AbortController();
   asked = controller;
   try {
-    const wav = await toWav(blob);
+    const wav = await toWav(blob, rate);
     if (mine !== ticket) return;
     const response = await fetch("/api/dictation", {
       method: "POST",

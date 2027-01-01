@@ -28,6 +28,7 @@
     <Compile Include="Faces.fs" />
     <Compile Include="Keepsakes.fs" />
     <Compile Include="Sketches.fs" />
+    <Compile Include="VoiceTakes.fs" />
     <Compile Include="Storyteller.fs" />
     <Compile Include="Music.fs" />
     <Compile Include="Asking.fs" />

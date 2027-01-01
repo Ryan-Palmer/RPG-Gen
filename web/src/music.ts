@@ -9,6 +9,8 @@
 // In a hidden tab it pauses, unless the storyteller is still reading there. The player's state is on #music for tests:
 // data-state (off, silent: nothing to play, or playing), data-mood (the mood playing), data-clips (clips set up so far),
 // data-ducked and data-paused.
+import { followSpeakers } from "./devices.js";
+import { recordingEvent } from "./voice.js";
 import { button, el } from "./dom.js";
 import { changedEvent } from "./settings.js";
 
@@ -150,6 +152,8 @@ export class Music {
   /** The last vote sent: the next draw counts it. */
   private voted: Promise<unknown> = Promise.resolve();
   private clips = 0;
+  /** A voice is being recorded (#655). */
+  private recording = false;
   /** When each clip last began, by address, counted in clips. */
   private readonly turns = new Map<string, number>();
   private readonly refresh = button({ class: "another-tune" }, () => void this.another());
@@ -168,6 +172,10 @@ export class Music {
     document.addEventListener("pointerdown", unlock, true);
     document.addEventListener("keydown", unlock, true);
     document.addEventListener("visibilitychange", () => this.run());
+    document.addEventListener(recordingEvent, (event) => {
+      this.recording = (event as CustomEvent<boolean>).detail;
+      this.run();
+    });
     new MutationObserver(() => this.listen()).observe(voice, { attributeFilter: ["data-state", "data-muted"] });
     this.listen();
   }
@@ -201,7 +209,7 @@ export class Music {
 
   /** Let the audio clock run, or stop it in a hidden tab where the storyteller is silent too. */
   private run(): void {
-    const paused = document.hidden && !this.speaking;
+    const paused = this.recording || (document.hidden && !this.speaking);
     this.root.dataset.paused = String(paused);
     void (paused ? this.context?.suspend() : this.context?.resume());
   }
@@ -222,6 +230,7 @@ export class Music {
   private open(): { context: AudioContext; duck: GainNode; volume: GainNode } {
     if (!this.context || !this.duck || !this.volume) {
       this.context = new AudioContext();
+      followSpeakers(this.context);
       this.volume = this.context.createGain();
       this.volume.gain.value = 0;
       this.volume.connect(this.context.destination);

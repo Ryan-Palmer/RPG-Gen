@@ -6,6 +6,8 @@ import { button as made, el, focusUnlessMoved, svg } from "./dom.js";
 import { icons } from "./icons.js";
 import { found, partedList, searchField } from "./longlist.js";
 import { cameo } from "./panels.js";
+import { voiceMaker } from "./voice-maker.js";
+import type { VoiceChoice } from "./voice-maker.js";
 import { CharacterCard, enterMovesOn, field, lines, reasonsBox } from "./wizard.js";
 
 export interface CharactersPage {
@@ -19,7 +21,7 @@ export interface CharactersPage {
 }
 
 /** Someone in the form: `Id` and `Name` are of the one being changed, none for somebody new. */
-export interface WrittenCharacter {
+export interface WrittenCharacter extends VoiceChoice {
   Id?: string;
   Name?: string;
   Hero: PcChoice;
@@ -28,6 +30,8 @@ export interface WrittenCharacter {
   Meet?: boolean;
   /** Their portrait in the library as the form was opened, and what it was painted from. */
   Face?: Painted;
+  /** The clip of their voice as the form was opened. */
+  VoiceFile?: string;
 }
 
 interface Painted {
@@ -94,6 +98,7 @@ export function createCharacters(offer: CreationView, moved: () => void, kept?: 
     Talk: one.Talk,
     Voice: one.Voice,
     Meet: one.Meet,
+    VoiceFile: one.VoiceFile,
     Face: one.Portrait ? { File: one.Portrait, Looks: one.Hero.Looks, Pronouns: one.Hero.Pronouns } : undefined,
   });
   const card = (one: LibraryCharacter) =>
@@ -241,9 +246,12 @@ export function createCharacters(offer: CreationView, moved: () => void, kept?: 
     const refused = reasonsBox("Not yet. First:");
     const title = heading(one?.Id ? `Changing ${one.Name}` : "A New Character");
     let id = one?.Id;
-    const now = (): WrittenCharacter => ({ Id: id, Name: one?.Name, Hero: sheet.choice(), Talk: talk.value, Voice: voice.value, Meet: meet.checked });
+    // A take does not outlast a reload; a voice to be removed does.
+    const maker = voiceMaker({ words: () => voice.value, hero: () => sheet.choice(), file: one?.VoiceFile, dropped: one?.DropVoice });
+    voice.addEventListener("input", maker.refresh);
+    const now = (): WrittenCharacter => ({ Id: id, Name: one?.Name, Hero: sheet.choice(), Talk: talk.value, Voice: voice.value, Meet: meet.checked, ...maker.choice() });
     const opened = again ? "" : JSON.stringify(now());
-    written = () => (JSON.stringify(now()) === opened ? undefined : { ...now(), Face: one?.Face });
+    written = () => (JSON.stringify(now()) === opened ? undefined : { ...now(), Face: one?.Face, VoiceFile: one?.VoiceFile, DropVoice: maker.removing() });
 
     // The picture at the head of the form: the portrait as it was opened, or a sketch of the looks as they are now.
     const own = one?.Face;
@@ -304,6 +312,7 @@ export function createCharacters(offer: CreationView, moved: () => void, kept?: 
     };
     const close = () => {
       callOff();
+      maker.leave();
       writing = false;
       written = () => undefined;
       back = undefined;
@@ -338,6 +347,7 @@ export function createCharacters(offer: CreationView, moved: () => void, kept?: 
       el("ol", { class: "party-cards alone" }, sheet.root),
       field("How they talk", talk, "For when they turn up in a tale as somebody the party meets."),
       field("How they sound", voice, "With this they speak their own lines aloud, in a voice made from it. Without it the storyteller reads a hero's lines."),
+      maker.root,
       refused.root,
       el("div", { class: "wizard-actions" }, leaveIt, save),
     );
@@ -345,7 +355,7 @@ export function createCharacters(offer: CreationView, moved: () => void, kept?: 
     form.addEventListener("submit", (event) => {
       event.preventDefault();
       save.disabled = leaveIt.disabled = true;
-      const character = { Hero: sheet.choice(), Talk: talk.value, Voice: voice.value, Meet: meet.checked };
+      const character = { Hero: sheet.choice(), Talk: talk.value, Voice: voice.value, Meet: meet.checked, ...maker.choice() };
       void saveCharacter(character, id)
         .catch((error: Error) => [error.message])
         .then(async (reasons) => {

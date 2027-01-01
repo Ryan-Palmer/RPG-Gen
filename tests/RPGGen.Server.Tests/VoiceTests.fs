@@ -502,7 +502,7 @@ let tests =
                   withStory (fun stories header ->
                       task {
                           let card = Path.Combine(Store.folder stories header.Id, "keeper.voice-1.wav")
-                          let own _ = Some(card, "droll")
+                          let own _ = Some(card, Some "droll")
 
                           let read breaks =
                               task {

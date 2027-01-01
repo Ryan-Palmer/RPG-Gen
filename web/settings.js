@@ -1,6 +1,7 @@
 // Reader settings (#50): text size, high-contrast paper, a reduced-motion switch, suggested moves under the quill
 // (#43, off by default) and music (#47, off by default). Saved in localStorage and applied as data attributes on <html>, which book.css reads.
 // Loaded by its own script tag so main.ts stays untouched.
+import { deviceGroups } from "./devices.js";
 import { el } from "./dom.js";
 /** Each setting: its `data-` attribute on <html> (and its choices' name), its title, and its choices. */
 const offered = [
@@ -62,17 +63,21 @@ let settings = load();
 apply(settings);
 const button = document.getElementById("settings-button");
 if (button) {
-    const panel = el("div", { id: "settings", class: "settings-panel", hidden: true, role: "group", "aria-label": "Reader settings" }, ...offered.map(({ setting, name, title, choices }) => el("fieldset", { class: "setting-group" }, el("legend", { text: title }), setting === "music" && musicSlider(settings.music), ...choices.map(([value, label]) => el("label", { class: "choice" }, el("input", { type: "radio", name, value, checked: value === settings[setting] }), el("span", { text: label }))))));
+    const devices = deviceGroups();
+    const panel = el("div", { id: "settings", class: "settings-panel", hidden: true, role: "group", "aria-label": "Reader settings" }, ...offered.map(({ setting, name, title, choices }) => el("fieldset", { class: "setting-group" }, el("legend", { text: title }), setting === "music" && musicSlider(settings.music), ...choices.map(([value, label]) => el("label", { class: "choice" }, el("input", { type: "radio", name, value, checked: value === settings[setting] }), el("span", { text: label }))))), ...devices.groups);
     panel.addEventListener("input", (event) => {
         const input = event.target;
         const changed = offered.find(({ name }) => name === input.name);
-        if (changed)
-            settings = { ...settings, [changed.setting]: input.value };
+        if (!changed)
+            return; // the devices keep their own
+        settings = { ...settings, [changed.setting]: input.value };
         save(settings);
     });
     button.after(panel);
     button.disabled = false; // it needs only the script (#268)
     const toggle = (open) => {
+        if (open)
+            devices.opened();
         panel.hidden = !open;
         button.setAttribute("aria-expanded", String(open));
     };

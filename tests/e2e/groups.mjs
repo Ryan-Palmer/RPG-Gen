@@ -49,6 +49,7 @@ const seconds = {
   "bind.spec.ts": 3,
   "fork.spec.ts": 2,
   "origin.spec.ts": 1,
+  "voices.spec.ts": 30,
 };
 const unknown = 30;
 

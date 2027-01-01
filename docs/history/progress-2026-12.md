@@ -1050,3 +1050,4 @@ Phase 0 is done (go given by Ryan, 7 Dec); its record is `docs/phase0-findings.m
 - 1 January: a new narrator, chosen by ear, without the old one's whistle (#657).
 - 1 January, batch 59: what a hero says in quotation marks is on the page in the player's words (#658).
 - 1 January, batch 60: a line of one word is said by its speaker, not by the narrator (#659).
+- 1 Jan: voices on the character form: made from the words, or the reader's own recording, heard and kept with the save (#656, #655); the microphone and the speakers are chosen in the settings (#660). Tried with the real voice service in a browser: a take in 12 to 17 s, a recording's copy in 7 s.

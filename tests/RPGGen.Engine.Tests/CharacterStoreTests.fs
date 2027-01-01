@@ -150,7 +150,7 @@ let tests =
                   Expect.isNone (CharacterStore.voice root sitter) "no words, no voice"
                   Expect.wantOk (CharacterStore.save root id (voiced (Some "droll"))) "changed"
                   let path, description = Expect.wantSome (CharacterStore.voice root sitter) "a voice"
-                  Expect.stringEnds description "droll" "from the words"
+                  Expect.stringEnds (Option.defaultValue "" description) "droll" "from the words"
                   Expect.isNone (CharacterStore.voice root { sitter with Name = "Somebody Else" }) "nobody else's"
                   Expect.wantOk (CharacterStore.save root id (voiced (Some "gruff"))) "changed again"
 
@@ -162,6 +162,74 @@ let tests =
                   File.WriteAllText(path, "a clip")
                   Expect.wantOk (CharacterStore.delete root id) "deleted"
                   Expect.isFalse (File.Exists path) "the voice goes too")
+          }
+
+          test "a voice that a reader chose comes first, with or without words, and goes with the card (#656)" {
+              within (fun folder root stories ->
+                  let voiced words = { tamsin with Voice = words }
+                  let id = Expect.wantOk (CharacterStore.create root (voiced (Some "droll"))) "kept"
+                  let story, _ = begun stories "voices" "woodcut" Samples.compass.Party
+
+                  let sitter =
+                      { story.World.Characters[story.World.Party.Head] with
+                          Name = tamsin.Hero.Name }
+
+                  let take (text: string) =
+                      let path = Path.Combine(folder, "take.tmp")
+                      File.WriteAllText(path, text)
+                      path
+
+                  let heard () =
+                      CharacterStore.voice root sitter
+                      |> Option.map (fun (path, description) -> Path.GetFileName path |> string, description.IsSome)
+
+                  let keep isRecorded text =
+                      Expect.wantOk (CharacterStore.keepVoice root id isRecorded (take text)) "kept"
+
+                  let there (name: string) = File.Exists(Path.Combine(folder, name))
+                  let made, recorded = $"{id}.voice-kept.wav", $"{id}.voice-recorded.wav"
+
+                  keep false "made"
+                  Expect.equal (heard ()) (Some(made, false)) "the made take, never made again"
+                  keep true "recorded"
+                  Expect.equal (heard ()) (Some(recorded, false)) "the recording"
+                  Expect.isFalse (there made) "one at a time"
+
+                  Expect.wantOk (CharacterStore.save root id (voiced None)) "no words"
+                  Expect.equal (heard ()) (Some(recorded, false)) "a recording stays without words"
+
+                  keep false "made"
+                  Expect.isFalse (there recorded) "the other goes"
+                  Expect.equal (heard ()) (Some(made, false)) "without words too"
+                  Expect.wantOk (CharacterStore.save root id (voiced None)) "the same words"
+                  Expect.isTrue (there made) "kept"
+                  Expect.wantOk (CharacterStore.save root id (voiced (Some "gruff"))) "other words"
+                  Expect.isTrue (there made) "a made one stays until the reader takes it back"
+                  Expect.wantOk (CharacterStore.dropVoice root id) "taken back"
+
+                  keep true "recorded"
+                  let second = Expect.wantOk (CharacterStore.copy root id) "copied"
+                  Expect.isTrue (there $"{second}.voice-recorded.wav") "the copy has it"
+                  Expect.wantOk (CharacterStore.dropVoice root id) "dropped"
+                  Expect.isFalse (there recorded) "gone"
+                  Expect.equal (heard () |> Option.map snd) (Some true) "the words again"
+                  Expect.wantOk (CharacterStore.delete root second) "deleted"
+                  Expect.isFalse (there $"{second}.voice-recorded.wav") "with its voice"
+
+                  Expect.isError (CharacterStore.keepVoice root "nobody" true (take "x")) "no such card")
+          }
+
+          test "no character takes the id of the voices' route, or a voice left behind" {
+              within (fun folder root _ ->
+                  Directory.CreateDirectory folder |> ignore
+                  File.WriteAllText(Path.Combine(folder, "tamsin-reed.voice-recorded.wav"), "left")
+                  Expect.equal (CharacterStore.create root tamsin) (Ok "tamsin-reed-2") "not that one"
+
+                  let voices =
+                      { tamsin with
+                          Hero = { tamsin.Hero with Name = "Voices" } }
+
+                  Expect.equal (CharacterStore.create root voices) (Ok "voices-2") "nor the route")
           }
 
           test "a file dropped into the folder appears, whatever its name; a bad one is told and left alone" {
