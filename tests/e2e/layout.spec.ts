@@ -119,7 +119,7 @@ test("on a phone a new page is read from its top, not from the quill", async ({ 
 test("no ribbon's panel is wider than a phone", async ({ page }) => {
   await page.setViewportSize(phone);
   await open(page);
-  for (const name of ["Party", "Quests", "Places", "Journal", "Bestiary", "Gallery", "DM Screen", "Library"]) {
+  for (const name of ["Party", "Quests", "Map", "Journal", "Bestiary", "Gallery", "DM Screen", "Library"]) {
     await page.getByRole("button", { name, exact: true }).click();
     if (name === "DM Screen") await page.locator("#panel-body details summary").first().click();
     const [needs, has] = await page.locator("#panel-body").evaluate((body) => [body.scrollWidth, body.clientWidth]);
@@ -263,7 +263,7 @@ for (const [width, height] of [[1280, 640], [1920, 1080], [2000, 1010], [5120, 1
     if (width < 3000) expect(Math.abs(gap - quill.x)).toBeLessThan(8); // the same room at both sides
     expect(height - book.y - book.height).toBeGreaterThan(18); // and the book clear of the bottom
     expect(quill.height).toBeGreaterThan(book.height * 0.45);
-    expect(book.height).toBeGreaterThan(Math.min(height * 0.85, width * 0.45));
+    expect(book.height).toBeGreaterThan(Math.min(height * 0.84, width * 0.45));
     for (const ribbon of await page.locator(".ribbon").all()) {
       const { x, width: wide } = (await ribbon.boundingBox())!;
       expect(x + wide).toBeLessThanOrEqual(width);

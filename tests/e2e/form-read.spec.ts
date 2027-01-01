@@ -174,7 +174,7 @@ test("the keyboard keeps its place when a tale's heroes are refused", async ({ p
 test("a way to a place that is not drawn is told in words, not as a button that does nothing", async ({ page }) => {
   await changeStory(page, (view) => delete view.Map.Places.find((place: { Here: boolean }) => place.Here).At);
   await open(page);
-  await page.getByRole("button", { name: "Places" }).click();
+  await page.getByRole("button", { name: "Map", exact: true }).click();
   await page.locator(".map-spot").click();
   await expect(page.locator(".map-ways li")).toContainText("Old Ferry Landing");
   await expect(page.locator(".map-ways button")).toHaveCount(0);
@@ -183,7 +183,7 @@ test("a way to a place that is not drawn is told in words, not as a button that 
 test("the map's slip stays beside its place when the window's size changes", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await open(page);
-  await page.getByRole("button", { name: "Places" }).click();
+  await page.getByRole("button", { name: "Map", exact: true }).click();
   await page.locator(".map-spot:not(.here)").click();
   const over = () =>
     page.evaluate(() => {

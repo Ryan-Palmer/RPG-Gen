@@ -336,7 +336,7 @@ function about(place, view, actions, look) {
     ];
 }
 // ---------- The panel ----------
-/** The map as the Places ribbon opens it: a sheet, a slip for the place that is clicked, and the way to the other sheets. */
+/** The map as the Map ribbon opens it: a sheet, a slip for the place that is clicked, and the way to the other sheets. */
 export function mapPanel(view, actions) {
     const places = view.Map.Places;
     const placed = places.filter((place) => place.At !== undefined);

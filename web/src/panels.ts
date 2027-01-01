@@ -1,4 +1,4 @@
-// The ribbon panels: Party (sheets and packs), Quests, Places, Journal, Bestiary, Gallery, and the Library.
+// The ribbon panels: Party (sheets and packs), Quests, Map, Journal, Bestiary, Gallery, and the Library.
 import type { ChapterView, ItemView, MemberView, PowerView, Page, PersonView, QuestView, StoryHeader, StoryView, Tale, UnlistedStory } from "./api.js";
 import { storyFile } from "./api.js";
 import { button, coin, el, roman, signed, svg } from "./dom.js";

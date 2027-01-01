@@ -111,7 +111,7 @@ const quill = new Quill(form, input, {
     const id = state.view?.Header.Id;
     if (!id || state.writing) return wait;
     if (verb === "bind") window.open(bookAddress(id), "_blank", "noopener");
-    else if (verb !== "tear-out") openPanel(verb);
+    else if (verb !== "tear-out") openPanel(verb === "map" ? "places" : verb);
     else if (tearOutButton.hidden) return "Only the latest page can be torn out: not the opening, nor a page whose picture is being drawn.";
     else tearOutButton.click();
     return undefined;

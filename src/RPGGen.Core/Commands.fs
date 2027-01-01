@@ -939,7 +939,7 @@ let private verbAndArgument (input: string) =
 
 /// The commands about the book itself, which the page does (`bookVerbs` in web/src/quill.ts): they come here only with more words.
 let private bookVerbs =
-    [ "tear-out"; "party"; "quests"; "places"; "journal"; "gallery"; "bestiary"; "bind" ]
+    [ "tear-out"; "party"; "quests"; "map"; "journal"; "gallery"; "bestiary"; "bind" ]
 
 /// What the player can do instead of a command that there is not.
 let private insteadOf (world: World) (verb: string) =
@@ -972,7 +972,7 @@ let private insteadOf (world: World) (verb: string) =
     | "inventory"
     | "sheet"
     | "stats" -> Some "/party opens the heroes' sheets"
-    | "map" -> Some "/places opens the map"
+    | "places" -> Some "/map opens the map"
     | _ -> None
 
 /// The words that join a verb's arguments: one at the end of a command has nothing after it.

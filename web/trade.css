@@ -12,7 +12,7 @@
   overflow: auto;
   animation: shop-in 420ms cubic-bezier(.2, .9, .3, 1); /* here, not on the book: that is drawn anew at each press */
   font-variant-numeric: lining-nums;
-  background: radial-gradient(ellipse at 50% 38%, rgba(120, 78, 44, 0.55), transparent 62%), var(--grain), linear-gradient(180deg, #33231a, #20150e);
+  background: radial-gradient(ellipse at 50% 45%, transparent 45%, rgba(10, 5, 2, 0.45)), var(--table), var(--desk);
 }
 .trade[hidden] { display: none; }
 .trade:focus { outline: none; }
@@ -37,9 +37,9 @@
 .sheets { position: relative; flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr); }
 .sheet {
   display: flex; flex-direction: column; min-width: 0; padding: 1.1rem 2.1rem 0.8rem;
-  background-color: var(--paper); background-image: var(--grain), radial-gradient(ellipse at 50% 45%, rgba(255, 251, 236, 0.7), transparent 75%);
+  background-color: var(--paper); background-image: var(--sheet-right); background-size: 100% 100%;
 }
-.sheet.left { border-radius: 4px 0 0; padding-right: 2.5rem; box-shadow: inset -38px 0 40px -18px rgba(60, 36, 14, 0.36), inset 0 0 70px rgba(120, 84, 40, 0.28); }
+.sheet.left { background-image: var(--sheet-left); border-radius: 4px 0 0; padding-right: 2.5rem; box-shadow: inset -38px 0 40px -18px rgba(60, 36, 14, 0.36), inset 0 0 70px rgba(120, 84, 40, 0.28); }
 .sheet.right { border-radius: 0 4px 0 0; padding-left: 2.5rem; box-shadow: inset 38px 0 40px -18px rgba(60, 36, 14, 0.36), inset 0 0 70px rgba(120, 84, 40, 0.28); }
 .tabs { display: none; }
 

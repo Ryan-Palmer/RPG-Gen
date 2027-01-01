@@ -1,4 +1,4 @@
-// The book's map (#340) behind the Places ribbon, against the fake engine: what is drawn, a place's slip, and setting out.
+// The book's map (#340) behind the Map ribbon, against the fake engine: what is drawn, a place's slip, and setting out.
 import { expect, test } from "@playwright/test";
 import type { Page as BrowserPage } from "@playwright/test";
 import { changeStory, fork, newStory, open, quill, shot, story, viewOf, write } from "./helpers.js";
@@ -7,7 +7,7 @@ const panel = (page: BrowserPage) => page.locator("#panel");
 
 async function openMap(page: BrowserPage, id: string) {
   await open(page, `/#/${id}`);
-  await page.getByRole("button", { name: "Places" }).click();
+  await page.getByRole("button", { name: "Map", exact: true }).click();
   await expect(panel(page).locator(".map-sheet")).toBeVisible();
 }
 
@@ -113,7 +113,7 @@ test("We are already there sets the place, on the map or by a line to the DM, wi
   expect([after.Pages.length, after.Clock]).toEqual([before.Pages.length, before.Clock]);
 
   // The map was drawn again: the same press goes the other way.
-  await page.getByRole("button", { name: "Places" }).click();
+  await page.getByRole("button", { name: "Map", exact: true }).click();
   await panel(page).locator(".map-spot.visited:not(.here)").click();
   await slip.locator(".map-already").scrollIntoViewIfNeeded();
   await shot(page, "already-there-phone-slip", 600);
@@ -255,7 +255,7 @@ test("what the steps after a page made is on the map without another page or a r
   await open(page, `/#/${id}`);
   await write(page, "We smell tar smoke and look about.");
   await expect(page.locator("#book")).toHaveAttribute("data-page", "1");
-  await page.getByRole("button", { name: "Places" }).click();
+  await page.getByRole("button", { name: "Map", exact: true }).click();
   await expect(panel(page).locator(".map-spot.sight", { hasText: "The Tar Shed" })).toHaveCount(1);
 });
 

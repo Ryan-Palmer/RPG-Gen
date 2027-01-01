@@ -227,7 +227,7 @@ test.describe("the book", () => {
     await expect(page.locator("#left-page img.plate-image")).toHaveAttribute("src", new RegExp(`/pages/${pictured}\\.png\\?v=`));
   });
 
-  test("the ribbons open Party, Quests, Places and Journal", async ({ page, request }) => {
+  test("the ribbons open Party, Quests, Map and Journal", async ({ page, request }) => {
     const all = await pages(request);
     await page.goto(`/#/${story}`);
     await settledOn(page, all.length - 1);
@@ -251,7 +251,7 @@ test.describe("the book", () => {
     await expect(panel.locator(".quest-outcome")).not.toBeEmpty();
     await snap(page, "quests");
 
-    await page.getByRole("button", { name: "Places" }).click();
+    await page.getByRole("button", { name: "Map", exact: true }).click();
     await expect(panel.locator(".map-spot")).toHaveCount(2); // the rest: map.spec.ts
     await snap(page, "places");
 
@@ -263,9 +263,9 @@ test.describe("the book", () => {
     await settledOn(page, 2);
 
     // A ribbon toggles its panel; Escape closes it too.
-    await page.getByRole("button", { name: "Places" }).click();
+    await page.getByRole("button", { name: "Map", exact: true }).click();
     await expect(panel).toBeVisible();
-    await page.getByRole("button", { name: "Places" }).click();
+    await page.getByRole("button", { name: "Map", exact: true }).click();
     await expect(panel).toBeHidden();
     await page.getByRole("button", { name: "Quests" }).click();
     await page.keyboard.press("Escape");

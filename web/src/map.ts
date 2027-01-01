@@ -393,7 +393,7 @@ function about(place: MapPlace, view: StoryView, actions: MapActions, look: (id:
 
 // ---------- The panel ----------
 
-/** The map as the Places ribbon opens it: a sheet, a slip for the place that is clicked, and the way to the other sheets. */
+/** The map as the Map ribbon opens it: a sheet, a slip for the place that is clicked, and the way to the other sheets. */
 export function mapPanel(view: StoryView, actions: MapActions): HTMLElement[] {
   const places = view.Map.Places;
   const placed = places.filter((place): place is Placed => place.At !== undefined);

@@ -33,7 +33,7 @@ export const bookVerbs = [
   { Verb: "tear-out", Help: "tear out the last page" },
   { Verb: "party", Help: "open the Party ribbon" },
   { Verb: "quests", Help: "open the Quests ribbon" },
-  { Verb: "places", Help: "open the Places ribbon" },
+  { Verb: "map", Help: "open the Map ribbon" },
   { Verb: "journal", Help: "open the Journal ribbon" },
   { Verb: "gallery", Help: "open the Gallery ribbon" },
   { Verb: "bestiary", Help: "open the Bestiary ribbon" },

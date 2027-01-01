@@ -81,7 +81,7 @@ test("on a phone the map opens with no name cut at its edge", async ({ page }) =
   });
   await page.setViewportSize(phone);
   await open(page);
-  await page.getByRole("button", { name: "Places" }).click();
+  await page.getByRole("button", { name: "Map", exact: true }).click();
   const cut = () =>
     page.evaluate(() => {
       const { left, right } = document.querySelector(".map-pane")!.getBoundingClientRect();

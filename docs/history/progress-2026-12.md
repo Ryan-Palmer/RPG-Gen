@@ -1039,3 +1039,4 @@ Phase 0 is done (go given by Ryan, 7 Dec); its record is `docs/phase0-findings.m
 - 1 January, batch 45: the whole picture is shown (#643), Stop reading (#644), and the quill stands beside a bigger book on a wide window (#645).
 - 1 Jan: #646 the DM knows the checks just rolled on the page and the rules of a spell that the question names (runs 646-dice-new3, 646-ask-new3; docs/evals.md 1c).
 - 1 January, batch 48: on a very wide window the quill stands at the edge of the book (#647).
+- 1 January, batch 50: a dark oak table, a leather bar at the top, real paper for the pages, even margins round the book, and the Places ribbon is the Map (#647).
