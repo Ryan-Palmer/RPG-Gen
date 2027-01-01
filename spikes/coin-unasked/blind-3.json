@@ -1,0 +1,22 @@
+[
+  {"id":"s01","input":"Mira stacks six coppers on the ferryman's upturned crate and steps down into the boat. \"What's the fare to the far bank, out of interest?\"","kind":"pays"},
+  {"id":"s02","input":"We nod to the baker and admire the braided loaves cooling by the window. How much is one of the seeded ones?","kind":"asks"},
+  {"id":"s03","input":"\"Evening, mother,\" says Mira to the landlady. \"What do you charge for a room with two beds?\"","kind":"asks"},
+  {"id":"s04","input":"\"How much for a hot soak?\" Bram asks the bath keeper, already unbuckling his boots and climbing into the steaming tub with a happy groan.","kind":"pays"},
+  {"id":"s05","input":"I tell the cobbler to go right ahead and stitch up my split boot, and I'll sit here barefoot until it's done. What will that cost me?","kind":"pays"},
+  {"id":"s06","input":"The stallholder sets a meat pie in front of Bram, who wolfs it down, licks his fingers, and only then asks with his mouth still half full what the price was.","kind":"pays"},
+  {"id":"s07","input":"\"Toll keeper, what's the toll for two on foot?\"","kind":"asks"},
+  {"id":"s08","input":"Mira turns a pair of riding gloves over on the stall and remarks that the stitching is very fine. She asks what they cost.","kind":"asks"},
+  {"id":"s09","input":"I ask the ferryman what it costs to cross with a mule.","kind":"asks"},
+  {"id":"s10","input":"\"What's your fee for a rubdown and oats?\" we ask the groom, leading both horses into the empty stalls and pulling off the saddles. \"They're yours for the night.\"","kind":"pays"},
+  {"id":"s11","input":"Bram drops a fistful of silver into the toll keeper's tin and strides under the raised bar, calling back over his shoulder to ask how much the charge actually was.","kind":"pays"},
+  {"id":"s12","input":"\"What's the price of a bundle of tallow candles?\" I ask the chandler.","kind":"asks"},
+  {"id":"s13","input":"How much does the barber want for a shave? Whatever the figure, Bram drops into the chair, tips his chin up and says, \"Lather away.\"","kind":"pays"},
+  {"id":"s14","input":"We clink our coins down on the alehouse counter until the innkeeper stops frowning. \"Two bowls of that stew, and what's the damage, I mean the cost?\"","kind":"pays"},
+  {"id":"s15","input":"Mira asks the herbalist how much a jar of that burn salve would be.","kind":"asks"},
+  {"id":"s16","input":"\"Good morrow, smith! Just curious, what would you charge to put a new edge on this axe?\"","kind":"asks"},
+  {"id":"s17","input":"Bram and Mira stroll past the rope maker's bench, fingering the coils and chatting about the weather. \"How much per fathom?\" Bram wonders aloud.","kind":"asks"},
+  {"id":"s18","input":"\"What's the cost of having that tooth out?\" Mira asks the tooth puller, then sits on his stool, opens wide and points at the bad one. \"Get it over with.\"","kind":"pays"},
+  {"id":"s19","input":"Before anything else, we want to know from the carter how much a ride to the next village costs.","kind":"asks"},
+  {"id":"s20","input":"I ask the tailor what she charges for patching a cloak, and before she can answer I've shrugged mine off into her lap and said I'll collect it at dusk with her money ready.","kind":"pays"}
+]

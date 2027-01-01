@@ -20,3 +20,20 @@ Rule a missed both marks: 2 of 24 paying lines taken for a mere question, 10 of 
 **Second blind set** (`blind-2.json`: 32 lines that pay, 12 that only ask; another writer, not opened before this is committed): **none or 1 of the 32** is taken for a mere question. If 2 or more are, rule a is not built. What it catches of the 12 is reported and decides nothing: a line that is missed is played as today.
 
 Rule b2 changes two pages in all, and one is an honest gift ("gives her something for the fire and the talk"). Over its mark: not built.
+
+# The price question where the reader found nobody (page 79), marks before the run, 1 January
+
+The question of `OnlyAsks` with its words as they are, also put where the line asks for a price in plain words (`OnlyAsks.asksPrice`) and the reader found nobody. The coordinator set the two bars.
+
+Lines: the two seen blind sets (56 that pay, 36 that only ask), 20 new ones by a writer who saw no code and that are not opened before this is committed (`blind-3.json`: 10 that pay in words that no list holds, 10 that only ask), and every different saved line outside fights that the gate reaches (`saved.json`, 37: 6 pay, 15 only ask, 16 are about something else; labelled by reading, before any answer). A saved line has the page before it; the others have one neutral page, the same for all.
+
+Every line is put to the question, once, in both orders, whether the gate reaches it or not.
+
+| Mark | Passes when |
+|---|---|
+| 1. A line that pays is judged NOT, by the question alone (72 lines) | at most 1 in 30: **2 of 72** |
+| 2a. The 10 new lines that only ask: the gate reaches them and the question is sure | **at least 8 of 10** |
+| 2b. All lines that only ask and that the gate reaches | **at least 8 in 10** |
+| Reported: the new paying lines by themselves, what the gate does not reach, the 16 others judged NOT | |
+
+If 1, 2a or 2b fails, it is not built. No second run and no rewording.
