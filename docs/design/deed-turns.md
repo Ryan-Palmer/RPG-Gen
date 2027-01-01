@@ -394,11 +394,11 @@ try, as nothing has been told yet. Never in a fight. The untold moment is droppe
 
 | # | Result |
 |---|---|
-| 10a | **Fails.** 157 won acts of eight saved evening stories were asked about, and 46 said YES at 0.95. Nine acts would have ended, and by my reading 7 of them wrongly, at the first YES: a door kicked in (page 10), a table tipped over as a barricade (page 4), an offer to mediate, a man steadied, a challenge shouted, a shell examined, an arrow shot at one vine. One was right (the culprit confesses, and that act's question was who did it), one arguable (the tool taken from those who strip the ship). The bot stories gave nothing: the script could not read their folders |
+| 10a | **Fails.** 157 won acts of eight saved evening stories were asked about, and 33 said YES at 0.95. Nine acts would have ended, and by my reading 7 of them wrongly, at the first YES: a door kicked in (page 10), a table tipped over as a barricade (page 4), an offer to mediate, a man steadied, a challenge shouted, a shell examined, an arrow shot at one vine. One was right (the culprit confesses, and that act's question was who did it), one arguable (the tool taken from those who strip the ship). The bot stories gave nothing: the script could not read their folders |
 | 10b | Met: none of the 46 acts of the 45 small lines. The animal had 0.98 in one order and 0.89 in the other, so only the second order held it |
 
 **Why.** At the great moment the question has one event before it, and an act on that event is rare and plain. Before it, the act's question is wide ("How can the party deal with the bandits?", "Who is moving the cargo?"), and nearly
-every bold act of an ordinary page is an act on what it turns on. The question cannot tell a step from the end. A higher bar would not help: most of these had 0.99 or more. So the told moment is what makes the deed rule safe.
+every bold act of an ordinary page is an act on what it turns on. The question cannot tell a step from the end. A higher bar would not help: 26 of the 33 had 0.99 or more in both orders. So the told moment is what makes the deed rule safe.
 
 **Correction to the reasons above.** Read again, roll by roll, neither evening had a won deed of this kind. In evening 9 each of the three blows at the heart of the danger failed its roll; what came off was oil set alight, without a roll, and two
 spells, without one either. So this rule would have missed the very deed it was made for, and would have ended that act five pages earlier by an arrow. Only the page and the quest's note say that the thing died: in the log it stands unharmed to the end of
