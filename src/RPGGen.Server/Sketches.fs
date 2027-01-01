@@ -62,7 +62,7 @@ let private sitterOf (character: LibraryCharacter) : Character option =
             { Id = "sketch"
               Character = { character with Hero = stand } }
 
-    standing hero.Name |> Option.orElseWith (fun () -> standing "Wanderer")
+    standing hero.Name |> Option.orElseWith (fun () -> standing "Ennis")
 
 let private painted (desk: Desk) (sitter: Character) (final: string) (ct: CancellationToken) =
     task {

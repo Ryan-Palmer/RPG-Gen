@@ -135,6 +135,38 @@ let tests =
                       })
           }
 
+          testTask "a changed look takes the place of the old portrait; one of that look or put there by hand stays" {
+              do!
+                  within Task.CompletedTask (fun desk root _ ->
+                      task {
+                          let (CharacterStore.LibraryRoot library) = root
+                          let picture = Path.Combine(library, "ada.png")
+                          let long = DateTime(2000, 1, 1, 0, 0, 0, DateTimeKind.Utc)
+                          let thin, tall = ada "a thin miller", ada "a tall miller"
+                          let! _ = painted desk thin
+                          let! _ = painted desk tall
+                          let id = CharacterStore.create root thin |> Result.defaultValue ""
+                          Sketches.adopt desk root id thin
+
+                          Expect.isOk (CharacterStore.save root id tall) "changed"
+                          File.SetLastWriteTimeUtc(picture, long)
+                          Sketches.adopt desk root id tall
+                          Expect.equal (portraitOf root id) (Some "ada.png") "the new look's"
+                          Expect.notEqual (File.GetLastWriteTimeUtc picture) long "written"
+                          Expect.isEmpty (CharacterStore.faceless root (fun _ -> true)) "nothing for the painter"
+
+                          File.SetLastWriteTimeUtc(picture, long)
+                          Sketches.adopt desk root id tall
+                          Expect.equal (File.GetLastWriteTimeUtc picture) long "one of this look stays"
+
+                          let other = CharacterStore.create root thin |> Result.defaultValue ""
+                          let hand = Path.Combine(library, other + ".png")
+                          File.WriteAllText(hand, "a hand's own")
+                          Sketches.adopt desk root other thin
+                          Expect.equal (File.ReadAllText hand) "a hand's own" "not written over"
+                      })
+          }
+
           testTask "a save with another look or other pronouns leaves the sketch" {
               do!
                   within Task.CompletedTask (fun desk root _ ->

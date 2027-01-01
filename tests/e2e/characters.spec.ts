@@ -105,12 +105,22 @@ test("the form shows the portrait, sketches a changed look, and only a save keep
   await page.locator("#panel-back").click();
   await expect(inList).toHaveAttribute("src", saved);
 
+  // A changed look of somebody who is there: saved, its sketch takes the old portrait's place at once.
+  await someone(page, "odo-marsh").getByRole("button", { name: "Edit" }).click();
+  await looks.fill("a thin young man in a green coat");
+  await leave();
+  await expect(image).toHaveAttribute("src", sketch);
+  await page.getByRole("button", { name: "Save" }).click();
+  await expect(inList).not.toHaveAttribute("src", saved, { timeout: 1000 });
+  await expect(inList).toHaveAttribute("src", /\/character-files\/odo-marsh\.png/, { timeout: 1000 });
+  const changed = (await inList.getAttribute("src")) ?? "";
+
   await someone(page, "odo-marsh").getByRole("button", { name: "Edit" }).click();
   await page.route("**/api/characters/sketch", (route) => route.fulfill({ status: 503, json: { error: "no" } }));
   await looks.fill("a bald man");
   await leave();
   await expect(page.locator(".characters-status")).toHaveText("No picture just now.");
-  await expect(image).toHaveAttribute("src", saved);
+  await expect(image).toHaveAttribute("src", changed);
   await expect(page.getByRole("button", { name: "Save" })).toBeEnabled();
 });
 
