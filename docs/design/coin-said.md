@@ -34,11 +34,13 @@ Marks first (`spikes/coin-unasked/marks.md`). 80,329 saved pages outside fights,
 |---|---|---|---|
 | b1. Heroes lose coin to nobody, for nothing, and neither the line nor the page speaks of money (`CoinKept.withoutUntold`). It took "they **share** their rations" for money; that word alone does not count there any more | 12, of which 2 are new: pages 26 and 49 | 0 | in |
 | b2. The same where the page does speak of money and the line does not | 2 | 1, a gift "for the fire and the talk" | **not built** (mark: 1 in 10) |
-| c. Somebody outside the party loses coin that they have, and nobody gets it: refused, and the repair is asked for both sides or neither (`BothSides`, before for traders alone) | 2 of 34 such answers: page 10 and one more | 0 | in |
+| c. Somebody outside the party loses coin that they have, and nobody gets it: refused, and the repair is asked for both sides or neither (`BothSides`, before for traders alone) | 2 of 34 such answers, of which 1 is new: page 10 (the other is a trader's) | 0 | in |
 | a. The line only asks for a price: no deal on this page, whoever is asked | 7, all right, page 79 among them | 0 saved, **2 of 24 and 2 of 32 blind** | **not built** |
 
 **Rule a** read the line alone. Blind lines pay in ways that no list of words holds ("sets a stack of coins on the barrel", "go ahead and set the bone"). It was narrowed once, to a question that ends the line, and missed again (mark: 1 of 32). The code is commit `6c1a11b62`.
 On page 79 the log does not know the landlady, and the price question that is there (`OnlyAsks`) is put only to somebody whom the log knows. **The next try**: put that same question also where the line asks for a price and nobody known is asked. Its words stay, but more pages are asked it, so it needs marks and a run.
+
+Rule c thus rests on one real page. A wager that a hero wins, with only the loser's side written, is now refused as well: the repair is asked for both sides, and without them nobody has less.
 
 Page 41, a gift to the party that leaves no purse: a lone gain, not a lone loss, so rule c does not cover it. As on 47 and 59 above.
 
