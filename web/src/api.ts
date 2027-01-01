@@ -809,6 +809,9 @@ export interface LibraryCharacter {
   Hero: PcChoice;
   /** How they talk, for when they are somebody the party meets. */
   Talk?: string;
+  /** Somebody to meet, never offered as a hero (#635). */
+  Meet: boolean;
+  /** "" for somebody to meet without a class of their own. */
   ClassName: string;
   /** Under /character-files, while they still look as it shows them. */
   Portrait?: string;
@@ -824,11 +827,16 @@ export interface CharacterLibrary {
 
 export const getCharacters = () => getJson<CharacterLibrary>("/api/characters");
 
-/** The library's portraits by id, and whether another is on its way (#634). */
-export const getFaces = () => getJson<{ IsPainting: boolean; Portraits: Record<string, string> }>("/api/characters/faces");
+/** The portraits there are of these, by id, and whether another is on its way (#634). `wanted`: people to meet who are to have one. */
+export const askFaces = (ids: string[], wanted: string[]) =>
+  getJson<{ IsPainting: boolean; Portraits: Record<string, string> }>("/api/characters/faces", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ Ids: ids, Wanted: wanted }),
+  });
 
 /** Keep a new character, or change the one with this id: no reasons when it is done, else every reason it is refused. */
-export const saveCharacter = (character: { Hero: PcChoice; Talk: string }, id?: string) =>
+export const saveCharacter = (character: { Hero: PcChoice; Talk: string; Meet?: boolean }, id?: string) =>
   refusals(id === undefined ? "/api/characters" : `/api/characters/${encodeURIComponent(id)}`, character);
 
 export const changeLibrary = (id: string, what: "copy" | "delete") =>

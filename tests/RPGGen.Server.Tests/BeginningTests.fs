@@ -87,6 +87,7 @@ let tests =
               let one: CharacterLibrary.LibraryCharacter =
                   { Hero = { rogue with Name = "Odo Marsh" }
                     Talk = Some "slowly"
+                    Meet = None
                     Portrait = None }
 
               let library id =

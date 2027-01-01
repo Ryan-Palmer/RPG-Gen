@@ -1142,14 +1142,20 @@ let main args =
         | None, _ -> Music.Library folder, None
 
     // The same maker paints the character library's missing portraits (#634): one thing at a time in the quiet.
-    let maker =
+    let easel: Faces.Easel option =
         faceArtist
         |> Option.map (fun artist ->
             let log = Log.write "Between turns"
             let noClip: NewMusic.Composer = fun _ _ _ -> Task.FromResult(NewMusic.Failed "there is no composer")
 
-            NewMusic.maker (composer |> Option.defaultValue noClip) log
-            |> NewMusic.withPainter (Faces.painter characters voice artist log))
+            let wanted = Collections.Concurrent.ConcurrentDictionary<string, unit>()
+
+            { Maker =
+                NewMusic.maker (composer |> Option.defaultValue noClip) log
+                |> NewMusic.withPainter (Faces.painter characters voice artist wanted.ContainsKey log)
+              Wanted = wanted })
+
+    let maker = easel |> Option.map _.Maker
 
     // Is the storyteller's model there? The page asks before a word is typed.
     let look: Storyteller.Look =
@@ -1205,7 +1211,7 @@ let main args =
         .UseGiraffe(
             endpoints services
             @ Storyteller.endpoints look
-            @ Characters.endpoints characters stories maker
+            @ Characters.endpoints characters stories easel
             @ Dictation.endpoints ears (Log.write "Dictation")
             @ Music.endpoints music (composer |> Option.bind (fun _ -> maker))
         )

@@ -3,6 +3,8 @@
 /// will do, and one that does not read is reported and left alone.
 module RPGGen.Engine.CharacterStore
 
+open System
+open System.Collections.Concurrent
 open System.IO
 open System.Text.Encodings.Web
 open System.Text.Json
@@ -46,19 +48,49 @@ let private files (LibraryRoot root) =
     else
         []
 
-/// Everyone in the library by file name, and the files that are no character.
-let list (root: LibraryRoot) : Kept list * Unread list =
+/// What each file said, and what the rules refuse in it, until the file changes: with 1,500 of them the rules take seconds (#635).
+/// A measured hot path, shared by every request (the CLAUDE.md exception).
+let private known =
+    ConcurrentDictionary<string, (DateTime * int64) * Result<LibraryCharacter * string list, string>>()
+
+let private readOnce (path: string) : Result<LibraryCharacter * string list, string> =
+    let file = FileInfo path
+    let stamp = if file.Exists then file.LastWriteTimeUtc, file.Length else DateTime.MinValue, 0L
+
+    match known.TryGetValue path with
+    | true, (before, said) when before = stamp -> said
+    | _ ->
+        let said = read path |> Result.map (fun character -> character, faults character)
+
+        // One that could not be read may only be open elsewhere: it is read again.
+        if said.IsOk then
+            known[path] <- (stamp, said)
+
+        said
+
+/// Everyone in the library by file name, each with what the rules refuse, and the files that are no character.
+let listed (root: LibraryRoot) : (Kept * string list) list * Unread list =
     files root
-    |> List.partitionWith (fun path ->
-        match read path with
-        | Ok character ->
-            Choice1Of2
+    |> List.toArray
+    |> Array.Parallel.map (fun path -> path, readOnce path)
+    |> Array.toList
+    |> List.partitionWith (fun (path, said) ->
+        match said with
+        | Ok(character, faults) ->
+            Choice1Of2(
                 { Id = idOf path
-                  Character = character }
+                  Character = character },
+                faults
+            )
         | Error reason ->
             Choice2Of2
                 { File = idOf path + ".json"
                   Reason = reason })
+
+/// `listed` without what the rules refuse.
+let list (root: LibraryRoot) : Kept list * Unread list =
+    let people, unread = listed root
+    List.map fst people, unread
 
 let private noSuch = "no such character in the library"
 
@@ -81,6 +113,23 @@ let portrait (root: LibraryRoot) (kept: Kept) : string option =
         still (kept.Character.Hero.Looks.Trim()) kept.Character.Hero.Pronouns drawn
         && Store.isWholePng (pictureOf root kept.Id))
     |> Option.map (fun _ -> kept.Id + ".png")
+
+/// The portraits of these, by id.
+let portraits (root: LibraryRoot) (ids: string list) : Map<string, string> =
+    let wanted = Set.ofList ids
+
+    files root
+    |> List.filter (idOf >> wanted.Contains)
+    |> List.choose (fun path ->
+        read path
+        |> Option.ofResult
+        |> Option.bind (fun character ->
+            portrait
+                root
+                { Id = idOf path
+                  Character = character })
+        |> Option.map (fun picture -> idOf path, picture))
+    |> Map.ofList
 
 /// Keep a new character, with the picture at `picture` as their portrait: their id. Never over an existing file, a
 /// picture with no character beside it included. A failed write leaves nothing behind.
@@ -175,26 +224,32 @@ let delete (root: LibraryRoot) (id: string) : Result<unit, string> =
                     File.Delete(pictureOf root id))
         }
 
-/// Those without a portrait of their look (#634), each as a new story would make them, for the painter. Left out: whoever the
-/// rules for a new character refuse, and a picture beside a file that says nothing of it, which is a hand's own.
-let faceless (root: LibraryRoot) : (Kept * Character) list =
-    [ for one in fst (list root) do
-          let hero = one.Character.Hero
-          let isOwn = one.Character.Portrait.IsNone && File.Exists(pictureOf root one.Id)
+/// Those without a portrait of their look (#634), for the painter: the heroes to play, then those of the people to meet who are
+/// `wanted` (#635). Left out: a picture beside a file that says nothing of it, which is a hand's own.
+let faceless (root: LibraryRoot) (wanted: string -> bool) : Kept list =
+    fst (list root)
+    |> List.filter (fun one ->
+        let isOwn () = one.Character.Portrait.IsNone && File.Exists(pictureOf root one.Id)
+        (not (isToMeet one.Character) || wanted one.Id) && (portrait root one).IsNone && not (isOwn ()))
+    |> List.sortBy (_.Character >> isToMeet)
 
-          if not isOwn && (portrait root one).IsNone && (faults one.Character).IsEmpty then
-              let made =
-                  Creation.pc
-                      { hero with
-                          Pronouns = hero.Pronouns |> Option.orElse (Some Pronouns.They) }
-                  |> Result.map (fun spec -> { spec with Pronouns = hero.Pronouns })
-                  |> Result.bind (fun spec -> Setup.newPc Evolve.empty spec (LocationId "start"))
-                  |> Result.defaultValue []
+/// Who stands for the painter: a character as a new story would make them. None for whoever the rules refuse.
+let sitter (one: Kept) : Character option =
+    let hero = one.Character.Hero
+    let whole = if hasNoSheet one.Character then withSomeSheet hero else hero
 
-              for event in made do
-                  match event with
-                  | CharacterCreated character -> one, character
-                  | _ -> () ]
+    if not (faults one.Character).IsEmpty then
+        None
+    else
+        Creation.pc
+            { whole with
+                Pronouns = hero.Pronouns |> Option.orElse (Some Pronouns.They) }
+        |> Result.map (fun spec -> { spec with Pronouns = hero.Pronouns })
+        |> Result.bind (fun spec -> Setup.newPc Evolve.empty spec (LocationId "start"))
+        |> Result.defaultValue []
+        |> List.tryPick (function
+            | CharacterCreated character -> Some character
+            | _ -> None)
 
 /// Give a character the portrait at `picture`, painted from `drawn` while they may have been changed or deleted: then it is
 /// nobody's, and nothing is written.

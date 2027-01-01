@@ -21,6 +21,7 @@ let private tamsin: LibraryCharacter =
           Skills = [ Athletics; Perception ]
           Expertise = [] }
       Talk = Some "Calls everyone 'passenger'."
+      Meet = None
       Portrait = None }
 
 /// The smallest file that counts as a whole PNG: its start and its end, with `mark` between.
@@ -394,7 +395,10 @@ let tests =
               within (fun folder root stories ->
                   let write (name: string) (text: string) = File.WriteAllText(Path.Combine(folder, name), text)
                   let text (name: string) = File.ReadAllText(Path.Combine(folder, name))
-                  let sitters () = CharacterStore.faceless root |> List.map (fun (one, _) -> one.Id)
+
+                  let sitters () =
+                      CharacterStore.faceless root (fun _ -> false)
+                      |> List.choose (fun one -> CharacterStore.sitter one |> Option.map (fun _ -> one.Id))
 
                   let likeness =
                       { Look = tamsin.Hero.Looks
@@ -416,7 +420,7 @@ let tests =
                   write "ownpicture.json" (Json.serialize tamsin)
                   Store.writeWhole (Path.Combine(folder, "ownpicture.png")) (png 1uy)
                   Expect.equal (sitters ()) [ "byhand" ] "one is to be painted"
-                  let character = CharacterStore.faceless root |> List.exactlyOne |> snd
+                  let character = CharacterStore.faceless root (fun _ -> false) |> List.pick CharacterStore.sitter
                   Expect.equal (Portraits.looks character) tamsin.Hero.Looks "by their own look"
 
                   let painted = Path.Combine(stories |> (fun (Store.StoriesRoot path) -> path), "painted.png")

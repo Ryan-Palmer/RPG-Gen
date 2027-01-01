@@ -29,6 +29,7 @@ let private hero (name: string) : Creation.PcChoice =
 let private kept (name: string) : CharacterLibrary.LibraryCharacter =
     { Hero = hero name
       Talk = None
+      Meet = None
       Portrait = None }
 
 /// An artist that the test drives: each sitting is announced, and ends as the test says or when it is called off.
@@ -63,7 +64,7 @@ type private Studio(answers: Result<unit, string>) =
                         return Error "cancelled"
                 } }
 
-let private within (names: string list) (answers: Result<unit, string>) work : Task<unit> =
+let private withWanted (names: string list) (answers: Result<unit, string>) work : Task<unit> =
     task {
         let folder = Path.Combine(Path.GetTempPath(), $"rpggen-faces-{Guid.NewGuid():N}")
 
@@ -83,14 +84,26 @@ let private within (names: string list) (answers: Result<unit, string>) work : T
                     clips.Enqueue mood
                     Task.FromResult NewMusic.Made
 
+            let wanted = ConcurrentDictionary<string, unit>()
+
             let maker =
                 NewMusic.maker composer log
-                |> NewMusic.withPainter (Faces.painter root (Voice.silent ()) studio.Artist log)
+                |> NewMusic.withPainter (Faces.painter root (Voice.silent ()) studio.Artist wanted.ContainsKey log)
 
-            do! work root studio maker logged clips
+            do!
+                work
+                    { Faces.Maker = maker
+                      Faces.Wanted = wanted }
+                    root
+                    studio
+                    logged
+                    clips
         finally
             Directory.Delete(folder, true)
     }
+
+let private within names answers work =
+    withWanted names answers (fun easel root studio logged clips -> work root studio easel.Maker logged clips)
 
 let private until (what: string) (isSo: unit -> bool) =
     task {
@@ -132,6 +145,36 @@ let tests =
                           ending.SetResult(Ok())
                           do! until "done" (fun () -> not (NewMusic.isPainting maker))
                           Expect.isEmpty logged "nothing to tell"
+                      })
+          }
+
+          testTask "heroes to play come first, and of the people to meet only the one who was wanted (#635)" {
+              do!
+                  withWanted [] (Ok()) (fun easel root studio _ _ ->
+                      task {
+                          for name in [ "Ada"; "Bo"; "Cy" ] do
+                              let one =
+                                  { kept name with
+                                      Meet = Some true
+                                      Hero = { hero name with Class = "" } }
+
+                              Expect.isOk (CharacterStore.create root one) "kept"
+
+                          Expect.isOk (CharacterStore.create root (kept "Zed")) "kept"
+                          easel.Wanted.TryAdd("bo", ()) |> ignore
+                          NewMusic.seekFaces easel.Maker
+
+                          for name in [ "Zed"; "Bo" ] do
+                              let! next, (ending: TaskCompletionSource<_>) = studio.Next()
+                              Expect.equal next name "in this order"
+                              ending.SetResult(Ok())
+
+                          do! until "done" (fun () -> not (NewMusic.isPainting easel.Maker))
+
+                          Expect.equal
+                              (faces root)
+                              [ "ada", false; "bo", true; "cy", false; "zed", true ]
+                              "never the whole list"
                       })
           }
 

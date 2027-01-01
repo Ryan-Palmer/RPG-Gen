@@ -1337,7 +1337,7 @@ textarea:disabled { opacity: 0.55; cursor: not-allowed; }
 .wizard-field .wizard-hint { grid-column: 2; }
 .wizard-label { font-variant: small-caps; letter-spacing: 0.06em; color: var(--ink-soft); }
 .wizard-hint { font-size: 0.85em; font-style: italic; color: var(--faded); margin: 0; }
-.wizard input[type="text"], .wizard textarea, .wizard select {
+.wizard input:is([type="text"], [type="search"]), .wizard textarea, .wizard select {
   font: inherit; font-size: max(1rem, 1em); color: var(--ink);
   padding: 0.25rem 0.2rem;
   border: 0; border-bottom: 1px solid rgba(43, 29, 20, 0.45);
@@ -1345,7 +1345,7 @@ textarea:disabled { opacity: 0.55; cursor: not-allowed; }
   min-width: 0; width: 100%; box-sizing: border-box;
 }
 .wizard textarea { resize: vertical; field-sizing: content; min-height: calc(2lh + 0.5rem + 1px); } /* as tall as its words, two lines at least; upright: only an example is in italics */
-.wizard input[type="text"]::placeholder, .wizard textarea::placeholder { color: var(--faded); font-style: italic; }
+.wizard input:is([type="text"], [type="search"])::placeholder, .wizard textarea::placeholder { color: var(--faded); font-style: italic; }
 .wizard select { width: auto; cursor: pointer; }
 
 .party-cards { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.2em; }
@@ -1794,6 +1794,12 @@ dl.screen-tree dd { margin: 0 0 0.2em 0.8em; }
 
 .library-characters { margin: 0 0 1.6em; text-align: center; }
 .characters-status { text-align: center; min-height: 1.4em; }
+.wizard .library-search { display: block; width: min(24em, 100%); margin: 0.6em 0; }
+.wizard .library-search[hidden], .library-more[hidden] { display: none; }
+.library-more { margin: 0.6em 0; }
+.library-meet { margin: 0 0 0.9em; }
+.library-meet .wizard-hint { display: block; }
+.library-group { margin: 1.4em 0 0.4em; }
 .library-characters-list { list-style: none; margin: 0; padding: 0; }
 .library-character { display: flex; gap: 1em; align-items: flex-start; padding: 0.9em 0; border-top: 1px solid rgba(43, 29, 20, 0.35); }
 .library-character-about { flex: 1; min-width: 0; overflow-wrap: anywhere; }

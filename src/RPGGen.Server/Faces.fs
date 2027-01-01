@@ -10,11 +10,21 @@ open RPGGen.Core
 open RPGGen.Core.CharacterLibrary
 open RPGGen.Engine
 
+/// What the characters page asks the painter for.
+type Easel =
+    {
+        Maker: NewMusic.Maker
+        /// The people to meet whose card was on the screen, or who were picked for a tale (#635): only they are painted, as there
+        /// may be many hundreds. A shared sink (the CLAUDE.md exception).
+        Wanted: ConcurrentDictionary<string, unit>
+    }
+
 /// What a log or a span is told names nobody: the library is the player's own.
 let painter
     (root: CharacterStore.LibraryRoot)
     (voice: Voice.Voice)
     (artist: Pictures.FaceArtist)
+    (wanted: string -> bool)
     (log: Log.Note -> unit)
     : NewMusic.Painter =
     /// The looks that could not be painted: each again when the server next starts. A shared sink (the CLAUDE.md exception).
@@ -28,8 +38,9 @@ let painter
     fun idle ct ->
         task {
             let next =
-                CharacterStore.faceless root
-                |> List.tryFind (fun (one, _) -> not (failed.ContainsKey(one.Id, likeness one)))
+                CharacterStore.faceless root wanted
+                |> List.filter (fun one -> not (failed.ContainsKey(one.Id, likeness one)))
+                |> List.tryPick (fun one -> CharacterStore.sitter one |> Option.map (fun character -> one, character))
 
             match next with
             | None -> return None
