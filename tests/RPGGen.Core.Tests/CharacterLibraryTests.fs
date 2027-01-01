@@ -105,7 +105,8 @@ let tests =
                       { Hero = hero
                         Talk = None
                         Meet = None
-                        Portrait = None }
+                        Portrait = None
+                        From = None }
 
               Expect.isNonEmpty
                   (refused
@@ -144,7 +145,8 @@ let tests =
                           Concept = "a ferrywoman\n- who lost her boat." }
                     Talk = Some "Calls everyone\r\n'passenger'."
                     Meet = None
-                    Portrait = None }
+                    Portrait = None
+                    From = None }
 
               Expect.equal
                   (people [ "Mira" ] [ "Cliff Foot" ] [ one ])

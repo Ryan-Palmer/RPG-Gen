@@ -49,6 +49,8 @@ type Backend =
         Lands: Tale list
         /// The tale or land with this key, with these heroes in place of its own (#577); or every reason why not.
         WithHeroes: string -> Setup.PcSpec list -> Result<Beginning, string list>
+        /// A new story's beginning with the library's people of its land (`withLocals`), by the story's seed (#640).
+        WithLocals: (unit -> CharacterLibrary.LibraryCharacter list) -> uint64 -> Beginning -> Beginning
         /// Write the opening page (page 0) of a new story, given the stories already told in its world (#482; a next book
         /// has its own way) and the story's header.
         Opening: Beginning -> Sequel.Told -> StoryHeader -> Emit -> CancellationToken -> Task<Result<Page, string>>
@@ -147,6 +149,48 @@ let withHeroes
             return Written(spec, None)
         }
 
+/// A story that begins in a known land is given its people of the library (`Locals.settle`); any other, and one that nobody
+/// fits, begins as it did. The library is read only for a known land.
+let withLocals
+    (known: RegionStore.KnownOpening list)
+    (library: unit -> CharacterLibrary.LibraryCharacter list)
+    (seed: uint64)
+    (beginning: Beginning)
+    =
+    let spec =
+        match beginning with
+        | FromTale key -> openingOf known key |> Result.toOption
+        | Written(spec, _) -> Some spec
+        | NextBook _
+        | Planned _ -> None
+
+    spec
+    |> Option.bind (fun spec ->
+        known
+        |> List.tryFind (fun opening -> spec.Land |> Option.exists (fun land -> land.Name = opening.Land.Name))
+        |> Option.bind (fun opening ->
+            let settled = Locals.settle seed opening.Land.Year (library ()) spec
+
+            if settled = spec then
+                None
+            else
+                Some(
+                    match beginning with
+                    | Written(_, style) -> Written(settled, style)
+                    | _ -> Written(settled, None)
+                )))
+    |> Option.defaultValue beginning
+
+/// The known lands as the acts of a story take them, each with its people of the library.
+let private peopled (library: unit -> CharacterLibrary.LibraryCharacter list) (known: RegionStore.KnownOpening list) =
+    known
+    |> List.map (fun opening ->
+        match opening.Spec.Land with
+        | Some land ->
+            { opening.Land with
+                Joined = fun year taken rows -> Locals.join land year taken rows (library ()) }
+        | None -> opening.Land)
+
 /// The land that a surprise begins in: one that no saved story is told in, else the one told longest ago.
 let surprise (rng: Rng) (stories: Store.StoriesRoot) (lands: Tale list) : Tale option =
     let key =
@@ -161,13 +205,14 @@ let live
     (campaigns: CampaignStore.Ready list)
     (known: RegionStore.KnownOpening list)
     (published: string list)
+    (library: unit -> CharacterLibrary.LibraryCharacter list)
     =
     let http = Cassette.httpClient Cassette.Live
 
     let engine =
         { Shared.create http model with
             Published = published
-            KnownLands = known |> List.map _.Land }
+            KnownLands = peopled library known }
 
     // Each page that begins a chapter is titled by the model (#113); any failure leaves the code-made name.
     let titler = TableCalls.titleChapter engine
@@ -178,6 +223,7 @@ let live
         @ List.map knownTale known
       Lands = lands @ List.map knownTale known
       WithHeroes = withHeroes campaigns known
+      WithLocals = withLocals known
       Opening =
         ChapterTitles.opening titler (fun beginning told header emit ct ->
             match beginning with

@@ -42,10 +42,14 @@ type KnownPlace =
 
 /// The land of a known world that a story begins in, from the player's own region file (#516, docs/design/known-lands.md).
 type KnownLand =
-    { Name: string
-      World: string
-      Places: KnownPlace list
-      Residents: Resident list }
+    {
+        Name: string
+        World: string
+        Places: KnownPlace list
+        Residents: Resident list
+        /// The library's cards of those of the residents who are from it (#640).
+        Cards: GivenPerson list
+    }
 
 type OpeningSpec =
     { Bible: WorldBible
@@ -249,7 +253,9 @@ let ofLand (places: (LocationId * string) list) (weather: string) (land: KnownLa
             World = Some land.World
             Weather = Some weather }
       if not land.Residents.IsEmpty then
-          ResidentsKnown land.Residents ]
+          ResidentsKnown land.Residents
+      if not land.Cards.IsEmpty then
+          PeopleKept land.Cards ]
 
 /// Page 0: the world bible, the first place, the party, the clock and the weather.
 let opening (spec: OpeningSpec) : Validation<Event list, string> =

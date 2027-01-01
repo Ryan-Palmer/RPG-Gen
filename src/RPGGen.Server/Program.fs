@@ -374,6 +374,10 @@ let checkBeginning (services: Services) : HttpHandler =
                         ctx
         }
 
+/// Everyone in the character library, for the people of a land (#640). A file that does not read is left out.
+let private libraryOf (characters: CharacterStore.LibraryRoot) () =
+    CharacterStore.list characters |> fst |> List.map _.Character
+
 /// What the header of a story about to begin holds, besides its id and seed.
 type private NewStory =
     {
@@ -386,7 +390,11 @@ type private NewStory =
     }
 
 /// Begin a story: its folder and header, then `prepare` (before anything is drawn), then its opening page, streamed.
-let private beginStory (services: Services) (story: NewStory) (prepare: StoryHeader -> unit) : HttpHandler =
+let private beginStory
+    (services: Services)
+    (story: NewStory)
+    (prepare: StoryHeader -> Beginning -> unit)
+    : HttpHandler =
     fun next ctx ->
         task {
             let now = DateTimeOffset.UtcNow
@@ -407,7 +415,10 @@ let private beginStory (services: Services) (story: NewStory) (prepare: StoryHea
             match Store.createUnique services.Stories header (Store.newStoryId story.Title now) with
             | Error error -> return! problem 500 (Failures.ofError "a story could not be begun" error) next ctx
             | Ok header ->
-                prepare header
+                // With the library's people of its land, if it begins in one (#640).
+                let beginning = services.Backend.WithLocals (libraryOf services.Characters) header.Seed story.Beginning
+
+                prepare header beginning
                 ctx.Response.Headers["X-Story-Id"] <- header.Id
                 let watched = screenWanted ctx
 
@@ -433,7 +444,7 @@ let private beginStory (services: Services) (story: NewStory) (prepare: StoryHea
                                             services.Stories
                                             header
                                             []
-                                            (services.Backend.Opening story.Beginning story.Told header)
+                                            (services.Backend.Opening beginning story.Told header)
                                             ignore
                                             (forPlayersAndScreen watched [] emit show)
                                             ctx.RequestAborted
@@ -468,7 +479,7 @@ let createStory (services: Services) : HttpHandler =
                           Told = Store.told services.Stories title
                           Difficulty = difficulty
                           Follows = None }
-                        (fun header ->
+                        (fun header beginning ->
                             let setup =
                                 match beginning with
                                 | Written(spec, _) -> Setup.opening spec |> Result.defaultValue []
@@ -549,7 +560,7 @@ let beginSequel (services: Services) (id: string) : HttpHandler =
                               Told = Sequel.noneTold
                               Difficulty = earlier.Header.Difficulty
                               Follows = Some { Story = id; Book = book } }
-                            (fun header ->
+                            (fun header _ ->
                                 Store.carryPeople (Log.write "Store") services.Stories earlier header sequel.Setup)
                             next
                             ctx
@@ -1038,7 +1049,12 @@ let main args =
         match settings.Fake with
         | None ->
             let backend, calls, who =
-                Backend.live settings.Model campaigns known (CampaignStore.published settings.RegionsFolder)
+                Backend.live
+                    settings.Model
+                    campaigns
+                    known
+                    (CampaignStore.published settings.RegionsFolder)
+                    (libraryOf characters)
 
             backend, plots calls, calls, who
         | Some folder ->
@@ -1123,7 +1139,10 @@ let main args =
         { Stories = stories
           Characters = characters
           Backend = written
-          Pictures = pictures |> Pictures.withVoice voice
+          Pictures =
+            pictures
+            |> Pictures.withMade (CharacterStore.carryToMade (Log.write "Characters") characters stories)
+            |> Pictures.withVoice voice
           Voice = voice }
 
     builder.Services.AddGiraffe() |> ignore

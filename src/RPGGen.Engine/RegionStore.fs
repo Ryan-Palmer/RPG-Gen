@@ -175,7 +175,8 @@ let private openingOf (id: string) (region: PeopledRegion) : Result<KnownOpening
                                   Hub = place.Hub
                                   Kind = place.Map })
                           Residents =
-                            region.Year |> Option.map (fun year -> peopleIn year region) |> Option.defaultValue [] } }
+                            region.Year |> Option.map (fun year -> peopleIn year region) |> Option.defaultValue []
+                          Cards = [] } }
 
         let isStart (place: PeopledPlace) = place.Safe && Slug.samePlace place.Name spec.StartName
 
@@ -201,7 +202,8 @@ let private openingOf (id: string) (region: PeopledRegion) : Result<KnownOpening
                           Year = region.Year
                           Spec = spec
                           Beside = []
-                          PeopleIn = fun year -> peopleIn year region } })
+                          PeopleIn = fun year -> peopleIn year region
+                          Joined = fun _ _ rows -> rows, [] } })
             |> Result.mapError (String.concat "; ")
 
 /// The known lands that a story can begin in, by their files' names, and the files whose opening is refused. Without the folder,

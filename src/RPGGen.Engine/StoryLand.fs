@@ -17,4 +17,7 @@ type StoryLand =
         Beside: (string * int) list
         /// Who can be met there in a year.
         PeopleIn: int -> Resident list
+        /// Those, with the people of the character library who are of this land in a year, and their cards (#640): given the
+        /// names that are taken.
+        Joined: int option -> string list -> Resident list -> Resident list * GivenPerson list
     }

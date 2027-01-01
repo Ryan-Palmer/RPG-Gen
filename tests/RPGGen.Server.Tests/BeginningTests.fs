@@ -88,7 +88,8 @@ let tests =
                   { Hero = { rogue with Name = "Odo Marsh" }
                     Talk = Some "slowly"
                     Meet = None
-                    Portrait = None }
+                    Portrait = None
+                    From = None }
 
               let library id =
                   match id with

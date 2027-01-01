@@ -30,7 +30,8 @@ let private kept (name: string) : CharacterLibrary.LibraryCharacter =
     { Hero = hero name
       Talk = None
       Meet = None
-      Portrait = None }
+      Portrait = None
+      From = None }
 
 /// An artist that the test drives: each sitting is announced, and ends as the test says or when it is called off.
 type private Studio(answers: Result<unit, string>) =

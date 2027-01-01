@@ -22,7 +22,8 @@ let ours: StoryLand list =
                   if row.One = id then Some(nameOf row.Other, row.Days)
                   elif row.Other = id then Some(nameOf row.One, row.Days)
                   else None)
-            PeopleIn = fun _ -> [] } ]
+            PeopleIn = fun _ -> []
+            Joined = fun _ _ rows -> rows, [] } ]
 
 /// The land of this name, ours or one of the player's files (`known`: `Engine.KnownLands`, as in all of this module).
 let private tryLand (known: StoryLand list) (name: string) = ours @ known |> List.tryFind (fun land -> land.Name = name)
@@ -194,9 +195,15 @@ let opened (known: StoryLand list) (pages: Page list) (world: World) (act: Act) 
         [ yield! made
           match land.Spec.Land with
           | Some said ->
+              let heroes = world.Party |> List.choose (fun id -> World.tryCharacter id world) |> List.map _.Name
+
+              let residents, cards =
+                  now |> Option.map land.PeopleIn |> Option.defaultValue [] |> land.Joined now heroes
+
               yield!
                   { said with
-                      Residents = now |> Option.map land.PeopleIn |> Option.defaultValue [] }
+                      Residents = residents
+                      Cards = cards }
                   |> Setup.ofLand
                       (made
                        |> List.choose (function

@@ -121,9 +121,9 @@ let tests =
                   Expect.equal (List.last withOwn) (ResidentsKnown ready.Residents) "with the player's own as well"
 
                   let world = Evolve.fold Evolve.empty ready.Events
-                  Expect.equal (Prompts.residentsNote world) "" "not before the place is known to be safe"
+                  Expect.equal (Prompts.residentsNote 0 "" world) "" "not before the place is known to be safe"
 
-                  let note = Prompts.residentsNote (Evolve.fold world [ PlaceJudged(world.PartyLocation, true) ])
+                  let note = Prompts.residentsNote 0 "" (Evolve.fold world [ PlaceJudged(world.PartyLocation, true) ])
                   Expect.stringContains note "- Rowan Pell (she/her), human: miller. Found at: The Mill." "a line"
                   Expect.isFalse (note.Contains "hush" || (Json.serialize ready.Events).Contains "hush") "no secret")
           }
@@ -172,7 +172,12 @@ let tests =
 
               Expect.equal (world.Regions |> List.map _.Name) [ "The Vale of Tamsin" ] "one map"
               Expect.equal world.Regions.Head.Places.Count 4 "with all four"
-              Expect.equal (Residents.near world |> List.map _.Name) [ "Rowan Pell"; "Mabry" ] "who may be met at once"
+
+              Expect.equal
+                  (Residents.near 0 "" world |> List.map _.Name)
+                  [ "Rowan Pell"; "Mabry" ]
+                  "who may be met at once"
+
               Expect.isFalse ((Json.serialize world.Residents).Contains "short weight") "and no secret"
               Expect.isTrue (World.isKnownLand world) "of a known world"
               Expect.equal (CampaignStore.published fixtures) [ "Grith" ] "the people of a place that is not safe"

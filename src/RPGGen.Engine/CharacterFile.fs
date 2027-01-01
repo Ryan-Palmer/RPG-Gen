@@ -256,7 +256,9 @@ let private character (text: string) (root: JsonElement) : Validation<LibraryCha
                       // The app's own record: a broken one costs the picture alone.
                       Portrait =
                         field "Portrait" root
-                        |> Option.bind (_.GetRawText() >> Json.deserialize<Likeness> >> Option.ofResult) }
+                        |> Option.bind (_.GetRawText() >> Json.deserialize<Likeness> >> Option.ofResult)
+                      From =
+                        field "From" root |> Option.bind (_.GetRawText() >> Json.deserialize<Origin> >> Option.ofResult) }
             }
         | _ -> Error [ "there is no \"Hero\" in it: { \"Hero\": { ... } }" ]
     | _ -> Error [ "a character is one { ... }, and this is something else" ]

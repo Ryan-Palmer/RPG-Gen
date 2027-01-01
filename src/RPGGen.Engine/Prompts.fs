@@ -931,8 +931,8 @@ let questNote (world: World) =
 
 /// Who of a known world may be met here (#516), for the Resolver, so that it makes up nobody in their place. "" in every
 /// other story, and wherever the party is not somewhere safe.
-let residentsNote (world: World) =
-    match Residents.near world with
+let residentsNote (page: int) (said: string) (world: World) =
+    match Residents.near page said world with
     | [] -> ""
     | residents ->
         let lines =

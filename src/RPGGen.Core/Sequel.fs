@@ -482,7 +482,10 @@ let private carried (title: string) (pages: Page list) : World * Set<EntityRef> 
                     |> Seq.exists (fun character ->
                         StoryArc.sameName character.Name person.Name
                         && not (unmet.Contains(Character character.Id))
-                        && not (beaten.Contains(Character character.Id))))
+                        && not (beaten.Contains(Character character.Id)))
+                    // Whoever may still be met in a land keeps their card (#640).
+                    || Residents.unmet world
+                       |> List.exists (fun resident -> StoryArc.sameName resident.Name person.Name))
             Ways =
                 world.Ways
                 |> List.filter (fun way -> kept.Contains(Location way.One) && kept.Contains(Location way.Other))

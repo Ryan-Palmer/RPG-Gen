@@ -73,7 +73,9 @@ let requested (body: string) : Result<CharacterLibrary.LibraryCharacter, string 
                     Looks = Text.oneLine request.Hero.Looks }
               Talk = request.Talk |> Option.map Text.oneLine |> Option.filter (fun words -> words <> "")
               Meet = request.Meet |> Option.filter id
-              Portrait = None }
+              Portrait = None
+              // The form sends none: a save keeps the file's own.
+              From = None }
 
         match CharacterLibrary.problems character with
         | [] -> Ok character

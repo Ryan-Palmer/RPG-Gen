@@ -231,3 +231,22 @@ Whoever has no portrait of their look gets one, in the style a new story starts 
 - **The characters page** shows the two apart, 24 at a time, with a search by name and concept (every word, accents and capitals apart). The pickers have the same search, and whoever is ticked stays in the list.
 - **Quick with 1,500 files:** what a file said is kept until the file changes (`CharacterStore.listed`).
 - An outside request that sends somebody to meet as a hero is not refused: the setting says what is offered, and is no rule.
+
+## 8. People of a land (#640)
+
+A story in a land of a known world takes its people from the library, so that the model need not invent them.
+
+- A file may say `"From": { "Home": "Town, Region", "Work": "cooper", "Died": 1200 }`. The form does not show it, and a save
+  keeps it.
+- Who fits (`Core/Locals.fs`, no model): somebody to meet, with a sound file, whose `Home` names the land or a safe place
+  of it in whole words (no case, no accents, no leading "the"; place names under 4 letters and plain ones such as "Market"
+  do not count). A home that names only places that are not safe leaves them out. One who died before the land's year is
+  left out; no other date counts. Nobody with a hero's name.
+- All who fit join the land's residents; the region file's own row wins for the place and the trade. Their cards are kept in
+  the story (`PeopleKept`), so that whoever makes one gets the look, talk, class and pronouns. The portrait is copied when a
+  page makes them. No card is sent to a model whole.
+- The plan gets two at most (`PeopleGiven`), by the story's seed, those at the start place first. More pushed the plan's
+  places out (#327).
+- A page is told of six at most: whoever the player's words name, then the trade that they ask for, then those of this
+  place. A group too long for the room turns by the page number.
+- Both a story's start and a later act in another known land. Campaign files get nobody.

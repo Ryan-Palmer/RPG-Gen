@@ -900,7 +900,9 @@ module StoryArc =
 
     /// How a person the player asked for looks: the player's own words, so nothing of the arc's (#222). None for anyone else.
     let askedLook (world: World) (name: string) : string option =
-        askedPeople world |> List.tryFind (fun person -> sameName person.Name name) |> Option.bind _.Look
+        askedPeople world @ world.KeptPeople
+        |> List.tryFind (fun person -> sameName person.Name name)
+        |> Option.bind _.Look
 
     /// The entry of the arc's cast, or a side quest's, that has this name, bound or not, of any kind: the writer sometimes casts
     /// a band of creatures as a thing. Names compare as when one of the cast is made again (#356).

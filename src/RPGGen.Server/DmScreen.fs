@@ -317,8 +317,8 @@ let words (world: World) (event: Event) : string =
     | ArcRevised _ -> "the DM looks over the arc"
     | BriefGiven brief -> $"The tale asked for: {brief.MainQuest}"
     | PeopleGiven people -> $"""Picked from the library: {people |> List.map _.Name |> String.concat ", "}"""
-    | PeopleKept people ->
-        $"""From the library, met in an earlier book: {people |> List.map _.Name |> String.concat ", "}"""
+    // A land may have very many (#640): their number, not their names.
+    | PeopleKept people -> $"From the library, who may be met: {people.Length}"
     | ScaleKept _ -> "The tale is as long as the earlier book was asked to be"
     | SecretsCarried _ -> "the DM keeps some secrets of the earlier book"
     | StrangersCarried _ -> "somebody of the earlier book has not told their name yet"

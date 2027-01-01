@@ -122,7 +122,8 @@ let tests =
                       { Hero = { hero with Name = name }
                         Talk = Some "slowly\nand low"
                         Meet = None
-                        Portrait = None }
+                        Portrait = None
+                        From = None }
 
                   Expect.equal (CharacterFile.read (Json.serialize kept)) (Ok kept) name
           } ]

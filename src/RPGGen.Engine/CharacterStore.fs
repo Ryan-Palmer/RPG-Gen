@@ -192,7 +192,8 @@ let save (root: LibraryRoot) (id: string) (character: LibraryCharacter) : Result
                         path
                         (bytesOf
                             { character with
-                                Portrait = before.Character.Portrait }))
+                                Portrait = before.Character.Portrait
+                                From = before.Character.From }))
         }
 
 /// A second character like this one, named as a copy: their id.
@@ -387,3 +388,28 @@ let carryPortraits (log: Log.Note -> unit) (root: LibraryRoot) stories (story: s
             |> Result.teeError (Log.fault >> log)
             |> ignore
         | None -> ()
+
+/// The portraits of those whom the last of `pages` made from the cards of a land's people (#640): there are too many to copy as
+/// the story begins.
+let carryToMade (log: Log.Note -> unit) (root: LibraryRoot) stories (story: string) (pages: Page list) =
+    let made =
+        pages
+        |> List.tryLast
+        |> Option.map _.Events
+        |> Option.defaultValue []
+        |> List.choose (fun event ->
+            match event with
+            | CharacterCreated character -> Some character
+            | _ -> None)
+
+    if not made.IsEmpty then
+        let world = Evolve.ofPages pages
+
+        let kept =
+            made
+            |> List.filter (fun character ->
+                world.KeptPeople |> List.exists (fun person -> StoryArc.sameName person.Name character.Name))
+
+        if not kept.IsEmpty then
+            StoryBegan(world.Bible, world.PartyLocation) :: List.map CharacterCreated kept
+            |> carryPortraits log root stories story

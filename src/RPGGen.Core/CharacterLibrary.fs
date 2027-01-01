@@ -19,6 +19,16 @@ type Likeness =
 let still (look: string) (pronouns: Pronouns option) (drawn: Likeness) =
     Text.oneLine drawn.Look = Text.oneLine look && (drawn.Pronouns.IsNone || drawn.Pronouns = pronouns)
 
+/// Where somebody is from (#640), written by hand in their file: what puts them among the people of a land.
+type Origin =
+    {
+        /// May name several places: "Town, Region".
+        Home: string
+        Work: string option
+        /// The year they died, where one is known.
+        Died: int option
+    }
+
 type LibraryCharacter =
     {
         Hero: Creation.PcChoice
@@ -28,6 +38,8 @@ type LibraryCharacter =
         Meet: bool option
         /// None: no portrait is kept beside the file.
         Portrait: Likeness option
+        /// None: they belong to no land.
+        From: Origin option
     }
 
 let isToMeet (character: LibraryCharacter) = character.Meet = Some true
@@ -114,7 +126,8 @@ let fromStory (character: Character) : LibraryCharacter option =
                 |> List.truncate (Creation.expertiseCount classData.Key) }
           Talk = None
           Meet = None
-          Portrait = None })
+          Portrait = None
+          From = None })
 
 /// Every reason the rules for a new character, or the form's limits, refuse them.
 let problems (character: LibraryCharacter) : string list =
@@ -143,6 +156,31 @@ let faults (character: LibraryCharacter) : string list =
                 { character.Hero with
                     Pronouns = character.Hero.Pronouns |> Option.orElse (Some Pronouns.They) } }
 
+/// Somebody of the library as a story holds them (#331): every field on one line, so a file cannot add lines to a request.
+let asGiven (character: LibraryCharacter) : GivenPerson =
+    let hero = character.Hero
+
+    let concept =
+        match Text.oneLine hero.Concept with
+        | "" -> "an adventurer"
+        | words -> words.TrimEnd '.'
+
+    { Name = Text.oneLine hero.Name
+      Pronouns = hero.Pronouns
+      Role = if hasNoSheet character then concept else $"{concept} (a {hero.Class})"
+      Look = Some(Text.oneLine hero.Looks)
+      Talk = character.Talk |> Option.map Text.oneLine |> Option.filter ((<>) "")
+      Sheet =
+        match Creation.pc hero with
+        | Ok spec ->
+            Some
+                { Class = spec.Class
+                  Abilities = spec.Abilities
+                  Skills = spec.Skills
+                  Expertise = spec.Expertise }
+        // No class of their own, or refused below with the reasons.
+        | Error _ -> None }
+
 /// The ones the player picked as people of a new story (#331), copied from their files: each has every field on one line, so
 /// a file cannot add lines to a request. Or every reason they cannot be: no more than a brief's people, all with sound
 /// files, and nobody with a name that is `taken` (the start place, the brief's places), nor the name or the first
@@ -152,31 +190,7 @@ let people
     (taken: string list)
     (picked: LibraryCharacter list)
     : Result<GivenPerson list, string list> =
-    let person (character: LibraryCharacter) : GivenPerson =
-        let hero = character.Hero
-
-        let concept =
-            match Text.oneLine hero.Concept with
-            | "" -> "an adventurer"
-            | words -> words.TrimEnd '.'
-
-        { Name = Text.oneLine hero.Name
-          Pronouns = hero.Pronouns
-          Role = if hasNoSheet character then concept else $"{concept} (a {hero.Class})"
-          Look = Some(Text.oneLine hero.Looks)
-          Talk = character.Talk |> Option.map Text.oneLine |> Option.filter ((<>) "")
-          Sheet =
-            match Creation.pc hero with
-            | Ok spec ->
-                Some
-                    { Class = spec.Class
-                      Abilities = spec.Abilities
-                      Skills = spec.Skills
-                      Expertise = spec.Expertise }
-            // No class of their own, or refused below with the reasons.
-            | Error _ -> None }
-
-    let given = picked |> List.map person
+    let given = picked |> List.map asGiven
 
     let reasons =
         [ if picked.Length > Brief.maxPeople then

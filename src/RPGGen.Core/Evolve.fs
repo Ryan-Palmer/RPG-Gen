@@ -1081,7 +1081,14 @@ let evolve (world: World) (event: Event) : World =
             Scale = Some brief.Scale }
     | TroublePicked(trouble, _) -> { world with Trouble = Some trouble }
     | PeopleGiven people -> { world with Given = people }
-    | PeopleKept people -> { world with KeptPeople = people }
+    // Joined: each land that a story comes to has its own (#640).
+    | PeopleKept people ->
+        let held = world.KeptPeople |> List.map (_.Name >> Names.nameKey) |> Set.ofList
+
+        { world with
+            KeptPeople =
+                world.KeptPeople
+                @ (people |> List.filter (fun person -> not (held.Contains(Names.nameKey person.Name)))) }
     | ScaleKept scale -> { world with Scale = Some scale }
     | ArcRevised _
     | MapDrawn _

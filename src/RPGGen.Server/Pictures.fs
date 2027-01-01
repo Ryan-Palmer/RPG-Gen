@@ -298,6 +298,9 @@ type Engraver =
             /// The plot step by code alone, for a page whose own has failed twice.
             LastResort: Plots.Plotter option
             Log: Log.Note -> unit
+            /// Told of each page as it is stored, with the story's id, before its pictures: the library gives the faces of whoever
+            /// the page made from it (#640).
+            Made: string -> Page list -> unit
             /// The narration read aloud (#14): spoken around the picture, never while it is drawn.
             Voice: Voice.Voice
             /// The pictures being drawn (and the questions the DM is answering, #361): done when the drawing is over and its turn has let go of the story. A shared
@@ -322,6 +325,7 @@ let engraver (illustrator: Illustrator) (log: Log.Note -> unit) =
       Chronicler = None
       Plotter = None
       LastResort = None
+      Made = fun _ _ -> ()
       Log = log
       Voice = Voice.silent ()
       Drawing = ConcurrentDictionary()
@@ -343,6 +347,9 @@ let withPortraits (artist: PortraitArtist) (engraver: Engraver) =
 /// (Voice.hurried).
 let withVoice (voice: Voice.Voice) (engraver: Engraver) = { engraver with Voice = voice }
 
+/// The engraver, also telling `made` of each stored page (#640).
+let withMade (made: string -> Page list -> unit) (engraver: Engraver) = { engraver with Made = made }
+
 /// No pictures (`--comfy off`): pages are stored and shown, and nothing is drawn.
 let none () =
     { Illustrator = None
@@ -351,6 +358,7 @@ let none () =
       Chronicler = None
       Plotter = None
       LastResort = None
+      Made = fun _ _ -> ()
       Log = ignore
       Voice = Voice.silent ()
       Drawing = ConcurrentDictionary()
@@ -719,6 +727,10 @@ let private storeThenPicture
                 do!
                     afterStored engraver header page.Number () "showing the page" (fun () ->
                         task { emit (Shared.PageReady page) })
+
+                do!
+                    afterStored engraver header page.Number () "the library's portraits" (fun () ->
+                        task { engraver.Made header.Id (before @ [ page ]) })
 
                 return Ok page
         }

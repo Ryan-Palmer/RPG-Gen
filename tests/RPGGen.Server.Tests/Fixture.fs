@@ -69,6 +69,7 @@ let unused: Backend.Backend =
       Suggest = fun _ _ -> Task.FromResult(Error "not used")
       Builder = FakeEngine.builder (fun _ -> Task.CompletedTask)
       RollWorld = fun _ _ -> Task.FromResult(Error "not used")
+      WithLocals = fun _ _ beginning -> beginning
       Chronicle = fun _ _ -> Task.FromResult(Error "not used")
       Ask = fun _ _ _ -> Task.FromResult(Error "not used") }
 

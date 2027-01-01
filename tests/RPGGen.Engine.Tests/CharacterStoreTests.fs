@@ -22,7 +22,8 @@ let private tamsin: LibraryCharacter =
           Expertise = [] }
       Talk = Some "Calls everyone 'passenger'."
       Meet = None
-      Portrait = None }
+      Portrait = None
+      From = None }
 
 /// The smallest file that counts as a whole PNG: its start and its end, with `mark` between.
 let private png (mark: byte) =
@@ -348,6 +349,68 @@ let tests =
                   Store.writeWhole (Path.Combine(Store.folder stories "second", Portraits.original who)) (png 7uy)
                   Expect.notEqual (CharacterStore.keep root stories story who) (Ok id) "so it is another file"
                   Expect.equal (File.ReadAllText(Path.Combine(folder, id + ".png"))) "mine" "and theirs is as it was")
+          }
+
+          test "a save from the form keeps where somebody is from (#640)" {
+              within (fun folder root _ ->
+                  let from: Origin =
+                      { Home = "The Mill, The Vale"
+                        Work = Some "miller"
+                        Died = Some 90 }
+
+                  Directory.CreateDirectory folder |> ignore
+
+                  File.WriteAllText(
+                      Path.Combine(folder, "ferry.json"),
+                      Json.serialize { tamsin with From = Some from }
+                  )
+
+                  let one = Expect.wantOk (CharacterStore.load root "ferry") "read"
+                  Expect.equal one.Character.From (Some from) "from the file"
+                  // As the form sends them: with no word of where they are from.
+                  Expect.isOk (CharacterStore.save root "ferry" { tamsin with Talk = None }) "saved"
+                  let again = Expect.wantOk (CharacterStore.load root "ferry") "there"
+                  Expect.equal (again.Character.Talk, again.Character.From) (None, Some from) "kept")
+          }
+
+          test "somebody of a land's people has their portrait as a page makes them (#640)" {
+              within (fun folder root stories ->
+                  let drawn =
+                      { tamsin with
+                          Portrait =
+                              Some
+                                  { Look = tamsin.Hero.Looks
+                                    Pronouns = tamsin.Hero.Pronouns
+                                    ArtStyle = "woodcut" } }
+
+                  Directory.CreateDirectory folder |> ignore
+                  File.WriteAllText(Path.Combine(folder, "ferry.json"), Json.serialize drawn)
+                  Store.writeWhole (Path.Combine(folder, "ferry.png")) (png 7uy)
+                  let story, _ = begun stories "first" "woodcut" Samples.compass.Party
+                  let card = CharacterLibrary.asGiven drawn
+
+                  let made =
+                      { story.World.Characters[story.World.Party.Head] with
+                          Id = CharacterId "tamsin-reed"
+                          Name = card.Name
+                          Pronouns = card.Pronouns
+                          Visual = tamsin.Hero.Looks }
+
+                  let face = Path.Combine(Store.folder stories "first", Portraits.original made.Id)
+                  let opening = List.head story.Pages
+
+                  let page events =
+                      { opening with
+                          Number = 1
+                          Events = events }
+
+                  let carry events =
+                      CharacterStore.carryToMade (Log.text >> failwith) root stories "first" [ opening; page events ]
+
+                  carry [ CharacterCreated made ]
+                  Expect.isFalse (File.Exists face) "nobody of the land's people"
+                  carry [ PeopleKept [ card ]; CharacterCreated made ]
+                  Expect.isTrue (File.Exists face) "their face")
           }
 
           test "someone picked for a new story's arc has their portrait waiting there" {

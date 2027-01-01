@@ -14,6 +14,17 @@ let private wordToken = Regex(@"[a-z']*[a-z][a-z']*", RegexOptions.CultureInvari
 /// The lower-cased words of a text: letters and apostrophes, either kind ("mira's", "don't"). A quote mark alone is no word.
 let words (text: string) = wordToken.Matches(straighten (text.ToLowerInvariant())) |> Seq.map _.Value |> Seq.toArray
 
+/// `words` with no accents and no apostrophes, for names of places and people as different hands write them.
+let plainWords (text: string) =
+    let unaccented =
+        (straighten text).Normalize(System.Text.NormalizationForm.FormD)
+        |> String.filter (fun symbol ->
+            symbol <> '\''
+            && System.Globalization.CharUnicodeInfo.GetUnicodeCategory symbol
+               <> System.Globalization.UnicodeCategory.NonSpacingMark)
+
+    words unaccented
+
 /// The words with a capital first letter, as a sentence begins.
 let capital (words: string) = if words = "" then "" else words.Substring(0, 1).ToUpperInvariant() + words.Substring 1
 
