@@ -39,7 +39,9 @@ A rule that misses a mark goes, or gets narrower once.
 
 Rule 3 as written changed no saved page that the others do not, so it went. What is left of it: beside a thing that is taken, a wrong id that the answer hands a hero falls away.
 
-**Second count.** Eight different pages change (two of them stand in two rows), and each was read. The count holds the saved answer beside what the rules make of it, so it also has pages that `recorded` put right before today:
+**Second narrowing**, after a review of the code. The stop words alone kept page 43 out, and they were made from that page. So the player's line now counts only where the answer itself moves something too: a far-away thing that nobody names, or a new one under the thing's main word. That alone keeps 43 out; the stop words stay as a second guard. A part is told by clauses: where one clause names the thing and no part or promise, the answer stands ("passes Pell the stamp and promises to be back"). Coin that the line may take back is for the question, and so is coin that somebody else pays.
+
+**Last count.** Eight different pages change (two of them stand in two rows), and each was read. The count holds the saved answer beside what the rules make of it, so it also has pages that `recorded` put right before today:
 
 | | Pages |
 |---|---|
@@ -56,6 +58,10 @@ The replays are in the last section. The rules were written beside these same pa
 Found by reading the count, not by the tests: on page 73 the second thing was still made, for the main word of the thing's name was lost at "round". The job's own words are used too now.
 
 **Coin.** `oneSided` sees page 69 now, for the thing no longer goes to the taker. A hero who has not got the sum that the line pays is written down as the payer all the same, and the rules refuse both sides.
+
+Page 73's shape is also a test as a whole turn, with the game's own rules on what may leave somebody's hands.
+
+**Where it is.** Not one place, as was asked: three calls under one statement. `JobEnd.partly` runs as the answer comes in (before anything reads the coin), `JobEnd.recorded` with the other job rules, and the coin at the coin question.
 
 **Earlier rules.** `recorded` is rule 2 now (no function is called `oneThing`). `unmade` and `itself` stay: they work where nobody takes the thing. `withCopies` is only for stories saved before batch 33.
 

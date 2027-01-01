@@ -44,11 +44,8 @@ let names (world: World) op =
     | CreateItem made -> $"made {made.Name} at {made.Destination}"
     | other -> string other
 
-let mutable pagesRead = 0
-let mutable withThing = 0
-let mutable lone = 0
-
-let finds =
+/// A kind that begins with "~" is only counted.
+let all =
     [ for name, pages in Seq.concat [ byHand; ofRuns; keyed ] do
           let whole = pages |> List.indexed |> List.takeWhile (fun (index, page) -> index = page.Number) |> List.map snd
           let worlds = whole |> List.scan (fun world page -> Evolve.fold world (Evolve.pageEvents page)) Evolve.empty
@@ -56,7 +53,7 @@ let finds =
           for index, page in List.indexed whole do
               if index > 0 && page.Round.IsNone then
                   let before = worlds[index]
-                  pagesRead <- pagesRead + 1
+                  "~pages", ""
                   let hasThing =
                       before.Hooks |> List.exists (fun hook -> World.isOpenJob before hook && hook.Place |> Option.exists _.Thing.IsSome)
                   let tell kind (was: Op list) (now: Op list) =
@@ -67,20 +64,23 @@ let finds =
                       else []
                   for what, ops in [ "", page.Requested; " (first answer)", Option.defaultValue [] page.FirstOps ] |> List.distinctBy snd do
                       if hasThing then
-                          if what = "" then withThing <- withThing + 1
+                          if what = "" then "~thing", ""
                           yield! tell $"1 a part or a promise{what}" ops (JobEnd.partly before page.Input ops)
                           yield! tell $"2 taken{what}" ops (JobEnd.recorded before Set.empty (fun _ -> true) page.Actions page.Rolls page.Input $"{page.Beat} {page.Summary}" ops)
                       let ops = JobEnd.partly before page.Input ops
                       match CoinKept.oneSided before (List.take index whole) page.Actions page.Input ops with
                       | Some(payer, gold, paid) ->
-                          lone <- lone + 1
+                          "~lone", ""
                           let taker = ops |> List.pick (function ChangeGold(who, _) -> before.Characters.TryFind who | _ -> None)
                           let isPlain = CoinKept.isPlainlyPaid payer taker gold page.Input
                           (if isPlain then "3 plainly paid" else "4 coin for one side, asked") + what, $"{name} p{index}\n   IN {page.Input}\n   BEAT {page.Beat}\n   {payer.Name} pays {taker.Name} {gold}"
                       | None -> () ]
 
+let finds = all |> List.filter (fun (kind, _) -> not (kind.StartsWith "~"))
+let count kind = all |> List.filter (fst >> (=) kind) |> List.length
+
 let pair (text: string) = text.Substring(text.IndexOf '\n')
 File.WriteAllLines(report, finds |> List.distinctBy (fun (kind, text) -> kind, pair text) |> List.sort |> List.map (fun (kind, text) -> $"## {kind}\n{text}\n"))
-printfn "%d pages, %d with an open job's thing, %d answers with coin for one side" pagesRead withThing lone
+printfn "%d pages, %d with an open job's thing, %d answers with coin for one side" (count "~pages") (count "~thing") (count "~lone")
 for kind, all in finds |> List.groupBy fst |> List.sortBy fst do
     printfn "%s: %d, different %d" kind all.Length (all |> List.distinctBy (snd >> pair) |> List.length)

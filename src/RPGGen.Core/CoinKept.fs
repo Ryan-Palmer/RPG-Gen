@@ -104,7 +104,14 @@ let private notNow =
         RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
     )
 
-/// The player's own line pays this sum to this person, in one clause: "counts five gold into Thraldeth's hand and promises her the slice
+/// The line may take the coin back further on: "thinks better of it and sweeps it back". That is for the question.
+let private takenBack =
+    Regex(
+        @"\b(?:back|thinks?\s+better|mind|instead|keeps?|pockets?|snatch\w*|sweeps?)\b",
+        RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
+    )
+
+/// The player's own line pays this sum to this person, in one clause: "Mira counts five gold into Pell's hand and promises her a slice
 /// too". Nobody need be asked where the coin is (docs/design/one-job-thing.md).
 let isPlainlyPaid (payer: Character) (taker: Character) (gold: int) (input: string) =
     let names =
@@ -112,12 +119,17 @@ let isPlainlyPaid (payer: Character) (taker: Character) (gold: int) (input: stri
         |> List.map Regex.Escape
         |> String.concat "|"
 
-    Regex.Split(input, @"[.!;,]|\band\b|\bbut\b")
-    |> Array.exists (fun clause ->
-        Regex.IsMatch(clause, $@"\b(?:{names})\s+{handing}", RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant)
-        && not (notNow.IsMatch clause)
-        && Text.sums clause = Set.singleton gold
-        && Cues.namesSomeone taker.Name (Id.character taker.Id) clause)
+    not (takenBack.IsMatch input)
+    && Regex.Split(input, @"[.!;,]|\band\b|\bbut\b")
+       |> Array.exists (fun clause ->
+           Regex.IsMatch(
+               clause,
+               $@"\b(?:{names})\s+{handing}",
+               RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
+           )
+           && not (notNow.IsMatch clause)
+           && Text.sums clause = Set.singleton gold
+           && Cues.namesSomeone taker.Name (Id.character taker.Id) clause)
 
 /// The only coin of the answer comes to somebody who is no hero, and nobody pays it: "he lays a gold piece on the bar", or a thing comes to the
 /// party for it, which would then be free. The hero who alone acts on the page and may have given it, and the answer with their side written. Not when a hero paid that sum on the last two pages (`pages`): the

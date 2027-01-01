@@ -1362,6 +1362,54 @@ let tests =
                   "won, and stopped on the page all the same"
 
               Expect.equal
+                  (recorded [ lift ] [ rolled true ] input "They slip out." [])
+                  []
+                  "the line alone, and an answer that moves nothing"
+
+              for line in
+                  [ "If Orra looks away, Mira lifts the owl stamp."
+                    "Can Mira lift the owl stamp?"
+                    "Mira will lift the owl stamp tomorrow."
+                    "Mira does not lift the owl stamp."
+                    "Mira lifts her lantern and looks at the owl stamp."
+                    "Pell lifts the owl stamp." ] do
+                  Expect.equal (recorded [ lift ] [ rolled true ] line "They wait." wrong) wrong line
+
+              Expect.equal
+                  (recorded [] [] "" "Mira snatches the owl stamp." [ made "Piece of the Stamp" ])
+                  [ toMira "stamp"; made "Piece of the Stamp" ]
+                  "a part is not the whole"
+
+              // Evening 10, page 73, as a whole turn: somebody here has it, and the rules say what may leave their hands.
+              let withOrra = atKiln @ [ page 3 [ ItemTransferred(stamp.Id, HeldBy(CharacterId "orra")) ] ]
+
+              let easy =
+                  { lift with
+                      Kind = Check("they talk", SkillCheck SleightOfHand, Easy, Advantage, None) }
+
+              let! (stolen: Page), _, _, _ =
+                  ReplyTests.playOn
+                      input
+                      (new JobJudge("NO"))
+                      withOrra
+                      easy
+                      { stub with Ops = wrong }
+                      { stub with Ops = wrong }
+                      "They slip out."
+
+              let isWon =
+                  stolen.Rolls
+                  |> List.exists (function
+                      | Checked(_, _, _, _, won) -> won
+                      | _ -> false)
+
+              Expect.isTrue isWon "a won roll"
+              let after = Evolve.ofPages (withOrra @ [ { stolen with Number = 4 } ])
+              Expect.equal after.Items[stamp.Id].Holder (HeldBy miraId) "hers"
+
+              Expect.isFalse (stolen.Events |> List.exists _.IsItemCreated) "and there is one"
+
+              Expect.equal
                   (recorded [] [] "" "Mira snatches the owl stamp." [ made "Stamp Box" ])
                   [ toMira "stamp"; made "Stamp Box" ]
                   "a box is another thing"
@@ -1376,6 +1424,9 @@ let tests =
                   [ "Mira gives Pell the stamp."
                     "Mira gives Pell the stamp, and promises to come back."
                     "Mira lifts the stamp and hands it to Pell, and promises more."
+                    "Mira passes Pell the stamp and promises to be back."
+                    "Mira gives Pell the stamp as promised."
+                    "Mira, for her part, leaves the stamp with Pell."
                     "Mira hands Pell the stamp. A promise is a promise." ] do
                   Expect.equal (JobEnd.partly world input toPell) toPell input
 
@@ -1419,6 +1470,7 @@ let tests =
                     "Mira offers Pell five gold."
                     "Mira gives Pell two gold."
                     "Mira gives Orra five gold."
+                    "Mira counts five gold into Pell's hand, thinks better of it and sweeps it back."
                     "Orra pays Pell five gold."
                     "Mira watches as Orra pays Pell five gold."
                     "Mira does not give Pell five gold." ] do
