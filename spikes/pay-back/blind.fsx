@@ -1,5 +1,5 @@
 // `CoinSaid.writtenBack` on typed lines that nobody saw while it was written: he paid 40, and the answer writes 40 back. No model.
-//   dotnet fsi spikes/pay-back/blind.fsx
+//   dotnet fsi spikes/pay-back/blind.fsx <scene> <blind.json | blind-2.json>
 #load "../refs.fsx"
 
 open System.IO
@@ -24,7 +24,7 @@ let ops = [ ChangeGold(hero, -40); ChangeGold(giver.Id, 40) ]
 
 let judged =
     [ for line in
-          Json.deserialize<Line list> (File.ReadAllText(Path.Combine(__SOURCE_DIRECTORY__, "blind.json")))
+          Json.deserialize<Line list> (File.ReadAllText(Path.Combine(__SOURCE_DIRECTORY__, fsi.CommandLineArgs[2])))
           |> Result.defaultWith (failwithf "%A") do
           let isStopped = not (CoinSaid.writtenBack world pages line.input "" ops |> snd).IsEmpty
           printfn "%s | %s | %s | %s" line.id line.kind (if isStopped then "stopped" else "-") line.input

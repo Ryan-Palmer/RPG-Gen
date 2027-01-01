@@ -881,6 +881,51 @@ let spokenOf =
     }
 
 [<Tests>]
+let writtenBack =
+    testTask "the pay of a job that the next page only speaks of stays with the party" {
+        let promise: Promise =
+            { Id = PromiseId "marta-40"
+              From = marta
+              Amount = 40
+              Item = None
+              For = "the lost ledger"
+              Made = GameTime 0
+              Open = true }
+
+        let paid =
+            { List.last story with
+                Number = (List.last story).Number + 1
+                Input = "Mira takes the forty gold."
+                Events = [ PromiseMade promise; PromiseKept promise.Id; GoldChanged(mira, 40) ] }
+
+        let pages = story @ [ paid ]
+
+        let scene words =
+            { Name = "the pay"
+              Words = words
+              Beat = "Marta nods, and the rain goes on."
+              Ops = [ ChangeGold(mira, -40); ChangeGold(marta, 40) ]
+              Says = []
+              Gold = []
+              Till = 0
+              Things = [] }
+
+        let! (written: Resolve.Resolved), (_: Says list) =
+            playedAfter pages [] (scene "\"Forty gold,\" says Mira. \"Good pay for a day's work.\"")
+
+        let gold, _, _ = booksFrom (Evolve.ofPages pages) written
+        Expect.isEmpty gold "nobody's purse moves"
+        Expect.isFalse written.Repaired "and the page is not written again"
+        Expect.stringContains written.Resolution.Beat "The party keeps its pay" "the storyteller knows it"
+
+        let! (written: Resolve.Resolved), (_: Says list) =
+            playedAfter pages [] (scene "Mira gives Marta the whole forty back.")
+
+        let gold, _, _ = booksFrom (Evolve.ofPages pages) written
+        Expect.equal (Set gold) (Set [ mira, -40; marta, 40 ]) "what she does give back is given"
+    }
+
+[<Tests>]
 let sharedMeal =
     testTask "a camp costs nothing, though the page says that they share their rations (evening 9)" {
         let scene =
