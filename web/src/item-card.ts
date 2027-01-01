@@ -34,6 +34,9 @@ function againButton(item: ItemView): HTMLElement | undefined {
 let shown: HTMLElement | undefined;
 /** The thing it tells of. */
 let told: HTMLElement | undefined;
+/** A press keeps the card until the reader presses elsewhere, whatever the pointer crosses on its way to the card. */
+let pressedOpen = false;
+const isKept = () => pressedOpen && shown?.isConnected === true;
 
 export function hideItemCard(): void {
   shown?.remove();
@@ -79,12 +82,13 @@ function show(at: HTMLElement, item: ItemView, value: string | undefined, presse
     item.Facts.length > 0 && el("ul", { class: "item-about-facts" }, ...item.Facts.map((fact) => el("li", { text: fact }))),
     item.Holds.length > 0 && el("p", { class: "item-about-holds-title", text: "Holds" }),
     item.Holds.length > 0 && el("ul", { class: "item-about-holds" }, ...item.Holds.map((thing) => el("li", { text: thing }))),
-    pressed && againButton(item),
+    pressed ? againButton(item) : hasOwn(item.Id) && el("p", { class: "item-about-again", text: "Click to keep this open" }),
   );
   at.after(card); // drawn away with the thing it tells of
   card.showPopover();
   shown = card;
   told = at;
+  pressedOpen = pressed;
   place(at, card);
 }
 
@@ -94,8 +98,8 @@ export function itemButton(item: ItemView, className: string, value: string | un
   const made = button({ class: className, "data-category": item.Category, "aria-describedby": "item-about" }, () => open(true), ...children);
   // A page that scrolls moves things under a mouse that rests: that neither closes nor covers the card of the thing the
   // keyboard is on.
-  made.addEventListener("pointerenter", (event) => event.pointerType === "mouse" && told !== made && !told?.matches(":focus-visible") && open(false));
-  made.addEventListener("pointerleave", (event) => event.pointerType === "mouse" && told === made && document.activeElement !== made && hideItemCard());
+  made.addEventListener("pointerenter", (event) => event.pointerType === "mouse" && !isKept() && told !== made && !told?.matches(":focus-visible") && open(false));
+  made.addEventListener("pointerleave", (event) => event.pointerType === "mouse" && !isKept() && told === made && document.activeElement !== made && hideItemCard());
   made.addEventListener("focus", () => made.matches(":focus-visible") && told !== made && open(false));
   // The keyboard may go on into the card, to its button.
   made.addEventListener("blur", ({ relatedTarget }) => told === made && !(relatedTarget instanceof Node && shown?.contains(relatedTarget)) && hideItemCard());

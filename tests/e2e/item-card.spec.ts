@@ -62,7 +62,12 @@ test("a thing of the story's own gets its own picture, and another when the read
   const own = /^blob:|rope\.\d\.png/; // the plate has no white paper to clear away, and is shown as it is
   await expect(rope.locator("img")).toHaveAttribute("src", own);
   const first = await rope.locator("img").getAttribute("src");
+  await rope.hover();
+  await expect(page.locator(".item-about")).toContainText("Click to keep this open");
   await rope.click();
+  // On the way to the button the pointer crosses other things: the card stays.
+  await page.locator('.member[data-id="mira"] .item', { hasText: "Dagger" }).hover();
+  await expect(page.locator(".item-about-name")).toHaveText("Rope");
   await page.getByRole("button", { name: "Paint it again" }).click();
   await expect(rope.locator("img")).not.toHaveAttribute("src", first!);
   await expect(rope.locator("img")).toHaveAttribute("src", own);
