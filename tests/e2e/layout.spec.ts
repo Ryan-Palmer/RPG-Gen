@@ -246,3 +246,30 @@ for (const [width, height] of [[1920, 1080], [1280, 640], [390, 844], [844, 390]
     expect(over).toBeLessThanOrEqual(0);
   });
 }
+
+// Ryan's wish (#645): a wide window has the quill at the left of the book, and the DM's answer under it.
+for (const [width, height] of [[1280, 640], [2000, 1010]] as const) {
+  test(`the quill stands beside the book at ${width} by ${height}, and nothing lies over the book`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto(`/#/${story}`);
+    await still(page);
+    const box = async (selector: string) => (await page.locator(selector).boundingBox())!;
+    const book = await box(".book > .cover");
+    const quill = await box(".quill-form");
+    expect(quill.x + quill.width).toBeLessThanOrEqual(book.x);
+    expect(quill.height).toBeGreaterThan(book.height * 0.9);
+    expect(book.height).toBeGreaterThan(height * 0.85);
+    for (const ribbon of await page.locator(".ribbon").all()) {
+      const { x, width: wide } = (await ribbon.boundingBox())!;
+      expect(x + wide).toBeLessThanOrEqual(width);
+    }
+    await page.fill("#input", "/ask Where are we?");
+    await page.keyboard.press("Escape");
+    await page.click("#go");
+    await expect(page.locator(".table-talk")).toBeVisible();
+    const [answer, above] = [await box(".table-talk"), await box(".quill-form")];
+    expect(answer.x + answer.width).toBeLessThanOrEqual(book.x);
+    expect(answer.y).toBeGreaterThanOrEqual(above.y + above.height);
+    expect(answer.y + answer.height).toBeLessThanOrEqual(height);
+  });
+}
