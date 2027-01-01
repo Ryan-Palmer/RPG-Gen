@@ -257,7 +257,9 @@ for (const [width, height] of [[1280, 640], [2000, 1010], [5120, 1300]] as const
     const book = await box(".book > .cover");
     const quill = await box(".quill-form");
     expect(quill.x + quill.width).toBeLessThanOrEqual(book.x);
-    expect(book.x - quill.x - quill.width).toBeLessThan(60); // at its edge, however wide the window
+    const gap = book.x - quill.x - quill.width; // near its edge, however wide the window, and never against it
+    expect(gap).toBeLessThan(80);
+    expect(gap).toBeGreaterThan(width > 2000 ? 40 : 5);
     expect(quill.height).toBeGreaterThan(book.height * 0.45);
     expect(book.height).toBeGreaterThan(height * 0.85);
     for (const ribbon of await page.locator(".ribbon").all()) {

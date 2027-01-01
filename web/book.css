@@ -1849,13 +1849,14 @@ dl.screen-tree dd { margin: 0 0 0.2em 0.8em; }
     /* Beside the quill: the desk's own margins, the ribbons in the right one. */
     --book-room: calc(100vw - var(--quill-width) - 11rem);
     /* On a very wide window the book stays in the middle, and the quill comes along at its edge. */
-    --beside-edge: max(0rem, 50vw - (100vh - 6.6rem) * 0.76 - 1.8rem - var(--quill-width));
+    --beside-edge: max(0rem, 50vw - (100vh - 6.6rem) * 0.76 - 4.5rem - var(--quill-width));
+    --beside-gap: clamp(1.8rem, 100vw - var(--quill-width) - (100vh - 6.6rem) * 1.52 - 9.2rem, 4.5rem);
     grid-template: auto minmax(0, 1fr) / calc(var(--beside-edge) + var(--quill-width)) minmax(0, 1fr);
 
     & .masthead { grid-column: 1 / -1; }
-    & .desk { grid-area: 2 / 2; justify-content: start; justify-items: start; padding: 0.9rem 9.2rem 1.4rem 1.8rem; }
+    & .desk { grid-area: 2 / 2; justify-content: start; justify-items: start; padding: 0.9rem 9.2rem 1.4rem var(--beside-gap); }
     & .book { --book-height: min(100%, calc(var(--book-room) / 1.52)); max-width: var(--book-room); }
-    & .book:has(> .panel[data-panel="places"]:not([hidden])) { --map-width: min(var(--book-room) - 0.5rem - 3vw, (100vh - 6.6rem) * 1.5957, (100vh - 6.6rem) * 1.52 + 2rem); }
+    & .book:has(> .panel[data-panel="places"]:not([hidden])) { --map-width: min(var(--book-room) - 0.5rem - 3vw, (100vh - 6.6rem) * 1.5957); }
 
     & .quill-line { grid-area: 2 / 1; min-height: 0; padding: 0.9rem 0 calc(40vh + 2rem) calc(var(--beside-edge) + 1.2rem); }
     & .quill-form { display: flex; flex-direction: column; height: 100%; padding: 0.8rem 1rem; transform: none; }
