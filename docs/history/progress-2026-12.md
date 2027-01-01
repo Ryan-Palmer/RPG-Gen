@@ -1047,3 +1047,4 @@ Phase 0 is done (go given by Ryan, 7 Dec); its record is `docs/phase0-findings.m
 - 1 January, batch 56: an item's card that was pressed stays open until the reader presses elsewhere (#648).
 - 1 January, batch 57: equip, put away, give (also by dragging), use and drop from a thing's card on the Party page, outside fights, with no page written (#652).
 - 1 January, batch 58: a card in the library says how somebody sounds, and a hero with such words speaks their own lines (#654).
+- 1 January: a new narrator, chosen by ear, without the old one's whistle (#657).
