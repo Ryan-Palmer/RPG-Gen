@@ -3,6 +3,8 @@
 /// else on the page says what it went for, and a clear KEEP drops the charge.
 module RPGGen.Core.CoinKept
 
+open System.Text.RegularExpressions
+
 let answers = [ "GONE"; "KEEP"; "UNCLEAR" ]
 let orders = [ answers; List.rev answers ]
 
@@ -60,6 +62,9 @@ let isEnemyHere (world: World) =
         && person.Life = Alive
         && not (List.contains person.Id world.Party))
 
+/// "They share their rations" is a meal and no money (evening 9), though a job's share is pay.
+let private shared = Regex(@"\bshares?\b", RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant)
+
 /// "Each pays 1 gold for the comforts of the road", at a camp: coin that heroes lose to nobody, for nothing, and that neither the player's
 /// words nor the page (`told`) speak of, stays with them. Coin that the words do speak of is for the questions. Not in front of an enemy: it may
 /// be what buys them off (`Dangers`).
@@ -83,7 +88,7 @@ let withoutUntold (world: World) (said: string) (told: string) (ops: Op list) =
         ops |> List.exists isLost
         && not (isEnemyHere world)
         && not (ops |> List.exists isFor)
-        && not (JobCoin.isTold $"{said} {told}")
+        && not (JobCoin.isTold (shared.Replace($"{said} {told}", " ")))
     then
         ops |> List.filter (isLost >> not)
     else
@@ -91,7 +96,8 @@ let withoutUntold (world: World) (said: string) (told: string) (ops: Op list) =
 
 /// The only coin of the answer comes to somebody who is no hero, and nobody pays it: "he lays a gold piece on the bar", or a thing comes to the
 /// party for it, which would then be free. The hero who alone acts on the page and may have given it, and the answer with their side written. Not when a hero paid that sum on the last two pages (`pages`): the
-/// other half may come late. Coin that somebody else pays is not asked about: it may be a wager that the hero wins.
+/// other half may come late. Coin that somebody else pays is not asked about: `BothSides` refuses
+/// it, for the repair to write both sides (a wager that the hero wins).
 let oneSided (world: World) (pages: Page list) (actions: PlannedAction list) (ops: Op list) =
     let isIn (person: Character) = List.contains person.Id world.Party
     let isHero (person: Character) = isIn person && person.Joined.IsNone && not (World.isAnimal person)

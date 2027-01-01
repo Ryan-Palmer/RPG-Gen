@@ -1,6 +1,7 @@
 /// A payment between two people is one thing (docs/design/both-sides.md): when the rules refuse one side of it, the other side is
 /// refused too, and so is the thing that was sold for it. The repair is then asked for both or neither. Only where the answer wrote
-/// both sides, and the log knows both people: a side that was never written is nobody's fault here (one-sided-gold.md), but for a trader's coin that nobody gets.
+/// both sides, and the log knows both people: a side that was never written is nobody's fault here (one-sided-gold.md), but for
+/// coin of somebody outside the party that nobody gets.
 module RPGGen.Core.BothSides
 
 let private coinReason =
@@ -124,8 +125,8 @@ let refused (accepted: (int * Op * World) list) (rejected: Op list) : (int * str
                 && isWith buyers target |> Option.exists (isProof item >> not)
             | _ -> false
 
-        /// A trader's coin that nobody gets: most often what a hero gave them, written for the wrong one. Anybody else outside the party
-        /// is refused it for their empty purse. A treasure that a hero gets, or a promise paid, may hold the coin.
+        /// Coin of somebody outside the party that nobody gets: most often what a hero gave them, written for the
+        /// wrong one, or what they give back (evening 9). An empty purse is refused it already. A treasure that a hero gets, or a promise paid, may hold the coin.
         let toNobody =
             /// The heroes' side as a promise paid, which was refused: the payer keeps the very sum (evening 7, page 39).
             let promised =
@@ -163,7 +164,7 @@ let refused (accepted: (int * Op * World) list) (rejected: Op list) : (int * str
                 []
             else
                 stood
-                |> List.filter (fun (_, who, _) -> not (isHero who) && start.Shops.ContainsKey who)
+                |> List.filter (fun (_, who, _) -> not (isHero who))
                 |> List.map (fun (index, _, _) -> index, nobodyReason)
 
         let coin = others |> List.map (fun (index, _, _) -> index, coinReason)

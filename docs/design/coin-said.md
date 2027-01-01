@@ -26,6 +26,24 @@ On both pages a hero gives ("offers him five gold", "here are three gold"), the 
 A rule on the line's words was right on all 4 saved pages that it changed, but it read "I put five gold pieces in your hand yesterday" as a payment. The mark allowed none, so it is not in. It stands in commit `2989bc8fb`.
 **The next try** is the question that `claude/refused-offer` brought: where a hero offers, it reads what came of it too. That changes what a page is asked, so it needs its own marks and a run.
 
+## Evening 9: coin that nobody agreed to
+
+Marks first (`spikes/coin-unasked/marks.md`). 80,329 saved pages outside fights (the 3,684 in fights add no case to rule c), a hero charged on 622 answers, every different page that a rule changes read.
+
+| Rule | Saved pages changed | Honest ones stopped | State |
+|---|---|---|---|
+| b1. Heroes lose coin to nobody, for nothing, and neither the line nor the page speaks of money (`CoinKept.withoutUntold`). It took "they **share** their rations" for money; that word alone does not count there any more | 12, of which 2 are new: pages 26 and 49 | 0 | in |
+| b2. The same where the page does speak of money and the line does not | 2 | 1, a gift "for the fire and the talk" | **not built** (mark: 1 in 10) |
+| c. Somebody outside the party loses coin that they have, and nobody gets it: refused, and the repair is asked for both sides or neither (`BothSides`, before for traders alone) | 2 of 34 such answers, of which 1 is new: page 10 (the other is a trader's) | 0 | in |
+| a. The line only asks for a price: no deal on this page, whoever is asked | 7, all right, page 79 among them | 0 saved, **2 of 24 and 2 of 32 blind** | **not built** |
+
+**Rule a** read the line alone. Blind lines pay in ways that no list of words holds ("sets a stack of coins on the barrel", "go ahead and set the bone"). It was narrowed once, to a question that ends the line, and missed again (mark: 1 of 32). The code is commit `6c1a11b62`.
+On page 79 the price question that is there (`OnlyAsks`) was never put. It is put only where the reader found that the party wants something of a person, or a member tries to sway somebody, and where somebody known is here (`OnlyAsks.mayAsk`); the log does not know this landlady. **The next try**: put that same question also where the line asks for a price (`isPlain` of that commit could be the gate) and the reader found nobody. Its words stay, but more pages are asked it, so it needs marks and a run.
+
+Rule c thus rests on one real page. A wager that a hero wins, with only the loser's side written, is now refused as well: the repair is asked for both sides, and without them nobody has less.
+
+Page 41, a gift to the party that leaves no purse: a lone gain, not a lone loss, so rule c does not cover it. As on 47 and 59 above.
+
 ## Seen, not mended
 
 - Page 49, "buys two rations and a waterskin, and sells them the sharpening stone". The answer had only the stone and its 2 gold, and put the rations in a description. `ShopSlip.owed` looks for goods that did not come only where a hero is charged, and here nobody was, so nothing looked.

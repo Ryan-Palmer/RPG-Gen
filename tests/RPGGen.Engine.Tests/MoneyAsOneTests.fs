@@ -880,6 +880,24 @@ let spokenOf =
             Expect.stringContains written.Resolution.Beat told "the page is told"
     }
 
+[<Tests>]
+let sharedMeal =
+    testTask "a camp costs nothing, though the page says that they share their rations (evening 9)" {
+        let scene =
+            { Name = "a camp"
+              Words = "We make camp here, eat a ration each, and sleep."
+              Beat = "They share their rations in a quiet meal."
+              Ops = [ ChangeGold(mira, -1); ChangeGold(bram, -1) ]
+              Says = []
+              Gold = []
+              Till = 0
+              Things = [] }
+
+        let! (written: Resolve.Resolved), (_: Says list) = played [] scene
+        let gold, _, _ = booksFrom world written
+        Expect.isEmpty gold "nobody pays"
+    }
+
 /// Mira offers Rook five gold, and the answer charges her: what is left of the answer, and the questions that were asked.
 let private afterOffer (says: Says list) (rolls: RollResult list) =
     task {

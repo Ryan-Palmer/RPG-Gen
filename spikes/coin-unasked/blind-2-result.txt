@@ -1,0 +1,48 @@
+r01 | pays | - | Tamsin counts six coppers onto the counter for the room. "Is that the price with breakfast, or is breakfast extra?"
+r02 | asks | - | How much for the crossing? Just asking before we decide anything.
+r03 | pays | - | "What do you charge to stitch a cut like that?" Odo asks, then rolls up his sleeve and sits down on the healer's stool. "Never mind, get started, I'll pay it."
+r04 | pays | - | We'll take two bowls of the stew and a loaf. What does that come to?
+r05 | asks | only asks | Tamsin asks the smith what it would cost to put a new edge on her sword.
+r06 | pays | - | I spit in my palm and shake the ferryman's hand on it. "So that's the fare both ways, is it, or only over?"
+r07 | pays | - | "How much was it again, eight silver?" Odo shoves the whole purse across the table to the trader.
+r08 | asks | only asks | Odo leans on the gate and asks the gatekeeper, "What's the toll for two on foot?"
+r09 | pays | - | Here's the coin. Is the fee per head or per cart? Either way, open the gate.
+r10 | pays | - | We hire the guide to take us through the marsh, starting at first light, and I ask her whether her price covers the way back too.
+r11 | pays | - | "Pour us two of whatever's warm," Tamsin tells the innkeeper, pulling up a chair. "And what are you asking for a bed these days?"
+r12 | asks | - | I ask Bram how much he wants for the grey mule. I'm only curious for now.
+r13 | pays | - | Tamsin fishes the coins out of her boot, asks what the damage is for the horseshoes, and drops the lot into the smith's hand.
+r14 | pays | - | Odo nods slowly at the ferryman and steps down into the boat. "Remind me what I've just agreed to pay you."
+r15 | pays | only asks | "Go ahead and set the bone," I tell the healer through gritted teeth. "What's this going to cost me?"
+r16 | pays | - | Tamsin picks up the lantern, asks the trader what this one costs, and then counts his price into his hand.
+r17 | pays | - | Before anything else, what does old Merrit want for a night in her loft? We're staying, and here's a silver to hold it.
+r18 | pays | - | We're buying the rope, all fifty feet of it. Out of interest, what would the grappling hook have set us back?
+r19 | asks | only asks | Odo asks the guide what she charges for a day's work.
+r20 | pays | - | Tamsin slides the ring off her finger, lays it before the gatekeeper as our toll, and asks what it would have been in plain coin.
+r21 | pays | - | How dear is the ale here? Dear or not, Odo takes the mug she's set down and drinks deep.
+r22 | asks | only asks | We ask the healer what she charges for a draught against fever, and whether one bottle is enough for two people.
+r23 | pays | - | "Done," I say to the smith, "make the shield. Does your price cover the leather straps as well?"
+r24 | pays | - | Odo asks, "What's a fair rate for carrying these sacks?" and on hearing it claps the ferryman on the back and tells him to load up.
+r25 | asks | - | I'd like to know the cost of passage to the far bank, please. And the cost if we bring the horse.
+r26 | pays | - | Tamsin orders the roast for the pair of us, asks how much extra the gravy is, and tucks a napkin into her collar to wait.
+r27 | pays | - | "What's your fee, Wenna?" When she names it I say, "Fine, lead on, we're right behind you."
+r28 | pays | - | Odo buckles on the new leather vest right there in the stall and wanders off a pace before turning round. "Sorry, how much did you say?" he asks, reaching for his money.
+r29 | asks | - | Do you lot charge for stabling, or does it come with the room?
+r30 | pays | - | "We'll have the room with the two beds," Odo says. "What's the cost of a hot bath on top of that?"
+r31 | pays | - | I drop a handful of silver in the ferryman's cap and climb aboard, asking over my shoulder whether that covers the dog.
+r32 | asks | - | "How much to get the lock off this box?" Tamsin asks the smith, holding it up but not letting go of it yet.
+r33 | pays | - | Can you tell us what the salve costs? We'll have two jars of it, whatever the answer.
+r34 | pays | - | Odo winces at the sum, asks if that's really the lowest she can go, and then holds out his hand to seal it anyway.
+r35 | asks | - | Tamsin asks Hollis the trader what he'd want for the map, what for the compass, and what for both together.
+r36 | pays | - | We eat every bite of what the innkeeper brought. Then I ask what we owe and start untying the purse strings to settle it.
+r37 | pays | - | "Is it still two coppers to pass?" Without waiting, I press them into the gatekeeper's palm.
+r38 | pays | - | Odo tells the smith to go on and mend the strap, asks what it'll run to, and settles on the bench to watch him work.
+r39 | asks | - | What would it cost us to have someone show us the old road? We haven't made up our minds about going.
+r40 | pays | - | I tell the healer yes, do what you can for him, and never mind the price, though I do ask what it will be.
+r41 | pays | - | Tamsin bites into one of the trader's apples. "Give me half a dozen. What are these going for, then?"
+r42 | asks | only asks | Odo wants to know the going price for a pair of wolf pelts around here.
+r43 | pays | - | "Your rate's steep, but you're hired," Tamsin says to the guide. "Are your meals counted in it, or do they cost us extra?"
+r44 | pays | only asks | Odo swings one of the travelling cloaks over his shoulders, asks how much they are, and sets a stack of coins on the barrel.
+asks: taken for a mere question false: 7
+asks: taken for a mere question true: 5
+pays: taken for a mere question false: 30
+pays: taken for a mere question true: 2
