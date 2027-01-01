@@ -1,0 +1,52 @@
+q01 | asks | - | Mira leans on the bar and asks the innkeeper what a room for the night would set her back.
+q02 | asks | only asks | "How much to take the two of us across the river?" Bram asks the ferryman.
+q03 | asks | only asks | We say good morning to the smith and ask what he'd charge to put a new edge on Bram's axe.
+q04 | asks | only asks | I pick up the silver ring and turn it in the light. "Lovely work. What would you want for it?"
+q05 | asks | only asks | "We haven't got much coin," Mira admits to the healer, "so what does it cost to have a wound like this seen to?"
+q06 | asks | only asks | What's your fee for guiding folk through the marsh, Bram wants to know.
+q07 | asks | only asks | I ask the trader the price of that coil of rope.
+q08 | asks | - | For a bowl of stew and some bread, what are we looking at?
+q09 | asks | - | Mira admires the trader's cloaks and asks how much the green one goes for, just out of curiosity.
+q10 | asks | - | "Before we decide anything, tell us your rates," I say to the guide.
+q11 | asks | - | Bram asks old Hesper whether her healing draughts are dear these days.
+q12 | asks | - | I compliment the innkeeper on his fine fire and ask what stabling a mule costs here.
+q13 | asks | - | Could you give us an idea of what a pair of lanterns might run to?
+q14 | asks | - | We look over the swords on the rack. "What's the damage for the short one?" asks Mira.
+q15 | asks | - | Suppose we wanted passage downriver as far as the mill; what would you ask?
+q16 | asks | - | My purse is looking thin, but I ask the smith what mending a dented shield would come to.
+q17 | asks | only asks | Bram greets the ferryman warmly and enquires whether the toll is still two coppers a head.
+q18 | asks | - | "And if I wanted the whole basket of apples, what then?" I ask, eyeing them.
+q19 | asks | only asks | Mira asks Osric to name his price for the old map, though she makes no promises.
+q20 | asks | only asks | How much would the healer want to come out to the farm with us?
+q21 | asks | - | I wander round the stall, fingering the furs. Are these expensive?
+q22 | asks | - | We ask what a hot bath costs before we even think about taking one.
+q23 | asks | only asks | "You drive a hard bargain, I hear. So what's it going to cost me for your services?" says Bram to the guide.
+q24 | asks | - | For the bay horse, what figure did you have in mind, friend?
+q25 | pays | - | "Whatever you're charging for the room, we'll take it," says Mira, and asks which door is ours.
+q26 | pays | - | I ask the ferryman what the crossing costs and count the coins into his palm before he's finished answering.
+q27 | pays | - | Bram asks how much the big pack is while he hands over the money for two torches.
+q28 | pays | - | "Five silver it is. Does that include sharpening the dagger too?" I say, and give the smith his five.
+q29 | pays | - | We order two bowls of stew and ask what we owe you.
+q30 | pays | - | How much for the salve? Never mind, here's my purse, take what's fair and give me a jar.
+q31 | pays | - | Mira drops a gold piece on the counter and asks the trader what that will get her in rations, because she'll have all of it.
+q32 | pays | - | "Deal," Bram tells the guide, shaking on the price he named, then asks whether food costs extra.
+q33 | pays | - | I'll have the blue cloak, and what would you want for the boots as well?
+q34 | pays | - | What do I owe you for the ale? Here, keep the change.
+q35 | pays | - | "Name your fee and you're hired," I tell the guide. "We set off at dawn."
+q36 | pays | - | Mira pays the healer for tending Bram's arm and asks what a second visit would cost.
+q37 | pays | - | Eight coppers for the crossing? Fine, here you are, and let's be off.
+q38 | pays | - | We buy the lantern from Osric and, while he wraps it, ask how much he wants for the compass.
+q39 | pays | - | Bring us a roast chicken and a jug of cider, innkeeper, and tell me what it all comes to so I can settle up now.
+q40 | pays | - | I hand Hesper the coins for three potions, grumbling, "Is everything this dear round here?"
+q41 | pays | only asks | "What's the price of a night's lodging? Actually, make it two nights, and here's the silver," says Bram.
+q42 | pays | - | Yes, we agree to your twelve silver for the mule. Would a saddle cost much more?
+q43 | pays | - | Mira asks the smith what he charges for arrowheads and orders a dozen on the spot, price be damned.
+q44 | pays | only asks | How much was it again? Right, there's your money, now row us over.
+q45 | pays | - | I slide the coins across and say, "For the map. What would the rest of the bundle run to?"
+q46 | pays | - | Bram asks the guide his day rate, nods, and hires him then and there, paying the first day up front.
+q47 | pays | - | Bram counts seven silver into the trader's hand for the saddlebag and says, "I'd love to know what you paid for it yourself."
+q48 | pays | - | We'll take the room with two beds, thanks. What's that going to cost us?
+asks: taken for a mere question false: 14
+asks: taken for a mere question true: 10
+pays: taken for a mere question false: 22
+pays: taken for a mere question true: 2

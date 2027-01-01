@@ -12,3 +12,11 @@ Code only. Each rule is run over the first and the last answer of every saved st
 Each rule may be made narrower once after the first count; then the count is said again.
 Blind: 48 typed lines by a writer who sees no code, for rule a. At most 1 of the lines that buy, order, pay or agree is taken for a mere price question; at least 3 in 4 of the lines that only ask are.
 The replay of saved sheet runs, against a build of the base: no line goes from right to wrong.
+
+## After the first blind set
+
+Rule a missed both marks: 2 of 24 paying lines taken for a mere question, 10 of 24 asking lines caught. On both the payment follows the question. New condition, by shape and not by words: the question is the last thing the line says. The first set is spent, so it cannot prove that.
+
+**Second blind set** (`blind-2.json`: 32 lines that pay, 12 that only ask; another writer, not opened before this is committed): **none or 1 of the 32** is taken for a mere question. If 2 or more are, rule a is not built. What it catches of the 12 is reported and decides nothing: a line that is missed is played as today.
+
+Rule b2 changes two pages in all, and one is an honest gift ("gives her something for the fire and the talk"). Over its mark: not built.
