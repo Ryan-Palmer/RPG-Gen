@@ -25,8 +25,8 @@ let itemsOf run story (pages: Page list) (wanted: string -> bool) =
               { Key = key; Pages = upTo; After = Evolve.ofPages upTo } ]
 
 /// Evenings played on the server (each a folder with stories/), or saved runs.
-let items root wanted =
-    if Directory.GetDirectories root |> Array.exists (fun folder -> Directory.Exists(Path.Combine(folder, "stories"))) then
+let items (root: string) wanted =
+    if root.TrimEnd([| (char 47); (char 92) |]).EndsWith "evening-stories" then
         [ for evening in Directory.GetDirectories root |> Array.sort do
               let stories = Path.Combine(evening, "stories")
               for folder in (if Directory.Exists stories then Directory.GetDirectories stories else [||]) do

@@ -47,7 +47,9 @@ let choices (pages: Page list) : Where list =
                     | LocationCreated place -> Some place.Id
                     | _ -> None)
 
-            let isKnown place = List.contains place made || not (unknown.Contains place)
+            // A stop on a long road is no place of its own.
+            let isKnown place =
+                (List.contains place made || not (unknown.Contains place)) && not (World.isRoadside after place)
 
             let places =
                 after.Locations.Values

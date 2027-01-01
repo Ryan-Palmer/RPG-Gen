@@ -9,7 +9,7 @@ let rows =
     [ for line in File.ReadAllLines args[1] do
           let root = (JsonDocument.Parse line).RootElement
           let orders = [ for order in root.GetProperty("odds").EnumerateArray() -> [ for odd in order.EnumerateObject() -> odd.Name, odd.Value.GetDouble() ] |> Map.ofList ]
-          let sure = orders.Head |> Map.toList |> List.map fst |> List.tryFind (fun name -> orders |> List.forall (fun order -> order[name] >= least * (order.Values |> Seq.sum)))
+          let sure = (if orders.IsEmpty then Map.empty else orders.Head) |> Map.toList |> List.map fst |> List.tryFind (fun name -> orders |> List.forall (fun order -> order[name] >= least * (order.Values |> Seq.sum)))
           string (root.GetProperty("key").GetString()), sure, orders, root.GetProperty("seconds").GetDouble() ]
 let isPlace = function "Elsewhere" | "NotTogether" -> false | _ -> true
 let judged =

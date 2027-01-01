@@ -24,3 +24,18 @@ Code's bars stay: a fight, captors, a danger to answer, a shut way, a road of da
 | 3. Time for both orders, 95 in 100 | | at most 1 s |
 
 Mark 1 or 2 failed on the tuning set after three rounds: stop, the blind set stays unread by the model. Failed on the blind set: parked, no second round.
+
+## 3. Tuning: three rounds, all used
+
+| Round | Change | Moved wrongly, of 74 | Put right, of 23 | 95 in 100 |
+|---|---|---|---|---|
+| 1 | the first wording | 3 | 19 | 0.43 s |
+| 2 | no stop by a road among the choices; "nor is one behind a door that they only stand before" | 2 | 19 | 0.41 s |
+| 3 | "only outside the door of a house" as an answer, in place of round 2's words | 2 | 19 | 0.45 s |
+
+Timed in eval mode. **Mark 1 is failed as written (none of 74), mark 2 is passed.** The two wrong moves are the same in every round and at every threshold down to 0.7: evening 9, pages 4 and 11, where the heroes talk with the innkeeper at the door of the inn and the log has them on the road before it.
+At most one step away, and on page 4 the player's own words went to the inn; but I had marked them as staying, before the run.
+
+The wording kept is that of round 1, with round 2's rule for stops by the road: the same counts, and the surest answers.
+
+The blind set is drawn and not read by anybody, nor asked of the model.
