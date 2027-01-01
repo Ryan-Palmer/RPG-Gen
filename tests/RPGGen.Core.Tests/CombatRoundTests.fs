@@ -373,6 +373,26 @@ let private defaultTests =
               Expect.equal (CombatOrders.leftOut bramDown combat []) [ miraId ] "Bram is down"
               Expect.equal (CombatOrders.question current [ bramId ]) "What does Bram do?" "one"
               Expect.equal (CombatOrders.question current [ miraId; bramId ]) "What do Mira and Bram do?" "two"
+
+              let reaches who name =
+                  { dodge who with
+                      Kind = Impossible $"{name} has no holy water left" }
+
+              let without orders = CombatOrders.withNoneLeft current orders
+              let mira = reaches miraId "Mira"
+
+              Expect.equal
+                  (without [ mira; dodge bramId ] |> CombatOrders.noneLeftQuestion current)
+                  "Mira has no holy water left. What does Mira do?"
+                  "told before the round"
+
+              Expect.isEmpty (without [ mira; dodge miraId; dodge bramId ]) "another order to play"
+
+              Expect.isEmpty
+                  (without
+                      [ { mira with
+                            Kind = Impossible "only magic could do that" } ])
+                  "another refusal"
           }
 
           test "a given order stands; the fallen, the dead target and the downed get no repeat" {

@@ -120,6 +120,26 @@ let question (world: World) (who: CharacterId list) =
     let verb = if who.Length = 1 then "does" else "do"
     $"What {verb} {who |> List.map (fun id -> world.Characters[id].Name) |> Names.joinAnd} do?"
 
+/// The heroes who would spend the round on a thing that has run out (`Packs.refusal`), and have no other order: why, by hero.
+let withNoneLeft (world: World) (orders: PlannedAction list) : (CharacterId * string) list =
+    let noneLeft (order: PlannedAction) =
+        match order.Kind with
+        | Impossible why when why.StartsWith $"{world.Characters[order.Actor].Name} has no " && why.EndsWith " left" ->
+            Some why
+        | _ -> None
+
+    World.heroes world
+    |> List.choose (fun hero ->
+        match orders |> List.filter (fun order -> order.Actor = hero.Id) with
+        | first :: others when others |> List.forall (noneLeft >> Option.isSome) ->
+            noneLeft first |> Option.map (fun why -> hero.Id, why)
+        | _ -> None)
+
+/// The DM's word to the player before such a round: nothing is played, and the foe gets no free blow for it.
+let noneLeftQuestion (world: World) (without: (CharacterId * string) list) =
+    (without |> List.map (fun (_, why) -> $"{why}.")) @ [ question world (List.map fst without) ]
+    |> String.concat " "
+
 // ---------- default orders (§5, §6) ----------
 
 let attackedLast (lastRound: PlannedAction list) attacker target =

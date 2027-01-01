@@ -1995,6 +1995,14 @@ let private writeTurn
         span.Tag("rpggen.input", sent.Input)
 
         let! turn = beginStage engine header pages sent walkingTo endsAt stays asked span emit ct
+
+        // Found in play: a hero reached for the last of something in a fight, and the foe had the round for nothing.
+        do!
+            match CombatOrders.withNoneLeft turn.Before turn.Heard.Actions with
+            | _ :: _ as without when turn.Before.Combat.IsSome && not sent.Answering ->
+                Error(Asks(CombatOrders.noneLeftQuestion turn.Before without, None))
+            | _ -> Ok()
+
         let! ruled = ruleStage turn span ct
         let! talked = talkStage turn ruled.Play ct
         let! diced = diceStage turn ruled talked ct
