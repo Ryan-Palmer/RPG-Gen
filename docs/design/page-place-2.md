@@ -78,6 +78,35 @@ No place was put wrong by more than one step. No page with the right place among
 
 **No earlier rule was taken out**, since nothing takes their place.
 
-**Not tried:** the sure answer as a hold, not as a move: while the page has the party at another place, the plot step moves nobody to the party (`BesideStep`). On evening 9 the answer was sure of the other place on all three pages where that went wrong (39, 65, 76). A wrong hold only leaves a person where the log had them for one page more. It needs marks of its own.
+**Counted afterwards:** the answer with the player's line, and the answer as a hold (section 6).
 
 **Limits.** The labels are of blind readers of one kind, one reader for most stories. 32 of the 60 pages are of evenings that I had read before, though not marked; the question was never tuned on them.
+
+## 6. Two smaller uses, counted on the saved answers: neither holds
+
+No new model run. The pages are seen, so a count that holds would only be a reason for a test.
+
+**A. Move only when the player's own line goes somewhere** (goes, walks, returns, climbs out, sleeps or eats at a place; not looks, speaks, plans, stands before). Mark, set before the count: at most 1 of the 6 wrong moves remains, and at least 25 of the 41 right ones. Each line read by me.
+
+| | Right ones that remain, of 41 | Wrong ones that remain, of 6 |
+|---|---|---|
+| The line goes somewhere (the mark's words) | 26 | **3: failed** (S18 page 3; evening 9 pages 4 and 11) |
+| The line goes to the very place of the answer (thought of after the count) | 26 | 1 (evening 9 page 4) |
+| The same, as code reads it today (`PartyMove.goalOf`) | 15 | 0 |
+
+The second row would pass, but I wrote it with the six pages in front of me, and something must read the line: a second question, or more rules on words. So no blind set was drawn.
+
+**B. The sure answer only stops the plot step from moving somebody to the party.** Marks, as set: it holds the three of evening 9 (39, 65, 76), and stops no move of somebody who plainly comes to the party on the page. `comes.fsx` lists the saved moves on which the question would be asked: 9 in the evenings, 36 in the runs (many are one page played again).
+
+| Evening moves | | Held |
+|---|---|---|
+| The page has the party elsewhere | evening 9 pages 39, 65 and 76; evening 7 page 51; evening 6 page 12 | 5 of 5 |
+| The same, and no sure answer | evening 7 page 19, by my reading | 0 of 1 |
+| The person comes to the party, or is where the log has the party | evening 9 page 4 | **1 of 2: failed** |
+| No saved answer | evening 6 page 39 | - |
+
+On evening 9 page 4 a person comes out of the inn's door to the party on the road, and the answer is surely "in the inn". It is as sure on pages 5 and 6, where the party takes a job from that person. The log had the party on the road through all three, so a hold would have left the person out of the scene while the job was agreed. Without the hold they were there. **So a wrong hold can cost more than one page**, which is what I had first written here.
+
+In all six held moves the answer was the place where the log had the person, so that sign does not tell the wrong one from the five right ones.
+
+The 36 moves in the runs have no saved answer. Read by eye, most of the separate pages among them are of people who do come or are simply there (a companion called back, a herald who stumbles in). A fair count of the harm needs the question asked on those: under a minute of the graphics card.
