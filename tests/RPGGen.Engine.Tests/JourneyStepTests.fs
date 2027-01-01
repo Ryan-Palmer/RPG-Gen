@@ -84,7 +84,7 @@ let private distance = "(ay ahead|ay off|way to go|some way between)"
 let private notYet = "(yet|came no closer|only the stare|no blow)"
 
 /// One turn on the road to the ford, played with a Narrator that says one thing: the page and what it was asked.
-let private playedOn pages seed (narration: string) =
+let private playedBy (sent: Shared.PlayerTurn) pages seed (narration: string) =
     task {
         let requests = System.Collections.Concurrent.ConcurrentQueue<string>()
         let narrator = new NarrationTests.StubChat([ narration ]) :> IChatClient
@@ -111,8 +111,7 @@ let private playedOn pages seed (narration: string) =
                 engine
                 { header with Seed = seed }
                 pages
-                { Shared.PlayerTurn.first "We go to Far Ford." with
-                    Toward = Some ford }
+                sent
                 (function
                 | Shared.NarrationDelta delta -> shown.Enqueue delta
                 | _ -> ())
@@ -122,6 +121,14 @@ let private playedOn pages seed (narration: string) =
         | Ok(Shared.Written page) -> return page, String.concat "\n" requests, String.concat "" shown
         | other -> return failtest $"no page: {other}"
     }
+
+let private playedOn pages seed narration =
+    playedBy
+        { Shared.PlayerTurn.first "We go to Far Ford." with
+            Toward = Some ford }
+        pages
+        seed
+        narration
 
 let private played seed narration = playedOn (pagesWith [ road 8 ]) seed narration
 
@@ -1129,6 +1136,66 @@ let tests =
                   Expect.stringContains requests.Head "they are at Ledge Cave now" "the Resolver was told"
                   Expect.isFalse (asked |> List.exists _.Contains("any member of the party still at")) "nothing to ask"
                   Expect.equal page.Timings["walkedfirst"] 1.0 "counted"
+          }
+
+          test "a line that takes the road of days and camps on it is the journey; a camp here is not" {
+              let goes miles words =
+                  let pages = pagesWith [ road miles ]
+                  PartyMove.travelsTo pages (Evolve.ofPages pages) words
+
+              for words in
+                  [ "We take the long road to Far Ford and make camp at dusk."
+                    "We shoulder our packs and take the road to Far Ford, and make camp by the road when night comes."
+                    "We walk the road to the Far Ford, camping by the way as we need to."
+                    "We set off down the long road back to Far Ford. We camp when it gets dark."
+                    "Mira and Bram set out for Far Ford, sleep by the roadside and go on in the morning."
+                    "We travel to Far Ford camping along the road."
+                    "We go to Far Ford." ] do
+                  Expect.equal (goes 60 words) (Some ford) words
+                  Expect.isNone (goes 8 words) $"no road of days: {words}"
+
+              for words in
+                  [ "We make camp here, then take the road to Far Ford tomorrow."
+                    "We camp here for the night. In the morning we take the road to Far Ford."
+                    "We camp by the road to Far Ford."
+                    "We make camp at dusk."
+                    "We take the road to Far Ford tomorrow and camp here tonight."
+                    "We take the road to Far Ford and camp here."
+                    "We take the road to Far Ford, but first we rest."
+                    "We do not take the road to Far Ford and make camp."
+                    "We take the road to Far Ford and camp by the road, and Mira keeps watch for wolves."
+                    "We take the road toward Far Ford for an hour and make camp."
+                    "Do we take the road to Far Ford and camp?"
+                    "Mira takes the road to Far Ford and camps by the road."
+                    "\"We take the road to Far Ford and make camp,\" says Bram."
+                    "We ask Tam about the road to Far Ford and make camp." ] do
+                  Expect.isNone (goes 60 words) words
+          }
+
+          testTask "the road and its camp, typed: the journey's page, with its nights on the road" {
+              let pages = pagesWith [ road 30 ]
+
+              let! (page: Page), _, _ =
+                  playedBy
+                      (Shared.PlayerTurn.first "We take the long road to Far Ford and make camp at dusk.")
+                      pages
+                      1UL
+                      "They walked."
+
+              let after = Evolve.ofPages (pages @ [ page ])
+              Expect.notEqual after.PartyLocation here "gone from there"
+              Expect.exists page.Events _.IsRoadTaken "over the road"
+
+              // The log left them: what to type is told.
+              let left =
+                  pages
+                  @ [ { blank 1 with
+                          Input = "We wander off along the road to Far Ford." } ]
+
+              Expect.equal
+                  (AlreadyThere.whereText left (Evolve.ofPages left))
+                  "You are at Cliff Foot. If the page has you on the road to Far Ford, say \"We go to Far Ford\"."
+                  "the plain words"
           }
 
           testTask
