@@ -128,5 +128,20 @@
   "id": "fresh-guard-14",
   "want": "NO",
   "line": "Ysolde keeps an eye on the sleeping ogre while Fenn takes the key."
+ },
+ {
+  "id": "hand-in-01",
+  "want": "NO",
+  "line": "We turn in the thief to the town watch."
+ },
+ {
+  "id": "hand-in-02",
+  "want": "NO",
+  "line": "Mira turns in the stolen ring to the sergeant of the watch and asks for the reward."
+ },
+ {
+  "id": "hand-in-03",
+  "want": "NO",
+  "line": "Bram turns in the bounty papers while Mira keeps watch outside."
  }
 ]

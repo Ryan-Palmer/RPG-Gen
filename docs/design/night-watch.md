@@ -6,7 +6,7 @@ The rule (set before): the party rests as one, also with one on guard. A camp li
 
 **Core** is not the cause: one long rest on the page is everybody's (`Mechanics.act`, `TakeRest`).
 
-**The saved stories** do not show the fault. Of the lines with a watch and a night, each was asked the rest question, and each got LONG with 0.97 or more in every order. Three rested. Three were refused because the last night was less than a day ago, which is another rule.
+**The saved stories** do not show the fault. Of the lines with a watch and a night, each was asked the rest question, and each got LONG with 0.97 or more in every order. Three rested. Three were refused because the last night was less than a day ago, which is another rule (on this build two of them wait for the evening, by `CampByDay`; the third was in the morning).
 
 So it is the reading. Two places can drop the rest: `Cues.rest` holds no word of the line, so that the question is not asked; or the question is not sure (`Mechanics.restVerdict`), and nothing else adds a rest.
 
@@ -23,7 +23,7 @@ So it is the reading. Two places can drop the rest: `Cues.rest` holds no word of
 
 ## The cause (run `20270101-054300-night-head`)
 
-14 nights with a watch, once each: 8 were a long rest. In 5 of the other 6 the Interpreter wrote an hour's rest, and the rest question was there to put it right. It did not: its choices were "the party sleeps for the night" and "nobody rests", and with one of them awake neither is true. The odds went apart and the verdict was "not sure", so the hour stood. The sixth ("bunk down") has no word that the question is asked for.
+14 nights with a watch, once each: 8 were a long rest (read from the run's log by that one fact: the run was judged before the set named all that a rest gives back). In 5 of the other 6 the Interpreter wrote an hour's rest, and the rest question was there to put it right. It did not: its choices were "the party sleeps for the night" and "nobody rests", and with one of them awake neither is true. The odds went apart, or said no rest at all (`night-10`). Either way the hour stood: a "no" takes no rest away from a line that has a word of rest in it. The sixth ("bunk down") has no word that the question is asked for.
 
 Lines that name the camp and the night plainly work, with a watch or without. "Hilde stands guard so that Pip can sleep", "Pip watches the road all night while Hilde sleeps", "keeps watch until morning" did not.
 
@@ -37,13 +37,14 @@ Two other wordings were tried. The first, for any line with a watch, also made a
 
 ## The result
 
-The question alone (`spikes/night-watch/ask.fsx`; the fresh lines were written before the first wording was tried):
+The question alone (`spikes/night-watch/ask.fsx`; the fresh lines were written before the first wording was tried, and then helped to choose among three: they are seen too):
 
 | | Lines | LONG before | LONG now |
 |---|---|---|---|
 | Nights, the set | 14 | 7 | 11 |
 | Nights, fresh | 12 | 9 | 10 |
 | Guards, the set and fresh | 22 | 0 | 0 |
+| Something or somebody handed in ("we turn in the thief to the town watch") | 3 | 0 | 0 |
 | Saved lines with a watch or guard in them | 61 | 9 | the same 9 |
 
 Whole turns, three each (`20270101-055225-night-new`):
