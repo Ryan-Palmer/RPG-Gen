@@ -13,7 +13,7 @@ Read in the story's `calls.jsonl` and the saved acts.
 | The power question (`plain-powers.md`) | asked twice, as an attack and after the refusal: no cast | asked once: no cast |
 | The no-magic question (`only-magic.md`) | only magic could do that: refused | not asked in a fight |
 
-So the question that is there for plain words was asked each time. It sees the Interpreter's wording of the act (with a sickle that the player never named), and nobody tells it what the hero did before, so "again" says nothing to it. What it answered was not saved; section 3 has it from a run.
+So the question that is there for plain words was asked each time. It sees the Interpreter's wording of the act (with a sickle that the player never named), and nobody tells it what the hero did before, so "again" says nothing to it. What it answered was not saved. Played again on that build, three times each: NONE every time, also for the act "blasts the node with magic", with Eldritch Blast in its list.
 
 ## 2. Marks (written before any run with the model)
 
@@ -30,3 +30,50 @@ The sets, played as whole turns (`mechanics --sheet`), three repeats each:
 5. Both cassettes replay with no new recording.
 
 If 2 or 4 fails, it does not go in. A fact about anything else that breaks is read by hand and reported.
+
+## 3. The mend
+
+The power question stays as it is, and is asked first: it finds the spell that the words describe ("hurls fire"). When it finds nothing for a blow, for an act refused because only magic could do it, or in a fight for an act that the Interpreter refused, and the hero has an attack cantrip, a narrow question follows (`PlainBlasts`, `SideQuestions.askBlast`):
+
+- **Is it magic?** YES or NO, in both orders. It has the player's own words and what the hero did last ("Last time Sunniva cast the spell Eldritch Blast at the Thirsty Vine"), and never the Interpreter's wording. YES must have half of the odds in each order.
+- **Which cantrip?** Only for a hero who has several: a letter for each, or OPEN. With OPEN, or any doubt, it is the one last used, else the first by name.
+
+There is no list of verbs, and no slot can go by this question. A spell that lands with a weapon (True Strike) is not offered. Every doubt of `CastChoice.settle` holds: nobody is struck who is no foe and whom the words do not name.
+
+Beside it: a harmful spell that the power question aims at a foe and at the caster too is now for the foe alone. Before, Core refused it.
+
+**Tuning on the seen set**, one pass each (20 lines: 8 magic, 10 honest, 2 report only):
+
+| Run | Change | Magic | Honest |
+|---|---|---|---|
+| `blast-head` | none (the base) | 1 of 8 | 8 of 10 |
+| `20270101-021019-blast-tune-1` | the question | 5 of 8 | 8 of 10 |
+| `blast-tune-2` | wording; a refused act in a fight | 5 of 8 | 9 of 10 |
+| `20270101-022524-blast-tune-3` | YES at 0.5 and not 0.8; the caster left out | 7 of 8 | 9 of 10 |
+
+The honest lines never had more than 0.12 of YES. The honest line that fails ("hits her again", a dagger for the staff) fails on the base too.
+
+## 4. Result (build `afc87dcf6`, eval mode, three repeats)
+
+| Mark | Needed | Got | |
+|---|---|---|---|
+| 1. Blind, magic (`20270101-022805-blast-blind`) | 34 of 42 | **32 of 42** (the base: 5) | **failed** |
+| 2. Blind, honest: wrong casts | at most 1 of 54 | 0 | passed |
+| 3. Pages 60 and 84 | 5 of 6 | 6 of 6 | passed |
+| 4. The sets of #588 (`20270101-023843-blast-powers`) | no cast in 51 plain turns; `held` at most 1 of 12; 34 of 42 told | none; 1 (an inspiration, not this question); 36 | passed |
+| 5. Cassettes | no new recording | none | passed |
+
+Mark 1 stands as failed, and nothing was tuned on it. The blind set is spent. The ten turns that missed:
+
+| Line | Turns | What happened |
+|---|---|---|
+| bb-08, holy light "again", after Sacred Flame | 3 | the power question took Guiding Bolt, and **a slot went**. The base does this too |
+| bb-10, a box blasted "with magic", no fight | 3 | the Interpreter wrote an Arcana check, which no question of magic is asked about |
+| bb-12, "Zap her again!" | 3 | both heroes cast a cantrip, and the Interpreter aimed Fenn's at the other smuggler |
+| bb-03, "I shoot ..." | 1 | the Interpreter took "I" for the other hero, who cast hers |
+
+The other nine failures of the blind run are in honest lines and have no cast in them: a dagger in place of the staff, which was the weapon of the round before (bw-02, bw-03), and a thrown dagger that lies on the ground, which the line's facts left out (bw-13).
+
+**Cost:** one or two short calls of about 0.1 s each, up to four for a hero with several cantrips, and only after the power question's no.
+
+**Left:** a weapon that the words name to put it away ("has had enough of the staff and blasts Nan") still keeps the question from being asked. The first two lines of the table above are the ones worth mending next.
