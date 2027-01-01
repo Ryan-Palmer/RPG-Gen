@@ -329,7 +329,7 @@ export function createCharacters(offer: CreationView, moved: () => void, kept?: 
         "div",
         { class: "library-meet" },
         el("label", { class: "choice" }, meet, "Somebody to meet, not a hero to play"),
-        el("span", { class: "wizard-hint", text: "They are offered only under \"Who may turn up\" in a new tale, and need no class. A hero to play may turn up too." }),
+        el("span", { class: "wizard-hint", text: "They turn up in tales set where they live, or picked under \"Who may turn up\" in a new tale, and need no class. A hero to play may be picked too." }),
       ),
       el("ol", { class: "party-cards alone" }, sheet.root),
       field("How they talk", talk, "For when they turn up in a tale as somebody the party meets."),

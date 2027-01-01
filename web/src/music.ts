@@ -27,7 +27,8 @@ interface Take {
   choice: number;
 }
 
-const volumes: Record<string, number> = { soft: 0.12, medium: 0.25, full: 0.5 };
+/** The loudest the music plays: the slider at 100. */
+const loudest = 0.5;
 /** The share of its volume the music keeps while the storyteller speaks. */
 const duckedTo = 0.3;
 /** Seconds one clip fades into the next, at most; a short clip gives a quarter of itself. */
@@ -179,7 +180,9 @@ export class Music {
   }
 
   private get level(): number | undefined {
-    return volumes[document.documentElement.dataset.music ?? "off"];
+    const share = Number(document.documentElement.dataset.music ?? 0) / 100;
+    // Squared, as an ear hears it: the lower half of the slider is all quiet music.
+    return share > 0 ? loudest * share * share : undefined;
   }
 
   private setState(state: "off" | "silent" | "playing"): void {

@@ -8,11 +8,18 @@ const offered = [
     { setting: "contrast", name: "contrast", title: "Paper", choices: [["normal", "Aged paper"], ["high", "High contrast"]], first: "normal" },
     { setting: "motion", name: "motion", title: "Motion", choices: [["system", "Follow my device"], ["reduce", "Reduce motion"]], first: "system" },
     { setting: "suggest", name: "suggest", title: "Suggestions", choices: [["off", "Off"], ["on", "Offer three moves when I pause"]], first: "off" },
-    { setting: "music", name: "music", title: "Music", choices: [["off", "No music"], ["soft", "Soft"], ["medium", "Medium"], ["full", "Full"]], first: "off" },
+    // No choices: a slider from 0 (no music) to 100.
+    { setting: "music", name: "music", title: "Music", choices: [], first: "0" },
 ];
 const storageKey = "rpggen.settings";
 /** Sent on the document when a setting changes, so other parts of the page (the quill's suggestions) can follow it. */
 export const changedEvent = "rpggen:settings";
+/** Where the slider stands for a saved music setting: the buttons there were before it (#47) keep their loudness. */
+function musicLevel(stored) {
+    const before = { off: "0", soft: "49", medium: "71", full: "100" };
+    const level = before[String(stored)] ?? String(stored);
+    return /^(?:\d{1,2}|100)$/.test(level) ? level : undefined;
+}
 /** The saved settings; one that is missing or no longer offered is as it was at first. */
 function load() {
     let stored = {};
@@ -22,7 +29,10 @@ function load() {
     catch {
         /* storage blocked or spoilt */
     }
-    return Object.fromEntries(offered.map(({ setting, choices, first }) => [setting, choices.find(([value]) => value === stored[setting])?.[0] ?? first]));
+    return Object.fromEntries(offered.map(({ setting, choices, first }) => [
+        setting,
+        (setting === "music" ? musicLevel(stored.music) : choices.find(([value]) => value === stored[setting])?.[0]) ?? first,
+    ]));
 }
 const apply = (settings) => offered.forEach(({ setting, name }) => document.documentElement.setAttribute(`data-${name}`, settings[setting]));
 function save(settings) {
@@ -35,12 +45,25 @@ function save(settings) {
         /* storage blocked: the settings last for this visit */
     }
 }
+/** The music's slider, with its words beside it: it is heard as it is dragged. */
+function musicSlider(level) {
+    const told = el("output", { class: "music-level" });
+    const slider = el("input", { type: "range", name: "music", min: "0", max: "100", step: "1", "aria-label": "Music" });
+    slider.value = level;
+    const tell = () => {
+        told.textContent = slider.value === "0" ? "Off" : slider.value;
+        slider.setAttribute("aria-valuetext", told.textContent);
+    };
+    slider.addEventListener("input", tell);
+    tell();
+    return el("div", { class: "music-slider" }, slider, told);
+}
 let settings = load();
 apply(settings);
 const button = document.getElementById("settings-button");
 if (button) {
-    const panel = el("div", { id: "settings", class: "settings-panel", hidden: true, role: "group", "aria-label": "Reader settings" }, ...offered.map(({ setting, name, title, choices }) => el("fieldset", { class: "setting-group" }, el("legend", { text: title }), ...choices.map(([value, label]) => el("label", { class: "choice" }, el("input", { type: "radio", name, value, checked: value === settings[setting] }), el("span", { text: label }))))));
-    panel.addEventListener("change", (event) => {
+    const panel = el("div", { id: "settings", class: "settings-panel", hidden: true, role: "group", "aria-label": "Reader settings" }, ...offered.map(({ setting, name, title, choices }) => el("fieldset", { class: "setting-group" }, el("legend", { text: title }), setting === "music" && musicSlider(settings.music), ...choices.map(([value, label]) => el("label", { class: "choice" }, el("input", { type: "radio", name, value, checked: value === settings[setting] }), el("span", { text: label }))))));
+    panel.addEventListener("input", (event) => {
         const input = event.target;
         const changed = offered.find(({ name }) => name === input.name);
         if (changed)

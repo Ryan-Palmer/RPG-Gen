@@ -9,7 +9,7 @@ Status, 22 December 2026: player, mood choice and generator built and tested; te
 | Where music comes from | One library made once, shared by every story | No GPU, no wait and no VRAM in play (since #320 a press for another tune also makes one clip between turns). Music for each story would need ACE-Step (a 7.7 GB checkpoint) beside Gemma between turns, for clips a reader could hardly tell from the library's |
 | Moods | Calm, Mystery, Tension, Peril, Battle, Sorrow, Triumph | Each is one the log can tell apart (section 2) |
 | Who picks the mood | Code, from what the page already records (`Core/MusicMoods.fs`) | No model call, no prompt or schema change, nothing stored; old stories get music too |
-| Reader control | One setting, "Music": No music, Soft, Medium, Full. Off by default | Off is the mute. Nothing is fetched while it is off |
+| Reader control | One setting, "Music": a slider from no music (0, the default) to 100, heard as it is dragged. The gain is its square, so the lower half is all quiet (Ryan, 1 January: Soft was still too present). Soft was what 49 is now, Medium 71 | 0 is the mute. Nothing is fetched while it is off |
 | Files | `music/<mood>-<take>.mp3` at the main checkout's root (also when made from a worktree), not committed | 1.7 to 1.9 MB a minute (ACE-Step output as MP3 V0, ten clips) |
 
 ## 2. A page's mood

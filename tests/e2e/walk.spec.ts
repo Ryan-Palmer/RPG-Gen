@@ -283,11 +283,25 @@ test("one book's lines before its next book stay when another book's form is ope
 test("music turned on does not move the settings from under the hand", async ({ page }) => {
   await open(page);
   await page.click("#settings-button");
-  const soft = page.locator("#settings label", { hasText: "Soft" });
-  const before = await soft.boundingBox();
-  await soft.click();
+  const slider = page.locator("#settings input[name=music]");
+  const before = await slider.boundingBox();
+  await slider.fill("12");
   await expect(page.locator(".another-tune")).toBeVisible();
-  expect(await soft.boundingBox()).toEqual(before);
+  expect(await slider.boundingBox()).toEqual(before);
+  await expect(page.locator(".music-level")).toHaveText("12");
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("data-music", "12");
+});
+
+test("the music's old settings keep their place on the slider, and its left end is no music", async ({ page }) => {
+  await page.addInitScript(() => localStorage.getItem("rpggen.settings") ?? localStorage.setItem("rpggen.settings", JSON.stringify({ music: "soft" })));
+  await open(page);
+  await page.click("#settings-button");
+  const slider = page.locator("#settings input[name=music]");
+  await expect(slider).toHaveValue("49");
+  await slider.fill("0");
+  await expect(page.locator(".music-level")).toHaveText("Off");
+  await expect(page.locator(".another-tune")).toBeHidden();
 });
 
 // The first walk before the play test (#594), in the window of a small laptop.

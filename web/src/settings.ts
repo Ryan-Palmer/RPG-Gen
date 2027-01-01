@@ -13,13 +13,21 @@ const offered: { setting: Setting; name: string; title: string; choices: [string
   { setting: "contrast", name: "contrast", title: "Paper", choices: [["normal", "Aged paper"], ["high", "High contrast"]], first: "normal" },
   { setting: "motion", name: "motion", title: "Motion", choices: [["system", "Follow my device"], ["reduce", "Reduce motion"]], first: "system" },
   { setting: "suggest", name: "suggest", title: "Suggestions", choices: [["off", "Off"], ["on", "Offer three moves when I pause"]], first: "off" },
-  { setting: "music", name: "music", title: "Music", choices: [["off", "No music"], ["soft", "Soft"], ["medium", "Medium"], ["full", "Full"]], first: "off" },
+  // No choices: a slider from 0 (no music) to 100.
+  { setting: "music", name: "music", title: "Music", choices: [], first: "0" },
 ];
 
 const storageKey = "rpggen.settings";
 
 /** Sent on the document when a setting changes, so other parts of the page (the quill's suggestions) can follow it. */
 export const changedEvent = "rpggen:settings";
+
+/** Where the slider stands for a saved music setting: the buttons there were before it (#47) keep their loudness. */
+function musicLevel(stored: unknown): string | undefined {
+  const before: Record<string, string> = { off: "0", soft: "49", medium: "71", full: "100" };
+  const level = before[String(stored)] ?? String(stored);
+  return /^(?:\d{1,2}|100)$/.test(level) ? level : undefined;
+}
 
 /** The saved settings; one that is missing or no longer offered is as it was at first. */
 function load(): Settings {
@@ -30,7 +38,10 @@ function load(): Settings {
     /* storage blocked or spoilt */
   }
   return Object.fromEntries(
-    offered.map(({ setting, choices, first }) => [setting, choices.find(([value]) => value === stored[setting])?.[0] ?? first]),
+    offered.map(({ setting, choices, first }) => [
+      setting,
+      (setting === "music" ? musicLevel(stored.music) : choices.find(([value]) => value === stored[setting])?.[0]) ?? first,
+    ]),
   ) as Settings;
 }
 
@@ -47,6 +58,20 @@ function save(settings: Settings): void {
   }
 }
 
+/** The music's slider, with its words beside it: it is heard as it is dragged. */
+function musicSlider(level: string): HTMLElement {
+  const told = el("output", { class: "music-level" });
+  const slider = el("input", { type: "range", name: "music", min: "0", max: "100", step: "1", "aria-label": "Music" });
+  slider.value = level;
+  const tell = () => {
+    told.textContent = slider.value === "0" ? "Off" : slider.value;
+    slider.setAttribute("aria-valuetext", told.textContent);
+  };
+  slider.addEventListener("input", tell);
+  tell();
+  return el("div", { class: "music-slider" }, slider, told);
+}
+
 let settings = load();
 apply(settings);
 
@@ -60,13 +85,14 @@ if (button) {
         "fieldset",
         { class: "setting-group" },
         el("legend", { text: title }),
+        setting === "music" && musicSlider(settings.music),
         ...choices.map(([value, label]) =>
           el("label", { class: "choice" }, el("input", { type: "radio", name, value, checked: value === settings[setting] }), el("span", { text: label })),
         ),
       ),
     ),
   );
-  panel.addEventListener("change", (event) => {
+  panel.addEventListener("input", (event) => {
     const input = event.target as HTMLInputElement;
     const changed = offered.find(({ name }) => name === input.name);
     if (changed) settings = { ...settings, [changed.setting]: input.value };
