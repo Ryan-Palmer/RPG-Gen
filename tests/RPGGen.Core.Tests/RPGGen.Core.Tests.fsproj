@@ -89,6 +89,7 @@
     <Compile Include="EveningSixTests.fs" />
     <Compile Include="PacksTests.fs" />
     <Compile Include="WritingsTests.fs" />
+    <Compile Include="LookBackTests.fs" />
     <Compile Include="BookCaptionTests.fs" />
     <Compile Include="SoughtTests.fs" />
     <Compile Include="TradeTests.fs" />

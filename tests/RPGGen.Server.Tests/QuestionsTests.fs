@@ -425,6 +425,8 @@ let tests =
                       "the page"
                       [ "- Tam: Mend the roof. The pay is 5 gold." ]
                       [ "- The letter says: Come at dusk." ]
+                      [ { Page = 3
+                          Words = "A hare was cut into the lintel." } ]
                       []
                       []
                       "what does it pay?"
@@ -435,6 +437,8 @@ let tests =
                   "a job, with its pay"
 
               Expect.stringContains told "WHAT THE PARTY HAS READ:\n- The letter says: Come at dusk." "a writing"
+
+              Expect.stringContains told "Page 3: A hare was cut into the lintel." "an older page, word for word"
 
               Expect.stringContains TablePrompts.asker "Never decide secrets" "the asker keeps secrets undecided"
           }
