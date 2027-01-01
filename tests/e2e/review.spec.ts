@@ -142,7 +142,7 @@ test("a bad page number or a broken address does not crash paging (#61)", async 
 });
 
 test.describe("stories that cannot be opened (#62)", () => {
-  test("a header with no pages is not offered, and its address falls back to a story", async ({ page }) => {
+  test("a header with no pages is not offered, and its address opens the library", async ({ page }) => {
     const errors = pageErrors(page);
     const folder = path.join(stories, "empty-opening");
     mkdirSync(folder, { recursive: true });
@@ -152,9 +152,7 @@ test.describe("stories that cannot be opened (#62)", () => {
     );
     expect((await page.request.get("/api/stories/empty-opening")).status()).toBe(404);
     await page.goto("/#/empty-opening");
-    await expect(page.locator("#right-page .page-content")).toBeVisible();
-    await expect(book(page)).not.toHaveClass(/closed/);
-    await page.getByRole("button", { name: "Library" }).click();
+    await expect(book(page)).toHaveClass(/closed/);
     await page.locator('[data-to="shelves"]').click();
     await expect(page.locator(".volume").first()).toBeVisible();
     await expect(page.locator('.volume[data-story="empty-opening"]')).toHaveCount(0);
@@ -166,8 +164,7 @@ test.describe("stories that cannot be opened (#62)", () => {
       route.fulfill({ status: 404, json: { error: `story '${story}' has no opening page (its opening failed)` } }),
     );
     await page.goto(`/#/${story}`);
-    await expect(page.locator("#panel")).toBeVisible();
-    await expect(page.locator(".volume").first()).toBeVisible();
+    await expect(page.locator(".panel-title")).toHaveText("The Library");
     await expect(page.locator("#status")).toContainText("no opening page");
   });
 });
