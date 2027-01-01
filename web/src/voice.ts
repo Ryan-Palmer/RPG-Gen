@@ -8,6 +8,7 @@
 //
 // The player's state is on #voice for tests and styles: data-state (idle, live or saved), data-page (the page
 // playing), data-heard (sound chunks played since it began) and data-on (the server has a voice).
+import { louder } from "./loud.js";
 import { storyFile } from "./api.js";
 
 type Said =
@@ -242,7 +243,7 @@ export class Voice {
       this.context = new AudioContext();
       this.gain = this.context.createGain();
       this.setVolume();
-      this.gain.connect(this.context.destination);
+      this.gain.connect(louder(this.context, this.context.destination));
     }
     void this.context.resume();
     return { context: this.context, gain: this.gain };
