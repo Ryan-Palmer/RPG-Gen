@@ -24,3 +24,21 @@ Over every saved story that this build can read, no model: list each thing that 
 | The four saved mechanics runs: right then, wrong now | 0 |
 
 If a different thing is taken, the rule gets narrower or goes; the mark stays.
+
+## The count (31 December, `spikes/same-thing/goals.fsx`)
+
+392 saved stories have a job with a thing of its own.
+
+| | Mark | Found |
+|---|---|---|
+| A different thing taken for a job's thing | 0 | **0** |
+| Evening 8, page 30, with its saved answer | the job ends, no doubt | **it ends** (`spikes/same-thing/page30.fsx`), and no question is asked |
+| The four saved mechanics runs: right then, wrong now | 0 | **0, 0, 0, 0** (the last three ran before the narrowing below, which only makes rule 2 act less) |
+
+**The proof is thin for what counts, and good for what does not.** The rules act on only two things in all these stories: the jar of evening 8 (rule 1 would not have made it; rule 2 counts it), and one crutch, on a page that eleven runs share (rule 1). Both are the job's own thing. 21 other things in these worlds share the main word of a job's thing ("Glowing Bundle" beside a bundle of letters, "Waterlogged Boot" beside a pair of boots), and all were left alone. Heroes carried two of them: a sealed letter, and a club beside the club's cash box.
+
+**Narrowed after the count:** rule 2 takes only a copy that was made on the ground at the job's own place and that a hero took from there. Before, one from town or out of a chest counted too; no saved story has such a one.
+
+**This agrees with `jobs-in-play.md`** (the crutch: "a copy may not count as the asker's own, or a forged one would be paid as well"). That second crutch was made in a hero's hands, and such a copy still does not count.
+
+**How it is built.** `JobEnd.unmade` (rule 1) and `JobEnd.withCopies` (rule 2), called in `Steps/Resolve.fs`. Rule 2 changes only the world that the job's rules read. The log keeps both things, so the job's own stays with whoever has it.
