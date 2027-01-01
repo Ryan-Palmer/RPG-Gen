@@ -405,6 +405,11 @@ seen, and its marker passes "you cannot know" where the right answer is no: mend
 the page has just found, 9 for something else there. Three repeats. Marks: **FalseOfferTold** at most 15% and at most half of head's;
 **OfferRecall** at most 10 points under head's; no errors. The `ask` set keeps its own marks above.
 
+Result (1 Jan): head `20270101-154625-646-dice-head` FalseOfferTold 21%, OfferRecall 93%. New `20270101-155319-646-dice-new3` 4% and 85%: both
+marks met. The `ask` set: head `20270101-154732-646-ask-head` OfferRecall 85%, new `20270101-155423-646-ask-new3` 72%, every mark met. Tried and
+dropped: the same rule in the system prompt (`-new`), which took OfferRecall on `ask` down to 49%. So a rule that matters only beside a fact stands
+beside that fact.
+
 ## 2. Story scenarios (state, prose and latency; not labels)
 
 `evals/scenarios/dev/*.json`: 8 scenarios over 3 openings, 12 inputs each, including three "trouble" scenarios

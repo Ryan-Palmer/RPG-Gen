@@ -411,6 +411,52 @@ let tests =
                   Expect.isFalse (Questions.describable hidden |> List.exists _.Contains(id)) "nor in the prompt's list"
           }
 
+          test "the DM is told how the party's checks on the latest page went, and nobody else's (#646)" {
+              let story = Fixture.story
+              let hero = story.World.Characters[story.World.Party.Head]
+
+              let roll =
+                  { Faces = [ 13 ]
+                    Kept = 13
+                    Modifier = 5
+                    Total = 18
+                    Advantage = Normal }
+
+              let rolled who isWon = Checked(who, SkillCheck Medicine, 10, roll, isWon)
+
+              let withRolls rolls =
+                  let last = List.last story.Pages
+
+                  { story with
+                      Pages = List.updateAt (story.Pages.Length - 1) { last with Rolls = rolls } story.Pages }
+
+              let told =
+                  withRolls [ rolled hero.Id true; rolled hero.Id false; rolled (CharacterId "a-stranger") true ]
+                  |> Questions.checks
+
+              Expect.equal
+                  told
+                  [ $"- {hero.Name}: a check of Medicine, succeeded"; $"- {hero.Name}: a check of Medicine, failed" ]
+                  "the hero's, in order"
+
+              Expect.isEmpty (Questions.checks (withRolls [])) "no dice, no lines"
+          }
+
+          test "the DM is told the rules of a spell that the question names (#646)" {
+              let asked = Questions.prompt Fixture.story
+              let heading = "THE RULES OF THE SPELLS ASKED ABOUT"
+              let told = asked "can Cure Wounds or Healing Word cure poison?"
+              Expect.stringContains told heading "two spells are named"
+              Expect.stringContains told "- Cure Wounds is a 1st-level abjuration spell" "the one"
+              Expect.stringContains told "- Healing Word is a 1st-level abjuration spell" "the other"
+              Expect.isFalse ((asked "is there any light in the cave?").Contains heading) "an everyday word"
+
+              Expect.stringContains
+                  (asked "what does the Light spell do?")
+                  "- Light is"
+                  "but a spell when it is called one"
+          }
+
           test "the asker's prompt ends with the question and the ask" {
               let prompt = Questions.prompt Fixture.story "  how far is the tower? "
               Expect.stringContains prompt "THE PLAYER ASKS: how far is the tower?" "the question, trimmed"
@@ -423,6 +469,8 @@ let tests =
                       []
                       []
                       "the page"
+                      [ "- Mira: a check of Medicine, succeeded" ]
+                      []
                       [ "- Tam: Mend the roof. The pay is 5 gold." ]
                       [ "- The letter says: Come at dusk." ]
                       [ { Page = 3
@@ -435,6 +483,11 @@ let tests =
                   told
                   "NOT TAKEN YET:\n- Tam: Mend the roof. The pay is 5 gold."
                   "a job, with its pay"
+
+              Expect.stringContains
+                  told
+                  "the page\n\nCHECKS ROLLED ON THE LATEST PAGE (what a check that succeeded has shown there is known now: tell it, with no second roll; anything else hidden still needs a check):\n- Mira: a check of Medicine, succeeded"
+                  "the checks, under the page"
 
               Expect.stringContains told "WHAT THE PARTY HAS READ:\n- The letter says: Come at dusk." "a writing"
 

@@ -106,8 +106,24 @@ let describedIn (story: Store.Story) =
     { world with
         Characters = world.Characters |> Map.filter (fun id _ -> not (strangers.Called.ContainsKey id)) }
 
+/// The party's checks on the latest page, each with its result: the players saw the dice, and the page's words do not say
+/// that one was rolled (#646).
+let checks (story: Store.Story) =
+    let name (id: CharacterId) = story.World.Characters.TryFind id |> Option.map _.Name
+
+    [ for page in story.Pages |> List.tryLast |> Option.toList do
+          for roll in page.Rolls do
+              match roll with
+              | Checked(who, SkillCheck skill, _, _, isWon) when story.World.Party |> List.contains who ->
+                  match name who with
+                  | Some hero ->
+                      let result = if isWon then "succeeded" else "failed"
+                      $"- {hero}: a check of {Commands.skillName skill}, {result}"
+                  | None -> ()
+              | _ -> () ]
+
 /// The asker's prompt, built only from the players' view (StoryView): the players' sheet, the people with the party,
-/// the story so far (written from what they read), the latest page's words, what was told at the table, what may be described, and the
+/// the story so far (written from what they read), the latest page's words and checks, what was told at the table, what may be described, and the
 /// question. Never the model's state slice, the DM's notebook, facts or lore the Resolver set, hidden places, the
 /// Resolver's beat or the dice seed, so an answer cannot give a secret away.
 let prompt (story: Store.Story) (question: string) =
@@ -127,6 +143,9 @@ let prompt (story: Store.Story) (question: string) =
         (Slice.storySoFar (Slice.withShortAccount asTold)
          |> List.map (Strangers.veil (Strangers.ofPages story.Pages)))
         latestPage
+        (checks story)
+        (Ask.spellsAsked (story.World.Party |> List.choose story.World.Characters.TryFind) question
+         |> List.map (sprintf "- %s"))
         (jobs (AskKnown.isKnown story.World (metIn story view)) story.Pages)
         (Writings.all story.World
          |> List.map (fun said -> $"- {Strangers.veil (Strangers.ofPages story.Pages) said}"))

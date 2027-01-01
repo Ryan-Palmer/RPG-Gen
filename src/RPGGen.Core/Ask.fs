@@ -551,6 +551,19 @@ let private spellText (party: Character list) (key: string) =
         Some
             $"{spell.Name} is {level}. Casting time {castingText spell.CastingTime}, range {rangeText spell.Range}, duration {duration}. {effect}{grows}{ritual} {who}"
 
+/// The rules of each spell that the question names, for the DM, who has only the names from the sheet (#646). A name that is
+/// an everyday word ("is there light?") counts only beside words of magic.
+let spellsAsked (party: Character list) (question: string) =
+    let isOfMagic =
+        Cues.words question |> Set.exists (fun word -> word.StartsWith "spell" || word.StartsWith "cast")
+
+    Spellcasting.namedSpells question
+    |> Set.toList
+    |> List.filter (fun key ->
+        isOfMagic
+        || not (Spellcasting.plainWordSpells.Contains key || Spellcasting.everydayNames.Contains key))
+    |> List.choose (spellText party)
+
 /// A spell at work now that one of the party cast, or that lies on one of them.
 type SpellOn =
     {

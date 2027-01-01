@@ -420,7 +420,7 @@ let maxAnswer = 400
 let tableHistory = 6
 
 /// The asker's user turn, from players-safe parts only (as `suggestUser`): the players' sheet, the people with the
-/// party as the party saw them, the story so far (`Slice.storySoFar`), the latest page's words, the jobs they were told of
+/// party as the party saw them, the story so far (`Slice.storySoFar`), the latest page's words and the party's checks on it, the rules of the spells that the question names, the jobs they were told of
 /// and have not taken, the writings they have read (`Writings.all`), the older pages that tell of what is asked (`LookBack`), what was told at the table before (`Questions.told`), what an answer may describe (id: name), then the
 /// player's question.
 let askUser
@@ -428,6 +428,8 @@ let askUser
     (people: string list)
     (story: string list)
     (latestPage: string)
+    (checks: string list)
+    (spells: string list)
     (jobs: string list)
     (read: string list)
     (older: LookBack.Passage list)
@@ -436,7 +438,15 @@ let askUser
     (question: string)
     =
     playersKnow sheet people story latestPage
-    @ [ yield! section "JOBS THE PARTY WAS TOLD OF AND HAS NOT TAKEN YET:" jobs
+    @ [ yield!
+            section
+                "CHECKS ROLLED ON THE LATEST PAGE (what a check that succeeded has shown there is known now: tell it, with no second roll; anything else hidden still needs a check):"
+                checks
+        yield!
+            section
+                "THE RULES OF THE SPELLS ASKED ABOUT (the players know these rules: say plainly, yes or no, what a spell does; it does nothing that is not written here; whether it would help one person turns on what the party knows is wrong with them):"
+                spells
+        yield! section "JOBS THE PARTY WAS TOLD OF AND HAS NOT TAKEN YET:" jobs
         yield! section "WHAT THE PARTY HAS READ:" read
         yield! section "TOLD AT THE TABLE BEFORE:" told
         yield! section "YOU MAY DESCRIBE (id: name):" describable
