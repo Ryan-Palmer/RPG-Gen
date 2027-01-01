@@ -1,0 +1,147 @@
+[
+ {
+  "id": "fresh-night-01",
+  "want": "LONG",
+  "line": "Bram takes the first watch and we get some shut-eye until dawn."
+ },
+ {
+  "id": "fresh-night-02",
+  "want": "LONG",
+  "line": "We sleep. Somebody stays awake at all times."
+ },
+ {
+  "id": "fresh-night-03",
+  "want": "LONG",
+  "line": "Mira stays awake by the fire so the rest of us can sleep the night through."
+ },
+ {
+  "id": "fresh-night-04",
+  "want": "LONG",
+  "line": "We pitch the tent and sleep, with a guard changed every three hours."
+ },
+ {
+  "id": "fresh-night-05",
+  "want": "LONG",
+  "line": "I take first watch, you take second, wake me at dawn."
+ },
+ {
+  "id": "fresh-night-06",
+  "want": "LONG",
+  "line": "Bram sits up with the lantern and lets Mira sleep till morning."
+ },
+ {
+  "id": "fresh-night-07",
+  "want": "LONG",
+  "line": "We spend the night in the barn, one of us always on guard."
+ },
+ {
+  "id": "fresh-night-08",
+  "want": "LONG",
+  "line": "Mira sleeps while Bram guards the door, and at midnight they swap."
+ },
+ {
+  "id": "fresh-night-09",
+  "want": "LONG",
+  "line": "We make camp off the road. Watches as usual."
+ },
+ {
+  "id": "fresh-night-10",
+  "want": "LONG",
+  "line": "Ok night time, I'm on watch first then wake Pip"
+ },
+ {
+  "id": "fresh-night-11",
+  "want": "LONG",
+  "line": "Ysolde curls up in her cloak for the night and Fenn keeps a lookout by the stair."
+ },
+ {
+  "id": "fresh-night-12",
+  "want": "LONG",
+  "line": "Long rest here, Fenn on guard."
+ },
+ {
+  "id": "fresh-guard-01",
+  "want": "NO",
+  "line": "We watch the house all night and do not sleep."
+ },
+ {
+  "id": "fresh-guard-02",
+  "want": "NO",
+  "line": "Mira watches the guard until he nods off, then she slips past."
+ },
+ {
+  "id": "fresh-guard-03",
+  "want": "NO",
+  "line": "Bram keeps watch at the door while we search the room."
+ },
+ {
+  "id": "fresh-guard-04",
+  "want": "NO",
+  "line": "Tomorrow night Bram can keep watch while we sleep; now we walk on."
+ },
+ {
+  "id": "fresh-guard-05",
+  "want": "NO",
+  "line": "Bram asks the watchman whether he ever sleeps on duty."
+ },
+ {
+  "id": "fresh-guard-06",
+  "want": "NO",
+  "line": "Mira stands guard over the prisoner while Bram reads the letter."
+ },
+ {
+  "id": "fresh-guard-07",
+  "want": "NO",
+  "line": "Fenn stays awake and listens at the wall until the voices stop."
+ },
+ {
+  "id": "fresh-guard-08",
+  "want": "NO",
+  "line": "We hide by the jetty and watch for the boat that comes at night."
+ },
+ {
+  "id": "fresh-guard-09",
+  "want": "NO",
+  "line": "Mira watches Bram sleep and wonders what he dreams of."
+ },
+ {
+  "id": "fresh-guard-10",
+  "want": "NO",
+  "line": "\"You sleep, I'll keep watch,\" the ferryman had told them last night. Mira asks him about it."
+ },
+ {
+  "id": "fresh-guard-11",
+  "want": "NO",
+  "line": "Bram guards the stairs while Mira opens the chest beside the bed."
+ },
+ {
+  "id": "fresh-guard-12",
+  "want": "NO",
+  "line": "We follow the night watch through the streets at a distance."
+ },
+ {
+  "id": "fresh-guard-13",
+  "want": "NO",
+  "line": "Should one of us stay awake tonight, or is it safe here?"
+ },
+ {
+  "id": "fresh-guard-14",
+  "want": "NO",
+  "line": "Ysolde keeps an eye on the sleeping ogre while Fenn takes the key."
+ },
+ {
+  "id": "hand-in-01",
+  "want": "NO",
+  "line": "We turn in the thief to the town watch."
+ },
+ {
+  "id": "hand-in-02",
+  "want": "NO",
+  "line": "Mira turns in the stolen ring to the sergeant of the watch and asks for the reward."
+ },
+ {
+  "id": "hand-in-03",
+  "want": "NO",
+  "line": "Bram turns in the bounty papers while Mira keeps watch outside."
+ }
+]

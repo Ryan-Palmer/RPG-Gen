@@ -41,12 +41,21 @@ let restRule =
 
 let restOrders = [ [ "LONG"; "SHORT"; "NO" ]; [ "NO"; "SHORT"; "LONG" ]; [ "SHORT"; "NO"; "LONG" ] ]
 
+/// With somebody on watch the model wavered between a night and no rest at all, for one of them does not sleep: the choices then say that one
+/// may keep watch (docs/design/night-watch.md).
 let restQuestion (input: string) (order: string list) =
     let options =
-        Map
-            [ "LONG", "the party sleeps for the night (a long rest) in this action"
-              "SHORT", "the party rests for about an hour (a short rest) in this action"
-              "NO", "nobody rests in this action" ]
+        if Cues.isWatchedSleep input then
+            Map
+                [ "LONG",
+                  "the party camps or sleeps for the night in this action, all of them or in turns while one keeps watch (a long rest)"
+                  "SHORT", "the party rests for about an hour in this action, also while one keeps watch (a short rest)"
+                  "NO", "nobody sleeps or rests in this action: they only watch or guard, or only talk of it" ]
+        else
+            Map
+                [ "LONG", "the party sleeps for the night (a long rest) in this action"
+                  "SHORT", "the party rests for about an hour (a short rest) in this action"
+                  "NO", "nobody rests in this action" ]
 
     let lines =
         order |> List.map (fun word -> $"{word}: {options[word]}") |> fun parts -> String.Join("\n", parts)

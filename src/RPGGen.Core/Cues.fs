@@ -93,7 +93,28 @@ let rest =
           "breath"
           "breather"
           "bed"
-          "beds" ]
+          "beds"
+          "bunk"
+          "bunks"
+          "turn in"
+          "turns in" ]
+
+let private watch =
+    Regex(
+        @"\b(?:watch(?:es|ing)?|guards|(?:stands?|standing|keeps?|keeping|on|mounts?)\s+guard|lookout|look-out|sentry|awake|sits?\s+up)\b",
+        RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
+    )
+
+/// Somebody lies down, or the watches of a night are shared out.
+let private liesDown =
+    Regex(
+        @"\b(?:sleeps?|sleeping|rests?|resting|camps?|camping|beds?|bunks?|turns?\s+in|in\s+turns|(?:takes?|taking)\s+turns|(?:first|second|third|last|two|three)\s+watch(?:es)?)\b",
+        RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
+    )
+
+/// Somebody stays awake while others may sleep: "Bram takes the first watch and we sleep" (docs/design/night-watch.md). Not a night that they
+/// all sit through: "Bram keeps his watch while Mira nurses Elara through the night".
+let isWatchedSleep (text: string) = watch.IsMatch text && liesDown.IsMatch text
 
 /// The words of a text, lower case: runs of letters and digits ("Guard's" gives "guard" and "s").
 let words (text: string) = Regex.Matches(text.ToLowerInvariant(), @"[\p{L}0-9]+") |> Seq.map _.Value |> Set.ofSeq

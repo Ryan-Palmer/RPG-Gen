@@ -1024,3 +1024,4 @@ Phase 0 is done (go given by Ryan, 7 Dec); its record is `docs/phase0-findings.m
 - 1 Jan: there is one of a job's thing: a slice or a promise does not move the whole, taken is taken, and coin that the line pays leaves the payer (`one-job-thing.md`, evening 10 fault 1).
 - 1 Jan: batch 35, after the tenth evening by hand: a won roll against whoever opposes a job gets what it was for (`won-told-lost.md`; the second stop of 25 December is out), a job's thing is one thing in the log (`one-job-thing.md`), a line with the road and a camp is the journey (`typed-go.md`).
 - 1 Jan: a line that names a spell and only a hero who casts nothing ("Bless us all while Bram holds the door") offers the heroes who have the spell (`plain-casts.md`): 87,667 saved turns, none changed; not played with Gemma
+- 1 Jan: a camp with somebody on watch is a night's rest for all in more wordings: 11 of 14, 8 before (`night-watch.md`).
