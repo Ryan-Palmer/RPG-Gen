@@ -1554,7 +1554,7 @@ async function openCharacters() {
         const offer = await api.getCreation().catch(sayError);
         if (!offer)
             return;
-        state.characters ??= createCharacters(offer, kept(characterKey));
+        state.characters ??= createCharacters(offer, () => state.panel === "characters" && showWayBack("characters"), kept(characterKey));
     }
     openPanel("characters");
     state.characters.load();
@@ -1677,15 +1677,18 @@ const pageBefore = (name) => {
             return undefined;
     }
 };
+/** A step back within the page itself: from a character's form to the characters. */
+const stepBack = (name) => (name === "characters" ? state.characters?.back() : undefined);
 /** The button at the panel's top left, where there is a page to go back to. */
 function showWayBack(name) {
-    const to = pageBefore(name);
+    const before = pageBefore(name);
+    const to = stepBack(name) ? "The Characters" : before && libraryTitles[before];
     const back = byId("panel-back");
     back.hidden = !to;
     if (!to)
         return;
-    back.setAttribute("aria-label", `Back to ${libraryTitles[to]}`);
-    back.replaceChildren(el("span", { "aria-hidden": "true", text: "‹" }), ` ${libraryTitles[to]}`);
+    back.setAttribute("aria-label", `Back to ${to}`);
+    back.replaceChildren(el("span", { "aria-hidden": "true", text: "‹" }), ` ${to}`);
 }
 function openPanel(name) {
     const focused = document.activeElement;
@@ -1745,7 +1748,13 @@ ribbons.forEach((ribbon) => ribbon.addEventListener("click", () => {
         openPanel(name);
 }));
 byId("panel-close").addEventListener("click", closePanel);
-byId("panel-back").addEventListener("click", () => openPanel((state.panel && pageBefore(state.panel)) ?? "library"));
+byId("panel-back").addEventListener("click", () => {
+    const step = stepBack(state.panel);
+    if (step)
+        step();
+    else
+        openPanel((state.panel && pageBefore(state.panel)) ?? "library");
+});
 // ---------- Start ----------
 /** The page is ready (#268): what waited for it can be used. `asNamed`: the story the address named is the one open. */
 function ready(asNamed) {
@@ -1758,9 +1767,11 @@ function ready(asNamed) {
 }
 async function start() {
     let asNamed = false;
+    const { id, page } = readHash();
+    if (!id)
+        byId("book").classList.add("closed"); // at once, so that no quill shows for a moment
     try {
         await loadLibrary();
-        const { id, page } = readHash();
         // Only the story that the address names (a reload, a link): with none named, the reader chooses in the library (#633).
         if (id && state.stories.some((story) => story.Id === id)) {
             try {

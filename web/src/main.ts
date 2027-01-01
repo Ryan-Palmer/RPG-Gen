@@ -1556,7 +1556,7 @@ async function openCharacters(): Promise<void> {
   if (!state.characters) {
     const offer = await api.getCreation().catch(sayError);
     if (!offer) return;
-    state.characters ??= createCharacters(offer, kept<WrittenCharacter>(characterKey));
+    state.characters ??= createCharacters(offer, () => state.panel === "characters" && showWayBack("characters"), kept<WrittenCharacter>(characterKey));
   }
   openPanel("characters");
   state.characters.load();
@@ -1676,14 +1676,18 @@ const pageBefore = (name: PanelName): LibraryPage | undefined => {
   }
 };
 
+/** A step back within the page itself: from a character's form to the characters. */
+const stepBack = (name?: PanelName) => (name === "characters" ? state.characters?.back() : undefined);
+
 /** The button at the panel's top left, where there is a page to go back to. */
 function showWayBack(name: PanelName): void {
-  const to = pageBefore(name);
+  const before = pageBefore(name);
+  const to = stepBack(name) ? "The Characters" : before && libraryTitles[before];
   const back = byId("panel-back");
   back.hidden = !to;
   if (!to) return;
-  back.setAttribute("aria-label", `Back to ${libraryTitles[to]}`);
-  back.replaceChildren(el("span", { "aria-hidden": "true", text: "‹" }), ` ${libraryTitles[to]}`);
+  back.setAttribute("aria-label", `Back to ${to}`);
+  back.replaceChildren(el("span", { "aria-hidden": "true", text: "‹" }), ` ${to}`);
 }
 
 function openPanel(name: PanelName): void {
@@ -1740,7 +1744,11 @@ ribbons.forEach((ribbon) =>
   }),
 );
 byId("panel-close").addEventListener("click", closePanel);
-byId("panel-back").addEventListener("click", () => openPanel((state.panel && pageBefore(state.panel)) ?? "library"));
+byId("panel-back").addEventListener("click", () => {
+  const step = stepBack(state.panel);
+  if (step) step();
+  else openPanel((state.panel && pageBefore(state.panel)) ?? "library");
+});
 
 // ---------- Start ----------
 
@@ -1754,9 +1762,10 @@ function ready(asNamed: boolean): void {
 
 async function start(): Promise<void> {
   let asNamed = false;
+  const { id, page } = readHash();
+  if (!id) byId("book").classList.add("closed"); // at once, so that no quill shows for a moment
   try {
     await loadLibrary();
-    const { id, page } = readHash();
     // Only the story that the address names (a reload, a link): with none named, the reader chooses in the library (#633).
     if (id && state.stories.some((story) => story.Id === id)) {
       try {

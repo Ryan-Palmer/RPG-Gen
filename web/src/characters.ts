@@ -14,6 +14,8 @@ export interface CharactersPage {
   load: () => void;
   /** Whoever is being written, to keep over a reload; none while no form is open, or it is as it was opened. */
   written: () => WrittenCharacter | undefined;
+  /** One step back, from the form to the list as it was left; none while the list is shown. */
+  back: () => (() => void) | undefined;
 }
 
 /** Someone in the form: `Id` and `Name` are of the one being changed, none for somebody new. */
@@ -25,12 +27,13 @@ export interface WrittenCharacter {
   Meet?: boolean;
 }
 
-/** `kept`: someone written before a reload, put back in the form. */
-export function createCharacters(offer: CreationView, kept?: WrittenCharacter): CharactersPage {
+/** `moved`: the form was opened or left. `kept`: someone written before a reload, put back in the form. */
+export function createCharacters(offer: CreationView, moved: () => void, kept?: WrittenCharacter): CharactersPage {
   const root = el("div", { class: "wizard characters" });
   const status = el("p", { class: "wizard-hint characters-status", role: "status" });
   let writing = false;
   let written: () => WrittenCharacter | undefined = () => undefined;
+  let back: (() => void) | undefined;
 
   const heading = (text: string) => el("h2", { class: "panel-title", tabindex: "-1" }, svg(icons.people, "panel-icon"), el("span", { text }));
   /** `whom`: said after the button's words to a screen reader, where many buttons have the same ones. */
@@ -136,9 +139,20 @@ export function createCharacters(offer: CreationView, kept?: WrittenCharacter): 
     return shown;
   };
 
+  /** A list under a heading that folds it away. A search opens it while it lasts. */
+  const section = () => {
+    const { list, more, show } = partedList({ class: "library-characters-list" }, drawn);
+    const heading = el("h3", { class: "library-group" });
+    const summary = el("summary", {}, heading);
+    const fold = el("details", { class: "library-fold", open: true }, summary, list, more);
+    let folded = false;
+    summary.addEventListener("click", () => (folded = fold.open)); // as it was before the click
+    const unfold = (searching: boolean) => (fold.open = searching || !folded);
+    return { fold, heading, show, unfold };
+  };
   const groups = [
-    { title: "Heroes to play", meet: false, ...partedList({ class: "library-characters-list" }, drawn), heading: el("h3", { class: "library-group" }) },
-    { title: "People to meet", meet: true, ...partedList({ class: "library-characters-list" }, drawn), heading: el("h3", { class: "library-group" }) },
+    { title: "Heroes to play", meet: false, ...section() },
+    { title: "People to meet", meet: true, ...section() },
   ];
   let all: LibraryCharacter[] = [];
   const nobody = el("p", { class: "panel-empty", text: "Nobody has those words in their name or concept." });
@@ -150,7 +164,8 @@ export function createCharacters(offer: CreationView, kept?: WrittenCharacter): 
     for (const group of groups) {
       const people = some.filter((one) => one.Meet === group.meet);
       group.heading.textContent = `${group.title} (${people.length})`;
-      group.heading.hidden = people.length === 0;
+      group.fold.hidden = people.length === 0;
+      group.unfold(search.value.trim() !== "");
       group.show(people);
     }
     nobody.hidden = some.length > 0;
@@ -162,7 +177,7 @@ export function createCharacters(offer: CreationView, kept?: WrittenCharacter): 
     search.hidden = all.length < 2;
     if (search.hidden) search.value = "";
     draw();
-    return el("div", {}, search, nobody, ...groups.flatMap((group) => [group.heading, group.list, group.more]));
+    return el("div", {}, search, nobody, ...groups.map((group) => group.fold));
   };
 
   const showLibrary = (library: CharacterLibrary) =>
@@ -188,6 +203,9 @@ export function createCharacters(offer: CreationView, kept?: WrittenCharacter): 
     );
 
   const showForm = (one?: WrittenCharacter, again = false) => {
+    const list = again ? undefined : [...root.childNodes];
+    const from = document.activeElement;
+    const scrolled = root.parentElement?.scrollTop ?? 0;
     writing = true;
     status.textContent = "";
     const sheet = new CharacterCard(offer, () => undefined);
@@ -212,12 +230,26 @@ export function createCharacters(offer: CreationView, kept?: WrittenCharacter): 
       title.querySelector("span")!.textContent = "A New Character";
       return true;
     };
-    const leave = (said: string) => {
+    const close = () => {
       writing = false;
       written = () => undefined;
-      load(said);
+      back = undefined;
+      moved();
     };
-    const leaveIt = button("Leave it", () => leave(""), "wizard-back");
+    /** Nothing is saved: the list is as it was, at the same place. */
+    const giveUp = () => {
+      close();
+      if (!list) return load("");
+      root.replaceChildren(...list);
+      if (root.parentElement) root.parentElement.scrollTop = scrolled;
+      if (from instanceof HTMLElement) from.focus({ preventScroll: true });
+      look(300);
+    };
+    back = () => {
+      if (written() && !confirm("Go back without saving? What you changed here is lost.")) return;
+      giveUp();
+    };
+    const leaveIt = button("Leave it", giveUp, "wizard-back");
     const save = el("button", { type: "submit", class: "begin", text: "Save" });
     const form = el(
       "form",
@@ -249,13 +281,21 @@ export function createCharacters(offer: CreationView, kept?: WrittenCharacter): 
             focusUnlessMoved(save); // which lost the focus as it was greyed out
             return refused.show(lost ? [`saving once more, as somebody new: ${one?.Name || "the old one"} was deleted in another tab`] : reasons);
           }
-          leave(`${character.Hero.Name.trim()} is in the library.`);
+          close();
+          load(`${character.Hero.Name.trim()} is in the library.`);
         });
     });
     root.replaceChildren(form);
+    if (root.parentElement) root.parentElement.scrollTop = 0;
     form.querySelector<HTMLInputElement>("[name=name]")?.focus();
+    moved();
   };
 
   if (kept) showForm(kept, true);
-  return { root, load: () => load(), written: () => written() };
+  /** Opened anew: a form that nobody wrote in does not stand in the way. */
+  const open = () => {
+    if (writing && !written()) back?.();
+    load();
+  };
+  return { root, load: open, written: () => written(), back: () => back };
 }

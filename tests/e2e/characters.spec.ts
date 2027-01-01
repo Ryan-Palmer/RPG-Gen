@@ -223,6 +223,49 @@ test("people to meet are apart from heroes to play, and a list of 1,500 stays qu
   await shot(page, "characters-meet-picker");
 });
 
+test("Back leaves the form for the list, at the same place; the two parts fold, and a search opens them", async ({ page }) => {
+  for (let n = 10; n < 30; n++) drop(`hero-${n}.json`, JSON.stringify({ Hero: { ...tamsin.Hero, Name: `Hero ${n}` } }));
+  drop("ilse.json", JSON.stringify({ Hero: { ...tamsin.Hero, Name: "Ilse Brand" }, Meet: true }));
+  await openCharacters(page);
+  const back = page.locator("#panel-back");
+  await expect(back).toHaveText("‹ The Library");
+  const edit = someone(page, "hero-25").getByRole("button", { name: "Edit" });
+  await edit.click();
+  await expect(back).toHaveText("‹ The Characters");
+  await back.click();
+  await expect(edit).toBeFocused();
+  await expect(edit).toBeInViewport();
+  await expect(back).toHaveText("‹ The Library");
+
+  // A form nobody wrote in does not wait; one with changes does, and Back asks before they are lost.
+  await edit.click();
+  await page.locator("#panel-close").click();
+  await openCharacters(page);
+  await expect(edit).toBeVisible();
+  await edit.click();
+  await page.fill("[name=concept]", "a smith");
+  page.once("dialog", (dialog) => void dialog.dismiss());
+  await back.click();
+  await expect(page.locator("[name=concept]")).toHaveValue("a smith");
+  page.once("dialog", (dialog) => void dialog.accept());
+  await back.click();
+  await expect(edit).toBeVisible();
+  await back.click();
+  await expect(page.locator("#panel .panel-title")).toHaveText("The Library");
+
+  await page.locator("[data-characters]").click();
+  const heroes = page.locator(".library-fold").first();
+  await heroes.locator("summary").click();
+  await expect(edit).toBeHidden();
+  await expect(someone(page, "ilse")).toBeVisible();
+  await page.getByRole("searchbox").fill("hero 25");
+  await expect(edit).toBeVisible();
+  await page.getByRole("searchbox").fill("");
+  await expect(edit).toBeHidden();
+  await heroes.locator("summary").click();
+  await expect(edit).toBeVisible();
+});
+
 test("a form left open is back after a reload, and is gone once it is saved", async ({ page }) => {
   drop("tamsin.json", JSON.stringify(tamsin));
   await openCharacters(page);
