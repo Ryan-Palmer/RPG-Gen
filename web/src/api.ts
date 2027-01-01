@@ -73,6 +73,8 @@ export interface ItemView {
   About: string;
   Facts: string[];
   Holds: string[];
+  /** Its picture under /items (#649). */
+  Picture?: string;
   Worth?: number; // all of it, in gold
   Inside?: string;
 }
@@ -948,6 +950,7 @@ export interface CounterGood {
   Name: string;
   Category: ItemCategory;
   Description: string;
+  Picture?: string; // under /items (#649)
   Does?: string; // "1d6 slashing"
   Worn?: string; // "worn" | "in hand"
   /** How many pieces go together, how many lots of them there are, and what a lot costs or brings. */

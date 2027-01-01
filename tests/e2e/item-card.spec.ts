@@ -13,6 +13,8 @@ test("a thing in the pack tells what it is, by pointer and by keyboard, and a pa
   const mira = page.locator('.member[data-id="mira"]');
   const card = page.locator(".item-about");
   await mira.locator(".item", { hasText: "Shortsword" }).hover();
+  // Its picture is painted, and the file is there (#649).
+  await expect.poll(() => card.locator("img.item-picture").evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(288);
   await expect(card).toContainText(/\+\d+ to hit, 1d6\+\d+ piercing damage/);
   await mira.locator(".item", { hasText: "Scholar's Pack" }).focus();
   await page.keyboard.press("Shift+Tab");

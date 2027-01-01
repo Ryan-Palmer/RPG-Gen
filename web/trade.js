@@ -3,7 +3,8 @@
 // page lays goods on the counter, asks what the trader makes of them, and shows the answer.
 import * as api from "./api.js";
 import { button, byId, el, signed, svg } from "./dom.js";
-import { d20, itemIcon } from "./icons.js";
+import { d20 } from "./icons.js";
+import { itemPicture } from "./item-card.js";
 const gold = (sum) => (sum ? `${Math.abs(sum)} gold` : "nothing");
 /** Hand-written lines, fit for any trader: for the mood they are in, the offer on the counter, and their answer. */
 const says = {
@@ -362,13 +363,13 @@ export class TradeScreen {
             disabled: !!good.Barred || all,
             title: good.Description,
             "aria-label": `${good.Name}, ${left} left, ${good.Barred ?? price}. Lay on the counter`,
-        }, () => this.move(list, good, 1), good.Quantity > 1 && el("span", { class: "many", text: `×${left}` }), good.Worn && el("span", { class: "worn", text: good.Worn }), svg(itemIcon(good)), el("span", { text: good.Name }), good.Does && el("span", { class: "does", text: good.Does }), good.Barred ? el("span", { class: "why", text: good.Barred }) : el("span", { class: "price", text: price })));
+        }, () => this.move(list, good, 1), good.Quantity > 1 && el("span", { class: "many", text: `×${left}` }), good.Worn && el("span", { class: "worn", text: good.Worn }), itemPicture(good), el("span", { text: good.Name }), good.Does && el("span", { class: "does", text: good.Does }), good.Barred ? el("span", { class: "why", text: good.Barred }) : el("span", { class: "price", text: price })));
     }
     /** What one side has laid down, each thing with a click to take a lot of it back. */
     chips(ours) {
         return this.laid
             .filter((laid) => (laid.list === "Sold") === ours)
-            .map(({ list, good, lots }) => button({ class: "chip", "data-focus": `back/${list}/${good.Key}`, "aria-label": `Take back ${good.Lot > 1 ? good.Lot : "one"} ${good.Name}` }, () => this.move(list, good, -1), svg(itemIcon(good)), `${lots * good.Lot > 1 ? `${lots * good.Lot} × ` : ""}${good.Name} `, el("i", { text: "×" })));
+            .map(({ list, good, lots }) => button({ class: "chip", "data-focus": `back/${list}/${good.Key}`, "aria-label": `Take back ${good.Lot > 1 ? good.Lot : "one"} ${good.Name}` }, () => this.move(list, good, -1), itemPicture(good), `${lots * good.Lot > 1 ? `${lots * good.Lot} × ` : ""}${good.Name} `, el("i", { text: "×" })));
     }
     /** The gold on one tray: a pile, and the sum, which can be typed over. */
     pile(side, label) {

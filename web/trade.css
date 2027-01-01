@@ -102,6 +102,8 @@
 .trade .good:disabled { cursor: default; opacity: 0.72; border-style: dashed; box-shadow: none; }
 .trade .good.gone { opacity: 0.5; }
 .good svg { width: 2.05rem; height: 2.05rem; }
+.good .item-picture { width: 3.4rem; height: 3.4rem; }
+.chip .item-picture { width: 1.6rem; height: 1.6rem; }
 .good .price { margin-top: auto; font-size: 0.84rem; font-weight: 600; color: var(--ochre); }
 .good .why { margin-top: auto; font-size: 0.76rem; font-style: italic; color: var(--faded); }
 .good .does { font-size: 0.74rem; font-style: italic; color: var(--faded); }

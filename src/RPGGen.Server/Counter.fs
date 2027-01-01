@@ -19,6 +19,8 @@ type GoodView =
         /// weapon | armor | shield | gear | treasure
         Category: string
         Description: string
+        /// Its picture under /items (#649).
+        Picture: string option
         /// "1d6 slashing", "Armour Class 16"
         Does: string option
         /// worn | in hand
@@ -122,6 +124,7 @@ let private goodView key worn price (good: Trade.Good) =
       Name = good.Item.Name
       Category = StoryView.category good.Item
       Description = good.Item.Description
+      Picture = ItemPicture.file good.Item
       Does = does good.Item
       Worn = worn
       Lot = good.Lot

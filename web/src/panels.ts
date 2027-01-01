@@ -3,8 +3,8 @@ import type { ChapterView, ItemView, MemberView, PowerView, Page, PersonView, Qu
 import { storyFile } from "./api.js";
 import { button, coin, el, roman, signed, svg } from "./dom.js";
 import type { Card } from "./heroes.js";
-import { bust, icons, itemIcon } from "./icons.js";
-import { itemButton } from "./item-card.js";
+import { bust, icons } from "./icons.js";
+import { itemButton, itemPicture } from "./item-card.js";
 import { bindLink } from "./bind.js";
 import { mapPanel } from "./map.js";
 
@@ -119,7 +119,7 @@ function itemCard(item: ItemView): HTMLElement {
       item,
       `item category-${item.Category}${item.Equipped ? " equipped" : ""}`,
       item.Worth === undefined ? undefined : coin(item.Worth),
-      el("span", { class: "item-icon" }, svg(itemIcon(item))),
+      el("span", { class: "item-icon" }, itemPicture(item)),
       el("span", { class: "item-name", text: item.Name }),
       item.Quantity > 1 ? el("span", { class: "item-quantity", text: `×${item.Quantity}` }) : null,
       item.Equipped ? el("span", { class: "item-equipped", text: label }) : null,

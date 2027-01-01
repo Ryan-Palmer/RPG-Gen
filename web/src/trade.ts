@@ -4,7 +4,8 @@
 import * as api from "./api.js";
 import type { Counter, CounterGood, Deal, PersonView, StoryView, Terms } from "./api.js";
 import { button, byId, el, signed, svg } from "./dom.js";
-import { d20, itemIcon } from "./icons.js";
+import { d20 } from "./icons.js";
+import { itemPicture } from "./item-card.js";
 
 /** Whose face it is: a hero, or the trader. */
 type Sitter = Pick<PersonView, "Name" | "Visual" | "Portrait">;
@@ -395,7 +396,7 @@ export class TradeScreen {
         () => this.move(list, good, 1),
         good.Quantity > 1 && el("span", { class: "many", text: `×${left}` }),
         good.Worn && el("span", { class: "worn", text: good.Worn }),
-        svg(itemIcon(good)),
+        itemPicture(good),
         el("span", { text: good.Name }),
         good.Does && el("span", { class: "does", text: good.Does }),
         good.Barred ? el("span", { class: "why", text: good.Barred }) : el("span", { class: "price", text: price }),
@@ -411,7 +412,7 @@ export class TradeScreen {
         button(
           { class: "chip", "data-focus": `back/${list}/${good.Key}`, "aria-label": `Take back ${good.Lot > 1 ? good.Lot : "one"} ${good.Name}` },
           () => this.move(list, good, -1),
-          svg(itemIcon(good)),
+          itemPicture(good),
           `${lots * good.Lot > 1 ? `${lots * good.Lot} × ` : ""}${good.Name} `,
           el("i", { text: "×" }),
         ),

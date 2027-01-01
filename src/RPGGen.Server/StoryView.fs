@@ -36,6 +36,8 @@ type ItemView =
         About: string
         Facts: string list
         Holds: string list
+        /// Its picture under /items (#649).
+        Picture: string option
         Worth: int option // treasure only: the whole stack, in gold
         Inside: string option
     } // the container's name, for things packed inside another item
@@ -348,6 +350,7 @@ let private itemView (world: World) (owner: Character) (inside: string option) (
       About = ItemFacts.about item
       Facts = ItemFacts.facts world owner item
       Holds = Packs.told world item
+      Picture = ItemPicture.file item
       Worth =
         match item.Kind with
         | Treasure worth -> Some worth

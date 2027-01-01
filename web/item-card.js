@@ -1,6 +1,10 @@
 import { button, el, svg } from "./dom.js";
 import { itemIcon } from "./icons.js";
 const kinds = { weapon: "Weapon", armor: "Armour", shield: "Shield", gear: "Gear", treasure: "Treasure" };
+/** A thing's painted picture (#649), or its drawn sign where there is none. */
+export const itemPicture = (item, className) => item.Picture === undefined
+    ? svg(itemIcon(item), className)
+    : el("img", { class: `item-picture${className ? ` ${className}` : ""}`, src: `items/${item.Picture}.webp`, alt: "", loading: "lazy", draggable: "false" });
 let shown;
 export function hideItemCard() {
     shown?.remove();
@@ -14,7 +18,7 @@ document.addEventListener("pointerdown", (event) => {
 document.addEventListener("scroll", (event) => event.target !== shown && hideItemCard(), true);
 function show(at, item, value) {
     hideItemCard();
-    const card = el("div", { class: "item-about", popover: "manual", id: "item-about", role: "tooltip" }, svg(itemIcon(item), "item-about-icon"), el("p", { class: "item-about-name", text: item.Quantity > 1 ? `${item.Name} ×${item.Quantity}` : item.Name }), el("p", { class: "item-about-kind", text: `${kinds[item.Category] ?? "Gear"}${item.Inside ? `, in the ${item.Inside}` : ""}` }), item.About && el("p", { text: item.About }), value && el("p", { text: `Worth ${value}` }), item.Facts.length > 0 && el("ul", { class: "item-about-facts" }, ...item.Facts.map((fact) => el("li", { text: fact }))), item.Holds.length > 0 && el("p", { class: "item-about-holds-title", text: "Holds" }), item.Holds.length > 0 && el("ul", { class: "item-about-holds" }, ...item.Holds.map((thing) => el("li", { text: thing }))));
+    const card = el("div", { class: "item-about", popover: "manual", id: "item-about", role: "tooltip" }, itemPicture(item, "item-about-icon"), el("p", { class: "item-about-name", text: item.Quantity > 1 ? `${item.Name} ×${item.Quantity}` : item.Name }), el("p", { class: "item-about-kind", text: `${kinds[item.Category] ?? "Gear"}${item.Inside ? `, in the ${item.Inside}` : ""}` }), item.About && el("p", { text: item.About }), value && el("p", { text: `Worth ${value}` }), item.Facts.length > 0 && el("ul", { class: "item-about-facts" }, ...item.Facts.map((fact) => el("li", { text: fact }))), item.Holds.length > 0 && el("p", { class: "item-about-holds-title", text: "Holds" }), item.Holds.length > 0 && el("ul", { class: "item-about-holds" }, ...item.Holds.map((thing) => el("li", { text: thing }))));
     at.after(card); // drawn away with the thing it tells of
     card.showPopover();
     shown = card;

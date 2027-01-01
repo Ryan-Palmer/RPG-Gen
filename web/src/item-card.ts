@@ -5,6 +5,12 @@ import { itemIcon } from "./icons.js";
 
 const kinds: Record<string, string> = { weapon: "Weapon", armor: "Armour", shield: "Shield", gear: "Gear", treasure: "Treasure" };
 
+/** A thing's painted picture (#649), or its drawn sign where there is none. */
+export const itemPicture = (item: Pick<ItemView, "Name" | "Category" | "Picture">, className?: string): Element =>
+  item.Picture === undefined
+    ? svg(itemIcon(item), className)
+    : el("img", { class: `item-picture${className ? ` ${className}` : ""}`, src: `items/${item.Picture}.webp`, alt: "", loading: "lazy", draggable: "false" });
+
 let shown: HTMLElement | undefined;
 
 export function hideItemCard(): void {
@@ -23,7 +29,7 @@ function show(at: HTMLElement, item: ItemView, value: string | undefined): void 
   const card = el(
     "div",
     { class: "item-about", popover: "manual", id: "item-about", role: "tooltip" },
-    svg(itemIcon(item), "item-about-icon"),
+    itemPicture(item, "item-about-icon"),
     el("p", { class: "item-about-name", text: item.Quantity > 1 ? `${item.Name} ×${item.Quantity}` : item.Name }),
     el("p", { class: "item-about-kind", text: `${kinds[item.Category] ?? "Gear"}${item.Inside ? `, in the ${item.Inside}` : ""}` }),
     item.About && el("p", { text: item.About }),

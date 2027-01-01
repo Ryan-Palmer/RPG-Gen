@@ -1041,3 +1041,4 @@ Phase 0 is done (go given by Ryan, 7 Dec); its record is `docs/phase0-findings.m
 - 1 January, batch 48: on a very wide window the quill stands at the edge of the book (#647).
 - 1 January, batch 50: a dark oak table, a leather bar at the top, real paper for the pages, even margins round the book, and the Places ribbon is the Map (#647).
 - 1 January, batch 53: a card for each thing in the pack: what it is, its numbers in its holder's hands, what a pack holds; no "Keep" for a hero who is in the library (#648).
+- 1 January, batch 54: 185 painted pictures of ordinary things, one set for every story, on the Party page, the item cards and the trade screen (#649).

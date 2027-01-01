@@ -424,6 +424,52 @@ let tests =
               Expect.stringContains (named "Rope").About "climbing" "what it is for"
           }
 
+          test "every picture of a thing is a file, and a thing with a name of its own has its kind's (#649)" {
+              let root = System.IO.Path.Combine(__SOURCE_DIRECTORY__, "..", "..", "web", "items")
+              let slug (name: string) = name.Replace("'", "").Replace(' ', '-')
+
+              let missing =
+                  ItemPicture.pictured
+                  |> Set.filter (fun name ->
+                      not (System.IO.File.Exists(System.IO.Path.Combine(root, slug name + ".webp"))))
+
+              Expect.isEmpty missing "each is painted"
+
+              let world = Evolve.ofPages fixture.Pages
+              let rope = world.Items.Values |> Seq.find (fun item -> item.Name = "Rope")
+              let file (name: string) = ItemPicture.file { rope with Name = name; Kind = Gear }
+
+              Expect.equal
+                  ([ "Nim's Burglar's Pack"
+                     "the miller's iron key"
+                     "Flask of Oil"
+                     "Torches"
+                     "Ring of Keys"
+                     "Letter from the abbot"
+                     "Silver Compass"
+                     "Potion of Healing"
+                     "a humming" ]
+                   |> List.map file)
+                  [ Some "burglars-pack"
+                    Some "key"
+                    Some "oil"
+                    Some "torch"
+                    Some "key"
+                    Some "letter"
+                    Some "compass"
+                    Some "potion-of-healing"
+                    None ]
+                  "by what they are"
+
+              Expect.equal
+                  (ItemPicture.file
+                      { rope with
+                          Name = "Dawnbreaker"
+                          Kind = Weapon "longsword" })
+                  (Some "longsword")
+                  "a named blade"
+          }
+
           test "a pack's card lists what is left in it (#648)" {
               let world = Evolve.ofPages fixture.Pages
               let hero = world.Characters[CharacterId "mira"]

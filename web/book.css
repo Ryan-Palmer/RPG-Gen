@@ -826,10 +826,11 @@ a:focus-visible, summary:focus-visible, input:not([type="text"]):focus-visible, 
 .member-joined { margin: 0 0 0.3em; color: var(--faded); font-size: 0.85em; }
 .member-concept { margin: 0; font-style: italic; color: var(--ink-soft); font-size: 0.92em; line-height: 1.35; }
 .member-description { margin: 0.25em 0 0; color: var(--faded); font-size: 0.85em; }
-.armor-class { position: relative; width: 3em; height: 3.4em; color: var(--woad); text-align: center; }
-.armor-class svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.armor-class-number { position: relative; display: block; padding-top: 0.3em; font-size: 1.2em; line-height: 1; font-weight: 700; color: var(--ink); font-variant-numeric: lining-nums; }
-.armor-class-label { position: relative; display: block; font-size: 0.74em; line-height: 1.1; letter-spacing: 0.06em; color: var(--ink); }
+/* The drawing has air round the shield: it is drawn larger than its box, so that the shield fills it. */
+.armor-class { position: relative; display: flex; flex-direction: column; align-items: center; width: 3.5em; height: 4.1em; padding-top: 0.85em; color: var(--woad); text-align: center; }
+.armor-class svg { position: absolute; left: 50%; top: 50%; width: 5.2em; height: 5.2em; transform: translate(-50%, -50%); }
+.armor-class-number { position: relative; display: block; font-size: 1.4em; line-height: 1; font-weight: 700; color: var(--ink); font-variant-numeric: lining-nums; }
+.armor-class-label { position: relative; display: block; font-size: 0.72em; line-height: 1.1; letter-spacing: 0.06em; color: var(--ink); }
 
 .hp { display: grid; grid-template-columns: auto 1fr auto; gap: 0.5em; align-items: center; margin: 0.9em 0 0.5em; }
 .hp-icon { width: 1.15em; height: 1.15em; color: var(--vermilion); }
@@ -939,6 +940,7 @@ button.item { box-sizing: border-box; width: 100%; height: 100%; font: inherit; 
 }
 .item-about p { margin: 0 0 0.4em; }
 .item-about-icon { float: right; width: 2.6em; height: 2.6em; margin: 0 0 0.3em 0.8em; }
+.item-about-icon.item-picture { width: 8em; height: 8em; }
 .item-about .item-about-name { margin: 0; font-family: var(--display); font-size: 1.15em; }
 .item-about .item-about-kind { font-style: italic; color: var(--faded); }
 .item-about ul { margin: 0.2em 0 0; padding-left: 1.1em; }
@@ -951,6 +953,9 @@ button.item { box-sizing: border-box; width: 100%; height: 100%; font: inherit; 
 .item.category-treasure { --tint: rgba(194, 154, 69, 0.25); }
 .item-icon { width: 2.4em; height: 2.4em; color: var(--ink); }
 .item-icon svg { width: 100%; height: 100%; }
+.item-picture { object-fit: contain; }
+.item-icon:has(.item-picture) { width: 4.2em; height: 4.2em; }
+.item-icon .item-picture { width: 100%; height: 100%; }
 .item-name { max-width: 100%; font-size: 0.82em; line-height: 1.15; overflow-wrap: anywhere; }
 .item-quantity { position: absolute; top: 0.25em; left: 0.35em; font-size: 0.75em; font-weight: 700; color: var(--vermilion); font-variant-numeric: lining-nums; }
 .item-value, .item-inside { font-size: 0.78em; font-style: italic; color: var(--faded); }
