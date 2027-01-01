@@ -7,7 +7,7 @@ open System.Text.RegularExpressions
 
 /// What code may put after a sight that is told a second time: news, which stays.
 let private news =
-    @"[^.]* does not take the job for done yet\.|The job is not done yet\.|[^.]* waits at [^.]* and is too far off to come into this fight\.|[^.]* told the party of a job:|[^.]* is dead\.|(?:In plain view there|The look finds this): |$"
+    @"[^.]* does not take the job for done yet\.|The job is not done yet\.|[^.]* waits at [^.]* and is too far off to come into this fight\.|[^.]* told the party of a job:|[^.]* has still to be told\.|The job for [^.:]* is done: |[^.]* is dead\.|(?:In plain view there|The look finds this): |$"
 
 /// Each note, and what the book has for it. A new sentence of code's that is a note belongs here, and in `BookCaptionTests`.
 let private notes =

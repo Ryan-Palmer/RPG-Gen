@@ -1026,6 +1026,9 @@ let private judgedJobs (turn: Turn) (isPressed: bool) (raw: Resolution) ct =
             else
                 raw.Ops, Set.empty
 
+        let ops, toldJobs = JobTelling.finish now heldQuests (lastBeat pages) input raw.Beat ops
+        let proven = proven + toldJobs
+
         let raw =
             { raw with
                 Ops = JobEnd.inFront now heldQuests proven ops }
@@ -1033,13 +1036,14 @@ let private judgedJobs (turn: Turn) (isPressed: bool) (raw: Resolution) ct =
         let! unshown, calls =
             JobDone.unshown engine (JobEnd.withCopies pages turn.Before) pages held proven input raw ct
 
-        let ops =
-            if context.Denials.IsSome then
-                raw.Ops
-            else
-                raw.Ops |> List.filter (Completion.completes >> Option.exists (fst >> unshown.ContainsKey) >> not)
-
         let refused = Set.ofSeq unshown.Keys + heldQuests
+
+        let ops =
+            (if context.Denials.IsSome then
+                 raw.Ops
+             else
+                 raw.Ops |> List.filter (Completion.completes >> Option.exists (fst >> unshown.ContainsKey) >> not))
+            |> JobTelling.waiting now refused input raw.Beat
 
         let paid =
             JobPaid.settle

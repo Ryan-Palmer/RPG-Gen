@@ -51,6 +51,12 @@ let tests =
                   (withCode [ $"Still in plain view: {sight}"; "In plain view there: A net hangs by the door." ])
                   $"{own} A net hangs by the door."
                   "a second sight is news too"
+
+              for news in [ "Wend has still to be told."; "The job for Wend is done: the nets are mended." ] do
+                  Expect.equal
+                      (withCode [ $"Still in plain view: {sight}"; news ])
+                      $"{own} {news}"
+                      "and what becomes of a job (told-jobs.md)"
           }
 
           test "what the storyteller is told not to write is no news" {
