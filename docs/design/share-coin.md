@@ -27,4 +27,14 @@ In any doubt the answer stands: a wish, a later time, a question, somebody who i
 | 4. Fresh lines (`evals/mechanics/shares.json`, by the one who mends it), 3 tries: `split` right in 3 of 3 | 6 of 8 |
 | 5. The same, `no-split`: coin shared out, in any try | 0 |
 
-Mark 3's catch (EVERY lines paid) is reported and is no mark. A stake (gold-11) only if this is done by 10:40.
+Mark 3's catch (EVERY lines paid) is reported and is no mark. 
+## The stake (marks written before its code)
+
+A hero bets a sum with one person who is no hero, the words name that sum alone, and the page has one roll of that hero. Won: the hero has the other's stake. Lost: the other has the hero's. No roll: the
+answer stands. The other can lose no more than they have.
+
+| | Mark |
+|---|---|
+| 6. Saved pages changed where the line bets nothing | 0 |
+| 7. Tests and live: a winner who is poorer, or a loser who is richer | 0 |
+| 8. `evals/mechanics/stakes.json` (seen), 3 tries: right in every try with a roll | 3 of 4 lines |
