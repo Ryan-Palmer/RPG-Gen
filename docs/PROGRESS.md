@@ -11,11 +11,10 @@ This page holds only open work, in about 80 lines. A new entry goes first under 
 The storybook can be played in full: pictures, voices, music, fights, spells, travel and a map, a story arc, side jobs, sequels. Ryan has not held a play checkpoint yet.
 
 - [ ] Play checkpoint: Ryan plays the full storybook (#155).
-- [ ] A book can end: act 1 is seldom left (#288).
+- [x] A book can end (#288): in the last six evenings by hand act 1 ended each time, and one book was played to its end.
 
 ## Open now
 
-- **#288** stories that get stuck: events are told on arrival, and typed words that set out for a told place are the map's button (`typed-go.md`; missed its mark, 9 of 22 unseen wordings, and none moved wrongly). **Left:** the place is reached and nothing comes (`event-due.md`: that design was too weak), one hero goes and the other stays (#574).
 - **#560** a place made inside a place: live for places not entered at once. **Left:** copies that the party enters on the page that makes them (`place-in-place.md`).
 - **#486** another event becomes the turning point when its person dies: live. The dead one's part given to somebody else failed both wordings and is parked (`lost-part.md`).
 - **#365** a land for each act, with the journey between them: live (`map-acts-build.md`). The end of act 1 now mostly says why to go on (7 of 9 plans, two of them weakly). **Left:** Ryan judges it in play.
