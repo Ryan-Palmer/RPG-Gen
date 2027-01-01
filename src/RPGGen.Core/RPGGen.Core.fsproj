@@ -126,6 +126,7 @@
     <Compile Include="Rules/Handed.fs" />
     <Compile Include="Rules/OneOfMany.fs" />
     <Compile Include="Rules/Trade.fs" />
+    <Compile Include="Rules/Handling.fs" />
     <Compile Include="Rules/Beside.fs" />
     <Compile Include="Aftermath.fs" />
     <Compile Include="Deeds.fs" />

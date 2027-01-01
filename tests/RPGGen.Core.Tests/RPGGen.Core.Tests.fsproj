@@ -94,6 +94,7 @@
     <Compile Include="BookCaptionTests.fs" />
     <Compile Include="SoughtTests.fs" />
     <Compile Include="TradeTests.fs" />
+    <Compile Include="HandlingTests.fs" />
     <Compile Include="TypedDealTests.fs" />
     <Compile Include="DangersTests.fs" />
     <Compile Include="NextDoorTests.fs" />

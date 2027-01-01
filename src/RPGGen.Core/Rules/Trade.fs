@@ -122,7 +122,7 @@ let shelf (world: World) (trader: CharacterId) (shop: Shop) =
 
 /// The companion whose own thing it is, also when they have lent it to somebody else of the party. The dead never leave, so
 /// nothing is kept for them.
-let private owner (world: World) (item: ItemId) =
+let owner (world: World) (item: ItemId) =
     world.Party
     |> List.choose world.Characters.TryFind
     |> List.tryFind (fun one -> one.Life <> Dead && one.Brought |> Option.exists (Set.contains item))

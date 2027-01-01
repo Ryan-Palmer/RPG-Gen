@@ -865,6 +865,16 @@ export interface OwnPicture {
 
 export const ownThings = (story: string) => getJson<OwnPicture[]>(`${storyAddress(story)}/things`);
 
+/** What can be done at once with a thing in a pack (#652). */
+export type ThingAct = "equip" | "putaway" | "give" | "drop";
+
+export const handleThing = (story: string, thing: string, act: ThingAct, to?: string) =>
+  getJson<{ Done: boolean }>(`${storyAddress(story)}/things/${encodeURIComponent(thing)}/handle`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ Act: act, To: to }),
+  });
+
 export const paintThingAgain = (story: string, thing: string) =>
   getJson<OwnPicture[]>(`${storyAddress(story)}/things/${encodeURIComponent(thing)}/paint`, { method: "POST" });
 

@@ -1045,3 +1045,4 @@ Phase 0 is done (go given by Ryan, 7 Dec); its record is `docs/phase0-findings.m
 - 1 January, batch 54: the storyteller about 12 dB louder, level with a video, through a limiter (#651); the Armour Class has room in its shield; an item's card stays when the page scrolls to it.
 - 1 January, batch 55: a story's own things get pictures of their own, painted between turns from what their card tells; "Paint it again" (#649).
 - 1 January, batch 56: an item's card that was pressed stays open until the reader presses elsewhere (#648).
+- 1 January, batch 57: equip, put away, give (also by dragging), use and drop from a thing's card on the Party page, outside fights, with no page written (#652).

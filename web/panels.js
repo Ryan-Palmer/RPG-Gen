@@ -1,7 +1,7 @@
 import { storyFile } from "./api.js";
 import { button, coin, el, roman, signed, svg } from "./dom.js";
 import { bust, icons } from "./icons.js";
-import { itemButton, itemPicture } from "./item-card.js";
+import { hideItemCard, itemButton, itemPicture } from "./item-card.js";
 import { bindLink } from "./bind.js";
 import { mapPanel } from "./map.js";
 /** What each page of the library is called, on the page and on the button that goes back to it. */
@@ -41,12 +41,41 @@ function tags(character) {
 function abilities(character) {
     return el("ul", { class: "abilities" }, ...character.Abilities.map((ability) => el("li", { class: ability.Save ? "ability save" : "ability", title: `${ability.Name}${ability.Save ? " (saving throws proficient)" : ""}` }, el("span", { class: "ability-key", text: ability.Key }), el("span", { class: "ability-modifier", text: signed(ability.Modifier) }), el("span", { class: "ability-score", text: String(ability.Score) }), ability.Save ? el("span", { class: "visually-hidden", text: ", saving throws proficient" }) : null)));
 }
-function itemCard(item) {
-    const label = item.Category === "weapon" ? "In hand" : item.Category === "shield" ? "Borne" : "Worn";
-    return el("li", {}, itemButton(item, `item category-${item.Category}${item.Equipped ? " equipped" : ""}`, item.Worth === undefined ? undefined : coin(item.Worth), el("span", { class: "item-icon" }, itemPicture(item, item.Id)), el("span", { class: "item-name", text: item.Name }), item.Quantity > 1 ? el("span", { class: "item-quantity", text: `×${item.Quantity}` }) : null, item.Equipped ? el("span", { class: "item-equipped", text: label }) : null, item.Worth !== undefined ? el("span", { class: "item-value", text: coin(item.Worth) }) : null, item.Inside ? el("span", { class: "item-inside", text: `in ${item.Inside}` }) : null));
+/** The thing that is being dragged to somebody else, and who has it. */
+let dragged;
+const canTake = (member) => member.Life === "alive" && !member.Animal;
+/** What the reader can do with a thing of this member's (#652). */
+function actsOn(item, holder, view, actions) {
+    if (view.Ended || holder.Life !== "alive" || holder.Animal)
+        return [];
+    if (view.Fighting)
+        return "In a fight, say in the quill what to do with it.";
+    const wearable = item.Category === "weapon" || item.Category === "armor" || item.Category === "shield";
+    const act = (text, name, to) => ({ text, run: () => actions.handle(item.Id, name, to) });
+    return [
+        ...(item.Equipped ? [act("Put away", "putaway")] : wearable ? [act("Equip", "equip")] : []),
+        ...(item.Equipped ? [] : view.Party.filter((other) => other.Id !== holder.Id && canTake(other)).map((other) => act(`Give to ${other.Name}`, "give", other.Id))),
+        { text: "Use\u2026", run: () => actions.begin(`${holder.Name} uses the ${item.Name} `) },
+        { ...act("Drop", "drop"), sure: "Leave it here?" },
+    ];
 }
-function inventory(character) {
-    const items = (equipped, none) => cards("ul", "items", character.Items.filter((item) => item.Equipped === equipped).map(itemCard), none);
+function itemCard(item, holder, view, actions) {
+    const label = item.Category === "weapon" ? "In hand" : item.Category === "shield" ? "Borne" : "Worn";
+    const acts = actsOn(item, holder, view, actions);
+    const made = itemButton(item, `item category-${item.Category}${item.Equipped ? " equipped" : ""}`, item.Worth === undefined ? undefined : coin(item.Worth), acts, el("span", { class: "item-icon" }, itemPicture(item, item.Id)), el("span", { class: "item-name", text: item.Name }), item.Quantity > 1 ? el("span", { class: "item-quantity", text: `×${item.Quantity}` }) : null, item.Equipped ? el("span", { class: "item-equipped", text: label }) : null, item.Worth !== undefined ? el("span", { class: "item-value", text: coin(item.Worth) }) : null, item.Inside ? el("span", { class: "item-inside", text: `in ${item.Inside}` }) : null);
+    if (typeof acts !== "string" && acts.length > 0 && !item.Equipped) {
+        made.draggable = true;
+        made.addEventListener("dragstart", (event) => {
+            hideItemCard();
+            dragged = { thing: item.Id, from: holder.Id };
+            event.dataTransfer?.setData("text/plain", item.Name);
+        });
+        made.addEventListener("dragend", () => (dragged = undefined));
+    }
+    return el("li", {}, made);
+}
+function inventory(character, view, actions) {
+    const items = (equipped, none) => cards("ul", "items", character.Items.filter((item) => item.Equipped === equipped).map((item) => itemCard(item, character, view, actions)), none);
     if (character.Animal)
         return el("section", { class: "inventory", "aria-label": `What ${character.Name} carries` }, el("h4", { text: "Carries" }), items(false, "It carries nothing."));
     return el("section", { class: "inventory", "aria-label": `${character.Name}'s pack` }, el("div", { class: "inventory-head" }, el("h4", { text: "Worn and wielded" }), el("span", { class: "purse", title: "Coin" }, svg(icons.coin, "purse-icon"), coin(character.Purse))), items(true, "Nothing in hand."), el("h4", { text: "In the pack" }), items(false, "The pack is empty."));
@@ -118,23 +147,48 @@ function keepButton(character, storyId, actions) {
 }
 /** A name or a look without its article: "the gaunt man", "a gaunt man". */
 const bare = (words) => words.replace(/^(an?|the) /i, "");
-function memberCard(character, storyId, actions) {
+/** A member takes what is dragged onto their card from somebody else's (#652). */
+function takesDragged(card, member, actions) {
+    const wanted = () => dragged !== undefined && dragged.from !== member.Id && canTake(member);
+    card.addEventListener("dragover", (event) => {
+        if (!wanted())
+            return;
+        event.preventDefault();
+        card.classList.add("receiving");
+    });
+    card.addEventListener("dragleave", (event) => {
+        if (!(event.relatedTarget instanceof Node && card.contains(event.relatedTarget)))
+            card.classList.remove("receiving");
+    });
+    card.addEventListener("drop", (event) => {
+        card.classList.remove("receiving");
+        if (!wanted() || !dragged)
+            return;
+        event.preventDefault();
+        actions.handle(dragged.thing, "give", member.Id);
+        dragged = undefined;
+    });
+    return card;
+}
+function memberCard(character, view, actions) {
+    const storyId = view.Header.Id;
     const animal = character.Animal;
     const classLine = animal
         ? `Animal companion (${animal.Kind})`
         : [character.ClassName, character.ClassName ? `level ${character.Level}` : "", character.Pronouns].filter(Boolean).join(", ");
-    return el("article", { class: `member life-${character.Life}`, "data-id": character.Id }, el("div", { class: "member-head" }, portrait(character, storyId), el("div", { class: "member-names" }, el("h3", { class: "member-name", text: character.Name }), classLine ? el("p", { class: "member-class", text: classLine }) : null, character.Joined ? el("p", { class: "member-joined", text: `${animal ? "Joined" : "Companion, joined"} ${character.Joined}` }) : null, animal || character.Concept ? el("p", { class: "member-concept", text: animal ? animal.Attack : character.Concept }) : null, el("p", { class: "member-description", text: character.Description })), el("div", { class: "armor-class", title: "Armour Class" }, svg(icons.armorClass), el("span", { class: "armor-class-number", text: String(character.ArmorClass) }), el("span", { class: "armor-class-label", text: "AC" }))), likenesses(character, storyId), hpBar(character), tags(character), character.Spells.length ? el("ul", { class: "spells-on", "aria-label": "Spells at work" }, ...character.Spells.map((line) => el("li", { text: line }))) : null, abilities(character), character.Skills.length
+    const card = el("article", { class: `member life-${character.Life}`, "data-id": character.Id }, el("div", { class: "member-head" }, portrait(character, storyId), el("div", { class: "member-names" }, el("h3", { class: "member-name", text: character.Name }), classLine ? el("p", { class: "member-class", text: classLine }) : null, character.Joined ? el("p", { class: "member-joined", text: `${animal ? "Joined" : "Companion, joined"} ${character.Joined}` }) : null, animal || character.Concept ? el("p", { class: "member-concept", text: animal ? animal.Attack : character.Concept }) : null, el("p", { class: "member-description", text: character.Description })), el("div", { class: "armor-class", title: "Armour Class" }, svg(icons.armorClass), el("span", { class: "armor-class-number", text: String(character.ArmorClass) }), el("span", { class: "armor-class-label", text: "AC" }))), likenesses(character, storyId), hpBar(character), tags(character), character.Spells.length ? el("ul", { class: "spells-on", "aria-label": "Spells at work" }, ...character.Spells.map((line) => el("li", { text: line }))) : null, abilities(character), character.Skills.length
         ? el("p", { class: "skills" }, el("span", { class: "skills-label", text: "Skilled in " }), ...character.Skills.flatMap((skill, index) => [
             index > 0 ? ", " : "",
             el("span", { class: skill.Expertise ? "skill expertise" : "skill", text: `${skill.Name} ${signed(skill.Bonus)}` }),
         ]))
-        : null, ...powers(character), inventory(character), keepButton(character, storyId, actions));
+        : null, ...powers(character), inventory(character, view, actions), keepButton(character, storyId, actions));
+    return takesDragged(card, character, actions);
 }
 function party(view, actions) {
     return [
         title("The Party", icons.people),
         el("p", { class: "panel-sub", text: ["As the tale stands now", view.Clock, view.Weather].filter(Boolean).join(" · ") }),
-        cards("div", "members", view.Party.map((character) => memberCard(character, view.Header.Id, actions)), "No one has joined the tale yet."),
+        cards("div", "members", view.Party.map((character) => memberCard(character, view, actions)), "No one has joined the tale yet."),
     ];
 }
 // ---------- Quests, journal ----------

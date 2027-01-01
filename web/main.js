@@ -1579,6 +1579,26 @@ function dmScreen() {
         setRaw: (list, open) => (open ? state.screen?.raw.add(list) : state.screen?.raw.delete(list)),
     });
 }
+/** A thing put on, put away, handed over or laid down (#652): kept by the server beside the last page. */
+async function handleThing(thing, act, to) {
+    const view = state.view;
+    if (!view)
+        return;
+    if (state.writing)
+        return say(wait, true);
+    // The server first ends what belongs to the page: its picture, and what comes after it.
+    const slow = setTimeout(() => say("As soon as the page's last touches are done\u2026"), 800);
+    try {
+        await api.handleThing(view.Header.Id, thing, act, to);
+        clearTimeout(slow);
+        if (await refresh(view.Header.Id))
+            say(act === "drop" ? "Left here. Say in the quill that you pick it up, if you want it back." : "Done.");
+    }
+    catch (error) {
+        clearTimeout(slow);
+        sayError(error);
+    }
+}
 /** One of the story's own panels, or the library. */
 const storyPanel = (name) => panelContent(name, state.view, { stories: state.stories, unlisted: state.unlisted }, state.tales, state.index, {
     goToPage: (number) => {
@@ -1608,6 +1628,12 @@ const storyPanel = (name) => panelContent(name, state.view, { stories: state.sto
         }
     },
     fork: (page) => void forkHere(page),
+    handle: (thing, act, to) => void handleThing(thing, act, to),
+    begin: (words) => {
+        closePanel();
+        input.value = input.value.trim() ? `${input.value.trimEnd()} ${words}` : words;
+        input.focus();
+    },
     command: (typed) => send(typed),
     already: (at, name) => alreadyAt(at, name),
     travel: (to, name, back) => travel(to, `We go ${back ? "back " : ""}to ${name}.`),

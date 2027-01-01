@@ -35,6 +35,7 @@
     <Compile Include="Suggest.fs" />
     <Compile Include="Questions.fs" />
     <Compile Include="Counter.fs" />
+    <Compile Include="PackMenu.fs" />
     <Compile Include="Roll.fs" />
     <Compile Include="Briefs.fs" />
     <Compile Include="Dictation.fs" />

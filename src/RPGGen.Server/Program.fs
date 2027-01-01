@@ -1258,7 +1258,9 @@ let main args =
             endpoints services
             @ Storyteller.endpoints look
             @ [ GET [ routef "/api/stories/%s/things" (storyId (Keepsakes.list stories things)) ]
-                POST [ routef "/api/stories/%s/things/%s/paint" (Keepsakes.again stories things) ] ]
+                POST
+                    [ routef "/api/stories/%s/things/%s/paint" (Keepsakes.again stories things)
+                      routef "/api/stories/%s/things/%s/handle" (PackMenu.handle services.Pictures stories) ] ]
             @ Characters.endpoints characters stories easel desk
             @ Dictation.endpoints ears (Log.write "Dictation")
             @ Music.endpoints music (composer |> Option.bind (fun _ -> maker))

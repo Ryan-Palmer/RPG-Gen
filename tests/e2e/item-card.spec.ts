@@ -1,6 +1,6 @@
 // What a thing in a pack is and does (#648), against the fake engine.
 import { expect, test } from "@playwright/test";
-import { changeStory, shot, still } from "./helpers.js";
+import { changeStory, newStory, quill, shot, still, viewOf } from "./helpers.js";
 
 test("a thing in the pack tells what it is, by pointer and by keyboard, and a pack what it holds", async ({ page }) => {
   await changeStory(page, (view) => {
@@ -63,7 +63,7 @@ test("a thing of the story's own gets its own picture, and another when the read
   await expect(rope.locator("img")).toHaveAttribute("src", own);
   const first = await rope.locator("img").getAttribute("src");
   await rope.hover();
-  await expect(page.locator(".item-about")).toContainText("Click to keep this open");
+  await expect(page.locator(".item-about")).toContainText("Click for what you can do with it");
   await rope.click();
   // On the way to the button the pointer crosses other things: the card stays.
   await page.locator('.member[data-id="mira"] .item', { hasText: "Dagger" }).hover();
@@ -71,4 +71,58 @@ test("a thing of the story's own gets its own picture, and another when the read
   await page.getByRole("button", { name: "Paint it again" }).click();
   await expect(rope.locator("img")).not.toHaveAttribute("src", first!);
   await expect(rope.locator("img")).toHaveAttribute("src", own);
+});
+
+test("a thing is put away, handed over by its card or by dragging, and laid down, with no page written", async ({ page, request }) => {
+  const id = await newStory(request);
+  await page.goto(`/#/${id}`);
+  await still(page);
+  const pages = (await viewOf(request, id)).Pages.length;
+  await page.locator('.ribbon[data-panel="party"]').click();
+  const [mira, bram] = [page.locator('.member[data-id="mira"]'), page.locator('.member[data-id="bram"]')];
+  const [card, rope] = [page.locator(".item-about"), mira.locator(".item", { hasText: "Rope" })];
+
+  // What is in hand is put away first, then equipped again.
+  const sword = mira.locator(".item", { hasText: "Shortsword" });
+  await sword.click({ button: "right" });
+  await expect(card.getByRole("button", { name: /^Give/ })).toHaveCount(0);
+  await card.getByRole("button", { name: "Put away" }).click();
+  await expect(sword).not.toHaveClass(/equipped/, { timeout: 20000 });
+  await sword.click();
+  await card.getByRole("button", { name: "Equip" }).click();
+  await expect(sword).toHaveClass(/equipped/);
+
+  await rope.click();
+  await shot(page, "item-acts");
+  await card.getByRole("button", { name: "Give to Bram" }).click();
+  const his = bram.locator(".item", { hasText: "Rope" });
+  await expect(his).toHaveCount(1);
+  await expect(rope).toHaveCount(0);
+
+  await his.locator(".item-icon").dragTo(mira.locator(".member-name"));
+  await expect(rope).toHaveCount(1);
+  await expect(his).toHaveCount(0);
+
+  // Dropped only when the reader says so twice.
+  await rope.click();
+  await card.getByRole("button", { name: "Drop" }).click();
+  await expect(rope).toHaveCount(1);
+  await card.getByRole("button", { name: "Leave it here?" }).click();
+  await expect(rope).toHaveCount(0);
+  expect((await viewOf(request, id)).Pages.length).toBe(pages);
+
+  // The words for a use are begun in the quill, for the reader to finish.
+  await sword.click();
+  await card.getByRole("button", { name: "Use" }).click();
+  await expect(quill(page)).toHaveValue(/uses the Shortsword $/);
+});
+
+test("in a fight the card says that it is done in the quill", async ({ page }) => {
+  await changeStory(page, (view) => (view.Fighting = true));
+  await page.goto("/#/silver-compass");
+  await still(page);
+  await page.locator('.ribbon[data-panel="party"]').click();
+  await page.locator('.member[data-id="mira"] .item', { hasText: "Rope" }).click();
+  await expect(page.locator(".item-about")).toContainText("In a fight, say in the quill");
+  await expect(page.locator(".item-about button")).toHaveCount(0);
 });
