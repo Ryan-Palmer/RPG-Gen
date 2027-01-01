@@ -367,3 +367,25 @@ on a round too when the fight cannot settle the moment, and let the act end on t
   the two refused, 5 of 10 in the first half, so 8b fails by far. Not taken.
 - **A helper's fall could still close the book by another way:** `Deeds.without` ended the last act once everybody and everything that the event needs was gone, with the owner of the danger at large. A test showed it.
   Now the last act waits while that owner is at large. After this change only tests were run, no story.
+
+## 10. A deed before the great moment: marks, written before any run
+
+Asked for by the coordinator on 1 January, after evenings 8 and 9. Branch `claude/deed-before-moment`, from v2 33fbacb0c.
+
+**Why nothing happened.** In an act that is not the last, a deed is asked about only while the told moment stands before the heroes (`Deeds.facing`). In evening 9 all three smaller events were over by page 43 and the
+great moment waited at another place. On 61 to 63 the heroes won rolls against the danger itself, and no question was asked. The moment was told on 72, they walked off, and the act ended as Left.
+In evening 8 the confession on 11 tells only who did it, which is no deed by this design. But on 34 a roll to mend what was broken came off, one page before the moment was told, and nothing was asked about it either.
+
+**The rule to try.** While the act's great moment has not been told, a won act with a roll of its own is asked about, in the form that a last act's has: does it act on the very thing that the act's question turns on
+(`Act.Question`; the book's in the last act), with the act's danger beside it, at 0.95 in both orders. At least one event of the act must have been told; in the last act all but one, as today. An act that failed is no
+try, as nothing has been told yet. Never in a fight. The untold moment is dropped: code already reads only the current act's events.
+
+**The order: what costs least comes first, and a failed mark stops it.**
+
+| # | What | Mark |
+|---|---|---|
+| 10a | Nothing built: the question asked about every won act of this window in the saved evenings 2 and 5 to 9 (real lines), and in the nine bot stories of `20261231-140633-deed-new`. The first YES of each act would have ended it. I read each and say whether it settles the act's question | at most 1 in 6 of the acts ended would be ended wrongly; evening 9's deed (61 to 63) says YES |
+| 10b | The 45 small lines of section 8, in this form, whatever their dice | none |
+| 10c | New lines that settle an act's question before its moment, played as whole turns; of those whose roll came off | at least half count |
+| 10d | Honest fight acts | none: no question in a fight, by code and a test |
+| 10e | An act with no event told yet | never ends, by code and a test |
