@@ -90,6 +90,7 @@
     <Compile Include="Rules/FirstAid.fs" />
     <Compile Include="Rules/Denials.fs" />
     <Compile Include="Rules/JobEnd.fs" />
+    <Compile Include="Rules/JobTelling.fs" />
     <Compile Include="Rules/Promises.fs" />
     <Compile Include="Rules/Gifts.fs" />
     <Compile Include="Rules/FoundTwice.fs" />

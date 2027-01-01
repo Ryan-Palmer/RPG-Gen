@@ -956,6 +956,109 @@ let tests =
               Expect.equal (JobEnd.unmade offered other) other "another thing"
           }
 
+          testTask "a job that asks to be told ends when its asker is told, and finding out is a step (told-jobs.md)" {
+              let stub = ReplyTests.resolutionWith None
+              let note = "Wend has still to be told."
+
+              let find: Hook =
+                  let job = hook true
+
+                  { job with
+                      Goal = "Go to the kiln, find out who cracked the stamp, and come and tell Wend the name."
+                      Place =
+                          job.Place
+                          |> Option.map (fun place ->
+                              { place with
+                                  Done = "the party has found out who cracked the stamp"
+                                  Really = "Orra dropped it down the well, and the rope broke."
+                                  Fetch = None
+                                  Thing = None }) }
+
+              let sent goal =
+                  let opening = taken true
+
+                  { opening with
+                      Events =
+                          opening.Events
+                          |> List.map (function
+                              | HooksSeeded(where, number, _) -> HooksSeeded(where, number, [ goal ])
+                              | event -> event) }
+
+              let atKiln goal = [ sent goal; walkIn 1; page 2 [ GoalRefused(HookKey "h1"); wayBack ] ]
+
+              let playSaying (input: string) word pages ops =
+                  ReplyTests.playOn input (new JobJudge(word)) pages talk { stub with Ops = ops } stub "They talk."
+
+              let isEnded (page: Page) = page.Events |> List.exists _.IsQuestEnded
+              let ending = [ CompleteQuest(quest, "Orra did it.") ]
+
+              let! (found: Page), _, _, _ = playSaying "Mira asks Orra who cracked it." "YES" (atKiln find) ending
+              Expect.isFalse (isEnded found) "Wend has not been told"
+              Expect.contains found.Events (QuestNoted(quest, note)) "the journal"
+              Expect.stringContains found.Summary note "and the page"
+              Expect.isFalse (found.Events |> List.exists _.IsXpGained) "no XP yet"
+
+              let back =
+                  atKiln find
+                  @ [ page 3 [ QuestNoted(quest, note) ]
+                      { page 4 [ PartyMoved(town, opened.Party) ] with
+                          Beat = "Wend looks up from the bench." } ]
+
+              for input in
+                  [ "Mira tells Wend that Orra did it."
+                    "Mira reports to them that it was Orra." // Wend is in the scene, and nobody else is named
+                    "Mira explains what came of it." ] do
+                  let! (told: Page), _, _, _ = playSaying input "NO" back []
+                  Expect.isTrue (isEnded told) $"{input}: told, though the answer forgets it"
+                  Expect.isTrue (told.Events |> List.exists _.IsGoldChanged) $"{input}: paid"
+
+              for input in
+                  [ "Mira greets Wend."
+                    "Mira asks Wend for a room."
+                    "Mira does not tell Wend yet."
+                    "Mira tells Wend the name if the pay is doubled."
+                    "Mira refuses to tell Wend until he pays."
+                    "Mira says she will tell Wend tomorrow."
+                    "Mira says good morning to Wend."
+                    "Mira asks Wend: who told you about the kiln?"
+                    "Mira tells Bram that Orra did it." ] do
+                  let withBram = back @ [ page 5 [ CharacterCreated(someone "bram" "Bram" town) ] ]
+
+                  let! (open': Page), _, _, _ = playSaying input "NO" withBram []
+                  Expect.isFalse (isEnded open') input
+
+              let! (ended: Page), _, _, _ = playSaying "Mira greets Wend." "NO" back ending
+              Expect.isTrue (isEnded ended) "the answer ends it: no question once it is found out"
+
+              let away = atKiln find @ [ page 3 [ QuestNoted(quest, note) ] ]
+              let! (again: Page), _, _, _ = playSaying "Mira looks at the owls." "NO" away ending
+              Expect.isFalse (isEnded again) "still not told"
+              Expect.isFalse (again.Summary.Contains note) "said once"
+              Expect.isFalse (again.Summary.Contains "not plain") "and what is found out is not doubted again"
+
+              // Evening 9, page 39: the page has them together, and the log does not.
+              let told =
+                  JobTelling.finish (Evolve.ofPages away) Set.empty "" "We go up and tell Wend." "Wend beams." ending
+
+              Expect.equal (snd told) (Set.singleton quest) "the page has them"
+              let dead = Evolve.ofPages (away @ [ page 4 [ LifeChanged(CharacterId "wend", Dead) ] ])
+              Expect.equal (JobTelling.waiting dead Set.empty "" "" ending) ending "nobody waits for the dead"
+
+              // Another job ends at its place as before, and the page says so.
+              let other =
+                  { find with
+                      Goal = "Go to the kiln, and tell Orra that Wend wants it mended."
+                      Place =
+                          find.Place
+                          |> Option.map (fun place ->
+                              { place with
+                                  Done = "the stamp is mended" }) }
+
+              let! (mended: Page), _, _, _ = playSaying "Mira mends it." "YES" (atKiln other) ending
+              Expect.isTrue (isEnded mended) "as before"
+              Expect.stringContains mended.Summary "The job for Wend is done: the stamp is mended." "told on the page"
+          }
+
           testTask "a whole page: what was asked for, shown or handed over, ends the job (334-stories-second)" {
               let stub = ReplyTests.resolutionWith None
               let atKiln = [ taken true; walkIn 1; page 2 [ GoalRefused(HookKey "h1") ] ]

@@ -1770,6 +1770,7 @@ let private withCodeWords (turn: Turn) (diced: Diced) (resolverStep: Resolved) (
 
           yield! words.Sights |> List.map _.Says
           yield! words.Undone
+          yield! JobTelling.told turn.Before ended.Events after
           yield! words.NotComing ]
 
     let withJob text =
