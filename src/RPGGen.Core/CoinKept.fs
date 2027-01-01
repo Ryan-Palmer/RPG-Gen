@@ -51,6 +51,15 @@ let isTalkLost (actions: PlannedAction list) (rolls: RollResult list) (payer: Ch
         | Contested(who, _, _, _, false) -> who = payer && isContest
         | _ -> false)
 
+/// An enemy of the party is here: coin may buy them off (`Dangers`).
+let isEnemyHere (world: World) =
+    world.Characters.Values
+    |> Seq.exists (fun person ->
+        person.Location = world.PartyLocation
+        && person.Attitude = Hostile
+        && person.Life = Alive
+        && not (List.contains person.Id world.Party))
+
 /// "Each pays 1 gold for the comforts of the road", at a camp: coin that heroes lose to nobody, for nothing, and that neither the player's
 /// words nor the page (`told`) speak of, stays with them. Coin that the words do speak of is for the questions. Not in front of an enemy: it may
 /// be what buys them off (`Dangers`).
@@ -70,17 +79,9 @@ let withoutUntold (world: World) (said: string) (told: string) (ops: Op list) =
             || op.IsCompleteQuest
             || op.IsStartQuest)
 
-    let isEnemyHere =
-        world.Characters.Values
-        |> Seq.exists (fun person ->
-            person.Location = world.PartyLocation
-            && person.Attitude = Hostile
-            && person.Life = Alive
-            && not (List.contains person.Id world.Party))
-
     if
         ops |> List.exists isLost
-        && not isEnemyHere
+        && not (isEnemyHere world)
         && not (ops |> List.exists isFor)
         && not (JobCoin.isTold $"{said} {told}")
     then

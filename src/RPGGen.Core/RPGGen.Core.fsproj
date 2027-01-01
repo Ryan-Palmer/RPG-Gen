@@ -171,6 +171,7 @@
     <Compile Include="BonusActs.fs" />
     <Compile Include="CountAsGold.fs" />
     <Compile Include="CoinOnce.fs" />
+    <Compile Include="CoinSaid.fs" />
     <Compile Include="BetweenHeroes.fs" />
     <Compile Include="Looks.fs" />
     <Compile Include="PartyMove.fs" />

@@ -1446,8 +1446,80 @@ let private offered =
             Expect.equal (isLost actions roll) expected name
     }
 
+let private spokenOf =
+    test "coin that is only spoken of (evening 8)" {
+        let coin who gold = ChangeGold(who, gold)
+        let pay gold = [ coin mira -gold; coin jorn gold ]
+
+        let lately =
+            [ { ArcTests.blank with
+                  Events = [ GoldChanged(mira, -10) ] } ]
+
+        let left pages words ops = CoinSaid.alreadyPaid market pages words ops |> fst
+
+        for name, pages, words, ops, expected in
+            [ "the log has it", lately, "\"You have my ten gold, Jorn. Now the rope,\" says Mira.", pay 10, []
+              "the log does not: it is the payment", [], "\"You have my ten gold, Jorn.\"", pay 10, pay 10
+              "it went to somebody else: it is the payment",
+              [ { ArcTests.blank with
+                    Events = [ GoldChanged(mira, -10); GoldChanged(hesper, 10) ] } ],
+              "\"You have my ten gold, Jorn.\"",
+              pay 10,
+              pay 10
+              "another sum than the log's", lately, "\"We paid you five gold.\"", pay 5, pay 5
+              "a cost that is told of",
+              [],
+              "\"Five gold it cost us to get it,\" says Mira.",
+              [ coin mira -5; coin bram -5 ],
+              []
+              "a second payment", lately, "\"We gave you ten gold. Here is another ten gold.\"", pay 10, pay 10
+              "it pays now", lately, "Mira pays the ten gold that it cost us.", pay 10, pay 10
+              "the line names no sum", lately, "\"You have my thanks, Jorn.\"", pay 10, pay 10 ] do
+            Expect.equal (left pages words ops) expected name
+
+        let reply =
+            Some
+                { Who = ReplierId(Id.character jorn)
+                  Says = "I'll help you tie it, but it'll cost you ten gold." }
+
+        let after pages words reply ops = CoinSaid.unasked market pages words reply ops |> fst
+        let ask = "\"Give us your best rope and four strong hands, Jorn,\" says Mira."
+
+        let told =
+            [ { ArcTests.blank with
+                  Beat = "Jorn wants ten gold for his help." } ]
+
+        for name, pages, words, reply, ops, expected in
+            [ "the price waits", [], ask, reply, pay 10, []
+              "the hero's side alone", [], ask, reply, [ coin mira -10 ], []
+              "it was told before", told, ask, reply, pay 10, pay 10
+              "they pay what is asked", [], "I pay what they ask.", reply, pay 10, pay 10
+              "they offer", [], "Mira offers Jorn ten gold for his help.", reply, pay 10, pay 10
+              "they pay, with no word for coin", [], "I toss Jorn 10 gp.", reply, pay 10, pay 10
+              "they agree", [], "\"Very well, do it,\" says Mira.", reply, pay 10, pay 10
+              "another sum", [], ask, reply, pay 4, pay 4
+              "nobody names a price", [], ask, None, pay 10, pay 10
+              "goods come for it", [], ask, reply, gear "Rope" mira :: pay 10, gear "Rope" mira :: pay 10 ] do
+            Expect.equal (after pages words reply ops) expected name
+
+        let robbed = Evolve.fold market [ AttitudeChanged(jorn, Hostile) ]
+        Expect.equal (CoinSaid.unasked robbed [] ask reply (pay 10) |> fst) (pay 10) "it may buy an enemy off"
+    }
+
 [<Tests>]
 let tests =
     testList
         "deals in words (#586)"
-        [ slips; bought; traded; refused; once; honest; pooled; shared; stands; unpaid; kept; offered ]
+        [ slips
+          bought
+          traded
+          refused
+          once
+          honest
+          pooled
+          shared
+          stands
+          unpaid
+          kept
+          offered
+          spokenOf ]
