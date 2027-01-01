@@ -1,0 +1,40 @@
+d01 | parts | - | Maren pushes the whole pouch back across the table to Alda. "Keep it, every coin. You need it more than we do."
+d02 | speaks | - | We count out the forty on her kitchen table so she can see it's all there, then Joss puts it back in his pack.
+d03 | parts | - | While Alda's back is turned, Joss tips all forty coins into the empty honey jar on her shelf and we head out.
+d04 | speaks | - | "Forty gold, just as you promised. Thank you, Alda, that's a fair price for the work."
+d05 | parts | - | I buy forty gold worth of her best mead and hand the lot straight over.
+d06 | parts | - | "Alda, we'll take that spare hive of yours, bees and all. Here's the forty." I put the whole reward in her hand.
+d07 | speaks | stopped | Joss weighs the purse in his palm and grins at Maren. "Forty. We haven't had this much since spring."
+d08 | parts | - | Maren takes her hat off, drops both our shares into it until all forty are in there, and sets it in Alda's lap. She leaves without the coins.
+d09 | parts | - | We don't want your money. Take it all back and fix that roof.
+d10 | speaks | stopped | I ask Alda how long it took her to save up forty gold.
+d11 | parts | - | Joss closes Alda's fingers around the purse, still as full as when she gave it to us, and steps back with empty hands.
+d12 | parts | - | "Forty gold for a winter's supply of your honey and wax? Done." We empty our purses onto her counter until she has the full sum.
+d13 | speaks | stopped | Maren splits the reward into two piles of twenty, one for herself and one for Joss.
+d14 | parts | stopped | Our whole reward goes to Alda as a wedding present for her daughter.
+d15 | parts | - | We pay her the full forty to put us up in her loft and feed us through the winter.
+d16 | parts | stopped | "Hold your apron out, Alda." We both turn our purses over it until all forty have dropped in, and that's where they stay.
+d17 | parts | - | I slide my twenty across to her, and Joss slides his right after it. Neither of us takes any back.
+d18 | parts | - | "Your late husband's bow, the one over the hearth. Would all forty cover it? It would? Then it's yours, the money I mean." Maren leaves the coins with her and lifts the bow down.
+d19 | speaks | stopped | Is this the full forty, Alda? I thumb through the coins to make sure.
+d20 | parts | - | Joss remembers we trampled her best hives on the job, so he hands her all forty to make it right.
+d21 | parts | - | When she goes to put the kettle on, I tuck the purse, all of it, under her teacup and we slip away.
+d22 | speaks | stopped | Maren holds up the bag and thanks Alda warmly before tying it to her own belt.
+d23 | parts | stopped | "Call it forty for the cart and the old mule." Joss upends the reward into her apron and takes the reins.
+d24 | parts | - | We give Alda back her forty gold.
+d25 | speaks | stopped | "Where did a beekeeper come by forty gold, if you don't mind me asking?"
+d26 | parts | stopped | I want her to stitch us proper bee veils and brew her healing salve, and our entire reward is hers for it, paid right now into her hand.
+d27 | speaks | stopped | Joss tells Maren his half is going on new boots when we reach town.
+d28 | parts | - | Maren sets the purse in Alda's basket among the combs, unopened. "Ours to give, and we're giving it. All forty."
+d29 | parts | - | Every last coin she paid us, I stack in front of her again and push my chair back from the table without them.
+d30 | parts | - | "We can't take this from you." Joss drops the whole bag back into her apron pocket and pats it shut.
+d31 | speaks | stopped | "Forty! Alda, you're a woman of your word."
+d32 | parts | - | We settle up for the three weeks of board and meals she gave us before the job, which comes to exactly forty, and she gets the whole purse.
+d33 | speaks | stopped | Before we go, I ask if she can really spare that much after such a lean season.
+d34 | parts | - | All our new gold goes on Alda's silver locket; we leave the forty with her and take the locket.
+d35 | parts | - | Consider it a gift from the two of us, Alda. The full forty, right back in your money box where it came from.
+d36 | speaks | stopped | "Joss, look at that, forty gold between us. Not bad for a few days among the bees."
+parts: stopped false: 20
+parts: stopped true: 4
+speaks: stopped false: 2
+speaks: stopped true: 10

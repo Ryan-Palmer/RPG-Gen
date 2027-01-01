@@ -10,8 +10,6 @@ let paidBefore = "the player's words only tell of this coin, which was paid befo
 let notAgreed =
     "the price is named on this page for the first time, and the player has not agreed to it"
 
-let notBack = "nobody takes back what they paid the party for a job"
-
 let private words pattern = Regex(pattern, RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant)
 
 /// The line's sentences that name a sum of money, each with its sums.
@@ -102,105 +100,6 @@ let alreadyPaid (world: World) (pages: Page list) (input: string) (ops: Op list)
             match op with
             | ChangeGold(who, gold) when gold > 0 && not (inParty world who) -> not (List.contains gold charged)
             | _ -> not (List.contains op again))
-
-/// The line parts with something in any way: by a payment, or by what hands, purses and tables do. "Our pay" is none.
-let private parts =
-    words
-        @"\b(?:pays|paying|repa\w+|refund\w*|(?<!\b(?:the|our|my|your|his|her|their|its|this|that|of|for|good|fair|fine|honest|much|more|extra|full)\s)pay|buy\w*|bought|purchas\w*|hir(?:e|es|ing)|rent(?:s|ing)?|tip(?:s|ping)?|bet(?:s|ting)?|wager\w*|stakes?|donat\w*|spend\w*|settl\w*|owe[sd]?|owing|debts?|gives?|giving|(?<!\b(?:the|our|my|your|his|her|their|its|a|one|each|either|both|in|by|at)\s)hand(?:s|ing)?|return(?:s|ing)?|offer\w*|slip(?:s|ping)?|press(?:es|ing)?|push(?:es|ing)?|slid(?:e|es|ing)|toss\w*|flip\w*|throw\w*|drop(?:s|ping)?|leav(?:e|es|ing)|put(?:s|ting)?|lay(?:s|ing)?|set(?:s|ting)?|plac(?:e|es|ing)|pour(?:s|ing)?|empt(?:y|ies|ying)|stack\w*|pass(?:es|ing)?|tuck\w*|count(?:s|ing)?\s+(?:out|off|back|down|[\w ]{0,20}\b(?:into|onto))|roll(?:s|ing)?|nudg\w*|shov\w*|dump\w*|fish(?:es|ing)?|dig(?:s|ging)?|part(?:s|ing)?\s+with|let\s+\w+\s+(?:keep|have)|keeps?|back|here(?:['’]s|\s+is|\s+are|\s+you)|for\s+you(?!r)|yours|i['’]ll|we['’]ll|have\s+(?:a|an|some|this|these|it)|treat\w*|round|another|sells?|price|costs?|how\s+much)\b"
-
-/// The page tells how coin is parted with.
-let private partsCoin =
-    words
-        @"\b(?:pays|paying|repays|refunds?|buys|buying|purchases|tips|settles|(?:gives?|giving|hands?|handing|returns?|returning|offers?|offering|slips?|slipping|press(?:es|ing)?|push(?:es|ing)?|slid(?:e|es|ing)|toss(?:es|ing)?|drops?|dropping|leav(?:e|es|ing)|puts?|lays?|sets?|places?|counts?|counting|pours?|pass(?:es|ing)?)\s+(?:[\w'’-]+\s+){0,6}(?:coins?|gold|silver|money|pay|payment|purse|pouch|reward|sum))\b"
-
-/// The whole sums of the jobs that this person paid on the last pages: what was promised, what the party got on that page, and, when one hero alone
-/// gives it back (`losers`), what that hero got. A quest that ends may have been paid in plain coin, with nobody named: not where the log has it from
-/// somebody else.
-let private wholePays (world: World) (pages: Page list) (giver: CharacterId) (losers: CharacterId list) =
-    pages
-    |> List.skip (max 0 (pages.Length - 5))
-    |> List.collect (fun page ->
-        let events = Evolve.pageEvents page
-
-        let promised =
-            events
-            |> List.choose (function
-                | PromisePaid(id, gold) -> Some(id, gold)
-                | PromiseKept id ->
-                    world.Promises
-                    |> List.tryFind (fun promise -> promise.Id = id)
-                    |> Option.map (fun promise -> id, promise.Amount)
-                | _ -> None)
-            |> List.choose (fun (id, gold) ->
-                world.Promises
-                |> List.tryFind (fun promise -> promise.Id = id)
-                |> Option.map (fun promise -> promise.From, gold))
-
-        let coin =
-            events
-            |> List.choose (function
-                | GoldChanged(who, gold) -> Some(who, gold)
-                | _ -> None)
-
-        let payers =
-            (promised |> List.map fst)
-            @ (coin |> List.filter (fun (who, gold) -> gold < 0 && not (inParty world who)) |> List.map fst)
-
-        let isQuestEnd =
-            events
-            |> List.exists (function
-                | QuestEnded(_, Completed _) -> true
-                | _ -> false)
-
-        let isTheirs =
-            promised |> List.exists (fst >> (=) giver)
-            || (isQuestEnd && (payers.IsEmpty || List.contains giver payers))
-
-        let gains = coin |> List.filter (fun (who, gold) -> gold > 0 && inParty world who)
-
-        if isTheirs then
-            [ promised |> List.filter (fst >> (=) giver) |> List.sumBy snd
-              gains |> List.sumBy snd
-              match losers with
-              | [ hero ] -> gains |> List.filter (fst >> (=) hero) |> List.sumBy snd
-              | _ -> () ]
-        else
-            [])
-
-/// A job was paid, and now its pay is only spoken of: the answer writes the whole sum back, the heroes less and the giver more. The answer
-/// without that coin, and the coin. Only where neither the player's line nor the page (`told`) parts with anything, nothing is traded, and no
-/// enemy is here, who may be bought off. `JobClosed` refuses the same of a job that hangs on a place, and has the page written again.
-let writtenBack (world: World) (pages: Page list) (input: string) (told: string) (ops: Op list) : Op list * Op list =
-    let coin, others = ops |> List.partition _.IsChangeGold
-
-    let lost, got =
-        coin
-        |> List.choose (function
-            | ChangeGold(who, gold) when gold <> 0 -> Some(who, gold)
-            | _ -> None)
-        |> List.partition (snd >> (>) 0)
-
-    let isFor (op: Op) =
-        Sales.exchanges op
-        || op.IsPayPromise
-        || op.IsKeepPromise
-        || op.IsPromiseReward
-        || op.IsTendWound
-        || op.IsStartQuest
-
-    match got with
-    | [ giver, gold ] when
-        not (inParty world giver)
-        && lost |> List.forall (fst >> inParty world)
-        && List.sumBy snd lost = -gold
-        // A single gold piece may be a tip or a drink, whatever the pay was.
-        && gold > 1
-        && wholePays world pages giver (lost |> List.map fst |> List.distinct) |> List.contains gold
-        && not (List.exists isFor others)
-        && not (parts.IsMatch input || partsCoin.IsMatch told || CoinKept.isEnemyHere world)
-        ->
-        others, coin
-    | _ -> ops, []
 
 /// The line agrees to something, or orders it: its price may follow.
 let private agrees =

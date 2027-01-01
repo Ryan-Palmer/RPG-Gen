@@ -1,3 +1,4 @@
+// Runs on commit cea0f1d71 (the whole sum) and 56f539b59 (the sum or less) only: both missed their marks and are not in the code.
 // `CoinSaid.writtenBack` on typed lines that nobody saw while it was written: he paid 40, and the answer writes 40 back. No model.
 //   dotnet fsi spikes/pay-back/blind.fsx <scene> <blind.json | blind-2.json | blind-3.json>
 #load "../refs.fsx"

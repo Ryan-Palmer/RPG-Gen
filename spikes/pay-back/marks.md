@@ -34,3 +34,7 @@ Coin stays when the **whole** pay goes back to the one who paid it: what the par
 
 No change after the set is opened. If any fails, the rule stays out for good.
 The same marks hold for the other way, `JobClosed` for every job, if its way out is fit for it: measured first on the 48 honest lines that are seen.
+
+**Result.** Mark 1 held: nothing stopped on 82,222 saved pages. Mark 2: **4 of 24 honest payments stopped, missed.** Mark 3: 10 of 12. Mark 4 held, 5 was not run. Out for good.
+The set was first read while its writer was still correcting one line (23 and 13 then, 3 of 23 stopped); the numbers here are of the finished file. The rule was the same both times.
+`JobClosed`'s way out, read on the same lines, does not excuse 15, 17 and 19 of the 24 honest lines of the three sets, so it is not fit for every job.

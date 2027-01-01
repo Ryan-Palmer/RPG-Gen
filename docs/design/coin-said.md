@@ -57,7 +57,9 @@ The rule (`CoinSaid.writtenBack`, commit `56f539b59`): coin from the heroes to o
 - Saved stories: 82,222 pages, nothing stopped, and the fault is not among them either.
 - Blind lines, he or she having just paid 40: 1 of 24 honest payments stopped in the first set, **4 of 24** in the second (mark 1). "Five gold, there you are", "flicks a gold piece to Hesta". Caught: 8 of 12 twice (mark 9). Again no list of words holds how players pay.
 
-**The next try**: only the **whole** sum, as the fault was. All five payments that it stopped are of a part. Every blind line that hands the whole reward back says so in words that the rule knows, but those lines are few and seen now, so it needs new ones.
+**The whole sum alone** (commit `cea0f1d71`, marks first, a third blind set) stopped **4 of 24** honest lines again (mark 1): "our whole reward goes to Alda as a wedding present", "turn our purses over it until all forty have dropped in". It is out for good: a known, rare fault, with none in 82,222 saved pages.
+
+**`JobClosed` for every job** would be worse. Its way out is a shorter list of words, and it does not excuse 51 of the 72 honest lines of the three sets. It is live for jobs that hang on a place, where half the pay or more goes back: there a player who gives the reward back in other words may be refused, and the page is written again. By the words alone; how often it happens in play was not looked at.
 
 ## Seen, not mended
 
