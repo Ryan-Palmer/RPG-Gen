@@ -492,7 +492,7 @@ test("with pictures off the drawing stays, and nobody is asked to paint", async 
   await open.click();
   await dry(page);
   await expect(trade.locator('[data-part="cameo"] svg')).toBeVisible();
-  await expect(trade.locator("img")).toHaveCount(0);
+  await expect(trade.locator("img:not(.item-picture)")).toHaveCount(0);
   expect(asked).toBe(false);
 });
 

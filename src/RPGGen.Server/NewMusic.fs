@@ -214,7 +214,7 @@ and private paint (maker: Maker) (painter: Painter) (making: Making) =
         // Nobody is told of one that could not begin: ComfyUI may just be off.
         match outcome with
         | Some(Failed reason) when not making.Stop.IsCancellationRequested ->
-            maker.Log(Log.because "no portrait for somebody in the character library" reason)
+            maker.Log(Log.because "no picture between turns" reason)
         | _ -> ()
     }
 
@@ -326,6 +326,7 @@ let usesGpu (request: HttpRequest) =
             || [ "/counter"; "/counter/terms"; "/counter/offer"; "/counter/undo" ]
                |> List.exists (fun route -> path.EndsWith route)
             || path.EndsWith "/check"
+            || path.Contains "/things/"
         )
 
 /// `during` as middleware, ahead of the routes.

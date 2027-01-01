@@ -50,6 +50,7 @@ type private Studio(answers: Result<unit, string>) =
             fun _ ->
                 this.Asked <- this.Asked + 1
                 Task.FromResult this.Answers
+          PaintThing = fake.PaintThing
           Paint =
             fun file character idle ct ->
                 task {
@@ -253,10 +254,7 @@ let tests =
                           do! until "done" (fun () -> not (NewMusic.isPainting maker))
                           Expect.equal studio.Begun 0 "not in a loop"
 
-                          Expect.equal
-                              (List.ofSeq logged)
-                              [ "no portrait for somebody in the character library (the workflow broke)" ]
-                              "once"
+                          Expect.equal (List.ofSeq logged) [ "no picture between turns (the workflow broke)" ] "once"
 
                           let ada = kept "Ada"
 

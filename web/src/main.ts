@@ -7,6 +7,7 @@ import { byId, el, focusUnlessMoved, keepFocus } from "./dom.js";
 import { LivePage, leftPage, redrawPlate, redrawTraders, rightPage, sketch, stageText } from "./pages.js";
 import type { PageContext } from "./pages.js";
 import { isLibraryPage, libraryTitles, panelContent } from "./panels.js";
+import { seekPictures } from "./keepsakes.js";
 import { Previously } from "./previously.js";
 import type { LibraryPage, PanelName } from "./panels.js";
 import { bookAddress } from "./bind.js";
@@ -1701,6 +1702,14 @@ async function readKeptNames(): Promise<void> {
   if (state.panel === "party") renderPanel();
 }
 
+/** The pictures of the party's own things, while the Party is open. */
+function seekThings(): void {
+  const id = state.view?.Header.Id;
+  const watches = () => state.panel === "party" && state.view?.Header.Id === id;
+  if (id) seekPictures(id, watches, () => watches() && renderPanel());
+}
+document.addEventListener("thing-painting", seekThings);
+
 function openPanel(name: PanelName): void {
   const focused = document.activeElement;
   if (!state.panel && focused instanceof HTMLElement && !panel.contains(focused)) beforePanel = focused;
@@ -1724,7 +1733,10 @@ function openPanel(name: PanelName): void {
     if (entry.bottom > body.bottom) panelBody.scrollTop = entry.top - body.top - (body.height - entry.height) / 2;
   }
   if (isLibraryPage(name)) void loadLibrary().catch(sayError);
-  if (name === "party") void readKeptNames();
+  if (name === "party") {
+    void readKeptNames();
+    seekThings();
+  }
   panel.setAttribute("aria-label", panelBody.querySelector(".panel-title")?.textContent ?? "Story panel");
   // The panel itself takes the focus (its body is redrawn as the library loads, which would drop it from inside).
   panel.focus();

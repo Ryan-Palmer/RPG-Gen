@@ -396,7 +396,7 @@ export class TradeScreen {
         () => this.move(list, good, 1),
         good.Quantity > 1 && el("span", { class: "many", text: `×${left}` }),
         good.Worn && el("span", { class: "worn", text: good.Worn }),
-        itemPicture(good),
+        itemPicture(good, good.Key),
         el("span", { text: good.Name }),
         good.Does && el("span", { class: "does", text: good.Does }),
         good.Barred ? el("span", { class: "why", text: good.Barred }) : el("span", { class: "price", text: price }),
@@ -412,7 +412,7 @@ export class TradeScreen {
         button(
           { class: "chip", "data-focus": `back/${list}/${good.Key}`, "aria-label": `Take back ${good.Lot > 1 ? good.Lot : "one"} ${good.Name}` },
           () => this.move(list, good, -1),
-          itemPicture(good),
+          itemPicture(good, good.Key),
           `${lots * good.Lot > 1 ? `${lots * good.Lot} × ` : ""}${good.Name} `,
           el("i", { text: "×" }),
         ),

@@ -4,6 +4,7 @@ import { Book } from "./book.js";
 import { byId, el, focusUnlessMoved, keepFocus } from "./dom.js";
 import { LivePage, leftPage, redrawPlate, redrawTraders, rightPage, sketch, stageText } from "./pages.js";
 import { isLibraryPage, libraryTitles, panelContent } from "./panels.js";
+import { seekPictures } from "./keepsakes.js";
 import { Previously } from "./previously.js";
 import { bookAddress } from "./bind.js";
 import { Quill } from "./quill.js";
@@ -1701,6 +1702,14 @@ async function readKeptNames() {
     if (state.panel === "party")
         renderPanel();
 }
+/** The pictures of the party's own things, while the Party is open. */
+function seekThings() {
+    const id = state.view?.Header.Id;
+    const watches = () => state.panel === "party" && state.view?.Header.Id === id;
+    if (id)
+        seekPictures(id, watches, () => watches() && renderPanel());
+}
+document.addEventListener("thing-painting", seekThings);
 function openPanel(name) {
     const focused = document.activeElement;
     if (!state.panel && focused instanceof HTMLElement && !panel.contains(focused))
@@ -1729,8 +1738,10 @@ function openPanel(name) {
     }
     if (isLibraryPage(name))
         void loadLibrary().catch(sayError);
-    if (name === "party")
+    if (name === "party") {
         void readKeptNames();
+        seekThings();
+    }
     panel.setAttribute("aria-label", panelBody.querySelector(".panel-title")?.textContent ?? "Story panel");
     // The panel itself takes the focus (its body is redrawn as the library loads, which would drop it from inside).
     panel.focus();

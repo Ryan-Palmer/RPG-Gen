@@ -1079,6 +1079,8 @@ let main args =
                 Voice.fakeWho
             | Error error -> failwith $"fake engine: {error}"
 
+    let things = Keepsakes.bench (not settings.Pictures.IsNoPictures)
+
     let pictures, faceArtist =
         match settings.Pictures with
         | NoPictures -> Pictures.none (), None
@@ -1141,7 +1143,9 @@ let main args =
           Backend = written
           Pictures =
             pictures
-            |> Pictures.withMade (CharacterStore.carryToMade (Log.write "Characters") characters stories)
+            |> Pictures.withMade (fun id pages ->
+                CharacterStore.carryToMade (Log.write "Characters") characters stories id pages
+                Keepsakes.turnTo things id)
             |> Pictures.withVoice voice
           Voice = voice }
 
@@ -1171,10 +1175,17 @@ let main args =
 
             { Maker =
                 NewMusic.maker (composer |> Option.defaultValue noClip) log
-                |> NewMusic.withPainter (Faces.painter characters voice artist wanted.ContainsKey log)
+                // The things of the tale being played come before the library's faces.
+                |> NewMusic.withPainter (fun idle ct ->
+                    task {
+                        match! Keepsakes.painter stories voice artist things log idle ct with
+                        | None -> return! Faces.painter characters voice artist wanted.ContainsKey log idle ct
+                        | made -> return made
+                    })
               Wanted = wanted })
 
     let maker = easel |> Option.map _.Maker
+    maker |> Option.iter (fun maker -> things.Asked.Publish.Add(fun () -> NewMusic.seekFaces maker))
 
     // The sketches of the character form, kept beside the library, never in it. The fake plates have a folder of their own: a
     // sketch is found by its look, and a real server must not take a fake one.
@@ -1246,6 +1257,8 @@ let main args =
         .UseGiraffe(
             endpoints services
             @ Storyteller.endpoints look
+            @ [ GET [ routef "/api/stories/%s/things" (storyId (Keepsakes.list stories things)) ]
+                POST [ routef "/api/stories/%s/things/%s/paint" (Keepsakes.again stories things) ] ]
             @ Characters.endpoints characters stories easel desk
             @ Dictation.endpoints ears (Log.write "Dictation")
             @ Music.endpoints music (composer |> Option.bind (fun _ -> maker))

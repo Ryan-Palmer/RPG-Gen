@@ -1043,3 +1043,4 @@ Phase 0 is done (go given by Ryan, 7 Dec); its record is `docs/phase0-findings.m
 - 1 January, batch 53: a card for each thing in the pack: what it is, its numbers in its holder's hands, what a pack holds; no "Keep" for a hero who is in the library (#648).
 - 1 January, batch 54: 185 painted pictures of ordinary things, one set for every story, on the Party page, the item cards and the trade screen (#649).
 - 1 January, batch 54: the storyteller about 12 dB louder, level with a video, through a limiter (#651); the Armour Class has room in its shield; an item's card stays when the page scrolls to it.
+- 1 January, batch 55: a story's own things get pictures of their own, painted between turns from what their card tells; "Paint it again" (#649).

@@ -43,7 +43,7 @@ function abilities(character) {
 }
 function itemCard(item) {
     const label = item.Category === "weapon" ? "In hand" : item.Category === "shield" ? "Borne" : "Worn";
-    return el("li", {}, itemButton(item, `item category-${item.Category}${item.Equipped ? " equipped" : ""}`, item.Worth === undefined ? undefined : coin(item.Worth), el("span", { class: "item-icon" }, itemPicture(item)), el("span", { class: "item-name", text: item.Name }), item.Quantity > 1 ? el("span", { class: "item-quantity", text: `×${item.Quantity}` }) : null, item.Equipped ? el("span", { class: "item-equipped", text: label }) : null, item.Worth !== undefined ? el("span", { class: "item-value", text: coin(item.Worth) }) : null, item.Inside ? el("span", { class: "item-inside", text: `in ${item.Inside}` }) : null));
+    return el("li", {}, itemButton(item, `item category-${item.Category}${item.Equipped ? " equipped" : ""}`, item.Worth === undefined ? undefined : coin(item.Worth), el("span", { class: "item-icon" }, itemPicture(item, item.Id)), el("span", { class: "item-name", text: item.Name }), item.Quantity > 1 ? el("span", { class: "item-quantity", text: `×${item.Quantity}` }) : null, item.Equipped ? el("span", { class: "item-equipped", text: label }) : null, item.Worth !== undefined ? el("span", { class: "item-value", text: coin(item.Worth) }) : null, item.Inside ? el("span", { class: "item-inside", text: `in ${item.Inside}` }) : null));
 }
 function inventory(character) {
     const items = (equipped, none) => cards("ul", "items", character.Items.filter((item) => item.Equipped === equipped).map(itemCard), none);

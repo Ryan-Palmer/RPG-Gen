@@ -1067,20 +1067,20 @@ let portrait
         (fun before -> drawPortrait client gpuUsed (Store.folder root story.Header.Id) story who before ct)
         ct
 
-/// Draw a portrait of somebody in no story (#634: the character library) into `file`, with a portrait's own prompt and the default
-/// style, then evict FLUX.3 (`evicting`). `idle` is called once the GPU computes nothing for it, though its memory may still
+/// Draw one picture that no page shows into `file`, then evict FLUX.3 (`evicting`). `idle` is called once the GPU computes nothing for it, though its memory may still
 /// be coming back.
-let face
+let private alone
     (client: Client)
     (gpuUsed: GpuReading)
+    (stage: string)
     (file: string)
-    (character: Character)
+    (picture: Picture)
     (idle: unit -> unit)
     (ct: CancellationToken)
     =
     let folder = Path.GetDirectoryName file |> Option.ofObj |> Option.defaultValue "."
     let name = Path.GetFileName file
-    let compose _ = portraitOf defaultStyle.Prompt "library" character
+    let compose _ = picture
 
     evicting
         client
@@ -1088,21 +1088,30 @@ let face
         (fun before ->
             task {
                 let! made =
-                    paint
-                        client
-                        gpuUsed
-                        folder
-                        "library"
-                        Map.empty
-                        defaultStyle.Prompt
-                        []
-                        name
-                        "portrait"
-                        compose
-                        before
-                        ct
+                    paint client gpuUsed folder "library" Map.empty defaultStyle.Prompt [] name stage compose before ct
 
                 idle ()
                 return made
             })
         ct
+
+/// A portrait of somebody in no story (#634: the character library), with a portrait's own prompt and the default style.
+let face client gpuUsed (file: string) (character: Character) idle ct =
+    alone client gpuUsed "portrait" file (portraitOf defaultStyle.Prompt "library" character) idle ct
+
+/// How a thing is painted (#649), alone on white paper; `web/items` holds those painted so once for every story.
+let thingPrompt (words: string) =
+    "A hand-coloured woodcut engraving from an old fairy-tale book: bold ink linework, cross-hatching, muted earthy colours. "
+    + "One single object alone in the middle of a plain blank pure white background, the whole of it in view with room around it. "
+    + $"No hands, no people, no writing, no frame, no shadow on the ground. The object: {words}"
+
+/// A thing of a story by these words (#649).
+let thing client gpuUsed (file: string) (words: string) idle ct =
+    let picture =
+        { Prompt = thingPrompt words
+          Seed = seedOf [ "thing"; Path.GetFileName file ]
+          Width = 640
+          Height = 640
+          References = [] }
+
+    alone client gpuUsed "thing" file picture idle ct

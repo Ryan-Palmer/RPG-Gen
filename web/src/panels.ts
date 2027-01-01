@@ -119,7 +119,7 @@ function itemCard(item: ItemView): HTMLElement {
       item,
       `item category-${item.Category}${item.Equipped ? " equipped" : ""}`,
       item.Worth === undefined ? undefined : coin(item.Worth),
-      el("span", { class: "item-icon" }, itemPicture(item)),
+      el("span", { class: "item-icon" }, itemPicture(item, item.Id)),
       el("span", { class: "item-name", text: item.Name }),
       item.Quantity > 1 ? el("span", { class: "item-quantity", text: `×${item.Quantity}` }) : null,
       item.Equipped ? el("span", { class: "item-equipped", text: label }) : null,

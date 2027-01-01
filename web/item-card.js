@@ -1,10 +1,29 @@
 import { button, el, svg } from "./dom.js";
 import { itemIcon } from "./icons.js";
+import { hasOwn, ownPicture, paintAgain } from "./keepsakes.js";
 const kinds = { weapon: "Weapon", armor: "Armour", shield: "Shield", gear: "Gear", treasure: "Treasure" };
-/** A thing's painted picture (#649), or its drawn sign where there is none. */
-export const itemPicture = (item, className) => item.Picture === undefined
-    ? svg(itemIcon(item), className)
-    : el("img", { class: `item-picture${className ? ` ${className}` : ""}`, src: `items/${item.Picture}.webp`, alt: "", loading: "lazy", draggable: "false" });
+/** A thing's painted picture (#649): its own, or that of its kind, or its drawn sign where there is none. */
+export function itemPicture(item, id, className) {
+    const source = ownPicture(id) ?? (item.Picture && `items/${item.Picture}.webp`);
+    return source
+        ? el("img", { class: `item-picture${className ? ` ${className}` : ""}`, src: source, alt: "", loading: "lazy", draggable: "false" })
+        : svg(itemIcon(item), className);
+}
+/** For a thing with a picture of its own, once its card was asked for by a press: paint it again. */
+function againButton(item) {
+    const own = hasOwn(item.Id);
+    if (!own)
+        return undefined;
+    const coming = "Its picture is being painted";
+    if (own.ToCome)
+        return el("p", { class: "item-about-again", text: coming });
+    const made = button({ class: "plain-button quiet item-about-again", text: "Paint it again" }, () => {
+        made.replaceWith(el("p", { class: "item-about-again", text: coming }));
+        void paintAgain(item.Id).then(() => document.dispatchEvent(new Event("thing-painting")), () => undefined);
+    });
+    made.addEventListener("pointerdown", (event) => event.preventDefault()); // the thing keeps the focus, and so its card
+    return made;
+}
 let shown;
 /** The thing it tells of. */
 let told;
@@ -36,9 +55,9 @@ document.addEventListener("scroll", (event) => {
     else
         place(told, shown);
 }, true);
-function show(at, item, value) {
+function show(at, item, value, pressed) {
     hideItemCard();
-    const card = el("div", { class: "item-about", popover: "manual", id: "item-about", role: "tooltip" }, itemPicture(item, "item-about-icon"), el("p", { class: "item-about-name", text: item.Quantity > 1 ? `${item.Name} ×${item.Quantity}` : item.Name }), el("p", { class: "item-about-kind", text: `${kinds[item.Category] ?? "Gear"}${item.Inside ? `, in the ${item.Inside}` : ""}` }), item.About && el("p", { text: item.About }), value && el("p", { text: `Worth ${value}` }), item.Facts.length > 0 && el("ul", { class: "item-about-facts" }, ...item.Facts.map((fact) => el("li", { text: fact }))), item.Holds.length > 0 && el("p", { class: "item-about-holds-title", text: "Holds" }), item.Holds.length > 0 && el("ul", { class: "item-about-holds" }, ...item.Holds.map((thing) => el("li", { text: thing }))));
+    const card = el("div", { class: "item-about", popover: "manual", id: "item-about", role: "tooltip" }, itemPicture(item, item.Id, "item-about-icon"), el("p", { class: "item-about-name", text: item.Quantity > 1 ? `${item.Name} ×${item.Quantity}` : item.Name }), el("p", { class: "item-about-kind", text: `${kinds[item.Category] ?? "Gear"}${item.Inside ? `, in the ${item.Inside}` : ""}` }), item.About && el("p", { text: item.About }), value && el("p", { text: `Worth ${value}` }), item.Facts.length > 0 && el("ul", { class: "item-about-facts" }, ...item.Facts.map((fact) => el("li", { text: fact }))), item.Holds.length > 0 && el("p", { class: "item-about-holds-title", text: "Holds" }), item.Holds.length > 0 && el("ul", { class: "item-about-holds" }, ...item.Holds.map((thing) => el("li", { text: thing }))), pressed && againButton(item));
     at.after(card); // drawn away with the thing it tells of
     card.showPopover();
     shown = card;
@@ -47,13 +66,14 @@ function show(at, item, value) {
 }
 /** A thing's button, with the card that tells of it. `value`: what a treasure is worth. */
 export function itemButton(item, className, value, ...children) {
-    const open = () => show(made, item, value);
-    const made = button({ class: className, "data-category": item.Category, "aria-describedby": "item-about" }, open, ...children);
+    const open = (pressed) => show(made, item, value, pressed);
+    const made = button({ class: className, "data-category": item.Category, "aria-describedby": "item-about" }, () => open(true), ...children);
     // A page that scrolls moves things under a mouse that rests: that neither closes nor covers the card of the thing the
     // keyboard is on.
-    made.addEventListener("pointerenter", (event) => event.pointerType === "mouse" && !told?.matches(":focus-visible") && open());
+    made.addEventListener("pointerenter", (event) => event.pointerType === "mouse" && told !== made && !told?.matches(":focus-visible") && open(false));
     made.addEventListener("pointerleave", (event) => event.pointerType === "mouse" && told === made && document.activeElement !== made && hideItemCard());
-    made.addEventListener("focus", () => made.matches(":focus-visible") && open());
-    made.addEventListener("blur", () => told === made && hideItemCard());
+    made.addEventListener("focus", () => made.matches(":focus-visible") && told !== made && open(false));
+    // The keyboard may go on into the card, to its button.
+    made.addEventListener("blur", ({ relatedTarget }) => told === made && !(relatedTarget instanceof Node && shown?.contains(relatedTarget)) && hideItemCard());
     return made;
 }

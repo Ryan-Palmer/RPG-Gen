@@ -222,6 +222,7 @@
   .hero .cameo { width: 2.7rem; height: 3.4rem; margin-bottom: 0.1rem; }
   .trade .speech { min-height: 2.9rem; margin-top: 0.5rem; padding-block: 0.2rem; font-size: 0.98rem; line-height: 1.2; }
   .scales { height: 4.4rem; }
+  .good .item-picture { width: 2.5rem; height: 2.5rem; }
 }
 
 @media (max-width: 62rem) {

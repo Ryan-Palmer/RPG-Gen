@@ -292,8 +292,11 @@ let private holder =
         RegexOptions.CultureInvariant
     )
 
+/// Is this only the plain word for a thing that there is a picture of?
+let isPlain (name: string) = (known (name.Trim().ToLowerInvariant().Replace('’', '\''))).IsSome
+
 let private byName (name: string) =
-    let name = name.Trim().ToLowerInvariant().Replace('’', '\'')
+    let name = name.Trim().ToLowerInvariant().Replace('’', '\'').Replace('-', ' ')
     let head = Regex.Split(name, " (?:of|with|from|for|in|to|that|bearing|marked) |,|\\(").[0]
     let held = holder.Match name
 

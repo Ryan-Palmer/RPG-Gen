@@ -37,3 +37,33 @@ test("a hero who is in the character library already is not offered to it again"
   await expect(page.locator('.member[data-id="mira"] .member-keep')).toHaveCount(0);
   await expect(page.locator('.member[data-id="bram"] .member-keep')).toBeVisible();
 });
+
+test("a thing of the story's own gets its own picture, and another when the reader asks", async ({ page }) => {
+  // Mira's rope is one of its own; the plate is the fake painter's, by its address.
+  const plate = Buffer.from(
+    "iVBORw0KGgoAAAANSUhEUgAAACAAAAAYCAIAAAAUMWhjAAAAW0lEQVR42mOIcdC4d3oZMglBmGzy1DBQ3UQ0NgPVTUQjGWgUMnA2A41CBosPaOQPBprGMBYfUN0fDDSNYSz5gOr+YKBpDOPMB1S0lWG0LBoti0bLotGyaBCURQBh8GJMs4QhfgAAAABJRU5ErkJggg==",
+    "base64",
+  );
+  let take = 0;
+  let asked = false;
+  await page.route("**/story-files/**/things/**", (route) => route.fulfill({ contentType: "image/png", body: plate }));
+  await page.route(/\/things(\/mira-rope\/paint)?$/, (route) => {
+    const again = route.request().method() === "POST";
+    if (again) asked = true;
+    else take += 1;
+    const file = take < 2 ? undefined : asked && take > 2 ? "things/rope.2.png" : "things/rope.1.png";
+    return route.fulfill({ json: [{ Id: "mira-rope", File: file, ToCome: again || file === undefined }] });
+  });
+  await page.goto("/#/silver-compass");
+  await still(page);
+  await page.locator('.ribbon[data-panel="party"]').click();
+  const rope = page.locator('.member[data-id="mira"] .item', { hasText: "Rope" });
+  await expect(rope.locator("img")).toHaveAttribute("src", "items/rope.webp");
+  const own = /^blob:|rope\.\d\.png/; // the plate has no white paper to clear away, and is shown as it is
+  await expect(rope.locator("img")).toHaveAttribute("src", own);
+  const first = await rope.locator("img").getAttribute("src");
+  await rope.click();
+  await page.getByRole("button", { name: "Paint it again" }).click();
+  await expect(rope.locator("img")).not.toHaveAttribute("src", first!);
+  await expect(rope.locator("img")).toHaveAttribute("src", own);
+});

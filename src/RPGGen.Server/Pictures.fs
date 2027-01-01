@@ -25,7 +25,7 @@ type CoverArtist = Store.Story -> CancellationToken -> Task<Result<Illustrate.Il
 /// Paint one person's portrait, at the path of their newest look (#328).
 type PortraitArtist = Store.Story -> CharacterId -> CancellationToken -> Task<Result<Illustrate.Illustration, string>>
 
-/// Paints a portrait for the character library (#634).
+/// Paints what no page shows: a portrait for the character library (#634), a thing that somebody carries (#649).
 type FaceArtist =
     {
         /// Can it paint at all now? Asked before the voice is parked for it.
@@ -33,6 +33,9 @@ type FaceArtist =
         /// Into this file, somebody who is in no story. The third is called once the GPU computes nothing for it.
         Paint:
             string -> Character -> (unit -> unit) -> CancellationToken -> Task<Result<Illustrate.Illustration, string>>
+        /// Into this file, a thing of these words (#649). The rest as `Paint`.
+        PaintThing:
+            string -> string -> (unit -> unit) -> CancellationToken -> Task<Result<Illustrate.Illustration, string>>
     }
 
 /// `work` while holding `turn`. When `ct` fires the lock is given back, even if the work does not stop for its token
@@ -93,6 +96,20 @@ let comfy (root: Store.StoriesRoot) (address: Uri) : Illustrator * CoverArtist *
     let turn = new SemaphoreSlim(1, 1)
     let deadline = Illustrate.longestDrawing settings
 
+    // Not `holding`: one that is called off is over only when the card has its memory back, and the lock waits for that.
+    let alone (draw: CancellationToken -> Task<Result<Illustrate.Illustration, string>>) (ct: CancellationToken) =
+        task {
+            let deadline = Illustrate.longestOf 1 settings
+            use limit = CancellationTokenSource.CreateLinkedTokenSource ct
+            do! turn.WaitAsync ct
+
+            try
+                limit.CancelAfter deadline
+                return! (draw limit.Token).WaitAsync(deadline + settings.FreeTimeout)
+            finally
+                turn.Release() |> ignore
+        }
+
     // A ComfyUI that is off or stuck is found out first, in seconds: the next turn waits for the picture.
     let drawn (draw: CancellationToken -> Task<Result<Illustrate.Illustration, string>>) (ct: CancellationToken) =
         taskResult {
@@ -109,21 +126,8 @@ let comfy (root: Store.StoriesRoot) (address: Uri) : Illustrator * CoverArtist *
             (holding turn (drawn (Illustrate.portrait client Gpu.used root story who)))
             ct),
     { Answers = Comfy.answers client
-      Paint =
-        // Not `holding`: one that is called off is over only when the card has its memory back, and the lock waits for that.
-        fun file character idle ct ->
-            task {
-                let deadline = Illustrate.longestOf 1 settings
-                use limit = CancellationTokenSource.CreateLinkedTokenSource ct
-                do! turn.WaitAsync ct
-
-                try
-                    limit.CancelAfter deadline
-                    let painting = Illustrate.face client Gpu.used file character idle limit.Token
-                    return! painting.WaitAsync(deadline + settings.FreeTimeout)
-                finally
-                    turn.Release() |> ignore
-            } }
+      Paint = fun file character idle ct -> alone (Illustrate.face client Gpu.used file character idle) ct
+      PaintThing = fun file words idle ct -> alone (Illustrate.thing client Gpu.used file words idle) ct }
 
 /// The fake engraver's plate: a 32 x 24 hatched PNG (148 bytes).
 let private fakePlate =
@@ -226,29 +230,31 @@ let fakePortrait (root: Store.StoriesRoot) (pause: TimeSpan) : PortraitArtist =
 
 /// The fake engine's artist for the library (no GPU, #634): after `pause` it writes the fake plate.
 let fakeFace (pause: TimeSpan) : FaceArtist =
+    let plate (file: string) (ct: CancellationToken) =
+        task {
+            if pause > TimeSpan.Zero then
+                do! Task.Delay(pause, ct)
+
+            Store.writeWhole file fakePlate
+
+            return
+                Ok(
+                    { Image = file
+                      Prompt = "The fake engraver's portrait"
+                      Seed = 0UL
+                      Cast = []
+                      Portraits = []
+                      Timings = Map [ "portrait", pause.TotalSeconds; "fake", 1.0 ]
+                      WordsOnCpu = None
+                      GpuBefore = 0
+                      Freed = Ok 0 }
+                    : Illustrate.Illustration
+                )
+        }
+
     { Answers = fun _ -> TaskResult.ok ()
-      Paint =
-        fun file _ _ ct ->
-            task {
-                if pause > TimeSpan.Zero then
-                    do! Task.Delay(pause, ct)
-
-                Store.writeWhole file fakePlate
-
-                return
-                    Ok(
-                        { Image = file
-                          Prompt = "The fake engraver's portrait"
-                          Seed = 0UL
-                          Cast = []
-                          Portraits = []
-                          Timings = Map [ "portrait", pause.TotalSeconds; "fake", 1.0 ]
-                          WordsOnCpu = None
-                          GpuBefore = 0
-                          Freed = Ok 0 }
-                        : Illustrate.Illustration
-                    )
-            } }
+      Paint = fun file _ _ ct -> plate file ct
+      PaintThing = fun file _ _ ct -> plate file ct }
 
 /// Whether the story's cover is drawn (#38): a whole PNG, so a 0-byte or cut-short one is drawn again (#240).
 let hasCover (root: Store.StoriesRoot) (storyId: string) =

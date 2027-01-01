@@ -856,6 +856,18 @@ export const changeLibrary = (id: string, what: "copy" | "delete") =>
 export const keepCharacter = (story: string, who: string) =>
   getJson<{ Id: string }>(`${storyAddress(story)}/characters/${encodeURIComponent(who)}/keep`, { method: "POST" });
 
+/** A thing that has a picture of its own (#649): where, when painted, and whether one is to come. */
+export interface OwnPicture {
+  Id: string;
+  File?: string;
+  ToCome: boolean;
+}
+
+export const ownThings = (story: string) => getJson<OwnPicture[]>(`${storyAddress(story)}/things`);
+
+export const paintThingAgain = (story: string, thing: string) =>
+  getJson<OwnPicture[]>(`${storyAddress(story)}/things/${encodeURIComponent(thing)}/paint`, { method: "POST" });
+
 export const characterFile = (file: string, drawnFrom: string) => `/character-files/${encodeURIComponent(file)}?v=${versionOf(drawnFrom)}`;
 
 /** A rolled world (#42): the world to fill the wizard with, and every reason Core refuses it (none when it would begin). */
