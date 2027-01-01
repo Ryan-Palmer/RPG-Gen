@@ -1843,22 +1843,25 @@ dl.screen-tree dd { margin: 0 0 0.2em 0.8em; }
 
 @media (min-width: 1200px) and (min-aspect-ratio: 5/3) and (min-height: 501px) {
   body:not(:has(.book.closed)) {
-    --quill-width: clamp(16rem, 19vw, 30rem);
+    --quill-width: clamp(14.8rem, 18vw, 28.8rem);
     /* Larger words on a larger window, as in the book. */
     --beside-size: clamp(1rem, 0.35rem + 0.65vw, 1.4rem);
-    /* Beside the quill: the desk's own margins, the ribbons in the right one. */
-    --book-room: calc(100vw - var(--quill-width) - 11rem);
+    /* The book is as wide as the height gives it, or as the room beside the quill and the ribbons does. */
+    --book-wide: min((100vh - 6.2rem) * 1.489, (100vw - var(--quill-width) - 7.3rem) / 1.085);
+    --ribbons: calc(3.5rem + var(--book-wide) * 0.07);
+    --cover: calc(var(--book-wide) * 0.0135); /* how far the cover reaches out past the pages */
+    /* The same room at both sides of the quill and past the ribbons. */
+    --beside-gap: clamp(1.2rem, (100vw - var(--quill-width) - var(--cover) - var(--book-wide) - var(--ribbons)) / 3, 3.2rem);
     /* On a very wide window the book stays in the middle, and the quill comes along at its edge. */
-    --beside-edge: max(0rem, 50vw - (100vh - 6.6rem) * 0.76 - 4.5rem - var(--quill-width));
-    --beside-gap: clamp(1.8rem, 100vw - var(--quill-width) - (100vh - 6.6rem) * 1.52 - 9.2rem, 4.5rem);
-    grid-template: auto minmax(0, 1fr) / calc(var(--beside-edge) + var(--quill-width)) minmax(0, 1fr);
+    --beside-left: max(var(--beside-gap), 50vw - var(--book-wide) / 2 - var(--cover) - var(--beside-gap) - var(--quill-width));
+    grid-template: auto minmax(0, 1fr) / calc(var(--beside-left) + var(--quill-width)) minmax(0, 1fr);
 
     & .masthead { grid-column: 1 / -1; }
-    & .desk { grid-area: 2 / 2; justify-content: start; justify-items: start; padding: 0.9rem 9.2rem 1.4rem var(--beside-gap); }
-    & .book { --book-height: min(100%, calc(var(--book-room) / 1.52)); max-width: var(--book-room); }
-    & .book:has(> .panel[data-panel="places"]:not([hidden])) { --map-width: min(var(--book-room) - 0.5rem - 3vw, (100vh - 6.6rem) * 1.5957); }
+    & .desk { grid-area: 2 / 2; justify-content: start; justify-items: start; padding: 0.9rem 0 calc(1.5rem + var(--cover)) calc(var(--beside-gap) + var(--cover)); }
+    & .book { --book-height: min(100%, calc(var(--book-wide) / 1.52)); max-width: var(--book-wide); }
+    & .book:has(> .panel[data-panel="places"]:not([hidden])) { --map-width: min(var(--book-wide) + 1.2 * var(--beside-gap), (100vh - 7.8rem) * 1.5957); }
 
-    & .quill-line { grid-area: 2 / 1; min-height: 0; padding: 0.9rem 0 calc(40vh + 2rem) calc(var(--beside-edge) + 1.2rem); }
+    & .quill-line { grid-area: 2 / 1; min-height: 0; padding: 0.9rem 0 calc(40vh + 2rem) var(--beside-left); }
     & .quill-form { display: flex; flex-direction: column; height: 100%; padding: 0.8rem 1rem; transform: none; }
     & .quill-row { flex: 1; min-height: 0; grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); }
     & .quill-buttons { width: auto; }
@@ -1876,6 +1879,6 @@ dl.screen-tree dd { margin: 0 0 0.2em 0.8em; }
     & .quill-option-note { display: block; text-align: left; }
 
     /* The DM's answers come under the words that asked for them, in room that is always theirs: the quill keeps its size. */
-    & .table-talk { position: fixed; left: calc(var(--beside-edge) + 1.2rem); right: auto; top: calc(60vh - 1.2rem); bottom: auto; width: calc(var(--quill-width) - 1.2rem); max-width: none; max-height: 40vh; margin: 0; transform: none; font-size: calc(var(--beside-size) * 0.95 * var(--text-scale)); }
+    & .table-talk { position: fixed; left: var(--beside-left); right: auto; top: calc(60vh - 1.2rem); bottom: auto; width: var(--quill-width); max-width: none; max-height: 40vh; margin: 0; transform: none; font-size: calc(var(--beside-size) * 0.95 * var(--text-scale)); }
   }
 }
