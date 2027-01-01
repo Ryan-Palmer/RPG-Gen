@@ -135,6 +135,12 @@ let settle
     (targets: CharacterId list)
     (action: PlannedAction)
     =
+    // Nobody burns themself beside the foe: "hurls fire at Dirk" came back with the wizard as well.
+    let targets =
+        match targets |> List.filter ((<>) action.Actor) with
+        | others when harms power && not others.IsEmpty -> others
+        | _ -> targets
+
     let people = targets |> List.choose world.Characters.TryFind
     let hurt = people |> List.filter (fun person -> person.Hp.Current < person.Hp.Max)
 

@@ -1434,11 +1434,77 @@ let private askPower (engine: Engine) (world: World) (input: string) (action: Pl
             (answers |> List.map snd) @ [ marker "powerasked" ]
     }
 
+/// The magic question (docs/design/blast-again.md), after the power question found nothing for a blow or for an act that only magic could do:
+/// do the player's own words tell of an attack by this hero's magic? Then which cantrip, when the hero has several.
+let private askBlast
+    (engine: Engine)
+    (world: World)
+    (before: PlainBlasts.Before)
+    (story: string)
+    (input: string)
+    (action: PlannedAction)
+    ct
+    =
+    task {
+        let hero = world.Characters[action.Actor]
+
+        match PlainBlasts.cantrips before hero with
+        | [] -> return action, []
+        | offered ->
+            let! answers =
+                askClosed
+                    engine
+                    "blastcheck"
+                    QuestionPrompts.blastRule
+                    PlainBlasts.words
+                    PlainBlasts.isMagic
+                    (QuestionPrompts.blastQuestion input hero.Name (PlainBlasts.lastTold world before hero))
+                    QuestionPrompts.yesNoOrders
+                    ct
+
+            let! spell, which =
+                task {
+                    match PlainBlasts.isMagic (List.map fst answers), offered with
+                    | false, _ -> return None, []
+                    | true, [ only ] -> return Some only, []
+                    | true, _ ->
+                        let choices = PlainBlasts.choices offered
+                        let words = (choices |> List.map fst) @ [ AttackChoice.Open ]
+
+                        let! picks =
+                            askClosed
+                                engine
+                                "blastwhich"
+                                QuestionPrompts.blastRule
+                                words
+                                everyOrder
+                                (QuestionPrompts.blastWhichQuestion input hero.Name choices)
+                                [ words; List.rev words ]
+                                ct
+
+                        return Some(PlainBlasts.chosen offered (List.map fst picks)), List.map snd picks
+                }
+
+            let settled =
+                spell
+                |> Option.map (fun spell -> PlainBlasts.settle world story input spell action)
+                |> Option.defaultValue action
+
+            // Counted in the page timings (#259): asked, and the cantrips made.
+            return
+                settled,
+                (answers |> List.map snd)
+                @ which
+                @ [ marker "blastasked" ]
+                @ markers "blastmade" (if settled <> action then 1 else 0)
+    }
+
 /// The spells and features told by their look (#588): each act that could be one (`PlainPowers.offered`) is asked about, and
 /// becomes it when both orders agree and `PlainPowers.settle` has no doubt. `answer`: as in `askCasts`, whose turn comes first.
 let askPowers
     (engine: Engine)
     (world: World)
+    (before: PlainBlasts.Before)
     (story: string)
     (input: string)
     (answer: PlannedAction list)
@@ -1469,10 +1535,17 @@ let askPowers
                                     PlainPowers.settle world story input power people action)
                                 |> Option.defaultValue action
 
+                            let! settled, blasts =
+                                if power.IsNone && PlainBlasts.mayBe world action then
+                                    askBlast engine world before story input action ct
+                                else
+                                    Threading.Tasks.Task.FromResult(settled, [])
+
                             // Counted in the page timings (#259): asked, and the powers made.
-                            let made = markers "powermade" (if settled <> action then 1 else 0)
+                            let isPower = settled <> action && power.IsSome
+                            let made = markers "powermade" (if isPower then 1 else 0)
                             let kept = if PlainPowers.keepsCheck action settled then [ action ] else []
-                            return List.updateAt index settled current @ kept, calls @ asked @ made
+                            return List.updateAt index settled current @ kept, calls @ asked @ blasts @ made
                     })
                 (actions, [])
     }
@@ -1482,6 +1555,7 @@ let askPowers
 let askOwnMagic
     engine
     (world: World)
+    (told: PlainBlasts.Before)
     (story: string)
     (input: string)
     (actions: PlannedAction list)
@@ -1505,7 +1579,14 @@ let askOwnMagic
                 |> Option.map (fun (power, people) -> PlainPowers.settle world story input power people action)
                 |> Option.defaultValue action
 
-            return settled, asked @ markers "powermade" (if settled <> action then 1 else 0)
+            let! settled, blasts =
+                if power.IsNone then
+                    askBlast engine world told story input action ct
+                else
+                    Threading.Tasks.Task.FromResult(settled, [])
+
+            let made = markers "powermade" (if settled <> action && power.IsSome then 1 else 0)
+            return settled, asked @ blasts @ made
     }
 
 /// The casts the Interpreter missed (#333), for each member and spell of `CastChoice.missedCasts`: every act of theirs that
