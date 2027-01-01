@@ -313,6 +313,8 @@ let judgeOneSided
     task {
         match CoinKept.oneSided world pages actions ops with
         | None -> return ops, None, []
+        // The line itself hands over that sum (CoinSaid): nothing to ask.
+        | Some(_, gold, paid) when CoinSaid.isGiven world input gold -> return paid, None, markers "onesidegiven" 1
         | Some(payer, gold, paid) ->
             let! odds, isGone, calls =
                 put

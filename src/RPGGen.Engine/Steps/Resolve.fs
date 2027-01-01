@@ -728,10 +728,11 @@ let private resolvedFrom
     // Left out before the rules saw them, and kept in the log with their reason.
     let leftOut =
         attempt.Untold
-        @ (Nets.droppedAs "countdropped" kept.OwnDropped
-           |> List.map (fun op ->
-               { Op = op
-                 Errors = [ CountAsGold.reason ] }))
+        @ ([ "countdropped", CountAsGold.reason
+             "coinpaidbefore", CoinSaid.paidBefore
+             "coinunasked", CoinSaid.notAgreed ]
+           |> List.collect (fun (name, reason) ->
+               Nets.droppedAs name kept.OwnDropped |> List.map (fun op -> { Op = op; Errors = [ reason ] })))
 
     { Resolution =
         { attempt.Resolution with
@@ -864,8 +865,24 @@ let private settleAll (turn: Turn) (press: PartyMove.Press option) known (raw: R
                 let ops, again = CoinOnce.repeated world input page ops
                 let ops, wage = CoinOnce.ofHired turn.Mechanics.Events ops
 
-                { undropped with Ops = ops },
-                ownDropped @ under "countdropped" counted @ under "moneydropped" (again @ wage)
+                let ops, paidBefore = CoinSaid.alreadyPaid world turn.Pages input ops
+                let ops, unasked = CoinSaid.unasked world turn.Pages input undropped.Reply ops
+
+                let told =
+                    [ if not paidBefore.IsEmpty then
+                          "That was paid before: nothing more is paid now."
+                      if not unasked.IsEmpty then
+                          "No gold is paid yet: the party has not agreed to the price." ]
+
+                (told,
+                 { undropped with
+                     Ops = CoinSaid.turned world input ops })
+                ||> List.foldBack telling,
+                ownDropped
+                @ under "countdropped" counted
+                @ under "moneydropped" (again @ wage)
+                @ under "coinpaidbefore" paidBefore
+                @ under "coinunasked" unasked
 
         let! owed, whoCalls = PricedPromiseStep.judgePromises engine world input undropped ct
 

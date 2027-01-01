@@ -193,7 +193,7 @@ type private Scene =
         Things: (string * CharacterId) list
     }
 
-let private playedAfter (pages: Page list) (says: Says list) (scene: Scene) =
+let private playedReplying (reply: Reply option) (pages: Page list) (says: Says list) (scene: Scene) =
     task {
         let world = Evolve.ofPages pages
         let asked = ConcurrentQueue()
@@ -203,6 +203,7 @@ let private playedAfter (pages: Page list) (says: Says list) (scene: Scene) =
             { ResolveTests.resolution with
                 Beat = scene.Beat
                 Summary = scene.Beat
+                Reply = reply
                 Ops = scene.Ops }
 
         let engine =
@@ -240,6 +241,7 @@ let private playedAfter (pages: Page list) (says: Says list) (scene: Scene) =
         return Expect.wantOk result "resolved", List.ofSeq asked
     }
 
+let private playedAfter = playedReplying None
 let private played = playedAfter story
 
 let private move item (taker: CharacterId) = TransferItem(ItemId item, Destination(Id.character taker))
@@ -332,6 +334,22 @@ let private scenes =
         Gold = [ mira, -5; marta, 5 ]
         Till = 0
         Things = [ "Handaxe", marta ] }
+      { Name = "4b offered in the words, and the answer writes the taker's side alone"
+        Words = "Mira offers Jorn five gold for his trouble."
+        Beat = "Jorn takes the gold."
+        Ops = [ ChangeGold(jorn, 5) ]
+        Says = []
+        Gold = [ mira, -5; jorn, 5 ]
+        Till = 0
+        Things = [] }
+      { Name = "4c given in the words, and the answer takes it from the one who gets it"
+        Words = "\"Here are three gold for a drink, Jorn,\" says Mira."
+        Beat = "Jorn takes the gold."
+        Ops = [ ChangeGold(jorn, -3) ]
+        Says = []
+        Gold = [ mira, -3; jorn, 3 ]
+        Till = 0
+        Things = [] }
       { Name = "5 gift from a person"
         Words = "Bram asks Jorn if he can have the old crowbar."
         Beat = "Jorn shrugs and gives Bram the crowbar."
@@ -835,6 +853,48 @@ let private booksFrom (world: World) (written: Resolve.Resolved) =
     gold, till, moved
 
 let private books = booksFrom world
+
+[<Tests>]
+let spokenOf =
+    testTask "coin that is only told of, or whose price is new, stays, and the log says why (evening 8)" {
+        let paid = [ ChangeGold(mira, -10); ChangeGold(jorn, 10) ]
+
+        let scene words ops =
+            { Name = words
+              Words = words
+              Beat = "Jorn looks at the rope."
+              Ops = ops
+              Says = []
+              Gold = []
+              Till = 0
+              Things = [] }
+
+        let before =
+            story
+            @ [ { NotebookPromptTests.blank 2 with
+                    Events = [ GoldChanged(mira, -10); GoldChanged(jorn, 10) ] } ]
+
+        let price =
+            Some
+                { Who = ReplierId "jorn"
+                  Says = "I'll help you, but it'll cost you ten gold." }
+
+        let had = "\"You have my ten gold, Jorn. Now the rope,\" says Mira."
+        let cost = "\"Five gold it cost us to get here,\" Mira tells Jorn."
+        let each = [ ChangeGold(mira, -5); ChangeGold(bram, -5) ]
+
+        for reply, pages, scene, reason, told in
+            [ price, story, scene "\"Give us a hand, Jorn,\" says Mira." paid, CoinSaid.notAgreed, "not agreed"
+              None, before, scene had paid, CoinSaid.paidBefore, "paid before"
+              None, story, scene cost each, CoinSaid.paidBefore, "paid before" ] do
+            let! (written: Resolve.Resolved), (_: Says list) = playedReplying reply pages [] scene
+            let gold, _, _ = booksFrom (Evolve.ofPages pages) written
+            Expect.isEmpty gold scene.Name
+            Expect.equal (written.Rejected |> List.map _.Op) scene.Ops "in the log"
+            Expect.equal (written.Rejected |> List.collect _.Errors |> List.distinct) [ reason ] "with the reason"
+            Expect.isFalse written.Repaired "no repair"
+            Expect.stringContains written.Resolution.Beat told "the page is told"
+    }
 
 /// Mira offers Rook five gold, and the answer charges her: what is left of the answer, and the questions that were asked.
 let private afterOffer (says: Says list) (rolls: RollResult list) =

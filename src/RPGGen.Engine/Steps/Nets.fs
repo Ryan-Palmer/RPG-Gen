@@ -174,6 +174,10 @@ let all: Net list =
       acts "countAsGold" None None (drops "countdropped")
       // Coin that repeats a treasure's worth (#413, `TreasureCoin`), or a purse its paid coin (#354, `Promises.paidFrom`).
       acts "moneyTwice" None None (drops "moneydropped")
+      // Coin that is only spoken of (docs/design/coin-said.md).
+      acts "coinPaidBefore" None None (drops "coinpaidbefore")
+      acts "coinUnasked" None None (drops "coinunasked")
+      acts "oneSideGiven" None None (kept "onesidegiven")
       // A thing the answer hands to the party and makes anew too (#411, `FoundTwice`).
       acts "foundTwice" None None (drops "copydropped")
       // A thing there to be taken that the answer only made, taken instead (#424, `FoundTwice.instead`).
