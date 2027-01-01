@@ -2019,6 +2019,42 @@ let offered =
                   Expect.equal (offered input) [ "wren" ] input
           }
 
+          test "a spell that the words give to nobody is offered for those who know it" {
+              for input in
+                  [ "Bless us all while Bram holds the door."
+                    "Bless him while Bram holds the door."
+                    "Cast bless on Bram and the rest of us!"
+                    "While Bram holds the door, bless us all."
+                    "Bram holds the door while the rest of us get a bless."
+                    "Bram holds the door and I cast bless."
+                    "Bram holds the door. Bless us all!"
+                    "Bless us all while Wren keeps watch." ] do
+                  Expect.equal (offeredFor input) [ "cora" ] input
+          }
+
+          test "a spell that the words give to a named member is offered for nobody else" {
+              for input in
+                  [ "Bram casts bless."
+                    "Bram holds the door and casts bless."
+                    "Bram holds the door while casting bless."
+                    "Bram holds the door while he casts bless."
+                    "While Bram holds the door, he casts bless."
+                    "Bram draws his sword. He casts bless."
+                    "Bram climbs up by the light of the moon."
+                    "Light the way while Bram climbs." ] do
+                  Expect.isEmpty (offeredFor input) input
+
+              Expect.equal
+                  (offeredFor "Cora casts bless while Wren keeps watch.")
+                  [ "wren"; "cora" ]
+                  "as before: a cast word, two casters"
+
+              Expect.equal
+                  (offeredFor "Cora gives us her bless while Bram holds the door.")
+                  [ "cora" ]
+                  "the one who has it"
+          }
+
           test "a cast word naming nobody offers every caster; a named non-caster offers nobody" {
               Expect.equal (offeredFor "We cast every spell we have.") [ "wren"; "cora"; "vale" ] "the casters"
               Expect.isEmpty (offeredFor "Bram casts fireball at the wolf.") "Bram casts nothing"
