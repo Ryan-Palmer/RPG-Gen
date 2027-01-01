@@ -124,6 +124,13 @@ let may (pages: Page list) (world: World) (place: LocationId) : Result<unit, Bar
     else
         match Road.barred false pages world with
         | Some why -> Error(Held why)
+        // Where the last pages plainly have them, whatever waits there and however long the way: the log is behind.
+        | None when
+            world.Locations.ContainsKey place
+            && PageAndLog.hasThem pages world place
+            && (Road.walkTo pages world place).IsSome
+            ->
+            Ok()
         | None when
             world.Locations.ContainsKey place
             && Road.isNear pages world place
@@ -193,8 +200,14 @@ let corrected (pages: Page list) (world: World) (aside: Aside) : Aside =
     match world.Locations.Values |> Seq.tryFind isTold with
     | None -> aside
     | Some place ->
+        // Only what will be believed: else the two answers send the player round in a circle.
+        let way =
+            if (may pages world place.Id).IsOk then
+                $"If you are at {place.Name} already, say just that, \"We are already at {place.Name}\", or press it on the map."
+            else
+                $"You have yet to go to {place.Name}: by the map, or in your own words."
+
         { aside with
-            Answer =
-                $"The story has you at {here}. If you are at {place.Name} already, say just that, \"We are already at {place.Name}\", or press it on the map."
+            Answer = $"The story has you at {here}. {way}"
             Requested = []
             Events = [] }

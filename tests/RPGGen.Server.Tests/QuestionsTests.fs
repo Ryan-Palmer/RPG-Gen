@@ -424,6 +424,7 @@ let tests =
                       []
                       "the page"
                       [ "- Tam: Mend the roof. The pay is 5 gold." ]
+                      [ "- The letter says: Come at dusk." ]
                       []
                       []
                       "what does it pay?"
@@ -432,6 +433,8 @@ let tests =
                   told
                   "NOT TAKEN YET:\n- Tam: Mend the roof. The pay is 5 gold."
                   "a job, with its pay"
+
+              Expect.stringContains told "WHAT THE PARTY HAS READ:\n- The letter says: Come at dusk." "a writing"
 
               Expect.stringContains TablePrompts.asker "Never decide secrets" "the asker keeps secrets undecided"
           }

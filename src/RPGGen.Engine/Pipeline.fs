@@ -481,7 +481,7 @@ let private interpretStage
                         interpreted
                         |> withExtras
                         |> Result.map (fun ((actions, trace), call, extra) ->
-                            { Actions = biased actions
+                            { Actions = biased (Writings.settle before pages input actions)
                               Call = call
                               Extra = asked @ extra
                               Said = input
@@ -1416,6 +1416,18 @@ let private diceStage (turn: Turn) (ruled: Ruled) (talked: Talked) ct =
                     Events = mechanics.Events @ spent
                     World = Evolve.fold mechanics.World spent }
 
+        // What a writing says that a hero reads (docs/design/paper-read.md): settled before either writer tells of it.
+        let! writings, writingCalls =
+            if isOrdinary turn play then
+                WritingStep.read engine turn.Pages turn.Heard.Said mechanics before ct
+            else
+                Threading.Tasks.Task.FromResult([], [])
+
+        let mechanics =
+            { mechanics with
+                Events = mechanics.Events @ writings
+                World = Evolve.fold mechanics.World writings }
+
         return
             { Mechanics = mechanics
               Play = play
@@ -1432,7 +1444,14 @@ let private diceStage (turn: Turn) (ruled: Ruled) (talked: Talked) ct =
               JoinAnswer = joinAnswer
               Leaving = leaving
               Way = way
-              Calls = tryCalls @ joining.Asked.Calls @ joining.Calls @ talked.Telling.Calls @ joinCalls @ sentCalls }
+              Calls =
+                tryCalls
+                @ joining.Asked.Calls
+                @ joining.Calls
+                @ talked.Telling.Calls
+                @ joinCalls
+                @ sentCalls
+                @ writingCalls }
     }
 
 /// The Resolver's answer, with one repair pass, and who joins the party or leaves it (#224).
@@ -1839,6 +1858,7 @@ let private tellStage (turn: Turn) (diced: Diced) (resolverStep: Resolved) (ende
             if isOrdinary then
                 OutcomePrompts.note before after mechanics pages diced.Said
                 + OutcomePrompts.notHere false after mechanics pages diced.Said
+                + WritingPrompts.note before after mechanics pages diced.Said
                 + ArrivalPrompts.landTold before ended.Answered.Beat resolverStep.Events
             else
                 ""

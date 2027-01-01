@@ -530,6 +530,7 @@ let private requestFor
             Prompts.unableNote before mechanics.World (actions |> List.map _.Actor)
             + OutcomePrompts.note before mechanics.World mechanics pages input
             + OutcomePrompts.notHere true mechanics.World mechanics pages input
+            + WritingPrompts.note before mechanics.World mechanics pages input
             + SettledPrompts.noBlowNote before mechanics)
         |> fun note -> note + OutcomePrompts.noneLeft before actions input
 
@@ -922,6 +923,13 @@ let private settleAll (turn: Turn) (press: PartyMove.Press option) known (raw: R
                     Time = (if settled.Time.IsTravel then Minutes 10 else settled.Time) }
             | _ -> settled
 
+        // The page and the log have them at one place. Whatever the button or the page's first walk came to is settled already.
+        let settled, agreed =
+            if press.IsSome || turn.Fight.IsSome || stayed > 0 then
+                settled, None
+            else
+                PageAndLog.agree turn.Pages world input turn.Mechanics.Rolls settled
+
         let! settled, creatures, creatureCalls = CreatureStep.settle engine turn.Tier world known settled ct
 
         let! settled, handed, handedCalls =
@@ -944,6 +952,7 @@ let private settleAll (turn: Turn) (press: PartyMove.Press option) known (raw: R
                 @ careCalls
                 @ calls
                 @ markers "jobstayed" stayed
+                @ (agreed |> Option.map (fun name -> markers name 1) |> Option.defaultValue [])
                 @ creatureCalls
                 @ handedCalls
                 @ tradeCalls
@@ -997,6 +1006,13 @@ let private judgedJobs (turn: Turn) (isPressed: bool) (raw: Resolution) ct =
             let _, _, rejected = Decide.applyOps context now [ op ]
             rejected.IsEmpty
 
+        let raw =
+            { raw with
+                Ops = JobEnd.unmade now raw.Ops }
+
+        // A copy of a job's thing that the party found is the thing, for all that the jobs ask.
+        let now = JobEnd.withCopies pages now
+
         let ops, proven =
             if context.Denials.IsSome then
                 raw.Ops
@@ -1014,7 +1030,8 @@ let private judgedJobs (turn: Turn) (isPressed: bool) (raw: Resolution) ct =
             { raw with
                 Ops = JobEnd.inFront now heldQuests proven ops }
 
-        let! unshown, calls = JobDone.unshown engine turn.Before pages held proven input raw ct
+        let! unshown, calls =
+            JobDone.unshown engine (JobEnd.withCopies pages turn.Before) pages held proven input raw ct
 
         let ops =
             if context.Denials.IsSome then
@@ -1429,7 +1446,7 @@ let resolveWith
             if round.IsSome || speaker.IsSome || telling.IsSome then
                 []
             else
-                JobEnd.handing mechanics.World (lastBeat pages) said
+                JobEnd.handing (JobEnd.withCopies pages mechanics.World) (lastBeat pages) said
 
         // Whoever asked for a job hears that the party will not do it (#334): code ends it.
         let! refusing, refusalCalls =

@@ -1,0 +1,260 @@
+### 0.1 Merchant's Ledger (plain True), page 26
+IN Tovey reads the ledger.
+ACT NoRoll "plain writing is read without a roll"
+LOG [Merchant's Ledger says: A merchant's ledger recording various transactions in Keelmarket. The final entry reads: '14th of High Tide: Paid 20 gold to the Ironmongers for the expedited dismantling of the Widow's Wail.']
+PAGE Tovey flipped through the stained pages of the Merchant's Ledger, their eyes scanning the ink for more than just numbers. The final entry stood out like a wound: '14th of High Tide: Paid 20 gold to the Ironmongers for the expedited dismantling of the Widow's Wail.' A heavy realization sank in as they stared at the script. The scavengers were not merely performing a standard job; they had been paid a fortune to hurry, as if the goal was to tear the vessel apart before anything within could wake or react. The thick, cloying scent of tar seemed to grow heavier in the sudden silence of the beach. As the Ironmongers watched them with suspicious, narrowed eyes, the truth of the massive payment felt as cold and unsettling as the dark timber itself. The crew stood frozen, caught between the weight of the ledger and the pulsing shadow of the ship.
+DM The Merchant's Ledger says: A merchant's ledger recording various transactions in Keelmarket. The final entry reads: '14th of High Tide: Paid 20 gold to the Ironmongers for the expedited dismantling of the Widow's Wail.'
+TRUTHS The sudden, unnatural silence of the tide pool draws onlookers toward the mud.
+
+### 1.1 Crumpled Letter (plain True), page 32
+IN Tovey smooths out the letter and reads it.
+ACT NoRoll "reading a letter is a safe, non-consequential action"
+LOG [Crumpled Letter says: A note from an unknown sender to a merchant in Keelmarket, warning that the scrap of wood from the Widow's Wail must be delivered to the docks at midnight or the debt will be collected.]
+PAGE The salt-damp parchment felt tacky against Tovey's thigh as they smoothed the creases. The ink had bled slightly from the spray, turning the jagged letters into dark stains, but the message remained unmistakable. A warning to a merchant in Keelmarket, it stated, that a scrap of wood from the *Widow's Wail* must reach the docks by midnight, or the debt would be collected.
+
+A sudden, heavy stillness settled between the three companions. The rhythmic thrumming from the bundle in Halda’s arms seemed to grow more insistent, vibrating through her strong arms and into the very air. The threat was blunt and cold, transforming their hard-won prize into a ticking clock. Every muffled thump of the wood's heart felt like a step toward an inevitable reckoning. The wind carried the scent of old tar and looming shadows toward them.
+DM The letter is a warning to a merchant in Keelmarket, stating that a scrap of wood from the Widow's Wail must be delivered to the docks at midnight or the debt will be collected.
+TRUTHS The sudden, unnatural silence of the tide pool draws onlookers toward the mud.
+   The rhythmic pulsing is the heartbeat of a creature preserved in wood and salt.
+
+### 2.1 Logbook (plain True), page 60
+IN Tovey opens the logbook and reads the last entry.
+ACT NoRoll "reading a personal logbook is a safe, non-consequential action"
+LOG [Logbook says: A ship's logbook entry: 'The rhythm is not in the wood, but in the marrow. I tried to listen to the hull's cadence, but my eyes have gone milky white and I see nothing but the dark.']
+PAGE Tovey opened the logbook, the weathered parchment crinkling softly in the cool night air. By the flickering amber light of the campfire, they began to read the final, frantic entry aloud. The words felt heavy, sinking into the quiet of the road like stones dropped into deep, still water. The logbook spoke of a rhythm found not in the timber of a ship, but deep within the marrow of the living. It described a desperate attempt to listen to the cadence of a hull, only to find that the listener's eyes had turned milky white, leaving them to see nothing but a vast and absolute dark.
+
+A profound silence settled over the trio. Silas and Halda watched the dancing flames, the gravity of the words clinging to them like the scent of brine. The campfire hissed, casting long, distorted shadows across the dirt.
+DM The logbook contains a chilling entry: 'The rhythm is not in the wood, but in the marrow. I tried to listen to the hull's cadence, but my eyes have gone milky white and I see nothing but the dark.'
+TRUTHS The sudden, unnatural silence of the tide pool draws onlookers toward the mud.
+   The Widow's Wail was never meant to be dismantled, as its wood acts as a seal for a deep-sea rift.
+
+### 3.1 Rolled Parchment (plain True), page 74
+IN Tovey unrolls the parchment and reads it to everybody.
+ACT NoRoll "reading a known item to allies"
+LOG [Rolled Parchment says: A note from an unnamed watcher to an unknown recipient: 'The old man up on the Incline hasn't stopped staring at the empty clouds for three days.']
+PAGE Tovey unrolls the parchment, the dry paper rasping against their palms. They read the words aloud: 'The old man up on the Incline hasn't stopped staring at the empty clouds for three days.' A heavy silence falls as the group processes the cryptic warning. Suddenly, the ground beneath the wall shudders with a sharp, localized tremor that rattles the remaining letters in their slots. The vibration is brief but violent, sending a chill through the soles of their boots and causing the damp masonry to weep fresh beads of moisture. Dornamo looks up from the cobblestones, eyes wide as the echoes of the movement fade into the rain. “The stone is restless. It knows what the sky is hiding,” they say. The warning lingers in the air, thick and unsettling, as a sudden gust of wind sweeps down from the heights.
+DM The parchment says: 'A note from an unnamed watcher to an unknown recipient: "The old man up on the Incline hasn't stopped staring at the empty clouds for three days."'
+TRUTHS The sudden, unnatural silence of the tide pool draws onlookers toward the mud.
+   The Widow's Wail was never meant to be dismantled, as its wood acts as a seal for a deep-sea rift.
+   An old man's superstition about the wind carries a weight of truth.
+
+### 4.1 Travel Diary (plain True), page 74
+IN Tovey reads the diary.
+ACT NoRoll "plain writing is read without a roll"
+LOG [Travel Diary says: A small, thumbed diary belonging to an unnamed resident of Railfoot. The last entry reads: The old man up on Bess's Incline hasn't stopped staring at the empty clouds for three days.]
+PAGE Tovey turned the damp, thumbed pages of the diary, seeking a connection between the Widow's Wail and the lights near the Incline. The ink had bled into grey ghosts under the persistent rain, but one passage remained stark and clear. The last entry from a resident of Railfoot read: The old man up on Bess's Incline hasn't stopped staring at the empty clouds for three days.
+
+As the book clicked shut, a violent shudder raced through the earth. The cobblestones groaned and bucked beneath their boots, sending a rhythmic rattling through the chessboards wedged into the masonry. The vibrations felt deep and hollow, as if something massive was shifting far below the foundations of the town. High above, the heavy clouds hung motionless, yet the very ground seemed to tremble in anticipation of whatever the old man was watching.
+DM The diary says that an unnamed resident of Railfoot has been watching an old man up on Bess's Incline, who hasn't stopped staring at the empty clouds for three days.
+TRUTHS The sudden, unnatural silence of the tide pool draws onlookers toward the mud.
+   The Widow's Wail was never meant to be dismantled, as its wood acts as a seal for a deep-sea rift.
+   An old man's superstition about the wind carries a weight of truth.
+
+### 5.1 Account Book (plain True), page 27
+IN Fitch reads the account book.
+ACT NoRoll "plain writing is read without a roll"
+LOG [Account Book says: In Zemulin's personal account book, an entry dated last month records a sale of three jars of genuine saffron to Yoliri for twelve gold pieces.]
+PAGE Fitch flipped through the pages of the account book, the ink tracing a pattern of quiet deceit. An entry from only last month recorded the sale of three jars of genuine saffron to Yoliri for twelve gold pieces. The deception was plain; the vibrant red threads being pulled from the flowers now were nothing more than dyed marigold. 
+
+Before the truth could settle, the world buckled. A sickening, heavy heave threw the raft onto its side, the timber shrieking in protest. Kitchen tables skidded across the purple blooms, crashing into the stalks. Beneath the churning water of the Kelp Fields, a massive, dark shape drifted past, its presence marked by a deep, resonant thrumming that rattled the very bones of those on board. As the saffron field tilted dangerously toward the sea, the rhythmic pulsing from the depths grew louder.
+DM The account book shows an entry from last month recording a sale of three jars of genuine saffron to Yoliri for twelve gold pieces.
+TRUTHS A rumor of a planned protest against the tax-collectors spreads through the floating stalls.
+   The erratic swaying of the Eight Streets reaches a breaking point as the center knot gives way.
+
+### 6.1 Torn-Off Notice (plain True), page 34
+IN Fitch reads the notice.
+ACT NoRoll "ordinary, no roll needed (p 0.98; reading the text on the notice)"
+LOG [Torn-Off Notice says: A printed notice posted in Knot Square: All residents must move their mooring lines away from the Kelp Fields immediately due to the upcoming seasonal tide.]
+PAGE The Torn-Off Notice was blunt: All residents must move their mooring lines away from the Kelp Fields immediately due to the upcoming seasonal tide. Fitch stared at the ink, the warning chilling them more than the spray from the swell. Before the words could even settle, a sound like a cracking whip tore through the air. A main mooring line snapped, the sudden release of tension sending a violent tremor through the timber beneath them. 
+
+Without the restraint of the rope, a heavy raft began to drift erratically, sliding toward the edge of the Kelp Fields like a predator's shadow. A merchant, face flushed and eyes wide with terror, pointed a shaking finger toward the horizon. He bellowed that this chaos would drive every trader away from the Eight Streets, sending all the wealth of the town toward the distant, cold docks of Keelmarket.
+DM The notice says that all residents must move their mooring lines away from the Kelp Fields immediately due to the upcoming seasonal tide.
+TRUTHS A rumor of a planned protest against the tax-collectors spreads through the floating stalls.
+   The erratic swaying of the Eight Streets reaches a breaking point as the center knot gives way.
+
+### 7.1 Old Journal (plain True), page 57
+IN Fitch unties the journal and reads it.
+ACT NoRoll "ordinary, no roll needed (p 0.81; searching for clues or secrets)"
+LOG [Old Journal says: A note between traders in Ebb Market stating that the metalwork turned to ash overnight.]
+PAGE The morning's frantic shouting drifted through the cracks in the floorboards, but Fitch's attention was elsewhere. They reached for the old journal, their rope-scarred fingers brushing against the weathered cover. As they unfurled the parchment, the scent of salt and old ink rose to meet them. The handwriting was hurried, the ink faded by time and dampness, yet the message remained sharp and unsettling. 
+
+A note between traders in Ebb Market stated that the metalwork turned to ash overnight.
+
+The words felt heavy, a silent weight against the backdrop of the shouting outside. It was a strange, impossible thing to read while the world of the Eight Streets swayed and creaked around them. Fitch traced the lines, the mystery of the ash settling in their mind like silt at the bottom of the sea. Outside, the chaos continued to swell.
+DM The journal contains a note between traders in Ebb Market stating that the metalwork turned to ash overnight.
+TRUTHS A rumor of a planned protest against the tax-collectors spreads through the floating stalls.
+   The sound of rhythmic tapping leads to a market stall where ironwork is failing.
+
+### 8.1 Wax-Sealed Scroll (plain True), page 78
+IN "What was in that scroll?" Fitch unrolls it once more and reads it out loud, word for word.
+ACT NoRoll "ordinary, no roll needed (p 0.98; to decipher the meaning of the text)"
+LOG [Wax-Sealed Scroll says: A personal note from an unknown hand to the anchor-stone of Harrowslate, stating: 'The emerald pulse is rising; the anchor-stone must be held before the tide turns to ash.']
+PAGE Fitch unrolls the wax-sealed scroll once more, the parchment crinkling in the warm, tar-scented wind. The words are stark and heavy, a message from an unknown hand meant for the anchor-stone of Harrowslate: 'The emerald pulse is rising; the anchor-stone must be held before the tide turns to ash.' The warning hangs in the salt air, chilling the skin despite the humid breeze. As the final syllable fades from their lips, a thick, greasy residue of ancient, oxidized iron begins to seep from the gaps between the floorboards. The dark, metallic liquid pools near their feet, slick and smelling of old blood and rusted deeps. It oozes upward in slow, rhythmic surges, perfectly timed with the eerie light glowing from beneath the wood. The shadows of the upturned houses stretch long and distorted as the liquid spreads.
+DM The wax-sealed scroll says: A personal note from an unknown hand to the anchor-stone of Harrowslate, stating: 'The emerald pulse is rising; the anchor-stone must be held before the tide turns to ash.'
+TRUTHS A rumor of a planned protest against the tax-collectors spreads through the floating stalls.
+   The sound of rhythmic tapping leads to a market stall where ironwork is failing.
+   Strange shapes in the mud suggest something large has been feeding near the shore.
+   The rhythmic clanging is the sound of a massive, submerged iron vault being forced open from the outside.
+   The emerald glow is a magical byproduct of a broken containment knot meant to hold the anchor-stone.
+
+### 9.1 Ciphered Letter (plain False), page 26
+IN Tovey reads the ciphered letter.
+ACT Check
+  ("deciphering a coded message", SkillCheck Investigation, Medium, Normal, None)
+LOG []
+PAGE Tovey pressed the ciphered letter against a damp, salt-crusted plank, seeking a steady surface. Under the heavy, grey sky, they squinted at the swirling ink, trying to make sense of the frantic strokes. The symbols danced and shifted like minnows in a dark tide, refusing to settle into any recognizable language or pattern. No matter how they leaned into the light, the marks remained a jumble of meaningless scratches, offering nothing but confusion.
+
+Around them, the Breaking Beach remained a place of heavy labor and unspoken tensions. The Ironmongers watched from the mud, their silhouettes dark against the wreckage of the *Widow's Wail*. The great, dark ship loomed above, silent and imposing in the gloom, while the rhythmic thudding from its hull continued to beat through the very earth. Tovey sighed, folding the useless parchment away as the wind carried the sharp, biting scent of tar.
+DM You do not know what the letter says yet.
+TRUTHS The sudden, unnatural silence of the tide pool draws onlookers toward the mud.
+
+### 10.1 Rune Tablet (plain False), page 34
+IN Fitch reads the tablet.
+ACT Check ("deciphering the runes", SkillCheck Arcana, Medium, Normal, None)
+LOG []
+PAGE The symbols on the Rune Tablet refused to yield. Fitch leaned closer, squinting at the strange lines and curves, but the ancient script remained a meaningless jumble that danced mockingly under their gaze. No amount of study could bridge the gap between the etched grooves and the truth they sought.
+
+A deafening crack tore through the air, louder than the groan of the wood. At the edge of the square, a main mooring line snapped under the immense, biting tension, lashing out like a wounded serpent. The sudden release sent a heavy raft drifting erratically toward the Kelp Fields, swaying wildly with the momentum. Panic rippled through the crowd as a merchant screamed that the mounting chaos would drive all trade away from the Eight Streets, sending the merchants and their riches toward the distant, bustling docks of Keelmarket.
+DM You cannot know what the tablet says yet.
+TRUTHS A rumor of a planned protest against the tax-collectors spreads through the floating stalls.
+   The erratic swaying of the Eight Streets reaches a breaking point as the center knot gives way.
+
+### 11.1 Smudged Note (plain False), page 57
+IN Fitch reads the smudged note.
+ACT NoRoll "reading a note is a safe, non-consequential action"
+LOG [Smudged Note says: A note from a trader in Ebb Market to a merchant regarding their recent shipment: The metalwork turned to ash overnight.]
+PAGE Fitch pulled the smudged note from a deep pocket, smoothing the wrinkled parchment against a scarred thumb. The ink was faint, stained by salt and time, but the message remained chillingly clear: a trader in Ebb Market had written to a merchant regarding a recent shipment, noting that the metalwork turned to ash overnight. The words sat heavy in the mind, defying the logic of the sea. As the weight of the mystery settled, a low, rhythmic thrumming began to pulse through the floorboards, traveling up through the soles of their boots. The vibration grew, accompanied by that unsettling, metallic clanging from the dark depths below. The sound was no longer a distant echo but a steady, driving beat that seemed to rattle the very bones of the house. Somewhere beneath the swaying rafts, something was striking metal, and the rhythm was quickening.
+DM The smudged note says: A note from a trader in Ebb Market to a merchant regarding their recent shipment: The metalwork turned to ash overnight.
+TRUTHS A rumor of a planned protest against the tax-collectors spreads through the floating stalls.
+   The sound of rhythmic tapping leads to a market stall where ironwork is failing.
+
+### 0.2 Merchant's Ledger (plain True), page 26
+IN Tovey reads the ledger.
+ACT NoRoll "plain writing is read without a roll"
+LOG [Merchant's Ledger says: A merchant's ledger recording a sale to the Ironmongers: three planks of dark timber for forty gold pieces, marked for scrap-heap disposal at the Breaking Beach.]
+PAGE Tovey flipped through the stained pages of the ledger, the ink smudged by salt and sweat. A merchant's ledger recording a sale to the Ironmongers: three planks of dark timber for forty gold pieces, marked for scrap-heap disposal at the Breaking Beach. The massive sum for mere scrap-heap wood sat heavy on the page. The Ironmongers watched the priest and the bard with growing impatience, their hands resting near their tools as the rhythmic thudding from the hull grew louder. The sound was a heavy, wet beat that pulsed against the grey mud, matching the frantic rhythm of a heart. The workers shifted, their heavy boots sinking into the silt, their eyes tracking every movement of the strangers. A thick scent of tar and brine hung in the air, making the lungs feel heavy as the *Widow's Wail* continued to pulse in the gloom.
+DM The Merchant's Ledger contains a recording of a sale to the Ironmongers: three planks of dark timber for forty gold pieces, marked for scrap-heap disposal at the Breaking Beach.
+TRUTHS The sudden, unnatural silence of the tide pool draws onlookers toward the mud.
+
+### 1.2 Crumpled Letter (plain True), page 32
+IN Tovey smooths out the letter and reads it.
+ACT NoRoll "reading a letter is a safe, non-consequential action"
+LOG [Crumpled Letter says: A note from an unknown hand to a contact in Keelmarket, stating that the shipment of timber arriving at the Breaking Beach is not wood, but something else entirely.]
+PAGE The salt-crusted wind whipped through the Upturned Street, carrying the thick, resinous scent of hot tar. Tovey smoothed the crumpled parchment against their thigh, trying to flatten the wrinkles in the grey light. The ink was smudged by moisture, but the message was chillingly clear: a note from an unknown hand to a contact in Keelmarket, stating that the shipment of timber arriving at the Breaking Beach is not wood, but something else entirely. 
+
+As the words sank in, the rhythmic thrumming from the Heart of the Wail, tucked securely in Halda's arms, seemed to pulse in time with the growing dread in Tovey's chest. The wood was not wood, and they were currently carrying its strange, beating secret. Silence fell over the trio, broken only by the distant, hollow clatter of a hammer from the Nail Market. Tovey looked up from the letter, their eyes meeting the others.
+DM The letter is a note from an unknown hand to a contact in Keelmarket, stating that the shipment of timber arriving at the Breaking Beach is not wood, but something else entirely.
+TRUTHS The sudden, unnatural silence of the tide pool draws onlookers toward the mud.
+   The rhythmic pulsing is the heartbeat of a creature preserved in wood and salt.
+
+### 2.2 Logbook (plain True), page 60
+IN Tovey opens the logbook and reads the last entry.
+ACT NoRoll "reading a personal logbook is a safe, non-consequential action"
+LOG [Logbook says: The captain's final entry in the tarred logbook reads: 'The rhythm is not in the wood, but in the blood. When the ship-readers try to listen to the hull's cadence, their eyes turn milky white with the sight of it.']
+PAGE Tovey spread the logbook open, the tarred pages smelling of old salt and stale sweat. The captain’s final, frantic entry stared back at them from the weathered parchment: 'The rhythm is not in the wood, but in the blood. When the ship-readers try to listen to the hull's cadence, their eyes turn milky white with the sight of it.'
+
+A heavy silence fell over the roadside as the words sank in. The words felt like a weight, turning the air thick and difficult to swallow. The rhythmic thrumming of the Heart, once a distant annoyance, now felt less like a sound and more like a direct warning. It seemed to pulse through the very soil beneath them, a heartbeat that had nothing to do with the living. The darkness of the open country felt suddenly much deeper.
+DM The logbook says the rhythm is not in the wood, but in the blood, and that listening to the hull's cadence turns a ship-reader's eyes milky white with the sight of it.
+TRUTHS The sudden, unnatural silence of the tide pool draws onlookers toward the mud.
+   The Widow's Wail was never meant to be dismantled, as its wood acts as a seal for a deep-sea rift.
+
+### 3.2 Rolled Parchment (plain True), page 74
+IN Tovey unrolls the parchment and reads it to everybody.
+ACT NoRoll "reading a known item to allies"
+LOG [Rolled Parchment says: A note from an unknown hand to the resident of Bess's Incline, stating that the old man has been staring at the empty clouds for three days without blinking.]
+PAGE Tovey unrolled the parchment, the dry paper crinkling under the steady drizzle. As the words were read aloud, they sounded strange and hollow against the rhythm of the rain. The note, sent by an unknown hand to the resident of Bess's Incline, stated that the old man had been staring at the empty clouds for three days without blinking. The air felt thick and heavy, the message carrying a chill that had nothing to do with the wet stones. 
+
+Dornamo stopped sweeping, their shoulders slumped in a heavy, silent defeat. “The game is over. The silence is broken, and now the wind will take what's left,” they said.
+
+The task remained unfinished. Tolmond's rejection hung over them like the low-hanging mist, and the letters sat uselessly in Halda’s pack. Ahead, the steep, dark slope of Bess's Incline loomed through the grey light.
+DM The rolled parchment contains a note from an unknown hand to the resident of Bess's Incline, stating that the old man has been staring at the empty clouds for three days without blinking.
+TRUTHS The sudden, unnatural silence of the tide pool draws onlookers toward the mud.
+   The Widow's Wail was never meant to be dismantled, as its wood acts as a seal for a deep-sea rift.
+   An old man's superstition about the wind carries a weight of truth.
+
+### 4.2 Travel Diary (plain True), page 74
+IN Tovey reads the diary.
+ACT NoRoll "plain writing is read without a roll"
+LOG [Travel Diary says: A personal diary entry from an unnamed traveler: 'The old man up on Bess's Incline hasn't stopped staring at the empty clouds for three days.']
+PAGE Tovey flipped through the damp pages of the travel diary, their fingers tracing the ink as they searched for any mention of the Widow's Wail or the strange lights Nolmadon had described. They found only a single, unsettling entry from an unnamed traveler: 'The old man up on Bess's Incline hasn't stopped staring at the empty clouds for three days.' 
+
+The words had barely settled in their mind when the earth itself seemed to shudder. A sudden, localized tremor rippled through the cobblestones, a deep vibration that rattled the chessboards nestled against the wall of letters. The rain began to dance in frantic, uneven patterns against the stones, dancing to the rhythm of the shifting ground. A heavy, unsettled feeling rose from the mud, leaving the party standing in the wake of a world that refused to stay still.
+DM The diary entry says: 'The old man up on Bess's Incline hasn't stopped staring at the empty clouds for three days.'
+TRUTHS The sudden, unnatural silence of the tide pool draws onlookers toward the mud.
+   The Widow's Wail was never meant to be dismantled, as its wood acts as a seal for a deep-sea rift.
+   An old man's superstition about the wind carries a weight of truth.
+
+### 5.2 Account Book (plain True), page 27
+IN Fitch reads the account book.
+ACT NoRoll "plain writing is read without a roll"
+LOG [Account Book says: In an account book with a blue back, a merchant recorded: 'The swaying is too much; all buyers are moving to the distant docks of another land.']
+PAGE In an account book with a blue back, a merchant recorded: 'The swaying is too much; all buyers are moving to the distant docks of another land.' As Fitch flipped the pages, the grim words seemed to weigh more than the paper itself. The realization of a dying trade hung heavy in the salt air, but there was no time to ponder the merchant's sorrow. 
+
+A massive, dark shape rippled through the golden kelp in the distance, its presence felt as a heavy, rhythmic thrumming beneath the tilting floorboards. The vibration climbed up through the soles of their feet, a deep, pulsing heartbeat from the deep. Suddenly, the raft lurches violently to the port side. A heavy wooden crate, marked with the landlord's crest, skidded across the deck toward the edge, its contents rattling with a desperate, hollow sound.
+DM The blue book says: 'The swaying is too much; all buyers are moving to the distant docks of another land.'
+TRUTHS A rumor of a planned protest against the tax-collectors spreads through the floating stalls.
+   The erratic swaying of the Eight Streets reaches a breaking point as the center knot gives way.
+
+### 6.2 Torn-Off Notice (plain True), page 34
+IN Fitch reads the notice.
+ACT NoRoll "ordinary, no roll needed (p 0.98; searching for information)"
+LOG [Torn-Off Notice says: A printed notice posted in Knot Square: All residents must report any rhythmic vibrations or heavy thumping felt from the depths immediately to the Elder's office.]
+PAGE Fitch unfolded the scrap of paper, the edges rough against their calloused fingertips. The Torn-Off Notice was clear and urgent: All residents must report any rhythmic vibrations or heavy thumping felt from the depths immediately to the Elder's office. The words seemed to pulse in time with the low, steady thrumming that rose from the dark water below. 
+
+Before the realization could settle, a sound like a mountain splitting apart tore through the air. A massive mooring line snapped with the violence of a thunderclap, the sudden release of tension whipping the heavy hemp through the salty mist. A nearby raft lurched wildly, drifting helplessly toward the edge of the Kelp Fields. A merchant, clutching his wares, shrieked in terror as the streets groaned. He cried out that the mounting chaos would drive all trade away from the Eight Streets and toward the distant, prosperous docks of Keelmarket.
+DM The notice says that all residents must report any rhythmic vibrations or heavy thumping felt from the depths immediately to the Elder's office.
+TRUTHS A rumor of a planned protest against the tax-collectors spreads through the floating stalls.
+   The erratic swaying of the Eight Streets reaches a breaking point as the center knot gives way.
+
+### 7.2 Old Journal (plain True), page 57
+IN Fitch unties the journal and reads it.
+ACT NoRoll "ordinary, no roll needed (p 0.81; searching for secrets or clues)"
+LOG [Old Journal says: A trader's note in the Ebb Market journal states that the local metalwork turned to ash overnight.]
+PAGE Fitch spread the worn pages of the journal across a nearby crate, squinting against the pale morning light. The paper was brittle, smelling of salt and old dust. Their eyes traced the frantic scribblings of a trader from Ebb Market, reading the impossible claim that the local metalwork had turned to ash overnight. The words felt heavy and wrong, a chilling impossibility etched in ink. 
+
+As the weight of the note settled, a sudden, rhythmic clanging echoed from deep beneath the kelp. It was loud and insistent, a series of metallic strikes that sounded less like a beast's heartbeat and more like heavy hammers striking a hull. The vibration traveled through the wood and up into their very bones, pulsing in time with the strange, hollow thrumming from the depths. The mystery of the ash seemed to pulse in unison with the iron rhythm below.
+DM The journal contains a trader's note from the Ebb Market stating that the local metalwork turned to ash overnight.
+TRUTHS A rumor of a planned protest against the tax-collectors spreads through the floating stalls.
+   The sound of rhythmic tapping leads to a market stall where ironwork is failing.
+
+### 8.2 Wax-Sealed Scroll (plain True), page 78
+IN "What was in that scroll?" Fitch unrolls it once more and reads it out loud, word for word.
+ACT NoRoll
+  "ordinary, no roll needed (p 0.98; to decipher the text of the mysterious scroll)"
+LOG [Wax-Sealed Scroll says: A wax-sealed scroll found in a lockbox on the Salt-Grip carcass. It contains an emerald glow that pulses in time with the rhythmic clanging from below.]
+PAGE Fitch unrolled the wax-sealed scroll once more, the parchment crinkling sharply in the salt air. As they read the words aloud, the message was clear: 'A wax-sealed scroll found in a lockbox on the Salt-Grip carcass. It contains an emerald glow that pulses in time with the rhythmic clanging from below.' The words hung in the air, heavy and strange. As the final syllable escaped their lips, a sudden surge rushed through the wood, matching the rhythm of the text. A thick, greasy residue of ancient, oxidized iron began to seep from the cracks in the floorboards. The comforting scent of tar vanished, replaced instantly by the sharp, stinging ozone of a fresh lightning strike. The sudden, electric smell bit at the back of the throat, leaving a metallic taste on the tongue.
+DM You cannot know the full contents of the scroll yet, as you only read the part concerning the emerald pulse and the rhythmic clanging.
+TRUTHS A rumor of a planned protest against the tax-collectors spreads through the floating stalls.
+   The sound of rhythmic tapping leads to a market stall where ironwork is failing.
+   Strange shapes in the mud suggest something large has been feeding near the shore.
+   The rhythmic clanging is the sound of a massive, submerged iron vault being forced open from the outside.
+   The emerald glow is a magical byproduct of a broken containment knot meant to hold the anchor-stone.
+
+### 9.2 Ciphered Letter (plain False), page 26
+IN Tovey reads the ciphered letter.
+ACT Check ("deciphering a coded message", SkillCheck History, Medium, Normal, None)
+LOG []
+PAGE The heavy silence left by the Ironmongers' warning felt thicker than the salt-damp air. Tovey pulled the ciphered letter from their pack, seeking a distraction from the ship's unsettling, low pulse. They leaned into the dim light of Halda's torch, squinting at the parchment, but the ink refused to stay still. The symbols danced and twisted like eels in a tide pool, a knot of jagged lines that defied even their seasoned eyes. No matter how they tilted the page, the script remained a tangled web of mystery, offering no clarity to the traveler. The words were a locked chest without a key, mocking the very idea of a song or a story. Behind them, the *Widow's Wail* continued its rhythmic, muffled thudding, a heartbeat of dark timber that seemed to mock the uselessness of the ink.
+DM You do not know what is written in the letter yet.
+TRUTHS The sudden, unnatural silence of the tide pool draws onlookers toward the mud.
+
+### 10.2 Rune Tablet (plain False), page 34
+IN Fitch reads the tablet.
+ACT Check ("deciphering the runes", SkillCheck Arcana, Medium, Normal, None)
+LOG []
+PAGE Fitch hunched over the Rune Tablet, fingers tracing the deep, swirling etchings that danced beneath the morning sun. They squinted, searching for a familiar shape or a recognizable curve, but the marks remained a silent, meaningless jumble of lines. The ancient script was a locked door, and Fitch lacked the key to turn the lock.
+
+The momentary quiet was shattered by a deafening crack that tore through the air. A main mooring line, strained to its limit, snapped with the force of a whip. The sudden release sent a violent shudder through the timber. A heavy raft, lost to its tether, began drifting erratically toward the golden expanse of the Kelp Fields. Through the din, a merchant’s scream rose high and jagged, wailing that the chaos would drive every merchant and trader away from the Eight Streets and toward the distant, bustling docks of Keelmarket.
+DM You do not know yet.
+TRUTHS A rumor of a planned protest against the tax-collectors spreads through the floating stalls.
+   The erratic swaying of the Eight Streets reaches a breaking point as the center knot gives way.
+
+### 11.2 Smudged Note (plain False), page 57
+IN Fitch reads the smudged note.
+ACT NoRoll "reading a note is a safe, non-consequential action"
+LOG [Smudged Note says: A note passed between traders in Ebb Market states that the metalwork has turned to ash overnight.]
+PAGE Fitch pulled the smudged note from a pocket and studied the frantic, ink-stained handwriting. The words confirmed a bizarre rumor: a note passed between traders in Ebb Market states that the metalwork has turned to ash overnight. As the realization sank in, the rhythmic clanging from beneath the rafts grew louder, vibrating through the soles of their boots. The sound was heavy and hollow, a deep, metallic percussion that seemed to rattle the very marrow of their bones. The air felt thick with the scent of wet wood and the anticipation of something unseen. Every strike from below resonated through the floorboards, a steady, unnatural pulse that mocked the chaotic shouting from the street outside. The world felt unstable, held together by little more than fraying ropes and the uneasy silence of a town on the brink.
+DM The smudged note states that metalwork in Ebb Market has turned to ash overnight.
+TRUTHS A rumor of a planned protest against the tax-collectors spreads through the floating stalls.
+   The sound of rhythmic tapping leads to a market stall where ironwork is failing.
+

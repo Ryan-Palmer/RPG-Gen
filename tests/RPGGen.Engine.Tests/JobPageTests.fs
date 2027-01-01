@@ -883,6 +883,79 @@ let tests =
               Expect.equal (JobEnd.itself has Set.empty (fun _ -> true) copy) copy "nor once the party has it"
           }
 
+          testTask "a copy that the storyteller made while the job was on offer counts, and none is made (same-goal.md)" {
+              let stub = ReplyTests.resolutionWith None
+
+              let copy name description holder =
+                  ItemCreated
+                      { stamp with
+                          Id = ItemId "owl-stamp"
+                          Name = name
+                          Description = description
+                          Holder = holder }
+
+              /// Mira found it at the kiln, and stands before Wend with it.
+              let brought made =
+                  [ taken true
+                    page 1 [ made ]
+                    walkIn 2
+                    page 3 [ GoalRefused(HookKey "h1") ]
+                    page 4 [ ItemTransferred(ItemId "owl-stamp", HeldBy miraId); wayBack ]
+                    page 5 [ PartyMoved(town, opened.Party) ] ]
+
+              let found = copy "Owl Stamp" "A small stamp." (InLocation kiln)
+
+              let playSaying (input: string) pages ops =
+                  ReplyTests.playOn input (new JobJudge("NO")) pages talk { stub with Ops = ops } stub "They talk."
+
+              let handing = [ TransferItem(ItemId "owl-stamp", Destination "wend"); CompleteQuest(quest, "done") ]
+
+              let! (paid: Page), _, (resolving: string list), _ =
+                  playSaying "We give Wend the owl stamp." (brought found) handing
+
+              Expect.isTrue (paid.Events |> List.exists _.IsQuestEnded) "the job is done"
+              Expect.isTrue (paid.Events |> List.exists _.IsGoldChanged) "and paid"
+              Expect.isFalse (paid.Beat.Contains "not plain") "with no doubt"
+              Expect.stringContains resolving[0] "A JOB IS DONE: Wend [wend]" "the writer knows"
+
+              Expect.equal
+                  (Evolve.ofPages (brought found @ [ paid ])).Items[stamp.Id].Holder
+                  stamp.Holder
+                  "Orra has hers"
+
+              for made, what in
+                  [ copy "Stamp" "A small stamp." (InLocation kiln), "a stamp, not said to be the owl's"
+                    copy "Owl Stamp" "A forged copy." (InLocation kiln), "a false one"
+                    copy "Bronze Owl Stamp" "It is heavy." (InLocation kiln), "another one"
+                    copy "Owl Stamp" "A small stamp." (HeldBy miraId), "one made by a hero"
+                    copy "Owl Stamp" "A small stamp." (InLocation town), "one that was never at the kiln"
+                    copy "Owl Stamp" "A small stamp." (InContainer(ItemId "a-chest")), "one out of a chest" ] do
+                  let! (page: Page), _, _, _ = playSaying "We give Wend the owl stamp." (brought made) handing
+                  Expect.isFalse (page.Events |> List.exists _.IsQuestEnded) what
+
+              let making target name =
+                  [ CreateItem
+                        { Name = name
+                          Description = "A small stamp."
+                          Category = ItemCategory.Treasure
+                          SrdKey = None
+                          Worth = Some 0
+                          Destination = Destination target
+                          Quantity = 1 } ]
+
+              let offered = Evolve.ofPages [ taken true ]
+
+              let offered =
+                  { offered with
+                      Hooks = offered.Hooks |> List.map (fun hook -> { hook with Taken = None }) }
+
+              Expect.isEmpty (JobEnd.unmade offered (making "the-kiln" "Owl Stamp")) "it is there already"
+              let elsewhere = making (Id.location town) "Owl Stamp"
+              Expect.equal (JobEnd.unmade offered elsewhere) elsewhere "one in town is another's affair"
+              let other = making "the-kiln" "Bronze Stamp"
+              Expect.equal (JobEnd.unmade offered other) other "another thing"
+          }
+
           testTask "a whole page: what was asked for, shown or handed over, ends the job (334-stories-second)" {
               let stub = ReplyTests.resolutionWith None
               let atKiln = [ taken true; walkIn 1; page 2 [ GoalRefused(HookKey "h1") ] ]
