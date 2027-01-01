@@ -1,20 +1,18 @@
 // Character files from the articles of the private lore store (#636). Build RPGGen.Eval first.
 //   dotnet fsi people.fsx <person.jsonl> <out folder> <characters folder> count
-//   dotnet fsi people.fsx <person.jsonl> <out folder> <characters folder> trial <n>      n people, spread over long and short articles
-//   dotnet fsi people.fsx <person.jsonl> <out folder> <characters folder> run <n>        up to n more, the longest articles first
-// Code picks the people and takes name, pronouns and class. Gemma reads one article for the rest, and code checks what it wrote.
-// It goes on where it stopped (log.jsonl), overwrites nothing, and stops at a file named "stop" in the out folder or when something
-// else uses the card. No name belongs in this file.
+//   dotnet fsi people.fsx <person.jsonl> <out folder> <characters folder> give <size> <batches>   the next people, longest articles first
+//   dotnet fsi people.fsx <person.jsonl> <out folder> <characters folder> take <batch>            reads batches/<batch>.json
+// Code picks the people and takes name, pronouns and class. A writer (Sonnet, one agent a batch; Gemma's were too flat) gets
+// batches/<batch>.txt, which holds brief.md and the people, and writes <batch>.json (see `answers`). Code checks each card: a card with a
+// fault goes back once in <batch>-again.txt, then is dropped. Overwrites nothing; log.jsonl says what became of everybody.
+// No name belongs in this file.
 #load "../refs.fsx"
 
 open System
-open System.Diagnostics
 open System.IO
-open System.Net.Http
 open System.Text.Json
 open System.Text.Json.Nodes
 open System.Text.RegularExpressions
-open System.Threading
 open RPGGen.Core
 open RPGGen.Engine
 
@@ -26,35 +24,24 @@ type Article =
       Categories: string list
       Text: string }
 
-type ClassKey =
-    | Barbarian
-    | Bard
-    | Cleric
-    | Druid
-    | Fighter
-    | Monk
-    | Paladin
-    | Ranger
-    | Rogue
-    | Sorcerer
-    | Warlock
-    | Wizard
-
 type Standing =
     | Beginner
     | Seasoned
     | Renowned
 
-/// Gemma's answer, in the order it writes it. Whether the article gives a look is for code (`grounded`): asked for a word on it,
-/// Gemma said "nothing told" of 20 clear looks in 20 before it wrote the look, and of 13 after.
+/// A writer's answer. No Looks: the article gives none. No Talk: it says nothing of how they sound.
 type Reading =
-    { Looks: string
+    { Id: int
+      Looks: string option
       Concept: string
-      Talk: string
-      NearestClass: ClassKey
+      Talk: string option
+      Class: string
       Standing: Standing }
 
-type Logged = { Title: string; Outcome: string; File: string option; Seconds: float; Tries: int; ClassFrom: string option }
+/// Who is in a batch, by the numbers the writer sees.
+type Asked = { Id: int; Title: string }
+
+type Logged = { Title: string; Outcome: string; File: string option; Batch: string }
 
 let args = fsi.CommandLineArgs
 let out, library, mode = args[2], args[3], args[4]
@@ -177,20 +164,19 @@ let card (article: Article) (classKey: string) (reading: Reading) : CharacterLib
         { Name = nameOf article
           Pronouns = Some(pronouns article)
           Concept = Text.oneLine reading.Concept
-          Looks = Text.oneLine reading.Looks
+          Looks = reading.Looks |> Option.defaultValue "" |> Text.oneLine
           Class = classKey
           Array = scores
           Plus2 = best[0]
           Plus1 = best[1]
           Skills = skills
           Expertise = skills |> List.truncate (Creation.expertiseCount classKey) }
-      // An article may tell nothing of it.
-      Talk = Some(Text.oneLine reading.Talk) |> Option.filter (fun talk -> talk.Length > 15 && not (talk.Contains("not told", StringComparison.OrdinalIgnoreCase)))
+      Talk = reading.Talk |> Option.map Text.oneLine
       Portrait = None }
 
 /// A name the library's rules refuse is found before the model is asked.
 let nameIsGood article =
-    { Looks = "a look"; Concept = "a person"; Talk = "Plainly."; NearestClass = Fighter; Standing = Seasoned }
+    { Id = 0; Looks = Some "a look"; Concept = "a person"; Talk = None; Class = "fighter"; Standing = Seasoned }
     |> card article "fighter"
     |> CharacterLibrary.problems
     |> List.isEmpty
@@ -202,44 +188,28 @@ let people =
     |> List.filter (fun article -> isOne article && not (isKept article) && nameIsGood article)
     |> List.sortByDescending _.Text.Length
 
-// ---------- What Gemma reads and writes ----------
+// ---------- What the writer reads ----------
 
-let rules =
-    """You make a short card about one person of a fantasy world, from one article about them. The card is for a game in which the heroes may meet this person. Write only what the article says; where it says nothing, do not make it up. Write in your own words: never copy more than four words in a row from the article.
+let brief = File.ReadAllText(Path.Combine(__SOURCE_DIRECTORY__, "brief.md"))
 
-Looks: what a painter needs, in one phrase of 10 to 35 words: kind of being and build, about how old, hair, face, clothes. Only what can be seen. No name, no character, no past. If the article gives several looks, take the usual one in their prime. If it tells of no look, write "not told".
-Concept: who they are, in one phrase of 10 to 30 words that starts with "a", "an" or "the": what they do or did in the world, where, and what they want or are like. What others know of them. Nothing that they hide or that the article calls a secret, no disguise given away (of a false priest who robs pilgrims, write the priest whom people see), no way they died, no dates, no game rules.
-Talk: how they sound to a stranger, for whoever plays them: voice, temper, a habit of speech. Two or three very short sentences, at most 25 words in all, that fit their character in the article. Never what they did, and no quotation. For a made-up ferrywoman: "Short sentences, dry jokes. Calls everyone 'passenger'. Goes quiet when money is spoken of."
-NearestClass: the class nearest to how they live or fight.
-Standing: Beginner for somebody young or untried with no great deeds. Renowned for a ruler, a legend, a great mage, somebody known all over a land, or a power beyond common people. Seasoned for everybody else."""
+let shown (id: int) (article: Article) =
+    let part most wanted =
+        let text = sections article |> List.filter (fst >> wanted) |> List.map snd |> String.concat " " |> Text.oneLine
+        if text.Length > most then text[.. most - 1] + "..." else text
 
-let mostArticle = 14000
-
-/// The sections that tell who somebody is come first; the rest as far as there is room.
-let shown (article: Article) =
-    let rank (heading: string) =
-        if heading = "" then 0
-        elif isLook heading then 1
-        elif Regex.IsMatch(heading, "personality", any) then 2
-        elif Regex.IsMatch(heading, "appendix|appearances|external|see also|reading|behind|notes", any) then 9
-        elif Regex.IsMatch(heading, "activities|relation|possession|abilit", any) then 3
-        else 4
-
-    let text =
-        sections article
-        |> List.filter (fun (heading, _) -> rank heading < 9)
-        |> List.sortBy (fst >> rank)
-        |> List.map (fun (heading, words) -> if heading = "" then words else $"## {heading}\n{words}")
-        |> String.concat "\n\n"
-
-    if text.Length > mostArticle then text[.. mostArticle - 1] else text
-
-let promptOf (article: Article) =
-    let facts =
-        [ "race"; "occupation"; "titles"; "age"; "class" ]
-        |> List.choose (fun name -> fact name article |> Option.map (fun value -> $"{name}: {value}"))
-
-    String.concat "\n" [ $"Article: {article.Title}"; yield! facts; $"Pronouns on the card: {pronouns article}"; ""; shown article ]
+    [ $"### {id} {article.Title}"
+      for name in [ "race"; "sex"; "age"; "occupation" ] do
+          match fact name article with
+          | Some value -> $"{name}: {value}"
+          | None -> ()
+      $"pronouns: {pronouns article}"
+      match classOf article with
+      | Some key -> $"class: {key}"
+      | None -> ()
+      "who: " + part 500 ((=) "")
+      "looks: " + part 1300 isLook
+      "personality: " + part 600 (fun heading -> Regex.IsMatch(heading, "personality", any)) ]
+    |> String.concat "\n"
 
 /// Six words in a row that the article has too.
 let copied (article: Article) (text: string) =
@@ -247,66 +217,32 @@ let copied (article: Article) (text: string) =
     let theirs = runs (wordsOf (article.Summary + "\n" + article.Text)) |> set
     runs (wordsOf text) |> List.tryFind theirs.Contains
 
-/// How many telling words of a look the article's own looks section has: not the kind of being, the sex or the dress's plain words.
-let grounded (article: Article) (looks: string) =
-    let stems text = wordsOf text |> List.filter (fun word -> word.Length > 2) |> List.map (fun word -> word[.. min 4 (word.Length - 1)]) |> set
-    let plainWords =
-        stems ((fact "race" article |> Option.defaultValue "") + " human woman man female male the and who her his has was had not one person being elven dwarven wearing with around about long large small very that this their from have appears build clothes clothing told")
-    let told = sections article |> List.filter (fst >> isLook) |> List.map snd |> String.concat "\n" |> stems
-    Set.intersect (stems looks) told - plainWords |> Set.count
-
-let leastGrounded = 2
-
 let signs =
     [ "black|dark|raven|ebon|jet"; "white|pale|snow|ivory|silver|platinum|fair|light"; "red|crimson|scarlet|auburn|ginger|copper|rust"; "blond|gold|yellow|flaxen|fair|light|straw|honey|sand"
       "brown|chestnut|bronze|tan|hazel|dark|swarthy"; "gr[ae]y|silver|white|ash"; "green|emerald"; "blue|azure|sapphire"; "purple|violet|lavender|amethyst"
       "beard|whisker|goatee|stubble"; "moustache|mustache|whisker"; "scar"; "tattoo"; "bald|shaven|hairless|no hair"; "freckle"; "braid|plait"; "eye ?patch|one eye|one-eye" ]
 
-let faults (article: Article) (reading: Reading) =
-    let length name least most (text: string) =
-        [ if text.Trim().Length < least then $"{name} is too short"
-          if text.Trim().Length > most then $"{name} is longer than {most} characters" ]
+let faults (article: Article) (looks: string) (reading: Reading) =
+    let talk = reading.Talk |> Option.defaultValue ""
 
-    [ yield! length "Looks" 30 Creation.maxLine reading.Looks
-      yield! length "Concept" 30 220 reading.Concept
-      if reading.Talk.Length > 200 then "Talk is longer than 200 characters"
-      for name, text in [ "Looks", reading.Looks; "Concept", reading.Concept; "Talk", reading.Talk ] do
+    [ for name, least, text in [ "Looks", 30, looks; "Concept", 30, reading.Concept; "Talk", 0, talk ] do
+          if text.Length < least then $"{name} is too short"
+          if text.Length > Creation.maxLine then $"{name} is longer than {Creation.maxLine} characters"
           match copied article text with
           | Some run -> $"{name} copies \"{run}\" from the article: say it in other words"
           | None -> ()
       // A colour or a mark that the article does not have is made up.
       let article' = article.Summary + article.Text
       for sign in signs do
-          if Regex.IsMatch(reading.Looks, $@"\b(?:{sign})", any) && not (Regex.IsMatch(article', $@"(?:{sign})", any)) then
-              $"Looks tells of \"{sign.Split('|')[0]}\", which the article does not: leave it out"
-      if Regex.IsMatch(reading.Concept + reading.Talk, @"\b\d{3,4}\b|\bDR\b|\bsecret(?:ly|s)?\b|\bdecepti|\blur(?:e|es|ing)\b|\bdisguise|\bpos(?:es|ing) as|\bpretend|\bhidden (?:agenda|identity)|\bfalse (?:name|identity)|\bspy\b|\bdouble agent|\barticle\b", any) then "the Concept or Talk speaks of a date, a secret, a false face or the article itself: tell only what people see" ]
-
-let http = new HttpClient(Timeout = TimeSpan.FromMinutes 3.0)
-let agent = Llm.agent (Llm.chatClient http Llm.defaults) "people" rules 0.4f
-let schema = Schema.forType<Reading> Schema.Ids.Empty
-
-/// Gemma's card, asked once more with what is wrong. Ok None: no look is given.
-let read (article: Article) =
-    let ask prompt =
-        let reading, _, _ = (Llm.runJson<Reading> agent "person_card" schema prompt CancellationToken.None).Result
-        reading |> Result.mapError List.singleton
-
-    let prompt = promptOf article
-
-    match ask prompt with
-    | Error error -> 1, Error error
-    | Ok reading when grounded article reading.Looks < leastGrounded -> 1, Ok None
-    | Ok reading ->
-        match faults article reading with
-        | [] -> 1, Ok(Some reading)
-        | wrong ->
-            let wrongs = String.concat "\n- " wrong
-            match ask $"{prompt}\n\nYour first card:\n{Json.serialize reading}\nWrong in it:\n- {wrongs}\nWrite the whole card again." with
-            | Error error -> 2, Error error
-            | Ok again ->
-                match faults article again with
-                | [] -> 2, Ok(Some again)
-                | wrong -> 2, Error wrong
+          if Regex.IsMatch(looks, $@"\b(?:{sign})", any) && not (Regex.IsMatch(article', $@"(?:{sign})", any)) then
+              $"Looks tells of \"{sign.Split('|')[0]}\" or the like, which the article does not"
+      if Regex.IsMatch(reading.Concept + " " + talk, @"\b\d{3,4}\b|\bDR\b|\bsecret(?:ly|s)?\b|\bdecepti|\bdisguise|\bpos(?:es|ing) as|\bpretend|\bhidden (?:agenda|identity)|\bfalse (?:name|identity)|\bspy\b|\bdouble agent|\barticle\b", any) then
+          "the Concept or Talk speaks of a date, a secret, a false face or the article itself: tell only what people see"
+      match pronouns article with
+      | Pronouns.He when Regex.IsMatch(looks, @"\b(?:woman|girl|female)\b", any) -> "the pronouns are He, and Looks says a woman"
+      | Pronouns.She when Regex.IsMatch(looks, @"\b(?:man|boy|male)\b", any) -> "the pronouns are She, and Looks says a man"
+      | _ -> ()
+      if Srd.classes |> List.forall (fun data -> data.Key <> reading.Class) then $"no such class: {reading.Class}" ]
 
 // ---------- The run ----------
 
@@ -314,8 +250,7 @@ let readable = JsonSerializerOptions(WriteIndented = true, Encoder = Text.Encodi
 
 /// Never over a file that is there.
 let write (article: Article) (reading: Reading) =
-    let found = classOf article
-    let character = card article (found |> Option.defaultValue ((string reading.NearestClass).ToLowerInvariant())) reading
+    let character = card article (classOf article |> Option.defaultValue reading.Class) reading
 
     match CharacterLibrary.problems character with
     | [] ->
@@ -324,57 +259,69 @@ let write (article: Article) (reading: Reading) =
         let file = slug article.Title + ".json"
         use stream = new FileStream(Path.Combine(out, file), FileMode.CreateNew)
         stream.Write(Text.Encoding.UTF8.GetBytes(root.ToJsonString readable))
-        Ok(file, (if found.IsSome then "facts" else "gemma"))
+        Ok file
     | problems -> Error problems
 
-/// The card is ours only while nobody else uses it: after a second of our own quiet its load is near nothing.
-let isWanted () =
-    Thread.Sleep 1000
-    use smi = Process.Start(ProcessStartInfo("nvidia-smi", "--query-gpu=utilization.gpu --format=csv,noheader,nounits", RedirectStandardOutput = true))
-    let load = smi.StandardOutput.ReadToEnd().Trim()
-    match Int32.TryParse load with
-    | true, load -> load > 40
-    | _ -> true
+let batches = Path.Combine(out, "batches")
+let inBatches name = Path.Combine(batches, name)
+/// A writer may write only in its own worktree, so its answers are there (git ignores the folder).
+let answers = Path.Combine(__SOURCE_DIRECTORY__, "..", "..", "worlds", "people-636", "batches")
+let logged () = if File.Exists logPath then File.ReadLines logPath |> Seq.map (Json.deserialize<Logged> >> Result.defaultWith failwith) |> List.ofSeq else []
 
-let run (chosen: Article list) =
-    Directory.CreateDirectory out |> ignore
-    let started = Stopwatch.StartNew()
+/// Never over a batch that is there.
+let give (batch: string) (asked: (Asked * string) list) =
+    Directory.CreateDirectory batches |> ignore
+    use text = new StreamWriter(new FileStream(inBatches (batch + ".txt"), FileMode.CreateNew))
+    text.Write(brief + "\n" + String.concat "\n\n" (asked |> List.map snd) + "\n")
+    File.WriteAllText(inBatches (batch + ".ids"), Json.serialize (List.map fst asked))
+    printfn "%s: %d people, %d letters" batch asked.Length (asked |> List.sumBy (snd >> String.length))
 
-    let rec next (count: int) (left: Article list) =
-        match left with
-        | [] -> printfn "all done"
-        | _ when File.Exists(Path.Combine(out, "stop")) -> printfn "stopped: the stop file is there"
-        | _ when count % 5 = 0 && isWanted () -> printfn "stopped: something else uses the card"
-        | article :: rest ->
-            let clock = Stopwatch.StartNew()
-            let tries, answer = read article
+let take (batch: string) =
+    let read name = File.ReadAllText(inBatches name)
+    let asked: Asked list = read (batch + ".ids") |> Json.deserialize |> Result.defaultWith failwith
+    let readings: Reading list = File.ReadAllText(Path.Combine(answers, batch + ".json")) |> Json.deserialize |> Result.defaultWith failwith
+    let isLast = batch.EndsWith "-again"
+    let log title outcome file = File.AppendAllText(logPath, Json.serialize { Title = title; Outcome = outcome; File = file; Batch = batch } + "\n")
 
-            let outcome, file, from =
-                match answer with
-                | Ok None -> "no look", None, None
-                | Error wrong -> "refused: " + String.concat "; " wrong, None, None
-                | Ok(Some reading) ->
-                    match write article reading with
-                    | Ok(file, from) -> "made", Some file, Some from
-                    | Error problems -> "refused: " + String.concat "; " problems, None, None
+    let back =
+        [ for one in asked do
+              let article = articles |> List.find (fun article -> article.Title = one.Title)
+              let reading = readings |> List.tryFind (fun reading -> reading.Id = one.Id)
 
-            let logged = { Title = article.Title; Outcome = outcome; File = file; Seconds = Math.Round(clock.Elapsed.TotalSeconds, 1); Tries = tries; ClassFrom = from }
-            File.AppendAllText(logPath, Json.serialize logged + "\n")
-            next (count + 1) rest
+              let wrong =
+                  match reading with
+                  | None -> [ "no card was written" ]
+                  | Some { Looks = None } ->
+                      log one.Title "no look" None
+                      []
+                  | Some({ Looks = Some looks } as reading) ->
+                      match faults article looks reading with
+                      | [] ->
+                          match write article reading with
+                          | Ok file ->
+                              log one.Title "made" (Some file)
+                              []
+                          | Error problems -> problems
+                      | wrong -> wrong
 
-    next 0 chosen
-    let all = File.ReadLines logPath |> Seq.map (Json.deserialize<Logged> >> Result.defaultWith failwith) |> List.ofSeq
-    printfn "%.0f s; in the log:" started.Elapsed.TotalSeconds
-    for outcome, some in all |> List.groupBy (fun one -> one.Outcome.Split(':')[0]) do
-        printfn "  %s %d, %.1f s each, %d asked twice" outcome some.Length (some |> List.averageBy _.Seconds) (some |> List.filter (fun one -> one.Tries = 2) |> List.length)
+              if not wrong.IsEmpty then
+                  let wrongs = String.concat "; " wrong
+                  if isLast then log one.Title ("dropped: " + wrongs) None
+                  else one, $"{shown one.Id article}\nYOUR CARD: {Json.serialize reading}\nWRONG IN IT: {wrongs}" ]
 
-let done' =
-    if File.Exists logPath then
-        File.ReadLines logPath |> Seq.map (Json.deserialize<Logged> >> Result.defaultWith failwith >> _.Title) |> set
+    if not back.IsEmpty then give (batch + "-again") back
+    for outcome, some in logged () |> List.groupBy (fun one -> one.Outcome.Split(':')[0]) do
+        printfn "  %s %d" outcome some.Length
+
+let given =
+    if Directory.Exists batches then
+        [ for file in Directory.GetFiles(batches, "*.ids") do
+              yield! File.ReadAllText file |> Json.deserialize<Asked list> |> Result.defaultWith failwith |> List.map _.Title ]
+        |> set
     else
         Set.empty
 
-let left = people |> List.filter (fun article -> not (done'.Contains article.Title) && not (File.Exists(Path.Combine(out, slug article.Title + ".json"))))
+let left = people |> List.filter (fun article -> article.Text.Length >= 3000 && not (given.Contains article.Title))
 
 match mode with
 | "count" ->
@@ -388,16 +335,10 @@ match mode with
     let made = if Directory.Exists out then Directory.GetFiles(out, "*.json") |> List.ofArray else []
     let bad = made |> List.filter (File.ReadAllText >> CharacterFile.read >> Result.isError)
     printfn "made so far %d, of which the library's reader refuses %d; left to read %d" made.Length bad.Length left.Length
-| "trial" ->
-    let wanted = int args[5]
-    let part = wanted / 2
-    let spread (some: Article list) = [ for index in 0 .. part - 1 -> some[index * some.Length / part] ]
-    let long, short = left |> List.partition (fun article -> article.Text.Length >= 3000)
-    run (spread long @ spread short)
-| "run" -> run (left |> List.truncate (int args[5]))
-| "one" ->
-    // What is sent for the n-th person, and the raw answer. Writes nothing.
-    let article = people[int args[5]]
-    let _, raw, record = (Llm.runJson<Reading> agent "person_card" schema (promptOf article) CancellationToken.None).Result
-    printfn "%s\n=====\n%s\n%A" ((promptOf article)[.. 1500]) raw record
+| "give" ->
+    let before = given.Count
+    for index, some in left |> List.truncate (int args[5] * int args[6]) |> List.chunkBySize (int args[5]) |> List.indexed do
+        let first = before + index * int args[5]
+        give $"b{first + 1:D4}" (some |> List.mapi (fun place article -> { Id = first + place + 1; Title = article.Title }, shown (first + place + 1) article))
+| "take" -> take args[5]
 | other -> failwith $"no such mode: {other}"
