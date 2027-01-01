@@ -332,6 +332,8 @@ One author wrote all lines, who knows the tickets; so the open faults are well c
 
 ## The second sheet: frozen and blind
 
+**Played once on 1 January 2027, on batch 35, and spent: 89 of 121 right as judged** (`20270101-052048-sheet2-batch35`; `sheet-2-read.md`). Do not play it again as a test. Those who mend still do not open it, until the coordinator says so.
+
 `evals/mechanics/sheet-2.json` holds 121 more lines over the same eleven parts (30 December). **Nobody who mends the game may open it, `scenes-2.json` or `src/RPGGen.Eval/MechanicsScenes2.fs`.** It is played once, before Ryan plays, and is spent after that.
 
 - **Written apart:** its author had not read the first sheet's lines or section 5. What should happen comes from the SRD, `srd-audit.md` and `rules-cuts.md`. The judge is the same.
