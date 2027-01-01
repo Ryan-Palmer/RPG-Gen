@@ -8,7 +8,7 @@ import { byId, el, focusUnlessMoved } from "./dom.js";
 import { openMicrophone, refusal, release, toWav } from "./microphone.js";
 import { hushEvent, listeningEvent, readingEvent, recordingEvent } from "./voice.js";
 
-const longestSeconds = 30;
+const longestSeconds = 40;
 const rate = 48_000;
 /** A voice that was cleaned up makes a poor copy. */
 const asItIs: MediaTrackConstraints = { echoCancellation: false, noiseSuppression: false, autoGainControl: false };

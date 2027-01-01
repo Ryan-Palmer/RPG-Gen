@@ -410,7 +410,7 @@ type TakeSource =
 type Take = { Clip: byte array; Line: byte array }
 
 /// Say `line` in the voice of `clip`, for the form alone: no browser on /api/voice hears it.
-let private sample (voice: Voice) (reader: Reader) (stop: CancellationToken) (line: string) (clip: byte array) =
+let private sample (voice: Voice) (reader: Reader) (stop: CancellationToken) (line: string) (spokenIn: Speech.Clip) =
     alone voice.Lane (fun () ->
         task {
             use span = Telemetry.workSpan "sample"
@@ -418,7 +418,6 @@ let private sample (voice: Voice) (reader: Reader) (stop: CancellationToken) (li
             try
                 use deadline = CancellationTokenSource.CreateLinkedTokenSource stop
                 deadline.CancelAfter(sentenceDeadline line)
-                let spokenIn: Speech.Clip = { Text = Clips.words; Wav = clip }
 
                 match! reader.Speaker.Speak line (Some spokenIn) true deadline.Token with
                 | Error error ->
@@ -454,7 +453,12 @@ let take (voice: Voice) (source: TakeSource) (line: string) (ct: CancellationTok
                             | Described description -> designed voice reader over.Token 1 description
                             | Recorded wav -> Task.FromResult(Ok wav)
 
-                        let! said = sample voice reader over.Token line clip
+                        let words =
+                            match source with
+                            | Described _ -> Clips.words
+                            | Recorded _ -> Clips.script
+
+                        let! said = sample voice reader over.Token line { Text = words; Wav = clip }
                         return { Clip = clip; Line = said }
                     }
             })
@@ -472,7 +476,10 @@ let private sourceOf (reader: Reader) story sounds (person: Character) =
 let private clipOf (voice: Voice) (reader: Reader) story stop (sounds: Pronouns option) (person: Character) =
     task {
         let path, description = sourceOf reader story sounds person
-        let clip wav : Speech.Clip = { Text = Clips.words; Wav = wav }
+
+        let clip wav : Speech.Clip =
+            { Text = CharacterStore.wordsIn path
+              Wav = wav }
 
         try
             match description with

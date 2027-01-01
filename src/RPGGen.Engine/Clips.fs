@@ -9,6 +9,14 @@ open RPGGen.Core
 let words =
     "Well now, you have come a long way to find me, and the road is no kinder than it was. Sit down, then, and tell me what you want."
 
+/// What a reader reads aloud to record a voice (#655): about twenty seconds, calm, asking, excited and quiet, for the copy has
+/// only the moods it was given. It may be changed: each recording that is kept has its own words beside it (`saidIn`).
+let script =
+    "Come in out of the rain, and take the chair by the fire. Have you heard what they found under the old mill? A door, a great stone door, and nobody has ever seen it open! I went down there myself last night. I put my ear against it, very quietly, and something on the other side said my name."
+
+/// The file of a recording's words, beside the recording.
+let wordsFile (clip: string) = System.IO.Path.ChangeExtension(clip, ".txt")
+
 let folder = "clips"
 
 /// Where a person's clip lives in the story folder. People of one name and the same pronouns share it ("Gondolier",

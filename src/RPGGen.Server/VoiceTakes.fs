@@ -29,9 +29,10 @@ let private most = 12
 /// What the page records at.
 let private rate = 48_000
 
-let private shortest, private longest = 5, 31
+/// The script takes about twenty seconds; some read slowly. Under ten it was not read to its end.
+let private shortest, private longest = 10, 41
 
-/// The longest recording taken: a 44-byte header and 31 s of 48 kHz 16-bit mono.
+/// The longest recording taken: a 44-byte header and 41 s of 48 kHz 16-bit mono.
 let maxBytes = 44 + rate * 2 * longest
 
 let tooLong = $"that was too long: read for up to {longest - 1} seconds"

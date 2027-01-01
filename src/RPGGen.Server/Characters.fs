@@ -58,7 +58,7 @@ let library (root: CharacterStore.LibraryRoot) =
     let kept, unread = CharacterStore.listed root
     let voices = CharacterStore.voiceFiles root
 
-    {| VoiceScript = Clips.words
+    {| VoiceScript = Clips.script
        Characters =
         kept
         |> List.map (fun (one, faults) ->

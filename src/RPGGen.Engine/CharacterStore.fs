@@ -6,6 +6,7 @@ module RPGGen.Engine.CharacterStore
 open System
 open System.Collections.Concurrent
 open System.IO
+open System.Text
 open System.Text.Encodings.Web
 open System.Text.Json
 open FsToolkit.ErrorHandling
@@ -136,6 +137,14 @@ let private keptVoice (LibraryRoot folder) (id: string) = Path.Combine(folder, $
 
 let private recordedVoice (LibraryRoot folder) (id: string) = Path.Combine(folder, $"{id}.voice-recorded.wav")
 
+/// What a recording says (`Clips.script` as it was then).
+let private recordedWords (root: LibraryRoot) (id: string) = Clips.wordsFile (recordedVoice root id)
+
+/// What the clip at `path` says: the words beside it, or those of every designed clip (and of the first recordings).
+let wordsIn (path: string) : string =
+    let file = Clips.wordsFile path
+    if File.Exists file then File.ReadAllText file else Clips.words
+
 /// A reader's own recording before a made one.
 let private chosenVoice (root: LibraryRoot) (id: string) =
     [ recordedVoice root id; keptVoice root id ] |> List.tryFind File.Exists
@@ -232,7 +241,7 @@ let copy (root: LibraryRoot) (id: string) : Result<string, string> =
                 (Some(pictureOf root id))
 
         // A failure costs only the voice.
-        for voiceOf in [ keptVoice; recordedVoice ] do
+        for voiceOf in [ keptVoice; recordedWords; recordedVoice ] do
             if File.Exists(voiceOf root id) then
                 onDisk "the voice could not be copied" (fun () -> File.Copy(voiceOf root id, voiceOf root made, true))
                 |> ignore
@@ -256,7 +265,9 @@ let delete (root: LibraryRoot) (id: string) : Result<unit, string> =
                     File.Delete(pictureOf root id)
 
                     for clip in voicesOf root id do
-                        File.Delete clip)
+                        File.Delete clip
+
+                    File.Delete(recordedWords root id))
         }
 
 /// The file of a voice designed from `description`: other words are another file.
@@ -319,6 +330,9 @@ let keepVoice (root: LibraryRoot) (id: string) (isRecorded: bool) (clip: string)
 
             do!
                 onDisk "the voice could not be written" (fun () ->
+                    if isRecorded then
+                        Store.writeWhole (Clips.wordsFile target) (Encoding.UTF8.GetBytes Clips.script)
+
                     Store.writeWhole target (File.ReadAllBytes clip)
                     File.Delete other)
         }
@@ -333,7 +347,8 @@ let dropVoice (root: LibraryRoot) (id: string) : Result<unit, string> =
             do!
                 onDisk "the voice could not be deleted" (fun () ->
                     File.Delete(keptVoice root id)
-                    File.Delete(recordedVoice root id))
+                    File.Delete(recordedVoice root id)
+                    File.Delete(recordedWords root id))
         }
 
 /// Those without a portrait of their look (#634), for the painter: the heroes to play, then those of the people to meet who are

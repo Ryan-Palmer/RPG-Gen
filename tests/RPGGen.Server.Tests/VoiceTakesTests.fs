@@ -240,22 +240,22 @@ let tests =
                       within voice (fun studio ->
                           task {
                               let! status, _ = post (Characters.newVoice studio.Desk) (asBody request)
-                              let! recorded, _ = post (Characters.recordedVoice studio.Desk) (recording 8 3_000s)
+                              let! recorded, _ = post (Characters.recordedVoice studio.Desk) (recording 12 3_000s)
                               Expect.equal (status, recorded) (503, 503) "not now"
                               Expect.isFalse (Directory.Exists studio.Desk.Folder) "nothing left"
                           })
           }
 
           test "a recording loses its silence and is brought to one loudness" {
-              let cleaned = Expect.wantOk (VoiceTakes.cleaned (recording 8 300s)) "taken"
+              let cleaned = Expect.wantOk (VoiceTakes.cleaned (recording 12 300s)) "taken"
               let samples = (cleaned.Length - 44) / 2
-              Expect.floatClose Accuracy.medium (float samples / 48_000.0) 6.4 "six seconds and 0.2 at each end"
+              Expect.floatClose Accuracy.medium (float samples / 48_000.0) 10.4 "ten seconds and 0.2 at each end"
 
               let peak =
                   Seq.init samples (fun index -> int (BitConverter.ToInt16(cleaned, 44 + 2 * index))) |> Seq.max
               // -27 dBFS is 1464; the quiet ends take a little of the rms.
               Expect.isTrue (peak > 1_400 && peak < 1_600) $"louder: {peak}"
-              let loud = Expect.wantOk (VoiceTakes.cleaned (recording 8 30_000s)) "taken"
+              let loud = Expect.wantOk (VoiceTakes.cleaned (recording 12 30_000s)) "taken"
               Expect.isLessThan (abs (int (BitConverter.ToInt16(loud, loud.Length / 2)))) 2_000 "quieter"
           }
 
@@ -268,10 +268,10 @@ let tests =
                           for body in
                               [ Encoding.ASCII.GetBytes "not a recording"
                                 other
-                                recording 4 3_000s
-                                recording 32 3_000s
-                                recording 8 0s
-                                recording 8 50s ] do
+                                recording 9 3_000s
+                                recording 42 3_000s
+                                recording 12 0s
+                                recording 12 50s ] do
                               let! status, reply = post (Characters.recordedVoice studio.Desk) body
                               Expect.equal status 400 reply
                               Expect.stringContains reply "error" "told"
@@ -296,7 +296,7 @@ let tests =
               do!
                   studio (fun studio ->
                       task {
-                          let! take = made studio (Characters.recordedVoice studio.Desk) (recording 8 3_000s)
+                          let! take = made studio (Characters.recordedVoice studio.Desk) (recording 12 3_000s)
                           Expect.stringStarts take "recorded-" "recorded"
 
                           let! made = made studio (Characters.newVoice studio.Desk) (asBody request)
@@ -305,9 +305,18 @@ let tests =
 
                           let! _ = saved studio (Some id) { request with Take = Some take }
                           Expect.equal (files studio) [ "ada.voice-recorded.wav" ] "the recording in its place"
+                          let clip = Path.Combine(studio.Folder, "ada.voice-recorded.wav")
+                          Expect.equal (CharacterStore.wordsIn clip) Clips.script "with the words that were read"
+                          File.Delete(Clips.wordsFile clip)
+
+                          Expect.equal
+                              (CharacterStore.wordsIn clip)
+                              Clips.words
+                              "the first recordings read a clip's words"
+
                           let one = (Characters.library studio.Root).Characters.Head
                           Expect.equal (one.VoiceFile, one.VoiceRecorded) (Some "ada.voice-recorded.wav", true) "told"
-                          Expect.equal (Characters.library studio.Root).VoiceScript Clips.words "the script"
+                          Expect.equal (Characters.library studio.Root).VoiceScript Clips.script "the script"
 
                           let! _ =
                               saved
