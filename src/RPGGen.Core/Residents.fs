@@ -79,15 +79,17 @@ let private told (text: string) =
 /// The words that may be a kind of work: a shorter one than this says too little.
 let private work (text: string) = told text |> Set.filter (fun word -> word.Length >= 4)
 
+let private isAt (world: World) (resident: Resident) =
+    match resident.At, World.tryLocation world.PartyLocation world with
+    | Some place, Some here -> Slug.samePlace place here.Name
+    | _ -> false
+
 /// The unmet of the land where the party is, while it is somewhere safe, six at most: whoever `said` names, then those of
 /// the work it asks for here, those here, those of that work elsewhere, and the rest. Where a group is too long for the room,
 /// each `page` takes the next of it, so that the same few do not stand there for ever. A place not judged yet is safe if
 /// somebody of the region file is found there, for only its safe places give people.
 let near (page: int) (said: string) (world: World) : Resident list =
-    let isHere (resident: Resident) =
-        match resident.At, World.tryLocation world.PartyLocation world with
-        | Some place, Some here -> Slug.samePlace place here.Name
-        | _ -> false
+    let isHere = isAt world
 
     let isSafe =
         world.Judged.TryFind world.PartyLocation
@@ -128,3 +130,19 @@ let near (page: int) (said: string) (world: World) : Resident list =
                     let before, after = List.splitAt (int (int64 page * int64 room % int64 group.Length)) group
                     shown @ List.truncate room (after @ before))
             []
+
+/// The first of those `shown` whose work the player's words ask for, and who is no further off than this land at large. Nobody
+/// while somebody here does that work: then the words mean them.
+let asked (said: string) (world: World) (shown: Resident list) : Resident option =
+    let taken =
+        world.Characters.Values
+        |> Seq.filter (fun character -> character.Location = world.PartyLocation)
+        |> Seq.map (_.Concept >> work)
+        |> Set.unionMany
+
+    let words = told said - taken
+
+    shown
+    |> List.tryFind (fun resident ->
+        (resident.At.IsNone || isAt world resident)
+        && not (Set.intersect words (work resident.Trade)).IsEmpty)

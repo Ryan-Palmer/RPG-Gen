@@ -55,6 +55,31 @@ let tests =
               Expect.equal (Residents.near 0 "" dead |> names) [ "Ansel Pell" ] "dead"
           }
 
+          test
+              "whoever the words ask for is found, here or in the land at large, and not while another here does that work" {
+              let asked said world = Residents.near 0 said world |> Residents.asked said world |> Option.map _.Name
+
+              let one = living [ resident "Rowan Pell" (Some here); resident "Ansel Dow" None ]
+              Expect.equal (asked "We look for the town's baker." one) (Some "Rowan Pell") "here"
+              Expect.equal (asked "We look about us." one) None "nobody is asked for"
+
+              Expect.equal
+                  (asked "We look for a baker." (living [ resident "Ansel Dow" None ]))
+                  (Some "Ansel Dow")
+                  "at large"
+
+              let far = living [ resident "Rowan Pell" (Some "The Far Mill") ]
+              Expect.equal (asked "We look for a baker." far) None "lives elsewhere"
+              let met, _ = apply one [ npc "Odile Marsh" (Some "commoner") ]
+              let odile = met.Characters.Values |> Seq.find (fun character -> character.Name = "Odile Marsh")
+
+              let baking =
+                  { met with
+                      Characters = met.Characters.Add(odile.Id, { odile with Concept = "a baker" }) }
+
+              Expect.equal (asked "We ask the baker's name." baking) None "the words mean the baker who is here"
+          }
+
           test "in another land they are not told of" {
               let living = living [ resident "Rowan Pell" None ]
 

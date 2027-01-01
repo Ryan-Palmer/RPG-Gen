@@ -932,6 +932,13 @@ let questNote (world: World) =
 /// Who of a known world may be met here (#516), for the Resolver, so that it makes up nobody in their place. "" in every
 /// other story, and wherever the party is not somewhere safe.
 let residentsNote (page: int) (said: string) (world: World) =
+    // Without this line a page tells of "a weary apprentice" where a wainwright was asked for (#640).
+    let asked (shown: Resident list) =
+        match Residents.asked said world shown with
+        | Some one ->
+            $"\n- The player's words ask for what {one.Name} is ({one.Trade}). If the party looks for one or talks to one on this page, they find {one.Name}: create them, and use nobody without a name instead."
+        | None -> ""
+
     match Residents.near page said world with
     | [] -> ""
     | residents ->
@@ -943,7 +950,7 @@ let residentsNote (page: int) (said: string) (world: World) =
                 $"- {resident.Name}{Slice.bracket resident.Pronouns}{people}: {resident.Trade}. Found at: {place}.")
             |> String.concat "\n"
 
-        $"\n\nPEOPLE OF THIS LAND WHO ARE NOT IN THE STORY YET:\n{lines}\n- If this page needs somebody new and one of these fits, use that one with CreateCharacter, by the exact name, and make up nobody in their place. Bring in none of them only because they are listed, and somebody found at another place only where it is plain why they are here.\n- The party has not met them: the page gives a name only where somebody would say it. Where the state says otherwise of one of them, the state holds."
+        $"\n\nPEOPLE OF THIS LAND WHO ARE NOT IN THE STORY YET:\n{lines}\n- If this page needs somebody new and one of these fits, use that one with CreateCharacter, by the exact name, and make up nobody in their place. Bring in none of them only because they are listed, and somebody found at another place only where it is plain why they are here.\n- The party has not met them: the page gives a name only where somebody would say it. Where the state says otherwise of one of them, the state holds.{asked residents}"
 
 /// The care note (#250, docs/design/paid-care.md), appended after the Resolver's request only when someone here could tend
 /// a hurt member (`Care.healers`), the pages whose schema has `TendWound`. The prompt's own "Heal only for healing magic
