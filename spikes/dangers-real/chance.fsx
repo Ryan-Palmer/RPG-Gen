@@ -2,8 +2,9 @@
 // cantrips, spells and healing that those sheets have (docs/design/real-dangers.md section 18). No class feature that must be
 // asked for (Rage, Second Wind, Channel Divinity), no flight and no second plan, so a player does better.
 // `strength.fsx` gave its heroes `Attack(foe, None)`, which is a bare fist: its numbers are not to be used.
-// Usage: dotnet fsi spikes/dangers-real/chance.fsx <seeds> <out.tsv> <levels> <blocks> <parties: classes by +, or solos, pairs or fours> [spent] [count]
-// A block may be several: tough*2. `spent`: with no slot left. `count`: also what each class did.
+// Usage: dotnet fsi spikes/dangers-real/chance.fsx <seeds> <out.tsv> <levels> <blocks> <parties: classes by +, or solos, pairs or fours> [spent] [count] [fitted]
+// `fitted`: each creature grown as the plan's danger is (`Menaces.grown`).
+// A block may be several: tough*2, or grown: giant-crab^4^2 has four times the hit points and twice the damage dice. `spent`: with no slot left. `count`: also what each class did.
 #load "../refs.fsx"
 
 open System.IO
@@ -32,14 +33,34 @@ let blocks =
         args[3].Split ',' |> Array.toList
 
 let isSpent, isCounted = Array.contains "spent" args, Array.contains "count" args
+let isFitted = Array.contains "fitted" args
+
+/// "wolf^4^2": its hit points four times, its damage dice twice.
+let grownBy (text: string) =
+    match text.Split '*' |> Array.head |> _.Split('^') with
+    | [| key; hits; blows |] -> key, int hits, int blows
+    | parts -> parts[0], 1, 1
 
 /// "wolf*2" is two wolves.
 let several (text: string) =
-    match text.Split '*' with
-    | [| key; count |] -> key, int count
-    | _ -> text, 1
+    let key, _, _ = grownBy text
 
-let xpOf text = let key, count = several text in count * (Srd.tryStatBlock key).Value.Xp
+    match text.Split '*' with
+    | [| _; count |] -> key, int count
+    | _ -> key, 1
+
+let xpOf text =
+    let key, count = several text
+    let _, hits, blows = grownBy text
+    count * hits * blows * (Srd.tryStatBlock key).Value.Xp
+
+let grow world text (foe: Character) =
+    let _, hits, blows = grownBy text
+
+    if isFitted then Menaces.grown world foe else
+    { foe with
+        Hp = { foe.Hp with Current = hits * foe.Hp.Max; Max = hits * foe.Hp.Max }
+        Attacks = foe.Attacks |> List.map (fun line -> { line with Damage = { line.Damage with Count = blows * line.Damage.Count } }) }
 
 let parties =
     match args[4] with
@@ -223,6 +244,8 @@ let measure (level, party, world, block) =
                 if (Encounter.foesAt met met.PartyLocation).Length <> number then failwith $"%A{refused}"
                 met)
             world
+        |> fun met ->
+            { met with Characters = met.Characters |> Map.map (fun _ one -> if one.Kind = NonPlayer && one.Attitude = Hostile then grow met block one else one) }
     let fights = [ for difficulty in difficulties -> [ for seed in 1..seeds -> play difficulty met seed ] ]
     let share test (fights: (bool * bool * string list) list) = 100 * (fights |> List.filter test |> List.length) / seeds
     let refused = fights |> List.concat |> List.collect (fun (_, _, refused) -> refused) |> List.countBy id

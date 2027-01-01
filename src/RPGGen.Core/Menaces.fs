@@ -28,10 +28,13 @@ let weight (statBlock: string option) =
     | "shadow" -> 3 * block.Xp / 2
     | _ -> block.Xp
 
+/// What this foe weighs: a grown creature as many times its block.
+let weightOf (foe: Character) = Encounter.size foe * weight foe.StatBlock
+
 /// What several foes weigh together: more than their sum, for each has a turn. Four bandits beat pairs of level 1 in 57 fights of
 /// 100, where one tough of the same XP does in 5 (docs/design/real-dangers.md section 18).
 let weighed (foes: Character list) =
-    let sum = foes |> List.sumBy (_.StatBlock >> weight)
+    let sum = foes |> List.sumBy weightOf
 
     match foes with
     | []
@@ -52,6 +55,53 @@ let blockFor (world: World) (menace: Menace) : string option =
     let limit = limit world
 
     menace.Blocks |> List.tryFind (fun key -> weight (Some key) <= limit)
+
+/// People stay as strong as people are; a creature of the plan may be a great one.
+let private people =
+    set
+        [ "bandit-captain"
+          "tough"
+          "scout"
+          "bandit"
+          "cultist-fanatic"
+          "priest-acolyte"
+          "cultist"
+          "merfolk-skirmisher" ]
+
+/// The most times its hit points that a grown creature has: a longer fight than that is only long.
+let private mostHits = 6
+
+/// How many times its hit points and its damage dice a creature of the plan has, so that a small one is as strong as the party can
+/// bear: a crab "of impossible scale" had 13 hit points. Both grow, for hit points alone beat a party by wearing it out. The crab,
+/// the rat and the skeleton grow less: grown in full they beat too many pairs. Measured: docs/design/real-dangers.md section 24.
+let growth (world: World) (key: string) : int * int =
+    let room = limit world / max 1 (weight (Some key))
+
+    let room =
+        match key with
+        | "giant-crab"
+        | "giant-rat"
+        | "skeleton" -> 3 * room / 4
+        | _ -> room
+
+    if people.Contains key || room < 2 then 1, 1
+    elif room < 4 then room, 1
+    else min mostHits (room / 2), 2
+
+/// This sheet, just made from its block, grown for the party.
+let grown (world: World) (sheet: Character) : Character =
+    let hits, blows = sheet.StatBlock |> Option.map (growth world) |> Option.defaultValue (1, 1)
+    let hp = hits * sheet.Hp.Max
+
+    { sheet with
+        Hp = { sheet.Hp with Current = hp; Max = hp }
+        Attacks =
+            sheet.Attacks
+            |> List.map (fun line ->
+                { line with
+                    Damage =
+                        { line.Damage with
+                            Count = blows * line.Damage.Count } }) }
 
 let private entries (world: World) =
     [ match world.Arc with
@@ -100,7 +150,7 @@ let private isDealtWith (world: World) (person: Character) =
     || World.isCaptive person
 
 /// Those whose block is not the one that this party should meet, and the right one: made before anybody asked what they are, or
-/// before the party gained a level. Nobody who is hurt or dealt with: they have been fought, and a prisoner would be armed anew.
+/// before the party gained a level, for which a creature grows. Nobody who is hurt or dealt with: they have been fought, and a prisoner would be armed anew.
 let unfitted (world: World) : (Character * string) list =
     if world.Combat.IsSome then
         []
@@ -108,7 +158,9 @@ let unfitted (world: World) : (Character * string) list =
         [ for entry, menace in entries world do
               match bound world entry, blockFor world menace with
               | Some person, Some key when
-                  person.StatBlock <> Some key && person.Hp.Current = person.Hp.Max && not (isDealtWith world person)
+                  (person.StatBlock <> Some key || Encounter.size person <> (growth world key ||> (*)))
+                  && person.Hp.Current = person.Hp.Max
+                  && not (isDealtWith world person)
                   ->
                   person, key
               | _ -> () ]

@@ -96,8 +96,7 @@ let awardXp (world: World) (size: XpAward) = grantXp world (Srd.xpAward size (pa
 let foeXp (world: World) (foe: CharacterId) =
     world.Characters.TryFind foe
     |> Option.filter (fun character -> character.Kind = NonPlayer)
-    |> Option.map (fun character ->
-        character.StatBlock |> Option.bind Srd.tryStatBlock |> Option.defaultValue Srd.commoner |> _.Xp)
+    |> Option.map Encounter.xp
     |> Option.defaultValue 0
 
 /// What each living party member earns for a fight (SRD 5.2.1): the stat-block XP of every foe defeated (Dead, Down,

@@ -161,6 +161,56 @@ let tests =
               Expect.isEmpty (Menaces.unfitted (atLevel 4 hurt)) "in the middle of it"
           }
 
+          test "a small creature of the plan grows with the party, up to what it can bear; people do not (evening 8)" {
+              let crab = MenaceJudged(CastKey "k2", [ "giant-crab"; "dire-wolf"; "wolf"; "giant-rat" ], true)
+
+              let fit world =
+                  Menaces.unfitted world
+                  |> List.collect (fun (person, key) -> CastMade.fitted world person key)
+                  |> Evolve.fold world
+
+              let small = fit (Evolve.fold (madeIn planned) [ crab ])
+              let first = orielIn small
+              Expect.equal (first.StatBlock, first.Hp.Max) (Some "giant-crab", 39) "three times the block at level 1"
+              Expect.isEmpty (Menaces.unfitted small) "once"
+
+              let great = fit (atLevel 2 small)
+              let second = orielIn great
+              Expect.equal (second.Hp.Current, second.Hp.Max) (39, 39) "at level 2 as many hit points"
+              Expect.equal second.Attacks[0].Damage (Dice.d 2 6 |> Dice.plus 1) "and twice the dice"
+              Expect.equal (Encounter.xp second) 150 "it pays as it fights"
+              Expect.isLessThanOrEqual (Menaces.weighed [ second ]) (Menaces.limit great) "within the bound"
+              Expect.isEmpty (Menaces.unfitted great) "once"
+              Expect.isEmpty (Invariants.check small great) "a sound world"
+
+              Expect.equal (Menaces.growth (atLevel 5 great) "bandit") (1, 1) "nobody is a bandit of six men's strength"
+              Expect.equal (Menaces.growth (atLevel 5 great) "wolf") (6, 2) "never more than that"
+              Expect.equal (Menaces.growth planned "ogre") (1, 1) "what is strong already stays"
+          }
+
+          test "every creature of the plan is fitted once at each level, within the bound" {
+              let ladders =
+                  [ for kind in Creatures.kinds do
+                        for creature in Creatures.within kind do
+                            Creatures.ladder (Some kind) creature ]
+                  |> List.distinct
+
+              for blocks in ladders do
+                  for level in 1..5 do
+                      let world =
+                          Evolve.fold (atLevel level (madeIn planned)) [ MenaceJudged(CastKey "k2", blocks, true) ]
+
+                      let fitted =
+                          Menaces.unfitted world
+                          |> List.collect (fun (person, key) -> CastMade.fitted world person key)
+                          |> Evolve.fold world
+
+                      let what = $"{blocks.Head} at level {level}"
+                      Expect.isEmpty (Menaces.unfitted fitted) what
+                      let weight, limit = Menaces.weighed [ orielIn fitted ], Menaces.limit fitted
+                      Expect.isLessThanOrEqual weight limit what
+          }
+
           test "it turns on the heroes once the last event that needs it is told, and once only" {
               let ready = madeIn (Evolve.fold planned [ judged ])
               Expect.isEmpty (Menaces.rising ready 3) "its event waits"
