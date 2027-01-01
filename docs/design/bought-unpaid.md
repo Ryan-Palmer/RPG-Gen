@@ -48,3 +48,7 @@ Two who pay are each asked about with their own part, and both must have paid, o
 Of the seven that are missed, five charge the one who gets the thing with the whole sum, as before, and two charge nobody. They are left: the set is spent.
 
 The price that care took away (gold-01) is in the tests only: the fresh lines do not try it.
+
+**Saved pages** (85,829, kept and first answers, `count.fsx` with the old build and the new): `oneSided` has something to say on 50 answers, and on each it says the same as before. So no gift, loot, job's pay or counter deal is charged, and nothing twice. It also means that two who pay together are in no saved page but the unseen sheet's: the catch rests on the tests and the fresh lines. What care took away cannot be seen in saved pages.
+
+**Replays**: eight mechanics runs with their saved answers, old rules and new: the same line for line. The second sheet refuses to be played again, and was not.
