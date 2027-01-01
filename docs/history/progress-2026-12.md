@@ -1032,3 +1032,5 @@ Phase 0 is done (go given by Ryan, 7 Dec); its record is `docs/phase0-findings.m
 - 1 Jan: batch 38: "We split our gold evenly" makes the heroes' purses even (`share-coin.md`; found by hand on batch 37; batch 39: also when the answer makes coin from nothing).
 - 1 January, batch 40, from Ryan's first look at the start of the game: the library in pages, with Back and Close in the book's lettering and no story opened by itself (#633, `docs/design/library-pages.md`); portraits for the library's characters, painted in the quiet (#634); heroes to play apart from people to meet, with a search (#635).
 - 1 Jan: #640: a known land's people come from the character library (`character-library.md` section 8): all who fit are residents, two go to the plan, and a page is offered six by what the player asks for; no model measurement yet.
+
+- 1 January, batch 41: Back goes one step from a character's form, the two lists of characters fold, and no writing bar shows without a story (#639).

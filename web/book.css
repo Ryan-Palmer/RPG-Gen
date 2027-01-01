@@ -1193,6 +1193,8 @@ li:nth-child(3n + 3) > .volume { --hide: #4a5e33; --hide-dark: #26321a; }
 
 /* Over the cards on the desk, so that its command popup is whole. */
 .quill-line { position: relative; z-index: 10; padding: 0.5rem 1.5rem 0.9rem; }
+/* No story is open: there is nothing to write in, and only a message shows here. */
+body:has(.book.closed) :is(.where, .quill-row), body:has(.book.closed) .quill-line:has(#status:empty) { display: none; }
 .quill-form {
   position: relative;
   max-width: 54rem;
@@ -1804,7 +1806,9 @@ dl.screen-tree dd { margin: 0 0 0.2em 0.8em; }
 .library-more { margin: 0.6em 0; }
 .library-meet { margin: 0 0 0.9em; }
 .library-meet .wizard-hint { display: block; }
-.library-group { margin: 1.4em 0 0.4em; }
+.library-fold { margin: 1.4em 0 0.4em; }
+.library-fold > summary { cursor: pointer; margin-bottom: 0.4em; }
+.library-fold > summary .library-group { display: inline; margin: 0; }
 .library-characters-list { list-style: none; margin: 0; padding: 0; }
 .library-character { display: flex; gap: 1em; align-items: flex-start; padding: 0.9em 0; border-top: 1px solid rgba(43, 29, 20, 0.35); }
 .library-character-about { flex: 1; min-width: 0; overflow-wrap: anywhere; }

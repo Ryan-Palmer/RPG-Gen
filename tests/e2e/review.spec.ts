@@ -153,6 +153,7 @@ test.describe("stories that cannot be opened (#62)", () => {
     expect((await page.request.get("/api/stories/empty-opening")).status()).toBe(404);
     await page.goto("/#/empty-opening");
     await expect(book(page)).toHaveClass(/closed/);
+    await expect(page.locator("#input")).toBeHidden(); // no story, nothing to write in
     await page.locator('[data-to="shelves"]').click();
     await expect(page.locator(".volume").first()).toBeVisible();
     await expect(page.locator('.volume[data-story="empty-opening"]')).toHaveCount(0);

@@ -6,12 +6,13 @@ import { icons } from "./icons.js";
 import { found, partedList, searchField } from "./longlist.js";
 import { cameo } from "./panels.js";
 import { CharacterCard, enterMovesOn, field, lines, reasonsBox } from "./wizard.js";
-/** `kept`: someone written before a reload, put back in the form. */
-export function createCharacters(offer, kept) {
+/** `moved`: the form was opened or left. `kept`: someone written before a reload, put back in the form. */
+export function createCharacters(offer, moved, kept) {
     const root = el("div", { class: "wizard characters" });
     const status = el("p", { class: "wizard-hint characters-status", role: "status" });
     let writing = false;
     let written = () => undefined;
+    let back;
     const heading = (text) => el("h2", { class: "panel-title", tabindex: "-1" }, svg(icons.people, "panel-icon"), el("span", { text }));
     /** `whom`: said after the button's words to a screen reader, where many buttons have the same ones. */
     const button = (text, act, name = "plain-button", whom) => made({ class: name, text, "aria-label": whom && `${text} ${whom}` }, act);
@@ -91,9 +92,20 @@ export function createCharacters(offer, kept) {
         }
         return shown;
     };
+    /** A list under a heading that folds it away. A search opens it while it lasts. */
+    const section = () => {
+        const { list, more, show } = partedList({ class: "library-characters-list" }, drawn);
+        const heading = el("h3", { class: "library-group" });
+        const summary = el("summary", {}, heading);
+        const fold = el("details", { class: "library-fold", open: true }, summary, list, more);
+        let folded = false;
+        summary.addEventListener("click", () => (folded = fold.open)); // as it was before the click
+        const unfold = (searching) => (fold.open = searching || !folded);
+        return { fold, heading, show, unfold };
+    };
     const groups = [
-        { title: "Heroes to play", meet: false, ...partedList({ class: "library-characters-list" }, drawn), heading: el("h3", { class: "library-group" }) },
-        { title: "People to meet", meet: true, ...partedList({ class: "library-characters-list" }, drawn), heading: el("h3", { class: "library-group" }) },
+        { title: "Heroes to play", meet: false, ...section() },
+        { title: "People to meet", meet: true, ...section() },
     ];
     let all = [];
     const nobody = el("p", { class: "panel-empty", text: "Nobody has those words in their name or concept." });
@@ -105,7 +117,8 @@ export function createCharacters(offer, kept) {
         for (const group of groups) {
             const people = some.filter((one) => one.Meet === group.meet);
             group.heading.textContent = `${group.title} (${people.length})`;
-            group.heading.hidden = people.length === 0;
+            group.fold.hidden = people.length === 0;
+            group.unfold(search.value.trim() !== "");
             group.show(people);
         }
         nobody.hidden = some.length > 0;
@@ -118,7 +131,7 @@ export function createCharacters(offer, kept) {
         if (search.hidden)
             search.value = "";
         draw();
-        return el("div", {}, search, nobody, ...groups.flatMap((group) => [group.heading, group.list, group.more]));
+        return el("div", {}, search, nobody, ...groups.map((group) => group.fold));
     };
     const showLibrary = (library) => root.replaceChildren(heading("The Characters"), el("p", {
         class: "wizard-intro",
@@ -129,6 +142,9 @@ export function createCharacters(offer, kept) {
         ? el("div", { class: "library-unread" }, el("p", { class: "wizard-errors-title", text: "Files that could not be read" }), el("ul", {}, ...library.Unread.map((file) => el("li", {}, el("strong", { text: file.File }), `: ${file.Reason}`))))
         : "");
     const showForm = (one, again = false) => {
+        const list = again ? undefined : [...root.childNodes];
+        const from = document.activeElement;
+        const scrolled = root.parentElement?.scrollTop ?? 0;
         writing = true;
         status.textContent = "";
         const sheet = new CharacterCard(offer, () => undefined);
@@ -156,12 +172,30 @@ export function createCharacters(offer, kept) {
             title.querySelector("span").textContent = "A New Character";
             return true;
         };
-        const leave = (said) => {
+        const close = () => {
             writing = false;
             written = () => undefined;
-            load(said);
+            back = undefined;
+            moved();
         };
-        const leaveIt = button("Leave it", () => leave(""), "wizard-back");
+        /** Nothing is saved: the list is as it was, at the same place. */
+        const giveUp = () => {
+            close();
+            if (!list)
+                return load("");
+            root.replaceChildren(...list);
+            if (root.parentElement)
+                root.parentElement.scrollTop = scrolled;
+            if (from instanceof HTMLElement)
+                from.focus({ preventScroll: true });
+            look(300);
+        };
+        back = () => {
+            if (written() && !confirm("Go back without saving? What you changed here is lost."))
+                return;
+            giveUp();
+        };
+        const leaveIt = button("Leave it", giveUp, "wizard-back");
         const save = el("button", { type: "submit", class: "begin", text: "Save" });
         const form = el("form", { novalidate: true }, title, again && el("p", { class: "wizard-hint characters-status", text: "This is as you left it." }), el("div", { class: "library-meet" }, el("label", { class: "choice" }, meet, "Somebody to meet, not a hero to play"), el("span", { class: "wizard-hint", text: "They are offered only under \"Who may turn up\" in a new tale, and need no class. A hero to play may turn up too." })), el("ol", { class: "party-cards alone" }, sheet.root), field("How they talk", talk, "For when they turn up in a tale as somebody the party meets."), refused.root, el("div", { class: "wizard-actions" }, leaveIt, save));
         enterMovesOn(form);
@@ -178,13 +212,23 @@ export function createCharacters(offer, kept) {
                     focusUnlessMoved(save); // which lost the focus as it was greyed out
                     return refused.show(lost ? [`saving once more, as somebody new: ${one?.Name || "the old one"} was deleted in another tab`] : reasons);
                 }
-                leave(`${character.Hero.Name.trim()} is in the library.`);
+                close();
+                load(`${character.Hero.Name.trim()} is in the library.`);
             });
         });
         root.replaceChildren(form);
+        if (root.parentElement)
+            root.parentElement.scrollTop = 0;
         form.querySelector("[name=name]")?.focus();
+        moved();
     };
     if (kept)
         showForm(kept, true);
-    return { root, load: () => load(), written: () => written() };
+    /** Opened anew: a form that nobody wrote in does not stand in the way. */
+    const open = () => {
+        if (writing && !written())
+            back?.();
+        load();
+    };
+    return { root, load: open, written: () => written(), back: () => back };
 }
