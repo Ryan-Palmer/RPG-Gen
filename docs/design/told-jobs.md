@@ -26,3 +26,25 @@ Over every saved story that this build can read, no model (`spikes/told-jobs/cou
 | Jobs of this kind that would end later: read ten (or all, if fewer). One whose player has plainly told the giver afterwards, and that stays open | 0 |
 | Other jobs whose end moves | 0 |
 | The mechanics runs: right then, wrong now | 0 |
+
+## The count (1 January, `spikes/told-jobs/count.fsx`)
+
+81 jobs that were taken, in the played evenings, the saved stories, and the job stories and trials of 25 December. Seven runs of 24 and 25 December are in an older shape that this build cannot read.
+
+| | Mark | Found |
+|---|---|---|
+| Evening 9, page 38 | stays open | **yes**, and the page says so |
+| Evening 9, page 39 | ends there | **yes** |
+| Told plainly afterwards, and still open | 0 | **0 after one change**, 1 before it |
+| Other jobs whose end moves | 0 | **0 of 37** that ended |
+| The mechanics runs: right then, wrong now | 0 | **0, 0, 0, 0** (before the last narrowing, which only makes code end less by itself) |
+
+**Ten could not be read: only two would end later.** Five of the 81 jobs ask to be told. Two ended before the giver was told (evening 9, and trial 15 of 25 December), one ended as it was told, and two never ended: their player-bots did not get as far as finding out. All five were read.
+
+**The change.** In trial 15 the player tells the giver to their face and calls them only "Madam". The first rule wanted the name, and the job would have hung for two pages. Now it is enough that the giver is in the scene and that nobody else who is there is named.
+
+**What is left to the storyteller.** Code ends the job by itself only on a plain word of telling ("tell", "report", "explain", "inform", "describe"), and not in a question, a refusal, a condition or a promise for later. Of 12 honest reports in the old sets (of all kinds of job) 8 have no such word. There the storyteller's answer must end the job. It can: the journal reminds it, and no question is asked again. Tried and taken out: two words of what is so as telling. No saved report shows that it helps.
+
+**Ends away from the giver:** 11 of the 37 other jobs. Each now has its sentence on the page.
+
+**How it is built.** `Core/Rules/JobTelling.fs`: `finish` and `waiting` in `Steps/Resolve.fs`, `told` in `Pipeline.fs`. Not played with the model.
