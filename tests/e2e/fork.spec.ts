@@ -24,6 +24,7 @@ test("a Journal entry forks the story, the fork opens at that page and the libra
 
   // The library shows the fork right after its parent, marked.
   await page.getByRole("button", { name: "Library" }).click();
+  await page.locator('[data-to="shelves"]').click();
   const volumes = page.locator(".volume");
   const ids = await volumes.evaluateAll((buttons) => buttons.map((button) => (button as HTMLElement).dataset.story));
   expect(ids.indexOf(forkId)).toBe(ids.indexOf(story) + 1);

@@ -2,15 +2,18 @@
 import { expect, test } from "@playwright/test";
 import { asTheyAre, open, settledOn, shot, viewOf } from "./helpers.js";
 
-test("a famous land stands under its own heading, and a story begins there with its places and heroes", async ({ page, request }) => {
+test("a famous land stands on a page of its own, and a story begins there with its places and heroes", async ({ page, request }) => {
   await open(page);
   await page.getByRole("button", { name: "New story" }).click();
-  await expect(page.getByRole("heading", { name: "Famous lands" })).toBeVisible();
+  await page.locator('[data-to="ready-made"]').click();
+  await expect(page.locator(".tales [data-tale]").first()).toBeVisible();
+  await expect(page.locator(".tales")).not.toContainText("Tamsin");
+  await page.getByRole("button", { name: "Back to A New Tale" }).click();
+  await page.locator('[data-to="lands"]').click();
+  await expect(page.getByRole("heading", { name: "Famous Places" })).toBeVisible();
   const cards = page.locator(".famous-lands .tale");
   await expect(cards).toHaveCount(1);
   await expect(cards.locator(".tale-title")).toHaveText("The Vale of Tamsin");
-  await expect(cards.locator(".tale-party")).toHaveText(/^with Juniper Vane \(\w+\) and Osk Tarrow \(\w+\)$/);
-  await expect(page.locator(".tales:not(.famous-lands)")).not.toContainText("Tamsin");
   await cards.scrollIntoViewIfNeeded();
   await shot(page, "famous-lands", 600);
 

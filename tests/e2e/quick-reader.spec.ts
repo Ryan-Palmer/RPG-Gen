@@ -112,7 +112,8 @@ test("a tale chosen while a page is written says why it does not begin", async (
   const turns = await hold(page, "**/turns");
   await write(page, "look around");
   await expect.poll(() => turns.asked).toBe(1);
-  await page.locator("#library").click();
+  await page.locator("#new-story").click();
+  await page.locator('[data-to="ready-made"]').click();
   await page.locator('[data-tale="canned"]').click();
   await expect(status(page)).toHaveText("Wait for the page being written to finish.");
   turns.release();

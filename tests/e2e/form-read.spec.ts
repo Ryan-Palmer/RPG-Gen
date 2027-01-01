@@ -68,6 +68,7 @@ test("heroes written for a tale are kept while its own are ticked", async ({ pag
   await open(page);
   const choose = async () => {
     await page.click("#new-story");
+    await page.locator('[data-to="ready-made"]').click();
     await page.getByRole("button", { name: /^Begin this tale/ }).first().click();
   };
   await choose();
@@ -75,7 +76,7 @@ test("heroes written for a tale are kept while its own are ticked", async ({ pag
   const name = page.locator("form.tale-heroes [name=name]").first();
   await name.fill("Wren Ashby");
   await page.locator("form.tale-heroes input[value=ready]").check();
-  await page.getByRole("button", { name: "Back to the library" }).click();
+  await page.getByRole("button", { name: "Back to Adventures" }).click();
   await page.getByRole("button", { name: /^Begin this tale/ }).first().click();
   await expect(page.locator("form.tale-heroes input[value=ready]")).toBeChecked();
   await page.getByLabel("Heroes of my own").check();
@@ -160,6 +161,7 @@ test("the talk's world can be undone too, and its brief takes no keyboard from a
 test("the keyboard keeps its place when a tale's heroes are refused", async ({ page }) => {
   await open(page);
   await page.click("#new-story");
+  await page.locator('[data-to="ready-made"]').click();
   await page.getByRole("button", { name: /^Begin this tale/ }).first().click();
   await page.getByLabel("Heroes of my own").check();
   const begin = page.locator("form.tale-heroes button[type=submit]");

@@ -1,7 +1,7 @@
 // Before a ready-made tale begins (#577): who are its heroes? Those who come with it, or a party of the player's own, made with
 // the new-story form's own cards (wizard.ts). The server holds the rules.
 import type { CreationView, Difficulty, LibraryCharacter, PcChoice } from "./api.js";
-import { button, el, focusUnlessMoved, svg } from "./dom.js";
+import { el, focusUnlessMoved, svg } from "./dom.js";
 import { icons } from "./icons.js";
 import { createDifficulty, createParty, enterMovesOn, reasonsBox } from "./wizard.js";
 
@@ -25,7 +25,6 @@ export interface TaleChoices {
 export interface HeroesActions {
   /** Begin the tale, with its own heroes when there are none here: every reason it was refused, or none once it has begun. */
   begin: (difficulty: Difficulty, heroes?: PcChoice[]) => Promise<string[]>;
-  back: () => void;
   library: () => Promise<LibraryCharacter[]>;
 }
 
@@ -69,7 +68,7 @@ export function createHeroes(card: Card, offer: CreationView, actions: HeroesAct
     party.root,
     difficultyField,
     errors,
-    el("div", { class: "wizard-actions" }, button({ class: "wizard-back", text: "Back to the library" }, actions.back), submit),
+    el("div", { class: "wizard-actions" }, submit),
   );
   enterMovesOn(form);
   form.addEventListener("submit", (event) => {

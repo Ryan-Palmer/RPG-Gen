@@ -367,14 +367,19 @@ test.describe("the book", () => {
 
   test("the library lists stories and New story writes an opening", async ({ page }) => {
     await open(page);
-    await page.getByRole("button", { name: "New story" }).click(); // opens the library at its tales
-    await expect(page.locator(".tale:has([data-tale])")).toHaveCount(3); // the fake engine has one tale, our campaign (#515) and a made-up famous land (#516)
-    await expect(page.locator(".own-tale")).toHaveCount(1); // and the wizard's card
-    await expect(page.locator(".tale-party").first()).toHaveText("with Mira (rogue) and Bram (fighter)");
     // Another file of this group may have left its own stories.
     const before = ((await (await page.request.get("/api/stories")).json()) as unknown[]).length;
+    await page.getByRole("button", { name: "Library" }).click();
+    await shot(page, "library-front", 600);
+    await expect(page.locator(".volume, [data-tale]")).toHaveCount(0); // the front only leads on (#633)
+    await page.locator('[data-to="shelves"]').click();
     await expect(page.locator(".volume")).toHaveCount(before);
     await snap(page, "library");
+    await page.getByRole("button", { name: "New story" }).click(); // opens the library at its tales
+    await expect(page.locator(".own-tale")).toHaveCount(1); // the wizard's card
+    await shot(page, "library-tales", 600);
+    await page.locator('[data-to="ready-made"]').click();
+    await expect(page.locator(".tale:has([data-tale])")).toHaveCount(2); // the fake engine's one tale and our campaign (#515)
 
     await page.locator('[data-tale="canned"]').click();
     await asTheyAre(page);
@@ -385,6 +390,7 @@ test.describe("the book", () => {
     await expect(page.locator("#right-page .narration p").first()).not.toBeEmpty();
 
     await page.getByRole("button", { name: "Library" }).click();
+    await page.locator('[data-to="shelves"]').click();
     await expect(page.locator(".volume")).toHaveCount(before + 1);
     await page.locator(`.volume[data-story="${story}"]`).click();
     await expect(page).toHaveURL(new RegExp(`#/${story}/`));
@@ -438,11 +444,13 @@ test.describe("the book", () => {
     await page.goto("/");
     await expect(book(page)).toHaveClass(/closed/);
     await expect(page.locator("#panel")).toBeVisible();
-    await expect(page.locator(".panel-empty")).toHaveText("The shelves are bare.");
+    await expect(page.locator("#panel-body")).toContainText("The shelves are bare.");
     await expect(page.locator("#input")).toBeDisabled();
     await snap(page, "first-run");
 
     empty = false;
+    await page.locator('[data-to="tales"]').click();
+    await page.locator('[data-to="ready-made"]').click();
     await page.locator('[data-tale="canned"]').click();
     await asTheyAre(page);
     await expect(book(page)).not.toHaveClass(/closed/);

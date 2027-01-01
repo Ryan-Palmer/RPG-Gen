@@ -17,6 +17,7 @@ test("a volume with no cover is tooled leather, with its title on the spine and 
   });
   await page.goto("/#/silver-compass");
   await page.getByRole("button", { name: "Library" }).click();
+  await page.locator('[data-to="shelves"]').click();
   const volume = page.locator('.volume[data-story="silver-compass"]');
   await expect(volume).not.toHaveClass(/has-cover/);
   await expect(volume.locator(".cover-image")).toHaveCount(0);
@@ -43,6 +44,7 @@ test("a new story's cover is drawn after its first picture and shown on the shel
 
   await page.goto(`/#/${id}`);
   await page.getByRole("button", { name: "Library" }).click();
+  await page.locator('[data-to="shelves"]').click();
   const volume = page.locator(`.volume[data-story="${id}"]`);
   await expect(volume).toHaveClass(/has-cover/);
   const image = volume.locator("img.cover-image");
@@ -61,6 +63,7 @@ test("a cover that fails to load falls back to the leather", async ({ page }) =>
   });
   await page.goto("/#/silver-compass");
   await page.getByRole("button", { name: "Library" }).click();
+  await page.locator('[data-to="shelves"]').click();
   const volume = page.locator('.volume[data-story="silver-compass"]');
   await expect(volume).toBeAttached(); // a shelf not drawn yet has no cover image either
   await expect(volume.locator(".cover-image")).toHaveCount(0);

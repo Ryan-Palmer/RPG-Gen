@@ -7,7 +7,7 @@ import { found, partedList, searchField } from "./longlist.js";
 import { cameo } from "./panels.js";
 import { CharacterCard, enterMovesOn, field, lines, reasonsBox } from "./wizard.js";
 /** `kept`: someone written before a reload, put back in the form. */
-export function createCharacters(offer, back, kept) {
+export function createCharacters(offer, kept) {
     const root = el("div", { class: "wizard characters" });
     const status = el("p", { class: "wizard-hint characters-status", role: "status" });
     let writing = false;
@@ -123,7 +123,7 @@ export function createCharacters(offer, back, kept) {
     const showLibrary = (library) => root.replaceChildren(heading("The Characters"), el("p", {
         class: "wizard-intro",
         text: "Characters for any tale. Whoever they were before, each begins a new tale at level 1, with their class's kit and coin.",
-    }), el("div", { class: "wizard-actions" }, button("Back to the library", back, "wizard-back"), button("Make a character", () => showForm(), "begin")), status, library.Characters.length
+    }), el("div", { class: "wizard-actions" }, button("Make a character", () => showForm(), "begin")), status, library.Characters.length
         ? everybody(library.Characters)
         : el("p", { class: "panel-empty", text: "Nobody yet. Make someone, or keep a hero from a story's Party page." }), library.Unread.length
         ? el("div", { class: "library-unread" }, el("p", { class: "wizard-errors-title", text: "Files that could not be read" }), el("ul", {}, ...library.Unread.map((file) => el("li", {}, el("strong", { text: file.File }), `: ${file.Reason}`))))

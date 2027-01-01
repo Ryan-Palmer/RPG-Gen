@@ -40,6 +40,7 @@ test("the library names a story that cannot be opened", async ({ page }) => {
   await page.route("**/api/unlisted-stories", (route) => route.fulfill({ json: [{ Folder: "20261209-the-lost-one", Reason: "its title page is damaged (its pages are still in its folder)" }] }));
   await open(page, `/#/${story}`);
   await page.click("#library");
+  await page.locator('[data-to="shelves"]').click();
   await expect(page.locator("[data-unlisted]")).toContainText("20261209-the-lost-one: its title page is damaged (its pages are still in its folder).");
 });
 

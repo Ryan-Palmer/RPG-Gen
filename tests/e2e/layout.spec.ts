@@ -84,6 +84,7 @@ test("the book keeps its size as the quill's buttons come and go, and on a phone
 test("a volume's cover sits squarely beside its spine", async ({ page }) => {
   await open(page);
   await page.getByRole("button", { name: "Library" }).click();
+  await page.locator('[data-to="shelves"]').click();
   const volume = page.locator('.volume[data-story="silver-compass"]');
   // The layout's own measures: the panel is tilted a hair on the screen.
   // Both measured at one moment, again until they agree: the shelf may be drawn anew between two calls.
@@ -194,4 +195,35 @@ test("a panel is named for what it shows, and Escape in the settings gives the f
   await page.locator("#settings input[type=radio]").first().focus();
   await page.keyboard.press("Escape");
   await expect(page.locator("#settings-button")).toBeFocused();
+});
+
+test("Back is at the top left of a form and Close at its top right, and nothing scrolls under them", async ({ page }) => {
+  await open(page);
+  await page.getByRole("button", { name: "New story", exact: true }).click();
+  await page.getByRole("button", { name: "Write your own" }).click();
+  for (const size of [{ width: 1280, height: 720 }, phone]) {
+    await page.setViewportSize(size);
+    await page.waitForTimeout(400); // the panel has come in
+    await page.locator("#panel-body").evaluate((body) => body.scrollTo(0, 300));
+    const [panel, body, back, close] = [await box(page, "#panel"), await box(page, "#panel-body"), await box(page, "#panel-back"), await box(page, "#panel-close")];
+    expect(back.x - panel.x).toBeLessThan(40);
+    expect(panel.x + panel.width - close.x - close.width).toBeLessThan(40);
+    for (const way of [back, close]) expect(way.y + way.height).toBeLessThan(body.y + 6);
+  }
+  await page.getByRole("button", { name: "Back to A New Tale" }).click();
+  await page.getByRole("button", { name: "Back to The Library" }).click();
+  await expect(page.locator(".panel-title")).toHaveText("The Library");
+  await expect(page.locator("#panel-back")).toBeHidden();
+});
+
+test("with no story in the address the library is open and no story is; a reload keeps the story that is open", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator(".panel-title")).toHaveText("The Library");
+  await expect(page.locator("#book")).toHaveClass(/closed/);
+  await page.locator('[data-to="shelves"]').click();
+  await page.locator('.volume[data-story="silver-compass"]').click();
+  await expect(page).toHaveURL(/#\/silver-compass\//);
+  await page.reload();
+  await still(page);
+  await expect(page.locator("#panel")).toBeHidden();
 });
