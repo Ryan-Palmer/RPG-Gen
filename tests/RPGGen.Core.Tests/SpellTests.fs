@@ -2028,7 +2028,10 @@ let offered =
                     "Bram holds the door while the rest of us get a bless."
                     "Bram holds the door and I cast bless."
                     "Bram holds the door. Bless us all!"
-                    "Bless us all while Wren keeps watch." ] do
+                    "Bless us all while Wren keeps watch."
+                    "Heal Bram with cure wounds."
+                    "Give Bram a bless."
+                    "Heal her with cure wounds while Bram holds the door." ] do
                   Expect.equal (offeredFor input) [ "cora" ] input
           }
 
@@ -2040,6 +2043,10 @@ let offered =
                     "Bram holds the door while he casts bless."
                     "While Bram holds the door, he casts bless."
                     "Bram draws his sword. He casts bless."
+                    "Have Bram cast bless."
+                    "Tell Bram to cast bless on us."
+                    "Now Bram gives us a bless."
+                    "Bram with a bless on his lips holds the door."
                     "Bram climbs up by the light of the moon."
                     "Light the way while Bram climbs." ] do
                   Expect.isEmpty (offeredFor input) input
@@ -2048,6 +2055,12 @@ let offered =
                   (offeredFor "Cora casts bless while Wren keeps watch.")
                   [ "wren"; "cora" ]
                   "as before: a cast word, two casters"
+
+              let upright = casters.Party |> List.filter ((<>) (CharacterId "bram"))
+
+              Expect.isEmpty
+                  (Spellcasting.offeredCasters casters "Bram gives us a bless while Vale shoots." upright)
+                  "Bram is down, and it is still his"
 
               Expect.equal
                   (offeredFor "Cora gives us her bless while Bram holds the door.")

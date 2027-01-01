@@ -604,9 +604,16 @@ let private nextDoer =
 
 let private himOrHer = Cues.wholeWords [ "he"; "she"; "they"; "his"; "her"; "their" ]
 
+/// The name that starts here is whom the magic is for: "heal Bram with cure wounds", "give Bram a bless". Not one that
+/// starts its part of the sentence ("Bram, with his sword"), nor "have Bram cast bless".
+let private isGivenTo (part: string) (at: int) =
+    Regex.IsMatch(part.Substring(0, at), @"\w\s+$")
+    && not (Regex.IsMatch(part.Substring(0, at), @"\b(?:and|then|but|as|so|now)\s+$", RegexOptions.IgnoreCase))
+    && Regex.IsMatch(part.Substring at, @"^[\w'’-]+\s+(?:with|an?|the|some)\b", RegexOptions.IgnoreCase)
+
 /// The spells that the words name without saying who casts them: no one of `named`, nor a "he" or "she", stands before
 /// the spell in its part of the sentence ("Bless us all while Bram holds the door"). "Bram casts bless" and "Bram
-/// shelters behind his shield of faith" are about Bram. Not a spell whose name is an everyday word, unless the words ask
+/// shelters behind his shield of faith" are about Bram; "heal Bram with cure wounds" is for him. Not a spell whose name is an everyday word, unless the words ask
 /// for magic.
 let private castByNobodyNamed (named: Character list) (voice: string) =
     let isPlain key = plainWordSpells.Contains key || everydayNames.Contains key
@@ -616,7 +623,10 @@ let private castByNobodyNamed (named: Character list) (voice: string) =
     |> List.map (fun part ->
         let pronouns = himOrHer.Matches part |> Seq.map _.Index |> List.ofSeq
 
-        match pronouns @ (named |> List.choose (fun character -> namedAt character part)) with
+        match
+            pronouns @ (named |> List.choose (fun character -> namedAt character part))
+            |> List.filter (isGivenTo part >> not)
+        with
         | [] -> part
         | places -> part.Substring(0, List.min places))
     |> List.map namedSpells
@@ -652,11 +662,18 @@ let offeredCasters (world: World) (input: string) (casters: CharacterId list) =
 
     let knows key (character: Character) = character.Spells |> Option.exists (Set.contains key)
 
+    // Anyone named in the party, also who cannot act now: "Bram casts bless" is Bram's when he is down.
+    let anyNamed =
+        world.Party
+        |> List.choose world.Characters.TryFind
+        |> List.filter (fun character -> (namedAt character voice).IsSome)
+
     let unsaid =
         if named.IsEmpty then
             Set.empty
         else
-            castByNobodyNamed named voice |> Set.filter (fun key -> not (named |> List.exists (knows key)))
+            castByNobodyNamed anyNamed voice
+            |> Set.filter (fun key -> not (anyNamed |> List.exists (knows key)))
 
     people
     |> List.filter (fun character ->
