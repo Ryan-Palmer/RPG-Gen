@@ -1913,6 +1913,11 @@ let tests =
                           | _ -> false)
                   then
                       Expect.isTrue (isHers won) "she has it"
+
+                      Expect.isFalse
+                          (won.Beat.Contains "stands in the party's way")
+                          "and no line of code's says that Orra stops it"
+
                       Expect.isFalse won.Repaired "nothing was refused"
 
                       Expect.equal

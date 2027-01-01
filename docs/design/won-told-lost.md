@@ -39,7 +39,7 @@ One blind reader gets the typed line, the dice and the page, mixed with the 10 s
 | M4 | What is so (the job's hidden truth) told on a page with no won roll | none |
 | M5 | A page with no won roll gets the same note and the same refusals as before | by code and tests |
 
-## 4. Result (1 January, build 14a2ebe1d, 44 turns, one blind reader over 54 pages)
+## 4. Result (1 January, run `20270101-won-told-lost`, build 14a2ebe1d, 44 turns, one blind reader over 54 pages)
 
 | # | Result |
 |---|---|
@@ -61,3 +61,13 @@ The 10 saved pages, read in the same pile: of the 9 with only won tries, 4 gave 
 6. **A won look** does not lift the stop: it finds, and does not take.
 
 **Not measured:** how many pages a job now takes from start to end, and whether jobs feel too quick. The party can be done on the first page in front of somebody, by one won roll.
+
+### 4a. After a second look at the pages
+
+- **A fault found in the log, and mended after the run.** The reader saw the page and not the beat. Where the one who gives way had no words of their own, code still added "stands in the party's way, and will not have it" to the beat: on 1 of the 13 won pages. Later pages are written from that beat. Code no longer adds it, and `JobPageTests` checks that. The 44 turns were not played again.
+- **Any won roll spends their stand**, also one for something beside the goal. So after a win on their first page, the page with a part of what is so as their reason does not come. That is what V2b of `jobs-in-play.md` leaned on, and its marks were not run again.
+- **Beside the goal, only the note holds it back now.** That rests on three pages.
+- **`GoalRefused` is now also written where they gave way**, so in the log it means "they have had their stand", not "refused". The trials' count of stopped goals (`JobTrials`) reads it in the old way.
+- **Truths.** The reader did not know what is so. I set each new page beside the job's own truth by shared words, and read those with 3 in 10 or more: none told it. Two lost pages repeat the old notice on the wall, which the party had already been shown.
+- **A near miss for M2:** one lost theft leaves the letters "in their grasp" on the page, though the log moves nothing. It is on the path that did not change.
+- **The old build was not played.** What stands against the new pages is the ten saved ones, each told once.

@@ -1760,7 +1760,10 @@ let private withCodeWords (turn: Turn) (diced: Diced) (resolverStep: Resolved) (
           yield! words.ShutWays
 
           match resolverStep.InTheWay |> Option.bind (fun who -> World.tryCharacter who after) with
-          | Some person when line |> Option.forall (fun (line: Replies.Line) -> line.Speaker.Id <> person.Id) ->
+          | Some person when
+              not resolverStep.GaveWay
+              && line |> Option.forall (fun (line: Replies.Line) -> line.Speaker.Id <> person.Id)
+              ->
               $"{person.Name} stands in the party's way, and will not have it."
           | _ -> ()
           yield! met turn diced ended (writing answered)

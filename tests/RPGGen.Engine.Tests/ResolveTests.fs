@@ -58,6 +58,7 @@ let resolved (repairCall: Llm.CallRecord option) : Resolve.Resolved =
       TurnGaps = RoundTurns.Gaps.None
       KeptSettleCalls = []
       InTheWay = None
+      GaveWay = false
       Stopped = []
       Doubts = [] }
 

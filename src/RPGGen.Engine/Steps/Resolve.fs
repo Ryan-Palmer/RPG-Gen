@@ -488,6 +488,8 @@ type Resolved =
         KeptSettleCalls: Llm.CallRecord list
         /// Who stood in the way of a job's goal on the page (#334, `JobVisit`).
         InTheWay: CharacterId option
+        /// They had the page and stopped nothing: the party won its try (docs/design/won-told-lost.md).
+        GaveWay: bool
         /// The jobs whose goal somebody stopped the party from meeting.
         Stopped: HookKey list
         /// The jobs that an answer ended though they are not done (`JobDone`): the first answer's and the repair's.
@@ -755,6 +757,7 @@ let private resolvedFrom
       TurnGaps = turnGaps
       KeptSettleCalls = kept.Calls
       InTheWay = None
+      GaveWay = false
       Stopped = []
       Doubts = passes |> List.collect _.Doubts |> List.distinctBy _.Job }
 
@@ -1731,6 +1734,7 @@ let resolveWith
                     @ (if settles then markers "deedends" 1 else [])
                     @ (given |> Option.map (fun (_, path) -> markers path 1) |> Option.defaultValue [])
                 InTheWay = speaker |> Option.map _.Id |> Option.orElse (stopped |> List.tryHead |> Option.map _.By)
+                GaveWay = standing |> Option.exists _.GivesWay
                 // Their first page is not the stop, and a repair that failed has told of none. Whoever gave way stops nobody after it.
                 Stopped =
                     match standing with
