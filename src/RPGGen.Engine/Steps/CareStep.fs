@@ -103,9 +103,35 @@ let judge (engine: Engine) (world: World) pages (answer: Asked.Answer option) in
                         who = patient && Cues.namesSomeone (name healer) (Id.character healer) reason)
                 | _ -> false
 
+            // The price of a thing that comes, which was the care's sum too (gold-01, docs/design/bought-unpaid.md): the line plainly pays it.
+            let price =
+                let person who = World.tryCharacter who world
+
+                let isBought =
+                    ops
+                    |> List.exists (function
+                        | CreateItem spec -> (TypedDeal.memberAt world spec.Destination).IsSome
+                        | TransferItem(id, toward) ->
+                            (TypedDeal.memberAt world toward).IsSome
+                            && World.tryItem id world
+                               |> Option.exists (fun item -> not (Rulings.isHeldByParty world item))
+                        | _ -> false)
+
+                ops
+                |> List.tryPick (function
+                    | TendWound(healer, patient, payer, price) when
+                        isBought && List.contains (Id.ofHealer healer, patient) untended
+                        ->
+                        match person payer, person (Id.ofHealer healer) with
+                        | Some hero, Some trader when CoinKept.isPlainlyPaid hero trader price input ->
+                            Some [ ChangeGold(payer, -price); ChangeGold(trader.Id, price) ]
+                        | _ -> None
+                    | _ -> None)
+                |> Option.defaultValue []
+
             let kept =
                 { resolution with
-                    Ops = judged |> List.choose fst |> List.filter (isOfCare >> not) }
+                    Ops = (judged |> List.choose fst |> List.filter (isOfCare >> not)) @ price }
 
             let told = untended |> List.fold (fun answer care -> tellUntended world pages care answer) kept
 

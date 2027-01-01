@@ -313,7 +313,7 @@ let judgeOneSided
     task {
         match CoinKept.oneSided world pages actions input ops with
         | None -> return ops, None, []
-        | Some(payer, gold, paid) when
+        | Some([ payer, gold ], paid) when
             ops
             |> List.exists (function
                 | ChangeGold(who, _) ->
@@ -322,22 +322,32 @@ let judgeOneSided
                 | _ -> false)
             ->
             return paid, None, markers "onesidepaid" 1
-        | Some(payer, gold, paid) ->
-            let! odds, isGone, calls =
-                put
-                    engine
-                    "coincheck"
-                    QuestionPrompts.coinRule
-                    CoinKept.answers
-                    CoinKept.isGone
-                    (QuestionPrompts.coinQuestion payer gold input)
-                    CoinKept.orders
-                    "onesideasked"
-                    "onesidepaid"
-                    1
-                    ct
+        | Some(shares, paid) ->
+            // Of two who pay together each is asked about, with their own part: both pay, or the answer stands.
+            let! answers =
+                shares
+                |> untilShort (List.forall snd) (fun (payer, part) ->
+                    task {
+                        let! odds, isGone, calls =
+                            put
+                                engine
+                                "coincheck"
+                                QuestionPrompts.coinRule
+                                CoinKept.answers
+                                CoinKept.isGone
+                                (QuestionPrompts.coinQuestion payer part input)
+                                CoinKept.orders
+                                "onesideasked"
+                                "onesidepaid"
+                                1
+                                ct
 
-            return (if isGone then paid else ops), Some odds, calls
+                        return (odds, isGone), calls
+                    })
+
+            let isGone = answers |> List.forall (fst >> snd)
+
+            return (if isGone then paid else ops), Some(answers |> List.collect (fst >> fst)), List.collect snd answers
     }
 
 /// The sale check (Core/Sales.fs, #274): when the answer is a plain exchange that charges a member for their own named

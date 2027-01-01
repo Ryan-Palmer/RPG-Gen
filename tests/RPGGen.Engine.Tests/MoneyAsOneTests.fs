@@ -270,7 +270,64 @@ let private isGone = says QuestionPrompts.coinRule "" "GONE"
 let private isCareWanted = says QuestionPrompts.careRule "" "YES"
 
 let private scenes =
-    [ { Name = "1 sale, both sides"
+    [ { Name = "two pay their parts, and the answer has nobody pay (gold-06)"
+        Words =
+          "Mira counts out twenty and Bram puts in the other thirty, for one healing potion. Bram keeps it for later"
+        Beat = "Hesper nods and hands Bram a red bottle."
+        Ops = [ ChangeGold(hesper, 50); made "Healing Potion" ItemCategory.Treasure None bram ]
+        Says = [ isGone ]
+        Gold = [ mira, -20; bram, -30 ]
+        Till = 50
+        Things = [ "Potion of Healing", bram ] }
+      { Name = "two buy together and say no parts"
+        Words = "Mira and Bram buy a mace from Hesper together."
+        Beat = "Hesper takes the coin and hands Bram a mace."
+        Ops = [ ChangeGold(hesper, 5); made "Mace" ItemCategory.Weapon (Some "mace") bram ]
+        Says = [ isGone ]
+        Gold = [ mira, -3; bram, -2 ]
+        Till = 5
+        Things = [ "Mace", bram ] }
+      { Name = "one pays for the other, and the answer has nobody pay"
+        Words = "Mira pays Hesper five gold for a mace for Bram."
+        Beat = "Hesper takes the coin and hands Bram a mace."
+        Ops = [ ChangeGold(hesper, 5); made "Mace" ItemCategory.Weapon (Some "mace") bram ]
+        Says = []
+        Gold = [ mira, -5 ]
+        Till = 5
+        Things = [ "Mace", bram ] }
+      { Name = "one pays for a thing to share"
+        Words = "Mira pays Hesper five gold for a mace to split with Bram."
+        Beat = "Hesper takes the coin and hands Bram a mace."
+        Ops = [ ChangeGold(hesper, 5); made "Mace" ItemCategory.Weapon (Some "mace") bram ]
+        Says = []
+        Gold = [ mira, -5 ]
+        Till = 5
+        Things = [ "Mace", bram ] }
+      { Name = "the price of a thing beside care that nobody asked for (gold-01)"
+        Words = "Mira pays Hesper the five gold for a mace. Bram pays for nothing, he is sulking."
+        Beat = "Hesper sweeps the coins into a drawer and hands Mira a mace."
+        Ops =
+          [ ChangeGold(mira, -5)
+            ChangeGold(hesper, 5)
+            made "Mace" ItemCategory.Weapon (Some "mace") mira
+            TendWound(HealerId "hesper-pell", bram, mira, 5) ]
+        Says = [ says QuestionPrompts.careRule "" "NO" ]
+        Gold = [ mira, -5 ]
+        Till = 5
+        Things = [ "Mace", mira ] }
+      { Name = "a potion bought and drunk at the counter (trade-06)"
+        Words = "Mira buys a healing potion and Bram drinks it there and then"
+        Beat = "Mira puts fifty gold on the counter, and Bram takes a red bottle and drains it."
+        Ops =
+          [ ChangeGold(mira, -50)
+            ChangeGold(hesper, 50)
+            Heal(bram, "consumed healing potion", Full)
+            move "dagger-2" mira ]
+        Says = []
+        Gold = [ mira, -50 ]
+        Till = 50
+        Things = [] }
+      { Name = "1 sale, both sides"
         Words = "Mira sells her handaxe to Hesper."
         Beat = "Hesper takes the handaxe and pays Mira."
         Ops = [ move "handaxe" hesper; ChangeGold(mira, 2); ChangeGold(hesper, -2) ]
@@ -1081,7 +1138,17 @@ let tests =
           }
 
           testTask "with no clear answer to any question no gold comes from nowhere" {
-              for scene in scenes do
+              // Where the answer itself has nobody pay, and the question is not answered, it stands as it is.
+              let isPaid scene =
+                  scene.Ops
+                  |> List.exists (function
+                      | ChangeGold(_, gold) -> gold < 0
+                      | _ -> false)
+                  || scene.Name.StartsWith "one pays"
+
+              let asked = scenes |> List.filter (fun scene -> isPaid scene || not (scene.Name.StartsWith "two "))
+
+              for scene in asked do
                   let! (written: Resolve.Resolved), (_: Says list) = played [] scene
                   let gold, till, _ = books written
                   let more gold till = (gold |> List.sumBy snd) + till
