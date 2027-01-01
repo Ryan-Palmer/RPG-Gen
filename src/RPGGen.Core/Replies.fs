@@ -122,14 +122,14 @@ let check
 /// The share of the line's words that must be in the page's quotation marks: the storyteller may change one or two.
 let private enough = 0.7
 
-/// Is the line on the page, in quotation marks (whole, or cut in two by "he said")?
-let isOnPage (narration: string) (line: Line) =
+/// Are these words on the page, in quotation marks (whole, or cut in two by "he said")?
+let areOnPage (narration: string) (says: string) =
     let quoted =
         Speakers.quotations narration
         |> List.collect (Speakers.text narration >> Pacing.words >> Array.toList)
         |> Set.ofList
 
-    match Pacing.words line.Says |> Array.distinct with
+    match Pacing.words says |> Array.distinct with
     // Only a price ("40."): figures are no words.
     | [||] ->
         let figures (text: string) = Regex.Matches(text, @"\d+") |> Seq.map _.Value |> Set.ofSeq
@@ -137,10 +137,41 @@ let isOnPage (narration: string) (line: Line) =
         let there =
             Speakers.quotations narration |> List.map (Speakers.text narration >> figures) |> Set.unionMany
 
-        Set.isSubset (figures line.Says) there
+        Set.isSubset (figures says) there
     | words ->
         let there = words |> Array.filter quoted.Contains |> Array.length
         float there >= enough * float words.Length
+
+let isOnPage (narration: string) (line: Line) = areOnPage narration line.Says
+
+/// Words in double quotation marks, or in single ones that no apostrophe makes.
+let private spoken =
+    Regex("""["“](?<says>[^"“”\n]+)["”]|(?<![\w'’])['‘](?<says>(?:[^'‘’\n]|(?<=\w)['’](?=\w))+)['’](?!\w)""")
+
+let private saying =
+    "(?:says|said|asks|asked|replies|replied|answers|answered|whispers|whispered|mutters|muttered|shouts|shouted|cries|cried|tells|told|calls|called|agrees|agreed|adds|added)"
+
+/// Does the player give these words to one of the others: "says the barkeep" after them, or "Durnan says" before?
+let private isOthers (others: string list) (input: string) (line: Match) =
+    let who = @"(?:the|an?)\s+[\w'’-]+" :: (others |> List.map Regex.Escape) |> String.concat "|"
+
+    Regex.IsMatch(
+        input.Substring(line.Index + line.Length),
+        $@"^[,.]?\s*{saying}\s+(?:{who})\b",
+        RegexOptions.IgnoreCase
+    )
+    || Regex.IsMatch(input.Substring(0, line.Index), $@"\b(?:{who})\s+{saying}[,:]?\s*$", RegexOptions.IgnoreCase)
+
+/// The lines that the player has the party say aloud (#658): what they wrote in quotation marks. Single marks must close
+/// as speech does, since a word is quoted so for its own sake too. `others`: the names of whoever is not of the party;
+/// what the player writes for them is only a wish.
+let playersLines (others: string list) (input: string) : string list =
+    spoken.Matches input
+    |> Seq.filter (fun line -> "\"“".Contains line.Value[0] || ".,!?…".Contains line.Value[line.Value.Length - 2])
+    |> Seq.filter (isOthers others input >> not)
+    |> Seq.map (_.Groups["says"].Value.Trim())
+    |> Seq.filter (fun says -> Pacing.words says <> [||])
+    |> List.ofSeq
 
 /// The paragraph code adds when the storyteller left the line out.
 let paragraph (line: Line) = $"\n\n{line.Speaker.Name} said, “{line.Says}”"

@@ -20,7 +20,32 @@ let private odds (word: string) (chance: float) =
 let tests =
     testList
         "Speakers"
-        [ test "speech is what ends in a stop, a comma or a dash; straight and curly marks alike" {
+        [ test "the party's own lines are what the player wrote in quotation marks (#658)" {
+              let lines = Replies.playersLines [ "Durnan" ]
+
+              Expect.equal
+                  (lines
+                      "\"He's done for...\" said Mira. 'Well, isn't that a shame.' Tobin looks at the dogs' bowl. \u201cYou take his legs\u201d, she adds.")
+                  [ "He's done for..."; "Well, isn't that a shame."; "You take his legs" ]
+                  "double, single and curly marks; an apostrophe makes none"
+
+              Expect.isEmpty
+                  (lines "Mira looks for the 'Blue Door' by the dogs' yard.")
+                  "a word quoted for its own sake"
+
+              Expect.equal
+                  (lines
+                      "\"Your gold,\" says Mira to the barkeep. \"Here you are,\" says the barkeep. Durnan says: \"Take more!\" \"Gladly,\" says Mira.")
+                  [ "Your gold,"; "Gladly," ]
+                  "what the player writes for others is left out"
+
+              Expect.equal
+                  (lines "Mira tells the barkeep, \"Hands up!\"")
+                  [ "Hands up!" ]
+                  "spoken to somebody, not by them"
+          }
+
+          test "speech is what ends in a stop, a comma or a dash; straight and curly marks alike" {
               Expect.equal
                   (said
                       "\"Go home,\" she says. They call him \"criminal\" here.\n\n\u201cNo bell\u2014\u201d he begins.")

@@ -1890,6 +1890,19 @@ let private tellStage (turn: Turn) (diced: Diced) (resolverStep: Resolved) (ende
             else
                 ""
 
+        // Whoever lies fallen says nothing.
+        let spoken =
+            if turn.Fallen.IsSome then
+                []
+            else
+                let others =
+                    after.Characters
+                    |> Map.toList
+                    |> List.filter (fun (id, _) -> not (List.contains id after.Party))
+                    |> List.map (fun (_, person) -> person.Name)
+
+                Replies.playersLines others turn.Input
+
         let request =
             narrationRequest
                 (if isOrdinary then Slice.settledFacts else Slice.playersFacts)
@@ -1906,7 +1919,8 @@ let private tellStage (turn: Turn) (diced: Diced) (resolverStep: Resolved) (ende
             + outcomeNote
             + CompanionPrompts.joinNote after diced.JoinAnswer
             + Prompts.aftermathNote mechanics.World turn.Fallen
-            + Prompts.lineNote line
+            + Prompts.spokenNote after spoken
+            + Prompts.lineNote (not spoken.IsEmpty) line
             + ArrivalPrompts.orderNote line ended.Events
             + (if line.IsNone then AimPrompts.shownNote words.Wanting else "")
             + (if isOrdinary && StoryArc.mayClose before after then Prompts.lastPageNote else "")

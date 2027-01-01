@@ -1043,12 +1043,30 @@ let narrateUser (slice: string) (input: string) (beat: string) (facts: string li
 
     $"{slice}\nTHE PLAYER WROTE:\n{input}\n\nWHAT HAPPENS (the beat):\n{beat}\n\nFACTS:\n{factLines}\n\nTell it.{note}"
 
-/// The line's note at the end of the Narrator's request (#379): only on a page with a reply.
-let lineNote (line: Replies.Line option) =
+/// The heroes' own lines (#658): what the player has them say in quotation marks is on the page in the player's wording.
+/// Empty for a turn without any.
+let spokenNote (world: World) (lines: string list) =
+    if lines.IsEmpty then
+        ""
+    else
+        let listed = lines |> List.map (fun says -> $"- “{says}”") |> String.concat "\n"
+        let party = world.Party |> List.map (Slice.name world) |> String.concat ", "
+
+        $"\n\nSAID ALOUD ON THIS PAGE, as the player wrote it:\n{listed}\nPut every line that the player has one of the party ({party}) say on the page in quotation marks, in the player's wording and in this order, and make plain who says it. What the player writes for anybody outside the party is not said by them: leave those words out. The page may be longer by these lines."
+
+/// The line's note at the end of the Narrator's request (#379): only on a page with a reply. `spoken`: the player has the
+/// party say something too.
+let lineNote (spoken: bool) (line: Replies.Line option) =
     match line with
     | None -> ""
     | Some line ->
-        $"\n\n{line.Speaker.Name}'s words are already written. Put them on the page exactly, in quotation marks, and make plain whose words they are. Nobody else is quoted: tell what the party says without quotation marks. The page is no longer for it."
+        let others =
+            if spoken then
+                $"They are the answer to the party's lines: first the page has the party speak, and only then {line.Speaker.Name}. Nobody else is quoted."
+            else
+                "Nobody else is quoted: tell what the party says without quotation marks."
+
+        $"\n\n{line.Speaker.Name}'s words are already written. Put them on the page exactly, in quotation marks, and make plain whose words they are. {others} The page is no longer for it."
 
 /// The last note of the Narrator's request on the book's last page (#569, docs/design/last-page.md): its standing orders end every
 /// page on a moment that invites the next deed.
