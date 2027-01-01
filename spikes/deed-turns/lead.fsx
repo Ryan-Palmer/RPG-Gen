@@ -91,8 +91,13 @@ let turn id (words: string) =
     made |> List.iter (told >> say)
     made
 
-let fork id =
-    let last = (pagesOf id |> List.last).Number
+/// "id@page": from that page and not from the last.
+let fork (story: string) =
+    let id, last =
+        match story.Split '@' with
+        | [| id; page |] -> id, int page
+        | _ -> story, (pagesOf story |> List.last).Number
+
     let _, body = post $"/api/stories/{id}/fork" (sprintf "{\"Page\": %d}" last)
     use json = Json.JsonDocument.Parse body
     json.RootElement.EnumerateObject() |> Seq.find (fun field -> field.Name.ToLowerInvariant() = "id") |> _.Value.GetString()

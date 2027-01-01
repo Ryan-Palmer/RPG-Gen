@@ -1874,7 +1874,77 @@ let tests =
 
               Expect.isTrue won "won, with the story's own dice"
               Expect.stringContains resolving.Head "a part of what is so" "in the first request"
+
+              Expect.stringContains
+                  resolving.Head
+                  "Mira: Mira pleads with Pell for the stamp"
+                  "with the try that came off"
+
+              Expect.isFalse (resolving.Head.Contains "IN THE WAY") "and nobody stops it"
               Expect.contains played.Events (GoalRefused(HookKey "h1")) "and that was the last"
+          }
+
+          testTask
+              "a whole page: in front of her a won try for the goal stands, and a lost one does not (won-told-lost.md)" {
+              let ending =
+                  { ReplyTests.resolutionWith None with
+                      Ops = [ TransferItem(stamp.Id, Destination "mira") ] }
+
+              let play pages kind =
+                  ReplyTests.playWith
+                      (new Cassette.Handler(Cassette.Replay "no-such-folder"))
+                      pages
+                      { plead with Kind = kind }
+                      ending
+                      "Mira looks round the kiln."
+
+              let tryAt difficulty advantage = Check("it is hers", SkillCheck Persuasion, difficulty, advantage, None)
+
+              let isHers (page: Page) = page.Events |> List.contains (ItemTransferred(stamp.Id, HeldBy miraId))
+
+              for pages, isSecond in
+                  [ [ taken true; walkIn 1; page 2 []; page 3 [] ], true; [ taken true; walkIn 1 ], false ] do
+                  let! (won: Page), _, (asked: string list), _ = play pages (tryAt Easy Advantage)
+
+                  if
+                      won.Rolls
+                      |> List.exists (function
+                          | Checked(_, _, _, _, success) -> success
+                          | _ -> false)
+                  then
+                      Expect.isTrue (isHers won) "she has it"
+                      Expect.isFalse won.Repaired "nothing was refused"
+
+                      Expect.equal
+                          (asked.Head.Contains "a part of what is so")
+                          isSecond
+                          "what is so only once Orra was heard"
+
+                      Expect.contains won.Events (GoalRefused(HookKey "h1")) "Orra stops nobody after it"
+                  else
+                      failtest "the story's own dice were to win this"
+
+                  let! (lost: Page), _, _, _ = play pages (tryAt VeryHard Disadvantage)
+                  Expect.isFalse (isHers lost) "a lost try is stopped"
+          }
+
+          test "a won try lifts the stop only in front of her, and only with no try lost beside it" {
+              let arrived = [ taken true; walkIn 1 ]
+              let world = Evolve.ofPages arrived
+
+              let rolled face action = (Mechanics.run (Rng.fixedRolls [ face ]) world [ action ]).Rolls
+
+              let held rolls pages =
+                  JobVisit.held (Evolve.ofPages pages) pages
+                  |> JobVisit.heldAfter (Evolve.ofPages pages) rolls
+                  |> List.map _.By
+
+              let orra = [ CharacterId "orra" ]
+              Expect.isEmpty (held (rolled 20 plead) arrived) "won"
+              Expect.equal (held (rolled 1 plead) arrived) orra "lost"
+              Expect.equal (held (rolled 20 plead @ rolled 1 plead) arrived) orra "one lost beside it"
+              Expect.equal (held (rolled 20 look) arrived) orra "a look is no try"
+              Expect.equal (held (rolled 20 plead) [ taken true ]) orra "never been there: still not done"
           } ]
 
 /// The first answer has something that the rules refuse, so a repair follows (#362).
