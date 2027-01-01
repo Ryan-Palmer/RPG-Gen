@@ -94,11 +94,34 @@ let withoutUntold (world: World) (said: string) (told: string) (ops: Op list) =
     else
         ops
 
+/// Words that hand coin over now. "I put five gold in your hand yesterday", "offers", "if" and "promises him five gold" do not.
+let private handing =
+    Regex(
+        @"\b(?:counts?|gives?|hands?|pays?|puts?|press(?:es)?|slips?|lays?|toss(?:es)?|drops?|passes)\b",
+        RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
+    )
+
+let private notNow =
+    Regex(
+        @"\?|n['’]t\b|\b(?:not|never|if|unless|until|when|once|would|will|could|might|yesterday|earlier|already|before|ago|later|tomorrow|back|offer\w*|promis\w*|pretend\w*|tr(?:y|ies)|wants?|refus\w*|asks?|counted|gave|paid)\b",
+        RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
+    )
+
+/// The player's own line pays this sum to this person, in one clause: "counts five gold into Thraldeth's hand and promises her the slice
+/// too". Nobody need be asked where the coin is (docs/design/one-job-thing.md).
+let isPlainlyPaid (taker: Character) (gold: int) (input: string) =
+    Regex.Split(input, @"[.!;,]|\band\b|\bbut\b")
+    |> Array.exists (fun clause ->
+        handing.IsMatch clause
+        && not (notNow.IsMatch clause)
+        && Text.sums clause = Set.singleton gold
+        && Cues.namesSomeone taker.Name (Id.character taker.Id) clause)
+
 /// The only coin of the answer comes to somebody who is no hero, and nobody pays it: "he lays a gold piece on the bar", or a thing comes to the
 /// party for it, which would then be free. The hero who alone acts on the page and may have given it, and the answer with their side written. Not when a hero paid that sum on the last two pages (`pages`): the
 /// other half may come late. Coin that somebody else pays is not asked about: `BothSides` refuses
 /// it, for the repair to write both sides (a wager that the hero wins).
-let oneSided (world: World) (pages: Page list) (actions: PlannedAction list) (ops: Op list) =
+let oneSided (world: World) (pages: Page list) (actions: PlannedAction list) (input: string) (ops: Op list) =
     let isIn (person: Character) = List.contains person.Id world.Party
     let isHero (person: Character) = isIn person && person.Joined.IsNone && not (World.isAnimal person)
 
@@ -162,8 +185,10 @@ let oneSided (world: World) (pages: Page list) (actions: PlannedAction list) (op
     | [ ChangeGold(who, gold) ], [ payer ] when
         gold > 0
         && goods |> List.forall (isBoughtOf who)
-        // What they cannot pay for they do not get: the rules refuse it.
-        && (gold <= payer.Purse || not goods.IsEmpty)
+        // What they cannot pay for they do not get, and coin that the words plainly pay is not made from nothing: the rules refuse both.
+        && (gold <= payer.Purse
+            || not goods.IsEmpty
+            || world.Characters.TryFind who |> Option.exists (fun taker -> isPlainlyPaid taker gold input))
         && isHero payer
         && world.Characters.TryFind who |> Option.exists isTaker
         && not (hasPaid gold)

@@ -1287,10 +1287,142 @@ let tests =
               Expect.isTrue (second.Events |> List.exists _.IsQuestEnded) "so the next is accepted"
           }
 
+          testTask "there is one of a job's thing (one-job-thing.md)" {
+              let stub = ReplyTests.resolutionWith None
+
+              let far =
+                  ItemCreated
+                      { stamp with
+                          Id = ItemId "ore"
+                          Name = "The Resonant Ore"
+                          Holder = InLocation town }
+
+              let atKiln =
+                  [ taken true; walkIn 1; page 2 [ GoalRefused(HookKey "h1"); far; GoldChanged(miraId, 20) ] ]
+
+              let world = Evolve.ofPages atKiln
+
+              let made name =
+                  CreateItem
+                      { Name = name
+                        Description = "It is here."
+                        Category = ItemCategory.Treasure
+                        SrdKey = None
+                        Worth = Some 40
+                        Destination = Destination "here"
+                        Quantity = 1 }
+
+              let rolled isWon =
+                  Checked(
+                      miraId,
+                      SkillCheck SleightOfHand,
+                      15,
+                      { Faces = [ 12 ]
+                        Kept = 12
+                        Modifier = 0
+                        Total = 12
+                        Advantage = Normal },
+                      isWon
+                  )
+
+              let lift =
+                  { look with
+                      Intent = "quietly lift the owl stamp" }
+
+              let input = "While they talk, Mira quietly lifts the owl stamp."
+              let toMira item = TransferItem(ItemId item, Destination "mira")
+              let recorded = JobEnd.recorded world Set.empty (fun _ -> true)
+              let wrong = [ toMira "ore"; made "Champion Stamp"; toMira "ore" ]
+
+              Expect.equal
+                  (recorded [ lift ] [ rolled true ] input "They slip out." wrong)
+                  [ toMira "stamp" ]
+                  "won: hers, and no second"
+
+              Expect.equal (recorded [ lift ] [ rolled false ] input "Orra turns." wrong) wrong "lost: as written"
+
+              // Its own name hides the main word, and the job's words have it (evening 10).
+              let round =
+                  { world with
+                      Items =
+                          world.Items.Add(
+                              stamp.Id,
+                              { stamp with
+                                  Name = "a big round stamp, fourteen years old" }
+                          ) }
+
+              Expect.equal
+                  (JobEnd.recorded round Set.empty (fun _ -> true) [ lift ] [ rolled true ] input "They slip out." wrong)
+                  [ toMira "stamp" ]
+                  "a round one: no second either"
+
+              Expect.equal
+                  (recorded [ lift ] [ rolled true ] input "But Orra steps in: that one stays here." wrong)
+                  wrong
+                  "won, and stopped on the page all the same"
+
+              Expect.equal
+                  (recorded [] [] "" "Mira snatches the owl stamp." [ made "Stamp Box" ])
+                  [ toMira "stamp"; made "Stamp Box" ]
+                  "a box is another thing"
+
+              // A part or a promise.
+              let toPell = [ TransferItem(stamp.Id, Destination "pell") ]
+
+              for input in [ "Mira promises Pell the stamp."; "Mira gives Pell five gold and a piece of the stamp." ] do
+                  Expect.isEmpty (JobEnd.partly world input toPell) input
+
+              for input in
+                  [ "Mira gives Pell the stamp."
+                    "Mira gives Pell the stamp, and promises to come back."
+                    "Mira lifts the stamp and hands it to Pell, and promises more."
+                    "Mira hands Pell the stamp. A promise is a promise." ] do
+                  Expect.equal (JobEnd.partly world input toPell) toPell input
+
+              let toWend = [ TransferItem(stamp.Id, Destination "wend") ]
+              Expect.equal (JobEnd.partly world "Mira promised Wend the stamp." toWend) toWend "the one who asked"
+
+              // Evening 10, page 69.
+              let! (paid: Page), _, _, _ =
+                  ReplyTests.playOn
+                      "Mira counts five gold into Pell's hand and promises her a slice of the stamp too."
+                      (new JobJudge("NO"))
+                      atKiln
+                      talk
+                      { stub with
+                          Ops = ChangeGold(CharacterId "pell", 5) :: toPell }
+                      stub
+                      "They talk."
+
+              Expect.isFalse (paid.Events |> List.exists _.IsItemTransferred) "the whole stays"
+              Expect.contains paid.Events (GoldChanged(CharacterId "pell", 5)) "Pell has it"
+              Expect.contains paid.Events (GoldChanged(miraId, -5)) "and Mira has it no more"
+
+              let poor =
+                  CoinKept.oneSided
+                      (Evolve.ofPages [ taken true; walkIn 1; page 2 [ GoldChanged(miraId, -mira.Purse) ] ])
+                      []
+                      [ talk ]
+                      "Mira gives Pell five gold."
+                      [ ChangeGold(CharacterId "pell", 5) ]
+
+              Expect.isSome poor "her side is written, so that the rules refuse both"
+
+              let pell = world.Characters[CharacterId "pell"]
+
+              for input in
+                  [ "Mira put five gold in Pell's hand yesterday."
+                    "Mira offers Pell five gold."
+                    "Mira gives Pell two gold."
+                    "Mira gives Orra five gold."
+                    "Mira does not give Pell five gold." ] do
+                  Expect.isFalse (CoinKept.isPlainlyPaid pell 5 input) input
+          }
+
           test "what the page says a member took is theirs (334-stories-second)" {
               let world = Evolve.ofPages [ taken true; walkIn 1; page 2 [ GoalRefused(HookKey "h1") ] ]
 
-              let recorded rolls text = JobEnd.recorded world Set.empty (fun _ -> true) rolls text []
+              let recorded rolls text = JobEnd.recorded world Set.empty (fun _ -> true) [] rolls "" text []
 
               let theirs = [ TransferItem(stamp.Id, Destination "mira") ]
 
@@ -1330,13 +1462,17 @@ let tests =
               Expect.isEmpty (recorded [ failed SleightOfHand ] snatches) "her try failed"
               Expect.equal (recorded [ failed Perception ] snatches) theirs "a failed look is no failed take"
 
-              let held = JobEnd.recorded world (Set.singleton quest) (fun _ -> true) [] snatches []
+              let held = JobEnd.recorded world (Set.singleton quest) (fun _ -> true) [] [] "" snatches []
               Expect.isEmpty held "somebody stops it"
-              Expect.isEmpty (JobEnd.recorded world Set.empty (fun _ -> false) [] snatches []) "the rules refuse it"
+
+              Expect.isEmpty
+                  (JobEnd.recorded world Set.empty (fun _ -> false) [] [] "" snatches [])
+                  "the rules refuse it"
+
               let written = [ TransferItem(stamp.Id, Destination "bram") ]
 
               Expect.equal
-                  (JobEnd.recorded world Set.empty (fun _ -> true) [] snatches written)
+                  (JobEnd.recorded world Set.empty (fun _ -> true) [] [] "" snatches written)
                   written
                   "the answer knows better"
           }

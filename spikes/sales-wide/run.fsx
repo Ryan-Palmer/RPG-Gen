@@ -164,7 +164,7 @@ let isAsked (line: Line) =
 
     match line.Kind with
     | "side"
-    | "buy" -> (CoinKept.oneSided world [] [ act hero ] ops).IsSome
+    | "buy" -> (CoinKept.oneSided world [] [ act hero ] "" ops).IsSome
     | "unpriced" -> (Sales.unpaid world line.Input ops).IsSome
     | "pile" -> ops |> List.exists (OneOfMany.asked world >> Option.isSome)
     | _ -> (Sales.asked world line.Input ops).IsSome || (Sales.askedWider world line.Input ops).IsSome
@@ -237,7 +237,7 @@ match args with
                   if ops |> List.exists _.IsChangeGold && ops |> List.exists (OneOfMany.asked world >> Option.isSome) then
                       row "pile" (judged "pile" world input turn.Page.Beat ops)
 
-                  if (CoinKept.oneSided world turn.Earlier turn.Page.Actions ops).IsSome then
+                  if (CoinKept.oneSided world turn.Earlier turn.Page.Actions turn.Page.Input ops).IsSome then
                       let ops', found, _ = wait (Settle.judgeOneSided engine.Value world turn.Earlier turn.Page.Actions input ops CancellationToken.None)
                       row "side" ((if ops' = ops then "not" else "given"), odds (Option.defaultValue [] found)) ]
         |> List.distinct

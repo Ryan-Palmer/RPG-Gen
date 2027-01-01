@@ -518,13 +518,71 @@ let finish
 
     ops @ added, finished |> List.map (fst >> _.Quest) |> Set.ofList
 
-/// The page says that a member has the job's thing now, and no op moved it: it is handed to them (334-stories-second ran
-/// off with a stamp that its keeper still had). Not where somebody stops it, nor for a member whose try failed, nor where the rules refuse it.
+/// Words that promise, or that speak of a part: "promises her the slice".
+let private partOf =
+    Regex(
+        @"\b(?:promis\w*|slices?|slivers?|wedges?|pieces?|chunks?|morsels?|crumbs?|bites?|tastes?|half|halves|quarters?|thirds?|parts?|portions?)\b",
+        options
+    )
+
+/// A part of an open job's thing, or a promise, does not move the whole (docs/design/one-job-thing.md): what the answer gives of it to somebody
+/// who is no hero and did not ask for it stays where it is. `input`: the player's words, which must not hand over the thing itself.
+let partly (world: World) (input: string) (ops: Op list) : Op list =
+    let things =
+        world.Hooks
+        |> List.filter (World.isOpenJob world)
+        |> List.choose (fun hook ->
+            hook.Place
+            |> Option.bind (fun place ->
+                place.Thing
+                |> Option.bind world.Items.TryFind
+                |> Option.map (fun thing -> thing, nouns thing.Name + nouns (called "" place), hook.Holder)))
+
+    /// One clause hands over the thing itself: "gives Pell the stamp, and promises to come back".
+    let isWhole (nouns: Set<string>) =
+        Regex.Split(input, @"[.!?;,]|\b(?:and|but)\b")
+        |> Array.exists (fun clause ->
+            giving.IsMatch clause
+            && not (partOf.IsMatch clause)
+            && not (Set.isEmpty (Set.intersect (Objects.words clause) (nouns.Add "it"))))
+
+    if not (partOf.IsMatch input) then
+        ops
+    else
+        ops
+        |> List.filter (function
+            | TransferItem(item, Destination target) ->
+                match
+                    things |> List.tryFind (fun (thing, _, _) -> thing.Id = item),
+                    Denials.holderOf world Set.empty target
+                with
+                | Some(thing, nouns, asker), Some who ->
+                    isMember world who
+                    || asker = ContactPerson who
+                    // "A piece of chalk" is the thing itself.
+                    || partOf.IsMatch thing.Name
+                    || isWhole nouns
+                | _ -> true
+            | _ -> true)
+
+/// Somebody stops the hero on the page, whatever the roll.
+let private stopping =
+    Regex(
+        @"n['’]t\b|\b(?:cannot|can\s+not|intercept\w*|stop(?:s|ped)?|block(?:s|ed)?|step(?:s|ped)?\s+(?:in|forward|between)|refus\w*|catch(?:es)?|caught|fail\w*)\b",
+        options
+    )
+
+/// There is one of a job's thing (docs/design/one-job-thing.md). No op moved it, but a member has it now: the page says so (334-stories-second ran
+/// off with a stamp that its keeper still had), or the player's words take it (`input`), that hero's roll for it is won and the page tells
+/// of nobody who stops them. It is handed to them. What the answer makes under its main word is not made, and another thing that it hands them, far away and
+/// named by nobody, was meant for this one: the storyteller had no id for it. Not where somebody stops it, nor for a member whose try failed, nor where the rules refuse it.
 let recorded
     (world: World)
     (held: Set<QuestId>)
     (isAllowed: Op -> bool)
+    (actions: PlannedAction list)
     (rolls: RollResult list)
+    (input: string)
     (text: string)
     (ops: Op list)
     : Op list =
@@ -543,17 +601,59 @@ let recorded
             | DestroyItem(item, _) -> item = thing.Id
             | _ -> false)
 
+    let hasWon (nouns: Set<string>) who =
+        rolls
+        |> List.exists (function
+            | Checked(roller, _, _, _, true)
+            | Contested(roller, _, _, _, true) -> roller = who
+            | _ -> false)
+        && actions
+           |> List.exists (fun action ->
+               action.Actor = who && not (Set.isEmpty (Set.intersect (Objects.words action.Intent) nouns)))
+
+    let words = Objects.words $"{input} {text}"
+
+    /// It is somewhere else, and neither the player nor the page speaks of it.
+    let isMistaken (item: ItemId) =
+        world.Items.TryFind item
+        |> Option.exists (fun item ->
+            let place =
+                match World.keeperOf world item with
+                | Some who -> World.tryCharacter who world |> Option.map _.Location
+                | None -> Denials.restsAt world Set.empty (Id.item item.Id)
+
+            place <> Some world.PartyLocation && Set.isEmpty (Set.intersect words (Objects.headWords item.Name)))
+
+    let wanted =
+        wanted world held [] |> List.filter (fun wanted -> not (wanted.IsHeld || isMoved wanted.Thing))
+
     let taken =
-        wanted world held []
-        |> List.filter (fun wanted -> not (wanted.IsHeld || isMoved wanted.Thing))
-        |> List.choose (fun wanted ->
-            taker (World.present world) (nouns wanted.Thing.Name + nouns wanted.Called) text
-            |> Option.filter (fun who -> isMember world who && not (hasFailed who))
-            |> Option.map (fun who -> TransferItem(wanted.Thing.Id, Destination(Id.character who))))
-        |> List.filter isAllowed
+        wanted
+        |> List.choose (fun one ->
+            let nouns = nouns one.Thing.Name + nouns one.Called
+            let isAble who = isMember world who && not (hasFailed who)
+
+            taker (World.present world) nouns text
+            |> Option.filter isAble
+            |> Option.orElseWith (fun () ->
+                taker (World.present world) nouns input
+                |> Option.filter (fun who -> isAble who && hasWon nouns who && not (stopping.IsMatch text)))
+            |> Option.map (fun who -> TransferItem(one.Thing.Id, Destination(Id.character who)), nouns))
+        |> List.filter (fst >> isAllowed)
+
+    let isSameThing op =
+        match op with
+        | CreateItem made ->
+            taken
+            |> List.exists (fun (_, nouns) -> not (Set.isEmpty (Set.intersect (Objects.headWords made.Name) nouns)))
+        | TransferItem(item, Destination target) ->
+            not taken.IsEmpty
+            && isMistaken item
+            && Denials.holderOf world Set.empty target |> Option.exists (isMember world)
+        | _ -> false
 
     // First, for the answer may take the party away.
-    taken @ ops
+    List.map fst taken @ (ops |> List.filter (isSameThing >> not))
 
 /// What becomes of the open jobs once the party knows that the one who asked is dead (it has been with the body: the dead are never
 /// called back): a job to bring them something has failed, and any other goes on, with a line in the journal.

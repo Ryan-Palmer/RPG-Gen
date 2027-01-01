@@ -32,3 +32,35 @@ Every saved page that this build can read, no model (`spikes/one-job-thing/count
 | The mechanics runs: right then, wrong now | 0 |
 
 A rule that misses a mark goes, or gets narrower once.
+
+## What came of it
+
+**First count** (81,094 pages, 254 answers with an open job's thing): one mark missed. On page 43 of evening 10 a hero took a job's thing with a won roll, and on the page somebody stopped them: the rule gave it all the same. Narrowed once: the player's line counts only where the page tells of nobody who stops the hero.
+
+Rule 3 as written changed no saved page that the others do not, so it went. What is left of it: beside a thing that is taken, a wrong id that the answer hands a hero falls away.
+
+**Second count.** Eight different pages change (two of them stand in two rows), and each was read. The count holds the saved answer beside what the rules make of it, so it also has pages that `recorded` put right before today:
+
+| | Pages |
+|---|---|
+| A part or a promise: the thing stays | 1 (evening 10, 69) |
+| Taken, in the answer that was kept | 5 (evening 10, 73, and four of 25 December) |
+| Taken, in a first answer that was repaired | 3 |
+| Coin that the line plainly pays | 1 (evening 10, 69) |
+| A different thing taken for the job's | 0 |
+| An honest gift lost | 0 |
+| A hero charged for coin that the line does not pay | 0 |
+
+The replays are in the last section. The rules were written beside these same pages, so this count shows that they do no harm there. It does not show how many other wordings they miss.
+
+Found by reading the count, not by the tests: on page 73 the second thing was still made, for the main word of the thing's name was lost at "round". The job's own words are used too now.
+
+**Coin.** `oneSided` sees page 69 now, for the thing no longer goes to the taker. A hero who has not got the sum that the line pays is written down as the payer all the same, and the rules refuse both sides.
+
+**Earlier rules.** `recorded` is rule 2 now (no function is called `oneThing`). `unmade` and `itself` stay: they work where nobody takes the thing. `withCopies` is only for stories saved before batch 33.
+
+**Left out.** Evening 10, page 75, by itself: a wrong id where neither a roll nor the page says that the hero has the thing. With 73 right, it does not come to that. The cause is left too: what a person carries is shown to the storyteller without its id. To show it changes the prompt, so it needs a model run and new cassettes. And a thing that somebody takes back from a hero, on a page where the line promises something, stays with the hero.
+
+## The replays
+
+REPLAYS

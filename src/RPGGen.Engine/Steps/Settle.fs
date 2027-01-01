@@ -311,8 +311,16 @@ let judgeOneSided
     ct
     =
     task {
-        match CoinKept.oneSided world pages actions ops with
+        match CoinKept.oneSided world pages actions input ops with
         | None -> return ops, None, []
+        | Some(_, gold, paid) when
+            ops
+            |> List.exists (function
+                | ChangeGold(who, _) ->
+                    World.tryCharacter who world |> Option.exists (fun taker -> CoinKept.isPlainlyPaid taker gold input)
+                | _ -> false)
+            ->
+            return paid, None, markers "onesidepaid" 1
         | Some(payer, gold, paid) ->
             let! odds, isGone, calls =
                 put
