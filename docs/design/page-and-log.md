@@ -16,7 +16,7 @@ The walk's time is counted when the answer gave less.
 
 ## "We are already at X"
 
-Believed where the last pages plainly have them (`PageAndLog.hasThem`), however far and whatever waits there: a page since the log last moved says that they came there, and none after it that they came to another place. Still not in a fight, with captors, or with a danger to answer, and not over a road of days or a shut way.
+Believed wherever the last pages have them, since later on 1 January: `already-there.md` sections 2 and 8.
 The DM says "say just that" only when it will be believed. Else: "You have yet to go there: by the map, or in your own words."
 
 ## Counted over the saved stories
