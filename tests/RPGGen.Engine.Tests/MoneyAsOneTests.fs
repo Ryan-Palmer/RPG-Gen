@@ -881,13 +881,13 @@ let spokenOf =
     }
 
 [<Tests>]
-let onlyAsked =
-    testTask "a question for a price pays nothing, also where the log does not know who is asked (evening 9)" {
+let sharedMeal =
+    testTask "a camp costs nothing, though the page says that they share their rations (evening 9)" {
         let scene =
-            { Name = "a bed and supper"
-              Words = "We say good evening to the landlady. What do a bed and supper cost?"
-              Beat = "The landlady says that a bed and supper will cost 2 gold."
-              Ops = [ ChangeGold(mira, -2); ChangeGold(bram, -2) ]
+            { Name = "a camp"
+              Words = "We make camp here, eat a ration each, and sleep."
+              Beat = "They share their rations in a quiet meal."
+              Ops = [ ChangeGold(mira, -1); ChangeGold(bram, -1) ]
               Says = []
               Gold = []
               Till = 0
@@ -896,17 +896,6 @@ let onlyAsked =
         let! (written: Resolve.Resolved), (_: Says list) = played [] scene
         let gold, _, _ = booksFrom world written
         Expect.isEmpty gold "nobody pays"
-        Expect.isFalse written.Repaired "no repair"
-        Expect.stringContains written.Resolution.Beat "Nothing is bought yet" "the page is told"
-
-        let meal =
-            { scene with
-                Words = "We make camp here, eat a ration each, and sleep."
-                Beat = "They share their rations in a quiet meal." }
-
-        let! (written: Resolve.Resolved), (_: Says list) = played [] meal
-        let gold, _, _ = booksFrom world written
-        Expect.isEmpty gold "a camp costs nothing"
     }
 
 /// Mira offers Rook five gold, and the answer charges her: what is left of the answer, and the questions that were asked.

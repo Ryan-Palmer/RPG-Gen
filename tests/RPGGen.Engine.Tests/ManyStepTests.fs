@@ -503,9 +503,9 @@ let tests =
               let owed = PromiseReward(jorn.Id, 3, None, "the boat")
               let! promised = played [ act giver ] "GONE" [ ChangeGold(jorn.Id, 2); owed ]
               Expect.equal promised [ jorn.Id, 2 ] "beside a promise"
-              // He pays: a wager that she wins.
+              // He pays, a wager that she wins: the repair is asked for both sides (evening 9), and without them nobody has less.
               let! won = played [ act giver ] "GONE" [ ChangeGold(jorn.Id, -2) ]
-              Expect.equal won [ jorn.Id, -2 ] "it does not cost her"
+              Expect.isEmpty won "it does not cost her, and his coin does not vanish"
 
               let world = Evolve.ofPages [ told ]
               let ops = [ ChangeGold(jorn.Id, 2) ]

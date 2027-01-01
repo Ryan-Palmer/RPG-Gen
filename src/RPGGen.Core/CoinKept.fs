@@ -3,6 +3,8 @@
 /// else on the page says what it went for, and a clear KEEP drops the charge.
 module RPGGen.Core.CoinKept
 
+open System.Text.RegularExpressions
+
 let answers = [ "GONE"; "KEEP"; "UNCLEAR" ]
 let orders = [ answers; List.rev answers ]
 
@@ -60,6 +62,9 @@ let isEnemyHere (world: World) =
         && person.Life = Alive
         && not (List.contains person.Id world.Party))
 
+/// "They share their rations" is a meal and no money (evening 9), though a job's share is pay.
+let private shared = Regex(@"\bshares?\b", RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant)
+
 /// "Each pays 1 gold for the comforts of the road", at a camp: coin that heroes lose to nobody, for nothing, and that neither the player's
 /// words nor the page (`told`) speak of, stays with them. Coin that the words do speak of is for the questions. Not in front of an enemy: it may
 /// be what buys them off (`Dangers`).
@@ -83,7 +88,7 @@ let withoutUntold (world: World) (said: string) (told: string) (ops: Op list) =
         ops |> List.exists isLost
         && not (isEnemyHere world)
         && not (ops |> List.exists isFor)
-        && not (JobCoin.isTold $"{said} {told}")
+        && not (JobCoin.isTold (shared.Replace($"{said} {told}", " ")))
     then
         ops |> List.filter (isLost >> not)
     else

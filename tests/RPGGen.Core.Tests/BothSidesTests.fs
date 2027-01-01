@@ -460,7 +460,12 @@ let tests =
                   moved, applied.Rejected.Length
 
               Expect.equal (back [ ChangeGold(jorn, -4) ]) ([ 0; 0; 0; 0 ], 1) "the repair writes both sides or neither"
-              Expect.equal (back [ ChangeGold(jorn, -4); ChangeGold(miraId, 4) ]) ([ 4; 0; -4; 0 ], 0) "Mira has it back"
+
+              Expect.equal
+                  (back [ ChangeGold(jorn, -4); ChangeGold(miraId, 4) ])
+                  ([ 4; 0; -4; 0 ], 0)
+                  "Mira has it back"
+
               Expect.equal (back [ ChangeGold(jorn, -4); ChangeGold(tobias, 4) ]) ([ 0; 0; -4; 4 ], 0) "Tobias has it"
           }
 

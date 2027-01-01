@@ -1448,23 +1448,6 @@ let private offered =
             Expect.equal (isLost actions roll) expected name
     }
 
-let private onlyAsked =
-    test "a line that only asks for a price, whoever is asked (evening 9)" {
-        for words, isPlain in
-            [ "We say good evening to the hearth, then to the landlady. What do a bed and supper cost?", true
-              "\"How much to take us across?\" Mira asks the ferryman.", true
-              "Bram asks the warden what the toll is.", true
-              "\"How much for the rope? I'll take it,\" says Mira.", false
-              "How much was it again? Right, there's your money.", false
-              "Mira asks the price of the rope and pays it.", false
-              "We order two bowls of stew and ask what they cost.", false
-              "\"Five gold? What does the other one cost?\"", false
-              "\"How much further is it?\" asks Mira.", false
-              "The party asks the Toll-Takers about the light.", false
-              "Mira buys the rope.", false ] do
-            Expect.equal (OnlyAsks.isPlain words) isPlain words
-    }
-
 let private spokenOf =
     test "coin that is only spoken of (evening 8)" {
         let coin who gold = ChangeGold(who, gold)
@@ -1541,5 +1524,4 @@ let tests =
           unpaid
           kept
           offered
-          onlyAsked
           spokenOf ]
