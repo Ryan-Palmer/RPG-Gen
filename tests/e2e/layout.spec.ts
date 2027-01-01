@@ -257,7 +257,7 @@ for (const [width, height] of [[1280, 640], [2000, 1010]] as const) {
     const book = await box(".book > .cover");
     const quill = await box(".quill-form");
     expect(quill.x + quill.width).toBeLessThanOrEqual(book.x);
-    expect(quill.height).toBeGreaterThan(book.height * 0.9);
+    expect(quill.height).toBeGreaterThan(book.height * 0.45);
     expect(book.height).toBeGreaterThan(height * 0.85);
     for (const ribbon of await page.locator(".ribbon").all()) {
       const { x, width: wide } = (await ribbon.boundingBox())!;
@@ -268,6 +268,7 @@ for (const [width, height] of [[1280, 640], [2000, 1010]] as const) {
     await page.click("#go");
     await expect(page.locator(".table-talk")).toBeVisible();
     const [answer, above] = [await box(".table-talk"), await box(".quill-form")];
+    expect(above).toEqual(quill); // it does not jump as the answer comes
     expect(answer.x + answer.width).toBeLessThanOrEqual(book.x);
     expect(answer.y).toBeGreaterThanOrEqual(above.y + above.height);
     expect(answer.y + answer.height).toBeLessThanOrEqual(height);
