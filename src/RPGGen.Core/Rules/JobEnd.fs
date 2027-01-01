@@ -127,6 +127,123 @@ let private isSame (wanted: Wanted) (made: NewItem) =
         )
     )
 
+/// Words that say a thing is no true one, or not the one that was asked for.
+let private isFalse =
+    Regex(
+        @"\b(?:fake[ds]?|false|forged|forger(?:y|ies)|counterfeit|cop(?:y|ies|ied)|replicas?|imitations?|dyed|duplicates?|another|broken|empty)\b",
+        RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
+    )
+
+/// By its name and description this is plainly the job's own thing (docs/design/same-goal.md): no word that the job does not use for
+/// it, and every word of the thing's name or of what the job calls it. Stricter than `isSame`, for nothing else speaks for it.
+let private isPlainly (asker: string) (place: JobPlace) (thing: Item) (name: string) (description: string) =
+    let called = called asker place
+    let core = Regex.Split(called, @",|\b(?:with|in|on|for|that|from|by|and|round)\b")[0]
+    let said, own, asked = Objects.words name, Objects.words thing.Name, Objects.words core
+
+    let isWhole (words: Set<string>) = not words.IsEmpty && Set.isSubset words said
+
+    Set.isSubset said (own + Objects.words called)
+    && (isWhole own || isWhole asked)
+    && (isFalse.IsMatch thing.Name || not (isFalse.IsMatch $"{name} {description}"))
+
+/// Each job of a place that still waits for its thing, taken or only offered, where neither the party nor the asker has it.
+let private waiting (world: World) : (Hook * JobPlace * Item * string) list =
+    world.Hooks
+    |> List.choose (fun hook ->
+        match hook.Place, hook.Place |> Option.bind _.Thing |> Option.bind world.Items.TryFind with
+        | Some place, Some thing when
+            (hook.Taken.IsNone || World.isOpenJob world hook) && not (thing.Tags.Contains "destroyed")
+            ->
+            let asker =
+                match hook.Holder with
+                | ContactPerson who -> Some who
+                | ContactPlace _ -> None
+
+            match World.keeperOf world thing with
+            | Some keeper when List.contains keeper world.Party || Some keeper = asker -> None
+            | _ ->
+                let name = asker |> Option.bind (fun who -> World.tryCharacter who world) |> Option.map _.Name
+
+                Some(hook, place, thing, Option.defaultValue "" name)
+        | _ -> None)
+
+/// The storyteller's own copy of a job's thing, laid at the job's place while the thing is still there, is not made: from the page
+/// that tells of the job on, wherever the party is.
+let unmade (world: World) (ops: Op list) : Op list =
+    let isThere (place: JobPlace) (thing: Item) =
+        Denials.restsAt world Set.empty (Id.item thing.Id) = Some place.At
+        || World.keeperOf world thing
+           |> Option.bind (fun who -> World.tryCharacter who world)
+           |> Option.exists (fun keeper -> keeper.Location = place.At)
+
+    let isMoved (made: NewItem) =
+        ops
+        |> List.exists (function
+            | TransferItem(item, _) -> item = ItemId(Slug.ofName made.Name)
+            | _ -> false)
+
+    let waiting = waiting world
+
+    ops
+    |> List.filter (function
+        | CreateItem made when not (isMoved made) ->
+            waiting
+            |> List.exists (fun (_, place, thing, asker) ->
+                let (Destination target) = made.Destination
+
+                (target = Id.location place.At
+                 || world.PartyLocation = place.At && Denials.atTheirFeet world made.Destination)
+                && isThere place thing
+                && isPlainly asker place thing made.Name made.Description)
+            |> not
+        | _ -> true)
+
+/// The world for the rules of the jobs: where the party has a copy of a job's thing that the storyteller made, or has brought it to
+/// the asker, that copy is the job's thing. Only one that was made at the job's place and that a hero took from there.
+let withCopies (pages: Page list) (world: World) : World =
+    let isMember who = List.contains who world.Party
+
+    let copyOf (hook: Hook, place: JobPlace, thing: Item, asker: string) =
+        let isAskers who = hook.Holder = ContactPerson who
+
+        world.Items.Values
+        |> Seq.filter (fun item ->
+            item.Id <> thing.Id
+            && not (item.Tags.Contains "destroyed")
+            && World.keeperOf world item |> Option.exists (fun who -> isMember who || isAskers who)
+            && isPlainly asker place thing item.Name item.Description)
+        |> Seq.tryFind (fun item ->
+            let events = pages |> List.collect Evolve.pageEvents
+
+            let isMadeThere =
+                events
+                |> List.exists (function
+                    | ItemCreated made -> made.Id = item.Id && made.Holder = InLocation place.At
+                    | _ -> false)
+
+            let isTaken =
+                events
+                |> List.exists (function
+                    | ItemTransferred(moved, HeldBy who) -> moved = item.Id && isMember who
+                    | _ -> false)
+
+            isMadeThere && isTaken)
+        |> Option.map (fun copy -> hook.Key, copy.Id)
+
+    match waiting world |> List.choose copyOf |> Map.ofList with
+    | copies when copies.IsEmpty -> world
+    | copies ->
+        { world with
+            Hooks =
+                world.Hooks
+                |> List.map (fun hook ->
+                    match copies.TryFind hook.Key with
+                    | Some copy ->
+                        { hook with
+                            Place = hook.Place |> Option.map (fun place -> { place with Thing = Some copy }) }
+                    | None -> hook) }
+
 /// What the answer makes at a job's place under the name of the job's own thing is that thing: given to a member it is handed
 /// over, and else it is there already (334-stories-second made a second will, and the first stayed with its keeper).
 /// `isAllowed`: the rules let it be handed over; where they do not, the answer stands as written.
