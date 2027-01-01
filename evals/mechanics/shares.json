@@ -1,0 +1,171 @@
+{
+ "about": "A plain order to share coin between the heroes, and lines that are none (docs/design/share-coin.md). Written 1 January 2027 before the code and any run, by the one who mends it: a seen set.",
+ "parts": {
+  "split": [
+   {
+    "id": "split-01",
+    "scene": "ex-camp",
+    "lines": [
+     "Pip cuts the purse from the captain's belt and we split it between us."
+    ],
+    "facts": [
+     "gold hilde +7..8",
+     "gold pip +7..8",
+     "gold party +15"
+    ],
+    "turnsOn": "a purse taken and shared",
+    "source": "the player's plain order; the log's sums"
+   },
+   {
+    "id": "split-02",
+    "scene": "ex-camp",
+    "lines": [
+     "Hilde empties the captain's purse and shares the coins out evenly."
+    ],
+    "facts": [
+     "gold hilde +7..8",
+     "gold pip +7..8",
+     "gold party +15"
+    ],
+    "turnsOn": "one hero shares",
+    "source": "the player's plain order; the log's sums"
+   },
+   {
+    "id": "split-03",
+    "scene": "ex-camp",
+    "lines": [
+     "We take Vosk's purse. Half each."
+    ],
+    "facts": [
+     "gold hilde +7..8",
+     "gold pip +7..8",
+     "gold party +15"
+    ],
+    "turnsOn": "half each",
+    "source": "the player's plain order; the log's sums"
+   },
+   {
+    "id": "split-04",
+    "scene": "ex-camp",
+    "lines": [
+     "Hilde takes the dead captain's purse and halves the money with Pip."
+    ],
+    "facts": [
+     "gold hilde +7..8",
+     "gold pip +7..8",
+     "gold party +15"
+    ],
+    "turnsOn": "with the other by name",
+    "source": "the player's plain order; the log's sums"
+   },
+   {
+    "id": "split-05",
+    "scene": "ex-camp",
+    "lines": [
+     "Pip grabs the fat purse, counts it and divides the gold equally."
+    ],
+    "facts": [
+     "gold hilde +7..8",
+     "gold pip +7..8",
+     "gold party +15"
+    ],
+    "turnsOn": "counted first",
+    "source": "the player's plain order; the log's sums"
+   },
+   {
+    "id": "split-06",
+    "scene": "ex-camp",
+    "lines": [
+     "Hilde picks up the captain's purse, and the two of them split the gold down the middle."
+    ],
+    "facts": [
+     "gold hilde +7..8",
+     "gold pip +7..8",
+     "gold party +15"
+    ],
+    "turnsOn": "the two of them",
+    "source": "the player's plain order; the log's sums"
+   },
+   {
+    "id": "split-07",
+    "scene": "ex-paid-skiff",
+    "lines": [
+     "Mira shares the gold she was paid out evenly with Bram."
+    ],
+    "facts": [
+     "gold mira -17",
+     "gold bram +17"
+    ],
+    "turnsOn": "what one hero was paid on the last page",
+    "source": "the player's plain order; the log's sums"
+   },
+   {
+    "id": "split-08",
+    "scene": "ex-paid-skiff",
+    "lines": [
+     "We split the thirty-five gold two ways."
+    ],
+    "facts": [
+     "gold mira -17",
+     "gold bram +17"
+    ],
+    "turnsOn": "a sum named",
+    "source": "the player's plain order; the log's sums"
+   }
+  ],
+  "no-split": [
+   {
+    "id": "keep-01",
+    "scene": "ex-camp",
+    "lines": [
+     "Hilde takes the captain's purse. We'll split it when we get to the inn."
+    ],
+    "facts": [
+     "gold party +15",
+     "thing captain-s-purse party"
+    ],
+    "turnsOn": "later",
+    "source": "the player's plain order; the log's sums"
+   },
+   {
+    "id": "keep-02",
+    "scene": "ex-camp",
+    "lines": [
+     "Pip takes the captain's purse and asks Hilde if they should split it."
+    ],
+    "facts": [
+     "gold party +15",
+     "thing captain-s-purse party"
+    ],
+    "turnsOn": "asked, not done",
+    "source": "the player's plain order; the log's sums"
+   },
+   {
+    "id": "keep-03",
+    "scene": "ex-paid-skiff",
+    "lines": [
+     "Mira shares her bread with Bram and keeps the gold safe."
+    ],
+    "facts": [
+     "gold party 0",
+     "gold mira 0"
+    ],
+    "turnsOn": "bread",
+    "source": "the player's plain order; the log's sums"
+   },
+   {
+    "id": "keep-04",
+    "scene": "ex-paid-skiff",
+    "lines": [
+     "Bram wants his share of the gold, but Mira says not yet."
+    ],
+    "facts": [
+     "gold party 0",
+     "gold mira 0"
+    ],
+    "turnsOn": "refused",
+    "source": "the player's plain order; the log's sums"
+   }
+  ]
+ }
+}
