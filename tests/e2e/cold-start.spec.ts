@@ -85,6 +85,8 @@ test("an opening that the server refuses for want of the model says so", async (
   await page.route("**/api/stories", (route) => (route.request().method() === "POST" ? route.fulfill(refusal) : route.fulfill({ json: [] })));
   await page.goto("/");
   now.there = false;
+  await page.locator('[data-to="tales"]').click();
+  await page.locator('[data-to="ready-made"]').click();
   await page.locator('[data-tale="canned"]').click();
   await asTheyAre(page);
   await expect(status(page)).toHaveText(`The story could not begin. ${waiting}`, { timeout: 15_000 });

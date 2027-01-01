@@ -1,4 +1,4 @@
-import { button, el, focusUnlessMoved, svg } from "./dom.js";
+import { el, focusUnlessMoved, svg } from "./dom.js";
 import { icons } from "./icons.js";
 import { createDifficulty, createParty, enterMovesOn, reasonsBox } from "./wizard.js";
 /** `kept`: what was chosen for this tale before. */
@@ -24,7 +24,7 @@ export function createHeroes(card, offer, actions, kept) {
     const { input: difficulty, field: difficultyField } = createDifficulty(offer, kept?.Difficulty);
     const chosen = () => difficulty.value;
     const submit = el("button", { type: "submit", class: "begin" }, svg(icons.quill, "begin-icon"), "Begin this tale");
-    const form = el("form", { class: "wizard tale-heroes", novalidate: true }, el("h2", { class: "panel-title", text: card.Title }), el("fieldset", { class: "wizard-section whose-heroes" }, el("legend", { text: "Who are the heroes?" }), readyLabel, ownLabel), party.root, difficultyField, errors, el("div", { class: "wizard-actions" }, button({ class: "wizard-back", text: "Back to the library" }, actions.back), submit));
+    const form = el("form", { class: "wizard tale-heroes", novalidate: true }, el("h2", { class: "panel-title", text: card.Title }), el("fieldset", { class: "wizard-section whose-heroes" }, el("legend", { text: "Who are the heroes?" }), readyLabel, ownLabel), party.root, difficultyField, errors, el("div", { class: "wizard-actions" }, submit));
     enterMovesOn(form);
     form.addEventListener("submit", (event) => {
         event.preventDefault();

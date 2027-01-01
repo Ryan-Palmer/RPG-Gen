@@ -63,6 +63,7 @@ test.describe("previously", () => {
     await open(page);
     await card(page).getByRole("button", { name: "Put the recap away" }).click();
     await page.getByRole("button", { name: "Library" }).click();
+    await page.locator('[data-to="shelves"]').click();
     await page.locator(`.volume[data-story="${story}"]`).click();
     await expect(card(page)).toBeVisible();
     await expect(card(page).locator(".previously-item")).toHaveCount(3);

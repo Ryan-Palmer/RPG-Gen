@@ -3,6 +3,15 @@ import { button, coin, el, roman, signed, svg } from "./dom.js";
 import { bust, icons, itemIcon } from "./icons.js";
 import { bindLink } from "./bind.js";
 import { mapPanel } from "./map.js";
+/** What each page of the library is called, on the page and on the button that goes back to it. */
+export const libraryTitles = {
+    library: "The Library",
+    tales: "A New Tale",
+    "ready-made": "Adventures",
+    lands: "Famous Places",
+    shelves: "Saved Stories",
+};
+export const isLibraryPage = (name) => name !== undefined && name in libraryTitles;
 const title = (text, icon) => el("h2", { class: "panel-title" }, svg(icon, "panel-icon"), el("span", { text }));
 const empty = (text) => el("p", { class: "panel-empty", text });
 /** A list or grid of cards, or the words that say there are none. */
@@ -285,8 +294,8 @@ function tome(story) {
     }
     return el("span", { class: "tome" }, el("span", { class: "spine", "aria-hidden": "true" }, el("span", { class: "spine-title", text: story.Title })), cover);
 }
-function library({ stories, unlisted }, tales, currentId, actions) {
-    const quill = () => svg(icons.quill, "begin-icon");
+/** The saved stories, and those that cannot be opened. */
+function shelves({ stories, unlisted }, currentId, actions) {
     const shelf = cards("ul", "shelf", underParents(stories).map((story) => {
         const beside = stories.find((other) => other.Id === besideOf(story));
         const volume = button({
@@ -300,23 +309,8 @@ function library({ stories, unlisted }, tales, currentId, actions) {
             : null, el("span", { class: "volume-date", text: new Date(story.Created).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" }) }));
         return el("li", {}, volume, story.MayFollow ? button({ class: "plain-button volume-next", "data-next": story.Id, text: "Begin the next book" }, () => actions.sequel(story.Id)) : null);
     }), "The shelves are bare.");
-    const readyMade = (tale) => taleCard(false, tale.Title, tale.Genre, tale.Party, button({ class: "begin", "data-tale": tale.Key, "aria-label": `Begin this tale: ${tale.Title}` }, () => actions.newStory({ Tale: tale.Key, Title: tale.Title, Party: names(tale.Party) }), quill(), "Begin this tale"));
-    // The lands of the player's own files (#516), picked by name; without files there is no such list.
-    const famous = tales.filter((tale) => tale.World);
     return [
-        title("The Library", icons.book),
-        el("h3", { class: "library-heading", text: "Begin a new tale" }),
-        el("ul", { class: "tales" }, 
-        // A land of ours that code draws: the card names neither it nor its heroes.
-        taleCard(false, aSurprise.Title, "The book picks the land and the two heroes.", [], button({ class: "begin", "data-surprise": "" }, () => actions.newStory(aSurprise), quill(), "Surprise me")), ...tales.filter((tale) => !tale.World).map(readyMade), 
-        // The last card: a world and party of the reader's own (the wizard).
-        taleCard(true, "A tale of your own", "Your world, your place, your party of one to four.", [], button({ class: "begin", "data-own": "" }, () => actions.writeOwn(), quill(), "Write your own"))),
-        ...(famous.length
-            ? [el("h3", { class: "library-heading", text: "Famous lands" }), el("ul", { class: "tales famous-lands" }, ...famous.map(readyMade))]
-            : []),
-        el("h3", { class: "library-heading", text: "Your characters" }),
-        el("p", { class: "library-characters" }, button({ class: "plain-button", "data-characters": "", text: "Open the character library" }, () => actions.characters())),
-        el("h3", { class: "library-heading", text: "On the shelves" }),
+        title(libraryTitles.shelves, icons.book),
         shelf,
         ...(unlisted.length
             ? [
@@ -325,10 +319,43 @@ function library({ stories, unlisted }, tales, currentId, actions) {
             : []),
     ];
 }
+const count = (number, one, many) => `${number} ${number === 1 ? one : many}`;
+/** A page of the library: its front leads to the others, so that none is a long scroll. */
+function library(page, saved, tales, currentId, actions) {
+    const quill = () => svg(icons.quill, "begin-icon");
+    /** A card that leads to another page. */
+    const door = (to, name, about, words) => taleCard(false, name, about, [], button({ class: "begin", "data-to": to }, () => actions.turnTo(to), words));
+    const readyMade = (tale) => taleCard(false, tale.Title, tale.Genre, tale.Party, button({ class: "begin", "data-tale": tale.Key, "aria-label": `Begin this tale: ${tale.Title}` }, () => actions.newStory({ Tale: tale.Key, Title: tale.Title, Party: names(tale.Party) }), quill(), "Begin this tale"));
+    // The lands of the player's own files (#516), picked by name; without files there is no such page.
+    const [famous, others] = [tales.filter((tale) => tale.World), tales.filter((tale) => !tale.World)];
+    switch (page) {
+        case "shelves":
+            return shelves(saved, currentId, actions);
+        case "ready-made":
+            return [title(libraryTitles[page], icons.book), el("ul", { class: "tales" }, ...others.map(readyMade))];
+        case "lands":
+            return [title(libraryTitles[page], icons.book), el("ul", { class: "tales famous-lands" }, ...famous.map(readyMade))];
+        case "tales":
+            return [
+                title(libraryTitles[page], icons.quill),
+                // First and alone: a world and party of the reader's own (the wizard).
+                el("ul", { class: "tales" }, taleCard(true, "A tale of your own", "Your world, your place, your party of one to four.", [], button({ class: "begin", "data-own": "" }, () => actions.writeOwn(), quill(), "Write your own"))),
+                el("h3", { class: "library-heading", text: "Or one that is ready" }),
+                el("ul", { class: "tales" }, others.length ? door("ready-made", "By adventure", `${count(others.length, "story", "stories")} with a beginning of ${others.length === 1 ? "its" : "their"} own.`, "See the adventures") : null, famous.length ? door("lands", "By place", `${count(famous.length, "famous land", "famous lands")} to set out in.`, "See the places") : null, 
+                // A land of ours that code draws: the card names neither it nor its heroes.
+                taleCard(false, aSurprise.Title, "The book picks the land and the two heroes.", [], button({ class: "begin", "data-surprise": "" }, () => actions.newStory(aSurprise), quill(), "Surprise me"))),
+            ];
+        case "library":
+            return [
+                title(libraryTitles[page], icons.book),
+                el("ul", { class: "tales" }, door("tales", "Begin a new tale", "A world of your own, an adventure, or a famous place.", "Begin"), door("shelves", "Saved stories", saved.stories.length ? `${count(saved.stories.length, "story", "stories")} on the shelves.` : "The shelves are bare.", "To the shelves"), taleCard(false, "Your characters", "Heroes to take into any tale.", [], button({ class: "begin", "data-characters": "" }, () => actions.characters(), "See them"))),
+            ];
+    }
+}
 /** The contents of a panel (not the wizard's: main keeps its one form). */
-export function panelContent(name, view, shelves, tales, current, actions) {
-    if (name === "library")
-        return library(shelves, tales, view?.Header.Id, actions);
+export function panelContent(name, view, saved, tales, current, actions) {
+    if (isLibraryPage(name))
+        return library(name, saved, tales, view?.Header.Id, actions);
     if (!view)
         return [empty("Open a story from the library first.")];
     switch (name) {

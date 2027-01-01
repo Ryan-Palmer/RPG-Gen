@@ -3,12 +3,12 @@ import * as api from "./api.js";
 import type { Page, StoryHeader, StoryView, Tale, TurnEvent } from "./api.js";
 import { Book } from "./book.js";
 import type { Direction, Spread } from "./book.js";
-import { byId, focusUnlessMoved, keepFocus } from "./dom.js";
+import { byId, el, focusUnlessMoved, keepFocus } from "./dom.js";
 import { LivePage, leftPage, redrawPlate, redrawTraders, rightPage, sketch, stageText } from "./pages.js";
 import type { PageContext } from "./pages.js";
-import { panelContent } from "./panels.js";
+import { isLibraryPage, libraryTitles, panelContent } from "./panels.js";
 import { Previously } from "./previously.js";
-import type { PanelName } from "./panels.js";
+import type { LibraryPage, PanelName } from "./panels.js";
 import { bookAddress } from "./bind.js";
 import { Quill } from "./quill.js";
 import { nextBookForm } from "./nextbook.js";
@@ -452,7 +452,7 @@ async function openStory(id: string, page?: number, recap = false): Promise<bool
   if (recap && view.Recap && state.index === latest()) previously.show(view.Recap);
   // The library is done with, and so is another story's form for its next book (what is written there is kept).
   const othersForm = state.panel === "next-book" && state.nextBook?.id !== id;
-  if (state.panel === "library" || othersForm) closePanel();
+  if (isLibraryPage(state.panel) || othersForm) closePanel();
   else renderPanel();
   updateControls();
   if (missing && statusLine.textContent?.endsWith(missing)) say(""); // of the story open before
@@ -531,7 +531,7 @@ async function loadLibrary(): Promise<void> {
     state.tales.length ? state.tales : api.listTales(),
     api.listUnlisted().catch(() => []),
   ]);
-  if (state.panel === "library") renderPanel();
+  if (isLibraryPage(state.panel)) renderPanel();
 }
 
 /** What the reader is told of a page that did not come, whose words are back in the quill. Only what the storyteller's model did
@@ -1393,7 +1393,7 @@ endUndo.addEventListener("click", () => tearOutButton.click());
 endFork.addEventListener("click", () => void forkHere(Math.max(0, latest() - 1)));
 
 // New story opens the library at its tales.
-byId("new-story").addEventListener("click", () => openPanel("library"));
+byId("new-story").addEventListener("click", () => openPanel("tales"));
 
 // ---------- Ribbons and panels ----------
 
@@ -1405,7 +1405,6 @@ async function writeOwn(): Promise<void> {
     const offer = await api.getCreation().catch(sayError);
     if (!offer) return;
     state.wizard ??= createWizard(offer, {
-      back: () => openPanel("library"),
       library: () => api.getCharacters().then((library) => library.Characters),
       check: (written) => api.checkBeginning(written).catch((error: Error) => [error.message]),
       roll: (line, taken) => api.rollWorld(line, taken),
@@ -1435,6 +1434,9 @@ async function writeOwn(): Promise<void> {
   openPanel("wizard");
 }
 
+/** The page whose card was pressed: Back leads there. */
+let heroesFrom: LibraryPage = "tales";
+
 /** Ask who the heroes of a ready-made tale are, then begin it (#577). Heroes written for it before are put back. */
 async function askHeroes(card: Card): Promise<void> {
   if (state.writing) return say(wait, true);
@@ -1443,7 +1445,6 @@ async function askHeroes(card: Card): Promise<void> {
   const id = card.Tale ?? "";
   keepHeroes();
   const form = createHeroes(card, offer, {
-    back: () => openPanel("library"),
     library: () => api.getCharacters().then((library) => library.Characters),
     begin: async (difficulty, party) => {
       const beginning: api.Beginning = { ...(card.Tale === undefined ? { Surprise: true } : { Tale: card.Tale }), Party: party, Difficulty: difficulty };
@@ -1461,6 +1462,7 @@ async function askHeroes(card: Card): Promise<void> {
     },
   }, keptOf<TaleChoices>(heroesKey)[id]);
   state.heroes = { id, form };
+  if (isLibraryPage(state.panel)) heroesFrom = state.panel;
   openPanel("heroes");
   form.focus();
 }
@@ -1554,7 +1556,7 @@ async function openCharacters(): Promise<void> {
   if (!state.characters) {
     const offer = await api.getCreation().catch(sayError);
     if (!offer) return;
-    state.characters ??= createCharacters(offer, () => openPanel("library"), kept<WrittenCharacter>(characterKey));
+    state.characters ??= createCharacters(offer, kept<WrittenCharacter>(characterKey));
   }
   openPanel("characters");
   state.characters.load();
@@ -1593,6 +1595,7 @@ const storyPanel = (name: Parameters<typeof panelContent>[0]) =>
     newStory: (card) => void askHeroes(card),
     sequel: (id) => void askNextBook(id),
     writeOwn: () => void writeOwn(),
+    turnTo: openPanel,
     characters: () => void openCharacters(),
     keep: async (who) => {
       try {
@@ -1655,6 +1658,34 @@ const markRibbon = (name?: PanelName) =>
     ribbon.classList.toggle("open", open);
   });
 
+/** The page of the library that an open panel was reached from, if it has one (#633). */
+const pageBefore = (name: PanelName): LibraryPage | undefined => {
+  switch (name) {
+    case "tales":
+    case "shelves":
+    case "characters":
+      return "library";
+    case "ready-made":
+    case "lands":
+    case "wizard":
+      return "tales";
+    case "heroes":
+      return heroesFrom;
+    default:
+      return undefined;
+  }
+};
+
+/** The button at the panel's top left, where there is a page to go back to. */
+function showWayBack(name: PanelName): void {
+  const to = pageBefore(name);
+  const back = byId("panel-back");
+  back.hidden = !to;
+  if (!to) return;
+  back.setAttribute("aria-label", `Back to ${libraryTitles[to]}`);
+  back.replaceChildren(el("span", { "aria-hidden": "true", text: "‹" }), ` ${libraryTitles[to]}`);
+}
+
 function openPanel(name: PanelName): void {
   const focused = document.activeElement;
   if (!state.panel && focused instanceof HTMLElement && !panel.contains(focused)) beforePanel = focused;
@@ -1664,6 +1695,7 @@ function openPanel(name: PanelName): void {
   coverUnderPanel();
   panel.hidden = false;
   panel.dataset.panel = name;
+  showWayBack(name);
   panelBody.scrollTop = 0;
   markRibbon(name);
   // The DM screen is read from the log each time it opens (calls and notebooks come after their page).
@@ -1676,7 +1708,7 @@ function openPanel(name: PanelName): void {
     const [body, entry] = [panelBody.getBoundingClientRect(), reading.getBoundingClientRect()];
     if (entry.bottom > body.bottom) panelBody.scrollTop = entry.top - body.top - (body.height - entry.height) / 2;
   }
-  if (name === "library") void loadLibrary().catch(sayError);
+  if (isLibraryPage(name)) void loadLibrary().catch(sayError);
   panel.setAttribute("aria-label", panelBody.querySelector(".panel-title")?.textContent ?? "Story panel");
   // The panel itself takes the focus (its body is redrawn as the library loads, which would drop it from inside).
   panel.focus();
@@ -1708,6 +1740,7 @@ ribbons.forEach((ribbon) =>
   }),
 );
 byId("panel-close").addEventListener("click", closePanel);
+byId("panel-back").addEventListener("click", () => openPanel((state.panel && pageBefore(state.panel)) ?? "library"));
 
 // ---------- Start ----------
 
@@ -1724,10 +1757,10 @@ async function start(): Promise<void> {
   try {
     await loadLibrary();
     const { id, page } = readHash();
-    const chosen = state.stories.find((story) => story.Id === id) ?? state.stories[0];
-    if (chosen) {
+    // Only the story that the address names (a reload, a link): with none named, the reader chooses in the library (#633).
+    if (id && state.stories.some((story) => story.Id === id)) {
       try {
-        asNamed = (await openStory(chosen.Id, chosen.Id === id ? page : undefined, true)) && chosen.Id === id;
+        asNamed = await openStory(id, page, true);
         giveBackUnsent();
         giveBackSent();
         if (await tellLeftOpening()) asNamed = false; // words typed meanwhile were for the story named

@@ -177,6 +177,7 @@ test("a tale that has begun is opened by a reload that comes before it is shown"
   const id = await fork(request, 1);
   await open(page, `/#/${id}`);
   await page.locator("#new-story").click();
+  await page.locator('[data-to="ready-made"]').click();
   await page.locator('[data-tale="canned"]').click();
   // Its opening is stored; the library, which is read before the tale is shown, does not come.
   let held = 0;

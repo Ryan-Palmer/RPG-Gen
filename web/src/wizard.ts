@@ -14,7 +14,6 @@ export interface WizardActions extends Omit<TalkActions, "rollFrom"> {
   check: (written: Written) => Promise<string[]>;
   /** A whole world and party from one line (#42); throws with the reason when none came. */
   roll: (line: string, taken: string[]) => Promise<RolledWorld>;
-  back: () => void;
   /** Everyone in the character library (#330), read each time it is asked for. */
   library: () => Promise<LibraryCharacter[]>;
 }
@@ -591,7 +590,7 @@ export function createWizard(offer: CreationView, actions: WizardActions, kept?:
       ...meet.parts,
     ),
     errors,
-    el("div", { class: "wizard-actions" }, button({ class: "wizard-back", text: "Back to the library" }, actions.back), submit),
+    el("div", { class: "wizard-actions" }, submit),
   );
 
   enterMovesOn(form, surpriseLine);

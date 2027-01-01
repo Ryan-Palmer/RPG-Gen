@@ -62,6 +62,7 @@ test.describe("races between turns and stories (#59)", () => {
 
     // While the error is shown (2.5 s), the reader asks for the other story.
     await page.getByRole("button", { name: "Library" }).click();
+    await page.locator('[data-to="shelves"]').click();
     await page.locator(`.volume[data-story="${other}"]`).click();
     await pause(3500);
 
@@ -80,6 +81,7 @@ test.describe("races between turns and stories (#59)", () => {
     await page.goto(`/#/${story}`);
     await settledOn(page, last);
     await page.getByRole("button", { name: "Library" }).click();
+    await page.locator('[data-to="shelves"]').click();
     await page.locator(`.volume[data-story="${other}"]`).click();
     await page.locator(`.volume[data-story="${story}"]`).click(); // changed my mind
     await pause(2500);
@@ -153,6 +155,7 @@ test.describe("stories that cannot be opened (#62)", () => {
     await expect(page.locator("#right-page .page-content")).toBeVisible();
     await expect(book(page)).not.toHaveClass(/closed/);
     await page.getByRole("button", { name: "Library" }).click();
+    await page.locator('[data-to="shelves"]').click();
     await expect(page.locator(".volume").first()).toBeVisible();
     await expect(page.locator('.volume[data-story="empty-opening"]')).toHaveCount(0);
     expect(errors).toEqual([]);
@@ -305,6 +308,7 @@ test.describe("streams that end early (#65)", () => {
     });
     await open(page);
     await page.getByRole("button", { name: "New story" }).click();
+    await page.locator('[data-to="ready-made"]').click();
     await page.locator('[data-tale="canned"]').click();
     await asTheyAre(page);
     await expect(page.locator("#status")).toContainText("could not begin");

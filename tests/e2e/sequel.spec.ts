@@ -84,6 +84,7 @@ test("the library offers the next book under a closed volume only, and shelves i
 
   await open(page);
   await page.getByRole("button", { name: "Library" }).click();
+  await page.locator('[data-to="shelves"]').click();
   await expect(page.locator('[data-next="silver-compass"]')).toHaveCount(0);
   const next = page.locator(`[data-next="${first}"]`);
   await scrollTo(next);
@@ -96,6 +97,7 @@ test("the library offers the next book under a closed volume only, and shelves i
   await expect(page.locator("#input")).toBeEnabled();
   const second = storyIn(page);
   await page.getByRole("button", { name: "Library" }).click();
+  await page.locator('[data-to="shelves"]').click();
   const volume = page.locator(`.volume[data-story="${second}"]`);
   await expect(volume.locator(".volume-parent")).toContainText("Goes on from");
   const ids = await page.locator(".volume").evaluateAll((all) => all.map((one) => (one as HTMLElement).dataset.story));
@@ -128,6 +130,7 @@ test("a closed book offers another next book when one has been begun already", a
   // The library offers it still, and shelves both after it.
   await expect(page.locator("#input")).toBeEnabled();
   await page.getByRole("button", { name: "Library" }).click();
+  await page.locator('[data-to="shelves"]').click();
   await expect(page.locator(`[data-next="${first}"]`)).toHaveCount(1);
   await expect(page.locator(`.volume[data-story="${third}"]`)).toHaveCount(1);
   const ids = await page.locator(".volume").evaluateAll((all) => all.map((one) => (one as HTMLElement).dataset.story));

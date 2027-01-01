@@ -13,7 +13,8 @@ test("a form that is refused keeps the keyboard's place, and says what it needs"
   await expect(page.locator(".wizard-errors")).toContainText("the title is empty");
   await expect(begin).toBeFocused();
 
-  await page.getByRole("button", { name: "Back to the library" }).click();
+  await page.getByRole("button", { name: "Back to A New Tale" }).click();
+  await page.getByRole("button", { name: "Back to The Library" }).click();
   // The panel is named at once, before the library is read.
   await page.click("[data-characters]");
   await expect(page.locator("#panel")).toHaveAttribute("aria-label", "The Characters");
@@ -63,6 +64,7 @@ test("an offer that waits gives the focus back to the counter's button", async (
 test("a story begun, and a road taken from the map, leave the reader at the quill", async ({ page }) => {
   await open(page);
   await page.click("#new-story");
+  await page.locator('[data-to="ready-made"]').click();
   await page.getByRole("button", { name: /^Begin this tale/ }).first().press("Enter");
   await expect(page.locator("form.tale-heroes button[type=submit]")).toBeFocused(); // so Enter twice begins it
   await page.keyboard.press("Enter");
@@ -119,6 +121,7 @@ test("a world written is kept over a reload, also while its opening is written",
 test("a tale left while its opening is written is told of once, and a story that began leaves nothing behind", async ({ page }) => {
   await open(page);
   await page.click("#new-story");
+  await page.locator('[data-to="ready-made"]').click();
   const asked = await hold(page, "**/api/stories");
   await page.getByRole("button", { name: /^Begin this tale/ }).first().click();
   await asTheyAre(page);
@@ -128,6 +131,7 @@ test("a tale left while its opening is written is told of once, and a story that
   asked.release();
   await expect(page.locator("#status")).toHaveText("That tale's opening was not written. Begin it again from the library.");
   await page.click("#new-story");
+  await page.locator('[data-to="ready-made"]').click();
   await page.getByRole("button", { name: /^Begin this tale/ }).first().click();
   await asTheyAre(page);
   await expect(quill(page)).toBeEnabled();
@@ -141,6 +145,7 @@ test("a tale left as its opening is written is told of truly: it opens if it was
   await open(page);
   // The server takes this one, and is left in the middle of it.
   await page.click("#new-story");
+  await page.locator('[data-to="ready-made"]').click();
   const answered = page.waitForResponse((response) => response.request().method() === "POST" && response.url().endsWith("/api/stories"));
   await page.getByRole("button", { name: /^Begin this tale/ }).first().click();
   await asTheyAre(page);
@@ -161,6 +166,7 @@ test("a story that cannot begin gives the focus back", async ({ page }) => {
   await open(page);
   await page.route("**/api/stories", (route) => (route.request().method() === "POST" ? route.abort() : route.continue()));
   await page.click("#new-story");
+  await page.locator('[data-to="ready-made"]').click();
   await page.getByRole("button", { name: /^Begin this tale/ }).first().press("Enter");
   await expect(page.locator("form.tale-heroes button[type=submit]")).toBeFocused(); // so Enter twice begins it
   await page.keyboard.press("Enter");
@@ -261,6 +267,7 @@ test("one book's lines before its next book stay when another book's form is ope
   const line = page.locator(".next-book textarea").first();
   const ask = async (id: string) => {
     await page.getByRole("button", { name: "Library" }).click();
+    await page.locator('[data-to="shelves"]').click();
     await page.locator(`[data-next="${id}"]`).click();
     await expect(line).toBeVisible();
   };

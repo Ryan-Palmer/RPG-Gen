@@ -24,7 +24,7 @@ export interface WrittenCharacter {
 }
 
 /** `kept`: someone written before a reload, put back in the form. */
-export function createCharacters(offer: CreationView, back: () => void, kept?: WrittenCharacter): CharactersPage {
+export function createCharacters(offer: CreationView, kept?: WrittenCharacter): CharactersPage {
   const root = el("div", { class: "wizard characters" });
   const status = el("p", { class: "wizard-hint characters-status", role: "status" });
   let writing = false;
@@ -101,7 +101,7 @@ export function createCharacters(offer: CreationView, back: () => void, kept?: W
         class: "wizard-intro",
         text: "Characters for any tale. Whoever they were before, each begins a new tale at level 1, with their class's kit and coin.",
       }),
-      el("div", { class: "wizard-actions" }, button("Back to the library", back, "wizard-back"), button("Make a character", () => showForm(), "begin")),
+      el("div", { class: "wizard-actions" }, button("Make a character", () => showForm(), "begin")),
       status,
       library.Characters.length
         ? el("ul", { class: "library-characters-list" }, ...library.Characters.map(card))

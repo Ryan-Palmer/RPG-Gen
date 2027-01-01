@@ -5,6 +5,7 @@ import { asTheyAre, open, settledOn, shot, still, tamsin, viewOf } from "./helpe
 test("our campaign begins from its card, which tells nothing of the plot", async ({ page, request }) => {
   await open(page);
   await page.getByRole("button", { name: "New story" }).click();
+  await page.locator('[data-to="ready-made"]').click();
   const card = page.locator(".tale", { has: page.locator('[data-tale="campaign-the-quiet-part"]') });
   await expect(card.locator(".tale-title")).toHaveText("The Quiet Part");
   await expect(card.locator(".tale-genre")).toHaveText("A wet grey hill of slate, a cartway, and a town where everybody sings.");
@@ -31,6 +32,7 @@ test("the campaign begins with the player's own heroes, from the library or made
   );
   const choose = async () => {
     await page.getByRole("button", { name: "New story" }).click();
+  await page.locator('[data-to="ready-made"]').click();
     await page.locator('[data-tale="campaign-the-quiet-part"]').click();
   };
   const form = page.locator("form.tale-heroes");
@@ -94,6 +96,7 @@ test("what is chosen for one tale stays when another tale's form is opened (#582
   const difficulty = form.locator("[name=difficulty]");
   const choose = async (tale: string) => {
     await page.getByRole("button", { name: "New story" }).click();
+  await page.locator('[data-to="ready-made"]').click();
     await page.locator(tale).first().click();
     await expect(form).toBeVisible();
   };
