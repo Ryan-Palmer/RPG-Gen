@@ -380,7 +380,6 @@ test.describe("the book", () => {
     await shot(page, "library-tales", 600);
     await page.locator('[data-to="ready-made"]').click();
     await expect(page.locator(".tale:has([data-tale])")).toHaveCount(2); // the fake engine's one tale and our campaign (#515)
-    await expect(page.locator(".tale-party").first()).toHaveText("with Mira (rogue) and Bram (fighter)");
 
     await page.locator('[data-tale="canned"]').click();
     await asTheyAre(page);

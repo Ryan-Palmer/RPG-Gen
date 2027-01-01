@@ -596,14 +596,13 @@ function bestiary(view: StoryView, actions: PanelActions): HTMLElement[] {
 /** "And" between the last two names: "Mira and Bram", "Ysolde, Fenn and Tam". */
 const names = (list: string[]) => (list.length < 2 ? list.join("") : `${list.slice(0, -1).join(", ")} and ${list[list.length - 1]}`);
 
-/** A card among the tales: what it is, and the button that begins it. */
-const taleCard = (own: boolean, name: string, genre: string, party: string[], begin: HTMLElement) =>
+/** A card among the tales: what it is, and the button that begins it. Its heroes are asked about after it (#577). */
+const taleCard = (own: boolean, name: string, genre: string, begin: HTMLElement) =>
   el(
     "li",
     { class: own ? "tale own-tale" : "tale" },
     el("h4", { class: "tale-title", text: name }),
     el("p", { class: "tale-genre", text: genre }),
-    party.length ? el("p", { class: "tale-party", text: `with ${names(party)}` }) : null,
     begin,
   );
 
@@ -707,13 +706,12 @@ function library(page: LibraryPage, saved: Shelves, tales: Tale[], currentId: st
   const quill = () => svg(icons.quill, "begin-icon");
   /** A card that leads to another page. */
   const door = (to: LibraryPage, name: string, about: string, words: string) =>
-    taleCard(false, name, about, [], button({ class: "begin", "data-to": to }, () => actions.turnTo(to), words));
+    taleCard(false, name, about, button({ class: "begin", "data-to": to }, () => actions.turnTo(to), words));
   const readyMade = (tale: Tale) =>
     taleCard(
       false,
       tale.Title,
       tale.Genre,
-      tale.Party,
       button({ class: "begin", "data-tale": tale.Key, "aria-label": `Begin this tale: ${tale.Title}` }, () => actions.newStory({ Tale: tale.Key, Title: tale.Title, Party: names(tale.Party) }), quill(), "Begin this tale"),
     );
   // The lands of the player's own files (#516), picked by name; without files there is no such page.
@@ -736,7 +734,6 @@ function library(page: LibraryPage, saved: Shelves, tales: Tale[], currentId: st
             true,
             "A tale of your own",
             "Your world, your place, your party of one to four.",
-            [],
             button({ class: "begin", "data-own": "" }, () => actions.writeOwn(), quill(), "Write your own"),
           ),
         ),
@@ -750,8 +747,7 @@ function library(page: LibraryPage, saved: Shelves, tales: Tale[], currentId: st
           taleCard(
             false,
             aSurprise.Title,
-            "The book picks the land and the two heroes.",
-            [],
+            "The book picks the land.",
             button({ class: "begin", "data-surprise": "" }, () => actions.newStory(aSurprise), quill(), "Surprise me"),
           ),
         ),
@@ -768,7 +764,6 @@ function library(page: LibraryPage, saved: Shelves, tales: Tale[], currentId: st
             false,
             "Your characters",
             "Heroes to take into any tale.",
-            [],
             button({ class: "begin", "data-characters": "" }, () => actions.characters(), "See them"),
           ),
         ),

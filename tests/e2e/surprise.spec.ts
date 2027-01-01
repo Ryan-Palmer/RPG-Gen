@@ -10,7 +10,6 @@ test("the book picks a land that no saved story has, and the card names neither 
   const card = page.locator(".tale", { has: page.locator("[data-surprise]") });
   await expect(page.locator(".tale").first().locator("[data-own]")).toBeVisible(); // a tale of one's own stands first, alone
   await expect(card.locator(".tale-title")).toHaveText("A tale you do not know yet");
-  await expect(card.locator(".tale-party")).toHaveCount(0);
   await shot(page, "surprise-card", 600);
 
   await page.getByRole("button", { name: "Surprise me" }).click();

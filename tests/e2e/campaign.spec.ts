@@ -9,7 +9,6 @@ test("our campaign begins from its card, which tells nothing of the plot", async
   const card = page.locator(".tale", { has: page.locator('[data-tale="campaign-the-quiet-part"]') });
   await expect(card.locator(".tale-title")).toHaveText("The Quiet Part");
   await expect(card.locator(".tale-genre")).toHaveText("A wet grey hill of slate, a cartway, and a town where everybody sings.");
-  await expect(card.locator(".tale-party")).toHaveText(/^with Ottoline \(\w+\) and Linnet \(\w+\)$/);
   await shot(page, "campaign-card", 600);
 
   await card.getByRole("button").click();

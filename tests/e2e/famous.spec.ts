@@ -14,7 +14,6 @@ test("a famous land stands on a page of its own, and a story begins there with i
   const cards = page.locator(".famous-lands .tale");
   await expect(cards).toHaveCount(1);
   await expect(cards.locator(".tale-title")).toHaveText("The Vale of Tamsin");
-  await expect(cards.locator(".tale-party")).toHaveText(/^with Juniper Vane \(\w+\) and Osk Tarrow \(\w+\)$/);
   await cards.scrollIntoViewIfNeeded();
   await shot(page, "famous-lands", 600);
 
