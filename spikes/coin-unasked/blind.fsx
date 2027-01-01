@@ -1,3 +1,4 @@
+// Runs on commit 6c1a11b62 only: the rule missed its mark and is no longer in the code.
 // `OnlyAsks.isPlain` on typed lines that nobody saw while it was written. Marks: marks.md. No model.
 //   dotnet fsi spikes/coin-unasked/blind.fsx spikes/coin-unasked/blind.json
 #load "../refs.fsx"
