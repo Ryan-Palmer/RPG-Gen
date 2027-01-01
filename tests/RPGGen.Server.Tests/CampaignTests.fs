@@ -1143,7 +1143,7 @@ let tests =
           }
 
           test "every tale and land takes the player's own heroes, and none names its own outside its party (#577)" {
-              let backend, _, _ = Backend.live Llm.defaults [ ready ] [] [] (fun () -> [])
+              let backend, _, _ = Backend.live Llm.defaults [ ready ] [] [] (fun () -> []) (fun _ -> false)
 
               for tale in backend.Tales @ backend.Lands do
                   Expect.isOk (backend.WithHeroes tale.Key [ Expect.wantOk (Creation.pc wren) "sound" ]) tale.Title

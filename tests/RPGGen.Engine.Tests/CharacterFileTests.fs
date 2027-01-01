@@ -121,6 +121,7 @@ let tests =
                   let kept: CharacterLibrary.LibraryCharacter =
                       { Hero = { hero with Name = name }
                         Talk = Some "slowly\nand low"
+                        Voice = Some "droll\nand camp"
                         Meet = None
                         Portrait = None
                         From = None }

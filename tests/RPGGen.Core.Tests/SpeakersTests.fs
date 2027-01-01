@@ -67,6 +67,7 @@ let tests =
                   "a number each"
 
               Expect.isNone (Speakers.words party [ mira ]) "only the party"
+              Expect.isSome (Speakers.words [] [ mira ]) "a hero with a voice of their own (#654)"
               Expect.isNone (Speakers.words party []) "nobody"
               Expect.isNone (Speakers.words party (List.init 10 (fun index -> person $"Guard {index}"))) "ten people"
           }

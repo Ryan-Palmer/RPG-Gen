@@ -12,7 +12,7 @@ let tests =
     testList
         "backend"
         [ test "the library lists the three sample tales, each with its title, genre and party" {
-              let backend, _, _ = Backend.live Llm.defaults [] [] [] (fun () -> [])
+              let backend, _, _ = Backend.live Llm.defaults [] [] [] (fun () -> []) (fun _ -> false)
               Expect.equal (backend.Tales |> List.map _.Key) [ "compass"; "bell"; "greyhollow" ] "in library order"
 
               let compass = backend.Tales.Head
@@ -22,7 +22,7 @@ let tests =
           }
 
           test "a surprise begins in the land that is drawn, and no list of the page's names a land" {
-              let backend, _, _ = Backend.live Llm.defaults [] [] [] (fun () -> [])
+              let backend, _, _ = Backend.live Llm.defaults [] [] [] (fun () -> []) (fun _ -> false)
               let land = backend.Lands.Head
               Expect.equal backend.Lands.Length Lands.openings.Count "every land"
 
@@ -41,7 +41,7 @@ let tests =
           }
 
           test "every tale and every land has its opening, by the key it is begun with" {
-              let backend, _, _ = Backend.live Llm.defaults [] [] [] (fun () -> [])
+              let backend, _, _ = Backend.live Llm.defaults [] [] [] (fun () -> []) (fun _ -> false)
 
               for tale in backend.Tales @ backend.Lands do
                   Expect.equal
@@ -78,7 +78,7 @@ let tests =
 
               let known = RegionStore.openings (System.IO.Path.Combine(Program.repoRoot, "tests", "worlds")) |> fst
 
-              let backend, _, _ = Backend.live Llm.defaults [] known [] (fun () -> [])
+              let backend, _, _ = Backend.live Llm.defaults [] known [] (fun () -> []) (fun _ -> false)
               let land = List.last backend.Tales
               Expect.equal (land.Title, land.World) ("The Vale of Tamsin", Some "Tamsin's world") "in the list"
               Expect.equal (backend.Tales |> List.filter _.World.IsSome) [ land ] "and it alone is a known one"
@@ -115,6 +115,7 @@ let tests =
                         Skills = [ Stealth; Perception; Acrobatics; Investigation ]
                         Expertise = [ Stealth; Perception ] }
                     Talk = None
+                    Voice = None
                     Meet = Some true
                     Portrait = None
                     From =
@@ -125,7 +126,7 @@ let tests =
 
               let library () = [ "Orla Quill"; "Sefa Brand"; "Neve Thorne" ] |> List.map local
 
-              let backend, _, _ = Backend.live Llm.defaults [] known [] library
+              let backend, _, _ = Backend.live Llm.defaults [] known [] library (fun _ -> false)
 
               let begins = backend.WithLocals 3UL (Backend.FromTale (Backend.knownTale land).Key)
 
@@ -155,7 +156,7 @@ let tests =
           }
 
           testTask "a tale the library does not have is refused before any call" {
-              let backend, _, _ = Backend.live Llm.defaults [] [] [] (fun () -> [])
+              let backend, _, _ = Backend.live Llm.defaults [] [] [] (fun () -> []) (fun _ -> false)
 
               let! opened =
                   backend.Opening

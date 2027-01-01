@@ -24,6 +24,7 @@ export interface WrittenCharacter {
   Name?: string;
   Hero: PcChoice;
   Talk?: string;
+  Voice?: string;
   Meet?: boolean;
   /** Their portrait in the library as the form was opened, and what it was painted from. */
   Face?: Painted;
@@ -91,6 +92,7 @@ export function createCharacters(offer: CreationView, moved: () => void, kept?: 
     Name: one.Hero.Name,
     Hero: one.Hero,
     Talk: one.Talk,
+    Voice: one.Voice,
     Meet: one.Meet,
     Face: one.Portrait ? { File: one.Portrait, Looks: one.Hero.Looks, Pronouns: one.Hero.Pronouns } : undefined,
   });
@@ -107,6 +109,7 @@ export function createCharacters(offer: CreationView, moved: () => void, kept?: 
         el("p", { class: "member-concept", text: one.Hero.Concept }),
         el("p", { class: "member-description", text: one.Hero.Looks }),
         one.Talk ? el("p", { class: "member-description", text: `Talks: ${one.Talk}` }) : null,
+        one.Voice ? el("p", { class: "member-description", text: `Sounds: ${one.Voice}` }) : null,
         one.Problems.length
           ? el("p", { class: "library-mend", text: `To mend before a new tale: ${one.Problems.join("; ")}.` })
           : null,
@@ -234,10 +237,11 @@ export function createCharacters(offer: CreationView, moved: () => void, kept?: 
     if (one) sheet.fill(one.Hero);
     meet.addEventListener("change", () => sheet.offerNoClass(meet.checked));
     const talk = lines("talk", offer.MaxLine, "short sentences; calls everyone 'passenger'", one?.Talk);
+    const voice = lines("voice", offer.MaxLine, "droll and camp, a silky drawl", one?.Voice);
     const refused = reasonsBox("Not yet. First:");
     const title = heading(one?.Id ? `Changing ${one.Name}` : "A New Character");
     let id = one?.Id;
-    const now = (): WrittenCharacter => ({ Id: id, Name: one?.Name, Hero: sheet.choice(), Talk: talk.value, Meet: meet.checked });
+    const now = (): WrittenCharacter => ({ Id: id, Name: one?.Name, Hero: sheet.choice(), Talk: talk.value, Voice: voice.value, Meet: meet.checked });
     const opened = again ? "" : JSON.stringify(now());
     written = () => (JSON.stringify(now()) === opened ? undefined : { ...now(), Face: one?.Face });
 
@@ -333,6 +337,7 @@ export function createCharacters(offer: CreationView, moved: () => void, kept?: 
       ),
       el("ol", { class: "party-cards alone" }, sheet.root),
       field("How they talk", talk, "For when they turn up in a tale as somebody the party meets."),
+      field("How they sound", voice, "With this they speak their own lines aloud, in a voice made from it. Without it the storyteller reads a hero's lines."),
       refused.root,
       el("div", { class: "wizard-actions" }, leaveIt, save),
     );
@@ -340,7 +345,7 @@ export function createCharacters(offer: CreationView, moved: () => void, kept?: 
     form.addEventListener("submit", (event) => {
       event.preventDefault();
       save.disabled = leaveIt.disabled = true;
-      const character = { Hero: sheet.choice(), Talk: talk.value, Meet: meet.checked };
+      const character = { Hero: sheet.choice(), Talk: talk.value, Voice: voice.value, Meet: meet.checked };
       void saveCharacter(character, id)
         .catch((error: Error) => [error.message])
         .then(async (reasons) => {

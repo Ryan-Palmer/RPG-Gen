@@ -38,6 +38,7 @@ let private local (name: string) (home: string) : LibraryCharacter =
           Skills = [ Stealth; Perception; Acrobatics; Investigation ]
           Expertise = [ Stealth; Perception ] }
       Talk = Some "slowly"
+      Voice = None
       Meet = Some true
       Portrait = None
       From =

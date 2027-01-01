@@ -137,7 +137,7 @@ let looksOf (pages: Page seq) : Map<CharacterId, Look list> =
 /// The first look's portrait: where every portrait lived before #44.
 let original (CharacterId id) = $"portraits/{id}.png"
 
-let private hashOf (text: string) =
+let hashOf (text: string) =
     SHA256.HashData(Encoding.UTF8.GetBytes text) |> Convert.ToHexStringLower |> _.Substring(0, 12)
 
 /// The portrait of a character's look number `index` (0 is the first), relative to the story folder.

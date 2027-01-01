@@ -26,6 +26,7 @@ let private body (hero: Creation.PcChoice) (talk: string option) =
     let request: Characters.CharacterRequest =
         { Hero = hero
           Talk = talk
+          Voice = None
           Meet = None }
 
     Json.serialize request

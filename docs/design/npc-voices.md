@@ -109,7 +109,8 @@ A line wrongly left to the narrator is only plain. A line in the wrong person's 
   "It" and "they" count as different too, though a page seldom tells those apart by a word; then the narrator reads both.
   The speaker question's words did not change (they give each one's look, not their pronouns), and no frozen set holds
   such a pair, so how often it tells them apart is **not measured**; unsure is the narrator, as always.
-- **Party members** have none (default). The reader is their voice.
+- **Party members** have none, unless their card in the character library says how they sound (#654, Ryan, 1 January): then
+  they have a voice made from those words, kept beside the card for every story.
 - **A quote of one word** stays with the narrator: VoxCPM2 mumbles a word said alone (`Speech.chunker`).
   A word left alone at the end of a longer line goes with the sentence before it (section 13).
 

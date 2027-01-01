@@ -25,6 +25,7 @@ let private unfinished (looks: string) : LibraryCharacter =
           Skills = []
           Expertise = [] }
       Talk = None
+      Voice = None
       Meet = None
       Portrait = None
       From = None }

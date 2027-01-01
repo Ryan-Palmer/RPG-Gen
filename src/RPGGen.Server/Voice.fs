@@ -101,10 +101,14 @@ let private fresh =
 
 /// What reads the pages, who it asks for the speakers, where the audio goes and who hears why a line has no voice.
 type private Reader =
-    { Speaker: Speech.Speaker
-      Who: Who
-      Root: Store.StoriesRoot
-      Log: Log.Note -> unit }
+    {
+        Speaker: Speech.Speaker
+        Who: Who
+        /// A voice from the character library (#654): its file and what it is designed from.
+        Own: Character -> (string * string) option
+        Root: Store.StoriesRoot
+        Log: Log.Note -> unit
+    }
 
 type Voice =
     private
@@ -160,6 +164,7 @@ let start (speaker: Speech.Speaker) (who: Who) (root: Store.StoriesRoot) (log: L
         Some
             { Speaker = speaker
               Who = who
+              Own = fun _ -> None
               Root = root
               Log = log }
     )
@@ -390,16 +395,27 @@ let private designed (voice: Voice) (reader: Reader) (stop: CancellationToken) (
                 |> Option.defaultValue made.Head
     }
 
+/// The same voice, with `own`, the voices of the character library (#654).
+let withOwn own (voice: Voice) =
+    { voice with
+        Reader = voice.Reader |> Option.map (fun reader -> { reader with Own = own }) }
+
+/// Where a person's clip is, and what it is designed from.
+let private sourceOf (reader: Reader) story sounds (person: Character) =
+    match reader.Own person with
+    | Some(path, description) -> path, Some description
+    | None -> fileOf reader.Root story (Clips.path person), Clips.description sounds person
+
 /// A person's frozen voice (#46): their clip in the story folder, designed from their look and kept the first time they
 /// speak, or before (`makeAhead`). Error: they have none, and the narrator speaks for them on this page (the next page
 /// tries again).
 let private clipOf (voice: Voice) (reader: Reader) story stop (sounds: Pronouns option) (person: Character) =
     task {
-        let path = fileOf reader.Root story (Clips.path person)
+        let path, description = sourceOf reader story sounds person
         let clip wav : Speech.Clip = { Text = Clips.words; Wav = wav }
 
         try
-            match Clips.description sounds person with
+            match description with
             | _ when File.Exists path -> return Ok(clip (File.ReadAllBytes path))
             | None -> return Error "no look to make a voice from yet"
             | Some description ->
@@ -636,11 +652,11 @@ let makeAhead (voice: Voice) (story: string) (pages: Page list) : Task<unit> =
                 let without =
                     Speakers.here pages
                     |> List.filter (fun person ->
-                        not (List.contains person.Id party)
+                        (not (List.contains person.Id party) || (reader.Own person).IsSome)
                         && person.Life <> Life.Dead
                         && person.Pronouns.IsSome
-                        && (Clips.description None person).IsSome
-                        && not (File.Exists(fileOf reader.Root story (Clips.path person))))
+                        && (let path, description = sourceOf reader story None person
+                            description.IsSome && not (File.Exists path)))
 
                 for person in without do
                     if not stop.IsCancellationRequested then
@@ -765,13 +781,14 @@ let fake (pace: float) : Speech.Speaker =
       Design = design
       Park = fun _ -> Task.FromResult(Ok()) }
 
-/// The fake engine's speakers (no model): every quote is the first person outside the party who could speak it.
-let fakeWho: Who =
+/// The fake engine's speakers (no model): every quote is the first person who could speak it, outside the party or a hero
+/// who `hasVoice` of their own.
+let fakeWho (hasVoice: Character -> bool) : Who =
     fun pages _ ->
         let party = (Evolve.ofPages pages).Party
 
         Speakers.people pages
-        |> List.tryFind (fun person -> not (List.contains person.Id party))
+        |> List.tryFind (fun person -> hasVoice person || not (List.contains person.Id party))
         |> Option.map (fun person ->
             Speakers.quotes (List.last pages).Narration |> List.map (fun quote -> quote, person))
         |> Option.defaultValue []

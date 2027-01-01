@@ -52,10 +52,11 @@ export function createCharacters(offer, moved, kept) {
         Name: one.Hero.Name,
         Hero: one.Hero,
         Talk: one.Talk,
+        Voice: one.Voice,
         Meet: one.Meet,
         Face: one.Portrait ? { File: one.Portrait, Looks: one.Hero.Looks, Pronouns: one.Hero.Pronouns } : undefined,
     });
-    const card = (one) => el("li", { class: "library-character", "data-character": one.Id }, face(one), el("div", { class: "library-character-about" }, el("h3", { class: "member-name", text: one.Hero.Name }), el("p", { class: "member-class", text: [one.ClassName, pronounsOf(one)].filter(Boolean).join(", ") }), el("p", { class: "member-concept", text: one.Hero.Concept }), el("p", { class: "member-description", text: one.Hero.Looks }), one.Talk ? el("p", { class: "member-description", text: `Talks: ${one.Talk}` }) : null, one.Problems.length
+    const card = (one) => el("li", { class: "library-character", "data-character": one.Id }, face(one), el("div", { class: "library-character-about" }, el("h3", { class: "member-name", text: one.Hero.Name }), el("p", { class: "member-class", text: [one.ClassName, pronounsOf(one)].filter(Boolean).join(", ") }), el("p", { class: "member-concept", text: one.Hero.Concept }), el("p", { class: "member-description", text: one.Hero.Looks }), one.Talk ? el("p", { class: "member-description", text: `Talks: ${one.Talk}` }) : null, one.Voice ? el("p", { class: "member-description", text: `Sounds: ${one.Voice}` }) : null, one.Problems.length
         ? el("p", { class: "library-mend", text: `To mend before a new tale: ${one.Problems.join("; ")}.` })
         : null, el("div", { class: "library-character-actions" }, button("Edit", () => showForm(writingOf(one)), undefined, one.Hero.Name), button("Copy", () => change(one, "copy"), undefined, one.Hero.Name), button("Delete", () => change(one, "delete"), undefined, one.Hero.Name))));
     /** Those drawn without a portrait, and the people to meet among them who came on the screen since the painter was last asked (#635). */
@@ -165,10 +166,11 @@ export function createCharacters(offer, moved, kept) {
             sheet.fill(one.Hero);
         meet.addEventListener("change", () => sheet.offerNoClass(meet.checked));
         const talk = lines("talk", offer.MaxLine, "short sentences; calls everyone 'passenger'", one?.Talk);
+        const voice = lines("voice", offer.MaxLine, "droll and camp, a silky drawl", one?.Voice);
         const refused = reasonsBox("Not yet. First:");
         const title = heading(one?.Id ? `Changing ${one.Name}` : "A New Character");
         let id = one?.Id;
-        const now = () => ({ Id: id, Name: one?.Name, Hero: sheet.choice(), Talk: talk.value, Meet: meet.checked });
+        const now = () => ({ Id: id, Name: one?.Name, Hero: sheet.choice(), Talk: talk.value, Voice: voice.value, Meet: meet.checked });
         const opened = again ? "" : JSON.stringify(now());
         written = () => (JSON.stringify(now()) === opened ? undefined : { ...now(), Face: one?.Face });
         // The picture at the head of the form: the portrait as it was opened, or a sketch of the looks as they are now.
@@ -259,12 +261,12 @@ export function createCharacters(offer, moved, kept) {
         };
         const leaveIt = button("Leave it", giveUp, "wizard-back");
         const save = el("button", { type: "submit", class: "begin", text: "Save" });
-        const form = el("form", { novalidate: true }, el("div", { class: "library-sitting" }, picture, el("div", { class: "library-sitting-name" }, title, status)), again && el("p", { class: "wizard-hint characters-again", text: "This is as you left it." }), el("div", { class: "library-meet" }, el("label", { class: "choice" }, meet, "Somebody to meet, not a hero to play"), el("span", { class: "wizard-hint", text: "They turn up in tales set where they live, or picked under \"Who may turn up\" in a new tale, and need no class. A hero to play may be picked too." })), el("ol", { class: "party-cards alone" }, sheet.root), field("How they talk", talk, "For when they turn up in a tale as somebody the party meets."), refused.root, el("div", { class: "wizard-actions" }, leaveIt, save));
+        const form = el("form", { novalidate: true }, el("div", { class: "library-sitting" }, picture, el("div", { class: "library-sitting-name" }, title, status)), again && el("p", { class: "wizard-hint characters-again", text: "This is as you left it." }), el("div", { class: "library-meet" }, el("label", { class: "choice" }, meet, "Somebody to meet, not a hero to play"), el("span", { class: "wizard-hint", text: "They turn up in tales set where they live, or picked under \"Who may turn up\" in a new tale, and need no class. A hero to play may be picked too." })), el("ol", { class: "party-cards alone" }, sheet.root), field("How they talk", talk, "For when they turn up in a tale as somebody the party meets."), field("How they sound", voice, "With this they speak their own lines aloud, in a voice made from it. Without it the storyteller reads a hero's lines."), refused.root, el("div", { class: "wizard-actions" }, leaveIt, save));
         enterMovesOn(form);
         form.addEventListener("submit", (event) => {
             event.preventDefault();
             save.disabled = leaveIt.disabled = true;
-            const character = { Hero: sheet.choice(), Talk: talk.value, Meet: meet.checked };
+            const character = { Hero: sheet.choice(), Talk: talk.value, Voice: voice.value, Meet: meet.checked };
             void saveCharacter(character, id)
                 .catch((error) => [error.message])
                 .then(async (reasons) => {

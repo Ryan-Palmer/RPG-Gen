@@ -37,6 +37,10 @@ let private speaker (sounds: Pronouns option) (person: Character) =
     | Some Pronouns.He, None -> Some "A male voice"
     | Some Pronouns.They, None -> Some "An androgynous voice"
 
+/// What a voice is designed from when words of its own say how it sounds (#654): who speaks (`speaker`), then those words.
+let sounding (person: Character) (words: string) =
+    (speaker None person |> Option.toList) @ [ words ] |> String.concat ", "
+
 /// What a person's voice is designed from: who speaks (`speaker`), then their look. Never the name (no voice is to sound
 /// like a real person) nor the concept (for an arc-made person it is their secret role), but for a child or a grown-up
 /// when the look does not say (`Portraits.personNoun`). None while they have no look, still wear the plain one (#243) or have only their name for one

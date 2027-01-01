@@ -83,7 +83,7 @@ let private speaker (park: Result<unit, string>) : Voice.Voice =
         { Voice.fake 0.0 with
             Park = fun _ -> Task.FromResult park }
 
-    Voice.start speaker Voice.fakeWho (Store.StoriesRoot(Path.GetTempPath())) ignore
+    Voice.start speaker (Voice.fakeWho (fun _ -> false)) (Store.StoriesRoot(Path.GetTempPath())) ignore
 
 [<Tests>]
 let tests =

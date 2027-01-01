@@ -29,6 +29,7 @@ let private hero (name: string) : Creation.PcChoice =
 let private kept (name: string) : CharacterLibrary.LibraryCharacter =
     { Hero = hero name
       Talk = None
+      Voice = None
       Meet = None
       Portrait = None
       From = None }

@@ -157,9 +157,11 @@ test("someone is made, changed, copied and deleted, by the new-story form's rule
   await page.locator(".characters [name=pronouns]").selectOption("They");
   await page.locator(".characters [name=concept]").fill("a miller who no longer listens to the river");
   await page.locator(".characters [name=talk]").fill("Slowly, with his eyes shut.");
+  await page.locator(".characters [name=voice]").fill("a deep, sleepy voice");
   await page.getByRole("button", { name: "Save" }).click();
   await expect(someone(page, "odo-marsh")).toContainText("no longer listens");
   await expect(someone(page, "odo-marsh")).toContainText("Slowly, with his eyes shut.");
+  await expect(someone(page, "odo-marsh")).toContainText("Sounds: a deep, sleepy voice");
 
   await someone(page, "odo-marsh").getByRole("button", { name: "Copy" }).click();
   await expect(someone(page, "odo-marsh-copy")).toContainText("Odo Marsh (copy)");

@@ -50,24 +50,24 @@ let people (pages: Page list) : Character list =
     presentAfter pages @ presentAfter (List.truncate (pages.Length - 1) pages) |> talkers
 
 /// The answer words of the speaker question: a number for each person, then 0 for anyone else. Not names: the odds are
-/// read from the first token (Rulings.tendWords). None when there is nobody outside the party to give a voice to, or
+/// read from the first token (Rulings.tendWords). None when there is nobody to give a voice to (`silent`: the heroes without one of their own, #654), or
 /// more people than one digit holds: then the narrator reads the page.
-let words (party: CharacterId list) (people: Character list) : (string * Character option) list option =
-    if people.Length > 9 || people |> List.forall (fun person -> List.contains person.Id party) then
+let words (silent: CharacterId list) (people: Character list) : (string * Character option) list option =
+    if people.Length > 9 || people |> List.forall (fun person -> List.contains person.Id silent) then
         None
     else
         Some((people |> List.mapi (fun index person -> string (index + 1), Some person)) @ [ "0", None ])
 
-/// The person whose voice a quote gets, from the question's odds in each order: one outside the party whom every order
+/// The person whose voice a quote gets, from the question's odds in each order: one who is not `silent` and whom every order
 /// gives at least `Rulings.answerThreshold`. None: the narrator.
 let verdict
-    (party: CharacterId list)
+    (silent: CharacterId list)
     (words: (string * Character option) list)
     (odds: Map<string, float> option list)
     : Character option =
     Odds.verdict Rulings.answerThreshold (List.map fst words) odds
     |> Option.bind (fun word -> words |> List.find (fst >> (=) word) |> snd)
-    |> Option.filter (fun person -> not (List.contains person.Id party))
+    |> Option.filter (fun person -> not (List.contains person.Id silent))
 
 /// What says straight after the quote whether the speaker is a man or a woman: `he`, `his voice`, `the man`. Nothing later
 /// in the sentence: in `Maren says to Bram, and he sits` that is the listener, and a voice is made once and kept. Nor with

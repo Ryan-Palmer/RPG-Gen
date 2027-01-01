@@ -1805,10 +1805,12 @@ let askSpeakers
 let speakerOdds (engine: Engine) =
     fun rule question answers ct -> askOdds engine "speakercheck" rule question answers ct
 
-/// The quotes of the last of `pages` that a person outside the party speaks, each with that person.
-let voicedQuotes odds (pages: Page list) (ct: CancellationToken) =
+/// The quotes of the last of `pages` that a person with a voice speaks, each with that person: anyone outside the party, and
+/// a hero who `hasVoice` of their own (#654).
+let voicedQuotes odds (hasVoice: Character -> bool) (pages: Page list) (ct: CancellationToken) =
     task {
-        let party = (Evolve.ofPages pages).Party
-        let! asked = askSpeakers odds party (Speakers.people pages) (List.last pages).Narration ct
+        let world = Evolve.ofPages pages
+        let silent = world.Party |> List.filter (fun id -> not (hasVoice world.Characters[id]))
+        let! asked = askSpeakers odds silent (Speakers.people pages) (List.last pages).Narration ct
         return asked |> List.choose (fun (quote, _, person) -> person |> Option.map (fun person -> quote, person))
     }

@@ -17,6 +17,8 @@ type CharacterView =
         Id: string
         Hero: Creation.PcChoice
         Talk: string option
+        /// How they sound (#654).
+        Voice: string option
         /// Somebody to meet, never offered as a hero (#635).
         Meet: bool
         /// "" for somebody to meet without a class of their own.
@@ -31,6 +33,7 @@ type CharacterView =
 type CharacterRequest =
     { Hero: Creation.PcChoice
       Talk: string option
+      Voice: string option
       Meet: bool option }
 
 /// Whose portraits the page asks after, and the people to meet who have come on its screen since.
@@ -48,6 +51,7 @@ let library (root: CharacterStore.LibraryRoot) =
             { Id = one.Id
               Hero = one.Character.Hero
               Talk = one.Character.Talk
+              Voice = one.Character.Voice
               Meet = CharacterLibrary.isToMeet one.Character
               ClassName =
                 Srd.tryClass one.Character.Hero.Class
@@ -67,13 +71,16 @@ let requested (body: string) : Result<CharacterLibrary.LibraryCharacter, string 
     |> Result.mapError (fun error ->
         [ Failures.ofError "a character was unreadable" $"the request could not be read (unreadable JSON)\n{error}" ])
     |> Result.bind (fun request ->
+        let written = Option.map Text.oneLine >> Option.filter ((<>) "")
+
         let character: CharacterLibrary.LibraryCharacter =
             { Hero =
                 { request.Hero with
                     Name = Text.oneLine request.Hero.Name
                     Concept = Text.oneLine request.Hero.Concept
                     Looks = Text.oneLine request.Hero.Looks }
-              Talk = request.Talk |> Option.map Text.oneLine |> Option.filter (fun words -> words <> "")
+              Talk = written request.Talk
+              Voice = written request.Voice
               Meet = request.Meet |> Option.filter id
               Portrait = None
               // The form sends none: a save keeps the file's own.
@@ -128,6 +135,7 @@ let private sketch (desk: Sketches.Desk option) : HttpHandler =
                             Concept = Text.oneLine request.Hero.Concept
                             Looks = Text.oneLine request.Hero.Looks }
                       Talk = None
+                      Voice = None
                       Meet = None
                       Portrait = None
                       From = None }

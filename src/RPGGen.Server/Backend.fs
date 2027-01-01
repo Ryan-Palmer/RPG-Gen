@@ -206,6 +206,7 @@ let live
     (known: RegionStore.KnownOpening list)
     (published: string list)
     (library: unit -> CharacterLibrary.LibraryCharacter list)
+    (hasVoice: Character -> bool)
     =
     let http = Cassette.httpClient Cassette.Live
 
@@ -242,4 +243,4 @@ let live
       Builder = BriefStep.builder engine
       Chronicle = TableCalls.chronicle engine },
     PlotStep.plotter engine,
-    SideQuestions.voicedQuotes (SideQuestions.speakerOdds engine)
+    SideQuestions.voicedQuotes (SideQuestions.speakerOdds engine) hasVoice

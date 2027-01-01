@@ -25,7 +25,7 @@ let ours = Path.Combine(__SOURCE_DIRECTORY__, "..", "..", "campaigns")
 let campaigns, unreadCampaigns = CampaignStore.all [ ours; Path.Combine(worlds, "campaigns") ]
 let known, unreadLands = RegionStore.openings worlds
 let library, unreadHeroes = CharacterStore.list (CharacterStore.LibraryRoot characters)
-let backend, _, _ = Backend.live Llm.defaults campaigns known [] (fun () -> [])
+let backend, _, _ = Backend.live Llm.defaults campaigns known [] (fun () -> []) (fun _ -> false)
 let start = Starts.start campaigns known backend
 let cards = backend.Tales @ backend.Lands |> List.distinctBy _.Key
 

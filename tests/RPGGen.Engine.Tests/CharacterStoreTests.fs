@@ -21,6 +21,7 @@ let private tamsin: LibraryCharacter =
           Skills = [ Athletics; Perception ]
           Expertise = [] }
       Talk = Some "Calls everyone 'passenger'."
+      Voice = None
       Meet = None
       Portrait = None
       From = None }
@@ -133,6 +134,34 @@ let tests =
                       (File.ReadAllText(Path.Combine(folder, copy + ".json")))
                       "'passenger'"
                       "readable")
+          }
+
+          test "a card that says how they sound gives its name a voice, and goes with it (#654)" {
+              within (fun folder root stories ->
+                  let voiced words = { tamsin with Voice = words }
+                  let id = Expect.wantOk (CharacterStore.create root (voiced None)) "kept"
+                  let story, _ = begun stories "voices" "woodcut" Samples.compass.Party
+                  let hero = story.World.Characters[story.World.Party.Head]
+
+                  let sitter =
+                      { hero with
+                          Name = tamsin.Hero.Name.ToUpperInvariant() }
+
+                  Expect.isNone (CharacterStore.voice root sitter) "no words, no voice"
+                  Expect.wantOk (CharacterStore.save root id (voiced (Some "droll"))) "changed"
+                  let path, description = Expect.wantSome (CharacterStore.voice root sitter) "a voice"
+                  Expect.stringEnds description "droll" "from the words"
+                  Expect.isNone (CharacterStore.voice root { sitter with Name = "Somebody Else" }) "nobody else's"
+                  Expect.wantOk (CharacterStore.save root id (voiced (Some "gruff"))) "changed again"
+
+                  Expect.notEqual
+                      (CharacterStore.voice root sitter |> Option.map fst)
+                      (Some path)
+                      "other words, another voice"
+
+                  File.WriteAllText(path, "a clip")
+                  Expect.wantOk (CharacterStore.delete root id) "deleted"
+                  Expect.isFalse (File.Exists path) "the voice goes too")
           }
 
           test "a file dropped into the folder appears, whatever its name; a bad one is told and left alone" {

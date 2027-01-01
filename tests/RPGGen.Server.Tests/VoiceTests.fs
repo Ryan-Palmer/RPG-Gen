@@ -497,6 +497,48 @@ let tests =
               Expect.equal clip "A man, stooped, grey robe" "kept in the story folder"
           }
 
+          testTask "a voice of the character library is made once beside the card, and never deleted by a story (#654)" {
+              let! first, again, kept, inStory =
+                  withStory (fun stories header ->
+                      task {
+                          let card = Path.Combine(Store.folder stories header.Id, "keeper.voice-1.wav")
+                          let own _ = Some(card, "droll")
+
+                          let read breaks =
+                              task {
+                                  let order = ConcurrentQueue<string>()
+                                  let speaker = recording order
+
+                                  let speaker =
+                                      { speaker with
+                                          Speak =
+                                              fun text clip first ct ->
+                                                  if breaks && clip.IsSome then
+                                                      Task.FromResult(Error "broken")
+                                                  else
+                                                      speaker.Speak text clip first ct }
+
+                                  let voice = Voice.start speaker (speaks keeper) stories ignore |> Voice.withOwn own
+                                  do! Voice.readPage voice header.Id [ quoting ]
+                                  return List.ofSeq order
+                              }
+
+                          let! first = read false
+                          let! _ = read true
+                          let! again = read false
+                          let inStory = Path.Combine(Store.folder stories header.Id, "clips", "chapel-keeper-he.wav")
+                          return first, again, File.ReadAllText card, File.Exists inStory
+                      })
+
+              let reading =
+                  [ "say first: The Keeper looks up."; "say as [droll]: \"The bell is gone.\""; "say: he mutters." ]
+
+              Expect.equal first ("design: droll" :: reading) "designed from the card's words"
+              Expect.equal again reading "the same voice after a page on which it broke"
+              Expect.equal kept "droll" "kept beside the card"
+              Expect.isFalse inStory "none of the story's own"
+          }
+
           testTask "a he and a she of one name have a voice each on one page (#345)" {
               do!
                   withStory (fun stories header ->

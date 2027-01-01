@@ -104,6 +104,7 @@ let tests =
                   problems
                       { Hero = hero
                         Talk = None
+                        Voice = None
                         Meet = None
                         Portrait = None
                         From = None }
@@ -144,6 +145,7 @@ let tests =
                       { tamsin with
                           Concept = "a ferrywoman\n- who lost her boat." }
                     Talk = Some "Calls everyone\r\n'passenger'."
+                    Voice = None
                     Meet = None
                     Portrait = None
                     From = None }

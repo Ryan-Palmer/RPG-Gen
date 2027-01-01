@@ -1031,6 +1031,10 @@ let main args =
     // The DM screen (#212): each page's run's spans, recorded in its story's calls.jsonl.
     use _screen = DmScreen.listen stories (Log.write "DM screen")
 
+    // Whose card in the character library says how they sound (#654).
+    let ownVoice = CharacterStore.voice characters
+    let hasVoice = ownVoice >> Option.isSome
+
     // The backend, the plot step (#30) and who speaks a page's quotes (#46).
     let plots calls = Plots.recorder calls stories (Log.write "Notebook")
 
@@ -1055,6 +1059,7 @@ let main args =
                     known
                     (CampaignStore.published settings.RegionsFolder)
                     (libraryOf characters (RegionStore.foes settings.RegionsFolder))
+                    hasVoice
 
             backend, plots calls, calls, who
         | Some folder ->
@@ -1076,7 +1081,7 @@ let main args =
                         return! FakeEngine.closing stories planning notes header pages
                     }),
                 FakeEngine.plotter,
-                Voice.fakeWho
+                Voice.fakeWho hasVoice
             | Error error -> failwith $"fake engine: {error}"
 
     let things = Keepsakes.bench (not settings.Pictures.IsNoPictures)
@@ -1129,6 +1134,8 @@ let main args =
         | FakeVoice ->
             Log.started "Voice: a fake tone for each sentence (no GPU)."
             Voice.start (Voice.fake settings.FakePace) who stories (Log.write "Voice")
+
+    let voice = Voice.withOwn ownVoice voice
 
     // Push-to-talk (#45): the same sidecar as the voice hears the reader; `--voice off` turns both off.
     let ears =

@@ -815,6 +815,8 @@ export interface LibraryCharacter {
   Hero: PcChoice;
   /** How they talk, for when they are somebody the party meets. */
   Talk?: string;
+  /** How they sound (#654): with it they speak for themselves in a story, as a hero too. */
+  Voice?: string;
   /** Somebody to meet, never offered as a hero (#635). */
   Meet: boolean;
   /** "" for somebody to meet without a class of their own. */
@@ -842,7 +844,7 @@ export const askFaces = (ids: string[], wanted: string[]) =>
   });
 
 /** Keep a new character, or change the one with this id: no reasons when it is done, else every reason it is refused. */
-export const saveCharacter = (character: { Hero: PcChoice; Talk: string; Meet?: boolean }, id?: string) =>
+export const saveCharacter = (character: { Hero: PcChoice; Talk: string; Voice?: string; Meet?: boolean }, id?: string) =>
   refusals(id === undefined ? "/api/characters" : `/api/characters/${encodeURIComponent(id)}`, character);
 
 /** Have the looks in the form painted, for somebody who need not be saved or whole yet: the address of the picture. `signal` calls it off. */

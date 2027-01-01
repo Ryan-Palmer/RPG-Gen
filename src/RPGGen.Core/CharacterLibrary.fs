@@ -34,6 +34,8 @@ type LibraryCharacter =
         Hero: Creation.PcChoice
         /// How they talk, for when they are somebody the party meets (`people`). A hero's story does not read it.
         Talk: string option
+        /// How they sound (#654): with these words they have a voice of their own, also as a hero. None: as everybody else.
+        Voice: string option
         /// Some true: somebody to meet (#635), who may turn up in a tale and is never offered as a hero. Else a hero to play, who may do both.
         Meet: bool option
         /// None: no portrait is kept beside the file.
@@ -125,6 +127,7 @@ let fromStory (character: Character) : LibraryCharacter option =
                 |> List.filter character.Expertise.Contains
                 |> List.truncate (Creation.expertiseCount classData.Key) }
           Talk = None
+          Voice = None
           Meet = None
           Portrait = None
           From = None })
@@ -139,13 +142,13 @@ let problems (character: LibraryCharacter) : string list =
             | Ok _ -> []
             | Error reasons -> reasons
 
-    let talk = character.Talk |> Option.defaultValue ""
+    let tooLong (what: string) (words: string option) =
+        if (words |> Option.defaultValue "").Length > Creation.maxLine then
+            [ $"{what} is longer than {Creation.maxLine} characters" ]
+        else
+            []
 
-    hero
-    @ (if talk.Length > Creation.maxLine then
-           [ $"how they talk is longer than {Creation.maxLine} characters" ]
-       else
-           [])
+    hero @ tooLong "how they talk" character.Talk @ tooLong "how they sound" character.Voice
 
 /// What the file of a character breaks. Pronouns not chosen yet (a file or a story older than #311) are no fault in it:
 /// the form they are brought into asks for them.

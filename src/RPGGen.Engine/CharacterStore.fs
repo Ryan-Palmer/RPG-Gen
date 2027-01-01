@@ -213,7 +213,10 @@ let copy (root: LibraryRoot) (id: string) : Result<string, string> =
                 (Some(pictureOf root id))
     }
 
-/// Take a character out of the library, with their portrait.
+/// Every voice made for a character (`voice`), of their words as they are or as they were.
+let private voicesOf (LibraryRoot root) (id: string) = Directory.GetFiles(root, $"{id}.voice-*.wav")
+
+/// Take a character out of the library, with their portrait and their voice.
 let delete (root: LibraryRoot) (id: string) : Result<unit, string> =
     lock changing
     <| fun () ->
@@ -223,8 +226,26 @@ let delete (root: LibraryRoot) (id: string) : Result<unit, string> =
             do!
                 onDisk "the character could not be deleted" (fun () ->
                     File.Delete path
-                    File.Delete(pictureOf root id))
+                    File.Delete(pictureOf root id)
+
+                    for clip in voicesOf root id do
+                        File.Delete clip)
         }
+
+/// The voice of somebody in a story whose name is on a card that says how they sound (#654): the file of their clip, made or
+/// not, and what it is designed from. Kept beside the card, for every story; other words are another file.
+let voice (root: LibraryRoot) (person: Character) : (string * string) option =
+    let (LibraryRoot folder) = root
+    let name = Names.nameKey person.Name
+
+    fst (list root)
+    |> List.tryPick (fun one ->
+        one.Character.Voice
+        |> Option.map Text.oneLine
+        |> Option.filter (fun words -> words <> "" && Names.nameKey one.Character.Hero.Name = name)
+        |> Option.map (fun words ->
+            let description = Clips.sounding person words
+            Path.Combine(folder, $"{one.Id}.voice-{Portraits.hashOf description}.wav"), description))
 
 /// Those without a portrait of their look (#634), for the painter: the heroes to play, then those of the people to meet who are
 /// `wanted` (#635). Left out: a picture beside a file that says nothing of it, which is a hand's own.

@@ -237,21 +237,25 @@ let private character (text: string) (root: JsonElement) : Validation<LibraryCha
                     let line = at text "\"Meet\""
                     Error [ $"{line}Meet is true or false, without quotation marks" ]
 
+            let words (name: string) =
+                match field name root with
+                | None -> Ok None
+                | Some value when value.ValueKind = JsonValueKind.String -> Ok(Some(nonNull (value.GetString())))
+                | Some _ ->
+                    let line = at text $"\"{name}\""
+                    Error [ $"{line}{name} is words between quotation marks" ]
+
             validation {
                 let! hero = hero (meet = Ok(Some true)) text value
                 and! meet = meet
 
-                and! talk =
-                    match field "Talk" root with
-                    | None -> Ok None
-                    | Some value when value.ValueKind = JsonValueKind.String -> Ok(Some(nonNull (value.GetString())))
-                    | Some _ ->
-                        let line = at text "\"Talk\""
-                        Error [ $"{line}Talk is words between quotation marks" ]
+                and! talk = words "Talk"
+                and! voice = words "Voice"
 
                 return
                     { Hero = hero
                       Talk = talk
+                      Voice = voice
                       Meet = meet
                       // The app's own record: a broken one costs the picture alone.
                       Portrait =
