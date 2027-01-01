@@ -247,3 +247,30 @@ let read (text: string) : Result<LibraryCharacter, string> =
         | :? InvalidOperationException ->
             // Half of a pair, as in "\ud83d": it stands for no letter.
             Error "a \\u in it stands for no letter: write the letter itself"
+
+/// A character's file with what their new portrait was drawn from, and every other word of it as it stands: a hand's own
+/// fields and comments are kept. None when that cannot be done surely.
+let withPortrait (text: string) (drawn: Likeness) : string option =
+    let record = Json.serialize drawn
+
+    option {
+        let! before = read text |> Option.ofResult
+        use document = JsonDocument.Parse(text, lenient)
+        let fields = document.RootElement.EnumerateObject() |> Seq.toList
+
+        // The app's own record, else the last field, which it is put behind.
+        let old = fields |> List.tryFindBack (fun one -> one.Name = "Portrait")
+        let! last = old |> Option.orElse (List.tryLast fields)
+        let words = last.Value.GetRawText()
+        let start = text.LastIndexOf(words, StringComparison.Ordinal)
+        let behind = start + words.Length
+
+        let written =
+            if old.IsSome then
+                text.Substring(0, start) + record + text.Substring behind
+            else
+                text.Insert(behind, $",\n  \"Portrait\": {record}")
+
+        // The words may stand in a comment too: then it is not this one's.
+        if read written = Ok { before with Portrait = Some drawn } then return written else return! None
+    }

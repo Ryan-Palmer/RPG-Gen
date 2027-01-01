@@ -25,6 +25,16 @@ type CoverArtist = Store.Story -> CancellationToken -> Task<Result<Illustrate.Il
 /// Paint one person's portrait, at the path of their newest look (#328).
 type PortraitArtist = Store.Story -> CharacterId -> CancellationToken -> Task<Result<Illustrate.Illustration, string>>
 
+/// Paints a portrait for the character library (#634).
+type FaceArtist =
+    {
+        /// Can it paint at all now? Asked before the voice is parked for it.
+        Answers: CancellationToken -> Task<Result<unit, string>>
+        /// Into this file, somebody who is in no story. The third is called once the GPU computes nothing for it.
+        Paint:
+            string -> Character -> (unit -> unit) -> CancellationToken -> Task<Result<Illustrate.Illustration, string>>
+    }
+
 /// `work` while holding `turn`. When `ct` fires the lock is given back, even if the work does not stop for its token
 /// (a hung call): it is abandoned.
 let private holding (turn: SemaphoreSlim) (work: CancellationToken -> Task<'result>) (ct: CancellationToken) =
@@ -71,9 +81,9 @@ let withDeadline (deadline: TimeSpan) (illustrator: Illustrator) : Illustrator =
     fun story number ct -> bounded deadline (illustrator story number) ct
 
 /// ComfyUI at `address`, with nvidia-smi for the GPU memory checks around each picture: the page illustrator and the
-/// cover artist (#38) and the portrait artist (#328), sharing one lock (one picture at a time across the whole server), each
+/// cover artist (#38), the portrait artist (#328) and the library's (#634), sharing one lock (one picture at a time across the whole server), each
 /// drawing given at most `Illustrate.longestDrawing` (a portrait: `longestOf` 1).
-let comfy (root: Store.StoriesRoot) (address: Uri) : Illustrator * CoverArtist * PortraitArtist =
+let comfy (root: Store.StoriesRoot) (address: Uri) : Illustrator * CoverArtist * PortraitArtist * FaceArtist =
     // One client for the server's life. Each HTTP exchange is short; Comfy.wait bounds the whole image.
     let settings =
         { Comfy.defaults with
@@ -97,7 +107,23 @@ let comfy (root: Store.StoriesRoot) (address: Uri) : Illustrator * CoverArtist *
         bounded
             (Illustrate.longestOf 1 settings)
             (holding turn (drawn (Illustrate.portrait client Gpu.used root story who)))
-            ct)
+            ct),
+    { Answers = Comfy.answers client
+      Paint =
+        // Not `holding`: one that is called off is over only when the card has its memory back, and the lock waits for that.
+        fun file character idle ct ->
+            task {
+                let deadline = Illustrate.longestOf 1 settings
+                use limit = CancellationTokenSource.CreateLinkedTokenSource ct
+                do! turn.WaitAsync ct
+
+                try
+                    limit.CancelAfter deadline
+                    let painting = Illustrate.face client Gpu.used file character idle limit.Token
+                    return! painting.WaitAsync(deadline + settings.FreeTimeout)
+                finally
+                    turn.Release() |> ignore
+            } }
 
 /// The fake engraver's plate: a 32 x 24 hatched PNG (148 bytes).
 let private fakePlate =
@@ -198,12 +224,38 @@ let fakePortrait (root: Store.StoriesRoot) (pause: TimeSpan) : PortraitArtist =
                     )
         }
 
+/// The fake engine's artist for the library (no GPU, #634): after `pause` it writes the fake plate.
+let fakeFace (pause: TimeSpan) : FaceArtist =
+    { Answers = fun _ -> TaskResult.ok ()
+      Paint =
+        fun file _ _ ct ->
+            task {
+                if pause > TimeSpan.Zero then
+                    do! Task.Delay(pause, ct)
+
+                Store.writeWhole file fakePlate
+
+                return
+                    Ok(
+                        { Image = file
+                          Prompt = "The fake engraver's portrait"
+                          Seed = 0UL
+                          Cast = []
+                          Portraits = []
+                          Timings = Map [ "portrait", pause.TotalSeconds; "fake", 1.0 ]
+                          WordsOnCpu = None
+                          GpuBefore = 0
+                          Freed = Ok 0 }
+                        : Illustrate.Illustration
+                    )
+            } }
+
 /// Whether the story's cover is drawn (#38): a whole PNG, so a 0-byte or cut-short one is drawn again (#240).
 let hasCover (root: Store.StoriesRoot) (storyId: string) =
     Store.isWholePng (Path.Combine(Store.folder root storyId, Illustrate.coverPath))
 
 /// What went wrong beside a picture that was made.
-let private doubts (illustration: Illustrate.Illustration) =
+let doubts (illustration: Illustrate.Illustration) =
     [ yield!
           illustration.WordsOnCpu
           |> Option.map (sprintf "its words were read on the CPU: %s")

@@ -116,6 +116,8 @@ export const getCreation = () => getJson("/api/creation");
 /** Check a beginning without starting it: no reasons when it would begin, else every reason it is refused. */
 export const checkBeginning = (beginning) => refusals("/api/stories/check", beginning);
 export const getCharacters = () => getJson("/api/characters");
+/** The library's portraits by id, and whether another is on its way (#634). */
+export const getFaces = () => getJson("/api/characters/faces");
 /** Keep a new character, or change the one with this id: no reasons when it is done, else every reason it is refused. */
 export const saveCharacter = (character, id) => refusals(id === undefined ? "/api/characters" : `/api/characters/${encodeURIComponent(id)}`, character);
 export const changeLibrary = (id, what) => getJson(`/api/characters/${encodeURIComponent(id)}/${what}`, { method: "POST" });

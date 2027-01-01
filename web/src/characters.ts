@@ -1,6 +1,6 @@
 // The character library (#330, docs/design/character-library.md): characters kept outside the stories, to see, make, change,
 // copy and delete. Its form is the new-story wizard's own character card; the rules are the server's.
-import { changeLibrary, characterFile, getCharacters, saveCharacter } from "./api.js";
+import { changeLibrary, characterFile, getCharacters, getFaces, saveCharacter } from "./api.js";
 import type { CharacterLibrary, CreationView, LibraryCharacter, PcChoice } from "./api.js";
 import { button as made, el, focusUnlessMoved, svg } from "./dom.js";
 import { icons } from "./icons.js";
@@ -68,11 +68,13 @@ export function createCharacters(offer: CreationView, back: () => void, kept?: W
   };
 
   const pronounsOf = (one: LibraryCharacter) => offer.Pronouns.find((choice) => choice.Key === one.Hero.Pronouns)?.Name ?? "pronouns not chosen yet";
+  const face = (one: LibraryCharacter) =>
+    cameo({ Name: one.Hero.Name, Visual: one.Hero.Looks }, one.Portrait && characterFile(one.Portrait, one.Hero.Looks));
   const card = (one: LibraryCharacter) =>
     el(
       "li",
       { class: "library-character", "data-character": one.Id },
-      cameo({ Name: one.Hero.Name, Visual: one.Hero.Looks }, one.Portrait && characterFile(one.Portrait, one.Hero.Looks)),
+      face(one),
       el(
         "div",
         { class: "library-character-about" },
@@ -94,7 +96,26 @@ export function createCharacters(offer: CreationView, back: () => void, kept?: W
       ),
     );
 
-  const showLibrary = (library: CharacterLibrary) =>
+  let looking = 0;
+  /** Each face that is painted while the page is open takes its place (#634), until none is on its way. */
+  const awaitFaces = (faceless: LibraryCharacter[]) => {
+    window.clearTimeout(looking);
+    if (!faceless.length) return;
+    looking = window.setTimeout(async () => {
+      if (writing || !root.isConnected) return;
+      const found = await getFaces().catch(() => undefined);
+      if (writing || !found) return;
+      const left = faceless.filter((one) => {
+        const file = found.Portraits[one.Id];
+        if (file) root.querySelector(`[data-character="${CSS.escape(one.Id)}"] .portrait`)?.replaceWith(face({ ...one, Portrait: file }));
+        return !file;
+      });
+      if (found.IsPainting) awaitFaces(left);
+    }, 3000);
+  };
+
+  const showLibrary = (library: CharacterLibrary) => {
+    awaitFaces(library.Characters.filter((one) => !one.Portrait));
     root.replaceChildren(
       heading("The Characters"),
       el("p", {
@@ -115,6 +136,7 @@ export function createCharacters(offer: CreationView, back: () => void, kept?: W
           )
         : "",
     );
+  };
 
   const showForm = (one?: WrittenCharacter, again = false) => {
     writing = true;

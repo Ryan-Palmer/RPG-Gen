@@ -125,20 +125,26 @@ let private add (root: LibraryRoot) (character: LibraryCharacter) (picture: stri
 /// Keep a character made on the library page.
 let create (root: LibraryRoot) (character: LibraryCharacter) = add root { character with Portrait = None } None
 
+/// A change that reads a file before it writes it: one at a time, or a portrait that is done just then would bring back what the
+/// form has changed.
+let private changing = obj ()
+
 /// Write a character over their own file, whole: anything in it that is not a character's is not kept. The portrait's record is the file's own; it shows again if the look comes back.
 let save (root: LibraryRoot) (id: string) (character: LibraryCharacter) : Result<unit, string> =
-    result {
-        let! path = fileOf root id
-        let! before = load root id
+    lock changing
+    <| fun () ->
+        result {
+            let! path = fileOf root id
+            let! before = load root id
 
-        do!
-            onDisk "the character could not be written" (fun () ->
-                Store.writeWhole
-                    path
-                    (bytesOf
-                        { character with
-                            Portrait = before.Character.Portrait }))
-    }
+            do!
+                onDisk "the character could not be written" (fun () ->
+                    Store.writeWhole
+                        path
+                        (bytesOf
+                            { character with
+                                Portrait = before.Character.Portrait }))
+        }
 
 /// A second character like this one, named as a copy: their id.
 let copy (root: LibraryRoot) (id: string) : Result<string, string> =
@@ -158,14 +164,69 @@ let copy (root: LibraryRoot) (id: string) : Result<string, string> =
 
 /// Take a character out of the library, with their portrait.
 let delete (root: LibraryRoot) (id: string) : Result<unit, string> =
-    result {
-        let! path = fileOf root id
+    lock changing
+    <| fun () ->
+        result {
+            let! path = fileOf root id
 
-        do!
-            onDisk "the character could not be deleted" (fun () ->
-                File.Delete path
-                File.Delete(pictureOf root id))
-    }
+            do!
+                onDisk "the character could not be deleted" (fun () ->
+                    File.Delete path
+                    File.Delete(pictureOf root id))
+        }
+
+/// Those without a portrait of their look (#634), each as a new story would make them, for the painter. Left out: whoever the
+/// rules for a new character refuse, and a picture beside a file that says nothing of it, which is a hand's own.
+let faceless (root: LibraryRoot) : (Kept * Character) list =
+    [ for one in fst (list root) do
+          let hero = one.Character.Hero
+          let isOwn = one.Character.Portrait.IsNone && File.Exists(pictureOf root one.Id)
+
+          if not isOwn && (portrait root one).IsNone && (faults one.Character).IsEmpty then
+              let made =
+                  Creation.pc
+                      { hero with
+                          Pronouns = hero.Pronouns |> Option.orElse (Some Pronouns.They) }
+                  |> Result.map (fun spec -> { spec with Pronouns = hero.Pronouns })
+                  |> Result.bind (fun spec -> Setup.newPc Evolve.empty spec (LocationId "start"))
+                  |> Result.defaultValue []
+
+              for event in made do
+                  match event with
+                  | CharacterCreated character -> one, character
+                  | _ -> () ]
+
+/// Give a character the portrait at `picture`, painted from `drawn` while they may have been changed or deleted: then it is
+/// nobody's, and nothing is written.
+let giveFace (root: LibraryRoot) (id: string) (drawn: Likeness) (picture: string) : Result<unit, string> =
+    lock changing
+    <| fun () ->
+        result {
+            let! path = fileOf root id
+            let! one = load root id
+            let hero = one.Character.Hero
+
+            let isSame = Text.oneLine drawn.Look = Text.oneLine hero.Looks && drawn.Pronouns = hero.Pronouns
+
+            do! isSame |> Result.requireTrue "they have changed since"
+
+            do!
+                onDisk "the portrait could not be written" (fun () ->
+                    let bytes = File.ReadAllBytes picture
+
+                    let text =
+                        CharacterFile.withPortrait (CharacterFile.textOf (File.ReadAllBytes path)) drawn
+                        |> Option.map System.Text.Encoding.UTF8.GetBytes
+                        |> Option.defaultWith (fun () ->
+                            bytesOf
+                                { one.Character with
+                                    Portrait = Some drawn })
+
+                    // The old picture goes first: a server stopped between these leaves them without a face, to be painted again.
+                    File.Delete(pictureOf root id)
+                    Store.writeWhole path text
+                    Store.writeWhole (pictureOf root id) bytes)
+        }
 
 /// Keep a hero of a story as they stand there (CharacterLibrary.fromStory), with the portrait of their look: their id. One
 /// who is in the library already, and the same, is kept once.

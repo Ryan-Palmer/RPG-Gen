@@ -135,6 +135,30 @@ test("a file dropped into the folder appears; one that breaks a rule says what t
   await expect(page.locator(".library-mend")).toHaveCount(0);
 });
 
+test("whoever has no portrait is painted while the page is open, and keeps the rest of their file (#634)", async ({ page }) => {
+  drop("tamsin.json", JSON.stringify({ ...tamsin, Notes: "a hand's own" }));
+  drop("odo.json", JSON.stringify({ Hero: { ...tamsin.Hero, Name: "Odo Marsh", Looks: "a stout old man with a white beard" } }));
+  await openCharacters(page);
+  await expect(someone(page, "tamsin").locator(".portrait-initial")).toHaveText("T");
+  await someone(page, "odo").getByRole("button", { name: "Edit" }).focus();
+  for (const id of ["tamsin", "odo"])
+    await expect.poll(() => someone(page, id).locator("img").evaluate((image: HTMLImageElement) => image.naturalWidth), { timeout: 20_000 }).toBe(32);
+  await expect(someone(page, "odo").getByRole("button", { name: "Edit" })).toBeFocused(); // the page was not drawn again
+  await shot(page, "characters-painted");
+  const file = JSON.parse(readFileSync(path.join(folder, "tamsin.json"), "utf8"));
+  expect(file.Notes).toBe("a hand's own");
+  expect(file.Portrait.Look).toBe(tamsin.Hero.Looks);
+  const { IsPainting } = await (await page.request.get("/api/characters/faces")).json();
+  expect(IsPainting).toBe(false);
+
+  // A look that is changed is painted anew.
+  await someone(page, "odo").getByRole("button", { name: "Edit" }).click();
+  await page.fill("[name=looks]", "a stout old man, newly shaven");
+  await page.getByRole("button", { name: "Save" }).click();
+  await expect(someone(page, "odo").locator(".portrait-initial")).toHaveText("O");
+  await expect(someone(page, "odo").locator("img")).toBeVisible({ timeout: 20_000 });
+});
+
 test("a form left open is back after a reload, and is gone once it is saved", async ({ page }) => {
   drop("tamsin.json", JSON.stringify(tamsin));
   await openCharacters(page);

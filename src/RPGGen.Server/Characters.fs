@@ -2,6 +2,7 @@
 /// character made or changed here must pass them, and one from a story or a dropped file is shown with what they refuse.
 module RPGGen.Server.Characters
 
+open FsToolkit.ErrorHandling
 open Giraffe
 open Giraffe.EndpointRouting
 open RPGGen.Core
@@ -95,7 +96,23 @@ let private write (status: int) (save: CharacterLibrary.LibraryCharacter -> Resu
 /// Each reads the disk when it is asked, not when the routes are made.
 let private now (work: unit -> HttpHandler) : HttpHandler = fun next ctx -> work () next ctx
 
-let endpoints (root: CharacterStore.LibraryRoot) (stories: Store.StoriesRoot) =
+/// `maker` paints whoever has no portrait (#634); None: no pictures.
+let endpoints (root: CharacterStore.LibraryRoot) (stories: Store.StoriesRoot) (maker: NewMusic.Maker option) =
+    let seek () = maker |> Option.iter NewMusic.seekFaces
+
+    /// The portraits there are by now, and whether another is on its way. It does not look for work: the page asks it again and again.
+    let faces () =
+        // Asked first: one that is done meanwhile is then in the list.
+        let isPainting = maker |> Option.exists NewMusic.isPainting
+
+        json
+            {| IsPainting = isPainting
+               Portraits =
+                fst (CharacterStore.list root)
+                |> List.choose (fun one ->
+                    CharacterStore.portrait root one |> Option.map (fun portrait -> one.Id, portrait))
+                |> Map.ofList |}
+
     let keep (id: string, who: string) =
         now (fun () ->
             if not (Store.isStoryId id) then
@@ -103,9 +120,17 @@ let endpoints (root: CharacterStore.LibraryRoot) (stories: Store.StoriesRoot) =
             else
                 Store.load stories id
                 |> Result.bind (fun story -> CharacterStore.keep root stories story (CharacterId who))
+                |> Result.tee (fun _ -> seek ())
                 |> answer 400)
 
-    [ GET [ route "/api/characters" (now (fun () -> json (library root))) ]
+    [ GET
+          [ // The page reads it after every change too, and a file may have been dropped in.
+            route
+                "/api/characters"
+                (now (fun () ->
+                    seek ()
+                    json (library root)))
+            route "/api/characters/faces" (now faces) ]
       POST
           [ route "/api/characters" (write 500 (CharacterStore.create root))
             routef "/api/characters/%s" (fun (id: string) ->

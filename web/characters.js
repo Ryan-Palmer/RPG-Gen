@@ -1,6 +1,6 @@
 // The character library (#330, docs/design/character-library.md): characters kept outside the stories, to see, make, change,
 // copy and delete. Its form is the new-story wizard's own character card; the rules are the server's.
-import { changeLibrary, characterFile, getCharacters, saveCharacter } from "./api.js";
+import { changeLibrary, characterFile, getCharacters, getFaces, saveCharacter } from "./api.js";
 import { button as made, el, focusUnlessMoved, svg } from "./dom.js";
 import { icons } from "./icons.js";
 import { cameo } from "./panels.js";
@@ -42,17 +42,43 @@ export function createCharacters(offer, back, kept) {
         });
     };
     const pronounsOf = (one) => offer.Pronouns.find((choice) => choice.Key === one.Hero.Pronouns)?.Name ?? "pronouns not chosen yet";
-    const card = (one) => el("li", { class: "library-character", "data-character": one.Id }, cameo({ Name: one.Hero.Name, Visual: one.Hero.Looks }, one.Portrait && characterFile(one.Portrait, one.Hero.Looks)), el("div", { class: "library-character-about" }, el("h3", { class: "member-name", text: one.Hero.Name }), el("p", { class: "member-class", text: `${one.ClassName}, ${pronounsOf(one)}` }), el("p", { class: "member-concept", text: one.Hero.Concept }), el("p", { class: "member-description", text: one.Hero.Looks }), one.Talk ? el("p", { class: "member-description", text: `Talks: ${one.Talk}` }) : null, one.Problems.length
+    const face = (one) => cameo({ Name: one.Hero.Name, Visual: one.Hero.Looks }, one.Portrait && characterFile(one.Portrait, one.Hero.Looks));
+    const card = (one) => el("li", { class: "library-character", "data-character": one.Id }, face(one), el("div", { class: "library-character-about" }, el("h3", { class: "member-name", text: one.Hero.Name }), el("p", { class: "member-class", text: `${one.ClassName}, ${pronounsOf(one)}` }), el("p", { class: "member-concept", text: one.Hero.Concept }), el("p", { class: "member-description", text: one.Hero.Looks }), one.Talk ? el("p", { class: "member-description", text: `Talks: ${one.Talk}` }) : null, one.Problems.length
         ? el("p", { class: "library-mend", text: `To mend before a new tale: ${one.Problems.join("; ")}.` })
         : null, el("div", { class: "library-character-actions" }, button("Edit", () => showForm({ Id: one.Id, Name: one.Hero.Name, Hero: one.Hero, Talk: one.Talk }), undefined, one.Hero.Name), button("Copy", () => change(one, "copy"), undefined, one.Hero.Name), button("Delete", () => change(one, "delete"), undefined, one.Hero.Name))));
-    const showLibrary = (library) => root.replaceChildren(heading("The Characters"), el("p", {
-        class: "wizard-intro",
-        text: "Characters for any tale. Whoever they were before, each begins a new tale at level 1, with their class's kit and coin.",
-    }), el("div", { class: "wizard-actions" }, button("Back to the library", back, "wizard-back"), button("Make a character", () => showForm(), "begin")), status, library.Characters.length
-        ? el("ul", { class: "library-characters-list" }, ...library.Characters.map(card))
-        : el("p", { class: "panel-empty", text: "Nobody yet. Make someone, or keep a hero from a story's Party page." }), library.Unread.length
-        ? el("div", { class: "library-unread" }, el("p", { class: "wizard-errors-title", text: "Files that could not be read" }), el("ul", {}, ...library.Unread.map((file) => el("li", {}, el("strong", { text: file.File }), `: ${file.Reason}`))))
-        : "");
+    let looking = 0;
+    /** Each face that is painted while the page is open takes its place (#634), until none is on its way. */
+    const awaitFaces = (faceless) => {
+        window.clearTimeout(looking);
+        if (!faceless.length)
+            return;
+        looking = window.setTimeout(async () => {
+            if (writing || !root.isConnected)
+                return;
+            const found = await getFaces().catch(() => undefined);
+            if (writing || !found)
+                return;
+            const left = faceless.filter((one) => {
+                const file = found.Portraits[one.Id];
+                if (file)
+                    root.querySelector(`[data-character="${CSS.escape(one.Id)}"] .portrait`)?.replaceWith(face({ ...one, Portrait: file }));
+                return !file;
+            });
+            if (found.IsPainting)
+                awaitFaces(left);
+        }, 3000);
+    };
+    const showLibrary = (library) => {
+        awaitFaces(library.Characters.filter((one) => !one.Portrait));
+        root.replaceChildren(heading("The Characters"), el("p", {
+            class: "wizard-intro",
+            text: "Characters for any tale. Whoever they were before, each begins a new tale at level 1, with their class's kit and coin.",
+        }), el("div", { class: "wizard-actions" }, button("Back to the library", back, "wizard-back"), button("Make a character", () => showForm(), "begin")), status, library.Characters.length
+            ? el("ul", { class: "library-characters-list" }, ...library.Characters.map(card))
+            : el("p", { class: "panel-empty", text: "Nobody yet. Make someone, or keep a hero from a story's Party page." }), library.Unread.length
+            ? el("div", { class: "library-unread" }, el("p", { class: "wizard-errors-title", text: "Files that could not be read" }), el("ul", {}, ...library.Unread.map((file) => el("li", {}, el("strong", { text: file.File }), `: ${file.Reason}`))))
+            : "");
+    };
     const showForm = (one, again = false) => {
         writing = true;
         status.textContent = "";

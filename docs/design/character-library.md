@@ -190,3 +190,27 @@ The first round's mark 7 stays a fail; this round is the one new wording the des
 
 A portrait is matched by what it was drawn from, the look and the style, as portraits already are in a story (#44). So the new-story form sends nothing about where a hero came from,
 and a hero whose look was changed in the form is drawn again.
+
+## 6. Portraits painted for the library (#634)
+
+Whoever has no portrait of their look gets one, in the style a new story starts with (`Illustrate.defaultStyle`), with a portrait's own prompt. So a new story in that style copies it (`carryPortraits`).
+
+| Question | Answer |
+|---|---|
+| When | One at a time in the quiet between requests, by the maker that makes new music clips (`Server/NewMusic.fs`). A request that may use the card stops it and goes first. A wanted tune goes first too |
+| What starts it | The server's start, a look at the characters page (so a dropped file, a new character and a changed look), and keeping a hero from a story |
+| ComfyUI off, or no room on the card | Nothing happens and nothing is logged. It is tried again after the next request that may use the card, or at the next visit |
+| A painting that fails | One line in the server's log, without a name. That look is tried again when the server next starts |
+| Changed or deleted while it is painted | The picture is thrown away, and a new look is painted |
+| The file | Only the `Portrait` record is put in. A hand's own fields and comments stay |
+| The page | asks every 3 seconds while a portrait is on its way, and puts each face in its place |
+
+**Left out:**
+
+- A file with something to mend, until it is mended.
+- Somebody with a portrait in another style, from a story: they keep it.
+- A `.png` dropped in beside a file that says nothing of it: it is a hand's own, and is not written over.
+
+**No pronouns chosen yet:** the portrait is painted from the look's own words and stays when pronouns are chosen.
+
+**Not tried:** the real ComfyUI. The tests use the fake painter and a ComfyUI that answers by rote.

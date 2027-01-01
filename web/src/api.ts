@@ -824,6 +824,9 @@ export interface CharacterLibrary {
 
 export const getCharacters = () => getJson<CharacterLibrary>("/api/characters");
 
+/** The library's portraits by id, and whether another is on its way (#634). */
+export const getFaces = () => getJson<{ IsPainting: boolean; Portraits: Record<string, string> }>("/api/characters/faces");
+
 /** Keep a new character, or change the one with this id: no reasons when it is done, else every reason it is refused. */
 export const saveCharacter = (character: { Hero: PcChoice; Talk: string }, id?: string) =>
   refusals(id === undefined ? "/api/characters" : `/api/characters/${encodeURIComponent(id)}`, character);
