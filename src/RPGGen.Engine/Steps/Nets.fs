@@ -92,6 +92,8 @@ let all: Net list =
     [ acts "attack" (countOf "attackasked" "attacker") (seconds "attacker") (count "attackchanged")
       // A cast the Interpreter missed (#333).
       acts "missedCast" (count "spellasked") (seconds "caster") (count "spellmade")
+      // A cantrip told in plain words (docs/design/blast-again.md).
+      acts "blast" (count "blastasked") (seconds "blastcheck") (count "blastmade")
       // An attack with no blow in the player's words (#317).
       acts "strike" (count "strikeasked") (seconds "strikecheck") (count "strikenone")
       // A blow at a foe that a page made next door, which comes in (#541, `Combat.drawnIn`).

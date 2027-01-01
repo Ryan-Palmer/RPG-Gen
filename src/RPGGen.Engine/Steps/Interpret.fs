@@ -23,6 +23,8 @@ type View =
         Shown: string
         /// The foes that a page made next door and told as here (`Combat.madeNextDoor`, #541): a blow at one is at somebody here.
         NextDoor: CharacterId list
+        /// The heroes' last blows and attack cantrips (docs/design/blast-again.md).
+        Before: PlainBlasts.Before
         /// The page just read has a word of rest: it may offer one (`RestBeside.unsaid`, #587).
         OffersRest: bool
         /// Those who left the party or ran from it and are elsewhere (`NotHere.gone`).
@@ -44,6 +46,7 @@ let view (world: World) (pages: Page list) =
       Whole = Slice.playersSlice seen' pages
       Shown = pages |> List.tryLast |> Option.map _.Narration |> Option.defaultValue ""
       NextDoor = Combat.madeNextDoor pages world |> List.map _.Id
+      Before = PlainBlasts.before pages
       OffersRest = List.tryLast pages |> Option.exists (_.Narration >> Cues.rest.IsMatch)
       Gone = NotHere.gone pages (List.ofSeq seen'.World.Characters.Values) }
 
@@ -228,7 +231,9 @@ let interpret (engine: Engine) (world: World) (view: View) (input: string) ct =
             let interpreted = struck |> List.map fst
             let strikeCalls = struck |> List.collect snd
             // Then the spells and features told by their look (#588): after it, so that no spell is made of getting ready.
-            let! interpreted, powerCalls = askPowers engine view.Seen.World view.Slice input answer interpreted ct
+            let! interpreted, powerCalls =
+                askPowers engine view.Seen.World view.Before view.Slice input answer interpreted ct
+
             let castCalls = castCalls @ powerCalls
             // A cast that these questions made may have picked the prisoner of two bandits.
             let interpreted = RightTarget.settle view.Seen.World view.NextDoor input interpreted
@@ -380,7 +385,15 @@ let interpret (engine: Engine) (world: World) (view: View) (input: string) ct =
                     (fun (current: PlannedAction list, calls) (index, before) ->
                         task {
                             let! own, asked =
-                                askOwnMagic engine view.Seen.World view.Slice input current (before, current[index]) ct
+                                askOwnMagic
+                                    engine
+                                    view.Seen.World
+                                    view.Before
+                                    view.Slice
+                                    input
+                                    current
+                                    (before, current[index])
+                                    ct
 
                             return List.updateAt index own current, calls @ asked
                         })
@@ -427,7 +440,7 @@ let interpretOrders (engine: Engine) (world: World) (fight: Combat) (view: View)
                 // The cast question, as outside a fight (#441).
                 let! actions, castCalls = askCasts engine view.Seen.World view.Slice input raw ordered ct
                 // Then the spells and features told by their look (#588).
-                let! actions, powerCalls = askPowers engine view.Seen.World view.Slice input raw actions ct
+                let! actions, powerCalls = askPowers engine view.Seen.World view.Before view.Slice input raw actions ct
                 let castCalls = castCalls @ powerCalls
 
                 // A cast that these questions made may have picked the prisoner, or one who gave up.

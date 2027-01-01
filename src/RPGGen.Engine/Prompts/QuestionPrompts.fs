@@ -900,6 +900,69 @@ let fistQuestion (input: string) (hero: string) (order: string list) =
           yield oneWord order ]
     )
 
+// ---------- The magic question (docs/design/blast-again.md) ----------
+// Asked of a blow, or of an act that only magic could do, by a hero with an attack cantrip, when the power question found nothing. It has the
+// player's words and what the hero did last, never the Interpreter's wording. Both orders; verdict in Core (PlainBlasts).
+
+let blastRule =
+    "You help run a D&D 5e storybook game. Players often write of a spell in plain words, without its name. You say whether one hero attacks by magic, by what the player writes."
+
+let blastQuestion (input: string) (hero: string) (last: string option) (order: string list) =
+    let again, other =
+        match last with
+        | Some last when last.StartsWith "cast" -> $", or {hero} does the same again as last time", ""
+        | Some _ -> "", $", or {hero} does the same again as last time"
+        | None -> "", ""
+
+    let options =
+        Map
+            [ "YES",
+              $"{hero} sends magic at somebody or something here and now: blasts, zaps, burns or freezes them, with no weapon or other means named{again}"
+              "NO",
+              $"{hero} strikes with a weapon or the body, throws or sets off a thing, makes a noise, or only threatens, plans or holds back{other}; or the words only say that {hero} attacks, hits or strikes; or only somebody else uses magic" ]
+
+    String.Join(
+        "\n",
+        [ yield! last |> Option.map (fun last -> $"Last time {hero} {last}.") |> Option.toList
+          yield $"The player writes: {input}"
+          yield $"If the player writes I or my, that is {hero}."
+          yield $"{hero} has magic to attack with, and weapons. Does {hero} attack by magic now?"
+          yield! optionLines options order
+          yield oneWord order ]
+    )
+
+/// What a refused act wants by its magic: a claim of magic that the hero has not got is no blast.
+let blastAimQuestion (input: string) (hero: string) (order: string list) =
+    let options =
+        Map
+            [ "THING", $"one blow of magic from {hero}, at one thing or one creature, to hurt it or break it"
+              "OTHER",
+              $"something else or something greater: {hero} calls or raises somebody or something, changes, moves, hides or finds a thing or a person, or works on a whole place, the weather or time" ]
+
+    String.Join(
+        "\n",
+        [ yield $"The player writes: {input}"
+          yield $"{hero} uses magic. What is it?"
+          yield! optionLines options order
+          yield oneWord order ]
+    )
+
+/// Which of these cantrips, by its look: one letter each, and OPEN when the words do not say.
+let blastWhichQuestion (input: string) (hero: string) (choices: (string * Spells.SpellData) list) (order: string list) =
+    let options =
+        Map
+            [ for word, spell in choices do
+                  word, $"the words tell of what {spell.Name} does: {Ask.effectText spell.Effect}"
+              AttackChoice.Open, "the words do not say what kind of magic it is" ]
+
+    String.Join(
+        "\n",
+        [ yield $"The player writes: {input}"
+          yield $"{hero} attacks by magic. Which spell is it, by the player's words?"
+          yield! optionLines options order
+          yield oneWord order ]
+    )
+
 // ---------- The kick question (#613, docs/design/fight-lines.md) ----------
 // Asked of a contest: a plain kick is often read as one, and does no harm. Asked in both orders; verdict in Core
 // (AttackChoice.isKick).

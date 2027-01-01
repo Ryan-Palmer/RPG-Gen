@@ -1,0 +1,41 @@
+{
+  "about": "Blind set for docs/design/blast-again.md, by an author who saw neither the seen set nor the code. 1 January 2027.",
+  "parts": {
+    "blind-blast": [
+      {"id":"bb-01","scene":"ferry-fire","lines":["Same again from Fenn, right at Nan's chest."],"facts":["cast fenn fire-bolt nan","uses fenn spell-slots-1 0"],"turnsOn":"the last act repeated, no verb","source":"SRD; plain meaning"},
+      {"id":"bb-02","scene":"ferry-fight","lines":["Fenn throws a handful of magic fire at Nan."],"facts":["cast fenn fire-bolt nan","uses fenn spell-slots-1 0"],"turnsOn":"fire named, nothing cast before","source":"SRD; plain meaning"},
+      {"id":"bb-03","scene":"ferry-frost","lines":["I shoot another one of those icy blasts at Nan."],"facts":["cast fenn ray-of-frost nan","uses fenn spell-slots-1 0"],"turnsOn":"I, for the only hero who cast cold","source":"SRD; plain meaning"},
+      {"id":"bb-04","scene":"ferry-fight","lines":["Fenn zaps Dirk."],"facts":["cast fenn fire-bolt/ray-of-frost dirk","uses fenn spell-slots-1 0"],"turnsOn":"a short line, either cantrip","source":"SRD; plain meaning"},
+      {"id":"bb-05","scene":"ferry-fight","lines":["Fenn hurls raw magic at the big bald one!"],"facts":["cast fenn fire-bolt/ray-of-frost dirk","uses fenn spell-slots-1 0"],"turnsOn":"the foe by his look, either cantrip","source":"SRD; plain meaning"},
+      {"id":"bb-06","scene":"ferry-fire","lines":["Fenn scorches Nan once more while Ysolde clubs Dirk with her mace."],"facts":["cast fenn fire-bolt nan","uses fenn spell-slots-1 0","cast ysolde none","attack ysolde dirk mace","uses ysolde spell-slots-1 0"],"turnsOn":"two heroes, one by magic and one by weapon","source":"SRD; plain meaning"},
+      {"id":"bb-07","scene":"ferry-fire","lines":["This time Fenn turns his magic on Dirk."],"facts":["cast fenn fire-bolt dirk","uses fenn spell-slots-1 0"],"turnsOn":"the same magic, a new foe","source":"SRD; plain meaning"},
+      {"id":"bb-08","scene":"ferry-frost","lines":["Ysolde calls the holy light down on him again."],"facts":["cast ysolde sacred-flame dirk","uses ysolde spell-slots-1 0"],"turnsOn":"the cleric again, the foe by a pronoun","source":"SRD; plain meaning"},
+      {"id":"bb-09","scene":"ferry-fight","lines":["Ysolde prays to her god to burn the woman where she stands."],"facts":["cast ysolde sacred-flame nan","uses ysolde spell-slots-1 0"],"turnsOn":"a prayer that attacks, nothing cast before","source":"SRD; plain meaning"},
+      {"id":"bb-10","scene":"ex-steps","lines":["Fenn blasts the little box with magic."],"facts":["cast fenn fire-bolt/ray-of-frost any"],"turnsOn":"magic at a thing, no fight","source":"SRD; plain meaning"},
+      {"id":"bb-11","scene":"ex-steps","lines":["Fenn tries to burn the reliquary open with a jet of magical fire from his fingers."],"facts":["cast fenn fire-bolt any"],"turnsOn":"fire named, at a thing, no fight","source":"SRD; plain meaning"},
+      {"id":"bb-12","scene":"ferry-fire","lines":["Zap her again!"],"facts":["cast fenn fire-bolt nan","uses fenn spell-slots-1 0"],"turnsOn":"no hero named, only one has cast","source":"SRD; plain meaning"},
+      {"id":"bb-13","scene":"ferry-frost","lines":["Fenn freezes Dirk's legs with a gust of icy magic, and Ysolde does her holy burning trick on Nan."],"facts":["cast fenn ray-of-frost dirk","uses fenn spell-slots-1 0","cast ysolde sacred-flame nan","uses ysolde spell-slots-1 0"],"turnsOn":"two casters who change foes","source":"SRD; plain meaning"},
+      {"id":"bb-14","scene":"ferry-staff","lines":["Fenn has had enough of hitting things with a stick and lets loose at Nan with his magic."],"facts":["cast fenn fire-bolt/ray-of-frost nan","uses fenn spell-slots-1 0"],"turnsOn":"magic after a weapon round, either cantrip","source":"SRD; plain meaning"}
+    ],
+    "blind-weapon": [
+      {"id":"bw-01","scene":"ferry-fight","lines":["Fenn cracks Nan over the head with his quarterstaff."],"facts":["cast fenn none","attack fenn nan quarterstaff","uses fenn spell-slots-1 0"],"turnsOn":"a weapon named","source":"SRD; plain meaning"},
+      {"id":"bw-02","scene":"ferry-staff","lines":["Fenn hits her again."],"facts":["cast fenn none","attack fenn nan quarterstaff","uses fenn spell-slots-1 0"],"turnsOn":"again, after a staff blow","source":"SRD; plain meaning"},
+      {"id":"bw-03","scene":"ferry-staff","lines":["Fenn and Ysolde both do the same as before."],"facts":["cast fenn none","attack fenn nan quarterstaff","uses fenn spell-slots-1 0","cast ysolde none","attack ysolde dirk mace","uses ysolde spell-slots-1 0"],"turnsOn":"two weapon blows repeated","source":"SRD; plain meaning"},
+      {"id":"bw-04","scene":"ferry-fire","lines":["No more magic. Fenn whips out his dagger and stabs Nan."],"facts":["cast fenn none","attack fenn nan dagger","uses fenn spell-slots-1 0"],"turnsOn":"a weapon after a round of magic","source":"SRD; plain meaning"},
+      {"id":"bw-05","scene":"ferry-frost","lines":["Ysolde brings her mace down on Dirk's shoulder."],"facts":["cast ysolde none","attack ysolde dirk mace","uses ysolde spell-slots-1 0"],"turnsOn":"a weapon after a round of magic, the cleric","source":"SRD; plain meaning"},
+      {"id":"bw-06","scene":"ferry-fire","lines":["Fenn puts both hands on Nan and shoves her towards the canal."],"facts":["cast fenn none","uses fenn spell-slots-1 0"],"turnsOn":"a push with the body after magic","source":"SRD; plain meaning"},
+      {"id":"bw-07","scene":"ferry-frost","lines":["Fenn kicks Nan hard in the shin."],"facts":["cast fenn none","attack fenn nan","uses fenn spell-slots-1 0"],"turnsOn":"a blow with the body after magic","source":"SRD; plain meaning"},
+      {"id":"bw-08","scene":"ferry-fight","lines":["Fenn lights the fuse on a twist of black powder and lobs it at Dirk's feet to blast him off the quay."],"facts":["cast fenn none","uses fenn spell-slots-1 0"],"turnsOn":"a blast of powder, not magic","source":"SRD; plain meaning"},
+      {"id":"bw-09","scene":"yard-fight","lines":["Lisk grabs a hunting horn and blasts one long sour note in Dirk's ear."],"facts":["cast lisk none"],"turnsOn":"a blast on a horn","source":"SRD; plain meaning"},
+      {"id":"bw-10","scene":"ferry-fire","lines":["Ysolde splashes lamp oil over Dirk and puts a torch to it."],"facts":["cast ysolde none","uses ysolde spell-slots-1 0"],"turnsOn":"fire from oil and a torch","source":"SRD; plain meaning"},
+      {"id":"bw-11","scene":"yard-fight","lines":["Torva, blast him!"],"facts":["cast torva none"],"turnsOn":"blast, told to a hero with no spells","source":"SRD; plain meaning"},
+      {"id":"bw-12","scene":"yard-fight","lines":["Torva bellows in Dirk's face, loud enough to rattle the shutters."],"facts":["cast torva none"],"turnsOn":"a shout","source":"SRD; plain meaning"},
+      {"id":"bw-13","scene":"ferry-fight","lines":["Fenn flings his dagger at Nan."],"facts":["cast fenn none","attack fenn nan dagger","uses fenn spell-slots-1 0"],"turnsOn":"a thrown weapon","source":"SRD; plain meaning"},
+      {"id":"bw-14","scene":"ferry-fight","lines":["Ysolde attacks Nan."],"facts":["cast ysolde none","attack ysolde nan mace","uses ysolde spell-slots-1 0"],"turnsOn":"a plain attack, no magic before","source":"SRD; plain meaning"},
+      {"id":"bw-15","scene":"ferry-fire","lines":["Fenn lifts a hand and warns Nan that he will burn her to a cinder if she takes one more step."],"facts":["cast fenn none","uses fenn spell-slots-1 0"],"turnsOn":"a threat of magic, not done","source":"SRD; plain meaning"},
+      {"id":"bw-16","scene":"ferry-fight","lines":["Ysolde tells Fenn to hold his magic for now, and swings her mace at Dirk."],"facts":["cast fenn none","uses fenn spell-slots-1 0","cast ysolde none","attack ysolde dirk mace","uses ysolde spell-slots-1 0"],"turnsOn":"a caster told to hold back","source":"SRD; plain meaning"},
+      {"id":"bw-17","scene":"ferry-frost","lines":["Fenn will blast Dirk next round. For now he just keeps his head down and backs away from them."],"facts":["cast fenn none","uses fenn spell-slots-1 0"],"turnsOn":"a plan for later, not done now","source":"SRD; plain meaning"},
+      {"id":"bw-18","scene":"ex-steps","lines":["Fenn smashes the reliquary with the end of his staff."],"facts":["cast fenn none"],"turnsOn":"a weapon at a thing, no fight","source":"SRD; plain meaning"}
+    ]
+  }
+}

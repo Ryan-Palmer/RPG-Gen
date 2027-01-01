@@ -42,7 +42,13 @@ type private Server(replies: string list) =
                              finish_reason = "stop"
                              message =
                               {| role = "assistant"
-                                 content = content |} |} ] |}
+                                 content = content |}
+                             // A closed question's answer: all the odds on its word.
+                             logprobs =
+                              {| content =
+                                  [ {| token = content
+                                       logprob = 0.0
+                                       top_logprobs = [ {| token = content; logprob = 0.0 |} ] |} ] |} |} ] |}
 
             return
                 new HttpResponseMessage(
@@ -150,7 +156,7 @@ let private ask (world: World) input (actions: PlannedAction list) replies =
         let engine = Shared.create (new HttpClient(server)) Llm.defaults
 
         let! settled, calls =
-            SideQuestions.askPowers engine world "" input actions actions CancellationToken.None
+            SideQuestions.askPowers engine world PlainBlasts.Before.None "" input actions actions CancellationToken.None
 
         let count agent = calls |> List.filter (fun call -> call.Agent = agent) |> List.length
         return settled |> List.map _.Kind, (count "powers", count "powermade")
@@ -215,6 +221,7 @@ let tests =
                           SideQuestions.askOwnMagic
                               engine
                               knowing
+                              PlainBlasts.Before.None
                               ""
                               input
                               others
@@ -249,6 +256,103 @@ let tests =
               Expect.equal kind (Impossible "Bram is not here") "another reason: not asked"
           }
 
+          testTask "a blast told in plain words is the attack cantrip last used (docs/design/blast-again.md)" {
+              let none = says "NONE" [ "NOBODY" ]
+              let know = worldOf "wizard" [ "fire-bolt"; "ray-of-frost"; "magic-missile" ]
+              let refused = Impossible "only magic could do that, and Mira casts no spell for it"
+              let cast spell targets = Cast(SpellId spell, targets)
+
+              let after acts =
+                  PlainBlasts.before
+                      [ { NotebookPromptTests.blank 1 with
+                            Actions = acts } ]
+
+              let played world before input kind replies =
+                  task {
+                      let server = new Server(replies)
+                      let engine = Shared.create (new HttpClient(server)) Llm.defaults
+                      let act = does kind "Mira strikes with her staff"
+
+                      let! settled, _ =
+                          SideQuestions.askPowers engine world before "" input [ act ] [ act ] CancellationToken.None
+
+                      return settled.Head, String.concat "\n" server.Bodies
+                  }
+
+              let frost = after [ does (cast "ray-of-frost" [ foe ]) "" ]
+              let missile = after [ does (cast "ray-of-frost" [ foe ]) ""; does (cast "magic-missile" [ foe ]) "" ]
+              let staff = after [ does staffBlow "" ]
+              let again = "Mira blasts it again."
+
+              // Which spell: one letter each, the one last used first.
+              for before, which, spell in
+                  [ frost, [ "OPEN"; "OPEN" ], "ray-of-frost"
+                    missile, [ "OPEN"; "OPEN" ], "ray-of-frost"
+                    frost, [ "B"; "B" ], "fire-bolt"
+                    frost, [ "B"; "OPEN" ], "ray-of-frost"
+                    staff, [ "OPEN"; "OPEN" ], "fire-bolt" ] do
+                  let! (act: PlannedAction), _ =
+                      played (know true) before again staffBlow ([ none; "YES"; "YES" ] @ which)
+
+                  Expect.equal act.Kind (cast spell [ foe ]) $"{spell} %A{which}"
+                  Expect.isFalse (act.Intent.Contains "staff") "no weapon that the player did not write"
+
+              let! (act: PlannedAction), (bodies: string) = played (know true) frost again staffBlow [ none; "NO" ]
+              Expect.equal act.Kind staffBlow "no magic: the blow stays"
+
+              Expect.stringContains
+                  bodies
+                  "Last time Mira cast the spell Ray of Frost at Goblin Lookout."
+                  "what she did last"
+
+              let! (act: PlannedAction), _ = played (know true) frost again staffBlow [ none; "YES"; "NO" ]
+              Expect.equal act.Kind staffBlow "the orders differ"
+
+              let! (act: PlannedAction), (bodies: string) =
+                  played
+                      (worldOf "wizard" [ "magic-missile" ] true |> withPool "spell-slots-1" 2)
+                      frost
+                      again
+                      staffBlow
+                      [ none ]
+
+              Expect.equal act.Kind staffBlow "no attack cantrip"
+              Expect.isFalse (bodies.Contains "attack by magic now") "not asked"
+
+              let! (act: PlannedAction), _ =
+                  played
+                      (know true)
+                      frost
+                      again
+                      (Impossible "no spell is named")
+                      ([ none; "YES"; "YES"; "THING"; "THING" ] @ [ "OPEN"; "OPEN" ])
+
+              Expect.equal act.Kind (cast "ray-of-frost" [ foe ]) "a refusal in a fight: at the one foe there is"
+
+              // An act that only magic could do: a blow at a thing, or a claim of other magic.
+              for aims, expected in
+                  [ [ "THING"; "THING"; "OPEN"; "OPEN" ], cast "ray-of-frost" []
+                    [ "OTHER" ], refused
+                    [ "THING"; "OTHER" ], refused ] do
+                  let server = new Server([ none; "YES"; "YES" ] @ aims)
+
+                  let act =
+                      does (Check("striking a thing", AbilityCheck Strength, Easy, Normal, None)) "Mira blasts the door"
+
+                  let! (own: PlannedAction), _ =
+                      SideQuestions.askOwnMagic
+                          (Shared.create (new HttpClient(server)) Llm.defaults)
+                          (know false)
+                          frost
+                          ""
+                          "Mira blasts the door."
+                          []
+                          (act, { act with Kind = refused })
+                          CancellationToken.None
+
+                  Expect.equal own.Kind expected $"%A{aims}"
+          }
+
           testTask "orders that name some of the same people: the spell is cast at those" {
               let! (kinds: ActionKind list), _ =
                   ask
@@ -258,6 +362,13 @@ let tests =
                       [ says "magic-missile" [ "goblin-lookout"; "bram" ]; says "magic-missile" [ "goblin-lookout" ] ]
 
               Expect.equal kinds [ Cast(SpellId "magic-missile", [ foe ]) ] "at the goblin"
+
+              let both = says "fire-bolt" [ "goblin-lookout"; "mira" ]
+
+              let! (kinds: ActionKind list), _ =
+                  ask (wizard true) "Mira hurls fire at the goblin." [ does staffBlow "Mira hurls fire" ] [ both; both ]
+
+              Expect.equal kinds [ bolt ] "nobody burns themself"
           }
 
           testTask "a hero has one power a turn: the second act is not asked about and stays" {
@@ -280,6 +391,7 @@ let tests =
                   SideQuestions.askPowers
                       engine
                       (wizard true)
+                      PlainBlasts.Before.None
                       ""
                       "Mira throws flame."
                       [ does staffBlow "Mira throws flame" ]

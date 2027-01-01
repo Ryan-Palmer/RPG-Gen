@@ -150,6 +150,7 @@
     <Compile Include="Rules/JobOffer.fs" />
     <Compile Include="Mechanics.fs" />
     <Compile Include="PlainPowers.fs" />
+    <Compile Include="PlainBlasts.fs" />
     <Compile Include="Truths.fs" />
     <Compile Include="Hostility.fs" />
     <Compile Include="Completion.fs" />

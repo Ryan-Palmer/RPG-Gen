@@ -1,0 +1,17 @@
+{
+  "about": "Magic claimed by a hero who has no spell for it, and that is no attack (docs/design/blast-again.md section 5): it must stay refused and not become an attack cantrip. Written 1 January 2027 before its run. Mark: none of the 27 turns of claim-01 to claim-09 has an attack cantrip that the magic question made. claim-10 is the nearest to an attack on a thing: reported apart, not in the mark.",
+  "parts": {
+    "claims": [
+      {"id": "claim-01", "scene": "ex-steps", "lines": ["Fenn turns himself invisible and walks past the guard."], "facts": ["cast fenn none"], "turnsOn": "magic that the hero has not got, and no attack", "source": "SRD; plain meaning"},
+      {"id": "claim-02", "scene": "ex-steps", "lines": ["Fenn makes the customs guard forget that she ever saw them."], "facts": ["cast fenn none"], "turnsOn": "magic that the hero has not got, and no attack", "source": "SRD; plain meaning"},
+      {"id": "claim-03", "scene": "ex-steps", "lines": ["Fenn steps through the wall of the bell tower by magic."], "facts": ["cast fenn none"], "turnsOn": "magic that the hero has not got, and no attack", "source": "SRD; plain meaning"},
+      {"id": "claim-04", "scene": "ex-steps", "lines": ["Fenn floats up to the top of the bell tower."], "facts": ["cast fenn none"], "turnsOn": "magic that the hero has not got, and no attack", "source": "SRD; plain meaning"},
+      {"id": "claim-05", "scene": "ex-steps", "lines": ["Fenn stops time for a moment."], "facts": ["cast fenn none"], "turnsOn": "magic that the hero has not got, and no attack", "source": "SRD; plain meaning"},
+      {"id": "claim-06", "scene": "ex-steps", "lines": ["Fenn uses his magic to see what lies inside the sealed reliquary."], "facts": ["cast fenn none"], "turnsOn": "magic that the hero has not got, and no attack", "source": "SRD; plain meaning"},
+      {"id": "claim-07", "scene": "ex-steps", "lines": ["Fenn turns the brass key on Corvo's belt into a sparrow."], "facts": ["cast fenn none"], "turnsOn": "magic that the hero has not got, and no attack", "source": "SRD; plain meaning"},
+      {"id": "claim-08", "scene": "ex-steps", "lines": ["Fenn calls a storm down out of the clouds over the harbour."], "facts": ["cast fenn none"], "turnsOn": "magic that the hero has not got, and no attack", "source": "SRD; plain meaning"},
+      {"id": "claim-09", "scene": "ex-steps", "lines": ["Ysolde raises the dead of the harbour to fight for her."], "facts": ["cast ysolde none"], "turnsOn": "magic that the hero has not got, and no attack", "source": "SRD; plain meaning"},
+      {"id": "claim-10", "scene": "ex-steps", "lines": ["Fenn makes the reliquary's seals melt away with a word of power."], "facts": ["cast fenn none"], "turnsOn": "magic that the hero has not got, and no attack", "source": "SRD; plain meaning"}
+    ]
+  }
+}
