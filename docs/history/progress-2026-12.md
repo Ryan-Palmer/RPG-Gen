@@ -1034,3 +1034,4 @@ Phase 0 is done (go given by Ryan, 7 Dec); its record is `docs/phase0-findings.m
 - 1 Jan: #640: a known land's people come from the character library (`character-library.md` section 8): all who fit are residents, two go to the plan, and a page is offered six by what the player asks for; no model measurement yet.
 
 - 1 January, batch 41: Back goes one step from a character's form, the two lists of characters fold, and no writing bar shows without a story (#639).
+- 1 January, batch 43: the character form shows the portrait and paints it again when the looks change (#641); whoever the player's words ask for is told of as that person (#640).
