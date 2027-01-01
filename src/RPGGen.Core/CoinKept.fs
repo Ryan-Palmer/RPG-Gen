@@ -257,16 +257,17 @@ let oneSided (world: World) (pages: Page list) (actions: PlannedAction list) (in
             holder (Id.item id) = Some seller && holder target |> Option.exists isMember
         | _ -> false
 
+    /// Whom the line plainly has pay the whole sum.
+    let plain =
+        match coin with
+        | [ ChangeGold(who, gold) ] ->
+            world.Characters.TryFind who
+            |> Option.map (fun taker -> actors |> List.filter (fun actor -> isPlainlyPaid actor taker gold input))
+            |> Option.defaultValue []
+        | _ -> []
+
     /// Of several who act, the one whom the line has pay it, else the one who gets what is bought: the other stands watch.
     let payers =
-        let plain =
-            match coin with
-            | [ ChangeGold(who, gold) ] ->
-                world.Characters.TryFind who
-                |> Option.map (fun taker -> actors |> List.filter (fun actor -> isPlainlyPaid actor taker gold input))
-                |> Option.defaultValue []
-            | _ -> []
-
         let getters =
             goods
             |> List.choose (function
@@ -290,9 +291,10 @@ let oneSided (world: World) (pages: Page list) (actions: PlannedAction list) (in
         | _ -> None
 
     let shares gold =
-        match together, payers with
-        | Some shares, _ -> shares
-        | None, [ payer ] -> [ payer, gold ]
+        match plain, together, payers with
+        | [ payer ], _, _ -> [ payer, gold ]
+        | _, Some shares, _ -> shares
+        | _, None, [ payer ] -> [ payer, gold ]
         | _ -> []
 
     match

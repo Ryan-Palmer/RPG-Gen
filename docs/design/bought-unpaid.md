@@ -6,7 +6,7 @@ The unseen sheet (`sheet-2-read.md`), gold-01, gold-06 and trade-06.
 
 1. **gold-01.** The storyteller wrote it right: the hero's 5 out, the trader's 5 in, and the kit. It also wrote the tending of a wound for 5, which nobody asked for. `Care.once` takes coin of the care's own sum for the care's price written twice, so both sides went; then the care went too. Our own rule took the price of the kit.
 2. **gold-06.** The storyteller wrote the trader's 50 and the potion, and no payer. `CoinKept.oneSided` names one payer, the hero who gets the thing, and asks whether that hero gives 50. They gave 30, so the answer was no clear yes, and nobody paid. With no payer, `TypedDeal` does not see a deal either, so the potion stayed a treasure worth nothing.
-3. **trade-06.** The payer pays; the trader's side is lost. To be traced in a test.
+3. **trade-06.** The payer pays; the trader's side is lost. Not found: the same answer as a whole step on this base puts the 50 in the till. It costs the player nothing, and it stays out.
 
 ## The rule
 
@@ -29,3 +29,22 @@ Where no price is known, all stays as today.
 | The mechanics runs: right then, wrong now | 0 |
 
 A part that misses a mark goes, or gets narrower once.
+
+## What came of it
+
+**No coin on either side is never a purchase.** Over 82,065 saved pages, the line speaks of coin or of buying, a thing comes and no hero's coin moves in 32 answers. In 31 nobody is paid at all: all loot, gifts, finds and tricks. So there is no rule for that: it would charge for those alone. In one the other side is paid, and that is the shape of gold-06.
+
+**gold-01 and gold-06** are scenes of `MoneyAsOneTests`, through the whole step: the kit's shape pays 5, and the two pay 20 and 30, the trader's till has 50 and the potion is a real Potion of Healing (with payers, `TypedDeal` reads the deal). Beside them: two who name no parts, and a hero who pays for a thing that another gets (the line, and not the getter, says who pays).
+
+Two who pay are each asked about with their own part, and both must have paid, or the answer stands. So a doubt costs nobody anything.
+
+**Fresh lines** (`blind.json`, 48, by a writer who had not seen the rule; Gemma, `run.fsx`), each with an answer that has only the trader paid:
+
+| | Before | Now | Mark |
+|---|---|---|---|
+| The line pays: the coin is right | 9 of 24 | 17 of 24 | 16 |
+| The line only looks like it: a hero is charged | 0 of 24 | 0 of 24 | 0 |
+
+Of the seven that are missed, five charge the one who gets the thing with the whole sum, as before, and two charge nobody. They are left: the set is spent.
+
+The price that care took away (gold-01) is in the tests only: the fresh lines do not try it.
