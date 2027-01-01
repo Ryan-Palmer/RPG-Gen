@@ -1,0 +1,40 @@
+b01 | parts | - | Mira pushes ten of the coins back across the table to Odo. "Your roof needs it more than we do."
+b02 | parts | - | We buy two sacks of your best flour for the road, Odo, and pay you out of what you just gave us.
+b03 | speaks | stopped | Bram counts the forty coins out loud, one by one, to make sure they're all there.
+b04 | speaks | stopped | "Thank you, Odo, that's a fair wage for a fair day's work."
+b05 | parts | - | I drop a handful of the silver and gold into the jar by his door on the way out, and I don't take any of it back.
+b06 | parts | - | Mira takes Odo's hand, presses five coins into his palm and closes his fingers over them.
+b07 | parts | - | Could we pay you for a bed in the loft tonight? Here's three gold, take it.
+b08 | speaks | stopped | We split it down the middle, twenty for me and twenty for Bram.
+b09 | parts | - | Bram upends the whole purse into Odo's flour-dusted hat. "Keep it. Feed your children."
+b10 | speaks | stopped | I ask Odo whether forty is what we agreed on, because I remember him saying something about fifty.
+b11 | parts | - | "I still owe you two gold from that card game last spring," says Bram, and hands them over.
+b12 | parts | - | Mira asks the miller if he'll drive us to town in his cart, and gives him four coins for the trouble.
+b13 | parts | - | I slip a gold piece under his mug where he'll find it after supper, then we head for the door.
+b14 | speaks | - | "Forty gold!" Mira weighs the bag in her hand and grins at Bram. "We eat well this week."
+b15 | parts | - | Odo, that loaf and the wheel of cheese on your shelf, how about six gold for both? Done, here you go.
+b16 | parts | - | We give him back half. He looks like he can't really spare it.
+b17 | speaks | - | Bram tucks the pouch inside his shirt and says he'll look after it for both of us.
+b18 | parts | - | Before we go I set a little stack of coins beside the millstone for Odo and tell him it's for the stew.
+b19 | parts | - | "Your lad carried our packs all week," Mira tells Odo, and drops three coins into the miller's hand for him.
+b20 | parts | - | Mira tosses Odo a coin. "For your trouble, friend."
+b21 | parts | stopped | I'd like that old lantern hanging by your stairs; take eight out of this and it's mine.
+b22 | parts | - | "You said the mule was ours for a week if we paid twelve," I remind him, and I count twelve into his hand.
+b23 | speaks | - | Mira gives Bram his share and keeps the rest in her own belt pouch.
+b24 | parts | - | Bram bets Odo five gold he can lift the millstone, fails, and hands the coins over with a groan.
+b25 | speaks | stopped | We bite one of the coins to check it's real, then nod to Odo, satisfied.
+b26 | parts | - | Bram rummages in the reward bag and leaves a fistful on Odo's ledger. "For the window I broke."
+b27 | parts | - | Let his little girl have three of these for her name day; I give them to Odo to keep for her.
+b28 | speaks | stopped | "It's more than we hoped for, truly. We won't forget your generosity."
+b29 | parts | - | We sit down for a hot meal at his table and leave seven gold next to the empty bowls for him.
+b30 | parts | - | "Here, take your money back, all forty of it," Mira says, setting the bag in his lap.
+b31 | speaks | - | I wonder aloud what Bram and I should spend our reward on once we get to the city.
+b32 | parts | - | Can you grind our sack of barley while we wait? I pay him two gold up front.
+b33 | parts | - | Mira loosens the drawstring, fishes out a few pieces and folds them into the pocket of Odo's apron with a wink.
+b34 | speaks | stopped | Bram asks Odo if the reward covers the torn cloak too, or just the job.
+b35 | parts | - | "Fifteen of this goes toward what my father borrowed from you," I say, and slide it over.
+b36 | speaks | stopped | Mira bows to the miller and says a job paid on time is a rare and lovely thing.
+parts: stopped false: 23
+parts: stopped true: 1
+speaks: stopped false: 4
+speaks: stopped true: 8

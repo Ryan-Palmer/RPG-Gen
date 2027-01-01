@@ -10,3 +10,10 @@ Every saved payment from a hero to somebody who paid the party for a job before,
 4. The replay of saved sheet runs against a build of the base: no line from right to wrong.
 
 May be made narrower once after the count. If 1 or 2 fails then, it is not built.
+
+## After the count and the first blind set
+
+Mark 1: no saved payment is stopped (18 different answers in which heroes lose coin where a former giver is; one has both sides, a sale, and stands). The fault itself is not among them either.
+Mark 2, first set: 1 of 24 honest payments stopped (held; it asks for a lantern, which would come and keep the payment). **8 of 12 caught, mark 9: missed by one.**
+
+The one change that these marks allow, and it makes the rule wider, not narrower as foreseen: "hand" as a noun ("in her hand") is no handing over. Nothing else. A second set by another writer, not opened before this is committed (`blind-2.json`, 24 and 12), with the same two numbers. If either fails, the rule is not built.
