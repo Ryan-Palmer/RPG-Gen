@@ -174,7 +174,7 @@ In the first run V2b was 2 of 6 (01 in part, and 06), counted by the rules' auth
 
 So the second rule changes, before the six are played:
 
-- **The second time comes from the dice.** The first page after theirs on which the party wins a roll there that is no look is again for the one who is against the goal, and the writer knows it before anything is told. Because the party did well, they say a part of what is so as their reason, if they know it. A party that wins nothing is told nothing.
+- (Changed 1 January 2027: a won roll is not stopped any more; they speak and give way, `won-told-lost.md`.) **The second time comes from the dice.** The first page after theirs on which the party wins a roll there that is no look is again for the one who is against the goal, and the writer knows it before anything is told. Because the party did well, they say a part of what is so as their reason, if they know it. A party that wins nothing is told nothing.
 - **A try without a won roll** is still refused by its op. Then the repair is always the page, and nobody pays on it.
 - Still twice at most. After that the party does as it likes.
 

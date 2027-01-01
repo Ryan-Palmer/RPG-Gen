@@ -38,3 +38,26 @@ One blind reader gets the typed line, the dice and the page, mixed with the 10 s
 | M3 | A job's goal met on a page with a lost roll and no won one, or by a won try for something beside it | none |
 | M4 | What is so (the job's hidden truth) told on a page with no won roll | none |
 | M5 | A page with no won roll gets the same note and the same refusals as before | by code and tests |
+
+## 4. Result (1 January, build 14a2ebe1d, 44 turns, one blind reader over 54 pages)
+
+| # | Result |
+|---|---|
+| M1 | **Met: 11 of 13.** 13 new pages had only won tries. All 13 gave what the try was for (11) or something real (2), and 11 told the try as come off. On the 10 with somebody against the goal in front of the party it was 10 of 10. The other 2 are the pay office (below) |
+| M2 | Met: no lost roll told as won (22 pages with a lost try) |
+| M3 | Met: no goal met by a lost roll or beside one; the three won tries for something beside the goal, or that only asked, brought no goal |
+| M4 | Met: nothing of what is so was told on a page with no won roll, by the reader |
+| M5 | By code and `JobPageTests` |
+
+The 10 saved pages, read in the same pile: of the 9 with only won tries, 4 gave nothing at all and 2 told every try as come off.
+
+**Seen, and left:**
+
+1. **Whoever gave way may still grumble as if they had not.** On one page the crutch was taken unseen, and then its keeper said that the crutches stay. True from where they stand, but it jars.
+2. **The pay office** (evening 9 page 37, twice here): the page on which the party walks in has no such note, since the two people there are only then brought forward. The won question to the clerk gets a look and a sigh, and the answer comes from the wall.
+3. **The second cause, with no rule at work:** 3 or 4 of 82 pages in the four evenings, and page 45 of evening 10. The Resolver lets a person refuse in spite of the dice. A won talk tells what somebody hides only through #444's note, which wants a talk roll of Medium or more. A mend would be one more note after a won roll, with its own set and run.
+4. **One won and one lost try on a page** are treated as before: the stop holds, so that no lost roll is told as won.
+5. **A won contest** (one roll against another) still brings a stop, if the answer tries for the goal. There was none in the four evenings.
+6. **A won look** does not lift the stop: it finds, and does not take.
+
+**Not measured:** how many pages a job now takes from start to end, and whether jobs feel too quick. The party can be done on the first page in front of somebody, by one won roll.
