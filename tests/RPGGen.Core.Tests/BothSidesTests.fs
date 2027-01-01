@@ -454,6 +454,16 @@ let tests =
               Expect.equal moved [ 0; 0; 0; 0 ] "Jorn has none either"
           }
 
+          test "coin of anybody outside the party that nobody gets is refused (evening 9)" {
+              let back ops =
+                  let moved, applied = play [] "We cart the soil back over the hedge." ops
+                  moved, applied.Rejected.Length
+
+              Expect.equal (back [ ChangeGold(jorn, -4) ]) ([ 0; 0; 0; 0 ], 1) "the repair writes both sides or neither"
+              Expect.equal (back [ ChangeGold(jorn, -4); ChangeGold(miraId, 4) ]) ([ 4; 0; -4; 0 ], 0) "Mira has it back"
+              Expect.equal (back [ ChangeGold(jorn, -4); ChangeGold(tobias, 4) ]) ([ 0; 0; -4; 4 ], 0) "Tobias has it"
+          }
+
           test "a trader's coin that nobody gets is written for the wrong one" {
               let world =
                   { before with

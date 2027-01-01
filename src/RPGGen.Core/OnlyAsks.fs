@@ -31,7 +31,8 @@ let private deals =
         @"\b(?:buys?|buying|pays?|paying|purchas\w*|gives?|giving|hands?|handing|takes?|taking|orders?|ordering|hires?|hiring|rents?|books?|booking|accepts?|agree\w*|deal|done|yes|aye|fine|whatever|lays?|laying|puts?|putting|counts?|counting|slides?|sliding|toss\w*|drops?|dropping|press\w*|offers?|offering|have|get|trade\w*|swaps?|sells?|selling|settles?|settling|tips?)\b"
 
 /// The line asks for a price and does nothing else about it, whoever is asked: the log may not know them ("What do a bed and supper cost?", to a
-/// landlady whom only the page has). Any word of a deal beside the question, or a sum, and it is not plain.
+/// landlady whom only the page has). Any word of a deal beside the question, a sum, or a
+/// sentence after it, which may be the payment ("How much was it? Right, there is your money"), and it is not plain.
 let isPlain (input: string) =
     let sentences = Regex.Split(input, @"(?<=[.?!])[""”’']*\s+") |> Array.toList
 
@@ -48,7 +49,9 @@ let isPlain (input: string) =
                 sentence)
         |> String.concat " "
 
-    sentences |> List.exists asksPrice.IsMatch && (Text.sums input).IsEmpty && not (deals.IsMatch rest)
+    (sentences |> List.tryLast |> Option.exists asksPrice.IsMatch)
+    && (Text.sums input).IsEmpty
+    && not (deals.IsMatch rest)
 
 /// Whom the members' rolls try to sway; None for a roll that names nobody.
 let private swayed (world: World) (actions: PlannedAction list) =
