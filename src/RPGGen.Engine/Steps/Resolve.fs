@@ -909,6 +909,13 @@ let private settleAll (turn: Turn) (press: PartyMove.Press option) known (raw: R
                     Time = (if settled.Time.IsTravel then Minutes 10 else settled.Time) }
             | _ -> settled
 
+        // The page and the log have them at one place. Whatever the button or the page's first walk came to is settled already.
+        let settled, agreed =
+            if press.IsSome || turn.Fight.IsSome || stayed > 0 then
+                settled, None
+            else
+                PageAndLog.agree turn.Pages world input turn.Mechanics.Rolls settled
+
         let! settled, creatures, creatureCalls = CreatureStep.settle engine turn.Tier world known settled ct
 
         let! settled, handed, handedCalls =
@@ -931,6 +938,7 @@ let private settleAll (turn: Turn) (press: PartyMove.Press option) known (raw: R
                 @ careCalls
                 @ calls
                 @ markers "jobstayed" stayed
+                @ (agreed |> Option.map (fun name -> markers name 1) |> Option.defaultValue [])
                 @ creatureCalls
                 @ handedCalls
                 @ tradeCalls

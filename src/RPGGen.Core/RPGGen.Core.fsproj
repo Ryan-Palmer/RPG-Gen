@@ -174,6 +174,7 @@
     <Compile Include="BetweenHeroes.fs" />
     <Compile Include="Looks.fs" />
     <Compile Include="PartyMove.fs" />
+    <Compile Include="PageAndLog.fs" />
     <Compile Include="Sought.fs" />
     <Compile Include="CompanionCheck.fs" />
     <Compile Include="Pay.fs" />
