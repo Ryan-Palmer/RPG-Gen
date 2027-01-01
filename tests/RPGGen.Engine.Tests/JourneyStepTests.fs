@@ -1393,12 +1393,13 @@ let tests =
                     [],
                     middle,
                     [ middle ]
-                    "a foe here",
+                    // No walk begins the page, and the answer goes nowhere; but nothing on the page stops them (docs/design/page-and-log.md).
+                    "a foe here, who does nothing",
                     beenFar @ [ person "Pale Ghoul" here Hostile ],
                     "We search here and then go to the Far Chapel.",
                     [],
-                    here,
-                    []
+                    far,
+                    [ far ]
                     "somebody who has moved unseen",
                     beenFar
                     @ [ person "Old Reeve" middle Friendly
