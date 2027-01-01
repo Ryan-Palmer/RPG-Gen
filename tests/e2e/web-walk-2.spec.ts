@@ -20,6 +20,7 @@ test("the library's heroes are offered above the empty form", async ({ page }) =
   await page.setViewportSize(phone);
   await open(page);
   await page.click("#new-story");
+  await page.locator('[data-to="lands"]').click();
   await page.locator(".tale", { hasText: "The Vale of Tamsin" }).getByRole("button").click();
   await page.getByLabel("Heroes of my own").check();
   const [bring, card] = [await page.getByRole("button", { name: "Bring one from the library" }).boundingBox(), await page.locator(".character-card").first().boundingBox()];

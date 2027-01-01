@@ -109,6 +109,7 @@ test("words refused because another tab's page ended the tale are shown: the qui
 test("a chosen tale has its own title while its opening is written", async ({ page }) => {
   await open(page);
   await page.click("#new-story");
+  await page.locator('[data-to="lands"]').click();
   await page.locator(".tale", { hasText: "The Vale of Tamsin" }).getByRole("button").click();
   const opening = await hold(page, "**/api/stories");
   await asTheyAre(page);
