@@ -15,7 +15,12 @@ test("the DM's card lies beside the book, not over its Trade button", async ({ p
   await expect(card.locator(".table-talk-item:not(.pending)")).toBeVisible();
   for (const [width, height] of [[1440, 900], [1280, 720], [1920, 1080]] as const) {
     await page.setViewportSize({ width, height });
-    await expect.poll(async () => (await card.boundingBox())!.x - (await page.locator("#right-page").boundingBox())!.x - (await page.locator("#right-page").boundingBox())!.width).toBeGreaterThanOrEqual(0);
+    // Left of the book on a wide window, right of it on another.
+    const clear = async () => {
+      const [lies, left, right] = [(await card.boundingBox())!, (await page.locator("#left-page").boundingBox())!, (await page.locator("#right-page").boundingBox())!];
+      return lies.x + lies.width <= left.x || lies.x >= right.x + right.width;
+    };
+    await expect.poll(clear).toBe(true);
     const box = (await card.boundingBox())!;
     expect(box.width).toBeGreaterThan(160);
     expect(box.x + box.width).toBeLessThanOrEqual(width);
