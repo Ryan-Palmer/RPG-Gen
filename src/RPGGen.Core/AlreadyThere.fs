@@ -353,9 +353,38 @@ let private namedElsewhere (pages: Page list) (world: World) : Location option =
               fun place -> isIn (Cues.outsideQuotes page.Input) (StoryArc.bareName place.Name)
               fun place -> isIn told (StoryArc.bareName place.Name) ]
 
+        let mayBe (place: Location) = (may pages world place.Id).IsOk
+
+        // "Back at the yard, Tam climbs ...", and the page after it names no place: the player's words since the log last moved.
+        let earlier =
+            pages
+            |> List.rev
+            |> List.takeWhile (fun page -> not (Evolve.pageEvents page |> List.exists _.IsPartyMoved))
+            |> List.truncate 4
+            |> List.map (_.Input >> Cues.outsideQuotes)
+
         signs
-        |> List.tryPick (fun isNamed ->
-            places |> List.tryFind (fun place -> isNamed place && (may pages world place.Id).IsOk))
+        |> List.tryPick (fun isNamed -> places |> List.tryFind (fun place -> isNamed place && mayBe place))
+        |> Option.orElseWith (fun () ->
+            earlier
+            |> List.tryPick (fun words ->
+                places |> List.tryFind (fun place -> isIn words (StoryArc.bareName place.Name) && mayBe place)))
+
+/// The far place for which the last page's words took the road, when the log has the party where they were: the plain going, which sets
+/// them on it.
+let private roadTaken (pages: Page list) (world: World) : string option =
+    pages
+    |> List.tryLast
+    |> Option.filter (fun page ->
+        Regex.IsMatch(page.Input, @"\b(?:roads?|journey|travel\w*|set (?:off|out)|walk|camp\w*)\b", options)
+        && not (Evolve.pageEvents page |> List.exists _.IsPartyMoved))
+    |> Option.bind (fun page ->
+        let words = Cues.outsideQuotes page.Input
+
+        Seq.append (world.Regions |> Seq.map _.Name) (world.Locations.Values |> Seq.map _.Name)
+        |> Seq.filter (fun name -> Regex.IsMatch(words, $@"\b{Regex.Escape(StoryArc.bareName name)}\b", options))
+        |> Seq.sortByDescending _.Length
+        |> Seq.tryFind (fun name -> (PartyMove.travelsTo pages world $"We go to {name}.").IsSome))
 
 /// The answer to "Where are we?": where the log has them, and, when the last page names another place, what to say if they are there.
 let whereText (pages: Page list) (world: World) : string =
@@ -363,7 +392,10 @@ let whereText (pages: Page list) (world: World) : string =
 
     match namedElsewhere pages world with
     | Some place -> $"{here} If the page has you at {place.Name}, say \"We are already at {place.Name}\"."
-    | None -> here
+    | None ->
+        match roadTaken pages world with
+        | Some name -> $"{here} If the page has you on the road to {name}, say \"We go to {name}\"."
+        | None -> here
 
 /// The DM's answer, unless it has the party at a place where the log has not: "You are standing on Upturned Street" to somebody who says or
 /// asks so. Then what is told is where the log has them, and how the player puts it right.

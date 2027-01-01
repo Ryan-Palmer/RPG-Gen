@@ -2256,6 +2256,8 @@ let private playSent
             | None ->
                 PartyMove.setOutFor world sent.Input
                 |> Option.filter ((Road.known pages world).Unknown.Contains >> not)
+                // "... and make camp when night comes": the journey camps by itself.
+                |> Option.orElseWith (fun () -> PartyMove.travelsTo pages world sent.Input)
 
         // The map's button goes only to the next places. Typed words go to any place that the players know, on foot (docs/design/walk-through.md).
         let mayGo, mayWalk =

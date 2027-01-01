@@ -95,3 +95,15 @@ written, and the marks came out the same.
 
 To add the missing verbs now would tune the rule on the lines that test it, and no unseen lines are
 left to score it again.
+
+## The road and the camp (1 January, `PartyMove.travelsTo`)
+
+Evening 10: "take the long road to the town, and make camp when night comes" was played as a page that walked and camped. A full night passed, and the log left them at the start. The same came of a plain "set off up the long road home to the yard".
+
+Such a line is now the map's button, whose journey camps on the road by itself. By code, and strict: the whole party, their packs at most, a going with or without "the long road", a place more than a day's march off by its whole name, and after it only camps by the road and the going on. Any other word makes it a line like any other: "here", "tomorrow", "first", "not", a question, speech, one hero, a second act. So a camp that comes first is a night here, as before. When something bars the road (`Road.alone`), the page tells it, as before.
+
+**Counted over 85,615 saved lines** (`spikes/road-camp/count.fsx`, no model): 2,617 speak of a camp, sleep, a rest or a night. Two of them take a road of days, both of evening 10, and both are the journey now. None of the others changes. Three lines that only take the road, which the button's rule missed, are journeys too. The plain "We go to ..." of such a place is now always the button's.
+
+**"Where are we?"** also looks at the player's words of up to four pages since the log last moved, and, where the last line took a road of days and the log stayed, says "If the page has you on the road to X, say "We go to X"". It does so on pages 56, 76 and 86.
+
+Not known: no model has played such a page; few players' lines were there to count.

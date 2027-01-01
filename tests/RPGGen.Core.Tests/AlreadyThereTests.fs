@@ -328,6 +328,20 @@ let tests =
                   "You are at Cliff Foot. If the page has you at Ledge Cave, say \"We are already at Ledge Cave\"."
                   "another named"
 
+              // The player's words of the page before, when the last names no place.
+              let pages =
+                  storyOf []
+                  @ [ for number, words in [ 1, "Back at the Ledge Cave, Mira lights a torch."; 2, "Mira listens." ] do
+                          { NotebookTests.blank with
+                              Number = number
+                              Input = words
+                              Narration = "The wind is cold." } ]
+
+              Expect.stringContains
+                  (AlreadyThere.whereText pages (Evolve.ofPages pages))
+                  "say \"We are already at Ledge Cave\""
+                  "a page later"
+
               Expect.equal (told "\"The Ledge Cave is dry,\" says Old Tam.") "You are at Cliff Foot." "only spoken of"
           }
 

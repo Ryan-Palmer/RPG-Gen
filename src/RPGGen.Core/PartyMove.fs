@@ -322,6 +322,73 @@ let setOutFor (world: World) (input: string) : LocationId option =
             |> Seq.tryFind (fun place -> land place.Id <> here && (land place.Id).IsSome && isGoing place.Name)
             |> Option.map _.Id)
 
+/// Words that take the long road and say how they travel it: "We shoulder our packs and take the long road to Railfoot, and make camp
+/// when night comes". Nothing else may be in them, for the journey's page tells nothing else. A camp comes only after the going: "We
+/// camp here and take the road tomorrow" is a night here.
+let private travels =
+    let along = "(?: (?:back|on|off|out|up|down|over|along|straight|home|again|together))*"
+    let things = "(?:packs?|bags?|things|gear|belongings|bedrolls?|blankets|boots|cloaks?)"
+
+    let preparing =
+        $"(?:(?:shoulder|pack|pack up|gather|pick up|take up|hoist|lift|strap on) (?:up )?(?:our|their|the) {things}(?: up)?(?:,? and then|,? and|,? then|,) (?:we |they )?)?"
+
+    let road =
+        "(?:the|this|that|our|their) (?:(?:long|high|low|old|main|great|same|steep|north|south|east|west|coast|mountain|winding|dusty|open) )*(?:road|way|track|path|trail|highway)"
+
+    let verbs =
+        "(?:go|goes|head|heads|walk|walks|travel|travels|return|returns|set off|sets off|set out|sets out|set forth|start|starts|start out|journey|journeys|ride|rides|march|marches|press|presses|hike|hikes|trek|treks|tramp|tramps|leave|leaves|make our way|follow|follows|take|takes|carry on|continue|hit)"
+
+    let camping =
+        "(?:(?:we|they) )?(?:(?:will|shall) )?(?:mak(?:e|es|ing) (?:our |their |a )?camp|set(?:s|ting)? up (?:a )?camp|pitch(?:es|ing)? (?:our |their |a )?(?:camp|tents?)|camp(?:s|ing)?(?: out)?|sleep(?:s|ing)?|rest(?:s|ing)?|stop(?:s|ping)?(?: to (?:camp|sleep|rest)| for the night)|spend(?:s|ing)? the nights?)"
+
+    // Where and when on the road: no other word, so "camp here", "camp at the mill" and "rest first" are not these.
+    let when' =
+        "(?: (?:by|on|beside|along|off|under|in|at|for|when|whenever|once|as|if|where|wherever|until|till|each|every|the|a|our|some|any|its|it|we|they|must|can|may|need|needs|needed|necessary|to|be|have|road|roads|roadside|wayside|way|side|verge|hedge|hedges|ditch|stars|sky|trees|open|air|sheltered|shelter|safe|spot|place|somewhere|night|nights|nightfall|dusk|dark|darkness|sundown|sunset|evening|evenings|overnight|falls|fall|comes|come|gets|get|grows|sets|sun|light|fails|fade|fades|tired|dawn|morning|sleep|rest))*"
+
+    let onward =
+        "(?:(?:we|they) )?(?:go|goes|going|walk|walks|walking|press|presses|carry|carries|travel|travels|march|marches|set|sets|move|moves) (?:on|off|out)(?: again)?(?: (?:in the morning|at (?:dawn|first light|daybreak|sunrise)|(?:the )?next (?:day|morning)|with the sun))?"
+
+    fun (subject: string) ->
+        Regex(
+            $@"^\W*(?:(?:so|now|then|right|well|all right|good),? )?(?:{subject}) (?:all )?{preparing}{verbs}{along}(?: {road}{along})? (?:to|toward|towards|for) (?:the )?(?<goal>[^,.;:!?""“”]+?)(?:(?:\s*[,.;]? and then|\s*[,.;]? and|\s*[,.;] then|\s*[,.;]|(?= (?:camping|sleeping|resting|stopping|making camp)\b)) (?:{camping}{when'}|{onward}))*(?: again| now| at once| together)?[\s.!]*$",
+            RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
+        )
+
+/// The place more than a day's march away for which the player's words set out on the road, with their camps on the way or without:
+/// the map's button, whose journey camps by itself. None when something bars it: then the page tells it, as it did.
+let travelsTo (pages: Page list) (world: World) (input: string) : LocationId option =
+    let heroes = World.heroes world |> List.map (fun hero -> Regex.Escape(hero.Name.Split(' ')[0]))
+
+    // All of them: "Pell takes the road" leaves the others here.
+    let named =
+        let name = heroes |> String.concat "|"
+
+        if heroes.IsEmpty then
+            "we"
+        else
+            $@"(?:{name})(?: [A-Z][\w'’-]+)?(?:(?:,| and|, and) (?:{name})(?: [A-Z][\w'’-]+)?){{{heroes.Length - 1}}}"
+
+    let found =
+        (travels $"we|let us|let['’]s|the party|the group|both of us|all of us|{named}").Match(input.Trim())
+
+    if not found.Success || world.Combat.IsSome then
+        None
+    else
+        let goal = found.Groups["goal"].Value.Trim()
+        let unknown = (Road.known pages world).Unknown
+
+        setOutFor world $"We go to {goal}."
+        |> Option.orElseWith (fun () ->
+            world.Locations.Values
+            |> Seq.tryFind (fun place ->
+                String.Equals(StoryArc.bareName place.Name, goal, StringComparison.OrdinalIgnoreCase))
+            |> Option.map _.Id)
+        |> Option.filter (fun place ->
+            place <> world.PartyLocation
+            && not (unknown.Contains place)
+            && (Road.longMarch pages world place).IsSome
+            && (Road.alone pages world place).IsSome)
+
 /// Words that ask for a roll on the way, so that the turn stays a normal one and the roll is made.
 let private manner =
     Regex(
