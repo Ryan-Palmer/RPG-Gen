@@ -126,6 +126,8 @@ type Engine =
         Describer: Llm.Agent
         /// The look writer for a person (#258): how they look on any day.
         PersonDescriber: Llm.Agent
+        /// What a letter, a note or a book says when a hero first reads it (docs/design/paper-read.md).
+        WritingWriter: Llm.Agent
         /// For direct calls that need what the Agent Framework does not surface (logprobs: the roll check).
         Http: HttpClient
         Settings: Llm.Settings
@@ -169,6 +171,7 @@ let create (http: HttpClient) (settings: Llm.Settings) =
       QuestBuilder = Llm.agent client "questbuilder" BriefPrompts.questBuilder 0.7f
       Describer = Llm.agent client "describer" LookPrompts.describer 0.7f
       PersonDescriber = Llm.agent client "persondescriber" LookPrompts.personDescriber 0.7f
+      WritingWriter = Llm.agent client "writingwriter" WritingPrompts.writer 0.7f
       Http = http
       Settings = settings
       Notebook = true
