@@ -119,7 +119,7 @@ let shapes (turn: Turn) (ops: Op list) =
       then
           "ASKED NOW: the wider sale question"
       if
-          (CoinKept.oneSided world turn.Earlier turn.Page.Actions ops).IsSome
+          (CoinKept.oneSided world turn.Earlier turn.Page.Actions turn.Page.Input ops).IsSome
           && comes
       then
           "ASKED NOW: a thing comes and only its giver gains"

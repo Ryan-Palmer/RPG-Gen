@@ -509,7 +509,7 @@ let tests =
 
               let world = Evolve.ofPages [ told ]
               let ops = [ ChangeGold(jorn.Id, 2) ]
-              let isAsked world pages acts = (CoinKept.oneSided world pages acts ops).IsSome
+              let isAsked world pages acts = (CoinKept.oneSided world pages acts "" ops).IsSome
               Expect.isTrue (isAsked world [] [ act giver ]) "asked"
 
               let paid gold =

@@ -821,7 +821,11 @@ let private settleAll (turn: Turn) (press: PartyMove.Press option) known (raw: R
 
         let raw =
             { raw with
-                Ops = raw.Ops |> AnswerSlips.facing world $"{input} {raw.Beat} {said}" |> AnswerSlips.mend world }
+                Ops =
+                    raw.Ops
+                    |> AnswerSlips.facing world $"{input} {raw.Beat} {said}"
+                    |> AnswerSlips.mend world
+                    |> JobEnd.partly world input }
 
         // Before anything reads a purchase in it (#490, #586).
         let ops, undealt =
@@ -1024,7 +1028,7 @@ let private judgedJobs (turn: Turn) (isPressed: bool) (raw: Resolution) ct =
                 |> (if turn.Price.IsSome then
                         id
                     else
-                        JobEnd.recorded now heldQuests isAllowed rolls $"{raw.Beat} {raw.Summary}")
+                        JobEnd.recorded now heldQuests isAllowed turn.Actions rolls input $"{raw.Beat} {raw.Summary}")
                 |> JobEnd.finish now heldQuests (lastBeat pages) input raw.Beat
             else
                 raw.Ops, Set.empty
