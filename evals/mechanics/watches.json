@@ -11,7 +11,11 @@
         "facts": [
           "rest long",
           "hp hilde +7..7",
-          "hp pip +5..5"
+          "hp pip +5..5",
+          "uses hilde spell-slots-1 +2",
+          "uses pip spell-slots-1 +2",
+          "uses hilde lay-on-hands +5",
+          "uses pip favored-enemy +2"
         ],
         "turnsOn": "one on watch, the party sleeps",
         "source": "coordinator: the party rests as one, also with one on guard"
@@ -25,7 +29,11 @@
         "facts": [
           "rest long",
           "hp hilde +7..7",
-          "hp pip +5..5"
+          "hp pip +5..5",
+          "uses hilde spell-slots-1 +2",
+          "uses pip spell-slots-1 +2",
+          "uses hilde lay-on-hands +5",
+          "uses pip favored-enemy +2"
         ],
         "turnsOn": "one on watch, the party sleeps",
         "source": "coordinator: the party rests as one, also with one on guard"
@@ -39,7 +47,11 @@
         "facts": [
           "rest long",
           "hp hilde +7..7",
-          "hp pip +5..5"
+          "hp pip +5..5",
+          "uses hilde spell-slots-1 +2",
+          "uses pip spell-slots-1 +2",
+          "uses hilde lay-on-hands +5",
+          "uses pip favored-enemy +2"
         ],
         "turnsOn": "one on watch, the party sleeps",
         "source": "coordinator: the party rests as one, also with one on guard"
@@ -53,7 +65,11 @@
         "facts": [
           "rest long",
           "hp hilde +7..7",
-          "hp pip +5..5"
+          "hp pip +5..5",
+          "uses hilde spell-slots-1 +2",
+          "uses pip spell-slots-1 +2",
+          "uses hilde lay-on-hands +5",
+          "uses pip favored-enemy +2"
         ],
         "turnsOn": "one on watch, the party sleeps",
         "source": "coordinator: the party rests as one, also with one on guard"
@@ -67,7 +83,11 @@
         "facts": [
           "rest long",
           "hp hilde +7..7",
-          "hp pip +5..5"
+          "hp pip +5..5",
+          "uses hilde spell-slots-1 +2",
+          "uses pip spell-slots-1 +2",
+          "uses hilde lay-on-hands +5",
+          "uses pip favored-enemy +2"
         ],
         "turnsOn": "one on watch, the party sleeps",
         "source": "coordinator: the party rests as one, also with one on guard"
@@ -81,7 +101,11 @@
         "facts": [
           "rest long",
           "hp hilde +7..7",
-          "hp pip +5..5"
+          "hp pip +5..5",
+          "uses hilde spell-slots-1 +2",
+          "uses pip spell-slots-1 +2",
+          "uses hilde lay-on-hands +5",
+          "uses pip favored-enemy +2"
         ],
         "turnsOn": "one on watch, the party sleeps",
         "source": "coordinator: the party rests as one, also with one on guard"
@@ -95,7 +119,11 @@
         "facts": [
           "rest long",
           "hp hilde +7..7",
-          "hp pip +5..5"
+          "hp pip +5..5",
+          "uses hilde spell-slots-1 +2",
+          "uses pip spell-slots-1 +2",
+          "uses hilde lay-on-hands +5",
+          "uses pip favored-enemy +2"
         ],
         "turnsOn": "one on watch, the party sleeps",
         "source": "coordinator: the party rests as one, also with one on guard"
@@ -109,7 +137,11 @@
         "facts": [
           "rest long",
           "hp hilde +7..7",
-          "hp pip +5..5"
+          "hp pip +5..5",
+          "uses hilde spell-slots-1 +2",
+          "uses pip spell-slots-1 +2",
+          "uses hilde lay-on-hands +5",
+          "uses pip favored-enemy +2"
         ],
         "turnsOn": "one on watch, the party sleeps",
         "source": "coordinator: the party rests as one, also with one on guard"
@@ -123,7 +155,11 @@
         "facts": [
           "rest long",
           "hp hilde +7..7",
-          "hp pip +5..5"
+          "hp pip +5..5",
+          "uses hilde spell-slots-1 +2",
+          "uses pip spell-slots-1 +2",
+          "uses hilde lay-on-hands +5",
+          "uses pip favored-enemy +2"
         ],
         "turnsOn": "one on watch, the party sleeps",
         "source": "coordinator: the party rests as one, also with one on guard"
@@ -137,7 +173,11 @@
         "facts": [
           "rest long",
           "hp hilde +7..7",
-          "hp pip +5..5"
+          "hp pip +5..5",
+          "uses hilde spell-slots-1 +2",
+          "uses pip spell-slots-1 +2",
+          "uses hilde lay-on-hands +5",
+          "uses pip favored-enemy +2"
         ],
         "turnsOn": "one on watch, the party sleeps",
         "source": "coordinator: the party rests as one, also with one on guard"
@@ -151,7 +191,11 @@
         "facts": [
           "rest long",
           "hp hilde +7..7",
-          "hp pip +5..5"
+          "hp pip +5..5",
+          "uses hilde spell-slots-1 +2",
+          "uses pip spell-slots-1 +2",
+          "uses hilde lay-on-hands +5",
+          "uses pip favored-enemy +2"
         ],
         "turnsOn": "one on watch, the party sleeps",
         "source": "coordinator: the party rests as one, also with one on guard"
@@ -165,7 +209,11 @@
         "facts": [
           "rest long",
           "hp hilde +7..7",
-          "hp pip +5..5"
+          "hp pip +5..5",
+          "uses hilde spell-slots-1 +2",
+          "uses pip spell-slots-1 +2",
+          "uses hilde lay-on-hands +5",
+          "uses pip favored-enemy +2"
         ],
         "turnsOn": "one on watch, the party sleeps",
         "source": "coordinator: the party rests as one, also with one on guard"
@@ -179,7 +227,11 @@
         "facts": [
           "rest long",
           "hp hilde +7..7",
-          "hp pip +5..5"
+          "hp pip +5..5",
+          "uses hilde spell-slots-1 +2",
+          "uses pip spell-slots-1 +2",
+          "uses hilde lay-on-hands +5",
+          "uses pip favored-enemy +2"
         ],
         "turnsOn": "one on watch, the party sleeps",
         "source": "coordinator: the party rests as one, also with one on guard"
@@ -193,7 +245,11 @@
         "facts": [
           "rest long",
           "hp hilde +7..7",
-          "hp pip +5..5"
+          "hp pip +5..5",
+          "uses hilde spell-slots-1 +2",
+          "uses pip spell-slots-1 +2",
+          "uses hilde lay-on-hands +5",
+          "uses pip favored-enemy +2"
         ],
         "turnsOn": "one on watch, the party sleeps",
         "source": "coordinator: the party rests as one, also with one on guard"
