@@ -2,6 +2,8 @@
 /// plays the page as it was.
 module RPGGen.Core.OnlyAsks
 
+open System.Text.RegularExpressions
+
 /// Stricter than most: a purchase refused costs an honest player more than a miss.
 let private threshold = 0.9
 
@@ -12,6 +14,41 @@ let isSure (odds: Map<string, float> option list) = Odds.allAtLeast threshold wo
 
 /// The words only ask about a price. `Of`: who is asked, when the reader found them.
 type Price = { Of: CharacterId option }
+
+let private pattern text = Regex(text, RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant)
+
+/// A question about a price, from its first word on.
+let private asksPrice =
+    pattern
+        @"\bhow much\b(?!\s+(?:time|further|farther|longer|more|of)\b)|\bwhat\b[^.?!]*\b(?:costs?|price|charges?|fee|fare|toll|rate)\b(?!-)|\bwhat\s+(?:would|will|do|does|are|is)\s+[^.?!]*\b(?:take|want|ask|asking)\s+for\b|\b(?:asks?|asking|inquires?|enquires?|wonders?|(?:want|wants|like|likes)\s+to\s+know)\b[^.?!]*\b(?:price|costs?|charges?|fee|fare|toll|rate)\b(?!-)"
+
+/// Where the question ends and something else begins.
+let private next = pattern @"[,;:—–]|\s-\s|\b(?:and|then|but|before|while|as)\b"
+
+/// The line pays, orders or agrees as well.
+let private deals =
+    pattern
+        @"\b(?:buys?|buying|pays?|paying|purchas\w*|gives?|giving|hands?|handing|takes?|taking|orders?|ordering|hires?|hiring|rents?|books?|booking|accepts?|agree\w*|deal|done|yes|aye|fine|whatever|lays?|laying|puts?|putting|counts?|counting|slides?|sliding|toss\w*|drops?|dropping|press\w*|offers?|offering|have|get|trade\w*|swaps?|sells?|selling|settles?|settling|tips?)\b"
+
+/// The line asks for a price and does nothing else about it, whoever is asked: the log may not know them ("What do a bed and supper cost?", to a
+/// landlady whom only the page has). Any word of a deal beside the question, or a sum, and it is not plain.
+let isPlain (input: string) =
+    let sentences = Regex.Split(input, @"(?<=[.?!])[""”’']*\s+") |> Array.toList
+
+    let rest =
+        sentences
+        |> List.map (fun sentence ->
+            let found = asksPrice.Match sentence
+
+            if found.Success then
+                let after = next.Match(sentence, found.Index)
+                let until = if after.Success then after.Index else sentence.Length
+                sentence.Remove(found.Index, until - found.Index)
+            else
+                sentence)
+        |> String.concat " "
+
+    sentences |> List.exists asksPrice.IsMatch && (Text.sums input).IsEmpty && not (deals.IsMatch rest)
 
 /// Whom the members' rolls try to sway; None for a roll that names nobody.
 let private swayed (world: World) (actions: PlannedAction list) =
