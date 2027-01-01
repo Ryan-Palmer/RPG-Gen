@@ -81,6 +81,12 @@ let lastTold (world: World) (before: Before) (hero: Character) =
 /// The words tell of magic, by every order's odds. In doubt, and when an order has no odds, they do not.
 let isMagic (odds: Map<string, float> option list) = Odds.allAtLeast magicThreshold words "YES" odds
 
+/// The answers of the question what a refused act wants by its magic: a blow at one thing or creature, or another deed ("raises the dead").
+let aimWords = [ "THING"; "OTHER" ]
+
+/// It is a blow, by every order's odds.
+let isBlow (odds: Map<string, float> option list) = Odds.allAtLeast magicThreshold aimWords "THING" odds
+
 /// The answer words of the question which cantrip it is, one letter for each, and the word for "the words do not say".
 let choices (offered: Spells.SpellData list) =
     List.zip (List.truncate offered.Length [ "A"; "B"; "C"; "D"; "E"; "F"; "G"; "H" ]) offered

@@ -320,28 +320,37 @@ let tests =
               Expect.isFalse (bodies.Contains "attack by magic now") "not asked"
 
               let! (act: PlannedAction), _ =
-                  played (know true) frost again (Impossible "no spell is named") [ none; "YES"; "YES"; "OPEN"; "OPEN" ]
+                  played
+                      (know true)
+                      frost
+                      again
+                      (Impossible "no spell is named")
+                      ([ none; "YES"; "YES"; "THING"; "THING" ] @ [ "OPEN"; "OPEN" ])
 
               Expect.equal act.Kind (cast "ray-of-frost" [ foe ]) "a refusal in a fight: at the one foe there is"
 
-              // An act that only magic could do, on a thing.
-              let server = new Server([ none; "YES"; "YES"; "OPEN"; "OPEN" ])
+              // An act that only magic could do: a blow at a thing, or a claim of other magic.
+              for aims, expected in
+                  [ [ "THING"; "THING"; "OPEN"; "OPEN" ], cast "ray-of-frost" []
+                    [ "OTHER" ], refused
+                    [ "THING"; "OTHER" ], refused ] do
+                  let server = new Server([ none; "YES"; "YES" ] @ aims)
 
-              let act =
-                  does (Check("striking a thing", AbilityCheck Strength, Easy, Normal, None)) "Mira blasts the door"
+                  let act =
+                      does (Check("striking a thing", AbilityCheck Strength, Easy, Normal, None)) "Mira blasts the door"
 
-              let! (own: PlannedAction), _ =
-                  SideQuestions.askOwnMagic
-                      (Shared.create (new HttpClient(server)) Llm.defaults)
-                      (know false)
-                      frost
-                      ""
-                      "Mira blasts the door."
-                      []
-                      (act, { act with Kind = refused })
-                      CancellationToken.None
+                  let! (own: PlannedAction), _ =
+                      SideQuestions.askOwnMagic
+                          (Shared.create (new HttpClient(server)) Llm.defaults)
+                          (know false)
+                          frost
+                          ""
+                          "Mira blasts the door."
+                          []
+                          (act, { act with Kind = refused })
+                          CancellationToken.None
 
-              Expect.equal own.Kind (cast "ray-of-frost" []) "on a thing"
+                  Expect.equal own.Kind expected $"%A{aims}"
           }
 
           testTask "orders that name some of the same people: the spell is cast at those" {

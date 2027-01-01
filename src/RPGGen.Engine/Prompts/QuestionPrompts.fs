@@ -931,6 +931,22 @@ let blastQuestion (input: string) (hero: string) (last: string option) (order: s
           yield oneWord order ]
     )
 
+/// What a refused act wants by its magic: a claim of magic that the hero has not got is no blast.
+let blastAimQuestion (input: string) (hero: string) (order: string list) =
+    let options =
+        Map
+            [ "THING", $"one blow of magic from {hero}, at one thing or one creature, to hurt it or break it"
+              "OTHER",
+              $"something else or something greater: {hero} calls or raises somebody or something, changes, moves, hides or finds a thing or a person, or works on a whole place, the weather or time" ]
+
+    String.Join(
+        "\n",
+        [ yield $"The player writes: {input}"
+          yield $"{hero} uses magic. What is it?"
+          yield! optionLines options order
+          yield oneWord order ]
+    )
+
 /// Which of these cantrips, by its look: one letter each, and OPEN when the words do not say.
 let blastWhichQuestion (input: string) (hero: string) (choices: (string * Spells.SpellData) list) (order: string list) =
     let options =

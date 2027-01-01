@@ -1462,9 +1462,28 @@ let private askBlast
                     QuestionPrompts.yesNoOrders
                     ct
 
+            // A refused act may be a claim of other magic ("raises the dead"): it stays refused.
+            let! aims =
+                if action.Kind.IsImpossible && PlainBlasts.isMagic (List.map fst answers) then
+                    askClosed
+                        engine
+                        "blastaim"
+                        QuestionPrompts.blastRule
+                        PlainBlasts.aimWords
+                        PlainBlasts.isBlow
+                        (QuestionPrompts.blastAimQuestion input hero.Name)
+                        [ PlainBlasts.aimWords; List.rev PlainBlasts.aimWords ]
+                        ct
+                else
+                    Threading.Tasks.Task.FromResult []
+
+            let isBlast =
+                PlainBlasts.isMagic (List.map fst answers)
+                && (not action.Kind.IsImpossible || PlainBlasts.isBlow (List.map fst aims))
+
             let! spell, which =
                 task {
-                    match PlainBlasts.isMagic (List.map fst answers), offered with
+                    match isBlast, offered with
                     | false, _ -> return None, []
                     | true, [ only ] -> return Some only, []
                     | true, _ ->
@@ -1493,7 +1512,7 @@ let private askBlast
             // Counted in the page timings (#259): asked, and the cantrips made.
             return
                 settled,
-                (answers |> List.map snd)
+                (answers @ aims |> List.map snd)
                 @ which
                 @ [ marker "blastasked" ]
                 @ markers "blastmade" (if settled <> action then 1 else 0)
