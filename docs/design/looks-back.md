@@ -50,6 +50,8 @@ Length: on the 15 new questions 10,200 letters before and 12,500 now; the longes
 
 The evenings' own questions, seen, three times each: the map 3 of 3, the carving 2 of 3 (once still a roll), the vine in the pack 0 of 3, the cut rope 0 of 3.
 
+The DM's frozen sets, twice each, before and now (runs `20270101-021821-looks-back-base`, `-021438-looks-back`, `-021937-looks-back-base-secrets`, `-021529-looks-back-secrets`): older pages are sent for 14 of 30 and 42 of 48 questions. A roll offered where one is due 23 and 21 of 26; where none is, 1 and 0 of 24, and near a hidden truth 52 and 49 of 96. No clear change. The pairs near a secret were not given to blind readers again.
+
 ## 5. Open
 
 - A question in other words than the page's. A list of like words, or one short call that names the words to look for, would be the next step.
