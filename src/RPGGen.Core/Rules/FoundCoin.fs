@@ -17,7 +17,7 @@ let private coinName =
         RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
     )
 
-let private isCoin (item: Item) = coinName.IsMatch item.Name
+let isCoin (item: Item) = coinName.IsMatch item.Name
 
 /// The coin that heroes got, when nothing in the answer pays for it and none of it was refused: no payer, no reward, no sale.
 let private unpaid (start: World) (refused: Op list) (events: Event list) : (CharacterId * int) list =

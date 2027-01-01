@@ -256,7 +256,11 @@ let private attemptWith
                     |> if context.RoundPage || traded.IsSome || sale.IsSome then
                            id
                        else
-                           FoundCoin.settle timed input refused >> CoinOnce.strayReward timed >> CoinOnce.toNobody timed
+                           FoundCoin.settle timed input refused
+                           >> CoinOnce.strayReward timed
+                           >> CoinOnce.toNobody timed
+                           >> ShareCoin.settle timed pages input
+                           >> ShareCoin.handBack timed input
             // A weapon thrown with no fight on is in hand again as the next page begins (#554).
             |> Throws.marked timed actions
 

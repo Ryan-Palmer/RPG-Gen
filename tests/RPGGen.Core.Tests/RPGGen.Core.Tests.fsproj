@@ -5,6 +5,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Include="..\Shared\Blank.fs" Link="Blank.fs" />
     <Compile Include="Fixture.fs" />
     <Compile Include="RulesTests.fs" />
     <Compile Include="DecideTests.fs" />
@@ -103,6 +104,7 @@
     <Compile Include="OneOfManyTests.fs" />
     <Compile Include="CountAsGoldTests.fs" />
     <Compile Include="FoundCoinTests.fs" />
+    <Compile Include="ShareCoinTests.fs" />
     <Compile Include="CoinOnceTests.fs" />
     <Compile Include="AnimalTests.fs" />
     <Compile Include="CompanionCheckTests.fs" />
