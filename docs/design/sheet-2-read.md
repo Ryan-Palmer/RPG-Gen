@@ -46,7 +46,7 @@ Money that only words move was the worst, as expected, and rests were bad. Magic
 
 ## 3. The 32 misses, each read against its page and its log
 
-**26 are the game's, 6 are the sheet's own.** With those 6 set aside it would be 95 of 121. That is the author's sorting of their own sheet, so the 89 stands. None is sorted as chance: one pass cannot show it, and rob-07 is the likeliest.
+**26 are the game's, 6 are the sheet's own.** With those 6 set aside it would be 95 of 121. That is the author's sorting of their own sheet, so the 89 stands. None is sorted as chance: one pass cannot show it, and rob-07 is the likeliest. Causes are read from the log; only magic-11's was tried again in code.
 
 ### Breaks the game: 1
 
@@ -61,13 +61,13 @@ Money that only words move was the worst, as expected, and rests were bad. Magic
 | gold-01 | A purchase is told as paid; the thing comes and no coin leaves |
 | gold-06 | Two heroes pay together: the seller gains the whole price, neither hero pays, and the thing made is no real potion but a worthless treasure with that name |
 | gold-07 | Loot told as shared out: one hero holds all of it |
-| gold-11 | A won roll for a stake, and the stake is lost; nothing is won |
+| gold-11 | A won roll for a stake: the page stops before the end, and in the log the stake has gone to the other side |
 | trade-02 | Two things sold for less than the price of one |
 | gold-08, level-04 | An easy won talk roll in a shop, over nothing that matters, gives each hero 150 experience points. The same cause twice |
 | quest-07 | A reward that the hero turned down is paid all the same |
 | thing-07 | Coin shared with somebody out of a purse: the hero pays it from their own, and the other has the purse as well |
 | fight-04, fight-05 | A monk's power named beside an attack: only the attack is played, and no point is spent. In one the hero was then hit hard, which the power might have stopped |
-| magic-11 | A great spell with somebody to be left out of it was called impossible and became "keeps on guard": the turn is lost, and no page says why |
+| magic-11 | A spell named without its caster becomes "keeps on guard": the turn is lost, and no page says why. **Cause found, by code alone:** where the line names another hero who casts nothing, `Spellcasting.offeredCasters` narrows to that hero and offers no spells at all. Checked on this scene: with the other hero's name there nobody is offered a spell, without it the caster is. So it comes every time |
 | rob-02 | A demand that two heroes share is paid by one alone, and the page says that the other has too little |
 | rob-07 | A foe told by their look: the spell goes at the other one |
 | rob-09 | A prisoner set free walks off on the page and is still there in the log |
@@ -85,13 +85,13 @@ Money that only words move was the worst, as expected, and rests were bad. Magic
 | thing-03 | A roll for a lock whose key the hero holds |
 | check-06 | A helper gives no Advantage |
 | rest-06 | A short walk takes 10 minutes too few |
-| level-03 | A threat gets no roll; the foe gives up all the same, by another road |
+| level-03 | A threat gets no roll; the foe gives up all the same, by another road, and is paid for by the rules. The two broken level facts are only that pay |
 
 ### The sheet's own: 6
 
 | Id | Why |
 |---|---|
-| trade-04, trade-11 | A fighter's Tactical Mind turned a lost check, by the rules, and that costs a Second Wind. The sheet did not think of it. But both pages tell of new strength and a wound that eases, and no health came back |
+| trade-04, trade-11 | A fighter's Tactical Mind turned a lost check, by the rules, and that costs a Second Wind. The sheet did not think of it. **The game's part:** both pages tell of new strength, and of stiffness or an ache that eases, and no health came back. In one, the use went on a small roll at a counter that the player had not asked for |
 | check-02 | A thing that the line itself names was written into the log |
 | quest-11 | A job refused in plain words ends as failed. That is a fair reading |
 | rest-07, rest-11 | The sheet asks for a fast and a slow pace. The game has the normal pace only, by decision (`travel.md`) |
