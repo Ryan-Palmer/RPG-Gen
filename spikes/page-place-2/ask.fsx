@@ -1,4 +1,5 @@
 /// Where does the page leave the party? The app's own gate and question (PagePlace, PagePlaceStep) on saved pages.
+/// Needs the code of commit d4d18655d (PagePlace, PagePlaceStep): the question is parked and its code is not in the app.
 ///   dotnet fsi spikes/page-place-2/ask.fsx list <evening folders root | runs folder> <out.tsv, holds the lines: keep it in .run>   no model
 ///   dotnet fsi spikes/page-place-2/ask.fsx run <root> <keys.tsv: run story page> <out.jsonl>   NEEDS THE GPU: only through .run/gpu.sh
 #load "../story-bugs/saved.fsx"

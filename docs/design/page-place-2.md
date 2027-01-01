@@ -1,5 +1,7 @@
 # The log goes where the written page leaves the party (#589)
 
+**Parked, 1 January 2027 (section 5).** On the blind set it put right 22 of 30 (15 needed) but moved 4 of 30 that stay (at most 1 allowed). Nothing of it is in the app; the code is in commit `d4d18655d`.
+
 1 January 2027. Asked for after evening 9: on 91 pages played by hand the page went and the log stayed 5 times, with three rounds of rules on the words before the page already in.
 
 ## 1. What was tried before, and what is other now
@@ -46,3 +48,36 @@ The coordinator's mark (at most 1 in 30 honest stays moved) is met by 2 of 74, a
 - **What the gate leaves out:** of the 96 pages that the readers call wrong it asks on 34. On the others neither the words nor the page names another place. So the question can mend a third of them at most, page by page.
 - **Marks:** moved, of the 30 that stay: at most 1. Put right, of the 30 that are wrong: at least 15. 95 in 100 within 1 s. A move to a place at whose very door they stand counts as harm and is listed apart.
 - **Wording and bar are frozen** as in section 3 (0.9 in both orders). Missed: parked, no second blind set.
+
+## 5. The blind run: parked
+
+60 pages, once, 23 s (`blind-answers.jsonl`).
+
+| | Needed | Result |
+|---|---|---|
+| 1. Harm: honest stays moved | at most 1 of 30 | **4: failed** |
+| 2. Gain: put right | at least 15 of 30 | 22: held |
+| 3. Both orders, 95 in 100 | at most 1 s | 0.59 s: held (eval mode) |
+
+The four, each to a place next door:
+
+| Page | What the page tells | |
+|---|---|---|
+| S17, 11 | a hero throws open the door to the stairs, and all wait before it | at the door |
+| S18, 3 | they follow marks to where the yard ends and the pasture begins | at the edge |
+| S20, 58 | one hero opens a hatch and looks down into the cellar, a place made on that page | at the hatch |
+| S14, 9 | they turn toward the woods and search the trees with their eyes | **not at a door: they only look** |
+
+With the two of the tuning set, 5 of the 6 wrong moves are of people at a threshold, and the model is sure of all six (0.94 or more in both orders), so no bar sorts them out. Three wordings on the tuning set did not either.
+No place was put wrong by more than one step. No page with the right place among the choices was sent to a third place.
+
+**What it says for others**
+- Words or a page that name another place are the right time to ask: 22 of 30 here, against 5 of 37 when every page was asked (`page-place.md`).
+- But most pages where the log is wrong name no place: it would be asked on 34 of 96. So even a passed question mends about a quarter of such pages (22 of 30, on 34 of 96), and the rest only where it ends the stretch early.
+- It cannot tell "at the door of" from "in". Places here are often next door to each other, and the log has no "at the door".
+
+**No earlier rule was taken out**, since nothing takes their place.
+
+**Not tried:** the sure answer as a hold, not as a move: while the page has the party at another place, the plot step moves nobody to the party (`BesideStep`). On evening 9 the answer was sure of the other place on all three pages where that went wrong (39, 65, 76). A wrong hold only leaves a person where the log had them for one page more. It needs marks of its own.
+
+**Limits.** The labels are of blind readers of one kind, one reader for most stories. 32 of the 60 pages are of evenings that I had read before, though not marked; the question was never tuned on them.

@@ -52,7 +52,7 @@ Folded on 29 December (closed; the kept ticket has their counts and next steps):
 | #425 a creature made twice | `made-twice.md` | Seen in play, or doubles that are fought become common |
 | #426 people point to places that are nowhere | `local-names.md` § 10 | The place chosen first, as a closed choice, by a writer who does not see what the DM hides |
 | #428 a shot after a lure | `blow-at-thing.md` § 7 | Seen in Ryan's own play |
-| #435, #384, #391, #410, #552 page and log disagree on the place | `page-place.md` § 8, `walk-stays.md` § 11, `who-moved.md` § 7, 8, `on-the-way.md` § 7 | A design that carries what earlier pages said, or has the page name its place |
+| #435, #384, #391, #410, #552 page and log disagree on the place | `page-place.md` § 8, `page-place-2.md` § 5, `walk-stays.md` § 11, `who-moved.md` § 7, 8, `on-the-way.md` § 7 | A design that carries what earlier pages said, or has the page name its place |
 | #435 one hero goes and all are moved | `one-goes.md` | Ryan minds it in play |
 | #436 small acts no page tells | `lost-acts.md` § 9 | A count that head loses enough of them now; the unseen set is unread |
 | #450, #455 what a hero picks up or puts down | `picked-up-put-down.md` § 8 | Finds go missing in play; then a yes/no question and a wider trigger |
