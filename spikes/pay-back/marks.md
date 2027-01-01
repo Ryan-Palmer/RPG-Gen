@@ -19,3 +19,18 @@ Mark 2, first set: 1 of 24 honest payments stopped (held; it asks for a lantern,
 The one change that these marks allow, and it makes the rule wider, not narrower as foreseen: "hand" as a noun ("in her hand") is no handing over. Nothing else. A second set by another writer, not opened before this is committed (`blind-2.json`, 24 and 12), with the same two numbers. If either fails, the rule is not built.
 
 **Result.** Mark 1 held: the rule itself, run over 82,222 saved pages, stops nothing. Mark 2, second set: **4 of 24 honest payments stopped (mark 1), 8 of 12 caught (mark 9): both missed.** Not built. Marks 3 and 4 were not run.
+
+# Second and last try: the whole sum alone, marks before the rule and the lines, 1 January
+
+Coin stays when the **whole** pay goes back to the one who paid it: what the party got in all for the job, or what the one hero who loses it got. The same way out as before, unchanged: the line or the page parts with something, something is traded, an enemy is here.
+
+| Mark | Passes when |
+|---|---|
+| 1. The rule run over the saved pages: honest payments stopped | **0** |
+| 2. A fresh blind set by a writer who sees no code (`blind-3.json`): 24 lines that hand the whole reward back or pay that same sum for something else, judged by the line alone with the bare answer −40 and +40 | **at most 1 of 24** stopped |
+| 3. The same set: 12 lines that only speak of the pay | at least 6 of 12 stopped (8 of 12 were, twice; a miss is played as today) |
+| 4. Made-up jobs through the whole Resolve step: a promise, a quest's end, a split between two heroes | no purse moves; what is given back in words is given |
+| 5. The replay of saved sheet runs against the base | no line from right to wrong |
+
+No change after the set is opened. If any fails, the rule stays out for good.
+The same marks hold for the other way, `JobClosed` for every job, if its way out is fit for it: measured first on the 48 honest lines that are seen.
