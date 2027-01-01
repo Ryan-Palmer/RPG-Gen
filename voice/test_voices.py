@@ -162,7 +162,7 @@ class Voices(unittest.TestCase):
 
     def test_a_clip_that_is_no_clip_is_refused_before_any_work(self):
         for name, bad in (("not a WAV", voice(b"bad")), ("stereo", voice(wav(channels=2))),
-                          ("too long", voice(wav(21.0))), ("not base64", {"wav": "%%", "text": "x"}),
+                          ("too long", voice(wav(46.0))), ("not base64", {"wav": "%%", "text": "x"}),
                           ("no words", {"wav": ""}), ("not an object", "keeper")):
             with self.subTest(name):
                 self.assertEqual(self.post("/speak", {"text": "Go.", "voice": bad})[0], 400)
@@ -183,7 +183,7 @@ class Voices(unittest.TestCase):
         self.assertEqual(self.post("/speak", {"text": "x" * (server.MAX_TEXT + 1)})[0], 413)
         self.assertEqual(self.post("/speak", b"{")[0], 400)
         self.assertEqual(self.post("/speak", b"[]")[0], 400)
-        longest = voice(wav(engine.MAX_CLIP_S))
+        longest = voice(wav(engine.MAX_SENT_CLIP_S))
         self.assertEqual(self.post("/speak", {"text": "x" * 1_000, "voice": longest})[0], 200)
 
     # ---- /design

@@ -9,10 +9,10 @@ open RPGGen.Core
 let words =
     "Well now, you have come a long way to find me, and the road is no kinder than it was. Sit down, then, and tell me what you want."
 
-/// What a reader reads aloud to record a voice (#655): about twenty seconds, calm, asking, excited and quiet, for the copy has
+/// What a reader reads aloud to record a voice (#655): a little under thirty seconds, the most that the voice is meant to be given: calm, asking, excited and quiet, for the copy has
 /// only the moods it was given. It may be changed: each recording that is kept has its own words beside it (`saidIn`).
 let script =
-    "Come in out of the rain, and take the chair by the fire. Have you heard what they found under the old mill? A door, a great stone door, and nobody has ever seen it open! I went down there myself last night. I put my ear against it, very quietly, and something on the other side said my name."
+    "Come in out of the rain, and take the chair by the fire. Have you heard what they found under the old mill? A door, a great stone door, and nobody has ever seen it open! I went down there myself last night. I put my ear against it, very quietly, and something on the other side said my name. Well, I ran. Of course I did, I'm not a fool. But I can't stop thinking about it. So here is my plan. You bring the lantern, I'll bring the bread and cheese, and tomorrow, at first light, we knock."
 
 /// The file of a recording's words, beside the recording.
 let wordsFile (clip: string) = System.IO.Path.ChangeExtension(clip, ".txt")

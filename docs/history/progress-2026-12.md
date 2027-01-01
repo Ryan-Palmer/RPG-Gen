@@ -1051,4 +1051,4 @@ Phase 0 is done (go given by Ryan, 7 Dec); its record is `docs/phase0-findings.m
 - 1 January, batch 59: what a hero says in quotation marks is on the page in the player's words (#658).
 - 1 January, batch 60: a line of one word is said by its speaker, not by the narrator (#659).
 - 1 Jan: voices on the character form: made from the words, or the reader's own recording, heard and kept with the save (#656, #655); the microphone and the speakers are chosen in the settings (#660). Tried with the real voice service in a browser: a take in 12 to 17 s, a recording's copy in 7 s.
-- 1 January, batch 62: the script for recording a voice is about twenty seconds and has several moods; its words are kept beside each recording. A line starts as soon as before (0.2 s with both).
+- 1 January, batch 62: the script for recording a voice is a little under thirty seconds and has several moods; its words are kept beside each recording, and the voice service takes up to 45 s (20 before). A line starts as soon as before (0.2 s with both).

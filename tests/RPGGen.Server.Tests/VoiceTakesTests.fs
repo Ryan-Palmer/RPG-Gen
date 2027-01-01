@@ -269,7 +269,7 @@ let tests =
                               [ Encoding.ASCII.GetBytes "not a recording"
                                 other
                                 recording 9 3_000s
-                                recording 42 3_000s
+                                recording 46 3_000s
                                 recording 12 0s
                                 recording 12 50s ] do
                               let! status, reply = post (Characters.recordedVoice studio.Desk) body

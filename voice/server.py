@@ -38,14 +38,14 @@ from starlette.requests import Request
 from starlette.responses import JSONResponse, Response, StreamingResponse
 from starlette.routing import Route
 
-from engine import MAX_CLIP_S, Narrator, Stopped, to_pcm16
+from engine import MAX_SENT_CLIP_S, Narrator, Stopped, to_pcm16
 from stt import (DICTATION_MAX_BYTES, PLAY_COMPUTE_TYPE, PLAY_CPU_THREADS, PLAY_DEVICE, Transcriber, decode_wav,
                  is_dictation_wav)
 
 HERE = Path(__file__).parent
 NARRATOR_DIR = HERE / "data" / "narrator"
-# The most a JSON body may hold: MAX_CLIP_S of 48 kHz 16-bit mono as base64 (2.6 MB), and its words.
-MAX_JSON_BYTES = 3_000_000
+# The most a JSON body may hold: MAX_SENT_CLIP_S of 48 kHz 16-bit mono as base64 (5.8 MB), and its words.
+MAX_JSON_BYTES = 6_200_000
 MAX_TEXT = 5_000  # characters in one text: far more than one sentence
 
 narrator: Narrator | None = None
@@ -102,13 +102,13 @@ def text_of(body: dict, key: str) -> str:
 
 
 def clip_of(voice: dict) -> tuple[bytes, str]:
-    """A person's clip and its words. ValueError if it is no 16-bit mono WAV, or longer than a design may be."""
+    """A person's clip and its words. ValueError if it is no 16-bit mono WAV, or too long."""
     data, words = base64.b64decode(voice["wav"], validate=True), str(voice["text"])
     with wave.open(io.BytesIO(data)) as clip:
         if clip.getnchannels() != 1 or clip.getsampwidth() != 2:
             raise ValueError("not a 16-bit mono WAV")
-        if clip.getnframes() > (MAX_CLIP_S + 0.5) * clip.getframerate():
-            raise ValueError(f"longer than {MAX_CLIP_S:.0f} s")
+        if clip.getnframes() > (MAX_SENT_CLIP_S + 0.5) * clip.getframerate():
+            raise ValueError(f"longer than {MAX_SENT_CLIP_S:.0f} s")
     if len(words) > 1_000:
         raise ValueError("its words are too long")
     return data, words

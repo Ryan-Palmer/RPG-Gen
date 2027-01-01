@@ -143,7 +143,7 @@ DM screen and in `calls.jsonl`. No queue and no worker: each part has a deadline
 
 The sidecar's port can be reached by any web page, so `/speak`, `/design` and `/reference` accept `application/json` only
 (a browser asks before sending that across sites, and is never told yes), at most 3 MB, texts of at most 5,000
-characters and clips of at most 20 s.
+characters and clips of at most 20 s (45 s since recordings, #655).
 
 ## 7. Failure
 

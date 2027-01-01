@@ -29,10 +29,10 @@ let private most = 12
 /// What the page records at.
 let private rate = 48_000
 
-/// The script takes about twenty seconds; some read slowly. Under ten it was not read to its end.
-let private shortest, private longest = 10, 41
+/// The script takes a little under thirty seconds; some read slowly. The voice service takes no more than 45 s (`MAX_SENT_CLIP_S`). Under ten it was not read to its end.
+let private shortest, private longest = 10, 45
 
-/// The longest recording taken: a 44-byte header and 41 s of 48 kHz 16-bit mono.
+/// The longest recording taken: a 44-byte header and 45 s of 48 kHz 16-bit mono.
 let maxBytes = 44 + rate * 2 * longest
 
 let tooLong = $"that was too long: read for up to {longest - 1} seconds"

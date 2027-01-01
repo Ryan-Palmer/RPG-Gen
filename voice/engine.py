@@ -27,7 +27,9 @@ CACHE_TOKENS = 2048
 SILENCE_LEVEL = 0.01  # -40 dBFS
 LEAD_IN_S = 0.02
 MAX_VOICES = 16  # encoded clips kept besides the narrator's; far more than one page's speakers
-# The longest a person's clip may be (its words take about 8 s): a design that runs past it is rambling, and is refused.
+# The longest a clip sent with a sentence may be: a reader's own recording (#655) may be longer than a designed one.
+MAX_SENT_CLIP_S = 45.0
+# The longest a designed clip may be (its words take about 8 s): a design that runs past it is rambling, and is refused.
 MAX_CLIP_S = 20.0
 MIN_WORD_S = 0.12  # nobody says a word faster: a clip shorter than this for each word stopped early
 MAX_PEAK = 0.89  # -1 dBFS: a clip is never made louder than this to match the narrator
