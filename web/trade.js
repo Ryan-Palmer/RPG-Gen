@@ -565,5 +565,18 @@ export class TradeScreen {
         (again && !again.disabled ? again : this.root).focus({ preventScroll: true });
     }
 }
+/** A line that is a purchase or a sale and nothing else: "I buy a rope", "Mira and Bram want to trade with Hesper". */
+const plainDeal = /^(?:[\p{L}'-]+(?:\s+and\s+[\p{L}'-]+)?\s+)?(?:(?:(?:want|wish|decide|offer|ask|try|go)(?:s|es)?|would like)\s+to\s+)?(?:buy|sell|purchase|trade|barter|haggle)s?\b[^,.;:?!"“”\n]*[.!]?$/iu;
+/** What makes it more than a deal at the counter: a second act, or what no shelf holds ("buy time", "trade blows"). */
+const moreThanDeal = /\b(?:and|then|but|while|before|after|so|if|not|nor|never|back|drinks?|round|ale|beer|cider|wine|meal|supper|time|out|story|stories|tales?|blows|places|words|looks?|glances|insults|jokes|secrets?|information|news|favou?rs?|souls?|lies?|passage|rooms?|beds?)\b/i;
+/** The shopkeeper whose counter these words ask for, when that is sure: one alone is here, or the words name them, and nobody else. */
+export function counterFor(words, shopkeepers) {
+    const deal = plainDeal.test(words) ? words.slice(words.search(/\b(?:buy|sell|purchase|trade|barter|haggle)/i)) : "";
+    if (!deal || moreThanDeal.test(deal))
+        return undefined;
+    const others = [...deal.matchAll(/\b(?:to|from|with|for)\s+(\p{Lu}[\p{L}'-]*)/gu)].map((found) => found[1]);
+    const meant = shopkeepers.filter(({ name }) => others.every((other) => name.split(/\s+/).includes(other)));
+    return meant.length === 1 ? meant[0].id : undefined;
+}
 /** Under the latest page: who here trades, each with a button. */
 export const traderHere = (person, open) => el("div", { class: "trader-here", "data-trader": person.Id }, el("p", {}, el("b", { text: person.Name }), " keeps a shop."), button({ class: "seal-button" }, open, "Trade"));

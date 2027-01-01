@@ -381,3 +381,11 @@ feels like too much, that button is the simpler design. It would also put new ar
 
 It found no way to gain wealth and no replay fault in goods or gold. Mended after it: gear the party could not pay for was offered as an insult; leaving while an answer was on its way hid the deal; a full chest on the trader's shelf went with its contents; "Bring" in a quest's goal barred a ring; a dead hero was the first carrier;
 treasure for gear was refused too late; a typed sum changed the button only when the field was left; one trader could undo another's deal.
+
+## Words that open the counter (Ryan, 1 January 2027)
+
+Question 3 above is answered: a line that is a purchase or a sale and nothing else opens the counter by itself. No question first, and no hint: who wants the counter presses **Trade**, and an obvious line saves the press.
+
+- **By code in the page** (`counterFor` in `web/src/trade.ts`), no model. The line has one plain deal and no second act; one shopkeeper alone is here, or the line names them; nobody else is named as the other side. Otherwise the line is played as before.
+- **A wrong guess costs little.** The words stay in the quill, and sent once more they are a page. After an offer at the counter they go, so that they do not buy again.
+- **Count** over 98,201 saved lines: 2 different ones would open it, and both are real sales. The saved lines are mostly those of bots, who seldom trade plainly, so this shows that it does not open by mistake, not how often it catches a player.

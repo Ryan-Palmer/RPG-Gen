@@ -22,7 +22,7 @@ import { Voice } from "./voice.js";
 import { Music } from "./music.js";
 import { screenContent } from "./screen.js";
 import type { ScreenState } from "./screen.js";
-import { TradeScreen } from "./trade.js";
+import { TradeScreen, counterFor } from "./trade.js";
 
 const book = new Book(byId("book"), byId("spread"), byId("left-page"), byId("right-page"));
 const form = byId<HTMLFormElement>("turn");
@@ -51,12 +51,17 @@ const music = new Music(byId("voice"));
 // "Previously..." (#49): the recap card, shown when a story is reopened at its latest page.
 const previously = new Previously(byId("previously"));
 
+/** The words that opened the counter by themselves. Sent once more, they are played. */
+let openedBy: string | undefined;
 // The trade screen (#328): it covers the book, which rests meanwhile. A deal leaves the story on show behind.
 const trade = new TradeScreen(
   () => state.view,
   (dealt, refusal) => {
     rest(false);
+    const asked = openedBy !== undefined && input.value.trim() === openedBy;
+    if (dealt && asked) input.value = ""; // the deal is done: the words that asked for it must not buy again
     if (refusal !== undefined) say(refusal, true);
+    else if (!dealt && asked) say("Your words are still in the quill. Send them again to have them told as a page.");
     const id = state.view?.Header.Id;
     const back = () => (byId("book").querySelector<HTMLElement>(".trader-here button") ?? input).focus();
     const showDeal = () => {
@@ -1330,7 +1335,13 @@ async function begin(
 form.addEventListener("submit", (event) => {
   event.preventDefault();
   const typed = input.value.trim();
-  if (typed && !input.disabled) void quill.submit(typed, play);
+  if (!typed || input.disabled) return;
+  const here = [...byId("book").querySelectorAll<HTMLElement>(".trader-here[data-trader]")];
+  const keeper =
+    typed === openedBy ? undefined : counterFor(typed, here.map((line) => ({ id: line.dataset.trader!, name: line.querySelector("b")?.textContent ?? "" })));
+  openedBy = keeper && typed;
+  if (keeper) here.find((line) => line.dataset.trader === keeper)?.querySelector("button")?.click();
+  else void quill.submit(typed, play);
 });
 
 input.addEventListener("keydown", (event) => {

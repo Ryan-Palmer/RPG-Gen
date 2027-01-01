@@ -49,6 +49,33 @@ test("the counter stays in reach after a turn that fails, or that the DM asks ab
   }
 });
 
+test("a line that only buys or sells opens the counter, and sent again it is played", async ({ page, request }) => {
+  await meetHesper(page, request);
+  await dry(page);
+  const { trade } = parts(page);
+  const quill = page.locator("#input");
+  await expect(quill).toBeEnabled();
+
+  await write(page, "I want to buy a rope from Hesper");
+  await expect(trade.getByRole("heading", { name: "Hesper Pell" })).toBeVisible();
+  await trade.getByRole("button", { name: "Leave" }).click();
+  await expect(trade).toBeHidden();
+  await expect(quill).toHaveValue("I want to buy a rope from Hesper"); // nothing is lost
+  await expect(page.locator("#status")).toContainText("Send them again");
+  await expect(page.locator("#book")).toHaveAttribute("data-page", "1");
+
+  await page.locator("#go").click(); // the same words once more are a page
+  await expect(page.locator("#book")).toHaveAttribute("data-page", "2");
+});
+
+test("more than a deal, or a deal with somebody else, is played as written", async ({ page, request }) => {
+  await meetHesper(page, request);
+  await dry(page);
+  await write(page, "I buy a rope and tie Hesper Pell to the chair");
+  await expect(page.locator("#trade")).toBeHidden();
+  await expect(page.locator("#book")).toHaveAttribute("data-page", "2");
+});
+
 test("look round while the picture is drawn, buy, sell, and take a deal back", async ({ page, request }) => {
   await meetHesper(page, request);
   const { trade, good, get, give, verdict, offer, open } = parts(page);
