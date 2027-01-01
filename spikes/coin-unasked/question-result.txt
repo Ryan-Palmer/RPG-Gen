@@ -1,0 +1,34 @@
+price question run 20270101-031003-price79-question: set coin-unasked, 149 lines x 1; model Some ("loaded", 24576); mode eval
+1. paying lines judged NOT: 15 of 72
+   of them, new: 4 of 10
+   of them, that the gate reaches: 14 of 49
+2a. new asking lines reached and sure: 10 of 10
+2b. asking lines that are reached, sure: 47 of 49
+asking lines reached: 49 of 61
+others judged NOT: 7 of 16
+      seen q20 asks reached true NOT 0.28
+      seen q24 asks reached false NOT 0.83
+      seen q33 pays reached true NOT 0.93
+      seen q48 pays reached true NOT 0.99
+      seen r01 pays reached true NOT 0.96
+      seen r06 pays reached true NOT 0.99
+      seen r14 pays reached false NOT 1.00
+      seen r15 pays reached true NOT 1.00
+      seen r19 asks reached true NOT 0.84
+      seen r27 pays reached true NOT 0.97
+      seen r28 pays reached true NOT 0.98
+      seen r30 pays reached true NOT 0.99
+      seen r33 pays reached true NOT 0.99
+      new s01 pays reached true NOT 0.97
+      new s05 pays reached true NOT 0.99
+      new s06 pays reached true NOT 1.00
+      new s18 pays reached true NOT 0.98
+      saved saved-0 pays reached true NOT 0.99
+      saved saved-22 other reached true NOT 0.98
+      saved saved-23 other reached true NOT 0.99
+      saved saved-24 other reached true NOT 1.00
+      saved saved-25 other reached true NOT 1.00
+      saved saved-27 other reached true NOT 1.00
+      saved saved-28 other reached true NOT 1.00
+      saved saved-29 other reached true NOT 1.00
+written: I:\Repos\RPGGen\evals\runs\20270101-031003-price79-question

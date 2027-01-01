@@ -2,8 +2,6 @@
 /// plays the page as it was.
 module RPGGen.Core.OnlyAsks
 
-open System.Text.RegularExpressions
-
 /// Stricter than most: a purchase refused costs an honest player more than a miss.
 let private threshold = 0.9
 
@@ -33,10 +31,6 @@ let whom (world: World) (person: CharacterId option) (actions: PlannedAction lis
     | [ one ] when Asked.company world |> List.exists (fun other -> other.Id = one) -> Some one
     | _ -> person
 
-/// One of them owes the party a reward.
-let private isOwed (world: World) (people: CharacterId list) =
-    Promises.opened world |> List.exists (fun promise -> List.contains promise.From people)
-
 /// The words may ask about a price: somebody here can answer, and the reader found that the party wants something of `person`, or a
 /// member tries to sway somebody. Not when that person owes the party a reward: a word about its sum is no word about a price.
 let mayAsk (world: World) (want: Asked.Want option) (person: CharacterId option) (actions: PlannedAction list) =
@@ -48,22 +42,9 @@ let mayAsk (world: World) (want: Asked.Want option) (person: CharacterId option)
     let swayed = swayed world actions
     let people = Option.toList (whom world person actions) @ List.choose id swayed
 
-    (wants || not swayed.IsEmpty) && not (isOwed world people) && not (Asked.company world).IsEmpty
+    let isOwed = Promises.opened world |> List.exists (fun promise -> List.contains promise.From people)
 
-let private pattern text = Regex(text, RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant)
-
-/// A question about a price in plain words, asked or told of.
-let private priceWords =
-    pattern
-        @"\bhow much\b(?!\s+(?:time|further|farther|longer|more|of)\b)|\bwhat\b[^.?!]*\b(?:costs?|price|charges?|fee|fare|toll|rate)\b(?!-)|\bwhat\s+(?:would|will|do|does|are|is)\s+[^.?!]*\b(?:take|want|ask|asking)\s+for\b|\b(?:asks?|asking|inquires?|enquires?|wonders?|(?:want|wants|like|likes)\s+to\s+know)\b[^.?!]*\b(?:price|costs?|charges?|fee|fare|toll|rate)\b(?!-)|\b(?:price|costs?|charges?|fee|fare|toll|rate)\b(?!-)[^.?!]*\?"
-
-/// The player's line asks for a price in so many words.
-let asksPrice (input: string) = priceWords.IsMatch input
-
-/// The line asks for a price and the reader found nobody (`person`): "What do a bed and supper cost?", to a landlady whom only the page has
-/// (evening 9, page 79). Not when a member sways one who owes the party a reward.
-let mayAskNobody (world: World) (person: CharacterId option) (actions: PlannedAction list) (input: string) =
-    person.IsNone && asksPrice input && not (isOwed world (swayed world actions |> List.choose id))
+    (wants || not swayed.IsEmpty) && not isOwed && not (Asked.company world).IsEmpty
 
 let private endsOrPays (op: Op) = op.IsCompleteQuest || op.IsKeepPromise || op.IsPayPromise
 

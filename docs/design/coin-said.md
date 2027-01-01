@@ -38,7 +38,11 @@ Marks first (`spikes/coin-unasked/marks.md`). 80,329 saved pages outside fights 
 | a. The line only asks for a price: no deal on this page, whoever is asked | 7, all right, page 79 among them | 0 saved, **2 of 24 and 2 of 32 blind** | **not built** |
 
 **Rule a** read the line alone. Blind lines pay in ways that no list of words holds ("sets a stack of coins on the barrel", "go ahead and set the bone"). It was narrowed once, to a question that ends the line, and missed again (mark: 1 of 32). The code is commit `6c1a11b62`.
-On page 79 the price question that is there (`OnlyAsks`) was never put. It is put only where the reader found that the party wants something of a person, or a member tries to sway somebody, and where somebody known is here (`OnlyAsks.mayAsk`); the log does not know this landlady. **The next try**: put that same question also where the line asks for a price (`isPlain` of that commit could be the gate) and the reader found nobody. Its words stay, but more pages are asked it, so it needs marks and a run.
+On page 79 the price question that is there (`OnlyAsks`) was never put. It is put only where the reader found that the party wants something of a person, or a member tries to sway somebody, and where somebody known is here (`OnlyAsks.mayAsk`); the log does not know this landlady. 
+
+**Tried, not built: that same question where the line asks for a price and the reader found nobody** (commit `956f2fce3`, run `20270101-031003-price79-question`, 149 lines, marks first). It knows a mere question: 10 of 10 new lines, 47 of 49 in all. But it is sure that a line only asks on **15 of 72 that pay** (mark: 2), 4 of the 10 new ones among them. It goes by the question in the line and misses the payment beside it: coins stacked on a crate and then the fare asked, a pie eaten and then its price, "go right ahead and stitch it, what will that cost me?". So page 79 stays: a bed paid at the asked price is a small harm.
+
+**The same question is live** where the reader did find a wish of somebody (#490). Its marks there were 0 deals of 24 and 0 of 147 older lines, but hardly any of those lines paid and asked a price at once. Such a line may have its payment held back in play too, with "Nothing is bought yet" on the page; how often is not measured. One saved line that orders goods and asks their cost is among the 15 (`saved-0`).
 
 Rule c thus rests on one real page. A wager that a hero wins, with only the loser's side written, is now refused as well: the repair is asked for both sides, and without them nobody has less.
 

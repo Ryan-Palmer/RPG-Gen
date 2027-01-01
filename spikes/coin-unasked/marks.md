@@ -37,3 +37,5 @@ Every line is put to the question, once, in both orders, whether the gate reache
 | Reported: the new paying lines by themselves, what the gate does not reach, the 16 others judged NOT | |
 
 If 1, 2a or 2b fails, it is not built. No second run and no rewording.
+
+**Result** (run `20270101-031003-price79-question`, `question-result.txt`): mark 1 **missed**, 15 of 72 (4 of the 10 new; 14 of the 49 that the gate reaches). 2a 10 of 10, 2b 47 of 49. Of the 16 others 7 are judged NOT. Not built.

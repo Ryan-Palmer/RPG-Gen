@@ -59,11 +59,7 @@ let judge
             |> Option.map (fun reading -> CharacterId reading.Person)
             |> Option.filter (fun who -> Asked.company players |> List.exists (fun other -> other.Id = who))
 
-        let mayAsk =
-            OnlyAsks.mayAsk players (read.Reading |> Option.map _.Want) person actions
-            || OnlyAsks.mayAskNobody players person actions input
-
-        if not mayAsk then
+        if not (OnlyAsks.mayAsk players (read.Reading |> Option.map _.Want) person actions) then
             return read
         else
             let page = pages |> List.tryLast |> Option.map _.Narration |> Option.defaultValue ""

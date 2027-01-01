@@ -1,3 +1,4 @@
+// Runs on commit 956f2fce3 only: the gate `OnlyAsks.asksPrice` missed its marks and is no longer in the code.
 // The price question on lines that pay and lines that only ask. Marks: marks.md. Prints ids and odds. Needs Gemma in eval mode and the GPU queue;
 // `--check` needs none. The saved lines are Ryan's own stories: their text is in the ignored .run/saved-lines.json.
 //   dotnet fsi spikes/coin-unasked/question.fsx <label | --check>
