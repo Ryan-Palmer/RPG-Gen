@@ -44,6 +44,21 @@ Rule c thus rests on one real page. A wager that a hero wins, with only the lose
 
 Page 41, a gift to the party that leaves no purse: a lone gain, not a lone loss, so rule c does not cover it. As on 47 and 59 above.
 
+## Pay that is written back: tried, not built (1 January)
+
+A job is paid; on the next page its pay is only spoken of, and the answer writes the sum back, the hero less and the giver more. Three rules are near, and none sees it:
+
+- `JobClosed` ("nobody takes back what they paid for a job") knows only a job that hangs on a place.
+- `TakenBack` knows a promise that was paid, but leaves any answer alone in which somebody gains. Here the giver does.
+- `alreadyPaid` is about what the **heroes** paid, and needs a sum in the line.
+
+The rule (`CoinSaid.writtenBack`, commit `56f539b59`): coin from the heroes to one who paid them for a job on the last five pages, of that sum or less, stays, unless the line or the page parts with something. Marks: `spikes/pay-back/marks.md`.
+
+- Saved stories: 82,222 pages, nothing stopped, and the fault is not among them either.
+- Blind lines, he or she having just paid 40: 1 of 24 honest payments stopped in the first set, **4 of 24** in the second (mark 1). "Five gold, there you are", "flicks a gold piece to Hesta". Caught: 8 of 12 twice (mark 9). Again no list of words holds how players pay.
+
+**The next try**: only the **whole** sum, as the fault was. All five payments that it stopped are of a part. Every blind line that hands the whole reward back says so in words that the rule knows, but those lines are few and seen now, so it needs new ones.
+
 ## Seen, not mended
 
 - Page 49, "buys two rations and a waterskin, and sells them the sharpening stone". The answer had only the stone and its 2 gold, and put the rations in a description. `ShopSlip.owed` looks for goods that did not come only where a hero is charged, and here nobody was, so nothing looked.

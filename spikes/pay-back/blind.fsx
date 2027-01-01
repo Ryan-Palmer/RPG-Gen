@@ -1,3 +1,4 @@
+// Runs on commit 56f539b59 only: the rule missed its mark and is not in the code.
 // `CoinSaid.writtenBack` on typed lines that nobody saw while it was written: he paid 40, and the answer writes 40 back. No model.
 //   dotnet fsi spikes/pay-back/blind.fsx <scene> <blind.json | blind-2.json>
 #load "../refs.fsx"

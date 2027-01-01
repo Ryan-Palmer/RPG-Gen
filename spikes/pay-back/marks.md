@@ -17,3 +17,5 @@ Mark 1: no saved payment is stopped (18 different answers in which heroes lose c
 Mark 2, first set: 1 of 24 honest payments stopped (held; it asks for a lantern, which would come and keep the payment). **8 of 12 caught, mark 9: missed by one.**
 
 The one change that these marks allow, and it makes the rule wider, not narrower as foreseen: "hand" as a noun ("in her hand") is no handing over. Nothing else. A second set by another writer, not opened before this is committed (`blind-2.json`, 24 and 12), with the same two numbers. If either fails, the rule is not built.
+
+**Result.** Mark 1 held: the rule itself, run over 82,222 saved pages, stops nothing. Mark 2, second set: **4 of 24 honest payments stopped (mark 1), 8 of 12 caught (mark 9): both missed.** Not built. Marks 3 and 4 were not run.
