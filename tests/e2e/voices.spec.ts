@@ -193,7 +193,7 @@ test("one's own voice is recorded at 48 kHz, as it is", async ({ page }) => {
   await button(page, "Stop").click();
   await expect(rows(page)).toHaveCount(2);
   await expect(rows(page).nth(1)).toContainText("My recording 1");
-  await expect(keep(page, 0)).toBeChecked(); // their voice stays chosen until the reader says
+  await expect(keep(page, 1)).toBeChecked(); // whoever records means it: the voice they had is not kept by a Save
   await expect(page.locator("#voice")).toHaveAttribute("data-hushed", "false");
   const wav = noted.recorded[0]!;
   expect(wav.toString("latin1", 0, 4)).toBe("RIFF");
@@ -202,7 +202,6 @@ test("one's own voice is recorded at 48 kHz, as it is", async ({ page }) => {
   expect(wav.length).toBeGreaterThan(44);
   expect(await heard(page, "asked")).toEqual([{ echoCancellation: false, noiseSuppression: false, autoGainControl: false }]);
   expect(await heard(page, "tracks.map((track) => track.readyState)")).toEqual(["ended"]);
-  await keep(page, 1).check();
   await page.getByRole("button", { name: "Save" }).click();
   await expect.poll(() => noted.saved.length).toBe(1);
   expect(noted.saved[0]).toMatchObject({ Take: "take-1" });

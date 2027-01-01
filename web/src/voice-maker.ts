@@ -176,17 +176,17 @@ export function voiceMaker(given: {
     list.replaceChildren(...rows, ...takes.map((take) => row(take.id, take.name, take.url)));
   }
 
-  function add(id: string, url: string, name: string): void {
+  function add(id: string, url: string, name: string, recorded: boolean): void {
     takes.push({ id, name, url });
-    // Without a voice of theirs to keep, a save keeps the newest, until the reader chooses.
-    if (chosen !== now && !picked) chosen = id;
+    // A save keeps the newest, until the reader chooses; but whoever only tries what words make keeps the voice they have.
+    if (!picked && (recorded || chosen !== now)) chosen = id;
     list.append(row(id, name, url)); // the rows there are stay, and the focus on one
     const last = list.lastElementChild?.querySelector("button");
     if (root.isConnected && !root.closest("[hidden]")) last?.click();
   }
 
   /** Send for a take, and add it under its name. */
-  async function fetchTake(words: string, ask: (signal: AbortSignal) => Promise<{ Id: string; File: string }>, name: () => string): Promise<void> {
+  async function fetchTake(words: string, ask: (signal: AbortSignal) => Promise<{ Id: string; File: string }>, name: () => string, recorded = false): Promise<void> {
     const mine = ticket;
     const controller = (sending = new AbortController());
     say(words);
@@ -197,7 +197,7 @@ export function voiceMaker(given: {
       sending = undefined;
       say("");
       refresh();
-      add(take.Id, take.File, name());
+      add(take.Id, take.File, name(), recorded);
     } catch (error) {
       if (mine !== ticket) return;
       sending = undefined;
@@ -280,6 +280,7 @@ export function voiceMaker(given: {
             return sendVoice(wav, signal);
           },
           () => `My recording ${++recordings}`,
+          true,
         );
       });
       recorder.start();
