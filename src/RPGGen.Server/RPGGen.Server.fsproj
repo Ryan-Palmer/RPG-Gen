@@ -24,6 +24,7 @@
     <EmbeddedResource Include="Bound.css" LogicalName="RPGGen.Server.Bound.css" />
     <Compile Include="NewMusic.fs" />
     <Compile Include="Faces.fs" />
+    <Compile Include="Sketches.fs" />
     <Compile Include="Storyteller.fs" />
     <Compile Include="Music.fs" />
     <Compile Include="Asking.fs" />

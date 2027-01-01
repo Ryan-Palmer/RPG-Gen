@@ -701,6 +701,20 @@ let paintPortrait
                 engraver.Easel.Release() |> ignore
     }
 
+/// `work` paints a sketch for the character library's form, as a portrait is painted at a counter: one at a time, when no
+/// picture is being drawn, with the voice parked, and a turn sent meanwhile waits for it. `ct` calls it off; `work` minds it too.
+let sketching (engraver: Engraver) (work: unit -> Task<'result>) (ct: CancellationToken) : Task<'result> =
+    task {
+        do! engraver.Easel.WaitAsync ct
+
+        try
+            do! (idle engraver).WaitAsync ct
+
+            return! registered engraver.Painting (fun () -> Voice.quietUnless ct engraver.Voice engraver.Log work)
+        finally
+            engraver.Easel.Release() |> ignore
+    }
+
 /// Store a written page and show it, then its last steps (`lastSteps`). `letGo` runs once they are over (a turn gives
 /// back the story's pen there), before anyone waiting in `settled` goes on.
 let private storeThenPicture

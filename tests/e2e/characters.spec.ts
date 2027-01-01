@@ -54,6 +54,66 @@ test.beforeEach(async ({ page }) => {
   await open(page);
 });
 
+test("the form shows the portrait, sketches a changed look, and only a save keeps it", async ({ page }) => {
+  rmSync(path.join(run, "fake-sketches"), { recursive: true, force: true }); // one kept from a run before would not be painted
+  await openCharacters(page);
+  await page.getByRole("button", { name: "Make a character" }).click();
+  const picture = page.locator(".library-sitting .portrait");
+  const image = picture.locator("img");
+  const looks = page.locator(".characters [name=looks]");
+  const leave = () => page.locator(".characters [name=talk]").focus();
+  const sketch = /\/api\/characters\/sketches\/[0-9a-f]{16}\.png$/;
+  await expect(picture).toBeVisible();
+  await expect(image).toHaveCount(0);
+
+  await page.locator(".characters [name=name]").fill("Odo Marsh");
+  await page.locator(".characters [name=pronouns]").selectOption("He"); // no looks yet: nothing to paint
+  await looks.fill("a stout old man with flour on his sleeves");
+  await leave();
+  await expect(page.locator(".characters-status")).toHaveText("Painting...");
+  await expect(image).toHaveAttribute("src", sketch);
+  await expect(page.locator(".characters-status")).toHaveText("");
+  await page.locator("#panel-body").evaluate((body) => (body.scrollTop = 0)); // the picture is at the head
+  await shot(page, "characters-sketch");
+  await page.setViewportSize(phone);
+  await fits(page);
+  await page.locator("#panel-body").evaluate((body) => (body.scrollTop = 0));
+  await shot(page, "characters-sketch-phone");
+  await page.setViewportSize({ width: 1280, height: 720 });
+
+  await page.locator(".characters select[name=class]").selectOption("cleric");
+  await page.locator(".characters .skills-choice input").nth(0).check();
+  await page.locator(".characters .skills-choice input").nth(1).check();
+  await page.getByRole("button", { name: "Save" }).click();
+  // Its portrait is there with the save: nothing is waited for.
+  const inList = someone(page, "odo-marsh").locator(".portrait img");
+  await expect(inList).toHaveAttribute("src", /\/character-files\/odo-marsh\.png/, { timeout: 1000 });
+  const saved = (await inList.getAttribute("src")) ?? "";
+
+  await someone(page, "odo-marsh").getByRole("button", { name: "Edit" }).click();
+  await expect(image).toHaveAttribute("src", saved);
+  await looks.fill("a thin young man in a red coat");
+  await leave();
+  await expect(image).toHaveAttribute("src", sketch);
+  await looks.fill("a stout old man with flour on his sleeves");
+  await leave();
+  await expect(image).toHaveAttribute("src", saved); // back to their own: nothing is painted
+  await looks.fill("a thin young man in a blue coat");
+  await leave();
+  await expect(image).toHaveAttribute("src", sketch);
+  page.once("dialog", (dialog) => void dialog.accept());
+  await page.locator("#panel-back").click();
+  await expect(inList).toHaveAttribute("src", saved);
+
+  await someone(page, "odo-marsh").getByRole("button", { name: "Edit" }).click();
+  await page.route("**/api/characters/sketch", (route) => route.fulfill({ status: 503, json: { error: "no" } }));
+  await looks.fill("a bald man");
+  await leave();
+  await expect(page.locator(".characters-status")).toHaveText("No picture just now.");
+  await expect(image).toHaveAttribute("src", saved);
+  await expect(page.getByRole("button", { name: "Save" })).toBeEnabled();
+});
+
 test("someone is made, changed, copied and deleted, by the new-story form's rules", async ({ page }) => {
   await openCharacters(page);
   await expect(page.locator(".characters .panel-empty")).toContainText("Nobody yet");

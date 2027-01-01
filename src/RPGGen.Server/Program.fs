@@ -1176,6 +1176,22 @@ let main args =
 
     let maker = easel |> Option.map _.Maker
 
+    // The sketches of the character form, kept beside the library, never in it. The fake plates have a folder of their own: a
+    // sketch is found by its look, and a real server must not take a fake one.
+    let desk: Sketches.Desk option =
+        faceArtist
+        |> Option.map (fun artist ->
+            let folder =
+                match settings.Pictures with
+                | FakePlates -> "fake-sketches"
+                | NoPictures
+                | ComfyAt _ -> "sketches"
+
+            { Folder = Path.Combine(repoRoot, ".run", folder)
+              Artist = artist
+              Engraver = services.Pictures
+              Log = Log.write "Characters" })
+
     // Is the storyteller's model there? The page asks before a word is typed.
     let look: Storyteller.Look =
         match settings.Fake with
@@ -1230,7 +1246,7 @@ let main args =
         .UseGiraffe(
             endpoints services
             @ Storyteller.endpoints look
-            @ Characters.endpoints characters stories easel
+            @ Characters.endpoints characters stories easel desk
             @ Dictation.endpoints ears (Log.write "Dictation")
             @ Music.endpoints music (composer |> Option.bind (fun _ -> maker))
         )

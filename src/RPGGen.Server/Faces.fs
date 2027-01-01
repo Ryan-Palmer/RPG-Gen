@@ -19,6 +19,12 @@ type Easel =
         Wanted: ConcurrentDictionary<string, unit>
     }
 
+/// What a portrait painted for the library now would be drawn from.
+let likenessOf (character: LibraryCharacter) =
+    { Look = character.Hero.Looks.Trim()
+      Pronouns = character.Hero.Pronouns
+      ArtStyle = Illustrate.defaultStyle.Prompt }
+
 /// What a log or a span is told names nobody: the library is the player's own.
 let painter
     (root: CharacterStore.LibraryRoot)
@@ -30,10 +36,7 @@ let painter
     /// The looks that could not be painted: each again when the server next starts. A shared sink (the CLAUDE.md exception).
     let failed = ConcurrentDictionary<string * Likeness, unit>()
 
-    let likeness (one: CharacterStore.Kept) =
-        { Look = one.Character.Hero.Looks.Trim()
-          Pronouns = one.Character.Hero.Pronouns
-          ArtStyle = Illustrate.defaultStyle.Prompt }
+    let likeness (one: CharacterStore.Kept) = likenessOf one.Character
 
     fun idle ct ->
         task {
