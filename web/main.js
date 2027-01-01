@@ -1595,6 +1595,7 @@ const storyPanel = (name) => panelContent(name, state.view, { stories: state.sto
     writeOwn: () => void writeOwn(),
     turnTo: openPanel,
     characters: () => void openCharacters(),
+    isKept: (name) => keptNames.has(name.trim().toLowerCase()),
     keep: async (who) => {
         try {
             await api.keepCharacter(state.view?.Header.Id ?? "", who);
@@ -1690,6 +1691,16 @@ function showWayBack(name) {
     back.setAttribute("aria-label", `Back to ${to}`);
     back.replaceChildren(el("span", { "aria-hidden": "true", text: "‹" }), ` ${to}`);
 }
+/** Who is in the character library, in small letters: read again each time the Party opens. */
+let keptNames = new Set();
+async function readKeptNames() {
+    const library = await api.getCharacters().catch(() => undefined);
+    if (!library)
+        return;
+    keptNames = new Set(library.Characters.map((one) => one.Hero.Name.trim().toLowerCase()));
+    if (state.panel === "party")
+        renderPanel();
+}
 function openPanel(name) {
     const focused = document.activeElement;
     if (!state.panel && focused instanceof HTMLElement && !panel.contains(focused))
@@ -1718,6 +1729,8 @@ function openPanel(name) {
     }
     if (isLibraryPage(name))
         void loadLibrary().catch(sayError);
+    if (name === "party")
+        void readKeptNames();
     panel.setAttribute("aria-label", panelBody.querySelector(".panel-title")?.textContent ?? "Story panel");
     // The panel itself takes the focus (its body is redrawn as the library loads, which would drop it from inside).
     panel.focus();

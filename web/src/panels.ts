@@ -4,6 +4,7 @@ import { storyFile } from "./api.js";
 import { button, coin, el, roman, signed, svg } from "./dom.js";
 import type { Card } from "./heroes.js";
 import { bust, icons, itemIcon } from "./icons.js";
+import { itemButton } from "./item-card.js";
 import { bindLink } from "./bind.js";
 import { mapPanel } from "./map.js";
 
@@ -35,6 +36,8 @@ export interface PanelActions {
   turnTo: (page: LibraryPage) => void;
   /** Open the character library (#330). */
   characters: () => void;
+  /** Is somebody of this name in the character library already? */
+  isKept: (name: string) => boolean;
   /** Keep a party member in the character library. */
   keep: (id: string) => Promise<void>;
   /** Fork the open story at a page and open the new story there. */
@@ -111,17 +114,18 @@ function itemCard(item: ItemView): HTMLElement {
   const label = item.Category === "weapon" ? "In hand" : item.Category === "shield" ? "Borne" : "Worn";
   return el(
     "li",
-    {
-      class: `item category-${item.Category}${item.Equipped ? " equipped" : ""}`,
-      title: [item.Name, item.Description, item.Inside ? `in the ${item.Inside}` : ""].filter(Boolean).join(" — "),
-      "data-category": item.Category,
-    },
-    el("span", { class: "item-icon" }, svg(itemIcon(item))),
-    el("span", { class: "item-name", text: item.Name }),
-    item.Quantity > 1 ? el("span", { class: "item-quantity", text: `×${item.Quantity}` }) : null,
-    item.Equipped ? el("span", { class: "item-equipped", text: label }) : null,
-    item.Worth !== undefined ? el("span", { class: "item-value", text: coin(item.Worth) }) : null,
-    item.Inside ? el("span", { class: "item-inside", text: `in ${item.Inside}` }) : null,
+    {},
+    itemButton(
+      item,
+      `item category-${item.Category}${item.Equipped ? " equipped" : ""}`,
+      item.Worth === undefined ? undefined : coin(item.Worth),
+      el("span", { class: "item-icon" }, svg(itemIcon(item))),
+      el("span", { class: "item-name", text: item.Name }),
+      item.Quantity > 1 ? el("span", { class: "item-quantity", text: `×${item.Quantity}` }) : null,
+      item.Equipped ? el("span", { class: "item-equipped", text: label }) : null,
+      item.Worth !== undefined ? el("span", { class: "item-value", text: coin(item.Worth) }) : null,
+      item.Inside ? el("span", { class: "item-inside", text: `in ${item.Inside}` }) : null,
+    ),
   );
 }
 
@@ -227,6 +231,7 @@ function keepButton(character: MemberView, storyId: string, actions: PanelAction
   if (!character.ClassName) return null;
   const hero = JSON.stringify([storyId, { ...character, Portrait: undefined, EarlierPortraits: undefined }]); // a new portrait does not undo it
   const words = "Keep in the character library";
+  if (!keptHeroes.has(hero) && actions.isKept(character.Name)) return null;
   // Not `disabled`, which would drop the keyboard's place (#480).
   const rest = (resting: boolean) => keep.setAttribute("aria-disabled", String(resting));
   const keep = button({ class: "plain-button quiet member-keep", text: words, "aria-label": `${words}: ${character.Name}` }, () => {

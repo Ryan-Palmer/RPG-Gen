@@ -929,6 +929,21 @@ a:focus-visible, summary:focus-visible, input:not([type="text"]):focus-visible, 
   box-shadow: 0 1px 0 rgba(255, 255, 255, 0.6) inset, 0 1px 2px rgba(60, 36, 14, 0.2);
   transition: transform 150ms ease, box-shadow 150ms ease;
 }
+button.item { box-sizing: border-box; width: 100%; height: 100%; font: inherit; color: inherit; cursor: help; }
+.item-about {
+  position: fixed; inset: auto; margin: 0; box-sizing: border-box; width: max-content; max-width: min(21em, calc(100vw - 16px)); max-height: 70vh; overflow-y: auto;
+  padding: 0.8em 1em 0.9em; pointer-events: none;
+  color: var(--ink); background: var(--sheet) 50% 50% / cover, var(--paper-light);
+  border: 1px solid var(--ochre); border-radius: 3px; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+  line-height: 1.35;
+}
+.item-about p { margin: 0 0 0.4em; }
+.item-about-icon { float: right; width: 2.6em; height: 2.6em; margin: 0 0 0.3em 0.8em; }
+.item-about .item-about-name { margin: 0; font-family: var(--display); font-size: 1.15em; }
+.item-about .item-about-kind { font-style: italic; color: var(--faded); }
+.item-about ul { margin: 0.2em 0 0; padding-left: 1.1em; }
+.item-about .item-about-holds-title { margin: 0.5em 0 0; font-variant: small-caps; letter-spacing: 0.08em; color: var(--vermilion); }
+.item-about-holds { columns: 2; column-gap: 1.6em; }
 .item:hover { transform: translateY(-2px) rotate(-0.6deg); box-shadow: 0 4px 8px rgba(60, 36, 14, 0.25); }
 .item.category-weapon { --tint: rgba(47, 75, 94, 0.14); }
 .item.category-armor { --tint: rgba(90, 42, 28, 0.12); }

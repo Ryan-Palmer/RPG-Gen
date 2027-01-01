@@ -32,6 +32,10 @@ type ItemView =
         Quantity: int
         Equipped: bool
         Description: string
+        /// What its card tells (#648): what it is, its numbers, and what is in it.
+        About: string
+        Facts: string list
+        Holds: string list
         Worth: int option // treasure only: the whole stack, in gold
         Inside: string option
     } // the container's name, for things packed inside another item
@@ -341,6 +345,9 @@ let private itemView (world: World) (owner: Character) (inside: string option) (
         // Its own words first: `playersSheet` reads from "holds " on.
         | description, (_ :: _ as things) -> $"""{description}; holds {String.concat ", " things}"""
         | description, [] -> description
+      About = ItemFacts.about item
+      Facts = ItemFacts.facts world owner item
+      Holds = Packs.told world item
       Worth =
         match item.Kind with
         | Treasure worth -> Some worth

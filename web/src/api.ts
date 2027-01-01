@@ -69,6 +69,10 @@ export interface ItemView {
   Quantity: number;
   Equipped: boolean;
   Description: string;
+  /** What its card tells (#648). */
+  About: string;
+  Facts: string[];
+  Holds: string[];
   Worth?: number; // all of it, in gold
   Inside?: string;
 }

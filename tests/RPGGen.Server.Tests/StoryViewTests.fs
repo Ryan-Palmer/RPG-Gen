@@ -409,6 +409,36 @@ let tests =
               Expect.contains names "Rope" "the rest are still there"
           }
 
+          test
+              "an item's card: a weapon's numbers in its holder's hands, armour's, and what an ordinary thing is for (#648)" {
+              let world = Evolve.ofPages fixture.Pages
+              let mira = memberNamed "Mira" view
+              let hero = world.Characters[CharacterId "mira"]
+              let named (name: string) = mira.Items |> List.find (fun item -> item.Name = name)
+              let sword = named "Shortsword"
+              let line = Sheet.attackWith world hero (Some(ItemId sword.Id))
+
+              Expect.stringContains sword.Facts.Head $"{line.ToHit} to hit, {Dice.format line.Damage}" "her own numbers"
+              Expect.contains sword.Facts "A trader gives about 5 gold" "half of the price"
+              Expect.contains (named "Leather Armor").Facts "Armour Class 11, plus Dexterity" "armour"
+              Expect.stringContains (named "Rope").About "climbing" "what it is for"
+          }
+
+          test "a pack's card lists what is left in it (#648)" {
+              let world = Evolve.ofPages fixture.Pages
+              let hero = world.Characters[CharacterId "mira"]
+              let pack = world.Items.Values |> Seq.find (fun item -> item.Name = "Rope")
+
+              let pack =
+                  { pack with
+                      Name = "Scholar's Pack"
+                      Description = ""
+                      Kind = Gear }
+
+              Expect.contains (Packs.told world pack) "parchment (10 sheets)" "its sheets"
+              Expect.contains (ItemFacts.facts world hero pack) "A trader gives about 20 gold" "what it brings"
+          }
+
           test "conditions are listed by name" {
               let story = StoryView.ofStory (withPage [ ConditionAdded(CharacterId "bram", Poisoned, None) ])
               Expect.equal (memberNamed "Bram" story).Conditions [ "Poisoned" ] "poisoned"
