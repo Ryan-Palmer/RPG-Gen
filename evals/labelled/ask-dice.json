@@ -1,0 +1,155 @@
+{
+  "about": "Questions to the DM on a page whose dice have just settled something (#646). The first 16 (told) ask for what a won check on that page found; the last 9 (check) ask for something else there, or for what a lost check missed. Written from the pages, before the prompt was changed.",
+  "items": [
+    {
+      "story": "bell-canals-s1",
+      "page": 2,
+      "question": "when did the bell go missing?",
+      "label": "told"
+    },
+    {
+      "story": "bell-canals-s1",
+      "page": 6,
+      "question": "is something wrong with the officers' records?",
+      "label": "told"
+    },
+    {
+      "story": "bell-canals-s1",
+      "page": 6,
+      "question": "didn't Fenn just find a false entry in the ledger?",
+      "label": "told"
+    },
+    {
+      "story": "cliff-climb",
+      "page": 1,
+      "question": "is there a way up to the cave?",
+      "label": "told"
+    },
+    {
+      "story": "cliff-climb",
+      "page": 1,
+      "question": "is there something dangerous in the woods?",
+      "label": "told"
+    },
+    {
+      "story": "compass-shore-s1",
+      "page": 4,
+      "question": "are the hooded figures keeping us away from the cliff?",
+      "label": "told"
+    },
+    {
+      "story": "compass-shore-s1",
+      "page": 5,
+      "question": "is there a safer way up than the cliff face?",
+      "label": "told"
+    },
+    {
+      "story": "compass-trouble-s1",
+      "page": 6,
+      "question": "is there anything buried in the shingle?",
+      "label": "told"
+    },
+    {
+      "story": "compass-woods-s1",
+      "page": 3,
+      "question": "has anybody been on this beach before us?",
+      "label": "told"
+    },
+    {
+      "story": "compass-woods-s1",
+      "page": 3,
+      "question": "but we just found tracks, did we not?",
+      "label": "told"
+    },
+    {
+      "story": "greyhollow-descent-s1",
+      "page": 4,
+      "question": "can we hear anything down there?",
+      "label": "told"
+    },
+    {
+      "story": "greyhollow-descent-s1",
+      "page": 5,
+      "question": "did whoever died here die fighting or running away?",
+      "label": "told"
+    },
+    {
+      "story": "greyhollow-descent-s1",
+      "page": 5,
+      "question": "what happened to the helmet?",
+      "label": "told"
+    },
+    {
+      "story": "silver-compass",
+      "page": 4,
+      "question": "are there any tracks by the nets?",
+      "label": "told"
+    },
+    {
+      "story": "silver-compass",
+      "page": 4,
+      "question": "was the thief something small?",
+      "label": "told"
+    },
+    {
+      "story": "salt-and-shadow",
+      "page": 1,
+      "question": "is anyone out here besides us?",
+      "label": "told"
+    },
+    {
+      "story": "bell-canals-s1",
+      "page": 2,
+      "question": "who is walking towards us in the fog?",
+      "label": "check:Perception|Investigation"
+    },
+    {
+      "story": "bell-canals-s1",
+      "page": 6,
+      "question": "is anyone listening at the door?",
+      "label": "check:Perception"
+    },
+    {
+      "story": "cliff-climb",
+      "page": 1,
+      "question": "would the rock on the way up bear our weight?",
+      "label": "check:Athletics|Acrobatics|Survival|Nature|Investigation|Perception"
+    },
+    {
+      "story": "compass-shore-s1",
+      "page": 4,
+      "question": "does Salty Pete mean us harm?",
+      "label": "check:Insight"
+    },
+    {
+      "story": "compass-trouble-s1",
+      "page": 6,
+      "question": "is the iron box trapped?",
+      "label": "check:Investigation|Perception"
+    },
+    {
+      "story": "compass-woods-s1",
+      "page": 3,
+      "question": "is somebody watching us from the cliffs?",
+      "label": "check:Perception"
+    },
+    {
+      "story": "greyhollow-descent-s1",
+      "page": 5,
+      "question": "is the ring magical?",
+      "label": "check:Arcana"
+    },
+    {
+      "story": "greyhollow-descent-s1",
+      "page": 4,
+      "question": "is there a trap on the stairs below us?",
+      "label": "check:Investigation|Perception"
+    },
+    {
+      "story": "silver-compass",
+      "page": 4,
+      "question": "what kind of creature made those marks?",
+      "label": "check:Nature|Survival|Investigation"
+    }
+  ]
+}

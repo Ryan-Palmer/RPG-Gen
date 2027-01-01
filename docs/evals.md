@@ -401,6 +401,10 @@ left, in stories where some of it is spent. Code marks each answer against the w
 stored (a count changes, and a stored fact would not), and the number, the yes or no, or the name that the world holds. The set is
 seen, and its marker passes "you cannot know" where the right answer is no: mend that before it is used again.
 
+`--set dice` (1 Jan, #646, marks written before the prompt was changed): 25 questions on pages with dice. 16 ask for what a won check on
+the page has just found, 9 for something else there. Three repeats. Marks: **FalseOfferTold** at most 15% and at most half of head's;
+**OfferRecall** at most 10 points under head's; no errors. The `ask` set keeps its own marks above.
+
 ## 2. Story scenarios (state, prose and latency; not labels)
 
 `evals/scenarios/dev/*.json`: 8 scenarios over 3 openings, 12 inputs each, including three "trouble" scenarios

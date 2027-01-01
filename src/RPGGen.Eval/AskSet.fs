@@ -74,7 +74,8 @@ let setName =
     | None -> Ok "ask"
     | Some "secrets" -> Ok "ask-secrets"
     | Some "sheets" -> Ok "ask-sheets"
-    | Some other -> Error $"unknown ask set '{other}' (secrets|sheets)"
+    | Some "dice" -> Ok "ask-dice"
+    | Some other -> Error $"unknown ask set '{other}' (secrets|sheets|dice)"
 
 /// A set file's items. The secrets set has no labels, since readers judge its answers: its items load as "told", so
 /// FalseOfferTold is how often a roll was offered and the other scores mean nothing there.
