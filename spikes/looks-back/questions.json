@@ -58,5 +58,20 @@
 {"s":"bell","p":1,"q":"Why did the gondolier owe money?","a":"a shipment of spoiled salt-cod","fresh":1},
 {"s":"bell","p":48,"q":"How are the Collectors using the children?","a":"to carry small heavy things through the pipes","fresh":1},
 {"s":"red","p":35,"q":"What is hanging on the wall in the House of Turns?","a":"the red fields painted on the wall, a small cork boat on a hook for each farm","fresh":1},
-{"s":"quiet","p":38,"q":"Where did we shelter from the storm, and was it quiet there?","a":"the Brake Hut; the stone hummed and shivered all night","fresh":1}
+{"s":"quiet","p":38,"q":"Where did we shelter from the storm, and was it quiet there?","a":"the Brake Hut; the stone hummed and shivered all night","fresh":1},
+{"s":"toll","p":30,"q":"What did Hobb throw to light up the pony pound that night?","a":"a burning branch from the fire","fresh":2},
+{"s":"toll","p":36,"q":"Did we manage to dig Pell a proper grave?","a":"no: shallow and uneven, the ground too stony","fresh":2},
+{"s":"toll","p":10,"q":"Where was the small window Nim spotted at the Toll House?","a":"high at the rear, behind a heap of sodden debris","fresh":2},
+{"s":"keel","p":30,"q":"How far is it on foot from Upturned Street to Railfoot?","a":"two days","fresh":2},
+{"s":"keel","p":45,"q":"Who struck Tovey down in the fight by the hull?","a":"a scarred bandit with a scimitar, then a younger thief","fresh":2},
+{"s":"keel","p":27,"q":"What did Halda get caught on when we went down into the ship?","a":"a jagged splinter, by her coat","fresh":2},
+{"s":"comp","p":36,"q":"What did we pay for the night and the stew?","a":"three gold","fresh":2},
+{"s":"comp","p":19,"q":"Who killed the smuggler in the ferns?","a":"Hobb, with his greatsword","fresh":2},
+{"s":"comp","p":47,"q":"What happened when Pell threw fire into the cave?","a":"it sputtered and died in the damp before it reached the voices","fresh":2},
+{"s":"milk","p":2,"q":"Who did Oskastrel ask us to go and see about her calf?","a":"Strondeth, the dancing teacher at the flood mound","fresh":2},
+{"s":"milk","p":71,"q":"How did Dorrin break the Echo Thieves' dance?","a":"he forced the heavy doors and the gust made them stumble","fresh":2},
+{"s":"salt","p":41,"q":"What did Vane tell us the singing was?","a":"the salt getting loud before it eats","fresh":2},
+{"s":"bell","p":22,"q":"Where did Old Marrow point when Ysolde held his arm?","a":"to the foundations towards the Customs House","fresh":2},
+{"s":"red","p":28,"q":"What did the gilt card ask of the ferry family?","a":"to be guests of honour at the opening of the bridge that would put them out of work","fresh":2},
+{"s":"quiet","p":2,"q":"What reason did Gwenna give for the stones splitting wrong?","a":"she did not know of magic; the stone refused to be split straight today","fresh":2}
 ]

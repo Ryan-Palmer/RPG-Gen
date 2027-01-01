@@ -10,7 +10,7 @@ type Passage = { Page: int; Words: string }
 /// At most so many pages, and of a page whole paragraphs up to so many letters (the best one whatever its length).
 let mostPages = 3
 
-let private mostLetters = 700
+let private mostLetters = 1200
 
 /// Words of a question that say nothing of what it is about.
 let private askingWords =

@@ -438,12 +438,13 @@ let askUser
     playersKnow sheet people story latestPage
     @ [ yield! section "JOBS THE PARTY WAS TOLD OF AND HAS NOT TAKEN YET:" jobs
         yield! section "WHAT THE PARTY HAS READ:" read
-        yield!
-            section
-                "OLDER PAGES THAT THE PLAYERS HAVE READ, word for word (so they know all that these tell; it may have changed since):"
-                [ for passage in older -> $"Page {passage.Page}: {passage.Words}" ]
         yield! section "TOLD AT THE TABLE BEFORE:" told
         yield! section "YOU MAY DESCRIBE (id: name):" describable
+        // Last, beside the question: further up the DM had the answer there and still did not know it (looks-back.md).
+        yield!
+            section
+                "OLDER PAGES THAT BEAR ON THE QUESTION (the players have read them word for word, so they know all that these tell; it may have changed since):"
+                [ for passage in older -> $"Page {passage.Page}: {passage.Words}" ]
         ""
         $"THE PLAYER ASKS: {question.Trim()}"
         ""

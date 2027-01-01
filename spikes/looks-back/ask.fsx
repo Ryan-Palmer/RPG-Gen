@@ -42,10 +42,10 @@ let passagesOf (story: Store.Story) question = LookBack.passages story.Pages que
 
 /// The request as it was before: the same one without its section of older pages.
 let without (prompt: string) =
-    match prompt.IndexOf "\nOLDER PAGES THAT THE PLAYERS HAVE READ" with
+    match prompt.IndexOf "\nOLDER PAGES THAT BEAR ON" with
     | -1 -> prompt
     | start ->
-        let next = [ "\nTOLD AT THE TABLE BEFORE:"; "\nYOU MAY DESCRIBE"; "\nTHE PLAYER ASKS:" ] |> List.map (fun head -> prompt.IndexOf(head, start + 1)) |> List.filter (fun at -> at > 0) |> List.min
+        let next = [ "\nTHE PLAYER ASKS:" ] |> List.map (fun head -> prompt.IndexOf(head, start + 1)) |> List.filter (fun at -> at > 0) |> List.min
         prompt[.. start - 1] + prompt[next..]
 
 if isDry then
@@ -65,7 +65,8 @@ else
               for index, (name, _, question, answer) in List.indexed questions do
                   let story = stories[name]
                   let prompt = Questions.prompt story question
-                  for arm, prompt in (if turn = 1 then [ "old", without prompt; "new", prompt ] else [ "new", prompt; "old", without prompt ]) do
+                  // The old request was asked the first 60 in run 1.
+                  for arm, prompt in (if index < 60 then [ "new", prompt ] elif turn = 1 then [ "old", without prompt; "new", prompt ] else [ "new", prompt; "old", without prompt ]) do
                       let watch = Stopwatch.StartNew()
                       let reply = (TableCalls.ask engine (Schema.tableReply (Questions.describedIn story)) prompt CancellationToken.None).Result
                       let said =

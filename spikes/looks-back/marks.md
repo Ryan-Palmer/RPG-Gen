@@ -26,3 +26,9 @@ Read by the one who builds it.
 - The first search found the right page for 17 of the 30. It was then changed on these 30: pairs of words, one threshold, three pages of at most some 700 letters in place of two of 1,200. Now 22 of 30, and the mark of 25 is **missed**. The rest ask in other words than the page's.
 **15 fresh questions** from other random pages were written before the search was run on them (`fresh` in the file). Mark by code alone: 10 of 15; it found **9**.
 - The marks for the answers in hundredths, over the 45 told (90 answers in an arm) and again over the 15 fresh alone: right at least 75%, and at least 20 points above the old arm; "you do not know" or a roll at most 15%. The never-told marks stand.
+
+## Run 1, and the one revision (written before run 2)
+
+Run 1 (answers judged shuffled, before the key was opened: `answers.txt`, `judged.json`): told, right 16 of 90 before and **48 of 90** now; wrong 5 and 4; never told, 30 of 30 in both. The 75% is **missed**. Where the right page was sent, the DM still did not know in 19 of 62: once the paragraph with the answer had been cut, and the rest had it in front of them, far above the question.
+
+So, once: whole pages, and right before the question. Run 2: the new request on the first 60 questions, and both on **15 more** written from other random pages before the search was tried on them (`fresh: 2`). The same marks; the 15 are what counts.
