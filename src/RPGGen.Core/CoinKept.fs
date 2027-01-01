@@ -131,6 +131,82 @@ let isPlainlyPaid (payer: Character) (taker: Character) (gold: int) (input: stri
            && Text.sums clause = Set.singleton gold
            && Cues.namesSomeone taker.Name (Id.character taker.Id) clause)
 
+/// Words for paying together, with nobody's part said.
+let private sharing =
+    Regex(
+        @"\b(?:together|between (?:us|them)|hal(?:f|ves) each|(?:go|goes|going) halves|splits?|splitting|chips? in|pools?|pooling|shares? the (?:cost|price))\b",
+        RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
+    )
+
+let private buying =
+    @"(?:buys?|pays?|purchase|splits?|shares?|chips?|pools?|puts?|counts?|hands?|covers?|gives?|lays?)\b"
+
+/// Two heroes who pay this sum together (docs/design/bought-unpaid.md): the part of each as the line says it ("Mira counts out twenty and Bram
+/// puts in the other thirty"), where the parts make the sum; else, where the line has both pay and names no parts, half each, the odd coin
+/// from the one named first. Nobody's part is guessed: None when the line says neither.
+let parts (heroes: Character list) (gold: int) (input: string) : (Character * int) list option =
+    let flags = RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
+    let firstName (hero: Character) = Regex.Escape((hero.Name.Split ' ')[0])
+
+    let named =
+        heroes
+        |> List.choose (fun hero ->
+            let found = Regex.Match(input, $@"\b{firstName hero}\b", flags)
+            if found.Success then Some(hero, found.Index) else None)
+        |> List.sortBy snd
+        |> List.map fst
+
+    /// Who the clause is about: the hero named in it, or "I", who is the other of the two.
+    let subject (clause: string) =
+        match named |> List.filter (fun hero -> Regex.IsMatch(clause, $@"\b{firstName hero}\b", flags)) with
+        | [ one ] -> Some one
+        | [] when heroes.Length = 2 && Regex.IsMatch(clause, @"\bI\b") ->
+            match named with
+            | [ other ] -> heroes |> List.tryFind (fun hero -> hero.Id <> other.Id)
+            | _ -> None
+        | _ -> None
+
+    let said =
+        Regex.Split(input, @"[.!;,]|\band\b|\bbut\b|\bwhile\b|\bthen\b", flags)
+        |> List.ofArray
+        |> List.choose (fun clause ->
+            subject clause
+            |> Option.bind (fun hero ->
+                let number = Regex.Match(clause, $@"\b{Text.number}\b", flags)
+
+                if number.Success then
+                    Text.numberOf number.Value |> Option.map (fun part -> hero, Some part)
+                elif Regex.IsMatch(clause, @"\b(?:the rest|the remainder|what is left)\b", flags) then
+                    Some(hero, None)
+                else
+                    None))
+
+    let told = said |> List.sumBy (snd >> Option.defaultValue 0)
+
+    let whole =
+        match said |> List.filter (snd >> Option.isNone) with
+        | [] -> said |> List.map (fun (hero, part) -> hero, defaultArg part 0)
+        | [ _ ] -> said |> List.map (fun (hero, part) -> hero, defaultArg part (gold - told))
+        | _ -> []
+
+    let isBoth =
+        match named with
+        | [ first; second ] ->
+            let pair = $@"\b{firstName first}\b[^.!?;,]{{0,20}}\b(?:and|&)\s+{firstName second}"
+
+            Regex.IsMatch(input, $@"{pair}\s+(?:\w+\s+){{0,2}}?{buying}", flags) || sharing.IsMatch input
+        | _ -> sharing.IsMatch input && Regex.IsMatch(input, @"\b(?:we|they|both|us)\b", flags)
+
+    match whole with
+    | [ (one, part); (other, rest) ] when one.Id <> other.Id && part > 0 && rest > 0 && part + rest = gold -> Some whole
+    // Parts that do not make the sum: nobody can say whose is wrong.
+    | _ :: _ :: _ -> None
+    | _ when isBoth && gold > 1 ->
+        match named @ (heroes |> List.filter (fun hero -> not (List.contains hero named))) with
+        | [ first; second ] -> Some [ first, gold - gold / 2; second, gold / 2 ]
+        | _ -> None
+    | _ -> None
+
 /// The only coin of the answer comes to somebody who is no hero, and nobody pays it: "he lays a gold piece on the bar", or a thing comes to the
 /// party for it, which would then be free. The hero who alone acts on the page and may have given it, and the answer with their side written. Not when a hero paid that sum on the last two pages (`pages`): the
 /// other half may come late. Coin that somebody else pays is not asked about: `BothSides` refuses
@@ -181,8 +257,16 @@ let oneSided (world: World) (pages: Page list) (actions: PlannedAction list) (in
             holder (Id.item id) = Some seller && holder target |> Option.exists isMember
         | _ -> false
 
-    /// Of several who act, the one who gets what is bought: the other stands watch.
+    /// Of several who act, the one whom the line has pay it, else the one who gets what is bought: the other stands watch.
     let payers =
+        let plain =
+            match coin with
+            | [ ChangeGold(who, gold) ] ->
+                world.Characters.TryFind who
+                |> Option.map (fun taker -> actors |> List.filter (fun actor -> isPlainlyPaid actor taker gold input))
+                |> Option.defaultValue []
+            | _ -> []
+
         let getters =
             goods
             |> List.choose (function
@@ -191,25 +275,46 @@ let oneSided (world: World) (pages: Page list) (actions: PlannedAction list) (in
                 | _ -> None)
             |> List.distinct
 
-        match actors, getters with
-        | _ :: _ :: _, [ getter ] -> actors |> List.filter (fun actor -> actor.Id = getter)
+        match plain, actors, getters with
+        | [ payer ], _, _ -> [ payer ]
+        | _, _ :: _ :: _, [ getter ] -> actors |> List.filter (fun actor -> actor.Id = getter)
         | _ -> actors
 
-    match coin, payers with
-    | [ ChangeGold(who, gold) ], [ payer ] when
+    /// Two heroes who pay together for what comes.
+    let together =
+        match coin with
+        | [ ChangeGold(_, gold) ] when gold > 0 && not goods.IsEmpty ->
+            World.heroes world
+            |> List.filter (fun hero -> isHero hero && hero.Location = world.PartyLocation)
+            |> fun heroes -> parts heroes gold input
+        | _ -> None
+
+    let shares gold =
+        match together, payers with
+        | Some shares, _ -> shares
+        | None, [ payer ] -> [ payer, gold ]
+        | _ -> []
+
+    match
+        coin,
+        (match coin with
+         | [ ChangeGold(_, gold) ] -> shares gold
+         | _ -> [])
+    with
+    | [ ChangeGold(who, gold) ], ((payer, _) :: _ as shares) when
         gold > 0
         && goods |> List.forall (isBoughtOf who)
         // What they cannot pay for they do not get, and coin that the words plainly pay is not made from nothing: the rules refuse both.
         && (gold <= payer.Purse
             || not goods.IsEmpty
             || world.Characters.TryFind who |> Option.exists (fun taker -> isPlainlyPaid payer taker gold input))
-        && isHero payer
+        && shares |> List.forall (fst >> isHero)
         && world.Characters.TryFind who |> Option.exists isTaker
         && not (hasPaid gold)
         && world.Combat.IsNone
         && world.Ransom.IsNone
         ->
-        Some(payer, gold, ops @ [ ChangeGold(payer.Id, -gold) ])
+        Some(shares, ops @ (shares |> List.map (fun (hero, part) -> ChangeGold(hero.Id, -part))))
     | _ -> None
 
 let isGone (odds: Map<string, float> option list) = Odds.allAtLeast Sales.threshold answers "GONE" odds
