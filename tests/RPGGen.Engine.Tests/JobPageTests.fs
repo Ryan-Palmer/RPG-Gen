@@ -1398,15 +1398,19 @@ let tests =
               Expect.contains paid.Events (GoldChanged(CharacterId "pell", 5)) "Pell has it"
               Expect.contains paid.Events (GoldChanged(miraId, -5)) "and Mira has it no more"
 
-              let poor =
-                  CoinKept.oneSided
-                      (Evolve.ofPages [ taken true; walkIn 1; page 2 [ GoldChanged(miraId, -mira.Purse) ] ])
-                      []
-                      [ talk ]
+              // A hero who has not got it: nobody gets coin out of nothing.
+              let! (poor: Page), _, _, _ =
+                  ReplyTests.playOn
                       "Mira gives Pell five gold."
-                      [ ChangeGold(CharacterId "pell", 5) ]
+                      (new JobJudge("NO"))
+                      (atKiln @ [ page 3 [ GoldChanged(miraId, -world.Characters[miraId].Purse) ] ])
+                      talk
+                      { stub with
+                          Ops = [ ChangeGold(CharacterId "pell", 5) ] }
+                      stub
+                      "They talk."
 
-              Expect.isSome poor "her side is written, so that the rules refuse both"
+              Expect.isFalse (poor.Events |> List.exists _.IsGoldChanged) "neither side"
 
               let pell = world.Characters[CharacterId "pell"]
 
@@ -1415,8 +1419,10 @@ let tests =
                     "Mira offers Pell five gold."
                     "Mira gives Pell two gold."
                     "Mira gives Orra five gold."
+                    "Orra pays Pell five gold."
+                    "Mira watches as Orra pays Pell five gold."
                     "Mira does not give Pell five gold." ] do
-                  Expect.isFalse (CoinKept.isPlainlyPaid pell 5 input) input
+                  Expect.isFalse (CoinKept.isPlainlyPaid mira pell 5 input) input
           }
 
           test "what the page says a member took is theirs (334-stories-second)" {

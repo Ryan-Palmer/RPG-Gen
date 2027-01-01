@@ -75,7 +75,7 @@ let finds =
                       | Some(payer, gold, paid) ->
                           lone <- lone + 1
                           let taker = ops |> List.pick (function ChangeGold(who, _) -> before.Characters.TryFind who | _ -> None)
-                          let isPlain = CoinKept.isPlainlyPaid taker gold page.Input
+                          let isPlain = CoinKept.isPlainlyPaid payer taker gold page.Input
                           (if isPlain then "3 plainly paid" else "4 coin for one side, asked") + what, $"{name} p{index}\n   IN {page.Input}\n   BEAT {page.Beat}\n   {payer.Name} pays {taker.Name} {gold}"
                       | None -> () ]
 
