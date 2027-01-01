@@ -97,7 +97,7 @@ let tests =
           }
 
           test "a long page gives the paragraphs that tell, whole" {
-              let filler = String.replicate 30 "The wind blew over the grey fields. "
+              let filler = String.replicate 40 "The wind blew over the grey fields. "
               let passages = LookBack.passages (story [ 4, $"{filler}\n\n{lintel}\n\n{filler}" ]) "And the lintel?"
               Expect.equal passages [ { Page = 4; Words = lintel } ] "its paragraph alone"
           }
