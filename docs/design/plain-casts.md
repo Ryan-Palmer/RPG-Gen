@@ -314,3 +314,13 @@ An outside read of section 10 together with `claude/foes-read`, no model. What b
 
 What held: every SRD spell cast by every casting class at five sets of targets (`SpellsReadTests`): one slot at most and none for a refusal, a ritual or a free use; one
 Concentration, and a second held spell ends the first with all that it did; nothing left on anybody a day later; a ritual in a fight costs its slot or is refused, and no ten minutes pass.
+
+## 12. A spell that the words give to nobody (1 January)
+
+"Bless us all while Bram holds the door": the only hero named is Bram, who casts nothing, so no spell was offered and the turn was lost. Now `Spellcasting.offeredCasters` also offers the members who have the spell, when no named hero has it and the words do not say that a named hero casts it.
+
+- **The guard.** "Bram casts bless", "Bram holds the door and casts bless" and "Bram holds the door. He casts bless" still offer nobody: another hero's slot must not pay for Bram's order. Code looks at what stands before the spell in its part of the sentence: a named hero, "he" or "she" means that it is theirs. Not when they are whom it is for: "Heal Bram with cure wounds" and "Give Bram a bless" offer who has it. A hero who is down is still heard as the one who casts.
+- **Everyday names** (Light, Sleep, Darkness, Heroism ...) count only when the line also says cast, spell or cantrip. "Light the way while Bram climbs" offers nobody.
+- **Saved lines** (`spikes/named-spell-caster/survey.fsx`, no model): 87,667 turns, 22,308 different lines. 2,694 turns offer a spell, before and after, and none changed. Only 4 of the lines that were offered nothing name a spell that somebody there has, all four as a plain word.
+- **Made harder:** in the 98 such lines that name one hero and not another, each unnamed hero was given every spell that the line names ("raises her shield", "knocks the mace away"). None was offered.
+- Both cassettes replay, so no recorded prompt changed. Not played with Gemma.

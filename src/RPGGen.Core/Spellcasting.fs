@@ -566,6 +566,23 @@ let private names (text: string) (name: string) =
     let named = wordsOf name
     words.Contains named || words.Contains(" " + named.Replace(" ", "") + " ")
 
+/// The SRD spells the text names by their full names, longest first, a word in one name never counted for another:
+/// "shield of faith" names Shield of Faith, not Shield (#162), "lightning bolt" names Lightning Bolt, not Light.
+let namedSpells (text: string) =
+    spellsByName
+    |> List.fold
+        (fun (words: string, found) spell ->
+            let named = wordsOf spell.Name
+            let together = " " + named.Trim().Replace(" ", "") + " "
+
+            if words.Contains named || words.Contains together then
+                words.Replace(named, " # ").Replace(together, " # "), spell.Key :: found
+            else
+                words, found)
+        (wordsOf text, [])
+    |> snd
+    |> Set.ofList
+
 /// Spells whose names are things people do or say every day (#404): the name alone offers no cast.
 let everydayNames = set [ "entangle"; "heroism"; "speak-with-animals" ]
 
@@ -573,12 +590,57 @@ let everydayNames = set [ "entangle"; "heroism"; "speak-with-animals" ]
 let private magicWords =
     Regex(@"\b(?:cast(?:s|ing)?|spells?|cantrips?)\b", RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant)
 
+/// "While Bram holds the door, ...": what he does there is not the order that follows.
+let private leadingClause =
+    Regex(@"^\s*(?:while|as|when)\b[^,]*,", RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant)
+
+/// Where somebody else starts to act, or nobody named: "Bram holds the door while the rest of us ...", "... and I ...".
+/// Not "while casting" or "while he", which are still Bram.
+let private nextDoer =
+    Regex(
+        @"\bwhile\s+(?!(?:he|she|they|his|her|their|\w+ing)\b)|\b(?:and|then|but|as)\s+(?=(?:I|we|you|someone|somebody)\b)",
+        RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
+    )
+
+let private himOrHer = Cues.wholeWords [ "he"; "she"; "they"; "his"; "her"; "their" ]
+
+/// The name that starts here is whom the magic is for: "heal Bram with cure wounds", "give Bram a bless". Not one that
+/// starts its part of the sentence ("Bram, with his sword"), nor "have Bram cast bless".
+let private isGivenTo (part: string) (at: int) =
+    Regex.IsMatch(part.Substring(0, at), @"\w\s+$")
+    && not (Regex.IsMatch(part.Substring(0, at), @"\b(?:and|then|but|as|so|now)\s+$", RegexOptions.IgnoreCase))
+    && Regex.IsMatch(part.Substring at, @"^[\w'’-]+\s+(?:with|an?|the|some)\b", RegexOptions.IgnoreCase)
+
+/// The spells that the words name without saying who casts them: no one of `named`, nor a "he" or "she", stands before
+/// the spell in its part of the sentence ("Bless us all while Bram holds the door"). "Bram casts bless" and "Bram
+/// shelters behind his shield of faith" are about Bram; "heal Bram with cure wounds" is for him. Not a spell whose name is an everyday word, unless the words ask
+/// for magic.
+let private castByNobodyNamed (named: Character list) (voice: string) =
+    let isPlain key = plainWordSpells.Contains key || everydayNames.Contains key
+
+    sentences voice
+    |> List.collect (fun sentence -> leadingClause.Replace(sentence, "") |> nextDoer.Split |> List.ofArray)
+    |> List.map (fun part ->
+        let pronouns = himOrHer.Matches part |> Seq.map _.Index |> List.ofSeq
+
+        match
+            pronouns @ (named |> List.choose (fun character -> namedAt character part))
+            |> List.filter (isGivenTo part >> not)
+        with
+        | [] -> part
+        | places -> part.Substring(0, List.min places))
+    |> List.map namedSpells
+    |> Set.unionMany
+    |> Set.filter (fun key -> magicWords.IsMatch voice || not (isPlain key))
+
 /// Whose spells the Interpreter is offered this turn (#119): the casting option and its spell note are there only when
 /// the player's words ask for magic, so every other turn keeps the schema and prompt it had before casts. Of `casters`
 /// (the party, or in a fight the members who can act), the casters the words name, or all of them when the words name
 /// none of `casters`; a named non-caster ("Bram casts fireball") narrows to nobody. Then offered when the words say
 /// cast, spell or cantrip, or name a spell one of those casters knows ("Fenn flicks a firebolt"), save `everydayNames`
 /// ("wishes he could speak with animals"); otherwise nobody.
+/// When the words name a spell that no named member knows, and do not say that a named member casts it, the members who
+/// know it are offered too: "Bless us all while Bram holds the door" is Cora's.
 /// Quoted lines are a character speaking, not the player's orders.
 let offeredCasters (world: World) (input: string) (casters: CharacterId list) =
     let voice = Cues.outsideQuotes input
@@ -598,24 +660,26 @@ let offeredCasters (world: World) (input: string) (casters: CharacterId list) =
                 not (everydayNames.Contains key)
                 && Spells.tryFind key |> Option.exists (fun spell -> names voice spell.Name)))
 
-    if magicWords.IsMatch voice || namesAKnownSpell then knowers |> List.map _.Id else []
+    let knows key (character: Character) = character.Spells |> Option.exists (Set.contains key)
 
-/// The SRD spells the text names by their full names, longest first, a word in one name never counted for another:
-/// "shield of faith" names Shield of Faith, not Shield (#162), "lightning bolt" names Lightning Bolt, not Light.
-let namedSpells (text: string) =
-    spellsByName
-    |> List.fold
-        (fun (words: string, found) spell ->
-            let named = wordsOf spell.Name
-            let together = " " + named.Trim().Replace(" ", "") + " "
+    // Anyone named in the party, also who cannot act now: "Bram casts bless" is Bram's when he is down.
+    let anyNamed =
+        world.Party
+        |> List.choose world.Characters.TryFind
+        |> List.filter (fun character -> (namedAt character voice).IsSome)
 
-            if words.Contains named || words.Contains together then
-                words.Replace(named, " # ").Replace(together, " # "), spell.Key :: found
-            else
-                words, found)
-        (wordsOf text, [])
-    |> snd
-    |> Set.ofList
+    let unsaid =
+        if named.IsEmpty then
+            Set.empty
+        else
+            castByNobodyNamed anyNamed voice
+            |> Set.filter (fun key -> not (anyNamed |> List.exists (knows key)))
+
+    people
+    |> List.filter (fun character ->
+        ((magicWords.IsMatch voice || namesAKnownSpell) && List.contains character knowers)
+        || unsaid |> Set.exists (fun key -> knows key character))
+    |> List.map _.Id
 
 /// The text names a spell that heals ("Cora's Cure Wounds").
 let namesHealing (text: string) =
