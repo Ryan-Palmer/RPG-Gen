@@ -733,7 +733,8 @@ let private resolvedFrom
         attempt.Untold
         @ ([ "countdropped", CountAsGold.reason
              "coinpaidbefore", CoinSaid.paidBefore
-             "coinunasked", CoinSaid.notAgreed ]
+             "coinunasked", CoinSaid.notAgreed
+             "coinwrittenback", CoinSaid.notBack ]
            |> List.collect (fun (name, reason) ->
                Nets.droppedAs name kept.OwnDropped |> List.map (fun op -> { Op = op; Errors = [ reason ] })))
 
@@ -875,12 +876,15 @@ let private settleAll (turn: Turn) (press: PartyMove.Press option) known (raw: R
 
                 let ops, paidBefore = CoinSaid.alreadyPaid world turn.Pages input ops
                 let ops, unasked = CoinSaid.unasked world turn.Pages input undropped.Reply ops
+                let ops, back = CoinSaid.writtenBack world turn.Pages input page ops
 
                 let told =
                     [ if not paidBefore.IsEmpty then
                           "That was paid before: nothing more is paid now."
                       if not unasked.IsEmpty then
-                          "No gold is paid yet: the party has not agreed to the price." ]
+                          "No gold is paid yet: the party has not agreed to the price."
+                      if not back.IsEmpty then
+                          "The party keeps its pay: no gold changes hands now." ]
 
                 (told, { undropped with Ops = ops }) ||> List.foldBack telling,
                 ownDropped
@@ -888,6 +892,7 @@ let private settleAll (turn: Turn) (press: PartyMove.Press option) known (raw: R
                 @ under "moneydropped" (again @ wage)
                 @ under "coinpaidbefore" paidBefore
                 @ under "coinunasked" unasked
+                @ under "coinwrittenback" back
 
         let! owed, whoCalls = PricedPromiseStep.judgePromises engine world input undropped ct
 

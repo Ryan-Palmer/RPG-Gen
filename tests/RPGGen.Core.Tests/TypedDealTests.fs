@@ -1448,6 +1448,73 @@ let private offered =
             Expect.equal (isLost actions roll) expected name
     }
 
+/// Jorn paid Mira 40 for a job on the page before, by a promise or as a quest ended.
+let private writtenBack =
+    test "the pay of a job that is only spoken of is not written back to the one who paid it" {
+        let promise: Promise =
+            { Id = PromiseId "jorn-1"
+              From = jorn
+              Amount = 40
+              Item = None
+              For = "the lost ledger"
+              Made = GameTime 0
+              Open = true }
+
+        let quest: Quest =
+            { Id = QuestId "ledger"
+              Title = "The Lost Ledger"
+              Goal = "Bring Jorn his ledger"
+              Notes = []
+              Status = Active }
+
+        let after events =
+            let world = Evolve.fold market (PromiseMade promise :: QuestStarted quest :: events)
+
+            let page =
+                { ArcTests.blank with
+                    Number = 2
+                    Events = events }
+
+            world, [ page ]
+
+        let byPromise = [ PromiseKept promise.Id; GoldChanged(mira, 40) ]
+        let byQuest = [ QuestEnded(quest.Id, Completed "done"); GoldChanged(mira, 40) ]
+        let speaks = "\"Forty gold,\" says Mira. \"Good pay for a day's work.\""
+        let back gold = [ ChangeGold(mira, -gold); ChangeGold(jorn, gold) ]
+
+        let left events line told ops =
+            let world, pages = after events
+            CoinSaid.writtenBack world pages line told ops |> fst
+
+        for events in [ byPromise; byQuest ] do
+            Expect.isEmpty (left events speaks "Jorn nods." (back 40)) "the whole sum"
+            Expect.equal (left events speaks "Jorn nods." (back 41)) (back 41) "more than they had"
+
+        Expect.isEmpty (left byPromise speaks "Jorn nods." (back 15)) "a part"
+        let split = [ ChangeGold(mira, -20); ChangeGold(bram, -20); ChangeGold(jorn, 40) ]
+        Expect.isEmpty (left byPromise speaks "Jorn nods." split) "from both"
+        Expect.equal (left [] speaks "Jorn nods." (back 40)) (back 40) "he never paid them"
+
+        for line in
+            [ "Mira buys a lamp from Jorn."
+              "Mira pushes the whole purse back across the table."
+              "\"Here, this is yours,\" says Mira."
+              "We pay him for the room."
+              "Mira tips him." ] do
+            Expect.equal (left byPromise line "Jorn nods." (back 40)) (back 40) line
+
+        Expect.equal (left byPromise speaks "Mira hands him the forty gold." (back 40)) (back 40) "the page tells of it"
+
+        let rope = TransferItem(ItemId "rope", Destination(Id.character mira)) :: back 10
+
+        Expect.equal (left byPromise speaks "Jorn nods." rope) rope "something comes for it"
+
+        let others = [ ChangeGold(mira, -40); ChangeGold(hesper, 40) ]
+        Expect.equal (left byPromise speaks "Hesper nods." others) others "somebody else gets it"
+        let foe = [ AttitudeChanged(jorn, Hostile) ]
+        Expect.equal (left (byPromise @ foe) speaks "Jorn nods." (back 40)) (back 40) "an enemy may be bought off"
+    }
+
 let private spokenOf =
     test "coin that is only spoken of (evening 8)" {
         let coin who gold = ChangeGold(who, gold)
@@ -1524,4 +1591,5 @@ let tests =
           unpaid
           kept
           offered
+          writtenBack
           spokenOf ]
