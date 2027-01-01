@@ -548,10 +548,9 @@ let private plain
 
                     if sent.Toward.IsSome then
                         None
-                    elif SheetTalk.speaksToDm here input && (AlreadyThere.read pages world input).IsSome then
-                        Some(SheetTalk.whole input)
                     else
-                        putToDm here input
+                        AlreadyThere.put pages world (SheetTalk.speaksToDm here input) input
+                        |> Option.orElseWith (fun () -> putToDm here input)
 
                 match Pipeline.journeyOf pages sent, command, question with
                 | Error reason, _, _ -> return Error reason

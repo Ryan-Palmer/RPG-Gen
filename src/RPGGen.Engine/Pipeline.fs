@@ -2409,9 +2409,46 @@ let withGo
             | other -> other)
     | _ -> play sent emit
 
+/// A turn whose words say first that the party is already at a place, as the page has it and the log has not (#589): it is played from
+/// there, and the move stands first on its page.
+let private withPlace
+    (pages: Page list)
+    (sent: PlayerTurn)
+    (emit: TurnEvent -> unit)
+    (play: Page list -> (TurnEvent -> unit) -> Threading.Tasks.Task<Result<Turned, string>>)
+    =
+    let said =
+        if sent.Toward.IsSome then None else AlreadyThere.begins pages (Evolve.ofPages pages) sent.Input
+
+    match said, List.rev pages with
+    | Some said, last :: earlier ->
+        // As if the DM had been told before the turn.
+        let there =
+            List.rev (
+                { last with
+                    Asides = Some((last.Asides |> Option.defaultValue []) @ [ said ]) }
+                :: earlier
+            )
+
+        let withMove (page: Page) =
+            { page with
+                Events = said.Events @ page.Events }
+
+        let emit =
+            function
+            | PageReady page -> emit (PageReady(withMove page))
+            | event -> emit event
+
+        play there emit
+        |> TaskResult.map (function
+            | Written page -> Written(withMove page)
+            | other -> other)
+    | _ -> play pages emit
+
 /// `turnOrAsk` for words that are to be played.
 let private playOrAsk engine header pages sent emit ct =
-    withGo pages sent emit (fun sent emit -> playSent engine header pages sent emit ct)
+    withGo pages sent emit (fun sent emit ->
+        withPlace pages sent emit (fun pages emit -> playSent engine header pages sent emit ct))
 
 /// Take a turn on a story: the finished page (not yet stored), or with nothing rolled the DM's question to the player (#224:
 /// whether they mean to ask someone into the party; #297: what the heroes do in a fight) or the player's to the DM.
@@ -2429,14 +2466,18 @@ let turnOrAsk
 
         // Before anything reads them: a question about a place is no setting out for it.
         let! put =
-            if sent.Toward.IsSome || not (SheetTalk.speaksToDm here sent.Input) then
+            let isToDm = SheetTalk.speaksToDm here sent.Input
+
+            if sent.Toward.IsSome then
                 Threading.Tasks.Task.FromResult None
-            // Code answers these (#589), so nothing is asked of the model.
-            elif (AlreadyThere.read pages world sent.Input).IsSome then
-                Threading.Tasks.Task.FromResult(Some(SheetTalk.whole sent.Input))
             else
-                emit (Stage "interpreting")
-                Interpret.putToDm engine here sent.Input ct
+                match AlreadyThere.put pages world isToDm sent.Input with
+                // Code answers these (#589), so nothing is asked of the model.
+                | Some put -> Threading.Tasks.Task.FromResult(Some put)
+                | None when isToDm ->
+                    emit (Stage "interpreting")
+                    Interpret.putToDm engine here sent.Input ct
+                | None -> Threading.Tasks.Task.FromResult None
 
         match put with
         | Some put -> return Ok(AsksDm put)

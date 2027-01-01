@@ -80,19 +80,19 @@ let tests =
               let odds = new Answers([])
               let engine = Shared.create (new HttpClient(odds)) Llm.defaults
               let here = (Evolve.ofPages pages) |> fun world -> World.placeName world world.PartyLocation
-              let said = $"GM, we are already at {here}."
+              // "GM" is not needed (evening 9).
+              for said in [ $"GM, we are already at {here}."; $"We are already at {here}." ] do
+                  let! turned =
+                      Pipeline.turnOrAsk
+                          engine
+                          PipelineTests.header
+                          pages
+                          (Shared.PlayerTurn.first said)
+                          ignore
+                          CancellationToken.None
 
-              let! turned =
-                  Pipeline.turnOrAsk
-                      engine
-                      PipelineTests.header
-                      pages
-                      (Shared.PlayerTurn.first said)
-                      ignore
-                      CancellationToken.None
-
-              Expect.equal turned (Ok(Shared.AsksDm(SheetTalk.whole said))) "for the DM"
-              Expect.isEmpty odds.Asked "no question"
+                  Expect.equal turned (Ok(Shared.AsksDm(SheetTalk.whole said))) "for the DM"
+                  Expect.isEmpty odds.Asked "no question"
           }
 
           testTask "ask the DM and act: the act is played alone" {

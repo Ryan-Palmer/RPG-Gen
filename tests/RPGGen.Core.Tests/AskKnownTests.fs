@@ -275,6 +275,14 @@ let tests =
               isLeft taken "where are the letters, and who is holding them?"
           }
 
+          test "where the party is, alone or beside another question (#589)" {
+              for question in [ "Where are we?"; "GM, where are we now?"; "where exactly are we" ] do
+                  Expect.equal (said taken question) "You are at Cliff Foot." question
+
+              Expect.isNone (ask taken "Where are we, and what jobs do we have?").Rest "both by code"
+              isLeft taken "where are we going?"
+          }
+
           test "a rest that leans on what was asked before goes whole to the DM" {
               isLeft taken "where did we last see Netta, and is she kind?"
 

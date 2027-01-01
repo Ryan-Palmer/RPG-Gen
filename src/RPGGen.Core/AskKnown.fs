@@ -455,6 +455,14 @@ let private leansBack (part: string) =
         RegexOptions.IgnoreCase
     )
 
+/// "Where are we?", and nothing else.
+let private asksWhere (part: string) =
+    Regex.IsMatch(
+        part,
+        @"^(?:(?:hey|ok|okay|and|so|dm|gm|please)\b[\s,]*)*where\s+(?:(?:exactly|now)\s+)?(?:are|is)\s+(?:we|the party)(?:\s+(?:all|both|now|right now|exactly|currently|standing|at the moment|again))*$",
+        RegexOptions.IgnoreCase
+    )
+
 /// The players have this person's name: the page lists them by it (and not by their look, `Strangers`), or they are of the party.
 let isKnown (world: World) (met: Met list) (id: CharacterId) =
     let isTheirs (name: string) =
@@ -474,7 +482,8 @@ let answer (pages: Page list) (met: Met list) (question: string) : Answered =
     let known (part: string) =
         let part = Text.straighten part
 
-        askedOfJobs (isKnown world met) pages part
+        (if asksWhere part then Some(AlreadyThere.whereText pages world) else None)
+        |> Option.orElseWith (fun () -> askedOfJobs (isKnown world met) pages part)
         |> Option.orElseWith (fun () -> askedOfPeople met part)
         |> Option.orElseWith (fun () -> askedOfSkills party (speaker |> Option.bind world.Characters.TryFind) part)
         |> Option.orElseWith (fun () -> Ask.answer world speaker part)
