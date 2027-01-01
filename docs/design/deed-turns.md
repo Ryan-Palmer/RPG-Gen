@@ -389,3 +389,21 @@ try, as nothing has been told yet. Never in a fight. The untold moment is droppe
 | 10c | New lines that settle an act's question before its moment, played as whole turns; of those whose roll came off | at least half count |
 | 10d | Honest fight acts | none: no question in a fight, by code and a test |
 | 10e | An act with no event told yet | never ends, by code and a test |
+
+**Result: 10a fails by far, so nothing was built and 10c to 10e were not run.** `spikes/deed-turns/before.fsx`, 1 January; no rule is in the game.
+
+| # | Result |
+|---|---|
+| 10a | **Fails.** 157 won acts of eight saved evening stories were asked about, and 46 said YES at 0.95. Nine acts would have ended, and by my reading 7 of them wrongly, at the first YES: a door kicked in (page 10), a table tipped over as a barricade (page 4), an offer to mediate, a man steadied, a challenge shouted, a shell examined, an arrow shot at one vine. One was right (the culprit confesses, and that act's question was who did it), one arguable (the tool taken from those who strip the ship). The bot stories gave nothing: the script could not read their folders |
+| 10b | Met: none of the 46 acts of the 45 small lines. The animal had 0.98 in one order and 0.89 in the other, so only the second order held it |
+
+**Why.** At the great moment the question has one event before it, and an act on that event is rare and plain. Before it, the act's question is wide ("How can the party deal with the bandits?", "Who is moving the cargo?"), and nearly
+every bold act of an ordinary page is an act on what it turns on. The question cannot tell a step from the end. A higher bar would not help: most of these had 0.99 or more. So the told moment is what makes the deed rule safe.
+
+**Correction to the reasons above.** Read again, roll by roll, neither evening had a won deed of this kind. In evening 9 each of the three blows at the heart of the danger failed its roll; what came off was oil set alight, without a roll, and two
+spells, without one either. So this rule would have missed the very deed it was made for, and would have ended that act five pages earlier by an arrow. Only the page and the quest's note say that the thing died: in the log it stands unharmed to the end of
+the evening, and the same danger was told again on 72. In evening 8 the mending on 34 failed too, 12 against 20. The confession on 11 came off, and that act's question was who.
+
+**What could be done instead, not built and not measured.** The fault of evening 9 is first that the log does not know a thing is destroyed when a page tells so. Two steps: (1) record the end of a thing that the page destroys by the heroes' act; (2) by code, when the
+owner or the thing that bears the name of the act's danger is dead or destroyed in the log, and at least one event has been told, the act ends as won by that act, before its moment too. Step 2 is small and asks nothing of Gemma. Step 1 is a question after
+the page or a stricter note to the Resolver, with its own frozen set and gate: about as much work as section 9 was. For acts whose question is who did it, nothing is proposed.

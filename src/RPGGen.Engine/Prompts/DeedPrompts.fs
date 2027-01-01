@@ -5,7 +5,7 @@ module RPGGen.Engine.DeedPrompts
 
 open RPGGen.Core
 
-/// What stands before the heroes. `Danger`: who or what is behind it and what it wants; "" for none.
+/// What stands before the heroes; `What` is "" before the act's great moment is told. `Danger`: who or what is behind it and what it wants; "" for none.
 type Moment =
     {
         What: string
@@ -18,7 +18,8 @@ let rule =
     "You help run a D&D storybook. At a great moment of the story you read what one character does, and say whether it is a deed that may change how the moment goes. Judge what is tried, not whether it can work. Words count when they are meant to make somebody do or stop something. Looking, listening, searching, asking to learn something, planning, waiting, hiding, leaving, only helping somebody else to do the deed, and saying that it is already over are not deeds."
 
 let private lines (moment: Moment) (input: string) (actor: string) (intent: string) =
-    [ $"What stands before the characters: {moment.What}"
+    [ if moment.What <> "" then
+          $"What stands before the characters: {moment.What}"
       if moment.Danger <> "" then
           $"The danger behind it: {moment.Danger}"
       match moment.Settles with
