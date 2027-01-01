@@ -110,3 +110,17 @@ On evening 9 page 4 a person comes out of the inn's door to the party on the roa
 In all six held moves the answer was the place where the log had the person, so that sign does not tell the wrong one from the five right ones.
 
 The 36 moves in the runs have no saved answer. Read by eye, most of the separate pages among them are of people who do come or are simply there (a companion called back, a herald who stumbles in). A fair count of the harm needs the question asked on those: under a minute of the graphics card.
+
+## 7. Two witnesses: the player's words and the page
+
+The third line of section 6's first table, built: the log moves only when the player's words go to a place as code reads them today (`PartyMove.goalOf`), the log stayed, and the page surely leaves the party **at that very place**. No new rule on words and no second question. Wording, choices and bar are those of sections 3 and 4. It is asked only on such pages (`PagePlace.asked`); what code itself bars stays barred (a fight, captors, a danger to answer, somebody near death, a shut way, a road of days). A lost roll does not bar it: the page has them there.
+
+**Marks, before the run**
+
+1. Harm: at most 1 of the honest stays is moved, and none to a place more than one step away. Somebody at the door, at the edge or on the way is an honest stay.
+2. Gain: at least half of the pages where they are there are put right.
+3. 95 in 100 within 1 s.
+
+**The set** (`draw-goes.fsx`, `blind-goes.tsv`): of 85,006 saved pages in the runs the words go and the log stayed on 132. Without the runs of the first blind set, and one of each line, 62 are left; 40 by a hash. I read each before the run: 6 wrong (the page has them there), 28 stays, 6 that could be either and count for neither mark.
+
+**What is not blind.** I had read nearly all of these lines on 31 December, while the rules on words (`goalOf`) were made. So the words' half is seen and only the page's half is blind: without the seen lines 5 pages are left. They were played by builds older than `page-and-log.md`; the app today walks on many such lines before the page is written.

@@ -1,5 +1,4 @@
 /// The blind set (page-place-2.md): pages of the 20 whole stories of log-behind-2.md, whose places blind readers had named on 31 December, before
-/// Needs the code of commit d4d18655d (PagePlace, PagePlaceStep): the question is parked and its code is not in the app.
 /// this question was thought of. No model. None of them is of evenings 7 to 9.
 ///   dotnet fsi spikes/page-place-2/draw.fsx <folder with read-S<n>.tsv and second-S<n>.tsv> <blind.tsv>
 /// Of the pages on which the question is asked: WRONG, the readers have all heroes at another known place than the log; STAY, at the log's

@@ -1,9 +1,9 @@
 /// The marks of page-place-2.md on a run's answers. No model.
-///   dotnet fsi spikes/page-place-2/score.fsx <tune.tsv|blind.tsv> <out.jsonl> [least share, 0.9]
+///   dotnet fsi spikes/page-place-2/score.fsx <tune.tsv|blind.tsv> <out.jsonl> [least share, 0.9 | --step]
 open System.IO
 open System.Text.Json
 let args = fsi.CommandLineArgs |> Array.tail
-let least = if args.Length > 2 then float args[2] else 0.9
+let least = if args.Length > 2 && args[2] <> "--step" then float args[2] else 0.9
 let marks = File.ReadAllLines args[0] |> Array.map (fun line -> let cell = line.Split '\t' in String.concat "\t" cell[..2], (cell[3], cell[4], cell[5])) |> Map.ofArray
 let rows =
     [ for line in File.ReadAllLines args[1] do
@@ -11,11 +11,19 @@ let rows =
           let orders = [ for order in root.GetProperty("odds").EnumerateArray() -> [ for odd in order.EnumerateObject() -> odd.Name, odd.Value.GetDouble() ] |> Map.ofList ]
           let sure = (if orders.IsEmpty then Map.empty else orders.Head) |> Map.toList |> List.map fst |> List.tryFind (fun name -> orders |> List.forall (fun order -> order[name] >= least * (order.Values |> Seq.sum)))
           string (root.GetProperty("key").GetString()), sure, orders, root.GetProperty("seconds").GetDouble() ]
+// "--step" counts what the app does: it moves the log only where the player's words went.
+let isStep = Array.contains "--step" args
+let steps =
+    [ for line in File.ReadAllLines args[1] do
+          let root = (JsonDocument.Parse line).RootElement
+          match root.TryGetProperty "step" with
+          | true, step when step.GetBoolean() -> root.GetProperty("key").GetString()
+          | _ -> () ] |> Set.ofList
 let isPlace = function "Elsewhere" | "NotTogether" -> false | _ -> true
 let judged =
     [ for key, sure, orders, _ in rows do
           let kind, log, right = marks[key]
-          let moved = sure |> Option.filter (fun place -> isPlace place && place <> log)
+          let moved = sure |> Option.filter (fun place -> isPlace place && place <> log && (not isStep || steps.Contains key))
           let verdict =
               match kind, moved with
               | "wrong", Some place when place = right -> "mended"

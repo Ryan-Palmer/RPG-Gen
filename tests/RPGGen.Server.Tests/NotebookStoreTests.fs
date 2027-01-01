@@ -307,6 +307,7 @@ let stepTests =
                     Looks = None
                     Shops = None
                     Ways = None
+                    Place = None
                     Beside = None
                     Menaces = None }
 

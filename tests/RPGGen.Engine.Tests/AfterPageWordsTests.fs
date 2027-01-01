@@ -90,6 +90,7 @@ let private askedAfter (input: string) (acts: PlannedAction list) =
           Looks = None
           Shops = None
           Ways = None
+          Place = None
           Beside = None
           Menaces = None }
 

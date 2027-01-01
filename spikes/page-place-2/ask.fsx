@@ -1,5 +1,4 @@
 /// Where does the page leave the party? The app's own gate and question (PagePlace, PagePlaceStep) on saved pages.
-/// Needs the code of commit d4d18655d (PagePlace, PagePlaceStep): the question is parked and its code is not in the app.
 ///   dotnet fsi spikes/page-place-2/ask.fsx list <evening folders root | runs folder> <out.tsv, holds the lines: keep it in .run>   no model
 ///   dotnet fsi spikes/page-place-2/ask.fsx run <root> <keys.tsv: run story page> <out.jsonl>   NEEDS THE GPU: only through .run/gpu.sh
 #load "items.fsx"
@@ -44,6 +43,8 @@ match args[0] with
                   |> List.map (fun (letter, choice) -> nameOf item.After choice, odds |> Option.bind (Map.tryFind letter) |> Option.defaultValue 0.0)
                   |> Map.ofList ]
         let sure = PagePlace.answered answers
+        let goal = PagePlace.asked item.Pages
+        let step = sure.IsSome && goal.IsSome && sure = Option.map PagePlace.At goal
         let moved = match sure with Some(PagePlace.At place) -> not (PagePlace.moves item.Pages place).IsEmpty | _ -> false
-        File.AppendAllText(args[3], Json.serialize {| key = item.Key; log = Id.location item.After.PartyLocation; sure = sure |> Option.map (nameOf item.After); moved = moved; odds = named; seconds = watch.Elapsed.TotalSeconds |} + "\n")
+        File.AppendAllText(args[3], Json.serialize {| key = item.Key; log = Id.location item.After.PartyLocation; sure = sure |> Option.map (nameOf item.After); moved = moved; goal = goal |> Option.map Id.location; step = step; odds = named; seconds = watch.Elapsed.TotalSeconds |} + "\n")
     printfn "done %A, %d items in %.0f s" mode all.Length clock.Elapsed.TotalSeconds

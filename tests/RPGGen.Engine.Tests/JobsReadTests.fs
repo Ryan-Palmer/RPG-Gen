@@ -265,6 +265,7 @@ let tests =
                     Looks = None
                     Shops = None
                     Ways = None
+                    Place = None
                     Beside = None
                     Menaces = None }
 
