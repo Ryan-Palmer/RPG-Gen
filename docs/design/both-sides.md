@@ -24,7 +24,9 @@ It acts only where the answer wrote both sides and the log knows both people. Wh
   quest names the thing. The model often writes a reward twice; the second coin goes, and the proof stays handed in.
 - A side that was never written is not looked for (`one-sided-gold.md`), but for coin that somebody outside the party loses and nobody gets (below; evening 9: anybody's, not a trader's alone, `coin-said.md`).
 
-## A trader's coin that nobody gets
+## Coin of somebody outside the party that nobody gets
+
+Since evening 9 this holds for anybody outside the party, not for a trader alone (`coin-said.md`). What follows is how it began.
 
 31 December, from the dress rehearsal. A hero gave a trader two gold for his time, and the answer held one op: the trader −2. The rule above
 needs two written sides, so it had nothing to judge. For anybody else outside the party the op is refused, for their purse is most often empty, and

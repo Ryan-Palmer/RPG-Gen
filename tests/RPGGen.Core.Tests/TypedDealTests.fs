@@ -1402,7 +1402,7 @@ let private kept =
         let paid = each @ [ ChangeGold(jorn, 2) ]
         Expect.equal (left camp "Jorn nods." paid) paid "somebody gets it"
 
-        Expect.isEmpty (left camp "They share their rations in a quiet, dusty meal." each) "a shared meal is no money"
+        Expect.isEmpty (left camp "Each has a share of the bread." each) "a shared meal is no money"
 
         let robbed = Evolve.fold market [ AttitudeChanged(jorn, Hostile) ]
         Expect.equal (CoinKept.withoutUntold robbed camp "Jorn nods." each) each "it may buy an enemy off"

@@ -28,7 +28,7 @@ A rule on the line's words was right on all 4 saved pages that it changed, but i
 
 ## Evening 9: coin that nobody agreed to
 
-Marks first (`spikes/coin-unasked/marks.md`). 80,329 saved pages outside fights, a hero charged on 622 answers, every different page that a rule changes read.
+Marks first (`spikes/coin-unasked/marks.md`). 80,329 saved pages outside fights (the 3,684 in fights add no case to rule c), a hero charged on 622 answers, every different page that a rule changes read.
 
 | Rule | Saved pages changed | Honest ones stopped | State |
 |---|---|---|---|
@@ -38,7 +38,7 @@ Marks first (`spikes/coin-unasked/marks.md`). 80,329 saved pages outside fights,
 | a. The line only asks for a price: no deal on this page, whoever is asked | 7, all right, page 79 among them | 0 saved, **2 of 24 and 2 of 32 blind** | **not built** |
 
 **Rule a** read the line alone. Blind lines pay in ways that no list of words holds ("sets a stack of coins on the barrel", "go ahead and set the bone"). It was narrowed once, to a question that ends the line, and missed again (mark: 1 of 32). The code is commit `6c1a11b62`.
-On page 79 the log does not know the landlady, and the price question that is there (`OnlyAsks`) is put only to somebody whom the log knows. **The next try**: put that same question also where the line asks for a price and nobody known is asked. Its words stay, but more pages are asked it, so it needs marks and a run.
+On page 79 the price question that is there (`OnlyAsks`) was never put. It is put only where the reader found that the party wants something of a person, or a member tries to sway somebody, and where somebody known is here (`OnlyAsks.mayAsk`); the log does not know this landlady. **The next try**: put that same question also where the line asks for a price (`isPlain` of that commit could be the gate) and the reader found nobody. Its words stay, but more pages are asked it, so it needs marks and a run.
 
 Rule c thus rests on one real page. A wager that a hero wins, with only the loser's side written, is now refused as well: the repair is asked for both sides, and without them nobody has less.
 

@@ -96,7 +96,8 @@ let withoutUntold (world: World) (said: string) (told: string) (ops: Op list) =
 
 /// The only coin of the answer comes to somebody who is no hero, and nobody pays it: "he lays a gold piece on the bar", or a thing comes to the
 /// party for it, which would then be free. The hero who alone acts on the page and may have given it, and the answer with their side written. Not when a hero paid that sum on the last two pages (`pages`): the
-/// other half may come late. Coin that somebody else pays is not asked about: it may be a wager that the hero wins.
+/// other half may come late. Coin that somebody else pays is not asked about: `BothSides` refuses
+/// it, for the repair to write both sides (a wager that the hero wins).
 let oneSided (world: World) (pages: Page list) (actions: PlannedAction list) (ops: Op list) =
     let isIn (person: Character) = List.contains person.Id world.Party
     let isHero (person: Character) = isIn person && person.Joined.IsNone && not (World.isAnimal person)

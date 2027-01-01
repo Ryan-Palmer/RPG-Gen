@@ -65,7 +65,7 @@ weather. The −30 is refused, for she has 8, and the +30 stood. Now all of it i
 Only when each hero's coin adds up to nothing, nobody outside the party pays, and the answer does not show what the coin is for: a promise
 paid, a quest's end, or a thing that goes from a hero to somebody else. About half of the answers with this shape are such honest pay.
 
-**A trader's coin that nobody gets** (`BothSides`, `toNobody`): see `both-sides.md`.
+**Coin of somebody outside the party that nobody gets** (`BothSides`, `toNobody`): see `both-sides.md`.
 
 **Replay:** 70,529 saved pages of all dates, 5,703 answers with coin. 21 differ, first answers and kept ones: 13 for a hero's own sum, 8 for a
 trader's coin. In all 21 the gold came from nobody or went to nobody. In play a hero's own sum has done no harm so far: the heroes had
