@@ -1848,14 +1848,16 @@ dl.screen-tree dd { margin: 0 0 0.2em 0.8em; }
     --beside-size: clamp(1rem, 0.35rem + 0.65vw, 1.4rem);
     /* Beside the quill: the desk's own margins, the ribbons in the right one. */
     --book-room: calc(100vw - var(--quill-width) - 11rem);
-    grid-template: auto minmax(0, 1fr) / var(--quill-width) minmax(0, 1fr);
+    /* On a very wide window the book stays in the middle, and the quill comes along at its edge. */
+    --beside-edge: max(0rem, 50vw - (100vh - 6.6rem) * 0.76 - 1.8rem - var(--quill-width));
+    grid-template: auto minmax(0, 1fr) / calc(var(--beside-edge) + var(--quill-width)) minmax(0, 1fr);
 
     & .masthead { grid-column: 1 / -1; }
-    & .desk { grid-area: 2 / 2; padding: 0.9rem 9.2rem 1.4rem 1.8rem; }
+    & .desk { grid-area: 2 / 2; justify-content: start; justify-items: start; padding: 0.9rem 9.2rem 1.4rem 1.8rem; }
     & .book { --book-height: min(100%, calc(var(--book-room) / 1.52)); max-width: var(--book-room); }
-    & .book:has(> .panel[data-panel="places"]:not([hidden])) { --map-width: min(var(--book-room) - 0.5rem - 3vw, (100vh - 6.6rem) * 1.5957); }
+    & .book:has(> .panel[data-panel="places"]:not([hidden])) { --map-width: min(var(--book-room) - 0.5rem - 3vw, (100vh - 6.6rem) * 1.5957, (100vh - 6.6rem) * 1.52 + 2rem); }
 
-    & .quill-line { grid-area: 2 / 1; min-height: 0; padding: 0.9rem 0 calc(40vh + 2rem) 1.2rem; }
+    & .quill-line { grid-area: 2 / 1; min-height: 0; padding: 0.9rem 0 calc(40vh + 2rem) calc(var(--beside-edge) + 1.2rem); }
     & .quill-form { display: flex; flex-direction: column; height: 100%; padding: 0.8rem 1rem; transform: none; }
     & .quill-row { flex: 1; min-height: 0; grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); }
     & .quill-buttons { width: auto; }
@@ -1873,6 +1875,6 @@ dl.screen-tree dd { margin: 0 0 0.2em 0.8em; }
     & .quill-option-note { display: block; text-align: left; }
 
     /* The DM's answers come under the words that asked for them, in room that is always theirs: the quill keeps its size. */
-    & .table-talk { position: fixed; left: 1.2rem; right: auto; top: calc(60vh - 1.2rem); bottom: auto; width: calc(var(--quill-width) - 1.2rem); max-width: none; max-height: 40vh; margin: 0; transform: none; font-size: calc(var(--beside-size) * 0.95 * var(--text-scale)); }
+    & .table-talk { position: fixed; left: calc(var(--beside-edge) + 1.2rem); right: auto; top: calc(60vh - 1.2rem); bottom: auto; width: calc(var(--quill-width) - 1.2rem); max-width: none; max-height: 40vh; margin: 0; transform: none; font-size: calc(var(--beside-size) * 0.95 * var(--text-scale)); }
   }
 }

@@ -248,7 +248,7 @@ for (const [width, height] of [[1920, 1080], [1280, 640], [390, 844], [844, 390]
 }
 
 // Ryan's wish (#645): a wide window has the quill at the left of the book, and the DM's answer under it.
-for (const [width, height] of [[1280, 640], [2000, 1010]] as const) {
+for (const [width, height] of [[1280, 640], [2000, 1010], [5120, 1300]] as const) {
   test(`the quill stands beside the book at ${width} by ${height}, and nothing lies over the book`, async ({ page }) => {
     await page.setViewportSize({ width, height });
     await page.goto(`/#/${story}`);
@@ -257,6 +257,7 @@ for (const [width, height] of [[1280, 640], [2000, 1010]] as const) {
     const book = await box(".book > .cover");
     const quill = await box(".quill-form");
     expect(quill.x + quill.width).toBeLessThanOrEqual(book.x);
+    expect(book.x - quill.x - quill.width).toBeLessThan(60); // at its edge, however wide the window
     expect(quill.height).toBeGreaterThan(book.height * 0.45);
     expect(book.height).toBeGreaterThan(height * 0.85);
     for (const ribbon of await page.locator(".ribbon").all()) {

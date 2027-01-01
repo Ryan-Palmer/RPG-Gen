@@ -1038,3 +1038,4 @@ Phase 0 is done (go given by Ryan, 7 Dec); its record is `docs/phase0-findings.m
 - 1 January, batch 44: the music's volume is a slider with a much quieter low end (#642); the character form's hint is true again.
 - 1 January, batch 45: the whole picture is shown (#643), Stop reading (#644), and the quill stands beside a bigger book on a wide window (#645).
 - 1 Jan: #646 the DM knows the checks just rolled on the page and the rules of a spell that the question names (runs 646-dice-new3, 646-ask-new3; docs/evals.md 1c).
+- 1 January, batch 48: on a very wide window the quill stands at the edge of the book (#647).
