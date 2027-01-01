@@ -1,4 +1,4 @@
-/// A plain order to share coin between the heroes, and a part of a purse that is handed back (docs/design/share-coin.md). Read from the log
+/// A plain order to share coin between the heroes, a part of a purse that is handed back, and the stake of a bet (docs/design/share-coin.md). Read from the log
 /// once the rules have judged the answer. Sums come from the log, never from the words; in any doubt the answer stands.
 module RPGGen.Core.ShareCoin
 
@@ -161,8 +161,41 @@ let private gotLately (world: World) (pages: Page list) =
         | [ who, gold ] when gold > 0 && world.Characters[who].Purse >= gold -> Some(who, gold)
         | _ -> None)
 
-/// The answer's events with the coin shared out. `start`: the world before them; `pages`: the story before this one. Not for a round page.
-let settle (start: World) (pages: Page list) (input: string) (events: Event list) : Event list =
+let private isRollLost (start: World) rolls =
+    rolls
+    |> List.exists (function
+        | Checked(who, _, _, _, isWon)
+        | Contested(who, _, _, _, isWon) -> not isWon && List.contains who start.Party
+        | _ -> false)
+
+/// It lies here or on a dead body, and nobody is here who could say that it is theirs.
+let private isForTheTaking (start: World) (after: World) (item: Item) =
+    (match World.keeperOf after item with
+     | None -> Denials.restsAt after Set.empty (Id.item item.Id) = Some start.PartyLocation
+     | Some who -> after.Characters[who].Life = Dead && after.Characters[who].Location = start.PartyLocation)
+    && World.present start
+       |> List.forall (fun person -> List.contains person.Id start.Party || not (Sheet.canAct person))
+
+/// Coin from elsewhere than a purse: no sum of the answer is made up then.
+let private hasSource (events: Event list) =
+    events
+    |> List.exists (function
+        | ShopSet _
+        | PromiseMade _
+        | PromisePaid _
+        | PromiseKept _
+        | QuestEnded _ -> true
+        | _ -> false)
+
+/// The answer's events with the coin shared out. `start`: the world before them; `pages`: the story before this one; `rolls`: the page's. Not for
+/// a round page.
+let settle
+    (start: World)
+    (pages: Page list)
+    (rolls: RollResult list)
+    (input: string)
+    (events: Event list)
+    : Event list =
     let after = Evolve.fold start events
 
     match ordered after input with
@@ -174,12 +207,26 @@ let settle (start: World) (pages: Page list) (input: string) (events: Event list
         let others = events |> List.filter (_.IsGoldChanged >> not)
         let paid shares = shares |> List.filter (snd >> (<>) 0) |> List.map GoldChanged
 
-        let held =
+        let free =
             after.Items.Values
             |> Seq.filter (fun item -> isPurse after item && not (isClaimed after heroes item))
-            |> Seq.choose (fun item ->
-                World.keeperOf after item |> Option.filter isHero |> Option.map (fun who -> item, who))
             |> Seq.toList
+
+        let held =
+            free
+            |> List.choose (fun item ->
+                World.keeperOf after item |> Option.filter isHero |> Option.map (fun who -> item, who))
+
+        /// Named by the words and not yet in a hero's hands: whoever the words name first has it, unless a lost roll kept it from them.
+        let lying =
+            if isRollLost start rolls then
+                []
+            else
+                let taker = heroes |> List.tryFind (fun hero -> names hero input) |> Option.defaultValue heroes.Head
+
+                free
+                |> List.filter (fun item -> Cues.namesThing input item && isForTheTaking start after item)
+                |> List.map (fun item -> item, taker.Id)
 
         let lately = gotLately start pages
 
@@ -191,7 +238,7 @@ let settle (start: World) (pages: Page list) (input: string) (events: Event list
                     | ItemCreated made -> made.Id = item.Id
                     | _ -> false)
 
-            match List.filter isMoved held, held |> List.filter (fst >> Cues.namesThing input), held with
+            match List.filter isMoved held, (held |> List.filter (fst >> Cues.namesThing input)) @ lying, held with
             | [ one ], _, _
             | [], [ one ], _ -> Some one
             // "We share the gold out": the only coin that is not yet in anybody's own purse.
@@ -199,14 +246,11 @@ let settle (start: World) (pages: Page list) (input: string) (events: Event list
             | _ -> None
 
         match purse, moved, lately with
-        // Shares that the answer wrote beside the purse are the purse's own coin.
-        | Some(item, who), _, _ when isOurs && moved |> List.forall (fun (_, gold) -> gold > 0) ->
-            let sum = Worth.treasure item
-
-            if moved |> List.sumBy snd <= sum && fits input heroes sum then
-                others @ paid (divided heroes who sum) @ [ ItemDestroyed(item.Id, FoundCoin.takenOut) ]
-            else
-                events
+        // What the answer moves between the heroes beside the purse is the purse's own coin, in sums that it made up.
+        | Some(item, who), _, _ when isOurs && not (hasSource events) && fits input heroes (Worth.treasure item) ->
+            others
+            @ paid (divided heroes who (Worth.treasure item))
+            @ [ ItemDestroyed(item.Id, FoundCoin.takenOut) ]
         // Nothing comes in: what the one hero got before is shared, whatever the answer moved between them.
         | None, _, Some(who, sum) when isOurs && moved |> List.sumBy snd = 0 && fits input heroes sum ->
             others
@@ -224,32 +268,35 @@ let settle (start: World) (pages: Page list) (input: string) (events: Event list
 /// "takes the purse off him and gives him three of it back".
 let private outOf =
     words
-        @"\b(?:purse|pouch)\b.*\b(?:of\s+it|of\s+them|of\s+those|back)\b|\b(?:out\s+of|from)\s+(?:the|that|this|\w+['’]s)\s+(?:\w+\s+){0,2}(?:purse|pouch)\b"
+        @"\b(?:purse|pouch)\b.*\b(?:of\s+it|of\s+them|of\s+those)\b|\b(?:out\s+of|from)\s+(?:the|that|this|\w+['’]s)\s+(?:\w+\s+){0,2}(?:purse|pouch)\b"
 
 let private notOut = words @"\?|n['’]t\b|\b(?:not|never|if|own|offer\w*|promis\w*|would|will|could)\b"
 
-/// A hero pays somebody out of a purse that is itself a thing: the coin comes from it once, and the hero has what is left of it.
+/// A hero pays somebody out of a purse that is itself a thing: the coin comes from it once, and the hero has what is left of it. Where the log still has
+/// the purse with the one who is paid, no words take it from them, and nobody pays for what they never lost.
 let handBack (start: World) (input: string) (events: Event list) : Event list =
     let isHero who = List.contains who start.Party
     let after = Evolve.fold start events
 
     match coinOf events |> List.partition (fst >> isHero) with
     | [ payer, lost ], [ taker, got ] when lost < 0 && got = -lost && outOf.IsMatch input && not (notOut.IsMatch input) ->
-        let isTheirs (item: Item) =
-            let was = start.Items.TryFind item.Id |> Option.bind (World.keeperOf start)
-            let now = World.keeperOf after item
-
-            // The hero's before this page or after it, or a prisoner's, from whom the words have it.
-            (was = Some payer || now = Some payer && was <> Some taker || now = Some taker && was.IsNone)
-            || (was = Some taker && start.Characters[taker].Conditions.ContainsKey Restrained)
+        let isTakers (item: Item) = start.Items.TryFind item.Id |> Option.bind (World.keeperOf start) = Some taker
 
         let purses =
             after.Items.Values
             |> Seq.filter (fun item ->
-                isPurse after item && start.Items.ContainsKey item.Id && Worth.treasure item >= got && isTheirs item)
+                let was = start.Items.TryFind item.Id |> Option.bind (World.keeperOf start)
+                let now = World.keeperOf after item
+
+                isPurse after item
+                && start.Items.ContainsKey item.Id
+                && Worth.treasure item >= got
+                && (was = Some payer || now = Some payer || now = Some taker && (was.IsNone || was = Some taker)))
             |> Seq.toList
 
         match purses with
+        | [ purse ] when isTakers purse && World.keeperOf after purse = Some taker ->
+            events |> List.filter (_.IsGoldChanged >> not)
         | [ purse ] ->
             (events
              |> List.choose (function
@@ -261,4 +308,63 @@ let handBack (start: World) (input: string) (events: Event list) : Event list =
                | left -> [ GoldChanged(payer, left) ])
             @ [ ItemDestroyed(purse.Id, FoundCoin.takenOut) ]
         | _ -> events
+    | _ -> events
+
+/// "Quill bets five gold against Rafe".
+let private bets = words $@"\b(?:bets?|wagers?|stakes?)\b[^.!?;]*?\b{Text.number}\s+{coin}\b"
+
+/// A bet on the one roll of a hero, with the one person of the line who is no hero: who wins it has the other's stake. A trader plays with what is
+/// in the till and the purse. Of anybody else the log does not say what they own (`BothSides`): a hero who wins has it all, and they lose what they are known to have.
+let stake (start: World) (rolls: RollResult list) (input: string) (events: Event list) : Event list =
+    let isHero who = List.contains who start.Party
+
+    let played =
+        rolls
+        |> List.choose (function
+            | Checked(who, _, _, _, isWon)
+            | Contested(who, _, _, _, isWon) when isHero who -> Some(who, isWon)
+            | _ -> None)
+
+    let others =
+        World.present start
+        |> List.filter (fun person -> not (isHero person.Id) && person.Life = Alive && names person input)
+
+    let line = quoted.Replace(input, " ")
+
+    match played, others, Text.sumsInOrder line with
+    | [ who, isWon ], [ other ], [ sum ] when
+        sum > 0
+        && sum <= min start.Characters[who].Purse (PageLimit.limits start).Page
+        && bets.IsMatch line
+        && not (doubt.IsMatch line)
+        && coinOf events |> List.forall (fun (one, _) -> one = who || one = other.Id)
+        ->
+        let shop = start.Shops.TryFind other.Id
+
+        let has = other.Purse + (shop |> Option.map _.Till |> Option.defaultValue 0)
+
+        let change =
+            if not isWon then -sum
+            elif shop.IsSome then min sum has
+            else sum
+
+        let theirs =
+            match shop with
+            | Some shop ->
+                let till = max 0 (shop.Till - change)
+
+                [ ShopSet(other.Id, { shop with Till = till }); GoldChanged(other.Id, shop.Till - change - till) ]
+            | None -> [ GoldChanged(other.Id, -(min change has)) ]
+
+        let isStake =
+            function
+            | GoldChanged _ -> true
+            | ShopSet(trader, _) -> trader = other.Id
+            | _ -> false
+
+        (events |> List.filter (isStake >> not))
+        @ (GoldChanged(who, change) :: theirs
+           |> List.filter (function
+               | GoldChanged(_, gold) -> gold <> 0
+               | _ -> true))
     | _ -> events

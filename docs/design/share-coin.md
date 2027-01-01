@@ -38,3 +38,30 @@ answer stands. The other can lose no more than they have.
 | 6. Saved pages changed where the line bets nothing | 0 |
 | 7. Tests and live: a winner who is poorer, or a loser who is richer | 0 |
 | 8. `evals/mechanics/stakes.json` (seen), 3 tries: right in every try with a roll | 3 of 4 lines |
+
+## What was built, and what the runs changed (`Core/Rules/ShareCoin.fs`, events only, after `FoundCoin`)
+
+- The first live run (`20270101-101935-share-new`) showed the answer leaving the named purse on the dead man and making up small sums. So a purse that the line names and that lies there, with nobody alive
+  who could claim it, is shared as well, unless a roll of the page was lost; and what the answer moves between the heroes beside the purse is not paid on top of it.
+- The doubt about time and wishes is read in the sentence that gives the order, and words that pay somebody else in the whole line. This was fitted to the sets of #628, so their counts are not blind.
+- The stake: my first version took a trader's purse for all their money; the till is where it is. And "the other can lose no more than they have" holds for a trader only: the log does not say what anybody
+  else owns (`BothSides`), so a hero who wins has the whole stake. The sum is no more than the hero has, nor than the page's limit.
+- **thing-07 is half mended.** In the log the prisoner still has the purse, and nothing says that he is bound. No words take it from him without a roll, or theft would be free; but the hero no longer pays
+  from their own gold for it. When the purse is the hero's, the part comes out of it, the rest is the hero's, and the purse is gone.
+
+## Results
+
+| Mark | Result |
+|---|---|
+| 1. Saved pages, coin moved unasked | **0** of 81,273; and of 4,503 pages of the mechanics runs only lines that order a split, a bet or a part back (`spikes/share-coin/sheets.fsx`) |
+| 2. Totals changed by a split | **0**: the sum is shared as the log has it (tests) |
+| 3. Spent sets of #628, not EVERY but paid | **0** of 102 (caught: 19 of 58 EVERY; the rest are other wordings, and the answer stands) |
+| 4. `split`, 3 of 3 | **missed: 5** of 8 (19 of 24 tries; 14 before the lying purse, `20270101-102557-share-new-2`). Two tries lost the roll for the purse; `split-08` has a second 35 gold in its scene, and the answer takes that one |
+| 5. `no-split`, coin shared in any try | **missed as written**: in `keep-03` the answer itself gives the other hero coin for shared bread (2 of 3). The rule did nothing there; an older fault |
+| 6. Saved pages changed by the stake without a bet | **0** |
+| 7. A winner who is poorer, a loser who is richer | **missed once** in the second run (the answer also moved a thing, so the page went the way of a sale, where the rule was not asked); mended, then **0** of 10 rolled pages in the third (`20270101-103202-stake-new-3`) |
+| 8. `stakes.json`, every rolled try right | **missed as judged: 1** of 4 lines. The facts ask that a tinker and a chandler lose coin that the log does not know they have, and the answer moves other things. The hero's own gold is right on all 10 rolled pages (4 of 4 lines) |
+
+On a page with no roll (two tries of a throw of dice) the answer still takes the hero's stake and gives it to nobody: left.
+
+The three lines of the sheet, by the saved answers: gold-07 11 and 11 (was 22 and 0); gold-11 the winner has 5 more (was 5 less); thing-07 no coin moves (was 3 less).

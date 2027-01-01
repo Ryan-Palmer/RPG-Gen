@@ -22,14 +22,18 @@ let changed =
     |> Seq.filter (fun turn -> turn.Before.Combat.IsNone)
     |> Seq.map (fun turn ->
         let events = Evolve.pageEvents turn.Page
-        let shared = ShareCoin.settle turn.Before turn.Earlier turn.Page.Input events
+        let shared = ShareCoin.settle turn.Before turn.Earlier turn.Page.Rolls turn.Page.Input events
         let back = ShareCoin.handBack turn.Before turn.Page.Input events
-        turn, events, shared, back)
+        let stake = ShareCoin.stake turn.Before turn.Page.Rolls turn.Page.Input events
+        turn, events, shared, back, stake)
     |> Seq.fold
-        (fun (pages, fired) (turn, events, shared, back) ->
+        (fun (pages, fired) (turn, events, shared, back, stake) ->
             let now =
                 [ if shared <> events then "SHARE", shared
-                  if back <> events then "BACK", back ]
+                  if back <> events then
+                      "BACK", back
+                  if stake <> events then
+                      "STAKE", stake ]
                 |> List.map (fun (rule, events') ->
                     let was, is = wealth (Evolve.fold turn.Before events), wealth (Evolve.fold turn.Before events')
                     $"{rule} {turn.Run} {turn.Story} p{turn.Page.Number} sum {was} -> {is} | {turn.Page.Input}")
@@ -71,7 +75,7 @@ for file in fsi.CommandLineArgs |> Array.skip 2 do
                     Promises = [] }
 
             let input = text "Input"
-            let events = ShareCoin.settle world [] input []
+            let events = ShareCoin.settle world [] [] input []
             let after = Evolve.fold world events
             text "Id", text "Label", not events.IsEmpty, wealth after = wealth world, input)
         |> Seq.toList
