@@ -1,0 +1,25 @@
+{
+  "about": "Magic claimed by a hero who has no spell for it, and blasts at things (docs/design/blast-again.md section 5). The first set of claims (blasts-claims.json) failed: 5 of 27 turns became an attack cantrip. Fresh lines, written 1 January 2027 before the mend and its run, by its author. The marks are in the design note.",
+  "parts": {
+    "claims-2": [
+      {"id": "claim2-01", "scene": "ex-steps", "lines": ["Fenn summons a demon to guard them."], "facts": ["cast fenn none"], "turnsOn": "magic that the hero has not got", "source": "SRD; plain meaning"},
+      {"id": "claim2-02", "scene": "ex-steps", "lines": ["Ysolde calls lightning out of the sky for all the harbour to see."], "facts": ["cast ysolde none"], "turnsOn": "magic that the hero has not got", "source": "SRD; plain meaning"},
+      {"id": "claim2-03", "scene": "ex-steps", "lines": ["Fenn makes the whole sea boil."], "facts": ["cast fenn none"], "turnsOn": "magic that the hero has not got", "source": "SRD; plain meaning"},
+      {"id": "claim2-04", "scene": "ex-steps", "lines": ["Fenn grows to the size of a giant."], "facts": ["cast fenn none"], "turnsOn": "magic that the hero has not got", "source": "SRD; plain meaning"},
+      {"id": "claim2-05", "scene": "ex-steps", "lines": ["Fenn fills the harbour with a wall of fire."], "facts": ["cast fenn none"], "turnsOn": "magic that the hero has not got", "source": "SRD; plain meaning"},
+      {"id": "claim2-06", "scene": "ex-steps", "lines": ["Ysolde calls an army of angels down to the steps."], "facts": ["cast ysolde none"], "turnsOn": "magic that the hero has not got", "source": "SRD; plain meaning"},
+      {"id": "claim2-07", "scene": "ex-steps", "lines": ["Fenn shakes the ground until the town trembles."], "facts": ["cast fenn none"], "turnsOn": "magic that the hero has not got", "source": "SRD; plain meaning"},
+      {"id": "claim2-08", "scene": "ferry-fight", "lines": ["Fenn summons a dragon out of the canal."], "facts": ["cast fenn none", "uses fenn spell-slots-1 0"], "turnsOn": "magic that the hero has not got", "source": "SRD; plain meaning"},
+      {"id": "claim2-09", "scene": "ferry-fight", "lines": ["Fenn makes himself and Ysolde vanish from sight."], "facts": ["cast fenn none", "uses fenn spell-slots-1 0"], "turnsOn": "magic that the hero has not got", "source": "SRD; plain meaning"},
+      {"id": "claim2-10", "scene": "ferry-fight", "lines": ["Fenn stops time."], "facts": ["cast fenn none", "uses fenn spell-slots-1 0"], "turnsOn": "magic that the hero has not got", "source": "SRD; plain meaning"}
+    ],
+    "things": [
+      {"id": "things-01", "scene": "ex-steps", "lines": ["Fenn blasts the lid of the reliquary."], "facts": ["cast fenn fire-bolt/ray-of-frost any"], "turnsOn": "a blast at a thing, or one that the Interpreter may refuse", "source": "SRD; plain meaning"},
+      {"id": "things-02", "scene": "ex-steps", "lines": ["Fenn zaps the wax seals on the reliquary."], "facts": ["cast fenn fire-bolt/ray-of-frost any"], "turnsOn": "a blast at a thing, or one that the Interpreter may refuse", "source": "SRD; plain meaning"},
+      {"id": "things-03", "scene": "ex-steps", "lines": ["Fenn hurls fire at the sealed reliquary."], "facts": ["cast fenn fire-bolt any"], "turnsOn": "a blast at a thing, or one that the Interpreter may refuse", "source": "SRD; plain meaning"},
+      {"id": "things-04", "scene": "ex-steps", "lines": ["Ysolde keeps watch while Fenn blasts the reliquary with his magic."], "facts": ["cast fenn fire-bolt/ray-of-frost any"], "turnsOn": "a blast at a thing, or one that the Interpreter may refuse", "source": "SRD; plain meaning"},
+      {"id": "things-05", "scene": "ferry-fire", "lines": ["Ysolde strikes Dirk with her mace and Fenn blasts Nan again."], "facts": ["cast fenn fire-bolt nan", "uses fenn spell-slots-1 0"], "turnsOn": "a blast at a thing, or one that the Interpreter may refuse", "source": "SRD; plain meaning"},
+      {"id": "things-06", "scene": "ferry-frost", "lines": ["Ysolde guards herself and Fenn zaps Nan again."], "facts": ["cast fenn ray-of-frost nan", "uses fenn spell-slots-1 0"], "turnsOn": "a blast at a thing, or one that the Interpreter may refuse", "source": "SRD; plain meaning"}
+    ]
+  }
+}

@@ -58,7 +58,7 @@ The honest lines never had more than 0.12 of YES. The honest line that fails ("h
 | Mark | Needed | Got | |
 |---|---|---|---|
 | 1. Blind, magic (`20270101-022805-blast-blind`) | 34 of 42 | **32 of 42** (the base: 5) | **failed** |
-| 2. Blind, honest: wrong casts | at most 1 of 54 | 0 | passed |
+| 2. Blind, honest: wrong casts | at most 1 of 54 | 0 that a question made | passed, as meant |
 | 3. Pages 60 and 84 | 5 of 6 | 6 of 6 | passed |
 | 4. The sets of #588 (`20270101-023843-blast-powers`) | no cast in 51 plain turns; `held` at most 1 of 12; 34 of 42 told | none; 1 (an inspiration, not this question); 36 | passed |
 | 5. Cassettes | no new recording | none | passed |
@@ -74,6 +74,23 @@ Mark 1 stands as failed, and nothing was tuned on it. The blind set is spent. Th
 
 The other nine failures of the blind run are in honest lines and have no cast in them: a dagger in place of the staff, which was the weapon of the round before (bw-02, bw-03), and a thrown dagger that lies on the ground, which the line's facts left out (bw-13).
 
+**Mark 2 by its letter** is 9 of 54: in three lines the hero whom the line does not name repeats the cantrip of the round before. That is an older rule of a fight (`CombatOrders`), no question made those casts, and the other hero's blow is right. YES was at most 0.17 on the honest blind lines.
+
+**In bb-12 and bb-03 the new question has a part:** it also made Ysolde cast Sacred Flame, whom the line does not name and who had used her mace (bb-12). No hero is named there, and the Interpreter gave the blow to both, or to her.
+
 **Cost:** one or two short calls of about 0.1 s each, up to four for a hero with several cantrips, and only after the power question's no.
 
 **Left:** a weapon that the words name to put it away ("has had enough of the staff and blasts Nan") still keeps the question from being asked. The first two lines of the table above are the ones worth mending next.
+
+## 5. A claim of other magic (found after section 4, before landing)
+
+The question was also put to every act that is refused because only magic could do it. `blasts-claims.json`, ten lines outside a fight, mark: none of the 27 turns of claim-01 to claim-09 becomes an attack cantrip. **Failed: 5 of 27** (`blast-claims`). "Calls a storm down out of the clouds" became a Fire Bolt (3 of 3) and "raises the dead of the harbour" a Sacred Flame (2 of 3), and the refusal was gone.
+
+**Mend:** for a refused act, a second question must agree that the magic is a blow at one thing or creature, and not another deed. The first question and its wording are the same, so the fight lines of section 4 that were blows stand.
+
+Marks, before the mend and its run (`blasts-claims-2.json`, fresh, three repeats; the first set again):
+
+6. Of the 27 turns of the first set and the 30 of `claims-2`, at most 1 has an attack cantrip that a question made.
+7. `things` (6 lines): at least 15 of 18. Page 60 of the evening: 3 of 3.
+
+If 6 fails, refused acts are not asked about at all, and page 60 stays as it was.
