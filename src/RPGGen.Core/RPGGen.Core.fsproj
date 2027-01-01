@@ -60,6 +60,7 @@
     <Compile Include="Graph.fs" />
     <Compile Include="PlayersView.fs" />
     <Compile Include="Writings.fs" />
+    <Compile Include="LookBack.fs" />
     <Compile Include="Residents.fs" />
     <Compile Include="Travel.fs" />
     <Compile Include="Sheet.fs" />

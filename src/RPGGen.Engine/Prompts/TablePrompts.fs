@@ -421,7 +421,7 @@ let tableHistory = 6
 
 /// The asker's user turn, from players-safe parts only (as `suggestUser`): the players' sheet, the people with the
 /// party as the party saw them, the story so far (`Slice.storySoFar`), the latest page's words, the jobs they were told of
-/// and have not taken, the writings they have read (`Writings.all`), what was told at the table before (`Questions.told`), what an answer may describe (id: name), then the
+/// and have not taken, the writings they have read (`Writings.all`), the older pages that tell of what is asked (`LookBack`), what was told at the table before (`Questions.told`), what an answer may describe (id: name), then the
 /// player's question.
 let askUser
     (sheet: string)
@@ -430,6 +430,7 @@ let askUser
     (latestPage: string)
     (jobs: string list)
     (read: string list)
+    (older: LookBack.Passage list)
     (told: string list)
     (describable: string list)
     (question: string)
@@ -439,6 +440,11 @@ let askUser
         yield! section "WHAT THE PARTY HAS READ:" read
         yield! section "TOLD AT THE TABLE BEFORE:" told
         yield! section "YOU MAY DESCRIBE (id: name):" describable
+        // Last, beside the question: further up the DM had the answer there and still did not know it (looks-back.md).
+        yield!
+            section
+                "OLDER PAGES THAT BEAR ON THE QUESTION (the players have read them word for word, so they know all that these tell; it may have changed since):"
+                [ for passage in older -> $"Page {passage.Page}: {passage.Words}" ]
         ""
         $"THE PLAYER ASKS: {question.Trim()}"
         ""

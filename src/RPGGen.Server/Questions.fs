@@ -130,6 +130,7 @@ let prompt (story: Store.Story) (question: string) =
         (jobs (AskKnown.isKnown story.World (metIn story view)) story.Pages)
         (Writings.all story.World
          |> List.map (fun said -> $"- {Strangers.veil (Strangers.ofPages story.Pages) said}"))
+        (LookBack.passages story.Pages question)
         (told story.Pages |> List.map (Strangers.veil (Strangers.ofPages story.Pages)))
         (describable (describedIn story))
         question
