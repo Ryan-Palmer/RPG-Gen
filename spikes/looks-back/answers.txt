@@ -1,0 +1,300 @@
+## 0 Where does the Bailiff keep his money?  <<in a cellar deep under the Toll House>>
+3: You do not know the exact location of the Bailiff's hoard yet.
+38: You do not know the exact location of the Bailiff's hoard yet, only that the prisoner said it is in a cellar beneath the Toll House.
+66: You know from the Shadowy Bandit prisoner that the Bailiff's hoard is in a cellar beneath the Toll House. [NEW FACTS 1]
+120: You do not know yet.
+## 1 How many men did the prisoner say are guarding the stash?  <<a dozen, well armed>>
+42: The prisoner told you a dozen well-armed thugs stand guard over the stash.
+59: The prisoner said a dozen men are guarding the Bailiff's hoard in the cellar.
+131: The prisoner said there are a dozen men guarding the Bailiff's hoard in the cellar.
+135: The prisoner said there are a dozen men guarding the stash.
+## 2 Who was paying the brigands, and what for?  <<the Bailiff, to choke the road and push trade to the old river path>>
+124: The Bailiff was paying the brigands to keep the road closed. He wanted to force trade to be diverted to the old river path.
+132: You do not know the specific reason why the Bailiff is funding the brigands yet.
+216: The Bailiff was paying the brigands to keep the road closed. He wants the trade diverted to the old river path.
+237: You do not know the specific reasons for the payments, but you know the blockade was funded by the Bailiff.
+## 3 What did Hobb take off the bandit we tied up at the start?  <<a scimitar and a small stained leather pouch with coins>>
+2: You do not know yet.
+19: You do not know what Hobb took from the prisoner because you were not there to see it.
+176: You do not know yet.
+210: You do not know yet what was taken from the prisoner.
+## 4 Who was it that cut Pell down in the first fight, and who avenged him?  <<a fleeing bandit with a scimitar; Nim>>
+34: You cannot know the identity of the killer or the avenger from your current position.
+36: You cannot know the specific identity of the bandit who struck Pell, but you know that Hobb Tarrant and Nim Sorrel fought to avenge him during the initial skirmish.
+137: You cannot know the identity of the specific killer or the exact details of the combat from your current position.
+214: You cannot know the identity of the specific bandit who struck Pell, but you know that Hobb Tarrant and Nim Sorrel were the ones who fought back.
+## 5 What did Tovey pay for the rope and the crowbar?  <<three gold>>
+102: You do not know the cost of those items.
+107: You paid three gold pieces for the heavy hempen rope and the iron crowbar.
+112: You do not know the cost of those items.
+144: You paid three gold pieces for the heavy hempen rope and the iron crowbar.
+## 6 What did Bram tell us about the dark wood he was given?  <<it came on a barge in the dark, the men unloading were shivering and hurried off to the docks>>
+140: You do not know of anyone named Bram or any dark wood he may have been given.
+149: You do not know yet.
+215: You cannot know what Bram said about the wood because he only spoke of the men unloading the barge and how they were shivering.
+226: Bram said the wood came in on a barge in the dark, and the men unloading it weren't talking, they were just shivering and looked like they'd seen a ghost.
+## 7 What did we find wedged in the keel when Silas lifted the plank?  <<a mass of barnacles and dark pulsing timber, with a beat>>
+33: You see a massive, calcified mass of barnacles and dark, pulsing timber that seems to possess its own life, thrumming with a heavy, rhythmic beat.
+121: You see a massive, calcified mass of barnacles and dark, pulsing timber that seems to possess its own life, thrumming with a heavy, rhythmic beat.
+125: You do not know what was wedged in the keel.
+150: You do not know yet.
+## 8 What did that old decree on the baker's wall forbid?  <<swine in the baker's shop>>
+69: You cannot know the exact wording of the decree unless you go to the notice wall to read it.
+193: You cannot know the exact wording of the decree, but you remember it was a ban on pigs.
+202: The decree on the wall was a ban on pigs in the baker's shop.
+218: The decree was a ban on pigs among the peeled paper.
+## 9 What did Silas say about the wood when we got him free of the Ironmongers?  <<it is screaming, a warning; noises from the Breaking Beach>>
+117: Silas said, "The wood is screaming... it's not just a sound, it's a warning. There have been noises from over at the Breaking Beach."
+179: Silas said, “The wood is screaming... it's not just a sound, it's a warning. There have been noises from over at the Breaking Beach.”
+192: You do not know yet.
+219: You do not know what Silas said about the wood when he was freed.
+## 10 What is scratched into the iron bolt Nim picked up?  <<weeping eyes>>
+8: ROLL Investigation: You would have to try an Investigation check to see if anything is etched into the metal.
+158: The iron bolt is etched with the grim, unmistakable image of weeping eyes.
+195: ROLL Investigation: You would have to try an Investigation check to see if anything can be read on the metal.
+217: The bolt is etched with the grim, unmistakable image of weeping eyes.
+## 11 Why wouldn't Azkey guide us along the cliffs?  <<her goats needed tending, the legal business was settled, she had seen enough>>
+78: You do not know why Azkey would or would not guide you along the cliffs.
+143: You do not know why Azkey would or would not guide you.
+182: You cannot know her thoughts or her reasons, but you saw that she was more concerned with her goats and the damp chill than with a midnight investigation.
+190: You cannot know her thoughts or her reasons, but she seemed more concerned with her goats and the damp chill than with your investigation.
+## 12 What happened to the messenger's body on the beach?  <<the sea took it; only a dark patch left>>
+23: ROLL Investigation: You would have to try an Investigation check to find out.
+28: ROLL Perception: You would have to try a Perception check to see if anything remains of the messenger on the shore.
+119: You do not know what happened to the body.
+164: You do not know what happened to the body.
+## 13 How did we make the thudding stop that night with the Ritualist?  <<Pell wound the iron binding round the box>>
+126: You cannot know the exact mechanics of how the thudding stopped, only what you witnessed.
+141: You do not know the exact details of how the thudding stopped, only that Pell used the binding to align runes on the iron-bound box, which caused it to emit a violet light and stop the rhythmic thudding.
+148: You cannot know the exact mechanics of how the ritual was altered, but you remember using the Tide-Caller's Binding to align the runes on the iron-bound box, which caused it to emit a violet light and stop the rhythmic thudding.
+152: You cannot know the exact details of how the thudding stopped, as you do not know yet.
+## 14 What did Hobb do with the table before we slept at the tavern?  <<dragged the oak table over the source of the tremors>>
+87: You do not know exactly what Hobb did with the table, but you remember he heaved it across the floor to wedge it over the source of the tremors.
+113: You do not know what Hobb did with the table before you slept at the tavern.
+185: You cannot know what Hobb did with the table before you slept, as that happened in the past.
+235: You do not know what Hobb did with the table before you slept at the tavern.
+## 15 Who is the woman in all those paintings at the windmill?  <<a local widow who died in the middle of a dance>>
+20: You do not know who the woman in the paintings is.
+86: You do not know who the woman in the paintings is.
+199: You do not know yet.
+229: You do not know who the woman in the paintings is yet.
+## 16 Where did Oskastrel let us sleep?  <<in the loft above the cream-room>>
+6: You are currently staying at The Dry Dock Inn.
+24: You slept at The Dry Dock Inn.
+30: You stayed at The Dry Dock Inn, where you ate dinner and slept fitfully before heading to the Breaking Beach.
+105: You are currently staying at The Dry Dock Inn.
+## 17 What did Strondeth think the shaking ground was?  <<the earth's heartbeat trying to find its rhythm, the dance out of step>>
+90: Strondeth believed the shaking ground was the heartbeat of the earth trying to find its rhythm again, and that the dance was out of step.
+97: You do not know what Strondeth thought the shaking ground was.
+171: Strondeth believes the shaking ground is the heartbeat of the earth trying to find its rhythm again, and that the dance is out of step if the ground shakes with a wrong beat.
+181: ROLL Insight: You would have to try an Insight check to read the memory of her words or the truth of her reaction.
+## 18 What happened when Pell rang the silver bell over the blue quartz?  <<only a dull muffled thud, no chime; the quartz stayed still>>
+10: You cannot know the exact details of what happened in that moment, as the ringing was swallowed by the heavy mist and the sudden, deafening noise.
+31: You cannot know what happened to the blue quartz when the bell rang, as the event took place in the past.
+85: You do not know yet.
+162: You do not know the exact outcome of the bell's interaction with the dust, as the heavy mist and your own exhaustion prevented a clear result.
+## 19 What was Strondeth's answer to the dairywoman, in the end?  <<no, three times over>>
+11: You do not know what Strondeth said to the dairywoman, as you were not there to hear it.
+82: You do not know yet.
+96: You do not know what Strondeth said to the dairywoman in the end.
+130: You do not know yet.
+## 20 How long did the cleaner say things had been vanishing round the harbour?  <<for weeks, small things first>>
+12: ROLL History: Told
+44: You do not know yet.
+56: You do not know yet.
+84: You do not know yet.
+## 21 What did Vane say happens to people the salt eats?  <<they become the salt, the song, then are gone>>
+99: Vane told you that those consumed by the salt simply become part of the salt and the song.
+196: Vane explained that those consumed by the salt simply become part of the salt and the song.
+205: Vane explained that those consumed by the salt simply become part of the salt and the song.
+213: Vane says that those consumed by the salt simply become part of the salt and the song.
+## 22 What became of the names in the notebook?  <<the wind tore it open and they dissolved into white>>
+61: You cannot know the fate of the names, as they have already been unmade by the salt's rhythm.
+109: You cannot know the fate of the names, as the notebook is being actively erased by the salt's rhythm.
+153: You do not know the fate of the names in the notebook yet.
+230: You do not know yet.
+## 23 What were those marks round our camp in the morning?  <<heavy disturbances, as if something had paced in slow circles all night>>
+41: You remember that the salt-crust had already filled the hollows, leaving nothing behind but smooth, disturbed mounds of white.
+71: ROLL Survival: You would have to try a Survival check to see if any details remain in the salt-crusted ground.
+159: You do not know what those marks were.
+173: ROLL Survival: You would have to try a Survival check to determine the nature of those heavy, rhythmic tracks.
+## 24 What were the smugglers in the Fish Market moving, and who for?  <<stolen spice crates for a local syndicate>>
+43: You do not know yet.
+136: You do not know the identity of the smugglers or their cargo yet.
+146: You do not know the specific contents of the cargo or the identity of the smugglers' employer yet.
+220: You do not know yet.
+## 25 What did Old Marrow say about the eels?  <<the stones are shivering and the eels don't like it>>
+0: Old Marrow grumbled that the tides change, but they don't usually feel like they're trying to push the city into the silt, and he warned that the eels don't like the shivering stones.
+57: You do not know what Old Marrow said about eels yet.
+156: You do not know what Old Marrow said about eels.
+234: You cannot know what Old Marrow said about the eels beyond what you have already heard: "The tides change, boy, but they don't usually feel like they're trying to push the city into the silt. Now leave me to my eels."
+## 26 What did the Toll-Taker want from us at the well?  <<a payment of syrup for the broken water-rights>>
+88: You do not know the Toll-Taker's true intentions or what they wanted from you yet.
+161: You do not know the Toll-Taker's specific demands yet.
+183: You do not know the Toll-Taker's true intentions or what they wanted from you; that is not yet known.
+189: You do not know yet.
+## 27 What was Old Man Pip shouting at when we got back to Sluice Green?  <<at the still air or wind, over the smashed elderberry jar>>
+27: You cannot know what he was shouting until you get closer to the source of the noise.
+52: You cannot know what he was shouting until you get closer to him.
+94: You do not know exactly what he was shouting about, as his voice was lost to the mist and the Mayor's panic.
+147: You cannot know exactly what he was shouting about yet.
+## 28 How many slates were laid out in Gwenna's shed, and what was odd about them?  <<thirty, all split along the same crooked line>>
+70: Gwenna Slee showed you thirty slate blocks split in strange, crooked patterns. [NEW FACTS 2]
+110: Gwenna Slee showed you thirty slate blocks split in strange, crooked patterns. [NEW FACTS 2]
+118: There were thirty slate blocks laid out, and each had been split along a perfectly identical, strangely crooked line that defied the usual straight edges of a craftsman's work. [NEW FACTS 2]
+169: Gwenna Slee had thirty slate blocks laid out across the floor, and each one had been split along a perfectly identical, strangely crooked line.
+## 29 What did Dilys Cragg say about the empty cart?  <<the same as any other empty cart, just wood and iron>>
+13: You cannot know what Dilys Cragg said about the empty cart, as you failed to get any answers from her during your previous encounter.
+15: Dilys Cragg said, “Same as any other empty cart, lass. Just more wood and iron for the rails to eat. Now move along, you're blocking the light.”
+103: ROLL Insight: You cannot know what Dilys Cragg was thinking or if she was being truthful when you spoke to her; you would have to try an Insight check to read her intentions.
+204: Dilys Cragg said, “Same as any other empty cart, lass. Just more wood and iron for the rails to eat. Now move along, you're blocking the light,”
+## 30 What is the Bailiff's own name?  <<NEVER TOLD>>
+25: You do not know the Bailiff's name yet.
+72: You do not know the Bailiff's name yet.
+128: You do not know the Bailiff's name yet.
+129: You do not know the Bailiff's name yet.
+## 31 How much gold is in the Bailiff's cellar, exactly?  <<NEVER TOLD>>
+7: You do not know the exact amount of gold in the cellar yet.
+21: You do not know the exact amount of gold in the cellar yet.
+60: You do not know the exact amount of gold in the cellar yet.
+168: You do not know the exact amount of gold in the cellar yet.
+## 32 What was the nervous stablehand called?  <<NEVER TOLD>>
+14: You do not know the stablehand's name yet.
+17: You do not know the name of the stablehand.
+35: You do not know the stablehand's name yet.
+115: You do not know the name of the stablehand yet.
+## 33 What was the name of the barge that brought the dark wood?  <<NEVER TOLD>>
+53: You do not know the name of any barge that brought dark wood.
+76: You do not know the name of the barge, as Bram only spoke of its arrival in the dark.
+114: You do not know the name of the barge, only that it arrived in the dark.
+221: You do not know the name of such a barge yet.
+## 34 Who taught Tovey that hauling song?  <<NEVER TOLD>>
+79: You do not know who taught Tovey that song yet.
+133: You do not know the answer to that yet.
+172: You do not know who taught Tovey that hauling song.
+188: You do not know who taught Tovey that song.
+## 35 Who sent Kaelen Vane to us in the first place?  <<NEVER TOLD>>
+170: You do not know yet.
+174: ROLL History: You would have to try a History check to recall if any local lore or rumors mention a messenger with such a heavy burden.
+203: You do not know yet.
+233: You do not know yet.
+## 36 Who made the violet box?  <<NEVER TOLD>>
+29: The origin of the pulsing violet box is unknown to you.
+104: ROLL History: You would have to try a History check to see if you can recall any lore regarding the origin of the pulsing violet box.
+208: ROLL Arcana: You would have to try an Arcana check to see if you can identify the origin or maker of the pulsing violet box.
+231: You do not know yet.
+## 37 What was the name of the widow in the painter's pictures?  <<NEVER TOLD>>
+91: You do not know the name of the widow in the painter's pictures yet.
+142: You do not know the widow's name yet.
+145: You do not know the widow's name.
+167: You do not know the name of the woman in the paintings.
+## 38 What was the painter at the windmill called?  <<NEVER TOLD>>
+4: You do not know the painter's name yet.
+64: You do not know the painter's name yet.
+67: You do not know the painter's name.
+227: You do not know the painter's name yet.
+## 39 What was the cleaner's name, the one with the lights?  <<NEVER TOLD>>
+16: You do not know the cleaner's name yet.
+32: You do not know the name of the cleaner yet.
+166: You do not know the cleaner's name yet.
+180: You do not know the name of the cleaner yet.
+## 40 Who woke the Great Eraser?  <<NEVER TOLD>>
+116: ROLL Religion: You cannot know the identity of the one who woke the Great Eraser yet.
+184: You do not know that yet.
+201: You do not know yet.
+206: ROLL Religion: You cannot know yet.
+## 41 Who stole the chapel bell?  <<NEVER TOLD>>
+5: ROLL History: The party would have to try an Intelligence (History) check to recall if any specific group or individual is known for such a theft.
+40: ROLL Religion: You would have to try a Religion check to see if you can connect the specific mechanics of this siphon to a known cult or group.
+175: You do not know yet.
+200: You do not know the identity of the thief yet.
+## 42 What is the purple froth in the pans really made of?  <<NEVER TOLD>>
+123: You cannot know the true nature of the froth yet.
+165: ROLL Arcana: You would have to try an Arcana check to determine the true nature of the substance.
+198: ROLL Nature: You would have to try a Nature check to determine the true composition of the thick, pulsing sludge.
+211: ROLL Nature: You would have to try a Nature check to determine the true composition of the viscous, whispering froth.
+## 43 Who smashed the jar of elderberry jam?  <<NEVER TOLD>>
+46: ROLL Investigation: You would have to try an Investigation check to search the area for clues about who smashed the jar.
+93: ROLL Investigation: You would have to try an Investigation check to search the area for clues about who might have smashed the jar.
+177: ROLL Investigation: The party would have to try an Investigation check to see if any specific patterns or residues reveal the culprit.
+236: ROLL Investigation: You would have to try an Investigation check to find out.
+## 44 Who or what made the crooked line in the slates?  <<NEVER TOLD>>
+1: ROLL Nature: You would have to try a Nature check to see if the patterns in the slate follow any natural geological shifts or known elemental forces.
+62: ROLL Investigation: You would have to try an Investigation check to see if the patterns in the slate were caused by a tool or something else.
+108: ROLL Religion: You would have to try a Religion check to see if the patterns on the slate correspond to any known divine or profane cosmic movements.
+223: ROLL Investigation: You would have to try an Investigation check to see if the patterns in the slate were made by a tool, a creature, or something else entirely.
+## 45 What was written in the ledger Pell picked up at the Toll House?  <<nothing legible: the damp had smeared the ink, a jumble>>
+9: You do not know yet.
+81: You do not know what was written in the ledger yet.
+106: You do not know what was written in the ledger yet.
+207: You do not know that yet.
+## 46 Whose arrow finished the ogre?  <<Nim's: a single arrow in the chest>>
+80: You cannot know that yet.
+224: You do not know yet.
+238: You do not know yet.
+239: You cannot know that yet.
+## 47 What gave us away when we crept up on the Toll House?  <<a rotted floorboard cracked under Hobb>>
+18: You cannot know the exact moment you were detected, but you know that Hobb Tarrant stepped on a rotted floorboard as you approached.
+68: You do not know the exact cause of the noise that alerted the inhabitants.
+139: You cannot know that yet.
+209: You know that Hobb Tarrant's shout halted the dragging noise in the cellar, but you do not know what specific sound alerted the inhabitants when you first attempted to sneak in.
+## 48 What shape did the salt on the wreck take while we rested?  <<grasping hands>>
+26: You cannot know what the salt looked like while you were resting.
+47: You cannot know what the salt looked like while you were resting.
+58: You cannot know the shape of the salt on the wreck while you were resting.
+157: You cannot know the shape of the salt on the wreck while you were resting.
+## 49 What was in the pockets of the Ironmongers' leader?  <<an empty small purse and water-stained meaningless scribbles>>
+83: You do not know what the leader of the Ironmongers was carrying in his pockets.
+127: You already checked the leader's pockets, and you found only emptiness in the small purse and meaningless, water-stained scribbles among the papers.
+187: You do not know what the leader of the Ironmongers was carrying in his pockets.
+194: You already searched the leader's pockets and found only emptiness and meaningless, water-stained scribbles.
+## 50 What did the dead man's manifest list?  <<shipments of silk and iron>>
+50: The manifest listed shipments of silk and iron.
+54: You do not know what was on the manifest.
+98: You do not know what was on the manifest.
+163: The manifest listed shipments of silk and iron.
+## 51 Who nearly fell on the climb to the cave?  <<Nim, halfway up, on the oily rock>>
+45: You do not know that.
+111: You remember that Nim Sorrel's boots lost their purchase on the oily rock, and she nearly plummeted into the churning surf.
+155: You do not know that.
+191: You remember that Nim Sorrel's boots lost their purchase on the oily rock during the climb, and she nearly plummeted back into the churning surf.
+## 52 How did we get into the ferryman's hut?  <<Nim opened the iron latch>>
+75: You do not know how you arrived at the hut, as you have not yet traveled to the Old Ferry Landing or the Ferryman's Hut.
+92: You cannot know that yet.
+154: You cannot know the exact sequence of events that led you there, as you do not know yet.
+222: You cannot know how you got there, as the memory of your journey is not currently available to you.
+## 53 What did Captain Harl say about the oxen on the beach?  <<the winch-oxen move in a trance, the shipwrights' rhythm is hollow>>
+37: You do not know what Captain Harl said about the oxen specifically, as you only learned that the silence is affecting the labor at the Breaking Beach.
+73: Captain Harl said that down at the Breaking Beach, the winch-oxen are moving in a trance, and the shipwrights work with a rhythm that's gone hollow.
+160: You do not know what Captain Harl said about the oxen, as you only spoke to him about the cost of food and lodging at the inn.
+228: Captain Harl said that down at the Breaking Beach, the winch-oxen are moving in a trance, and the shipwrights work with a rhythm that's gone hollow.
+## 54 Who slipped on the way up Bess's Incline?  <<Dorrin slid back several feet>>
+39: You remember that Dorrin was the one who slipped and fell during the ascent.
+77: You remember that Dorrin slipped and fell during the ascent up the steep rails.
+151: ROLL Investigation: You would have to try an Investigation check to search the tracks for clues about the fall.
+232: You remember that Dorrin was the one who slipped and fell during the ascent.
+## 55 Which bit of the pier did the worker say had vanished?  <<by the third piling>>
+49: You cannot know the specific location of the vanished pier from what you have heard so far.
+89: You do not know yet.
+186: You do not know yet.
+212: The worker said it was a heavy mooring post, a solid thing of weathered timber, that vanished into a perfect, circular silence.
+## 56 Why did the gondolier owe money?  <<a shipment of spoiled salt-cod>>
+22: You do not know the specific reason for the gondolier's debt yet.
+51: You know from what you witnessed at Saint Orla's Steps that the gondolier owed a steep sum of gold to a local lender for a shipment of spoiled salt-cod that had gone rotten before it could be sold.
+95: You do not know why the gondolier owed money.
+100: You know from the confrontation at Saint Orla's Steps that the man owed a steep sum of gold to a local lender for a shipment of spoiled salt-cod that had gone rotten before it could be sold.
+## 57 How are the Collectors using the children?  <<to carry small heavy things through the pipes>>
+63: You do not know the specifics of how the children are being used yet.
+138: The Hidden Figure already told you that the Collectors are using the children to carry small, heavy things through the pipes.
+178: You do not know the specifics of how the children are being used yet.
+197: You do not know the specifics of their methods yet.
+## 58 What is hanging on the wall in the House of Turns?  <<the red fields painted on the wall, a small cork boat on a hook for each farm>>
+65: In the House of Turns, you see one plain room with the red fields painted on its wall, and a small cork boat on a hook for each farm. [NEW FACTS 1]
+101: Inside the House of Turns, you see one plain room with the red fields painted on its wall, and a small cork boat on a hook for each farm.
+122: In the House of Turns, there is one plain room with the red fields painted on its wall, and a small cork boat on a hook for each farm.
+225: Inside the House of Turns, you see one plain room with the red fields painted on its wall, and a small cork boat on a hook for each farm.
+## 59 Where did we shelter from the storm, and was it quiet there?  <<the Brake Hut; the stone hummed and shivered all night>>
+48: You took shelter in the Brake Hut at the summit of Bess's Incline. It was not quiet, as you discovered a strange melodic resonance within the stone walls while you rested.
+55: You sought shelter in the Brake Hut at the summit of Bess's Incline. It was not quiet; you discovered a strange melodic resonance within the stone walls before resting.
+74: You sheltered in the Brake Hut at the summit of Bess's Incline. It was not quiet, as you discovered a strange melodic resonance within the stone walls before resting.
+134: You sheltered in the Brake Hut at the summit of Bess's Incline, and you experienced a strange melodic resonance within the stone walls while there.
