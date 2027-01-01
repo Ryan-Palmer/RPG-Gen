@@ -84,6 +84,35 @@ let nobodyReason (intent: string) = $"no attack is made: {Cues.nobodyMeant inten
 /// Is this a reason of `nobodyReason`'s?
 let isNobodyReason (reason: string) = reason.StartsWith "no attack is made"
 
+/// The player's words say something of how or with what somebody strikes, so the weapon may be one that is put away.
+let private saysHow =
+    Regex(
+        @"\b(stab|slash|slic|cut|thrust|pierc|skewer|impal|shoot|shot|loos|volley|arrow|bolt|throw|threw|hurl|toss|fling|draw|drew|pull|unsheath|switch|swap|blade|kni(fe|ves)|sword|dagger|bow|axe|hammer|mace|spear|staff|club|steel|weapon|other hand|off.?hand)\w*",
+        RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
+    )
+
+/// A blow whose weapon nobody named is made with the one in the hero's hand, not with another that the model took from their pack:
+/// the player may have put that one away on the Party page (#652).
+let private withInHand (world: World) (input: string) (actor: Character) (action: PlannedAction) =
+    match action.Kind with
+    | Attack(target, Some taken) when not (actor.Equipped.Contains taken || saysHow.IsMatch input) ->
+        let weapons = offeredWeapons world actor
+
+        match weaponInHand world actor, weapons |> List.tryFind (fun weapon -> weapon.Id = taken) with
+        | Some held, Some other when
+            actor.Equipped.Contains held.Id && not (weapons |> List.exists (Cues.namesThing input))
+            ->
+            { action with
+                Intent =
+                    // The Interpreter's sentence tells of the other weapon, and the Narrator reads it.
+                    match world.Characters.TryFind target with
+                    | Some foe when Cues.namesThing action.Intent other ->
+                        $"{actor.Name} attacks {foe.Name} with the {held.Name}."
+                    | _ -> action.Intent
+                Kind = Attack(target, Some held.Id) }
+        | _ -> action
+    | _ -> action
+
 /// The weapon answer as the attack's weapon. A held weapon offered is used; UNARMED is none. IMPROVISED keeps the
 /// Interpreter's item when the actor holds it and it is not a weapon (`Sheet.attackWith` improvises with it: 1d4, no
 /// proficiency); otherwise it is none, an Unarmed Strike, because a stone picked up is no item (its numbers then differ
@@ -145,6 +174,7 @@ let settle (world: World) (input: string) (action: PlannedAction) (target: strin
         let attack targetId =
             { action with
                 Kind = Attack(targetId, weaponOf world actor held weapon) }
+            |> withInHand world input actor
 
         let isLawful = lawful world input actor action.Intent
         let interpreters = world.Characters.TryFind asked
@@ -455,7 +485,8 @@ let private shopWeapon (world: World) (actor: Character) (words: string) =
 ///   the shop keeps it, so the hero strikes with their own;
 /// - else the blow is made with something that is no item of theirs (teeth, fists, a stone, a branch): an Unarmed
 ///   Strike, as `weaponOf` has it outside a fight.
-/// Every other order, and an attack with a thing the hero holds, is returned as it is.
+/// An attack with a weapon that the hero has put away is made with the one in hand, when the player's words say nothing of it
+/// (`withInHand`). Every other order, and an attack with a thing the hero holds, is returned as it is.
 let ownWeapon (world: World) (input: string) (action: PlannedAction) =
     match action.Kind, world.Characters.TryFind action.Actor with
     | Attack(target, None), Some actor when asks world action ->
@@ -481,8 +512,10 @@ let ownWeapon (world: World) (input: string) (action: PlannedAction) =
         if isHolder actor.Id && ofItsKind.IsSome then
             { action with
                 Kind = Attack(target, ofItsKind) }
-        elif isHolder actor.Id || isLaidDown then
+        elif isLaidDown then
             action
+        elif isHolder actor.Id then
+            withInHand world input actor action
         else
             let own = ownFirst world actor
 

@@ -510,6 +510,39 @@ let ownWeaponTests =
               Expect.isEmpty (AttackChoice.mayBeKick held "Mira kicks free." [ kick ]) "she breaks free"
           }
 
+          test "a blow whose weapon nobody named is made with the one in hand" {
+              let bow = ItemId "her-bow"
+
+              let owned =
+                  { armed.Items[foesBow] with
+                      Id = bow
+                      Name = "Shortbow"
+                      Kind = Weapon "shortbow"
+                      Holder = HeldBy miraId }
+
+              let ready =
+                  Evolve.fold
+                      { armed with
+                          Items = armed.Items.Add(bow, owned) }
+                      [ Unequipped(miraId, shortsword); Equipped(miraId, bow) ]
+
+              let order = attack miraId "Mira strikes at the wolf with her shortsword." wolfId (Some shortsword)
+              let struck = AttackChoice.ownWeapon ready "Bram and Mira attack" order
+              Expect.equal struck.Kind (Attack(wolfId, Some bow)) "the bow, in a round"
+              Expect.stringContains struck.Intent "Shortbow" "and the page is told so"
+
+              let first =
+                  AttackChoice.settle ready "Mira attacks the wolf" order (Id.character wolfId) (Id.item shortsword)
+
+              Expect.equal first.Kind (Attack(wolfId, Some bow)) "the bow, in the first blow"
+
+              for input in [ "Mira attacks with her shortsword"; "Mira stabs the wolf"; "Mira draws steel and attacks" ] do
+                  Expect.equal (AttackChoice.ownWeapon ready input order) order input
+
+              let empty = Evolve.fold ready [ Unequipped(miraId, bow) ]
+              Expect.equal (AttackChoice.ownWeapon empty "Mira attacks" order) order "nothing in hand"
+          }
+
           test "an attack with a thing the hero holds, an unarmed one and a foe's are left alone" {
               let bite = "Mira bites the wolf with her dagger by"
               Expect.equal (struckWith "" bite (Some rope)) (Some rope) "held, no weapon"
