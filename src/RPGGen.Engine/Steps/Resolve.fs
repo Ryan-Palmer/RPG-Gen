@@ -874,10 +874,7 @@ let private settleAll (turn: Turn) (press: PartyMove.Press option) known (raw: R
                       if not unasked.IsEmpty then
                           "No gold is paid yet: the party has not agreed to the price." ]
 
-                (told,
-                 { undropped with
-                     Ops = CoinSaid.turned world input ops })
-                ||> List.foldBack telling,
+                (told, { undropped with Ops = ops }) ||> List.foldBack telling,
                 ownDropped
                 @ under "countdropped" counted
                 @ under "moneydropped" (again @ wage)

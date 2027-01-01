@@ -1,5 +1,6 @@
+// blind-result.txt also holds a third rule, which was not built (commit 2989bc8fb).
 // The rules of Core/CoinSaid.fs on typed lines that nobody saw while they were written. Marks: marks.md. No model.
-//   dotnet fsi spikes/coin-said/blind.fsx spikes/coin-said/blind.json
+//   dotnet fsi spikes/coin-said/blind.fsx spikes/coin-said/blind.json <stories folder> <story, for the shape of a page>
 #load "../refs.fsx"
 
 open System.IO
@@ -55,8 +56,7 @@ let judged =
 
           let said =
               [ if not paidBefore.IsEmpty then "paid before"
-                if not unasked.IsEmpty then "held back"
-                if CoinSaid.isGiven world line.input 5 then "given" ]
+                if not unasked.IsEmpty then "held back" ]
               |> String.concat " + "
 
           printfn "%s | %s | %s | %s" line.id line.kind (if said = "" then "-" else said) line.input

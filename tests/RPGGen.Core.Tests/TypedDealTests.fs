@@ -1447,7 +1447,7 @@ let private offered =
     }
 
 let private spokenOf =
-    test "coin that is only spoken of, and coin that the words give (evening 8)" {
+    test "coin that is only spoken of (evening 8)" {
         let coin who gold = ChangeGold(who, gold)
         let pay gold = [ coin mira -gold; coin jorn gold ]
 
@@ -1495,6 +1495,7 @@ let private spokenOf =
               "it was told before", told, ask, reply, pay 10, pay 10
               "they pay what is asked", [], "I pay what they ask.", reply, pay 10, pay 10
               "they offer", [], "Mira offers Jorn ten gold for his help.", reply, pay 10, pay 10
+              "they pay, with no word for coin", [], "I toss Jorn 10 gp.", reply, pay 10, pay 10
               "they agree", [], "\"Very well, do it,\" says Mira.", reply, pay 10, pay 10
               "another sum", [], ask, reply, pay 4, pay 4
               "nobody names a price", [], ask, None, pay 10, pay 10
@@ -1503,24 +1504,6 @@ let private spokenOf =
 
         let robbed = Evolve.fold market [ AttitudeChanged(jorn, Hostile) ]
         Expect.equal (CoinSaid.unasked robbed [] ask reply (pay 10) |> fst) (pay 10) "it may buy an enemy off"
-
-        for words, isGiven in
-            [ "Mira offers Jorn five gold of her own for his trouble.", true
-              "\"Jorn, here are five gold for a drink,\" says Mira. \"Did you see it?\"", true
-              "Mira presses five gold into Jorn's hand.", true
-              "Jorn offers Mira five gold for the axe.", false
-              "Mira asks Jorn for five gold.", false
-              "\"Give me back my five gold,\" says Mira.", false
-              "\"Come with us. We pay you five gold a day.\"", false
-              "Mira offers Jorn five gold, or six gold.", false
-              "Mira offers Jorn four gold.", false ] do
-            Expect.equal (CoinSaid.isGiven market words 5) isGiven words
-
-        let here = "\"Here are five gold for a drink,\" says Mira."
-        Expect.equal (CoinSaid.turned market here [ coin jorn -5 ]) [ coin jorn 5 ] "the sign is turned"
-        Expect.equal (CoinSaid.turned market here (pay 5)) (pay 5) "both sides are there"
-        let asks = "Mira asks Jorn for five gold."
-        Expect.equal (CoinSaid.turned market asks [ coin jorn -5 ]) [ coin jorn -5 ] "he pays"
     }
 
 [<Tests>]

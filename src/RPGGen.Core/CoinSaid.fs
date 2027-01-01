@@ -1,4 +1,4 @@
-/// Coin that is only spoken of, and coin that the words give (evening 8, docs/design/coin-said.md). Code tells these from the player's line and
+/// Coin that is only spoken of (evening 8, docs/design/coin-said.md). Code tells it from the player's line and
 /// the log alone; where it cannot, the answer stands.
 module RPGGen.Core.CoinSaid
 
@@ -129,6 +129,7 @@ let unasked (world: World) (pages: Page list) (input: string) (reply: Reply opti
     match reply with
     | Some { Who = ReplierId seller; Says = says } when
         not (inParty world (CharacterId seller))
+        && (Text.sums input).IsEmpty
         && not (JobCoin.isTold input || agrees.IsMatch input)
         && not (List.exists isFor ops)
         && not (CoinKept.isEnemyHere world)
@@ -146,35 +147,3 @@ let unasked (world: World) (pages: Page list) (input: string) (reply: Reply opti
         else
             ops, []
     | _ -> ops, []
-
-/// A hero hands coin over in the words: "offers him five gold", "here are three gold".
-let private gives =
-    words
-        @"\b(?:offers?|gives?|pays?|hands?|holds?\s+(?:up|out)|press(?:es)?|slides?|slips?|toss(?:es)?|throws?|flips?|puts?|lays?|drops?|leaves?|tips?)\b|\bhere(?:['’]s|\s+is|\s+are)\b"
-
-/// What the words ask for, forbid or only think of.
-let private onlyAsks =
-    words
-        @"\b(?:asks?|demands?|wants?|not|never|refus\w*|would|could|should|unless|back|owes?|promis\w*|later|when|per|each|(?:a|every)\s+(?:day|night|week))\b|n['’]t\b"
-
-/// The line has a hero hand over just this sum: the only sum that it names.
-let isGiven (world: World) (input: string) (gold: int) =
-    match priced input with
-    | [ sentence, [ sum ] ] when sum = gold && not (onlyAsks.IsMatch sentence) ->
-        let found = gives.Match sentence
-
-        found.Success
-        && not (
-            Asked.company world
-            |> List.exists (fun other ->
-                Cues.namesSomeone other.Name (Id.character other.Id) (sentence.Substring(0, found.Index))
-                && not (found.Value.StartsWith("here", System.StringComparison.OrdinalIgnoreCase)))
-        )
-    | _ -> false
-
-/// The answer takes the sum that a hero gives from the one who gets it, and moves no other coin: the sign is turned.
-let turned (world: World) (input: string) (ops: Op list) =
-    match ops |> List.filter _.IsChangeGold with
-    | [ ChangeGold(who, gold) as op ] when gold < 0 && not (inParty world who) && isGiven world input -gold ->
-        ops |> List.map (fun other -> if other = op then ChangeGold(who, -gold) else other)
-    | _ -> ops
