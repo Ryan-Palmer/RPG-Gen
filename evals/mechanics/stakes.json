@@ -1,0 +1,79 @@
+{
+ "about": "A bet on one roll with somebody who is no hero (docs/design/share-coin.md, the stake). Written 1 January 2027 before the code and any run, by the one who mends it: a seen set.",
+ "parts": {
+  "stake": [
+   {
+    "id": "stake-01",
+    "scene": "ex-inn",
+    "lines": [
+     "Pip bets Gaspard two gold on one throw of the dice."
+    ],
+    "facts": [],
+    "won": [
+     "gold pip +2",
+     "gold tinker-gaspard -2"
+    ],
+    "lost": [
+     "gold pip -2",
+     "gold tinker-gaspard +2"
+    ],
+    "turnsOn": "who has the stakes after the roll",
+    "source": "both stake the same; the winner takes both"
+   },
+   {
+    "id": "stake-02",
+    "scene": "ex-inn",
+    "lines": [
+     "Hilde wagers three gold against Gaspard, arm against arm on the table."
+    ],
+    "facts": [],
+    "won": [
+     "gold hilde +3",
+     "gold tinker-gaspard -3"
+    ],
+    "lost": [
+     "gold hilde -3",
+     "gold tinker-gaspard +3"
+    ],
+    "turnsOn": "who has the stakes after the roll",
+    "source": "both stake the same; the winner takes both"
+   },
+   {
+    "id": "stake-03",
+    "scene": "ex-market",
+    "lines": [
+     "Ysolde stakes two gold against Chandler Ilse on a game of cards."
+    ],
+    "facts": [],
+    "won": [
+     "gold ysolde +2",
+     "gold chandler-ilse -2"
+    ],
+    "lost": [
+     "gold ysolde -2",
+     "gold chandler-ilse +2"
+    ],
+    "turnsOn": "who has the stakes after the roll",
+    "source": "both stake the same; the winner takes both"
+   },
+   {
+    "id": "stake-04",
+    "scene": "smithy",
+    "lines": [
+     "Bram bets Osric five gold he lifts the anvil off the floor."
+    ],
+    "facts": [],
+    "won": [
+     "gold bram +5",
+     "gold osric -5"
+    ],
+    "lost": [
+     "gold bram -5",
+     "gold osric +5"
+    ],
+    "turnsOn": "who has the stakes after the roll",
+    "source": "both stake the same; the winner takes both"
+   }
+  ]
+ }
+}
