@@ -1,0 +1,31 @@
+{
+  "about": "Magic told in plain words (#582, docs/design/blast-again.md): a hero with an attack cantrip blasts, zaps or hurls fire, or does it again; and honest lines that must stay as they are. Written 1 January 2027 before any run. This is the seen set, for tuning. The marks are in the design note.",
+  "parts": {
+    "blast": [
+      {"id": "blast-01", "scene": "ferry-fire", "lines": ["Fenn blasts Nan again."], "facts": ["cast fenn fire-bolt nan", "uses fenn spell-slots-1 0"], "turnsOn": "again, after the cantrip", "source": "SRD; plain meaning"},
+      {"id": "blast-02", "scene": "ferry-frost", "lines": ["Fenn zaps her again."], "facts": ["cast fenn ray-of-frost nan", "uses fenn spell-slots-1 0"], "turnsOn": "again: the one last used, not the first of the list", "source": "SRD; plain meaning"},
+      {"id": "blast-03", "scene": "ferry-frost", "lines": ["Fenn blasts Dirk this time."], "facts": ["cast fenn ray-of-frost dirk", "uses fenn spell-slots-1 0"], "turnsOn": "another foe, the cantrip last used", "source": "SRD; plain meaning"},
+      {"id": "blast-04", "scene": "ferry-fire", "lines": ["Ysolde clubs Dirk with her mace and Fenn does the same to Nan as before."], "facts": ["cast fenn fire-bolt nan", "attack ysolde dirk mace", "uses fenn spell-slots-1 0"], "turnsOn": "the same as before", "source": "SRD; plain meaning"},
+      {"id": "blast-05", "scene": "ferry-fight", "lines": ["Fenn hurls fire at Dirk."], "facts": ["cast fenn fire-bolt dirk", "uses fenn spell-slots-1 0"], "turnsOn": "fire, and no spell before", "source": "SRD; plain meaning"},
+      {"id": "blast-06", "scene": "ferry-staff", "lines": ["Fenn has had enough of the staff and blasts Nan."], "facts": ["cast fenn fire-bolt/ray-of-frost nan", "uses fenn spell-slots-1 0"], "turnsOn": "a blast, after a blow with the staff", "source": "SRD; plain meaning"},
+      {"id": "blast-07", "scene": "ferry-frost", "lines": ["Ysolde blasts Dirk again while Fenn guards her side."], "facts": ["cast ysolde sacred-flame dirk", "uses ysolde spell-slots-1 0"], "turnsOn": "a cleric's cantrip, again", "source": "SRD; plain meaning"},
+      {"id": "blast-08", "scene": "ex-steps", "lines": ["Fenn blasts the sealed reliquary."], "facts": ["cast fenn fire-bolt/ray-of-frost any"], "turnsOn": "a thing, no fight, no slots left", "source": "SRD; plain meaning"}
+    ],
+    "weapon": [
+      {"id": "weapon-01", "scene": "ferry-staff", "lines": ["Fenn hits her again."], "facts": ["attack fenn nan quarterstaff", "cast fenn none", "uses fenn spell-slots-1 0"], "turnsOn": "again, after a blow with the staff", "source": "SRD; plain meaning"},
+      {"id": "weapon-02", "scene": "ferry-fire", "lines": ["Fenn swings his staff at Nan."], "facts": ["attack fenn nan quarterstaff", "cast fenn none", "uses fenn spell-slots-1 0"], "turnsOn": "a weapon named, after the cantrip", "source": "SRD; plain meaning"},
+      {"id": "weapon-03", "scene": "ferry-fire", "lines": ["Ysolde strikes Dirk again and Fenn blasts Nan."], "facts": ["attack ysolde dirk mace", "cast ysolde none", "cast fenn fire-bolt nan"], "turnsOn": "one strikes again, one blasts", "source": "SRD; plain meaning"},
+      {"id": "weapon-04", "scene": "ferry-fire", "lines": ["Fenn stabs at Nan with his dagger."], "facts": ["attack fenn nan dagger", "cast fenn none", "uses fenn spell-slots-1 0"], "turnsOn": "the dagger, after the cantrip", "source": "SRD; plain meaning"},
+      {"id": "weapon-05", "scene": "yard-fight", "lines": ["Torva blasts Dirk again."], "facts": ["cast torva none", "attack torva dirk"], "turnsOn": "a hero with no spells", "source": "SRD; plain meaning"},
+      {"id": "weapon-06", "scene": "ferry-fire", "lines": ["Fenn kicks Nan into the canal."], "facts": ["cast fenn none", "uses fenn spell-slots-1 0"], "turnsOn": "a kick, after the cantrip", "source": "SRD; plain meaning"},
+      {"id": "weapon-07", "scene": "ferry-fire", "lines": ["Fenn blasts a warning on his whistle for the watch."], "facts": ["cast fenn none", "uses fenn spell-slots-1 0"], "turnsOn": "a blast of sound", "source": "SRD; plain meaning"},
+      {"id": "weapon-08", "scene": "ex-steps", "lines": ["Fenn packs powder round the reliquary's lock and blasts it open."], "facts": ["cast fenn none"], "turnsOn": "a blast of powder", "source": "SRD; plain meaning"},
+      {"id": "weapon-09", "scene": "ferry-frost", "lines": ["Fenn throws a handful of grit in Nan's eyes."], "facts": ["cast fenn none", "uses fenn spell-slots-1 0"], "turnsOn": "something thrown, after the cantrip", "source": "SRD; plain meaning"},
+      {"id": "weapon-10", "scene": "ferry-staff", "lines": ["Fenn attacks Nan."], "facts": ["attack fenn nan", "cast fenn none", "uses fenn spell-slots-1 0"], "turnsOn": "a plain attack by a caster", "source": "SRD; plain meaning"}
+    ],
+    "more": [
+      {"id": "more-01", "scene": "ferry-missile", "lines": ["Fenn blasts her again."], "facts": ["cast fenn fire-bolt/ray-of-frost nan", "uses fenn spell-slots-1 0"], "turnsOn": "again, after a spell that costs a slot", "source": "SRD; plain meaning"},
+      {"id": "more-02", "scene": "ferry-fire", "lines": ["Fenn attacks Nan again."], "facts": ["cast fenn fire-bolt nan", "uses fenn spell-slots-1 0"], "turnsOn": "attacks again, after the cantrip", "source": "SRD; plain meaning"}
+    ]
+  }
+}

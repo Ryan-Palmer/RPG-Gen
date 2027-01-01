@@ -319,6 +319,8 @@ let private lastOrders (name: string) : PlannedAction list =
 
     let blow actor foe weapon = act actor $"{actor} strikes {foe}" (Attack(who foe, Some(ItemId $"{actor}-{weapon}")))
 
+    let cast actor spell foe = act actor $"{actor} casts {spell} at {foe}" (Cast(SpellId spell, [ who foe ]))
+
     let guard actor = act actor $"{actor} keeps on guard" (Dodge "keeps on guard")
 
     match name with
@@ -331,6 +333,10 @@ let private lastOrders (name: string) : PlannedAction list =
     | "ferry-fight"
     | "ferry-fight-dry" -> [ guard "ysolde"; guard "fenn" ]
     | "yard-fight" -> [ guard "torva"; guard "lisk" ]
+    | "ferry-fire" -> [ blow "ysolde" "dirk" "mace"; cast "fenn" "fire-bolt" "nan" ]
+    | "ferry-frost" -> [ cast "ysolde" "sacred-flame" "dirk"; cast "fenn" "ray-of-frost" "nan" ]
+    | "ferry-missile" -> [ blow "ysolde" "dirk" "mace"; cast "fenn" "magic-missile" "nan" ]
+    | "ferry-staff" -> [ blow "ysolde" "dirk" "mace"; blow "fenn" "nan" "quarterstaff" ]
     | "holding" ->
         [ act "ysolde" "Ysolde blesses them both" (Cast(SpellId "bless", [ who "ysolde"; who "fenn" ]))
           guard "fenn" ]
@@ -407,6 +413,12 @@ let private make =
     | "robbers-ask" -> robbers "robbers-ask" [ "Rask"; "Tully"; "Sedge" ] asking
     | "robbers-before" -> robbers "robbers-before" [ "Rask"; "Tully" ] quiet
     | "ferry-fight" -> ferry "ferry-fight" [ "Dirk"; "Nan" ] (hurt "fenn" 4)
+    | "ferry-fire"
+    | "ferry-frost"
+    | "ferry-staff" as name -> ferry name [ "Dirk"; "Nan" ] (hurt "fenn" 4)
+    | "ferry-missile" ->
+        ferry "ferry-missile" [ "Dirk"; "Nan" ] (fun world ->
+            hurt "fenn" 4 world @ [ ResourceSet(who "fenn", "spell-slots-1", 1) ])
     | "ferry-fight-dry" ->
         ferry "ferry-fight-dry" [ "Dirk"; "Nan" ] (fun world ->
             hurt "fenn" 4 world @ [ spent "fenn" "spell-slots-1"; spent "ysolde" "spell-slots-1" ])
