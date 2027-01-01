@@ -103,24 +103,4 @@ let tests =
                     "Mira looks at the cave.", "It is dry." ] do
                   let given = answer beat [ MoveParty cave ]
                   Expect.equal (agree [] input [] given) (given, None) beat
-          }
-
-          test "the player is believed where the last page has them, whatever waits there" {
-              let pages words =
-                  storyOf [ CharacterMoved(wolf, cave); AttitudeChanged(wolf, Hostile) ]
-                  @ [ { NotebookTests.blank with
-                          Number = 1
-                          Narration = words } ]
-
-              let may words =
-                  let pages = pages words
-                  AlreadyThere.may pages (Evolve.ofPages pages) cave
-
-              Expect.equal (may "They reached the Ledge Cave at last. It was dark.") (Ok()) "the page has them there"
-
-              for words in
-                  [ "They looked up at the Ledge Cave from Cliff Foot."
-                    "They could not reach the Ledge Cave."
-                    "The wind was cold." ] do
-                  Expect.equal (may words) (Error AlreadyThere.NotReached) words
           } ]

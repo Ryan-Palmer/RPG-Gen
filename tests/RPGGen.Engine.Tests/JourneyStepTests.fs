@@ -1132,6 +1132,23 @@ let tests =
           }
 
           testTask
+              "a line that says first that they are there already begins its page there, with no walk and no time for it (#589)" {
+              for ops in [ []; [ MoveParty(LocationId "ledge-cave") ] ] do
+                  let! (page: Page), isThere, (requests: string list), _ =
+                      playedWith
+                          "We are already at Ledge Cave, out of the rain. Mira looks around."
+                          false
+                          []
+                          false
+                          [ ops ]
+
+                  Expect.isTrue page.Events.Head.IsPartyMoved "first of all"
+                  Expect.isTrue isThere "there"
+                  Expect.equal (page.Events |> List.filter _.IsPartyMoved |> List.length) 1 "once"
+                  Expect.isFalse (requests.Head.Contains "do not get to") "no word against it"
+          }
+
+          testTask
               "typed words that are only the walk roll nothing, whatever was planned: they press the map's button (#365)" {
               let isRolled (page: Page) = page.Rolls |> List.exists _.IsChecked
 

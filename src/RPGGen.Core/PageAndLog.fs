@@ -159,34 +159,3 @@ let agree
                 Time = (if answer.Time.IsTravel then Minutes 10 else answer.Time) },
             Some "untoldmove"
         | None -> answer, None
-
-/// Do the last pages plainly have the party at this place, where the log has not? One of the pages since it last moved has them come there, and
-/// none after it has them come to another place that the story has; or the last page names it, and not where the log has them.
-let hasThem (pages: Page list) (world: World) (place: LocationId) : bool =
-    let since =
-        pages
-        |> List.rev
-        |> List.takeWhile (fun page -> not (Evolve.pageEvents page |> List.exists _.IsPartyMoved))
-
-    let told (page: Page) = $"{page.Beat} {page.Narration}"
-
-    let last =
-        since
-        |> List.tryPick (fun page ->
-            world.Locations.Values
-            |> Seq.map _.Id
-            |> Seq.filter (fun other -> arrives world other (told page))
-            |> List.ofSeq
-            |> function
-                | [] -> None
-                | places -> Some(List.contains place places))
-
-    let names place page = has $@"\b{Regex.Escape(nameOf world place)}\b" (told page)
-
-    match last, since with
-    | Some isThere, _ -> isThere
-    | None, page :: _ ->
-        names place page
-        && not (names world.PartyLocation page)
-        && has @"\b(?:at|in|on|inside)\b" (told page)
-    | None, [] -> false

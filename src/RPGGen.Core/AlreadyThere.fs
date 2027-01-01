@@ -1,6 +1,6 @@
-/// "We are already there" (#589, docs/design/already-there.md): the page has the party at a place near by and the log has them
-/// where they were. No sign in code is sure of that (log-behind-2.md), so the player says it, on the map or to the DM. It sets the
-/// party's place: no page, no time, no dice.
+/// "We are already there" (#589, docs/design/already-there.md): the page has the party at a place and the log has them where they
+/// were. No sign in code or on the page is sure of that (log-behind-2.md, page-place-2.md), so the player says it: on the map, to the
+/// DM, or as the line for the next page, which then begins there. It sets the party's place: no time, no dice.
 module RPGGen.Core.AlreadyThere
 
 open System
@@ -57,12 +57,23 @@ let private named (pages: Page list) (world: World) (name: string) : LocationId 
         |> List.tryFind (List.isEmpty >> not)
         |> Option.defaultValue []
 
-/// Where these words to the DM say that the party is: "GM, we are already at the mill". They say that and nothing else: with an act
-/// beside it, or a place that the players do not know, they are read as any others.
-let read (pages: Page list) (world: World) (input: string) : Said option =
+let private saidOf (places: LocationId list) =
+    match places with
+    | [] -> None
+    | [ place ] -> Some(At place)
+    | places -> Some(OneOf places)
+
+/// An act after the place: "and Mira lights a torch", ", we look around".
+let private acts =
+    Regex(@",|\band\s+(?:we|I|they|he|she|\w+\s+\w+s\s+(?:the|an?|his|her|their|to|at)|\w+(?:s|es))\b", options)
+
+let private spelledOut (input: string) =
     let words = Regex.Replace(input.Trim(), @"['’](?=re\b)", " a", options)
-    let words = Regex.Replace(words, @"['’](?=ve\b)", " ha", options)
-    let found = said.Match words
+    Regex.Replace(words, @"['’](?=ve\b)", " ha", options)
+
+/// The words say where the party is, and nothing else.
+let private readWhole (pages: Page list) (world: World) (input: string) : Said option =
+    let found = said.Match(spelledOut input)
 
     if not found.Success then
         None
@@ -72,25 +83,86 @@ let read (pages: Page list) (world: World) (input: string) : Said option =
         // A place may have "with" in its name. "We are at the mill with Tam" is at the mill; an act after it is not (`said`).
         let places =
             match named pages world (place + tail) with
-            | [] when
-                tail <> ""
-                && not (
-                    Regex.IsMatch(
-                        tail,
-                        @",|\band\s+(?:we|I|they|he|she|\w+\s+\w+s\s+(?:the|an?|his|her|their|to|at)|\w+(?:s|es))\b",
-                        options
-                    )
-                )
-                ->
-                named pages world place
+            | [] when tail <> "" && not (acts.IsMatch tail) -> named pages world place
             | [] when Regex.IsMatch(tail, @"^,\s+(?:together\s+|along\s+)?with\s+[^,]+$", options) ->
                 named pages world place
             | places -> places
 
-        match places with
-        | [] -> None
-        | [ place ] -> Some(At place)
-        | places -> Some(OneOf places)
+        saidOf places
+
+/// "We are at ...", however the words go on. Not in somebody's mouth, and not of the past.
+let private opensSo =
+    let opening = @"(?:(?:hey|hi|ok|okay|oh|wait|sorry|no|but|please|actually|look)\b[\s,.!]*)*"
+
+    let soft = @"(?:(?:already|still|now|actually|really|all|both|in fact|right|back)\s+)*"
+
+    Regex(
+        $@"^[\s(]*{opening}(?:{dm}\b[\s,:;.!–—-]*)?{opening}(?:we|the party|all of us|both of us)\s+(?<said>{soft}(?:are|is)\s+{soft}(?:at|in|on|inside|by)|{soft}(?:have|has)\s+{soft}(?:(?:arrived|come|got|gotten)\s+{soft}(?:at|in|on|to|into)|reached|entered))\s+",
+        options
+    )
+
+let private already = Regex(@"\balready\b", options)
+
+/// What may follow the place's name: else the name is another one ("the cave mouth").
+let private goesOn =
+    Regex(
+        @"^(?:\s*$|\s*[,.;:!)–—-]|\s+(?:and|with|now|again|already|together|so|then|where|when|while|as|standing|sitting|waiting|gathered|before|beside|near|out|outside|inside|under|at|in|on|by|all|both|too|right|just)\b)",
+        options
+    )
+
+/// Words that take it back, or only wish it.
+let private unsure =
+    Regex(@"\b(?:almost|nearly|not yet|soon|if|unless|until|pretend|imagine|say that|maybe|perhaps)\b", options)
+
+/// More of where they are, and no act: ", at the gate, with Tam", ", standing before the Mayor".
+let private isScene (words: string) =
+    Regex.IsMatch(
+        words,
+        @"^(?:[\s,]*(?:(?:right|just|all|both|now|again|already|together)\s+)*(?:(?:at|in|on|by|out|with|before|near|beside|outside|inside|under|standing|sitting|waiting|gathered|now|again|already|together|too)\b[^,.;!]*))*[\s.!]*$",
+        options
+    )
+    && not (acts.IsMatch(words.Replace(',', ' ')))
+
+/// The words begin by saying plainly that the party is already at a place that the players know: that sentence, the place, and
+/// whether there is more in the words than where they are.
+let private opens (pages: Page list) (world: World) (input: string) =
+    let words = spelledOut input
+    let found = opensSo.Match words
+
+    let statement =
+        Regex.Match(words.Substring found.Length, @"^(?:\b(?:St|Mr|Mrs|Dr)\.|[^.!?])*[.!?]?").Value
+
+    if not found.Success || statement.EndsWith '?' || unsure.IsMatch statement then
+        None
+    else
+        // The longest name first, so that "the cave mouth" is not the cave.
+        let ends =
+            Regex.Matches(statement, @"[\w'’-]+") |> Seq.map (fun word -> word.Index + word.Length) |> Seq.rev
+
+        ends
+        |> Seq.tryPick (fun stop ->
+            match named pages world statement[.. stop - 1] with
+            | [] -> None
+            | places -> Some(places, statement.Substring stop))
+        |> Option.filter (fun (_, after) ->
+            goesOn.IsMatch after
+            // Said plainly: "already at the mill", "at the mill already".
+            && (already.IsMatch found.Groups["said"].Value || Regex.IsMatch(after, @"^,?\s+already\b", options)))
+        |> Option.bind (fun (places, after) ->
+            let rest = words.Substring(found.Length + statement.Length)
+
+            saidOf places
+            |> Option.map (fun said ->
+                {| Said = said
+                   Sentence = words.Substring(0, found.Length + statement.Length).Trim()
+                   IsScene = isScene after
+                   HasMore = not (isScene after) || rest.Trim(' ', '.', '!', '\n', '\r') <> "" |}))
+
+/// Where these words to the DM say that the party is: "GM, we are already at the mill". They say that and nothing else: with an act
+/// beside it, or a place that the players do not know, they are read as any others.
+let read (pages: Page list) (world: World) (input: string) : Said option =
+    readWhole pages world input
+    |> Option.orElseWith (fun () -> opens pages world input |> Option.filter (_.HasMore >> not) |> Option.map _.Said)
 
 /// Why they cannot be there.
 type Bar =
@@ -99,22 +171,15 @@ type Bar =
     | TaleOver
     /// What holds them where they are, in words that the players know.
     | Held of string
-    /// Far, behind a shut or a hard way, or with something that waits there. One answer for all, so that it tells of none.
-    | NotReached
+    /// Nothing that the players know of leads there and is open.
+    | NoWay
+    /// More than a day's march.
+    | TooFar
 
-/// May the player say that the party is at this place? Only near by, by ways that ask for nothing, with nobody and nothing to pass:
-/// what waits at a place is met by going there. A foe left where the log still has the party bars it only as a danger that must be
-/// answered: the page has often gone from the others. Nor does one on the way to a place where they have been, as one who fled: the map's
-/// button walks by them too.
+/// May the player say that the party is at this place? They have read the page and are believed: a hard way, a long walk, a lost roll
+/// and whoever or whatever waits there do not count. What bars it is what no page may pass over: a fight, whoever or whatever holds
+/// them where they are, a shut way and a march of days.
 let may (pages: Page list) (world: World) (place: LocationId) : Result<unit, Bar> =
-    let waiting (world: World) = StoryArc.atParty world |> List.map _.Key |> Set.ofList
-
-    let isReached path =
-        (PartyMove.walkStop pages world path).IsNone
-        && (Road.enemiesAt world place).IsEmpty
-        // What waits here too, as in two parts of one place, is no news of the other.
-        && Set.isSubset (waiting (Evolve.fold world (Escorted.moves [] world place))) (waiting world)
-
     if place = world.PartyLocation then
         Error AlreadySo
     elif World.partyDead world || StoryArc.closed world then
@@ -124,20 +189,73 @@ let may (pages: Page list) (world: World) (place: LocationId) : Result<unit, Bar
     else
         match Road.barred false pages world with
         | Some why -> Error(Held why)
-        // Where the last pages plainly have them, whatever waits there and however long the way: the log is behind.
-        | None when
-            world.Locations.ContainsKey place
-            && PageAndLog.hasThem pages world place
-            && (Road.walkTo pages world place).IsSome
-            ->
-            Ok()
-        | None when
-            world.Locations.ContainsKey place
-            && Road.isNear pages world place
-            && Road.walkTo pages world place |> Option.exists isReached
-            ->
-            Ok()
-        | None -> Error NotReached
+        | None when not (world.Locations.ContainsKey place) -> Error NoWay
+        | None when (Road.longMarch pages world place).IsSome -> Error TooFar
+        | None when (World.shutBetween world world.PartyLocation place).IsSome || (Road.walkTo pages world place).IsNone ->
+            Error NoWay
+        | None -> Ok()
+
+/// Whom the plot step took to where the log has the party since it last moved, and from where: the page had the party with them, and the
+/// log was behind.
+let private taken (pages: Page list) (world: World) : Map<CharacterId, LocationId> =
+    let since =
+        pages
+        |> List.rev
+        |> List.takeWhile (fun page -> not (Evolve.pageEvents page |> List.exists _.IsPartyMoved))
+        |> List.rev
+
+    let start = Evolve.ofPages (List.truncate (pages.Length - since.Length) pages)
+
+    ((start, Map.empty), since)
+    ||> List.fold (fun (before, found) page ->
+        let told = Evolve.fold before page.Events
+
+        let found =
+            page.Arced
+            |> Option.defaultValue []
+            |> List.choose (function
+                | CharacterMoved(who, place) when place = world.PartyLocation ->
+                    told.Characters.TryFind who |> Option.map (fun person -> who, person.Location)
+                | _ -> None)
+            |> List.fold
+                (fun (found: Map<_, _>) (who, from) -> if found.ContainsKey who then found else found.Add(who, from))
+                found
+
+        Evolve.fold before (Evolve.pageEvents page), found)
+    |> snd
+
+/// The party at the place, with those who always go along and whom the player's words name as with them. Whom the plot step took from
+/// their own place goes back to it. `words`: the player's, as far as they say where they are.
+let private moves (pages: Page list) (world: World) (words: string) (place: LocationId) : Event list =
+    let party = Escorted.moves [] world place
+    let taken = taken pages world
+    let named = Regex.Match(words, @"\bwith\s.*$", options).Value
+
+    let goes (person: Character) =
+        if Cues.namesSomeone person.Name (Id.character person.Id) named then
+            Some place
+        else
+            taken.TryFind person.Id
+
+    let isMoved (person: Character) =
+        party
+        |> List.exists (function
+            | CharacterMoved(who, _) -> who = person.Id
+            | _ -> false)
+
+    party
+    @ (World.present world
+       |> List.filter (fun person ->
+           person.Kind = NonPlayer
+           && not (List.contains person.Id world.Party)
+           && person.Life <> Dead
+           && person.Attitude <> Hostile
+           && not (Sheet.held person)
+           && not (isMoved person))
+       |> List.choose (fun person ->
+           goes person
+           |> Option.filter ((<>) world.PartyLocation)
+           |> Option.map (fun toward -> CharacterMoved(person.Id, toward))))
 
 /// The DM's answer to a place, with what it changes: nothing when the party cannot be there. `words`: the player's.
 let answer (pages: Page list) (world: World) (words: string) (place: LocationId) : Aside =
@@ -147,19 +265,61 @@ let answer (pages: Page list) (world: World) (words: string) (place: LocationId)
     let told, events =
         match may pages world place with
         | Ok() ->
-            $"You are at {name}, then. The map has it so now, and no time has passed.", Escorted.moves [] world place
+            $"You are at {name}, then. The map has it so now, and no time has passed.", moves pages world words place
         | Error AlreadySo -> $"You are at {name}. The map has it so too.", []
         | Error InAFight -> "Not while the fight goes on.", []
         | Error TaleOver -> "The tale has ended.", []
         | Error(Held why) -> $"""Not now: {why.Replace(" them", " you")}.""", []
-        | Error NotReached ->
-            $"The story has you at {here} still. You have yet to go to {name}: by the map, or in your own words.", []
+        | Error NoWay ->
+            $"The story has you at {here} still, and no way that you know of leads from there to {name} and is open.",
+            []
+        | Error TooFar ->
+            $"The story has you at {here} still, and {name} is more than a day's march away. You have yet to go there: by the map, or in your own words.",
+            []
 
     { Question = words.Trim()
       Answer = told
       Requested = []
       Rejected = []
       Events = events }
+
+/// A line for the next page that is the DM's to answer, as it says where the party is: with nothing else in it; or when they cannot be
+/// there, or more than one place fits. Then only that sentence is put, no page is written and the words are there to send again.
+let put (pages: Page list) (world: World) (isToDm: bool) (input: string) : SheetTalk.PutToDm option =
+    if isToDm && (read pages world input).IsSome then
+        Some(SheetTalk.whole input)
+    else
+        opens pages world input
+        |> Option.bind (fun opened ->
+            if not opened.HasMore then
+                Some(SheetTalk.whole input)
+            else
+                match opened.Said with
+                | At place ->
+                    match may pages world place with
+                    | Ok()
+                    | Error AlreadySo -> None
+                    | Error _ ->
+                        Some(
+                            SheetTalk.whole (
+                                if opened.IsScene then
+                                    opened.Sentence
+                                else
+                                    $"We are already at {World.placeName world place}."
+                            )
+                        )
+                | OneOf _ when opened.IsScene -> Some(SheetTalk.whole opened.Sentence)
+                | OneOf _ -> None)
+
+/// The words say first that the party is already at a place, and then what they do there: the page begins there. What the DM would say
+/// to the first, with its moves.
+let begins (pages: Page list) (world: World) (input: string) : Aside option =
+    opens pages world input
+    |> Option.bind (fun opened ->
+        match opened.Said with
+        | At place when opened.HasMore && (may pages world place).IsOk ->
+            Some(answer pages world opened.Sentence place)
+        | _ -> None)
 
 /// The DM's question when more than one place fits.
 let which (world: World) (places: LocationId list) : string =
@@ -168,6 +328,47 @@ let which (world: World) (places: LocationId list) : string =
     | names ->
         let all = String.concat ", " (List.take (names.Length - 1) names)
         $"Which do you mean: {all} or {List.last names}? Tell me its whole name, or press it on the map, then \"We are already there\"."
+
+/// Another place that the last page names, where the party may be by it: where it has them come, else what the player's words or the
+/// page name outside speech. Only one that the player would be believed of.
+let private namedElsewhere (pages: Page list) (world: World) : Location option =
+    let here = StoryArc.bareName (World.placeName world world.PartyLocation)
+    let isIn (text: string) (name: string) = Regex.IsMatch(text, $@"\b{Regex.Escape name}\b", options)
+
+    match List.tryLast pages with
+    | None -> None
+    | Some page ->
+        let unknown = (Road.known pages world).Unknown
+        let told = Cues.outsideQuotes page.Narration
+
+        let places =
+            world.Locations.Values
+            |> Seq.filter (fun place ->
+                let name = StoryArc.bareName place.Name
+
+                place.Id <> world.PartyLocation
+                && not (isIn here name || isIn name here)
+                && not (unknown.Contains place.Id)
+                && not (World.isRoadside world place.Id))
+            |> Seq.sortByDescending _.Name.Length
+            |> List.ofSeq
+
+        let signs: (Location -> bool) list =
+            [ fun place -> PageAndLog.arrives world place.Id told
+              fun place -> isIn (Cues.outsideQuotes page.Input) (StoryArc.bareName place.Name)
+              fun place -> isIn told (StoryArc.bareName place.Name) ]
+
+        signs
+        |> List.tryPick (fun isNamed ->
+            places |> List.tryFind (fun place -> isNamed place && (may pages world place.Id).IsOk))
+
+/// The answer to "Where are we?": where the log has them, and, when the last page names another place, what to say if they are there.
+let whereText (pages: Page list) (world: World) : string =
+    let here = $"You are at {World.placeName world world.PartyLocation}."
+
+    match namedElsewhere pages world with
+    | Some place -> $"{here} If the page has you at {place.Name}, say \"We are already at {place.Name}\"."
+    | None -> here
 
 /// The DM's answer, unless it has the party at a place where the log has not: "You are standing on Upturned Street" to somebody who says or
 /// asks so. Then what is told is where the log has them, and how the player puts it right.

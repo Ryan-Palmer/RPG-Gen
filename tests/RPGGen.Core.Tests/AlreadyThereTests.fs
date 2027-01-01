@@ -141,62 +141,178 @@ let tests =
               Expect.isEmpty (Invariants.check before stored) "invariants"
           }
 
-          test "two places on, through one that they know and that has nothing in it" {
+          test "two places on" {
               let inner = beside cave "inner-hall" "Inner Hall" []
               let hall = LocationId "inner-hall"
               let been = inner @ [ PartyMoved(cave, world.Party); PartyMoved(beach, world.Party) ]
               Expect.equal (may been hall) (Ok()) "open"
-              Expect.equal (may inner hall) (Error AlreadyThere.NotReached) "through one where they have not been"
-
-              Expect.equal
-                  (may (been @ [ CharacterMoved(wolf, cave); AttitudeChanged(wolf, Hostile) ]) hall)
-                  (Error AlreadyThere.NotReached)
-                  "a foe between"
+              Expect.equal (may inner hall) (Ok()) "through one where they have not been"
           }
 
-          test "not where a foe waits, over a road, by a hidden, shut or hard way" {
-              let refused events = may events cave = Error AlreadyThere.NotReached
+          test
+              "the page is believed past a foe, a walk and a hard way; not past a shut way or a march of days, and the answer says which" {
               let foe = AttitudeChanged(wolf, Hostile)
-              Expect.isTrue (refused [ CharacterMoved(wolf, cave); foe ]) "a foe there"
 
-              Expect.isTrue
-                  (refused
-                      [ WayMeasured
-                            { One = beach
-                              Other = cave
-                              Miles = 8
-                              Terrain = Terrain.Open } ])
-                  "a road"
-
-              let toLocked = beside beach "loft" "Loft" [ "locked" ]
-              Expect.equal (may toLocked (LocationId "loft")) (Error AlreadyThere.NotReached) "shut"
-              let toHidden = beside beach "nook" "Nook" [ "hidden" ]
-              Expect.equal (may toHidden (LocationId "nook")) (Error AlreadyThere.NotReached) "hidden"
+              let road miles =
+                  WayMeasured
+                      { One = beach
+                        Other = cave
+                        Miles = miles
+                        Terrain = Terrain.Open }
 
               let hard =
                   DcSet
                       { Against = Obstacles.way beach cave
                         Check = SkillCheck Athletics
-                        Difficulty = Medium }
+                        Difficulty = Hard }
 
-              Expect.isTrue (refused [ hard ]) "hard"
-              Expect.equal (may [ foe ] cave) (Ok()) "a foe where the log still has them is left behind"
+              for name, events in
+                  [ "a foe there", [ CharacterMoved(wolf, cave); foe ]
+                    "a foe left behind", [ foe ]
+                    "two hours of road", [ road 6 ]
+                    "a hard way", [ hard ] ] do
+                  Expect.equal (may events cave) (Ok()) name
+
+              let refused events place bar (says: string) =
+                  let pages = storyOf events
+                  let world = Evolve.ofPages pages
+                  Expect.equal (AlreadyThere.may pages world place) (Error bar) says
+                  let told = AlreadyThere.answer pages world "GM, we are there." place
+                  Expect.isEmpty told.Events "nothing changes"
+                  Expect.stringContains told.Answer says "and why"
+
+              refused [ road 60 ] cave AlreadyThere.TooFar "more than a day's march"
+
+              refused
+                  (beside beach "loft" "Loft" [ "locked" ])
+                  (LocationId "loft")
+                  AlreadyThere.NoWay
+                  "no way that you know"
+
+              refused
+                  (beside beach "nook" "Nook" [ "hidden" ])
+                  (LocationId "nook")
+                  AlreadyThere.NoWay
+                  "no way that you know"
+
               Expect.equal (may [] beach) (Error AlreadyThere.AlreadySo) "here"
-              Expect.equal (may [] (LocationId "nowhere")) (Error AlreadyThere.NotReached) "no such place"
+              Expect.equal (may [] (LocationId "nowhere")) (Error AlreadyThere.NoWay) "no such place"
           }
 
-          test "a foe who fled to the way between bars no place where they have been, as on the map" {
-              let hall = LocationId "inner-hall"
+          test "a line for the next page that says it first begins that page there, however it goes on" {
+              let world = Evolve.ofPages (storyOf [])
+              let begins words = AlreadyThere.begins (storyOf []) world words
+              let put words = AlreadyThere.put (storyOf []) world false words
 
-              let been =
-                  beside cave "inner-hall" "Inner Hall" []
-                  @ [ PartyMoved(cave, world.Party)
-                      PartyMoved(hall, world.Party)
-                      PartyMoved(beach, world.Party)
-                      AttitudeChanged(wolf, Hostile) ]
+              for words in
+                  [ "We are already at the Ledge Cave, at the mouth, with Old Tam. Mira kneels and feels the sand."
+                    "We are already at Ledge Cave, standing before the wolf. 'Here, boy.'"
+                    "We're already in the cave and Mira lights a torch."
+                    "We have already reached the Ledge Cave. \"Hello?\""
+                    "We are at the cave already. Mira lights a torch."
+                    "We are both already at the cave, so Bram sits down. What is that smell?" ] do
+                  match begins words with
+                  | Some said ->
+                      Expect.equal (Evolve.fold world said.Events).PartyLocation cave words
+                      Expect.isNone (put words) "the line is played"
+                  | None -> failtest words
 
-              Expect.equal (may (been @ [ CharacterMoved(wolf, cave) ]) hall) (Ok()) "between"
-              Expect.equal (may (been @ [ CharacterMoved(wolf, hall) ]) hall) (Error AlreadyThere.NotReached) "there"
+              for words in
+                  [ "We are already at the Ledge Cave."
+                    "We are at the cave already!"
+                    "We are already at the cave, out on the ledge." ] do
+                  Expect.isNone (begins words) words
+
+                  Expect.equal (put words) (Some(SheetTalk.whole words)) "the DM's, with no page"
+
+              for words in
+                  [ "We are almost at the cave. Mira lights a torch."
+                    "We are already almost at the cave. Mira lights a torch."
+                    "We are not at the cave. Mira lights a torch."
+                    "We are not already at the cave, so we go there."
+                    "Are we already at the cave? Mira lights a torch."
+                    "We are already at the cave, aren't we? Mira lights a torch."
+                    "If we are already at the cave, Mira lights a torch."
+                    "We are already at the cave mouth. Mira lights a torch."
+                    "We are already at the cave's edge. Mira lights a torch."
+                    "We are already on our way to the cave. Mira lights a torch."
+                    "We are at the cave and the wolf has already gone."
+                    "We were already at the cave when it rained. Mira lights a torch."
+                    "\"We are already at the cave,\" says Mira. Bram laughs."
+                    "Mira is already at the cave. Bram waits."
+                    "They are already at the cave. Bram waits."
+                    "We are already at the mill. Mira lights a torch."
+                    "We are already at Cliff Foot. Mira lights a torch." ] do
+                  Expect.isNone (begins words) words
+                  Expect.isNone (put words) words
+          }
+
+          test "a line that cannot be so is the DM's: why, and no page that argues" {
+              let pages =
+                  storyOf
+                      [ WayMeasured
+                            { One = beach
+                              Other = cave
+                              Miles = 60
+                              Terrain = Terrain.Open } ]
+
+              let world = Evolve.ofPages pages
+
+              for words, question in
+                  [ "We are already at the cave, out of the rain. Mira lights a torch.",
+                    "We are already at the cave, out of the rain."
+                    "We are already at the cave and Mira lights a torch.", "We are already at Ledge Cave." ] do
+                  Expect.isNone (AlreadyThere.begins pages world words) words
+
+                  match AlreadyThere.put pages world false words with
+                  | Some put ->
+                      Expect.equal (put.Question, put.Act) (question, None) words
+                      Expect.isSome (AlreadyThere.read pages world put.Question) "which the DM's code reads"
+                  | None -> failtest words
+          }
+
+          test "whom the plot step took to the old place goes back to their own, and whom the words name comes along" {
+              let tam = CharacterId "old-tam"
+
+              // The page has the party with Tam in the cave; the log has them on the beach, and the plot step took him there.
+              let pages =
+                  storyOf [ CharacterMoved(tam, cave) ]
+                  @ [ { NotebookTests.blank with
+                          Number = 1
+                          Narration = "In the Ledge Cave Old Tam counts the coins."
+                          Arced = Some [ CharacterMoved(tam, beach) ] } ]
+
+              let after pages words place =
+                  let world = Evolve.ofPages pages
+                  Evolve.fold world (AlreadyThere.answer pages world words place).Events
+
+              let world = after pages "We are already at the cave." cave
+              Expect.equal (world.PartyLocation, world.Characters[tam].Location) (cave, cave) "back"
+
+              let named = after (storyOf []) "We are already at the cave, with Old Tam." cave
+              Expect.equal named.Characters[tam].Location cave "named"
+              let other = after (storyOf []) "We are already at the cave." cave
+              Expect.equal other.Characters[tam].Location beach "not named, and there by himself"
+          }
+
+          test "where are we: the log's place, and what to say when the last page names another" {
+              let told narration =
+                  let pages =
+                      storyOf []
+                      @ [ { NotebookTests.blank with
+                              Number = 1
+                              Narration = narration } ]
+
+                  AlreadyThere.whereText pages (Evolve.ofPages pages)
+
+              Expect.equal (told "The rain falls.") "You are at Cliff Foot." "nothing else named"
+
+              Expect.equal
+                  (told "They reached the Ledge Cave at last.")
+                  "You are at Cliff Foot. If the page has you at Ledge Cave, say \"We are already at Ledge Cave\"."
+                  "another named"
+
+              Expect.equal (told "\"The Ledge Cave is dry,\" says Old Tam.") "You are at Cliff Foot." "only spoken of"
           }
 
           test "the DM's answer never has them where the log has not" {
@@ -234,23 +350,6 @@ let tests =
                   Expect.equal (corrected question answer) answer question
           }
 
-          test "every refusal of a place says the same, and nothing of what waits" {
-              let pages = storyOf [ CharacterMoved(wolf, cave); AttitudeChanged(wolf, Hostile) ]
-              let told = AlreadyThere.answer pages (Evolve.ofPages pages) "GM, we are at the cave." cave
-              Expect.isEmpty told.Events "nothing changes"
-              Expect.isFalse (told.Answer.Contains "Wolf") "no word of it"
-
-              let hard =
-                  storyOf
-                      [ DcSet
-                            { Against = Obstacles.way beach cave
-                              Check = SkillCheck Athletics
-                              Difficulty = Medium } ]
-
-              let other = AlreadyThere.answer hard (Evolve.ofPages hard) "GM, we are at the cave." cave
-              Expect.equal other.Answer told.Answer "the same words"
-          }
-
           test "not in a fight, nor when nobody can walk" {
               let pages = storyOf []
               let before = Evolve.ofPages pages
@@ -271,7 +370,7 @@ let tests =
               | other -> failtest $"{other}"
           }
 
-          test "not where an event waits, and free beside it" {
+          test "what waits there does not bar it: the page has them there" {
               let arced = ArcTests.placed ()
               let there = LocationId "gull-inn"
               let home = arced.PartyLocation
@@ -299,6 +398,6 @@ let tests =
               let turning = Evolve.fold world [ BeatReached(BeatKey "a4", 3); BeatGone(BeatKey "a1", 3) ]
               let waits place = StoryArc.atParty { turning with PartyLocation = place } |> List.isEmpty |> not
               Expect.isTrue (waits there) "the turning point waits at the inn"
-              Expect.equal (AlreadyThere.may [] turning there) (Error AlreadyThere.NotReached) "so they must go there"
+              Expect.equal (AlreadyThere.may [] turning there) (Ok()) "and it is met"
               Expect.equal (AlreadyThere.may [] turning yard.Id) (Ok()) "the yard is free"
           } ]
