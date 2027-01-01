@@ -1531,7 +1531,7 @@ html { --text-scale: 1; }
 html[data-text-size="small"] { --text-scale: 0.88; }
 html[data-text-size="large"] { --text-scale: 1.18; }
 html[data-text-size="larger"] { --text-scale: 1.38; }
-@container (min-height: 0px) { .book > .spread { font-size: clamp(max(12.5px, calc(12.5px * var(--text-scale))), calc(2.15cqh * var(--text-scale)), 30px); } }
+@container (min-height: 0px) { .book > .spread { font-size: clamp(max(12.5px, calc(12.5px * var(--text-scale))), calc((3.8px + 1.4cqh) * var(--text-scale)), 30px); } }
 @media (max-width: 800px), (max-aspect-ratio: 1/1), (max-height: 500px) {
   .book, .book > .spread { font-size: calc(15px * var(--text-scale)); }
 }
