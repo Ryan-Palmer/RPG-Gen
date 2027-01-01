@@ -2,6 +2,7 @@
 ///   dotnet fsi spikes/page-place-2/ask.fsx list <evening folders root | runs folder> <out.tsv, holds the lines: keep it in .run>   no model
 ///   dotnet fsi spikes/page-place-2/ask.fsx run <root> <keys.tsv: run story page> <out.jsonl>   NEEDS THE GPU: only through .run/gpu.sh
 #load "../story-bugs/saved.fsx"
+#load "../log-behind/drawn.fsx"
 open System
 open System.IO
 open System.Threading
@@ -24,9 +25,11 @@ let itemsOf run story (pages: Page list) (wanted: string -> bool) =
               let upTo = List.take index pages @ [ asFirst pages[index] ]
               { Key = key; Pages = upTo; After = Evolve.ofPages upTo } ]
 
-/// Evenings played on the server (each a folder with stories/), or saved runs.
+/// "whole": the 20 stories of log-behind-2.md. Else evenings played on the server (each a folder with stories/), or saved runs.
 let items (root: string) wanted =
-    if root.TrimEnd([| (char 47); (char 92) |]).EndsWith "evening-stories" then
+    if root = "whole" then
+        Drawn.whole |> Seq.indexed |> Seq.collect (fun (index, (_, pages)) -> itemsOf $"S{index + 1:D2}" "1" pages wanted)
+    elif root.TrimEnd([| (char 47); (char 92) |]).EndsWith "evening-stories" then
         [ for evening in Directory.GetDirectories root |> Array.sort do
               let stories = Path.Combine(evening, "stories")
               for folder in (if Directory.Exists stories then Directory.GetDirectories stories else [||]) do

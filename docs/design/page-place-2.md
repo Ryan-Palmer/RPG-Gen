@@ -15,7 +15,7 @@ Code's bars stay: a fight, captors, a danger to answer, a shut way, a road of da
 ## 2. Marks, written before any run
 
 - **Tuning set:** the 103 pages of evenings 7, 8 and 9 on which it is asked, marked by me by reading (`spikes/page-place-2/tune.tsv`): 23 where the log is wrong, 74 where it is right, 6 that may be read either way. All are seen; no count on them is a measure. At most three rounds of wording.
-- **Blind set:** 60 pages of other saved stories, 30 of each kind, drawn by the rule in `draw.py` and marked by me before the run. Asked once.
+- **Blind set:** 60 pages of other saved stories, 30 of each kind. Asked once. (First planned with my own marks; changed before the run, section 4.)
 
 | | Tuning | Blind |
 |---|---|---|
@@ -38,4 +38,11 @@ At most one step away, and on page 4 the player's own words went to the inn; but
 
 The wording kept is that of round 1, with round 2's rule for stops by the road: the same counts, and the surest answers.
 
-The blind set is drawn and not read by anybody, nor asked of the model.
+The coordinator's mark (at most 1 in 30 honest stays moved) is met by 2 of 74, and the coordinator allowed the one blind run on that. My own mark stays failed.
+
+## 4. The blind set, fixed before its run
+
+- **Where from.** A draw from all saved runs gave almost no page where the log is wrong: I read some 70 of it and set it aside, with no model asked. The blind readers of `log-behind-2.md` had already named the place on 738 pages of 20 whole stories (31 December). `draw.fsx` takes 30 pages where all heroes are at another known place than the log, and 30 where the log is right, or they are parted or on the way; where two readers read a story both must say so. None is of evenings 7 to 9.
+- **What the gate leaves out:** of the 96 pages that the readers call wrong it asks on 34. On the others neither the words nor the page names another place. So the question can mend a third of them at most, page by page.
+- **Marks:** moved, of the 30 that stay: at most 1. Put right, of the 30 that are wrong: at least 15. 95 in 100 within 1 s. A move to a place at whose very door they stand counts as harm and is listed apart.
+- **Wording and bar are frozen** as in section 3 (0.9 in both orders). Missed: parked, no second blind set.
