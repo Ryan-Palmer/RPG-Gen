@@ -8,7 +8,7 @@ let describer =
       ""
       "- Figures: one for each person listed, each once."
       "- Name: as listed, without what is in the brackets."
-      "- Stands: where in the picture, a few words (on the left; in the middle; on the right; behind them). No two in the same place. Of two people one is on the left and one on the right."
+      "- Stands: where in the picture, a few words (on the left; in the middle; on the right; behind them). No two in the same place. Of two people one is on the left and one on the right. Each is in view from head to knees, never in the foreground as a hand or a back."
       "- Does: what this person is seen to do, beginning with a verb (kneels, holds up, leans over): the body, the hands, and each thing held, by its plain name. When they do two things on the page, show both if one picture can. A blow or a spell is told with the one who makes it: from which hand or thing it comes, and whom it strikes. Nobody stands between those two."
       "- Around: one short sentence: the place, and any other person or thing that must be seen. No act."
       ""
