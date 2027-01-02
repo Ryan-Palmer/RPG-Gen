@@ -882,15 +882,16 @@ let private paint
               Freed = Ok 0 } // filled in by `evicting`
     }
 
-/// What a page's picture shows, from the page, the world, the shot and the people drawn (#662, `SceneStep`). None: the
-/// shot as it is.
+/// What a page's picture shows, from the page, the world, the shot and the people drawn (#662, `SceneStep`): the words, and the
+/// same people from left to right. FLUX.3 places the portraits in the order it is given them, whatever the words say: three people
+/// in another order came out as each other or twice, 6 times of 6, and never in this one. None: the shot as it is.
 type Describe =
     Page
         -> World
         -> Shot
         -> Character list
         -> System.Threading.CancellationToken
-        -> System.Threading.Tasks.Task<string option>
+        -> System.Threading.Tasks.Task<(string * Character list) option>
 
 /// The shot as it is.
 let asWritten: Describe = fun _ _ _ _ _ -> System.Threading.Tasks.Task.FromResult None
@@ -921,7 +922,11 @@ let private illustrate
         let width, height = pageSize
         let! scene = describe page world shot people ct |> Task.map Ok
 
-        let told = scene |> Option.fold (fun shot scene -> { shot with Shot.Shot = scene }) shot
+
+        let told, people =
+            match scene with
+            | Some(words, people) -> { shot with Shot = words }, people
+            | None -> shot, people
 
         let compose drawn : Picture =
             { Prompt = pagePrompt style told (settingOf world shot page.Setting) drawn

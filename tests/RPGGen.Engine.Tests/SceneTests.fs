@@ -34,8 +34,10 @@ let tests =
         [ test "says where each stands and what each does" {
               Expect.equal
                   (SceneStep.words [ "Mira"; "Tam" ] lanterns)
-                  (Some
-                      "A scene with 2 separate figures. On the left, Mira kneels, a lit lantern in her hands. In the middle, Tam holds up a lit lantern. A dark tunnel.")
+                  (Some(
+                      "A scene with 2 separate figures. On the left, Mira kneels, a lit lantern in her hands. In the middle, Tam holds up a lit lantern. A dark tunnel.",
+                      [ "Mira"; "Tam" ]
+                  ))
                   "the scene"
           }
 
@@ -44,11 +46,37 @@ let tests =
               Expect.isNone (SceneStep.words [ "Mira"; "Bram" ] lanterns) "somebody else"
               Expect.isSome (SceneStep.words [ "Tam"; "Mira" ] lanterns) "another order is as good"
 
+              let turned =
+                  { lanterns with
+                      Figures = List.rev lanterns.Figures }
+
+              Expect.equal
+                  (SceneStep.words [ "Mira"; "Tam" ] turned)
+                  (SceneStep.words [ "Mira"; "Tam" ] lanterns)
+                  "told from left to right"
+
               let silent =
                   { lanterns with
                       Figures = [ lanterns.Figures.Head; figure "Tam" "in the middle" " " ] }
 
               Expect.isNone (SceneStep.words [ "Mira"; "Tam" ] silent) "nothing done"
+          }
+
+          test "a hero comes with the weapons that the page speaks of, and no others" {
+              let world = openedFrom Samples.compass
+
+              let hero, weapon =
+                  world.Party
+                  |> List.pick (fun id ->
+                      World.itemsHeldBy id world
+                      |> List.tryFind _.Kind.IsWeapon
+                      |> Option.map (fun item -> world.Characters[id], item.Name))
+
+              Expect.equal (SceneStep.person world "They wait." hero) hero.Name "none told of"
+
+              let told = SceneStep.person world $"She lifts the {weapon}." hero
+              Expect.stringStarts told $"{hero.Name} (owns: " "whose it is"
+              Expect.stringContains told weapon "by its name"
           }
 
           testTask "a model that is down leaves the storyteller's own line" {
