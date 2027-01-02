@@ -1059,3 +1059,5 @@ Phase 0 is done (go given by Ryan, 7 Dec); its record is `docs/phase0-findings.m
 - 2 January, batch 67: the sheet says which spells and features are a bonus action, and that it leaves room for another act (asked in play).
 - 2 January, batch 68: hit points that come back stand beside the dice ("Healing Word": "is healed, 6 HP back"), with the healer's turn in a round, and in the bound book; a long rest shows none (asked in play).
 - 2 January, batch 69: just before a page is painted the model reads it and says where each person stands, what they do and what they hold (#662, `SceneStep`); a failure leaves the storyteller's line.
+- 2 January, batch 70: the painter has the portraits from left to right as people stand, hears only of weapons that the page speaks of, and keeps each person in view (#662).
+- 2 January, batch 71: healing shows its real dice, each in the shape of its die, with the sum (#664, `HealingRolled`); dice that are not known show the hit points that came back.
