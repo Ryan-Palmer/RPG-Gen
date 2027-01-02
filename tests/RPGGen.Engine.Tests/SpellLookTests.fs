@@ -29,12 +29,12 @@ let private pages =
 
 let private does kind : PlannedAction =
     { Actor = bram
-      Intent = "Bram fetches the book from the shelf"
+      Intent = "Bram lifts the lantern down from the beam"
       Kind = kind }
 
 /// A narrator that keeps what it is asked.
 let private overheard (asked: ConcurrentQueue<string>) =
-    let inner = DrawnInTests.agent "narrator" "The book drifts down."
+    let inner = DrawnInTests.agent "narrator" "The lantern drifts down."
 
     let client =
         { new IChatClient with
@@ -44,7 +44,7 @@ let private overheard (asked: ConcurrentQueue<string>) =
                 let messages = List.ofSeq messages
                 messages |> List.iter (_.Text >> asked.Enqueue)
 
-                (new NarrationTests.StubChat([ "The book drifts down." ]) :> IChatClient)
+                (new NarrationTests.StubChat([ "The lantern drifts down." ]) :> IChatClient)
                     .GetStreamingResponseAsync(messages)
 
             member _.GetService(_, _) = null
@@ -59,14 +59,14 @@ let private turn (action: PlannedAction) =
         let asked = ConcurrentQueue<string>()
 
         let resolution: Resolution =
-            { Beat = "Bram fetches the book."
+            { Beat = "Bram lifts the lantern down."
               Reply = None
               Time = Moments 1
               Ops = []
               Illustration =
-                { Shot = "Bram and a book"
+                { Shot = "Bram and a lantern"
                   Mood = "calm" }
-              Summary = "Bram fetched a book." }
+              Summary = "Bram got a lantern." }
 
         let engine =
             { Shared.create http Llm.defaults with
@@ -76,7 +76,7 @@ let private turn (action: PlannedAction) =
                 Narrator = overheard asked }
 
         let! page =
-            Pipeline.turn engine PipelineTests.header pages "Bram fetches the book." ignore CancellationToken.None
+            Pipeline.turn engine PipelineTests.header pages "Bram lifts the lantern down." ignore CancellationToken.None
 
         let request = asked |> Seq.filter (fun text -> text.Contains "Tell it.") |> Seq.exactlyOne
         return Expect.wantOk page "played", request
@@ -109,7 +109,8 @@ let private brief (page: Page) =
                 Llm.defaults
                 page
                 world
-                { Shot = "Bram and a book"; Mood = "" }
+                { Shot = "Bram and a lantern"
+                  Mood = "" }
                 [ world.Characters[bram] ]
                 CancellationToken.None
 

@@ -44,7 +44,9 @@ type Turn =
       Beat: string
       Shot: string }
 
-let turn name place seen input actor spell =
+/// `beat`: what the Resolver would write, plainly, with no word of how the spell looks: the Narrator without the line has
+/// only the spell's name and the player's words to go by.
+let turn name place seen input beat actor spell =
     { Name = name
       Place = place
       Seen = seen
@@ -53,15 +55,16 @@ let turn name place seen input actor spell =
       Spell = spell
       Targets = []
       Foe = false
-      Beat = input
+      Beat = beat
       Shot = seen }
 
 let turns =
     [ turn
           "mage hand fetches"
           "The Ledger Room"
-          "a narrow room of tall shelves, one green book high up, a lamp on the desk"
-          "Sefa casts mage hand, and the ghostly, disembodied hand floats up and brings down the green book."
+          "a narrow room of tall shelves, a brass key on a high hook, a lamp on the desk"
+          "Sefa casts mage hand to fetch the brass key from the high hook."
+          "Sefa gets the brass key down."
           sefa
           "mage-hand"
       turn
@@ -69,6 +72,7 @@ let turns =
           "The Orchard Wall"
           "a high brick wall with a barred wooden door, the latch on the far side, dusk"
           "Sefa uses mage hand to lift the latch on the other side of the door."
+          "Sefa lifts the latch and the door opens."
           sefa
           "mage-hand"
       turn
@@ -76,6 +80,7 @@ let turns =
           "The Salt Cellar"
           "a low cellar of white casks and dripping brick, pitch dark beyond the stair"
           "Sefa casts light on her staff and holds it up."
+          "Sefa can see the cellar."
           sefa
           "light"
       turn
@@ -83,6 +88,7 @@ let turns =
           "The Toll Bridge"
           "a timber bridge with a toll hut, one sleepy keeper, mist on the river"
           "Sefa makes a minor illusion of a fat purse lying on the planks, away from her."
+          "The keeper notices a purse on the planks."
           sefa
           "minor-illusion"
       turn
@@ -90,6 +96,7 @@ let turns =
           "The Dusty Kitchen"
           "a long kitchen with a cold hearth, stacked pots, a broom against the table"
           "Sefa calls an unseen servant to sweep the floor and lay the fire."
+          "The floor is swept and the fire is laid."
           sefa
           "unseen-servant"
       turn
@@ -97,6 +104,7 @@ let turns =
           "The Quarry Path"
           "a steep path under a quarry face, loose stones falling, grey noon"
           "Sefa casts shield as the stones come down at her."
+          "The stones do not hurt Sefa."
           sefa
           "shield"
       { turn
@@ -104,6 +112,7 @@ let turns =
             "The Reed Ford"
             "a shallow ford between tall reeds, a hulking brute wading in"
             "Sefa casts magic missile at the marsh brute."
+            "Sefa strikes the marsh brute with her spell."
             sefa
             "magic-missile" with
           Targets = [ brute ]
@@ -113,6 +122,7 @@ let turns =
             "The Burnt Chapel"
             "a roofless chapel, charred pews, Sefa sitting hurt against a pillar"
             "Oddo calls a healing word across the nave to Sefa."
+            "Sefa feels better."
             oddo
             "healing-word" with
           Targets = [ sefa ] }
@@ -121,6 +131,7 @@ let turns =
             "The Gate Fire"
             "a night gate with a brazier, a hulking brute on watch beside it"
             "Sefa casts sleep on the marsh brute."
+            "Sefa casts her spell at the brute."
             sefa
             "sleep" with
           Targets = [ brute ]
@@ -130,6 +141,7 @@ let turns =
             "The Sheep Fold"
             "a stone sheep fold on an open hill, a hulking brute at the far wall"
             "Sefa casts fog cloud between us and the marsh brute."
+            "The brute loses sight of them."
             sefa
             "fog-cloud" with
           Foe = true } ]
@@ -368,6 +380,14 @@ if check then
             printfn $"NO LINE, expected one: '{lines}'"
 
         printfn $"--- NARRATOR'S REQUEST\n{request}"
+
+        // The other arm, with no model too: its request differs by the line and by nothing else.
+        let _, without = play turn 1 None (Some(lineOf turn))
+
+        if without = request || without <> request.Replace("\n\n" + lineOf turn, "") then
+            failwith $"{turn.Name}: the arm without the line is not the request less the line"
+
+        printfn "--- WITHOUT THE LINE: the same request less the line, checked"
 
         // The brief's request, caught before it leaves: no address is called.
         let caught = Collections.Generic.List<string>()
