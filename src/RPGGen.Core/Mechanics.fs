@@ -131,25 +131,11 @@ let private strikeBy
         let sources = sources @ (tooHeavy world actor blow.Weapon |> Option.toList)
 
         let wielder =
-            match ability |> Option.map (Sheet.score actor.Abilities) with
-            | Some score ->
-                { actor with
-                    Abilities =
-                        { actor.Abilities with
-                            Str = score
-                            Dex = score } }
+            match ability with
+            | Some ability -> Sheet.guided ability actor
             | None -> actor
 
-        let line = Throws.lineOf world wielder blow
-
-        // Magic Weapon: "+1 bonus to attack rolls and damage rolls".
-        let line =
-            if blow.Weapon.IsSome && Active.isUnder "magic-weapon" actor then
-                { line with
-                    ToHit = line.ToHit + 1
-                    Damage = Dice.plus 1 line.Damage }
-            else
-                line
+        let line = (Sheet.enchanted blow.Weapon actor (Throws.strikeOf world wielder blow)).Line
 
         land rng world actor target line sources (fun roll ->
             if sneak then UseFeature.sneakAttackRolled rng world actor blow.Weapon roll else 0, None))

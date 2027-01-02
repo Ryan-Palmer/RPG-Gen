@@ -66,12 +66,12 @@ let blowOf (world: World) (order: PlannedAction) (weapon: ItemId option) : Blow 
     | Some id, _ when List.contains id thrown -> { Weapon = weapon; IsThrown = true }
     | _ -> inHand weapon
 
-/// The attack line of a blow. A thrown weapon's is ranged: no closing in, and Disadvantage at Far or with a foe Close.
-let lineOf (world: World) (actor: Character) (blow: Blow) : AttackProfile =
-    match blow with
-    | { Weapon = Some weapon
-        IsThrown = true } -> Sheet.thrownWith world actor weapon
-    | _ -> Sheet.attackWith world actor blow.Weapon
+/// The attack line of a blow, with the named numbers of its bonuses. A thrown weapon's is ranged: no closing in, and
+/// Disadvantage at Far or with a foe Close.
+let strikeOf (world: World) (actor: Character) (blow: Blow) : Sheet.Strike =
+    Sheet.strikeWith blow.IsThrown world actor blow.Weapon
+
+let lineOf (world: World) (actor: Character) (blow: Blow) : AttackProfile = (strikeOf world actor blow).Line
 
 /// The events of a hero's turn after which the thrown weapon lies on the ground. `rolls`: the turn's own.
 let letGo (world: World) (order: PlannedAction) (rolls: RollResult list) : Event list =

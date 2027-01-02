@@ -69,14 +69,19 @@ let autoFail (character: Character) =
     | SavingThrow Dexterity -> [ Paralyzed; Petrified; Stunned; Unconscious ] |> List.exists (has character)
     | _ -> false
 
-/// What the character rolls a check or save with: the advantage once every source is in, and the modifier.
-let rolledWith (world: World) (character: Character) (check: CheckKind) (asked: Advantage) =
+/// The named numbers that a check or save adds to its die. Bless's and Guidance's d4 are rolled with it (`test`).
+let rollTerms (character: Character) (check: CheckKind) : Sheet.Term list =
     // Pass without Trace: "a +10 bonus to Dexterity (Stealth) checks" (#610).
     let unseen =
         if check = SkillCheck Stealth && Active.isUnder "pass-without-trace" character then 10 else 0
 
-    Rules.combine (asked :: checkSources world character check),
-    Sheet.checkBonus character check + exhaustionPenalty character + unseen
+    Sheet.checkTerms character check
+    @ Sheet.term "Exhaustion" (exhaustionPenalty character)
+    @ Sheet.term "Pass without Trace" unseen
+
+/// What the character rolls a check or save with: the advantage once every source is in, and the modifier.
+let rolledWith (world: World) (character: Character) (check: CheckKind) (asked: Advantage) =
+    Rules.combine (asked :: checkSources world character check), Sheet.total (rollTerms character check)
 
 /// The average total of that roll.
 let average (world: World) (character: Character) (check: CheckKind) (asked: Advantage) =

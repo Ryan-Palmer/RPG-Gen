@@ -5,6 +5,7 @@ import { Book } from "./book.js";
 import type { Direction, Spread } from "./book.js";
 import { byId, el, focusUnlessMoved, keepFocus } from "./dom.js";
 import { LivePage, leftPage, redrawPlate, redrawTraders, rightPage, sketch, stageText } from "./pages.js";
+import { hideRollCard } from "./roll-card.js";
 import type { PageContext } from "./pages.js";
 import { isLibraryPage, libraryTitles, panelContent } from "./panels.js";
 import { seekPictures } from "./keepsakes.js";
@@ -201,6 +202,8 @@ function context(page: Page): PageContext {
 }
 
 function spreadAt(index: number): Spread {
+  hideRollCard(); // it is a page's, and this draws the pages again
+  hideRollCard(); // it is a page's, and this draws the pages again
   const page = state.pages[index];
   const live = state.live;
   return {

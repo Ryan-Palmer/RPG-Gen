@@ -94,7 +94,7 @@ test.describe("the book", () => {
     await expect(page.locator("#left-page .plate-caption")).toContainText("Frontispiece");
   });
 
-  test("two dice say on a tap what Advantage and Disadvantage are", async ({ page }) => {
+  test("two dice say on their card what Advantage and Disadvantage are", async ({ page }) => {
     await changeStory(page, (view) => {
       const rolls = view.Dice.find((dice: { Rolls: unknown[] }) => dice.Rolls.length > 1).Rolls;
       Object.assign(rolls[0], { Faces: [4, 17], Kept: 17 });
@@ -106,11 +106,10 @@ test.describe("the book", () => {
     const badges = page.locator("#right-page .badge");
     const words = ["With Advantage, two dice are rolled and the higher counts.", "With Disadvantage, two dice are rolled and the lower counts."];
     for (const [index, text] of words.entries()) {
-      const faces = badges.nth(index).locator(".badge-faces");
-      await expect(faces).toHaveAttribute("title", text);
-      await expect(badges.nth(index).locator(".badge-dice")).toBeHidden();
-      await faces.click();
-      await expect(badges.nth(index).locator(".badge-dice")).toHaveText(text);
+      await badges.nth(index).click();
+      await expect(page.locator(".roll-card")).toContainText("d20 (4, 17)");
+      await expect(page.locator(".roll-card")).toContainText(text);
+      await expect(page.locator(".roll-card")).toHaveCount(1);
     }
     await shot(page, "two-dice");
   });

@@ -266,6 +266,22 @@ export interface RolledDice {
   From?: string;
 }
 
+/** One line of how a roll was worked out (#666): a number with its name, and for dice their sides and faces. */
+export interface WorkingPart {
+  Name: string;
+  Value: number;
+  Sides?: number;
+  Faces?: number[];
+}
+
+export interface Working {
+  /** What is added to the d20; empty where only the whole bonus is known. */
+  Bonus: WorkingPart[];
+  /** The damage or healing, adding up to what was rolled. */
+  Amount: WorkingPart[];
+  Notes: string[];
+}
+
 export interface RollView {
   Who: string;
   What: string;
@@ -283,6 +299,7 @@ export interface RollView {
   /** Hit points that came back; only with "healed". */
   Regained?: number;
   Reason?: string;
+  Working?: Working;
   /** Round pages only: the roller's side, whose turn (a character id; none for initiative) and the round. */
   Side?: SideWord;
   Turn?: string;

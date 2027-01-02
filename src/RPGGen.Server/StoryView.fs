@@ -219,6 +219,8 @@ type RollView =
         /// Hit points that came back; only with the outcome "healed".
         Regained: int option
         Reason: string option // why a refused or skipped turn could not be taken, or what a closed one was spent on
+        /// How the numbers were worked out, for the badge's card (#666).
+        Working: Workings.WorkingView option
         // Round pages only (#102); None elsewhere, so other pages' JSON is unchanged.
         /// party | foe: the side of whoever rolled.
         Side: string option
@@ -628,9 +630,10 @@ let private rollViewsIn
     (round: int option)
     (sideOf: CharacterId -> Side option)
     (sure: CharacterId -> (string * CharacterId * int) list)
-    (events: Event list)
+    (context: Workings.Context)
     (rolls: RollResult list)
     : RollView list =
+    let events = context.Events
     let name id = world.Characters.TryFind id |> Option.map _.Name |> Option.defaultValue (Id.character id)
 
     let rolled (who: string) what (roll: D20) against outcome damage =
@@ -647,6 +650,7 @@ let private rollViewsIn
           DamageDice = None
           Regained = None
           Reason = None
+          Working = None
           Side = None
           Turn = None
           Round = None }
@@ -701,27 +705,38 @@ let private rollViewsIn
                 match roll with
                 | Attacked(attacker, target, _, _, _, true, _, _) ->
                     match left.TryFind((attacker, target)) with
-                    | Some(first :: rest) ->
-                        Some first |> Option.filter (List.exists (fun group -> not group.Faces.IsEmpty)),
-                        left.Add((attacker, target), rest)
+                    | Some(first :: rest) -> Some first, left.Add((attacker, target), rest)
                     | _ -> None, left
                 | _ -> None, left)
             blows
         |> fst
 
-    List.zip3 rolls (turnsOf isWarding rolls) (List.zip (whyTwo events rolls) blowDice)
-    |> List.collect (fun (result, turn, (why, dice)) ->
+    // Whether each roll is the page's first hit on its target.
+    let firstHits =
+        rolls
+        |> List.mapFold
+            (fun (struck: Set<CharacterId>) roll ->
+                match roll with
+                | Attacked(_, target, _, _, _, true, _, _) -> not (struck.Contains target), struck.Add target
+                | _ -> false, struck)
+            Set.empty
+        |> fst
+
+    List.zip3 rolls (turnsOf isWarding rolls) (List.zip3 (whyTwo events rolls) blowDice firstHits)
+    |> List.collect (fun (result, turn, (why, dice, isFirst)) ->
         match result with
         | Checked(who, check, dc, roll, success) ->
-            [ rolled (name who) (checkName check) roll $"DC {dc}" (if success then "success" else "failure") None ]
+            [ { rolled (name who) (checkName check) roll $"DC {dc}" (if success then "success" else "failure") None with
+                  Working = Workings.check context who check dc roll success } ]
         | Contested(who, roll, opponent, opposing, actorWins) ->
-            [ rolled
-                  (name who)
-                  $"against {name opponent}"
-                  roll
-                  $"vs {opposing.Total}"
-                  (if actorWins then "win" else "loss")
-                  None ]
+            [ { rolled
+                    (name who)
+                    $"against {name opponent}"
+                    roll
+                    $"vs {opposing.Total}"
+                    (if actorWins then "win" else "loss")
+                    None with
+                  Working = Workings.contest context who opponent roll opposing } ]
         | Attacked(attacker, target, weapon, roll, targetAc, hit, critical, damage) ->
             let outcome =
                 if critical then "critical"
@@ -736,25 +751,30 @@ let private rollViewsIn
                     outcome
                     (if hit then Some damage else None) with
                   Reason = why
-                  DamageDice = dice } ]
+                  // A blow with no die shows its total only.
+                  DamageDice = dice |> Option.filter (List.exists (fun group -> not group.Faces.IsEmpty))
+                  Working = Workings.attack context attacker target weapon roll hit critical damage dice isFirst } ]
         | Refused(who, reason) -> [ unrolled (name who) "cannot" "refused" reason ]
         | Unrolled who ->
             sure who
             |> List.map (fun (spell, target, amount) ->
                 { unrolled (name who) $"strikes {name target} with {spell}" "hit" "no roll needed" with
                     Damage = Some amount
-                    DamageDice = darts.TryFind((who, target)) })
+                    DamageDice = darts.TryFind((who, target))
+                    Working = darts.TryFind((who, target)) |> Option.bind (Workings.harm spell) })
         | Helped _ -> []
         | Initiative(who, roll, _) ->
-            [ rolled (String.Join(", ", who |> List.map name)) "initiative" roll "" "initiative" None ]
+            [ { rolled (String.Join(", ", who |> List.map name)) "initiative" roll "" "initiative" None with
+                  Working = who |> List.tryHead |> Option.bind (fun first -> Workings.initiative context first roll) } ]
         | DeathSave(who, roll, _) ->
-            [ rolled
-                  (name who)
-                  "death saving throw"
-                  roll
-                  "DC 10"
-                  (if DeathSaves.succeeds roll.Kept roll.Total then "success" else "failure")
-                  None ]
+            [ { rolled
+                    (name who)
+                    "death saving throw"
+                    roll
+                    "DC 10"
+                    (if DeathSaves.succeeds roll.Kept roll.Total then "success" else "failure")
+                    None with
+                  Working = Workings.deathSave context who roll } ]
         | Skipped(who, reason) ->
             // The last foe fell before their blow: they lose nothing by it.
             let what = if reason = "no foe left standing" then "holds back" else "loses the turn"
@@ -765,7 +785,13 @@ let private rollViewsIn
 
 /// One page's rolls for the dice badge, off a round page; actions that needed no roll are left out.
 let rollViews (world: World) (rolls: RollResult list) : RollView list =
-    rollViewsIn false world None (fun _ -> None) (fun _ -> []) [] rolls
+    let context: Workings.Context =
+        { Before = world
+          After = world
+          Events = []
+          Actions = [] }
+
+    rollViewsIn false world None (fun _ -> None) (fun _ -> []) context rolls
 
 /// Whom the caster's spells that never miss struck on this page, and for how much: such a spell has neither an attack nor a saving
 /// throw, so its damage stood nowhere in the dice (Magic Missile).
@@ -831,7 +857,7 @@ let private toldRolls (rename: string -> string) (before: World) (page: Page) =
 
 /// The page's dice with a line for each blow that tried a caster's hold on a spell (`ConcentrationTried`), after the roll that hurt
 /// them: the first such roll for the first try, and so on.
-let private withHolds sideOf (world: World) (page: Page) (views: RollView list) =
+let private withHolds sideOf (world: World) (context: Workings.Context) (page: Page) (views: RollView list) =
     let name id = world.Characters.TryFind id |> Option.map _.Name |> Option.defaultValue (Id.character id)
 
     let hurts who (view: RollView) =
@@ -866,6 +892,7 @@ let private withHolds sideOf (world: World) (page: Page) (views: RollView list) 
                   DamageDice = None
                   Regained = None
                   Reason = None
+                  Working = Workings.check context who (SavingThrow Constitution) dc roll held
                   Side = sideOf who |> Option.map sideWord
                   Turn = near |> Option.bind _.Turn
                   Round = page.Round }
@@ -918,6 +945,7 @@ let private withHarm sideOf (world: World) (page: Page) (views: RollView list) =
                   DamageDice = Some dice
                   Regained = None
                   Reason = None
+                  Working = Workings.harm (if what = "is hurt" then "Harm" else what) dice
                   Side = page.Round |> Option.bind (fun _ -> sideOf who) |> Option.map sideWord
                   Turn = page.Round |> Option.map (fun _ -> Id.character who)
                   Round = page.Round }
@@ -977,7 +1005,14 @@ let private byCode (page: Page) (who: CharacterId) =
 
 /// The page's dice with a line for each hit point that came back: healing always works, so no roll tells of it. On a round page
 /// it stands with its healer's turn. A long rest heals everybody, and the page says that it was one.
-let private withHealing sideOf (turnOrder: CharacterId list) (world: World) (page: Page) (views: RollView list) =
+let private withHealing
+    sideOf
+    (turnOrder: CharacterId list)
+    (world: World)
+    (context: Workings.Context)
+    (page: Page)
+    (views: RollView list)
+    =
     let name id = world.Characters.TryFind id |> Option.map _.Name |> Option.defaultValue (Id.character id)
 
     let healerOf patient =
@@ -1042,6 +1077,7 @@ let private withHealing sideOf (turnOrder: CharacterId list) (world: World) (pag
                       DamageDice = None
                       Regained = Some amount
                       Reason = None
+                      Working = Workings.healing context healer patient amount dice
                       Side = page.Round |> Option.bind (fun _ -> sideOf healer) |> Option.map sideWord
                       Turn = page.Round |> Option.map (fun _ -> Id.character healer)
                       Round = page.Round }
@@ -1060,21 +1096,20 @@ let private withHealing sideOf (turnOrder: CharacterId list) (world: World) (pag
 /// world (for names). On a round page, the order of battle is the fight's order during the page (its last state, so
 /// a fight won on this page still shows), each with their health as the page ends; hidden combatants are left out.
 let pageDice (rename: string -> string) (world: World) (before: World) (page: Page) : PageDice =
+    let context: Workings.Context =
+        { Before = before
+          After = Evolve.fold before page.Events
+          Events = page.Events
+          Actions = page.Actions }
+
     match page.Round with
     | None ->
         { Number = page.Number
           Rolls =
-            rollViewsIn
-                false
-                world
-                None
-                (fun _ -> None)
-                (sureHits before page)
-                page.Events
-                (toldRolls rename before page)
-            |> withHolds (fun _ -> None) world page
+            rollViewsIn false world None (fun _ -> None) (sureHits before page) context (toldRolls rename before page)
+            |> withHolds (fun _ -> None) world context page
             |> withHarm (fun _ -> None) world page
-            |> withHealing (fun _ -> None) [] world page
+            |> withHealing (fun _ -> None) [] world context page
           Round = None
           Order = None }
     | Some _ ->
@@ -1107,17 +1142,10 @@ let pageDice (rename: string -> string) (world: World) (before: World) (page: Pa
 
         { Number = page.Number
           Rolls =
-            rollViewsIn
-                isWarding
-                world
-                page.Round
-                sideOf
-                (sureHits before page)
-                page.Events
-                (toldRolls rename before page)
-            |> withHolds sideOf world page
+            rollViewsIn isWarding world page.Round sideOf (sureHits before page) context (toldRolls rename before page)
+            |> withHolds sideOf world context page
             |> withHarm sideOf world page
-            |> withHealing sideOf (order |> List.map _.Id) world page
+            |> withHealing sideOf (order |> List.map _.Id) world context page
           Round = page.Round
           Order = combat |> Option.map (fun combat -> combat.Order |> List.choose view) }
 

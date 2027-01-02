@@ -159,6 +159,7 @@
     <Compile Include="FightReadTests.fs" />
     <Compile Include="SpellsReadTests.fs" />
     <Compile Include="NobodyHereTests.fs" />
+    <Compile Include="TermsTests.fs" />
     <Compile Include="Main.fs" />
   </ItemGroup>
 

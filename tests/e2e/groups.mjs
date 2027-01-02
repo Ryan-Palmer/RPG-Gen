@@ -51,6 +51,7 @@ const seconds = {
   "origin.spec.ts": 1,
   "voices.spec.ts": 30,
   "delete.spec.ts": 8,
+  "roll-card.spec.ts": 20,
 };
 const unknown = 30;
 

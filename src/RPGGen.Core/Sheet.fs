@@ -37,24 +37,47 @@ let hasFeature (character: Character) (feature: Features.Feature) = Features.has
 /// Barbarian Rage in effect (#27).
 let raging (character: Character) = Active.has Raging character
 
-let skillBonus (character: Character) skill =
+/// One named number of a bonus, as the page tells how a roll was made (#666). A bonus is the sum of its terms.
+type Term = { Name: string; Value: int }
+
+let total (terms: Term list) = terms |> List.sumBy _.Value
+
+/// An ability's modifier, a term even when it is nought: it is what the roll is made with.
+let private abilityTerm (character: Character) (ability: Ability) : Term =
+    { Name = string ability
+      Value = modifier character ability }
+
+/// A term that stands only when it adds or takes something.
+let term (name: string) (value: int) : Term list = if value = 0 then [] else [ { Name = name; Value = value } ]
+
+let private proficiencyTerm (character: Character) = term "Proficiency" (proficiency character)
+
+let private skillTerms (character: Character) skill : Term list =
     let proficiencyPart =
-        if character.Expertise.Contains skill then 2 * proficiency character
-        elif character.SkillProficiencies.Contains skill then proficiency character
+        if character.Expertise.Contains skill then
+            proficiencyTerm character @ term "Expertise (proficiency again)" (proficiency character)
+        elif character.SkillProficiencies.Contains skill then
+            proficiencyTerm character
         // SRD 5.2.1 Jack of All Trades (Bard 2): "half your Proficiency Bonus (round down) to any ability check you
         // make that uses a skill proficiency you lack" (#27).
-        elif hasFeature character Features.JackOfAllTrades then proficiency character / 2
-        else 0
+        elif hasFeature character Features.JackOfAllTrades then
+            term "Jack of All Trades (half proficiency)" (proficiency character / 2)
+        else
+            []
 
-    modifier character (Rules.skillAbility skill) + proficiencyPart
+    abilityTerm character (Rules.skillAbility skill) :: proficiencyPart
 
-let checkBonus (character: Character) =
-    function
-    | SkillCheck skill -> skillBonus character skill
-    | AbilityCheck ability -> modifier character ability
+let skillBonus (character: Character) skill = total (skillTerms character skill)
+
+let checkTerms (character: Character) (check: CheckKind) : Term list =
+    match check with
+    | SkillCheck skill -> skillTerms character skill
+    | AbilityCheck ability -> [ abilityTerm character ability ]
     | SavingThrow ability ->
-        modifier character ability
-        + (if character.SaveProficiencies.Contains ability then proficiency character else 0)
+        abilityTerm character ability
+        :: (if character.SaveProficiencies.Contains ability then proficiencyTerm character else [])
+
+let checkBonus (character: Character) (check: CheckKind) = total (checkTerms character check)
 
 /// The Resource holding a Warlock's Pact Magic slots.
 let pactPool = "pact-slots"
@@ -67,9 +90,11 @@ let casting (character: Character) = character.Class |> Option.bind Spells.tryCa
 
 /// SRD 5.2.1 Spellcasting: "Spell attack bonus = spellcasting ability modifier + Proficiency Bonus". None for a
 /// character whose class casts no spells.
-let spellAttackBonus (character: Character) =
+let spellAttackTerms (character: Character) : Term list option =
     casting character
-    |> Option.map (fun entry -> modifier character entry.Ability + proficiency character)
+    |> Option.map (fun entry -> abilityTerm character entry.Ability :: proficiencyTerm character)
+
+let spellAttackBonus (character: Character) = spellAttackTerms character |> Option.map total
 
 /// SRD 5.2.1 Spellcasting: "Spell save DC = 8 + spellcasting ability modifier + Proficiency Bonus".
 /// Innate Sorcery (Sorcerer 1, #27): "The spell save DC of your Sorcerer spells increases by 1."
@@ -251,7 +276,31 @@ let private linesLeft (world: World) (character: Character) : AttackProfile list
         |> List.filter (fun line ->
             gearOf statBlock line |> Option.forall (fun key -> kept |> List.contains (Weapon key)))
 
-let private lineWith (isThrown: bool) (world: World) (character: Character) (weapon: ItemId option) : AttackProfile =
+/// An attack line with the named numbers that its bonus to hit and its damage bonus are the sums of (#666).
+type Strike =
+    { Line: AttackProfile
+      ToHit: Term list
+      Damage: Term list }
+
+/// A stat block's own line: its numbers are written there, not worked out here.
+let statStrike (line: AttackProfile) : Strike =
+    { Line = line
+      ToHit =
+        [ { Name = "its attack bonus"
+            Value = line.ToHit } ]
+      Damage = term "its damage bonus" line.Damage.Bonus }
+
+let private madeStrike (name: string) toHit damage (dice: Dice) damageType ranged : Strike =
+    { Line =
+        { Name = name
+          ToHit = total toHit
+          Damage = dice |> Dice.plus (total damage)
+          DamageType = damageType
+          Ranged = ranged }
+      ToHit = toHit
+      Damage = damage }
+
+let private lineWith (isThrown: bool) (world: World) (character: Character) (weapon: ItemId option) : Strike =
     // An animal of the party's bites, whatever it carries (#319).
     let weapon = if character.Kind = PlayerCharacter && World.isAnimal character then None else weapon
 
@@ -271,15 +320,14 @@ let private lineWith (isThrown: bool) (world: World) (character: Character) (wea
 
     let unarmed =
         let ability = if monk then best else Strength
-        let abilityModifier = modifier character ability
 
-        { Name = "Unarmed Strike"
-          ToHit = abilityModifier + proficiency character
-          Damage =
+        madeStrike
+            "Unarmed Strike"
+            (abilityTerm character ability :: proficiencyTerm character)
+            (abilityTerm character ability :: term "Rage" (rageDamage character ability))
             (if monk then martialDie else Srd.unarmedDamage)
-            |> Dice.plus (abilityModifier + rageDamage character ability)
-          DamageType = Bludgeoning
-          Ranged = false }
+            Bludgeoning
+            false
 
     let found = weapon |> Option.bind world.Items.TryFind
     // A destroyed item is only remains (#84): no weapon line, no improvised one, and not the stat block's line for it.
@@ -301,11 +349,13 @@ let private lineWith (isThrown: bool) (world: World) (character: Character) (wea
         held
         |> Option.filter (fun item -> not item.Kind.IsWeapon || (isThrown && not isMadeToThrow))
         |> Option.map (fun item ->
-            { Name = item.Name
-              ToHit = strength
-              Damage = Dice.d 1 4 |> Dice.plus (strength + rageDamage character Strength)
-              DamageType = fromItem |> Option.map _.DamageType |> Option.defaultValue Bludgeoning
-              Ranged = false })
+            madeStrike
+                item.Name
+                [ abilityTerm character Strength ]
+                (abilityTerm character Strength :: term "Rage" (rageDamage character Strength))
+                (Dice.d 1 4)
+                (fromItem |> Option.map _.DamageType |> Option.defaultValue Bludgeoning)
+                false)
 
     // A commoner's one line has the name of the thing they took up, while they have it (#442).
     let ownThing =
@@ -316,13 +366,15 @@ let private lineWith (isThrown: bool) (world: World) (character: Character) (wea
         | _ -> None
 
     let own (line: AttackProfile) =
-        match character.FightsWith, ownThing with
-        | None, _ -> line
-        | Some _, Some item ->
-            { line with
-                Name = item.Name
-                DamageType = Arms.hurts item }
-        | Some _, None -> { line with Name = "Bare Hands" }
+        statStrike (
+            match character.FightsWith, ownThing with
+            | None, _ -> line
+            | Some _, Some item ->
+                { line with
+                    Name = item.Name
+                    DamageType = Arms.hurts item }
+            | Some _, None -> { line with Name = "Bare Hands" }
+        )
 
     match improvised, fromItem, lines with
     | _ when destroyed -> unarmed
@@ -331,7 +383,7 @@ let private lineWith (isThrown: bool) (world: World) (character: Character) (wea
     | None, Some weaponData, profiles ->
         // An NPC with a matching stat-block line uses the stat block's numbers.
         match profiles |> List.tryFind (fun profile -> profile.Name = weaponData.Name) with
-        | Some profile -> profile
+        | Some profile -> statStrike profile
         | None ->
             let withMartialArts = monk && monkWeapon weaponData
 
@@ -340,8 +392,6 @@ let private lineWith (isThrown: bool) (world: World) (character: Character) (wea
                 if weaponData.Properties |> List.contains "finesse" || withMartialArts then best
                 elif weaponData.Ranged then Dexterity
                 else Strength
-
-            let abilityModifier = modifier character ability
 
             // Versatile: both hands on it when no Shield is in the way (#360), but never when it is thrown.
             let weaponDice =
@@ -358,13 +408,16 @@ let private lineWith (isThrown: bool) (world: World) (character: Character) (wea
                     weaponDice
 
             // SRD 5.2.1 "Damage Rolls": a weapon that rolls no dice (the Blowgun) adds no ability modifier (#360).
-            let bonus = if dice.Count = 0 then 0 else abilityModifier
+            let bonus = if dice.Count = 0 then [] else [ abilityTerm character ability ]
 
-            { Name = weaponData.Name
-              ToHit = abilityModifier + (if trained character weaponData then proficiency character else 0)
-              Damage = dice |> Dice.plus (bonus + rageDamage character ability)
-              DamageType = weaponData.DamageType
-              Ranged = weaponData.Ranged }
+            madeStrike
+                weaponData.Name
+                (abilityTerm character ability
+                 :: (if trained character weaponData then proficiencyTerm character else []))
+                (bonus @ term "Rage" (rageDamage character ability))
+                dice
+                weaponData.DamageType
+                weaponData.Ranged
     | None, None, first :: _ -> own first
     | None, None, [] -> unarmed
 
@@ -372,16 +425,48 @@ let private lineWith (isThrown: bool) (world: World) (character: Character) (wea
 /// weapon of its first line strikes with its next line, else with a weapon it came by, else unarmed (#534). A Monk's Martial
 /// Arts and a raging Barbarian's Rage Damage are in the numbers (#27).
 let attackWith (world: World) (character: Character) (weapon: ItemId option) : AttackProfile =
-    lineWith false world character weapon
+    (lineWith false world character weapon).Line
 
 /// The line of this weapon when it is thrown (#540): a ranged attack, with the ability of a blow in reach (SRD 5.2.1, Thrown).
 /// Its name says so, for the dice and the page.
 let thrownWith (world: World) (character: Character) (weapon: ItemId) : AttackProfile =
-    let line = lineWith true world character (Some weapon)
+    let line = (lineWith true world character (Some weapon)).Line
 
     { line with
         Name = $"thrown {line.Name}"
         Ranged = true }
+
+/// `attackWith`, or `thrownWith` for a thrown blow, with the named numbers of its bonuses.
+let strikeWith (isThrown: bool) (world: World) (character: Character) (weapon: ItemId option) : Strike =
+    match weapon with
+    | Some id when isThrown ->
+        { lineWith true world character weapon with
+            Line = thrownWith world character id }
+    | _ -> lineWith false world character weapon
+
+/// Magic Weapon: "+1 bonus to attack rolls and damage rolls".
+let enchanted (weapon: ItemId option) (character: Character) (strike: Strike) : Strike =
+    if weapon.IsSome && Active.isUnder "magic-weapon" character then
+        let more = term "Magic Weapon" 1
+
+        { Line =
+            { strike.Line with
+                ToHit = strike.Line.ToHit + total more
+                Damage = Dice.plus (total more) strike.Line.Damage }
+          ToHit = strike.ToHit @ more
+          Damage = strike.Damage @ more }
+    else
+        strike
+
+/// Who strikes when `ability` takes the place of the weapon's own (True Strike, #405): both abilities a blow may use are that one.
+let guided (ability: Ability) (character: Character) =
+    let score = score character.Abilities ability
+
+    { character with
+        Abilities =
+            { character.Abilities with
+                Str = score
+                Dex = score } }
 
 /// The conditions that stop a character acting, the heaviest first.
 let incapacitating = World.incapacitating

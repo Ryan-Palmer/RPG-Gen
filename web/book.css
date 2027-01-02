@@ -539,9 +539,7 @@ a:focus-visible, summary:focus-visible, input:not([type="text"]):focus-visible, 
 
 /* Damage dice stand small beside the die that struck; dice that something adds to the blow have its name under them. */
 .damage-dice { flex: none; display: flex; flex-wrap: wrap; align-items: flex-start; gap: 0.15em 0.35em; max-width: 13em; }
-.dice-group { display: grid; justify-items: center; }
 .damage-dice .wax-dice { font-size: 0.62em; max-width: 15em; gap: 0.2em; }
-.dice-from { font-size: 0.68em; font-style: italic; line-height: 1.3; color: var(--ink-soft); }
 .dice-added { align-self: center; font-size: 1.5em; color: var(--ink-soft); font-variant-numeric: lining-nums; }
 .damage-dice .seal-number { font-size: 1.5em; }
 .damage-dice .die-d4 .seal-number { top: 0.15em; left: -0.03em; font-size: 1.35em; }
@@ -559,9 +557,18 @@ a:focus-visible, summary:focus-visible, input:not([type="text"]):focus-visible, 
 .badge-who { font-variant: small-caps; letter-spacing: 0.06em; font-weight: 600; }
 .badge-what { font-style: italic; color: var(--ink-soft); }
 .badge-sum { font-variant-numeric: lining-nums tabular-nums; color: var(--ink-soft); }
-.badge-faces { all: unset; cursor: help; }
-.badge-faces:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
-.badge-dice { max-width: 16em; color: var(--ink-soft); }
+/* A badge with a card that says how it was worked out (#666). */
+.badge.told { cursor: help; border-radius: 4px; }
+.badge.told:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+.roll-card { padding: 0.65em 0.9em 0.5em; font-size: 0.95em; }
+.roll-card section + section { margin-top: 0.6em; padding-top: 0.5em; border-top: 1px solid rgba(43, 29, 20, 0.3); }
+.roll-card .roll-card-title { margin: 0 0 0.2em; font-variant: small-caps; letter-spacing: 0.08em; color: var(--vermilion); }
+.roll-card dl { display: grid; grid-template-columns: 1fr auto; margin: 0 0 0.3em; white-space: pre-wrap; font-variant-numeric: lining-nums tabular-nums; }
+.roll-card dd { margin: 0; padding-left: 1.6em; text-align: right; }
+.roll-card .total { font-weight: 700; margin-top: 0.15em; padding-top: 0.15em; border-top: 1px solid rgba(43, 29, 20, 0.35); }
+/* Rolled, then taken: one line over the two. */
+.roll-card dd.total ~ .total { border-top: 0; margin-top: 0; padding-top: 0; }
+.roll-card .roll-card-note { font-size: 0.9em; font-style: italic; color: var(--faded); }
 .badge-faces .kept { font-weight: 700; }
 .badge-faces .dropped { text-decoration: line-through; color: var(--faded); }
 .badge-faces span + span::before { content: "/"; color: var(--faded); text-decoration: none; display: inline-block; }
@@ -989,19 +996,19 @@ a:focus-visible, summary:focus-visible, input:not([type="text"]):focus-visible, 
   transition: transform 150ms ease, box-shadow 150ms ease;
 }
 button.item { box-sizing: border-box; width: 100%; height: 100%; font: inherit; color: inherit; cursor: help; }
-.item-about {
+.item-about, .roll-card {
   position: fixed; inset: auto; margin: 0; box-sizing: border-box; width: max-content; max-width: min(21em, calc(100vw - 16px)); max-height: 70vh; overflow-y: auto;
   padding: 0.8em 1em 0.9em; pointer-events: none;
   color: var(--ink); background: var(--sheet) 50% 50% / cover, var(--paper-light);
   border: 1px solid var(--ochre); border-radius: 3px; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
   line-height: 1.35;
 }
-.item-about p { margin: 0 0 0.4em; }
+.item-about p, .roll-card p { margin: 0 0 0.4em; }
 .item-about-icon { float: right; width: 2.6em; height: 2.6em; margin: 0 0 0.3em 0.8em; }
 .item-about-icon.item-picture { width: 8em; height: 8em; }
 .item-about .item-about-name { margin: 0; font-family: var(--display); font-size: 1.15em; }
 .item-about .item-about-kind { font-style: italic; color: var(--faded); }
-.item-about.kept { pointer-events: auto; }
+.item-about.kept, .roll-card.kept { pointer-events: auto; }
 .item-about-acts { clear: both; display: flex; flex-wrap: wrap; gap: 0.35em 0.5em; padding-top: 0.6em; }
 .member.receiving { outline: 2px dashed var(--ochre); outline-offset: 4px; }
 .item-about .item-about-again { clear: both; margin: 0.6em 0 0; font-size: 0.9em; font-style: italic; color: var(--faded); }

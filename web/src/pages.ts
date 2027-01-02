@@ -3,6 +3,7 @@ import type { ChapterView, CombatantView, DealView, Page, PersonView, RolledDice
 import { storyFile } from "./api.js";
 import { button, curled, el, hasSpeech, paragraphs, roman, signed, svg } from "./dom.js";
 import { corner, d20, fleuron, vine } from "./icons.js";
+import { withRollCard } from "./roll-card.js";
 import { traderHere } from "./trade.js";
 
 export interface PageContext {
@@ -115,23 +116,18 @@ const damageSum = (dice: RolledDice[]) =>
     dice.reduce((sum, group) => sum + group.Modifier, 0),
   );
 
-/** The damage dice, small beside what rolled them, each size with what is added to it. Dice that something adds to the blow say what. */
+/** The damage dice, small beside what rolled them, each size with what is added to it. The badge's card says what is what. */
 function damageDice(dice: RolledDice[]) {
   const thrown = dice.filter((group) => group.Faces.length > 0);
   return el(
     "div",
-    { class: "damage-dice", title: thrown.map(({ Faces, Sides, From }) => `${From ? `${From}: ` : ""}${Faces.length}d${Sides}`).join(", ") + `. ${damageSum(dice).text} damage.` },
+    { class: "damage-dice" },
     ...thrown.map((group) =>
       el(
         "div",
-        { class: "dice-group" },
-        el(
-          "div",
-          { class: "wax-dice" },
-          ...group.Faces.map((face) => waxDie(group.Sides, face)),
-          group.Modifier ? el("span", { class: "dice-added", text: signed(group.Modifier) }) : null,
-        ),
-        group.From ? el("span", { class: "dice-from", text: group.From }) : null,
+        { class: "wax-dice" },
+        ...group.Faces.map((face) => waxDie(group.Sides, face)),
+        group.Modifier ? el("span", { class: "dice-added", text: signed(group.Modifier) }) : null,
       ),
     ),
   );
@@ -150,10 +146,7 @@ function healingBadge(roll: RollView, sides: number, side: string): HTMLElement 
   const verdict = `${roll.Regained} HP back`;
   return el(
     "div",
-    {
-      class: `badge outcome-${roll.Outcome}${side}`,
-      title: `${roll.Who} ${roll.What}. Rolled ${roll.Faces.length}d${sides}: ${sum ?? roll.Total}. ${verdict}.`,
-    },
+    { class: `badge outcome-${roll.Outcome}${side}` },
     el("div", { class: "wax-dice" }, ...roll.Faces.map((face) => waxDie(sides, face))),
     el(
       "div",
@@ -177,12 +170,9 @@ function markBadge(roll: RollView, side: string): HTMLElement {
       : roll.Outcome === "harm"
         ? told
         : (outcomeWords[roll.Outcome] ?? roll.Outcome) + (told ? `, ${told}` : "");
-  const title = refused
-    ? `${roll.Who} cannot: ${roll.Reason ?? ""}`
-    : `${roll.Who} ${roll.What}${roll.Reason ? ` (${roll.Reason})` : ""}. ${verdict}.`;
-  return el(
+  const badge = el(
     "div",
-    { class: `badge outcome-${roll.Outcome}${side}`, title },
+    { class: `badge outcome-${roll.Outcome}${side}` },
     // With no d20, the damage dice are the seals.
     roll.DamageDice !== undefined
       ? damageDice(roll.DamageDice)
@@ -203,30 +193,27 @@ function markBadge(roll: RollView, side: string): HTMLElement {
       el("span", { class: "badge-verdict", text: verdict }),
     ),
   );
+  // A turn with no dice and no harm has no card to say why.
+  if (roll.Damage === undefined && roll.DamageDice === undefined && roll.Regained === undefined)
+    badge.title = refused ? `${roll.Who} cannot: ${roll.Reason ?? ""}` : `${roll.Who} ${roll.What}${roll.Reason ? ` (${roll.Reason})` : ""}. ${verdict}.`;
+  return badge;
 }
 
-/** Why two dice were rolled, for the reader who points at them or taps them. Two alike do not say which it was. */
-const twoDice = ({ Faces, Kept }: RollView) =>
-  [
-    Kept === Math.max(...Faces) ? "With Advantage, two dice are rolled and the higher counts." : "",
-    Kept === Math.min(...Faces) ? "With Disadvantage, two dice are rolled and the lower counts." : "",
-  ]
-    .filter(Boolean)
-    .join(" ");
+/** A dice badge, with the card that says how it was worked out. */
+export const diceBadge = (roll: RollView): HTMLElement => withRollCard(badgeOf(roll), roll);
 
-/** A dice badge: a wax die showing what counted, and the sum beside it. */
-export function diceBadge(roll: RollView): HTMLElement {
+/** A wax die showing what counted, and the sum beside it. */
+function badgeOf(roll: RollView): HTMLElement {
   const side = roll.Side ? ` side-${roll.Side}` : "";
   if (roll.Faces.length === 0) return markBadge(roll, side);
   if (roll.Sides !== undefined) return healingBadge(roll, roll.Sides, side);
 
   const natural = roll.Kept === 20 ? "natural-20" : roll.Kept === 1 ? "natural-1" : "";
-  const why = el("span", { class: "badge-dice", role: "status", hidden: true, text: twoDice(roll) });
   const faces =
     roll.Faces.length > 1
-      ? button(
-          { class: "badge-faces", title: twoDice(roll) },
-          () => (why.hidden = !why.hidden),
+      ? el(
+          "span",
+          { class: "badge-faces" },
           ...roll.Faces.map((face, index) =>
             el("span", { class: face === roll.Kept && roll.Faces.indexOf(roll.Kept) === index ? "kept" : "dropped", text: String(face) }),
           ),
@@ -238,14 +225,10 @@ export function diceBadge(roll: RollView): HTMLElement {
   const verdict = initiative ? `Initiative ${roll.Total}` : (outcomeWords[roll.Outcome] ?? roll.Outcome);
   const told = damageTold(roll);
   const damage = told ? `, ${told}` : "";
-  const against = roll.Against ? ` against ${roll.Against}` : "";
 
   return el(
     "div",
-    {
-      class: `badge outcome-${roll.Outcome} ${natural}${side}`,
-      title: `${roll.Who}: ${roll.What}. Rolled ${sum}${against}. ${verdict}${damage}.${roll.Reason ? ` ${roll.Reason}.` : ""}`,
-    },
+    { class: `badge outcome-${roll.Outcome} ${natural}${side}` },
     waxDie(20, roll.Kept),
     roll.DamageDice !== undefined ? damageDice(roll.DamageDice) : null,
     el(
@@ -254,7 +237,6 @@ export function diceBadge(roll: RollView): HTMLElement {
       el("span", { class: "badge-who", text: roll.Who }),
       el("span", { class: "badge-what", text: roll.What }),
       el("span", { class: "badge-sum" }, faces, faces ? " " : null, roll.Against ? `${sum} · ${roll.Against}` : sum),
-      faces ? why : null,
       roll.Reason ? el("span", { class: "badge-sum", text: roll.Reason }) : null,
       el("span", { class: "badge-verdict", text: verdict + damage }),
     ),

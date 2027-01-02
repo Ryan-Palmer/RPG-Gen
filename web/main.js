@@ -3,6 +3,7 @@ import * as api from "./api.js";
 import { Book } from "./book.js";
 import { byId, el, focusUnlessMoved, keepFocus } from "./dom.js";
 import { LivePage, leftPage, redrawPlate, redrawTraders, rightPage, sketch, stageText } from "./pages.js";
+import { hideRollCard } from "./roll-card.js";
 import { isLibraryPage, libraryTitles, panelContent } from "./panels.js";
 import { seekPictures } from "./keepsakes.js";
 import { Previously } from "./previously.js";
@@ -156,6 +157,8 @@ function context(page) {
     };
 }
 function spreadAt(index) {
+    hideRollCard(); // it is a page's, and this draws the pages again
+    hideRollCard(); // it is a page's, and this draws the pages again
     const page = state.pages[index];
     const live = state.live;
     return {

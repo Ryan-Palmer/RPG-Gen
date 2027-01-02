@@ -17,6 +17,7 @@
     <Compile Include="ShutWayTests.fs" />
     <Compile Include="CharactersTests.fs" />
     <Compile Include="StoryViewTests.fs" />
+    <Compile Include="WorkingsTests.fs" />
     <Compile Include="BoundTests.fs" />
     <Compile Include="ChaptersTests.fs" />
     <Compile Include="RecapTests.fs" />

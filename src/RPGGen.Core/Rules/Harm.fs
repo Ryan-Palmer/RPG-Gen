@@ -15,29 +15,49 @@ let partyLevel (world: World) =
 /// HP after damage (temporary HP first), and what that does to life: a PC at 0 HP goes Down (unconscious);
 /// damage that leaves at least the HP maximum still to take kills outright; an NPC at 0 HP dies. Damage to a PC who
 /// is already Down is a death-save failure, two from a Critical Hit (`critical`); a third failure kills (#26).
-let hurt (critical: bool) (character: Character) (amount: int) (damageType: DamageType) (reason: string) =
+/// What changes harm of one type on its way to somebody (#666: the page says which).
+type Sways =
+    {
+        /// Why it is halved, in plain words; empty when it is not. Resistance halves, rounded down, and once only however
+        /// many of these give it (SRD 5.2.1): a creature's own (#367), Petrified's to all damage (#360) and Rage's to
+        /// Bludgeoning, Piercing and Slashing (#27).
+        Halved: string list
+        /// A creature's Vulnerability (#346).
+        Doubled: bool
+        /// A creature's Immunity (#346): it takes all of it away.
+        Immune: bool
+    }
+
+let sways (character: Character) (damageType: DamageType) : Sways =
     let suffers kind = character.StatBlock |> Srd.hasTrait (kind damageType)
 
-    // Resistance halves, rounded down, and once only however many of these give it (SRD 5.2.1): a creature's
-    // own (#367), Petrified's to all damage (#360) and Rage's to Bludgeoning, Piercing and Slashing (#27).
-    let ownResistance = suffers Srd.Resists
+    let isPhysical =
+        match damageType with
+        | Bludgeoning
+        | Piercing
+        | Slashing -> true
+        | _ -> false
 
-    let resists =
-        ownResistance
-        || character.Conditions.ContainsKey Petrified
-        || match damageType with
-           | Bludgeoning
-           | Piercing
-           | Slashing -> Sheet.raging character
-           | _ -> false
+    { Halved =
+        [ if suffers Srd.Resists then
+              $"resists {(string damageType).ToLowerInvariant()} damage"
+          if character.Conditions.ContainsKey Petrified then
+              "is petrified"
+          if isPhysical && Sheet.raging character then
+              "is raging" ]
+      Doubled = suffers Srd.Vulnerable
+      Immune = suffers Srd.Immune }
 
-    let amount = if resists then amount / 2 else amount
+let hurt (critical: bool) (character: Character) (amount: int) (damageType: DamageType) (reason: string) =
+    let swayed = sways character damageType
+    let ownResistance = character.StatBlock |> Srd.hasTrait (Srd.Resists damageType)
+    let amount = if swayed.Halved.IsEmpty then amount else amount / 2
 
     // After Resistance, a creature's Vulnerability doubles; its Immunity takes all of it away (#346).
     let amount, reason =
-        match damageType with
-        | _ when suffers Srd.Vulnerable -> amount * 2, reason + ", which does it double harm"
-        | _ when suffers Srd.Immune -> 0, reason
+        match swayed with
+        | { Doubled = true } -> amount * 2, reason + ", which does it double harm"
+        | { Immune = true } -> 0, reason
         | _ when ownResistance && amount > 0 -> amount, reason + ", which does it half harm"
         | _ -> amount, reason
 
