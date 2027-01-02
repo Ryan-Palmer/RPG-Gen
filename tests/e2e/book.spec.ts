@@ -97,7 +97,7 @@ test.describe("the book", () => {
   test("two dice say on their card what Advantage and Disadvantage are", async ({ page }) => {
     await changeStory(page, (view) => {
       const rolls = view.Dice.find((dice: { Rolls: unknown[] }) => dice.Rolls.length > 1).Rolls;
-      Object.assign(rolls[0], { Faces: [4, 17], Kept: 17 });
+      Object.assign(rolls[0], { Faces: [4, 17], Kept: 17, Reason: "The higher of two dice: from hiding" });
       Object.assign(rolls[1], { Faces: [4, 17], Kept: 4 });
     });
     const dice: { Number?: number; Page?: number; Rolls: unknown[] }[] = (await (await page.request.get(`/api/stories/${story}`)).json()).Dice;
@@ -111,6 +111,10 @@ test.describe("the book", () => {
       await expect(page.locator(".roll-card")).toContainText(text);
       await expect(page.locator(".roll-card")).toHaveCount(1);
     }
+    // Why there are two is told on the card alone.
+    await expect(badges.first().locator(".badge-text")).not.toContainText("from hiding");
+    await badges.first().click();
+    await expect(page.locator(".roll-card")).toContainText("from hiding");
     await shot(page, "two-dice");
   });
 

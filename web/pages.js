@@ -101,7 +101,7 @@ function badgeOf(roll) {
     const verdict = initiative ? `Initiative ${roll.Total}` : (outcomeWords[roll.Outcome] ?? roll.Outcome);
     const told = damageTold(roll);
     const damage = told ? `, ${told}` : "";
-    return el("div", { class: `badge outcome-${roll.Outcome} ${natural}${side}` }, waxDie(20, roll.Kept), roll.DamageDice !== undefined ? damageDice(roll.DamageDice) : null, el("div", { class: "badge-text" }, el("span", { class: "badge-who", text: roll.Who }), el("span", { class: "badge-what", text: roll.What }), el("span", { class: "badge-sum" }, faces, faces ? " " : null, roll.Against ? `${sum} · ${roll.Against}` : sum), roll.Reason ? el("span", { class: "badge-sum", text: roll.Reason }) : null, el("span", { class: "badge-verdict", text: verdict + damage })));
+    return el("div", { class: `badge outcome-${roll.Outcome} ${natural}${side}` }, waxDie(20, roll.Kept), roll.DamageDice !== undefined ? damageDice(roll.DamageDice) : null, el("div", { class: "badge-text" }, el("span", { class: "badge-who", text: roll.Who }), el("span", { class: "badge-what", text: roll.What }), el("span", { class: "badge-sum" }, faces, faces ? " " : null, roll.Against ? `${sum} · ${roll.Against}` : sum), el("span", { class: "badge-verdict", text: verdict + damage })));
 }
 /** A round's rolls in runs of one turn each, in the order rolled (initiative order); initiative is its own run. */
 function turnRuns(rolls) {

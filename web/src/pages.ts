@@ -237,7 +237,6 @@ function badgeOf(roll: RollView): HTMLElement {
       el("span", { class: "badge-who", text: roll.Who }),
       el("span", { class: "badge-what", text: roll.What }),
       el("span", { class: "badge-sum" }, faces, faces ? " " : null, roll.Against ? `${sum} · ${roll.Against}` : sum),
-      roll.Reason ? el("span", { class: "badge-sum", text: roll.Reason }) : null,
       el("span", { class: "badge-verdict", text: verdict + damage }),
     ),
   );

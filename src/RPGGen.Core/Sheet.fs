@@ -286,9 +286,9 @@ type Strike =
 let statStrike (line: AttackProfile) : Strike =
     { Line = line
       ToHit =
-        [ { Name = "its attack bonus"
+        [ { Name = "Its attack bonus"
             Value = line.ToHit } ]
-      Damage = term "its damage bonus" line.Damage.Bonus }
+      Damage = term "Its damage bonus" line.Damage.Bonus }
 
 let private madeStrike (name: string) toHit damage (dice: Dice) damageType ranged : Strike =
     { Line =

@@ -190,7 +190,7 @@ let tests =
               let view = one before (page [ roll ] events [])
               addsUp view
               let told = working view
-              Expect.equal (told.Bonus |> List.map _.Name) [ "its attack bonus" ] "a stat block's number"
+              Expect.equal (told.Bonus |> List.map _.Name) [ "Its attack bonus" ] "a stat block's number"
               Expect.equal told.Notes [ "Bram is raging, so it does half." ] "why"
               Expect.isLessThan view.Damage.Value (told.Amount |> List.sumBy _.Value) "half"
 
