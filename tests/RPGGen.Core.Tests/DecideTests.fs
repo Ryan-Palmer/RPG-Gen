@@ -662,8 +662,15 @@ let tests =
 
           test "a fall rolls the SRD's 1d6 per 10 feet and leaves the creature Prone; under 10 feet does nothing" {
               match decide [ 3; 4 ] world (Fall(miraId, 25, "slid down the scree")) with
-              | Ok [ Damaged(_, 7, Bludgeoning, _, hp); ConditionAdded(_, Prone, None) ] ->
+              | Ok [ Damaged(_, 7, Bludgeoning, _, hp); ConditionAdded(_, Prone, None); DamageRolled(OfHazard _, dice) ] ->
                   Expect.equal hp.Current 2 "9 - (3 + 4)"
+
+                  Expect.equal
+                      dice
+                      [ { Sides = 6
+                          Faces = [ 3; 4 ]
+                          Modifier = 0 } ]
+                      "the dice are kept"
               | other -> failtestf "25 feet: %A" other
 
               match decide [ 6 ] world (Fall(miraId, 8, "tripped off a step")) with

@@ -3,6 +3,12 @@ namespace RPGGen.Core
 /// Dice expressions such as 2d6+1. Rolling goes through an Rng so stories replay.
 type Dice = { Count: int; Sides: int; Bonus: int }
 
+/// Dice of one size as rolled, and what is added to their sum: kept for the page.
+type RolledDice =
+    { Sides: int
+      Faces: int list
+      Modifier: int }
+
 module Dice =
     let d count sides =
         { Count = count
@@ -10,6 +16,12 @@ module Dice =
           Bonus = 0 }
 
     let plus bonus dice = { dice with Bonus = dice.Bonus + bonus }
+
+    /// `faces` as `roll dice` gave them.
+    let kept (dice: Dice) (faces: int list) : RolledDice =
+        { Sides = dice.Sides
+          Faces = faces
+          Modifier = dice.Bonus }
 
     let format dice =
         let bonus =

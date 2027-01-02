@@ -211,6 +211,23 @@ let words (world: World) (event: Event) : string =
     | Damaged(who, amount, damageType, reason, after) ->
         $"{character who} takes {amount} {plain damageType} damage from {reason}: {hp after}"
     | Healed(who, amount, after) -> $"{character who} heals {amount}: {hp after}"
+    | DamageRolled(source, dice) ->
+        let whose =
+            match source with
+            | OfAttack(roller, target)
+            | OfSpellOnHit(roller, target)
+            | OfDarts(roller, target) -> $"{character roller} on {character target}"
+            | OfArea(roller, name) -> $"{character roller}'s {name}"
+            | OfHazard who -> $"a hazard to {character who}"
+
+        let thrown =
+            dice
+            |> List.filter (fun group -> not group.Faces.IsEmpty)
+            |> List.map (fun group ->
+                let faces = String.Join(", ", group.Faces)
+                $"{group.Faces.Length}d{group.Sides} rolled {faces}, modifier {group.Modifier}")
+
+        $"""damage dice of {whose}: {String.Join("; ", thrown)}"""
     | HealingRolled(who, sides, faces, modifier) ->
         let rolled = String.Join(", ", faces)
         $"healing dice for {character who}: {faces.Length}d{sides} rolled {rolled}, modifier {modifier}"

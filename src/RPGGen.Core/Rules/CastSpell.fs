@@ -240,17 +240,17 @@ let private resolveSpellAttack (cast: Casting) (attack: Spells.AttackSpell) (sta
 
                 let two = swayed state.World (current state cast.Caster.Id) target line sources
 
-                let roll, damageType =
-                    Checks.attackWithLine cast.Rng state.World (current state cast.Caster.Id) target line sources
+                let roll, damageType, rolled =
+                    Checks.attackRolled cast.Rng state.World (current state cast.Caster.Id) target line sources
 
                 match roll with
                 | Attacked(attacker, struck, name, d20, armorClass, true, critical, amount) ->
                     let caster = current state cast.Caster.Id
 
-                    let damaged =
+                    let damaged, marks =
                         match Spellcasting.marked cast.Rng state.World caster target critical with
-                        | [], _ -> damageTarget cast state target amount damageType
-                        | more, moved ->
+                        | [], _, _ -> damageTarget cast state target amount damageType, []
+                        | more, moved, marks ->
                             moved
                             @ woundsRolled
                                 cast.Rng
@@ -258,7 +258,8 @@ let private resolveSpellAttack (cast: Casting) (attack: Spells.AttackSpell) (sta
                                 cast.Critical
                                 target
                                 ((amount, damageType) :: more)
-                                cast.Reason
+                                cast.Reason,
+                            marks
 
                     let afterHit = Evolve.fold state.World damaged
 
@@ -273,7 +274,13 @@ let private resolveSpellAttack (cast: Casting) (attack: Spells.AttackSpell) (sta
                     let told = Attacked(attacker, struck, name, d20, armorClass, true, critical, dealt)
                     let drained = if attack.Drain then heal afterHit.Characters[cast.Caster.Id] (dealt / 2) else []
 
-                    push state [ told ] (two @ damaged @ conditions @ drained @ provoked state.World bearer) holds
+                    let diced = diceKept (OfAttack(attacker, struck)) (Option.toList rolled @ marks) damaged
+
+                    push
+                        state
+                        [ told ]
+                        (two @ damaged @ conditions @ drained @ provoked state.World bearer @ diced)
+                        holds
                     |> unedged
                 | _ -> push state [ roll ] (two @ provoked state.World target) [] |> unedged)
         start
@@ -286,7 +293,9 @@ let private resolveForcedSave (cast: Casting) (save: Spells.SaveSpell) (start: R
     let rolled =
         save.Damage
         |> Option.map (fun damage ->
-            snd (Rng.roll cast.Rng (scaled cast.Spell.Scaling cast.Steps damage.Dice)), damage.Type)
+            let dice = scaled cast.Spell.Scaling cast.Steps damage.Dice
+            let faces, total = Rng.roll cast.Rng dice
+            total, damage.Type, Dice.kept dice faces)
 
     cast.Aimed
     |> List.fold
@@ -307,8 +316,9 @@ let private resolveForcedSave (cast: Casting) (save: Spells.SaveSpell) (start: R
 
                 let damaged =
                     match rolled with
-                    | Some(amount, damageType) when not saved -> damageTarget cast state target amount damageType
-                    | Some(amount, damageType) when save.Half -> damageTarget cast state target (amount / 2) damageType
+                    | Some(amount, damageType, _) when not saved -> damageTarget cast state target amount damageType
+                    | Some(amount, damageType, _) when save.Half ->
+                        damageTarget cast state target (amount / 2) damageType
                     | _ -> []
 
                 let afterDamage = Evolve.fold state.World damaged
@@ -321,7 +331,14 @@ let private resolveForcedSave (cast: Casting) (save: Spells.SaveSpell) (start: R
                 let angered =
                     if save.Damage.IsSome || save.OnFail <> [ Charmed ] then provoked state.World bearer else []
 
-                push state [ roll ] (damaged @ conditions @ angered) holds)
+                // The one roll is told once, at the first it hurts.
+                let told =
+                    match rolled with
+                    | Some(_, _, dice) when not (state.Events |> List.exists _.IsDamageRolled) ->
+                        diceKept (OfArea(cast.Caster.Id, cast.Spell.Name)) [ dice ] damaged
+                    | _ -> []
+
+                push state [ roll ] (damaged @ conditions @ angered @ told) holds)
         start
 
 /// Each dart rolls its own damage, and lands with the others on its target.
@@ -329,17 +346,23 @@ let private resolveAutoHit (cast: Casting) (damage: Spells.SpellDamage) (start: 
     let dice = scaled cast.Spell.Scaling cast.Steps damage.Dice
 
     let darts =
-        List.init cast.Rays (fun dart -> cast.Aimed[dart % cast.Aimed.Length], snd (Rng.roll cast.Rng dice))
+        List.init cast.Rays (fun dart -> cast.Aimed[dart % cast.Aimed.Length], Rng.roll cast.Rng dice)
         |> List.groupBy fst
-        |> List.map (fun (id, hits) -> id, hits |> List.sumBy snd)
+        |> List.map (fun (id, hits) ->
+            let kept =
+                { Dice.kept dice (hits |> List.collect (snd >> fst)) with
+                    Modifier = dice.Bonus * hits.Length }
+
+            id, hits |> List.sumBy (snd >> snd), kept)
 
     darts
     |> List.fold
-        (fun state (targetId, amount) ->
+        (fun state (targetId, amount, kept) ->
             let target = current state targetId
             let damaged = damageTarget cast state target amount damage.Type
             let bearer = (Evolve.fold state.World damaged).Characters[targetId]
-            push state [] (damaged @ provoked state.World bearer) [])
+            let told = diceKept (OfDarts(cast.Caster.Id, targetId)) [ kept ] damaged
+            push state [] (damaged @ provoked state.World bearer @ told) [])
         start
 
 /// A spell that lands with a weapon's hit (#405): its dice, doubled on a Critical Hit, then the save of one it would
@@ -354,8 +377,11 @@ let private resolveOnHit (cast: Casting) (hit: Spells.HitSpell) (start: Resolvin
             let dice = scaled cast.Spell.Scaling cast.Steps extra.Dice
             let bane = if Srd.isUndead (struck start).StatBlock then hit.Bane else 0
             let count = (dice.Count + bane) * (if cast.Critical then 2 else 1)
-            let _, amount = Rng.roll cast.Rng { dice with Count = count }
-            push start [] (damageTarget cast start (struck start) amount extra.Type) []
+            let thrown = { dice with Count = count }
+            let faces, amount = Rng.roll cast.Rng thrown
+            let damaged = damageTarget cast start (struck start) amount extra.Type
+            let source = OfSpellOnHit(cast.Caster.Id, cast.Aimed.Head)
+            push start [] (damaged @ diceKept source [ Dice.kept thrown faces ] damaged) []
 
     match hit.Hold with
     | Some(ability, conditions) when (struck wounded).Life <> Dead ->

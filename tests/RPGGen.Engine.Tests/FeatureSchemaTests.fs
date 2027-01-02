@@ -191,6 +191,23 @@ let tests =
                   "a real heal"
           }
 
+          test "kept damage dice change no fact told of a blow that fells" {
+              let bram = world.Characters[bramId]
+              let blow = Harm.damage bram bram.Hp.Current Piercing "a wolf's bite"
+
+              let kept =
+                  DamageRolled(
+                      OfHazard bramId,
+                      [ { Sides = 6
+                          Faces = [ 4 ]
+                          Modifier = 0 } ]
+                  )
+
+              let after = Evolve.fold world blow
+
+              Expect.equal (Slice.facts world after (blow @ [ kept ])) (Slice.facts world after blow) "the same words"
+          }
+
           test "the Resolver and Narrator are told of a Rage, a Bardic die and their ends" {
               let lasting effect = ClassFeatures.lasting world effect 10
 

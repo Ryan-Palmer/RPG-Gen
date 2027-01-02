@@ -49,7 +49,7 @@ let tooHeavy (world: World) (actor: Character) (weapon: ItemId option) =
 /// The roll with `line`, the damage on a hit with the attacker's trait that knocks the target down (#346), and an NPC
 /// target turned Hostile. `extraOn`: more damage for a roll that hit (Sneak Attack).
 let private land rng (world: World) (actor: Character) (target: Character) (line: AttackProfile) sources extraOn =
-    let roll, damageType = Checks.attackWithLine rng world actor target line sources
+    let roll, damageType, rolled = Checks.attackRolled rng world actor target line sources
 
     let after =
         CastSpell.swayed world actor target line sources
@@ -58,19 +58,21 @@ let private land rng (world: World) (actor: Character) (target: Character) (line
 
     match roll with
     | Attacked(attacker, struck, name, d20, armorClass, true, critical, amount) ->
-        let extra = extraOn roll
+        let extra, sneakDice = extraOn roll
         let reason = $"{actor.Name}'s {name}" + (if extra > 0 then sneakMark else "")
 
         // "plus 7 (2d6) Poison damage" (#367), its dice doubled on a Critical Hit as the line's own are.
         let added =
             Srd.addedDamage name actor.StatBlock
             |> List.map (fun (dice, damageType) ->
-                snd (Rng.roll rng (if critical then { dice with Count = dice.Count * 2 } else dice)), damageType)
+                let thrown = if critical then { dice with Count = dice.Count * 2 } else dice
+                let faces, total = Rng.roll rng thrown
+                (total, damageType), Dice.kept thrown faces)
 
-        let more, moved = Spellcasting.marked rng world actor target critical
+        let more, moved, marks = Spellcasting.marked rng world actor target critical
 
         let wounds, reacted =
-            UseFeature.reaction rng world actor target ((amount + extra, damageType) :: added @ more)
+            UseFeature.reaction rng world actor target ((amount + extra, damageType) :: List.map fst added @ more)
 
         let hurt = moved @ reacted @ Harm.woundsRolled rng world critical target wounds reason
 
@@ -87,12 +89,14 @@ let private land rng (world: World) (actor: Character) (target: Character) (line
                 []
 
         // The roll tells the harm done, not the dice: they differ for a target that resists it (#582).
+        let thrown = Option.toList rolled @ Option.toList sneakDice @ List.map snd added @ marks
+
         Attacked(attacker, struck, name, d20, armorClass, true, critical, Harm.dealtTo target.Id hurt),
-        hurt @ knocked @ after
+        hurt @ knocked @ after @ Harm.diceKept (OfAttack(attacker, struck)) thrown hurt
     | _ -> roll, after
 
 /// A foe's attack with a line of its stat block (`Sheet.turnAttacks`).
-let strikeLine rng world actor target line sources = land rng world actor target line sources (fun _ -> 0)
+let strikeLine rng world actor target line sources = land rng world actor target line sources (fun _ -> 0, None)
 
 /// An attack whose target has passed its guards: the weapon (if any) must be held and not destroyed; then the attack
 /// (`land`). Shared by the party's turn and a round page's turns, with `sources` for advantage from outside both sheets (a Dodge, a zone). Error is the refusal reason.
@@ -148,7 +152,7 @@ let private strikeBy
                 line
 
         land rng world actor target line sources (fun roll ->
-            if sneak then UseFeature.sneakAttack rng world actor blow.Weapon roll else 0))
+            if sneak then UseFeature.sneakAttackRolled rng world actor blow.Weapon roll else 0, None))
 
 /// `strikeBy` with the weapon's own ability.
 let private strikeWith sneak rng world actor target blow sources =

@@ -225,7 +225,8 @@ let marked (rng: Rng) (world: World) (attacker: Character) (target: Character) (
             World.present world |> List.exists (fun other -> other.Life = Alive && Active.has mark other)
 
         if Active.has mark target || not stands then
-            let _, more = Rng.roll rng (Dice.d (if critical then 2 else 1) 6)
+            let dice = Dice.d (if critical then 2 else 1) 6
+            let faces, more = Rng.roll rng dice
 
             [ more, (if held.Spell = "hex" then Necrotic else Force) ],
             [ if not (Active.has mark target) then
@@ -238,10 +239,11 @@ let marked (rng: Rng) (world: World) (attacker: Character) (target: Character) (
                       { Feature = mark
                         Ends = held.Until
                         EndsAfterRound = held.EndsAfterRound }
-                  ) ]
+                  ) ],
+            [ Dice.kept dice faces ]
         else
-            [], []
-    | _ -> [], []
+            [], [], []
+    | _ -> [], [], []
 
 /// What ends when this character attacks, does harm or casts a spell: Sanctuary on them, and the Invisibility that hides them.
 /// The Concentration goes with the last one it hides.

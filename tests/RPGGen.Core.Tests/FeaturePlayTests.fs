@@ -1715,6 +1715,54 @@ let sneakAttack =
                   (damages outcome.Events)
                   [ wolfId, 10, "Mira's Shortsword, a Sneak Attack" ]
                   "one damage, named for the narrator"
+
+              Expect.equal
+                  (outcome.Events |> List.filter _.IsDamageRolled)
+                  [ DamageRolled(
+                        OfAttack(miraId, wolfId),
+                        [ { Sides = 6
+                            Faces = [ 3 ]
+                            Modifier = 3 }
+                          { Sides = 6
+                            Faces = [ 4 ]
+                            Modifier = 0 } ]
+                    ) ]
+                  "the weapon's die and the Sneak Attack's"
+
+              Expect.equal
+                  (Evolve.fold party (outcome.Events |> List.filter (_.IsDamageRolled >> not)))
+                  (Evolve.fold party outcome.Events)
+                  "and they change nothing"
+          }
+
+          test "a fighter's hit and a critical keep their dice" {
+              let hit = run [ 15; 3 ] party [ act bramId "Bram cuts at the wolf" (Attack(wolfId, Some blade)) ]
+
+              Expect.equal
+                  (hit.Events |> List.filter _.IsDamageRolled)
+                  [ DamageRolled(
+                        OfAttack(bramId, wolfId),
+                        [ { Sides = 8
+                            Faces = [ 3 ]
+                            Modifier = 3 } ]
+                    ) ]
+                  "one d8"
+
+              let critical =
+                  run [ 20; 2; 5 ] party [ act bramId "Bram cuts at the wolf" (Attack(wolfId, Some blade)) ]
+
+              Expect.equal
+                  (critical.Events |> List.filter _.IsDamageRolled)
+                  [ DamageRolled(
+                        OfAttack(bramId, wolfId),
+                        [ { Sides = 8
+                            Faces = [ 2; 5 ]
+                            Modifier = 3 } ]
+                    ) ]
+                  "two d8 in the order drawn"
+
+              let miss = run [ 2 ] party [ act bramId "Bram cuts at the wolf" (Attack(wolfId, Some blade)) ]
+              Expect.isFalse (miss.Events |> List.exists _.IsDamageRolled) "a miss has none"
           }
 
           test "no Sneak Attack with Disadvantage, for another class, or unarmed" {

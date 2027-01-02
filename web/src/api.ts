@@ -249,12 +249,20 @@ export type RollOutcome =
   | "loss"
   | "refused"
   | "healed"
+  | "harm"
   // Round pages (#102)
   | "initiative"
   | "skipped"
   | "closed";
 
 export type SideWord = "party" | "foe";
+
+/** Damage dice of one size as rolled, and what is added to their sum. */
+export interface RolledDice {
+  Sides: number;
+  Faces: number[];
+  Modifier: number;
+}
 
 export interface RollView {
   Who: string;
@@ -268,6 +276,8 @@ export interface RollView {
   Against: string; // "" for initiative and turns with no die
   Outcome: RollOutcome;
   Damage?: number;
+  /** The damage dice, when the log has them; their sum may differ from Damage. */
+  DamageDice?: RolledDice[];
   /** Hit points that came back; only with "healed". */
   Regained?: number;
   Reason?: string;

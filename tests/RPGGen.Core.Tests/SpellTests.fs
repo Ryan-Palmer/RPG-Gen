@@ -491,6 +491,21 @@ let casting =
                   (Damaged(CharacterId "bandit", 15, Fire, "Wren's Burning Hands", (who "bandit" after).Hp))
                   "full on a failure"
 
+              Expect.equal
+                  (outcome.Events |> List.filter _.IsDamageRolled)
+                  [ DamageRolled(
+                        OfArea(CharacterId "wren", "Burning Hands"),
+                        [ { Sides = 6
+                            Faces = [ 4; 5; 6 ]
+                            Modifier = 0 } ]
+                    ) ]
+                  "the one roll, kept once"
+
+              Expect.equal
+                  (Evolve.fold casters (outcome.Events |> List.filter (_.IsDamageRolled >> not)))
+                  after
+                  "and it changes nothing"
+
               Expect.equal (slots "wren" (Spellcasting.slotPool 1) after) 1 "a level 1 slot spent"
           }
 

@@ -1,5 +1,18 @@
 namespace RPGGen.Core
 
+/// Whose damage dice these are.
+type DamageSource =
+    /// Of an attack roll that hit.
+    | OfAttack of roller: CharacterId * target: CharacterId
+    /// Of a spell that lands with that hit: more dice for the same blow.
+    | OfSpellOnHit of roller: CharacterId * target: CharacterId
+    /// Of a spell's darts at one target: no attack roll.
+    | OfDarts of roller: CharacterId * target: CharacterId
+    /// One roll for all who save against it: a spell, a breath, a holy light.
+    | OfArea of roller: CharacterId * name: string
+    /// A trap, a fire, a fall.
+    | OfHazard of who: CharacterId
+
 /// Facts, with every number and every rule already applied. The world is a pure, rule-free fold over events
 /// (Evolve.fs): Evolve only copies values in. Decide works out who moves, resulting HP, level-ups, expiries.
 /// Replay, paging back and undo therefore never re-roll or re-judge anything. Events are what the log stores.
@@ -33,6 +46,8 @@ type Event =
     | Healed of who: CharacterId * amount: int * hp: Hp // hp after
     /// The dice of the `Healed` before it, for the page's dice; it changes nothing. A heal with no dice has none.
     | HealingRolled of who: CharacterId * sides: int * faces: int list * modifier: int
+    /// The damage dice of one roll, after all that its wounds did, for the page's dice; it changes nothing.
+    | DamageRolled of source: DamageSource * dice: RolledDice list
     | LifeChanged of who: CharacterId * life: Life
     | ConditionAdded of who: CharacterId * condition: Condition * until: GameTime option
     | ConditionRemoved of who: CharacterId * condition: Condition

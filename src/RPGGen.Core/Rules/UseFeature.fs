@@ -243,9 +243,11 @@ let useFeature (rng: Rng) (world: World) (request: UseFeature) : Checked<Feature
                         else
                             []
 
+                    let told = diceKept (OfArea(user.Id, "Divine Spark")) [ Dice.kept dice faces ] hurt
+
                     Ok
                         { FeatureOutcome.Rolls = [ save ]
-                          Events = spend :: hurt @ provoked world found }
+                          Events = spend :: hurt @ provoked world found @ told }
                 else
                     Ok(only (healRolled found dice (faces, rolled)))
             // "each Undead of your choice within 30 feet of you makes a Wisdom saving throw. If the creature fails its save, it has
@@ -254,8 +256,8 @@ let useFeature (rng: Rng) (world: World) (request: UseFeature) : Checked<Feature
             | FeatureUse.TurnUndead(_ :: _ as undead), _ ->
                 let dc = Sheet.spellSaveDc user |> Option.defaultValue 10
 
-                let seared =
-                    if user.Level >= 5 then snd (Rng.roll rng (Dice.d (max 1 (Sheet.modifier user Wisdom)) 8)) else 0
+                let light = Dice.d (max 1 (Sheet.modifier user Wisdom)) 8
+                let faces, seared = if user.Level >= 5 then Rng.roll rng light else [], 0
 
                 let turn (rolls, events) id =
                     let now = Evolve.fold world events
@@ -273,7 +275,15 @@ let useFeature (rng: Rng) (world: World) (request: UseFeature) : Checked<Feature
 
                             let after = Evolve.fold now hurt
 
+                            // The one roll is told once, whoever it burnt first.
+                            let told =
+                                if events |> List.exists _.IsDamageRolled then
+                                    []
+                                else
+                                    diceKept (OfArea(user.Id, "holy light")) [ Dice.kept light faces ] hurt
+
                             hurt
+                            @ told
                             @ if after.Characters[id].Life <> Alive then
                                   []
                               else
@@ -325,7 +335,9 @@ let useFeature (rng: Rng) (world: World) (request: UseFeature) : Checked<Feature
 /// Returns the extra damage; 0, and no dice drawn, when it does not apply. `Mechanics.strikeWith` adds it to the
 /// hit's own damage (one damage of the weapon's type, one Resistance). Once per turn: the caller asks for one attack
 /// a turn.
-let sneakAttack (rng: Rng) (world: World) (attacker: Character) (weapon: ItemId option) (roll: RollResult) =
+let sneakAttackRolled (rng: Rng) (world: World) (attacker: Character) (weapon: ItemId option) (roll: RollResult) =
+    let none = 0, None
+
     let weaponData =
         weapon
         |> Option.bind world.Items.TryFind
@@ -342,9 +354,14 @@ let sneakAttack (rng: Rng) (world: World) (attacker: Character) (weapon: ItemId 
             target.Life <> Dead
             && ClassFeatures.sneakAttackApplies world attacker target weaponData d20.Advantage
             ->
-            snd (Rng.roll rng (ClassFeatures.sneakAttackDice attacker critical))
-        | _ -> 0
-    | _ -> 0
+            let dice = ClassFeatures.sneakAttackDice attacker critical
+            let faces, total = Rng.roll rng dice
+            total, Some(Dice.kept dice faces)
+        | _ -> none
+    | _ -> none
+
+/// `sneakAttackRolled` without the dice.
+let sneakAttack rng world attacker weapon roll = fst (sneakAttackRolled rng world attacker weapon roll)
 
 let private raisedBy (bonus: int) (roll: D20) =
     { roll with

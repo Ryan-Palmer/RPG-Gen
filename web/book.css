@@ -535,6 +535,12 @@ a:focus-visible, summary:focus-visible, input:not([type="text"]):focus-visible, 
 .wax-dice { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.25em; max-width: 14em; }
 @media (max-width: 700px) { .wax-dice { max-width: 7.2em; } }
 
+/* Damage dice stand small beside the die that struck. */
+.wax-dice.damage-dice { flex: none; font-size: 0.62em; max-width: 14em; gap: 0.2em; }
+.damage-dice .seal-number { font-size: 1.5em; }
+@media (max-width: 700px) { .wax-dice.damage-dice { max-width: 7.2em; } }
+.outcome-harm .badge-verdict { color: var(--vermilion); }
+
 .outcome-failure .seal, .outcome-miss .seal, .outcome-loss .seal { --wax: #44505a; --wax-dark: #1f262c; }
 .outcome-refused .seal { --wax: #6b5a48; --wax-dark: #362a1f; }
 .outcome-healed .seal { --wax: #4d6b3c; --wax-dark: #26361d; }

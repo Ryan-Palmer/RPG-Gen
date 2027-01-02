@@ -1,5 +1,5 @@
 // One page of the story as a two-page spread: the plate (illustration) on the left, the text on the right.
-import type { ChapterView, CombatantView, DealView, Page, PersonView, RollView } from "./api.js";
+import type { ChapterView, CombatantView, DealView, Page, PersonView, RolledDice, RollView } from "./api.js";
 import { storyFile } from "./api.js";
 import { button, curled, el, hasSpeech, paragraphs, roman, signed, svg } from "./dom.js";
 import { corner, d20, fleuron, vine } from "./icons.js";
@@ -101,12 +101,34 @@ const waxDie = (sides: number, number: number) =>
     el("div", { class: "seal" }, el("span", { class: "seal-number", text: String(number) })),
   );
 
+/** "5 + 3 + 2 = 10": each die, then what is added. One die with nothing added is its own sum. */
+function diceSum(faces: number[], modifier: number) {
+  const total = faces.reduce((sum, face) => sum + face, modifier);
+  const added = modifier ? ` ${signed(modifier).replace(/^([+−])/, "$1 ")}` : "";
+  const text = faces.length > 1 || modifier ? `${faces.join(" + ")}${added} = ${total}` : String(total);
+  return { text, total };
+}
+
+const damageSum = (dice: RolledDice[]) =>
+  diceSum(
+    dice.flatMap((group) => group.Faces),
+    dice.reduce((sum, group) => sum + group.Modifier, 0),
+  );
+
+/** The damage dice, small beside what rolled them. */
+const damageDice = (dice: RolledDice[]) =>
+  el("div", { class: "wax-dice damage-dice" }, ...dice.flatMap((group) => group.Faces.map((face) => waxDie(group.Sides, face))));
+
+/** What a blow did, with its dice when they are known; their sum differs where something took from the blow. */
+function damageTold({ Damage, DamageDice }: RollView) {
+  if (DamageDice === undefined) return Damage === undefined ? "" : `${Damage} damage`;
+  const { text, total } = damageSum(DamageDice);
+  return Damage === undefined || Damage === total ? `${text} damage` : `${text} rolled, ${Damage} damage`;
+}
+
 /** Healing by dice: each die as rolled, their sum, and what came back of it. */
 function healingBadge(roll: RollView, sides: number, side: string): HTMLElement {
-  const modifier = roll.Modifier ? ` ${signed(roll.Modifier).replace(/^([+−])/, "$1 ")}` : "";
-  const parts = `${roll.Faces.join(" + ")}${modifier}`;
-  // One die with nothing added is its own sum.
-  const sum = roll.Faces.length > 1 || roll.Modifier ? `${parts} = ${roll.Total}` : null;
+  const sum = roll.Faces.length > 1 || roll.Modifier ? diceSum(roll.Faces, roll.Modifier).text : null;
   const verdict = `${roll.Regained} HP back`;
   return el(
     "div",
@@ -129,22 +151,31 @@ function healingBadge(roll: RollView, sides: number, side: string): HTMLElement 
 /** A badge with no die: a refused action, a spell that never misses, or a round's lost (skipped) or spent (closed) turn. */
 function markBadge(roll: RollView, side: string): HTMLElement {
   const refused = roll.Outcome === "refused";
-  const damage = roll.Damage !== undefined ? `, ${roll.Damage} damage` : "";
-  const verdict = roll.Regained !== undefined ? `${roll.Regained} HP back` : (outcomeWords[roll.Outcome] ?? roll.Outcome) + damage;
+  const told = damageTold(roll);
+  // A hazard, or one roll against many: the damage is all there is to say.
+  const verdict =
+    roll.Regained !== undefined
+      ? `${roll.Regained} HP back`
+      : roll.Outcome === "harm"
+        ? told
+        : (outcomeWords[roll.Outcome] ?? roll.Outcome) + (told ? `, ${told}` : "");
   const title = refused
     ? `${roll.Who} cannot: ${roll.Reason ?? ""}`
     : `${roll.Who} ${roll.What}${roll.Reason ? ` (${roll.Reason})` : ""}. ${verdict}.`;
   return el(
     "div",
     { class: `badge outcome-${roll.Outcome}${side}`, title },
-    el(
-      "div",
-      { class: "seal" },
-      // Healing whose dice are not known shows what came back.
-      roll.Regained !== undefined
-        ? el("span", { class: "seal-number", text: String(roll.Regained) })
-        : el("span", { class: "seal-mark", text: noDieMarks[roll.Outcome] ?? "•" }),
-    ),
+    // With no d20, the damage dice are the seals.
+    roll.DamageDice !== undefined
+      ? damageDice(roll.DamageDice)
+      : el(
+          "div",
+          { class: "seal" },
+          // Healing whose dice are not known shows what came back.
+          roll.Regained !== undefined
+            ? el("span", { class: "seal-number", text: String(roll.Regained) })
+            : el("span", { class: "seal-mark", text: noDieMarks[roll.Outcome] ?? "•" }),
+        ),
     el(
       "div",
       { class: "badge-text" },
@@ -187,7 +218,8 @@ export function diceBadge(roll: RollView): HTMLElement {
   // Initiative is the total itself; anything else is weighed against something (a DC, an AC, a contest).
   const initiative = roll.Outcome === "initiative";
   const verdict = initiative ? `Initiative ${roll.Total}` : (outcomeWords[roll.Outcome] ?? roll.Outcome);
-  const damage = roll.Damage !== undefined ? `, ${roll.Damage} damage` : "";
+  const told = damageTold(roll);
+  const damage = told ? `, ${told}` : "";
   const against = roll.Against ? ` against ${roll.Against}` : "";
 
   return el(
@@ -197,6 +229,7 @@ export function diceBadge(roll: RollView): HTMLElement {
       title: `${roll.Who}: ${roll.What}. Rolled ${sum}${against}. ${verdict}${damage}.${roll.Reason ? ` ${roll.Reason}.` : ""}`,
     },
     waxDie(20, roll.Kept),
+    roll.DamageDice !== undefined ? damageDice(roll.DamageDice) : null,
     el(
       "div",
       { class: "badge-text" },

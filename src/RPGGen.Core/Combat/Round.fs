@@ -332,7 +332,8 @@ let private breatheTurn (rng: Rng) (start: Combat) (state: State) (attacker: Com
     | _, nearest :: _ when zone = Some Far ->
         add state (Closed(actor.Id, nearest.Id, Near)) [ ZoneChanged(actor.Id, Near) ]
     | Some breath, caught ->
-        let _, full = Rng.roll rng breath.Damage
+        let faces, full = Rng.roll rng breath.Damage
+        let breathed = OfArea(actor.Id, breath.Name), [ Dice.kept breath.Damage faces ]
 
         let spent =
             ResourceGranted(
@@ -360,7 +361,10 @@ let private breatheTurn (rng: Rng) (start: Combat) (state: State) (attacker: Com
                 let hurt =
                     Harm.damageRolled rng world false target amount breath.DamageType $"{actor.Name}'s {breath.Name}"
 
-                add state roll (before @ hurt), [])
+                // The one roll is told once, with the first it catches (`before` is empty after the first).
+                let told = if List.isEmpty before then [] else Harm.diceKept (fst breathed) (snd breathed) hurt
+
+                add state roll (before @ hurt @ told), [])
             (state, [ spent ])
         |> fst
 

@@ -70,6 +70,11 @@ let hurt (critical: bool) (character: Character) (amount: int) (damageType: Dama
           else
               DeathSaveRolled(character.Id, tally) ]
 
+/// The event that keeps a roll's damage dice, to stand after its wounds: none when it did none. A blow with no die
+/// keeps its event too, so that the page matches each hit with its own.
+let diceKept (source: DamageSource) (dice: RolledDice list) (wounds: Event list) =
+    if wounds.IsEmpty then [] else [ DamageRolled(source, dice) ]
+
 /// `hurt` by anything but a Critical Hit.
 let damage (character: Character) (amount: int) (damageType: DamageType) (reason: string) =
     hurt false character amount damageType reason

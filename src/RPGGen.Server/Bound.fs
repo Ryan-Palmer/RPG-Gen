@@ -224,6 +224,28 @@ let private healingSum (roll: RollView) =
     | [ _ ] when roll.Modifier = 0 -> $"rolled {roll.Total}, "
     | _ -> $"{parts}{modifier} = {roll.Total}, "
 
+/// "5 + 3 + 2 = 10" for damage dice and what is added to them.
+let private diceSum (dice: RolledDice list) =
+    let faces = dice |> List.collect _.Faces
+    let modifier = dice |> List.sumBy _.Modifier
+    let parts = faces |> List.map string |> String.concat " + "
+
+    let added =
+        if modifier = 0 then ""
+        elif modifier > 0 then $" + {modifier}"
+        else $" − {-modifier}"
+
+    if faces.Length = 1 && modifier = 0 then parts else $"{parts}{added} = {List.sum faces + modifier}"
+
+/// What a hit did, with its dice when the log has them; their sum differs where something took from the blow.
+let private harmDone (roll: RollView) (amount: int) =
+    match roll.DamageDice with
+    | Some dice ->
+        let thrown = dice |> List.sumBy (fun group -> List.sum group.Faces + group.Modifier)
+
+        if thrown = amount then $"{diceSum dice} damage" else $"{diceSum dice} rolled, {amount} damage"
+    | None -> $"{amount} damage"
+
 /// One roll as a marginal note: "Mira, Stealth check: 14 +5 = 19 against DC 15. Success."
 let private note (roll: RollView) =
     if roll.Outcome = "refused" then
@@ -239,6 +261,23 @@ let private note (roll: RollView) =
             $"note outcome-{roll.Outcome}"
             [ block "span" "note-who" [ Text roll.Who ]
               Text $""" {roll.What}{roll.Reason |> Option.map (sprintf " (%s)") |> Option.defaultValue ""}. """ ]
+    elif roll.Outcome = "harm" then
+        block
+            "p"
+            "note outcome-harm"
+            [ block "span" "note-who" [ Text roll.Who ]
+              Text $""", {roll.What}: {roll.DamageDice |> Option.map diceSum |> Option.defaultValue ""} damage. """ ]
+    elif roll.Faces.IsEmpty && roll.DamageDice.IsSome then
+        // Darts, which roll no d20.
+        block
+            "p"
+            $"note outcome-{roll.Outcome}"
+            [ block "span" "note-who" [ Text roll.Who ]
+              Text $" {roll.What}: "
+              block
+                  "span"
+                  "verdict"
+                  [ Text $"""{roll.Damage |> Option.map (harmDone roll) |> Option.defaultValue ""}.""" ] ]
     elif roll.Outcome = "healed" then
         block
             "p"
@@ -265,7 +304,7 @@ let private note (roll: RollView) =
 
         let damage =
             match roll.Damage with
-            | Some amount -> $", {amount} damage"
+            | Some amount -> $", {harmDone roll amount}"
             | None -> ""
 
         block

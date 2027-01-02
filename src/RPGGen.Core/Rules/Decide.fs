@@ -1062,8 +1062,10 @@ let private decideDamage (ctx: Context) (world: World) (who, reason, severity, d
                   $"no fight is on, so this blow lands on nobody and {character.Name} is not hurt. Leave this Damage out and write the Beat again: the blow misses {character.Name}, or a shield, a wall or the ground stops it. No wound, blood or pain from it in the Beat, and no op that tells of one" ]
 
         let level = if character.Kind = PlayerCharacter then character.Level else partyLevel world
-        let _, amount = Rng.roll ctx.Rng (Srd.hazardDamage severity level)
-        return damageRolled ctx.Rng world false character amount damageType reason
+        let dice = Srd.hazardDamage severity level
+        let faces, amount = Rng.roll ctx.Rng dice
+        let hurt = damageRolled ctx.Rng world false character amount damageType reason
+        return hurt @ diceKept (OfHazard character.Id) [ Dice.kept dice faces ] hurt
     }
 
 /// The most that a fall on a page with a lost roll takes from a hero who had at least half their hit points (#583,
@@ -1091,7 +1093,7 @@ let private decideFall (ctx: Context) (world: World) (who, feet, reason) : Check
         match Srd.fallDamage feet with
         | None -> return [] // under 10 feet: no damage (SRD)
         | Some dice ->
-            let _, rolled = Rng.roll ctx.Rng dice
+            let faces, rolled = Rng.roll ctx.Rng dice
 
             let amount, reason =
                 match slipSpares ctx world character with
@@ -1119,11 +1121,13 @@ let private decideFall (ctx: Context) (world: World) (who, feet, reason) : Check
                     | ConditionAdded(_, Prone, _) -> true
                     | _ -> false)
 
+            let told = diceKept (OfHazard character.Id) [ Dice.kept dice faces ] hurt
+
             return
                 if dead || proneAlready || unhurt || character.Conditions.ContainsKey Prone then
-                    hurt
+                    hurt @ told
                 else
-                    hurt @ [ ConditionAdded(character.Id, Prone, None) ]
+                    hurt @ [ ConditionAdded(character.Id, Prone, None) ] @ told
     }
 
 let private decideHeal (ctx: Context) (start: World) (world: World) (who, reason, size) : Checked<Event list> =

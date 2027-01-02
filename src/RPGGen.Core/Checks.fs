@@ -271,8 +271,8 @@ let whyTwoDice world attacker target line extra : string option =
 /// An attack roll and, on a hit, its damage. Natural 20 always hits and doubles the damage dice;
 /// natural 1 always misses. A hit from within 5 feet on a Paralyzed or Unconscious target is critical.
 /// An attack with a given line (a weapon's, a stat block's, or a spell attack's, #24), with extra advantage sources
-/// from outside both sheets (on a round page: a Dodge, a zone).
-let attackWithLine
+/// from outside both sheets (on a round page: a Dodge, a zone). With the damage dice, on a hit.
+let attackRolled
     (rng: Rng)
     (world: World)
     (attacker: Character)
@@ -292,9 +292,9 @@ let attackWithLine
         && (roll.Kept = 20
             || (near world attacker target line.Ranged && (has target Paralyzed || has target Unconscious)))
 
-    let damage =
+    let damage, rolled =
         if not hit then
-            0
+            0, None
         else
             let dice =
                 if critical then
@@ -303,6 +303,12 @@ let attackWithLine
                 else
                     line.Damage
             // SRD 5.2.1 Damage Rolls: "it's possible to deal 0 damage but not negative damage" (#88).
-            max 0 (snd (Rng.roll rng dice))
+            let faces, total = Rng.roll rng dice
+            max 0 total, Some(Dice.kept dice faces)
 
-    Attacked(attacker.Id, target.Id, line.Name, roll, ac, hit, critical, damage), line.DamageType
+    Attacked(attacker.Id, target.Id, line.Name, roll, ac, hit, critical, damage), line.DamageType, rolled
+
+/// `attackRolled` without the dice.
+let attackWithLine rng world attacker target line extra =
+    let roll, damageType, _ = attackRolled rng world attacker target line extra
+    roll, damageType

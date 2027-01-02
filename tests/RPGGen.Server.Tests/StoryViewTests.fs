@@ -268,6 +268,64 @@ let tests =
               Expect.equal turns [ "healed", Some "mira"; "refused", Some "bram" ] "before the turn after hers"
           }
 
+          test "damage dice stand with their own blow, and one shared roll stands once" {
+              let world = Evolve.ofPages Fixture.story.Pages
+              let mira, bram = CharacterId "mira", CharacterId "bram"
+
+              let d20 =
+                  { Faces = [ 15 ]
+                    Kept = 15
+                    Modifier = 2
+                    Total = 17
+                    Advantage = Normal }
+
+              let blow hit = Attacked(mira, bram, "Shortsword", d20, 13, hit, false, (if hit then 5 else 0))
+
+              let dice face =
+                  [ { Sides = 6
+                      Faces = [ face ]
+                      Modifier = 1 } ]
+
+              let save = Checked(bram, SavingThrow Dexterity, 12, d20, true)
+
+              let page =
+                  { List.last Fixture.story.Pages with
+                      Round = None
+                      Actions = []
+                      Rolls = [ blow true; blow false; blow true; save ]
+                      Events =
+                          [ DamageRolled(OfAttack(mira, bram), dice 4)
+                            DamageRolled(OfSpellOnHit(mira, bram), dice 2)
+                            DamageRolled(OfAttack(mira, bram), dice 3)
+                            DamageRolled(OfArea(mira, "Burning Hands"), dice 6) ] }
+
+              let shown =
+                  (StoryView.pageDice id world world page).Rolls
+                  |> List.map (fun roll ->
+                      roll.What, roll.DamageDice |> Option.map (List.collect _.Faces) |> Option.defaultValue [])
+
+              Expect.equal
+                  shown
+                  [ "attacks Bram with Shortsword", [ 4; 2 ]
+                    "attacks Bram with Shortsword", []
+                    "attacks Bram with Shortsword", [ 3 ]
+                    "Burning Hands", [ 6 ]
+                    "Dexterity saving throw", [] ]
+                  "each hit its own, the spell's dice with its blow, the shared roll before its saves"
+
+              let flat = [ { Sides = 1; Faces = []; Modifier = 1 } ]
+
+              let punched =
+                  { page with
+                      Rolls = [ blow true; blow true ]
+                      Events = [ DamageRolled(OfAttack(mira, bram), flat); DamageRolled(OfAttack(mira, bram), dice 3) ] }
+
+              Expect.equal
+                  ((StoryView.pageDice id world world punched).Rolls |> List.map _.DamageDice)
+                  [ None; Some(dice 3) ]
+                  "a blow with no die takes nobody else's"
+          }
+
           test "a spell that never misses stands in the dice with its damage" {
               let world = Evolve.ofPages Fixture.story.Pages
               let mira, bram = CharacterId "mira", CharacterId "bram"
