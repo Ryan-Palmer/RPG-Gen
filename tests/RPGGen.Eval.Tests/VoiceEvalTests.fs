@@ -225,6 +225,8 @@ let private narration = "The road was long. The lantern burned low, and the trav
 
 let private hears (text: string) : Transcribe = fun _ -> Task.FromResult(Ok text)
 
+let private noDecode: Decode = fun _ -> Task.FromResult(Error "no decoder")
+
 [<Tests>]
 let pageTests =
     testList
@@ -238,6 +240,7 @@ let pageTests =
                           match!
                               scorePage
                                   (hears "the road was long the lantern burned low and the travellers rested")
+                                  noDecode
                                   folder
                                   spoken
                           with
@@ -272,6 +275,7 @@ let pageTests =
                           match!
                               scorePage
                                   (hears "the road was long the lantern burned low and the traveller rested")
+                                  noDecode
                                   folder
                                   spoken
                           with
@@ -298,7 +302,7 @@ let pageTests =
                       task {
                           let spoken = page 1 "Hello there." (Some "voice/1.wav") [ "voice", 3.6; "voice-first", 2.5 ]
 
-                          match! scorePage (hears "hello there") folder spoken with
+                          match! scorePage (hears "hello there") noDecode folder spoken with
                           | Scored score ->
                               let text = String.Join("|", score.Flags)
                               Expect.stringContains text "clipped" "clipping"
@@ -314,17 +318,37 @@ let pageTests =
               do!
                   withStory (tone 0.5 0.5) (fun folder ->
                       task {
-                          let! silent = scorePage (hears "") folder (page 1 narration None [])
+                          let! silent = scorePage (hears "") noDecode folder (page 1 narration None [])
                           Expect.equal silent (Silent 1) "silent"
 
-                          match! scorePage (hears "") folder (page 2 narration (Some "voice/2.wav") []) with
+                          match! scorePage (hears "") noDecode folder (page 2 narration (Some "voice/2.wav") []) with
                           | Unscored unscored -> Expect.stringContains unscored.Reason "missing" "missing"
                           | other -> failtest $"{other}"
 
                           File.WriteAllText(Path.Combine(folder, "voice", "3.wav"), "not audio")
 
-                          match! scorePage (hears "") folder (page 3 narration (Some "voice/3.wav") []) with
+                          match! scorePage (hears "") noDecode folder (page 3 narration (Some "voice/3.wav") []) with
                           | Unscored unscored -> Expect.stringContains unscored.Reason "not a WAV" "unreadable"
+                          | other -> failtest $"{other}"
+                      }
+                      :> Task)
+          }
+
+          testTask "a page saved as FLAC is decoded for the checks, or unscored with the reason" {
+              do!
+                  withStory (tone 0.5 0.5) (fun folder ->
+                      task {
+                          let wav = File.ReadAllBytes(Path.Combine(folder, "voice", "1.wav"))
+                          File.WriteAllBytes(Path.Combine(folder, "voice", "2.flac"), "fLaC"B)
+                          let spoken = page 2 narration (Some "voice/2.flac") []
+                          let decodes: Decode = fun _ -> Task.FromResult(Ok wav)
+
+                          match! scorePage (hears "") decodes folder spoken with
+                          | Scored score -> Expect.floatClose Accuracy.medium score.Checks.Seconds 0.5 "its samples"
+                          | other -> failtest $"{other}"
+
+                          match! scorePage (hears "") noDecode folder spoken with
+                          | Unscored unscored -> Expect.stringContains unscored.Reason "no decoder" "why"
                           | other -> failtest $"{other}"
                       }
                       :> Task)
@@ -336,7 +360,7 @@ let pageTests =
                       task {
                           let failing: Transcribe = fun _ -> Task.FromResult(Error "the sidecar is gone")
 
-                          match! scorePage failing folder (page 1 narration (Some "voice/1.wav") []) with
+                          match! scorePage failing noDecode folder (page 1 narration (Some "voice/1.wav") []) with
                           | Unscored unscored -> Expect.stringContains unscored.Reason "the sidecar is gone" "reason"
                           | other -> failtest $"{other}"
                       }

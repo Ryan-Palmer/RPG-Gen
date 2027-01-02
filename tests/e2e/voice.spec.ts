@@ -3,6 +3,7 @@
 // on view; mute is remembered. Playwright cannot hear, so the player's state on #voice is what is checked.
 import { expect, test } from "@playwright/test";
 import type { APIRequestContext } from "@playwright/test";
+import { readFileSync } from "node:fs";
 import { book, fork, newStory, settledOn, viewOf, write } from "./helpers.js";
 
 test("a page is saved with its audio, served as a WAV", async ({ request }) => {
@@ -281,4 +282,46 @@ test("the reader stops a reading, live or saved, and the rest of it is not heard
   await write(page, "We climb to the cave");
   await expect(voice).toHaveAttribute("data-page", "2");
   await expect(voice).toHaveAttribute("data-state", "live");
+});
+
+// A page's audio is saved as FLAC (the sidecar's /flac; the fake voice keeps WAV). audio/noise.* were both made by
+// soundfile from the same 4,800 samples of noise, the ends of the 16-bit range among them.
+const noise = (kind: "wav" | "flac") => readFileSync(new URL(`./audio/noise.${kind}`, import.meta.url));
+
+test("the browser decodes a saved FLAC to the very samples of the WAV", async ({ page, request }) => {
+  await page.goto("/");
+  const decoded = await page.evaluate(
+    async ([wav, flac]) => {
+      const decode = async (text: string) => {
+        const bytes = Uint8Array.from(atob(text), (letter) => letter.charCodeAt(0));
+        // At the file's own rate, so that nothing is resampled.
+        const buffer = await new OfflineAudioContext(1, 1, 48_000).decodeAudioData(bytes.buffer);
+        return Array.from(buffer.getChannelData(0));
+      };
+      return { wav: await decode(wav!), flac: await decode(flac!) };
+    },
+    [noise("wav").toString("base64"), noise("flac").toString("base64")],
+  );
+  expect(decoded.wav.length).toBe(4_800);
+  expect(decoded.flac.length).toBe(4_800);
+  expect(decoded.flac.filter((sample, index) => sample !== decoded.wav[index]).length).toBe(0);
+  expect(Math.min(...decoded.flac)).toBe(-1);
+
+  // And the page's own player reads one: a decode that failed would leave it idle.
+  const id = await newStory(request, {});
+  await page.route("**/voice/0.wav", (route) => route.fulfill({ contentType: "audio/flac", body: noise("flac") }));
+  await page.goto(`/#/${id}`);
+  const voice = page.locator("#voice");
+  const states = voice.evaluate(
+    (element) =>
+      new Promise<string>((resolve) =>
+        new MutationObserver((_, observer) => {
+          if (element.getAttribute("data-state") !== "saved") return;
+          observer.disconnect();
+          resolve("saved");
+        }).observe(element, { attributes: true }),
+      ),
+  );
+  await page.getByRole("button", { name: "Read again" }).click();
+  expect(await states).toBe("saved");
 });

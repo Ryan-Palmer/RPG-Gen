@@ -705,25 +705,9 @@ let private pruneAfterTearOut (services: Services) (id: string) =
     | Ok story ->
         let lastPage = story.Pages |> List.fold (fun last page -> max last page.Number) 0
 
-        // The torn page's audio (#14): its line, and its file.
-        let tornAudio () =
-            try
-                let path =
-                    Path.Combine(
-                        Store.folder services.Stories id,
-                        (Store.voicePath (lastPage + 1)).Replace('/', Path.DirectorySeparatorChar)
-                    )
-
-                if File.Exists path then
-                    File.Delete path
-
-                Ok()
-            with error ->
-                Error $"the torn-out page's audio could not be deleted ({error.Message})"
-
         // Its lines in pictures.jsonl and voice.jsonl went with the page (Store.tearOut, #240).
         [ Illustrate.prune services.Stories story |> Result.map ignore |> Result.mapError (String.concat "; ")
-          tornAudio ()
+          Voice.deleteAudio services.Stories id (lastPage + 1)
           Voice.pruneClips services.Stories story ]
         |> List.iter (function
             | Ok() -> ()
@@ -921,6 +905,7 @@ let storyFileTypes =
               ".jpeg", "image/jpeg"
               ".webp", "image/webp"
               ".wav", "audio/wav"
+              ".flac", "audio/flac"
               ".ogg", "audio/ogg"
               ".mp3", "audio/mpeg" ]
 
@@ -1184,7 +1169,9 @@ let main args =
 
             // No timeout of its own: Voice.sentenceDeadline bounds each sentence.
             let http = new Net.Http.HttpClient(Timeout = Threading.Timeout.InfiniteTimeSpan)
+
             Voice.start (Speech.sidecar http address) who stories (Log.write "Voice")
+            |> Voice.withPack Voice.packLimit (Speech.flac http address)
         | FakeVoice ->
             Log.started "Voice: a fake tone for each sentence (no GPU)."
             Voice.start (Voice.fake settings.FakePace) who stories (Log.write "Voice")

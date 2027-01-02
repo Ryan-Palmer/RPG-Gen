@@ -1,6 +1,6 @@
-/// The voice eval (#14; docs/evals.md "Voice"): each saved page's audio (voice/<n>.wav) checked in code, and its words
-/// heard again by the sidecar's speech-to-text (POST /transcribe, faster-whisper) and scored against the sentences the
-/// page was given to speak. Reported only, never a gate, until the marks are calibrated on live audio.
+/// The voice eval (#14; docs/evals.md "Voice"): each saved page's audio (voice/<n>.flac or .wav) checked in code, and
+/// its words heard again by the sidecar's speech-to-text (POST /transcribe, faster-whisper) and scored against the
+/// sentences the page was given to speak. Reported only, never a gate, until the marks are calibrated on live audio.
 module RPGGen.Eval.VoiceEval
 
 open System
@@ -297,9 +297,12 @@ let flags (marks: Marks) (score: PageScore) : string list =
 /// What speech-to-text heard in a WAV's bytes: the text, or why not.
 type Transcribe = byte array -> Task<Result<string, string>>
 
-/// Score one page: its audio read from `storyFolder`, heard by `transcribe`, and checked. Pages with no narration are
-/// left to the caller.
-let scorePage (transcribe: Transcribe) (storyFolder: string) (page: Page) : Task<PageOutcome> =
+/// A FLAC file's bytes as a WAV's, or why not.
+type Decode = byte array -> Task<Result<byte array, string>>
+
+/// Score one page: its audio read from `storyFolder` (a FLAC through `decode`), heard by `transcribe`, and checked.
+/// Pages with no narration are left to the caller.
+let scorePage (transcribe: Transcribe) (decode: Decode) (storyFolder: string) (page: Page) : Task<PageOutcome> =
     task {
         match page.Audio with
         | None -> return Silent page.Number
@@ -312,15 +315,21 @@ let scorePage (transcribe: Transcribe) (storyFolder: string) (page: Page) : Task
                         { Page = page.Number
                           Reason = $"{relative} is missing" }
             else
-                let bytes = File.ReadAllBytes path
+                let! decoded =
+                    let bytes = File.ReadAllBytes path
 
-                match parseWav bytes with
+                    if relative.EndsWith(".flac", StringComparison.OrdinalIgnoreCase) then
+                        decode bytes
+                    else
+                        Task.FromResult(Ok bytes)
+
+                match decoded |> Result.bind (fun bytes -> parseWav bytes |> Result.map (fun wav -> bytes, wav)) with
                 | Error reason ->
                     return
                         Unscored
                             { Page = page.Number
                               Reason = $"{relative}: {reason}" }
-                | Ok wav ->
+                | Ok(bytes, wav) ->
                     match! transcribe bytes with
                     | Error reason ->
                         return
@@ -415,13 +424,19 @@ let summarise (scores: PageScore list) : Summary =
       FlaggedPages = scores |> List.filter (fun score -> not score.Flags.IsEmpty) |> List.length }
 
 /// Score every page of a story that has narration.
-let score (transcribe: Transcribe) (sidecar: string) (storyFolder: string) (story: Store.Story) : Task<Scorecard> =
+let score
+    (transcribe: Transcribe)
+    (decode: Decode)
+    (sidecar: string)
+    (storyFolder: string)
+    (story: Store.Story)
+    : Task<Scorecard> =
     task {
         let! outcomes =
             story.Pages
             |> List.filter (fun page -> page.Narration.Trim() <> "")
             |> TaskSeq.ofList
-            |> TaskSeq.mapAsync (scorePage transcribe storyFolder)
+            |> TaskSeq.mapAsync (scorePage transcribe decode storyFolder)
             |> TaskSeq.toListAsync
 
         let scores =
@@ -469,6 +484,24 @@ let sidecarTranscriber (http: HttpClient) (address: Uri) : Transcribe =
                     match document.RootElement.TryGetProperty "text" with
                     | true, text -> return Ok(text.GetString() |> Option.ofObj |> Option.defaultValue "")
                     | _ -> return Error $"the sidecar's answer has no text: {body}"
+            with error ->
+                return Error $"the sidecar at {address} did not answer: {error.Message}"
+        }
+
+/// The sidecar's POST /wav: a saved FLAC as the WAV it was packed from.
+let sidecarDecoder (http: HttpClient) (address: Uri) : Decode =
+    fun bytes ->
+        task {
+            try
+                use content = new ByteArrayContent(bytes)
+                content.Headers.ContentType <- Headers.MediaTypeHeaderValue "audio/flac"
+                use! response = http.PostAsync(Uri(address, "/wav"), content)
+
+                if response.IsSuccessStatusCode then
+                    let! wav = response.Content.ReadAsByteArrayAsync()
+                    return Ok wav
+                else
+                    return Error $"the sidecar could not decode the FLAC (it answered {int response.StatusCode})"
             with error ->
                 return Error $"the sidecar at {address} did not answer: {error.Message}"
         }
@@ -541,7 +574,8 @@ let run (repoRoot: string) (storyFolder: string) (address: Uri) (out: string opt
 
                 return 1
             else
-                let! scorecard = score (sidecarTranscriber http address) (string address) folder story
+                let! scorecard =
+                    score (sidecarTranscriber http address) (sidecarDecoder http address) (string address) folder story
 
                 let output =
                     out

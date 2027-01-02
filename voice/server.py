@@ -10,6 +10,9 @@ POST /transcribe        <WAV bytes>             -> {"text", "audio_seconds", "se
                                                    loaded on first use; for the voice evals, never in play)
 POST /dictate           <WAV bytes>             -> the same answer, for the reader's push-to-talk (#45): on the CPU
                                                    (no VRAM), silence gives empty text; nothing is stored
+POST /flac              <WAV bytes>             -> the same samples as FLAC (audio/flac), for a page's saved audio;
+                                                   no model and no GPU, so it answers while parked or speaking
+POST /wav               <FLAC bytes>            -> and back as a WAV (audio/wav), for the voice evals
 POST /park                                      -> move the voice to system RAM (frees ~5.3 GB VRAM) and drop the
                                                    speech-to-text model if it was loaded (~1.6 GB)
 POST /unpark                                    -> bring the voice back (/speak also unparks on demand; the
@@ -30,6 +33,7 @@ import wave
 from contextlib import asynccontextmanager
 from pathlib import Path
 
+import soundfile as sf
 import torch
 from starlette.applications import Starlette
 from starlette.concurrency import run_in_threadpool
@@ -47,6 +51,8 @@ NARRATOR_DIR = HERE / "data" / "narrator"
 # The most a JSON body may hold: MAX_SENT_CLIP_S of 48 kHz 16-bit mono as base64 (5.8 MB), and its words.
 MAX_JSON_BYTES = 6_200_000
 MAX_TEXT = 5_000  # characters in one text: far more than one sentence
+# The most one page's saved audio may hold, as WAV or FLAC: over 11 minutes of 48 kHz 16-bit mono.
+MAX_AUDIO_BYTES = 64_000_000
 
 narrator: Narrator | None = None
 transcriber = Transcriber()  # loads nothing until the first /transcribe
@@ -199,6 +205,49 @@ async def dictate(request: Request) -> JSONResponse:
     return await hear(bytes(data), dictation)
 
 
+def repacked(data: bytes, source: str, target: str) -> bytes:
+    """16-bit mono audio from one lossless container to the other, its samples untouched. ValueError if it is no
+    such `source` file, or holds nothing."""
+    try:
+        with sf.SoundFile(io.BytesIO(data)) as audio:
+            if (audio.format, audio.subtype, audio.channels) != (source, "PCM_16", 1):
+                raise ValueError(f"not a 16-bit mono {source} file")
+            samples, rate = audio.read(dtype="int16"), audio.samplerate
+        if not len(samples):
+            raise ValueError("no sound in it")
+        out = io.BytesIO()
+        sf.write(out, samples, rate, format=target, subtype="PCM_16")
+    except sf.LibsndfileError as error:
+        raise ValueError(f"not readable audio: {error}") from error
+    return out.getvalue()
+
+
+async def repack(request: Request, source: str, target: str) -> Response:
+    # As /dictate: the type cannot be sent cross-site without asking first, and the size bounds the work.
+    kind = f"audio/{source.lower()}"
+    if request.headers.get("content-type", "").lower() != kind:
+        return JSONResponse({"error": f"send the audio as {kind}"}, status_code=415)
+    data = bytearray()
+    async for chunk in request.stream():
+        data += chunk
+        if len(data) > MAX_AUDIO_BYTES:
+            return JSONResponse({"error": "too long"}, status_code=413)
+    try:
+        # Off the event loop; it takes no model and no lock, so it answers while a sentence is spoken.
+        packed = await run_in_threadpool(repacked, bytes(data), source, target)
+    except ValueError as error:
+        return JSONResponse({"error": str(error)}, status_code=400)
+    return Response(packed, media_type=f"audio/{target.lower()}")
+
+
+async def flac(request: Request) -> Response:
+    return await repack(request, "WAV", "FLAC")
+
+
+async def wav(request: Request) -> Response:
+    return await repack(request, "FLAC", "WAV")
+
+
 async def reference(request: Request) -> JSONResponse:
     body = await json_body(request)
     wav = (HERE / "data" / body["wav"]).resolve()
@@ -235,6 +284,8 @@ app = Starlette(routes=[
     Route("/design", design, methods=["POST"]),
     Route("/transcribe", transcribe, methods=["POST"]),
     Route("/dictate", dictate, methods=["POST"]),
+    Route("/flac", flac, methods=["POST"]),
+    Route("/wav", wav, methods=["POST"]),
     Route("/reference", reference, methods=["POST"]),
     Route("/park", park, methods=["POST"]),
     Route("/unpark", unpark, methods=["POST"]),

@@ -2085,8 +2085,8 @@ of its own.
 
 ## 4. Voice (Phase 4; #14; written 10 Dec, before any live audio was scored)
 
-`RPGGen.Eval voice <story folder> [--out <file>] [--voice <url>]` scores the audio a played story saved (`voice/<n>.wav`,
-`voice.jsonl`). The sidecar must be running (it loads faster-whisper `large-v3-turbo` on the first `POST /transcribe`,
+`RPGGen.Eval voice <story folder> [--out <file>] [--voice <url>]` scores the audio a played story saved (`voice/<n>.flac` or
+`.wav`, `voice.jsonl`; a FLAC is decoded by the sidecar's `POST /wav`). The sidecar must be running (it loads faster-whisper `large-v3-turbo` on the first `POST /transcribe`,
 about 1.6 GB, and `/park` drops it again). No model but the sidecar's; Gemma, ComfyUI and the voice can stay as they are.
 Output: the table on screen and `evals/runs/<stamp>-voice-<story>/scorecard.json` (or `--out`), with each page's
 spoken text, what was heard and where they differ. Exit 1 if a page could not be scored.

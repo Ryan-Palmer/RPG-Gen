@@ -1,9 +1,10 @@
 /// The narration read aloud (Phase 4, #14). Once a page is stored and its picture drawn, who speaks each quote is asked
 /// (#46), the page is cut into sentences (Speech.lines), and each is spoken, by the narrator or in the voice of the person
-/// speaking. The audio goes live to every browser on /api/voice and, once whole, into voice/<n>.wav and a voice.jsonl line
-/// (Store.appendVoice). A voice that cannot speak never costs the page: the page stays silent and the reason goes to the
-/// server's log. The reading gives way to the player: the next turn does not wait for it (`hurried`), and a page that everybody
-/// has muted is not read (`isWanted`). A page left unread is read when the reader asks.
+/// speaking. The audio goes live to every browser on /api/voice and, once whole, into voice/<n>.flac (voice/<n>.wav if it
+/// cannot be packed) and a voice.jsonl line (Store.appendVoice). A voice that cannot speak never costs the page: the page
+/// stays silent and the reason goes to the server's log. The reading gives way to the player: the next turn does not wait
+/// for it (`hurried`), and a page that everybody has muted is not read (`isWanted`). A page left unread is read when the
+/// reader asks.
 module RPGGen.Server.Voice
 
 open System
@@ -100,6 +101,9 @@ let private fresh =
       FirstSound = None
       Failed = Set.empty }
 
+/// A WAV packed as FLAC (Speech.flac): the same samples in less room.
+type Pack = byte array -> CancellationToken -> Task<Result<byte array, string>>
+
 /// What reads the pages, who it asks for the speakers, where the audio goes and who hears why a line has no voice.
 type private Reader =
     {
@@ -107,6 +111,8 @@ type private Reader =
         Who: Who
         /// A voice from the character library (#654): its file, and what it is designed from if it can be made.
         Own: Character -> (string * string option) option
+        /// How a page's audio is packed before it is saved, and the most that may take. None: it is saved as a WAV.
+        Pack: (TimeSpan * Pack) option
         Root: Store.StoriesRoot
         Log: Log.Note -> unit
     }
@@ -166,6 +172,7 @@ let start (speaker: Speech.Speaker) (who: Who) (root: Store.StoriesRoot) (log: L
             { Speaker = speaker
               Who = who
               Own = fun _ -> None
+              Pack = None
               Root = root
               Log = log }
     )
@@ -292,29 +299,73 @@ let private say
         | _ -> return! speak voice reader story (Some page) stop recording text None
     }
 
+/// The page's WAV packed as FLAC; None, and it is saved as it is: nothing packs, the answer is no FLAC (an older
+/// sidecar has no /flac), it takes too long, or the player goes on (`stop`), who waits for the saving.
+let private packed (reader: Reader) story page (stop: CancellationToken) (wav: byte array) =
+    task {
+        match reader.Pack with
+        | None -> return None
+        | Some(limit, pack) ->
+            let asWav (why: string) =
+                if not stop.IsCancellationRequested then
+                    reader.Log(Log.because $"story {story}, page {page}: the audio is kept as a WAV" why)
+
+                None
+
+            try
+                use over = CancellationTokenSource.CreateLinkedTokenSource stop
+                over.CancelAfter limit
+
+                match! (pack wav over.Token).WaitAsync over.Token with
+                | Ok flac when Array.truncate 4 flac = "fLaC"B -> return Some flac
+                | Ok _ -> return asWav "what the voice packed is no FLAC"
+                | Error error -> return asWav error
+            with error ->
+                return asWav error.Message
+    }
+
 /// Write the page's audio whole (Store.writeWhole: a temporary file moved into place, the move tried again while a
-/// reader holds the old file), then its voice.jsonl line.
-let private save (root: Store.StoriesRoot) story page (recording: Recording) =
-    let pcm = recording.Pcm |> List.rev |> Array.concat
-    let relative = Store.voicePath page
-    Store.writeWhole (fileOf root story relative) (Array.append (Speech.wavHeader recording.Rate pcm.Length) pcm)
+/// reader holds the old file), then its voice.jsonl line. Only then does a file of an earlier reading in the other
+/// format go.
+let private save (reader: Reader) story page (stop: CancellationToken) (recording: Recording) =
+    task {
+        let pcm = recording.Pcm |> List.rev |> Array.concat
+        let wav = Array.append (Speech.wavHeader recording.Rate pcm.Length) pcm
+        let! flac = packed reader story page stop wav
 
-    let timings =
-        [ yield "voice", Math.Round(recording.Speaking, 2)
-          match recording.FirstSound with
-          | Some first -> yield "voice-first", Math.Round(first, 2)
-          | None -> () ]
-        |> Map.ofList
+        let relative, bytes =
+            match flac with
+            | Some flac -> Store.voiceFlacPath page, flac
+            | None -> Store.voicePath page, wav
 
-    Store.appendVoice
-        root
-        story
-        { Number = page
-          Audio = relative
-          Sentences = recording.Sentences
-          Seconds = Math.Round(Speech.seconds recording.Rate pcm.LongLength, 2)
-          Timings = timings }
-    |> Result.map (fun () -> relative)
+        Store.writeWhole (fileOf reader.Root story relative) bytes
+
+        let timings =
+            [ yield "voice", Math.Round(recording.Speaking, 2)
+              match recording.FirstSound with
+              | Some first -> yield "voice-first", Math.Round(first, 2)
+              | None -> () ]
+            |> Map.ofList
+
+        let recorded =
+            Store.appendVoice
+                reader.Root
+                story
+                { Number = page
+                  Audio = relative
+                  Sentences = recording.Sentences
+                  Seconds = Math.Round(Speech.seconds recording.Rate pcm.LongLength, 2)
+                  Timings = timings }
+
+        if recorded.IsOk then
+            for other in Store.voicePaths page |> List.except [ relative ] do
+                try
+                    File.Delete(fileOf reader.Root story other)
+                with error ->
+                    reader.Log(Log.because $"story {story}: {other} could not be deleted" error.Message)
+
+        return recorded |> Result.map (fun () -> relative)
+    }
 
 /// How many times a child's clip is made (#345): half the boys sounded grown up at one take, by chance.
 let private childTakes = 3
@@ -395,6 +446,15 @@ let private designed (voice: Voice) (reader: Reader) (stop: CancellationToken) (
                 |> Option.map Ok
                 |> Option.defaultValue made.Head
     }
+
+/// The most a page's audio may take to pack: a page takes well under a second, and a player who goes on meanwhile
+/// waits for it.
+let packLimit = TimeSpan.FromSeconds 3.0
+
+/// The same voice, saving each page as `pack` makes it, within `limit`.
+let withPack (limit: TimeSpan) (pack: Pack) (voice: Voice) =
+    { voice with
+        Reader = voice.Reader |> Option.map (fun reader -> { reader with Pack = Some(limit, pack) }) }
 
 /// The same voice, with `own`, the voices of the character library (#654).
 let withOwn own (voice: Voice) =
@@ -496,6 +556,19 @@ let private clipOf (voice: Voice) (reader: Reader) story stop (sounds: Pronouns 
         with error ->
             return Error error.Message
     }
+
+/// Delete page `number`'s audio, whichever file holds it (a torn-out page's, #14).
+let deleteAudio (root: Store.StoriesRoot) (story: string) (number: int) : Result<unit, string> =
+    try
+        for relative in Store.voicePaths number do
+            let path = fileOf root story relative
+
+            if File.Exists path then
+                File.Delete path
+
+        Ok()
+    with error ->
+        Error $"the torn-out page's audio could not be deleted ({error.Message})"
 
 /// Delete the voices of people no longer in the story, or who have no look to make one from again (after a tear-out,
 /// #46), so whoever comes next by that name or look gets their own.
@@ -619,15 +692,18 @@ let private readThrough
                     return Broken error.Message
             }
 
-        let saved =
-            match (if saving.TrySetResult true then ending else LeftOff) with
-            | LeftOff -> Ok None
-            | Broken error -> Error error
-            | Whole recording ->
-                try
-                    save reader.Root story page.Number recording |> Result.map Some
-                with error ->
-                    Error error.Message
+        let! saved =
+            task {
+                match (if saving.TrySetResult true then ending else LeftOff) with
+                | LeftOff -> return Ok None
+                | Broken error -> return Error error
+                | Whole recording ->
+                    try
+                        let! audio = save reader story page.Number stop recording
+                        return audio |> Result.map Some
+                    with error ->
+                        return Error error.Message
+            }
 
         match saved with
         | Ok(Some audio) ->

@@ -1,6 +1,6 @@
 // The narration read aloud (#14). The server reads each new page aloud and sends its sound over one WebSocket
 // (/api/voice) to every open page: a JSON line as each sentence begins, then the sentence's 16-bit mono PCM as binary
-// frames, then a line once the page's audio is saved (voice/<n>.wav in the story folder). This plays the sound of the
+// frames, then a line once the page's audio is saved (voice/<n>.flac, or .wav, in the story folder). This plays the sound of the
 // page on view with Web Audio: live while it is spoken, the saved file when the reader turns back to a page, or when
 // they ask for it again. Mute is remembered, and the server is told of it: a page that comes while every reader has the
 // storyteller muted is not read, and is read when the sound is turned on again on that page. A page muted while it is read

@@ -1137,3 +1137,149 @@ let tests =
                           Expect.exists logged (fun line -> line.Contains "could not be parked") "the stall is logged"
                       })
           } ]
+
+/// A packer that keeps the samples behind FLAC's four bytes.
+let private asFlac: Voice.Pack = fun wav _ -> Task.FromResult(Ok(Array.append "fLaC"B wav[44..]))
+
+/// A page's audio files, by name.
+let private audioFiles (stories: Store.StoriesRoot) (header: StoryHeader) =
+    Directory.GetFiles(Path.Combine(Store.folder stories header.Id, "voice"))
+    |> Array.map (Path.GetFileName >> string)
+    |> Array.sort
+    |> List.ofArray
+
+let private audioOf (stories: Store.StoriesRoot) (id: string) =
+    (List.last (Expect.wantOk (Store.load stories id) "loads").Pages).Audio
+
+/// A voice whose pages are packed by `pack`, if there is one.
+let private packing (pack: Voice.Pack option) (log: ConcurrentQueue<string>) stories =
+    let voice =
+        Voice.start (recording (ConcurrentQueue())) nobody stories (RPGGen.Engine.Log.text >> log.Enqueue)
+
+    pack
+    |> Option.map (fun pack -> Voice.withPack (TimeSpan.FromMilliseconds 200.0) pack voice)
+    |> Option.defaultValue voice
+
+[<Tests>]
+let flacTests =
+    testList
+        "Voice saved as FLAC"
+        [ testTask "a page is saved as FLAC when it can be packed, and its line says so" {
+              do!
+                  withStory (fun stories header ->
+                      task {
+                          Expect.isOk (Store.append stories header.Id written) "stored"
+                          let log = ConcurrentQueue<string>()
+                          let voice = packing (Some asFlac) log stories
+                          let _, heard = Voice.listen (Voice.relayOf voice)
+                          do! Voice.readPage voice header.Id (before @ [ written ])
+                          let! said, _ = untilOver heard []
+                          Expect.stringContains said "voice/1.flac" "the browsers are told the file"
+                          Expect.equal (audioOf stories header.Id) (Some "voice/1.flac") "the line"
+                          Expect.equal (audioFiles stories header) [ "1.flac" ] "one file"
+                          Expect.isEmpty log "nothing to tell"
+                      })
+          }
+
+          testTask "a page that cannot be packed is saved as a WAV" {
+              let failures: (string * Voice.Pack) list =
+                  [ "an older sidecar", (fun _ _ -> Task.FromResult(Error "the voice answered 404: Not Found"))
+                    "a fault", (fun _ _ -> failwith "broken")
+                    "no answer, whatever the token says", (fun _ _ -> TaskCompletionSource<_>().Task)
+                    "no FLAC", (fun wav _ -> Task.FromResult(Ok wav)) ]
+
+              for name, pack in failures do
+                  do!
+                      withStory (fun stories header ->
+                          task {
+                              Expect.isOk (Store.append stories header.Id written) "stored"
+                              let log = ConcurrentQueue<string>()
+
+                              let reading =
+                                  Voice.readPage (packing (Some pack) log stories) header.Id (before @ [ written ])
+
+                              do! reading.WaitAsync(TimeSpan.FromSeconds 10.0)
+                              Expect.equal (audioOf stories header.Id) (Some "voice/1.wav") name
+                              Expect.equal (audioFiles stories header) [ "1.wav" ] name
+                              Expect.exists log (fun line -> line.Contains "kept as a WAV") name
+                          })
+          }
+
+          testTask "a player who goes on while a page is packed does not wait: it is saved as a WAV" {
+              do!
+                  withStory (fun stories header ->
+                      task {
+                          Expect.isOk (Store.append stories header.Id written) "stored"
+                          let asked = TaskCompletionSource TaskCreationOptions.RunContinuationsAsynchronously
+
+                          let slow: Voice.Pack =
+                              fun wav ct ->
+                                  task {
+                                      asked.TrySetResult() |> ignore
+                                      do! Task.Delay(Timeout.InfiniteTimeSpan, ct)
+                                      return Ok wav
+                                  }
+
+                          let log = ConcurrentQueue<string>()
+
+                          let voice = packing None log stories |> Voice.withPack (TimeSpan.FromMinutes 5.0) slow
+
+                          let reading = Voice.readPage voice header.Id (before @ [ written ])
+                          do! asked.Task.WaitAsync(TimeSpan.FromSeconds 10.0)
+                          do! (Voice.hurried voice reading).WaitAsync(TimeSpan.FromSeconds 10.0)
+                          Expect.equal (audioOf stories header.Id) (Some "voice/1.wav") "saved"
+                          Expect.isEmpty log "no fault"
+                      })
+          }
+
+          testTask "a page read again leaves one file, of either kind" {
+              for first, second, left in [ None, Some asFlac, "1.flac"; Some asFlac, None, "1.wav" ] do
+                  do!
+                      withStory (fun stories header ->
+                          task {
+                              Expect.isOk (Store.append stories header.Id written) "stored"
+                              let log = ConcurrentQueue<string>()
+                              do! Voice.readPage (packing first log stories) header.Id (before @ [ written ])
+                              do! Voice.readPage (packing second log stories) header.Id (before @ [ written ])
+                              Expect.equal (audioFiles stories header) [ left ] "the older file is gone"
+                              Expect.equal (audioOf stories header.Id) (Some $"voice/{left}") "the newer line"
+                          })
+          }
+
+          testTask "the older file stays when the new one's line cannot be written" {
+              do!
+                  withStory (fun stories header ->
+                      task {
+                          Expect.isOk (Store.append stories header.Id written) "stored"
+                          let log = ConcurrentQueue<string>()
+                          do! Voice.readPage (packing None log stories) header.Id (before @ [ written ])
+                          let lines = Path.Combine(Store.folder stories header.Id, "voice.jsonl")
+                          File.Delete lines
+                          Directory.CreateDirectory lines |> ignore
+                          do! Voice.readPage (packing (Some asFlac) log stories) header.Id (before @ [ written ])
+                          Expect.contains (audioFiles stories header) "1.wav" "not lost"
+                          Expect.exists log (fun line -> line.Contains "no audio") "told"
+                      })
+          }
+
+          testTask "a fork copies the audio and a tear-out deletes it, of either kind" {
+              for pack, file in [ None, "1.wav"; Some asFlac, "1.flac" ] do
+                  do!
+                      withStory (fun stories header ->
+                          task {
+                              Expect.isOk (Store.append stories header.Id written) "stored"
+                              let log = ConcurrentQueue<string>()
+                              do! Voice.readPage (packing pack log stories) header.Id (before @ [ written ])
+
+                              let forked =
+                                  Expect.wantOk (Store.fork stories header.Id 1 7UL DateTimeOffset.UtcNow) "forked"
+
+                              Expect.equal (audioOf stories forked.Id) (Some $"voice/{file}") "the page's audio"
+                              Expect.equal (audioFiles stories forked) [ file ] "the file copied"
+
+                              Expect.isOk (Store.tearOut stories header.Id) "torn out"
+                              Expect.isOk (Voice.deleteAudio stories header.Id 1) "deleted"
+                              Expect.isEmpty (audioFiles stories header) "gone"
+                              Expect.equal (audioFiles stories forked) [ file ] "the fork keeps its own"
+                          })
+          } ]

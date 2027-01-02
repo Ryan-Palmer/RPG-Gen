@@ -58,7 +58,15 @@ let tests =
                         page 3 narration (Some "voice/3.wav") ] }
 
               let hears: Transcribe = fun _ -> Task.FromResult(Ok narration)
-              let! scorecard = VoiceEval.score hears "http://127.0.0.1:8766/" folder story
+
+              let! scorecard =
+                  VoiceEval.score
+                      hears
+                      (fun _ -> Task.FromResult(Error "no decoder"))
+                      "http://127.0.0.1:8766/"
+                      folder
+                      story
+
               Expect.equal scorecard.Story "lantern" "story id"
               Expect.equal scorecard.Marks marks "the marks"
 

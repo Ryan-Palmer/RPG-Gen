@@ -55,8 +55,15 @@ type Voice =
         Timings: Map<string, float>
     }
 
-/// Where page `number`'s audio is kept, relative to the story folder.
+/// Where page `number`'s audio is kept as a WAV, relative to the story folder: a story saved before FLAC, or a page
+/// whose sound could not be packed.
 let voicePath (number: int) = $"voice/{number}.wav"
+
+/// Where it is kept as FLAC.
+let voiceFlacPath (number: int) = $"voice/{number}.flac"
+
+/// Every file that may hold page `number`'s audio.
+let voicePaths (number: int) = [ voicePath number; voiceFlacPath number ]
 
 /// The page's picture, relative to the story folder.
 let picturePath (number: int) = $"pages/{number}.png"
@@ -728,7 +735,7 @@ let appendWith (log: Log.Note -> unit) root (id: string) (page: Page) =
         do! tryRead (appendPage page) (pagesPath root id) |> Result.requireSome "the page could not be stored"
 
         // A picture or a reading that has the number already is a lost page's (#599): its own would be written over it.
-        for relative in [ picturePath page.Number; voicePath page.Number ] do
+        for relative in picturePath page.Number :: voicePaths page.Number do
             let path = Path.Combine(folder root id, relative)
 
             if
@@ -746,7 +753,7 @@ let append root (id: string) (page: Page) = appendWith (Log.write "Store") root 
 let appendPicture root (id: string) (picture: Picture) =
     appendRecord picturesPath root id picture "the picture could not be recorded"
 
-/// Record a stored page's audio (its WAV already written whole).
+/// Record a stored page's audio (its file already written whole).
 let appendVoice root (id: string) (voice: Voice) =
     appendRecord voicesPath root id voice "the page's audio could not be recorded"
 

@@ -166,6 +166,23 @@ let tests =
               Expect.stringContains body "\"voice\":null" "the narrator"
           }
 
+          testTask "a page's WAV is packed by /flac; a sidecar without it is an error" {
+              let sidecar = new FakeSidecar(HttpStatusCode.OK, None, utf8 "fLaC", 8)
+
+              let! packed =
+                  Speech.flac (new HttpClient(sidecar)) Speech.defaultAddress (utf8 "RIFF") CancellationToken.None
+
+              Expect.equal (Expect.wantOk packed "packed") (utf8 "fLaC") "the answer as it came"
+              Expect.equal sidecar.Seen [ "/flac", "RIFF" ] "the WAV sent"
+
+              let older = new FakeSidecar(HttpStatusCode.NotFound, None, utf8 "Not Found", 64)
+
+              let! refused =
+                  Speech.flac (new HttpClient(older)) Speech.defaultAddress (utf8 "RIFF") CancellationToken.None
+
+              Expect.stringContains (Expect.wantError refused "refused") "404" "why"
+          }
+
           testTask "a person's clip goes with the sentence, and a new one is designed from a description (#46)" {
               let sidecar = new FakeSidecar(HttpStatusCode.OK, None, [| 1uy; 2uy |], 8)
               let speaker = Speech.sidecar (new HttpClient(sidecar)) Speech.defaultAddress

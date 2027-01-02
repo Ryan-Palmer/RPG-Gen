@@ -318,6 +318,14 @@ let private post
             return Error $"the voice at {address} did not answer {path}: {error.Message}"
     }
 
+/// A 16-bit mono WAV packed as FLAC by the sidecar's /flac (the same samples in less room), for a page's saved audio.
+let flac (http: HttpClient) (address: Uri) (wav: byte array) (ct: CancellationToken) =
+    task {
+        use content = new ByteArrayContent(wav)
+        content.Headers.ContentType <- Headers.MediaTypeHeaderValue "audio/wav"
+        return! post http address "/flac" content _.ReadAsByteArrayAsync(ct) ct
+    }
+
 /// The voice sidecar at `address` (voice/server.py: /speak streams L16 PCM, /design answers a WAV, /park).
 /// `http` should have no timeout of its own: the caller's token bounds each sentence.
 let sidecar (http: HttpClient) (address: Uri) : Speaker =

@@ -488,7 +488,9 @@ let tests =
 
           test "a lost page's picture and reading are kept when a page takes its number" {
               withStory (fun stories ->
-                  let files = [ pathOf stories "pages/4.png"; pathOf stories "voice/4.wav" ]
+                  let files =
+                      [ pathOf stories "pages/4.png"; pathOf stories "voice/4.wav"; pathOf stories "voice/4.flac" ]
+
                   files |> List.iter (fun path -> Store.writeWhole path [| 4uy |])
                   harm (pathOf stories "pages.jsonl") (fun lines -> ended (List.take 4 lines) + half lines[4])
                   Expect.isOk (Store.append stories id { next with Number = 4 }) "written again"
