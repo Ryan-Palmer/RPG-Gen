@@ -45,6 +45,19 @@ let private spellLine (level: int) (spell: Spells.SpellData) =
         else
             text
 
+/// Said of what stands beside another act in a round of a fight.
+let private bonusTold = "A bonus action: in a fight it leaves room for another act in the same round."
+
+let private withBonus (isBonus: bool) (told: string) = if isBonus then $"{told} {bonusTold}" else told
+
+/// Every way that this hero may use the feature is a Bonus Action: of Channel Divinity only some are.
+let private isBonusFeature (character: Character) (feature: Features.Feature) =
+    let ways =
+        Features.usable
+        |> List.filter (fun entry -> entry.Feature = feature && Features.canUse character.Class character.Level entry)
+
+    not ways.IsEmpty && ways |> List.forall _.Timing.IsBonusAction
+
 /// What a page did to the spells that lie on somebody, a line for each: a boon made ready for what comes next
 /// (`Spellcasting.readied`), and one that is over, since nothing else says so. In a fight only what is over: a minute is ten rounds there.
 /// `world`: for the names.
@@ -96,6 +109,8 @@ let private slots (character: Character) =
 let private features (character: Character) =
     Ask.powersOf character
     |> List.map (fun (feature, name, told) ->
+        let told = withBonus (isBonusFeature character feature) told
+
         match Features.poolName feature |> Option.bind character.Resources.TryFind with
         | Some pool when not (Features.unplayed feature) -> power name told |> counted pool
         | _ -> power name told)
@@ -122,7 +137,9 @@ let sheet (character: Character) : Sheet =
                   spells
                   |> List.filter (fun spell -> spell.Level = level)
                   |> List.sortBy _.Name
-                  |> List.map (fun spell -> power spell.Name (spellLine character.Level spell)) } ]
+                  |> List.map (fun spell ->
+                      let isBonus = isBonusCast (Cast(SpellId spell.Key, []))
+                      power spell.Name (spellLine character.Level spell |> withBonus isBonus)) } ]
       Features =
         [ yield! features character
           for _, level, pool in pact do

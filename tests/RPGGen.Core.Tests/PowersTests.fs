@@ -46,6 +46,25 @@ let tests =
                       $"{key} is a spell that the story tells"
           }
 
+          test "the sheet says what is a bonus action" {
+              let isTold key level name =
+                  let sheet = Powers.sheet (heroOf key level)
+
+                  (sheet.Spells |> List.collect _.Spells) @ sheet.Features
+                  |> List.find (fun power -> power.Name = name)
+                  |> _.Told.Contains("bonus action")
+
+              for key, level, name, expected in
+                  [ "cleric", 1, "Healing Word", true
+                    "cleric", 1, "Cure Wounds", false
+                    "fighter", 1, "Second Wind", true
+                    "barbarian", 1, "Rage", true
+                    "fighter", 2, "Action Surge", false
+                    "paladin", 3, "Channel Divinity", true
+                    "cleric", 2, "Channel Divinity", false ] do
+                  Expect.equal (isTold key level name) expected $"{key}: {name}"
+          }
+
           test "how long a power lasts is told as it is played" {
               let user key =
                   { heroOf key 1 with
