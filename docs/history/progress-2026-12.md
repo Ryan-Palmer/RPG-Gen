@@ -1068,3 +1068,4 @@ Phase 0 is done (go given by Ryan, 7 Dec); its record is `docs/phase0-findings.m
 - 2 January, batch 77: a live reading waits for 2.5 s of sound before it plays, also after it has run dry, and the sidecar says one line to itself at start (#667).
 - 2 January, batch 78: a spell cast on a page is told to the storyteller and the painter's brief by what is seen of it (`Spells.looks`, `CastsSeen`); trial `spikes/spell-looks-670/trial.fsx` (runs 0102-153957 and 0102-154459): a floating hand told and briefed apart from its caster on 4 of 4 pages (#670).
 - 2 January, batch 78: a slip in the quotation marks of a typed line is put right as the words come in, so that the line is on the page (#672).
+- 2 January, batch 79: an act that the Interpreter gives to somebody dead outside the party has no cross on the page (#675).

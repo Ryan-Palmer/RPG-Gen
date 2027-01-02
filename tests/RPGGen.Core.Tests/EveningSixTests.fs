@@ -120,6 +120,25 @@ let tests =
               Expect.isNonEmpty (told world) "somebody"
           }
 
+          test "the dead whom the Interpreter had act have no ✕, and a dead hero keeps theirs" {
+              let brute = CharacterId "brute"
+              let dead = Refused(brute, "The Brute is dead")
+
+              let order =
+                  { Actor = brute
+                    Intent = "The party finds the way out."
+                    Kind = Impossible Commands.onlyTheParty }
+
+              Expect.isEmpty (Refusals.told alone "We go back up." [ order ] [ dead ]) "not the player's act"
+
+              let heroes = Refused(bram.Id, "Bram is dead")
+
+              Expect.equal
+                  (Refusals.told alone "We go back up." [ order ] [ heroes; dead ])
+                  [ heroes ]
+                  "the hero's stays"
+          }
+
           test "the same of one who is named and not here" {
               let act intent =
                   { Actor = bram.Id

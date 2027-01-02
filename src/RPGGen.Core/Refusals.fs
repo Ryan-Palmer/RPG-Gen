@@ -92,9 +92,15 @@ let private aimedAtNobody (actions: PlannedAction list) (who: CharacterId) (reas
 let told (world: World) (input: string) (actions: PlannedAction list) (rolls: RollResult list) =
     let names = world.Characters |> Map.toList |> List.map (fun (_, person) -> person.Name)
 
+    // The dice may say something else of them first: "The brute is dead".
+    let isNoAct who =
+        actions
+        |> List.exists (fun action -> action.Actor = who && action.Kind = Impossible Commands.onlyTheParty)
+
     rolls
     |> List.filter (function
         | Refused(_, reason) when reason = Commands.onlyTheParty -> false
+        | Refused(who, _) when isNoAct who -> false
         | Refused(who, reason) ->
             not (isAlone world)
             || aimedAtNobody actions who reason |> Option.forall (hangsOnIf names input >> not)
