@@ -1066,4 +1066,5 @@ Phase 0 is done (go given by Ryan, 7 Dec); its record is `docs/phase0-findings.m
 - 2 January, batch 74: a hit shows its real damage dice, small beside the attack roll, with what the extra ones are for (#666, `DamageRolled`); one roll against many is told once; nothing about the rolls or the amounts changed.
 - 2 January, batch 76: a badge shows only its dice and verdict; pointing at it, focus or a tap opens a card with how the roll was worked out, each number by name from the rules' own terms (#666).
 - 2 January, batch 77: a live reading waits for 2.5 s of sound before it plays, also after it has run dry, and the sidecar says one line to itself at start (#667).
-- 2 January, batch 78: a spell cast on a page is told to the storyteller and the painter's brief by what is seen of it (`Spells.looks`, `CastsSeen`); the trial `spikes/spell-looks-670/trial.fsx` is not yet run with the model (#670).
+- 2 January, batch 78: a spell cast on a page is told to the storyteller and the painter's brief by what is seen of it (`Spells.looks`, `CastsSeen`); trial `spikes/spell-looks-670/trial.fsx` (runs 0102-153957 and 0102-154459): a floating hand told and briefed apart from its caster on 4 of 4 pages (#670).
+- 2 January, batch 78: a slip in the quotation marks of a typed line is put right as the words come in, so that the line is on the page (#672).

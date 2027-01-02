@@ -151,7 +151,7 @@ let private spoken =
 let private saying =
     "(?:says|said|asks|asked|replies|replied|answers|answered|whispers|whispered|mutters|muttered|shouts|shouted|cries|cried|tells|told|calls|called|agrees|agreed|adds|added)"
 
-/// Does the player give these words to one of the others: "says the barkeep" after them, or "Durnan says" before?
+/// Does the player give these words to one of the others: "says the barkeep" after them, or "Osbert says" before?
 let private isOthers (others: string list) (input: string) (line: Match) =
     let who = @"(?:the|an?)\s+[\w'’-]+" :: (others |> List.map Regex.Escape) |> String.concat "|"
 

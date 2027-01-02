@@ -54,5 +54,8 @@ let note (spells: Spells.SpellData list) : string =
 
     match lines with
     | [] -> ""
-    | [ one ] -> $"{one} The player's own words for how it looks come first."
-    | _ -> String.concat "\n" (lines @ [ "The player's own words for how they look come first." ])
+    | [ one ] -> $"{one} Show it, in words of your own; the player's own words for how it looks come first."
+    | _ ->
+        String.concat
+            "\n"
+            (lines @ [ "Show them, in words of your own; the player's own words for how they look come first." ])

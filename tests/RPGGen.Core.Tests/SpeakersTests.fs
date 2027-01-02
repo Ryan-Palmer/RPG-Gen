@@ -21,7 +21,7 @@ let tests =
     testList
         "Speakers"
         [ test "the party's own lines are what the player wrote in quotation marks (#658)" {
-              let lines = Replies.playersLines [ "Durnan" ]
+              let lines = Replies.playersLines [ "Osbert" ]
 
               Expect.equal
                   (lines
@@ -35,7 +35,7 @@ let tests =
 
               Expect.equal
                   (lines
-                      "\"Your gold,\" says Mira to the barkeep. \"Here you are,\" says the barkeep. Durnan says: \"Take more!\" \"Gladly,\" says Mira.")
+                      "\"Your gold,\" says Mira to the barkeep. \"Here you are,\" says the barkeep. Osbert says: \"Take more!\" \"Gladly,\" says Mira.")
                   [ "Your gold,"; "Gladly," ]
                   "what the player writes for others is left out"
 
@@ -43,6 +43,35 @@ let tests =
                   (lines "Mira tells the barkeep, \"Hands up!\"")
                   [ "Hands up!" ]
                   "spoken to somebody, not by them"
+          }
+
+          test "a slip in the marks of a typed line is put right, and nothing else is touched (#672)" {
+              for typed, mended in
+                  [ "'Get lost, buddy!\" shouted Mira, toward the noise.",
+                    "\"Get lost, buddy!\" shouted Mira, toward the noise."
+
+                    "\"Get lost, buddy!' shouted Mira.", "\"Get lost, buddy!\" shouted Mira."
+
+                    "\"It is going for it\" said Mira. We must be close\". They look around.",
+                    "\"It is going for it\" said Mira. \"We must be close\". They look around."
+
+                    "\"Osbert.....\" I...I'm sure I know that name\" said Mira.",
+                    "\"Osbert.....\" \"I...I'm sure I know that name\" said Mira."
+
+                    "\"Osbert!\" said Mira. \"I know it\". \"It rings a bell\" said Bram\"",
+                    "\"Osbert!\" said Mira. \"I know it\". \"It rings a bell\" said Bram"
+
+                    "We are here!\" says Bram.", "\"We are here!\" says Bram." ] do
+                  Expect.equal (Cues.mendQuotes typed) mended typed
+
+              for typed in
+                  [ "Mira says \"I said 'no!' to him\" and leaves."
+                    "\"Well, isn't that a shame.\" Tobin looks at the dogs' bowl."
+                    "'Go.' says Mira. \"Now!\" says Bram."
+                    "Mira looks for the 'Blue Door'."
+                    "\"Hello there, says Mira"
+                    "We climb." ] do
+                  Expect.equal (Cues.mendQuotes typed) typed "as it was"
           }
 
           test "speech is what ends in a stop, a comma or a dash; straight and curly marks alike" {

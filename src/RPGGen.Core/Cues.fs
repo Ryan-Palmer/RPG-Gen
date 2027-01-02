@@ -40,6 +40,76 @@ let outsideQuotes (text: string) = quoted.Replace(text, " ")
 /// Only the quoted lines.
 let insideQuotes (text: string) = quoted.Matches text |> Seq.map _.Value |> String.concat " "
 
+/// A line opened with one kind of mark and closed, as speech is, with the other: `'Go!"` or `"Go!'`.
+let private crossed =
+    Regex(
+        """(?<![\w'"])(?:'(?<says>(?:[^'"\n]|(?<=\w)'(?=\w))+[.,!?…])"|"(?<says>(?:[^'"\n]|(?<=\w)'(?=\w))+[.,!?…])'(?![\w'"]))""",
+        RegexOptions.CultureInvariant
+    )
+
+let private sentenceEnd = Regex(@"[.!?…]\s+", RegexOptions.CultureInvariant)
+
+/// "said Mira", "she whispers": what stands after a spoken line, and is none.
+let private tag =
+    Regex(
+        @"^\s*(?:\w+\s+)?(?:says?|said|asks?|asked|shouts?|shouted|whispers?|whispered|repl(?:y|ies|ied)|cries|cried|calls?|called|mutters?|muttered)\b",
+        RegexOptions.CultureInvariant ||| RegexOptions.IgnoreCase
+    )
+
+/// The player's words with a slip in the marks of a spoken line put right (#672), so that the line is still heard as one:
+/// two kinds of mark on one line, or a line that is closed and was never opened. Straight double marks only; words whose
+/// marks are in pairs are left as they are, and so is a line that is never closed, since nobody knows where it ends.
+let mendQuotes (text: string) =
+    let marksIn (part: string) = part |> Seq.filter ((=) '"') |> Seq.length
+
+    let paired =
+        crossed.Replace(
+            text,
+            fun (found: Match) ->
+                if marksIn (text.Substring(0, found.Index)) % 2 = 0 then
+                    "\"" + found.Groups["says"].Value + "\""
+                else
+                    found.Value
+        )
+
+    let pieces = paired.Split '"'
+
+    // Pieces 0, 2, 4... stand outside the marks: one that runs right up to its mark, with no space, was a line.
+    let orphan =
+        if marksIn paired % 2 = 0 then
+            None
+        else
+            [ 0..2 .. pieces.Length - 2 ]
+            |> List.tryFind (fun index ->
+                let piece = pieces[index]
+
+                piece <> ""
+                && (System.Char.IsLetter piece[piece.Length - 1] || ".,!?…".Contains piece[piece.Length - 1]))
+
+    match orphan with
+    | None -> paired
+    | Some index ->
+        let piece = pieces[index]
+
+        let start =
+            sentenceEnd.Matches piece
+            |> Seq.map (fun found -> found.Index + found.Length)
+            |> Seq.filter (fun after -> after < piece.Length)
+            |> Seq.tryLast
+            |> Option.defaultValue (piece.Length - piece.TrimStart().Length)
+
+        let mended =
+            // Only who said the last line stands before the mark: the mark is one too many.
+            if tag.IsMatch(piece.Substring start) then
+                piece
+            else
+                $"{piece.Substring(0, start)}\"{piece.Substring start}\""
+
+        String.concat "\"" (Array.truncate index pieces)
+        + (if index = 0 then "" else "\"")
+        + mended
+        + String.concat "\"" (Array.skip (index + 1) pieces)
+
 /// "I, Mira, ...", "I'm Mira", "I am Mira": the one word right after the speaker introduces themself (to be tested
 /// for a name). Only the next word: "I'm helping Bram up" does not make the speaker Bram.
 let private introduction =

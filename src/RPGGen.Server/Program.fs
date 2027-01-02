@@ -587,7 +587,7 @@ let private turnInput (ctx: HttpContext) =
             request
             |> Option.bind (fun request ->
                 request.Input
-                |> Option.map _.Trim()
+                |> Option.map (_.Trim() >> Cues.mendQuotes)
                 |> Option.filter (fun input -> input <> "")
                 |> Option.map (fun input ->
                     ({ Input = input

@@ -126,7 +126,9 @@ let private brief (page: Page) =
 let private times (part: string) (text: string) = (text.Length - text.Replace(part, "").Length) / part.Length
 
 let private look = Spells.looks["mage-hand"]
-let private line = $"Mage Hand looks so: {look} The player's own words for how it looks come first."
+
+let private line =
+    $"Mage Hand looks so: {look} Show it, in words of your own; the player's own words for how it looks come first."
 
 [<Tests>]
 let tests =

@@ -109,7 +109,7 @@ let tests =
 
               Expect.equal
                   (CastsSeen.note one)
-                  $"Mage Hand looks so: {look} The player's own words for how it looks come first."
+                  $"Mage Hand looks so: {look} Show it, in words of your own; the player's own words for how it looks come first."
                   "one spell"
 
               let light = Spells.looks["light"]
@@ -120,6 +120,6 @@ let tests =
               Expect.equal
                   (CastsSeen.note two)
                   ($"Mage Hand looks so: {look}\nLight looks so: {light}\n"
-                   + "The player's own words for how they look come first.")
+                   + "Show them, in words of your own; the player's own words for how they look come first.")
                   "two spells"
           } ]
