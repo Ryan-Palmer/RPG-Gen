@@ -1062,3 +1062,4 @@ Phase 0 is done (go given by Ryan, 7 Dec); its record is `docs/phase0-findings.m
 - 2 January, batch 70: the painter has the portraits from left to right as people stand, hears only of weapons that the page speaks of, and keeps each person in view (#662).
 - 2 January, batch 71: healing shows its real dice, each in the shape of its die, with the sum (#664, `HealingRolled`); dice that are not known show the hit points that came back.
 - 2 January, batch 72: a book can be deleted from the shelf with everything in its folder (#663, `Store.delete`, `Holds`); the painter's own copies of our pictures go each time `dev.ps1` starts it.
+- 2 January, batch 73: a page's reading is saved as FLAC, the same sound in under a third of the room (#665, the sidecar's `/flac`); WAV when it cannot, and old stories keep theirs.
