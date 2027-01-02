@@ -31,7 +31,7 @@ export function createCharacters(offer, moved, kept) {
                 return;
             root.querySelector(".panel-title")?.focus();
             // A moment after its line is on the page: a screen reader tells what changes in it, not what it came with.
-            window.setTimeout(() => (status.textContent = said), 150);
+            window.setTimeout(() => (writing ? undefined : (status.textContent = said)), 150); // a form opened since has the line
         }, (error) => (writing ? undefined : root.replaceChildren(heading("The Characters"), el("p", { class: "panel-empty", text: error.message }))));
     };
     root.append(heading("The Characters")); // the panel is named by it as it opens, before the library is read

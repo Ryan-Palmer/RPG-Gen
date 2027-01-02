@@ -66,7 +66,7 @@ export function createCharacters(offer: CreationView, moved: () => void, kept?: 
         if (said === undefined) return;
         root.querySelector<HTMLElement>(".panel-title")?.focus();
         // A moment after its line is on the page: a screen reader tells what changes in it, not what it came with.
-        window.setTimeout(() => (status.textContent = said), 150);
+        window.setTimeout(() => (writing ? undefined : (status.textContent = said)), 150); // a form opened since has the line
       },
       (error: Error) => (writing ? undefined : root.replaceChildren(heading("The Characters"), el("p", { class: "panel-empty", text: error.message }))),
     );
