@@ -177,6 +177,18 @@ let smites =
               Expect.equal (wounds outcome.Events) [ ogre, 9, Slashing; ogre, 9, Radiant ] "the blow, then 2d8"
               Expect.equal (slots pell 1 outcome.World) (slots pell 1 plain - 1) "one slot"
               Expect.isTrue (outcome.Attacked.Contains ogre) "attacked on this page"
+
+              let dice =
+                  outcome.Events
+                  |> List.choose (function
+                      | DamageRolled(source, dice) ->
+                          Some(source, dice |> List.sumBy (fun group -> List.sum group.Faces + group.Modifier))
+                      | _ -> None)
+
+              Expect.equal
+                  dice
+                  [ OfAttack(pell, ogre), 9; OfSpellOnHit(pell, ogre), 9 ]
+                  "the blow's dice and the spell's make up the 18 that the roll tells"
           }
 
           test "a miss spends nothing" {

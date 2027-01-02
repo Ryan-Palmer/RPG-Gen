@@ -262,11 +262,12 @@ let private note (roll: RollView) =
             [ block "span" "note-who" [ Text roll.Who ]
               Text $""" {roll.What}{roll.Reason |> Option.map (sprintf " (%s)") |> Option.defaultValue ""}. """ ]
     elif roll.Outcome = "harm" then
-        block
-            "p"
-            "note outcome-harm"
-            [ block "span" "note-who" [ Text roll.Who ]
-              Text $""", {roll.What}: {roll.DamageDice |> Option.map diceSum |> Option.defaultValue ""} damage. """ ]
+        let harm =
+            match roll.Damage with
+            | Some amount -> harmDone roll amount
+            | None -> $"""{roll.DamageDice |> Option.map diceSum |> Option.defaultValue ""} damage"""
+
+        block "p" "note outcome-harm" [ block "span" "note-who" [ Text roll.Who ]; Text $""", {roll.What}: {harm}. """ ]
     elif roll.Faces.IsEmpty && roll.DamageDice.IsSome then
         // Darts, which roll no d20.
         block

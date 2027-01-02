@@ -890,13 +890,20 @@ let private withHolds sideOf (world: World) (page: Page) (views: RollView list) 
 let private withHarm sideOf (world: World) (page: Page) (views: RollView list) =
     let name id = world.Characters.TryFind id |> Option.map _.Name |> Option.defaultValue (Id.character id)
 
+    // A hazard or a fall tells what it did as well: its `Damaged` is the last one of theirs before its dice.
     page.Events
-    |> List.choose (function
-        | DamageRolled(OfArea(roller, spell), dice) -> Some(roller, spell, dice)
-        | DamageRolled(OfHazard who, dice) -> Some(who, "is hurt", dice)
-        | _ -> None)
+    |> List.mapFold
+        (fun (dealt: Map<CharacterId, int>) event ->
+            match event with
+            | Damaged(who, amount, _, _, _) -> None, dealt.Add(who, amount)
+            | DamageRolled(OfArea(roller, spell), dice) -> Some(roller, spell, dice, None), dealt
+            | DamageRolled(OfHazard who, dice) -> Some(who, "is hurt", dice, dealt.TryFind who), dealt
+            | _ -> None, dealt)
+        Map.empty
+    |> fst
+    |> List.choose id
     |> List.fold
-        (fun (views: RollView list) (who, what, dice) ->
+        (fun (views: RollView list) (who, what, dice, damage) ->
             let line =
                 { Who = Strangers.heading (name who)
                   What = what
@@ -907,7 +914,7 @@ let private withHarm sideOf (world: World) (page: Page) (views: RollView list) =
                   Total = 0
                   Against = ""
                   Outcome = "harm"
-                  Damage = None
+                  Damage = damage
                   DamageDice = Some dice
                   Regained = None
                   Reason = None

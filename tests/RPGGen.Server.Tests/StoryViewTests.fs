@@ -326,6 +326,31 @@ let tests =
                   "a blow with no die takes nobody else's"
           }
 
+          test "a fall tells its dice and what it did" {
+              let world = Evolve.ofPages Fixture.story.Pages
+              let bram = CharacterId "bram"
+
+              let dice =
+                  [ { Sides = 6
+                      Faces = [ 4; 5 ]
+                      Modifier = 0 } ]
+
+              let page =
+                  { List.last Fixture.story.Pages with
+                      Round = None
+                      Actions = []
+                      Rolls = []
+                      Events =
+                          [ Damaged(bram, 6, Bludgeoning, "a fall", world.Characters[bram].Hp)
+                            DamageRolled(OfHazard bram, dice) ] }
+
+              Expect.equal
+                  ((StoryView.pageDice id world world page).Rolls
+                   |> List.map (fun roll -> roll.What, roll.Damage, roll.DamageDice))
+                  [ "is hurt", Some 6, Some dice ]
+                  "9 rolled, 6 taken"
+          }
+
           test "a spell that never misses stands in the dice with its damage" {
               let world = Evolve.ofPages Fixture.story.Pages
               let mira, bram = CharacterId "mira", CharacterId "bram"
