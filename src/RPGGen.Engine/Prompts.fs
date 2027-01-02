@@ -1031,6 +1031,13 @@ let wornPhrases (recent: string list) =
 
     (openings @ fourGrams) |> List.distinct |> List.truncate 12
 
+/// The looks of the spells cast on this page (#670), below the Narrator's facts; empty when none was cast. `actions` and
+/// `rolls`: the page's.
+let looksNote (actions: PlannedAction list) (rolls: RollResult list) =
+    match CastsSeen.note (CastsSeen.onPage actions rolls) with
+    | "" -> ""
+    | note -> "\n\n" + note
+
 let narrateUser (slice: string) (input: string) (beat: string) (facts: string list) (worn: string list) =
     let factLines = String.Join("\n", facts |> List.map (fun fact -> "- " + fact))
 

@@ -101,6 +101,7 @@ let describer (http: HttpClient) (settings: Llm.Settings) : Illustrate.Describe 
                         ScenePrompts.request
                             page.Input
                             page.Narration
+                            (CastsSeen.note (CastsSeen.onPage page.Actions page.Rolls))
                             shot.Shot
                             (cast |> List.map (person world $"{page.Input} {page.Narration}"))
 

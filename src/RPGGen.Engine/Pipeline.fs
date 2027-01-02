@@ -1915,6 +1915,8 @@ let private tellStage (turn: Turn) (diced: Diced) (resolverStep: Resolved) (ende
                 resolution
                 ended.Events
                 play
+            // What is seen of each spell cast on this page (#670); the orders and dice are those the page keeps.
+            + Prompts.looksNote diced.Played (ended.Mechanics.Rolls @ ended.AmbushRolls)
             + settledNote
             + outcomeNote
             + CompanionPrompts.joinNote after diced.JoinAnswer

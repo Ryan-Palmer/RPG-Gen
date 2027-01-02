@@ -18,10 +18,13 @@ let describer =
       "Tell only what the page tells, and only what the eye sees from outside: no thoughts, no feelings, no sounds, no bones or hurts under the clothes, no names of spells." ]
     |> String.concat "\n"
 
-let request (input: string) (narration: string) (shot: string) (people: string list) =
+/// `looks`: what each spell cast on the page looks like (#670, `CastsSeen.note`); empty when none was cast.
+let request (input: string) (narration: string) (looks: string) (shot: string) (people: string list) =
     [ if input.Trim() <> "" then
           $"The player wrote: {input.Trim()}"
       $"The page:\n{narration.Trim()}"
+      if looks <> "" then
+          looks
       $"The storyteller's idea for the picture: {shot}"
       $"""The people to draw, {people.Length}: {String.concat "; " people}.""" ]
     |> String.concat "\n\n"

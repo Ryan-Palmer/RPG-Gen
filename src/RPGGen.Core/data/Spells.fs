@@ -1405,6 +1405,365 @@ let told: Map<string, string> =
           "For a minute, adds 2 to one friend's Armour Class, gives Advantage on Dexterity saving throws, and adds a blow to their attack each turn."
           "tiny-hut", "A dome of force that shelters the party for the night." ]
 
+/// What is seen as each spell is cast, and where it is (#670): one line that the Narrator and the painter's brief are
+/// given for a spell cast on a page (`CastsSeen`), so that neither has to guess from the name. Our own words, from the SRD's
+/// descriptions. Never a number or a rule.
+let looks: Map<string, string> =
+    Map.ofList
+        [ "acid-splash",
+          "A bubble of green acid flies from the caster's fingers and bursts over its target, spattering liquid that fizzes and smokes."
+          "chill-touch",
+          "Pale grave-cold vapour wraps the caster's hand as it reaches out to touch the target, and frost whitens that spot."
+          "dancing-lights",
+          "Small glowing orbs float free in the air away from the caster, drifting apart or together and lighting the ground beneath them."
+          "druidcraft",
+          "A small natural sign appears close by, away from the caster's body: a bud opens, leaves stir, or a tiny weather omen hovers."
+          "eldritch-blast",
+          "A crackling beam of violet-black energy lances from the caster's outstretched hand straight to a distant target and strikes it."
+          "elementalism",
+          "A puff of wind, sprinkle of dust, lick of flame or swirl of water stirs in the air a short way from the caster."
+          "fire-bolt",
+          "A mote of bright fire shoots from the caster's hand across the gap and bursts on the target in sparks."
+          "guidance",
+          "A faint warm glimmer settles on the brow and shoulders of the companion whom the caster has just touched."
+          "light",
+          "The touched object shines brightly, as if lit from within, throwing clear coloured light over walls, faces and floor around it."
+          "mage-hand",
+          "A ghostly, see-through hand, joined to no arm, floats free in the air beside the thing it moves, well away from the caster."
+          "mending",
+          "Under the caster's fingertips, the edges of a crack or tear draw together until the broken thing is whole again."
+          "message",
+          "One person across the room tilts an ear as though to a whisper, while the caster murmurs behind a pointing finger."
+          "minor-illusion",
+          "A small motionless picture of an object appears on the spot chosen, apart from the caster, looking solid but silent and unchanging."
+          "poison-spray",
+          "A cloud of sickly green mist puffs from the caster's outstretched hand and rolls over the creature a short way off."
+          "prestidigitation",
+          "A tiny trick happens nearby: a wick lights, a stain vanishes, sparks fizz or a little trinket appears in the caster's palm."
+          "produce-flame",
+          "A flickering flame rests in the caster's open palm, burning nothing there and casting warm orange light around."
+          "ray-of-frost",
+          "A thin blue-white beam streaks from the caster's finger to the target, leaving rime where it strikes."
+          "resistance",
+          "A thin faint sheen of protective light clings to the skin and clothes of the companion the caster touches."
+          "sacred-flame",
+          "Radiant fire drops from above onto the target where it stands, wrapping it in white-gold light; the caster stays back."
+          "shillelagh",
+          "The wooden club or staff in the caster's grip takes on green-tinged light, its grain thickening with gnarled, living strength."
+          "shocking-grasp",
+          "Blue sparks leap along the caster's fingers as the hand touches the target, which jerks amid small forks of lightning."
+          "sorcerous-burst",
+          "A knot of raw, shifting energy hurtles from the caster's hand and breaks apart against the target in a sudden flare."
+          "spare-the-dying",
+          "Soft pale light gathers over the fallen one's chest, and their breathing grows steady while they lie still."
+          "starry-wisp",
+          "A tiny star-bright mote flies from the caster to the target and clings there, leaving it glowing softly."
+          "thaumaturgy",
+          "Something uncanny happens away from the caster: a door swings, the floor shudders, candle flames turn a strange colour, or a voice booms."
+          "true-strike",
+          "The weapon in the caster's grip flashes with a keen white gleam as it swings or flies at the foe."
+          "vicious-mockery",
+          "The caster jeers at a creature some distance off, which flinches and clutches its head; no beam or flame crosses between them."
+          "alarm",
+          "A faint shimmer passes once over the warded doorway or patch of ground and fades, leaving it looking exactly as before."
+          "animal-friendship",
+          "Some paces from the caster, a beast lowers its head, ears softening, and gazes calmly their way."
+          "bane", "Dim shadowy wisps curl about the heads of the cursed creatures, who falter and look uneasy."
+          "bless", "A gentle golden glow settles over the chosen companions, each standing a little straighter."
+          "burning-hands",
+          "A fan of roaring flame spreads forward from the caster's two outstretched hands, filling the space just in front."
+          "charm-person",
+          "Smiling as if at an old friend, the person's face softens toward the caster; no light or shape appears."
+          "chromatic-orb",
+          "A fist-sized sphere of swirling elemental colour forms above the caster's palm and hurtles at the target."
+          "color-spray",
+          "A dazzling fan of flashing many-coloured light bursts from the caster's hand, washing over everyone just ahead."
+          "command",
+          "At one sharp word from the caster, a creature stiffens and starts to obey; the air between them stays clear."
+          "comprehend-languages",
+          "Unfamiliar writing or strange speech suddenly makes sense to the caster, whose face brightens with understanding; the air shows nothing."
+          "create-or-destroy-water",
+          "Clean water pours into an open vessel or falls as brief rain, or else standing water and fog vanish away."
+          "cure-wounds",
+          "Warm soft light spreads from the caster's palm where it rests on the hurt one, and cuts and bruises close."
+          "detect-evil-and-good",
+          "Quite still, the caster searches about with narrowed eyes, sensing what others cannot; nothing new appears anywhere."
+          "detect-magic",
+          "Faint coloured halos show around enchanted things and creatures, while the caster looks from one to another."
+          "detect-poison-and-disease",
+          "Food, drink and creatures nearby get an intent, knowing look from the caster; air and objects stay unchanged."
+          "disguise-self",
+          "The caster's own face, body and clothing now appear to be those of a different person of similar shape."
+          "dissonant-whispers",
+          "One creature claps hands over its ears and recoils from a sound nobody else hears; the caster murmurs at a distance."
+          "divine-favor",
+          "A soft holy radiance kindles along the caster's weapon and gauntleted hand as they murmur a brief prayer."
+          "divine-smite",
+          "Brilliant white-gold light bursts from the caster's weapon at the instant it strikes, flaring across the foe."
+          "ensnaring-strike",
+          "Thorny green vines erupt where the weapon lands and coil tightly around the struck creature's legs and body."
+          "entangle",
+          "Thick roots and grasping weeds burst from the ground across a wide patch, twisting around the ankles of those standing there."
+          "expeditious-retreat",
+          "The caster's legs move with uncanny speed, cloak streaming and dust kicking up behind their heels."
+          "faerie-fire",
+          "Blue, green or violet light traces the outline of creatures and things in the chosen patch, making them glow in the gloom."
+          "false-life", "A dim grey flush passes over the caster, who draws a deep breath and stands looking sturdier."
+          "feather-fall",
+          "The falling ones slow suddenly and drift gently downward, hair and cloaks floating about them in the air."
+          "find-familiar",
+          "A small spirit takes the shape of a living animal, appearing on the ground or perch a few steps from the caster."
+          "floating-disk",
+          "A flat, round, faintly shimmering plate of force hovers at waist height beside the caster, ready to carry a load."
+          "fog-cloud",
+          "A dense rounded bank of grey fog billows up at a distant spot, swallowing everything inside it from view."
+          "goodberry", "A small handful of plump, glossy berries appears in the caster's cupped hand."
+          "grease",
+          "A slick, glistening coat of grease spreads across a square of floor away from the caster, shining wetly."
+          "guiding-bolt",
+          "A streak of radiant light flashes from the caster to the foe, which stays haloed in pale glimmering light."
+          "healing-word",
+          "The caster calls out a word across the distance, and a soft golden light blooms over the wounded companion."
+          "hellish-rebuke",
+          "Green flames suddenly wreathe the creature that hurt the caster, flaring around it for a moment."
+          "heroism", "Chin lifted and eyes bright, the touched companion stands surrounded by a faint warm radiance."
+          "hex", "A dim, smoky sigil flickers above the chosen creature while the caster mutters and points from afar."
+          "hideous-laughter",
+          "The victim doubles over in helpless laughter and topples to the ground, while the caster points from some way off."
+          "hunters-mark",
+          "The caster fixes a steady, narrowed gaze on one quarry at a distance; no mark that others can see appears on it."
+          "ice-knife",
+          "A jagged dagger of ice flies from the caster's hand and shatters on the target in a burst of glittering shards."
+          "identify",
+          "Small glowing symbols drift briefly over the surface of an object that the caster holds close and touches."
+          "illusory-script",
+          "Fresh ink shimmers faintly on the parchment under the writer's careful strokes, then settles into ordinary-looking letters."
+          "inflict-wounds",
+          "Dark smoky energy coils round the caster's hand as it presses against the target, which recoils in pain."
+          "jump",
+          "The touched creature crouches and springs in one enormous leap, sailing high over gaps and obstacles."
+          "longstrider",
+          "One tap on a companion's leg, and that companion strides off with a long, light, brisk, tireless pace."
+          "mage-armor",
+          "A translucent skin of faintly glowing force settles close around the touched person, over their ordinary clothes."
+          "magic-missile",
+          "Glowing darts of bluish force leap from the caster's fingertips, curve through the air and slam into their targets."
+          "protection-from-evil-and-good",
+          "A faint, clear ward of holy light turns slowly around the companion the caster has touched."
+          "purify-food-and-drink",
+          "A brief clean shimmer runs through the food and drink set nearby, leaving it fresh and wholesome to look at."
+          "ray-of-sickness",
+          "A greenish ray of foul energy shoots from the caster's hand and strikes the target, which turns pale and queasy."
+          "sanctuary",
+          "A soft, barely visible veil of pale light surrounds the protected one, standing apart from the caster."
+          "searing-smite",
+          "The weapon flares with orange fire as it hits, and flames keep licking over the struck creature."
+          "shield",
+          "The barrier itself cannot be seen; a blow or missile stops short in empty air just before the caster."
+          "shield-of-faith",
+          "A shimmering field of silvery light surrounds the chosen companion, following every movement they make."
+          "silent-image",
+          "A lifelike picture of an object or creature stands where the caster chose, apart from them, moving without any sound."
+          "sleep",
+          "The targets' eyelids droop, their knees give way and they slump down drowsily where they stand, some way from the caster."
+          "speak-with-animals",
+          "The caster crouches and exchanges chirps, grunts or soft sounds with a beast, both plainly attentive to each other."
+          "thunderwave",
+          "A booming shockwave rushes outward from the caster, hurling dust, loose things and nearby creatures away."
+          "unseen-servant",
+          "Nobody is visible: an object lifts, a cloth wipes or a door opens by itself, a short way from the caster."
+          "acid-arrow",
+          "A gleaming green arrow of acid streaks from the caster's hand and splashes over the target, hissing and smoking."
+          "aid",
+          "A warm surge of light passes over the chosen companions, who stand taller with renewed colour in their faces."
+          "alter-self",
+          "The caster's body visibly changes: gills and webbed fingers, natural claws, or a wholly different face and frame."
+          "animal-messenger",
+          "Head cocked at the caster's hand, a tiny beast listens intently, then scurries or flutters away on its errand."
+          "arcane-lock",
+          "Glowing lines run briefly round the edges of the touched door, lid or window as it seals shut."
+          "arcanists-magic-aura",
+          "A faint ripple crosses the thing or person under the caster's passing hand and leaves no visible change."
+          "augury",
+          "Marked sticks, bones or cards lie scattered on the ground while the caster bends over them, reading how they fell."
+          "barkskin",
+          "Rough brown bark spreads over the touched creature's skin, covering arms, neck and cheeks in a woody hide."
+          "blindness-deafness",
+          "The victim blinks with clouded eyes or clutches at useless ears, groping about, far from the caster."
+          "blur",
+          "The caster's own body wavers and smears in outline, hard to fix the eye upon while standing in place."
+          "calm-emotions",
+          "Raised fists lower and tense faces relax among a group some distance off, as a hush settles over them."
+          "continual-flame",
+          "A bright, heatless flame springs from the touched object and burns steadily without blackening or consuming it."
+          "darkness",
+          "A great ball of solid black fills a space, swallowing all light and hiding whatever stands inside it."
+          "darkvision", "Eyes that the caster has just touched open wide and calmly search the deepest shadows."
+          "detect-thoughts",
+          "The caster gazes hard at another's face, brow furrowed in concentration, while nothing visible passes between them."
+          "dragons-breath",
+          "The touched creature opens its mouth and breathes out a broad cone of fire, frost, lightning, acid or poison."
+          "enhance-ability",
+          "A brief glow of vigour sweeps over the touched creature, who suddenly moves and stands with striking new assurance."
+          "enlarge-reduce",
+          "The chosen creature or object swells a whole size larger, or shrinks a size smaller, with whatever it wears."
+          "enthrall",
+          "The onlookers turn toward the speaking caster and stare, wholly absorbed, heedless of everything else around them."
+          "find-steed",
+          "A large, noble mount spirit appears on open ground near the caster, solid, alert and ready to be ridden."
+          "find-traps",
+          "The caster scans floors and walls with a wary, knowing look; no glow or outline appears on anything."
+          "flame-blade",
+          "A curved blade made entirely of fire burns in the caster's free hand, shedding fierce light around them."
+          "flaming-sphere",
+          "A rolling ball of fire, nearly as tall as a person, sits on the ground apart from the caster, scorching where it passes."
+          "gentle-repose",
+          "A calm, fresh, peaceful look comes over the still body at the caster's touch, as though untouched by time."
+          "gust-of-wind",
+          "A fierce straight blast of wind roars from the caster, flattening grass, whipping cloaks and pushing creatures back."
+          "heat-metal",
+          "A metal object some way off glows red-hot, and whoever holds or wears it writhes and tries to fling it down."
+          "hold-person",
+          "The victim freezes rigid mid-motion, eyes wide and limbs locked, while the caster reaches toward them from afar."
+          "invisibility",
+          "The touched creature vanishes from sight together with everything it carries, leaving only footprints and disturbed dust."
+          "knock", "A loud rap booms from the barred or locked thing the caster points at, and its bolts slide back."
+          "lesser-restoration",
+          "Cool light passes over the ailing one, whose eyes clear and stiff limbs loosen beneath the caster's hand."
+          "levitate",
+          "A creature or object rises straight up off the ground and hangs in mid-air, unsupported, below the caster's raised hand."
+          "locate-animals-or-plants",
+          "With closed eyes the caster turns, then points firmly in one direction, with nothing visible to guide them."
+          "locate-object",
+          "The caster turns slowly on the spot and then points the way toward the thing sought, sensing it unseen."
+          "magic-mouth",
+          "A mouth shape ripples once across the surface of an object as the caster speaks closely to it, then hides."
+          "magic-weapon", "A steady bluish sheen runs along the touched weapon from grip to tip and lingers there."
+          "mind-spike",
+          "The target winces and grips its temples as if stabbed by thought; no visible blow or bolt reaches it."
+          "mirror-image",
+          "Three identical copies of the caster shift and overlap around them, copying every gesture so the real one is hidden."
+          "misty-step", "A puff of silvery mist swallows the caster, who steps out of another puff some distance away."
+          "moonbeam",
+          "A tall silvery column of moonlight shines down onto one patch of ground, well apart from the caster."
+          "pass-without-trace",
+          "Soft shadow and hush gather about the caster's companions, whose steps leave no prints behind them."
+          "phantasmal-force",
+          "The victim stares and flails at something that only it can see; the spot looks empty to everyone else."
+          "prayer-of-healing",
+          "The caster kneels praying among the wounded for a long while, and gentle light gradually rests on each of them."
+          "protection-from-poison",
+          "Clean pale light washes briefly over the veins and skin of a companion under the caster's touch."
+          "ray-of-enfeeblement",
+          "A murky beam of draining energy shoots from the caster to the foe, whose shoulders sag and grip weakens."
+          "rope-trick",
+          "A rope stands straight up by itself, its top vanishing into an unseen opening in the empty air above."
+          "scorching-ray", "Separate lances of orange fire stream from the caster's hand to strike one foe or several."
+          "see-invisibility",
+          "The caster's eyes gleam faintly and follow ghostly, see-through shapes that other people cannot make out."
+          "shatter",
+          "A sudden ringing crash erupts at a point away from the caster, cracking stone, glass and wood around it."
+          "shining-smite",
+          "The weapon strikes with a burst of radiance, and the struck creature stays lit brightly from head to foot."
+          "silence",
+          "A wide invisible sphere of utter quiet settles away from the caster: mouths move and things fall without any sound."
+          "spider-climb",
+          "The touched creature walks up a wall or across a ceiling on hands and feet, clinging without any rope."
+          "spike-growth",
+          "Hard thorns and sharp points sprout across a wide stretch of ground, hidden among the ordinary earth and plants."
+          "spiritual-weapon",
+          "A glowing spectral weapon floats by itself in the air near the foe, held by no hand, far from the caster."
+          "suggestion",
+          "The caster speaks softly and earnestly to someone, who nods thoughtfully and turns to do as asked."
+          "warding-bond",
+          "A thin thread of pale light briefly links the matching rings worn by the caster and one companion."
+          "web",
+          "Thick sticky white strands stretch between walls, floor and anything nearby, filling a large space away from the caster."
+          "zone-of-truth",
+          "A space looks entirely unchanged, though people inside it hesitate, mouths half open, before answering honestly."
+          "animate-dead",
+          "Old bones or a lifeless body near the caster stir, rise jerkily upright and stand waiting for orders."
+          "beacon-of-hope",
+          "A warm dawn-coloured radiance rests on the chosen companions, whose faces lift with fresh resolve."
+          "bestow-curse",
+          "The caster's hand, trailing dark vapour, touches the victim, over whom a dim shadow settles and stays."
+          "blink",
+          "The caster suddenly winks out of sight, leaving bare floor, and later reappears close to where they stood."
+          "call-lightning",
+          "A low dark storm cloud gathers high overhead, and a fork of lightning strikes down to the ground beneath it."
+          "clairvoyance",
+          "The caster sits with eyes closed and head tilted, watching or hearing a far place that nobody here can see."
+          "conjure-animals",
+          "A large, translucent pack of spirit beasts appears on open ground away from the caster, prowling and shimmering together."
+          "counterspell",
+          "The caster thrusts out a hand at another spellcaster, whose gathering magic sputters, breaks into sparks and dies."
+          "create-food-and-water",
+          "Plain hearty food and clean filled containers of water appear on the ground or table near the caster."
+          "daylight", "A huge globe of bright sunlight bursts out from a chosen spot, driving away shadows all around."
+          "dispel-magic",
+          "The caster gestures at a magical effect some way off, which frays into drifting motes and is gone."
+          "fear",
+          "The creatures in front of the caster recoil with wide eyes, dropping what they hold and scrambling away from dreadful phantoms."
+          "fireball",
+          "A bright streak darts from the caster's finger to a far point and blossoms into a huge roaring burst of flame."
+          "fly",
+          "The touched creature rises from the ground and soars freely through the air, clothes rippling, with no wings."
+          "gaseous-form",
+          "The touched creature, with all it carries, turns into a drifting, shapeless cloud of mist hovering above the floor."
+          "glyph-of-warding",
+          "The caster traces a glowing symbol on a surface or inside a book, and the lines fade almost out of sight."
+          "haste",
+          "The touched or chosen creature moves in a swift blur, faint after-images trailing behind each quick motion."
+          "hypnotic-pattern",
+          "Twisting, weaving ribbons of brilliant colour hang in the air far off, and those nearby stare, dazed and motionless."
+          "lightning-bolt",
+          "A blinding straight line of lightning rips forward from the caster's outstretched hand through everything in its path."
+          "magic-circle",
+          "Glowing runes form a wide ring on the floor, with a faint upright shimmer rising from its edge."
+          "major-image",
+          "A large, convincing scene or creature stands apart from the caster, moving, sounding and smelling as if truly there."
+          "mass-healing-word",
+          "Small soft lights bloom over several wounded companions at a distance as the caster calls out once."
+          "meld-into-stone",
+          "The caster steps into a block or face of stone and disappears within it, leaving the rock smooth."
+          "nondetection",
+          "Glittering dust sprinkled over the touched person or thing settles, fades and leaves no visible sign."
+          "phantom-steed",
+          "A saddled, shadowy, faintly see-through horse stands on the ground near the caster, ready to gallop."
+          "plant-growth",
+          "Grass, shrubs and vines surge up thick and tall over a wide area, choking every path through it."
+          "protection-from-energy",
+          "A thin coloured sheen matching fire, frost, lightning, acid or thunder spreads over the touched creature."
+          "remove-curse",
+          "A dark haze lifts off the afflicted one or object and disperses as the caster's hand rests there."
+          "revivify",
+          "Golden light floods into the dead one's chest beneath the caster's pressed hands, and they draw a sudden breath."
+          "sending",
+          "Speaking quietly into empty air with a faraway look, the caster tilts their head as though hearing a reply."
+          "sleet-storm",
+          "Freezing rain and sleet lash down inside a wide tall column away from the caster, icing the ground."
+          "slow",
+          "The chosen creatures move sluggishly, each step and swing dragging, while everything around them goes on at normal speed."
+          "speak-with-dead",
+          "The still corpse's lips part and move as it answers, eyes blank, while the caster questions it from close by."
+          "speak-with-plants",
+          "Nearby leaves, stems and branches bend and rustle toward the caster, moving without any wind as they reply."
+          "spirit-guardians",
+          "Glowing ghostly spirits wheel all around the caster at arm's reach and beyond, moving wherever the caster goes."
+          "stinking-cloud",
+          "A thick rounded cloud of yellow vapour fills a distant space, and those inside retch and stagger."
+          "tiny-hut",
+          "A smooth dome of force, opaque from outside, stands over the resting party and the caster inside it."
+          "tongues", "Strangers' faces light up in understanding as the touched companion speaks to them fluently."
+          "vampiric-touch",
+          "Shadow wreathes the caster's gripping hand, and dim red-black wisps flow from the foe back along that arm."
+          "water-breathing",
+          "Bubbles rise around the chosen companions as they stand or swim underwater, breathing calmly after the caster's touch."
+          "water-walk",
+          "Across the surface of water or mud walk the chosen companions, feet resting on top without sinking."
+          "wind-wall",
+          "A tall, wide curtain of rushing wind rises from the ground, visible by the leaves, dust and grit whirling upward." ]
+
 /// Told spells whose work code does (`CastSpell.laid`): a boon, a curse, a mending.
 let played =
     set
