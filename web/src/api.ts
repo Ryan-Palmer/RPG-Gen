@@ -920,11 +920,11 @@ export const ownThings = (story: string) => getJson<OwnPicture[]>(`${storyAddres
 /** What can be done at once with a thing in a pack (#652). */
 export type ThingAct = "equip" | "putaway" | "give" | "drop";
 
-export const handleThing = (story: string, thing: string, act: ThingAct, to?: string) =>
+export const handleThing = (story: string, thing: string, act: ThingAct, to?: string, count?: number) =>
   getJson<{ Done: boolean }>(`${storyAddress(story)}/things/${encodeURIComponent(thing)}/handle`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ Act: act, To: to }),
+    body: JSON.stringify({ Act: act, To: to, Count: count }),
   });
 
 export const paintThingAgain = (story: string, thing: string) =>

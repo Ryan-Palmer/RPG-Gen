@@ -30,13 +30,15 @@ let private world =
 
 let private thing name = ItemId(Slug.ofName name)
 
-let private handled world name handling =
-    let entry = Expect.wantOk (Handling.handle world (thing name) handling) "allowed"
+let private handledSome pieces world name handling =
+    let entry = Expect.wantOk (Handling.handle world (thing name) pieces handling) "allowed"
     let after = Evolve.fold world entry.Events
     Expect.isEmpty (Invariants.check world after) "the world stays sound"
     after
 
-let private refused world name handling = Expect.isError (Handling.handle world (thing name) handling) "refused"
+let private handled world name handling = handledSome None world name handling
+
+let private refused world name handling = Expect.isError (Handling.handle world (thing name) None handling) "refused"
 
 let private worn world (who: CharacterId) name = world.Characters[who].Equipped.Contains(thing name)
 
@@ -82,6 +84,36 @@ let tests =
               refused dropped "Silver Bell" (Give bram)
           }
 
+          test "one of a stack is given or dropped, joins its like, and the rest stay" {
+              let mugs = Evolve.fold world [ QuantitySet(thing "Old Sack", 5) ]
+              let own = mugs.Items[thing "Old Sack"]
+
+              let stacks (world: World) holder =
+                  world.Items.Values
+                  |> Seq.filter (fun item -> item.Name = "Old Sack" && item.Holder = holder)
+                  |> Seq.map _.Quantity
+                  |> List.ofSeq
+
+              let one = handledSome (Some 1) mugs "Old Sack" (Give bram)
+              Expect.equal (stacks one (HeldBy mira), stacks one (HeldBy bram)) ([ 4 ], [ 1 ]) "one went"
+              let three = handledSome (Some 2) one "Old Sack" (Give bram)
+              Expect.equal (stacks three (HeldBy mira), stacks three (HeldBy bram)) ([ 2 ], [ 3 ]) "one stack of his"
+              let laid = handledSome (Some 1) three "Old Sack" Drop
+
+              Expect.equal
+                  (stacks laid (HeldBy mira), stacks laid (InLocation world.PartyLocation))
+                  ([ 1 ], [ 1 ])
+                  "here"
+
+              let all = handledSome (Some 5) mugs "Old Sack" (Give bram)
+              Expect.equal all.Items[own.Id].Holder (HeldBy bram) "the whole stack moves as it is"
+
+              for count in [ 0; -1; 6 ] do
+                  Expect.isError (Handling.handle mugs own.Id (Some count) (Give bram)) $"{count} of five"
+
+              Expect.isError (Handling.handle mugs own.Id (Some 1) (Give mira)) "she has them"
+          }
+
           test "gear is not put on, and nothing is done for somebody who is down" {
               refused world "Old Sack" Equip
 
@@ -121,7 +153,7 @@ let tests =
                     TakesBack = false
                     Events = [] }
 
-              let entry = Expect.wantOk (Handling.handle world (thing "Silver Bell") (Give bram)) "allowed"
+              let entry = Expect.wantOk (Handling.handle world (thing "Silver Bell") None (Give bram)) "allowed"
               Expect.isNone (CounterEntry.lastDeal [ deal; entry ]) "too late"
               Expect.equal (CounterEntry.standing [ deal; entry ]) [ deal; entry ] "both stand"
           } ]

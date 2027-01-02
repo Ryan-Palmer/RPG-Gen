@@ -10,16 +10,18 @@ const kinds: Record<string, string> = { weapon: "Weapon", armor: "Armour", shiel
 export interface Act {
   text: string;
   sure?: string;
-  run: () => void;
+  /** Done to as many of a stack as the reader says (#677). */
+  counted?: boolean;
+  run: (count?: number) => void;
 }
 
 /** What can be done with a thing, or why nothing can be done now. */
 export type Acts = Act[] | string;
 
-function actButton(act: Act): HTMLElement {
+function actButton(act: Act, count?: () => number): HTMLElement {
   const go = () => {
     hideItemCard();
-    act.run();
+    act.run(act.counted ? count?.() : undefined);
   };
   const made = button({ class: "plain-button quiet", text: act.text }, () => {
     if (!act.sure || made.textContent === act.sure) return go();
@@ -28,8 +30,35 @@ function actButton(act: Act): HTMLElement {
   return made;
 }
 
-const actRow = (acts: Acts) =>
-  typeof acts === "string" ? el("p", { class: "item-about-again", text: acts }) : acts.length > 0 && el("div", { class: "item-about-acts" }, ...acts.map(actButton));
+/** How many of a stack (#677): one to begin with. */
+function howMany(most: number): { row: HTMLElement; count: () => number } {
+  let count = 1;
+  const shownCount = el("output", { class: "item-about-number", "aria-live": "polite", text: "1" });
+  const set = (wanted: number) => {
+    count = Math.max(1, Math.min(most, wanted));
+    shownCount.textContent = String(count);
+  };
+  const step = (text: string, label: string, to: () => number) =>
+    button({ class: "plain-button quiet", text, "aria-label": label }, () => set(to()));
+  const row = el(
+    "div",
+    { class: "item-about-acts item-about-count", role: "group", "aria-label": "How many" },
+    el("span", { text: "How many?" }),
+    step("\u2212", "One fewer", () => count - 1),
+    shownCount,
+    step("+", "One more", () => count + 1),
+    step("All", `All ${most}`, () => most),
+  );
+  return { row, count: () => count };
+}
+
+function actRow(acts: Acts, quantity: number): HTMLElement | false {
+  if (typeof acts === "string") return el("p", { class: "item-about-again", text: acts });
+  if (acts.length === 0) return false;
+  const many = quantity > 1 && acts.some((act) => act.counted) ? howMany(quantity) : undefined;
+  const row = el("div", { class: "item-about-acts" }, ...acts.map((act) => actButton(act, many?.count)));
+  return many ? el("div", {}, many.row, row) : row;
+}
 
 /** A thing's painted picture (#649): its own, or that of its kind, or its drawn sign where there is none. */
 export function itemPicture(item: Pick<ItemView, "Name" | "Category" | "Picture">, id: string, className?: string): Element {
@@ -106,7 +135,7 @@ function show(at: HTMLElement, item: ItemView, value: string | undefined, acts: 
     item.Facts.length > 0 && el("ul", { class: "item-about-facts" }, ...item.Facts.map((fact) => el("li", { text: fact }))),
     item.Holds.length > 0 && el("p", { class: "item-about-holds-title", text: "Holds" }),
     item.Holds.length > 0 && el("ul", { class: "item-about-holds" }, ...item.Holds.map((thing) => el("li", { text: thing }))),
-    pressed && actRow(acts),
+    pressed && actRow(acts, item.Quantity),
     pressed ? againButton(item) : (acts.length > 0 || hasOwn(item.Id)) && el("p", { class: "item-about-again", text: "Click for what you can do with it" }),
   );
   card.addEventListener("mousedown", (event) => event.preventDefault()); // the thing keeps the focus, and so its card

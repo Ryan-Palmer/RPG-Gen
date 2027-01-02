@@ -1,6 +1,17 @@
 // What a thing in a pack is and does (#648), against the fake engine.
 import { expect, test } from "@playwright/test";
+import { writeFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { changeStory, newStory, quill, shot, still, viewOf } from "./helpers.js";
+
+const run = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..", ".run");
+const storiesFolder = path.join(run, `e2e-stories-${process.env.RPGGEN_E2E_PORT ?? "5081"}`);
+
+interface Carried {
+  Pages: { Number: number }[];
+  Party: { Id: string; Name: string; Items: { Id: string; Name: string; Quantity: number }[] }[];
+}
 
 test("a thing in the pack tells what it is, by pointer and by keyboard, and a pack what it holds", async ({ page }) => {
   await changeStory(page, (view) => {
@@ -115,6 +126,45 @@ test("a thing is put away, handed over by its card or by dragging, and laid down
   await sword.click();
   await card.getByRole("button", { name: "Use" }).click();
   await expect(quill(page)).toHaveValue(/uses the Shortsword $/);
+});
+
+test("one of a stack is handed over, and the card says how many", async ({ page, request }) => {
+  const id = await newStory(request);
+  // Five ropes beside the last page, as the counter keeps what was bought.
+  const rope = (await viewOf<Carried>(request, id)).Party.find((one) => one.Id === "mira")!.Items.find((item) => item.Name.includes("Rope"))!;
+  const number = (await viewOf<Carried>(request, id)).Pages.at(-1)!.Number;
+  const entry = { Trader: "mira", TakesBack: false, Events: [{ QuantitySet: { item: rope.Id, count: 5 } }] };
+  writeFileSync(path.join(storiesFolder, id, "counter.jsonl"), `${JSON.stringify({ Number: number, Entry: entry })}\n`);
+  const party = (await viewOf<Carried>(request, id)).Party;
+  const holder = party.find((one) => one.Id === "mira")!;
+  const stack = holder.Items.find((item) => item.Id === rope.Id)!;
+  expect(stack.Quantity).toBe(5);
+  const other = party.find((one) => one.Id === "bram")!;
+  const before = other.Items.filter((item) => item.Name === stack.Name).reduce((sum, item) => sum + item.Quantity, 0);
+  const has = async (who: string) =>
+    (await viewOf<Carried>(request, id)).Party.find((one) => one.Id === who)!.Items.filter((item) => item.Name === stack.Name).reduce((sum, item) => sum + item.Quantity, 0);
+  await page.goto(`/#/${id}`);
+  await still(page);
+  await page.locator('.ribbon[data-panel="party"]').click();
+  const card = page.locator(".item-about");
+  const pile = page.locator(`.member[data-id="${holder.Id}"] .item`, { hasText: stack.Name }).first();
+
+  await pile.click();
+  await expect(card.locator(".item-about-number")).toHaveText("1");
+  await shot(page, "item-count");
+  await card.getByRole("button", { name: `Give to ${other.Name}` }).click();
+  await expect.poll(() => has(other.Id), { timeout: 20000 }).toBe(before + 1);
+  expect(await has(holder.Id)).toBe(stack.Quantity - 1);
+
+  await pile.click();
+  await card.getByRole("button", { name: "One fewer" }).click();
+  await expect(card.locator(".item-about-number")).toHaveText("1");
+  await card.getByRole("button", { name: "One more" }).click();
+  await expect(card.locator(".item-about-number")).toHaveText("2");
+  await card.getByRole("button", { name: /^All/ }).click();
+  await card.getByRole("button", { name: `Give to ${other.Name}` }).click();
+  await expect.poll(() => has(holder.Id), { timeout: 20000 }).toBe(0);
+  expect(await has(other.Id)).toBe(before + stack.Quantity);
 });
 
 test("in a fight the card says that it is done in the quill", async ({ page }) => {

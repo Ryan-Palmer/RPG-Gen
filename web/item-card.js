@@ -2,10 +2,10 @@ import { button, el, svg } from "./dom.js";
 import { itemIcon } from "./icons.js";
 import { hasOwn, ownPicture, paintAgain } from "./keepsakes.js";
 const kinds = { weapon: "Weapon", armor: "Armour", shield: "Shield", gear: "Gear", treasure: "Treasure" };
-function actButton(act) {
+function actButton(act, count) {
     const go = () => {
         hideItemCard();
-        act.run();
+        act.run(act.counted ? count?.() : undefined);
     };
     const made = button({ class: "plain-button quiet", text: act.text }, () => {
         if (!act.sure || made.textContent === act.sure)
@@ -14,7 +14,27 @@ function actButton(act) {
     });
     return made;
 }
-const actRow = (acts) => typeof acts === "string" ? el("p", { class: "item-about-again", text: acts }) : acts.length > 0 && el("div", { class: "item-about-acts" }, ...acts.map(actButton));
+/** How many of a stack (#677): one to begin with. */
+function howMany(most) {
+    let count = 1;
+    const shownCount = el("output", { class: "item-about-number", "aria-live": "polite", text: "1" });
+    const set = (wanted) => {
+        count = Math.max(1, Math.min(most, wanted));
+        shownCount.textContent = String(count);
+    };
+    const step = (text, label, to) => button({ class: "plain-button quiet", text, "aria-label": label }, () => set(to()));
+    const row = el("div", { class: "item-about-acts item-about-count", role: "group", "aria-label": "How many" }, el("span", { text: "How many?" }), step("\u2212", "One fewer", () => count - 1), shownCount, step("+", "One more", () => count + 1), step("All", `All ${most}`, () => most));
+    return { row, count: () => count };
+}
+function actRow(acts, quantity) {
+    if (typeof acts === "string")
+        return el("p", { class: "item-about-again", text: acts });
+    if (acts.length === 0)
+        return false;
+    const many = quantity > 1 && acts.some((act) => act.counted) ? howMany(quantity) : undefined;
+    const row = el("div", { class: "item-about-acts" }, ...acts.map((act) => actButton(act, many?.count)));
+    return many ? el("div", {}, many.row, row) : row;
+}
 /** A thing's painted picture (#649): its own, or that of its kind, or its drawn sign where there is none. */
 export function itemPicture(item, id, className) {
     const source = ownPicture(id) ?? (item.Picture && `items/${item.Picture}.webp`);
@@ -72,7 +92,7 @@ document.addEventListener("scroll", (event) => {
 }, true);
 function show(at, item, value, acts, pressed) {
     hideItemCard();
-    const card = el("div", { class: pressed ? "item-about kept" : "item-about", popover: "manual", id: "item-about", role: pressed ? "group" : "tooltip", "aria-label": pressed ? item.Name : undefined }, itemPicture(item, item.Id, "item-about-icon"), el("p", { class: "item-about-name", text: item.Quantity > 1 ? `${item.Name} ×${item.Quantity}` : item.Name }), el("p", { class: "item-about-kind", text: `${kinds[item.Category] ?? "Gear"}${item.Inside ? `, in the ${item.Inside}` : ""}` }), item.About && el("p", { text: item.About }), value && el("p", { text: `Worth ${value}` }), item.Facts.length > 0 && el("ul", { class: "item-about-facts" }, ...item.Facts.map((fact) => el("li", { text: fact }))), item.Holds.length > 0 && el("p", { class: "item-about-holds-title", text: "Holds" }), item.Holds.length > 0 && el("ul", { class: "item-about-holds" }, ...item.Holds.map((thing) => el("li", { text: thing }))), pressed && actRow(acts), pressed ? againButton(item) : (acts.length > 0 || hasOwn(item.Id)) && el("p", { class: "item-about-again", text: "Click for what you can do with it" }));
+    const card = el("div", { class: pressed ? "item-about kept" : "item-about", popover: "manual", id: "item-about", role: pressed ? "group" : "tooltip", "aria-label": pressed ? item.Name : undefined }, itemPicture(item, item.Id, "item-about-icon"), el("p", { class: "item-about-name", text: item.Quantity > 1 ? `${item.Name} ×${item.Quantity}` : item.Name }), el("p", { class: "item-about-kind", text: `${kinds[item.Category] ?? "Gear"}${item.Inside ? `, in the ${item.Inside}` : ""}` }), item.About && el("p", { text: item.About }), value && el("p", { text: `Worth ${value}` }), item.Facts.length > 0 && el("ul", { class: "item-about-facts" }, ...item.Facts.map((fact) => el("li", { text: fact }))), item.Holds.length > 0 && el("p", { class: "item-about-holds-title", text: "Holds" }), item.Holds.length > 0 && el("ul", { class: "item-about-holds" }, ...item.Holds.map((thing) => el("li", { text: thing }))), pressed && actRow(acts, item.Quantity), pressed ? againButton(item) : (acts.length > 0 || hasOwn(item.Id)) && el("p", { class: "item-about-again", text: "Click for what you can do with it" }));
     card.addEventListener("mousedown", (event) => event.preventDefault()); // the thing keeps the focus, and so its card
     at.after(card); // drawn away with the thing it tells of
     card.showPopover();

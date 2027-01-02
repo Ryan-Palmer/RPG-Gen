@@ -1638,7 +1638,7 @@ function dmScreen() {
     });
 }
 /** A thing put on, put away, handed over or laid down (#652): kept by the server beside the last page. */
-async function handleThing(thing, act, to) {
+async function handleThing(thing, act, to, count) {
     const view = state.view;
     if (!view)
         return;
@@ -1647,7 +1647,7 @@ async function handleThing(thing, act, to) {
     // The server first ends what belongs to the page: its picture, and what comes after it.
     const slow = setTimeout(() => say("As soon as the page's last touches are done\u2026"), 800);
     try {
-        await api.handleThing(view.Header.Id, thing, act, to);
+        await api.handleThing(view.Header.Id, thing, act, to, count);
         clearTimeout(slow);
         if (await refresh(view.Header.Id))
             say(act === "drop" ? "Left here. Say in the quill that you pick it up, if you want it back." : "Done.");
@@ -1687,7 +1687,7 @@ const storyPanel = (name) => panelContent(name, state.view, { stories: state.sto
         }
     },
     fork: (page) => void forkHere(page),
-    handle: (thing, act, to) => void handleThing(thing, act, to),
+    handle: (thing, act, to, count) => void handleThing(thing, act, to, count),
     begin: (words) => {
         closePanel();
         input.value = input.value.trim() ? `${input.value.trimEnd()} ${words}` : words;

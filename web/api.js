@@ -136,10 +136,10 @@ export const changeLibrary = (id, what) => getJson(`/api/characters/${encodeURIC
 /** Keep a hero of a story in the library, as they stand there. */
 export const keepCharacter = (story, who) => getJson(`${storyAddress(story)}/characters/${encodeURIComponent(who)}/keep`, { method: "POST" });
 export const ownThings = (story) => getJson(`${storyAddress(story)}/things`);
-export const handleThing = (story, thing, act, to) => getJson(`${storyAddress(story)}/things/${encodeURIComponent(thing)}/handle`, {
+export const handleThing = (story, thing, act, to, count) => getJson(`${storyAddress(story)}/things/${encodeURIComponent(thing)}/handle`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ Act: act, To: to }),
+    body: JSON.stringify({ Act: act, To: to, Count: count }),
 });
 export const paintThingAgain = (story, thing) => getJson(`${storyAddress(story)}/things/${encodeURIComponent(thing)}/paint`, { method: "POST" });
 export const characterFile = (file, drawnFrom) => `/character-files/${encodeURIComponent(file)}?v=${versionOf(drawnFrom)}`;

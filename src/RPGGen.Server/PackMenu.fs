@@ -15,6 +15,8 @@ type Request =
         Act: string
         /// Whom it is given to.
         To: string option
+        /// How many of a stack are given or dropped; all when left out.
+        Count: int option
     }
 
 let private wanted (request: Request) =
@@ -51,7 +53,7 @@ let handle (pictures: Pictures.Engraver) (stories: Store.StoriesRoot) (id: strin
                                         story.Pages |> List.tryLast |> Result.requireSome "There is no page yet."
 
                                     do! StoryArc.closed story.World |> Result.requireFalse "This story is over."
-                                    let! entry = Handling.handle story.World (ItemId item) handling
+                                    let! entry = Handling.handle story.World (ItemId item) request.Count handling
                                     do! Store.appendCounter stories id page.Number entry
                                 }
 

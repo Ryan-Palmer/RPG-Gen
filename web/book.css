@@ -1010,6 +1010,8 @@ button.item { box-sizing: border-box; width: 100%; height: 100%; font: inherit; 
 .item-about .item-about-kind { font-style: italic; color: var(--faded); }
 .item-about.kept, .roll-card.kept { pointer-events: auto; }
 .item-about-acts { clear: both; display: flex; flex-wrap: wrap; gap: 0.35em 0.5em; padding-top: 0.6em; }
+.item-about-count { align-items: center; }
+.item-about-number { min-width: 1.6em; text-align: center; font-variant-numeric: lining-nums; }
 .member.receiving { outline: 2px dashed var(--ochre); outline-offset: 4px; }
 .item-about .item-about-again { clear: both; margin: 0.6em 0 0; font-size: 0.9em; font-style: italic; color: var(--faded); }
 .item-about ul { margin: 0.2em 0 0; padding-left: 1.1em; }

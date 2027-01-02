@@ -52,11 +52,13 @@ function actsOn(item, holder, view, actions) {
         return "In a fight, say in the quill what to do with it.";
     const wearable = item.Category === "weapon" || item.Category === "armor" || item.Category === "shield";
     const act = (text, name, to) => ({ text, run: () => actions.handle(item.Id, name, to) });
+    // Given or dropped: as many as the card says.
+    const some = (text, name, to) => ({ text, counted: true, run: (count) => actions.handle(item.Id, name, to, count) });
     return [
         ...(item.Equipped ? [act("Put away", "putaway")] : wearable ? [act("Equip", "equip")] : []),
-        ...(item.Equipped ? [] : view.Party.filter((other) => other.Id !== holder.Id && canTake(other)).map((other) => act(`Give to ${other.Name}`, "give", other.Id))),
+        ...(item.Equipped ? [] : view.Party.filter((other) => other.Id !== holder.Id && canTake(other)).map((other) => some(`Give to ${other.Name}`, "give", other.Id))),
         { text: "Use\u2026", run: () => actions.begin(`${holder.Name} uses the ${item.Name} `) },
-        { ...act("Drop", "drop"), sure: "Leave it here?" },
+        { ...some("Drop", "drop"), sure: "Leave it here?" },
     ];
 }
 function itemCard(item, holder, view, actions) {

@@ -56,8 +56,30 @@ let private ops (world: World) (holder: Character) (item: Item) handling : Resul
         | Some companion -> Error $"It is {companion.Name}'s own."
         | None -> Ok [ move (Id.location holder.Location) ]
 
-/// The entry for one handling of a thing that somebody in the party carries, or why it cannot be.
-let handle (world: World) (itemId: ItemId) (handling: Handling) : Result<CounterEntry, string> =
+/// `pieces` of a stack move (#677): they join the same thing where they go, else they are a stack of their own there.
+let private part (world: World) (item: Item) (pieces: int) (toward: Holder) =
+    let isSame (other: Item) =
+        other.Id <> item.Id
+        && other.Holder = toward
+        && (other.Name, other.Kind, other.Tags) = (item.Name, item.Kind, item.Tags)
+        && Lookup.inSight other
+        && (Trade.owner world other.Id).IsNone
+
+    let there =
+        match world.Items.Values |> Seq.tryFind isSame with
+        | Some other -> QuantitySet(other.Id, other.Quantity + pieces)
+        | None ->
+            ItemCreated
+                { item with
+                    Id = ItemId(Slug.unique (World.idTaken world) (Slug.ofName item.Name))
+                    Holder = toward
+                    Quantity = pieces }
+
+    [ QuantitySet(item.Id, item.Quantity - pieces); there ]
+
+/// The entry for one handling of a thing that somebody in the party carries, or why it cannot be. `pieces`: how many of a stack
+/// are given or dropped; the whole of it when None.
+let handle (world: World) (itemId: ItemId) (pieces: int option) (handling: Handling) : Result<CounterEntry, string> =
     result {
         do! world.Combat.IsSome |> Result.requireFalse inFight
 
@@ -80,10 +102,21 @@ let handle (world: World) (itemId: ItemId) (handling: Handling) : Result<Counter
             | [] -> Ok()
             | rejected -> rejected |> List.collect _.Errors |> String.concat " " |> Error
 
+        do!
+            pieces
+            |> Option.forall (fun count -> count >= 1 && count <= item.Quantity)
+            |> Result.requireTrue $"{holder.Name} has {item.Quantity} of them."
+
+        let events =
+            match handling, pieces with
+            | Give toward, Some count when count < item.Quantity -> part world item count (HeldBy toward)
+            | Drop, Some count when count < item.Quantity -> part world item count (InLocation holder.Location)
+            | _ -> applied.Events
+
         return
             { Trader = holder.Id
               Line = None
               Roll = None
               TakesBack = false
-              Events = applied.Events }
+              Events = events }
     }

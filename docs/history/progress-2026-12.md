@@ -1070,3 +1070,4 @@ Phase 0 is done (go given by Ryan, 7 Dec); its record is `docs/phase0-findings.m
 - 2 January, batch 78: a slip in the quotation marks of a typed line is put right as the words come in, so that the line is on the page (#672).
 - 2 January, batch 79: an act that the Interpreter gives to somebody dead outside the party has no cross on the page (#675).
 - 2 January, batch 80: the painter is told what each person looks at, and of faces in profile or three-quarter view; a lone person has wording of their own, since "every face" drew a second one (#676; twelve pages of a private copy redrawn).
+- 2 January, batch 81: the card of a stack asks how many to give or drop, one to begin with (#677).
