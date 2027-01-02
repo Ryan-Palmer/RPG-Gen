@@ -379,8 +379,8 @@ let private resolveHealing (cast: Casting) (dice: Dice) (addModifier: bool) (sta
     cast.Aimed
     |> List.fold
         (fun state targetId ->
-            let _, amount = Rng.roll cast.Rng (scaled cast.Spell.Scaling cast.Steps dice |> Dice.plus bonus)
-            push state [] (heal (current state targetId) (max 0 amount)) [])
+            let rolled = scaled cast.Spell.Scaling cast.Steps dice |> Dice.plus bonus
+            push state [] (healRolled (current state targetId) rolled (Rng.roll cast.Rng rolled)) [])
         start
 
 /// Temporary Hit Points for one who is up, when they are more than those there. They wake nobody.

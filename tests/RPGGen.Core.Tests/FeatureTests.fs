@@ -398,7 +398,9 @@ let usesTests =
         "feature uses"
         [ test "Second Wind heals 1d10 + Fighter level and spends a use" {
               let hurtBram = hurt 9 "bram" party
-              let _, after = useOk [ 4 ] hurtBram "bram" UseFeature.FeatureUse.SecondWind
+              let outcome, after = useOk [ 4 ] hurtBram "bram" UseFeature.FeatureUse.SecondWind
+              let level = (who "bram" hurtBram).Level
+              Expect.contains outcome.Events (HealingRolled(id "bram", 10, [ 4 ], level)) "the die is kept"
               Expect.equal (who "bram" after).Hp.Current ((who "bram" hurtBram).Hp.Current + 5) "4 + 1"
               Expect.equal (uses "bram" Features.Pools.secondWind after) 1 "one left"
               let spent = set [ ResourceSet(id "bram", Features.Pools.secondWind, 0) ] hurtBram

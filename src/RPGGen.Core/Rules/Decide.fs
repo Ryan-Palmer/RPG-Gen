@@ -1134,12 +1134,12 @@ let private decideHeal (ctx: Context) (start: World) (world: World) (who, reason
         let isOnlyDrunk = isUnhurt && Potions.isDrunkUnhurt start world ops who reason
         do! require [ alive character; not isUnhurt || isOnlyDrunk, $"{character.Name} is not hurt" ]
 
-        let amount =
+        let healing =
             match Srd.healDice (Potions.healSize start world who reason size) with
-            | Some dice -> snd (Rng.roll ctx.Rng dice)
-            | None -> character.Hp.Max - character.Hp.Current
+            | Some dice -> healRolled character dice (Rng.roll ctx.Rng dice)
+            | None -> heal character (character.Hp.Max - character.Hp.Current)
 
-        return if isOnlyDrunk then [] else heal character amount
+        return if isOnlyDrunk then [] else healing
     }
 
 /// Paid care (#250): the coin and the hit points together, or neither.
@@ -1165,7 +1165,7 @@ let private decideTendWound (ctx: Context) (world: World) (healer, patient, paye
         return
             GoldChanged(paying.Id, -price)
             :: GoldChanged(tender.Id, price)
-            :: heal hurt (snd (Rng.roll ctx.Rng Srd.careDice))
+            :: healRolled hurt Srd.careDice (Rng.roll ctx.Rng Srd.careDice)
     }
 
 let private decideAddCondition (world: World) (who, condition, minutes) : Checked<Event list> =

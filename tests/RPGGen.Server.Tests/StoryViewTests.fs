@@ -213,6 +213,22 @@ let tests =
               Expect.equal (shown page) [ "Mira", "heals Bram", "healed", Some 6 ] "a friend"
               Expect.equal (shown { page with Actions = [] }) [ "Bram", "is healed", "healed", Some 6 ] "a potion"
 
+              let dice events =
+                  (StoryView.pageDice id world world { page with Events = events }).Rolls
+                  |> List.map (fun roll -> roll.Sides, roll.Faces, roll.Modifier, roll.Total, roll.Regained)
+
+              Expect.equal (dice page.Events) [ None, [], 0, 0, Some 6 ] "an older page has no dice"
+
+              Expect.equal
+                  (dice (page.Events @ [ HealingRolled(bram, 4, [ 4; 3 ], 3) ]))
+                  [ Some 4, [ 4; 3 ], 3, 10, Some 6 ]
+                  "the roll, and what came back of it"
+
+              Expect.equal
+                  (dice [ Healed(bram, 3, hp); Healed(bram, 5, hp); HealingRolled(bram, 4, [ 2; 3 ], 0) ])
+                  [ None, [], 0, 0, Some 3; Some 4, [ 2; 3 ], 0, 5, Some 5 ]
+                  "dice go with their own heal"
+
               Expect.isEmpty
                   (shown
                       { page with

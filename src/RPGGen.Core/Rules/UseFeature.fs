@@ -196,8 +196,8 @@ let useFeature (rng: Rng) (world: World) (request: UseFeature) : Checked<Feature
         let! outcome =
             match request.Use, targetCharacter with
             | FeatureUse.SecondWind, _ ->
-                let _, rolled = Rng.roll rng (Dice.d 1 10 |> Dice.plus user.Level)
-                Ok(only (heal user (max 0 rolled)))
+                let dice = Dice.d 1 10 |> Dice.plus user.Level
+                Ok(only (healRolled user dice (Rng.roll rng dice)))
             | FeatureUse.Rage, _ ->
                 // "You can't maintain Concentration": raging ends it.
                 Ok(
@@ -218,13 +218,14 @@ let useFeature (rng: Rng) (world: World) (request: UseFeature) : Checked<Feature
             | FeatureUse.LayOnHandsCure _, Some found -> Ok(only [ ConditionRemoved(found.Id, Poisoned) ])
             | FeatureUse.DivineSpark(_, harm), Some found ->
                 // "Roll 1d8 and add your Wisdom modifier" (2d8 at Cleric 7, 3d8 at 13, 4d8 at 18).
-                let dice =
+                let count =
                     1
                     + (if user.Level >= 7 then 1 else 0)
                     + (if user.Level >= 13 then 1 else 0)
                     + (if user.Level >= 18 then 1 else 0)
 
-                let _, rolled = Rng.roll rng (Dice.d dice 8 |> Dice.plus (Sheet.modifier user Wisdom))
+                let dice = Dice.d count 8 |> Dice.plus (Sheet.modifier user Wisdom)
+                let faces, rolled = Rng.roll rng dice
                 let amount = max 0 rolled
 
                 if harm then
@@ -246,7 +247,7 @@ let useFeature (rng: Rng) (world: World) (request: UseFeature) : Checked<Feature
                         { FeatureOutcome.Rolls = [ save ]
                           Events = spend :: hurt @ provoked world found }
                 else
-                    Ok(only (heal found amount))
+                    Ok(only (healRolled found dice (faces, rolled)))
             // "each Undead of your choice within 30 feet of you makes a Wisdom saving throw. If the creature fails its save, it has
             // the Frightened and Incapacitated conditions for 1 minute." Sear Undead (Cleric 5): a d8 for each point of the
             // Wisdom modifier, one at least, to each that failed; that harm does not end the turning.
@@ -460,12 +461,13 @@ let uncannyMetabolism (rng: Rng) (world: World) (who: CharacterId) =
             monk.Resources.TryFind Features.Pools.uncannyMetabolism, monk.Resources.TryFind Features.Pools.focusPoints
         with
         | Some uses, Some focus when uses.Current > 0 && focus.Current < focus.Max ->
-            let _, rolled = Rng.roll rng (Dice.d 1 (Features.martialArtsDie monk.Level) |> Dice.plus monk.Level)
+            let dice = Dice.d 1 (Features.martialArtsDie monk.Level) |> Dice.plus monk.Level
+            let rolled = Rng.roll rng dice
 
             [ ResourceSet(who, Features.Pools.uncannyMetabolism, uses.Current - 1)
               ResourceSet(who, Features.Pools.focusPoints, focus.Max)
               // The use is spent either way; at full HP nothing heals, so no Healed event tells of it.
               if monk.Hp.Current < monk.Hp.Max then
-                  yield! heal monk rolled ]
+                  yield! healRolled monk dice rolled ]
         | _ -> []
     | _ -> []

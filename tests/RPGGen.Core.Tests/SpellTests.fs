@@ -530,6 +530,11 @@ let casting =
               with
               | Some amount -> Expect.equal amount 6 "4d8 at 1 each + 2"
               | None -> failtest "no healing"
+
+              Expect.contains
+                  higher.Events
+                  (HealingRolled(CharacterId "bram", 8, [ 1; 1; 1; 1 ], 2))
+                  "the dice and the modifier are kept"
           }
 
           test "Magic Missile's darts always hit, and a higher slot adds a dart" {

@@ -1542,7 +1542,9 @@ let tests =
           test "a long rest restores HP and lasts until morning" {
               let hurt = Evolve.fold world (Harm.damage (bram' world) 5 Slashing "cut")
               let before = World.minutes hurt.Clock
-              let rested = Evolve.fold hurt (Rest.rest (Rng.fixedRolls [ 1 ]) hurt LongRest)
+              let events = Rest.rest (Rng.fixedRolls [ 1 ]) hurt LongRest
+              Expect.isFalse (events |> List.exists _.IsHealingRolled) "a long rest rolls no healing dice"
+              let rested = Evolve.fold hurt events
               Expect.equal (bram' rested).Hp.Current 12 ""
               Expect.equal (World.minutes rested.Clock) (before + 480 + 260) "eight hours end at 01:40; up at 06:00"
           }

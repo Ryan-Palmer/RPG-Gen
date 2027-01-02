@@ -31,6 +31,8 @@ type Event =
     | ItemDestroyed of item: ItemId * reason: string // kept, tagged "destroyed", hidden from queries
     | Damaged of who: CharacterId * amount: int * damageType: DamageType * reason: string * hp: Hp // hp after
     | Healed of who: CharacterId * amount: int * hp: Hp // hp after
+    /// The dice of the `Healed` before it, for the page's dice; it changes nothing. A heal with no dice has none.
+    | HealingRolled of who: CharacterId * sides: int * faces: int list * modifier: int
     | LifeChanged of who: CharacterId * life: Life
     | ConditionAdded of who: CharacterId * condition: Condition * until: GameTime option
     | ConditionRemoved of who: CharacterId * condition: Condition

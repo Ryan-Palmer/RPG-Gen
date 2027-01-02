@@ -28,7 +28,21 @@ const outcomeWords = {
     closed: "Closes in",
 };
 /** The mark in the seal of a turn with no die: never a number, so never a "0". */
-const noDieMarks = { refused: "✕", healed: "+", skipped: "–", closed: "→" };
+const noDieMarks = { refused: "✕", skipped: "–", closed: "→" };
+/** A die of wax with its number in it; the shape tells the die. */
+const waxDie = (sides, number) => el("div", { class: `wax-die die-d${sides}` }, el("div", { class: "seal" }, el("span", { class: "seal-number", text: String(number) })));
+/** Healing by dice: each die as rolled, their sum, and what came back of it. */
+function healingBadge(roll, sides, side) {
+    const modifier = roll.Modifier ? ` ${signed(roll.Modifier).replace(/^([+−])/, "$1 ")}` : "";
+    const parts = `${roll.Faces.join(" + ")}${modifier}`;
+    // One die with nothing added is its own sum.
+    const sum = roll.Faces.length > 1 || roll.Modifier ? `${parts} = ${roll.Total}` : null;
+    const verdict = `${roll.Regained} HP back`;
+    return el("div", {
+        class: `badge outcome-${roll.Outcome}${side}`,
+        title: `${roll.Who} ${roll.What}. Rolled ${roll.Faces.length}d${sides}: ${sum ?? roll.Total}. ${verdict}.`,
+    }, el("div", { class: "wax-dice" }, ...roll.Faces.map((face) => waxDie(sides, face))), el("div", { class: "badge-text" }, el("span", { class: "badge-who", text: roll.Who }), el("span", { class: "badge-what", text: roll.What }), sum ? el("span", { class: "badge-sum", text: sum }) : null, el("span", { class: "badge-verdict", text: verdict })));
+}
 /** A badge with no die: a refused action, a spell that never misses, or a round's lost (skipped) or spent (closed) turn. */
 function markBadge(roll, side) {
     const refused = roll.Outcome === "refused";
@@ -37,7 +51,11 @@ function markBadge(roll, side) {
     const title = refused
         ? `${roll.Who} cannot: ${roll.Reason ?? ""}`
         : `${roll.Who} ${roll.What}${roll.Reason ? ` (${roll.Reason})` : ""}. ${verdict}.`;
-    return el("div", { class: `badge outcome-${roll.Outcome}${side}`, title }, el("div", { class: "seal" }, el("span", { class: "seal-mark", text: noDieMarks[roll.Outcome] ?? "•" })), el("div", { class: "badge-text" }, el("span", { class: "badge-who", text: roll.Who }), el("span", { class: "badge-what", text: refused ? (roll.Reason ?? "cannot do this") : roll.What }), !refused && roll.Reason ? el("span", { class: "badge-sum", text: roll.Reason }) : null, el("span", { class: "badge-verdict", text: verdict })));
+    return el("div", { class: `badge outcome-${roll.Outcome}${side}`, title }, el("div", { class: "seal" }, 
+    // Healing whose dice are not known shows what came back.
+    roll.Regained !== undefined
+        ? el("span", { class: "seal-number", text: String(roll.Regained) })
+        : el("span", { class: "seal-mark", text: noDieMarks[roll.Outcome] ?? "•" })), el("div", { class: "badge-text" }, el("span", { class: "badge-who", text: roll.Who }), el("span", { class: "badge-what", text: refused ? (roll.Reason ?? "cannot do this") : roll.What }), !refused && roll.Reason ? el("span", { class: "badge-sum", text: roll.Reason }) : null, el("span", { class: "badge-verdict", text: verdict })));
 }
 /** Why two dice were rolled, for the reader who points at them or taps them. Two alike do not say which it was. */
 const twoDice = ({ Faces, Kept }) => [
@@ -46,11 +64,13 @@ const twoDice = ({ Faces, Kept }) => [
 ]
     .filter(Boolean)
     .join(" ");
-/** A dice badge: a wax seal holding the die that counted, and the sum beside it. */
+/** A dice badge: a wax die showing what counted, and the sum beside it. */
 export function diceBadge(roll) {
     const side = roll.Side ? ` side-${roll.Side}` : "";
     if (roll.Faces.length === 0)
         return markBadge(roll, side);
+    if (roll.Sides !== undefined)
+        return healingBadge(roll, roll.Sides, side);
     const natural = roll.Kept === 20 ? "natural-20" : roll.Kept === 1 ? "natural-1" : "";
     const why = el("span", { class: "badge-dice", role: "status", hidden: true, text: twoDice(roll) });
     const faces = roll.Faces.length > 1
@@ -65,7 +85,7 @@ export function diceBadge(roll) {
     return el("div", {
         class: `badge outcome-${roll.Outcome} ${natural}${side}`,
         title: `${roll.Who}: ${roll.What}. Rolled ${sum}${against}. ${verdict}${damage}.${roll.Reason ? ` ${roll.Reason}.` : ""}`,
-    }, el("div", { class: "seal" }, el("span", { class: "seal-number", text: String(roll.Kept) })), el("div", { class: "badge-text" }, el("span", { class: "badge-who", text: roll.Who }), el("span", { class: "badge-what", text: roll.What }), el("span", { class: "badge-sum" }, faces, faces ? " " : null, roll.Against ? `${sum} · ${roll.Against}` : sum), faces ? why : null, roll.Reason ? el("span", { class: "badge-sum", text: roll.Reason }) : null, el("span", { class: "badge-verdict", text: verdict + damage })));
+    }, waxDie(20, roll.Kept), el("div", { class: "badge-text" }, el("span", { class: "badge-who", text: roll.Who }), el("span", { class: "badge-what", text: roll.What }), el("span", { class: "badge-sum" }, faces, faces ? " " : null, roll.Against ? `${sum} · ${roll.Against}` : sum), faces ? why : null, roll.Reason ? el("span", { class: "badge-sum", text: roll.Reason }) : null, el("span", { class: "badge-verdict", text: verdict + damage })));
 }
 /** A round's rolls in runs of one turn each, in the order rolled (initiative order); initiative is its own run. */
 function turnRuns(rolls) {

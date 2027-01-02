@@ -84,6 +84,7 @@ let substantive (event: Event) =
     | FightEnded _ -> true
     | StoryBegan _
     | Healed _
+    | HealingRolled _
     | ConditionAdded _
     | ConditionRemoved _
     | ConditionTimed _

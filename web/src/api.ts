@@ -260,6 +260,8 @@ export interface RollView {
   Who: string;
   What: string;
   Faces: number[]; // empty when no die was rolled (a refused, skipped or closed turn)
+  /** The healing dice's sides, when known; without it, the dice are d20s. */
+  Sides?: number;
   Kept: number;
   Modifier: number;
   Total: number;

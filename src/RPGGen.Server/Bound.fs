@@ -210,6 +210,20 @@ let private outcomeWords =
           "win", "Wins"
           "loss", "Loses" ]
 
+/// "1 + 2 + 3 = 6, " for a heal whose dice are known; "" for one whose dice are not, or one die that says it all.
+let private healingSum (roll: RollView) =
+    let parts = roll.Faces |> List.map string |> String.concat " + "
+
+    let modifier =
+        if roll.Modifier = 0 then ""
+        elif roll.Modifier > 0 then $" + {roll.Modifier}"
+        else $" − {-roll.Modifier}"
+
+    match roll.Faces with
+    | [] -> ""
+    | [ _ ] when roll.Modifier = 0 -> $"rolled {roll.Total}, "
+    | _ -> $"{parts}{modifier} = {roll.Total}, "
+
 /// One roll as a marginal note: "Mira, Stealth check: 14 +5 = 19 against DC 15. Success."
 let private note (roll: RollView) =
     if roll.Outcome = "refused" then
@@ -230,7 +244,7 @@ let private note (roll: RollView) =
             "p"
             "note outcome-healed"
             [ block "span" "note-who" [ Text roll.Who ]
-              Text $" {roll.What}: {roll.Regained |> Option.defaultValue 0} HP back. " ]
+              Text $" {roll.What}: {healingSum roll}{roll.Regained |> Option.defaultValue 0} HP back. " ]
     elif roll.Outcome = "initiative" then
         block
             "p"

@@ -75,6 +75,7 @@ let tests =
                   let _, events, rejected = hurtBram |> page die [ tend ]
                   Expect.isEmpty rejected "accepted"
                   Expect.equal (healed events) [ bramId, die ] "the die, and no more"
+                  Expect.contains events (HealingRolled(bramId, 4, [ die ], 0)) "the die is kept"
                   Expect.equal (coin events) [ miraId, -1; tamId, 1 ] "from Mira to Tam"
           }
 

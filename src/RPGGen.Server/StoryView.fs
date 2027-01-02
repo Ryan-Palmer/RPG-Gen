@@ -203,7 +203,9 @@ type RollView =
         Who: string
         /// "Stealth check", "Dexterity saving throw", "attacks the wolf with Shortsword", "against Bram"
         What: string
-        Faces: int list // one die, or two with advantage or disadvantage
+        Faces: int list // one die, or two with advantage or disadvantage; with "healed", each healing die
+        /// The healing dice's sides; only with "healed", when the log has them. Without it, `Faces` are d20s.
+        Sides: int option
         Kept: int
         Modifier: int
         Total: int
@@ -633,6 +635,7 @@ let private rollViewsIn
         { Who = Strangers.heading who
           What = what
           Faces = roll.Faces
+          Sides = None
           Kept = roll.Kept
           Modifier = roll.Modifier
           Total = roll.Total
@@ -814,6 +817,7 @@ let private withHolds sideOf (world: World) (page: Page) (views: RollView list) 
                 { Who = name who
                   What = $"keeps {spell} in mind"
                   Faces = roll.Faces
+                  Sides = None
                   Kept = roll.Kept
                   Modifier = roll.Modifier
                   Total = roll.Total
@@ -903,24 +907,48 @@ let private withHealing sideOf (turnOrder: CharacterId list) (world: World) (pag
 
     let placeOf healer = turnOrder |> List.tryFindIndex ((=) healer)
 
+    // Each patient healed, with the dice that follow their `Healed` when the log has them.
+    let healed =
+        let rec after events =
+            match events with
+            | [] -> []
+            | Healed(patient, amount, _) :: rest when amount > 0 ->
+                let dice =
+                    rest
+                    |> List.takeWhile (function
+                        | Healed(other, _, _) -> other <> patient
+                        | _ -> true)
+                    |> List.tryPick (function
+                        | HealingRolled(other, sides, faces, modifier) when other = patient ->
+                            Some(sides, faces, modifier)
+                        | _ -> None)
+
+                (patient, amount, dice) :: after rest
+            | _ :: rest -> after rest
+
+        after page.Events
+
     if page.Events |> List.exists _.IsLongRestEnded then
         views
     else
-        page.Events
-        |> List.choose (function
-            | Healed(patient, amount, _) when amount > 0 -> Some(patient, amount)
-            | _ -> None)
+        healed
         |> List.fold
-            (fun (views: RollView list) (patient, amount) ->
+            (fun (views: RollView list) (patient, amount, dice) ->
                 let healer = healerOf patient
+
+                let faces, modifier =
+                    match dice with
+                    | Some(_, faces, modifier) -> faces, modifier
+                    | None -> [], 0
 
                 let line =
                     { Who = Strangers.heading (name healer)
                       What = if healer = patient then "is healed" else $"heals {name patient}"
-                      Faces = []
+                      Faces = faces
+                      Sides = dice |> Option.map (fun (sides, _, _) -> sides)
                       Kept = 0
-                      Modifier = 0
-                      Total = 0
+                      Modifier = modifier
+                      Total = List.sum faces + modifier
                       Against = ""
                       Outcome = "healed"
                       Damage = None

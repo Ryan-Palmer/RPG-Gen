@@ -244,7 +244,7 @@ let drinkWith (answer: RulingAnswer option) (rng: Rng) (world: World) (actor: Ch
     | Some(item, size) ->
         let healing =
             match Srd.healDice size with
-            | Some dice when actor.Hp.Current < actor.Hp.Max -> Harm.heal actor (snd (Rng.roll rng dice))
+            | Some dice when actor.Hp.Current < actor.Hp.Max -> Harm.healRolled actor dice (Rng.roll rng dice)
             | _ -> []
 
         healing @ Potions.useUp world item drunkReason

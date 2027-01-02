@@ -534,6 +534,7 @@ let evolve (world: World) (event: Event) : World =
                 Tags = item.Tags.Add "destroyed" })
     | Damaged(who, _, _, _, hp)
     | Healed(who, _, hp) -> world |> updateCharacter who (fun character -> { character with Hp = hp })
+    | HealingRolled _ -> world
     // A death-save tally belongs to one fall: going down starts it at 0/0; waking (healed, a natural 20) or dying
     // ends it.
     | LifeChanged(who, life) ->

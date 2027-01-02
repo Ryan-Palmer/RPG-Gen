@@ -221,6 +221,10 @@ let heal (character: Character) (amount: int) =
       elif isKnockedOut && hp.Current > 1 then
           ConditionRemoved(character.Id, Unconscious) ]
 
+/// `heal` by dice already rolled (`Rng.roll dice`), which are kept after it.
+let healRolled (character: Character) (dice: Dice) (faces: int list, total: int) =
+    heal character (max 0 total) @ [ HealingRolled(character.Id, dice.Sides, faces, dice.Bonus) ]
+
 /// One death saving throw (SRD 5.2.1, #26): a d20 with no ability modifier. It is a D20 Test, so the Exhaustion
 /// penalty applies ("the roll is reduced by 2 times your Exhaustion level", #150). A total of 10 or more is a
 /// success, under 10 a failure, a 1 on the die two failures; three successes make the character stable, three

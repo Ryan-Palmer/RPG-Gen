@@ -211,6 +211,9 @@ let words (world: World) (event: Event) : string =
     | Damaged(who, amount, damageType, reason, after) ->
         $"{character who} takes {amount} {plain damageType} damage from {reason}: {hp after}"
     | Healed(who, amount, after) -> $"{character who} heals {amount}: {hp after}"
+    | HealingRolled(who, sides, faces, modifier) ->
+        let rolled = String.Join(", ", faces)
+        $"healing dice for {character who}: {faces.Length}d{sides} rolled {rolled}, modifier {modifier}"
     | LifeChanged(who, life) -> $"{character who} is now {plain life}"
     | ConditionAdded(who, condition, expiry) -> $"{character who} is {plain condition}{until expiry}"
     | ConditionRemoved(who, condition) -> $"{character who} is no longer {plain condition}"
