@@ -593,6 +593,9 @@ export const tearOut = (id: string, last: ShownPage) =>
 export const forkStory = (id: string, page: number) =>
   getJson<StoryHeader>(`${storyAddress(id)}/fork`, posted({ Page: page }));
 
+/** Delete a story with its pages, pictures and voices. */
+export const deleteStory = (id: string) => getJson<{ Deleted: string }>(`${storyAddress(id)}/delete`, { method: "POST" });
+
 /** Turn one SSE block ("event: X\ndata: {...}") into a typed event. Several data lines are one payload. */
 function parseEvent(block: string): TurnEvent | undefined {
   const lines = block.split(/\r?\n/);

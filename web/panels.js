@@ -360,7 +360,7 @@ function shelves({ stories, unlisted }, currentId, actions) {
                 text: story.Parent ? `Another telling of ${beside.Title}, from ${story.Parent.Page ? `page ${story.Parent.Page}` : "the opening"}` : `Goes on from ${beside.Title}`,
             })
             : null, el("span", { class: "volume-date", text: new Date(story.Created).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" }) }));
-        return el("li", {}, volume, story.MayFollow ? button({ class: "plain-button volume-next", "data-next": story.Id, text: "Begin the next book" }, () => actions.sequel(story.Id)) : null);
+        return el("li", {}, volume, story.MayFollow ? button({ class: "plain-button volume-next", "data-next": story.Id, text: "Begin the next book" }, () => actions.sequel(story.Id)) : null, button({ class: "plain-button quiet volume-delete", "data-delete": story.Id, text: "Delete", "aria-label": `Delete ${story.Title}` }, () => actions.deleteStory(story.Id, story.Title)));
     }), "The shelves are bare.");
     return [
         title(libraryTitles.shelves, icons.book),

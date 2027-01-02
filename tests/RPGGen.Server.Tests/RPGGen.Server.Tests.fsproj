@@ -71,6 +71,7 @@
     <Compile Include="CrossSiteTests.fs" />
     <Compile Include="TextsTests.fs" />
     <Compile Include="ToldReadTests.fs" />
+    <Compile Include="DeleteTests.fs" />
     <Compile Include="Main.fs" />
   </ItemGroup>
 

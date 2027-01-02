@@ -418,6 +418,8 @@ let private beginStory
                 // With the library's people of its land, if it begins in one (#640).
                 let beginning = services.Backend.WithLocals header.Seed story.Beginning
 
+                // The opening holds no pen, and its page's last steps run on after it is shown.
+                use _held = Holds.hold header.Id |> Option.toObj
                 prepare header beginning
                 ctx.Response.Headers["X-Story-Id"] <- header.Id
                 let watched = screenWanted ctx
@@ -540,8 +542,11 @@ let beginSequel (services: Services) (id: string) : HttpHandler =
             do! Pictures.settled services.Pictures
             use reader = new StreamReader(ctx.Request.Body)
             let! body = reader.ReadToEndAsync()
+            // The first book is not deleted while its people are copied.
+            use held = Holds.hold id |> Option.toObj
 
             match loadOpened services id, heroLines body with
+            | _ when isNull held -> return! problem 404 $"no story '{id}'" next ctx
             | Error error, _ -> return! problem 404 error next ctx
             | _, Error reason -> return! problem 400 reason next ctx
             | Ok earlier, Ok lines ->
@@ -790,6 +795,44 @@ let fork (services: Services) (id: string) : HttpHandler =
                         Scribe.release scribe claim
         }
 
+/// Why a story is not deleted just now.
+let private tellInUse =
+    "This story is still being written, painted or read aloud, so it was not deleted. Try again when that is done."
+
+/// Delete a story with everything in its folder (`Store.delete`). Refused, not waited for, while anything is at work on
+/// it: the pen (turn, tear-out, fork, counter, answer, a page's last steps) or a hold (`Holds`). `forget` drops what is
+/// remembered of it.
+let deleteStory (services: Services) (forget: string -> unit) (id: string) : HttpHandler =
+    fun next ctx ->
+        task {
+            if not (Store.exists services.Stories id) then
+                return! problem 404 $"no story '{id}'" next ctx
+            else
+                let scribe = Scribe.forStory id
+
+                match! Scribe.claim scribe with
+                | Error Scribe.Busy -> return! problem 409 tellInUse next ctx
+                | Error refusal -> return! refused refusal next ctx
+                | Ok claim ->
+                    try
+                        match Holds.alone id (fun () -> Store.delete services.Stories id) with
+                        | None -> return! problem 409 tellInUse next ctx
+                        | Some(Error reason) -> return! problem 409 reason next ctx
+                        | Some(Ok leftover) ->
+                            leftover
+                            |> Option.iter (fun reason ->
+                                Log.write
+                                    "Store"
+                                    (Log.because
+                                        $"story {id} was deleted, but files are left for the next start"
+                                        reason))
+
+                            forget id
+                            return! json {| Deleted = id |} next ctx
+                    finally
+                        Scribe.release scribe claim
+        }
+
 /// Make the picture or the reading that a page missed because its program was down (#594), streamed as a turn's is. The pen
 /// is held meanwhile: a turn waits for it as for any picture.
 let makeMissed (services: Services) (id: string) : HttpHandler =
@@ -1025,6 +1068,11 @@ let main args =
 
     Directory.CreateDirectory settings.StoriesFolder |> ignore
     let stories = Store.StoriesRoot settings.StoriesFolder
+
+    // What a delete could not remove before the server stopped.
+    for error in Store.finishDeletes stories do
+        Log.write "Store" (Log.because "files of a deleted story are still there" error)
+
     Directory.CreateDirectory settings.CharactersFolder |> ignore
     let characters = CharacterStore.LibraryRoot settings.CharactersFolder
 
@@ -1284,7 +1332,14 @@ let main args =
             @ Storyteller.endpoints look
             @ [ GET [ routef "/api/stories/%s/things" (storyId (Keepsakes.list stories things)) ]
                 POST
-                    [ routef "/api/stories/%s/things/%s/paint" (Keepsakes.again stories things)
+                    [ routef
+                          "/api/stories/%s/delete"
+                          (storyId (
+                              deleteStory services (fun id ->
+                                  Pictures.forget services.Pictures id
+                                  Keepsakes.forget things id)
+                          ))
+                      routef "/api/stories/%s/things/%s/paint" (Keepsakes.again stories things)
                       routef "/api/stories/%s/things/%s/handle" (PackMenu.handle services.Pictures stories) ] ]
             @ Characters.endpoints characters stories easel desk takes
             @ Dictation.endpoints ears (Log.write "Dictation")

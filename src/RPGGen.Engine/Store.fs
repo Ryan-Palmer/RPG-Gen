@@ -387,8 +387,8 @@ let private readPageLines root id =
     |> Result.requireSome "pages.jsonl cannot be read"
 
 /// Remove a story that never got its opening page (its opening or fork failed in this process). A story with a whole
-/// page is never removed (an Error): a page shown is never thrown away (#241). The delete is tried again for about a
-/// second while another handle holds a file in the folder (#240). Nothing else is ever deleted.
+/// page is never removed here (an Error): a page shown is never thrown away (#241), but by the reader's own `delete`.
+/// The delete is tried again for about a second while another handle holds a file in the folder (#240).
 let discard root (id: string) : Result<unit, string> =
     let storyFolder = folder root id
 
@@ -410,6 +410,74 @@ let discard root (id: string) : Result<unit, string> =
                 Ok()
             with error ->
                 Error $"story '{id}' could not be removed ({error.Message})"
+
+/// The folder of a story that `delete` has taken off the shelf and not yet removed: its id, ".deleted", a number if that is
+/// taken. A dot is in no story id.
+let private isDeleted (name: string) =
+    match name.Split '.' with
+    | [| id; "deleted" |] -> isStoryId id
+    | [| id; "deleted"; number |] -> isStoryId id && number <> "" && Seq.forall Char.IsAsciiDigit number
+    | _ -> false
+
+let private isLink (path: string) =
+    File.GetAttributes path &&& FileAttributes.ReparsePoint = FileAttributes.ReparsePoint
+
+/// Remove a folder and all in it, or say why not. A link inside goes as a link: what it points to stays.
+let private remove (path: string) =
+    try
+        retrying isMoveRefused writeWaits (fun () -> Directory.Delete(path, true))
+        Ok()
+    with error ->
+        Error error.Message
+
+/// Delete a story with everything in its folder, because the reader asked. The caller sees to it that nothing is writing
+/// it. The folder is first renamed to a name that the shelf leaves out, so no half of a story is ever on the shelf: an
+/// Error and nothing has changed, or Ok. Ok Some: why files are still there; `finishDeletes` takes them. Only a folder
+/// directly in the stories root, with a story.json, that is not a link.
+let delete (StoriesRoot root as stories) (id: string) : Result<string option, string> =
+    result {
+        do! requireStory stories id
+        let storyFolder = Path.GetFullPath(folder stories id)
+
+        do!
+            (Path.GetDirectoryName storyFolder |> Option.ofObj) =
+                Some(Path.TrimEndingDirectorySeparator(Path.GetFullPath root))
+            |> Result.requireTrue "no such story"
+
+        do!
+            isLink storyFolder
+            |> Result.requireFalse "this story's folder is a link to another place, so it is kept"
+
+        let gone =
+            Seq.initInfinite (fun more ->
+                if more = 0 then $"{storyFolder}.deleted" else $"{storyFolder}.deleted.{more + 1}")
+            |> Seq.find (Path.Exists >> not)
+
+        do!
+            try
+                retrying (fun error -> error :? IOException || isMoveRefused error) writeWaits (fun () ->
+                    Directory.Move(storyFolder, gone))
+
+                Ok()
+            with _ ->
+                Error "a file of this story is open in another program, so nothing was deleted"
+
+        return
+            match remove gone with
+            | Ok() -> None
+            | Error error -> Some error
+    }
+
+/// Remove what an earlier `delete` could not (at start-up): why each folder is still there, or none.
+let finishDeletes (StoriesRoot root) : string list =
+    if not (Directory.Exists root) then
+        []
+    else
+        [ for path in Directory.GetDirectories root do
+              if isDeleted (Path.GetFileName path |> string) && not (isLink path) then
+                  match remove path with
+                  | Ok() -> ()
+                  | Error error -> error ]
 
 let private newline = byte '\n'
 
@@ -969,7 +1037,11 @@ let load root (id: string) = loadWith (Log.write "Store") root id
 /// A story on the shelves that cannot be: its folder, and why.
 type UnreadStory = { Folder: string; Reason: string }
 
-let private storyFolders (root: string) = if Directory.Exists root then Directory.GetDirectories root else [||]
+let private storyFolders (root: string) =
+    if Directory.Exists root then
+        Directory.GetDirectories root |> Array.filter (Path.GetFileName >> string >> isDeleted >> not)
+    else
+        [||]
 
 /// Whether the story in this folder has a page: Error says why one that had cannot show any. Ok false: no story, or one
 /// whose opening was interrupted, of which nobody needs to hear.
@@ -1010,7 +1082,7 @@ let unlisted (StoriesRoot root) : UnreadStory list =
 
 /// Every readable story header of a story with at least one whole page, newest first. A story with no pages (its
 /// opening was interrupted, e.g. the server stopped mid-opening) cannot be shown or played, so it is left out; its
-/// folder stays on disk (only `discard`, for an opening that failed in this process, deletes a story).
+/// folder stays on disk (only `discard`, for an opening that failed in this process, and `delete` remove a story).
 let list (StoriesRoot root) =
     storyFolders root
     |> Array.filter (fun folder -> hasPages folder = Ok true)

@@ -50,6 +50,7 @@ const seconds = {
   "fork.spec.ts": 2,
   "origin.spec.ts": 1,
   "voices.spec.ts": 30,
+  "delete.spec.ts": 8,
 };
 const unknown = 30;
 

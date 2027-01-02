@@ -41,6 +41,15 @@ let turnTo (bench: Bench) (storyId: string) =
     bench.Latest.Value <- storyId
     bench.Asked.Trigger()
 
+/// A story was deleted: nothing more is painted for it.
+let forget (bench: Bench) (storyId: string) =
+    if bench.Latest.Value = storyId then
+        bench.Latest.Value <- ""
+
+    for id, thing in bench.Again.Keys do
+        if id = storyId then
+            bench.Again.TryRemove((id, thing)) |> ignore
+
 /// The words a thing is painted from, or None when it is an ordinary one, which the shared picture shows. Nothing that its
 /// card does not tell: what is secret about it stays so.
 let words (item: Item) =
@@ -101,9 +110,14 @@ let painter
     fun idle ct ->
         task {
             let storyId = bench.Latest.Value
+            // Held while its file is written, which would else make a deleted story's folder again.
+            use held = Holds.hold storyId |> Option.toObj
 
             let next =
-                (if Store.isStoryId storyId then Store.load root storyId |> Result.toOption else None)
+                (if not (isNull held) && Store.isStoryId storyId then
+                     Store.load root storyId |> Result.toOption
+                 else
+                     None)
                 |> Option.bind (
                     own root
                     >> List.filter (fun thing ->

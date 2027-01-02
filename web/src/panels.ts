@@ -27,6 +27,8 @@ export type PanelName = LibraryPage | "heroes" | "party" | "quests" | "places" |
 export interface PanelActions {
   goToPage: (number: number) => void;
   openStory: (id: string) => void;
+  /** Take a story off the shelf for good, after asking. */
+  deleteStory: (id: string, title: string) => void;
   /** Ask who the heroes of this tale are, then begin it (#577). */
   newStory: (card: Card) => void;
   /** Begin the book after a closed one (#223). */
@@ -738,6 +740,7 @@ function shelves({ stories, unlisted }: Shelves, currentId: string | undefined, 
         {},
         volume,
         story.MayFollow ? button({ class: "plain-button volume-next", "data-next": story.Id, text: "Begin the next book" }, () => actions.sequel(story.Id)) : null,
+        button({ class: "plain-button quiet volume-delete", "data-delete": story.Id, text: "Delete", "aria-label": `Delete ${story.Title}` }, () => actions.deleteStory(story.Id, story.Title)),
       );
     }),
     "The shelves are bare.",

@@ -882,6 +882,12 @@ let makeMissed
                 letGo ()
         })
 
+/// A story was deleted: what was remembered of its pages goes.
+let forget (engraver: Engraver) (story: string) =
+    for id, number in engraver.NoRoom.Keys do
+        if id = story then
+            engraver.NoRoom.TryRemove((id, number)) |> ignore
+
 /// False with pictures off (`--comfy off`).
 let areOn (engraver: Engraver) = engraver.Illustrator.IsSome
 

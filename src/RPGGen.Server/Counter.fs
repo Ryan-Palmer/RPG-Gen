@@ -248,11 +248,15 @@ let portrait (pictures: Pictures.Engraver) (stories: Store.StoriesRoot) (id: str
             match! bodyOf<Request> ctx with
             | None -> return! problem 400 "say whose counter it is" next ctx
             | Some request ->
+                // A portrait holds no pen, and is written into the story's folder.
+                use held = Holds.hold id |> Option.toObj
+
                 let load () =
                     opened stories id
                     |> Result.bind (fun story -> view story request.Trader |> Result.map (fun _ -> story))
 
                 match load () with
+                | Ok _ when isNull held -> return! problem 409 "there is nobody to paint here" next ctx
                 | Error _ -> return! problem 409 "there is nobody to paint here" next ctx
                 | Ok _ ->
                     try

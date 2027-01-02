@@ -412,6 +412,54 @@ document.addEventListener("keydown", (event) => {
 
 // ---------- Stories ----------
 
+/** The stories whose deletion the server has not yet answered. */
+const deleting = new Set<string>();
+
+/** Take a story off the shelf for good: its pages, pictures and voices go with it. */
+async function deleteStory(id: string, title: string): Promise<void> {
+  if (state.writing) return say(wait, true);
+  if (deleting.has(id)) return;
+  if (!confirm(`Delete "${title}" from the shelf? Its pages, pictures and voices go too, and it cannot be brought back.`)) return;
+  deleting.add(id);
+  try {
+    await api.deleteStory(id);
+    forgetStory(id);
+    await loadLibrary();
+    panel.focus(); // the button pressed is gone
+    say(`"${title}" is gone.`);
+  } catch (error) {
+    sayError(error);
+  } finally {
+    deleting.delete(id);
+  }
+}
+
+/** A deleted story is not loaded or written again: close it if it is the open one, and drop what was kept for it. */
+function forgetStory(id: string): void {
+  if (sentWords()?.storyId === id) sessionStorage.removeItem(sentKey);
+  if ((JSON.parse(sessionStorage.getItem(unsentKey) ?? "null") as Unsent | null)?.storyId === id) sessionStorage.removeItem(unsentKey);
+  keepOne(nextBookKey, id, undefined);
+  if (state.nextBook?.id === id) state.nextBook = undefined;
+  if (readHash().id === id) history.replaceState(null, "", location.pathname + location.search);
+  if (state.view?.Header.Id !== id) return;
+  asked++; // an answer about it that is still on its way is dropped
+  dropLive();
+  state.view = state.engraving = state.finishing = state.screen = undefined;
+  state.pages = [];
+  state.index = 0;
+  questioned = givenBack = openedBy = undefined;
+  missing = "";
+  input.value = "";
+  quill.setStory(undefined);
+  voice.show(undefined, 0, undefined);
+  previously.hide();
+  byId("book").classList.add("closed");
+  byId("story-title").textContent = "RPGGen";
+  byId("almanac").textContent = "";
+  document.title = "RPGGen — the storybook";
+  updateControls();
+}
+
 /** The page being written is gone, or stored. */
 function dropLive(): void {
   state.live?.dispose();
@@ -1610,6 +1658,7 @@ const storyPanel = (name: Parameters<typeof panelContent>[0]) =>
       if (state.writing) return say(wait, true);
       void openStory(id, undefined, true).catch(sayError);
     },
+    deleteStory: (id, title) => void deleteStory(id, title),
     newStory: (card) => void askHeroes(card),
     sequel: (id) => void askNextBook(id),
     writeOwn: () => void writeOwn(),

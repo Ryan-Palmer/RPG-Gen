@@ -218,7 +218,8 @@ let graph (words: string option) (picture: Picture) : Graph =
                 "scheduler", Text "simple"
                 "denoise", Number 1.0 ]
           node "decode" "VAEDecode" [ "samples", link "sampler"; "vae", link "vae" ]
-          node "save" "SaveImage" [ "images", link "decode"; "filename_prefix", Text "rpggen" ] ]
+          // A preview goes to ComfyUI's temp folder, emptied when it starts: no copy outlives a deleted story.
+          node "save" "PreviewImage" [ "images", link "decode" ] ]
 
     loaders @ text @ references @ conditioning @ sampling
 
