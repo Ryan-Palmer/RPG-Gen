@@ -312,16 +312,8 @@ test("the browser decodes a saved FLAC to the very samples of the WAV", async ({
   await page.route("**/voice/0.wav", (route) => route.fulfill({ contentType: "audio/flac", body: noise("flac") }));
   await page.goto(`/#/${id}`);
   const voice = page.locator("#voice");
-  const states = voice.evaluate(
-    (element) =>
-      new Promise<string>((resolve) =>
-        new MutationObserver((_, observer) => {
-          if (element.getAttribute("data-state") !== "saved") return;
-          observer.disconnect();
-          resolve("saved");
-        }).observe(element, { attributes: true }),
-      ),
-  );
+  await expect(page.getByRole("button", { name: "Read again" })).toBeEnabled();
+  const heard = Number((await voice.getAttribute("data-heard")) ?? 0);
   await page.getByRole("button", { name: "Read again" }).click();
-  expect(await states).toBe("saved");
+  await expect.poll(async () => Number(await voice.getAttribute("data-heard"))).toBe(heard + 1);
 });

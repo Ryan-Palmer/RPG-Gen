@@ -7,6 +7,7 @@ Run: voice/.venv/Scripts/python.exe -m unittest discover -s voice -p "test_*.py"
 from __future__ import annotations
 
 import io
+import struct
 import sys
 import threading
 import unittest
@@ -55,6 +56,15 @@ class Flac(unittest.TestCase):
         self.assertEqual(back.content, audio(samples))
         quiet = audio(np.zeros(48_000, np.int16))
         self.assertLess(len(post("/flac", quiet).content), len(quiet) // 10)
+
+    def test_the_wav_as_the_server_writes_it_is_taken(self):
+        # Speech.wavHeader's 44 bytes, then the samples.
+        data = noise().astype("<i2").tobytes()
+        header = struct.pack("<4sI8sIHHIIHH4sI", b"RIFF", 36 + len(data), b"WAVEfmt ", 16, 1, 1, 48_000, 96_000, 2,
+                             16, b"data", len(data))
+        packed = post("/flac", header + data)
+        self.assertEqual(packed.status_code, 200)
+        np.testing.assert_array_equal(sf.read(io.BytesIO(packed.content), dtype="int16")[0], noise())
 
     def test_it_needs_no_voice_and_waits_for_none(self):
         # A narrator whose lock a sentence holds, parked besides: nothing here may ask it anything.

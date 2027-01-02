@@ -106,6 +106,19 @@ let tests =
               Expect.equal handler.LastType "audio/wav" "content type"
           }
 
+          test "a saved FLAC goes to /wav as audio/flac, and the answer is the WAV; an older sidecar is a reason" {
+              let decode (handler: HttpMessageHandler) =
+                  use http = new HttpClient(handler)
+                  (sidecarDecoder http sidecar [| 1uy; 2uy |]).Result
+
+              let handler = answering HttpStatusCode.OK "RIFF"
+              Expect.equal (Expect.wantOk (decode handler) "decoded") "RIFF"B "the WAV"
+              Expect.equal handler.LastPath "/wav" "path"
+              Expect.equal handler.LastType "audio/flac" "content type"
+              let refused = decode (answering HttpStatusCode.NotFound "Not Found")
+              Expect.stringContains (Expect.wantError refused "refused") "404" "why"
+          }
+
           test "a null text is an empty transcript" {
               Expect.equal (transcribe (answering HttpStatusCode.OK """{"text":null}""")) (Ok "") "empty"
           }
