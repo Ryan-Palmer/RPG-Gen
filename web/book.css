@@ -537,12 +537,16 @@ a:focus-visible, summary:focus-visible, input:not([type="text"]):focus-visible, 
 .wax-dice { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.25em; max-width: 14em; }
 @media (max-width: 700px) { .wax-dice { max-width: 7.2em; } }
 
-/* Damage dice stand small beside the die that struck. */
-.wax-dice.damage-dice { flex: none; font-size: 0.62em; max-width: 14em; gap: 0.2em; }
+/* Damage dice stand small beside the die that struck; dice that something adds to the blow have its name under them. */
+.damage-dice { flex: none; display: flex; flex-wrap: wrap; align-items: flex-start; gap: 0.15em 0.35em; max-width: 13em; }
+.dice-group { display: grid; justify-items: center; }
+.damage-dice .wax-dice { font-size: 0.62em; max-width: 15em; gap: 0.2em; }
+.dice-from { font-size: 0.68em; font-style: italic; line-height: 1.3; color: var(--ink-soft); }
+.dice-added { align-self: center; font-size: 1.5em; color: var(--ink-soft); font-variant-numeric: lining-nums; }
 .damage-dice .seal-number { font-size: 1.5em; }
 .damage-dice .die-d4 .seal-number { top: 0.15em; left: -0.03em; font-size: 1.35em; }
 .damage-dice .die-d10 .seal-number { font-size: 1.3em; }
-@media (max-width: 700px) { .wax-dice.damage-dice { max-width: 7.2em; } }
+@media (max-width: 700px) { .damage-dice { max-width: 6em; } .damage-dice .wax-dice { max-width: 7.2em; } }
 .outcome-harm .badge-verdict { color: var(--vermilion); }
 
 .outcome-failure .seal, .outcome-miss .seal, .outcome-loss .seal { --wax: #44505a; --wax-dark: #1f262c; }

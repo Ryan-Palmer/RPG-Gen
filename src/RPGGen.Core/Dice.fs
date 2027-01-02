@@ -5,9 +5,13 @@ type Dice = { Count: int; Sides: int; Bonus: int }
 
 /// Dice of one size as rolled, and what is added to their sum: kept for the page.
 type RolledDice =
-    { Sides: int
-      Faces: int list
-      Modifier: int }
+    {
+        Sides: int
+        Faces: int list
+        Modifier: int
+        /// What adds them to a blow (Sneak Attack, Hex, poison); none for the blow's own.
+        From: string option
+    }
 
 module Dice =
     let d count sides =
@@ -21,7 +25,13 @@ module Dice =
     let kept (dice: Dice) (faces: int list) : RolledDice =
         { Sides = dice.Sides
           Faces = faces
-          Modifier = dice.Bonus }
+          Modifier = dice.Bonus
+          From = None }
+
+    /// `kept`, for the dice that `source` adds to a blow.
+    let keptFrom (source: string) (dice: Dice) (faces: int list) =
+        { kept dice faces with
+            From = Some source }
 
     let format dice =
         let bonus =

@@ -1063,4 +1063,4 @@ Phase 0 is done (go given by Ryan, 7 Dec); its record is `docs/phase0-findings.m
 - 2 January, batch 71: healing shows its real dice, each in the shape of its die, with the sum (#664, `HealingRolled`); dice that are not known show the hit points that came back.
 - 2 January, batch 72: a book can be deleted from the shelf with everything in its folder (#663, `Store.delete`, `Holds`); the painter's own copies of our pictures go each time `dev.ps1` starts it.
 - 2 January, batch 73: a page's reading is saved as FLAC, the same sound in under a third of the room (#665, the sidecar's `/flac`); WAV when it cannot, and old stories keep theirs.
-- 2 January, batch 74: a hit shows its real damage dice, small beside the attack roll, with the sum (#666, `DamageRolled`); one roll against many is told once; nothing about the rolls or the amounts changed.
+- 2 January, batch 74: a hit shows its real damage dice, small beside the attack roll, with what the extra ones are for (#666, `DamageRolled`); one roll against many is told once; nothing about the rolls or the amounts changed.

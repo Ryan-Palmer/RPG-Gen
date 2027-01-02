@@ -1722,10 +1722,12 @@ let sneakAttack =
                         OfAttack(miraId, wolfId),
                         [ { Sides = 6
                             Faces = [ 3 ]
-                            Modifier = 3 }
+                            Modifier = 3
+                            From = None }
                           { Sides = 6
                             Faces = [ 4 ]
-                            Modifier = 0 } ]
+                            Modifier = 0
+                            From = Some "Sneak Attack" } ]
                     ) ]
                   "the weapon's die and the Sneak Attack's"
 
@@ -1744,7 +1746,8 @@ let sneakAttack =
                         OfAttack(bramId, wolfId),
                         [ { Sides = 8
                             Faces = [ 3 ]
-                            Modifier = 3 } ]
+                            Modifier = 3
+                            From = None } ]
                     ) ]
                   "one d8"
 
@@ -1757,7 +1760,8 @@ let sneakAttack =
                         OfAttack(bramId, wolfId),
                         [ { Sides = 8
                             Faces = [ 2; 5 ]
-                            Modifier = 3 } ]
+                            Modifier = 3
+                            From = None } ]
                     ) ]
                   "two d8 in the order drawn"
 

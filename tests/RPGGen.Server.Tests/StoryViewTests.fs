@@ -284,7 +284,8 @@ let tests =
               let dice face =
                   [ { Sides = 6
                       Faces = [ face ]
-                      Modifier = 1 } ]
+                      Modifier = 1
+                      From = None } ]
 
               let save = Checked(bram, SavingThrow Dexterity, 12, d20, true)
 
@@ -313,7 +314,11 @@ let tests =
                     "Dexterity saving throw", [] ]
                   "each hit its own, the spell's dice with its blow, the shared roll before its saves"
 
-              let flat = [ { Sides = 1; Faces = []; Modifier = 1 } ]
+              let flat =
+                  [ { Sides = 1
+                      Faces = []
+                      Modifier = 1
+                      From = None } ]
 
               let punched =
                   { page with
@@ -333,7 +338,8 @@ let tests =
               let dice =
                   [ { Sides = 6
                       Faces = [ 4; 5 ]
-                      Modifier = 0 } ]
+                      Modifier = 0
+                      From = None } ]
 
               let page =
                   { List.last Fixture.story.Pages with

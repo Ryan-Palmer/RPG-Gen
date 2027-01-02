@@ -497,7 +497,8 @@ let casting =
                         OfArea(CharacterId "wren", "Burning Hands"),
                         [ { Sides = 6
                             Faces = [ 4; 5; 6 ]
-                            Modifier = 0 } ]
+                            Modifier = 0
+                            From = None } ]
                     ) ]
                   "the one roll, kept once"
 

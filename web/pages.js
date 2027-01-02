@@ -39,14 +39,17 @@ function diceSum(faces, modifier) {
     return { text, total };
 }
 const damageSum = (dice) => diceSum(dice.flatMap((group) => group.Faces), dice.reduce((sum, group) => sum + group.Modifier, 0));
-/** The damage dice, small beside what rolled them. */
-const damageDice = (dice) => el("div", { class: "wax-dice damage-dice" }, ...dice.flatMap((group) => group.Faces.map((face) => waxDie(group.Sides, face))));
-/** What a blow did, with its dice when they are known; their sum differs where something took from the blow. */
+/** The damage dice, small beside what rolled them, each size with what is added to it. Dice that something adds to the blow say what. */
+function damageDice(dice) {
+    const thrown = dice.filter((group) => group.Faces.length > 0);
+    return el("div", { class: "damage-dice", title: thrown.map(({ Faces, Sides, From }) => `${From ? `${From}: ` : ""}${Faces.length}d${Sides}`).join(", ") + `. ${damageSum(dice).text} damage.` }, ...thrown.map((group) => el("div", { class: "dice-group" }, el("div", { class: "wax-dice" }, ...group.Faces.map((face) => waxDie(group.Sides, face)), group.Modifier ? el("span", { class: "dice-added", text: signed(group.Modifier) }) : null), group.From ? el("span", { class: "dice-from", text: group.From }) : null)));
+}
+/** What a blow did, and what its dice came to where something took from it. */
 function damageTold({ Damage, DamageDice }) {
     if (DamageDice === undefined)
         return Damage === undefined ? "" : `${Damage} damage`;
-    const { text, total } = damageSum(DamageDice);
-    return Damage === undefined || Damage === total ? `${text} damage` : `${text} rolled, ${Damage} damage`;
+    const { total } = damageSum(DamageDice);
+    return Damage === undefined || Damage === total ? `${total} damage` : `${total} rolled, ${Damage} damage`;
 }
 /** Healing by dice: each die as rolled, their sum, and what came back of it. */
 function healingBadge(roll, sides, side) {

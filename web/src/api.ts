@@ -262,6 +262,8 @@ export interface RolledDice {
   Sides: number;
   Faces: number[];
   Modifier: number;
+  /** What adds them to a blow (Sneak Attack, Hex, poison); none for the blow's own. */
+  From?: string;
 }
 
 export interface RollView {

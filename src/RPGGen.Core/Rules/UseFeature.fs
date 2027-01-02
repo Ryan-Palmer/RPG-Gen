@@ -356,7 +356,7 @@ let sneakAttackRolled (rng: Rng) (world: World) (attacker: Character) (weapon: I
             ->
             let dice = ClassFeatures.sneakAttackDice attacker critical
             let faces, total = Rng.roll rng dice
-            total, Some(Dice.kept dice faces)
+            total, Some(Dice.keptFrom "Sneak Attack" dice faces)
         | _ -> none
     | _ -> none
 

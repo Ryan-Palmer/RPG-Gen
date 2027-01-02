@@ -240,7 +240,7 @@ let marked (rng: Rng) (world: World) (attacker: Character) (target: Character) (
                         Ends = held.Until
                         EndsAfterRound = held.EndsAfterRound }
                   ) ],
-            [ Dice.kept dice faces ]
+            [ Dice.keptFrom (if held.Spell = "hex" then "Hex" else "Hunter's Mark") dice faces ]
         else
             [], [], []
     | _ -> [], [], []

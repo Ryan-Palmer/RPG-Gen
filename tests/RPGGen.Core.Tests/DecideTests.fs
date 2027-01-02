@@ -669,7 +669,8 @@ let tests =
                       dice
                       [ { Sides = 6
                           Faces = [ 3; 4 ]
-                          Modifier = 0 } ]
+                          Modifier = 0
+                          From = None } ]
                       "the dice are kept"
               | other -> failtestf "25 feet: %A" other
 

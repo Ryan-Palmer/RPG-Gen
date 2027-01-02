@@ -67,7 +67,7 @@ let private land rng (world: World) (actor: Character) (target: Character) (line
             |> List.map (fun (dice, damageType) ->
                 let thrown = if critical then { dice with Count = dice.Count * 2 } else dice
                 let faces, total = Rng.roll rng thrown
-                (total, damageType), Dice.kept thrown faces)
+                (total, damageType), Dice.keptFrom (string damageType) thrown faces)
 
         let more, moved, marks = Spellcasting.marked rng world actor target critical
 

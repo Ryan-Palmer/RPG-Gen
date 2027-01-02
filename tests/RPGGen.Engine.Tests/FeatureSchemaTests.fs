@@ -200,7 +200,8 @@ let tests =
                       OfHazard bramId,
                       [ { Sides = 6
                           Faces = [ 4 ]
-                          Modifier = 0 } ]
+                          Modifier = 0
+                          From = None } ]
                   )
 
               let after = Evolve.fold world blow

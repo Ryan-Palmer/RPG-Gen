@@ -381,7 +381,7 @@ let private resolveOnHit (cast: Casting) (hit: Spells.HitSpell) (start: Resolvin
             let faces, amount = Rng.roll cast.Rng thrown
             let damaged = damageTarget cast start (struck start) amount extra.Type
             let source = OfSpellOnHit(cast.Caster.Id, cast.Aimed.Head)
-            push start [] (damaged @ diceKept source [ Dice.kept thrown faces ] damaged) []
+            push start [] (damaged @ diceKept source [ Dice.keptFrom cast.Spell.Name thrown faces ] damaged) []
 
     match hit.Hold with
     | Some(ability, conditions) when (struck wounded).Life <> Dead ->
