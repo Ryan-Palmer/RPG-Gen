@@ -123,12 +123,15 @@ test("a reader who writes on hears a sentence that has come to its end, and one 
 
   const rate = 8000;
   const sound = (seconds: number) => Buffer.alloc(rate * seconds * 2, 1);
+  // A reading gathers 2.5 s of sound before it is heard (#667).
+  const begun = () => page.waitForTimeout(2_600);
   const sentence = (index: number) => say({ kind: "sentence", story: id, page: 1, index, text: "", rate });
   sentence(0);
   say(sound(3));
   sentence(1);
   say(sound(30));
   await expect(voice).toHaveAttribute("data-state", "live");
+  await begun();
   await write(page, "We climb to the cave");
   await expect(book(page)).toHaveAttribute("data-page", "2");
   await expect(voice).toHaveAttribute("data-page", "1");
@@ -144,6 +147,7 @@ test("a reader who writes on hears a sentence that has come to its end, and one 
   say({ kind: "sentence", story: id, page: 2, index: 0, text: "", rate });
   say(sound(4));
   await expect(voice).toHaveAttribute("data-page", "2");
+  await begun();
   await write(page, "We look about");
   await expect(book(page)).toHaveAttribute("data-page", "3");
   await expect(voice).toHaveAttribute("data-state", "live");

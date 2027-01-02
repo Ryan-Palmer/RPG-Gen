@@ -67,6 +67,8 @@ def startup() -> None:
     wav, txt = NARRATOR_DIR / "reference.wav", NARRATOR_DIR / "reference.txt"
     if wav.exists() and txt.exists():
         narrator.set_reference(wav, txt.read_text(encoding="utf-8").strip())
+        # The first speech after a start is slow, so nobody hears it (#667).
+        narrator.warm()
     print(f"voice ready in {time.perf_counter() - t:.1f}s; reference={narrator.has_reference}", flush=True)
 
 

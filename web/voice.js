@@ -37,6 +37,9 @@ export const hushEvent = "rpggen:hush";
 export const readingEvent = "rpggen:reading";
 /** How long a sentence that is not said to its end takes to fade out. */
 const fadeSeconds = 0.4;
+/** The sound that a live reading has in hand before it plays, and again when it has run dry (#667): the voice is made only
+ * a tenth faster than it plays, so with less each small delay is heard. */
+const leadSeconds = 2.5;
 export class Voice {
     root;
     muteButton;
@@ -260,8 +263,9 @@ export class Voice {
     /** The reader has written on: the live sentence they hear is played as far as its sound has come, and nothing after it. */
     stopAfterSentence() {
         const [hears] = this.sounds;
-        if (!hears)
-            return this.stop(); // between two sentences, or in a gap
+        // Between two sentences, in a gap, or not begun.
+        if (!hears || hears.from > this.audio().context.currentTime)
+            return this.stop();
         this.drop(this.sounds.filter((sound) => sound.sentence > hears.sentence));
         // One that is not the last begun has come whole.
         if (hears.sentence === this.sentences)
@@ -342,7 +346,8 @@ export class Voice {
         const buffer = context.createBuffer(1, samples.length, rate);
         const channel = buffer.getChannelData(0);
         samples.forEach((sample, index) => (channel[index] = sample / 32768));
-        const at = Math.max(this.nextAt, context.currentTime + 0.05);
+        const now = context.currentTime;
+        const at = this.nextAt > now ? this.nextAt : now + leadSeconds;
         this.nextAt = at + buffer.duration;
         this.play(buffer, at, "live", this.live?.page ?? this.view?.number);
     }

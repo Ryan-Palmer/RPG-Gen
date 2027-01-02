@@ -192,6 +192,13 @@ class Narrator:
             raise ValueError("the designed clip is too short for its words")
         return at_level(wav, self.sample_rate, self.level) if self.level else wav
 
+    def warm(self) -> None:
+        """Say one line to nobody, so that the first page does not wait for the model's first run."""
+        with self._lock:
+            self._wake()
+            for _ in self._generate("The lamps are lit, and the old road waits for them.", None):
+                pass
+
     # ---- cloned streaming speech
     def _generate(self, text: str, clip: tuple[bytes, str] | None):
         prompt, prompt_tokens = self._voice(clip)
