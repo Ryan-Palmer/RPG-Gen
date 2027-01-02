@@ -1057,3 +1057,4 @@ Phase 0 is done (go given by Ryan, 7 Dec); its record is `docs/phase0-findings.m
 - 1 January, batch 66: a blow whose weapon nobody named is made with the weapon in the hero's hand, in a round and as the first blow; the model had picked one that was put away on the Party page (found in play). Words that say how ("stabs", "with his sword") still choose. Two of two turns on copies of the story right, and two with the weapon named.
 - 2 January: on the character form, the line of a save no longer replaces what a form opened at once after it says (a race that failed one browser test on GitHub in batch 65).
 - 2 January, batch 67: the sheet says which spells and features are a bonus action, and that it leaves room for another act (asked in play).
+- 2 January, batch 68: hit points that come back stand beside the dice ("Healing Word": "is healed, 6 HP back"), with the healer's turn in a round, and in the bound book; a long rest shows none (asked in play).

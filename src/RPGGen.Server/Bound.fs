@@ -225,6 +225,12 @@ let private note (roll: RollView) =
             $"note outcome-{roll.Outcome}"
             [ block "span" "note-who" [ Text roll.Who ]
               Text $""" {roll.What}{roll.Reason |> Option.map (sprintf " (%s)") |> Option.defaultValue ""}. """ ]
+    elif roll.Outcome = "healed" then
+        block
+            "p"
+            "note outcome-healed"
+            [ block "span" "note-who" [ Text roll.Who ]
+              Text $" {roll.What}: {roll.Regained |> Option.defaultValue 0} HP back. " ]
     elif roll.Outcome = "initiative" then
         block
             "p"

@@ -248,6 +248,7 @@ export type RollOutcome =
   | "win"
   | "loss"
   | "refused"
+  | "healed"
   // Round pages (#102)
   | "initiative"
   | "skipped"
@@ -265,6 +266,8 @@ export interface RollView {
   Against: string; // "" for initiative and turns with no die
   Outcome: RollOutcome;
   Damage?: number;
+  /** Hit points that came back; only with "healed". */
+  Regained?: number;
   Reason?: string;
   /** Round pages only: the roller's side, whose turn (a character id; none for initiative) and the round. */
   Side?: SideWord;

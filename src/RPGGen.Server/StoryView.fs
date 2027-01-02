@@ -209,9 +209,11 @@ type RollView =
         Total: int
         /// "DC 15", "AC 13", "vs 12"; "" when nothing was rolled
         Against: string
-        /// success | failure | hit | critical | miss | win | loss | refused; on round pages also initiative | skipped | closed
+        /// success | failure | hit | critical | miss | win | loss | refused | healed; on round pages also initiative | skipped | closed
         Outcome: string
         Damage: int option
+        /// Hit points that came back; only with the outcome "healed".
+        Regained: int option
         Reason: string option // why a refused or skipped turn could not be taken, or what a closed one was spent on
         // Round pages only (#102); None elsewhere, so other pages' JSON is unchanged.
         /// party | foe: the side of whoever rolled.
@@ -637,6 +639,7 @@ let private rollViewsIn
           Against = against
           Outcome = outcome
           Damage = damage
+          Regained = None
           Reason = None
           Side = None
           Turn = None
@@ -817,6 +820,7 @@ let private withHolds sideOf (world: World) (page: Page) (views: RollView list) 
                   Against = $"DC {dc}"
                   Outcome = (if held then "success" else "failure")
                   Damage = None
+                  Regained = None
                   Reason = None
                   Side = sideOf who |> Option.map sideWord
                   Turn = near |> Option.bind _.Turn
@@ -880,6 +884,62 @@ let private byCode (page: Page) (who: CharacterId) =
         | Dodge _ when order.Actor = who && List.contains (Unrolled who) page.Rolls -> Some "kept on guard"
         | _ -> None)
 
+/// The page's dice with a line for each hit point that came back: healing always works, so no roll tells of it. On a round page
+/// it stands with its healer's turn. A long rest heals everybody, and the page says that it was one.
+let private withHealing sideOf (turnOrder: CharacterId list) (world: World) (page: Page) (views: RollView list) =
+    let name id = world.Characters.TryFind id |> Option.map _.Name |> Option.defaultValue (Id.character id)
+
+    let healerOf patient =
+        page.Actions
+        |> List.tryFind (fun action ->
+            match action.Kind with
+            | Cast(spell, targets) ->
+                (Spells.tryFind (Id.spell spell) |> Option.exists _.Effect.IsHealing)
+                && List.contains patient targets
+            | UseFeature(_, Some target) -> target = patient && patient <> action.Actor
+            | _ -> false)
+        |> Option.map _.Actor
+        |> Option.defaultValue patient
+
+    let placeOf healer = turnOrder |> List.tryFindIndex ((=) healer)
+
+    if page.Events |> List.exists _.IsLongRestEnded then
+        views
+    else
+        page.Events
+        |> List.choose (function
+            | Healed(patient, amount, _) when amount > 0 -> Some(patient, amount)
+            | _ -> None)
+        |> List.fold
+            (fun (views: RollView list) (patient, amount) ->
+                let healer = healerOf patient
+
+                let line =
+                    { Who = Strangers.heading (name healer)
+                      What = if healer = patient then "is healed" else $"heals {name patient}"
+                      Faces = []
+                      Kept = 0
+                      Modifier = 0
+                      Total = 0
+                      Against = ""
+                      Outcome = "healed"
+                      Damage = None
+                      Regained = Some amount
+                      Reason = None
+                      Side = page.Round |> Option.bind (fun _ -> sideOf healer) |> Option.map sideWord
+                      Turn = page.Round |> Option.map (fun _ -> Id.character healer)
+                      Round = page.Round }
+
+                // Before the first turn that comes after the healer's.
+                let isLater (view: RollView) =
+                    match view.Turn, placeOf healer with
+                    | Some turn, Some place -> placeOf (CharacterId turn) |> Option.exists (fun other -> other > place)
+                    | _ -> false
+
+                let at = views |> List.tryFindIndex isLater |> Option.defaultValue views.Length
+                views |> List.insertAt at line)
+            views
+
 /// One page's dice, given the world before it (for the fight as it ran on that page) and `world`, the story's latest
 /// world (for names). On a round page, the order of battle is the fight's order during the page (its last state, so
 /// a fight won on this page still shows), each with their health as the page ends; hidden combatants are left out.
@@ -897,6 +957,7 @@ let pageDice (rename: string -> string) (world: World) (before: World) (page: Pa
                 page.Events
                 (toldRolls rename before page)
             |> withHolds (fun _ -> None) world page
+            |> withHealing (fun _ -> None) [] world page
           Round = None
           Order = None }
     | Some _ ->
@@ -938,6 +999,7 @@ let pageDice (rename: string -> string) (world: World) (before: World) (page: Pa
                 page.Events
                 (toldRolls rename before page)
             |> withHolds sideOf world page
+            |> withHealing sideOf (order |> List.map _.Id) world page
           Round = page.Round
           Order = combat |> Option.map (fun combat -> combat.Order |> List.choose view) }
 

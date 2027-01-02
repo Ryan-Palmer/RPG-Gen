@@ -189,6 +189,69 @@ let tests =
               Expect.stringContains lines "- Bram: loses the turn (down)" "a skipped turn"
           }
 
+          test "hit points that came back stand in the dice" {
+              let world = Evolve.ofPages Fixture.story.Pages
+              let mira, bram = CharacterId "mira", CharacterId "bram"
+              let hp = world.Characters[bram].Hp
+
+              let word targets =
+                  { Actor = mira
+                    Intent = "Mira prays"
+                    Kind = Cast(SpellId "healing-word", targets) }
+
+              let page =
+                  { List.last Fixture.story.Pages with
+                      Round = None
+                      Actions = [ word [ bram ] ]
+                      Rolls = [ Unrolled mira ]
+                      Events = [ Healed(bram, 6, hp) ] }
+
+              let shown page =
+                  (StoryView.pageDice id world world page).Rolls
+                  |> List.map (fun roll -> roll.Who, roll.What, roll.Outcome, roll.Regained)
+
+              Expect.equal (shown page) [ "Mira", "heals Bram", "healed", Some 6 ] "a friend"
+              Expect.equal (shown { page with Actions = [] }) [ "Bram", "is healed", "healed", Some 6 ] "a potion"
+
+              Expect.isEmpty
+                  (shown
+                      { page with
+                          Events = [ Healed(bram, 0, hp) ] })
+                  "nothing came back"
+
+              let slept = page.Events @ [ LongRestEnded world.Clock ]
+              Expect.isEmpty (shown { page with Events = slept }) "a long rest"
+
+              // In a round: with the healer's turn.
+              let combatant id initiative =
+                  { Id = id
+                    Side = PartySide
+                    Initiative = initiative
+                    Zone = None }
+
+              let began =
+                  FightBegan
+                      { Round = 1
+                        Order = [ combatant mira 15; combatant bram 10 ]
+                        Timers = []
+                        StartedOnPage = 0
+                        Fled = None
+                        Edges = None }
+
+              let refused = Refused(bram, "Bram has no rope left")
+
+              let round =
+                  { page with
+                      Round = Some 1
+                      Rolls = [ Unrolled mira; refused ]
+                      Events = began :: page.Events }
+
+              let turns =
+                  (StoryView.pageDice id world world round).Rolls |> List.map (fun roll -> roll.Outcome, roll.Turn)
+
+              Expect.equal turns [ "healed", Some "mira"; "refused", Some "bram" ] "before the turn after hers"
+          }
+
           test "a spell that never misses stands in the dice with its damage" {
               let world = Evolve.ofPages Fixture.story.Pages
               let mira, bram = CharacterId "mira", CharacterId "bram"
