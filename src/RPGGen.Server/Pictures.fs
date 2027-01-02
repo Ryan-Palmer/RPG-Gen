@@ -360,6 +360,29 @@ let withVoice (voice: Voice.Voice) (engraver: Engraver) = { engraver with Voice 
 /// The engraver, also telling `made` of each stored page (#640).
 let withMade (made: string -> Page list -> unit) (engraver: Engraver) = { engraver with Made = made }
 
+/// The engraver, also telling `painted` of each portrait that it paints for a story (#680): the story and the portraits' paths.
+let withPainted (painted: Store.Story -> string list -> unit) (engraver: Engraver) =
+    let telling (story: Store.Story) (drawing: Task<Result<Illustrate.Illustration, string>>) =
+        task {
+            let! drawn = drawing
+            drawn |> Result.iter (fun illustration -> painted story illustration.Portraits)
+            return drawn
+        }
+
+    { engraver with
+        Illustrator =
+            engraver.Illustrator
+            |> Option.map (fun paint -> fun story number ct -> telling story (paint story number ct))
+        Portraits =
+            engraver.Portraits
+            |> Option.map (fun paint ->
+                fun story who ct ->
+                    paint story who ct
+                    |> TaskResult.map (fun drawn ->
+                        { drawn with
+                            Portraits = [ Portraits.original who ] })
+                    |> telling story) }
+
 /// No pictures (`--comfy off`): pages are stored and shown, and nothing is drawn.
 let none () =
     { Illustrator = None

@@ -1194,6 +1194,7 @@ let main args =
             |> Pictures.withMade (fun id pages ->
                 CharacterStore.carryToMade (Log.write "Characters") characters stories id pages
                 Keepsakes.turnTo things id)
+            |> Pictures.withPainted (Faces.keepFirst characters stories (Log.write "Characters"))
             |> Pictures.withVoice voice
           Voice = voice }
 

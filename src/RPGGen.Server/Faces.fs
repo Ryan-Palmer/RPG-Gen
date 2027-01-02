@@ -6,6 +6,7 @@ open System
 open System.Collections.Concurrent
 open System.IO
 open System.Threading.Tasks
+open FsToolkit.ErrorHandling
 open RPGGen.Core
 open RPGGen.Core.CharacterLibrary
 open RPGGen.Engine
@@ -85,3 +86,49 @@ let painter
                     finally
                         folder.Delete true
         }
+
+/// The portraits at `paths` were just painted for a story. Whoever of them is in the library with no portrait yet keeps this one
+/// (#680): they look the same in the library, and in the next story that they come into. Only their first look, and only in the
+/// style that the library paints in.
+let keepFirst
+    (root: CharacterStore.LibraryRoot)
+    stories
+    (log: Log.Note -> unit)
+    (story: Store.Story)
+    (paths: string list)
+    =
+    try
+        let world = Evolve.ofPages story.Pages
+
+        let painted =
+            if Illustrate.styleFor story.Header.Style world.Bible = Illustrate.defaultStyle.Prompt then
+                world.Characters.Values
+                |> Seq.filter (fun person -> List.contains (Portraits.original person.Id) paths)
+                |> Seq.toList
+            else
+                []
+
+        if not painted.IsEmpty then
+            let looks = Portraits.looksOf story.Pages
+            let faceless = CharacterStore.faceless root (fun _ -> true)
+
+            for person in painted do
+                let isThem (one: CharacterStore.Kept) =
+                    let hero = one.Character.Hero
+
+                    StoryArc.sameName hero.Name person.Name
+                    && hero.Pronouns = person.Pronouns
+                    && (looks
+                        |> Map.tryFind person.Id
+                        |> Option.bind List.tryHead
+                        |> Option.exists (fun look -> Text.oneLine look.Text = Text.oneLine hero.Looks))
+
+                match List.tryFind isThem faceless with
+                | None -> ()
+                | Some one ->
+                    Path.Combine(Store.folder stories story.Header.Id, Portraits.original person.Id)
+                    |> CharacterStore.takeFace root one.Id (likenessOf one.Character)
+                    |> Result.teeError (Log.because "a story's portrait was not kept for the library" >> log)
+                    |> ignore
+    with error ->
+        log (Log.because "a story's portrait was not kept for the library" error.Message)

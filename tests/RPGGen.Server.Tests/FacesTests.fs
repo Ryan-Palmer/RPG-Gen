@@ -291,4 +291,116 @@ let tests =
                           ending.SetResult(Ok())
                           do! until "painted" (fun () -> faces root = [ "ada", true; "bo", true ])
                       })
+          }
+
+          testTask "whoever a story paints first keeps that portrait in the library (#680)" {
+              do!
+                  within [ "Ada"; "Bo"; "Cy" ] (Ok()) (fun root studio _ logged _ ->
+                      task {
+                          let folder = Path.Combine(Path.GetTempPath(), $"rpggen-first-{Guid.NewGuid():N}")
+                          let stories = Store.StoriesRoot folder
+
+                          /// A story where Ada looks as her card says and Bo does not, painted in `style`.
+                          let storyIn (style: string) : Store.Story =
+                              let opening =
+                                  Expect.wantOk
+                                      (Setup.opening
+                                          { Samples.compass with
+                                              Bible =
+                                                  { Samples.compass.Bible with
+                                                      ArtStyle = style } })
+                                      "an opening"
+
+                              let sitter name =
+                                  let one =
+                                      CharacterStore.list root
+                                      |> fst
+                                      |> List.find (fun one -> one.Character.Hero.Name = name)
+
+                                  (CharacterStore.sitter one).Value
+
+                              let people =
+                                  [ sitter "Ada"
+                                    { sitter "Bo" with
+                                        Visual = "a thin stranger" }
+                                    sitter "Cy" ]
+
+                              let blank =
+                                  """{"Number":0,"Input":"","Actions":[],"Rolls":[],"Requested":[],"Rejected":[],"Repaired":false,"Events":[],"Beat":"","Summary":"","Narration":"","Timings":{}}"""
+                                  |> Json.deserialize<Page>
+
+                              let header =
+                                  """{"Id":"first","Title":"First","LogVersion":1,"Seed":1,"Created":"2027-01-02T12:00:00+00:00"}"""
+                                  |> Json.deserialize
+                                  |> fun read -> Expect.wantOk read "a header"
+
+                              { Header = header
+                                Pages =
+                                  [ { Expect.wantOk blank "a page" with
+                                        Events = opening @ List.map CharacterCreated people } ] }
+
+                          let pathOf id = Portraits.original (CharacterId id)
+
+                          /// Each is painted alone, as at a counter.
+                          let engraver =
+                              Pictures.none ()
+                              |> Pictures.withPortraits (fun story who ct ->
+                                  let file = Path.Combine(folder, story.Header.Id, Portraits.original who)
+
+                                  (Pictures.fakeFace TimeSpan.Zero).Paint
+                                      file
+                                      (Evolve.ofPages story.Pages).Characters[who]
+                                      ignore
+                                      ct)
+                              |> Pictures.withPainted (Faces.keepFirst root stories (Log.text >> logged.Enqueue))
+
+                          let paint story =
+                              task {
+                                  for who in [ "ada"; "bo" ] do
+                                      let! _ =
+                                          Pictures.paintPortrait
+                                              engraver
+                                              stories
+                                              (fun () -> Ok story)
+                                              (fun () -> Task.FromResult false)
+                                              (CharacterId who)
+                                              CancellationToken.None
+
+                                      ()
+                              }
+
+                          try
+                              do! paint (storyIn "watercolour")
+
+                              Expect.equal
+                                  (faces root)
+                                  [ "ada", false; "bo", false; "cy", false ]
+                                  "not in another style"
+
+                              do! paint (storyIn Illustrate.defaultStyle.Prompt)
+
+                              Expect.equal
+                                  (faces root)
+                                  [ "ada", true; "bo", false; "cy", false ]
+                                  "hers; not one who looks otherwise, nor one who was not painted"
+
+                              Expect.equal studio.Begun 0 "and not painted again"
+                              Expect.isEmpty logged "no trouble"
+                              let (CharacterStore.LibraryRoot library) = root
+                              File.WriteAllBytes(Path.Combine(folder, "first", pathOf "ada"), [| 1uy |])
+
+                              Faces.keepFirst
+                                  root
+                                  stories
+                                  (Log.text >> logged.Enqueue)
+                                  (storyIn Illustrate.defaultStyle.Prompt)
+                                  [ pathOf "ada" ]
+
+                              Expect.isTrue
+                                  (Store.isWholePng (Path.Combine(library, "ada.png")))
+                                  "a later one is not put over it"
+                          finally
+                              if Directory.Exists folder then
+                                  Directory.Delete(folder, true)
+                      })
           } ]
