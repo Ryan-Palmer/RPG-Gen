@@ -13,7 +13,8 @@ open RPGGen.Engine.Tests.IllustrateTests
 let private figure name stands does : SceneStep.Figure =
     { Name = name
       Stands = stands
-      Does = does }
+      Does = does
+      LooksAt = "" }
 
 let private lanterns: SceneStep.Scene =
     { Figures =
@@ -39,6 +40,22 @@ let tests =
                       [ "Mira"; "Tam" ]
                   ))
                   "the scene"
+          }
+
+          test "says what each looks at" {
+              let eyes =
+                  { lanterns with
+                      Figures =
+                          lanterns.Figures
+                          |> List.map (fun one ->
+                              { one with
+                                  LooksAt = (if one.Name = "Mira" then "Tam." else " ") }) }
+
+              Expect.equal
+                  (SceneStep.words [ "Mira"; "Tam" ] eyes |> Option.map fst)
+                  (Some
+                      "A scene with 2 separate figures. On the left, Mira kneels, a lit lantern in her hands, head turned and eyes on Tam. In the middle, Tam holds up a lit lantern. A dark tunnel.")
+                  "one told, one not"
           }
 
           test "is left out when it is of other people, or says nothing of one" {

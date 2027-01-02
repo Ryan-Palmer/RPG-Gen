@@ -9,9 +9,13 @@ open System.Threading
 open RPGGen.Core
 
 type Figure =
-    { Name: string
-      Stands: string
-      Does: string }
+    {
+        Name: string
+        Stands: string
+        Does: string
+        /// What their eyes are on: the portraits face the viewer, and so did the people in the pictures.
+        LooksAt: string
+    }
 
 type Scene =
     { Figures: Figure list; Around: string }
@@ -35,6 +39,12 @@ let private fromLeft (figure: Figure) =
 let words (people: string list) (scene: Scene) =
     let blank (figure: Figure) = String.IsNullOrWhiteSpace figure.Stands || String.IsNullOrWhiteSpace figure.Does
 
+    let eyes (figure: Figure) =
+        if String.IsNullOrWhiteSpace figure.LooksAt then
+            ""
+        else
+            $", head turned and eyes on {figure.LooksAt.Trim().TrimEnd('.')}"
+
     if
         (scene.Figures |> List.map _.Name.Trim() |> List.sort) <> List.sort people
         || scene.Figures |> List.exists blank
@@ -47,7 +57,8 @@ let words (people: string list) (scene: Scene) =
             ordered
             |> List.map (fun figure ->
                 let place = figure.Stands.Trim().TrimEnd('.') |> first Char.ToUpperInvariant
-                $"{place}, {figure.Name.Trim()} {figure.Does |> sentence |> first Char.ToLowerInvariant}")
+                let act = figure.Does.Trim().TrimEnd('.') |> first Char.ToLowerInvariant
+                $"{place}, {figure.Name.Trim()} {act}{eyes figure}.")
 
         let count =
             match people with

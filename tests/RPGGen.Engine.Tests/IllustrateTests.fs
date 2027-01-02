@@ -320,7 +320,10 @@ let tests =
               Expect.stringStarts prompt "Mira leans toward Old Tam on the pier, Bram behind her." "shot first"
               Expect.stringContains prompt $"The place: {place.Value.Visual}." "place visual"
               Expect.stringContains prompt "Mood: Somber." "mood"
-              Expect.stringContains prompt staging "staging line"
+              Expect.stringContains prompt (staging [ mira; tam; bram ]) "staging line"
+              Expect.stringContains (staging [ mira; tam ]) "Every face" "where faces turn"
+              Expect.stringContains (staging [ mira ]) "Mira is drawn once" "nobody beside one who is alone"
+              Expect.isFalse ((staging []).Contains "face") "a place has no face"
 
               Expect.stringContains
                   prompt

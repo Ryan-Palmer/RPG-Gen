@@ -46,7 +46,14 @@ let engraving =
 /// Signs render gibberish and a fake signature appears in corners without this.
 let noText = "No text, no lettering, no signature."
 
-let staging = "Show the action in mid-movement, seen from the side, not posing for the viewer."
+/// The portraits face the viewer, so the painter is told where faces turn. "Every face" of one person alone drew a second one.
+let staging (cast: Character list) =
+    match cast with
+    | [] -> "Show the action in mid-movement, seen from the side."
+    | [ one ] ->
+        $"A candid moment in mid-movement, seen from the side. {one.Name} is drawn once, the face in profile, busy with the act and not looking out of the picture."
+    | _ ->
+        "A candid moment in mid-movement, seen from the side. Every face is in profile or three-quarter view, turned to what that person looks at; nobody looks out of the picture."
 
 let styleOf (bible: WorldBible) = if String.IsNullOrWhiteSpace bible.ArtStyle then engraving else bible.ArtStyle.Trim()
 
@@ -353,7 +360,7 @@ let pagePrompt (style: string) (shot: Shot) (setting: string list) (cast: Charac
             let described = cast |> List.map (named ": ")
             [ $"{cited}; keep their faces, hair, clothes and equipment." ] @ described
 
-    [ sentence shot.Shot ] @ setting @ Option.toList mood @ [ staging ]
+    [ sentence shot.Shot ] @ setting @ Option.toList mood @ [ staging cast ]
     |> fun parts -> parts @ who @ [ "Clear, natural anatomy."; $"Style: {sentence style}"; noText ]
     |> String.concat " "
 
