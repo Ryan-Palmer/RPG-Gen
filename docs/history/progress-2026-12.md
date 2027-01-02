@@ -1061,3 +1061,4 @@ Phase 0 is done (go given by Ryan, 7 Dec); its record is `docs/phase0-findings.m
 - 2 January, batch 69: just before a page is painted the model reads it and says where each person stands, what they do and what they hold (#662, `SceneStep`); a failure leaves the storyteller's line.
 - 2 January, batch 70: the painter has the portraits from left to right as people stand, hears only of weapons that the page speaks of, and keeps each person in view (#662).
 - 2 January, batch 71: healing shows its real dice, each in the shape of its die, with the sum (#664, `HealingRolled`); dice that are not known show the hit points that came back.
+- 2 January, batch 72: a book can be deleted from the shelf with everything in its folder (#663, `Store.delete`, `Holds`); the painter's own copies of our pictures go each time `dev.ps1` starts it.

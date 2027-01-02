@@ -116,8 +116,12 @@ $Services = [ordered]@{
             '--extra-model-paths-config', (Join-Path $Root 'comfy\words.yaml'),
             '--listen', '127.0.0.1', '--port', '8188')
         WorkDir = $ComfyHome
-        Dirs = @($ComfyUser, (Join-Path $RunDir 'comfy-input'), (Join-Path $RunDir 'comfy-output\words'))
-        Clear = Join-Path $RunDir 'comfy-output\words\*.safetensors'
+        Dirs = @($ComfyUser, (Join-Path $RunDir 'comfy-input\rpggen'), (Join-Path $RunDir 'comfy-output\words'))
+        # Its own copies of our pictures too: each story has its own, and no copy outlives a deleted story.
+        Clear = @(
+            (Join-Path $RunDir 'comfy-output\words\*.safetensors'),
+            (Join-Path $RunDir 'comfy-output\rpggen_*.png'),
+            (Join-Path $RunDir 'comfy-input\rpggen\*.png'))
         Env = @{ PYTHONUNBUFFERED = '1' }
     }
     voice = @{
