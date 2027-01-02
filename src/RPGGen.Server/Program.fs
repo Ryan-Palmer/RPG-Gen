@@ -1093,7 +1093,13 @@ let main args =
             Log.started
                 $"Pictures: ComfyUI at {address} (each page is shown first; its picture follows, or is logged as missing)."
 
-            let pages, covers, portraits, faces = Pictures.comfy stories address
+            // The model says what each picture shows (#662); a canned page's shot is its own.
+            let describe =
+                match settings.Fake with
+                | None -> SceneStep.describer (new Net.Http.HttpClient()) settings.Model
+                | Some _ -> Illustrate.asWritten
+
+            let pages, covers, portraits, faces = Pictures.comfy describe stories address
 
             Pictures.engraver pages (Log.write "Pictures")
             |> Pictures.withCovers covers

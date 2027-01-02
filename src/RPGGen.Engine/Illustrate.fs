@@ -882,7 +882,29 @@ let private paint
               Freed = Ok 0 } // filled in by `evicting`
     }
 
-let private illustrate client gpuUsed (folder: string) (story: Store.Story) (number: int) before ct =
+/// What a page's picture shows, from the page, the world, the shot and the people drawn (#662, `SceneStep`). None: the
+/// shot as it is.
+type Describe =
+    Page
+        -> World
+        -> Shot
+        -> Character list
+        -> System.Threading.CancellationToken
+        -> System.Threading.Tasks.Task<string option>
+
+/// The shot as it is.
+let asWritten: Describe = fun _ _ _ _ _ -> System.Threading.Tasks.Task.FromResult None
+
+let private illustrate
+    (describe: Describe)
+    client
+    gpuUsed
+    (folder: string)
+    (story: Store.Story)
+    (number: int)
+    before
+    ct
+    =
     taskResult {
         let! page =
             story.Pages
@@ -897,9 +919,12 @@ let private illustrate client gpuUsed (folder: string) (story: Store.Story) (num
 
         let people = cast world shot.Shot page.Cast
         let width, height = pageSize
+        let! scene = describe page world shot people ct |> Task.map Ok
+
+        let told = scene |> Option.fold (fun shot scene -> { shot with Shot.Shot = scene }) shot
 
         let compose drawn : Picture =
-            { Prompt = pagePrompt style shot (settingOf world shot page.Setting) drawn
+            { Prompt = pagePrompt style told (settingOf world shot page.Setting) drawn
               Seed = pageSeed story.Header.Id number
               Width = width
               Height = height
@@ -1021,7 +1046,8 @@ let private evicting
 /// Illustrate one stored page: make the missing portraits of its cast as they look on it (Portraits), then the page
 /// image (pages/<n>.png, replaced if there), then evict FLUX.3 (`evicting`). The returned paths are relative to the
 /// story folder; the caller records them (pages.jsonl is not changed here). `gpuUsed` is Gpu.used outside tests.
-let page
+let pageAs
+    (describe: Describe)
     (client: Client)
     (gpuUsed: CancellationToken -> Threading.Tasks.Task<Result<int, string>>)
     (root: Store.StoriesRoot)
@@ -1032,8 +1058,11 @@ let page
     evicting
         client
         gpuUsed
-        (fun before -> illustrate client gpuUsed (Store.folder root story.Header.Id) story number before ct)
+        (fun before -> illustrate describe client gpuUsed (Store.folder root story.Header.Id) story number before ct)
         ct
+
+/// `pageAs` from the shot as the storyteller wrote it.
+let page client gpuUsed root story number ct = pageAs asWritten client gpuUsed root story number ct
 
 /// Draw the story's front cover (#38) into cover.png (replaced if there): the party standing on the opening page,
 /// with their portraits as references (made if missing), at the first place, in the story's art style; then evict

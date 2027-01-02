@@ -86,7 +86,11 @@ let withDeadline (deadline: TimeSpan) (illustrator: Illustrator) : Illustrator =
 /// ComfyUI at `address`, with nvidia-smi for the GPU memory checks around each picture: the page illustrator and the
 /// cover artist (#38), the portrait artist (#328) and the library's (#634), sharing one lock (one picture at a time across the whole server), each
 /// drawing given at most `Illustrate.longestDrawing` (a portrait: `longestOf` 1).
-let comfy (root: Store.StoriesRoot) (address: Uri) : Illustrator * CoverArtist * PortraitArtist * FaceArtist =
+let comfy
+    (describe: Illustrate.Describe)
+    (root: Store.StoriesRoot)
+    (address: Uri)
+    : Illustrator * CoverArtist * PortraitArtist * FaceArtist =
     // One client for the server's life. Each HTTP exchange is short; Comfy.wait bounds the whole image.
     let settings =
         { Comfy.defaults with
@@ -118,7 +122,7 @@ let comfy (root: Store.StoriesRoot) (address: Uri) : Illustrator * CoverArtist *
         }
 
     (fun story number ct ->
-        bounded deadline (holding turn (drawn (Illustrate.page client Gpu.used root story number))) ct),
+        bounded deadline (holding turn (drawn (Illustrate.pageAs describe client Gpu.used root story number))) ct),
     (fun story ct -> bounded deadline (holding turn (drawn (Illustrate.cover client Gpu.used root story))) ct),
     (fun story who ct ->
         bounded

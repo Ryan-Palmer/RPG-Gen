@@ -177,7 +177,7 @@ let tests =
                   let! drawn =
                       withStory before (fun stories header ->
                           task {
-                              let page, _, portrait, _ = Pictures.comfy stories (Uri $"http://127.0.0.1:{port}")
+                              let page, _, portrait, _ = Pictures.comfy Illustrate.asWritten stories (Uri $"http://127.0.0.1:{port}")
                               let story = Store.load stories header.Id |> Result.defaultWith failwith
 
                               // A trader's portrait too (#328).

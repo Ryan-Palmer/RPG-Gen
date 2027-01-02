@@ -127,6 +127,7 @@ let run (storyFolder: string) (pagesSpec: string option) =
         | Ok(story, pages) ->
             use http = new HttpClient()
             let client = Comfy.client http Comfy.defaults
+            let describe = SceneStep.describer http Llm.defaults
             printfn "illustrating %s (%s): pages %A" id story.Header.Title pages
 
             let! lines =
@@ -134,7 +135,8 @@ let run (storyFolder: string) (pagesSpec: string option) =
                 |> TaskSeq.ofList
                 |> TaskSeq.mapAsync (fun number ->
                     task {
-                        let! outcome = Illustrate.page client Gpu.used root story number CancellationToken.None
+                        let! outcome =
+                            Illustrate.pageAs describe client Gpu.used root story number CancellationToken.None
 
                         match outcome with
                         | Ok illustration ->

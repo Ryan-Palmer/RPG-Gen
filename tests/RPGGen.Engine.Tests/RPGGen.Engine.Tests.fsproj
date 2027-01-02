@@ -123,6 +123,7 @@
     <Compile Include="SaleReadTests.fs" />
     <Compile Include="BoundStepTests.fs" />
     <Compile Include="PacksTests.fs" />
+    <Compile Include="SceneTests.fs" />
     <Compile Include="WritingTests.fs" />
     <Compile Include="MoneyAsOneTests.fs" />
     <Compile Include="JobsReadTests.fs" />
