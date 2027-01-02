@@ -2011,6 +2011,9 @@ dl.screen-tree dd { margin: 0 0 0.2em 0.8em; }
     & .book:has(> .panel[data-panel="places"]:not([hidden])) { --map-width: min(var(--book-wide) + 1.2 * var(--beside-gap), (100vh - 4.6rem - var(--bar)) * 1.5957); }
 
     & .quill-line { grid-area: 2 / 1; min-height: 0; padding: var(--beside-top) 0 calc(40vh + 2rem) var(--beside-left); }
+    /* Its empty room under the quill lies over the card with the DM's answers: a press there is for the card. */
+    & .quill-line { pointer-events: none; }
+    & .quill-line > * { pointer-events: auto; }
     & .quill-form { display: flex; flex-direction: column; height: 100%; padding: 0.8rem 1rem; transform: none; }
     & .quill-row { flex: 1; min-height: 0; grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); }
     & .quill-buttons { width: auto; }

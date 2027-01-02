@@ -103,6 +103,15 @@ test("the recruit command brings someone into the party", async ({ page, request
   await expect(page.locator("#panel .member", { hasText: "Wren" })).toHaveCount(1);
 });
 
+test("beside the book in a wide window the DM's question can be answered with the mouse", async ({ page, request }) => {
+  await page.setViewportSize({ width: 2560, height: 1300 });
+  await open(page, `/#/${await fork(request, 0)}`, 0);
+  await turn(page, "Wren arrives on the shingle", 1);
+  await turn(page, "Wren, will you join us?", 1);
+  await page.locator("#table-talk .dm-asks").getByRole("button", { name: "Ask", exact: true }).click({ timeout: 5000 });
+  await expect(page.locator("#book")).toHaveAttribute("data-page", "2");
+});
+
 test("typed words that ask someone to join: the DM asks first, and the reader asks or carries on", async ({ page, request }) => {
   await open(page, `/#/${await fork(request, 0)}`, 0);
   await turn(page, "Wren arrives on the shingle", 1);
