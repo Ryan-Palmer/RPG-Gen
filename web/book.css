@@ -527,9 +527,11 @@ a:focus-visible, summary:focus-visible, input:not([type="text"]):focus-visible, 
 .die-d6 { --shape: inset(7% round 18%); }
 .die-d8 { --shape: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
 .die-d8 .seal { width: 3.1em; height: 3.2em; }
-.die-d10 { --shape: polygon(50% 0, 100% 32%, 50% 100%, 0 32%); --middle: 38%; }
-.die-d10 .seal { width: 2.9em; height: 3.4em; }
-.die-d10 .seal-number { position: relative; top: -0.4em; font-size: 1.05em; }
+/* The whole die from in front: its kite of a face, and the sides that turn away. */
+.die-d10 { --shape: polygon(50% 0, 100% 40%, 100% 57%, 50% 100%, 0 57%, 0 40%); --middle: 45%; }
+.die-d10 .seal { width: 3.2em; height: 3.3em; }
+.die-d10 .seal::before { clip-path: polygon(50% 3%, 83% 60%, 50% 80%, 17% 60%); transform: none; }
+.die-d10 .seal-number { position: relative; top: 0; font-size: 1.1em; }
 .die-d12 { --shape: polygon(50% 0, 100% 37%, 81% 96%, 19% 96%, 0 37%); --middle: 53%; }
 .die-d12 .seal-number { position: relative; top: 0.08em; }
 .wax-dice { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.25em; max-width: 14em; }
@@ -538,6 +540,8 @@ a:focus-visible, summary:focus-visible, input:not([type="text"]):focus-visible, 
 /* Damage dice stand small beside the die that struck. */
 .wax-dice.damage-dice { flex: none; font-size: 0.62em; max-width: 14em; gap: 0.2em; }
 .damage-dice .seal-number { font-size: 1.5em; }
+.damage-dice .die-d4 .seal-number { top: 0.15em; left: -0.03em; font-size: 1.35em; }
+.damage-dice .die-d10 .seal-number { font-size: 1.3em; }
 @media (max-width: 700px) { .wax-dice.damage-dice { max-width: 7.2em; } }
 .outcome-harm .badge-verdict { color: var(--vermilion); }
 
